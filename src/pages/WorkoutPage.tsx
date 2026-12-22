@@ -736,6 +736,23 @@ function RoundCountdown({
   )
 }
 
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`size-4 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
+
 export function WorkoutPage() {
   const { t } = useTranslation()
   const { routineId } = useParams()
@@ -746,11 +763,6 @@ export function WorkoutPage() {
   const unit = useWeightUnit()
 
   const [initial] = useState(() => (routine ? loadActiveWorkout(routine) : null))
-  const [resumed] = useState(
-    () =>
-      initial !== null &&
-      Object.values(initial.entries).some((entries) => entries.some((entry) => entry.done)),
-  )
   const [startedAt] = useState(() => initial?.startedAt ?? Date.now())
   const [now, setNow] = useState(() => Date.now())
   const [entries, setEntries] = useState<Record<string, SetEntry[]>>(
@@ -1340,11 +1352,6 @@ export function WorkoutPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
-            {resumed ? (
-              <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted">
-                {t('workout.resumed')}
-              </span>
-            ) : null}
           </div>
           <div className="text-right">
             <p className="text-xs font-medium text-ink-muted">{t('workout.elapsed')}</p>
@@ -1469,17 +1476,20 @@ export function WorkoutPage() {
       </section>
 
       <div className="flex flex-col gap-3 lg:col-start-1 lg:row-start-1 lg:row-span-3">
-        <button
-          type="button"
-          onClick={() => setShowRoutine((value) => !value)}
-          aria-expanded={showRoutine}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line px-4 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-raised"
-        >
-          {showRoutine ? t('workout.hideRoutine') : t('workout.showRoutine')}
-          <span aria-hidden="true">{showRoutine ? '▴' : '▾'}</span>
-        </button>
+        <h2 className="border-b border-line pb-2 text-lg font-semibold tracking-tight">
+          <button
+            type="button"
+            onClick={() => setShowRoutine((value) => !value)}
+            aria-expanded={showRoutine}
+            aria-controls="routine-blocks"
+            className="flex min-h-11 w-full items-center justify-between gap-3 text-left transition-colors hover:text-accent"
+          >
+            {showRoutine ? t('workout.hideRoutine') : t('workout.showRoutine')}
+            <ChevronIcon open={showRoutine} />
+          </button>
+        </h2>
 
-        <ol className={showRoutine ? 'flex flex-col gap-4' : 'hidden'}>
+        <ol id="routine-blocks" className={showRoutine ? 'flex flex-col gap-4' : 'hidden'}>
           {routine.blocks.map((block) => {
             const blockTotal = blockTotalEntries(block)
             const blockDone = blockEntryKeys(block).reduce(

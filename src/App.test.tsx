@@ -582,6 +582,25 @@ describe('App', () => {
     expect(screen.getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
   })
 
+  it('expands the full routine on demand', () => {
+    saveRoutines([pushDay])
+    renderAt('/workout/routine-1')
+
+    const toggle = screen.getByRole('button', { name: /show full routine/i })
+    const blocks = document.getElementById('routine-blocks')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', 'routine-blocks')
+    expect(blocks).toHaveClass('hidden')
+
+    fireEvent.click(toggle)
+
+    expect(screen.getByRole('button', { name: /hide full routine/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(blocks).toHaveClass('flex')
+  })
+
   it('adjusts the rest timer', () => {
     vi.useFakeTimers()
 
@@ -908,7 +927,6 @@ describe('App', () => {
       expect(screen.getByLabelText(/bench press.*set 1.*reps/i)).toHaveValue(8)
       expect(screen.getByLabelText(/bench press.*set 1.*weight/i)).toHaveValue(45)
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
-      expect(screen.getByText('Resumed')).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
