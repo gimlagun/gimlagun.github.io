@@ -4,7 +4,7 @@ import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockExercises } from '@/lib/blocks'
 import type { RoutineBlock } from '@/lib/routines'
-import { toDisplayWeight } from '@/lib/units'
+import { formatWeight } from '@/lib/units'
 
 function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
   switch (block.kind) {
@@ -51,7 +51,7 @@ export function RoutineBlockSummary({ block }: { block: RoutineBlock }) {
               <span className="text-xs text-ink-muted">
                 {formatMetricValue(exercise.target.metric, exercise.target.value)}
                 {exercise.target.weightKg !== null
-                  ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
+                  ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
                   : ''}
               </span>
             </li>

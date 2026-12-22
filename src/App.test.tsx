@@ -20,6 +20,7 @@ await Promise.all([
   import('@/pages/DataPage'),
   import('@/pages/HistoryPage'),
   import('@/pages/LibraryPage'),
+  import('@/pages/LibraryRoutinePage'),
   import('@/pages/NotFoundPage'),
   import('@/pages/RoutineDetailPage'),
   import('@/pages/RoutineEditorPage'),
@@ -324,6 +325,14 @@ describe('App', () => {
 
     const firstBlock = loadRoutines()[0]?.blocks[0]
     expect(firstBlock?.kind === 'sets' ? firstBlock.exercise.name : null).toBe('Squat')
+  })
+
+  it('shows the translated validation message on save', async () => {
+    await renderAt('/routines/new')
+
+    fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Give the routine a name.')
   })
 
   it('reorders exercises in the editor', async () => {
@@ -799,6 +808,19 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(loadRoutines()).toHaveLength(1)
+  })
+
+  it('shows the full details of a default routine before adding it', async () => {
+    await renderAt('/library/push-day')
+
+    expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
+    expect(screen.getByText('Bench press')).toBeInTheDocument()
+    expect(screen.getAllByText('Sets: 4 · Rest (s): 120s').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: /add routine/i }))
+
+    expect(loadRoutines()).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
   })
 
   it('guides through the workout with a work timer', async () => {

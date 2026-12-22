@@ -43,7 +43,7 @@ import {
 } from '@/lib/routines'
 import { compactButton, compactPrimaryButton, primaryButton, secondaryButton } from '@/lib/styles'
 import { playCue, primeSounds } from '@/lib/sounds'
-import { toDisplayWeight } from '@/lib/units'
+import { formatWeight } from '@/lib/units'
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -553,7 +553,7 @@ export function WorkoutPage() {
                   <span className="text-ink-muted">
                     {formatMetricValue(exercise.target.metric, exercise.target.value)}
                     {exercise.target.weightKg !== null
-                      ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
+                      ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
                       : ''}
                   </span>
                 </div>
@@ -570,7 +570,7 @@ export function WorkoutPage() {
             <p className="text-xs text-ink-muted">
               {formatMetricValue(currentStep.metric, currentStep.targetValue)}
               {currentStep.weightKg !== null
-                ? ` · ${toDisplayWeight(currentStep.weightKg, unit)} ${unit}`
+                ? ` · ${formatWeight(currentStep.weightKg, unit)} ${unit}`
                 : ''}
             </p>
             {currentExercise ? (

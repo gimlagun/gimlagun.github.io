@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
 import { formatDuration } from '@/lib/format'
+import { formatDate } from '@/lib/locale'
 import { clearActiveWorkout, loadActiveWorkoutDraft } from '@/lib/activeWorkout'
 import { loadSessions } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
@@ -10,7 +11,7 @@ import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 
 export function RoutinesPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { routines, deleteRoutine } = useRoutines()
   const [sessions] = useState(() => loadSessions().slice(0, 5))
   const [draft, setDraft] = useState(() => {
@@ -31,11 +32,6 @@ export function RoutinesPage() {
     return { routine, doneSets }
   })
 
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
-
   function handleDelete(routineId: string, routineName: string) {
     if (window.confirm(t('routines.deleteConfirm', { name: routineName }))) {
       deleteRoutine(routineId)
@@ -52,10 +48,10 @@ export function RoutinesPage() {
           <p className="mt-2 text-ink-muted">{t('routines.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/library" className={secondaryButton}>
+          <Link to="/library" className={primaryButton}>
             {t('routines.library')}
           </Link>
-          <Link to="/routines/new" className={primaryButton}>
+          <Link to="/routines/new" className={secondaryButton}>
             {t('routines.new')}
           </Link>
         </div>
@@ -93,6 +89,9 @@ export function RoutinesPage() {
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
           <h2 className="text-lg font-semibold">{t('routines.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('routines.emptyBody')}</p>
+          <Link to="/library" className={`${primaryButton} mt-6`}>
+            {t('routines.library')}
+          </Link>
         </section>
       ) : (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -131,7 +130,10 @@ export function RoutinesPage() {
                 <div>
                   <p className="font-medium">{session.routineName}</p>
                   <p className="text-xs text-ink-muted">
-                    {dateFormat.format(new Date(session.finishedAt))}
+                    {formatDate(session.finishedAt, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
                   </p>
                 </div>
                 <div className="text-right text-sm text-ink-muted">

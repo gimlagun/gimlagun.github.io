@@ -1,3 +1,5 @@
+import { formatNumber } from './locale'
+
 export function formatDuration(totalSeconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(totalSeconds))
   const hours = Math.floor(safeSeconds / 3600)
@@ -13,9 +15,8 @@ export function formatDuration(totalSeconds: number): string {
 
 export function formatDistance(meters: number): string {
   if (meters >= 1000) {
-    const kilometers = Math.round((meters / 1000) * 10) / 10
-    return `${kilometers} km`
+    return `${formatNumber(meters / 1000, { maximumFractionDigits: 1 })} km`
   }
 
-  return `${Math.round(meters)} m`
+  return `${formatNumber(Math.round(meters))} m`
 }

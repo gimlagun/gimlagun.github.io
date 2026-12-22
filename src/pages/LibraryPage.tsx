@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { localizedText } from '@/data/exercises'
 import {
   createRoutineFromDefault,
@@ -8,7 +8,7 @@ import {
   type DefaultRoutine,
 } from '@/data/defaultRoutines'
 import { useRoutines } from '@/hooks/useRoutines'
-import { primaryButton } from '@/lib/styles'
+import { primaryButton, secondaryButton } from '@/lib/styles'
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()
@@ -53,7 +53,12 @@ export function LibraryPage() {
                   <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
                     <div>
                       <h3 className="text-lg font-semibold tracking-tight">
-                        {localizedText(routine.name, language)}
+                        <Link
+                          to={`/library/${routine.id}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {localizedText(routine.name, language)}
+                        </Link>
                       </h3>
                       <p className="mt-1 text-sm text-ink-muted">
                         {localizedText(routine.description, language)}
@@ -63,13 +68,18 @@ export function LibraryPage() {
                       {t('library.blocks')}: {routine.blocks.length} · {t('library.formats')}:{' '}
                       {new Set(routine.blocks.map((block) => block.kind)).size}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => addRoutine(routine)}
-                      className={`${primaryButton} mt-auto self-start`}
-                    >
-                      {t('library.add')}
-                    </button>
+                    <div className="mt-auto flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => addRoutine(routine)}
+                        className={primaryButton}
+                      >
+                        {t('library.add')}
+                      </button>
+                      <Link to={`/library/${routine.id}`} className={secondaryButton}>
+                        {t('library.details')}
+                      </Link>
+                    </div>
                   </article>
                 </li>
               ))}

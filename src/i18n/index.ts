@@ -17,26 +17,26 @@ function isSupported(value: string): value is Language {
   return supportedLanguages.some((language) => language.code === value)
 }
 
-function detectLanguage(): Language {
+/**
+ * The language configured in the app. The browser or OS language is never
+ * used: until the user picks one, the interface stays in English.
+ */
+function configuredLanguage(): Language {
   if (typeof window === 'undefined') {
     return 'en'
   }
 
   const stored = readJson<Language | null>('lang', null)
-  if (stored && isSupported(stored)) {
-    return stored
-  }
-
-  const candidates = navigator.languages?.length ? navigator.languages : [navigator.language]
-  for (const candidate of candidates) {
-    const base = candidate.split('-')[0]
-    if (base && isSupported(base)) {
-      return base
-    }
-  }
-
-  return 'en'
+  return stored && isSupported(stored) ? stored : 'en'
 }
+
+function syncDocumentLanguage(language: string): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = language
+  }
+}
+
+const language = configuredLanguage()
 
 void i18n.use(initReactI18next).init({
   resources: {
@@ -44,17 +44,19 @@ void i18n.use(initReactI18next).init({
     es: { translation: es },
     eu: { translation: eu },
   },
-  lng: detectLanguage(),
+  lng: language,
   fallbackLng: 'en',
   supportedLngs: ['en', 'es', 'eu'],
   initAsync: false,
   interpolation: { escapeValue: false },
 })
 
+// Keep the document language (used by assistive tech, spellcheck and
+// hyphenation) in sync from the first render, not only after a switch.
+syncDocumentLanguage(language)
+
 i18n.on('languageChanged', (language) => {
-  if (typeof document !== 'undefined') {
-    document.documentElement.lang = language
-  }
+  syncDocumentLanguage(language)
   if (typeof window !== 'undefined') {
     writeJson('lang', language)
   }

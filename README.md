@@ -11,7 +11,7 @@ user's browser, so the app deploys as static files and needs no server.
 | Build     | Vite 6                   | Instant dev server, plain static output                  |
 | UI        | React 19 + TypeScript    | Component model agents know well, strict typing          |
 | Styling   | Tailwind CSS 4           | Utility classes keep styles local and easy to diff       |
-| Languages | i18next + react-i18next  | English, Spanish and Basque, detected and remembered     |
+| Languages | i18next + react-i18next  | English, Spanish and Basque, selected and remembered     |
 | Storage   | Browser localStorage     | Frontend-only iterations; swap for IndexedDB when needed |
 | Routing   | React Router 7           | Small, declarative, no server required                   |
 | Tests     | Vitest + Testing Library | Fast, jsdom-based, same config as Vite                   |
@@ -134,9 +134,10 @@ than raw palette classes so theming stays in one place.
 
 ## Languages
 
-English, Spanish and Basque (Euskara) are supported. i18next detects the browser language, falls
-back to English, and remembers an explicit choice in `localStorage` under `gimlagun:lang`. The
-switcher lives in the header next to the main navigation.
+English, Spanish and Basque (Euskara) are supported. The interface defaults to English and
+remembers an explicit choice in `localStorage` under `gimlagun:lang`; the browser or operating
+system language is never used. All text, numbers and dates are formatted with that configured
+language. The switcher lives in the header next to the main navigation.
 
 - Catalogs: `src/i18n/locales/{en,es,eu}.json` (English is the reference catalog)
 - Setup: `src/i18n/index.ts`

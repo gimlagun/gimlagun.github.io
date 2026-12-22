@@ -864,7 +864,7 @@ export function RoutineEditorPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-8 pb-6">
+    <form onSubmit={handleSubmit} noValidate className="flex max-w-3xl flex-col gap-8 pb-6">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
         {existing ? t('editor.editTitle') : t('editor.newTitle')}
       </h1>

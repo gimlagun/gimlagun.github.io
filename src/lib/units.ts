@@ -1,3 +1,4 @@
+import { formatNumber } from './locale'
 import { readJson, writeJson } from './storage'
 
 export type WeightUnit = 'kg' | 'lb'
@@ -21,6 +22,12 @@ export function toDisplayWeight(weightKg: number | null, unit: WeightUnit): numb
   }
 
   return unit === 'kg' ? weightKg : Math.round(weightKg * POUNDS_PER_KILOGRAM * 10) / 10
+}
+
+/** Formats a stored kilogram weight in the preferred unit and app language. */
+export function formatWeight(weightKg: number | null, unit: WeightUnit): string {
+  const value = toDisplayWeight(weightKg, unit)
+  return value === null ? '' : formatNumber(value)
 }
 
 /** Converts a value typed in the preferred unit back to kilograms for storage. */

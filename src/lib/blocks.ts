@@ -209,7 +209,7 @@ export function blockIsEmpty(block: RoutineBlock): boolean {
   return block.kind !== 'interval' && blockExercises(block).length === 0
 }
 
-export function routineExerciseCount(routine: Routine): number {
+export function routineExerciseCount(routine: Pick<Routine, 'blocks'>): number {
   return routine.blocks.reduce(
     (sum, block) => sum + (block.kind === 'interval' ? 1 : blockExercises(block).length),
     0,
@@ -220,7 +220,7 @@ function totalSetsOf(blocks: RoutineBlock[]): number {
   return blocks.reduce((sum, block) => sum + blockTotalEntries(block), 0)
 }
 
-export function routineTotalSets(routine: Routine): number {
+export function routineTotalSets(routine: Pick<Routine, 'blocks'>): number {
   return totalSetsOf(routine.blocks)
 }
 

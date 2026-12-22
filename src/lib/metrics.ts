@@ -1,3 +1,4 @@
+import { formatNumber } from './locale'
 import type { Metric } from './routines'
 
 export const metricOptions = [
@@ -18,12 +19,12 @@ export function formatMetricValue(metric: Metric, value: number | null): string 
 
   switch (metric) {
     case 'reps':
-      return `${value}`
+      return formatNumber(value)
     case 'time':
-      return `${value} s`
+      return `${formatNumber(value)} s`
     case 'distance':
-      return `${value} m`
+      return `${formatNumber(value)} m`
     case 'calories':
-      return `${value} kcal`
+      return `${formatNumber(value)} kcal`
   }
 }

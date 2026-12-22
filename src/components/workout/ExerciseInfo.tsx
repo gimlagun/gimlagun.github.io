@@ -6,7 +6,7 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { lastPerformedSets, type LastPerformance } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
 import type { Exercise, WorkoutSession } from '@/lib/routines'
-import { toDisplayWeight } from '@/lib/units'
+import { formatWeight } from '@/lib/units'
 
 export function ExerciseDetails({
   exerciseName,
@@ -77,7 +77,7 @@ export function LastPerformanceHint({ performance }: { performance: LastPerforma
           {index > 0 ? ' · ' : ''}
           {formatMetricValue(item.target.metric, item.actual.value)}
           {item.actual.weightKg !== null
-            ? ` × ${toDisplayWeight(item.actual.weightKg, unit)} ${unit}`
+            ? ` × ${formatWeight(item.actual.weightKg, unit)} ${unit}`
             : ''}
         </span>
       ))}
@@ -107,7 +107,7 @@ export function ExerciseSummaryList({
             <span className="text-xs text-ink-muted">
               {formatMetricValue(exercise.target.metric, exercise.target.value)}
               {exercise.target.weightKg !== null
-                ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
+                ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
                 : ''}
             </span>
           </div>

@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { formatDistance, formatDuration } from '@/lib/format'
 import { summarizeSessions } from '@/lib/history'
+import { formatDate, formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
 import { sessionTotalSets } from '@/lib/blocks'
 import { loadSessions, saveSessions, type Actual, type PerformedItem } from '@/lib/routines'
 import { inputField, primaryButton } from '@/lib/styles'
-import { toDisplayWeight, toKilograms, type WeightUnit } from '@/lib/units'
+import { formatWeight, toDisplayWeight, toKilograms, type WeightUnit } from '@/lib/units'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 
 type ItemGroup = {
@@ -144,7 +145,7 @@ function SetChip({
       <span>
         {formatMetricValue(item.target.metric, item.actual.value)}
         {item.actual.weightKg !== null
-          ? ` × ${toDisplayWeight(item.actual.weightKg, unit)} ${unit}`
+          ? ` × ${formatWeight(item.actual.weightKg, unit)} ${unit}`
           : ''}
       </span>
     </button>
@@ -152,7 +153,7 @@ function SetChip({
 }
 
 export function HistoryPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const unit = useWeightUnit()
   const [sessions, setSessions] = useState(() =>
     [...loadSessions()].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt)),
@@ -181,11 +182,6 @@ export function HistoryPage() {
       ? sessions
       : sessions.filter((session) => session.routineName === routineFilter)
   const stats = summarizeSessions(visibleSessions)
-
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
 
   return (
     <div className="flex flex-col gap-8 pb-6">
@@ -228,7 +224,7 @@ export function HistoryPage() {
               {stats.volumeKg > 0 ? (
                 <Stat
                   label={t('history.volume')}
-                  value={`${Math.round(toDisplayWeight(stats.volumeKg, unit) ?? 0).toLocaleString(i18n.language)} ${unit}`}
+                  value={`${formatNumber(Math.round(toDisplayWeight(stats.volumeKg, unit) ?? 0))} ${unit}`}
                 />
               ) : null}
               {stats.distanceMeters > 0 ? (
@@ -247,7 +243,10 @@ export function HistoryPage() {
                         {session.routineName}
                       </h2>
                       <p className="text-xs text-ink-muted">
-                        {dateFormat.format(new Date(session.finishedAt))}
+                        {formatDate(session.finishedAt, {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
                       </p>
                     </div>
                     <div className="text-right text-sm text-ink-muted">
