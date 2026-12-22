@@ -37,11 +37,15 @@ export type ExerciseAnimationKey = {
 export type ExerciseAnimation = {
   catalogId: string
   frames: number
+  /** Projection used to draw the figure. Defaults to the side view. */
+  view?: 'side' | 'front'
   /** Weight drawn in the hands: a kettlebell, a dumbbell whose axis lies in
    * the sagittal plane (neutral grip), or one seen end-on (lateral grip). */
   load?: 'kettlebell' | 'dumbbell' | 'dumbbell-end'
   /** Fixed equipment drawn in the scene, if any. */
   equipment?: 'pullupBar' | 'bench'
+  /** Resistance band running from the feet to the hands. */
+  band?: boolean
   keys: ExerciseAnimationKey[]
 }
 
@@ -432,6 +436,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'lateral-raise',
     frames: 48,
+    view: 'front',
     load: 'dumbbell-end',
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0, 0.84] },
@@ -452,6 +457,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'reverse-fly',
     frames: 48,
+    view: 'front',
     load: 'dumbbell-end',
     keys: [
       { t: 0.0, hip: [0.05, 0.88], lean: [15, 5], feet: [0, 0.09], hands: [-0.3, 1.05] },
@@ -512,6 +518,16 @@ export const exerciseAnimations: ExerciseAnimation[] = [
       { t: 0.0, hip: [0.05, 0.75], lean: [20, 5], feet: [0, 0.09], hands: [-0.25, 0.85] },
       { t: 0.45, hands: [-0.45, 1.05] },
       { t: 0.55, hands: [-0.45, 1.05] },
+    ],
+  },
+  {
+    catalogId: 'band-curl',
+    frames: 48,
+    band: true,
+    keys: [
+      { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0.02, 0.86] },
+      { t: 0.45, hands: [-0.26, 1.2], lean: [-2, 0] },
+      { t: 0.55, hands: [-0.26, 1.2], lean: [-2, 0] },
     ],
   },
   {
@@ -1042,4 +1058,79 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
   }
 
   return { hip: pose.hip, spine, shoulder, head, sides, bar: pose.bar }
+}
+
+export type FrontSideSkeleton = {
+  elbow: Vec2
+  wrist: Vec2
+  knee: Vec2
+  ankle: Vec2
+}
+
+/** Points are [lateral, up] in meters, seen from the front. */
+export type FrontSkeleton = {
+  hip: Vec2
+  shoulder: Vec2
+  head: Vec2
+  sides: { L: FrontSideSkeleton; R: FrontSideSkeleton }
+}
+
+/** Project a limb into the front plane given its sagittal angle and abduction. */
+function projectFront(
+  joint: Vec2,
+  angle: number,
+  abduct: number,
+  length: number,
+  sx: number,
+): Vec2 {
+  const theta = -sx * toRadians(abduct)
+  const reach = length * Math.cos(angle)
+  return [joint[0] - reach * Math.sin(theta), joint[1] - reach * Math.cos(theta)]
+}
+
+/** Joint positions for a loop time, seen from the front. */
+export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontSkeleton {
+  const pose = poseAt(animation, t)
+  const side = skeletonAt(animation, t)
+  const angleOf = (from: Vec2, to: Vec2) => Math.atan2(to[0] - from[0], -(to[1] - from[1]))
+
+  const sides = {
+    L: undefined as unknown as FrontSideSkeleton,
+    R: undefined as unknown as FrontSideSkeleton,
+  }
+  for (const s of ['L', 'R'] as const) {
+    const sx = s === 'L' ? 1 : -1
+    const limb = side.sides[s]
+
+    const armAngle = angleOf(side.shoulder, limb.elbow)
+    const elbowWorld = angleOf(limb.elbow, limb.wrist)
+    const elbow = projectFront(
+      [0.2 * sx, side.shoulder[1]],
+      armAngle,
+      pose.armAbduct,
+      MANNEQUIN.upperArm,
+      sx,
+    )
+    const wrist = projectFront(elbow, elbowWorld, pose.armAbduct, MANNEQUIN.forearm, sx)
+
+    const thighAngle = angleOf(side.hip, limb.knee)
+    const kneeWorld = angleOf(limb.knee, limb.ankle)
+    const knee = projectFront(
+      [0.11 * sx, side.hip[1]],
+      thighAngle,
+      pose.legAbduct,
+      MANNEQUIN.thigh,
+      sx,
+    )
+    const ankle = projectFront(knee, kneeWorld, pose.legAbduct, MANNEQUIN.shin, sx)
+
+    sides[s] = { elbow, wrist, knee, ankle }
+  }
+
+  return {
+    hip: [0, side.hip[1]],
+    shoulder: [0, side.shoulder[1]],
+    head: [0, side.head[1]],
+    sides,
+  }
 }

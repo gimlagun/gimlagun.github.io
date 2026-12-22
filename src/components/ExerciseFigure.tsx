@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   findExerciseAnimation,
+  frontSkeletonAt,
   skeletonAt,
   type ExerciseAnimation,
+  type FrontSkeleton,
   type SideSkeleton,
   type Skeleton,
   type Vec2,
@@ -33,6 +35,9 @@ function loopTime(animation: ExerciseAnimation, elapsedMs: number): number {
 }
 
 function boundsFor(animation: ExerciseAnimation): [number, number, number, number] {
+  if (animation.view === 'front') {
+    return frontBoundsFor(animation)
+  }
   const points: Vec2[] = []
   for (let step = 0; step < 8; step += 1) {
     const skeleton = skeletonAt(animation, step / 8)
@@ -57,6 +62,27 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
   const width = Math.max(maxY - minY, 0.6)
   const height = Math.max(maxZ - minZ, 0.8)
   return [minY, -maxZ, width, height]
+}
+
+function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, number] {
+  const points: Vec2[] = []
+  for (let step = 0; step < 8; step += 1) {
+    const skeleton = frontSkeletonAt(animation, step / 8)
+    points.push(skeleton.hip, skeleton.shoulder, skeleton.head)
+    for (const side of [skeleton.sides.L, skeleton.sides.R]) {
+      points.push(side.elbow, side.wrist, side.knee, side.ankle)
+    }
+  }
+
+  const xs = points.map((point) => point[0])
+  const zs = points.map((point) => point[1])
+  const minX = Math.min(...xs) - PADDING
+  const maxX = Math.max(...xs) + PADDING
+  const minZ = Math.min(0, Math.min(...zs)) - 0.05
+  const maxZ = Math.max(...zs) + PADDING
+  const width = Math.max(maxX - minX, 0.6)
+  const height = Math.max(maxZ - minZ, 0.8)
+  return [minX, -maxZ, width, height]
 }
 
 /** Tapered capsule between two joints, filled as one path. */
@@ -129,12 +155,13 @@ function Kettlebell({ at }: { at: Vec2 }) {
   )
 }
 
-/** Dumbbell seen along its axis grip: handle plus a weight at each end. */
-function Dumbbell({ at }: { at: Vec2 }) {
+/** Dumbbell seen along its axis grip: handle plus a weight at each end.
+ * Rotated to stay perpendicular to the forearm. */
+function Dumbbell({ at, angle }: { at: Vec2; angle: number }) {
   const x = at[0]
   const y = -at[1]
   return (
-    <g data-part="dumbbell">
+    <g data-part="dumbbell" transform={`rotate(${angle} ${x} ${y})`}>
       <line
         x1={x - 0.075}
         y1={y}
@@ -248,16 +275,25 @@ function Bench({ at }: { at: Vec2 }) {
 const BODY = 'var(--accent)'
 const JOINT = 'var(--ink)'
 
+/** Screen-space angle of the dumbbell axis: perpendicular to the forearm. */
+function dumbbellAngle(elbow: Vec2, wrist: Vec2): number {
+  const dx = wrist[0] - elbow[0]
+  const dy = -(wrist[1] - elbow[1])
+  return (Math.atan2(dy, dx) * 180) / Math.PI + 90
+}
+
 function Side({
   skeleton,
   side,
   opacity,
   load,
+  band,
 }: {
   skeleton: Skeleton
   side: SideSkeleton
   opacity?: number
   load?: ExerciseAnimation['load']
+  band?: boolean
 }) {
   return (
     <g opacity={opacity}>
@@ -273,12 +309,79 @@ function Side({
       />
       <Limb from={side.elbow} to={side.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
       <circle cx={side.wrist[0]} cy={-side.wrist[1]} r={0.04} fill={BODY} />
-      {load === 'dumbbell' ? <Dumbbell at={side.wrist} /> : null}
+      {load === 'dumbbell' ? (
+        <Dumbbell at={side.wrist} angle={dumbbellAngle(side.elbow, side.wrist)} />
+      ) : null}
       {load === 'dumbbell-end' ? <DumbbellEnd at={side.wrist} /> : null}
       <Joint at={side.knee} radius={0.032} color={JOINT} />
       <Joint at={side.ankle} radius={0.026} color={JOINT} />
       <Joint at={side.elbow} radius={0.026} color={JOINT} />
+      {band ? (
+        <g data-part="band">
+          <line
+            x1={side.ankle[0]}
+            y1={-side.ankle[1]}
+            x2={side.wrist[0]}
+            y2={-side.wrist[1]}
+            stroke={JOINT}
+            strokeWidth={0.017}
+            strokeLinecap="round"
+            opacity={0.55}
+          />
+        </g>
+      ) : null}
     </g>
+  )
+}
+
+function FrontFigure({
+  skeleton,
+  load,
+}: {
+  skeleton: FrontSkeleton
+  load?: ExerciseAnimation['load']
+}) {
+  const hipZ = skeleton.hip[1]
+  const shoulderZ = skeleton.shoulder[1]
+  const drawSide = (s: 'L' | 'R') => {
+    const sx = s === 'L' ? 1 : -1
+    const limb = skeleton.sides[s]
+    return (
+      <g key={s}>
+        <Limb from={[0.11 * sx, hipZ]} to={limb.knee} fromWidth={0.15} toWidth={0.1} color={BODY} />
+        <Limb from={limb.knee} to={limb.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
+        <Joint at={limb.knee} radius={0.032} color={JOINT} />
+        <Limb
+          from={[0.2 * sx, shoulderZ]}
+          to={limb.elbow}
+          fromWidth={0.09}
+          toWidth={0.06}
+          color={BODY}
+        />
+        <Limb from={limb.elbow} to={limb.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
+        <Joint at={limb.elbow} radius={0.026} color={JOINT} />
+      </g>
+    )
+  }
+
+  return (
+    <>
+      {drawSide('R')}
+      <Limb from={[0, hipZ]} to={[0, shoulderZ]} fromWidth={0.26} toWidth={0.34} color={BODY} />
+      <circle cx={0} cy={-skeleton.head[1]} r={0.09} fill={BODY} />
+      {drawSide('L')}
+      {load === 'dumbbell-end'
+        ? (['L', 'R'] as const).map((s) => (
+            <Dumbbell
+              key={s}
+              at={skeleton.sides[s].wrist}
+              angle={dumbbellAngle(skeleton.sides[s].elbow, skeleton.sides[s].wrist)}
+            />
+          ))
+        : load === 'dumbbell'
+          ? (['L', 'R'] as const).map((s) => <DumbbellEnd key={s} at={skeleton.sides[s].wrist} />)
+          : null}
+    </>
   )
 }
 
@@ -330,6 +433,30 @@ export function ExerciseFigure({
   }
 
   const t = time ?? (reduced ? 0 : clock)
+
+  if (animation.view === 'front') {
+    return (
+      <svg
+        viewBox={viewBox.join(' ')}
+        className={className}
+        role="img"
+        aria-label={label}
+        preserveAspectRatio="xMidYMid meet"
+      >
+        <line
+          x1={viewBox[0]}
+          y1={0}
+          x2={viewBox[0] + viewBox[2]}
+          y2={0}
+          stroke="var(--line)"
+          strokeWidth={0.015}
+        />
+        <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
+        <FrontFigure skeleton={frontSkeletonAt(animation, t)} load={animation.load} />
+      </svg>
+    )
+  }
+
   const skeleton = skeletonAt(animation, t)
   const shadowX = (skeleton.hip[0] + skeleton.sides.L.ankle[0] + skeleton.sides.R.ankle[0]) / 3
 
@@ -352,7 +479,13 @@ export function ExerciseFigure({
       <ellipse cx={shadowX} cy={0} rx={0.4} ry={0.05} fill={JOINT} opacity={0.08} />
       {equipment?.kind === 'pullupBar' ? <PullupBar at={equipment.at} viewBox={viewBox} /> : null}
       {equipment?.kind === 'bench' ? <Bench at={equipment.at} /> : null}
-      <Side skeleton={skeleton} side={skeleton.sides.R} opacity={0.3} load={animation.load} />
+      <Side
+        skeleton={skeleton}
+        side={skeleton.sides.R}
+        opacity={0.3}
+        load={animation.load}
+        band={animation.band}
+      />
       <Limb from={skeleton.hip} to={skeleton.spine} fromWidth={0.16} toWidth={0.14} color={BODY} />
       <Limb
         from={skeleton.spine}
@@ -371,7 +504,12 @@ export function ExerciseFigure({
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.078} fill={BODY} />
       <Joint at={skeleton.shoulder} radius={0.032} color={JOINT} />
       <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
-      <Side skeleton={skeleton} side={skeleton.sides.L} load={animation.load} />
+      <Side
+        skeleton={skeleton}
+        side={skeleton.sides.L}
+        load={animation.load}
+        band={animation.band}
+      />
       {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       {animation.load === 'kettlebell' ? <Kettlebell at={skeleton.sides.R.wrist} /> : null}
     </svg>

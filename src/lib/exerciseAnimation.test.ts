@@ -3,6 +3,7 @@ import { exerciseCatalog } from '../data/exercises'
 import {
   exerciseAnimations,
   findExerciseAnimation,
+  frontSkeletonAt,
   poseAt,
   skeletonAt,
   type ExerciseAnimation,
@@ -69,6 +70,14 @@ describe('exerciseAnimation', () => {
 
   it('has no animation for ids outside the catalog', () => {
     expect(findExerciseAnimation('not-an-exercise')).toBeUndefined()
+  })
+
+  it('projects frontal-plane motion into the front view', () => {
+    const raise = animationFor('lateral-raise')
+    const rest = frontSkeletonAt(raise, 0)
+    const top = frontSkeletonAt(raise, 0.5)
+    expect(Math.abs(top.sides.L.wrist[0])).toBeGreaterThan(Math.abs(rest.sides.L.wrist[0]))
+    expect(top.sides.L.wrist[0]).toBeCloseTo(-top.sides.R.wrist[0])
   })
 
   it('only animates exercises that exist in the catalog', () => {

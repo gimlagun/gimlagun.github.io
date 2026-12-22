@@ -32,6 +32,20 @@ describe('ExerciseFigure', () => {
     expect(container.querySelectorAll('[data-part="dumbbell"]').length).toBe(2)
   })
 
+  it('draws both dumbbells in the front view', () => {
+    const { container } = render(
+      <ExerciseFigure catalogId="lateral-raise" label="Lateral raise" time={0.5} />,
+    )
+    expect(container.querySelectorAll('[data-part="dumbbell"]').length).toBe(2)
+  })
+
+  it('draws the resistance band for band exercises', () => {
+    const { container } = render(
+      <ExerciseFigure catalogId="band-curl" label="Band bicep curl" time={0.3} />,
+    )
+    expect(container.querySelectorAll('[data-part="band"]').length).toBe(2)
+  })
+
   it('renders nothing when the exercise has no animation', () => {
     const { container } = render(
       <ExerciseFigure catalogId="not-an-exercise" label="Unknown" time={0} />,
