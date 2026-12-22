@@ -38,7 +38,10 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
     const skeleton = skeletonAt(animation, step / 8)
     points.push(skeleton.hip, skeleton.spine, skeleton.shoulder, skeleton.head)
     if (skeleton.bar) {
-      points.push([skeleton.bar[0], skeleton.bar[1] + 0.24], [skeleton.bar[0], skeleton.bar[1] - 0.24])
+      points.push(
+        [skeleton.bar[0], skeleton.bar[1] + 0.24],
+        [skeleton.bar[0], skeleton.bar[1] - 0.24],
+      )
     }
     for (const side of [skeleton.sides.L, skeleton.sides.R]) {
       points.push(side.elbow, side.wrist, side.knee, side.ankle, side.footTip)
@@ -83,14 +86,52 @@ function Segment({
   )
 }
 
-function Joint({ at, radius, color, opacity }: { at: Vec2; radius: number; color: string; opacity?: number }) {
+function Joint({
+  at,
+  radius,
+  color,
+  opacity,
+}: {
+  at: Vec2
+  radius: number
+  color: string
+  opacity?: number
+}) {
   return <circle cx={at[0]} cy={-at[1]} r={radius} fill={color} opacity={opacity} />
+}
+
+/** Stylized kettlebell: handle from the gripping hand up to the ball. */
+function Kettlebell({ at }: { at: Vec2 }) {
+  const ball: Vec2 = [at[0], at[1] + 0.17]
+  return (
+    <g data-part="kettlebell">
+      <line
+        x1={at[0]}
+        y1={-at[1]}
+        x2={ball[0]}
+        y2={-ball[1]}
+        stroke={JOINT}
+        strokeWidth={0.035}
+        strokeLinecap="round"
+      />
+      <circle cx={ball[0]} cy={-ball[1]} r={0.065} fill={JOINT} />
+      <circle cx={ball[0]} cy={-ball[1]} r={0.028} fill="var(--accent-soft)" opacity={0.7} />
+    </g>
+  )
 }
 
 const BODY = 'var(--accent)'
 const JOINT = 'var(--ink)'
 
-function Side({ skeleton, side, opacity }: { skeleton: Skeleton; side: SideSkeleton; opacity?: number }) {
+function Side({
+  skeleton,
+  side,
+  opacity,
+}: {
+  skeleton: Skeleton
+  side: SideSkeleton
+  opacity?: number
+}) {
   return (
     <g opacity={opacity}>
       <Segment from={skeleton.shoulder} to={side.elbow} width={0.075} color={BODY} />
@@ -182,6 +223,7 @@ export function ExerciseFigure({
         </g>
       ) : null}
       <Side skeleton={skeleton} side={skeleton.sides.L} />
+      {animation.load === 'kettlebell' ? <Kettlebell at={skeleton.sides.R.wrist} /> : null}
     </svg>
   )
 }

@@ -34,9 +34,7 @@
     }
   },
   "footer": {
-    "tagline": "Gimlagun · zure errutinak, pantaila guztietan",
-    "targets": "Mugikorra · Tableta · Pantaila",
-    "data": "Datuak eta segurtasun-kopia"
+    "tagline": "Gimlagun · zure errutinak, pantaila guztietan"
   },
   "routines": {
     "title": "Zure errutinak",
@@ -230,42 +228,23 @@
     "dataAction": "Kudeatu datuak"
   },
   "about": {
-    "title": "Oinarri honi buruz",
-    "intro": "Web aplikazio baterako abiapuntu txiki eta iritzizkoa, mugikorrean, tabletan eta pantaila handian ondo sentitu behar duena. Hemen dagoen guztia hedatzeko pentsatuta dago, ez ukitu gabe uzteko.",
-    "highlightsHeading": "Zer dagoen barnean",
-    "highlights": {
-      "shell": {
-        "title": "Egitura moldakorra",
-        "body": "Goiburuak, edukiak eta oinak gehieneko zabalerako edukiontzi bakarra partekatzen dute, pantaila-breakpointean hazten dena."
+    "title": "Gimlagun-i buruz",
+    "intro": "Gimlagun gimnasiorako eta beste kirol batzuetarako errutinen jarraipena egiteko aplikazioa da. Sortu errutinak indar-serie, zirkuitu, tarte, AMRAP, EMOM, eskailera edo denborarako blokeekin, eta jarraitu urratsez urrats entrenamenduan zehar.",
+    "points": {
+      "privacy": {
+        "title": "Zure datuak gailuan bertan geratzen dira",
+        "body": "Errutinak eta historiala nabigatzaile honetan daude. Ez dago konturik ezta zerbitzaririk: esportatu kopia bat gordeta eduki nahi badituzu."
       },
-      "tokens": {
-        "title": "Diseinu-tokenak",
-        "body": "Kolore semantikoak src/index.css fitxategian daude, eta automatikoki aldatzen dira prefers-color-scheme-rekin."
+      "offline": {
+        "title": "Konexiorik gabe funtzionatzen du",
+        "body": "Behin kargatuta, Gimlagunek konexiorik gabe jarraitzen du lanean, eta hasierako pantailan instala daiteke."
       },
-      "routing": {
-        "title": "Bideak prest",
-        "body": "React Router main.tsx fitxategian muntatuta dago: errutinen pantailak eta 404 ordezko bat."
-      },
-      "checks": {
-        "title": "Agenteentzako egiaztapenak",
-        "body": "TypeScript zorrotza, ESLint, Prettier eta Vitest npm scriptetara konektatuta daude."
+      "languages": {
+        "title": "Hiru hizkuntza",
+        "body": "Interfazea eta ariketa-katalogoa ingelesez, gaztelaniaz eta euskaraz daude erabilgarri."
       }
     },
-    "commandsHeading": "Komandoak",
-    "commands": {
-      "dev": "Abiarazi garapen-zerbitzaria",
-      "build": "Egiaztatu motak eta eraiki produkziorako",
-      "test": "Exekutatu proba-suitea behin",
-      "lint": "Aztertu iturburu-fitxategi guztiak"
-    },
-    "structureHeading": "Non dagoen bakoitza",
-    "structure": {
-      "pages": "osagai bat ibilbide bakoitzeko",
-      "components": "UI partekatua, aplikazioaren shell-arekin hasita",
-      "hooks": "portaera berrerabilgarria, breakpoint hook-arekin hasita",
-      "i18n": "itzulpen-katalogoak ingeleserako, gaztelaniarako eta euskararako",
-      "styles": "Tailwind inportazioa eta diseinu-tokenak"
-    }
+    "backup": "Kudeatu datuak eta kopia"
   },
   "notFound": {
     "title": "Ez da pantaila aurkitu",

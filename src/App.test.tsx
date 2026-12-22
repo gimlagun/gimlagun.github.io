@@ -671,6 +671,21 @@ describe('App', () => {
     expect(readSoundEnabled()).toBe(false)
   })
 
+  it('scrolls to the top on navigation', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+
+    try {
+      renderAt('/')
+      scrollTo.mockClear()
+
+      fireEvent.click(screen.getByRole('link', { name: /about/i }))
+
+      expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    } finally {
+      scrollTo.mockRestore()
+    }
+  })
+
   it('adds a starter routine from templates', () => {
     renderAt('/templates')
 

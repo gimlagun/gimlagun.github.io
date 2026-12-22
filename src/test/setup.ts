@@ -11,6 +11,12 @@ afterEach(async () => {
   document.documentElement.classList.remove('dark')
 })
 
+// jsdom does not implement scrolling.
+Object.defineProperty(window, 'scrollTo', {
+  writable: true,
+  value: () => {},
+})
+
 // jsdom does not implement matchMedia, which the responsive hook relies on.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,

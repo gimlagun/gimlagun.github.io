@@ -34,9 +34,7 @@
     }
   },
   "footer": {
-    "tagline": "Gimlagun · your routines, on every screen",
-    "targets": "Phone · Tablet · Display",
-    "data": "Data & backup"
+    "tagline": "Gimlagun · your routines, on every screen"
   },
   "routines": {
     "title": "Your routines",
@@ -230,42 +228,23 @@
     "dataAction": "Manage data"
   },
   "about": {
-    "title": "About this base",
-    "intro": "A small, opinionated starting point for a web app that has to feel right on a phone, a tablet and a large display. Everything here is meant to be extended, not kept untouched.",
-    "highlightsHeading": "What is included",
-    "highlights": {
-      "shell": {
-        "title": "Responsive shell",
-        "body": "Header, content and footer share one max-width container that grows at the display breakpoint."
+    "title": "About Gimlagun",
+    "intro": "Gimlagun is a routine tracker for the gym and other sports. Build routines from strength sets, circuits, intervals, AMRAP, EMOM, ladders or for-time blocks, and follow them step by step during your workout.",
+    "points": {
+      "privacy": {
+        "title": "Your data stays on your device",
+        "body": "Routines and history live in this browser. There is no account and no server - export a backup if you want to keep them safe."
       },
-      "tokens": {
-        "title": "Design tokens",
-        "body": "Semantic colors live in src/index.css and flip automatically with prefers-color-scheme."
+      "offline": {
+        "title": "Works offline",
+        "body": "Once loaded, Gimlagun keeps working without a connection and can be installed to your home screen."
       },
-      "routing": {
-        "title": "Routing ready",
-        "body": "React Router is mounted in main.tsx with the routine screens and a 404 fallback."
-      },
-      "checks": {
-        "title": "Agent-friendly checks",
-        "body": "Strict TypeScript, ESLint, Prettier and Vitest are wired into npm scripts."
+      "languages": {
+        "title": "Three languages",
+        "body": "The interface and the exercise catalog are available in English, Spanish and Basque."
       }
     },
-    "commandsHeading": "Commands",
-    "commands": {
-      "dev": "Start the dev server",
-      "build": "Type-check and build for production",
-      "test": "Run the test suite once",
-      "lint": "Lint every source file"
-    },
-    "structureHeading": "Where things live",
-    "structure": {
-      "pages": "one component per route",
-      "components": "shared UI, starting with the app shell",
-      "hooks": "reusable behavior, starting with the breakpoint hook",
-      "i18n": "translation catalogs for English, Spanish and Basque",
-      "styles": "Tailwind import and design tokens"
-    }
+    "backup": "Manage data & backup"
   },
   "notFound": {
     "title": "Screen not found",

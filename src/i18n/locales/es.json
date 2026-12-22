@@ -34,9 +34,7 @@
     }
   },
   "footer": {
-    "tagline": "Gimlagun · tus rutinas, en cada pantalla",
-    "targets": "Móvil · Tableta · Pantalla",
-    "data": "Datos y copia de seguridad"
+    "tagline": "Gimlagun · tus rutinas, en cada pantalla"
   },
   "routines": {
     "title": "Tus rutinas",
@@ -230,42 +228,23 @@
     "dataAction": "Gestionar datos"
   },
   "about": {
-    "title": "Sobre esta base",
-    "intro": "Un punto de partida pequeño y con criterio para una aplicación web que debe sentirse bien en un móvil, una tableta y una pantalla grande. Todo aquí está pensado para extenderse, no para quedarse intacto.",
-    "highlightsHeading": "Qué incluye",
-    "highlights": {
-      "shell": {
-        "title": "Estructura adaptable",
-        "body": "Cabecera, contenido y pie comparten un contenedor de ancho máximo que crece en el punto de ruptura de pantalla."
+    "title": "Sobre Gimlagun",
+    "intro": "Gimlagun es un registro de rutinas para el gimnasio y otros deportes. Crea rutinas con series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras o bloques por tiempo, y síguelas paso a paso durante el entrenamiento.",
+    "points": {
+      "privacy": {
+        "title": "Tus datos se quedan en tu dispositivo",
+        "body": "Las rutinas y el historial viven en este navegador. No hay cuenta ni servidor: exporta una copia si quieres conservarlos."
       },
-      "tokens": {
-        "title": "Tokens de diseño",
-        "body": "Los colores semánticos viven en src/index.css y cambian automáticamente con prefers-color-scheme."
+      "offline": {
+        "title": "Funciona sin conexión",
+        "body": "Una vez cargada, Gimlagun sigue funcionando sin conexión y se puede instalar en la pantalla de inicio."
       },
-      "routing": {
-        "title": "Rutas listas",
-        "body": "React Router está montado en main.tsx con las pantallas de rutinas y un 404 de respaldo."
-      },
-      "checks": {
-        "title": "Comprobaciones para agentes",
-        "body": "TypeScript estricto, ESLint, Prettier y Vitest están conectados a los scripts de npm."
+      "languages": {
+        "title": "Tres idiomas",
+        "body": "La interfaz y el catálogo de ejercicios están disponibles en inglés, español y euskera."
       }
     },
-    "commandsHeading": "Comandos",
-    "commands": {
-      "dev": "Arranca el servidor de desarrollo",
-      "build": "Verifica los tipos y compila para producción",
-      "test": "Ejecuta la suite de pruebas una vez",
-      "lint": "Analiza todos los archivos fuente"
-    },
-    "structureHeading": "Dónde vive cada cosa",
-    "structure": {
-      "pages": "un componente por ruta",
-      "components": "UI compartida, empezando por el shell de la app",
-      "hooks": "comportamiento reutilizable, empezando por el hook de breakpoints",
-      "i18n": "catálogos de traducción para inglés, español y euskera",
-      "styles": "Importación de Tailwind y tokens de diseño"
-    }
+    "backup": "Gestionar datos y copia"
   },
   "notFound": {
     "title": "Pantalla no encontrada",

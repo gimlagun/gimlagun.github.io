@@ -37,6 +37,8 @@ export type ExerciseAnimationKey = {
 export type ExerciseAnimation = {
   catalogId: string
   frames: number
+  /** Weight drawn in the working hand, if any. */
+  load?: 'kettlebell'
   keys: ExerciseAnimationKey[]
 }
 
@@ -45,7 +47,14 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     catalogId: 'back-squat',
     frames: 48,
     keys: [
-      { t: 0, hip: [0, 0.92], feet: [0, 0.09], lean: [0, 0], hands: [0.05, 1.34], bar: [0.05, 1.34] },
+      {
+        t: 0,
+        hip: [0, 0.92],
+        feet: [0, 0.09],
+        lean: [0, 0],
+        hands: [0.05, 1.34],
+        bar: [0.05, 1.34],
+      },
       { t: 0.45, hip: [0.1, 0.56], lean: [20, 10], hands: [-0.05, 1.02], bar: [-0.05, 1.02] },
       { t: 0.55, hip: [0.1, 0.56], lean: [20, 10], hands: [-0.05, 1.02], bar: [-0.05, 1.02] },
     ],
@@ -171,6 +180,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'turkish-get-up',
     frames: 144,
+    load: 'kettlebell',
     keys: [
       {
         t: 0,
@@ -436,8 +446,12 @@ function solveTwoBone(
   const dz = target[1] - joint[1]
   const distance = Math.min(Math.hypot(dy, dz), first + second - 1e-3)
   const down = Math.atan2(dy, -dz)
-  const alpha = Math.acos(clamp((first * first + distance * distance - second * second) / (2 * first * distance)))
-  const beta = Math.acos(clamp((first * first + second * second - distance * distance) / (2 * first * second)))
+  const alpha = Math.acos(
+    clamp((first * first + distance * distance - second * second) / (2 * first * distance)),
+  )
+  const beta = Math.acos(
+    clamp((first * first + second * second - distance * distance) / (2 * first * second)),
+  )
   return [down + bend * alpha, -bend * (Math.PI - beta)]
 }
 
@@ -501,8 +515,7 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const knee = offset(pose.hip, thighAngle, MANNEQUIN.thigh)
     const ankle = offset(knee, thighAngle + kneeAngle, MANNEQUIN.shin)
 
-    const footWorld =
-      pose.foot === 'follow' ? thighAngle + kneeAngle : toRadians(pose.foot)
+    const footWorld = pose.foot === 'follow' ? thighAngle + kneeAngle : toRadians(pose.foot)
     const footTip: Vec2 = [
       ankle[0] - 0.16 * Math.cos(footWorld),
       ankle[1] - 0.16 * Math.sin(footWorld),

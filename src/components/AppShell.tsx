@@ -5,7 +5,6 @@ import { applyTheme, readThemePreference } from '../lib/theme'
 
 const navItems = [
   { to: '/', labelKey: 'nav.routines', end: true },
-  { to: '/about', labelKey: 'nav.about', end: false },
   { to: '/settings', labelKey: 'nav.settings', end: false },
 ] as const
 
@@ -57,17 +56,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-5 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 display:max-w-7xl">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
           <p>{t('footer.tagline')}</p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p>{t('footer.targets')}</p>
-            <Link
-              to="/data"
-              className="underline-offset-4 transition-colors hover:text-ink hover:underline"
-            >
-              {t('footer.data')}
-            </Link>
-          </div>
+          <Link
+            to="/about"
+            className="underline-offset-4 transition-colors hover:text-ink hover:underline"
+          >
+            {t('nav.about')}
+          </Link>
         </div>
       </footer>
     </div>

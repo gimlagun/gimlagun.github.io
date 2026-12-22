@@ -10,6 +10,13 @@ describe('ExerciseFigure', () => {
     expect(figure.querySelectorAll('line').length).toBeGreaterThan(3)
   })
 
+  it('draws the kettlebell for loaded exercises', () => {
+    const { container } = render(
+      <ExerciseFigure catalogId="turkish-get-up" label="Turkish get-up" time={0.3} />,
+    )
+    expect(container.querySelector('[data-part="kettlebell"]')).not.toBeNull()
+  })
+
   it('renders nothing when the exercise has no animation', () => {
     const { container } = render(
       <ExerciseFigure catalogId="bench-press" label="Bench press" time={0} />,
