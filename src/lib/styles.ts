@@ -1,0 +1,14 @@
+export const primaryButton =
+  'inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90'
+
+export const secondaryButton =
+  'inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-5 text-sm font-semibold transition-colors hover:bg-surface-raised'
+
+export const dangerButton =
+  'inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-danger transition-colors hover:bg-surface'
+
+export const iconButton =
+  'inline-flex size-11 items-center justify-center rounded-xl border border-line text-base font-semibold transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40'
+
+export const inputField =
+  'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted'

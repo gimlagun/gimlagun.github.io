@@ -1,0 +1,237 @@
+import { isMetric } from './metrics'
+import {
+  clearActiveWorkout,
+  clearRoutines,
+  clearSessions,
+  loadRoutines,
+  loadSessions,
+  saveRoutines,
+  saveSessions,
+  type PerformedItem,
+  type Routine,
+  type RoutineBlock,
+  type WorkoutSession,
+} from './routines'
+
+export type Backup = {
+  app: 'gimlagun'
+  version: number
+  exportedAt: string
+  routines: Routine[]
+  sessions: WorkoutSession[]
+}
+
+export function createBackup(): Backup {
+  return {
+    app: 'gimlagun',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    routines: loadRoutines(),
+    sessions: loadSessions(),
+  }
+}
+
+export function backupFilename(date = new Date()): string {
+  return `gimlagun-backup-${date.toISOString().slice(0, 10)}.json`
+}
+
+export function downloadBackup(backup: Backup): void {
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+
+  anchor.href = url
+  anchor.download = backupFilename()
+  anchor.click()
+
+  URL.revokeObjectURL(url)
+}
+
+export function parseBackup(raw: string): Backup | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return null
+  }
+
+  if (!isRecord(parsed)) {
+    return null
+  }
+
+  const candidate = parsed as Record<string, unknown>
+  if (
+    candidate.app !== 'gimlagun' ||
+    !Array.isArray(candidate.routines) ||
+    !candidate.routines.every(isRoutine) ||
+    !Array.isArray(candidate.sessions) ||
+    !candidate.sessions.every(isWorkoutSession)
+  ) {
+    return null
+  }
+
+  return {
+    app: 'gimlagun',
+    version: typeof candidate.version === 'number' ? candidate.version : 1,
+    exportedAt:
+      typeof candidate.exportedAt === 'string' ? candidate.exportedAt : new Date().toISOString(),
+    routines: candidate.routines,
+    sessions: candidate.sessions,
+  }
+}
+
+export function applyBackup(backup: Backup): void {
+  saveRoutines(backup.routines)
+  saveSessions(backup.sessions)
+  clearActiveWorkout()
+}
+
+export function deleteAllData(): void {
+  clearRoutines()
+  clearSessions()
+  clearActiveWorkout()
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isTarget(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    isMetric(value.metric) &&
+    typeof value.value === 'number' &&
+    (value.weightKg === null || typeof value.weightKg === 'number')
+  )
+}
+
+function isExercise(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return typeof value.id === 'string' && typeof value.name === 'string' && isTarget(value.target)
+}
+
+function isRoutineBlock(value: unknown): value is RoutineBlock {
+  if (!isRecord(value) || typeof value.id !== 'string') {
+    return false
+  }
+
+  if (value.kind === 'sets') {
+    return (
+      typeof value.sets === 'number' &&
+      typeof value.restSeconds === 'number' &&
+      isExercise(value.exercise)
+    )
+  }
+
+  if (value.kind === 'circuit') {
+    return (
+      Array.isArray(value.exercises) &&
+      value.exercises.length > 0 &&
+      value.exercises.every(isExercise) &&
+      typeof value.rounds === 'number' &&
+      typeof value.restBetweenExercisesSeconds === 'number' &&
+      typeof value.restBetweenRoundsSeconds === 'number'
+    )
+  }
+
+  if (value.kind === 'emom') {
+    return (
+      Array.isArray(value.exercises) &&
+      value.exercises.length > 0 &&
+      value.exercises.every(isExercise) &&
+      typeof value.rounds === 'number' &&
+      typeof value.everySeconds === 'number'
+    )
+  }
+
+  if (value.kind === 'amrap') {
+    return (
+      Array.isArray(value.exercises) &&
+      value.exercises.length > 0 &&
+      value.exercises.every(isExercise) &&
+      typeof value.durationSeconds === 'number'
+    )
+  }
+
+  if (value.kind === 'ladder') {
+    return (
+      Array.isArray(value.exercises) &&
+      value.exercises.length > 0 &&
+      value.exercises.every(isExercise) &&
+      Array.isArray(value.scheme) &&
+      value.scheme.length > 0 &&
+      value.scheme.every((entry) => typeof entry === 'number')
+    )
+  }
+
+  if (value.kind === 'forTime') {
+    return (
+      Array.isArray(value.exercises) &&
+      value.exercises.length > 0 &&
+      value.exercises.every(isExercise) &&
+      typeof value.rounds === 'number' &&
+      (value.timeCapSeconds === null || typeof value.timeCapSeconds === 'number')
+    )
+  }
+
+  return false
+}
+
+function isRoutine(value: unknown): value is Routine {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.description === 'string' &&
+    (value.sport === undefined || typeof value.sport === 'string') &&
+    Array.isArray(value.blocks) &&
+    value.blocks.every(isRoutineBlock) &&
+    typeof value.createdAt === 'string' &&
+    typeof value.updatedAt === 'string'
+  )
+}
+
+function isPerformedItem(value: unknown): value is PerformedItem {
+  if (!isRecord(value) || !isRecord(value.actual)) {
+    return false
+  }
+
+  return (
+    typeof value.blockId === 'string' &&
+    typeof value.exerciseName === 'string' &&
+    typeof value.roundIndex === 'number' &&
+    typeof value.setIndex === 'number' &&
+    isTarget(value.target) &&
+    (value.actual.value === null || typeof value.actual.value === 'number') &&
+    (value.actual.weightKg === null || typeof value.actual.weightKg === 'number') &&
+    typeof value.completedAt === 'string'
+  )
+}
+
+function isWorkoutSession(value: unknown): value is WorkoutSession {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.routineId === 'string' &&
+    typeof value.routineName === 'string' &&
+    typeof value.startedAt === 'string' &&
+    typeof value.finishedAt === 'string' &&
+    typeof value.durationSeconds === 'number' &&
+    Array.isArray(value.prescription) &&
+    value.prescription.every(isRoutineBlock) &&
+    Array.isArray(value.items) &&
+    value.items.every(isPerformedItem)
+  )
+}

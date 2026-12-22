@@ -1,0 +1,150 @@
+# Gimlagun
+
+A routine tracker for the gym and other sports, built for phones, tablets and large displays.
+Mobile-first, multilingual (English, Spanish, Basque) and frontend only for now: data lives in the
+user's browser, so the app deploys as static files and needs no server.
+
+## Stack
+
+| Layer     | Choice                   | Why                                                      |
+| --------- | ------------------------ | -------------------------------------------------------- |
+| Build     | Vite 6                   | Instant dev server, plain static output                  |
+| UI        | React 19 + TypeScript    | Component model agents know well, strict typing          |
+| Styling   | Tailwind CSS 4           | Utility classes keep styles local and easy to diff       |
+| Languages | i18next + react-i18next  | English, Spanish and Basque, detected and remembered     |
+| Storage   | Browser localStorage     | Frontend-only iterations; swap for IndexedDB when needed |
+| Routing   | React Router 7           | Small, declarative, no server required                   |
+| Tests     | Vitest + Testing Library | Fast, jsdom-based, same config as Vite                   |
+| Quality   | ESLint 9 + Prettier      | Flat config, formatting settled once                     |
+
+No backend is assumed. The app builds to static files, so it can be deployed to any static host,
+CDN or kiosk player. Add a server (or serverless functions) when a feature actually needs one.
+
+## Features
+
+- **Routine management** - create, edit, reorder and delete routines made of exercises with a
+  target metric (reps, time, distance or calories), weight, sets and rest.
+- **Exercise catalog** - pick from a categorized, searchable catalog with descriptions and
+  sensible defaults, or type any exercise name.
+- **Workout mode** - start a routine and tick off sets, adjusting reps and weight set by set, with a
+  rest timer, elapsed time and progress.
+- **Circuits** - group exercises into rounds with rest between exercises or rounds.
+- **Intervals** - running repeats or work/rest intervals with a built-in work timer.
+- **AMRAP & EMOM** - open formats with a block timer and round tracking.
+- **Ladders & for time** - 21-15-9 schemes with per-round targets, and timed "for time" blocks
+  with an optional time cap.
+- **Resume anywhere** - an in-progress workout survives a reload, so a locked phone does not lose
+  your sets.
+- **Activity history** - finished sessions are summarized on the home screen, with a full history
+  page including per-set details.
+- **Backup & restore** - export everything as JSON and import it on another device or after
+  clearing browser data.
+- **Every screen** - responsive shell for phones, tablets and wall displays, installable via the
+  web manifest.
+
+## Getting started
+
+Requires Node 22 or newer. `.nvmrc` pins the current LTS, so `nvm use` picks it up automatically.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the printed URL and create a routine to try the workout flow. Use the browser dev tools
+device toolbar to check phone, tablet and desktop widths.
+
+## Scripts
+
+| Command                | What it does                       |
+| ---------------------- | ---------------------------------- |
+| `npm run dev`          | Start the Vite dev server with HMR |
+| `npm run build`        | Type-check, then build to `dist/`  |
+| `npm run preview`      | Serve the production build locally |
+| `npm run typecheck`    | Run TypeScript with no emit        |
+| `npm run lint`         | Run ESLint over the project        |
+| `npm run format`       | Format everything with Prettier    |
+| `npm run format:check` | Check formatting without writing   |
+| `npm test`             | Run the test suite once            |
+| `npm run test:watch`   | Run tests in watch mode            |
+
+## Deployment
+
+The app is static: `npm run build` outputs `dist/`, deployable to any static host or CDN.
+
+GitHub Pages is wired up in `.github/workflows/deploy.yml`: every push to `main` runs the checks
+and the build, then publishes `dist/` with `actions/deploy-pages`. In the repository settings, set
+**Pages → Build and deployment → Source** to **GitHub Actions**.
+
+- For a root URL (`https://<org>.github.io/`), name the repository `<org>.github.io`. No `base`
+  config is needed.
+- For a project page (`https://<org>.github.io/<repo>/`), set `base: '/<repo>/'` in
+  `vite.config.ts`, otherwise assets 404.
+- Deep links work because the workflow copies `index.html` to `404.html`; GitHub Pages serves that
+  for unknown paths and React Router takes over.
+
+Data lives in `localStorage`, which is scoped to the origin: each deployed URL starts empty, and
+the backup export/import on `/data` moves routines and history between origins or devices.
+
+## Structure
+
+```
+.
+├── docs/                   workout model design notes
+├── public/                 static assets (icon, web manifest)
+├── src/
+│   ├── components/         shared UI (AppShell, LanguageSwitcher, RoutineCard, ...)
+│   ├── data/               exercise catalog and categories
+│   ├── hooks/              reusable behavior (useRoutines, useStoredState, useBreakpoint)
+│   ├── i18n/               i18next setup + en/es/eu catalogs
+│   ├── lib/                storage, routine data model, backup, formatting, shared styles
+│   ├── pages/              one component per route
+│   ├── test/               test setup
+│   ├── App.tsx             route table
+│   ├── index.css           Tailwind import + design tokens
+│   └── main.tsx            entry point
+├── AGENTS.md               working guide for AI agents
+├── vite.config.ts          Vite + Vitest config
+└── tsconfig.json           strict TypeScript config
+```
+
+## Responsive strategy
+
+- Mobile-first Tailwind utilities, with default breakpoints `sm` 640, `md` 768, `lg` 1024,
+  `xl` 1280 and `2xl` 1536, plus a custom `display` breakpoint at 1920px for wall displays.
+- Safe-area insets (`env(safe-area-inset-*)`) and `dvh` units keep the shell usable on notched
+  phones and in fullscreen.
+- Touch targets are at least 44px tall on primary actions.
+- A web app manifest is included so the app can be installed to a home screen. No service worker
+  is registered yet; add one when offline support is needed.
+
+## Design tokens
+
+Semantic colors are defined in `src/index.css` as CSS custom properties and exposed to Tailwind via
+`@theme`: `surface`, `surface-raised`, `ink`, `ink-muted`, `line`, `accent`, `accent-ink` and
+`accent-soft`. They switch automatically with `prefers-color-scheme`. Use the semantic names rather
+than raw palette classes so theming stays in one place.
+
+## Languages
+
+English, Spanish and Basque (Euskara) are supported. i18next detects the browser language, falls
+back to English, and remembers an explicit choice in `localStorage` under `gimlagun:lang`. The
+switcher lives in the header next to the main navigation.
+
+- Catalogs: `src/i18n/locales/{en,es,eu}.json` (English is the reference catalog)
+- Setup: `src/i18n/index.ts`
+- To add a locale: add the catalog, register it in `supportedLanguages` and the `resources` map,
+  and extend `supportedLngs`.
+
+## Local-first data
+
+The first iterations are frontend only: no backend, no auth, no database. Anything the app needs to
+remember is stored in the user's browser through `src/lib/storage.ts`.
+
+- `readJson`, `writeJson` and `removeStored` are namespaced under `gimlagun:` and never throw when
+  storage is unavailable (private mode, embedded webviews) or full.
+- `useStoredState` is a `useState` that survives reloads:
+  `const [draft, setDraft] = useStoredState('draft', initialValue)`.
+- Data stays on the device: clearing site data deletes it and it does not sync across devices.
+- When data outgrows localStorage (roughly 5 MB) or needs structured queries, swap the
+  implementation behind `src/lib/storage.ts` for IndexedDB. Callers keep the same module.

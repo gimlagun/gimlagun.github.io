@@ -1,0 +1,105 @@
+# AGENTS.md
+
+Working guide for AI agents in this repository.
+
+## Project
+
+Gimlagun is a routine tracker for the gym and other sports, built as a responsive single-page web
+app for phones, tablets and displays. It is a static React app: no backend, no SSR. Keep it that way
+unless a feature clearly needs a server.
+
+For now the product is frontend only: no backend calls, auth or database. App data is persisted in
+the user's browser through `src/lib/storage.ts`.
+
+## Data and routes
+
+- `src/lib/routines.ts` defines the block-based `Routine`, `Exercise`/`Target`, `SetEntry` and
+  `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
+  localStorage directly. The long-term model is sketched in `docs/workout-model.md`.
+- Routes: `/` (routine list + recent activity), `/routines/new`,
+  `/routines/:routineId/edit`, `/workout/:routineId`, `/history`, `/about`, `/data` (backup & data
+  management), `*` (404).
+- Data lives on the device: routines and finished sessions. Clearing site data deletes it.
+- The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,
+  default metric and value. Category labels are translated under `catalog.categories`; catalog
+  names and descriptions are canonical English for now. Exercises stay free text - selecting from
+  the catalog only fills the name, metric and starting value.
+
+## Commands
+
+Use npm (a `package-lock.json` is the source of truth for installs).
+
+Node 22+ is required; `.nvmrc` pins the current LTS (`nvm use`).
+
+```sh
+npm run dev          # dev server (http://localhost:5173)
+npm run build        # tsc --noEmit && vite build
+npm test             # vitest run
+npm run lint         # eslint .
+npm run typecheck    # tsc --noEmit
+npm run format       # prettier --write .
+```
+
+Definition of done for any change: `npm run lint && npm run typecheck && npm test && npm run build`
+all pass.
+
+## Stack
+
+- Vite 6, React 19, TypeScript 5.8 (strict, `verbatimModuleSyntax`)
+- Tailwind CSS 4 through `@tailwindcss/vite` (no `tailwind.config.js`; theme lives in CSS)
+- i18next + react-i18next, with English, Spanish and Basque catalogs
+- React Router 7 (`BrowserRouter` in `src/main.tsx`)
+- Vitest + Testing Library (jsdom), setup in `src/test/setup.ts`
+
+## Conventions
+
+- Function components only, named exports for components and hooks (except `App`, which is the
+  default export used by the entry point).
+- TypeScript: no `any`, no non-null assertions unless unavoidable. Use `import type` for types.
+- Prettier: no semicolons, single quotes in TS, double quotes in JSX attributes, 100 columns.
+- Styling: Tailwind utilities directly in `className`. Use semantic color tokens
+  (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, ...), not raw palette classes.
+- Responsive: mobile-first. Default styles target phones; add `sm:`, `md:`, `lg:` and `display:`
+  overrides as the viewport grows. The custom `display` breakpoint is 1920px.
+- Accessibility: every interactive element must be keyboard reachable with a visible focus state;
+  use landmarks, real buttons and links, and label icon-only controls.
+- i18n: never hardcode user-facing copy. Use `useTranslation()` and add the key to all catalogs in
+  `src/i18n/locales/{en,es,eu}.json`. English is the reference catalog and the fallback.
+- Persistence: keep browser storage behind `src/lib/storage.ts` (JSON values, `gimlagun:`
+  namespace). Use `useStoredState` for component state that should survive reloads. Never store
+  secrets or credentials.
+- Tests: colocate as `*.test.tsx` next to the code or under `src/`. Render routed components inside
+  `MemoryRouter`. `matchMedia` is mocked in the test setup.
+
+## Layout
+
+```
+src/
+├── App.tsx         route table
+├── main.tsx        entry point
+├── index.css       Tailwind import, @theme tokens, base styles
+├── components/     shared UI
+├── hooks/          reusable behavior
+├── i18n/           i18next setup + en/es/eu catalogs
+├── lib/            storage, routine data model, formatting, shared styles
+├── pages/          one component per route
+└── test/           test setup
+```
+
+## Adding a page
+
+1. Create `src/pages/FooPage.tsx` (named export).
+2. Register it in `src/App.tsx` with a `<Route path="/foo" ... />`.
+3. Add it to `navItems` in `src/components/AppShell.tsx` only if it belongs in the main nav.
+4. Add a smoke test if the page has behavior worth protecting.
+
+## Guardrails
+
+- Keep the codebase clean: the app is pre-release, so do not add backward-compatibility shims or
+  data migrations. Change stored data shapes and APIs directly.
+- Do not add a backend, auth or a database unless explicitly requested: the app is static and
+  local-first.
+- Do not edit `package-lock.json` by hand; change `package.json` and run `npm install`.
+- Do not commit `dist/`, `coverage/` or `node_modules/`.
+- Keep dependencies lean. Prefer platform APIs and existing packages over a new UI kit.
+- Keep the shell working at 320px wide and at 1920px wide after every layout change.

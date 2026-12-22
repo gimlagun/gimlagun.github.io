@@ -1,0 +1,24 @@
+import { useTranslation } from 'react-i18next'
+import { sessionTotalSets, type WorkoutSession } from '../lib/routines'
+
+/**
+ * Set summary for a session. Open formats (AMRAP) have no fixed set count, so
+ * they show completed work only.
+ */
+export function SessionSets({ session }: { session: WorkoutSession }) {
+  const { t } = useTranslation()
+  const hasOpenBlock = session.prescription.some((block) => block.kind === 'amrap')
+
+  if (hasOpenBlock) {
+    return <>{t('routines.sessionSetsDone', { done: session.items.length })}</>
+  }
+
+  return (
+    <>
+      {t('routines.sessionSets', {
+        done: session.items.length,
+        total: sessionTotalSets(session),
+      })}
+    </>
+  )
+}

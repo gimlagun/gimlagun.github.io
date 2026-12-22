@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "label": "Main",
+    "routines": "Routines",
+    "about": "About"
+  },
+  "common": {
+    "language": "Language",
+    "cancel": "Cancel"
+  },
+  "metrics": {
+    "reps": "Reps",
+    "time": "Time (s)",
+    "distance": "Distance (m)",
+    "calories": "Calories"
+  },
+  "catalog": {
+    "title": "Exercise catalog",
+    "search": "Search exercises",
+    "all": "All",
+    "empty": "No exercises match.",
+    "close": "Close",
+    "categories": {
+      "chest": "Chest",
+      "back": "Back",
+      "legs": "Legs",
+      "shoulders": "Shoulders",
+      "arms": "Arms",
+      "core": "Core",
+      "cardio": "Cardio",
+      "mobility": "Mobility",
+      "fullBody": "Full body"
+    }
+  },
+  "footer": {
+    "tagline": "Gimlagun · your routines, on every screen",
+    "targets": "Phone · Tablet · Display",
+    "data": "Data & backup"
+  },
+  "routines": {
+    "title": "Your routines",
+    "subtitle": "Build a routine, then follow it during your workout.",
+    "new": "New routine",
+    "emptyTitle": "No routines yet",
+    "emptyBody": "Create your first routine and it will be ready for your next session.",
+    "exercises": "Exercises",
+    "sets": "Sets",
+    "start": "Start",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this routine?",
+    "recentTitle": "Recent activity",
+    "viewAll": "View all",
+    "noSessions": "Finished workouts will show up here.",
+    "sessionSets": "{{done}} / {{total}} sets",
+    "sessionSetsDone": "Sets: {{done}}"
+  },
+  "editor": {
+    "newTitle": "New routine",
+    "editTitle": "Edit routine",
+    "routineName": "Routine name",
+    "routineNamePlaceholder": "Push day",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "What is this routine for?",
+    "exercisesHeading": "Exercises",
+    "addExercise": "Add exercise",
+    "addCircuit": "Add circuit",
+    "addInterval": "Add interval",
+    "addAmrap": "Add AMRAP",
+    "addEmom": "Add EMOM",
+    "addLadder": "Add ladder",
+    "addForTime": "Add for time",
+    "circuitLegend": "Circuit {{number}}",
+    "intervalLegend": "Interval {{number}}",
+    "amrapLegend": "AMRAP {{number}}",
+    "emomLegend": "EMOM {{number}}",
+    "ladderLegend": "Ladder {{number}}",
+    "forTimeLegend": "For time {{number}}",
+    "duration": "Duration (s)",
+    "everySeconds": "Every (s)",
+    "scheme": "Scheme",
+    "timeCap": "Time cap (s)",
+    "intervalName": "Interval name",
+    "intervalNamePlaceholder": "400 m repeats",
+    "exerciseLegend": "Exercise {{number}}",
+    "exerciseName": "Exercise name",
+    "exerciseNamePlaceholder": "Bench press",
+    "chooseFromCatalog": "Choose from catalog",
+    "metric": "Type",
+    "sets": "Sets",
+    "rounds": "Rounds",
+    "restBetweenExercises": "Rest between exercises (s)",
+    "restBetweenRounds": "Rest between rounds (s)",
+    "weight": "Weight (kg)",
+    "rest": "Rest (s)",
+    "removeExercise": "Remove",
+    "removeBlock": "Remove block",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "save": "Save routine",
+    "errorName": "Give the routine a name.",
+    "errorExercises": "Add at least one exercise.",
+    "errorExerciseName": "Every exercise needs a name.",
+    "errorIntervalName": "Give the interval a name.",
+    "errorScheme": "Add at least one round number to the ladder.",
+    "notFound": "Routine not found",
+    "backToRoutines": "Back to routines"
+  },
+  "workout": {
+    "elapsed": "Elapsed",
+    "progress": "{{done}} / {{total}} sets",
+    "set": "Set",
+    "round": "Round",
+    "circuit": "Circuit",
+    "weightLabel": "Weight (kg)",
+    "rest": "Rest",
+    "remaining": "Remaining",
+    "startTimer": "Start",
+    "pauseTimer": "Pause",
+    "resetTimer": "Reset",
+    "amrap": "AMRAP",
+    "emom": "EMOM",
+    "ladder": "Ladder",
+    "forTime": "For time",
+    "timeCap": "Time cap",
+    "roundsDone": "Rounds",
+    "completeRound": "Complete round",
+    "undoRound": "Undo",
+    "skipRest": "Skip rest",
+    "finish": "Finish workout",
+    "discard": "Discard",
+    "discardConfirm": "Discard this workout?",
+    "completeTitle": "Workout complete",
+    "completeBody": "Nice work. Your session has been saved to this device.",
+    "setsDone": "Sets",
+    "resumed": "Resumed",
+    "backToRoutines": "Back to routines",
+    "emptyTitle": "This routine has no exercises",
+    "emptyBody": "Edit the routine and add at least one exercise before starting.",
+    "editRoutine": "Edit routine",
+    "notFound": "Routine not found",
+    "notFoundBody": "It may have been deleted. Go back and pick another one."
+  },
+  "data": {
+    "title": "Data & backup",
+    "intro": "Everything is stored in this browser on this device. Export a backup before clearing site data or moving to another device.",
+    "exportTitle": "Export backup",
+    "exportBody": "Download a JSON file with your routines and workout history.",
+    "exportAction": "Download backup",
+    "counts": "Routines: {{routines}} · Sessions: {{sessions}}",
+    "importTitle": "Import backup",
+    "importBody": "Restore a JSON backup. Importing replaces the data currently on this device.",
+    "importAction": "Choose file",
+    "importSuccess": "Backup imported.",
+    "importError": "That file is not a valid Gimlagun backup.",
+    "importConfirm": "Replace the current data with this backup?",
+    "dangerTitle": "Delete all data",
+    "dangerBody": "Remove your routines, workout history and any in-progress workout from this device. This cannot be undone.",
+    "dangerAction": "Delete everything",
+    "dangerConfirm": "Delete all routines and workout history? This cannot be undone.",
+    "deleted": "All data deleted."
+  },
+  "history": {
+    "title": "Workout history",
+    "subtitle": "Every finished session on this device.",
+    "emptyTitle": "No workouts yet",
+    "emptyBody": "Finish your first workout and it will show up here.",
+    "details": "View exercises",
+    "backToRoutines": "Back to routines"
+  },
+  "about": {
+    "title": "About this base",
+    "intro": "A small, opinionated starting point for a web app that has to feel right on a phone, a tablet and a large display. Everything here is meant to be extended, not kept untouched.",
+    "highlightsHeading": "What is included",
+    "highlights": {
+      "shell": {
+        "title": "Responsive shell",
+        "body": "Header, content and footer share one max-width container that grows at the display breakpoint."
+      },
+      "tokens": {
+        "title": "Design tokens",
+        "body": "Semantic colors live in src/index.css and flip automatically with prefers-color-scheme."
+      },
+      "routing": {
+        "title": "Routing ready",
+        "body": "React Router is mounted in main.tsx with the routine screens and a 404 fallback."
+      },
+      "checks": {
+        "title": "Agent-friendly checks",
+        "body": "Strict TypeScript, ESLint, Prettier and Vitest are wired into npm scripts."
+      }
+    },
+    "commandsHeading": "Commands",
+    "commands": {
+      "dev": "Start the dev server",
+      "build": "Type-check and build for production",
+      "test": "Run the test suite once",
+      "lint": "Lint every source file"
+    },
+    "structureHeading": "Where things live",
+    "structure": {
+      "pages": "one component per route",
+      "components": "shared UI, starting with the app shell",
+      "hooks": "reusable behavior, starting with the breakpoint hook",
+      "i18n": "translation catalogs for English, Spanish and Basque",
+      "styles": "Tailwind import and design tokens"
+    }
+  },
+  "notFound": {
+    "title": "Screen not found",
+    "body": "The route you opened is not part of the app yet. Head back home and keep building.",
+    "backHome": "Back home"
+  }
+}

@@ -1,0 +1,29 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { readJson, removeStored, writeJson } from './storage'
+
+afterEach(() => {
+  window.localStorage.clear()
+})
+
+describe('storage', () => {
+  it('round-trips a value under the gimlagun namespace', () => {
+    writeJson('settings', { theme: 'dark' })
+
+    expect(window.localStorage.getItem('gimlagun:settings')).toBe('{"theme":"dark"}')
+    expect(readJson('settings', {})).toEqual({ theme: 'dark' })
+  })
+
+  it('returns the fallback for missing or invalid data', () => {
+    expect(readJson('missing', 42)).toBe(42)
+
+    window.localStorage.setItem('gimlagun:broken', '{not json')
+    expect(readJson('broken', 42)).toBe(42)
+  })
+
+  it('removes a stored value', () => {
+    writeJson('temp', true)
+    removeStored('temp')
+
+    expect(readJson('temp', false)).toBe(false)
+  })
+})

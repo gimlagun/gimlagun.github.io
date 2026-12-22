@@ -1,0 +1,101 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { useRoutines } from '../hooks/useRoutines'
+import { formatDuration } from '../lib/format'
+import { loadSessions } from '../lib/routines'
+import { primaryButton } from '../lib/styles'
+import { RoutineCard } from '../components/RoutineCard'
+import { SessionSets } from '../components/SessionSets'
+
+export function RoutinesPage() {
+  const { t, i18n } = useTranslation()
+  const { routines, deleteRoutine } = useRoutines()
+  const [sessions] = useState(() => loadSessions().slice(0, 5))
+
+  const dateFormat = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
+
+  function handleDelete(routineId: string, routineName: string) {
+    if (window.confirm(t('routines.deleteConfirm', { name: routineName }))) {
+      deleteRoutine(routineId)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-10 pb-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-xl">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {t('routines.title')}
+          </h1>
+          <p className="mt-2 text-ink-muted">{t('routines.subtitle')}</p>
+        </div>
+        <Link to="/routines/new" className={primaryButton}>
+          {t('routines.new')}
+        </Link>
+      </header>
+
+      {routines.length === 0 ? (
+        <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
+          <h2 className="text-lg font-semibold">{t('routines.emptyTitle')}</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('routines.emptyBody')}</p>
+        </section>
+      ) : (
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {routines.map((routine) => (
+            <li key={routine.id}>
+              <RoutineCard
+                routine={routine}
+                onDelete={() => handleDelete(routine.id, routine.name)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <section aria-labelledby="recent-heading">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="recent-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
+            {t('routines.recentTitle')}
+          </h2>
+          <Link
+            to="/history"
+            className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+          >
+            {t('routines.viewAll')}
+          </Link>
+        </div>
+        {sessions.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-muted">{t('routines.noSessions')}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
+            {sessions.map((session) => (
+              <li
+                key={session.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
+              >
+                <div>
+                  <p className="font-medium">{session.routineName}</p>
+                  <p className="text-xs text-ink-muted">
+                    {dateFormat.format(new Date(session.finishedAt))}
+                  </p>
+                </div>
+                <div className="text-right text-sm text-ink-muted">
+                  <p className="font-mono tabular-nums">
+                    {formatDuration(session.durationSeconds)}
+                  </p>
+                  <p>
+                    <SessionSets session={session} />
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}

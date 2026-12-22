@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "label": "Principal",
+    "routines": "Rutinas",
+    "about": "Acerca de"
+  },
+  "common": {
+    "language": "Idioma",
+    "cancel": "Cancelar"
+  },
+  "metrics": {
+    "reps": "Repeticiones",
+    "time": "Tiempo (s)",
+    "distance": "Distancia (m)",
+    "calories": "Calorías"
+  },
+  "catalog": {
+    "title": "Catálogo de ejercicios",
+    "search": "Buscar ejercicios",
+    "all": "Todos",
+    "empty": "Ningún ejercicio coincide.",
+    "close": "Cerrar",
+    "categories": {
+      "chest": "Pecho",
+      "back": "Espalda",
+      "legs": "Piernas",
+      "shoulders": "Hombros",
+      "arms": "Brazos",
+      "core": "Core",
+      "cardio": "Cardio",
+      "mobility": "Movilidad",
+      "fullBody": "Cuerpo completo"
+    }
+  },
+  "footer": {
+    "tagline": "Gimlagun · tus rutinas, en cada pantalla",
+    "targets": "Móvil · Tableta · Pantalla",
+    "data": "Datos y copia de seguridad"
+  },
+  "routines": {
+    "title": "Tus rutinas",
+    "subtitle": "Crea una rutina y síguela durante el entrenamiento.",
+    "new": "Nueva rutina",
+    "emptyTitle": "Aún no hay rutinas",
+    "emptyBody": "Crea tu primera rutina y estará lista para tu próxima sesión.",
+    "exercises": "Ejercicios",
+    "sets": "Series",
+    "start": "Empezar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar esta rutina?",
+    "recentTitle": "Actividad reciente",
+    "viewAll": "Ver todo",
+    "noSessions": "Los entrenamientos terminados aparecerán aquí.",
+    "sessionSets": "{{done}} / {{total}} series",
+    "sessionSetsDone": "Series: {{done}}"
+  },
+  "editor": {
+    "newTitle": "Nueva rutina",
+    "editTitle": "Editar rutina",
+    "routineName": "Nombre de la rutina",
+    "routineNamePlaceholder": "Día de empuje",
+    "description": "Descripción (opcional)",
+    "descriptionPlaceholder": "¿Para qué sirve esta rutina?",
+    "exercisesHeading": "Ejercicios",
+    "addExercise": "Añadir ejercicio",
+    "addCircuit": "Añadir circuito",
+    "addInterval": "Añadir intervalo",
+    "addAmrap": "Añadir AMRAP",
+    "addEmom": "Añadir EMOM",
+    "addLadder": "Añadir escalera",
+    "addForTime": "Añadir por tiempo",
+    "circuitLegend": "Circuito {{number}}",
+    "intervalLegend": "Intervalo {{number}}",
+    "amrapLegend": "AMRAP {{number}}",
+    "emomLegend": "EMOM {{number}}",
+    "ladderLegend": "Escalera {{number}}",
+    "forTimeLegend": "Por tiempo {{number}}",
+    "duration": "Duración (s)",
+    "everySeconds": "Cada (s)",
+    "scheme": "Esquema",
+    "timeCap": "Límite de tiempo (s)",
+    "intervalName": "Nombre del intervalo",
+    "intervalNamePlaceholder": "8 × 400 m",
+    "exerciseLegend": "Ejercicio {{number}}",
+    "exerciseName": "Nombre del ejercicio",
+    "exerciseNamePlaceholder": "Press de banca",
+    "chooseFromCatalog": "Elegir del catálogo",
+    "metric": "Tipo",
+    "sets": "Series",
+    "rounds": "Rondas",
+    "restBetweenExercises": "Descanso entre ejercicios (s)",
+    "restBetweenRounds": "Descanso entre rondas (s)",
+    "weight": "Peso (kg)",
+    "rest": "Descanso (s)",
+    "removeExercise": "Quitar",
+    "removeBlock": "Quitar bloque",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "save": "Guardar rutina",
+    "errorName": "Ponle un nombre a la rutina.",
+    "errorExercises": "Añade al menos un ejercicio.",
+    "errorExerciseName": "Cada ejercicio necesita un nombre.",
+    "errorIntervalName": "Ponle un nombre al intervalo.",
+    "errorScheme": "Añade al menos un número de ronda a la escalera.",
+    "notFound": "Rutina no encontrada",
+    "backToRoutines": "Volver a las rutinas"
+  },
+  "workout": {
+    "elapsed": "Tiempo",
+    "progress": "{{done}} / {{total}} series",
+    "set": "Serie",
+    "round": "Ronda",
+    "circuit": "Circuito",
+    "weightLabel": "Peso (kg)",
+    "rest": "Descanso",
+    "remaining": "Restante",
+    "startTimer": "Iniciar",
+    "pauseTimer": "Pausar",
+    "resetTimer": "Reiniciar",
+    "amrap": "AMRAP",
+    "emom": "EMOM",
+    "ladder": "Escalera",
+    "forTime": "Por tiempo",
+    "timeCap": "Límite de tiempo",
+    "roundsDone": "Rondas",
+    "completeRound": "Completar ronda",
+    "undoRound": "Deshacer",
+    "skipRest": "Saltar descanso",
+    "finish": "Terminar entrenamiento",
+    "discard": "Descartar",
+    "discardConfirm": "¿Descartar este entrenamiento?",
+    "completeTitle": "Entrenamiento completado",
+    "completeBody": "Buen trabajo. La sesión se ha guardado en este dispositivo.",
+    "setsDone": "Series",
+    "resumed": "Reanudado",
+    "backToRoutines": "Volver a las rutinas",
+    "emptyTitle": "Esta rutina no tiene ejercicios",
+    "emptyBody": "Edita la rutina y añade al menos un ejercicio antes de empezar.",
+    "editRoutine": "Editar rutina",
+    "notFound": "Rutina no encontrada",
+    "notFoundBody": "Puede que se haya eliminado. Vuelve atrás y elige otra."
+  },
+  "data": {
+    "title": "Datos y copia de seguridad",
+    "intro": "Todo se guarda en este navegador, en este dispositivo. Exporta una copia antes de borrar los datos del sitio o de cambiar de dispositivo.",
+    "exportTitle": "Exportar copia",
+    "exportBody": "Descarga un archivo JSON con tus rutinas y tu historial de entrenamientos.",
+    "exportAction": "Descargar copia",
+    "counts": "Rutinas: {{routines}} · Sesiones: {{sessions}}",
+    "importTitle": "Importar copia",
+    "importBody": "Restaura un archivo JSON. Al importar se reemplazan los datos que hay ahora en este dispositivo.",
+    "importAction": "Elegir archivo",
+    "importSuccess": "Copia importada.",
+    "importError": "Ese archivo no es una copia válida de Gimlagun.",
+    "importConfirm": "¿Reemplazar los datos actuales con esta copia?",
+    "dangerTitle": "Borrar todos los datos",
+    "dangerBody": "Elimina de este dispositivo tus rutinas, tu historial y cualquier entrenamiento en curso. No se puede deshacer.",
+    "dangerAction": "Borrar todo",
+    "dangerConfirm": "¿Borrar todas las rutinas y el historial? No se puede deshacer.",
+    "deleted": "Todos los datos borrados."
+  },
+  "history": {
+    "title": "Historial de entrenamientos",
+    "subtitle": "Todas las sesiones terminadas en este dispositivo.",
+    "emptyTitle": "Aún no hay entrenamientos",
+    "emptyBody": "Termina tu primer entrenamiento y aparecerá aquí.",
+    "details": "Ver ejercicios",
+    "backToRoutines": "Volver a las rutinas"
+  },
+  "about": {
+    "title": "Sobre esta base",
+    "intro": "Un punto de partida pequeño y con criterio para una aplicación web que debe sentirse bien en un móvil, una tableta y una pantalla grande. Todo aquí está pensado para extenderse, no para quedarse intacto.",
+    "highlightsHeading": "Qué incluye",
+    "highlights": {
+      "shell": {
+        "title": "Estructura adaptable",
+        "body": "Cabecera, contenido y pie comparten un contenedor de ancho máximo que crece en el punto de ruptura de pantalla."
+      },
+      "tokens": {
+        "title": "Tokens de diseño",
+        "body": "Los colores semánticos viven en src/index.css y cambian automáticamente con prefers-color-scheme."
+      },
+      "routing": {
+        "title": "Rutas listas",
+        "body": "React Router está montado en main.tsx con las pantallas de rutinas y un 404 de respaldo."
+      },
+      "checks": {
+        "title": "Comprobaciones para agentes",
+        "body": "TypeScript estricto, ESLint, Prettier y Vitest están conectados a los scripts de npm."
+      }
+    },
+    "commandsHeading": "Comandos",
+    "commands": {
+      "dev": "Arranca el servidor de desarrollo",
+      "build": "Verifica los tipos y compila para producción",
+      "test": "Ejecuta la suite de pruebas una vez",
+      "lint": "Analiza todos los archivos fuente"
+    },
+    "structureHeading": "Dónde vive cada cosa",
+    "structure": {
+      "pages": "un componente por ruta",
+      "components": "UI compartida, empezando por el shell de la app",
+      "hooks": "comportamiento reutilizable, empezando por el hook de breakpoints",
+      "i18n": "catálogos de traducción para inglés, español y euskera",
+      "styles": "Importación de Tailwind y tokens de diseño"
+    }
+  },
+  "notFound": {
+    "title": "Pantalla no encontrada",
+    "body": "La ruta que abriste aún no forma parte de la app. Vuelve al inicio y sigue construyendo.",
+    "backHome": "Volver al inicio"
+  }
+}

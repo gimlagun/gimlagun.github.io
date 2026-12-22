@@ -1,0 +1,163 @@
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  exerciseCatalog,
+  exerciseCategoryIds,
+  type CatalogExercise,
+  type ExerciseCategoryId,
+} from '../data/exercises'
+import { inputField } from '../lib/styles'
+
+function CategoryChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+        active
+          ? 'border-accent bg-accent-soft text-accent'
+          : 'border-line text-ink-muted hover:bg-surface-raised'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function ExerciseCatalogPicker({
+  open,
+  onClose,
+  onSelect,
+}: {
+  open: boolean
+  onClose: () => void
+  onSelect: (exercise: CatalogExercise) => void
+}) {
+  const { t } = useTranslation()
+  const titleId = useId()
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<ExerciseCategoryId | 'all'>('all')
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    setQuery('')
+    setCategory('all')
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, onClose])
+
+  const results = useMemo(() => {
+    const normalized = query.trim().toLowerCase()
+
+    return exerciseCatalog.filter((exercise) => {
+      const matchesCategory = category === 'all' || exercise.category === category
+      const matchesQuery =
+        normalized.length === 0 ||
+        exercise.name.toLowerCase().includes(normalized) ||
+        exercise.description.toLowerCase().includes(normalized)
+
+      return matchesCategory && matchesQuery
+    })
+  }, [query, category])
+
+  if (!open) {
+    return null
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center sm:p-6"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(event) => event.stopPropagation()}
+        className="flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface sm:rounded-2xl"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+          <h2 id={titleId} className="text-lg font-semibold">
+            {t('catalog.title')}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+          >
+            {t('catalog.close')}
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5">
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('catalog.search')}
+            aria-label={t('catalog.search')}
+            autoFocus
+            className={inputField}
+          />
+          <div className="flex flex-wrap gap-1.5">
+            <CategoryChip active={category === 'all'} onClick={() => setCategory('all')}>
+              {t('catalog.all')}
+            </CategoryChip>
+            {exerciseCategoryIds.map((id) => (
+              <CategoryChip key={id} active={category === id} onClick={() => setCategory(id)}>
+                {t(`catalog.categories.${id}`)}
+              </CategoryChip>
+            ))}
+          </div>
+        </div>
+
+        <ul className="flex-1 divide-y divide-line overflow-y-auto">
+          {results.length === 0 ? (
+            <li className="px-4 py-8 text-center text-sm text-ink-muted">{t('catalog.empty')}</li>
+          ) : (
+            results.map((exercise) => (
+              <li key={exercise.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(exercise)
+                    onClose()
+                  }}
+                  className="flex w-full flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-surface-raised sm:px-5"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold">{exercise.name}</span>
+                    <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                      {t(`catalog.categories.${exercise.category}`)}
+                    </span>
+                  </span>
+                  <span className="text-xs text-ink-muted">{exercise.description}</span>
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+    </div>
+  )
+}
