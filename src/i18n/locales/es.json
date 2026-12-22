@@ -123,6 +123,8 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar esta rutina?",
+    "exportGarmin": "Exportar a Garmin",
+    "exportGarminHint": "Descarga un archivo .fit que puedes importar en Garmin Connect y enviar a tu reloj.",
     "recentTitle": "Actividad reciente",
     "viewAll": "Ver todo",
     "noSessions": "Los entrenamientos terminados aparecerán aquí.",
@@ -267,6 +269,14 @@
     "notFound": "Rutina no encontrada",
     "blocks": "Bloques",
     "formats": "Formatos",
+    "search": "Buscar rutinas",
+    "empty": "Ninguna rutina coincide con la búsqueda.",
+    "allLevels": "Todos los niveles",
+    "levels": {
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
+    },
     "categories": {
       "strength": "Fuerza",
       "conditioning": "Acondicionamiento",
@@ -340,10 +350,6 @@
       "offline": {
         "title": "Funciona sin conexión",
         "body": "Una vez cargada, Gimlagun sigue funcionando sin conexión y se puede instalar en la pantalla de inicio."
-      },
-      "languages": {
-        "title": "Tres idiomas",
-        "body": "La interfaz y el catálogo de ejercicios están disponibles en inglés, español y euskera."
       }
     },
     "backup": "Gestionar datos y copia"

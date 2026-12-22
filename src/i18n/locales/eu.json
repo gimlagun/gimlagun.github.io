@@ -123,6 +123,8 @@
     "edit": "Editatu",
     "delete": "Ezabatu",
     "deleteConfirm": "Errutina hau ezabatu?",
+    "exportGarmin": "Esportatu Garmin-era",
+    "exportGarminHint": "Deskargatu Garmin Connect-en inportatu eta erlojura bidal dezakezun .fit fitxategia.",
     "recentTitle": "Azken jarduera",
     "viewAll": "Ikusi dena",
     "noSessions": "Amaitutako entrenamenduak hemen agertuko dira.",
@@ -267,6 +269,14 @@
     "notFound": "Ez da errutina aurkitu",
     "blocks": "Blokeak",
     "formats": "Formatuak",
+    "search": "Bilatu errutinak",
+    "empty": "Ez dago bilaketarekin bat datorren errutinarik.",
+    "allLevels": "Maila guztiak",
+    "levels": {
+      "beginner": "Hasiberria",
+      "intermediate": "Ertaina",
+      "advanced": "Aurreratua"
+    },
     "categories": {
       "strength": "Indarra",
       "conditioning": "Prestakuntza",
@@ -340,10 +350,6 @@
       "offline": {
         "title": "Konexiorik gabe funtzionatzen du",
         "body": "Behin kargatuta, Gimlagunek konexiorik gabe jarraitzen du lanean, eta hasierako pantailan instala daiteke."
-      },
-      "languages": {
-        "title": "Hiru hizkuntza",
-        "body": "Interfazea eta ariketa-katalogoa ingelesez, gaztelaniaz eta euskaraz daude erabilgarri."
       }
     },
     "backup": "Kudeatu datuak eta kopia"

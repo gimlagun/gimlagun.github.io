@@ -3,7 +3,9 @@ import {
   createRoutineFromDefault,
   defaultRoutineCategoryIds,
   defaultRoutines,
+  routineLevelIds,
 } from './defaultRoutines'
+import { equipmentIds, sportIds } from './exercises'
 
 describe('default routines library', () => {
   it('cover every block format', () => {
@@ -19,6 +21,24 @@ describe('default routines library', () => {
   it('uses known categories', () => {
     for (const routine of defaultRoutines) {
       expect(defaultRoutineCategoryIds).toContain(routine.category)
+    }
+  })
+
+  it('tags every routine with known levels, sports and equipment', () => {
+    for (const routine of defaultRoutines) {
+      expect(routine.levels.length).toBeGreaterThan(0)
+      expect(routine.sports.length).toBeGreaterThan(0)
+      expect(routine.equipment.length).toBeGreaterThan(0)
+
+      for (const level of routine.levels) {
+        expect(routineLevelIds).toContain(level)
+      }
+      for (const sport of routine.sports) {
+        expect(sportIds).toContain(sport)
+      }
+      for (const equipment of routine.equipment) {
+        expect(equipmentIds).toContain(equipment)
+      }
     }
   })
 

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
@@ -49,6 +50,7 @@ export function LibraryRoutinePage() {
             {localizedText(routine.name, language)}
           </h1>
           <p className="mt-2 text-ink-muted">{localizedText(routine.description, language)}</p>
+          <LibraryRoutineTags routine={routine} className="mt-3" />
           <p className="mt-2 text-xs font-medium text-ink-muted">
             {t('routines.exercises')}: {routineExerciseCount(materialized)} · {t('routines.sets')}:{' '}
             {routineTotalSets(materialized)}

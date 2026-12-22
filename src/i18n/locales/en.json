@@ -123,6 +123,8 @@
     "edit": "Edit",
     "delete": "Delete",
     "deleteConfirm": "Delete this routine?",
+    "exportGarmin": "Export to Garmin",
+    "exportGarminHint": "Downloads a .fit workout file you can import in Garmin Connect and send to your watch.",
     "recentTitle": "Recent activity",
     "viewAll": "View all",
     "noSessions": "Finished workouts will show up here.",
@@ -267,6 +269,14 @@
     "notFound": "Routine not found",
     "blocks": "Blocks",
     "formats": "Formats",
+    "search": "Search routines",
+    "empty": "No routines match your search.",
+    "allLevels": "All levels",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
     "categories": {
       "strength": "Strength",
       "conditioning": "Conditioning",
@@ -340,10 +350,6 @@
       "offline": {
         "title": "Works offline",
         "body": "Once loaded, Gimlagun keeps working without a connection and can be installed to your home screen."
-      },
-      "languages": {
-        "title": "Three languages",
-        "body": "The interface and the exercise catalog are available in English, Spanish and Basque."
       }
     },
     "backup": "Manage data & backup"

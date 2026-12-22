@@ -6,11 +6,21 @@ import {
   type RoutineInput,
   type Target,
 } from '@/lib/routines'
-import { exerciseCatalog, localizedText, type LocalizedText } from './exercises'
+import {
+  exerciseCatalog,
+  localizedText,
+  type EquipmentId,
+  type LocalizedText,
+  type SportId,
+} from './exercises'
 
 export const defaultRoutineCategoryIds = ['strength', 'conditioning', 'core', 'mobility'] as const
 
 export type DefaultRoutineCategoryId = (typeof defaultRoutineCategoryIds)[number]
+
+export const routineLevelIds = ['beginner', 'intermediate', 'advanced'] as const
+
+export type RoutineLevelId = (typeof routineLevelIds)[number]
 
 export type DefaultExercise = {
   catalogId: string
@@ -47,6 +57,12 @@ export type DefaultBlock =
 export type DefaultRoutine = {
   id: string
   category: DefaultRoutineCategoryId
+  /** Fitness levels the routine suits. */
+  levels: RoutineLevelId[]
+  /** Sports the routine is useful for. */
+  sports: SportId[]
+  /** Equipment needed to run it. */
+  equipment: EquipmentId[]
   name: LocalizedText
   description: LocalizedText
   blocks: DefaultBlock[]
@@ -61,6 +77,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'push-day',
     category: 'strength',
+    levels: ['intermediate'],
+    sports: ['basketball', 'martial-arts'],
+    equipment: ['barbell', 'dumbbell', 'bench', 'cable'],
     name: { en: 'Push day', es: 'Día de empuje', eu: 'Bultza egiteko eguna' },
     description: {
       en: 'Chest, shoulders and triceps as straight strength sets.',
@@ -83,6 +102,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'pull-day',
     category: 'strength',
+    levels: ['intermediate'],
+    sports: ['climbing', 'rowing'],
+    equipment: ['barbell', 'dumbbell', 'pull-up-bar', 'cable'],
     name: { en: 'Pull day', es: 'Día de tirón', eu: 'Tira egiteko eguna' },
     description: {
       en: 'Deadlift, vertical and horizontal pulls, arms.',
@@ -100,6 +122,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'leg-day',
     category: 'strength',
+    levels: ['intermediate'],
+    sports: ['running', 'skiing'],
+    equipment: ['barbell', 'dumbbell', 'machine'],
     name: { en: 'Leg day', es: 'Día de pierna', eu: 'Hanka eguna' },
     description: {
       en: 'Squat, hinge and machine work for the lower body.',
@@ -121,6 +146,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'functional-circuit',
     category: 'conditioning',
+    levels: ['beginner', 'intermediate'],
+    sports: ['running', 'basketball'],
+    equipment: ['bodyweight', 'kettlebell'],
     name: {
       en: 'Functional circuit',
       es: 'Circuito funcional',
@@ -149,6 +177,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'core-circuit',
     category: 'core',
+    levels: ['intermediate'],
+    sports: ['running', 'swimming'],
+    equipment: ['bodyweight', 'ab-wheel'],
     name: { en: 'Core circuit', es: 'Circuito de core', eu: 'Nukleoko zirkuitua' },
     description: {
       en: 'Three rounds of holds and raises for the whole trunk.',
@@ -174,6 +205,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'track-intervals',
     category: 'conditioning',
+    levels: ['intermediate'],
+    sports: ['running'],
+    equipment: ['bodyweight'],
     name: { en: 'Track intervals', es: 'Series en pista', eu: 'Pistako tarteak' },
     description: {
       en: 'Warm up, 8×400 m with 90 s rest, cool down.',
@@ -195,6 +229,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'metcon-mix',
     category: 'conditioning',
+    levels: ['advanced'],
+    sports: ['running', 'rowing'],
+    equipment: ['barbell', 'pull-up-bar', 'medicine-ball', 'box', 'rower'],
     name: { en: 'Metcon mix', es: 'Mezcla de metcon', eu: 'Metcon nahasketa' },
     description: {
       en: 'A ladder, an AMRAP, an EMOM and a for-time finisher.',
@@ -229,6 +266,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'three-minute-superset',
     category: 'conditioning',
+    levels: ['beginner'],
+    sports: ['basketball', 'martial-arts'],
+    equipment: ['bodyweight', 'kettlebell'],
     name: {
       en: '3-minute superset',
       es: 'Superset de 3 minutos',
@@ -253,6 +293,9 @@ export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'mobility-flow',
     category: 'mobility',
+    levels: ['beginner'],
+    sports: ['yoga', 'climbing'],
+    equipment: ['bodyweight'],
     name: { en: 'Mobility flow', es: 'Flujo de movilidad', eu: 'Mugikortasun fluxua' },
     description: {
       en: 'Two easy rounds to open hips, spine and shoulders.',
