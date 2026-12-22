@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -568,18 +568,40 @@ describe('App', () => {
     saveRoutines([pushDay])
     renderAt('/workout/routine-1')
 
-    expect(screen.getByText('Keep elbows at 45 degrees.')).toBeInTheDocument()
+    const focus = screen.getByRole('region', { name: 'Now' })
+    expect(within(focus).getByText('Keep elbows at 45 degrees.')).toHaveClass('hidden')
 
-    const toggle = screen.getByRole('button', { name: /details/i })
+    const toggle = within(focus).getByRole('button', { name: /details/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     fireEvent.click(toggle)
 
-    expect(screen.getByRole('button', { name: /hide details/i })).toHaveAttribute(
+    expect(within(focus).getByRole('button', { name: /hide details/i })).toHaveAttribute(
       'aria-expanded',
       'true',
     )
-    expect(screen.getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
+    expect(within(focus).getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
+  })
+
+  it('shows exercise details by default when there is room', () => {
+    const originalMatchMedia = window.matchMedia
+    window.matchMedia = (query: string) =>
+      ({
+        ...originalMatchMedia(query),
+        matches: query === '(min-width: 48rem)',
+      }) as MediaQueryList
+
+    try {
+      saveRoutines([pushDay])
+      renderAt('/workout/routine-1')
+
+      const focus = screen.getByRole('region', { name: 'Now' })
+      expect(within(focus).getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
+      expect(within(focus).getByText('Keep elbows at 45 degrees.')).toHaveClass('block')
+      expect(within(focus).queryByRole('button', { name: /details/i })).not.toBeInTheDocument()
+    } finally {
+      window.matchMedia = originalMatchMedia
+    }
   })
 
   it('expands the full routine on demand', () => {

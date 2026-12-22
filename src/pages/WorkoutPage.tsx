@@ -498,7 +498,7 @@ function ExerciseDetails({
   // Small screens hide details by default because there is no room; expanding
   // shows them. Larger screens show them by default.
   const hasRoomForDetails = breakpoint !== 'mobile'
-  const showFigure = catalogId !== null && (expanded || hasRoomForDetails)
+  const shown = expanded || hasRoomForDetails
 
   if (!catalogId && !description) {
     return null
@@ -506,27 +506,25 @@ function ExerciseDetails({
 
   return (
     <div className="mt-1">
-      {showFigure && catalogId ? (
-        <ExerciseFigure
-          catalogId={catalogId}
-          label={exerciseName}
-          className="h-32 w-full sm:h-40"
-        />
-      ) : null}{' '}
+      {shown && catalogId ? (
+        <ExerciseFigure catalogId={catalogId} label={exerciseName} className="h-32 w-full sm:h-40" />
+      ) : null}
       {description ? (
-        <p id={id} className={`text-sm text-ink-muted ${expanded ? 'block' : 'hidden'} sm:block`}>
+        <p id={id} className={`text-sm text-ink-muted ${shown ? 'block' : 'hidden'}`}>
           {description}
         </p>
       ) : null}
-      <button
-        type="button"
-        onClick={() => setExpanded((value) => !value)}
-        aria-expanded={expanded}
-        aria-controls={description ? id : undefined}
-        className="mt-1 text-xs font-semibold text-accent underline-offset-4 hover:underline sm:hidden"
-      >
-        {expanded ? t('workout.hideDetails') : t('workout.showDetails')}
-      </button>
+      {hasRoomForDetails ? null : (
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          aria-controls={description ? id : undefined}
+          className="mt-1 text-xs font-semibold text-accent underline-offset-4 hover:underline"
+        >
+          {expanded ? t('workout.hideDetails') : t('workout.showDetails')}
+        </button>
+      )}
     </div>
   )
 }
@@ -669,21 +667,16 @@ function RoundsList({
 }
 
 function RoundCountdown({
-  roundIndex,
-  exerciseNames,
   seconds,
   endsAt,
   onStart,
   onComplete,
 }: {
-  roundIndex: number
-  exerciseNames: string[]
   seconds: number
   endsAt: number | null
   onStart: (endsAt: number) => void
   onComplete: () => void
 }) {
-  const { t } = useTranslation()
   const [remaining, setRemaining] = useState(seconds)
   const endsAtRef = useRef(endsAt ?? Date.now() + seconds * 1000)
   const onStartRef = useRef(onStart)
@@ -725,13 +718,7 @@ function RoundCountdown({
 
   return (
     <div className="rounded-xl border border-accent/40 bg-accent-soft px-3 py-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold text-ink-muted">
-          {t('workout.round')} {roundIndex + 1}
-        </p>
-        <p className="font-mono text-2xl font-semibold tabular-nums">{formatDuration(remaining)}</p>
-      </div>
-      <p className="mt-0.5 text-xs text-ink-muted">{exerciseNames.join(' · ')}</p>
+      <p className="font-mono text-2xl font-semibold tabular-nums">{formatDuration(remaining)}</p>
     </div>
   )
 }
@@ -1312,9 +1299,14 @@ export function WorkoutPage() {
           </div>
         </dl>
 
-        <Link to="/" className={primaryButton}>
-          {t('workout.backToRoutines')}
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link to="/" className={primaryButton}>
+            {t('workout.backToRoutines')}
+          </Link>
+          <Link to="/history" className={secondaryButton}>
+            {t('workout.viewActivity')}
+          </Link>
+        </div>
       </div>
     )
   }
@@ -1345,6 +1337,11 @@ export function WorkoutPage() {
 
     return null
   })()
+  const currentExercise = currentStep
+    ? routine.blocks
+        .flatMap((block) => blockExercises(block))
+        .find((exercise) => exercise.id === currentStep.key)
+    : undefined
 
   return (
     <div className="flex flex-col gap-8 pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
@@ -1428,8 +1425,6 @@ export function WorkoutPage() {
         {timedRound && restEndsAt === null ? (
           <RoundCountdown
             key={`${timedRound.block.id}-${timedRound.roundIndex}`}
-            roundIndex={timedRound.roundIndex}
-            exerciseNames={timedRound.block.exercises.map((exercise) => exercise.name)}
             seconds={timedRound.block.roundDurationSeconds ?? 0}
             endsAt={
               roundTimer &&
@@ -1452,26 +1447,42 @@ export function WorkoutPage() {
           />
         ) : null}
         {timedRound ? (
-          <ul className="flex flex-col gap-1 text-sm">
+          <ul className="flex flex-col gap-3 text-sm">
             {timedRound.block.exercises.map((exercise) => (
-              <li key={exercise.id} className="flex items-baseline justify-between gap-3">
-                <span className="font-medium">{exercise.name}</span>
-                <span className="text-ink-muted">
-                  {formatMetricValue(exercise.target.metric, exercise.target.value)}
-                  {exercise.target.weightKg !== null
-                    ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
-                    : ''}
-                </span>
+              <li key={exercise.id}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium">{exercise.name}</span>
+                  <span className="text-ink-muted">
+                    {formatMetricValue(exercise.target.metric, exercise.target.value)}
+                    {exercise.target.weightKg !== null
+                      ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
+                      : ''}
+                  </span>
+                </div>
+                <ExerciseDetails
+                  exerciseName={exercise.name}
+                  catalogId={exercise.catalogId}
+                  description={exercise.description}
+                />
               </li>
             ))}
           </ul>
         ) : currentStep ? (
-          <p className="text-xs text-ink-muted">
-            {formatMetricValue(currentStep.metric, currentStep.targetValue)}
-            {currentStep.weightKg !== null
-              ? ` · ${toDisplayWeight(currentStep.weightKg, unit)} ${unit}`
-              : ''}
-          </p>
+          <>
+            <p className="text-xs text-ink-muted">
+              {formatMetricValue(currentStep.metric, currentStep.targetValue)}
+              {currentStep.weightKg !== null
+                ? ` · ${toDisplayWeight(currentStep.weightKg, unit)} ${unit}`
+                : ''}
+            </p>
+            {currentExercise ? (
+              <ExerciseDetails
+                exerciseName={currentExercise.name}
+                catalogId={currentExercise.catalogId}
+                description={currentExercise.description}
+              />
+            ) : null}
+          </>
         ) : null}
       </section>
 
