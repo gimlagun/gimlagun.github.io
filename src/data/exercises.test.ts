@@ -6,6 +6,7 @@ import {
   exerciseCatalog,
   localizedText,
   muscleIds,
+  muscleWork,
   sportIds,
 } from './exercises'
 
@@ -58,6 +59,23 @@ describe('exercise catalog', () => {
         expect(sportIds).toContain(sport)
       }
     }
+  })
+
+  it('ranks every worked muscle from primary to supporting', () => {
+    for (const exercise of exerciseCatalog) {
+      const work = muscleWork(exercise.muscles)
+      expect(work.map((entry) => entry.muscle)).toEqual(exercise.muscles)
+      for (const entry of work) {
+        expect(entry.level).toBeGreaterThan(0)
+        expect(entry.level).toBeLessThanOrEqual(100)
+      }
+
+      const levels = work.map((entry) => entry.level)
+      expect(levels[0]).toBe(100)
+      expect([...levels].sort((a, b) => b - a)).toEqual(levels)
+    }
+
+    expect(muscleWork(['chest'])).toEqual([{ muscle: 'chest', level: 100 }])
   })
 
   it('only relates existing exercises, without repeats or self references', () => {

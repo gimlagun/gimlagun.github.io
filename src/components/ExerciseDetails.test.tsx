@@ -24,6 +24,18 @@ describe('ExerciseDetails', () => {
     expect(within(alternatives).queryByRole('button')).not.toBeInTheDocument()
   })
 
+  it('shows an emphasis bar for every worked muscle, primary first', () => {
+    render(<ExerciseDetails exercise={catalogExercise('bench-press')} />)
+
+    const meters = screen.getAllByRole('meter')
+    expect(meters.map((meter) => meter.getAttribute('aria-label'))).toEqual([
+      'Chest',
+      'Triceps',
+      'Front delts',
+    ])
+    expect(meters.map((meter) => meter.getAttribute('aria-valuenow'))).toEqual(['100', '70', '50'])
+  })
+
   it('opens an alternative when the caller handles the selection', () => {
     const onSelect = vi.fn()
     render(

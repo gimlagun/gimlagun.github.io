@@ -102,7 +102,7 @@ export type CatalogExercise = {
   risks?: LocalizedText
   /** Step-by-step technique for exercises that need it. */
   instructions?: LocalizedText
-  /** Primary muscles worked. */
+  /** Muscles worked, from primary to supporting; the order drives the emphasis bars. */
   muscles: MuscleId[]
   /** Sports where the exercise is useful. */
   sports: SportId[]
@@ -112,6 +112,27 @@ export type CatalogExercise = {
 export function localizedText(text: LocalizedText, language: string): string {
   const base = language.split('-')[0]
   return base === 'es' || base === 'eu' ? text[base] : text.en
+}
+
+/** One worked muscle with how much the exercise trains it, on a 0-100 scale. */
+export type MuscleWork = {
+  muscle: MuscleId
+  level: number
+}
+
+const MUSCLE_WORK_LEVELS = [100, 70, 50, 35, 25, 20] as const
+
+/**
+ * Emphasis per worked muscle, for the muscle bars in the exercise details.
+ * `muscles` is ordered from primary to supporting, so the first one gets the
+ * full bar and each following one drops a step. An isolation exercise gives
+ * its only muscle 100.
+ */
+export function muscleWork(muscles: MuscleId[]): MuscleWork[] {
+  return muscles.map((muscle, index) => ({
+    muscle,
+    level: MUSCLE_WORK_LEVELS[Math.min(index, MUSCLE_WORK_LEVELS.length - 1)] ?? 20,
+  }))
 }
 
 /**
