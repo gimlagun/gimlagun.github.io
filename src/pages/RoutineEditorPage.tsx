@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExerciseCatalogPicker } from '../components/ExerciseCatalogPicker'
+import { localizedText } from '../data/exercises'
 import { useRoutines } from '../hooks/useRoutines'
+import { useWeightUnit } from '../hooks/useWeightUnit'
 import { metricOptions } from '../lib/metrics'
 import {
   blockExercises,
@@ -27,6 +29,19 @@ import {
   type SetsBlock,
 } from '../lib/routines'
 import { dangerButton, iconButton, inputField, primaryButton, secondaryButton } from '../lib/styles'
+import { toDisplayWeight, toKilograms } from '../lib/units'
+
+const blockFactories = {
+  sets: createSetsBlock,
+  circuit: createCircuitBlock,
+  interval: createIntervalBlock,
+  amrap: createAmrapBlock,
+  emom: createEmomBlock,
+  ladder: createLadderBlock,
+  forTime: createForTimeBlock,
+} as const
+
+type BlockKind = keyof typeof blockFactories
 
 function NumberField({
   id,
@@ -71,8 +86,10 @@ function ExerciseFields({
   idPrefix: string
   onChange: (exercise: Exercise) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [catalogOpen, setCatalogOpen] = useState(false)
+  const unit = useWeightUnit()
+  const language = i18n.resolvedLanguage ?? i18n.language
 
   return (
     <div className="flex flex-col gap-3">
@@ -91,6 +108,7 @@ function ExerciseFields({
         </div>
         <input
           id={`${idPrefix}-name`}
+          required
           value={exercise.name}
           onChange={(event) => onChange({ ...exercise, name: event.target.value })}
           placeholder={t('editor.exerciseNamePlaceholder')}
@@ -103,8 +121,8 @@ function ExerciseFields({
           onSelect={(catalogExercise) =>
             onChange({
               ...exercise,
-              name: catalogExercise.name,
-              description: catalogExercise.description,
+              name: localizedText(catalogExercise.name, language),
+              description: localizedText(catalogExercise.description, language),
               target: {
                 ...exercise.target,
                 metric: catalogExercise.metric,
@@ -163,22 +181,22 @@ function ExerciseFields({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
-          {t('editor.weight')}
+          {t('editor.weight', { unit })}
         </label>
         <input
           id={`${idPrefix}-weight`}
           type="number"
           inputMode="decimal"
           min={0}
-          step={0.5}
-          value={exercise.target.weightKg ?? ''}
+          step={unit === 'kg' ? 0.5 : 1}
+          value={toDisplayWeight(exercise.target.weightKg, unit) ?? ''}
           onChange={(event) => {
             const parsed = Number.parseFloat(event.target.value)
             onChange({
               ...exercise,
               target: {
                 ...exercise.target,
-                weightKg: Number.isNaN(parsed) ? null : parsed,
+                weightKg: Number.isNaN(parsed) ? null : toKilograms(parsed, unit),
               },
             })
           }}
@@ -340,6 +358,7 @@ function IntervalBlockFields({
         </label>
         <input
           id={`${block.id}-name`}
+          required
           value={block.name}
           onChange={(event) => onChange({ ...block, name: event.target.value })}
           placeholder={t('editor.intervalNamePlaceholder')}
@@ -648,6 +667,38 @@ export function RoutineEditorPage() {
     existing && existing.blocks.length > 0 ? existing.blocks : [createSetsBlock()],
   )
   const [error, setError] = useState<string | null>(null)
+  const [newBlockKind, setNewBlockKind] = useState<BlockKind>('sets')
+  const [removedBlock, setRemovedBlock] = useState<{ block: RoutineBlock; index: number } | null>(
+    null,
+  )
+
+  const snapshotRef = useRef<string | null>(null)
+  if (snapshotRef.current === null) {
+    snapshotRef.current = JSON.stringify({ name, description, blocks })
+  }
+  const dirty = snapshotRef.current !== JSON.stringify({ name, description, blocks })
+
+  useEffect(() => {
+    if (!dirty) {
+      return
+    }
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [dirty])
+
+  useEffect(() => {
+    if (!removedBlock) {
+      return
+    }
+
+    const timeout = window.setTimeout(() => setRemovedBlock(null), 8000)
+    return () => window.clearTimeout(timeout)
+  }, [removedBlock])
 
   if (routineId && !existing) {
     return (
@@ -677,6 +728,33 @@ export function RoutineEditorPage() {
       next[target] = current
       return next
     })
+  }
+
+  function addBlock() {
+    setBlocks((previous) => [...previous, blockFactories[newBlockKind]()])
+  }
+
+  function removeBlock(block: RoutineBlock) {
+    const index = blocks.findIndex((item) => item.id === block.id)
+    if (index === -1) {
+      return
+    }
+
+    setRemovedBlock({ block, index })
+    setBlocks((previous) => previous.filter((item) => item.id !== block.id))
+  }
+
+  function undoRemove() {
+    if (!removedBlock) {
+      return
+    }
+
+    setBlocks((previous) => {
+      const next = [...previous]
+      next.splice(removedBlock.index, 0, removedBlock.block)
+      return next
+    })
+    setRemovedBlock(null)
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -737,6 +815,7 @@ export function RoutineEditorPage() {
           </label>
           <input
             id="routine-name"
+            required
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder={t('editor.routineNamePlaceholder')}
@@ -762,58 +841,43 @@ export function RoutineEditorPage() {
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight">{t('editor.exercisesHeading')}</h2>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createSetsBlock()])}
-              className={secondaryButton}
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="block-type" className="sr-only">
+              {t('editor.blockType')}
+            </label>
+            <select
+              id="block-type"
+              value={newBlockKind}
+              onChange={(event) => setNewBlockKind(event.target.value as BlockKind)}
+              className={`${inputField} w-auto`}
             >
-              {t('editor.addExercise')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createCircuitBlock()])}
-              className={secondaryButton}
-            >
-              {t('editor.addCircuit')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createIntervalBlock()])}
-              className={secondaryButton}
-            >
-              {t('editor.addInterval')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createAmrapBlock()])}
-              className={secondaryButton}
-            >
-              {t('editor.addAmrap')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createEmomBlock()])}
-              className={secondaryButton}
-            >
-              {t('editor.addEmom')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createLadderBlock()])}
-              className={secondaryButton}
-            >
-              {t('editor.addLadder')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBlocks((previous) => [...previous, createForTimeBlock()])}
-              className={secondaryButton}
-            >
-              {t('editor.addForTime')}
+              {(Object.keys(blockFactories) as BlockKind[]).map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(`editor.blockKinds.${kind}`)}
+                </option>
+              ))}
+            </select>
+            <button type="button" onClick={addBlock} className={secondaryButton}>
+              {t('editor.addBlock')}
             </button>
           </div>
         </div>
+
+        {removedBlock ? (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-2 text-sm"
+          >
+            <span className="text-ink-muted">{t('editor.blockRemoved')}</span>
+            <button
+              type="button"
+              onClick={undoRemove}
+              className="font-semibold text-accent underline-offset-4 hover:underline"
+            >
+              {t('editor.undo')}
+            </button>
+          </div>
+        ) : null}
 
         {blocks.map((block, index) => (
           <fieldset
@@ -848,13 +912,7 @@ export function RoutineEditorPage() {
               )}
 
               <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBlocks((previous) => previous.filter((item) => item.id !== block.id))
-                  }
-                  className={dangerButton}
-                >
+                <button type="button" onClick={() => removeBlock(block)} className={dangerButton}>
                   {t('editor.removeBlock')}
                 </button>
                 <div className="flex items-center gap-1.5">
@@ -889,11 +947,19 @@ export function RoutineEditorPage() {
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <button type="submit" className={primaryButton}>
           {t('editor.save')}
         </button>
-        <Link to="/" className={secondaryButton}>
+        <Link
+          to="/"
+          onClick={(event) => {
+            if (dirty && !window.confirm(t('editor.unsavedConfirm'))) {
+              event.preventDefault()
+            }
+          }}
+          className={secondaryButton}
+        >
           {t('common.cancel')}
         </Link>
       </div>

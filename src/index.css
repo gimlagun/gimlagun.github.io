@@ -29,19 +29,17 @@
   --danger: oklch(52% 0.19 25);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --surface: oklch(17% 0.015 260);
-    --surface-raised: oklch(22% 0.02 260);
-    --ink: oklch(96% 0.005 260);
-    --ink-muted: oklch(72% 0.015 260);
-    --line: oklch(30% 0.02 260);
-    --accent: oklch(72% 0.15 275);
-    --accent-ink: oklch(15% 0.02 275);
-    --accent-soft: oklch(30% 0.06 275);
-    --danger: oklch(72% 0.16 25);
-  }
+.dark {
+  color-scheme: dark;
+  --surface: oklch(17% 0.015 260);
+  --surface-raised: oklch(22% 0.02 260);
+  --ink: oklch(96% 0.005 260);
+  --ink-muted: oklch(72% 0.015 260);
+  --line: oklch(30% 0.02 260);
+  --accent: oklch(72% 0.15 275);
+  --accent-ink: oklch(15% 0.02 275);
+  --accent-soft: oklch(30% 0.06 275);
+  --danger: oklch(72% 0.16 25);
 }
 
 @layer base {

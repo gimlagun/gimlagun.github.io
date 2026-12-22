@@ -1,8 +1,9 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   exerciseCatalog,
   exerciseCategoryIds,
+  localizedText,
   type CatalogExercise,
   type ExerciseCategoryId,
 } from '../data/exercises'
@@ -42,8 +43,11 @@ export function ExerciseCatalogPicker({
   onClose: () => void
   onSelect: (exercise: CatalogExercise) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const titleId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<ExerciseCategoryId | 'all'>('all')
 
@@ -55,14 +59,43 @@ export function ExerciseCatalogPicker({
     setQuery('')
     setCategory('all')
 
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    searchRef.current?.focus()
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose()
+        return
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) {
+        return
+      }
+
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      if (focusable.length === 0) {
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
       }
     }
 
     document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      previouslyFocused?.focus()
+    }
   }, [open, onClose])
 
   const results = useMemo(() => {
@@ -72,8 +105,10 @@ export function ExerciseCatalogPicker({
       const matchesCategory = category === 'all' || exercise.category === category
       const matchesQuery =
         normalized.length === 0 ||
-        exercise.name.toLowerCase().includes(normalized) ||
-        exercise.description.toLowerCase().includes(normalized)
+        Object.values(exercise.name).some((name) => name.toLowerCase().includes(normalized)) ||
+        Object.values(exercise.description).some((description) =>
+          description.toLowerCase().includes(normalized),
+        )
 
       return matchesCategory && matchesQuery
     })
@@ -90,6 +125,7 @@ export function ExerciseCatalogPicker({
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -111,12 +147,12 @@ export function ExerciseCatalogPicker({
 
         <div className="flex flex-col gap-3 border-b border-line px-4 py-3 sm:px-5">
           <input
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('catalog.search')}
             aria-label={t('catalog.search')}
-            autoFocus
             className={inputField}
           />
           <div className="flex flex-wrap gap-1.5">
@@ -146,12 +182,16 @@ export function ExerciseCatalogPicker({
                   className="flex w-full flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-surface-raised sm:px-5"
                 >
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold">{exercise.name}</span>
+                    <span className="text-sm font-semibold">
+                      {localizedText(exercise.name, language)}
+                    </span>
                     <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
                       {t(`catalog.categories.${exercise.category}`)}
                     </span>
                   </span>
-                  <span className="text-xs text-ink-muted">{exercise.description}</span>
+                  <span className="text-xs text-ink-muted">
+                    {localizedText(exercise.description, language)}
+                  </span>
                 </button>
               </li>
             ))

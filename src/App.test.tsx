@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
+import i18n from './i18n'
+import { setWeightUnit } from './lib/units'
 import {
   loadRoutines,
   loadSessions,
@@ -16,6 +18,13 @@ function renderAt(path = '/') {
       <App />
     </MemoryRouter>,
   )
+}
+
+type BlockKind = 'sets' | 'circuit' | 'interval' | 'amrap' | 'emom' | 'ladder' | 'forTime'
+
+function addBlock(kind: BlockKind) {
+  fireEvent.change(screen.getByLabelText('Block type'), { target: { value: kind } })
+  fireEvent.click(screen.getByRole('button', { name: /add block/i }))
 }
 
 const pushDay: Routine = {
@@ -189,6 +198,28 @@ const forTimeDay: Routine = {
   updatedAt: '2026-01-07T00:00:00.000Z',
 }
 
+const restDay: Routine = {
+  id: 'routine-8',
+  name: 'Rest day',
+  description: '',
+  blocks: [
+    {
+      id: 'block-8',
+      kind: 'sets',
+      exercise: {
+        id: 'exercise-8',
+        name: 'Bench press',
+        description: '',
+        target: { metric: 'reps', value: 10, weightKg: 40 },
+      },
+      sets: 2,
+      restSeconds: 60,
+    },
+  ],
+  createdAt: '2026-01-08T00:00:00.000Z',
+  updatedAt: '2026-01-08T00:00:00.000Z',
+}
+
 describe('App', () => {
   it('renders the routines home with an empty state', () => {
     renderAt()
@@ -204,13 +235,23 @@ describe('App', () => {
   })
 
   it('switches the interface language', async () => {
-    renderAt()
+    renderAt('/settings')
 
     fireEvent.change(screen.getByRole('combobox', { name: /language/i }), {
       target: { value: 'es' },
     })
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/tus rutinas/i)
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/ajustes/i)
+  })
+
+  it('overrides the theme from settings', () => {
+    renderAt('/settings')
+
+    fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'dark' } })
+    expect(document.documentElement).toHaveClass('dark')
+
+    fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'light' } })
+    expect(document.documentElement).not.toHaveClass('dark')
   })
 
   it('creates a routine from the editor', () => {
@@ -231,7 +272,7 @@ describe('App', () => {
 
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Leg day' } })
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
-    fireEvent.click(screen.getByRole('button', { name: /add exercise/i }))
+    addBlock('sets')
 
     const nameInputs = screen.getAllByLabelText('Exercise name')
     fireEvent.change(nameInputs[1], { target: { value: 'Bench' } })
@@ -248,7 +289,7 @@ describe('App', () => {
     renderAt('/routines/new')
 
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Full body' } })
-    fireEvent.click(screen.getByRole('button', { name: /add circuit/i }))
+    addBlock('circuit')
 
     const nameInputs = screen.getAllByLabelText('Exercise name')
     expect(nameInputs).toHaveLength(2)
@@ -295,7 +336,7 @@ describe('App', () => {
 
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Track day' } })
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
-    fireEvent.click(screen.getByRole('button', { name: /add interval/i }))
+    addBlock('interval')
     fireEvent.change(screen.getByLabelText('Interval name'), {
       target: { value: '400 m repeats' },
     })
@@ -338,7 +379,7 @@ describe('App', () => {
 
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Conditioning' } })
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
-    fireEvent.click(screen.getByRole('button', { name: /add amrap/i }))
+    addBlock('amrap')
 
     const nameInputs = screen.getAllByLabelText('Exercise name')
     fireEvent.change(nameInputs[1], { target: { value: 'Burpee' } })
@@ -430,12 +471,15 @@ describe('App', () => {
     renderAt('/routines/new')
 
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Push day' } })
-    fireEvent.click(screen.getByRole('button', { name: /choose from catalog/i }))
+    const trigger = screen.getByRole('button', { name: /choose from catalog/i })
+    trigger.focus()
+    fireEvent.click(trigger)
     fireEvent.change(screen.getByRole('searchbox', { name: /search exercises/i }), {
       target: { value: 'bench' },
     })
     fireEvent.click(screen.getByRole('button', { name: /^bench press/i }))
 
+    expect(screen.getByRole('button', { name: /choose from catalog/i })).toHaveFocus()
     expect(screen.getByLabelText('Exercise name')).toHaveValue('Bench press')
     expect(screen.getByLabelText('Details (optional)')).toHaveValue(
       'Barbell press from a flat bench, targeting the chest and triceps.',
@@ -446,6 +490,15 @@ describe('App', () => {
 
     const block = loadRoutines()[0]?.blocks[0]
     expect(block?.kind === 'sets' ? block.exercise.name : null).toBe('Bench press')
+  })
+
+  it('shows catalog content in the selected language', async () => {
+    await i18n.changeLanguage('es')
+    renderAt('/routines/new')
+
+    fireEvent.click(screen.getByRole('button', { name: /elegir del catálogo/i }))
+
+    expect(screen.getByText('Press de banca')).toBeInTheDocument()
   })
 
   it('reveals exercise details on demand', () => {
@@ -463,6 +516,135 @@ describe('App', () => {
       'aria-expanded',
       'true',
     )
+  })
+
+  it('adjusts the rest timer', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([restDay])
+      renderAt('/workout/routine-8')
+
+      fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+      expect(screen.getByText('1:00')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /\+15/i }))
+      expect(screen.getByText('1:15')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /−15/i }))
+      expect(screen.getByText('1:00')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('offers to resume an in-progress workout from home', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([pushDay])
+
+      const first = renderAt('/workout/routine-1')
+      fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+      first.unmount()
+
+      renderAt('/')
+
+      expect(screen.getByText(/workout in progress/i)).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute(
+        'href',
+        '/workout/routine-1',
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('undoes a removed block', () => {
+    renderAt('/routines/new')
+
+    fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Leg day' } })
+    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
+    addBlock('circuit')
+
+    const nameInputs = screen.getAllByLabelText('Exercise name')
+    fireEvent.change(nameInputs[1], { target: { value: 'Lunge' } })
+
+    fireEvent.click(screen.getAllByRole('button', { name: /remove block/i })[0])
+    expect(screen.getByText('Block removed')).toBeInTheDocument()
+    expect(screen.getAllByLabelText('Exercise name')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /^undo$/i }))
+    expect(screen.getAllByLabelText('Exercise name')).toHaveLength(2)
+  })
+
+  it('guards unsaved editor changes', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    try {
+      renderAt('/routines/new')
+      fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Draft' } })
+      fireEvent.click(screen.getByRole('link', { name: /cancel/i }))
+
+      expect(confirmSpy).toHaveBeenCalled()
+      expect(screen.getByRole('heading', { level: 1, name: /new routine/i })).toBeInTheDocument()
+    } finally {
+      confirmSpy.mockRestore()
+    }
+  })
+
+  it('shows the last performance for an exercise', () => {
+    saveRoutines([pushDay])
+    saveSessions([
+      {
+        id: 'session-1',
+        routineId: 'routine-1',
+        routineName: 'Push day',
+        startedAt: '2026-12-20T18:00:00.000Z',
+        finishedAt: '2026-12-20T18:42:00.000Z',
+        durationSeconds: 2520,
+        prescription: pushDay.blocks,
+        items: [
+          {
+            blockId: 'block-1',
+            exerciseName: 'Bench press',
+            roundIndex: 0,
+            setIndex: 0,
+            target: { metric: 'reps', value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40 },
+            completedAt: '2026-12-20T18:10:00.000Z',
+          },
+        ],
+      },
+    ])
+
+    renderAt('/workout/routine-1')
+
+    expect(screen.getByText(/last time/i)).toBeInTheDocument()
+    expect(screen.getByText(/10 × 40 kg/)).toBeInTheDocument()
+  })
+
+  it('shows weights in the preferred unit', () => {
+    setWeightUnit('lb')
+    saveRoutines([pushDay])
+    vi.useFakeTimers()
+
+    try {
+      renderAt('/workout/routine-1')
+
+      expect(screen.getByLabelText(/bench press.*set 1.*weight/i)).toHaveValue(88.2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('adds a starter routine from templates', () => {
+    renderAt('/templates')
+
+    fireEvent.click(screen.getAllByRole('button', { name: /add routine/i })[0])
+
+    expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
+    expect(loadRoutines()).toHaveLength(1)
   })
 
   it('runs a workout and saves the session', () => {
@@ -549,6 +731,7 @@ describe('App', () => {
     expect(screen.getByText('View exercises')).toBeInTheDocument()
     expect(screen.getAllByText('10 × 40 kg')).toHaveLength(1)
     expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
-    expect(screen.getByText('42:00')).toBeInTheDocument()
+    expect(screen.getAllByText('42:00')).toHaveLength(2)
+    expect(screen.getByText('400 kg')).toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDuration } from './format'
+import { formatDistance, formatDuration } from './format'
 
 describe('formatDuration', () => {
   it('formats minutes and seconds', () => {
@@ -13,5 +13,16 @@ describe('formatDuration', () => {
 
   it('clamps negative values', () => {
     expect(formatDuration(-10)).toBe('0:00')
+  })
+})
+
+describe('formatDistance', () => {
+  it('keeps small distances in meters', () => {
+    expect(formatDistance(400)).toBe('400 m')
+  })
+
+  it('switches to kilometers past 1000 m', () => {
+    expect(formatDistance(5200)).toBe('5.2 km')
+    expect(formatDistance(1000)).toBe('1 km')
   })
 })

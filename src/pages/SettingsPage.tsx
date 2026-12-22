@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { inputField, secondaryButton } from '../lib/styles'
+import { readThemePreference, setThemePreference, type ThemePreference } from '../lib/theme'
+import { readWeightUnit, setWeightUnit, type WeightUnit } from '../lib/units'
+
+const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
+
+export function SettingsPage() {
+  const { t } = useTranslation()
+  const [theme, setTheme] = useState<ThemePreference>(readThemePreference)
+  const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
+
+  function handleThemeChange(next: ThemePreference) {
+    setTheme(next)
+    setThemePreference(next)
+  }
+
+  function handleUnitChange(next: WeightUnit) {
+    setUnit(next)
+    setWeightUnit(next)
+  }
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-6 pb-6">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('settings.title')}</h1>
+        <p className="mt-3 text-ink-muted">{t('settings.subtitle')}</p>
+      </header>
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.appearanceTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.appearanceBody')}</p>
+        <div className="mt-4 flex flex-col gap-1.5">
+          <label htmlFor="theme" className="text-sm font-medium">
+            {t('settings.theme')}
+          </label>
+          <select
+            id="theme"
+            value={theme}
+            onChange={(event) => handleThemeChange(event.target.value as ThemePreference)}
+            className={inputField}
+          >
+            {themeOptions.map((option) => (
+              <option key={option} value={option}>
+                {t(`settings.themes.${option}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.unitsTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.unitsBody')}</p>
+        <div className="mt-4 flex flex-col gap-1.5">
+          <label htmlFor="weight-unit" className="text-sm font-medium">
+            {t('settings.weightUnit')}
+          </label>
+          <select
+            id="weight-unit"
+            value={unit}
+            onChange={(event) => handleUnitChange(event.target.value as WeightUnit)}
+            className={inputField}
+          >
+            <option value="kg">kg</option>
+            <option value="lb">lb</option>
+          </select>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.languageTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.languageBody')}</p>
+        <div className="mt-4">
+          <LanguageSwitcher />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.dataBody')}</p>
+        <Link to="/data" className={`${secondaryButton} mt-4`}>
+          {t('settings.dataAction')}
+        </Link>
+      </section>
+    </div>
+  )
+}

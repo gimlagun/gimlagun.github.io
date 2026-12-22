@@ -7,8 +7,24 @@
       name="description"
       content="Gimlagun - manage your gym routines and follow them during your workout."
     />
-    <meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151519" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f9f9fb" />
+    <script>
+      ;(() => {
+        try {
+          const stored = JSON.parse(localStorage.getItem('gimlagun:theme') ?? 'null')
+          const preference = stored === 'light' || stored === 'dark' ? stored : 'system'
+          const dark =
+            preference === 'dark' ||
+            (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.classList.toggle('dark', dark)
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', dark ? '#151519' : '#f9f9fb')
+        } catch {
+          // Keep the default light theme when storage is unavailable.
+        }
+      })()
+    </script>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

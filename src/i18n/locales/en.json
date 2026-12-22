@@ -2,7 +2,8 @@
   "nav": {
     "label": "Main",
     "routines": "Routines",
-    "about": "About"
+    "about": "About",
+    "settings": "Settings"
   },
   "common": {
     "language": "Language",
@@ -41,6 +42,10 @@
     "title": "Your routines",
     "subtitle": "Build a routine, then follow it during your workout.",
     "new": "New routine",
+    "templates": "Templates",
+    "inProgress": "Workout in progress",
+    "resume": "Resume",
+    "discardDraft": "Discard",
     "emptyTitle": "No routines yet",
     "emptyBody": "Create your first routine and it will be ready for your next session.",
     "exercises": "Exercises",
@@ -64,12 +69,20 @@
     "descriptionPlaceholder": "What is this routine for?",
     "exercisesHeading": "Exercises",
     "addExercise": "Add exercise",
-    "addCircuit": "Add circuit",
-    "addInterval": "Add interval",
-    "addAmrap": "Add AMRAP",
-    "addEmom": "Add EMOM",
-    "addLadder": "Add ladder",
-    "addForTime": "Add for time",
+    "addBlock": "Add block",
+    "blockType": "Block type",
+    "blockKinds": {
+      "sets": "Exercise",
+      "circuit": "Circuit",
+      "interval": "Interval",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "ladder": "Ladder",
+      "forTime": "For time"
+    },
+    "blockRemoved": "Block removed",
+    "undo": "Undo",
+    "unsavedConfirm": "Discard unsaved changes?",
     "circuitLegend": "Circuit {{number}}",
     "intervalLegend": "Interval {{number}}",
     "amrapLegend": "AMRAP {{number}}",
@@ -93,7 +106,7 @@
     "rounds": "Rounds",
     "restBetweenExercises": "Rest between exercises (s)",
     "restBetweenRounds": "Rest between rounds (s)",
-    "weight": "Weight (kg)",
+    "weight": "Weight ({{unit}})",
     "rest": "Rest (s)",
     "removeExercise": "Remove",
     "removeBlock": "Remove block",
@@ -114,7 +127,7 @@
     "set": "Set",
     "round": "Round",
     "circuit": "Circuit",
-    "weightLabel": "Weight (kg)",
+    "weightLabel": "Weight ({{unit}})",
     "rest": "Rest",
     "remaining": "Remaining",
     "showDetails": "Details",
@@ -128,6 +141,7 @@
     "forTime": "For time",
     "timeCap": "Time cap",
     "roundsDone": "Rounds",
+    "lastTime": "Last time",
     "completeRound": "Complete round",
     "undoRound": "Undo",
     "skipRest": "Skip rest",
@@ -164,13 +178,46 @@
     "dangerConfirm": "Delete all routines and workout history? This cannot be undone.",
     "deleted": "All data deleted."
   },
+  "templates": {
+    "title": "Starter routines",
+    "subtitle": "Ready-made routines across every block format: strength sets, circuits, intervals, AMRAP, EMOM, ladders and for time. Add one and adapt it to your level.",
+    "add": "Add routine",
+    "blocks": "Blocks",
+    "formats": "Formats"
+  },
   "history": {
     "title": "Workout history",
     "subtitle": "Every finished session on this device.",
     "emptyTitle": "No workouts yet",
     "emptyBody": "Finish your first workout and it will show up here.",
     "details": "View exercises",
-    "backToRoutines": "Back to routines"
+    "backToRoutines": "Back to routines",
+    "filter": "Routine",
+    "allRoutines": "All routines",
+    "workouts": "Workouts",
+    "time": "Time",
+    "volume": "Volume",
+    "distance": "Distance"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Appearance, language and your data.",
+    "appearanceTitle": "Appearance",
+    "appearanceBody": "Choose how the app looks. System follows your device.",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "unitsTitle": "Units",
+    "unitsBody": "Choose how weights are shown. Values are stored in one base unit, so switching loses nothing.",
+    "weightUnit": "Weight",
+    "languageTitle": "Language",
+    "languageBody": "The interface is available in English, Spanish and Basque.",
+    "dataTitle": "Data & backup",
+    "dataBody": "Everything is stored in this browser. Export a backup or clear your data.",
+    "dataAction": "Manage data"
   },
   "about": {
     "title": "About this base",

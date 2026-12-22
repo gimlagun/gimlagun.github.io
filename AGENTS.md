@@ -17,13 +17,14 @@ the user's browser through `src/lib/storage.ts`.
   `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
   localStorage directly. The long-term model is sketched in `docs/workout-model.md`.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
-  `/routines/:routineId/edit`, `/workout/:routineId`, `/history`, `/about`, `/data` (backup & data
-  management), `*` (404).
+  `/routines/:routineId/edit`, `/workout/:routineId`, `/templates`, `/history`, `/about`,
+  `/settings` (appearance & language), `/data` (backup & data management), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it.
 - The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,
-  default metric and value. Category labels are translated under `catalog.categories`; catalog
-  names and descriptions are canonical English for now. Exercises stay free text - selecting from
-  the catalog only fills the name, metric and starting value.
+  default metric and value. Category labels are translated under `catalog.categories`; exercise
+  names and descriptions are localized in the data file (`LocalizedText`), not in the locale
+  catalogs. Exercises stay free text - selecting from the catalog only fills the name, metric and
+  starting value.
 
 ## Commands
 
@@ -50,6 +51,7 @@ all pass.
 - i18next + react-i18next, with English, Spanish and Basque catalogs
 - React Router 7 (`BrowserRouter` in `src/main.tsx`)
 - Vitest + Testing Library (jsdom), setup in `src/test/setup.ts`
+- vite-plugin-pwa for the offline service worker and installable web manifest
 
 ## Conventions
 

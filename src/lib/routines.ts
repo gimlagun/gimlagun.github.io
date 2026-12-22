@@ -349,7 +349,7 @@ export function appendSession(session: WorkoutSession): void {
 }
 
 export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
-  const stored = readJson<ActiveWorkout | null>(ACTIVE_WORKOUT_KEY, null)
+  const stored = loadActiveWorkoutDraft()
   if (!stored || stored.routineId !== routine.id) {
     return null
   }
@@ -366,6 +366,11 @@ export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
   })
 
   return matchesRoutine ? stored : null
+}
+
+/** Raw in-progress workout, without validating it against a routine. */
+export function loadActiveWorkoutDraft(): ActiveWorkout | null {
+  return readJson<ActiveWorkout | null>(ACTIVE_WORKOUT_KEY, null)
 }
 
 export function saveActiveWorkout(workout: ActiveWorkout): void {

@@ -8,6 +8,7 @@ afterEach(async () => {
   cleanup()
   await i18n.changeLanguage('en')
   window.localStorage.clear()
+  document.documentElement.classList.remove('dark')
 })
 
 // jsdom does not implement matchMedia, which the responsive hook relies on.

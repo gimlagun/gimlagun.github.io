@@ -2,7 +2,8 @@
   "nav": {
     "label": "Nagusia",
     "routines": "Errutinak",
-    "about": "Honi buruz"
+    "about": "Honi buruz",
+    "settings": "Ezarpenak"
   },
   "common": {
     "language": "Hizkuntza",
@@ -41,6 +42,10 @@
     "title": "Zure errutinak",
     "subtitle": "Sortu errutina bat eta jarraitu entrenamenduan zehar.",
     "new": "Errutina berria",
+    "templates": "Txantiloiak",
+    "inProgress": "Entrenamendua martxan",
+    "resume": "Berreskuratu",
+    "discardDraft": "Baztertu",
     "emptyTitle": "Oraindik ez dago errutinarik",
     "emptyBody": "Sortu zure lehen errutina eta prest egongo da hurrengo saiorako.",
     "exercises": "Ariketak",
@@ -64,12 +69,20 @@
     "descriptionPlaceholder": "Zertarako da errutina hau?",
     "exercisesHeading": "Ariketak",
     "addExercise": "Gehitu ariketa",
-    "addCircuit": "Gehitu zirkuitua",
-    "addInterval": "Gehitu tartea",
-    "addAmrap": "Gehitu AMRAP",
-    "addEmom": "Gehitu EMOM",
-    "addLadder": "Gehitu eskailera",
-    "addForTime": "Gehitu denborarako",
+    "addBlock": "Gehitu blokea",
+    "blockType": "Bloke mota",
+    "blockKinds": {
+      "sets": "Ariketa",
+      "circuit": "Zirkuitua",
+      "interval": "Tartea",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "ladder": "Eskailera",
+      "forTime": "Denborarako"
+    },
+    "blockRemoved": "Blokea kenduta",
+    "undo": "Desegin",
+    "unsavedConfirm": "Gorde gabeko aldaketak baztertu?",
     "circuitLegend": "{{number}}. zirkuitua",
     "intervalLegend": "{{number}}. tartea",
     "amrapLegend": "AMRAP {{number}}",
@@ -93,7 +106,7 @@
     "rounds": "Errondak",
     "restBetweenExercises": "Atsedena ariketen artean (s)",
     "restBetweenRounds": "Atsedena erronden artean (s)",
-    "weight": "Pisua (kg)",
+    "weight": "Pisua ({{unit}})",
     "rest": "Atsedena (s)",
     "removeExercise": "Kendu",
     "removeBlock": "Kendu blokea",
@@ -114,7 +127,7 @@
     "set": "Seriea",
     "round": "Erronda",
     "circuit": "Zirkuitua",
-    "weightLabel": "Pisua (kg)",
+    "weightLabel": "Pisua ({{unit}})",
     "rest": "Atsedena",
     "remaining": "Geratzen dena",
     "showDetails": "Xehetasunak",
@@ -128,6 +141,7 @@
     "forTime": "Denborarako",
     "timeCap": "Denbora-muga",
     "roundsDone": "Errondak",
+    "lastTime": "Azken aldian",
     "completeRound": "Osatu erronda",
     "undoRound": "Desegin",
     "skipRest": "Saltatu atsedena",
@@ -164,13 +178,46 @@
     "dangerConfirm": "Errutina eta historial guztiak ezabatu? Ezin da desegin.",
     "deleted": "Datu guztiak ezabatu dira."
   },
+  "templates": {
+    "title": "Hasierako errutinak",
+    "subtitle": "Prest dauden errutinak formatu guztiekin: indar-serieak, zirkuituak, tarteak, AMRAP, EMOM, eskailerak eta denborarakoak. Gehitu bat eta egokitu zure mailara.",
+    "add": "Gehitu errutina",
+    "blocks": "Blokeak",
+    "formats": "Formatuak"
+  },
   "history": {
     "title": "Entrenamendu-historiala",
     "subtitle": "Gailu honetako saio amaitu guztiak.",
     "emptyTitle": "Oraindik ez dago entrenamendurik",
     "emptyBody": "Amaitu zure lehen entrenamendua eta hemen agertuko da.",
     "details": "Ikusi ariketak",
-    "backToRoutines": "Itzuli errutinetara"
+    "backToRoutines": "Itzuli errutinetara",
+    "filter": "Errutina",
+    "allRoutines": "Errutina guztiak",
+    "workouts": "Entrenamenduak",
+    "time": "Denbora",
+    "volume": "Bolumena",
+    "distance": "Distantzia"
+  },
+  "settings": {
+    "title": "Ezarpenak",
+    "subtitle": "Itxura, hizkuntza eta zure datuak.",
+    "appearanceTitle": "Itxura",
+    "appearanceBody": "Aukeratu aplikazioaren itxura. «Sistema» aukerak zure gailuaren arabera jarraitzen du.",
+    "theme": "Gaia",
+    "themes": {
+      "system": "Sistema",
+      "light": "Argia",
+      "dark": "Iluna"
+    },
+    "unitsTitle": "Unitateak",
+    "unitsBody": "Aukeratu pisua nola erakutsiko den. Balioak oinarrizko unitate batean gordetzen dira, beraz aldaketak ez du ezer galtzen.",
+    "weightUnit": "Pisua",
+    "languageTitle": "Hizkuntza",
+    "languageBody": "Interfazea ingelesez, gaztelaniaz eta euskaraz dago erabilgarri.",
+    "dataTitle": "Datuak eta segurtasun-kopia",
+    "dataBody": "Dena nabigatzaile honetan gordetzen da. Esportatu kopia bat edo ezabatu zure datuak.",
+    "dataAction": "Kudeatu datuak"
   },
   "about": {
     "title": "Oinarri honi buruz",

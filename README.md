@@ -26,6 +26,7 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   target metric (reps, time, distance or calories), weight, sets and rest.
 - **Exercise catalog** - pick from a categorized, searchable catalog with descriptions and
   sensible defaults, or type any exercise name.
+- **Starter templates** - ready-made routines covering every block format, addable in one tap.
 - **Exercise details** - descriptions from the catalog or your own notes, shown during the
   workout: always visible on tablet and desktop, collapsible on phones.
 - **Workout mode** - start a routine and tick off sets, adjusting reps and weight set by set, with a
@@ -43,6 +44,8 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   clearing browser data.
 - **Every screen** - responsive shell for phones, tablets and wall displays, installable via the
   web manifest.
+- **Settings** - light / dark / system theme override and language selection, remembered on the
+  device.
 
 ## Getting started
 
@@ -96,7 +99,7 @@ the backup export/import on `/data` moves routines and history between origins o
 ├── public/                 static assets (icon, web manifest)
 ├── src/
 │   ├── components/         shared UI (AppShell, LanguageSwitcher, RoutineCard, ...)
-│   ├── data/               exercise catalog and categories
+│   ├── data/               exercise catalog and routine templates
 │   ├── hooks/              reusable behavior (useRoutines, useStoredState, useBreakpoint)
 │   ├── i18n/               i18next setup + en/es/eu catalogs
 │   ├── lib/                storage, routine data model, backup, formatting, shared styles
@@ -117,8 +120,9 @@ the backup export/import on `/data` moves routines and history between origins o
 - Safe-area insets (`env(safe-area-inset-*)`) and `dvh` units keep the shell usable on notched
   phones and in fullscreen.
 - Touch targets are at least 44px tall on primary actions.
-- A web app manifest is included so the app can be installed to a home screen. No service worker
-  is registered yet; add one when offline support is needed.
+- A web app manifest plus a Workbox service worker (via `vite-plugin-pwa`) make the app installable
+  and usable offline. The service worker is generated at build time - inspect `dist/sw.js` after a
+  build rather than editing generated files.
 
 ## Design tokens
 

@@ -2,8 +2,10 @@ import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useRoutines } from '../hooks/useRoutines'
+import { useWeightUnit } from '../hooks/useWeightUnit'
 import { SessionSets } from '../components/SessionSets'
 import { formatDuration } from '../lib/format'
+import { lastPerformedSets, type LastPerformance } from '../lib/history'
 import { formatMetricValue } from '../lib/metrics'
 import {
   appendSession,
@@ -15,6 +17,7 @@ import {
   clearActiveWorkout,
   createId,
   loadActiveWorkout,
+  loadSessions,
   routineTotalSets,
   saveActiveWorkout,
   type Exercise,
@@ -25,6 +28,7 @@ import {
   type WorkoutSession,
 } from '../lib/routines'
 import { primaryButton, secondaryButton } from '../lib/styles'
+import { toDisplayWeight, toKilograms } from '../lib/units'
 
 function initialEntries(routine: Routine): Record<string, SetEntry[]> {
   const result: Record<string, SetEntry[]> = {}
@@ -100,6 +104,7 @@ function SetCard({
   onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
 }) {
   const { t } = useTranslation()
+  const unit = useWeightUnit()
   const metricLabel = t(`metrics.${metric}`)
 
   return (
@@ -137,20 +142,24 @@ function SetCard({
         </label>
         {showWeight ? (
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium text-ink-muted">{t('workout.weightLabel')}</span>
+            <span className="text-xs font-medium text-ink-muted">
+              {t('workout.weightLabel', { unit })}
+            </span>
             <input
               type="number"
               inputMode="decimal"
               min={0}
-              step={0.5}
-              value={entry.weightKg ?? ''}
+              step={unit === 'kg' ? 0.5 : 1}
+              value={toDisplayWeight(entry.weightKg, unit) ?? ''}
               onChange={(event) => {
                 const parsed = Number.parseFloat(event.target.value)
                 onChange({
-                  weightKg: Number.isNaN(parsed) ? null : Math.max(0, parsed),
+                  weightKg: Number.isNaN(parsed)
+                    ? null
+                    : Math.max(0, toKilograms(parsed, unit) ?? 0),
                 })
               }}
-              aria-label={`${name} · ${contextLabel} · ${t('workout.weightLabel')}`}
+              aria-label={`${name} · ${contextLabel} · ${t('workout.weightLabel', { unit })}`}
               className="h-10 w-full rounded-lg border border-line bg-surface-raised px-2 text-sm text-ink"
             />
           </label>
@@ -242,7 +251,42 @@ function ExerciseDetails({ description }: { description: string }) {
   )
 }
 
-function ExerciseSummaryList({ exercises }: { exercises: Exercise[] }) {
+function LastPerformanceHint({ performance }: { performance: LastPerformance | null }) {
+  const { t } = useTranslation()
+  const unit = useWeightUnit()
+
+  if (!performance) {
+    return null
+  }
+
+  const shown = performance.sets.slice(0, 4)
+
+  return (
+    <p className="mt-1 text-xs text-ink-muted">
+      <span className="font-medium">{t('workout.lastTime')}:</span>{' '}
+      {shown.map((item, index) => (
+        <span key={`${item.roundIndex}-${item.setIndex}`}>
+          {index > 0 ? ' · ' : ''}
+          {formatMetricValue(item.target.metric, item.actual.value)}
+          {item.actual.weightKg !== null
+            ? ` × ${toDisplayWeight(item.actual.weightKg, unit)} ${unit}`
+            : ''}
+        </span>
+      ))}
+      {performance.sets.length > shown.length ? ` +${performance.sets.length - shown.length}` : ''}
+    </p>
+  )
+}
+
+function ExerciseSummaryList({
+  exercises,
+  sessions,
+}: {
+  exercises: Exercise[]
+  sessions: WorkoutSession[]
+}) {
+  const unit = useWeightUnit()
+
   return (
     <ul className="mt-3 flex flex-col gap-1">
       {exercises.map((exercise) => (
@@ -254,10 +298,13 @@ function ExerciseSummaryList({ exercises }: { exercises: Exercise[] }) {
             <span className="font-medium">{exercise.name}</span>
             <span className="text-xs text-ink-muted">
               {formatMetricValue(exercise.target.metric, exercise.target.value)}
-              {exercise.target.weightKg !== null ? ` · ${exercise.target.weightKg} kg` : ''}
+              {exercise.target.weightKg !== null
+                ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
+                : ''}
             </span>
           </div>
           <ExerciseDetails description={exercise.description} />
+          <LastPerformanceHint performance={lastPerformedSets(sessions, exercise.name)} />
         </li>
       ))}
     </ul>
@@ -350,6 +397,7 @@ export function WorkoutPage() {
   })
   const [restRemaining, setRestRemaining] = useState(0)
   const [session, setSession] = useState<WorkoutSession | null>(null)
+  const [pastSessions] = useState(loadSessions)
 
   const finished = session !== null
   const totalSets = useMemo(() => (routine ? routineTotalSets(routine) : 0), [routine])
@@ -390,6 +438,9 @@ export function WorkoutPage() {
       const remaining = Math.max(0, Math.ceil((restEndsAt - Date.now()) / 1000))
       setRestRemaining(remaining)
       if (remaining === 0) {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(200)
+        }
         setRestEndsAt(null)
       }
     }
@@ -398,6 +449,49 @@ export function WorkoutPage() {
     const interval = window.setInterval(tick, 250)
     return () => window.clearInterval(interval)
   }, [restEndsAt])
+
+  useEffect(() => {
+    if (finished || typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
+      return
+    }
+
+    let sentinel: WakeLockSentinel | null = null
+    let cancelled = false
+
+    const request = async () => {
+      try {
+        const lock = await navigator.wakeLock.request('screen')
+        if (cancelled) {
+          void lock.release()
+          return
+        }
+
+        sentinel = lock
+        lock.addEventListener('release', () => {
+          sentinel = null
+        })
+      } catch {
+        // Wake lock can be denied (battery saver, background tab); the workout still works.
+      }
+    }
+
+    void request()
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && sentinel === null) {
+        void request()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', handleVisibility)
+      void sentinel?.release()
+      sentinel = null
+    }
+  }, [finished])
 
   useEffect(() => {
     if (!routine || session) {
@@ -462,6 +556,17 @@ export function WorkoutPage() {
         entryIndex === index ? { ...entry, ...patch } : entry,
       ),
     }))
+  }
+
+  function adjustRest(deltaSeconds: number) {
+    setRestEndsAt((previous) => {
+      if (previous === null) {
+        return null
+      }
+
+      const next = previous + deltaSeconds * 1000
+      return next > Date.now() ? next : null
+    })
   }
 
   function addRound(key: string) {
@@ -632,8 +737,12 @@ export function WorkoutPage() {
   const progress = totalSets === 0 ? 0 : Math.round((doneSets / totalSets) * 100)
 
   return (
-    <div className={`flex flex-col gap-8 ${restEndsAt !== null ? 'pb-40' : 'pb-6'}`}>
-      <header className="flex flex-col gap-4">
+    <div
+      className={`flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 ${
+        restEndsAt !== null ? 'pb-40' : 'pb-6'
+      }`}
+    >
+      <header className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
@@ -669,7 +778,7 @@ export function WorkoutPage() {
         ) : null}
       </header>
 
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col gap-4 lg:col-start-1 lg:row-start-1">
         {routine.blocks.map((block) => {
           const blockTotal = blockTotalEntries(block)
           const blockDone = blockEntryKeys(block).reduce(
@@ -694,6 +803,9 @@ export function WorkoutPage() {
                   </div>
 
                   <ExerciseDetails description={block.exercise.description} />
+                  <LastPerformanceHint
+                    performance={lastPerformedSets(pastSessions, block.exercise.name)}
+                  />
 
                   <ul className="mt-3 flex flex-col gap-2">
                     {(entries[block.exercise.id] ?? []).map((entry, setIndex) => (
@@ -779,7 +891,7 @@ export function WorkoutPage() {
 
                   <BlockTimer seconds={block.durationSeconds} />
 
-                  <ExerciseSummaryList exercises={block.exercises} />
+                  <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button
@@ -829,7 +941,7 @@ export function WorkoutPage() {
 
                   <BlockTimer seconds={block.everySeconds} />
 
-                  <ExerciseSummaryList exercises={block.exercises} />
+                  <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
                   <ul className="mt-3 flex flex-col gap-2">
                     {rounds.map((entry, roundIndex) => (
@@ -872,7 +984,7 @@ export function WorkoutPage() {
 
                   <p className="mt-1 text-sm text-ink-muted">{block.scheme.join(' · ')}</p>
 
-                  <ExerciseSummaryList exercises={block.exercises} />
+                  <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
                   <RoundsList
                     rounds={block.scheme.length}
@@ -913,7 +1025,7 @@ export function WorkoutPage() {
 
                   <BlockTimer countUp />
 
-                  <ExerciseSummaryList exercises={block.exercises} />
+                  <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
                   <RoundsList
                     rounds={block.rounds}
@@ -945,7 +1057,7 @@ export function WorkoutPage() {
                   </span>
                 </div>
 
-                <ExerciseSummaryList exercises={block.exercises} />
+                <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
                 <RoundsList
                   rounds={block.rounds}
@@ -967,7 +1079,7 @@ export function WorkoutPage() {
         })}
       </ol>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 lg:col-start-1 lg:row-start-2">
         <button type="button" onClick={() => finishWorkout(routine)} className={primaryButton}>
           {t('workout.finish')}
         </button>
@@ -991,16 +1103,24 @@ export function WorkoutPage() {
           aria-live="polite"
           className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur"
         >
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:px-8">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:px-8">
             <div>
               <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
               <p className="font-mono text-3xl font-semibold tabular-nums">
                 {formatDuration(restRemaining)}
               </p>
             </div>
-            <button type="button" onClick={() => setRestEndsAt(null)} className={secondaryButton}>
-              {t('workout.skipRest')}
-            </button>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => adjustRest(-15)} className={secondaryButton}>
+                −15 s
+              </button>
+              <button type="button" onClick={() => adjustRest(15)} className={secondaryButton}>
+                +15 s
+              </button>
+              <button type="button" onClick={() => setRestEndsAt(null)} className={secondaryButton}>
+                {t('workout.skipRest')}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

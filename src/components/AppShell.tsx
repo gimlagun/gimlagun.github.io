@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router-dom'
-import { LanguageSwitcher } from './LanguageSwitcher'
+import { applyTheme, readThemePreference } from '../lib/theme'
 
 const navItems = [
   { to: '/', labelKey: 'nav.routines', end: true },
   { to: '/about', labelKey: 'nav.about', end: false },
+  { to: '/settings', labelKey: 'nav.settings', end: false },
 ] as const
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -18,6 +19,15 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
+
+  useEffect(() => {
+    applyTheme(readThemePreference())
+
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = () => applyTheme(readThemePreference())
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface text-ink">
@@ -38,7 +48,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </NavLink>
               ))}
             </nav>
-            <LanguageSwitcher />
           </div>
         </div>
       </header>

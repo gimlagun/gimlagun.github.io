@@ -1,0 +1,56 @@
+import type { PerformedItem, WorkoutSession } from './routines'
+
+export type LastPerformance = {
+  finishedAt: string
+  sets: PerformedItem[]
+}
+
+/** Most recent completed sets for an exercise, across all saved sessions. */
+export function lastPerformedSets(
+  sessions: WorkoutSession[],
+  exerciseName: string,
+): LastPerformance | null {
+  const sorted = [...sessions].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
+
+  for (const session of sorted) {
+    const sets = session.items.filter((item) => item.exerciseName === exerciseName)
+    if (sets.length > 0) {
+      return { finishedAt: session.finishedAt, sets }
+    }
+  }
+
+  return null
+}
+
+export type HistoryStats = {
+  workouts: number
+  totalSeconds: number
+  volumeKg: number
+  distanceMeters: number
+}
+
+export function summarizeSessions(sessions: WorkoutSession[]): HistoryStats {
+  return sessions.reduce<HistoryStats>(
+    (stats, session) => {
+      stats.workouts += 1
+      stats.totalSeconds += session.durationSeconds
+
+      for (const item of session.items) {
+        if (item.actual.value === null) {
+          continue
+        }
+
+        if (item.target.metric === 'reps' && item.actual.weightKg !== null) {
+          stats.volumeKg += item.actual.value * item.actual.weightKg
+        }
+
+        if (item.target.metric === 'distance') {
+          stats.distanceMeters += item.actual.value
+        }
+      }
+
+      return stats
+    },
+    { workouts: 0, totalSeconds: 0, volumeKg: 0, distanceMeters: 0 },
+  )
+}

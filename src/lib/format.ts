@@ -10,3 +10,12 @@ export function formatDuration(totalSeconds: number): string {
 
   return `${minutes}:${seconds}`
 }
+
+export function formatDistance(meters: number): string {
+  if (meters >= 1000) {
+    const kilometers = Math.round((meters / 1000) * 10) / 10
+    return `${kilometers} km`
+  }
+
+  return `${Math.round(meters)} m`
+}

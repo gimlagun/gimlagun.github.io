@@ -2,7 +2,8 @@
   "nav": {
     "label": "Principal",
     "routines": "Rutinas",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "settings": "Ajustes"
   },
   "common": {
     "language": "Idioma",
@@ -41,6 +42,10 @@
     "title": "Tus rutinas",
     "subtitle": "Crea una rutina y síguela durante el entrenamiento.",
     "new": "Nueva rutina",
+    "templates": "Plantillas",
+    "inProgress": "Entrenamiento en curso",
+    "resume": "Reanudar",
+    "discardDraft": "Descartar",
     "emptyTitle": "Aún no hay rutinas",
     "emptyBody": "Crea tu primera rutina y estará lista para tu próxima sesión.",
     "exercises": "Ejercicios",
@@ -64,12 +69,20 @@
     "descriptionPlaceholder": "¿Para qué sirve esta rutina?",
     "exercisesHeading": "Ejercicios",
     "addExercise": "Añadir ejercicio",
-    "addCircuit": "Añadir circuito",
-    "addInterval": "Añadir intervalo",
-    "addAmrap": "Añadir AMRAP",
-    "addEmom": "Añadir EMOM",
-    "addLadder": "Añadir escalera",
-    "addForTime": "Añadir por tiempo",
+    "addBlock": "Añadir bloque",
+    "blockType": "Tipo de bloque",
+    "blockKinds": {
+      "sets": "Ejercicio",
+      "circuit": "Circuito",
+      "interval": "Intervalo",
+      "amrap": "AMRAP",
+      "emom": "EMOM",
+      "ladder": "Escalera",
+      "forTime": "Por tiempo"
+    },
+    "blockRemoved": "Bloque eliminado",
+    "undo": "Deshacer",
+    "unsavedConfirm": "¿Descartar los cambios sin guardar?",
     "circuitLegend": "Circuito {{number}}",
     "intervalLegend": "Intervalo {{number}}",
     "amrapLegend": "AMRAP {{number}}",
@@ -93,7 +106,7 @@
     "rounds": "Rondas",
     "restBetweenExercises": "Descanso entre ejercicios (s)",
     "restBetweenRounds": "Descanso entre rondas (s)",
-    "weight": "Peso (kg)",
+    "weight": "Peso ({{unit}})",
     "rest": "Descanso (s)",
     "removeExercise": "Quitar",
     "removeBlock": "Quitar bloque",
@@ -114,7 +127,7 @@
     "set": "Serie",
     "round": "Ronda",
     "circuit": "Circuito",
-    "weightLabel": "Peso (kg)",
+    "weightLabel": "Peso ({{unit}})",
     "rest": "Descanso",
     "remaining": "Restante",
     "showDetails": "Detalles",
@@ -128,6 +141,7 @@
     "forTime": "Por tiempo",
     "timeCap": "Límite de tiempo",
     "roundsDone": "Rondas",
+    "lastTime": "La última vez",
     "completeRound": "Completar ronda",
     "undoRound": "Deshacer",
     "skipRest": "Saltar descanso",
@@ -164,13 +178,46 @@
     "dangerConfirm": "¿Borrar todas las rutinas y el historial? No se puede deshacer.",
     "deleted": "Todos los datos borrados."
   },
+  "templates": {
+    "title": "Rutinas de inicio",
+    "subtitle": "Rutinas listas con todos los formatos: series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras y por tiempo. Añade una y adáptala a tu nivel.",
+    "add": "Añadir rutina",
+    "blocks": "Bloques",
+    "formats": "Formatos"
+  },
   "history": {
     "title": "Historial de entrenamientos",
     "subtitle": "Todas las sesiones terminadas en este dispositivo.",
     "emptyTitle": "Aún no hay entrenamientos",
     "emptyBody": "Termina tu primer entrenamiento y aparecerá aquí.",
     "details": "Ver ejercicios",
-    "backToRoutines": "Volver a las rutinas"
+    "backToRoutines": "Volver a las rutinas",
+    "filter": "Rutina",
+    "allRoutines": "Todas las rutinas",
+    "workouts": "Entrenamientos",
+    "time": "Tiempo",
+    "volume": "Volumen",
+    "distance": "Distancia"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Apariencia, idioma y tus datos.",
+    "appearanceTitle": "Apariencia",
+    "appearanceBody": "Elige cómo se ve la app. «Sistema» sigue a tu dispositivo.",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "unitsTitle": "Unidades",
+    "unitsBody": "Elige cómo se muestran los pesos. Los valores se guardan en una unidad base, así que cambiar no pierde nada.",
+    "weightUnit": "Peso",
+    "languageTitle": "Idioma",
+    "languageBody": "La interfaz está disponible en inglés, español y euskera.",
+    "dataTitle": "Datos y copia de seguridad",
+    "dataBody": "Todo se guarda en este navegador. Exporta una copia o borra tus datos.",
+    "dataAction": "Gestionar datos"
   },
   "about": {
     "title": "Sobre esta base",
