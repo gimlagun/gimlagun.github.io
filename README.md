@@ -26,7 +26,7 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   target metric (reps, time, distance or calories), weight, sets and rest.
 - **Exercise catalog** - pick from a categorized, searchable catalog with descriptions and
   sensible defaults, or type any exercise name.
-- **Starter templates** - ready-made routines covering every block format, addable in one tap.
+- **Default routines library** - ready-made routines grouped by category and covering every block format, addable in one tap.
 - **Exercise details** - descriptions from the catalog or your own notes, shown during the
   workout: always visible on tablet and desktop, collapsible on phones.
 - **Workout mode** - start a routine and tick off sets, adjusting reps and weight set by set, with a
@@ -100,7 +100,7 @@ the backup export/import on `/data` moves routines and history between origins o
 ├── public/                 static assets (icon, web manifest)
 ├── src/
 │   ├── components/         shared UI (AppShell, LanguageSwitcher, RoutineCard, ...)
-│   ├── data/               exercise catalog and routine templates
+│   ├── data/               exercise catalog and default routines library
 │   ├── hooks/              reusable behavior (useRoutines, useStoredState, useBreakpoint)
 │   ├── i18n/               i18next setup + en/es/eu catalogs
 │   ├── lib/                storage, routine data model, backup, formatting, shared styles

@@ -38,9 +38,12 @@
   },
   "routines": {
     "title": "Zure errutinak",
+    "blocksHeading": "Blokeak",
+    "notFound": "Ez da errutina aurkitu",
+    "backToRoutines": "Itzuli errutinetara",
     "subtitle": "Sortu errutina bat eta jarraitu entrenamenduan zehar.",
     "new": "Errutina berria",
-    "templates": "Txantiloiak",
+    "library": "Rutina lehenetsiak",
     "inProgress": "Entrenamendua martxan",
     "resume": "Berreskuratu",
     "discardDraft": "Baztertu",
@@ -135,6 +138,8 @@
     "stopTimer": "Gelditu",
     "lastStep": "Azken urratsa",
     "allDone": "Serie guztiak eginda",
+    "showRoutine": "Erakutsi errutina osoa",
+    "hideRoutine": "Ezkutatu errutina osoa",
     "showDetails": "Xehetasunak",
     "hideDetails": "Ezkutatu xehetasunak",
     "startTimer": "Hasi",
@@ -183,12 +188,18 @@
     "dangerConfirm": "Errutina eta historial guztiak ezabatu? Ezin da desegin.",
     "deleted": "Datu guztiak ezabatu dira."
   },
-  "templates": {
-    "title": "Hasierako errutinak",
+  "library": {
+    "title": "Rutina lehenetsiak",
     "subtitle": "Prest dauden errutinak formatu guztiekin: indar-serieak, zirkuituak, tarteak, AMRAP, EMOM, eskailerak eta denborarakoak. Gehitu bat eta egokitu zure mailara.",
     "add": "Gehitu errutina",
     "blocks": "Blokeak",
-    "formats": "Formatuak"
+    "formats": "Formatuak",
+    "categories": {
+      "strength": "Indarra",
+      "conditioning": "Prestakuntza",
+      "core": "Nukleoa",
+      "mobility": "Mugikortasuna"
+    }
   },
   "history": {
     "title": "Entrenamendu-historiala",

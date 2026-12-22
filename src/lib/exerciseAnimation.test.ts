@@ -67,8 +67,8 @@ describe('exerciseAnimation', () => {
     expect(skeleton.sides.L.wrist[1]).toBeCloseTo(pose.hands.L[1], 3)
   })
 
-  it('has no animation for exercises outside the spec set', () => {
-    expect(findExerciseAnimation('bench-press')).toBeUndefined()
+  it('has no animation for ids outside the catalog', () => {
+    expect(findExerciseAnimation('not-an-exercise')).toBeUndefined()
   })
 
   it('only animates exercises that exist in the catalog', () => {

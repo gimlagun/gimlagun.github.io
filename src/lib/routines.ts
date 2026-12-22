@@ -13,6 +13,8 @@ export type Exercise = {
   id: string
   name: string
   description: string
+  /** Stable link to the catalog entry this exercise came from, if any. */
+  catalogId: string | null
   target: Target
 }
 
@@ -153,6 +155,7 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
     id: createId(),
     name: '',
     description: '',
+    catalogId: null,
     target: { metric: 'reps', value: 10, weightKg: null },
     ...overrides,
   }

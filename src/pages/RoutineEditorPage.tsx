@@ -110,7 +110,7 @@ function ExerciseFields({
           id={`${idPrefix}-name`}
           required
           value={exercise.name}
-          onChange={(event) => onChange({ ...exercise, name: event.target.value })}
+          onChange={(event) => onChange({ ...exercise, name: event.target.value, catalogId: null })}
           placeholder={t('editor.exerciseNamePlaceholder')}
           className={inputField}
         />
@@ -123,6 +123,7 @@ function ExerciseFields({
               ...exercise,
               name: localizedText(catalogExercise.name, language),
               description: localizedText(catalogExercise.description, language),
+              catalogId: catalogExercise.id,
               target: {
                 ...exercise.target,
                 metric: catalogExercise.metric,

@@ -1,0 +1,71 @@
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { RoutineBlockSummary } from '../components/RoutineBlockSummary'
+import { useRoutines } from '../hooks/useRoutines'
+import { routineExerciseCount, routineTotalSets } from '../lib/routines'
+import { dangerButton, primaryButton, secondaryButton } from '../lib/styles'
+
+export function RoutineDetailPage() {
+  const { t } = useTranslation()
+  const { routineId } = useParams()
+  const navigate = useNavigate()
+  const { getRoutine, deleteRoutine } = useRoutines()
+
+  const routine = routineId ? getRoutine(routineId) : undefined
+
+  if (!routine) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
+        <h1 className="text-2xl font-semibold">{t('routines.notFound')}</h1>
+        <Link to="/" className={primaryButton}>
+          {t('routines.backToRoutines')}
+        </Link>
+      </div>
+    )
+  }
+
+  function handleDelete() {
+    if (!routine || !window.confirm(t('routines.deleteConfirm', { name: routine.name }))) {
+      return
+    }
+
+    deleteRoutine(routine.id)
+    navigate('/')
+  }
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+      <header className="flex flex-col gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>
+          {routine.description ? (
+            <p className="mt-2 text-ink-muted">{routine.description}</p>
+          ) : null}
+          <p className="mt-2 text-xs font-medium text-ink-muted">
+            {t('routines.exercises')}: {routineExerciseCount(routine)} · {t('routines.sets')}:{' '}
+            {routineTotalSets(routine)}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to={`/workout/${routine.id}`} className={primaryButton}>
+            {t('routines.start')}
+          </Link>
+          <Link to={`/routines/${routine.id}/edit`} className={secondaryButton}>
+            {t('routines.edit')}
+          </Link>
+          <button type="button" onClick={handleDelete} className={`${dangerButton} ml-auto`}>
+            {t('routines.delete')}
+          </button>
+        </div>
+      </header>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
+        {routine.blocks.map((block) => (
+          <RoutineBlockSummary key={block.id} block={block} />
+        ))}
+      </section>
+    </div>
+  )
+}

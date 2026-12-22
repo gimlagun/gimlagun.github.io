@@ -38,9 +38,12 @@
   },
   "routines": {
     "title": "Tus rutinas",
+    "blocksHeading": "Bloques",
+    "notFound": "Rutina no encontrada",
+    "backToRoutines": "Volver a las rutinas",
     "subtitle": "Crea una rutina y síguela durante el entrenamiento.",
     "new": "Nueva rutina",
-    "templates": "Plantillas",
+    "library": "Rutinas predeterminadas",
     "inProgress": "Entrenamiento en curso",
     "resume": "Reanudar",
     "discardDraft": "Descartar",
@@ -135,6 +138,8 @@
     "stopTimer": "Parar",
     "lastStep": "Último paso",
     "allDone": "Todas las series hechas",
+    "showRoutine": "Mostrar rutina completa",
+    "hideRoutine": "Ocultar rutina completa",
     "showDetails": "Detalles",
     "hideDetails": "Ocultar detalles",
     "startTimer": "Iniciar",
@@ -183,12 +188,18 @@
     "dangerConfirm": "¿Borrar todas las rutinas y el historial? No se puede deshacer.",
     "deleted": "Todos los datos borrados."
   },
-  "templates": {
-    "title": "Rutinas de inicio",
+  "library": {
+    "title": "Rutinas predeterminadas",
     "subtitle": "Rutinas listas con todos los formatos: series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras y por tiempo. Añade una y adáptala a tu nivel.",
     "add": "Añadir rutina",
     "blocks": "Bloques",
-    "formats": "Formatos"
+    "formats": "Formatos",
+    "categories": {
+      "strength": "Fuerza",
+      "conditioning": "Acondicionamiento",
+      "core": "Core",
+      "mobility": "Movilidad"
+    }
   },
   "history": {
     "title": "Historial de entrenamientos",

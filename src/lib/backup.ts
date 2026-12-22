@@ -117,6 +117,7 @@ function isExercise(value: unknown): boolean {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
+    (value.catalogId === null || typeof value.catalogId === 'string') &&
     isTarget(value.target)
   )
 }

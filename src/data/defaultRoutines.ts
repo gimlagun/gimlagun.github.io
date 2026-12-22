@@ -8,16 +8,20 @@ import {
 } from '../lib/routines'
 import { exerciseCatalog, localizedText, type LocalizedText } from './exercises'
 
-export type TemplateExercise = {
+export const defaultRoutineCategoryIds = ['strength', 'conditioning', 'core', 'mobility'] as const
+
+export type DefaultRoutineCategoryId = (typeof defaultRoutineCategoryIds)[number]
+
+export type DefaultExercise = {
   catalogId: string
   target?: Partial<Target>
 }
 
-export type TemplateBlock =
-  | { kind: 'sets'; exercise: TemplateExercise; sets: number; restSeconds: number }
+export type DefaultBlock =
+  | { kind: 'sets'; exercise: DefaultExercise; sets: number; restSeconds: number }
   | {
       kind: 'circuit'
-      exercises: TemplateExercise[]
+      exercises: DefaultExercise[]
       rounds: number
       restBetweenExercisesSeconds: number
       restBetweenRoundsSeconds: number
@@ -30,31 +34,33 @@ export type TemplateBlock =
       work: IntervalWork
       restSeconds: number
     }
-  | { kind: 'amrap'; exercises: TemplateExercise[]; durationSeconds: number }
-  | { kind: 'emom'; exercises: TemplateExercise[]; rounds: number; everySeconds: number }
-  | { kind: 'ladder'; exercises: TemplateExercise[]; scheme: number[] }
+  | { kind: 'amrap'; exercises: DefaultExercise[]; durationSeconds: number }
+  | { kind: 'emom'; exercises: DefaultExercise[]; rounds: number; everySeconds: number }
+  | { kind: 'ladder'; exercises: DefaultExercise[]; scheme: number[] }
   | {
       kind: 'forTime'
-      exercises: TemplateExercise[]
+      exercises: DefaultExercise[]
       rounds: number
       timeCapSeconds: number | null
     }
 
-export type RoutineTemplate = {
+export type DefaultRoutine = {
   id: string
+  category: DefaultRoutineCategoryId
   name: LocalizedText
   description: LocalizedText
-  blocks: TemplateBlock[]
+  blocks: DefaultBlock[]
 }
 
-function ex(catalogId: string, target?: Partial<Target>): TemplateExercise {
+function ex(catalogId: string, target?: Partial<Target>): DefaultExercise {
   return { catalogId, target }
 }
 
-// Every block format is represented at least once across the templates.
-export const routineTemplates: RoutineTemplate[] = [
+// Every block format is represented at least once across the default routines.
+export const defaultRoutines: DefaultRoutine[] = [
   {
     id: 'push-day',
+    category: 'strength',
     name: { en: 'Push day', es: 'Día de empuje', eu: 'Bultza egiteko eguna' },
     description: {
       en: 'Chest, shoulders and triceps as straight strength sets.',
@@ -76,6 +82,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'pull-day',
+    category: 'strength',
     name: { en: 'Pull day', es: 'Día de tirón', eu: 'Tira egiteko eguna' },
     description: {
       en: 'Deadlift, vertical and horizontal pulls, arms.',
@@ -92,6 +99,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'leg-day',
+    category: 'strength',
     name: { en: 'Leg day', es: 'Día de pierna', eu: 'Hanka eguna' },
     description: {
       en: 'Squat, hinge and machine work for the lower body.',
@@ -112,6 +120,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'functional-circuit',
+    category: 'conditioning',
     name: {
       en: 'Functional circuit',
       es: 'Circuito funcional',
@@ -139,6 +148,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'core-circuit',
+    category: 'core',
     name: { en: 'Core circuit', es: 'Circuito de core', eu: 'Nukleoko zirkuitua' },
     description: {
       en: 'Three rounds of holds and raises for the whole trunk.',
@@ -163,6 +173,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'track-intervals',
+    category: 'conditioning',
     name: { en: 'Track intervals', es: 'Series en pista', eu: 'Pistako tarteak' },
     description: {
       en: 'Warm up, 8×400 m with 90 s rest, cool down.',
@@ -183,6 +194,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'metcon-mix',
+    category: 'conditioning',
     name: { en: 'Metcon mix', es: 'Mezcla de metcon', eu: 'Metcon nahasketa' },
     description: {
       en: 'A ladder, an AMRAP, an EMOM and a for-time finisher.',
@@ -216,6 +228,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'three-minute-superset',
+    category: 'conditioning',
     name: {
       en: '3-minute superset',
       es: 'Superset de 3 minutos',
@@ -239,6 +252,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
   {
     id: 'mobility-flow',
+    category: 'mobility',
     name: { en: 'Mobility flow', es: 'Flujo de movilidad', eu: 'Mugikortasun fluxua' },
     description: {
       en: 'Two easy rounds to open hips, spine and shoulders.',
@@ -264,7 +278,7 @@ export const routineTemplates: RoutineTemplate[] = [
   },
 ]
 
-function buildExercise(spec: TemplateExercise, language: string): Exercise {
+function buildExercise(spec: DefaultExercise, language: string): Exercise {
   const catalog = exerciseCatalog.find((entry) => entry.id === spec.catalogId)
 
   if (!catalog) {
@@ -275,6 +289,7 @@ function buildExercise(spec: TemplateExercise, language: string): Exercise {
     id: createId(),
     name: localizedText(catalog.name, language),
     description: localizedText(catalog.description, language),
+    catalogId: catalog.id,
     target: {
       metric: catalog.metric,
       value: catalog.defaultValue,
@@ -284,7 +299,7 @@ function buildExercise(spec: TemplateExercise, language: string): Exercise {
   }
 }
 
-function buildBlock(block: TemplateBlock, language: string): RoutineBlock {
+function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
   switch (block.kind) {
     case 'sets':
       return {
@@ -346,13 +361,10 @@ function buildBlock(block: TemplateBlock, language: string): RoutineBlock {
   }
 }
 
-export function createRoutineFromTemplate(
-  template: RoutineTemplate,
-  language: string,
-): RoutineInput {
+export function createRoutineFromDefault(routine: DefaultRoutine, language: string): RoutineInput {
   return {
-    name: localizedText(template.name, language),
-    description: localizedText(template.description, language),
-    blocks: template.blocks.map((block) => buildBlock(block, language)),
+    name: localizedText(routine.name, language),
+    description: localizedText(routine.description, language),
+    blocks: routine.blocks.map((block) => buildBlock(block, language)),
   }
 }

@@ -59,31 +59,40 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
   return [minY, -maxZ, width, height]
 }
 
-function Segment({
+/** Tapered capsule between two joints, filled as one path. */
+function Limb({
   from,
   to,
-  width,
+  fromWidth,
+  toWidth,
   color,
   opacity,
 }: {
   from: Vec2
   to: Vec2
-  width: number
+  fromWidth: number
+  toWidth: number
   color: string
   opacity?: number
 }) {
-  return (
-    <line
-      x1={from[0]}
-      y1={-from[1]}
-      x2={to[0]}
-      y2={-to[1]}
-      stroke={color}
-      strokeWidth={width}
-      strokeLinecap="round"
-      opacity={opacity}
-    />
-  )
+  const a: Vec2 = [from[0], -from[1]]
+  const b: Vec2 = [to[0], -to[1]]
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const length = Math.hypot(dx, dy) || 1
+  const nx = -dy / length
+  const ny = dx / length
+  const ra = fromWidth / 2
+  const rb = toWidth / 2
+  const path = [
+    `M ${a[0] + nx * ra} ${a[1] + ny * ra}`,
+    `L ${b[0] + nx * rb} ${b[1] + ny * rb}`,
+    `A ${rb} ${rb} 0 0 0 ${b[0] - nx * rb} ${b[1] - ny * rb}`,
+    `L ${a[0] - nx * ra} ${a[1] - ny * ra}`,
+    `A ${ra} ${ra} 0 0 0 ${a[0] + nx * ra} ${a[1] + ny * ra}`,
+    'Z',
+  ].join(' ')
+  return <path d={path} fill={color} opacity={opacity} />
 }
 
 function Joint({
@@ -120,6 +129,122 @@ function Kettlebell({ at }: { at: Vec2 }) {
   )
 }
 
+/** Dumbbell seen along its axis grip: handle plus a weight at each end. */
+function Dumbbell({ at }: { at: Vec2 }) {
+  const x = at[0]
+  const y = -at[1]
+  return (
+    <g data-part="dumbbell">
+      <line
+        x1={x - 0.075}
+        y1={y}
+        x2={x + 0.075}
+        y2={y}
+        stroke={JOINT}
+        strokeWidth={0.022}
+        strokeLinecap="round"
+      />
+      {[-1, 1].map((side) => (
+        <g key={side}>
+          <rect
+            x={x + side * 0.075 - 0.022}
+            y={y - 0.045}
+            width={0.044}
+            height={0.09}
+            rx={0.02}
+            fill={JOINT}
+          />
+          <circle cx={x + side * 0.075} cy={y} r={0.012} fill="var(--accent-soft)" opacity={0.8} />
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/** Dumbbell seen end-on (lateral grip): just the weight face. */
+function DumbbellEnd({ at }: { at: Vec2 }) {
+  return (
+    <g data-part="dumbbell">
+      <circle cx={at[0]} cy={-at[1]} r={0.05} fill={JOINT} />
+      <circle cx={at[0]} cy={-at[1]} r={0.02} fill="var(--accent-soft)" opacity={0.8} />
+    </g>
+  )
+}
+
+/** Barbell seen end-on from the side: plate discs and the shaft end. */
+function Barbell({ at }: { at: Vec2 }) {
+  const x = at[0]
+  const y = -at[1]
+  return (
+    <g data-part="barbell">
+      <circle cx={x} cy={y} r={0.21} fill={JOINT} />
+      <circle cx={x} cy={y} r={0.155} fill="var(--surface)" opacity={0.28} />
+      <circle cx={x} cy={y} r={0.05} fill="var(--accent-soft)" />
+      <circle cx={x} cy={y} r={0.018} fill={JOINT} opacity={0.6} />
+    </g>
+  )
+}
+
+/** Wall-mounted pull-up bar: wall, bracket and the bar end at the grip. */
+function PullupBar({ at, viewBox }: { at: Vec2; viewBox: [number, number, number, number] }) {
+  const gripX = at[0]
+  const gripY = -at[1]
+  const wallX = viewBox[0] + viewBox[2] - 0.02
+  return (
+    <g data-part="pullup-bar">
+      <line x1={wallX} y1={0} x2={wallX} y2={viewBox[1]} stroke="var(--line)" strokeWidth={0.03} />
+      <line
+        x1={gripX}
+        y1={gripY}
+        x2={wallX}
+        y2={gripY}
+        stroke={JOINT}
+        strokeWidth={0.03}
+        strokeLinecap="round"
+      />
+      <line
+        x1={wallX - 0.06}
+        y1={gripY - 0.09}
+        x2={wallX - 0.06}
+        y2={gripY + 0.09}
+        stroke={JOINT}
+        strokeWidth={0.035}
+        strokeLinecap="round"
+      />
+      <circle cx={gripX} cy={gripY} r={0.045} fill={JOINT} />
+      <circle cx={gripX} cy={gripY} r={0.018} fill="var(--surface)" opacity={0.45} />
+    </g>
+  )
+}
+
+/** Flat bench under a lying body, with legs down to the floor. */
+function Bench({ at }: { at: Vec2 }) {
+  const top = at[1] - 0.1
+  const x0 = at[0] - 0.62
+  const x1 = at[0] + 0.3
+  return (
+    <g data-part="bench">
+      <rect x={x0} y={-top} width={x1 - x0} height={0.07} rx={0.035} fill={JOINT} opacity={0.9} />
+      <line
+        x1={x0 + 0.12}
+        y1={-top + 0.07}
+        x2={x0 + 0.12}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+      <line
+        x1={x1 - 0.12}
+        y1={-top + 0.07}
+        x2={x1 - 0.12}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+    </g>
+  )
+}
+
 const BODY = 'var(--accent)'
 const JOINT = 'var(--ink)'
 
@@ -127,21 +252,32 @@ function Side({
   skeleton,
   side,
   opacity,
+  load,
 }: {
   skeleton: Skeleton
   side: SideSkeleton
   opacity?: number
+  load?: ExerciseAnimation['load']
 }) {
   return (
     <g opacity={opacity}>
-      <Segment from={skeleton.shoulder} to={side.elbow} width={0.075} color={BODY} />
-      <Segment from={side.elbow} to={side.wrist} width={0.06} color={BODY} />
-      <Segment from={skeleton.hip} to={side.knee} width={0.11} color={BODY} />
-      <Segment from={side.knee} to={side.ankle} width={0.09} color={BODY} />
-      <Segment from={side.ankle} to={side.footTip} width={0.06} color={BODY} />
-      <Joint at={side.elbow} radius={0.04} color={JOINT} />
-      <Joint at={side.knee} radius={0.045} color={JOINT} />
-      <Joint at={side.ankle} radius={0.035} color={JOINT} />
+      <Limb from={skeleton.hip} to={side.knee} fromWidth={0.14} toWidth={0.1} color={BODY} />
+      <Limb from={side.knee} to={side.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
+      <Limb from={side.ankle} to={side.footTip} fromWidth={0.06} toWidth={0.04} color={BODY} />
+      <Limb
+        from={skeleton.shoulder}
+        to={side.elbow}
+        fromWidth={0.085}
+        toWidth={0.06}
+        color={BODY}
+      />
+      <Limb from={side.elbow} to={side.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
+      <circle cx={side.wrist[0]} cy={-side.wrist[1]} r={0.04} fill={BODY} />
+      {load === 'dumbbell' ? <Dumbbell at={side.wrist} /> : null}
+      {load === 'dumbbell-end' ? <DumbbellEnd at={side.wrist} /> : null}
+      <Joint at={side.knee} radius={0.032} color={JOINT} />
+      <Joint at={side.ankle} radius={0.026} color={JOINT} />
+      <Joint at={side.elbow} radius={0.026} color={JOINT} />
     </g>
   )
 }
@@ -179,6 +315,15 @@ export function ExerciseFigure({
   }, [animation, time, reduced])
 
   const viewBox = useMemo(() => (animation ? boundsFor(animation) : null), [animation])
+  const equipment = useMemo(() => {
+    if (!animation?.equipment) {
+      return null
+    }
+    const first = skeletonAt(animation, 0)
+    return animation.equipment === 'pullupBar'
+      ? ({ kind: 'pullupBar', at: first.sides.R.wrist } as const)
+      : ({ kind: 'bench', at: first.hip } as const)
+  }, [animation])
 
   if (!animation || !viewBox) {
     return null
@@ -186,6 +331,7 @@ export function ExerciseFigure({
 
   const t = time ?? (reduced ? 0 : clock)
   const skeleton = skeletonAt(animation, t)
+  const shadowX = (skeleton.hip[0] + skeleton.sides.L.ankle[0] + skeleton.sides.R.ankle[0]) / 3
 
   return (
     <svg
@@ -203,26 +349,30 @@ export function ExerciseFigure({
         stroke="var(--line)"
         strokeWidth={0.015}
       />
-      <Side skeleton={skeleton} side={skeleton.sides.R} opacity={0.3} />
-      <Segment from={skeleton.hip} to={skeleton.spine} width={0.13} color={BODY} />
-      <Segment from={skeleton.spine} to={skeleton.shoulder} width={0.13} color={BODY} />
-      <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.1} fill={BODY} />
-      <Joint at={skeleton.shoulder} radius={0.05} color={JOINT} />
-      <Joint at={skeleton.hip} radius={0.055} color={JOINT} />
-      {skeleton.bar ? (
-        <g>
-          <rect
-            x={skeleton.bar[0] - 0.03}
-            y={-skeleton.bar[1] - 0.225}
-            width={0.06}
-            height={0.45}
-            rx={0.03}
-            fill={JOINT}
-          />
-          <circle cx={skeleton.bar[0]} cy={-skeleton.bar[1]} r={0.045} fill="var(--accent-soft)" />
-        </g>
-      ) : null}
-      <Side skeleton={skeleton} side={skeleton.sides.L} />
+      <ellipse cx={shadowX} cy={0} rx={0.4} ry={0.05} fill={JOINT} opacity={0.08} />
+      {equipment?.kind === 'pullupBar' ? <PullupBar at={equipment.at} viewBox={viewBox} /> : null}
+      {equipment?.kind === 'bench' ? <Bench at={equipment.at} /> : null}
+      <Side skeleton={skeleton} side={skeleton.sides.R} opacity={0.3} load={animation.load} />
+      <Limb from={skeleton.hip} to={skeleton.spine} fromWidth={0.16} toWidth={0.14} color={BODY} />
+      <Limb
+        from={skeleton.spine}
+        to={skeleton.shoulder}
+        fromWidth={0.15}
+        toWidth={0.2}
+        color={BODY}
+      />
+      <Limb
+        from={skeleton.shoulder}
+        to={skeleton.head}
+        fromWidth={0.06}
+        toWidth={0.048}
+        color={BODY}
+      />
+      <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.078} fill={BODY} />
+      <Joint at={skeleton.shoulder} radius={0.032} color={JOINT} />
+      <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
+      <Side skeleton={skeleton} side={skeleton.sides.L} load={animation.load} />
+      {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       {animation.load === 'kettlebell' ? <Kettlebell at={skeleton.sides.R.wrist} /> : null}
     </svg>
   )

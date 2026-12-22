@@ -38,9 +38,12 @@
   },
   "routines": {
     "title": "Your routines",
+    "blocksHeading": "Blocks",
+    "notFound": "Routine not found",
+    "backToRoutines": "Back to routines",
     "subtitle": "Build a routine, then follow it during your workout.",
     "new": "New routine",
-    "templates": "Templates",
+    "library": "Default routines",
     "inProgress": "Workout in progress",
     "resume": "Resume",
     "discardDraft": "Discard",
@@ -135,6 +138,8 @@
     "stopTimer": "Stop",
     "lastStep": "Last step",
     "allDone": "All sets done",
+    "showRoutine": "Show full routine",
+    "hideRoutine": "Hide full routine",
     "showDetails": "Details",
     "hideDetails": "Hide details",
     "startTimer": "Start",
@@ -183,12 +188,18 @@
     "dangerConfirm": "Delete all routines and workout history? This cannot be undone.",
     "deleted": "All data deleted."
   },
-  "templates": {
-    "title": "Starter routines",
+  "library": {
+    "title": "Default routines",
     "subtitle": "Ready-made routines across every block format: strength sets, circuits, intervals, AMRAP, EMOM, ladders and for time. Add one and adapt it to your level.",
     "add": "Add routine",
     "blocks": "Blocks",
-    "formats": "Formats"
+    "formats": "Formats",
+    "categories": {
+      "strength": "Strength",
+      "conditioning": "Conditioning",
+      "core": "Core",
+      "mobility": "Mobility"
+    }
   },
   "history": {
     "title": "Workout history",

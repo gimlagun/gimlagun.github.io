@@ -17,7 +17,7 @@ the user's browser through `src/lib/storage.ts`.
   `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
   localStorage directly. The long-term model is sketched in `docs/workout-model.md`.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
-  `/routines/:routineId/edit`, `/workout/:routineId`, `/templates`, `/history`, `/about`,
+  `/routines/:routineId/edit`, `/workout/:routineId`, `/library`, `/history`, `/about`,
   `/settings` (appearance & language), `/data` (backup & data management), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it.
 - The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,

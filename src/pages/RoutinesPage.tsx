@@ -51,8 +51,8 @@ export function RoutinesPage() {
           <p className="mt-2 text-ink-muted">{t('routines.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/templates" className={secondaryButton}>
-            {t('routines.templates')}
+          <Link to="/library" className={secondaryButton}>
+            {t('routines.library')}
           </Link>
           <Link to="/routines/new" className={primaryButton}>
             {t('routines.new')}

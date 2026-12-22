@@ -7,7 +7,7 @@ describe('ExerciseFigure', () => {
     render(<ExerciseFigure catalogId="back-squat" label="Back squat" time={0.45} />)
     const figure = screen.getByRole('img', { name: 'Back squat' })
     expect(figure.tagName).toBe('svg')
-    expect(figure.querySelectorAll('line').length).toBeGreaterThan(3)
+    expect(figure.querySelectorAll('path, line').length).toBeGreaterThan(3)
   })
 
   it('draws the kettlebell for loaded exercises', () => {
@@ -17,9 +17,24 @@ describe('ExerciseFigure', () => {
     expect(container.querySelector('[data-part="kettlebell"]')).not.toBeNull()
   })
 
+  it('draws the barbell and the pull-up bar for their exercises', () => {
+    const barbell = render(<ExerciseFigure catalogId="back-squat" label="Back squat" time={0.4} />)
+    expect(barbell.container.querySelector('[data-part="barbell"]')).not.toBeNull()
+
+    const bar = render(<ExerciseFigure catalogId="pull-up" label="Pull-up" time={0.4} />)
+    expect(bar.container.querySelector('[data-part="pullup-bar"]')).not.toBeNull()
+  })
+
+  it('draws the dumbbell for dumbbell exercises', () => {
+    const { container } = render(
+      <ExerciseFigure catalogId="hammer-curl" label="Hammer curl" time={0.3} />,
+    )
+    expect(container.querySelectorAll('[data-part="dumbbell"]').length).toBe(2)
+  })
+
   it('renders nothing when the exercise has no animation', () => {
     const { container } = render(
-      <ExerciseFigure catalogId="bench-press" label="Bench press" time={0} />,
+      <ExerciseFigure catalogId="not-an-exercise" label="Unknown" time={0} />,
     )
     expect(container).toBeEmptyDOMElement()
   })

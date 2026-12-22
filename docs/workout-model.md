@@ -5,8 +5,8 @@ CrossFit and functional circuits.
 
 **Status:** phases 1 to 4 are implemented - `Routine.blocks` with `SetsBlock`, `CircuitBlock`,
 `IntervalBlock`, `AmrapBlock`, `EmomBlock`, `LadderBlock` and `ForTimeBlock`, `Target` metrics
-(reps / time / distance / calories) and `PerformedItem` session logging. Phase 5 (templates and
-stats) remains.
+(reps / time / distance / calories) and `PerformedItem` session logging. Phase 5 (default routines
+and stats) remains.
 
 ## Principles
 
@@ -173,4 +173,4 @@ type ActiveWorkoutV2 = {
 2. Circuits: `CircuitBlock` in the editor and workout engine. **Done.**
 3. Intervals and work timer: unlocks running repeats and Hyrox runs. **Done.**
 4. Open formats: AMRAP, EMOM, for time, ladder, with block timers. **Done.**
-5. Templates and stats: starter routines per sport, pace/volume/PR summaries.
+5. Default routines and stats: starter routines per sport, pace/volume/PR summaries.

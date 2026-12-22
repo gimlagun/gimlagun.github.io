@@ -40,6 +40,7 @@ const pushDay: Routine = {
         id: 'exercise-1',
         name: 'Bench press',
         description: 'Keep elbows at 45 degrees.',
+        catalogId: 'bench-press',
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
       sets: 2,
@@ -63,12 +64,14 @@ const circuitDay: Routine = {
           id: 'exercise-2',
           name: 'Kettlebell swing',
           description: '',
+          catalogId: null,
           target: { metric: 'reps', value: 15, weightKg: 16 },
         },
         {
           id: 'exercise-3',
           name: 'Plank',
           description: '',
+          catalogId: null,
           target: { metric: 'time', value: 30, weightKg: null },
         },
       ],
@@ -113,6 +116,7 @@ const amrapDay: Routine = {
           id: 'amrap-exercise-1',
           name: 'Burpee',
           description: '',
+          catalogId: null,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],
@@ -136,12 +140,14 @@ const emomDay: Routine = {
           id: 'emom-exercise-1',
           name: 'Burpee',
           description: '',
+          catalogId: null,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
         {
           id: 'emom-exercise-2',
           name: 'Squat',
           description: '',
+          catalogId: null,
           target: { metric: 'reps', value: 15, weightKg: 20 },
         },
       ],
@@ -166,6 +172,7 @@ const ladderDay: Routine = {
           id: 'ladder-exercise-1',
           name: 'Thruster',
           description: '',
+          catalogId: null,
           target: { metric: 'reps', value: 10, weightKg: 20 },
         },
       ],
@@ -189,6 +196,7 @@ const forTimeDay: Routine = {
           id: 'fortime-exercise-1',
           name: 'Burpee',
           description: '',
+          catalogId: null,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],
@@ -212,6 +220,7 @@ const restDay: Routine = {
         id: 'exercise-8',
         name: 'Bench press',
         description: '',
+        catalogId: null,
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
       sets: 2,
@@ -234,6 +243,7 @@ const timeDay: Routine = {
         id: 'exercise-9',
         name: 'Plank',
         description: '',
+        catalogId: null,
         target: { metric: 'time', value: 45, weightKg: null },
       },
       sets: 1,
@@ -515,6 +525,7 @@ describe('App', () => {
 
     const block = loadRoutines()[0]?.blocks[0]
     expect(block?.kind === 'sets' ? block.exercise.name : null).toBe('Bench press')
+    expect(block?.kind === 'sets' ? block.exercise.catalogId : null).toBe('bench-press')
   })
 
   it('shows catalog content in the selected language', async () => {
@@ -541,6 +552,7 @@ describe('App', () => {
       'aria-expanded',
       'true',
     )
+    expect(screen.getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
   })
 
   it('adjusts the rest timer', () => {
@@ -686,8 +698,8 @@ describe('App', () => {
     }
   })
 
-  it('adds a starter routine from templates', () => {
-    renderAt('/templates')
+  it('adds a default routine from the library', () => {
+    renderAt('/library')
 
     fireEvent.click(screen.getAllByRole('button', { name: /add routine/i })[0])
 
@@ -735,6 +747,19 @@ describe('App', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('reviews a routine before starting it', () => {
+    saveRoutines([pushDay])
+
+    renderAt('/routines/routine-1')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Push day' })).toBeInTheDocument()
+    expect(screen.getByText('Bench press')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /start/i })).toHaveAttribute(
+      'href',
+      '/workout/routine-1',
+    )
   })
 
   it('runs a workout and saves the session', () => {
