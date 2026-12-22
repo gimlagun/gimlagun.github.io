@@ -13,6 +13,28 @@ describe('exercise catalog', () => {
     }
   })
 
+  it('explains the benefits of every exercise and completes optional details', () => {
+    for (const exercise of exerciseCatalog) {
+      expect(exercise.benefits).toBeDefined()
+      if (!exercise.benefits) {
+        continue
+      }
+
+      for (const language of languages) {
+        expect(exercise.benefits[language].trim()).not.toBe('')
+      }
+
+      for (const detail of [exercise.risks, exercise.instructions]) {
+        if (!detail) {
+          continue
+        }
+        for (const language of languages) {
+          expect(detail[language].trim()).not.toBe('')
+        }
+      }
+    }
+  })
+
   it('localizes by base language and falls back to English', () => {
     const text = { en: 'Plank', es: 'Plancha', eu: 'Plank-a' }
 

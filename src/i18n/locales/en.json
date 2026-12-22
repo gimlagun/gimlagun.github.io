@@ -21,6 +21,9 @@
     "all": "All",
     "empty": "No exercises match.",
     "close": "Close",
+    "benefits": "Benefits",
+    "risks": "Risks",
+    "instructions": "Instructions",
     "categories": {
       "chest": "Chest",
       "back": "Back",

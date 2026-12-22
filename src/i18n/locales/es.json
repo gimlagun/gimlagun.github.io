@@ -21,6 +21,9 @@
     "all": "Todos",
     "empty": "Ningún ejercicio coincide.",
     "close": "Cerrar",
+    "benefits": "Beneficios",
+    "risks": "Riesgos",
+    "instructions": "Instrucciones",
     "categories": {
       "chest": "Pecho",
       "back": "Espalda",

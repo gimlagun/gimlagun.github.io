@@ -21,13 +21,16 @@
     "all": "Denak",
     "empty": "Ez dago bat datorren ariketarik.",
     "close": "Itxi",
+    "benefits": "Onurak",
+    "risks": "Arriskuak",
+    "instructions": "Jarraibideak",
     "categories": {
       "chest": "Bularra",
       "back": "Bizkarra",
       "legs": "Hankak",
       "shoulders": "Sorbaldak",
       "arms": "Besoak",
-      "core": "Nukleoa",
+      "core": "Corea",
       "cardio": "Kardioa",
       "mobility": "Mugikortasuna",
       "fullBody": "Gorputz osoa"
@@ -43,7 +46,7 @@
     "backToRoutines": "Itzuli errutinetara",
     "subtitle": "Sortu errutina bat eta jarraitu entrenamenduan zehar.",
     "new": "Errutina berria",
-    "library": "Rutina lehenetsiak",
+    "library": "Errutina lehenetsiak",
     "inProgress": "Entrenamendua martxan",
     "resume": "Berreskuratu",
     "discardDraft": "Baztertu",
@@ -189,7 +192,7 @@
     "deleted": "Datu guztiak ezabatu dira."
   },
   "library": {
-    "title": "Rutina lehenetsiak",
+    "title": "Errutina lehenetsiak",
     "subtitle": "Prest dauden errutinak formatu guztiekin: indar-serieak, zirkuituak, tarteak, AMRAP, EMOM, eskailerak eta denborarakoak. Gehitu bat eta egokitu zure mailara.",
     "add": "Gehitu errutina",
     "blocks": "Blokeak",
@@ -197,7 +200,7 @@
     "categories": {
       "strength": "Indarra",
       "conditioning": "Prestakuntza",
-      "core": "Nukleoa",
+      "core": "Corea",
       "mobility": "Mugikortasuna"
     }
   },

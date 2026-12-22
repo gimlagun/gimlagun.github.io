@@ -175,13 +175,47 @@ export function ExerciseCatalogPicker({
           </div>
         </div>
 
-        {previewExercise && findExerciseAnimation(previewExercise.id) ? (
-          <div className="border-b border-line px-4 py-2 sm:px-5">
-            <ExerciseFigure
-              catalogId={previewExercise.id}
-              label={localizedText(previewExercise.name, language)}
-              className="mx-auto h-40 w-full"
-            />
+        {previewExercise ? (
+          <div className="max-h-72 overflow-y-auto border-b border-line px-4 py-3 sm:px-5">
+            {findExerciseAnimation(previewExercise.id) ? (
+              <ExerciseFigure
+                catalogId={previewExercise.id}
+                label={localizedText(previewExercise.name, language)}
+                className="mx-auto h-40 w-full"
+              />
+            ) : null}
+            <dl className="mt-2 flex flex-col gap-2 text-sm">
+              {previewExercise.benefits ? (
+                <div>
+                  <dt className="text-xs font-semibold tracking-wide text-ink uppercase">
+                    {t('catalog.benefits')}
+                  </dt>
+                  <dd className="text-ink-muted">
+                    {localizedText(previewExercise.benefits, language)}
+                  </dd>
+                </div>
+              ) : null}
+              {previewExercise.risks ? (
+                <div>
+                  <dt className="text-xs font-semibold tracking-wide text-ink uppercase">
+                    {t('catalog.risks')}
+                  </dt>
+                  <dd className="text-ink-muted">
+                    {localizedText(previewExercise.risks, language)}
+                  </dd>
+                </div>
+              ) : null}
+              {previewExercise.instructions ? (
+                <div>
+                  <dt className="text-xs font-semibold tracking-wide text-ink uppercase">
+                    {t('catalog.instructions')}
+                  </dt>
+                  <dd className="text-ink-muted">
+                    {localizedText(previewExercise.instructions, language)}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
         ) : null}
 
