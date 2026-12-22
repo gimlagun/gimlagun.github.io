@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { useRoutines } from '@/hooks/useRoutines'
 import { routineExerciseCount, routineTotalSets } from '@/lib/blocks'
+import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function RoutineDetailPage() {
@@ -33,6 +34,8 @@ export function RoutineDetailPage() {
     navigate('/')
   }
 
+  const canExportToGarmin = garminWorkoutSteps(routine).length > 0
+
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header className="flex flex-col gap-4">
@@ -54,10 +57,20 @@ export function RoutineDetailPage() {
           <Link to={`/routines/${routine.id}/edit`} className={secondaryButton}>
             {t('routines.edit')}
           </Link>
+          <button
+            type="button"
+            onClick={() => downloadGarminWorkout(routine)}
+            className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+            disabled={!canExportToGarmin}
+          >
+            {t('routines.exportGarmin')}
+          </button>
           <button type="button" onClick={handleDelete} className={`${dangerButton} ml-auto`}>
             {t('routines.delete')}
           </button>
         </div>
+
+        <p className="text-xs text-ink-muted">{t('routines.exportGarminHint')}</p>
       </header>
 
       <section className="flex flex-col gap-3">
