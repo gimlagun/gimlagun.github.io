@@ -2,11 +2,13 @@
   "nav": {
     "label": "Main",
     "routines": "Routines",
+    "activity": "Activity",
     "about": "About",
     "settings": "Settings"
   },
   "common": {
     "language": "Language",
+    "save": "Save",
     "cancel": "Cancel"
   },
   "metrics": {
@@ -191,10 +193,12 @@
     "ladder": "Ladder",
     "forTime": "For time",
     "timeCap": "Time cap",
+    "timeUp": "Time!",
     "roundsDone": "Rounds",
     "lastTime": "Last time",
     "completeRound": "Complete round",
     "undoRound": "Undo",
+    "undoSet": "Undo",
     "skipRest": "Skip rest",
     "finish": "Finish workout",
     "discard": "Discard",
@@ -248,6 +252,7 @@
     "emptyTitle": "No workouts yet",
     "emptyBody": "Finish your first workout and it will show up here.",
     "details": "View exercises",
+    "editSet": "Edit set",
     "backToRoutines": "Back to routines",
     "filter": "Routine",
     "allRoutines": "All routines",

@@ -393,7 +393,8 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(1000))
       expect(screen.getByText('0:59')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('checkbox', { name: /400 m repeats.*round 1/i }))
+      fireEvent.click(screen.getByRole('button', { name: /400 m repeats.*round 1.*start/i }))
+      act(() => vi.advanceTimersByTime(60_000))
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
@@ -445,7 +446,27 @@ describe('App', () => {
     }
   })
 
-  it('tracks EMOM rounds', () => {
+  it('locks AMRAP rounds when the clock runs out', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([amrapDay])
+      renderAt('/workout/routine-4')
+
+      fireEvent.click(screen.getByRole('button', { name: /^start$/i }))
+      act(() => vi.advanceTimersByTime(600_000))
+
+      expect(screen.getByText(/time!/i)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /complete round/i })).toBeDisabled()
+
+      fireEvent.click(screen.getByRole('button', { name: /^reset$/i }))
+      expect(screen.getByRole('button', { name: /complete round/i })).toBeEnabled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('tracks EMOM rounds automatically', () => {
     vi.useFakeTimers()
 
     try {
@@ -453,11 +474,17 @@ describe('App', () => {
       renderAt('/workout/routine-5')
 
       expect(screen.getByText('0 / 2')).toBeInTheDocument()
-      fireEvent.click(screen.getByRole('checkbox', { name: /emom.*round 1/i }))
+      expect(screen.queryByRole('checkbox', { name: /emom/i })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /emom · start/i }))
+      act(() => vi.advanceTimersByTime(60_000))
       expect(screen.getByText('1 / 2')).toBeInTheDocument()
 
+      act(() => vi.advanceTimersByTime(60_000))
+      expect(screen.getByText('2 / 2')).toBeInTheDocument()
+
       fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
-      expect(loadSessions()[0]?.items).toHaveLength(2)
+      expect(loadSessions()[0]?.items).toHaveLength(4)
     } finally {
       vi.useRealTimers()
     }
@@ -721,7 +748,26 @@ describe('App', () => {
       expect(screen.getByText('0:44')).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: /^done$/i }))
-      expect(screen.getByRole('checkbox', { name: /plank.*set 1/i })).toBeChecked()
+      expect(screen.getByRole('button', { name: /plank.*set 1.*undo/i })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('completes a time-based set when its timer runs out', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([timeDay])
+      renderAt('/workout/routine-9')
+
+      expect(screen.queryByRole('checkbox', { name: /plank.*set 1/i })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /plank.*set 1.*start/i }))
+      act(() => vi.advanceTimersByTime(45_000))
+
+      expect(screen.getByRole('button', { name: /plank.*set 1.*undo/i })).toBeInTheDocument()
+      expect(screen.getByText('1 / 1 sets')).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -900,5 +946,41 @@ describe('App', () => {
     expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
     expect(screen.getAllByText('42:00')).toHaveLength(2)
     expect(screen.getByText('400 kg')).toBeInTheDocument()
+  })
+
+  it('lets you correct a past set', () => {
+    saveSessions([
+      {
+        id: 'session-1',
+        routineId: 'routine-1',
+        routineName: 'Push day',
+        startedAt: '2026-12-20T18:00:00.000Z',
+        finishedAt: '2026-12-20T18:42:00.000Z',
+        durationSeconds: 2520,
+        prescription: pushDay.blocks,
+        items: [
+          {
+            blockId: 'block-1',
+            exerciseName: 'Bench press',
+            roundIndex: 0,
+            setIndex: 0,
+            target: { metric: 'reps', value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40 },
+            completedAt: '2026-12-20T18:10:00.000Z',
+          },
+        ],
+      },
+    ])
+
+    renderAt('/history')
+
+    fireEvent.click(screen.getByRole('button', { name: /bench press.*edit set/i }))
+    fireEvent.change(screen.getByLabelText(/bench press.*reps/i), { target: { value: '8' } })
+    fireEvent.change(screen.getByLabelText(/bench press.*weight/i), { target: { value: '45' } })
+    fireEvent.click(screen.getByRole('button', { name: /^save$/i }))
+
+    expect(screen.getByText('8 × 45 kg')).toBeInTheDocument()
+    expect(screen.getByText('360 kg')).toBeInTheDocument()
+    expect(loadSessions()[0]?.items[0]?.actual).toEqual({ value: 8, weightKg: 45 })
   })
 })

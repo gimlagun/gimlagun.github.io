@@ -99,6 +99,8 @@ type WorkoutStep = {
   weightKg: number | null
   restAfterSeconds: number
   timerCapable: boolean
+  /** The block's own clock completes this step; no manual check. */
+  autoComplete?: boolean
 }
 
 const compactButton =
@@ -129,6 +131,47 @@ function SetCard({
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const metricLabel = t(`metrics.${metric}`)
+  const timed = metric === 'time'
+  const target = timed && entry.value !== null && entry.value > 0 ? entry.value : null
+  const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null)
+  const [timerElapsed, setTimerElapsed] = useState(0)
+  const completedRef = useRef(false)
+  const onToggleRef = useRef(onToggle)
+  onToggleRef.current = onToggle
+  const entryDoneRef = useRef(entry.done)
+  entryDoneRef.current = entry.done
+
+  useEffect(() => {
+    if (timerStartedAt === null || target === null) {
+      return
+    }
+
+    const tick = () => {
+      const next = Math.floor((Date.now() - timerStartedAt) / 1000)
+      setTimerElapsed(next)
+
+      if (next >= target && !completedRef.current) {
+        completedRef.current = true
+        setTimerStartedAt(null)
+        playCue('done')
+        if (!entryDoneRef.current) {
+          onToggleRef.current()
+        }
+      }
+    }
+    tick()
+    const interval = window.setInterval(tick, 250)
+    return () => window.clearInterval(interval)
+  }, [timerStartedAt, target])
+
+  function resetTimer() {
+    setTimerStartedAt(null)
+    setTimerElapsed(0)
+    completedRef.current = false
+  }
+
+  const remaining =
+    target === null ? null : entry.done ? target : Math.max(0, target - timerElapsed)
 
   return (
     <div
@@ -138,13 +181,19 @@ function SetCard({
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold">{title}</span>
-        <input
-          type="checkbox"
-          checked={entry.done}
-          onChange={onToggle}
-          aria-label={`${name} · ${contextLabel}`}
-          className="size-6 shrink-0 accent-accent"
-        />
+        {timed ? (
+          <span className="font-mono text-sm font-semibold tabular-nums">
+            {remaining === null ? '--:--' : formatDuration(remaining)}
+          </span>
+        ) : (
+          <input
+            type="checkbox"
+            checked={entry.done}
+            onChange={onToggle}
+            aria-label={`${name} · ${contextLabel}`}
+            className="size-6 shrink-0 accent-accent"
+          />
+        )}
       </div>
 
       <div className={`mt-2 grid gap-2 ${showWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
@@ -188,6 +237,55 @@ function SetCard({
           </label>
         ) : null}
       </div>
+
+      {timed ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {entry.done ? (
+            <button
+              type="button"
+              onClick={() => {
+                resetTimer()
+                onToggle()
+              }}
+              aria-label={`${name} · ${contextLabel} · ${t('workout.undoSet')}`}
+              className={compactButton}
+            >
+              {t('workout.undoSet')}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={target === null}
+                onClick={() => {
+                  if (timerStartedAt === null) {
+                    primeSounds()
+                    setTimerStartedAt(Date.now() - timerElapsed * 1000)
+                  } else {
+                    setTimerStartedAt(null)
+                  }
+                }}
+                aria-label={`${name} · ${contextLabel} · ${
+                  timerStartedAt === null ? t('workout.startTimer') : t('workout.pauseTimer')
+                }`}
+                className={compactButton}
+              >
+                {timerStartedAt === null ? t('workout.startTimer') : t('workout.pauseTimer')}
+              </button>
+              {timerElapsed > 0 ? (
+                <button
+                  type="button"
+                  onClick={resetTimer}
+                  aria-label={`${name} · ${contextLabel} · ${t('workout.resetTimer')}`}
+                  className={compactButton}
+                >
+                  {t('workout.resetTimer')}
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -198,16 +296,20 @@ function BlockTimer({
   startedAt,
   elapsedBase,
   onChange,
+  onComplete,
 }: {
   seconds?: number
   countUp?: boolean
   startedAt: number | null
   elapsedBase: number
   onChange: (timer: StoredTimer) => void
+  onComplete?: () => void
 }) {
   const { t } = useTranslation()
   const [elapsed, setElapsed] = useState(elapsedBase)
   const alertedRef = useRef(false)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
 
   useEffect(() => {
     if (startedAt === null) {
@@ -220,6 +322,7 @@ function BlockTimer({
       if (!countUp && !alertedRef.current && next >= seconds) {
         alertedRef.current = true
         playCue('done')
+        onCompleteRef.current?.()
       }
     }
     tick()
@@ -228,6 +331,7 @@ function BlockTimer({
   }, [startedAt, countUp, seconds])
 
   const remaining = countUp ? elapsed : Math.max(0, seconds - elapsed)
+  const finished = !countUp && seconds > 0 && elapsed >= seconds
 
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
@@ -239,16 +343,18 @@ function BlockTimer({
       </div>
       <div className="flex items-center gap-2">
         {startedAt === null ? (
-          <button
-            type="button"
-            onClick={() => {
-              primeSounds()
-              onChange({ startedAt: Date.now() - elapsed * 1000, elapsed })
-            }}
-            className={secondaryButton}
-          >
-            {t('workout.startTimer')}
-          </button>
+          finished ? null : (
+            <button
+              type="button"
+              onClick={() => {
+                primeSounds()
+                onChange({ startedAt: Date.now() - elapsed * 1000, elapsed })
+              }}
+              className={secondaryButton}
+            >
+              {t('workout.startTimer')}
+            </button>
+          )
         ) : (
           <button
             type="button"
@@ -265,6 +371,108 @@ function BlockTimer({
             alertedRef.current = false
             onChange({ startedAt: null, elapsed: 0 })
           }}
+          className={secondaryButton}
+        >
+          {t('workout.resetTimer')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function EmomTimer({
+  everySeconds,
+  rounds,
+  roundsDone,
+  startedAt,
+  elapsedBase,
+  onChange,
+  onRoundComplete,
+}: {
+  everySeconds: number
+  rounds: number
+  roundsDone: number
+  startedAt: number | null
+  elapsedBase: number
+  onChange: (timer: StoredTimer) => void
+  onRoundComplete: (roundIndex: number) => void
+}) {
+  const { t } = useTranslation()
+  const [elapsed, setElapsed] = useState(elapsedBase)
+  const reportedRef = useRef(roundsDone)
+  const onRoundCompleteRef = useRef(onRoundComplete)
+  onRoundCompleteRef.current = onRoundComplete
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
+  const total = rounds * everySeconds
+
+  useEffect(() => {
+    if (startedAt === null) {
+      return
+    }
+
+    const tick = () => {
+      const next = Math.min(total, Math.floor((Date.now() - startedAt) / 1000))
+      setElapsed(next)
+
+      const finishedRounds = Math.floor(next / everySeconds)
+      while (reportedRef.current < finishedRounds) {
+        onRoundCompleteRef.current(reportedRef.current)
+        reportedRef.current += 1
+      }
+
+      if (next >= total) {
+        onChangeRef.current({ startedAt: null, elapsed: total })
+      }
+    }
+    tick()
+    const interval = window.setInterval(tick, 250)
+    return () => window.clearInterval(interval)
+  }, [startedAt, everySeconds, total])
+
+  const currentRound = Math.min(rounds, Math.floor(elapsed / everySeconds) + 1)
+  const roundRemaining = elapsed >= total ? 0 : everySeconds - (elapsed % everySeconds)
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
+      <div>
+        <p className="text-xs font-medium text-ink-muted">
+          {t('workout.round')} {currentRound} / {rounds}
+        </p>
+        <p className="font-mono text-2xl font-semibold tabular-nums">
+          {formatDuration(roundRemaining)}
+        </p>
+      </div>
+      <div className="flex items-center gap-2">
+        {startedAt === null ? (
+          <button
+            type="button"
+            onClick={() => {
+              primeSounds()
+              onChange({ startedAt: Date.now() - elapsed * 1000, elapsed })
+            }}
+            aria-label={`${t('workout.emom')} · ${t('workout.startTimer')}`}
+            className={secondaryButton}
+          >
+            {t('workout.startTimer')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onChange({ startedAt: null, elapsed })}
+            aria-label={`${t('workout.emom')} · ${t('workout.pauseTimer')}`}
+            className={secondaryButton}
+          >
+            {t('workout.pauseTimer')}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setElapsed(0)
+            onChange({ startedAt: null, elapsed: 0 })
+          }}
+          aria-label={`${t('workout.emom')} · ${t('workout.resetTimer')}`}
           className={secondaryButton}
         >
           {t('workout.resetTimer')}
@@ -782,6 +990,17 @@ export function WorkoutPage() {
     setBlockTimers((previous) => ({ ...previous, [blockId]: timer }))
   }
 
+  function completeEmomRound(blockId: string, roundIndex: number) {
+    setEntries((previous) => ({
+      ...previous,
+      [blockId]: (previous[blockId] ?? []).map((entry, index) =>
+        index === roundIndex && !entry.done
+          ? { ...entry, done: true, completedAt: Date.now() }
+          : entry,
+      ),
+    }))
+  }
+
   function completeRound(block: CircuitBlock, roundIndex: number) {
     setEntries((previous) => {
       const next = { ...previous }
@@ -879,6 +1098,7 @@ export function WorkoutPage() {
               weightKg: null,
               restAfterSeconds: 0,
               timerCapable: false,
+              autoComplete: true,
             })
           }
           break
@@ -1187,7 +1407,7 @@ export function WorkoutPage() {
                 {t('workout.startTimer')} {formatDuration(currentStep.targetValue)}
               </button>
             ) : null}
-            {currentStep && !timedRound ? (
+            {currentStep && !timedRound && !currentStep.autoComplete ? (
               <button
                 type="button"
                 onClick={() => completeStep(currentStep)}
@@ -1361,6 +1581,7 @@ export function WorkoutPage() {
 
             if (block.kind === 'amrap') {
               const rounds = entries[block.id] ?? []
+              const timeUp = (blockTimers[block.id]?.elapsed ?? 0) >= block.durationSeconds
 
               return (
                 <li key={block.id}>
@@ -1372,8 +1593,11 @@ export function WorkoutPage() {
                       <h2 id={`block-${block.id}`} className="text-lg font-semibold">
                         {t('workout.amrap')}
                       </h2>
-                      <span className="text-sm text-ink-muted tabular-nums">
-                        {t('workout.roundsDone')}: {rounds.length}
+                      <span
+                        className={`text-sm tabular-nums ${timeUp ? 'font-semibold text-accent' : 'text-ink-muted'}`}
+                      >
+                        {timeUp ? t('workout.timeUp') : null} {t('workout.roundsDone')}:{' '}
+                        {rounds.length}
                       </span>
                     </div>
 
@@ -1382,6 +1606,12 @@ export function WorkoutPage() {
                       startedAt={blockTimers[block.id]?.startedAt ?? null}
                       elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
                       onChange={(timer) => updateBlockTimer(block.id, timer)}
+                      onComplete={() =>
+                        updateBlockTimer(block.id, {
+                          startedAt: null,
+                          elapsed: block.durationSeconds,
+                        })
+                      }
                     />
 
                     <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
@@ -1390,7 +1620,8 @@ export function WorkoutPage() {
                       <button
                         type="button"
                         onClick={() => addRound(block.id)}
-                        className={primaryButton}
+                        disabled={timeUp}
+                        className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
                       >
                         {t('workout.completeRound')}
                       </button>
@@ -1398,7 +1629,8 @@ export function WorkoutPage() {
                         <button
                           type="button"
                           onClick={() => undoRound(block.id)}
-                          className={secondaryButton}
+                          disabled={timeUp}
+                          className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
                         >
                           {t('workout.undoRound')}
                         </button>
@@ -1432,30 +1664,34 @@ export function WorkoutPage() {
                       {formatDuration(block.everySeconds)} × {block.rounds}
                     </p>
 
-                    <BlockTimer
-                      seconds={block.everySeconds}
+                    <EmomTimer
+                      everySeconds={block.everySeconds}
+                      rounds={block.rounds}
+                      roundsDone={roundsDone}
                       startedAt={blockTimers[block.id]?.startedAt ?? null}
                       elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
                       onChange={(timer) => updateBlockTimer(block.id, timer)}
+                      onRoundComplete={(roundIndex) => completeEmomRound(block.id, roundIndex)}
                     />
 
                     <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
-                    <ul className="mt-3 flex flex-col gap-2">
+                    <ul className="mt-3 flex flex-col gap-1">
                       {rounds.map((entry, roundIndex) => (
-                        <li key={roundIndex}>
-                          <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2 transition-colors has-checked:border-accent has-checked:bg-accent-soft">
-                            <span className="text-sm font-medium">
-                              {t('workout.round')} {roundIndex + 1}
+                        <li
+                          key={roundIndex}
+                          className={`flex min-h-10 items-center justify-between gap-3 rounded-lg border px-3 py-1.5 text-sm ${
+                            entry.done ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
+                          }`}
+                        >
+                          <span className="font-medium">
+                            {t('workout.round')} {roundIndex + 1}
+                          </span>
+                          {entry.done ? (
+                            <span aria-hidden="true" className="text-accent">
+                              ✓
                             </span>
-                            <input
-                              type="checkbox"
-                              checked={entry.done}
-                              onChange={() => toggleEntry(block.id, roundIndex, 0)}
-                              aria-label={`${t('workout.emom')} · ${t('workout.round')} ${roundIndex + 1}`}
-                              className="size-6 shrink-0 accent-accent"
-                            />
-                          </label>
+                          ) : null}
                         </li>
                       ))}
                     </ul>

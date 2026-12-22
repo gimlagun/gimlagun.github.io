@@ -2,11 +2,13 @@
   "nav": {
     "label": "Nagusia",
     "routines": "Errutinak",
+    "activity": "Jarduera",
     "about": "Honi buruz",
     "settings": "Ezarpenak"
   },
   "common": {
     "language": "Hizkuntza",
+    "save": "Gorde",
     "cancel": "Utzi"
   },
   "metrics": {
@@ -191,10 +193,12 @@
     "ladder": "Eskailera",
     "forTime": "Denborarako",
     "timeCap": "Denbora-muga",
+    "timeUp": "Denbora!",
     "roundsDone": "Errondak",
     "lastTime": "Azken aldian",
     "completeRound": "Osatu erronda",
     "undoRound": "Desegin",
+    "undoSet": "Desegin",
     "skipRest": "Saltatu atsedena",
     "finish": "Amaitu entrenamendua",
     "discard": "Baztertu",
@@ -248,6 +252,7 @@
     "emptyTitle": "Oraindik ez dago entrenamendurik",
     "emptyBody": "Amaitu zure lehen entrenamendua eta hemen agertuko da.",
     "details": "Ikusi ariketak",
+    "editSet": "Editatu seriea",
     "backToRoutines": "Itzuli errutinetara",
     "filter": "Errutina",
     "allRoutines": "Errutina guztiak",

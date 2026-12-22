@@ -2,11 +2,13 @@
   "nav": {
     "label": "Principal",
     "routines": "Rutinas",
+    "activity": "Actividad",
     "about": "Acerca de",
     "settings": "Ajustes"
   },
   "common": {
     "language": "Idioma",
+    "save": "Guardar",
     "cancel": "Cancelar"
   },
   "metrics": {
@@ -191,10 +193,12 @@
     "ladder": "Escalera",
     "forTime": "Por tiempo",
     "timeCap": "Límite de tiempo",
+    "timeUp": "¡Tiempo!",
     "roundsDone": "Rondas",
     "lastTime": "La última vez",
     "completeRound": "Completar ronda",
     "undoRound": "Deshacer",
+    "undoSet": "Deshacer",
     "skipRest": "Saltar descanso",
     "finish": "Terminar entrenamiento",
     "discard": "Descartar",
@@ -248,6 +252,7 @@
     "emptyTitle": "Aún no hay entrenamientos",
     "emptyBody": "Termina tu primer entrenamiento y aparecerá aquí.",
     "details": "Ver ejercicios",
+    "editSet": "Editar serie",
     "backToRoutines": "Volver a las rutinas",
     "filter": "Rutina",
     "allRoutines": "Todas las rutinas",

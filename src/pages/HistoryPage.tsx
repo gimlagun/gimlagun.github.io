@@ -1,12 +1,18 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { formatDistance, formatDuration } from '../lib/format'
 import { summarizeSessions } from '../lib/history'
 import { formatMetricValue } from '../lib/metrics'
-import { loadSessions, sessionTotalSets, type PerformedItem } from '../lib/routines'
+import {
+  loadSessions,
+  saveSessions,
+  sessionTotalSets,
+  type Actual,
+  type PerformedItem,
+} from '../lib/routines'
 import { inputField, primaryButton } from '../lib/styles'
-import { toDisplayWeight } from '../lib/units'
+import { toDisplayWeight, toKilograms, type WeightUnit } from '../lib/units'
 import { useWeightUnit } from '../hooks/useWeightUnit'
 
 type ItemGroup = {
@@ -41,13 +47,142 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
+const chipButton =
+  'rounded-md border border-line px-2 py-0.5 text-xs text-ink transition-colors hover:border-accent hover:text-accent'
+const compactInput =
+  'h-8 w-16 rounded-md border border-line bg-surface-raised px-2 text-xs text-ink'
+const compactPrimaryButton =
+  'inline-flex min-h-8 items-center justify-center rounded-md bg-accent px-2.5 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90'
+const compactSecondaryButton =
+  'inline-flex min-h-8 items-center justify-center rounded-md border border-line px-2.5 text-xs font-semibold transition-colors hover:bg-surface'
+
+/** One performed set, shown as a chip that can be corrected in place. */
+function SetChip({
+  item,
+  unit,
+  onSave,
+}: {
+  item: PerformedItem
+  unit: WeightUnit
+  onSave: (actual: Actual) => void
+}) {
+  const { t } = useTranslation()
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState('')
+  const [weight, setWeight] = useState('')
+
+  const metricLabel = t(`metrics.${item.target.metric}`)
+  const showWeight = item.actual.weightKg !== null || item.target.weightKg !== null
+  const weightLabel = t('workout.weightLabel', { unit })
+
+  function open() {
+    setValue(item.actual.value === null ? '' : String(item.actual.value))
+    const displayWeight = toDisplayWeight(item.actual.weightKg, unit)
+    setWeight(displayWeight === null ? '' : String(displayWeight))
+    setEditing(true)
+  }
+
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const parsedValue = Number.parseFloat(value)
+    const parsedWeight = Number.parseFloat(weight)
+
+    onSave({
+      value: Number.isNaN(parsedValue) ? null : Math.max(0, parsedValue),
+      weightKg: showWeight
+        ? Number.isNaN(parsedWeight)
+          ? null
+          : Math.max(0, toKilograms(parsedWeight, unit) ?? 0)
+        : null,
+    })
+    setEditing(false)
+  }
+
+  if (editing) {
+    return (
+      <form
+        onSubmit={save}
+        className="flex flex-wrap items-center gap-1.5 rounded-md border border-accent bg-surface p-1.5"
+      >
+        <input
+          type="number"
+          inputMode="decimal"
+          min={0}
+          step="any"
+          autoFocus
+          value={value}
+          placeholder={String(item.target.value)}
+          onChange={(event) => setValue(event.target.value)}
+          aria-label={`${item.exerciseName} · ${metricLabel}`}
+          className={compactInput}
+        />
+        {showWeight ? (
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            step={unit === 'kg' ? 0.5 : 1}
+            value={weight}
+            placeholder={toDisplayWeight(item.target.weightKg, unit)?.toString() ?? ''}
+            onChange={(event) => setWeight(event.target.value)}
+            aria-label={`${item.exerciseName} · ${weightLabel}`}
+            className={compactInput}
+          />
+        ) : null}
+        <button type="submit" className={compactPrimaryButton}>
+          {t('common.save')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className={compactSecondaryButton}
+        >
+          {t('common.cancel')}
+        </button>
+      </form>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={open}
+      aria-label={`${item.exerciseName} · ${formatMetricValue(item.target.metric, item.actual.value)} · ${t('history.editSet')}`}
+      className={chipButton}
+    >
+      <span>
+        {formatMetricValue(item.target.metric, item.actual.value)}
+        {item.actual.weightKg !== null
+          ? ` × ${toDisplayWeight(item.actual.weightKg, unit)} ${unit}`
+          : ''}
+      </span>
+    </button>
+  )
+}
+
 export function HistoryPage() {
   const { t, i18n } = useTranslation()
   const unit = useWeightUnit()
-  const [sessions] = useState(() =>
+  const [sessions, setSessions] = useState(() =>
     [...loadSessions()].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt)),
   )
   const [routineFilter, setRoutineFilter] = useState('all')
+
+  function updateActual(sessionId: string, item: PerformedItem, actual: Actual) {
+    const next = sessions.map((session) =>
+      session.id === sessionId
+        ? {
+            ...session,
+            items: session.items.map((existing) =>
+              existing === item ? { ...existing, actual } : existing,
+            ),
+          }
+        : session,
+    )
+
+    setSessions(next)
+    saveSessions(next)
+  }
 
   const routineNames = [...new Set(sessions.map((session) => session.routineName))]
   const visibleSessions =
@@ -148,14 +283,14 @@ export function HistoryPage() {
                             <p className="text-sm font-semibold">{group.exerciseName}</p>
                             <ul className="mt-1 flex flex-wrap gap-1.5">
                               {group.items.map((item) => (
-                                <li
-                                  key={`${item.roundIndex}-${item.setIndex}`}
-                                  className="rounded-md border border-line px-2 py-0.5 text-xs text-ink"
-                                >
-                                  {formatMetricValue(item.target.metric, item.actual.value)}
-                                  {item.actual.weightKg !== null
-                                    ? ` × ${toDisplayWeight(item.actual.weightKg, unit)} ${unit}`
-                                    : ''}
+                                <li key={`${item.roundIndex}-${item.setIndex}-${item.completedAt}`}>
+                                  <SetChip
+                                    item={item}
+                                    unit={unit}
+                                    onSave={(actual) =>
+                                      updateActual(session.id, item, actual)
+                                    }
+                                  />
                                 </li>
                               ))}
                             </ul>
