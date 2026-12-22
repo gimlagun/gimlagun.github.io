@@ -844,9 +844,11 @@ export function WorkoutPage() {
                 targetValue: exercise.target.value,
                 weightKg: exercise.target.weightKg,
                 restAfterSeconds:
-                  exerciseIndex === block.exercises.length - 1
-                    ? block.restBetweenRoundsSeconds
-                    : block.restBetweenExercisesSeconds,
+                  block.roundDurationSeconds !== null
+                    ? 0
+                    : exerciseIndex === block.exercises.length - 1
+                      ? block.restBetweenRoundsSeconds
+                      : block.restBetweenExercisesSeconds,
                 timerCapable: exercise.target.metric === 'time',
               })
             })
@@ -1162,7 +1164,9 @@ export function WorkoutPage() {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p aria-live="polite" className="text-lg font-semibold tracking-tight">
-            {currentStep?.label ?? (hasAmrap ? t('workout.amrap') : t('workout.allDone'))}
+            {timedRound
+              ? `${t('workout.round')} ${timedRound.roundIndex + 1} / ${timedRound.block.rounds}`
+              : (currentStep?.label ?? (hasAmrap ? t('workout.amrap') : t('workout.allDone')))}
           </p>
           <div className="flex items-center gap-2">
             {workEndsAt !== null ? (
@@ -1183,7 +1187,7 @@ export function WorkoutPage() {
                 {t('workout.startTimer')} {formatDuration(currentStep.targetValue)}
               </button>
             ) : null}
-            {currentStep ? (
+            {currentStep && !timedRound ? (
               <button
                 type="button"
                 onClick={() => completeStep(currentStep)}
@@ -1220,7 +1224,21 @@ export function WorkoutPage() {
             }}
           />
         ) : null}
-        {currentStep ? (
+        {timedRound ? (
+          <ul className="flex flex-col gap-1 text-sm">
+            {timedRound.block.exercises.map((exercise) => (
+              <li key={exercise.id} className="flex items-baseline justify-between gap-3">
+                <span className="font-medium">{exercise.name}</span>
+                <span className="text-ink-muted">
+                  {formatMetricValue(exercise.target.metric, exercise.target.value)}
+                  {exercise.target.weightKg !== null
+                    ? ` · ${toDisplayWeight(exercise.target.weightKg, unit)} ${unit}`
+                    : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : currentStep ? (
           <p className="text-xs text-ink-muted">
             {formatMetricValue(currentStep.metric, currentStep.targetValue)}
             {currentStep.weightKg !== null
@@ -1547,9 +1565,11 @@ export function WorkoutPage() {
                     exercises={block.exercises}
                     entries={entries}
                     restAfterExercise={(exerciseIndex) =>
-                      exerciseIndex === block.exercises.length - 1
-                        ? block.restBetweenRoundsSeconds
-                        : block.restBetweenExercisesSeconds
+                      block.roundDurationSeconds !== null
+                        ? 0
+                        : exerciseIndex === block.exercises.length - 1
+                          ? block.restBetweenRoundsSeconds
+                          : block.restBetweenExercisesSeconds
                     }
                     onToggle={(exercise, roundIndex, rest) =>
                       toggleEntry(exercise.id, roundIndex, rest)
