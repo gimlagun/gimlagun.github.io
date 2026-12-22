@@ -6,6 +6,7 @@ import { applyTheme, readThemePreference } from '@/lib/theme'
 const navItems = [
   { to: '/', labelKey: 'nav.routines', end: true, iconOnly: false },
   { to: '/history', labelKey: 'nav.activity', end: false, iconOnly: false },
+  { to: '/progress', labelKey: 'nav.progress', end: false, iconOnly: false },
   { to: '/settings', labelKey: 'nav.settings', end: false, iconOnly: true },
 ] as const
 

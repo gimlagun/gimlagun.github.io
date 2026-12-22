@@ -3,6 +3,7 @@
     "label": "Main",
     "routines": "Routines",
     "activity": "Activity",
+    "progress": "Progress",
     "about": "About",
     "settings": "Settings"
   },
