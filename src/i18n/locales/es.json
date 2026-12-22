@@ -29,6 +29,8 @@
     "instructions": "Instrucciones",
     "musclesHeading": "Músculos",
     "sportsHeading": "Deportes",
+    "equipmentHeading": "Material",
+    "alternativesHeading": "Alternativas",
     "categories": {
       "chest": "Pecho",
       "back": "Espalda",
@@ -77,6 +79,26 @@
       "skiing": "Esquí",
       "martial-arts": "Artes marciales",
       "yoga": "Yoga"
+    },
+    "equipment": {
+      "bodyweight": "Peso corporal",
+      "barbell": "Barra",
+      "dumbbell": "Mancuernas",
+      "kettlebell": "Pesa rusa",
+      "bench": "Banco",
+      "pull-up-bar": "Barra de dominadas",
+      "parallel-bars": "Paralelas",
+      "resistance-band": "Banda elástica",
+      "cable": "Polea",
+      "machine": "Máquina",
+      "medicine-ball": "Balón medicinal",
+      "ab-wheel": "Rueda abdominal",
+      "jump-rope": "Comba",
+      "box": "Cajón",
+      "bike": "Bicicleta",
+      "rower": "Remo ergómetro",
+      "stairs": "Escaleras",
+      "wall": "Pared"
     }
   },
   "footer": {

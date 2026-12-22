@@ -58,6 +58,29 @@ export const sportIds = [
 
 export type SportId = (typeof sportIds)[number]
 
+export const equipmentIds = [
+  'bodyweight',
+  'barbell',
+  'dumbbell',
+  'kettlebell',
+  'bench',
+  'pull-up-bar',
+  'parallel-bars',
+  'resistance-band',
+  'cable',
+  'machine',
+  'medicine-ball',
+  'ab-wheel',
+  'jump-rope',
+  'box',
+  'bike',
+  'rower',
+  'stairs',
+  'wall',
+] as const
+
+export type EquipmentId = (typeof equipmentIds)[number]
+
 export type LocalizedText = {
   en: string
   es: string
@@ -71,6 +94,8 @@ export type CatalogExercise = {
   category: ExerciseCategoryId
   metric: Metric
   defaultValue: number
+  /** What you need to do it; `bodyweight` when nothing else is required. */
+  equipment: EquipmentId[]
   /** Why the exercise is useful. */
   benefits?: LocalizedText
   /** Who should be careful with it, when that applies. */
@@ -89,12 +114,55 @@ export function localizedText(text: LocalizedText, language: string): string {
   return base === 'es' || base === 'eu' ? text[base] : text.en
 }
 
+/**
+ * Groups of exercises that can replace each other: the same movement with
+ * different equipment, or a variation that is easier, harder or safer.
+ * Every id must belong to the catalog, and an exercise can appear in more than
+ * one group.
+ */
+export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
+  // Presses
+  ['bench-press', 'incline-bench-press', 'dumbbell-bench-press', 'push-up', 'chest-dip'],
+  // Pulls
+  ['pull-up', 'chin-up', 'lat-pulldown'],
+  ['barbell-row', 'dumbbell-row'],
+  // Hinge
+  ['deadlift', 'romanian-deadlift', 'kettlebell-swing'],
+  // Squats
+  ['back-squat', 'front-squat', 'leg-press'],
+  ['walking-lunge', 'bulgarian-split-squat'],
+  // Shoulders
+  ['overhead-press', 'dumbbell-shoulder-press'],
+  ['reverse-fly', 'face-pull'],
+  // Arms
+  ['barbell-curl', 'hammer-curl', 'preacher-curl', 'band-curl'],
+  ['triceps-pushdown', 'overhead-triceps-extension', 'skull-crusher'],
+  // Core
+  ['plank', 'side-plank'],
+  ['plank', 'hollow-hold', 'ab-wheel-rollout'],
+  ['dead-bug', 'hanging-leg-raise'],
+  // Cardio
+  ['running', 'rowing', 'cycling', 'assault-bike', 'stair-climbing', 'jump-rope'],
+  // Mobility
+  ['pigeon-stretch', 'butterfly-stretch', 'hip-90-90-switch'],
+  ['hip-flexor-stretch', 'quad-stretch', 'world-greatest-stretch'],
+  ['cat-cow', 'thoracic-rotation', 'supine-twist', 'cobra-press-up'],
+  ['shoulder-dislocate', 'wall-slide', 'cross-body-shoulder-stretch', 'arm-circles'],
+  ['hamstring-stretch', 'downward-dog', 'inchworm'],
+  ['ankle-rock', 'calf-stretch'],
+  ['leg-swings', 'hip-circles'],
+  ['childs-pose', 'downward-dog'],
+  // Conditioning
+  ['thruster', 'wall-ball'],
+]
+
 export const exerciseCatalog: CatalogExercise[] = [
   {
     id: 'bench-press',
     category: 'chest',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell', 'bench'],
     name: { en: 'Bench press', es: 'Press de banca', eu: 'Bankako pressa' },
     description: {
       en: 'Barbell press from a flat bench, targeting the chest and triceps.',
@@ -124,6 +192,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'chest',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell', 'bench'],
     name: {
       en: 'Incline bench press',
       es: 'Press de banca inclinado',
@@ -152,6 +221,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'chest',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['dumbbell', 'bench'],
     name: {
       en: 'Dumbbell bench press',
       es: 'Press de banca con mancuernas',
@@ -185,6 +255,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'chest',
     metric: 'reps',
     defaultValue: 15,
+    equipment: ['bodyweight'],
     name: { en: 'Push-up', es: 'Flexión', eu: 'Flexioa' },
     description: {
       en: 'Bodyweight press from the floor, keeping a straight line.',
@@ -214,6 +285,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'chest',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['cable'],
     name: { en: 'Cable fly', es: 'Aperturas en polea', eu: 'Kableko irekitzeak' },
     description: {
       en: 'Cable crossover that isolates the chest through a wide arc.',
@@ -243,6 +315,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'chest',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['parallel-bars'],
     name: { en: 'Chest dip', es: 'Fondos en paralelas', eu: 'Bularreko dip-a' },
     description: {
       en: 'Dip on parallel bars leaning forward to load the chest.',
@@ -272,6 +345,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['pull-up-bar'],
     name: { en: 'Pull-up', es: 'Dominada', eu: 'Tiraketa' },
     description: {
       en: 'Overhand vertical pull from a bar, driven by the lats.',
@@ -301,6 +375,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['pull-up-bar'],
     name: { en: 'Chin-up', es: 'Dominada supina', eu: 'Tiraketa supinua' },
     description: {
       en: 'Underhand vertical pull that also works the biceps.',
@@ -330,6 +405,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['machine'],
     name: { en: 'Lat pulldown', es: 'Jalón al pecho', eu: 'Lat tiraketa' },
     description: {
       en: 'Cable vertical pull targeting the lats and upper back.',
@@ -359,6 +435,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell'],
     name: { en: 'Barbell row', es: 'Remo con barra', eu: 'Arrauna barrarekin' },
     description: {
       en: 'Bent-over row for the mid-back and lats.',
@@ -388,6 +465,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['dumbbell', 'bench'],
     name: { en: 'Dumbbell row', es: 'Remo con mancuerna', eu: 'Arrauna mankurnekin' },
     description: {
       en: 'Single-arm row supported on a bench.',
@@ -417,6 +495,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 5,
+    equipment: ['barbell'],
     name: { en: 'Deadlift', es: 'Peso muerto', eu: 'Pisu-hilak' },
     description: {
       en: 'Hip hinge pulling the bar from the floor, loading the posterior chain.',
@@ -446,6 +525,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['barbell'],
     name: { en: 'Back squat', es: 'Sentadilla trasera', eu: 'Squat-a' },
     description: {
       en: 'Barbell squat with the bar on the upper back.',
@@ -475,6 +555,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['barbell'],
     name: { en: 'Front squat', es: 'Sentadilla frontal', eu: 'Aurreko squat-a' },
     description: {
       en: 'Squat with the bar in front, emphasizing quads and trunk.',
@@ -504,6 +585,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell'],
     name: {
       en: 'Romanian deadlift',
       es: 'Peso muerto rumano',
@@ -537,6 +619,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['machine'],
     name: { en: 'Leg press', es: 'Prensa de piernas', eu: 'Hanketako pressa' },
     description: {
       en: 'Machine press for quads and glutes.',
@@ -566,6 +649,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['bodyweight'],
     name: { en: 'Walking lunge', es: 'Zancadas', eu: 'Urratsak' },
     description: {
       en: 'Alternating forward lunges for legs and balance.',
@@ -595,6 +679,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['bench'],
     name: {
       en: 'Bulgarian split squat',
       es: 'Sentadilla búlgara',
@@ -628,6 +713,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['barbell'],
     name: {
       en: 'Overhead press',
       es: 'Press militar',
@@ -661,6 +747,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['dumbbell'],
     name: {
       en: 'Dumbbell shoulder press',
       es: 'Press de hombros con mancuernas',
@@ -689,6 +776,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 15,
+    equipment: ['dumbbell'],
     name: {
       en: 'Lateral raise',
       es: 'Elevaciones laterales',
@@ -717,6 +805,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['dumbbell'],
     name: { en: 'Front raise', es: 'Elevaciones frontales', eu: 'Aurreko jasotzeak' },
     description: {
       en: 'Raise the weight forward to target the front delts.',
@@ -741,6 +830,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 15,
+    equipment: ['dumbbell'],
     name: { en: 'Reverse fly', es: 'Pájaros', eu: 'Atzerako irekitzeak' },
     description: {
       en: 'Bent-over fly for the rear delts and upper back.',
@@ -765,6 +855,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 15,
+    equipment: ['cable'],
     name: { en: 'Face pull', es: 'Tirón a la cara', eu: 'Aurpegirako tiraketa' },
     description: {
       en: 'Cable pull toward the face for rear delts and posture.',
@@ -794,6 +885,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['barbell'],
     name: {
       en: 'Barbell curl',
       es: 'Curl con barra',
@@ -822,6 +914,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['dumbbell'],
     name: { en: 'Hammer curl', es: 'Curl martillo', eu: 'Mailu-tolestura' },
     description: {
       en: 'Neutral-grip curl for biceps and forearms.',
@@ -846,6 +939,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['cable'],
     name: {
       en: 'Triceps pushdown',
       es: 'Extensión de tríceps en polea',
@@ -874,6 +968,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['dumbbell'],
     name: {
       en: 'Overhead triceps extension',
       es: 'Extensión de tríceps sobre la cabeza',
@@ -907,6 +1002,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell', 'bench'],
     name: {
       en: 'Skull crusher',
       es: 'Extensión de tríceps tumbado',
@@ -940,6 +1036,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell', 'bench'],
     name: {
       en: 'Preacher curl',
       es: 'Curl en banco Scott',
@@ -968,6 +1065,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['resistance-band'],
     name: {
       en: 'Band bicep curl',
       es: 'Curl de bíceps con banda',
@@ -996,6 +1094,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'time',
     defaultValue: 60,
+    equipment: ['bodyweight'],
     name: { en: 'Plank', es: 'Plancha', eu: 'Plank-a' },
     description: {
       en: 'Isometric hold on forearms and toes with a neutral spine.',
@@ -1025,6 +1124,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: { en: 'Side plank', es: 'Plancha lateral', eu: 'Alboko plank-a' },
     description: {
       en: 'Lateral isometric hold for the obliques and hips.',
@@ -1049,6 +1149,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['pull-up-bar'],
     name: {
       en: 'Hanging leg raise',
       es: 'Elevación de piernas colgado',
@@ -1082,6 +1183,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'reps',
     defaultValue: 12,
+    equipment: ['bodyweight'],
     name: { en: 'Dead bug', es: 'Bicho muerto', eu: 'Dead bug-a' },
     description: {
       en: 'Slow alternating limb extension keeping the lower back down.',
@@ -1111,6 +1213,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: { en: 'Hollow hold', es: 'Hollow hold', eu: 'Hollow hold-a' },
     description: {
       en: 'Gymnastics-style isometric brace for the whole trunk.',
@@ -1140,6 +1243,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['ab-wheel'],
     name: { en: 'Ab wheel rollout', es: 'Rueda abdominal', eu: 'Sabel-gurpila' },
     description: {
       en: 'Kneeling rollout that challenges anti-extension strength.',
@@ -1169,6 +1273,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'distance',
     defaultValue: 5000,
+    equipment: ['bodyweight'],
     name: { en: 'Running', es: 'Carrera', eu: 'Korrika' },
     description: {
       en: 'Outdoor or treadmill running at a steady effort.',
@@ -1193,6 +1298,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'distance',
     defaultValue: 2000,
+    equipment: ['rower'],
     name: { en: 'Rowing', es: 'Remo', eu: 'Arrauna' },
     description: {
       en: 'Row ergometer intervals or steady pieces.',
@@ -1222,6 +1328,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'distance',
     defaultValue: 10000,
+    equipment: ['bike'],
     name: { en: 'Cycling', es: 'Ciclismo', eu: 'Bizikleta' },
     description: {
       en: 'Road, indoor bike or erg.',
@@ -1246,6 +1353,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'time',
     defaultValue: 120,
+    equipment: ['jump-rope'],
     name: { en: 'Jump rope', es: 'Comba', eu: 'Soka-saltoa' },
     description: {
       en: 'Skipping for coordination and conditioning.',
@@ -1270,6 +1378,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'calories',
     defaultValue: 15,
+    equipment: ['bike'],
     name: { en: 'Assault bike', es: 'Bicicleta de aire', eu: 'Aire-bizikleta' },
     description: {
       en: 'Air bike intervals - measured in calories.',
@@ -1294,6 +1403,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'time',
     defaultValue: 300,
+    equipment: ['stairs'],
     name: {
       en: 'Stair climbing',
       es: 'Subir escaleras',
@@ -1322,6 +1432,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: {
       en: "World's greatest stretch",
       es: 'Estiramiento global',
@@ -1350,6 +1461,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: {
       en: 'Hip flexor stretch',
       es: 'Estiramiento de flexores de cadera',
@@ -1383,6 +1495,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['bodyweight'],
     name: { en: 'Cat-cow', es: 'Gato-vaca', eu: 'Katu-behia' },
     description: {
       en: 'Flowing spinal flexion and extension.',
@@ -1407,6 +1520,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['bodyweight'],
     name: {
       en: 'Thoracic rotation',
       es: 'Rotación torácica',
@@ -1435,6 +1549,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: {
       en: 'Hamstring stretch',
       es: 'Estiramiento de isquiotibiales',
@@ -1468,6 +1583,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['resistance-band'],
     name: {
       en: 'Shoulder dislocate',
       es: 'Dislocaciones de hombro',
@@ -1501,6 +1617,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['bodyweight'],
     name: { en: 'Inchworm', es: 'Oruga', eu: 'Harra' },
     description: {
       en: 'Hinge, walk the hands out to a plank and back to warm up hamstrings, shoulders and core.',
@@ -1525,6 +1642,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['wall'],
     name: { en: 'Ankle rock', es: 'Balanceo de tobillo', eu: 'Orkatilaren kulunka' },
     description: {
       en: 'Knee-to-wall ankle rocks to improve dorsiflexion.',
@@ -1549,6 +1667,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['bodyweight'],
     name: {
       en: '90/90 hip switch',
       es: 'Cambio de cadera 90/90',
@@ -1577,6 +1696,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 60,
+    equipment: ['bodyweight'],
     name: {
       en: 'Deep squat hold',
       es: 'Sentadilla profunda mantenida',
@@ -1610,6 +1730,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: { en: 'Pigeon stretch', es: 'Estiramiento de paloma', eu: 'Uso-luzatzea' },
     description: {
       en: 'Floor pigeon for the glutes and hip external rotators.',
@@ -1639,6 +1760,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['bodyweight'],
     name: { en: 'Cobra press-up', es: 'Extensión de cobra', eu: 'Kobra luzatzea' },
     description: {
       en: 'Prone press-up that extends the spine and opens the chest.',
@@ -1668,6 +1790,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['wall'],
     name: { en: 'Wall slide', es: 'Deslizamiento en pared', eu: 'Horman irristatzea' },
     description: {
       en: 'Back against the wall, slide the arms overhead for shoulder flexion and scapular control.',
@@ -1692,6 +1815,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: { en: "Child's pose", es: 'Postura del niño', eu: 'Haurraren jarrera' },
     description: {
       en: 'Kneeling forward fold that lengthens the spine and lats.',
@@ -1716,6 +1840,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['bodyweight'],
     name: { en: 'Arm circles', es: 'Círculos con los brazos', eu: 'Beso-zirkuluak' },
     description: {
       en: 'Small to large circles forward and back to warm up the shoulders.',
@@ -1740,6 +1865,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['bodyweight'],
     name: { en: 'Leg swings', es: 'Balanceos de pierna', eu: 'Hanken kulunka' },
     description: {
       en: 'Front-to-back and side-to-side swings for hips and hamstrings.',
@@ -1764,6 +1890,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
+    equipment: ['bodyweight'],
     name: { en: 'Hip circles', es: 'Círculos de cadera', eu: 'Aldaka-zirkuluak' },
     description: {
       en: 'Standing circles that take the hips through their full range.',
@@ -1783,6 +1910,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
+    equipment: ['bodyweight'],
     name: { en: 'Standing side bend', es: 'Inclinación lateral de pie', eu: 'Albo-flexio zutik' },
     description: {
       en: 'Reach overhead and lean to one side to open the ribcage and lats.',
@@ -1807,6 +1935,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: {
       en: 'Supine spinal twist',
       es: 'Torsión espinal tumbado',
@@ -1830,6 +1959,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: { en: 'Downward dog', es: 'Perro boca abajo', eu: 'Txakurra buruz behera' },
     description: {
       en: 'Inverted V that lengthens hamstrings, calves and the shoulders.',
@@ -1859,6 +1989,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
+    equipment: ['bodyweight'],
     name: { en: 'Butterfly stretch', es: 'Estiramiento de mariposa', eu: 'Tximeleta-luzatzea' },
     description: {
       en: 'Soles together, knees open, for the adductors and groin.',
@@ -1883,6 +2014,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
+    equipment: ['bodyweight'],
     name: { en: 'Quad stretch', es: 'Estiramiento de cuádriceps', eu: 'Koadrizeps-luzatzea' },
     description: {
       en: 'Standing or kneeling heel-to-glute stretch for the front of the thigh.',
@@ -1907,6 +2039,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
+    equipment: ['bodyweight'],
     name: {
       en: 'Cross-body shoulder stretch',
       es: 'Estiramiento de hombro cruzado',
@@ -1930,6 +2063,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
+    equipment: ['bodyweight'],
     name: { en: 'Wrist stretch', es: 'Estiramiento de muñeca', eu: 'Eskumuturreko luzatzea' },
     description: {
       en: 'Palm-up and palm-down holds to mobilise the wrists.',
@@ -1954,6 +2088,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
+    equipment: ['bodyweight'],
     name: { en: 'Neck stretch', es: 'Estiramiento de cuello', eu: 'Lepoko luzatzea' },
     description: {
       en: 'Gentle side tilt and rotation for the neck and upper traps.',
@@ -1978,6 +2113,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
+    equipment: ['bodyweight'],
     name: { en: 'Calf stretch', es: 'Estiramiento de gemelos', eu: 'Biki-luzatzea' },
     description: {
       en: 'Back leg straight and heel down against a wall or step.',
@@ -1997,6 +2133,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['bodyweight'],
     name: { en: 'Burpee', es: 'Burpee', eu: 'Burpee-a' },
     description: {
       en: 'Squat, kick back, push-up, jump - full-body conditioning.',
@@ -2026,6 +2163,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 15,
+    equipment: ['kettlebell'],
     name: {
       en: 'Kettlebell swing',
       es: 'Swing con kettlebell',
@@ -2059,6 +2197,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['barbell'],
     name: { en: 'Thruster', es: 'Thruster', eu: 'Thruster-a' },
     description: {
       en: 'Front squat into an overhead press in one flow.',
@@ -2088,6 +2227,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 15,
+    equipment: ['medicine-ball', 'wall'],
     name: { en: 'Wall ball', es: 'Wall ball', eu: 'Wall ball-a' },
     description: {
       en: 'Squat and throw a medicine ball to a target on the wall.',
@@ -2117,6 +2257,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'distance',
     defaultValue: 40,
+    equipment: ['dumbbell'],
     name: { en: 'Farmer carry', es: 'Paseo del granjero', eu: 'Nekazariaren pasea' },
     description: {
       en: 'Walk while carrying heavy weight in each hand.',
@@ -2146,6 +2287,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 10,
+    equipment: ['box'],
     name: { en: 'Box jump', es: 'Salto al cajón', eu: 'Kaxara jauzia' },
     description: {
       en: 'Explosive jump onto a box or platform.',
@@ -2175,6 +2317,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 5,
+    equipment: ['kettlebell'],
     name: { en: 'Turkish get-up', es: 'Levantamiento turco', eu: 'Turkiar jaikiera' },
     description: {
       en: 'From lying on your back with a weight held overhead, stand up step by step keeping it locked out, then reverse back down.',
@@ -2200,3 +2343,25 @@ export const exerciseCatalog: CatalogExercise[] = [
     sports: ['martial-arts', 'swimming', 'climbing'],
   },
 ]
+
+/**
+ * Catalog entries that can replace an exercise, from every group it belongs
+ * to. The relation is symmetric: a group recorded once lists each member as an
+ * alternative of the others.
+ */
+export function alternativeExercises(exercise: CatalogExercise): CatalogExercise[] {
+  const alternatives = new Set<string>()
+
+  for (const group of exerciseAlternativeGroups) {
+    if (!group.includes(exercise.id)) {
+      continue
+    }
+    for (const id of group) {
+      if (id !== exercise.id) {
+        alternatives.add(id)
+      }
+    }
+  }
+
+  return exerciseCatalog.filter((entry) => alternatives.has(entry.id))
+}

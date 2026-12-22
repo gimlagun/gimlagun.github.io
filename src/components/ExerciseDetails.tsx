@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { localizedText, type CatalogExercise } from '@/data/exercises'
+import { alternativeExercises, localizedText, type CatalogExercise } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { ExerciseFigure } from './ExerciseFigure'
 
@@ -15,9 +15,17 @@ function TextSection({ label, text }: { label: string; text: string }) {
 }
 
 /** Everything the catalog knows about one exercise: figure, text and tags. */
-export function ExerciseDetails({ exercise }: { exercise: CatalogExercise }) {
+export function ExerciseDetails({
+  exercise,
+  onSelectExercise,
+}: {
+  exercise: CatalogExercise
+  /** When given, alternatives become buttons that open that exercise. */
+  onSelectExercise?: (exercise: CatalogExercise) => void
+}) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
+  const alternatives = alternativeExercises(exercise)
 
   return (
     <div className="flex flex-col gap-3">
@@ -52,6 +60,16 @@ export function ExerciseDetails({ exercise }: { exercise: CatalogExercise }) {
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+            {t('catalog.equipmentHeading')}
+          </span>
+          {exercise.equipment.map((equipment) => (
+            <span key={equipment} className={chip}>
+              {t(`catalog.equipment.${equipment}`)}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
             {t('catalog.musclesHeading')}
           </span>
           {exercise.muscles.map((muscle) => (
@@ -70,6 +88,35 @@ export function ExerciseDetails({ exercise }: { exercise: CatalogExercise }) {
                 {t(`catalog.sports.${sport}`)}
               </span>
             ))}
+          </div>
+        ) : null}
+        {alternatives.length > 0 ? (
+          <div
+            role="group"
+            aria-label={t('catalog.alternativesHeading')}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+              {t('catalog.alternativesHeading')}
+            </span>
+            {alternatives.map((alternative) => {
+              const name = localizedText(alternative.name, language)
+
+              return onSelectExercise ? (
+                <button
+                  key={alternative.id}
+                  type="button"
+                  onClick={() => onSelectExercise(alternative)}
+                  className={`${chip} transition-colors hover:border-accent hover:text-accent`}
+                >
+                  {name}
+                </button>
+              ) : (
+                <span key={alternative.id} className={chip}>
+                  {name}
+                </span>
+              )
+            })}
           </div>
         ) : null}
       </div>

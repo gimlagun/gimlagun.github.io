@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { exerciseCatalog, localizedText, muscleIds, sportIds } from './exercises'
+import {
+  alternativeExercises,
+  equipmentIds,
+  exerciseAlternativeGroups,
+  exerciseCatalog,
+  localizedText,
+  muscleIds,
+  sportIds,
+} from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
 
@@ -35,16 +43,46 @@ describe('exercise catalog', () => {
     }
   })
 
-  it('tags every exercise with primary muscles and known sports', () => {
+  it('tags every exercise with primary muscles, equipment and known sports', () => {
     for (const exercise of exerciseCatalog) {
       expect(exercise.muscles.length).toBeGreaterThan(0)
       for (const muscle of exercise.muscles) {
         expect(muscleIds).toContain(muscle)
       }
+      expect(exercise.equipment.length).toBeGreaterThan(0)
+      expect(new Set(exercise.equipment).size).toBe(exercise.equipment.length)
+      for (const equipment of exercise.equipment) {
+        expect(equipmentIds).toContain(equipment)
+      }
       for (const sport of exercise.sports) {
         expect(sportIds).toContain(sport)
       }
     }
+  })
+
+  it('only relates existing exercises, without repeats or self references', () => {
+    const ids = new Set(exerciseCatalog.map((exercise) => exercise.id))
+
+    for (const group of exerciseAlternativeGroups) {
+      expect(group.length).toBeGreaterThan(1)
+      expect(new Set(group).size).toBe(group.length)
+      for (const id of group) {
+        expect(ids).toContain(id)
+      }
+    }
+  })
+
+  it('resolves alternatives in both directions', () => {
+    const bench = exerciseCatalog.find((exercise) => exercise.id === 'bench-press')
+    const dumbbell = exerciseCatalog.find((exercise) => exercise.id === 'dumbbell-bench-press')
+    if (!bench || !dumbbell) {
+      throw new Error('Expected bench press variants in the catalog')
+    }
+
+    expect(alternativeExercises(bench).map((exercise) => exercise.id)).toContain(
+      'dumbbell-bench-press',
+    )
+    expect(alternativeExercises(dumbbell).map((exercise) => exercise.id)).toContain('bench-press')
   })
 
   it('localizes by base language and falls back to English', () => {

@@ -29,6 +29,8 @@
     "instructions": "Jarraibideak",
     "musclesHeading": "Muskuluak",
     "sportsHeading": "Kirolak",
+    "equipmentHeading": "Materiala",
+    "alternativesHeading": "Alternatibak",
     "categories": {
       "chest": "Bularra",
       "back": "Bizkarra",
@@ -77,6 +79,26 @@
       "skiing": "Eskia",
       "martial-arts": "Arte martzialak",
       "yoga": "Yoga"
+    },
+    "equipment": {
+      "bodyweight": "Gorputz-pisua",
+      "barbell": "Barra",
+      "dumbbell": "Mankurnak",
+      "kettlebell": "Kettlebell",
+      "bench": "Bankua",
+      "pull-up-bar": "Tiraketa-barra",
+      "parallel-bars": "Paraleloak",
+      "resistance-band": "Banda elastikoa",
+      "cable": "Kablea",
+      "machine": "Makina",
+      "medicine-ball": "Baloi medizinala",
+      "ab-wheel": "Sabel-gurpila",
+      "jump-rope": "Soka",
+      "box": "Kutxa",
+      "bike": "Bizikleta",
+      "rower": "Arraun-ergometroa",
+      "stairs": "Eskailerak",
+      "wall": "Horma"
     }
   },
   "footer": {

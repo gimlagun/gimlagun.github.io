@@ -107,7 +107,7 @@ export function ExerciseCatalogPicker({
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase()
 
-    const matchesTag = (id: string, namespace: 'muscles' | 'sports') =>
+    const matchesTag = (id: string, namespace: 'muscles' | 'sports' | 'equipment') =>
       id.includes(normalized) || t(`catalog.${namespace}.${id}`).toLowerCase().includes(normalized)
 
     return exerciseCatalog.filter((exercise) => {
@@ -119,7 +119,8 @@ export function ExerciseCatalogPicker({
           description.toLowerCase().includes(normalized),
         ) ||
         exercise.muscles.some((muscle) => matchesTag(muscle, 'muscles')) ||
-        exercise.sports.some((sport) => matchesTag(sport, 'sports'))
+        exercise.sports.some((sport) => matchesTag(sport, 'sports')) ||
+        exercise.equipment.some((equipment) => matchesTag(equipment, 'equipment'))
 
       return matchesCategory && matchesQuery
     })
@@ -184,7 +185,10 @@ export function ExerciseCatalogPicker({
 
         {previewExercise ? (
           <div className="max-h-72 overflow-y-auto border-b border-line px-4 py-3 sm:px-5">
-            <ExerciseDetails exercise={previewExercise} />
+            <ExerciseDetails
+              exercise={previewExercise}
+              onSelectExercise={(exercise) => setPreview(exercise.id)}
+            />
           </div>
         ) : null}
 

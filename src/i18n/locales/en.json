@@ -29,6 +29,8 @@
     "instructions": "Instructions",
     "musclesHeading": "Muscles",
     "sportsHeading": "Sports",
+    "equipmentHeading": "Equipment",
+    "alternativesHeading": "Alternatives",
     "categories": {
       "chest": "Chest",
       "back": "Back",
@@ -77,6 +79,26 @@
       "skiing": "Skiing",
       "martial-arts": "Martial arts",
       "yoga": "Yoga"
+    },
+    "equipment": {
+      "bodyweight": "Bodyweight",
+      "barbell": "Barbell",
+      "dumbbell": "Dumbbell",
+      "kettlebell": "Kettlebell",
+      "bench": "Bench",
+      "pull-up-bar": "Pull-up bar",
+      "parallel-bars": "Parallel bars",
+      "resistance-band": "Resistance band",
+      "cable": "Cable",
+      "machine": "Machine",
+      "medicine-ball": "Medicine ball",
+      "ab-wheel": "Ab wheel",
+      "jump-rope": "Jump rope",
+      "box": "Box",
+      "bike": "Bike",
+      "rower": "Rowing machine",
+      "stairs": "Stairs",
+      "wall": "Wall"
     }
   },
   "footer": {
