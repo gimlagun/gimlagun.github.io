@@ -20,7 +20,7 @@ the user's browser through `src/lib/storage.ts`.
   `src/lib/workout.ts` is the pure workout engine. `docs/workout-model.md` describes the model and
   has the checklist for adding a block kind.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
-  `/routines/:routineId/edit`, `/workout/:routineId`, `/library`, `/history`, `/about`,
+  `/routines/:routineId/edit`, `/workout/:routineId`, `/library`, `/history`, `/progress` (per-exercise progress), `/about`,
   `/settings` (appearance & language), `/data` (backup & data management), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it.
 - The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,

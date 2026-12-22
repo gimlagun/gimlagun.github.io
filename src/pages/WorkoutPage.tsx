@@ -628,7 +628,7 @@ export function WorkoutPage() {
                       description={block.exercise.description}
                     />
                     <LastPerformanceHint
-                      performance={lastPerformedSets(pastSessions, block.exercise.name)}
+                      performance={lastPerformedSets(pastSessions, block.exercise)}
                     />
 
                     <ul className="mt-3 flex flex-col gap-2">

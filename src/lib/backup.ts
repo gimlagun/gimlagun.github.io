@@ -200,6 +200,7 @@ function isPerformedItem(value: unknown): value is PerformedItem {
   return (
     typeof value.blockId === 'string' &&
     typeof value.exerciseName === 'string' &&
+    (value.catalogId === null || typeof value.catalogId === 'string') &&
     typeof value.roundIndex === 'number' &&
     typeof value.setIndex === 'number' &&
     isTarget(value.target) &&

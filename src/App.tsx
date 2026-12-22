@@ -25,6 +25,9 @@ const LibraryRoutinePage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
 )
+const ProgressPage = lazy(() =>
+  import('@/pages/ProgressPage').then((module) => ({ default: module.ProgressPage })),
+)
 const RoutineDetailPage = lazy(() =>
   import('@/pages/RoutineDetailPage').then((module) => ({ default: module.RoutineDetailPage })),
 )
@@ -67,6 +70,7 @@ export default function App() {
               <Route path="/library" element={<LibraryPage />} />
               <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
               <Route path="/history" element={<HistoryPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/data" element={<DataPage />} />

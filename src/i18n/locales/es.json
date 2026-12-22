@@ -287,7 +287,24 @@
     "workouts": "Entrenamientos",
     "time": "Tiempo",
     "volume": "Volumen",
-    "distance": "Distancia"
+    "distance": "Distancia",
+    "progress": "Progreso por ejercicio"
+  },
+  "progress": {
+    "title": "Progreso por ejercicio",
+    "subtitle": "Mejores series, isométricos y tendencias de cada ejercicio, entre todas las sesiones guardadas.",
+    "emptyTitle": "Aún no hay progreso",
+    "emptyBody": "Termina un entrenamiento y los ejercicios que registres aparecerán aquí.",
+    "backToHistory": "Volver a la actividad",
+    "best": "Mejor",
+    "estimatedOneRepMax": "1RM est.",
+    "volume": "Volumen",
+    "trend": "Tendencia de {{name}}",
+    "sessionHistory": "Historial de sesiones",
+    "setCount_one": "{{count}} serie",
+    "setCount_other": "{{count}} series",
+    "sessionCount_one": "{{count}} sesión",
+    "sessionCount_other": "{{count}} sesiones"
   },
   "settings": {
     "title": "Ajustes",

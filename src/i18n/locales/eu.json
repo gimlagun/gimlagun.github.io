@@ -287,7 +287,24 @@
     "workouts": "Entrenamenduak",
     "time": "Denbora",
     "volume": "Bolumena",
-    "distance": "Distantzia"
+    "distance": "Distantzia",
+    "progress": "Ariketen aurrerapena"
+  },
+  "progress": {
+    "title": "Ariketen aurrerapena",
+    "subtitle": "Serie onenak, isometrikoak eta joerak, ariketa bakoitzeko, gordetako saio guztietan.",
+    "emptyTitle": "Oraindik ez dago aurrerapenik",
+    "emptyBody": "Amaitu entrenamendu bat eta erregistratzen dituzun ariketak hemen agertuko dira.",
+    "backToHistory": "Itzuli jarduerara",
+    "best": "Onena",
+    "estimatedOneRepMax": "1RM estim.",
+    "volume": "Bolumena",
+    "trend": "{{name}} ariketaren joera",
+    "sessionHistory": "Saioen historia",
+    "setCount_one": "{{count}} serie",
+    "setCount_other": "{{count}} serie",
+    "sessionCount_one": "{{count}} saio",
+    "sessionCount_other": "{{count}} saio"
   },
   "settings": {
     "title": "Ezarpenak",

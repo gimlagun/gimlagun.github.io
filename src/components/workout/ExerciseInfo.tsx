@@ -116,7 +116,7 @@ export function ExerciseSummaryList({
             catalogId={exercise.catalogId}
             description={exercise.description}
           />
-          <LastPerformanceHint performance={lastPerformedSets(sessions, exercise.name)} />
+          <LastPerformanceHint performance={lastPerformedSets(sessions, exercise)} />
         </li>
       ))}
     </ul>

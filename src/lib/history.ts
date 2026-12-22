@@ -1,19 +1,30 @@
-import type { PerformedItem, WorkoutSession } from './routines'
+import type { Exercise, PerformedItem, WorkoutSession } from './routines'
 
 export type LastPerformance = {
   finishedAt: string
   sets: PerformedItem[]
 }
 
+type ExerciseRef = Pick<Exercise, 'name' | 'catalogId'>
+
+/** Catalog id wins when both sides have one, so renamed exercises keep their history. */
+function matchesExercise(item: PerformedItem, exercise: ExerciseRef): boolean {
+  if (exercise.catalogId !== null && typeof item.catalogId === 'string') {
+    return item.catalogId === exercise.catalogId
+  }
+
+  return item.exerciseName === exercise.name
+}
+
 /** Most recent completed sets for an exercise, across all saved sessions. */
 export function lastPerformedSets(
   sessions: WorkoutSession[],
-  exerciseName: string,
+  exercise: ExerciseRef,
 ): LastPerformance | null {
   const sorted = [...sessions].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
 
   for (const session of sorted) {
-    const sets = session.items.filter((item) => item.exerciseName === exerciseName)
+    const sets = session.items.filter((item) => matchesExercise(item, exercise))
     if (sets.length > 0) {
       return { finishedAt: session.finishedAt, sets }
     }

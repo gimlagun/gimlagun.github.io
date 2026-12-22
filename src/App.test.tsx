@@ -22,6 +22,7 @@ await Promise.all([
   import('@/pages/LibraryPage'),
   import('@/pages/LibraryRoutinePage'),
   import('@/pages/NotFoundPage'),
+  import('@/pages/ProgressPage'),
   import('@/pages/RoutineDetailPage'),
   import('@/pages/RoutineEditorPage'),
   import('@/pages/SettingsPage'),
@@ -747,6 +748,7 @@ describe('App', () => {
           {
             blockId: 'block-1',
             exerciseName: 'Bench press',
+            catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
             target: { metric: 'reps', value: 10, weightKg: 40 },
@@ -977,6 +979,7 @@ describe('App', () => {
       expect(session?.items).toHaveLength(1)
       expect(session?.items[0]).toMatchObject({
         exerciseName: 'Bench press',
+        catalogId: 'bench-press',
         actual: { value: 10, weightKg: 40 },
       })
     } finally {
@@ -1026,6 +1029,7 @@ describe('App', () => {
           {
             blockId: 'block-1',
             exerciseName: 'Bench press',
+            catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
             target: { metric: 'reps', value: 10, weightKg: 40 },
@@ -1060,6 +1064,7 @@ describe('App', () => {
           {
             blockId: 'block-1',
             exerciseName: 'Bench press',
+            catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
             target: { metric: 'reps', value: 10, weightKg: 40 },
@@ -1080,5 +1085,60 @@ describe('App', () => {
     expect(screen.getByText('8 × 45 kg')).toBeInTheDocument()
     expect(screen.getByText('360 kg')).toBeInTheDocument()
     expect(loadSessions()[0]?.items[0]?.actual).toEqual({ value: 8, weightKg: 45 })
+  })
+
+  it('charts one exercise across sessions by catalog id', async () => {
+    saveSessions([
+      {
+        id: 'session-1',
+        routineId: 'routine-1',
+        routineName: 'Push day',
+        startedAt: '2026-12-18T18:00:00.000Z',
+        finishedAt: '2026-12-18T18:42:00.000Z',
+        durationSeconds: 2520,
+        prescription: pushDay.blocks,
+        items: [
+          {
+            blockId: 'block-1',
+            exerciseName: 'Bench press',
+            catalogId: 'bench-press',
+            roundIndex: 0,
+            setIndex: 0,
+            target: { metric: 'reps', value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40 },
+            completedAt: '2026-12-18T18:10:00.000Z',
+          },
+        ],
+      },
+      {
+        id: 'session-2',
+        routineId: 'routine-1',
+        routineName: 'Push day',
+        startedAt: '2026-12-21T18:00:00.000Z',
+        finishedAt: '2026-12-21T18:42:00.000Z',
+        durationSeconds: 2520,
+        prescription: pushDay.blocks,
+        items: [
+          {
+            blockId: 'block-1',
+            exerciseName: 'Barbell bench press',
+            catalogId: 'bench-press',
+            roundIndex: 0,
+            setIndex: 0,
+            target: { metric: 'reps', value: 8, weightKg: 45 },
+            actual: { value: 8, weightKg: 45 },
+            completedAt: '2026-12-21T18:10:00.000Z',
+          },
+        ],
+      },
+    ])
+
+    await renderAt('/progress')
+
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByRole('heading', { name: 'Barbell bench press' })).toBeInTheDocument()
+    expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /barbell bench press trend/i })).toBeInTheDocument()
+    expect(screen.getByText('760 kg')).toBeInTheDocument()
   })
 })

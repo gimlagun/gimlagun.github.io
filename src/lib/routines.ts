@@ -111,6 +111,8 @@ export type Actual = {
 export type PerformedItem = {
   blockId: string
   exerciseName: string
+  /** Catalog entry behind the exercise, when it came from the catalog. Stable across sessions. */
+  catalogId: string | null
   roundIndex: number
   setIndex: number
   target: Target

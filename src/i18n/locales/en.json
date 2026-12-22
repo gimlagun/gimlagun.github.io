@@ -287,7 +287,24 @@
     "workouts": "Workouts",
     "time": "Time",
     "volume": "Volume",
-    "distance": "Distance"
+    "distance": "Distance",
+    "progress": "Exercise progress"
+  },
+  "progress": {
+    "title": "Exercise progress",
+    "subtitle": "Best sets, holds and trends per exercise, across every saved session.",
+    "emptyTitle": "No progress yet",
+    "emptyBody": "Finish a workout and the exercises you log will show up here.",
+    "backToHistory": "Back to activity",
+    "best": "Best",
+    "estimatedOneRepMax": "Est. 1RM",
+    "volume": "Volume",
+    "trend": "{{name}} trend",
+    "sessionHistory": "Session history",
+    "setCount_one": "{{count}} set",
+    "setCount_other": "{{count}} sets",
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions"
   },
   "settings": {
     "title": "Settings",

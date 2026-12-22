@@ -149,7 +149,10 @@ describe('buildSession', () => {
   const finishedAt = Date.parse('2026-01-01T10:30:00.000Z')
 
   it('keeps only completed sets and derives the duration', () => {
-    const block = createSetsBlock({ sets: 2 })
+    const block = createSetsBlock({
+      sets: 2,
+      exercise: createExercise({ catalogId: 'bench-press' }),
+    })
     const entries = {
       [block.exercise.id]: [
         entry({ value: 12, weightKg: 40, done: true, completedAt: startedAt }),
@@ -164,6 +167,7 @@ describe('buildSession', () => {
     expect(session.items[0]).toMatchObject({
       blockId: block.id,
       exerciseName: block.exercise.name,
+      catalogId: 'bench-press',
       roundIndex: 0,
       setIndex: 0,
       actual: { value: 12, weightKg: 40 },
@@ -179,6 +183,7 @@ describe('buildSession', () => {
     expect(session.items).toHaveLength(1)
     expect(session.items[0]).toMatchObject({
       exerciseName: '400 m repeats',
+      catalogId: null,
       roundIndex: 0,
       setIndex: 0,
       target: { metric: block.work.metric, value: block.work.value, weightKg: null },

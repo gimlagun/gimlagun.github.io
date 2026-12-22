@@ -225,6 +225,7 @@ export function buildSession({
         items.push({
           blockId: block.id,
           exerciseName: block.name,
+          catalogId: null,
           roundIndex: index,
           setIndex: 0,
           target: { metric: block.work.metric, value: block.work.value, weightKg: null },
@@ -246,6 +247,7 @@ export function buildSession({
           items.push({
             blockId: block.id,
             exerciseName: exercise.name,
+            catalogId: exercise.catalogId,
             roundIndex: index,
             setIndex: 0,
             target: exercise.target,
@@ -268,6 +270,7 @@ export function buildSession({
           items.push({
             blockId: block.id,
             exerciseName: exercise.name,
+            catalogId: exercise.catalogId,
             roundIndex: index,
             setIndex: index,
             target: {
@@ -294,6 +297,7 @@ export function buildSession({
         items.push({
           blockId: block.id,
           exerciseName: exercise.name,
+          catalogId: exercise.catalogId,
           roundIndex: block.kind === 'circuit' || block.kind === 'forTime' ? index : 0,
           setIndex: index,
           target: exercise.target,

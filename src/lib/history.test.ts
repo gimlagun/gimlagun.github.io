@@ -7,10 +7,12 @@ function item(
   value: number,
   weightKg: number | null,
   metric: Metric = 'reps',
+  catalogId: string | null = null,
 ): PerformedItem {
   return {
     blockId: 'block-1',
     exerciseName,
+    catalogId,
     roundIndex: 0,
     setIndex: 0,
     target: { metric, value, weightKg },
@@ -46,7 +48,7 @@ describe('lastPerformedSets', () => {
       items: [item('Bench press', 8, 45), item('Squat', 12, 60)],
     })
 
-    const result = lastPerformedSets([older, newer], 'Bench press')
+    const result = lastPerformedSets([older, newer], { name: 'Bench press', catalogId: null })
 
     expect(result?.sets).toHaveLength(1)
     expect(result?.sets[0]?.actual.weightKg).toBe(45)
@@ -54,7 +56,38 @@ describe('lastPerformedSets', () => {
   })
 
   it('returns null when the exercise has never been performed', () => {
-    expect(lastPerformedSets([], 'Deadlift')).toBeNull()
+    expect(lastPerformedSets([], { name: 'Deadlift', catalogId: null })).toBeNull()
+  })
+
+  it('matches a catalog exercise by id even when its name changed', () => {
+    const older = session({
+      id: 'older',
+      finishedAt: '2026-01-01T00:00:00.000Z',
+      items: [item('Dominada', 8, null, 'reps', 'pull-up')],
+    })
+    const newer = session({
+      id: 'newer',
+      finishedAt: '2026-02-01T00:00:00.000Z',
+      items: [
+        item('Pull-up', 10, null, 'reps', 'pull-up'),
+        item('Squat', 12, 60, 'reps', 'back-squat'),
+      ],
+    })
+
+    const result = lastPerformedSets([older, newer], { name: 'Pull-up', catalogId: 'pull-up' })
+
+    expect(result?.sets).toHaveLength(1)
+    expect(result?.sets[0]?.actual.value).toBe(10)
+  })
+
+  it('does not match a different catalog exercise with the same name', () => {
+    const only = session({
+      id: 'only',
+      finishedAt: '2026-01-01T00:00:00.000Z',
+      items: [item('Dip', 8, null, 'reps', 'chest-dip')],
+    })
+
+    expect(lastPerformedSets([only], { name: 'Dip', catalogId: 'triceps-dip' })).toBeNull()
   })
 })
 

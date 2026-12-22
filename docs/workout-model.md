@@ -95,6 +95,7 @@ export type Actual = { value: number | null; weightKg: number | null }
 export type PerformedItem = {
   blockId: string
   exerciseName: string
+  catalogId: string | null // catalog entry behind the name, when known
   roundIndex: number
   setIndex: number
   target: Target
