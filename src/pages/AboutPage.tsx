@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { secondaryButton } from '@/lib/styles'
 
-const pointKeys = ['privacy', 'offline', 'languages'] as const
+const pointKeys = ['privacy', 'offline'] as const
 
 export function AboutPage() {
   const { t } = useTranslation()
