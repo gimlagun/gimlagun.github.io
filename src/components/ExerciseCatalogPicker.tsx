@@ -7,7 +7,9 @@ import {
   type CatalogExercise,
   type ExerciseCategoryId,
 } from '../data/exercises'
+import { findExerciseAnimation } from '../lib/exerciseAnimation'
 import { inputField } from '../lib/styles'
+import { ExerciseFigure } from './ExerciseFigure'
 
 function CategoryChip({
   active,
@@ -50,6 +52,7 @@ export function ExerciseCatalogPicker({
   const searchRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<ExerciseCategoryId | 'all'>('all')
+  const [preview, setPreview] = useState<string | null>(null)
 
   useEffect(() => {
     if (!open) {
@@ -58,6 +61,7 @@ export function ExerciseCatalogPicker({
 
     setQuery('')
     setCategory('all')
+    setPreview(null)
 
     const previouslyFocused = document.activeElement as HTMLElement | null
     searchRef.current?.focus()
@@ -114,6 +118,10 @@ export function ExerciseCatalogPicker({
     })
   }, [query, category])
 
+  const previewExercise = preview
+    ? exerciseCatalog.find((exercise) => exercise.id === preview)
+    : undefined
+
   if (!open) {
     return null
   }
@@ -167,6 +175,16 @@ export function ExerciseCatalogPicker({
           </div>
         </div>
 
+        {previewExercise && findExerciseAnimation(previewExercise.id) ? (
+          <div className="border-b border-line px-4 py-2 sm:px-5">
+            <ExerciseFigure
+              catalogId={previewExercise.id}
+              label={localizedText(previewExercise.name, language)}
+              className="mx-auto h-40 w-full"
+            />
+          </div>
+        ) : null}
+
         <ul className="flex-1 divide-y divide-line overflow-y-auto">
           {results.length === 0 ? (
             <li className="px-4 py-8 text-center text-sm text-ink-muted">{t('catalog.empty')}</li>
@@ -179,6 +197,9 @@ export function ExerciseCatalogPicker({
                     onSelect(exercise)
                     onClose()
                   }}
+                  onMouseEnter={() => setPreview(exercise.id)}
+                  onMouseLeave={() => setPreview(null)}
+                  onFocus={() => setPreview(exercise.id)}
                   className="flex w-full flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-surface-raised sm:px-5"
                 >
                   <span className="flex flex-wrap items-center gap-2">

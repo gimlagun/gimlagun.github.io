@@ -141,7 +141,8 @@ function isRoutineBlock(value: unknown): value is RoutineBlock {
       value.exercises.every(isExercise) &&
       typeof value.rounds === 'number' &&
       typeof value.restBetweenExercisesSeconds === 'number' &&
-      typeof value.restBetweenRoundsSeconds === 'number'
+      typeof value.restBetweenRoundsSeconds === 'number' &&
+      (value.roundDurationSeconds === null || typeof value.roundDurationSeconds === 'number')
     )
   }
 

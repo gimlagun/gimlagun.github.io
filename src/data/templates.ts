@@ -21,6 +21,7 @@ export type TemplateBlock =
       rounds: number
       restBetweenExercisesSeconds: number
       restBetweenRoundsSeconds: number
+      roundDurationSeconds?: number | null
     }
   | {
       kind: 'interval'
@@ -214,6 +215,29 @@ export const routineTemplates: RoutineTemplate[] = [
     ],
   },
   {
+    id: 'three-minute-superset',
+    name: {
+      en: '3-minute superset',
+      es: 'Superset de 3 minutos',
+      eu: '3 minutuko superseriea',
+    },
+    description: {
+      en: 'A base and a complementary exercise, 3 minutes per round, 3 rounds.',
+      es: 'Un ejercicio base y uno complementario, 3 minutos por ronda, 3 rondas.',
+      eu: 'Oinarrizko ariketa eta ariketa osagarria, 3 minutu erronda bakoitzeko, 3 erronda.',
+    },
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [ex('kettlebell-swing', { weightKg: 16 }), ex('push-up')],
+        rounds: 3,
+        restBetweenExercisesSeconds: 0,
+        restBetweenRoundsSeconds: 0,
+        roundDurationSeconds: 180,
+      },
+    ],
+  },
+  {
     id: 'mobility-flow',
     name: { en: 'Mobility flow', es: 'Flujo de movilidad', eu: 'Mugikortasun fluxua' },
     description: {
@@ -278,6 +302,7 @@ function buildBlock(block: TemplateBlock, language: string): RoutineBlock {
         rounds: block.rounds,
         restBetweenExercisesSeconds: block.restBetweenExercisesSeconds,
         restBetweenRoundsSeconds: block.restBetweenRoundsSeconds,
+        roundDurationSeconds: block.roundDurationSeconds ?? null,
       }
     case 'interval':
       return {

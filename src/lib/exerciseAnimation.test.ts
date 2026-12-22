@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import { exerciseCatalog } from '../data/exercises'
+import {
+  exerciseAnimations,
+  findExerciseAnimation,
+  poseAt,
+  skeletonAt,
+  type ExerciseAnimation,
+} from './exerciseAnimation'
+
+function animationFor(catalogId: string): ExerciseAnimation {
+  const animation = findExerciseAnimation(catalogId)
+  if (!animation) {
+    throw new Error(`No animation for ${catalogId}`)
+  }
+  return animation
+}
+
+function rounded<T>(value: T): T {
+  return JSON.parse(
+    JSON.stringify(value, (_key, item: unknown) =>
+      typeof item === 'number' ? Math.round(item * 1e6) / 1e6 : item,
+    ),
+  ) as T
+}
+
+describe('exerciseAnimation', () => {
+  it('wraps every loop back to its first pose', () => {
+    for (const animation of exerciseAnimations) {
+      expect(rounded(poseAt(animation, 1))).toEqual(rounded(poseAt(animation, 0)))
+    }
+  })
+
+  it('clamps loop time outside [0, 1]', () => {
+    const squat = animationFor('back-squat')
+    expect(poseAt(squat, -1)).toEqual(poseAt(squat, 0))
+    expect(poseAt(squat, 2)).toEqual(poseAt(squat, 1))
+  })
+
+  it('inherits unset fields from the previous key', () => {
+    const squat = animationFor('back-squat')
+    const bottom = poseAt(squat, 0.5)
+    expect(bottom.feet).toEqual({ L: [0, 0.09], R: [0, 0.09] })
+    expect(bottom.lean[0]).toBeCloseTo(20)
+    expect(bottom.lean[1]).toBeCloseTo(10)
+  })
+
+  it('keeps the feet planted while the squat descends', () => {
+    const squat = animationFor('back-squat')
+    const top = skeletonAt(squat, 0)
+    const bottom = skeletonAt(squat, 0.45)
+
+    expect(top.sides.L.ankle[1]).toBeCloseTo(0.09, 2)
+    expect(bottom.sides.L.ankle[1]).toBeCloseTo(0.09, 2)
+    expect(bottom.hip[1]).toBeLessThan(top.hip[1])
+    expect(bottom.sides.L.knee[0]).toBeLessThan(0)
+  })
+
+  it('solves the arm IK onto the hand target', () => {
+    const curl = animationFor('barbell-curl')
+    const pose = poseAt(curl, 0.45)
+    if (!pose.hands) {
+      throw new Error('Expected hand targets')
+    }
+    const skeleton = skeletonAt(curl, 0.45)
+    expect(skeleton.sides.L.wrist[0]).toBeCloseTo(pose.hands.L[0], 3)
+    expect(skeleton.sides.L.wrist[1]).toBeCloseTo(pose.hands.L[1], 3)
+  })
+
+  it('has no animation for exercises outside the spec set', () => {
+    expect(findExerciseAnimation('bench-press')).toBeUndefined()
+  })
+
+  it('only animates exercises that exist in the catalog', () => {
+    const catalogIds = new Set(exerciseCatalog.map((exercise) => exercise.id))
+    for (const animation of exerciseAnimations) {
+      expect(catalogIds.has(animation.catalogId)).toBe(true)
+    }
+  })
+})

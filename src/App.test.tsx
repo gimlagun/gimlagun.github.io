@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import i18n from './i18n'
 import { setWeightUnit } from './lib/units'
+import { readSoundEnabled } from './lib/sounds'
 import {
   loadRoutines,
   loadSessions,
@@ -74,6 +75,7 @@ const circuitDay: Routine = {
       rounds: 2,
       restBetweenExercisesSeconds: 0,
       restBetweenRoundsSeconds: 0,
+      roundDurationSeconds: 180,
     },
   ],
   createdAt: '2026-01-02T00:00:00.000Z',
@@ -220,6 +222,28 @@ const restDay: Routine = {
   updatedAt: '2026-01-08T00:00:00.000Z',
 }
 
+const timeDay: Routine = {
+  id: 'routine-9',
+  name: 'Time day',
+  description: '',
+  blocks: [
+    {
+      id: 'block-9',
+      kind: 'sets',
+      exercise: {
+        id: 'exercise-9',
+        name: 'Plank',
+        description: '',
+        target: { metric: 'time', value: 45, weightKg: null },
+      },
+      sets: 1,
+      restSeconds: 0,
+    },
+  ],
+  createdAt: '2026-01-09T00:00:00.000Z',
+  updatedAt: '2026-01-09T00:00:00.000Z',
+}
+
 describe('App', () => {
   it('renders the routines home with an empty state', () => {
     renderAt()
@@ -314,6 +338,7 @@ describe('App', () => {
 
       expect(screen.getByRole('heading', { name: 'Circuit' })).toBeInTheDocument()
       expect(screen.getByText('Round 1')).toBeInTheDocument()
+      expect(screen.getByText('3:00')).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i }))
       expect(screen.getByText('1 / 4 sets')).toBeInTheDocument()
@@ -638,6 +663,14 @@ describe('App', () => {
     }
   })
 
+  it('toggles sound cues from settings', () => {
+    renderAt('/settings')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /sound cues/i }))
+
+    expect(readSoundEnabled()).toBe(false)
+  })
+
   it('adds a starter routine from templates', () => {
     renderAt('/templates')
 
@@ -645,6 +678,48 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(loadRoutines()).toHaveLength(1)
+  })
+
+  it('guides through the workout with a work timer', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([timeDay])
+      renderAt('/workout/routine-9')
+
+      expect(screen.getByText('Plank · Set 1')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /start 0:45/i }))
+      act(() => vi.advanceTimersByTime(1000))
+      expect(screen.getByText('0:44')).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /^done$/i }))
+      expect(screen.getByRole('checkbox', { name: /plank.*set 1/i })).toBeChecked()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the work timer across reloads', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([timeDay])
+
+      const first = renderAt('/workout/routine-9')
+      fireEvent.click(screen.getByRole('button', { name: /start 0:45/i }))
+      act(() => vi.advanceTimersByTime(1000))
+      expect(screen.getByText('0:44')).toBeInTheDocument()
+      first.unmount()
+
+      renderAt('/workout/routine-9')
+      expect(screen.getByText('0:44')).toBeInTheDocument()
+
+      act(() => vi.advanceTimersByTime(1000))
+      expect(screen.getByText('0:43')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('runs a workout and saves the session', () => {

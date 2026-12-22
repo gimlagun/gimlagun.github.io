@@ -28,6 +28,7 @@ import {
   type WorkoutSession,
 } from '../lib/routines'
 import { primaryButton, secondaryButton } from '../lib/styles'
+import { playCue, primeSounds } from '../lib/sounds'
 import { toDisplayWeight, toKilograms } from '../lib/units'
 
 function initialEntries(routine: Routine): Record<string, SetEntry[]> {
@@ -83,6 +84,22 @@ function initialEntries(routine: Routine): Record<string, SetEntry[]> {
 
   return result
 }
+
+type WorkoutStep = {
+  key: string
+  index: number
+  label: string
+  metric: Metric
+  targetValue: number
+  restAfterSeconds: number
+  timerCapable: boolean
+}
+
+const compactButton =
+  'inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-3 text-xs font-semibold transition-colors hover:bg-surface'
+
+const compactPrimaryButton =
+  'inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-3 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90'
 
 function SetCard({
   title,
@@ -179,11 +196,19 @@ function BlockTimer({ seconds = 0, countUp = false }: { seconds?: number; countU
       return
     }
 
-    const tick = () => setElapsed(Math.floor((Date.now() - startedAt) / 1000))
+    let alerted = false
+    const tick = () => {
+      const next = Math.floor((Date.now() - startedAt) / 1000)
+      setElapsed(next)
+      if (!countUp && !alerted && next >= seconds) {
+        alerted = true
+        playCue('done')
+      }
+    }
     tick()
     const interval = window.setInterval(tick, 250)
     return () => window.clearInterval(interval)
-  }, [startedAt])
+  }, [startedAt, countUp, seconds])
 
   const remaining = countUp ? elapsed : Math.max(0, seconds - elapsed)
 
@@ -199,7 +224,10 @@ function BlockTimer({ seconds = 0, countUp = false }: { seconds?: number; countU
         {startedAt === null ? (
           <button
             type="button"
-            onClick={() => setStartedAt(Date.now() - elapsed * 1000)}
+            onClick={() => {
+              primeSounds()
+              setStartedAt(Date.now() - elapsed * 1000)
+            }}
             className={secondaryButton}
           >
             {t('workout.startTimer')}
@@ -396,6 +424,11 @@ export function WorkoutPage() {
     return saved && saved > Date.now() ? saved : null
   })
   const [restRemaining, setRestRemaining] = useState(0)
+  const [workEndsAt, setWorkEndsAt] = useState<number | null>(() => {
+    const saved = initial?.workEndsAt
+    return saved && saved > Date.now() ? saved : null
+  })
+  const [workRemaining, setWorkRemaining] = useState(0)
   const [session, setSession] = useState<WorkoutSession | null>(null)
   const [pastSessions] = useState(loadSessions)
 
@@ -441,6 +474,7 @@ export function WorkoutPage() {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           navigator.vibrate(200)
         }
+        playCue('done')
         setRestEndsAt(null)
       }
     }
@@ -449,6 +483,36 @@ export function WorkoutPage() {
     const interval = window.setInterval(tick, 250)
     return () => window.clearInterval(interval)
   }, [restEndsAt])
+
+  useEffect(() => {
+    if (workEndsAt === null) {
+      return
+    }
+
+    let completed = false
+
+    const tick = () => {
+      if (completed) {
+        return
+      }
+
+      const remaining = Math.max(0, Math.ceil((workEndsAt - Date.now()) / 1000))
+      setWorkRemaining(remaining)
+
+      if (remaining === 0) {
+        completed = true
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(200)
+        }
+        playCue('done')
+        setWorkEndsAt(null)
+      }
+    }
+
+    tick()
+    const interval = window.setInterval(tick, 250)
+    return () => window.clearInterval(interval)
+  }, [workEndsAt])
 
   useEffect(() => {
     if (finished || typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
@@ -498,8 +562,8 @@ export function WorkoutPage() {
       return
     }
 
-    saveActiveWorkout({ routineId: routine.id, startedAt, entries, restEndsAt })
-  }, [routine, startedAt, entries, restEndsAt, session])
+    saveActiveWorkout({ routineId: routine.id, startedAt, entries, restEndsAt, workEndsAt })
+  }, [routine, startedAt, entries, restEndsAt, workEndsAt, session])
 
   if (!routine) {
     return (
@@ -567,6 +631,118 @@ export function WorkoutPage() {
       const next = previous + deltaSeconds * 1000
       return next > Date.now() ? next : null
     })
+  }
+
+  function startWorkTimer(step: WorkoutStep) {
+    primeSounds()
+    setWorkRemaining(step.targetValue)
+    setWorkEndsAt(Date.now() + step.targetValue * 1000)
+  }
+
+  function completeStep(step: WorkoutStep) {
+    primeSounds()
+    setWorkEndsAt(null)
+    toggleEntry(step.key, step.index, step.restAfterSeconds)
+  }
+
+  function buildSteps(activeRoutine: Routine): WorkoutStep[] {
+    const steps: WorkoutStep[] = []
+
+    for (const block of activeRoutine.blocks) {
+      switch (block.kind) {
+        case 'sets':
+          for (let setIndex = 0; setIndex < block.sets; setIndex += 1) {
+            steps.push({
+              key: block.exercise.id,
+              index: setIndex,
+              label: `${block.exercise.name} · ${t('workout.set')} ${setIndex + 1}`,
+              metric: block.exercise.target.metric,
+              targetValue: block.exercise.target.value,
+              restAfterSeconds: block.restSeconds,
+              timerCapable: block.exercise.target.metric === 'time',
+            })
+          }
+          break
+        case 'circuit':
+          for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
+            block.exercises.forEach((exercise, exerciseIndex) => {
+              steps.push({
+                key: exercise.id,
+                index: roundIndex,
+                label: `${exercise.name} · ${t('workout.round')} ${roundIndex + 1}`,
+                metric: exercise.target.metric,
+                targetValue: exercise.target.value,
+                restAfterSeconds:
+                  exerciseIndex === block.exercises.length - 1
+                    ? block.restBetweenRoundsSeconds
+                    : block.restBetweenExercisesSeconds,
+                timerCapable: exercise.target.metric === 'time',
+              })
+            })
+          }
+          break
+        case 'interval':
+          for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
+            steps.push({
+              key: block.id,
+              index: roundIndex,
+              label: `${block.name} · ${t('workout.round')} ${roundIndex + 1}`,
+              metric: block.work.metric,
+              targetValue: block.work.value,
+              restAfterSeconds: block.restSeconds,
+              timerCapable: false,
+            })
+          }
+          break
+        case 'emom':
+          for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
+            steps.push({
+              key: block.id,
+              index: roundIndex,
+              label: `${t('workout.emom')} · ${t('workout.round')} ${roundIndex + 1}`,
+              metric: 'time',
+              targetValue: block.everySeconds,
+              restAfterSeconds: 0,
+              timerCapable: false,
+            })
+          }
+          break
+        case 'ladder':
+          block.scheme.forEach((reps, roundIndex) => {
+            block.exercises.forEach((exercise) => {
+              steps.push({
+                key: exercise.id,
+                index: roundIndex,
+                label: `${exercise.name} · ${t('workout.round')} ${roundIndex + 1}`,
+                metric: exercise.target.metric,
+                targetValue: reps,
+                restAfterSeconds: 0,
+                timerCapable: exercise.target.metric === 'time',
+              })
+            })
+          })
+          break
+        case 'forTime':
+          for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
+            block.exercises.forEach((exercise) => {
+              steps.push({
+                key: exercise.id,
+                index: roundIndex,
+                label: `${exercise.name} · ${t('workout.round')} ${roundIndex + 1}`,
+                metric: exercise.target.metric,
+                targetValue: exercise.target.value,
+                restAfterSeconds: 0,
+                timerCapable: exercise.target.metric === 'time',
+              })
+            })
+          }
+          break
+        case 'amrap':
+          break
+      }
+    }
+
+    return steps
   }
 
   function addRound(key: string) {
@@ -735,13 +911,17 @@ export function WorkoutPage() {
   }
 
   const progress = totalSets === 0 ? 0 : Math.round((doneSets / totalSets) * 100)
+  const steps = buildSteps(routine)
+  const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
+  const nextStep = currentStep
+    ? steps
+        .slice(steps.indexOf(currentStep) + 1)
+        .find((step) => !entries[step.key]?.[step.index]?.done)
+    : undefined
+  const hasAmrap = routine.blocks.some((block) => block.kind === 'amrap')
 
   return (
-    <div
-      className={`flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 ${
-        restEndsAt !== null ? 'pb-40' : 'pb-6'
-      }`}
-    >
+    <div className="flex flex-col gap-8 pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
       <header className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -1059,6 +1239,10 @@ export function WorkoutPage() {
 
                 <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
+                {block.roundDurationSeconds ? (
+                  <BlockTimer seconds={block.roundDurationSeconds} />
+                ) : null}
+
                 <RoundsList
                   rounds={block.rounds}
                   exercises={block.exercises}
@@ -1097,33 +1281,89 @@ export function WorkoutPage() {
         </button>
       </div>
 
-      {restEndsAt !== null ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur"
-        >
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:px-8">
-            <div>
-              <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
-              <p className="font-mono text-3xl font-semibold tabular-nums">
-                {formatDuration(restRemaining)}
-              </p>
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+          {restEndsAt !== null ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
+                <p className="font-mono text-3xl font-semibold tabular-nums">
+                  {formatDuration(restRemaining)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => adjustRest(-15)} className={secondaryButton}>
+                  −15 s
+                </button>
+                <button type="button" onClick={() => adjustRest(15)} className={secondaryButton}>
+                  +15 s
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRestEndsAt(null)}
+                  className={secondaryButton}
+                >
+                  {t('workout.skipRest')}
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => adjustRest(-15)} className={secondaryButton}>
-                −15 s
-              </button>
-              <button type="button" onClick={() => adjustRest(15)} className={secondaryButton}>
-                +15 s
-              </button>
-              <button type="button" onClick={() => setRestEndsAt(null)} className={secondaryButton}>
-                {t('workout.skipRest')}
-              </button>
-            </div>
-          </div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium tracking-wide text-ink-muted uppercase">
+                    {t('workout.now')}
+                  </p>
+                  <p aria-live="polite" className="truncate text-sm font-semibold">
+                    {currentStep?.label ?? (hasAmrap ? t('workout.amrap') : t('workout.allDone'))}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {workEndsAt !== null ? (
+                    <>
+                      <span className="font-mono text-2xl font-semibold tabular-nums">
+                        {formatDuration(workRemaining)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setWorkEndsAt(null)}
+                        className={compactButton}
+                      >
+                        {t('workout.stopTimer')}
+                      </button>
+                    </>
+                  ) : currentStep?.timerCapable ? (
+                    <button
+                      type="button"
+                      onClick={() => startWorkTimer(currentStep)}
+                      className={compactButton}
+                    >
+                      {t('workout.startTimer')} {formatDuration(currentStep.targetValue)}
+                    </button>
+                  ) : null}
+                  {currentStep ? (
+                    <button
+                      type="button"
+                      onClick={() => completeStep(currentStep)}
+                      className={compactPrimaryButton}
+                    >
+                      {t('workout.markDone')}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">
+                <span className="font-mono tabular-nums">
+                  {formatDuration(Math.floor((now - startedAt) / 1000))} · {doneSets}/{totalSets}
+                </span>
+                <span className="min-w-0 truncate text-right">
+                  {nextStep ? `${t('workout.next')}: ${nextStep.label}` : t('workout.lastStep')}
+                </span>
+              </div>
+            </>
+          )}
         </div>
-      ) : null}
+      </div>
     </div>
   )
 }

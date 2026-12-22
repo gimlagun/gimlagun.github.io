@@ -332,6 +332,28 @@ function CircuitBlockFields({
         />
       </div>
 
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${block.id}-round-duration`} className="text-sm font-medium">
+          {t('editor.roundDuration')}
+        </label>
+        <input
+          id={`${block.id}-round-duration`}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          step={15}
+          value={block.roundDurationSeconds ?? ''}
+          onChange={(event) => {
+            const parsed = Number.parseInt(event.target.value, 10)
+            onChange({
+              ...block,
+              roundDurationSeconds: Number.isNaN(parsed) ? null : Math.max(0, parsed),
+            })
+          }}
+          className={inputField}
+        />
+      </div>
+
       <ExerciseListEditor
         exercises={block.exercises}
         idPrefix={block.id}
@@ -650,6 +672,10 @@ function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     rounds: Math.max(1, block.rounds || 1),
     restBetweenExercisesSeconds: Math.max(0, block.restBetweenExercisesSeconds || 0),
     restBetweenRoundsSeconds: Math.max(0, block.restBetweenRoundsSeconds || 0),
+    roundDurationSeconds:
+      block.roundDurationSeconds && block.roundDurationSeconds > 0
+        ? block.roundDurationSeconds
+        : null,
   }
 }
 

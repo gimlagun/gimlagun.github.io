@@ -31,7 +31,8 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   workout: always visible on tablet and desktop, collapsible on phones.
 - **Workout mode** - start a routine and tick off sets, adjusting reps and weight set by set, with a
   rest timer, elapsed time and progress.
-- **Circuits** - group exercises into rounds with rest between exercises or rounds.
+- **Circuits** - group exercises into rounds with rest between exercises or rounds, plus an
+  optional per-round time cap.
 - **Intervals** - running repeats or work/rest intervals with a built-in work timer.
 - **AMRAP & EMOM** - open formats with a block timer and round tracking.
 - **Ladders & for time** - 21-15-9 schemes with per-round targets, and timed "for time" blocks

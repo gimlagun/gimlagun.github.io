@@ -23,6 +23,20 @@ describe('routine templates', () => {
     }
   })
 
+  it('models a timed circuit', () => {
+    const superset = routineTemplates.find((template) => template.id === 'three-minute-superset')
+    expect(superset).toBeDefined()
+    if (!superset) {
+      return
+    }
+
+    const routine = createRoutineFromTemplate(superset, 'en')
+    const block = routine.blocks[0]
+
+    expect(block.kind === 'circuit' ? block.roundDurationSeconds : null).toBe(180)
+    expect(block.kind === 'circuit' ? block.rounds : null).toBe(3)
+  })
+
   it('localizes template and exercise names', () => {
     const pushDay = routineTemplates.find((template) => template.id === 'push-day')
     expect(pushDay).toBeDefined()

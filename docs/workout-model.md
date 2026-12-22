@@ -56,6 +56,7 @@ export type CircuitBlock = {
   rounds: number
   restBetweenExercisesSeconds: number
   restBetweenRoundsSeconds: number
+  roundDurationSeconds: number | null // optional per-round time cap
 }
 
 export type LadderBlock = { kind: 'ladder'; exercises: Exercise[]; scheme: number[] } // 21-15-9

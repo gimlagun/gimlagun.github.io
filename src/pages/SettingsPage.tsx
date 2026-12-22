@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { inputField, secondaryButton } from '../lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '../lib/theme'
+import { readSoundEnabled, setSoundEnabled } from '../lib/sounds'
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '../lib/units'
 
 const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
@@ -12,6 +13,7 @@ export function SettingsPage() {
   const { t } = useTranslation()
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference)
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
+  const [sound, setSound] = useState<boolean>(readSoundEnabled)
 
   function handleThemeChange(next: ThemePreference) {
     setTheme(next)
@@ -21,6 +23,11 @@ export function SettingsPage() {
   function handleUnitChange(next: WeightUnit) {
     setUnit(next)
     setWeightUnit(next)
+  }
+
+  function handleSoundChange(enabled: boolean) {
+    setSound(enabled)
+    setSoundEnabled(enabled)
   }
 
   return (
@@ -69,6 +76,20 @@ export function SettingsPage() {
             <option value="lb">lb</option>
           </select>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.soundTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.soundBody')}</p>
+        <label className="mt-4 flex items-center gap-3 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={sound}
+            onChange={(event) => handleSoundChange(event.target.checked)}
+            className="size-5 accent-accent"
+          />
+          {t('settings.soundCues')}
+        </label>
       </section>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">

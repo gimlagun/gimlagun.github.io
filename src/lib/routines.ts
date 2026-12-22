@@ -31,6 +31,7 @@ export type CircuitBlock = {
   rounds: number
   restBetweenExercisesSeconds: number
   restBetweenRoundsSeconds: number
+  roundDurationSeconds: number | null
 }
 
 export type IntervalWork = {
@@ -132,6 +133,7 @@ export type ActiveWorkout = {
   startedAt: number
   entries: Record<string, SetEntry[]>
   restEndsAt: number | null
+  workEndsAt: number | null
 }
 
 const ROUTINES_KEY = 'routines'
@@ -177,6 +179,7 @@ export function createCircuitBlock(
     rounds: 3,
     restBetweenExercisesSeconds: 0,
     restBetweenRoundsSeconds: 90,
+    roundDurationSeconds: null,
     ...overrides,
   }
 }

@@ -764,4 +764,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Kaxara jauzi lehergarria.',
     },
   },
+  {
+    id: 'turkish-get-up',
+    category: 'fullBody',
+    metric: 'reps',
+    defaultValue: 5,
+    name: { en: 'Turkish get-up', es: 'Levantamiento turco', eu: 'Turkiar jaikiera' },
+    description: {
+      en: 'From lying on your back with a weight held overhead, stand up step by step keeping it locked out, then reverse back down.',
+      es: 'Tumbado boca arriba con el peso sobre la cabeza, levántate paso a paso sin bajar el brazo y vuelve a bajar.',
+      eu: 'Bizkar gainean etzanda pisua buruaren gainean duzula, jaiki urratsez urrats besoa luzatuta mantenduz eta gero berriz jaitsi.',
+    },
+  },
 ]

@@ -37,6 +37,7 @@ const routine: Routine = {
       rounds: 3,
       restBetweenExercisesSeconds: 0,
       restBetweenRoundsSeconds: 60,
+      roundDurationSeconds: null,
     },
     {
       id: 'block-3',
