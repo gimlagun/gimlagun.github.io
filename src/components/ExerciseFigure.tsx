@@ -50,6 +50,7 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
     }
     for (const side of [skeleton.sides.L, skeleton.sides.R]) {
       points.push(side.elbow, side.wrist, side.knee, side.ankle, side.footTip)
+      points.push(...loadPoints(animation.load, side))
     }
   }
 
@@ -62,6 +63,25 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
   const width = Math.max(maxY - minY, 0.6)
   const height = Math.max(maxZ - minZ, 0.8)
   return [minY, -maxZ, width, height]
+}
+
+/** Where a drawn weight reaches past the wrist, so the viewBox can contain it. */
+function loadPoints(load: ExerciseAnimation['load'], side: SideSkeleton): Vec2[] {
+  if (!load) {
+    return []
+  }
+  const dx = side.wrist[0] - side.elbow[0]
+  const dz = side.wrist[1] - side.elbow[1]
+  const length = Math.hypot(dx, dz) || 1
+  const along: Vec2 = [dx / length, dz / length]
+  const across: Vec2 = [-along[1], along[0]]
+  if (load === 'kettlebell') {
+    return [[side.wrist[0] + along[0] * 0.24, side.wrist[1] + along[1] * 0.24]]
+  }
+  return [
+    [side.wrist[0] + across[0] * 0.1, side.wrist[1] + across[1] * 0.1],
+    [side.wrist[0] - across[0] * 0.1, side.wrist[1] - across[1] * 0.1],
+  ]
 }
 
 function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, number] {
@@ -135,22 +155,25 @@ function Joint({
   return <circle cx={at[0]} cy={-at[1]} r={radius} fill={color} opacity={opacity} />
 }
 
-/** Stylized kettlebell: handle from the gripping hand up to the ball. */
-function Kettlebell({ at }: { at: Vec2 }) {
-  const ball: Vec2 = [at[0], at[1] + 0.17]
+/** Stylized kettlebell: handle from the gripping hand out to the ball.
+ * Drawn hanging below the hand, then rotated to stay in line with the forearm. */
+function Kettlebell({ at, angle }: { at: Vec2; angle: number }) {
+  const x = at[0]
+  const y = -at[1]
+  const ballY = y + 0.17
   return (
-    <g data-part="kettlebell">
+    <g data-part="kettlebell" transform={`rotate(${angle} ${x} ${y})`}>
       <line
-        x1={at[0]}
-        y1={-at[1]}
-        x2={ball[0]}
-        y2={-ball[1]}
+        x1={x}
+        y1={y}
+        x2={x}
+        y2={ballY}
         stroke={JOINT}
         strokeWidth={0.035}
         strokeLinecap="round"
       />
-      <circle cx={ball[0]} cy={-ball[1]} r={0.065} fill={JOINT} />
-      <circle cx={ball[0]} cy={-ball[1]} r={0.028} fill="var(--accent-soft)" opacity={0.7} />
+      <circle cx={x} cy={ballY} r={0.065} fill={JOINT} />
+      <circle cx={x} cy={ballY} r={0.028} fill="var(--accent-soft)" opacity={0.7} />
     </g>
   )
 }
@@ -275,11 +298,16 @@ function Bench({ at }: { at: Vec2 }) {
 const BODY = 'var(--accent)'
 const JOINT = 'var(--ink)'
 
-/** Screen-space angle of the dumbbell axis: perpendicular to the forearm. */
-function dumbbellAngle(elbow: Vec2, wrist: Vec2): number {
+/** Screen-space angle of the forearm in degrees: 0 points right, 90 points down. */
+function forearmAngle(elbow: Vec2, wrist: Vec2): number {
   const dx = wrist[0] - elbow[0]
   const dy = -(wrist[1] - elbow[1])
-  return (Math.atan2(dy, dx) * 180) / Math.PI + 90
+  return (Math.atan2(dy, dx) * 180) / Math.PI
+}
+
+/** Screen-space angle of the dumbbell axis: perpendicular to the forearm. */
+function dumbbellAngle(elbow: Vec2, wrist: Vec2): number {
+  return forearmAngle(elbow, wrist) + 90
 }
 
 function Side({
@@ -511,7 +539,12 @@ export function ExerciseFigure({
         band={animation.band}
       />
       {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
-      {animation.load === 'kettlebell' ? <Kettlebell at={skeleton.sides.R.wrist} /> : null}
+      {animation.load === 'kettlebell' ? (
+        <Kettlebell
+          at={skeleton.sides.R.wrist}
+          angle={forearmAngle(skeleton.sides.R.elbow, skeleton.sides.R.wrist) - 90}
+        />
+      ) : null}
     </svg>
   )
 }

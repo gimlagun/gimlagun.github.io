@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ExerciseFigure } from './ExerciseFigure'
+import { findExerciseAnimation, skeletonAt } from '../lib/exerciseAnimation'
 
 describe('ExerciseFigure', () => {
   it('renders an accessible figure for a catalog exercise', () => {
@@ -15,6 +16,29 @@ describe('ExerciseFigure', () => {
       <ExerciseFigure catalogId="turkish-get-up" label="Turkish get-up" time={0.3} />,
     )
     expect(container.querySelector('[data-part="kettlebell"]')).not.toBeNull()
+  })
+
+  it('turns the kettlebell to follow the forearm', () => {
+    const animation = findExerciseAnimation('kettlebell-swing')
+    if (!animation) {
+      throw new Error('missing kettlebell swing animation')
+    }
+    const time = 0.45
+    const { container } = render(
+      <ExerciseFigure catalogId="kettlebell-swing" label="Kettlebell swing" time={time} />,
+    )
+    const group = container.querySelector('[data-part="kettlebell"]')
+    const angle = Number(/rotate\(([-\d.]+)/.exec(group?.getAttribute('transform') ?? '')?.[1])
+    expect(Number.isFinite(angle)).toBe(true)
+
+    // The ball sits 0.17 below the hand before the group is rotated.
+    const radians = (angle * Math.PI) / 180
+    const ball: [number, number] = [-0.17 * Math.sin(radians), 0.17 * Math.cos(radians)]
+    const { elbow, wrist } = skeletonAt(animation, time).sides.R
+    const forearm: [number, number] = [wrist[0] - elbow[0], -(wrist[1] - elbow[1])]
+    const cosine =
+      (ball[0] * forearm[0] + ball[1] * forearm[1]) / (Math.hypot(...ball) * Math.hypot(...forearm))
+    expect(cosine).toBeCloseTo(1, 5)
   })
 
   it('draws the barbell and the pull-up bar for their exercises', () => {
