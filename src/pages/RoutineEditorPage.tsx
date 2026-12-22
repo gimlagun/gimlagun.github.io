@@ -1,22 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ExerciseCatalogPicker } from '../components/ExerciseCatalogPicker'
-import { localizedText } from '../data/exercises'
-import { useRoutines } from '../hooks/useRoutines'
-import { useWeightUnit } from '../hooks/useWeightUnit'
-import { metricOptions } from '../lib/metrics'
+import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
+import { localizedText } from '@/data/exercises'
+import { useRoutines } from '@/hooks/useRoutines'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { metricOptions } from '@/lib/metrics'
 import {
+  assertNever,
   blockExercises,
   blockIsEmpty,
-  createAmrapBlock,
-  createCircuitBlock,
-  createEmomBlock,
-  createExercise,
-  createForTimeBlock,
-  createIntervalBlock,
-  createLadderBlock,
+  blockKindIds,
+  blockSpecs,
   createSetsBlock,
+  type BlockKind,
+} from '@/lib/blocks'
+import {
+  createExercise,
   type AmrapBlock,
   type CircuitBlock,
   type EmomBlock,
@@ -27,21 +27,19 @@ import {
   type Metric,
   type RoutineBlock,
   type SetsBlock,
-} from '../lib/routines'
-import { dangerButton, iconButton, inputField, primaryButton, secondaryButton } from '../lib/styles'
-import { toDisplayWeight, toKilograms } from '../lib/units'
+} from '@/lib/routines'
+import { dangerButton, iconButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { toDisplayWeight, toKilograms } from '@/lib/units'
 
-const blockFactories = {
-  sets: createSetsBlock,
-  circuit: createCircuitBlock,
-  interval: createIntervalBlock,
-  amrap: createAmrapBlock,
-  emom: createEmomBlock,
-  ladder: createLadderBlock,
-  forTime: createForTimeBlock,
-} as const
-
-type BlockKind = keyof typeof blockFactories
+const blockLegendKeys: Record<BlockKind, string> = {
+  sets: 'editor.exerciseLegend',
+  circuit: 'editor.circuitLegend',
+  interval: 'editor.intervalLegend',
+  amrap: 'editor.amrapLegend',
+  emom: 'editor.emomLegend',
+  ladder: 'editor.ladderLegend',
+  forTime: 'editor.forTimeLegend',
+}
 
 function NumberField({
   id,
@@ -597,6 +595,33 @@ function ForTimeBlockFields({
   )
 }
 
+function BlockFields({
+  block,
+  onChange,
+}: {
+  block: RoutineBlock
+  onChange: (next: RoutineBlock) => void
+}) {
+  switch (block.kind) {
+    case 'sets':
+      return <SetsBlockFields block={block} onChange={onChange} />
+    case 'circuit':
+      return <CircuitBlockFields block={block} onChange={onChange} />
+    case 'interval':
+      return <IntervalBlockFields block={block} onChange={onChange} />
+    case 'amrap':
+      return <AmrapBlockFields block={block} onChange={onChange} />
+    case 'emom':
+      return <EmomBlockFields block={block} onChange={onChange} />
+    case 'ladder':
+      return <LadderBlockFields block={block} onChange={onChange} />
+    case 'forTime':
+      return <ForTimeBlockFields block={block} onChange={onChange} />
+    default:
+      return assertNever(block)
+  }
+}
+
 function sanitizeExercise(exercise: Exercise): Exercise {
   return {
     ...exercise,
@@ -667,17 +692,21 @@ function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     }
   }
 
-  return {
-    ...block,
-    exercises: block.exercises.map(sanitizeExercise),
-    rounds: Math.max(1, block.rounds || 1),
-    restBetweenExercisesSeconds: Math.max(0, block.restBetweenExercisesSeconds || 0),
-    restBetweenRoundsSeconds: Math.max(0, block.restBetweenRoundsSeconds || 0),
-    roundDurationSeconds:
-      block.roundDurationSeconds && block.roundDurationSeconds > 0
-        ? block.roundDurationSeconds
-        : null,
+  if (block.kind === 'circuit') {
+    return {
+      ...block,
+      exercises: block.exercises.map(sanitizeExercise),
+      rounds: Math.max(1, block.rounds || 1),
+      restBetweenExercisesSeconds: Math.max(0, block.restBetweenExercisesSeconds || 0),
+      restBetweenRoundsSeconds: Math.max(0, block.restBetweenRoundsSeconds || 0),
+      roundDurationSeconds:
+        block.roundDurationSeconds && block.roundDurationSeconds > 0
+          ? block.roundDurationSeconds
+          : null,
+    }
   }
+
+  return assertNever(block)
 }
 
 export function RoutineEditorPage() {
@@ -751,14 +780,19 @@ export function RoutineEditorPage() {
 
       const next = [...previous]
       const current = next[index]
-      next[index] = next[target]
+      const other = next[target]
+      if (!current || !other) {
+        return previous
+      }
+
+      next[index] = other
       next[target] = current
       return next
     })
   }
 
   function addBlock() {
-    setBlocks((previous) => [...previous, blockFactories[newBlockKind]()])
+    setBlocks((previous) => [...previous, blockSpecs[newBlockKind].create()])
   }
 
   function removeBlock(block: RoutineBlock) {
@@ -878,7 +912,7 @@ export function RoutineEditorPage() {
               onChange={(event) => setNewBlockKind(event.target.value as BlockKind)}
               className={`${inputField} w-auto`}
             >
-              {(Object.keys(blockFactories) as BlockKind[]).map((kind) => (
+              {blockKindIds.map((kind) => (
                 <option key={kind} value={kind}>
                   {t(`editor.blockKinds.${kind}`)}
                 </option>
@@ -912,31 +946,11 @@ export function RoutineEditorPage() {
             className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
           >
             <legend className="px-1 text-xs font-semibold text-ink-muted">
-              {block.kind === 'sets' && t('editor.exerciseLegend', { number: index + 1 })}
-              {block.kind === 'circuit' && t('editor.circuitLegend', { number: index + 1 })}
-              {block.kind === 'interval' && t('editor.intervalLegend', { number: index + 1 })}
-              {block.kind === 'amrap' && t('editor.amrapLegend', { number: index + 1 })}
-              {block.kind === 'emom' && t('editor.emomLegend', { number: index + 1 })}
-              {block.kind === 'ladder' && t('editor.ladderLegend', { number: index + 1 })}
-              {block.kind === 'forTime' && t('editor.forTimeLegend', { number: index + 1 })}
+              {t(blockLegendKeys[block.kind], { number: index + 1 })}
             </legend>
 
             <div className="flex flex-col gap-4">
-              {block.kind === 'sets' ? (
-                <SetsBlockFields block={block} onChange={replaceBlock} />
-              ) : block.kind === 'circuit' ? (
-                <CircuitBlockFields block={block} onChange={replaceBlock} />
-              ) : block.kind === 'interval' ? (
-                <IntervalBlockFields block={block} onChange={replaceBlock} />
-              ) : block.kind === 'amrap' ? (
-                <AmrapBlockFields block={block} onChange={replaceBlock} />
-              ) : block.kind === 'emom' ? (
-                <EmomBlockFields block={block} onChange={replaceBlock} />
-              ) : block.kind === 'ladder' ? (
-                <LadderBlockFields block={block} onChange={replaceBlock} />
-              ) : (
-                <ForTimeBlockFields block={block} onChange={replaceBlock} />
-              )}
+              <BlockFields block={block} onChange={replaceBlock} />
 
               <div className="flex items-center justify-between gap-2">
                 <button type="button" onClick={() => removeBlock(block)} className={dangerButton}>

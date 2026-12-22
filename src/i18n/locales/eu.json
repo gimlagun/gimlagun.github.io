@@ -9,7 +9,8 @@
   "common": {
     "language": "Hizkuntza",
     "save": "Gorde",
-    "cancel": "Utzi"
+    "cancel": "Utzi",
+    "loading": "Kargatzen…"
   },
   "metrics": {
     "reps": "Errepikapenak",

@@ -6,9 +6,9 @@ import {
   localizedText,
   type CatalogExercise,
   type ExerciseCategoryId,
-} from '../data/exercises'
-import { findExerciseAnimation } from '../lib/exerciseAnimation'
-import { inputField } from '../lib/styles'
+} from '@/data/exercises'
+import { findExerciseAnimation } from '@/lib/exerciseAnimation'
+import { inputField } from '@/lib/styles'
 import { ExerciseFigure } from './ExerciseFigure'
 
 function CategoryChip({
@@ -85,6 +85,9 @@ export function ExerciseCatalogPicker({
 
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
+      if (!first || !last) {
+        return
+      }
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()

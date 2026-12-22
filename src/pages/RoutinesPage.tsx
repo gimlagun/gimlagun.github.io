@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useRoutines } from '../hooks/useRoutines'
-import { formatDuration } from '../lib/format'
-import { loadSessions, clearActiveWorkout, loadActiveWorkoutDraft } from '../lib/routines'
-import { primaryButton, secondaryButton } from '../lib/styles'
-import { RoutineCard } from '../components/RoutineCard'
-import { SessionSets } from '../components/SessionSets'
+import { useRoutines } from '@/hooks/useRoutines'
+import { formatDuration } from '@/lib/format'
+import { clearActiveWorkout, loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { loadSessions } from '@/lib/routines'
+import { primaryButton, secondaryButton } from '@/lib/styles'
+import { RoutineCard } from '@/components/RoutineCard'
+import { SessionSets } from '@/components/SessionSets'
 
 export function RoutinesPage() {
   const { t, i18n } = useTranslation()

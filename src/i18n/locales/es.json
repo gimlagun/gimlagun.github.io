@@ -9,7 +9,8 @@
   "common": {
     "language": "Idioma",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "loading": "Cargando…"
   },
   "metrics": {
     "reps": "Repeticiones",

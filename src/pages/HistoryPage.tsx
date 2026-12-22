@@ -1,19 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { formatDistance, formatDuration } from '../lib/format'
-import { summarizeSessions } from '../lib/history'
-import { formatMetricValue } from '../lib/metrics'
-import {
-  loadSessions,
-  saveSessions,
-  sessionTotalSets,
-  type Actual,
-  type PerformedItem,
-} from '../lib/routines'
-import { inputField, primaryButton } from '../lib/styles'
-import { toDisplayWeight, toKilograms, type WeightUnit } from '../lib/units'
-import { useWeightUnit } from '../hooks/useWeightUnit'
+import { formatDistance, formatDuration } from '@/lib/format'
+import { summarizeSessions } from '@/lib/history'
+import { formatMetricValue } from '@/lib/metrics'
+import { sessionTotalSets } from '@/lib/blocks'
+import { loadSessions, saveSessions, type Actual, type PerformedItem } from '@/lib/routines'
+import { inputField, primaryButton } from '@/lib/styles'
+import { toDisplayWeight, toKilograms, type WeightUnit } from '@/lib/units'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
 
 type ItemGroup = {
   key: string
@@ -132,11 +127,7 @@ function SetChip({
         <button type="submit" className={compactPrimaryButton}>
           {t('common.save')}
         </button>
-        <button
-          type="button"
-          onClick={() => setEditing(false)}
-          className={compactSecondaryButton}
-        >
+        <button type="button" onClick={() => setEditing(false)} className={compactSecondaryButton}>
           {t('common.cancel')}
         </button>
       </form>
@@ -287,9 +278,7 @@ export function HistoryPage() {
                                   <SetChip
                                     item={item}
                                     unit={unit}
-                                    onSave={(actual) =>
-                                      updateActual(session.id, item, actual)
-                                    }
+                                    onSave={(actual) => updateActual(session.id, item, actual)}
                                   />
                                 </li>
                               ))}

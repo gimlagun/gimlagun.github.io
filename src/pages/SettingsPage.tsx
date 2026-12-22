@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { LanguageSwitcher } from '../components/LanguageSwitcher'
-import { inputField, secondaryButton } from '../lib/styles'
-import { readThemePreference, setThemePreference, type ThemePreference } from '../lib/theme'
-import { readSoundEnabled, setSoundEnabled } from '../lib/sounds'
-import { readWeightUnit, setWeightUnit, type WeightUnit } from '../lib/units'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { inputField, secondaryButton } from '@/lib/styles'
+import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
+import { readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
+import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
 
 const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
 

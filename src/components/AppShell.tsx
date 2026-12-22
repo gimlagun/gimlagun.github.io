@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router-dom'
-import { applyTheme, readThemePreference } from '../lib/theme'
+import { applyTheme, readThemePreference } from '@/lib/theme'
 
 const navItems = [
   { to: '/', labelKey: 'nav.routines', end: true, iconOnly: false },

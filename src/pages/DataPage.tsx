@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  applyBackup,
-  createBackup,
-  deleteAllData,
-  downloadBackup,
-  parseBackup,
-} from '../lib/backup'
-import { loadRoutines, loadSessions } from '../lib/routines'
-import { dangerButton, primaryButton, secondaryButton } from '../lib/styles'
+import { applyBackup, createBackup, deleteAllData, downloadBackup, parseBackup } from '@/lib/backup'
+import { loadRoutines, loadSessions } from '@/lib/routines'
+import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 type Status = { kind: 'success' | 'error'; message: string }
 

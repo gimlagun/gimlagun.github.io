@@ -1,23 +1,23 @@
 # Workout model
 
-Design notes for a block-based workout model that covers strength training, running, Hyrox,
-CrossFit and functional circuits.
+The block-based model behind routines, the workout engine and session history. It covers strength
+training, running, Hyrox, CrossFit and functional circuits.
 
-**Status:** phases 1 to 4 are implemented - `Routine.blocks` with `SetsBlock`, `CircuitBlock`,
-`IntervalBlock`, `AmrapBlock`, `EmomBlock`, `LadderBlock` and `ForTimeBlock`, `Target` metrics
-(reps / time / distance / calories) and `PerformedItem` session logging. Phase 5 (default routines
-and stats) remains.
+**Status:** implemented. This file describes the code as it is; update it in the same change as the
+model.
 
 ## Principles
 
 - Discriminated unions per block kind, not optional-field soup.
 - Separate **targets** (prescribed) from **actuals** (performed).
-- The prescription is declarative; the workout engine derives steps and timers from it.
+- The prescription is declarative; the workout engine derives steps, entries and timers from it.
 - Sessions store a frozen prescription plus a flat list of performed items, so history and stats
   do not depend on the routine still existing.
 - No backward compatibility while pre-release: replace formats outright.
 
-## Blocks
+## Core types
+
+`src/lib/routines.ts` holds the data model:
 
 ```ts
 export type Metric = 'reps' | 'time' | 'distance' | 'calories'
@@ -31,81 +31,61 @@ export type Target = {
 export type Exercise = {
   id: string
   name: string
+  description: string
+  catalogId: string | null // link to src/data/exercises.ts
   target: Target
 }
-```
 
-Current union member (implemented):
-
-```ts
-export type SetsBlock = {
+export type Routine = {
   id: string
-  kind: 'sets'
-  exercise: Exercise
-  sets: number
-  restSeconds: number
+  name: string
+  description: string
+  blocks: RoutineBlock[]
+  createdAt: string
+  updatedAt: string
 }
 ```
 
-Planned members:
+## Blocks
 
 ```ts
-export type CircuitBlock = {
-  kind: 'circuit'
-  exercises: Exercise[]
-  rounds: number
-  restBetweenExercisesSeconds: number
-  restBetweenRoundsSeconds: number
-  roundDurationSeconds: number | null // optional per-round time cap
-}
-
-export type LadderBlock = { kind: 'ladder'; exercises: Exercise[]; scheme: number[] } // 21-15-9
-
-export type IntervalBlock = {
-  kind: 'interval'
-  rounds: number
-  workSeconds: number
-  restSeconds: number
-  target?: Target // e.g. 400 m per round
-}
-
-export type AmrapBlock = { kind: 'amrap'; durationSeconds: number; exercises: Exercise[] }
-
-export type EmomBlock = {
-  kind: 'emom'
-  rounds: number
-  everySeconds: number
-  exercises: Exercise[]
-}
-
-export type ForTimeBlock = {
-  kind: 'forTime'
-  rounds: number
-  exercises: Exercise[]
-  timeCapSeconds?: number
-}
-
 export type RoutineBlock =
-  SetsBlock | CircuitBlock | LadderBlock | IntervalBlock | AmrapBlock | EmomBlock | ForTimeBlock
+  SetsBlock | CircuitBlock | IntervalBlock | AmrapBlock | EmomBlock | LadderBlock | ForTimeBlock
 ```
 
-`Routine` holds `blocks: RoutineBlock[]` and an optional free-form `sport?: string` tag (a string,
-not an enum, so new sports never force a model change). `Tabata` is an interval preset (8 rounds,
-20 s work / 10 s rest), not a separate block kind.
+| Kind       | Fields                                                                                                   | Live entries keyed by        | Runtime                                |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------- |
+| `sets`     | `exercise`, `sets`, `restSeconds`                                                                        | exercise id (one per set)    | Step queue: set → rest → set           |
+| `circuit`  | `exercises`, `rounds`, `restBetweenExercisesSeconds`, `restBetweenRoundsSeconds`, `roundDurationSeconds` | exercise id (one per round)  | Step queue, optional timed rounds      |
+| `interval` | `name`, `rounds`, `work: { metric: 'time' \| 'distance', value }`, `restSeconds`                         | block id (one per round)     | Work/rest timer                        |
+| `amrap`    | `exercises`, `durationSeconds`                                                                           | block id (open-ended)        | Block countdown, user logs rounds      |
+| `emom`     | `exercises`, `rounds`, `everySeconds`                                                                    | block id (one per round)     | Block timer auto-completes rounds      |
+| `ladder`   | `exercises`, `scheme: number[]`                                                                          | exercise id (one per scheme) | Step queue with per-round targets      |
+| `forTime`  | `exercises`, `rounds`, `timeCapSeconds`                                                                  | exercise id (one per round)  | Count-up block timer with optional cap |
 
-## Format coverage
+`Tabata` is an interval preset (8 rounds, 20 s work / 10 s rest), not a separate kind.
 
-| Format                                               | Block      |
-| ---------------------------------------------------- | ---------- |
-| 5×5 strength, steady run, plank holds                | `sets`     |
-| Superset, functional circuit, Hyrox station practice | `circuit`  |
-| 21-15-9 (Fran)                                       | `ladder`   |
-| 8×400 m, Tabata, run/row repeats                     | `interval` |
-| 12 min AMRAP                                         | `amrap`    |
-| EMOM 10                                              | `emom`     |
-| Murph, chippers                                      | `forTime`  |
+## Code map
 
-Hyrox simulations are a sequence of blocks (1 km run, station, 1 km run, station, ...).
+- `src/lib/routines.ts` - types, id/exercise factories and storage for routines and sessions.
+- `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,
+  total entries). This is the registry every consumer goes through.
+- `src/lib/activeWorkout.ts` - persisting and resuming the in-progress workout.
+- `src/lib/workout.ts` - the pure engine: initial entries, step queue, done-set count and session
+  building from live entries.
+- `src/pages/WorkoutPage.tsx` - workout UI; `src/pages/RoutineEditorPage.tsx` - editor UI.
+
+## Adding a block kind
+
+1. Add the type to the union in `src/lib/routines.ts`.
+2. Add a factory and a spec in `src/lib/blocks.ts` - the `BlockSpecMap` type fails until it exists.
+3. Add a validator to `blockValidators` in `src/lib/backup.ts`.
+4. Handle the kind in `src/lib/workout.ts` (initial entries, steps, session items).
+5. Add editor fields, a legend key and a sanitizer case in `src/pages/RoutineEditorPage.tsx`.
+6. Add a label to `src/i18n/locales/{en,es,eu}.json` under `editor.blockKinds` and any new copy.
+7. Add a workout UI branch in `src/pages/WorkoutPage.tsx` and a summary in
+   `src/components/RoutineBlockSummary.tsx`.
+8. Cover it in `src/App.test.tsx` and the relevant unit tests (`blocks`, `workout`, `backup`).
 
 ## Logging
 
@@ -142,35 +122,13 @@ Totals (sets done, volume, distance, rounds) are derived from `items`, never sto
 export type ActiveWorkout = {
   routineId: string
   startedAt: number
-  entries: Record<string, SetEntry[]> // keyed by exercise id for now
+  entries: Record<string, SetEntry[]> // keyed per block kind, see the table above
   restEndsAt: number | null
+  workEndsAt: number | null
+  roundTimer: RoundTimer | null
+  blockTimers: Record<string, StoredTimer>
 }
 ```
 
-As circuits and open formats arrive, this becomes a cursor plus timer state:
-
-```ts
-type ActiveWorkoutV2 = {
-  routineId: string
-  startedAt: number
-  cursor: { blockIndex: number; roundIndex: number; exerciseIndex: number; setIndex: number }
-  items: PerformedItem[]
-  timer: { mode: 'rest' | 'work' | 'block'; startedAt: number; endsAt: number | null } | null
-}
-```
-
-## Runtime
-
-- `sets` / `circuit` / `ladder` are step queues: set → rest → set → ... → next block.
-- `interval` alternates work and rest with a countdown.
-- `amrap` / `emom` / `forTime` are block timers with a round counter; the user logs rounds and
-  partial reps instead of following a fixed queue.
-- Timed sets get a start/stop timer in the workout UI; distance sets log meters and time.
-
-## Phases
-
-1. Foundation: `Target` metrics, `SetsBlock`, `PerformedItem` logging. **Done.**
-2. Circuits: `CircuitBlock` in the editor and workout engine. **Done.**
-3. Intervals and work timer: unlocks running repeats and Hyrox runs. **Done.**
-4. Open formats: AMRAP, EMOM, for time, ladder, with block timers. **Done.**
-5. Default routines and stats: starter routines per sport, pace/volume/PR summaries.
+`loadActiveWorkout(routine)` only returns a draft whose entry keys and lengths still match the
+routine, so editing a routine invalidates an incompatible draft.

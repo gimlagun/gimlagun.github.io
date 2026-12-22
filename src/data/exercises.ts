@@ -1,4 +1,4 @@
-import type { Metric } from '../lib/routines'
+import type { Metric } from '@/lib/routines'
 
 export const exerciseCategoryIds = [
   'chest',

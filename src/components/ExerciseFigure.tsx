@@ -8,7 +8,7 @@ import {
   type SideSkeleton,
   type Skeleton,
   type Vec2,
-} from '../lib/exerciseAnimation'
+} from '@/lib/exerciseAnimation'
 
 const FRAMES_PER_SECOND = 24
 const PADDING = 0.12

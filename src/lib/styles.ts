@@ -4,6 +4,12 @@ export const primaryButton =
 export const secondaryButton =
   'inline-flex min-h-11 items-center justify-center rounded-xl border border-line px-5 text-sm font-semibold transition-colors hover:bg-surface-raised'
 
+export const compactButton =
+  'inline-flex min-h-10 items-center justify-center rounded-lg border border-line px-3 text-xs font-semibold transition-colors hover:bg-surface'
+
+export const compactPrimaryButton =
+  'inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-3 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90'
+
 export const dangerButton =
   'inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-danger transition-colors hover:bg-surface'
 

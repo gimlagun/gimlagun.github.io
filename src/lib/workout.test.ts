@@ -1,0 +1,243 @@
+import { describe, expect, it } from 'vitest'
+import {
+  createAmrapBlock,
+  createCircuitBlock,
+  createEmomBlock,
+  createForTimeBlock,
+  createIntervalBlock,
+  createLadderBlock,
+  createSetsBlock,
+} from './blocks'
+import { createExercise, type Routine, type RoutineBlock, type SetEntry } from './routines'
+import { buildSession, buildSteps, countDoneSets, initialEntries } from './workout'
+
+const t = (key: string) => key
+
+function routineWith(blocks: RoutineBlock[]): Routine {
+  return {
+    id: 'routine-1',
+    name: 'Test routine',
+    description: '',
+    blocks,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  }
+}
+
+function entry(overrides: Partial<SetEntry> = {}): SetEntry {
+  return { value: 10, weightKg: null, done: false, completedAt: null, ...overrides }
+}
+
+describe('initialEntries', () => {
+  it('seeds one entry per set with the prescribed target', () => {
+    const block = createSetsBlock({ sets: 2 })
+    const entries = initialEntries(routineWith([block]))
+
+    expect(entries[block.exercise.id]).toHaveLength(2)
+    expect(entries[block.exercise.id]?.[0]).toEqual({
+      value: block.exercise.target.value,
+      weightKg: block.exercise.target.weightKg,
+      done: false,
+      completedAt: null,
+    })
+  })
+
+  it('keys interval rounds by block id and starts at the work value', () => {
+    const block = createIntervalBlock({ rounds: 3, work: { metric: 'distance', value: 400 } })
+    const entries = initialEntries(routineWith([block]))
+
+    expect(entries[block.id]).toHaveLength(3)
+    expect(entries[block.id]?.[0]?.value).toBe(400)
+  })
+
+  it('starts AMRAP with no rounds and EMOM with empty rounds', () => {
+    const amrap = createAmrapBlock()
+    const emom = createEmomBlock({ rounds: 4 })
+    const entries = initialEntries(routineWith([amrap, emom]))
+
+    expect(entries[amrap.id]).toEqual([])
+    expect(entries[emom.id]).toHaveLength(4)
+    expect(entries[emom.id]?.[0]?.value).toBeNull()
+  })
+
+  it('uses the ladder scheme as per-round targets', () => {
+    const block = createLadderBlock({ scheme: [21, 15, 9] })
+    const entries = initialEntries(routineWith([block]))
+
+    expect(entries[block.exercises[0]?.id ?? '']?.map((item) => item.value)).toEqual([21, 15, 9])
+  })
+
+  it('seeds circuit and for-time entries per exercise and round', () => {
+    const exercises = [createExercise(), createExercise()]
+    const circuit = createCircuitBlock({ exercises, rounds: 2 })
+    const forTime = createForTimeBlock({ exercises, rounds: 3 })
+    const entries = initialEntries(routineWith([circuit, forTime]))
+
+    for (const exercise of exercises) {
+      expect(entries[exercise.id]).toHaveLength(3)
+    }
+  })
+})
+
+describe('buildSteps', () => {
+  it('queues one step per set with the block rest', () => {
+    const block = createSetsBlock({
+      sets: 2,
+      restSeconds: 45,
+      exercise: createExercise({
+        name: 'Plank',
+        target: { metric: 'time', value: 30, weightKg: null },
+      }),
+    })
+    const steps = buildSteps(routineWith([block]), t)
+
+    expect(steps).toHaveLength(2)
+    expect(steps[0]).toMatchObject({
+      key: block.exercise.id,
+      index: 0,
+      label: 'Plank · workout.set 1',
+      restAfterSeconds: 45,
+      timerCapable: true,
+    })
+  })
+
+  it('rests between exercises and between rounds in a circuit', () => {
+    const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
+    const block = createCircuitBlock({
+      exercises,
+      rounds: 2,
+      restBetweenExercisesSeconds: 10,
+      restBetweenRoundsSeconds: 30,
+    })
+    const steps = buildSteps(routineWith([block]), t)
+
+    expect(steps.map((step) => step.restAfterSeconds)).toEqual([10, 30, 10, 30])
+  })
+
+  it('removes rest when a circuit has a round duration', () => {
+    const block = createCircuitBlock({ roundDurationSeconds: 180 })
+    const steps = buildSteps(routineWith([block]), t)
+
+    expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
+  })
+
+  it('marks EMOM rounds as auto-completed and skips AMRAP', () => {
+    const emom = createEmomBlock({ rounds: 3 })
+    const amrap = createAmrapBlock()
+    const steps = buildSteps(routineWith([emom, amrap]), t)
+
+    expect(steps).toHaveLength(3)
+    expect(steps.every((step) => step.autoComplete)).toBe(true)
+  })
+})
+
+describe('countDoneSets', () => {
+  it('counts done entries, weighting EMOM rounds by their exercises', () => {
+    const sets = createSetsBlock({ sets: 3 })
+    const emom = createEmomBlock({ rounds: 2, exercises: [createExercise(), createExercise()] })
+    const entries = {
+      [sets.exercise.id]: [entry({ done: true }), entry(), entry({ done: true })],
+      [emom.id]: [entry({ done: true }), entry()],
+    }
+
+    expect(countDoneSets(routineWith([sets, emom]), entries)).toBe(4)
+  })
+})
+
+describe('buildSession', () => {
+  const startedAt = Date.parse('2026-01-01T10:00:00.000Z')
+  const finishedAt = Date.parse('2026-01-01T10:30:00.000Z')
+
+  it('keeps only completed sets and derives the duration', () => {
+    const block = createSetsBlock({ sets: 2 })
+    const entries = {
+      [block.exercise.id]: [
+        entry({ value: 12, weightKg: 40, done: true, completedAt: startedAt }),
+        entry({ value: 10, weightKg: 40 }),
+      ],
+    }
+    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+
+    expect(session.durationSeconds).toBe(1800)
+    expect(session.prescription).toEqual([block])
+    expect(session.items).toHaveLength(1)
+    expect(session.items[0]).toMatchObject({
+      blockId: block.id,
+      exerciseName: block.exercise.name,
+      roundIndex: 0,
+      setIndex: 0,
+      actual: { value: 12, weightKg: 40 },
+      completedAt: new Date(startedAt).toISOString(),
+    })
+  })
+
+  it('names interval items after the block and uses the work target', () => {
+    const block = createIntervalBlock({ name: '400 m repeats', rounds: 2 })
+    const entries = { [block.id]: [entry({ value: 65, done: true }), entry()] }
+    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+
+    expect(session.items).toHaveLength(1)
+    expect(session.items[0]).toMatchObject({
+      exerciseName: '400 m repeats',
+      roundIndex: 0,
+      setIndex: 0,
+      target: { metric: block.work.metric, value: block.work.value, weightKg: null },
+    })
+  })
+
+  it('logs one item per exercise for each completed EMOM round', () => {
+    const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
+    const block = createEmomBlock({ exercises, rounds: 2 })
+    const entries = { [block.id]: [entry({ done: true }), entry()] }
+    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+
+    expect(session.items.map((item) => item.exerciseName)).toEqual(['A', 'B'])
+    expect(session.items.every((item) => item.roundIndex === 0 && item.setIndex === 0)).toBe(true)
+  })
+
+  it('takes ladder targets from the scheme', () => {
+    const block = createLadderBlock({ scheme: [21, 15] })
+    const exercise = block.exercises[0]
+    const entries = {
+      [exercise?.id ?? '']: [entry(), entry({ value: 15, done: true })],
+    }
+    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+
+    expect(session.items).toHaveLength(1)
+    expect(session.items[0]).toMatchObject({
+      roundIndex: 1,
+      setIndex: 1,
+      target: { ...exercise?.target, value: 15 },
+    })
+  })
+
+  it('uses the entry index as round index for circuits and for time', () => {
+    const circuit = createCircuitBlock({ rounds: 2 })
+    const forTime = createForTimeBlock({ rounds: 2 })
+    const entries = {
+      [circuit.exercises[0]?.id ?? '']: [entry(), entry({ done: true })],
+      [forTime.exercises[0]?.id ?? '']: [entry(), entry({ done: true })],
+    }
+    const session = buildSession({
+      routine: routineWith([circuit, forTime]),
+      entries,
+      startedAt,
+      finishedAt,
+    })
+
+    expect(session.items.map((item) => [item.blockId, item.roundIndex])).toEqual([
+      [circuit.id, 1],
+      [forTime.id, 1],
+    ])
+  })
+
+  it('logs AMRAP rounds for every exercise in the block', () => {
+    const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
+    const block = createAmrapBlock({ exercises })
+    const entries = { [block.id]: [entry({ done: true }), entry({ done: true })] }
+    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+
+    expect(session.items).toHaveLength(4)
+    expect(session.items.map((item) => item.roundIndex)).toEqual([0, 0, 1, 1])
+  })
+})

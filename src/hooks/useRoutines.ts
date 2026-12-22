@@ -1,48 +1,23 @@
-import { useState } from 'react'
-import {
-  createId,
-  loadRoutines,
-  saveRoutines,
-  type Routine,
-  type RoutineInput,
-} from '../lib/routines'
+import { createContext, useContext } from 'react'
+import type { Routine, RoutineInput } from '@/lib/routines'
 
-export function useRoutines() {
-  const [routines, setRoutines] = useState<Routine[]>(loadRoutines)
+export type RoutinesStore = {
+  routines: Routine[]
+  createRoutine: (input: RoutineInput) => Routine
+  updateRoutine: (id: string, input: RoutineInput) => void
+  deleteRoutine: (id: string) => void
+  getRoutine: (id: string) => Routine | undefined
+}
 
-  function persist(next: Routine[]) {
-    setRoutines(next)
-    saveRoutines(next)
+export const RoutinesContext = createContext<RoutinesStore | null>(null)
+
+/** Shared routines state for the whole app; requires `RoutinesProvider` above. */
+export function useRoutines(): RoutinesStore {
+  const store = useContext(RoutinesContext)
+
+  if (!store) {
+    throw new Error('useRoutines must be used inside RoutinesProvider')
   }
 
-  function createRoutine(input: RoutineInput): Routine {
-    const timestamp = new Date().toISOString()
-    const routine: Routine = {
-      id: createId(),
-      ...input,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    }
-
-    persist([...routines, routine])
-    return routine
-  }
-
-  function updateRoutine(id: string, input: RoutineInput): void {
-    persist(
-      routines.map((routine) =>
-        routine.id === id ? { ...routine, ...input, updatedAt: new Date().toISOString() } : routine,
-      ),
-    )
-  }
-
-  function deleteRoutine(id: string): void {
-    persist(routines.filter((routine) => routine.id !== id))
-  }
-
-  function getRoutine(id: string): Routine | undefined {
-    return routines.find((routine) => routine.id === id)
-  }
-
-  return { routines, createRoutine, updateRoutine, deleteRoutine, getRoutine }
+  return store
 }

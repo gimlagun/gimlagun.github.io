@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { secondaryButton } from '../lib/styles'
+import { secondaryButton } from '@/lib/styles'
 
 const pointKeys = ['privacy', 'offline', 'languages'] as const
 

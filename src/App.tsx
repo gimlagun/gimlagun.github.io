@@ -1,35 +1,75 @@
+import { lazy, Suspense } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Route, Routes } from 'react-router-dom'
-import { AppShell } from './components/AppShell'
-import { ScrollToTop } from './components/ScrollToTop'
-import { AboutPage } from './pages/AboutPage'
-import { DataPage } from './pages/DataPage'
-import { HistoryPage } from './pages/HistoryPage'
-import { NotFoundPage } from './pages/NotFoundPage'
-import { RoutineDetailPage } from './pages/RoutineDetailPage'
-import { RoutineEditorPage } from './pages/RoutineEditorPage'
-import { RoutinesPage } from './pages/RoutinesPage'
-import { SettingsPage } from './pages/SettingsPage'
-import { LibraryPage } from './pages/LibraryPage'
-import { WorkoutPage } from './pages/WorkoutPage'
+import { AppShell } from '@/components/AppShell'
+import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { ScrollToTop } from '@/components/ScrollToTop'
+import { RoutinesPage } from '@/pages/RoutinesPage'
+
+// The home route ships in the entry chunk; every other screen loads on demand.
+const AboutPage = lazy(() =>
+  import('@/pages/AboutPage').then((module) => ({ default: module.AboutPage })),
+)
+const DataPage = lazy(() =>
+  import('@/pages/DataPage').then((module) => ({ default: module.DataPage })),
+)
+const HistoryPage = lazy(() =>
+  import('@/pages/HistoryPage').then((module) => ({ default: module.HistoryPage })),
+)
+const LibraryPage = lazy(() =>
+  import('@/pages/LibraryPage').then((module) => ({ default: module.LibraryPage })),
+)
+const NotFoundPage = lazy(() =>
+  import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
+)
+const RoutineDetailPage = lazy(() =>
+  import('@/pages/RoutineDetailPage').then((module) => ({ default: module.RoutineDetailPage })),
+)
+const RoutineEditorPage = lazy(() =>
+  import('@/pages/RoutineEditorPage').then((module) => ({ default: module.RoutineEditorPage })),
+)
+const SettingsPage = lazy(() =>
+  import('@/pages/SettingsPage').then((module) => ({ default: module.SettingsPage })),
+)
+const WorkoutPage = lazy(() =>
+  import('@/pages/WorkoutPage').then((module) => ({ default: module.WorkoutPage })),
+)
+
+function RouteFallback() {
+  const { t } = useTranslation()
+
+  return (
+    <div
+      role="status"
+      className="flex min-h-[40vh] items-center justify-center text-sm text-ink-muted"
+    >
+      {t('common.loading')}
+    </div>
+  )
+}
 
 export default function App() {
   return (
     <>
       <ScrollToTop />
       <AppShell>
-        <Routes>
-          <Route path="/" element={<RoutinesPage />} />
-          <Route path="/routines/new" element={<RoutineEditorPage />} />
-          <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
-          <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
-          <Route path="/workout/:routineId" element={<WorkoutPage />} />
-          <Route path="/library" element={<LibraryPage />} />
-          <Route path="/history" element={<HistoryPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/data" element={<DataPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <RoutinesProvider>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<RoutinesPage />} />
+              <Route path="/routines/new" element={<RoutineEditorPage />} />
+              <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
+              <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
+              <Route path="/workout/:routineId" element={<WorkoutPage />} />
+              <Route path="/library" element={<LibraryPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/data" element={<DataPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </RoutinesProvider>
       </AppShell>
     </>
   )

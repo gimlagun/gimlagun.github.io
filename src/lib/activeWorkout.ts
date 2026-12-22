@@ -1,0 +1,38 @@
+import { blockEntryKeys, blockOccurrences } from './blocks'
+import { readJson, removeStored, writeJson } from './storage'
+import type { ActiveWorkout, Routine } from './routines'
+
+const ACTIVE_WORKOUT_KEY = 'active-workout'
+
+export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
+  const stored = loadActiveWorkoutDraft()
+  if (!stored || stored.routineId !== routine.id) {
+    return null
+  }
+
+  const matchesRoutine = routine.blocks.every((block) => {
+    if (block.kind === 'amrap') {
+      return Array.isArray(stored.entries?.[block.id])
+    }
+
+    return blockEntryKeys(block).every((key) => {
+      const entries = stored.entries?.[key]
+      return Array.isArray(entries) && entries.length === blockOccurrences(block)
+    })
+  })
+
+  return matchesRoutine ? stored : null
+}
+
+/** Raw in-progress workout, without validating it against a routine. */
+export function loadActiveWorkoutDraft(): ActiveWorkout | null {
+  return readJson<ActiveWorkout | null>(ACTIVE_WORKOUT_KEY, null)
+}
+
+export function saveActiveWorkout(workout: ActiveWorkout): void {
+  writeJson(ACTIVE_WORKOUT_KEY, workout)
+}
+
+export function clearActiveWorkout(): void {
+  removeStored(ACTIVE_WORKOUT_KEY)
+}

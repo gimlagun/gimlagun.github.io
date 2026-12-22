@@ -1,6 +1,7 @@
+import { clearActiveWorkout } from './activeWorkout'
+import { isBlockKind, type BlockKind } from './blocks'
 import { isMetric } from './metrics'
 import {
-  clearActiveWorkout,
   clearRoutines,
   clearSessions,
   loadRoutines,
@@ -122,72 +123,57 @@ function isExercise(value: unknown): boolean {
   )
 }
 
+function hasExercises(value: Record<string, unknown>): boolean {
+  return (
+    Array.isArray(value.exercises) &&
+    value.exercises.length > 0 &&
+    value.exercises.every(isExercise)
+  )
+}
+
+type BlockValidator = (value: Record<string, unknown>) => boolean
+
+/** One validator per kind: a new block kind fails the type check here instead of failing imports. */
+const blockValidators: Record<BlockKind, BlockValidator> = {
+  sets: (value) =>
+    typeof value.sets === 'number' &&
+    typeof value.restSeconds === 'number' &&
+    isExercise(value.exercise),
+  circuit: (value) =>
+    hasExercises(value) &&
+    typeof value.rounds === 'number' &&
+    typeof value.restBetweenExercisesSeconds === 'number' &&
+    typeof value.restBetweenRoundsSeconds === 'number' &&
+    (value.roundDurationSeconds === null || typeof value.roundDurationSeconds === 'number'),
+  interval: (value) =>
+    typeof value.name === 'string' &&
+    typeof value.rounds === 'number' &&
+    isRecord(value.work) &&
+    (value.work.metric === 'time' || value.work.metric === 'distance') &&
+    typeof value.work.value === 'number' &&
+    typeof value.restSeconds === 'number',
+  emom: (value) =>
+    hasExercises(value) &&
+    typeof value.rounds === 'number' &&
+    typeof value.everySeconds === 'number',
+  amrap: (value) => hasExercises(value) && typeof value.durationSeconds === 'number',
+  ladder: (value) =>
+    hasExercises(value) &&
+    Array.isArray(value.scheme) &&
+    value.scheme.length > 0 &&
+    value.scheme.every((entry) => typeof entry === 'number'),
+  forTime: (value) =>
+    hasExercises(value) &&
+    typeof value.rounds === 'number' &&
+    (value.timeCapSeconds === null || typeof value.timeCapSeconds === 'number'),
+}
+
 function isRoutineBlock(value: unknown): value is RoutineBlock {
-  if (!isRecord(value) || typeof value.id !== 'string') {
+  if (!isRecord(value) || typeof value.id !== 'string' || !isBlockKind(value.kind)) {
     return false
   }
 
-  if (value.kind === 'sets') {
-    return (
-      typeof value.sets === 'number' &&
-      typeof value.restSeconds === 'number' &&
-      isExercise(value.exercise)
-    )
-  }
-
-  if (value.kind === 'circuit') {
-    return (
-      Array.isArray(value.exercises) &&
-      value.exercises.length > 0 &&
-      value.exercises.every(isExercise) &&
-      typeof value.rounds === 'number' &&
-      typeof value.restBetweenExercisesSeconds === 'number' &&
-      typeof value.restBetweenRoundsSeconds === 'number' &&
-      (value.roundDurationSeconds === null || typeof value.roundDurationSeconds === 'number')
-    )
-  }
-
-  if (value.kind === 'emom') {
-    return (
-      Array.isArray(value.exercises) &&
-      value.exercises.length > 0 &&
-      value.exercises.every(isExercise) &&
-      typeof value.rounds === 'number' &&
-      typeof value.everySeconds === 'number'
-    )
-  }
-
-  if (value.kind === 'amrap') {
-    return (
-      Array.isArray(value.exercises) &&
-      value.exercises.length > 0 &&
-      value.exercises.every(isExercise) &&
-      typeof value.durationSeconds === 'number'
-    )
-  }
-
-  if (value.kind === 'ladder') {
-    return (
-      Array.isArray(value.exercises) &&
-      value.exercises.length > 0 &&
-      value.exercises.every(isExercise) &&
-      Array.isArray(value.scheme) &&
-      value.scheme.length > 0 &&
-      value.scheme.every((entry) => typeof entry === 'number')
-    )
-  }
-
-  if (value.kind === 'forTime') {
-    return (
-      Array.isArray(value.exercises) &&
-      value.exercises.length > 0 &&
-      value.exercises.every(isExercise) &&
-      typeof value.rounds === 'number' &&
-      (value.timeCapSeconds === null || typeof value.timeCapSeconds === 'number')
-    )
-  }
-
-  return false
+  return blockValidators[value.kind](value)
 }
 
 function isRoutine(value: unknown): value is Routine {
@@ -199,7 +185,6 @@ function isRoutine(value: unknown): value is Routine {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
-    (value.sport === undefined || typeof value.sport === 'string') &&
     Array.isArray(value.blocks) &&
     value.blocks.every(isRoutineBlock) &&
     typeof value.createdAt === 'string' &&

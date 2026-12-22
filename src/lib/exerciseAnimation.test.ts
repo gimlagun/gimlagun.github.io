@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { exerciseCatalog } from '../data/exercises'
+import { exerciseCatalog } from '@/data/exercises'
 import {
-  exerciseAnimations,
   findExerciseAnimation,
   frontSkeletonAt,
+  MANNEQUIN,
   poseAt,
   skeletonAt,
   type ExerciseAnimation,
 } from './exerciseAnimation'
+import { exerciseAnimations } from './exerciseAnimations'
 
 function animationFor(catalogId: string): ExerciseAnimation {
   const animation = findExerciseAnimation(catalogId)
@@ -66,6 +67,22 @@ describe('exerciseAnimation', () => {
     const skeleton = skeletonAt(curl, 0.45)
     expect(skeleton.sides.L.wrist[0]).toBeCloseTo(pose.hands.L[0], 3)
     expect(skeleton.sides.L.wrist[1]).toBeCloseTo(pose.hands.L[1], 3)
+  })
+
+  it('keeps the arms straight through the kettlebell swing', () => {
+    const swing = animationFor('kettlebell-swing')
+    const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+
+    for (let frame = 0; frame <= swing.frames; frame += 1) {
+      const skeleton = skeletonAt(swing, frame / swing.frames)
+      for (const side of [skeleton.sides.L, skeleton.sides.R]) {
+        const distance = Math.hypot(
+          side.wrist[0] - skeleton.shoulder[0],
+          side.wrist[1] - skeleton.shoulder[1],
+        )
+        expect(distance).toBeCloseTo(reach, 2)
+      }
+    }
   })
 
   it('has no animation for ids outside the catalog', () => {

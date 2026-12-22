@@ -15,7 +15,10 @@ the user's browser through `src/lib/storage.ts`.
 
 - `src/lib/routines.ts` defines the block-based `Routine`, `Exercise`/`Target`, `SetEntry` and
   `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
-  localStorage directly. The long-term model is sketched in `docs/workout-model.md`.
+  localStorage directly. `src/lib/blocks.ts` is the per-kind registry (factories, entry keys,
+  occurrences), `src/lib/activeWorkout.ts` persists the in-progress workout and
+  `src/lib/workout.ts` is the pure workout engine. `docs/workout-model.md` describes the model and
+  has the checklist for adding a block kind.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
   `/routines/:routineId/edit`, `/workout/:routineId`, `/library`, `/history`, `/about`,
   `/settings` (appearance & language), `/data` (backup & data management), `*` (404).
@@ -39,6 +42,8 @@ npm test             # vitest run
 npm run lint         # eslint .
 npm run typecheck    # tsc --noEmit
 npm run format       # prettier --write .
+
+npx vitest run src/lib/workout.test.ts   # a single test file
 ```
 
 Definition of done for any change: `npm run lint && npm run typecheck && npm test && npm run build`
@@ -59,6 +64,8 @@ all pass.
   default export used by the entry point).
 - TypeScript: no `any`, no non-null assertions unless unavoidable. Use `import type` for types.
 - Prettier: no semicolons, single quotes in TS, double quotes in JSX attributes, 100 columns.
+- Imports: use the `@/` alias (mapped to `src/`) when crossing folders; keep same-folder imports
+  relative (`./storage`).
 - Styling: Tailwind utilities directly in `className`. Use semantic color tokens
   (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, ...), not raw palette classes.
 - Responsive: mobile-first. Default styles target phones; add `sm:`, `md:`, `lg:` and `display:`
@@ -68,8 +75,7 @@ all pass.
 - i18n: never hardcode user-facing copy. Use `useTranslation()` and add the key to all catalogs in
   `src/i18n/locales/{en,es,eu}.json`. English is the reference catalog and the fallback.
 - Persistence: keep browser storage behind `src/lib/storage.ts` (JSON values, `gimlagun:`
-  namespace). Use `useStoredState` for component state that should survive reloads. Never store
-  secrets or credentials.
+  namespace) and the load/save helpers in `src/lib`. Never store secrets or credentials.
 - Tests: colocate as `*.test.tsx` next to the code or under `src/`. Render routed components inside
   `MemoryRouter`. `matchMedia` is mocked in the test setup.
 
@@ -80,10 +86,10 @@ src/
 ├── App.tsx         route table
 ├── main.tsx        entry point
 ├── index.css       Tailwind import, @theme tokens, base styles
-├── components/     shared UI
+├── components/     shared UI (workout/ holds the workout widgets)
 ├── hooks/          reusable behavior
 ├── i18n/           i18next setup + en/es/eu catalogs
-├── lib/            storage, routine data model, formatting, shared styles
+├── lib/            storage, data model, block registry, workout engine, formatting, styles
 ├── pages/          one component per route
 └── test/           test setup
 ```

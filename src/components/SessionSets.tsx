@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { sessionTotalSets, type WorkoutSession } from '../lib/routines'
+import { sessionTotalSets } from '@/lib/blocks'
+import type { WorkoutSession } from '@/lib/routines'
 
 /**
  * Set summary for a session. Open formats (AMRAP) have no fixed set count, so

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { RoutineBlockSummary } from '../components/RoutineBlockSummary'
-import { useRoutines } from '../hooks/useRoutines'
-import { routineExerciseCount, routineTotalSets } from '../lib/routines'
-import { dangerButton, primaryButton, secondaryButton } from '../lib/styles'
+import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
+import { useRoutines } from '@/hooks/useRoutines'
+import { routineExerciseCount, routineTotalSets } from '@/lib/blocks'
+import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function RoutineDetailPage() {
   const { t } = useTranslation()

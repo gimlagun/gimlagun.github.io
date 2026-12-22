@@ -1,9 +1,9 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { readJson, writeJson } from '../lib/storage'
-import en from './locales/en.json'
-import es from './locales/es.json'
-import eu from './locales/eu.json'
+import { readJson, writeJson } from '@/lib/storage'
+import en from '@/i18n/locales/en.json'
+import es from '@/i18n/locales/es.json'
+import eu from '@/i18n/locales/eu.json'
 
 export const supportedLanguages = [
   { code: 'en', label: 'English' },

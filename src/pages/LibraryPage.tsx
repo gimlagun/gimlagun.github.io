@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { localizedText } from '../data/exercises'
+import { localizedText } from '@/data/exercises'
 import {
   createRoutineFromDefault,
   defaultRoutineCategoryIds,
   defaultRoutines,
   type DefaultRoutine,
-} from '../data/defaultRoutines'
-import { useRoutines } from '../hooks/useRoutines'
-import { primaryButton } from '../lib/styles'
+} from '@/data/defaultRoutines'
+import { useRoutines } from '@/hooks/useRoutines'
+import { primaryButton } from '@/lib/styles'
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()

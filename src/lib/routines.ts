@@ -87,7 +87,6 @@ export type Routine = {
   id: string
   name: string
   description: string
-  sport?: string
   blocks: RoutineBlock[]
   createdAt: string
   updatedAt: string
@@ -153,7 +152,6 @@ export type ActiveWorkout = {
 
 const ROUTINES_KEY = 'routines'
 const SESSIONS_KEY = 'sessions'
-const ACTIVE_WORKOUT_KEY = 'active-workout'
 
 export function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -172,171 +170,6 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
     target: { metric: 'reps', value: 10, weightKg: null },
     ...overrides,
   }
-}
-
-export function createSetsBlock(overrides: Partial<Omit<SetsBlock, 'kind'>> = {}): SetsBlock {
-  return {
-    id: createId(),
-    kind: 'sets',
-    exercise: createExercise(),
-    sets: 3,
-    restSeconds: 90,
-    ...overrides,
-  }
-}
-
-export function createCircuitBlock(
-  overrides: Partial<Omit<CircuitBlock, 'kind'>> = {},
-): CircuitBlock {
-  return {
-    id: createId(),
-    kind: 'circuit',
-    exercises: [createExercise()],
-    rounds: 3,
-    restBetweenExercisesSeconds: 0,
-    restBetweenRoundsSeconds: 90,
-    roundDurationSeconds: null,
-    ...overrides,
-  }
-}
-
-export function createIntervalBlock(
-  overrides: Partial<Omit<IntervalBlock, 'kind'>> = {},
-): IntervalBlock {
-  return {
-    id: createId(),
-    kind: 'interval',
-    name: '',
-    rounds: 8,
-    work: { metric: 'time', value: 60 },
-    restSeconds: 60,
-    ...overrides,
-  }
-}
-
-export function createAmrapBlock(overrides: Partial<Omit<AmrapBlock, 'kind'>> = {}): AmrapBlock {
-  return {
-    id: createId(),
-    kind: 'amrap',
-    exercises: [createExercise()],
-    durationSeconds: 720,
-    ...overrides,
-  }
-}
-
-export function createEmomBlock(overrides: Partial<Omit<EmomBlock, 'kind'>> = {}): EmomBlock {
-  return {
-    id: createId(),
-    kind: 'emom',
-    exercises: [createExercise()],
-    rounds: 10,
-    everySeconds: 60,
-    ...overrides,
-  }
-}
-
-export function createLadderBlock(overrides: Partial<Omit<LadderBlock, 'kind'>> = {}): LadderBlock {
-  return {
-    id: createId(),
-    kind: 'ladder',
-    exercises: [createExercise()],
-    scheme: [21, 15, 9],
-    ...overrides,
-  }
-}
-
-export function createForTimeBlock(
-  overrides: Partial<Omit<ForTimeBlock, 'kind'>> = {},
-): ForTimeBlock {
-  return {
-    id: createId(),
-    kind: 'forTime',
-    exercises: [createExercise()],
-    rounds: 1,
-    timeCapSeconds: null,
-    ...overrides,
-  }
-}
-
-export function blockExercises(block: RoutineBlock): Exercise[] {
-  switch (block.kind) {
-    case 'sets':
-      return [block.exercise]
-    case 'interval':
-      return []
-    default:
-      return block.exercises
-  }
-}
-
-/** How many times each exercise (or interval round) in the block is performed. */
-export function blockOccurrences(block: RoutineBlock): number {
-  switch (block.kind) {
-    case 'sets':
-      return block.sets
-    case 'amrap':
-      return 0
-    case 'ladder':
-      return block.scheme.length
-    default:
-      return block.rounds
-  }
-}
-
-/** Storage keys for a block's live entries: exercise ids, or the block id for open formats. */
-export function blockEntryKeys(block: RoutineBlock): string[] {
-  switch (block.kind) {
-    case 'sets':
-      return [block.exercise.id]
-    case 'circuit':
-    case 'ladder':
-    case 'forTime':
-      return block.exercises.map((exercise) => exercise.id)
-    default:
-      return [block.id]
-  }
-}
-
-export function blockTotalEntries(block: RoutineBlock): number {
-  switch (block.kind) {
-    case 'sets':
-      return block.sets
-    case 'circuit':
-      return block.rounds * block.exercises.length
-    case 'interval':
-      return block.rounds
-    case 'emom':
-      return block.rounds * block.exercises.length
-    case 'ladder':
-      return block.scheme.length * block.exercises.length
-    case 'forTime':
-      return block.rounds * block.exercises.length
-    case 'amrap':
-      return 0
-  }
-}
-
-export function blockIsEmpty(block: RoutineBlock): boolean {
-  return block.kind !== 'interval' && blockExercises(block).length === 0
-}
-
-export function routineExerciseCount(routine: Routine): number {
-  return routine.blocks.reduce(
-    (sum, block) => sum + (block.kind === 'interval' ? 1 : blockExercises(block).length),
-    0,
-  )
-}
-
-function totalSetsOf(blocks: RoutineBlock[]): number {
-  return blocks.reduce((sum, block) => sum + blockTotalEntries(block), 0)
-}
-
-export function routineTotalSets(routine: Routine): number {
-  return totalSetsOf(routine.blocks)
-}
-
-export function sessionTotalSets(session: WorkoutSession): number {
-  return totalSetsOf(session.prescription)
 }
 
 export function loadRoutines(): Routine[] {
@@ -365,37 +198,4 @@ export function clearSessions(): void {
 
 export function appendSession(session: WorkoutSession): void {
   saveSessions([session, ...loadSessions()])
-}
-
-export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
-  const stored = loadActiveWorkoutDraft()
-  if (!stored || stored.routineId !== routine.id) {
-    return null
-  }
-
-  const matchesRoutine = routine.blocks.every((block) => {
-    if (block.kind === 'amrap') {
-      return Array.isArray(stored.entries?.[block.id])
-    }
-
-    return blockEntryKeys(block).every((key) => {
-      const entries = stored.entries?.[key]
-      return Array.isArray(entries) && entries.length === blockOccurrences(block)
-    })
-  })
-
-  return matchesRoutine ? stored : null
-}
-
-/** Raw in-progress workout, without validating it against a routine. */
-export function loadActiveWorkoutDraft(): ActiveWorkout | null {
-  return readJson<ActiveWorkout | null>(ACTIVE_WORKOUT_KEY, null)
-}
-
-export function saveActiveWorkout(workout: ActiveWorkout): void {
-  writeJson(ACTIVE_WORKOUT_KEY, workout)
-}
-
-export function clearActiveWorkout(): void {
-  removeStored(ACTIVE_WORKOUT_KEY)
 }

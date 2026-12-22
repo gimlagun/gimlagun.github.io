@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { useWeightUnit } from '../hooks/useWeightUnit'
-import { formatDuration } from '../lib/format'
-import { formatMetricValue } from '../lib/metrics'
-import { blockExercises, type RoutineBlock } from '../lib/routines'
-import { toDisplayWeight } from '../lib/units'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { formatDuration } from '@/lib/format'
+import { formatMetricValue } from '@/lib/metrics'
+import { blockExercises } from '@/lib/blocks'
+import type { RoutineBlock } from '@/lib/routines'
+import { toDisplayWeight } from '@/lib/units'
 
 function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
   switch (block.kind) {

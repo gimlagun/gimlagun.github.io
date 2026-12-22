@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ExerciseFigure } from './ExerciseFigure'
-import { findExerciseAnimation, skeletonAt } from '../lib/exerciseAnimation'
+import { findExerciseAnimation, skeletonAt } from '@/lib/exerciseAnimation'
 
 describe('ExerciseFigure', () => {
   it('renders an accessible figure for a catalog exercise', () => {

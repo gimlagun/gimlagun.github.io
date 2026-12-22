@@ -5,7 +5,7 @@ import {
   type RoutineBlock,
   type RoutineInput,
   type Target,
-} from '../lib/routines'
+} from '@/lib/routines'
 import { exerciseCatalog, localizedText, type LocalizedText } from './exercises'
 
 export const defaultRoutineCategoryIds = ['strength', 'conditioning', 'core', 'mobility'] as const

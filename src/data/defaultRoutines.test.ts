@@ -42,6 +42,10 @@ describe('default routines library', () => {
 
     const materialized = createRoutineFromDefault(superset, 'en')
     const block = materialized.blocks[0]
+    expect(block).toBeDefined()
+    if (!block) {
+      return
+    }
 
     expect(block.kind === 'circuit' ? block.roundDurationSeconds : null).toBe(180)
     expect(block.kind === 'circuit' ? block.rounds : null).toBe(3)
@@ -56,6 +60,10 @@ describe('default routines library', () => {
 
     const materialized = createRoutineFromDefault(pushDay, 'es')
     const firstBlock = materialized.blocks[0]
+    expect(firstBlock).toBeDefined()
+    if (!firstBlock) {
+      return
+    }
 
     expect(materialized.name).toBe('Día de empuje')
     expect(firstBlock.kind === 'sets' ? firstBlock.exercise.name : null).toBe('Press de banca')

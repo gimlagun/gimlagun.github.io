@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { muscleIds, sportIds } from '../data/exercises'
-import en from './locales/en.json'
-import es from './locales/es.json'
-import eu from './locales/eu.json'
+import { muscleIds, sportIds } from '@/data/exercises'
+import en from '@/i18n/locales/en.json'
+import es from '@/i18n/locales/es.json'
+import eu from '@/i18n/locales/eu.json'
 
 function flattenKeys(value: unknown, prefix = ''): string[] {
   if (typeof value !== 'object' || value === null) {

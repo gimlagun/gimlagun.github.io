@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { routineExerciseCount, routineTotalSets, type Routine } from '../lib/routines'
-import { dangerButton, primaryButton, secondaryButton } from '../lib/styles'
+import { routineExerciseCount, routineTotalSets } from '@/lib/blocks'
+import type { Routine } from '@/lib/routines'
+import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete: () => void }) {
   const { t } = useTranslation()
