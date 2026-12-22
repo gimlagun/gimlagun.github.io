@@ -347,7 +347,7 @@ describe('App', () => {
       renderAt('/workout/routine-2')
 
       expect(screen.getByRole('heading', { name: 'Circuit' })).toBeInTheDocument()
-      expect(screen.getByText('Round 1')).toBeInTheDocument()
+      expect(screen.getAllByText('Round 1').length).toBeGreaterThan(0)
       expect(screen.getByText('3:00')).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i }))
@@ -760,6 +760,58 @@ describe('App', () => {
       'href',
       '/workout/routine-1',
     )
+  })
+
+  it('auto-completes a timed circuit round', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([circuitDay])
+      renderAt('/workout/routine-2')
+
+      act(() => vi.advanceTimersByTime(180_000))
+
+      expect(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i })).toBeChecked()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the timed circuit round across reloads', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([circuitDay])
+
+      const first = renderAt('/workout/routine-2')
+      act(() => vi.advanceTimersByTime(30_000))
+      expect(screen.getByText('2:30')).toBeInTheDocument()
+      first.unmount()
+
+      renderAt('/workout/routine-2')
+      expect(screen.getByText('2:30')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps block timers across reloads', () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([intervalDay])
+
+      const first = renderAt('/workout/routine-3')
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      act(() => vi.advanceTimersByTime(5000))
+      expect(screen.getByText('0:55')).toBeInTheDocument()
+      first.unmount()
+
+      renderAt('/workout/routine-3')
+      expect(screen.getByText('0:55')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('runs a workout and saves the session', () => {

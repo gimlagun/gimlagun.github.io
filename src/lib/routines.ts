@@ -130,12 +130,25 @@ export type WorkoutSession = {
   items: PerformedItem[]
 }
 
+export type StoredTimer = {
+  startedAt: number | null
+  elapsed: number
+}
+
+export type RoundTimer = {
+  blockId: string
+  roundIndex: number
+  endsAt: number
+}
+
 export type ActiveWorkout = {
   routineId: string
   startedAt: number
   entries: Record<string, SetEntry[]>
   restEndsAt: number | null
   workEndsAt: number | null
+  roundTimer: RoundTimer | null
+  blockTimers: Record<string, StoredTimer>
 }
 
 const ROUTINES_KEY = 'routines'

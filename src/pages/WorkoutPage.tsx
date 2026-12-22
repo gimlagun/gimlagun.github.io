@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useRoutines } from '../hooks/useRoutines'
@@ -22,11 +22,14 @@ import {
   loadSessions,
   routineTotalSets,
   saveActiveWorkout,
+  type CircuitBlock,
   type Exercise,
   type Metric,
   type PerformedItem,
+  type RoundTimer,
   type Routine,
   type SetEntry,
+  type StoredTimer,
   type WorkoutSession,
 } from '../lib/routines'
 import { primaryButton, secondaryButton } from '../lib/styles'
@@ -189,22 +192,33 @@ function SetCard({
   )
 }
 
-function BlockTimer({ seconds = 0, countUp = false }: { seconds?: number; countUp?: boolean }) {
+function BlockTimer({
+  seconds = 0,
+  countUp = false,
+  startedAt,
+  elapsedBase,
+  onChange,
+}: {
+  seconds?: number
+  countUp?: boolean
+  startedAt: number | null
+  elapsedBase: number
+  onChange: (timer: StoredTimer) => void
+}) {
   const { t } = useTranslation()
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsed, setElapsed] = useState(0)
+  const [elapsed, setElapsed] = useState(elapsedBase)
+  const alertedRef = useRef(false)
 
   useEffect(() => {
     if (startedAt === null) {
       return
     }
 
-    let alerted = false
     const tick = () => {
       const next = Math.floor((Date.now() - startedAt) / 1000)
       setElapsed(next)
-      if (!countUp && !alerted && next >= seconds) {
-        alerted = true
+      if (!countUp && !alertedRef.current && next >= seconds) {
+        alertedRef.current = true
         playCue('done')
       }
     }
@@ -229,22 +243,27 @@ function BlockTimer({ seconds = 0, countUp = false }: { seconds?: number; countU
             type="button"
             onClick={() => {
               primeSounds()
-              setStartedAt(Date.now() - elapsed * 1000)
+              onChange({ startedAt: Date.now() - elapsed * 1000, elapsed })
             }}
             className={secondaryButton}
           >
             {t('workout.startTimer')}
           </button>
         ) : (
-          <button type="button" onClick={() => setStartedAt(null)} className={secondaryButton}>
+          <button
+            type="button"
+            onClick={() => onChange({ startedAt: null, elapsed })}
+            className={secondaryButton}
+          >
             {t('workout.pauseTimer')}
           </button>
         )}
         <button
           type="button"
           onClick={() => {
-            setStartedAt(null)
             setElapsed(0)
+            alertedRef.current = false
+            onChange({ startedAt: null, elapsed: 0 })
           }}
           className={secondaryButton}
         >
@@ -441,6 +460,74 @@ function RoundsList({
   )
 }
 
+function RoundCountdown({
+  roundIndex,
+  exerciseNames,
+  seconds,
+  endsAt,
+  onStart,
+  onComplete,
+}: {
+  roundIndex: number
+  exerciseNames: string[]
+  seconds: number
+  endsAt: number | null
+  onStart: (endsAt: number) => void
+  onComplete: () => void
+}) {
+  const { t } = useTranslation()
+  const [remaining, setRemaining] = useState(seconds)
+  const endsAtRef = useRef(endsAt ?? Date.now() + seconds * 1000)
+  const onStartRef = useRef(onStart)
+  const onCompleteRef = useRef(onComplete)
+  onStartRef.current = onStart
+  onCompleteRef.current = onComplete
+
+  useEffect(() => {
+    if (endsAt === null) {
+      onStartRef.current(endsAtRef.current)
+    }
+  }, [endsAt])
+
+  useEffect(() => {
+    let done = false
+
+    const tick = () => {
+      if (done) {
+        return
+      }
+
+      const next = Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000))
+      setRemaining(next)
+
+      if (next === 0) {
+        done = true
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(200)
+        }
+        playCue('done')
+        onCompleteRef.current()
+      }
+    }
+
+    tick()
+    const interval = window.setInterval(tick, 250)
+    return () => window.clearInterval(interval)
+  }, [])
+
+  return (
+    <div className="rounded-xl border border-accent/40 bg-accent-soft px-3 py-2">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-semibold text-ink-muted">
+          {t('workout.round')} {roundIndex + 1}
+        </p>
+        <p className="font-mono text-2xl font-semibold tabular-nums">{formatDuration(remaining)}</p>
+      </div>
+      <p className="mt-0.5 text-xs text-ink-muted">{exerciseNames.join(' · ')}</p>
+    </div>
+  )
+}
+
 export function WorkoutPage() {
   const { t } = useTranslation()
   const { routineId } = useParams()
@@ -471,6 +558,13 @@ export function WorkoutPage() {
     return saved && saved > Date.now() ? saved : null
   })
   const [workRemaining, setWorkRemaining] = useState(0)
+  const [roundTimer, setRoundTimer] = useState<RoundTimer | null>(() => {
+    const saved = initial?.roundTimer
+    return saved && saved.endsAt > Date.now() ? saved : null
+  })
+  const [blockTimers, setBlockTimers] = useState<Record<string, StoredTimer>>(
+    () => initial?.blockTimers ?? {},
+  )
   const [session, setSession] = useState<WorkoutSession | null>(null)
   const [pastSessions] = useState(loadSessions)
   const [showRoutine, setShowRoutine] = useState(false)
@@ -605,8 +699,16 @@ export function WorkoutPage() {
       return
     }
 
-    saveActiveWorkout({ routineId: routine.id, startedAt, entries, restEndsAt, workEndsAt })
-  }, [routine, startedAt, entries, restEndsAt, workEndsAt, session])
+    saveActiveWorkout({
+      routineId: routine.id,
+      startedAt,
+      entries,
+      restEndsAt,
+      workEndsAt,
+      roundTimer,
+      blockTimers,
+    })
+  }, [routine, startedAt, entries, restEndsAt, workEndsAt, roundTimer, blockTimers, session])
 
   if (!routine) {
     return (
@@ -674,6 +776,30 @@ export function WorkoutPage() {
       const next = previous + deltaSeconds * 1000
       return next > Date.now() ? next : null
     })
+  }
+
+  function updateBlockTimer(blockId: string, timer: StoredTimer) {
+    setBlockTimers((previous) => ({ ...previous, [blockId]: timer }))
+  }
+
+  function completeRound(block: CircuitBlock, roundIndex: number) {
+    setEntries((previous) => {
+      const next = { ...previous }
+
+      for (const exercise of block.exercises) {
+        next[exercise.id] = (previous[exercise.id] ?? []).map((entry, index) =>
+          index === roundIndex
+            ? { ...entry, done: true, completedAt: entry.completedAt ?? Date.now() }
+            : entry,
+        )
+      }
+
+      return next
+    })
+
+    if (block.restBetweenRoundsSeconds > 0) {
+      setRestEndsAt(Date.now() + block.restBetweenRoundsSeconds * 1000)
+    }
   }
 
   function startWorkTimer(step: WorkoutStep) {
@@ -969,6 +1095,22 @@ export function WorkoutPage() {
     : undefined
   const hasAmrap = routine.blocks.some((block) => block.kind === 'amrap')
   const showBlockCount = routine.blocks.length > 1
+  const timedRound = (() => {
+    if (!currentStep) {
+      return null
+    }
+
+    for (const block of routine.blocks) {
+      if (block.kind !== 'circuit' || block.roundDurationSeconds === null) {
+        continue
+      }
+      if (block.exercises.some((exercise) => exercise.id === currentStep.key)) {
+        return { block, roundIndex: currentStep.index }
+      }
+    }
+
+    return null
+  })()
 
   return (
     <div className="flex flex-col gap-8 pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
@@ -1032,7 +1174,7 @@ export function WorkoutPage() {
                   {t('workout.stopTimer')}
                 </button>
               </>
-            ) : currentStep?.timerCapable ? (
+            ) : currentStep?.timerCapable && !timedRound ? (
               <button
                 type="button"
                 onClick={() => startWorkTimer(currentStep)}
@@ -1052,6 +1194,32 @@ export function WorkoutPage() {
             ) : null}
           </div>
         </div>
+        {timedRound && restEndsAt === null ? (
+          <RoundCountdown
+            key={`${timedRound.block.id}-${timedRound.roundIndex}`}
+            roundIndex={timedRound.roundIndex}
+            exerciseNames={timedRound.block.exercises.map((exercise) => exercise.name)}
+            seconds={timedRound.block.roundDurationSeconds ?? 0}
+            endsAt={
+              roundTimer &&
+              roundTimer.blockId === timedRound.block.id &&
+              roundTimer.roundIndex === timedRound.roundIndex
+                ? roundTimer.endsAt
+                : null
+            }
+            onStart={(endsAt) =>
+              setRoundTimer({
+                blockId: timedRound.block.id,
+                roundIndex: timedRound.roundIndex,
+                endsAt,
+              })
+            }
+            onComplete={() => {
+              setRoundTimer(null)
+              completeRound(timedRound.block, timedRound.roundIndex)
+            }}
+          />
+        ) : null}
         {currentStep ? (
           <p className="text-xs text-ink-muted">
             {formatMetricValue(currentStep.metric, currentStep.targetValue)}
@@ -1147,6 +1315,9 @@ export function WorkoutPage() {
                     <BlockTimer
                       seconds={block.work.value}
                       countUp={block.work.metric === 'distance'}
+                      startedAt={blockTimers[block.id]?.startedAt ?? null}
+                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                      onChange={(timer) => updateBlockTimer(block.id, timer)}
                     />
 
                     <ul className="mt-3 flex flex-col gap-2">
@@ -1188,7 +1359,12 @@ export function WorkoutPage() {
                       </span>
                     </div>
 
-                    <BlockTimer seconds={block.durationSeconds} />
+                    <BlockTimer
+                      seconds={block.durationSeconds}
+                      startedAt={blockTimers[block.id]?.startedAt ?? null}
+                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                      onChange={(timer) => updateBlockTimer(block.id, timer)}
+                    />
 
                     <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
@@ -1238,7 +1414,12 @@ export function WorkoutPage() {
                       {formatDuration(block.everySeconds)} × {block.rounds}
                     </p>
 
-                    <BlockTimer seconds={block.everySeconds} />
+                    <BlockTimer
+                      seconds={block.everySeconds}
+                      startedAt={blockTimers[block.id]?.startedAt ?? null}
+                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                      onChange={(timer) => updateBlockTimer(block.id, timer)}
+                    />
 
                     <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
@@ -1322,7 +1503,12 @@ export function WorkoutPage() {
                       </p>
                     ) : null}
 
-                    <BlockTimer countUp />
+                    <BlockTimer
+                      countUp
+                      startedAt={blockTimers[block.id]?.startedAt ?? null}
+                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                      onChange={(timer) => updateBlockTimer(block.id, timer)}
+                    />
 
                     <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
 
@@ -1355,10 +1541,6 @@ export function WorkoutPage() {
                   </div>
 
                   <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
-
-                  {block.roundDurationSeconds ? (
-                    <BlockTimer seconds={block.roundDurationSeconds} />
-                  ) : null}
 
                   <RoundsList
                     rounds={block.rounds}
