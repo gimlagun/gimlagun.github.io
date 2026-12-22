@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { muscleIds, sportIds } from '../data/exercises'
 import en from './locales/en.json'
 import es from './locales/es.json'
 import eu from './locales/eu.json'
@@ -21,5 +22,18 @@ describe('locale catalogs', () => {
     ['eu', eu],
   ])('%s has the same keys as en', (_locale, catalog) => {
     expect(flattenKeys(catalog).sort()).toEqual(reference)
+  })
+
+  it.each([
+    ['en', en],
+    ['es', es],
+    ['eu', eu],
+  ])('%s labels every muscle and sport', (_locale, catalog) => {
+    for (const muscle of muscleIds) {
+      expect(catalog.catalog.muscles[muscle].trim()).not.toBe('')
+    }
+    for (const sport of sportIds) {
+      expect(catalog.catalog.sports[sport].trim()).not.toBe('')
+    }
   })
 })

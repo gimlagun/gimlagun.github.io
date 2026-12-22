@@ -105,6 +105,9 @@ export function ExerciseCatalogPicker({
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase()
 
+    const matchesTag = (id: string, namespace: 'muscles' | 'sports') =>
+      id.includes(normalized) || t(`catalog.${namespace}.${id}`).toLowerCase().includes(normalized)
+
     return exerciseCatalog.filter((exercise) => {
       const matchesCategory = category === 'all' || exercise.category === category
       const matchesQuery =
@@ -112,11 +115,13 @@ export function ExerciseCatalogPicker({
         Object.values(exercise.name).some((name) => name.toLowerCase().includes(normalized)) ||
         Object.values(exercise.description).some((description) =>
           description.toLowerCase().includes(normalized),
-        )
+        ) ||
+        exercise.muscles.some((muscle) => matchesTag(muscle, 'muscles')) ||
+        exercise.sports.some((sport) => matchesTag(sport, 'sports'))
 
       return matchesCategory && matchesQuery
     })
-  }, [query, category])
+  }, [query, category, t])
 
   const previewExercise = preview
     ? exerciseCatalog.find((exercise) => exercise.id === preview)

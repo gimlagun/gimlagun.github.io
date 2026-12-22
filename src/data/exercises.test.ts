@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exerciseCatalog, localizedText } from './exercises'
+import { exerciseCatalog, localizedText, muscleIds, sportIds } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
 
@@ -31,6 +31,18 @@ describe('exercise catalog', () => {
         for (const language of languages) {
           expect(detail[language].trim()).not.toBe('')
         }
+      }
+    }
+  })
+
+  it('tags every exercise with primary muscles and known sports', () => {
+    for (const exercise of exerciseCatalog) {
+      expect(exercise.muscles.length).toBeGreaterThan(0)
+      for (const muscle of exercise.muscles) {
+        expect(muscleIds).toContain(muscle)
+      }
+      for (const sport of exercise.sports) {
+        expect(sportIds).toContain(sport)
       }
     }
   })
