@@ -17,6 +17,7 @@ const routine: Routine = {
       exercise: {
         id: 'exercise-1',
         name: 'Bench press',
+        description: '',
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
       sets: 2,
@@ -29,6 +30,7 @@ const routine: Routine = {
         {
           id: 'exercise-2',
           name: 'Kettlebell swing',
+          description: '',
           target: { metric: 'reps', value: 15, weightKg: 16 },
         },
       ],
@@ -43,6 +45,7 @@ const routine: Routine = {
         {
           id: 'exercise-3',
           name: 'Burpee',
+          description: '',
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],

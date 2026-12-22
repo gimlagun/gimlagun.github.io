@@ -113,7 +113,12 @@ function isExercise(value: unknown): boolean {
     return false
   }
 
-  return typeof value.id === 'string' && typeof value.name === 'string' && isTarget(value.target)
+  return (
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.description === 'string' &&
+    isTarget(value.target)
+  )
 }
 
 function isRoutineBlock(value: unknown): value is RoutineBlock {

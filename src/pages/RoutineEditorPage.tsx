@@ -104,6 +104,7 @@ function ExerciseFields({
             onChange({
               ...exercise,
               name: catalogExercise.name,
+              description: catalogExercise.description,
               target: {
                 ...exercise.target,
                 metric: catalogExercise.metric,
@@ -111,6 +112,20 @@ function ExerciseFields({
               },
             })
           }
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">
+          {t('editor.exerciseDescription')}
+        </label>
+        <textarea
+          id={`${idPrefix}-description`}
+          rows={2}
+          value={exercise.description}
+          onChange={(event) => onChange({ ...exercise, description: event.target.value })}
+          placeholder={t('editor.exerciseDescriptionPlaceholder')}
+          className={`${inputField} min-h-16 py-3`}
         />
       </div>
 
@@ -544,6 +559,7 @@ function sanitizeExercise(exercise: Exercise): Exercise {
   return {
     ...exercise,
     name: exercise.name.trim(),
+    description: exercise.description.trim(),
     target: {
       ...exercise.target,
       value:

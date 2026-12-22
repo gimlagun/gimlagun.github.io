@@ -12,6 +12,7 @@ export type Target = {
 export type Exercise = {
   id: string
   name: string
+  description: string
   target: Target
 }
 
@@ -149,6 +150,7 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
   return {
     id: createId(),
     name: '',
+    description: '',
     target: { metric: 'reps', value: 10, weightKg: null },
     ...overrides,
   }

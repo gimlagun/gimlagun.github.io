@@ -29,6 +29,7 @@ const pushDay: Routine = {
       exercise: {
         id: 'exercise-1',
         name: 'Bench press',
+        description: 'Keep elbows at 45 degrees.',
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
       sets: 2,
@@ -51,11 +52,13 @@ const circuitDay: Routine = {
         {
           id: 'exercise-2',
           name: 'Kettlebell swing',
+          description: '',
           target: { metric: 'reps', value: 15, weightKg: 16 },
         },
         {
           id: 'exercise-3',
           name: 'Plank',
+          description: '',
           target: { metric: 'time', value: 30, weightKg: null },
         },
       ],
@@ -98,6 +101,7 @@ const amrapDay: Routine = {
         {
           id: 'amrap-exercise-1',
           name: 'Burpee',
+          description: '',
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],
@@ -120,11 +124,13 @@ const emomDay: Routine = {
         {
           id: 'emom-exercise-1',
           name: 'Burpee',
+          description: '',
           target: { metric: 'reps', value: 10, weightKg: null },
         },
         {
           id: 'emom-exercise-2',
           name: 'Squat',
+          description: '',
           target: { metric: 'reps', value: 15, weightKg: 20 },
         },
       ],
@@ -148,6 +154,7 @@ const ladderDay: Routine = {
         {
           id: 'ladder-exercise-1',
           name: 'Thruster',
+          description: '',
           target: { metric: 'reps', value: 10, weightKg: 20 },
         },
       ],
@@ -170,6 +177,7 @@ const forTimeDay: Routine = {
         {
           id: 'fortime-exercise-1',
           name: 'Burpee',
+          description: '',
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],
@@ -429,12 +437,32 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /^bench press/i }))
 
     expect(screen.getByLabelText('Exercise name')).toHaveValue('Bench press')
+    expect(screen.getByLabelText('Details (optional)')).toHaveValue(
+      'Barbell press from a flat bench, targeting the chest and triceps.',
+    )
     expect(screen.getByLabelText('Reps')).toHaveValue(10)
 
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     const block = loadRoutines()[0]?.blocks[0]
     expect(block?.kind === 'sets' ? block.exercise.name : null).toBe('Bench press')
+  })
+
+  it('reveals exercise details on demand', () => {
+    saveRoutines([pushDay])
+    renderAt('/workout/routine-1')
+
+    expect(screen.getByText('Keep elbows at 45 degrees.')).toBeInTheDocument()
+
+    const toggle = screen.getByRole('button', { name: /details/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(toggle)
+
+    expect(screen.getByRole('button', { name: /hide details/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
   })
 
   it('runs a workout and saves the session', () => {

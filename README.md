@@ -26,6 +26,8 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   target metric (reps, time, distance or calories), weight, sets and rest.
 - **Exercise catalog** - pick from a categorized, searchable catalog with descriptions and
   sensible defaults, or type any exercise name.
+- **Exercise details** - descriptions from the catalog or your own notes, shown during the
+  workout: always visible on tablet and desktop, collapsible on phones.
 - **Workout mode** - start a routine and tick off sets, adjusting reps and weight set by set, with a
   rest timer, elapsed time and progress.
 - **Circuits** - group exercises into rounds with rest between exercises or rounds.
