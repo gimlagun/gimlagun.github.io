@@ -823,6 +823,16 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
   })
 
+  it('expands the full exercise details inside a routine', async () => {
+    await renderAt('/library/push-day')
+
+    fireEvent.click(screen.getByRole('button', { name: /^bench press/i }))
+
+    expect(screen.getByText(/barbell press from a flat bench/i)).toBeInTheDocument()
+    expect(screen.getByText(/lie with the eyes under the bar/i)).toBeInTheDocument()
+    expect(screen.getByText('Chest')).toBeInTheDocument()
+  })
+
   it('guides through the workout with a work timer', async () => {
     vi.useFakeTimers()
 
