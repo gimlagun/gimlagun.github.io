@@ -19,9 +19,28 @@ describe('ExerciseDetails', () => {
     expect(screen.getByText('Bench')).toBeInTheDocument()
 
     const alternatives = screen.getByRole('group', { name: /alternatives/i })
-    expect(within(alternatives).getByText('Dumbbell bench press')).toBeInTheDocument()
-    expect(within(alternatives).getByText('Push-up')).toBeInTheDocument()
-    expect(within(alternatives).queryByRole('button')).not.toBeInTheDocument()
+    expect(
+      within(alternatives).getByRole('button', { name: 'Dumbbell bench press' }),
+    ).toBeInTheDocument()
+    expect(within(alternatives).getByRole('button', { name: 'Push-up' })).toBeInTheDocument()
+  })
+
+  it('opens an alternative in place and goes back to the exercise', () => {
+    render(<ExerciseDetails exercise={catalogExercise('bench-press')} />)
+
+    const alternatives = screen.getByRole('group', { name: /alternatives/i })
+    fireEvent.click(within(alternatives).getByRole('button', { name: 'Dumbbell bench press' }))
+
+    expect(screen.getByText(/flat press with dumbbells/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    expect(screen.getByText(/barbell press from a flat bench/i)).toBeInTheDocument()
+    const backToAlternatives = screen.getByRole('group', { name: /alternatives/i })
+    expect(
+      within(backToAlternatives).getByRole('button', { name: 'Dumbbell bench press' }),
+    ).toHaveFocus()
   })
 
   it('shows an emphasis bar for every worked muscle, primary first', () => {

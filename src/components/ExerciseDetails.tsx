@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   alternativeExercises,
@@ -75,39 +76,103 @@ export function ExerciseDetails({
   onSelectExercise,
 }: {
   exercise: CatalogExercise
-  /** When given, alternatives become buttons that open that exercise. */
+  /** When given, alternatives are handed to the caller instead of opening in place. */
   onSelectExercise?: (exercise: CatalogExercise) => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const alternatives = alternativeExercises(exercise)
+  const idPrefix = useId()
+  const backRef = useRef<HTMLButtonElement>(null)
+  const returnFocusId = useRef<string | null>(null)
+  // Alternatives open on top of the exercise the caller passed. Keeping the root
+  // id in the state lets a different exercise start a fresh trail, with no effect.
+  const [view, setView] = useState<{ rootId: string; trail: CatalogExercise[] }>({
+    rootId: exercise.id,
+    trail: [],
+  })
+  const trail = view.rootId === exercise.id ? view.trail : []
+  const shown = trail.at(-1) ?? exercise
+  const alternatives = alternativeExercises(shown)
+
+  // Focus follows the panel: the way back when an alternative opens, and the
+  // alternative that was open when it closes.
+  useEffect(() => {
+    if (trail.length > 0) {
+      backRef.current?.focus()
+    } else if (returnFocusId.current) {
+      document.getElementById(`${idPrefix}-alternative-${returnFocusId.current}`)?.focus()
+      returnFocusId.current = null
+    }
+  }, [trail.length, idPrefix])
+
+  const showAlternative = (alternative: CatalogExercise) => {
+    if (onSelectExercise) {
+      onSelectExercise(alternative)
+      return
+    }
+
+    setView({ rootId: exercise.id, trail: [...trail, alternative] })
+  }
+
+  const goBack = () => {
+    returnFocusId.current = trail.at(-1)?.id ?? null
+    setView({ rootId: exercise.id, trail: trail.slice(0, -1) })
+  }
 
   return (
     <div className="flex flex-col gap-3">
-      {findExerciseAnimation(exercise.id) ? (
+      {trail.length > 0 ? (
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            ref={backRef}
+            type="button"
+            onClick={goBack}
+            aria-label={t('catalog.back')}
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-4"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <span className="truncate text-sm font-semibold">
+            {localizedText(shown.name, language)}
+          </span>
+        </div>
+      ) : null}
+
+      {findExerciseAnimation(shown.id) ? (
         <ExerciseFigure
-          catalogId={exercise.id}
-          label={localizedText(exercise.name, language)}
+          catalogId={shown.id}
+          label={localizedText(shown.name, language)}
           className="mx-auto h-40 w-full"
         />
       ) : null}
 
-      <p className="text-sm text-ink-muted">{localizedText(exercise.description, language)}</p>
+      <p className="text-sm text-ink-muted">{localizedText(shown.description, language)}</p>
 
       <dl className="flex flex-col gap-2 text-sm">
-        {exercise.benefits ? (
+        {shown.benefits ? (
           <TextSection
             label={t('catalog.benefits')}
-            text={localizedText(exercise.benefits, language)}
+            text={localizedText(shown.benefits, language)}
           />
         ) : null}
-        {exercise.risks ? (
-          <TextSection label={t('catalog.risks')} text={localizedText(exercise.risks, language)} />
+        {shown.risks ? (
+          <TextSection label={t('catalog.risks')} text={localizedText(shown.risks, language)} />
         ) : null}
-        {exercise.instructions ? (
+        {shown.instructions ? (
           <TextSection
             label={t('catalog.instructions')}
-            text={localizedText(exercise.instructions, language)}
+            text={localizedText(shown.instructions, language)}
           />
         ) : null}
       </dl>
@@ -117,19 +182,19 @@ export function ExerciseDetails({
           <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
             {t('catalog.equipmentHeading')}
           </span>
-          {exercise.equipment.map((equipment) => (
+          {shown.equipment.map((equipment) => (
             <span key={equipment} className={chip}>
               {t(`catalog.equipment.${equipment}`)}
             </span>
           ))}
         </div>
-        <MuscleBars muscles={exercise.muscles} />
-        {exercise.sports.length > 0 ? (
+        <MuscleBars muscles={shown.muscles} />
+        {shown.sports.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
               {t('catalog.sportsHeading')}
             </span>
-            {exercise.sports.map((sport) => (
+            {shown.sports.map((sport) => (
               <span key={sport} className={chip}>
                 {t(`catalog.sports.${sport}`)}
               </span>
@@ -148,19 +213,16 @@ export function ExerciseDetails({
             {alternatives.map((alternative) => {
               const name = localizedText(alternative.name, language)
 
-              return onSelectExercise ? (
+              return (
                 <button
                   key={alternative.id}
+                  id={`${idPrefix}-alternative-${alternative.id}`}
                   type="button"
-                  onClick={() => onSelectExercise(alternative)}
+                  onClick={() => showAlternative(alternative)}
                   className={`${chip} transition-colors hover:border-accent hover:text-accent`}
                 >
                   {name}
                 </button>
-              ) : (
-                <span key={alternative.id} className={chip}>
-                  {name}
-                </span>
               )
             })}
           </div>
