@@ -70,6 +70,33 @@ describe('ExerciseFigure', () => {
     expect(container.querySelectorAll('[data-part="band"]').length).toBe(2)
   })
 
+  it('draws the box, jump rope, medicine ball and cable bar end', () => {
+    const box = render(<ExerciseFigure catalogId="box-jump" label="Box jump" time={0.55} />)
+    expect(box.container.querySelector('[data-part="box"]')).not.toBeNull()
+
+    const rope = render(<ExerciseFigure catalogId="jump-rope" label="Jump rope" time={0.3} />)
+    expect(rope.container.querySelector('[data-part="jump-rope"]')).not.toBeNull()
+
+    const ball = render(<ExerciseFigure catalogId="wall-ball" label="Wall ball" time={0.3} />)
+    expect(ball.container.querySelector('[data-part="medicine-ball"]')).not.toBeNull()
+
+    const bar = render(<ExerciseFigure catalogId="lat-pulldown" label="Lat pulldown" time={0.3} />)
+    expect(bar.container.querySelector('[data-part="bar-end"]')).not.toBeNull()
+  })
+
+  it('tilts the bench for the incline press', () => {
+    const flat = render(<ExerciseFigure catalogId="bench-press" label="Bench press" time={0} />)
+    const incline = render(
+      <ExerciseFigure catalogId="incline-bench-press" label="Incline bench press" time={0} />,
+    )
+    expect(
+      flat.container.querySelector('[data-part="bench"]')?.getAttribute('transform'),
+    ).not.toContain('rotate(30')
+    expect(
+      incline.container.querySelector('[data-part="bench"]')?.getAttribute('transform'),
+    ).toContain('rotate(30')
+  })
+
   it('renders nothing when the exercise has no animation', () => {
     const { container } = render(
       <ExerciseFigure catalogId="not-an-exercise" label="Unknown" time={0} />,

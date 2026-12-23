@@ -44,12 +44,28 @@ export type ExerciseAnimation = {
   /** Weight drawn in the hands: a kettlebell, a dumbbell whose axis lies in
    * the sagittal plane (neutral grip), or one seen end-on (lateral grip). */
   load?: 'kettlebell' | 'dumbbell' | 'dumbbell-end'
-  /** Fixed equipment drawn in the scene, if any. */
-  equipment?: 'pullupBar' | 'bench'
+  /** Equipment and held objects drawn with the figure, in side-view meters. */
+  props?: ExerciseProp[]
   /** Resistance band running from the feet to the hands. */
   band?: boolean
   keys: ExerciseAnimationKey[]
 }
+
+/** A prop drawn alongside the mannequin: fixed equipment or something held. */
+export type ExerciseProp =
+  /** Wall-mounted pull-up bar at the hands of the first frame. */
+  | { kind: 'pullupBar' }
+  /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
+   * head end up by that many degrees (0 for a flat bench). */
+  | { kind: 'bench'; at: Vec2; angle?: number }
+  /** Plyometric box standing on the floor, centered at `at`. */
+  | { kind: 'box'; at: Vec2; height: number; width?: number }
+  /** Jump rope looping from the hands under the feet. */
+  | { kind: 'rope' }
+  /** Ball held in the hands. */
+  | { kind: 'ball' }
+  /** Bar seen end-on, gripped by the hands. */
+  | { kind: 'barEnd' }
 
 /** Skeleton segment lengths in meters, shared by every figure. */
 export const MANNEQUIN = {

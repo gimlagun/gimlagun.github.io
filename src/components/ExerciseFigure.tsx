@@ -4,6 +4,7 @@ import {
   frontSkeletonAt,
   skeletonAt,
   type ExerciseAnimation,
+  type ExerciseProp,
   type FrontSkeleton,
   type SideSkeleton,
   type Skeleton,
@@ -52,6 +53,9 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
       points.push(side.elbow, side.wrist, side.knee, side.ankle, side.footTip)
       points.push(...loadPoints(animation.load, side))
     }
+    for (const prop of animation.props ?? []) {
+      points.push(...propPoints(prop, skeleton))
+    }
   }
 
   const ys = points.map((point) => point[0])
@@ -82,6 +86,40 @@ function loadPoints(load: ExerciseAnimation['load'], side: SideSkeleton): Vec2[]
     [side.wrist[0] + across[0] * 0.1, side.wrist[1] + across[1] * 0.1],
     [side.wrist[0] - across[0] * 0.1, side.wrist[1] - across[1] * 0.1],
   ]
+}
+
+/** Extreme points of a prop, so the viewBox contains it. */
+function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
+  switch (prop.kind) {
+    case 'pullupBar':
+      return []
+    case 'bench': {
+      const angle = ((prop.angle ?? 0) * Math.PI) / 180
+      const cos = Math.cos(angle)
+      const sin = Math.sin(angle)
+      const [x, y] = prop.at
+      const corners: Vec2[] = []
+      for (const dx of [-0.62, 0.3]) {
+        for (const dy of [0, -0.1]) {
+          corners.push([x + dx * cos + dy * sin, y - dx * sin + dy * cos])
+        }
+      }
+      return corners
+    }
+    case 'box': {
+      const half = (prop.width ?? 0.5) / 2
+      return [
+        [prop.at[0] - half, prop.at[1]],
+        [prop.at[0] + half, prop.at[1] + prop.height],
+      ]
+    }
+    case 'rope':
+      return [[skeleton.sides.R.wrist[0], 0]]
+    case 'ball':
+      return [[skeleton.sides.R.wrist[0], skeleton.sides.R.wrist[1] + 0.13]]
+    case 'barEnd':
+      return [skeleton.sides.R.wrist]
+  }
 }
 
 function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, number] {
@@ -267,13 +305,14 @@ function PullupBar({ at, viewBox }: { at: Vec2; viewBox: [number, number, number
   )
 }
 
-/** Flat bench under a lying body, with legs down to the floor. */
-function Bench({ at }: { at: Vec2 }) {
-  const top = at[1] - 0.1
-  const x0 = at[0] - 0.62
-  const x1 = at[0] + 0.3
+/** Bench pad under a lying body, with legs down to the floor. A positive
+ * `angle` raises the head end for an incline bench. */
+function Bench({ at, angle = 0 }: { at: Vec2; angle?: number }) {
+  const [x, top] = at
+  const x0 = x - 0.62
+  const x1 = x + 0.3
   return (
-    <g data-part="bench">
+    <g data-part="bench" transform={`rotate(${angle} ${x} ${-top})`}>
       <rect x={x0} y={-top} width={x1 - x0} height={0.07} rx={0.035} fill={JOINT} opacity={0.9} />
       <line
         x1={x0 + 0.12}
@@ -293,6 +332,107 @@ function Bench({ at }: { at: Vec2 }) {
       />
     </g>
   )
+}
+
+/** Plyometric box standing on the floor, with a lit top edge. */
+function Box({ at, height, width = 0.5 }: { at: Vec2; height: number; width?: number }) {
+  const x0 = at[0] - width / 2
+  return (
+    <g data-part="box">
+      <rect
+        x={x0}
+        y={-(at[1] + height)}
+        width={width}
+        height={height}
+        rx={0.02}
+        fill={JOINT}
+        opacity={0.85}
+      />
+      <rect
+        x={x0 + 0.04}
+        y={-(at[1] + height) + 0.03}
+        width={width - 0.08}
+        height={0.05}
+        rx={0.015}
+        fill="var(--surface)"
+        opacity={0.3}
+      />
+    </g>
+  )
+}
+
+/** Jump rope looping from the hands under the feet. */
+function Rope({ skeleton }: { skeleton: Skeleton }) {
+  const hand = skeleton.sides.R.wrist
+  const foot = skeleton.sides.L.footTip
+  const lowX = Math.min(hand[0], foot[0]) - 0.06
+  const control: Vec2 = [2 * lowX - hand[0], 0.01 - hand[1]]
+  return (
+    <path
+      data-part="jump-rope"
+      d={`M ${hand[0]} ${-hand[1]} Q ${control[0]} ${-control[1]} ${hand[0]} ${-hand[1]}`}
+      fill="none"
+      stroke={JOINT}
+      strokeWidth={0.012}
+      strokeLinecap="round"
+      opacity={0.55}
+    />
+  )
+}
+
+/** Medicine ball held in the hands. */
+function Ball({ at }: { at: Vec2 }) {
+  return (
+    <g data-part="medicine-ball">
+      <circle cx={at[0]} cy={-at[1]} r={0.13} fill={JOINT} />
+      <circle
+        cx={at[0] - 0.04}
+        cy={-at[1] - 0.04}
+        r={0.035}
+        fill="var(--accent-soft)"
+        opacity={0.6}
+      />
+    </g>
+  )
+}
+
+/** Bar seen end-on: the gripped end of a cable bar. */
+function BarEnd({ at }: { at: Vec2 }) {
+  return (
+    <g data-part="bar-end">
+      <circle cx={at[0]} cy={-at[1]} r={0.05} fill={JOINT} />
+      <circle cx={at[0]} cy={-at[1]} r={0.018} fill="var(--accent-soft)" opacity={0.8} />
+    </g>
+  )
+}
+
+/** One prop, drawn behind the figure. `first` is the skeleton of frame 0, for
+ * props that stay put while the body moves. */
+function Prop({
+  prop,
+  skeleton,
+  first,
+  viewBox,
+}: {
+  prop: ExerciseProp
+  skeleton: Skeleton
+  first: Skeleton
+  viewBox: [number, number, number, number]
+}) {
+  switch (prop.kind) {
+    case 'pullupBar':
+      return <PullupBar at={first.sides.R.wrist} viewBox={viewBox} />
+    case 'bench':
+      return <Bench at={prop.at} angle={prop.angle} />
+    case 'box':
+      return <Box at={prop.at} height={prop.height} width={prop.width} />
+    case 'rope':
+      return <Rope skeleton={skeleton} />
+    case 'ball':
+      return <Ball at={skeleton.sides.R.wrist} />
+    case 'barEnd':
+      return <BarEnd at={skeleton.sides.R.wrist} />
+  }
 }
 
 const BODY = 'var(--accent)'
@@ -446,15 +586,7 @@ export function ExerciseFigure({
   }, [animation, time, reduced])
 
   const viewBox = useMemo(() => (animation ? boundsFor(animation) : null), [animation])
-  const equipment = useMemo(() => {
-    if (!animation?.equipment) {
-      return null
-    }
-    const first = skeletonAt(animation, 0)
-    return animation.equipment === 'pullupBar'
-      ? ({ kind: 'pullupBar', at: first.sides.R.wrist } as const)
-      : ({ kind: 'bench', at: first.hip } as const)
-  }, [animation])
+  const first = useMemo(() => (animation ? skeletonAt(animation, 0) : null), [animation])
 
   if (!animation || !viewBox) {
     return null
@@ -505,8 +637,15 @@ export function ExerciseFigure({
         strokeWidth={0.015}
       />
       <ellipse cx={shadowX} cy={0} rx={0.4} ry={0.05} fill={JOINT} opacity={0.08} />
-      {equipment?.kind === 'pullupBar' ? <PullupBar at={equipment.at} viewBox={viewBox} /> : null}
-      {equipment?.kind === 'bench' ? <Bench at={equipment.at} /> : null}
+      {animation.props?.map((prop, index) => (
+        <Prop
+          key={index}
+          prop={prop}
+          skeleton={skeleton}
+          first={first ?? skeleton}
+          viewBox={viewBox}
+        />
+      ))}
       <Side
         skeleton={skeleton}
         side={skeleton.sides.R}

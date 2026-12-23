@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from './exerciseAnimation'
 export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'back-squat',
-    frames: 48,
+    frames: 72,
     keys: [
       {
         t: 0.0,
@@ -27,7 +27,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
         lean: [70, 0],
         hands: [-0.45, 0.06],
         feet: [0.55, 0.06],
-        foot: 'follow',
+        foot: 0,
       },
       { t: 0.5, hip: [-0.262, 0.233], lean: [78, 0] },
       { t: 0.6, hip: [-0.262, 0.233], lean: [78, 0] },
@@ -35,15 +35,15 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'deadlift',
-    frames: 48,
+    frames: 72,
     keys: [
       {
         t: 0.0,
-        hip: [0.18, 0.52],
+        hip: [0.16, 0.46],
         feet: [0, 0.09],
-        lean: [30, 25],
-        hands: [-0.03, 0.31],
-        bar: [-0.03, 0.31],
+        lean: [40, 25],
+        hands: [-0.1, 0.22],
+        bar: [-0.1, 0.22],
       },
       { t: 0.5, hip: [0.0, 0.92], lean: [4, 2], hands: [0.0, 0.88], bar: [0.0, 0.88] },
       { t: 0.62, hip: [0.0, 0.92], lean: [4, 2], hands: [0.0, 0.88], bar: [0.0, 0.88] },
@@ -51,17 +51,17 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'pull-up',
-    frames: 48,
-    equipment: 'pullupBar',
+    frames: 60,
+    props: [{ kind: 'pullupBar' }],
     keys: [
       { t: 0.0, hip: [0, 1.05], hands: [0, 2.05], thighAngle: 5, kneeAngle: 15 },
-      { t: 0.5, hip: [0.04, 1.35], hands: [0, 2.05], lean: [-6, 0], kneeAngle: 30 },
-      { t: 0.6, hip: [0.04, 1.35], hands: [0, 2.05], lean: [-6, 0], kneeAngle: 30 },
+      { t: 0.5, hip: [0.04, 1.45], hands: [0, 2.05], lean: [-6, 0], kneeAngle: 30 },
+      { t: 0.6, hip: [0.04, 1.45], hands: [0, 2.05], lean: [-6, 0], kneeAngle: 30 },
     ],
   },
   {
     catalogId: 'overhead-press',
-    frames: 48,
+    frames: 60,
     keys: [
       { t: 0.0, hip: [0, 0.92], feet: [0, 0.09], hands: [-0.18, 1.3], bar: [-0.18, 1.3] },
       { t: 0.5, hip: [0, 0.9], hands: [-0.02, 1.88], bar: [-0.02, 1.88], lean: [-6, 0] },
@@ -79,23 +79,23 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'plank',
-    frames: 48,
+    frames: 72,
     keys: [
       {
         t: 0.0,
         hip: [-0.262, 0.233],
         lean: [78, 0],
-        hands: [-0.72, 0.06],
+        hands: [-0.972, 0.06],
         feet: [0.55, 0.06],
-        foot: 'follow',
+        foot: 0,
       },
       { t: 0.5, hip: [-0.262, 0.238] },
     ],
   },
   {
     catalogId: 'hanging-leg-raise',
-    frames: 48,
-    equipment: 'pullupBar',
+    frames: 60,
+    props: [{ kind: 'pullupBar' }],
     keys: [
       { t: 0.0, hip: [0, 1.05], hands: [0, 2.05], thighAngle: 0, kneeAngle: 5 },
       { t: 0.5, hip: [0.03, 1.06], lean: [-3, 0], thighAngle: -80, kneeAngle: 20 },
@@ -104,27 +104,27 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'running',
-    frames: 48,
+    frames: 18,
     keys: [
       {
         t: 0.0,
         hip: [0, 0.9],
         lean: [6, 2],
-        hands: { L: [-0.22, 1.12], R: [0.2, 1.0] },
+        hands: { L: [0.2, 1.0], R: [-0.22, 1.12] },
         feet: { L: [-0.18, 0.35], R: [0.3, 0.16] },
         foot: 'follow',
       },
       {
         t: 0.5,
         hip: [0, 0.92],
-        hands: { L: [0.2, 1.0], R: [-0.22, 1.12] },
+        hands: { L: [-0.22, 1.12], R: [0.2, 1.0] },
         feet: { L: [0.3, 0.16], R: [-0.18, 0.35] },
       },
     ],
   },
   {
     catalogId: 'cat-cow',
-    frames: 48,
+    frames: 96,
     keys: [
       {
         t: 0.0,
@@ -132,14 +132,14 @@ export const exerciseAnimations: ExerciseAnimation[] = [
         lean: [80, 20],
         hands: [-0.45, 0.06],
         feet: [0.43, 0.06],
-        foot: 'follow',
+        foot: 180,
       },
       { t: 0.5, hip: [0, 0.54], lean: [100, -20], hands: [-0.45, 0.06], feet: [0.43, 0.06] },
     ],
   },
   {
     catalogId: 'turkish-get-up',
-    frames: 144,
+    frames: 192,
     load: 'kettlebell',
     keys: [
       {
@@ -216,8 +216,8 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'bench-press',
-    frames: 48,
-    equipment: 'bench',
+    frames: 60,
+    props: [{ kind: 'bench', at: [0, 0.45] }],
     keys: [
       {
         t: 0.0,
@@ -233,8 +233,8 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'incline-bench-press',
-    frames: 48,
-    equipment: 'bench',
+    frames: 60,
+    props: [{ kind: 'bench', at: [0.04, 0.4], angle: 30 }],
     keys: [
       {
         t: 0.0,
@@ -250,8 +250,9 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'dumbbell-bench-press',
-    frames: 48,
-    equipment: 'bench',
+    frames: 60,
+    props: [{ kind: 'bench', at: [0, 0.45] }],
+    load: 'dumbbell-end',
     keys: [
       { t: 0.0, hip: [0, 0.55], lean: [85, 5], feet: [0.15, 0.09], hands: [-0.12, 0.88] },
       { t: 0.45, hands: [-0.32, 0.68] },
@@ -278,17 +279,18 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'chin-up',
-    frames: 48,
-    equipment: 'pullupBar',
+    frames: 60,
+    props: [{ kind: 'pullupBar' }],
     keys: [
       { t: 0.0, hip: [0, 1.05], hands: [-0.05, 2.05], thighAngle: 5, kneeAngle: 15 },
-      { t: 0.45, hip: [0.04, 1.35], lean: [-8, 0], kneeAngle: 30 },
-      { t: 0.55, hip: [0.04, 1.35], lean: [-8, 0], kneeAngle: 30 },
+      { t: 0.45, hip: [0.04, 1.45], lean: [-8, 0], kneeAngle: 30 },
+      { t: 0.55, hip: [0.04, 1.45], lean: [-8, 0], kneeAngle: 30 },
     ],
   },
   {
     catalogId: 'lat-pulldown',
-    frames: 48,
+    frames: 60,
+    props: [{ kind: 'barEnd' }],
     keys: [
       { t: 0.0, hip: [0.22, 0.52], lean: [-6, 0], feet: [0.5, 0.09], hands: [-0.1, 1.3] },
       { t: 0.45, hands: [-0.26, 0.98] },
@@ -323,7 +325,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'front-squat',
-    frames: 48,
+    frames: 72,
     keys: [
       {
         t: 0.0,
@@ -339,7 +341,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'romanian-deadlift',
-    frames: 48,
+    frames: 72,
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [4, 2], feet: [0, 0.09], hands: [0, 0.88], bar: [0, 0.88] },
       { t: 0.45, hip: [0.18, 0.78], lean: [40, 10], hands: [-0.05, 0.62], bar: [-0.05, 0.62] },
@@ -348,11 +350,11 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'leg-press',
-    frames: 48,
+    frames: 60,
     keys: [
-      { t: 0.0, hip: [0.35, 0.42], lean: [60, 8], feet: [0.25, 0.45] },
-      { t: 0.45, feet: [-0.15, 0.65] },
-      { t: 0.55, feet: [-0.15, 0.65] },
+      { t: 0.0, hip: [0, 0.42], lean: [60, 8], feet: [0.55, 0.62], legBend: 1 },
+      { t: 0.45, feet: [0.75, 0.7] },
+      { t: 0.55, feet: [0.75, 0.7] },
     ],
   },
   {
@@ -366,8 +368,9 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'bulgarian-split-squat',
-    frames: 48,
+    frames: 60,
     load: 'dumbbell-end',
+    props: [{ kind: 'bench', at: [0.6, 0.38] }],
     keys: [
       { t: 0.0, hip: [0, 0.78], lean: [6, 2], feet: { L: [-0.25, 0.09], R: [0.3, 0.4] } },
       { t: 0.45, hip: [0, 0.55] },
@@ -376,7 +379,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'dumbbell-shoulder-press',
-    frames: 48,
+    frames: 60,
     load: 'dumbbell-end',
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [-0.15, 1.28] },
@@ -457,9 +460,16 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     catalogId: 'skull-crusher',
     frames: 48,
     keys: [
-      { t: 0.0, hip: [0.12, 0.55], lean: [80, 5], feet: [0.2, 0.09], hands: [-0.25, 0.72] },
-      { t: 0.45, hands: [-0.55, 0.95] },
-      { t: 0.55, hands: [-0.55, 0.95] },
+      {
+        t: 0.0,
+        hip: [0.12, 0.55],
+        lean: [80, 5],
+        feet: [0.2, 0.09],
+        hands: [-0.3, 1.1],
+        bar: [-0.3, 1.1],
+      },
+      { t: 0.45, hands: [-0.52, 0.75], bar: [-0.52, 0.75] },
+      { t: 0.55, hands: [-0.52, 0.75], bar: [-0.52, 0.75] },
     ],
   },
   {
@@ -483,16 +493,16 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'side-plank',
-    frames: 48,
+    frames: 72,
     keys: [
-      { t: 0.0, hip: [0, 0.25], lean: [85, 0], hands: [-0.3, 0.06], feet: [0.6, 0.06] },
+      { t: 0.0, hip: [0, 0.25], lean: [85, 0], hands: [-0.718, 0.06], feet: [0.78, 0.06] },
       { t: 0.45, hip: [0, 0.28] },
       { t: 0.55, hip: [0, 0.28] },
     ],
   },
   {
     catalogId: 'dead-bug',
-    frames: 48,
+    frames: 72,
     keys: [
       {
         t: 0.0,
@@ -510,16 +520,25 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'hollow-hold',
-    frames: 48,
+    frames: 72,
     keys: [
-      { t: 0.0, hip: [0, 0.18], lean: [80, -10], hands: [-0.55, 0.45], feet: [0.35, 0.3] },
-      { t: 0.45, hip: [0, 0.2], feet: [0.38, 0.33] },
-      { t: 0.55, hip: [0, 0.2], feet: [0.38, 0.33] },
+      {
+        t: 0.0,
+        hip: [0, 0.18],
+        lean: [80, -10],
+        hands: [-0.9, 0.48],
+        feet: null,
+        thighAngle: 95,
+        kneeAngle: 8,
+        foot: 'follow',
+      },
+      { t: 0.45, hip: [0, 0.2], thighAngle: 100 },
+      { t: 0.55, hip: [0, 0.2], thighAngle: 100 },
     ],
   },
   {
     catalogId: 'ab-wheel-rollout',
-    frames: 48,
+    frames: 60,
     keys: [
       { t: 0.0, hip: [0.25, 0.34], lean: [55, 5], hands: [-0.22, 0.08], feet: [0.45, 0.06] },
       { t: 0.45, hip: [0.15, 0.3], lean: [85, 5] },
@@ -530,15 +549,15 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     catalogId: 'rowing',
     frames: 48,
     keys: [
-      { t: 0.0, hip: [0.25, 0.45], lean: [20, 5], feet: [-0.3, 0.25], hands: [-0.35, 0.85] },
-      { t: 0.25, hip: [0.18, 0.5], lean: [5, 5], hands: [-0.2, 0.9] },
-      { t: 0.5, hip: [0.15, 0.5], lean: [-15, 5], hands: [-0.1, 1.0] },
-      { t: 0.75, hip: [0.2, 0.48], lean: [5, 5], hands: [-0.25, 0.9] },
+      { t: 0.0, hip: [0.15, 0.45], lean: [20, 5], feet: [-0.3, 0.25], hands: [-0.6, 0.8] },
+      { t: 0.25, hip: [0.18, 0.5], lean: [5, 5], hands: [-0.25, 0.92] },
+      { t: 0.5, hip: [0.25, 0.5], lean: [-15, 5], hands: [0.2, 0.95] },
+      { t: 0.75, hip: [0.2, 0.48], lean: [5, 5], hands: [-0.2, 0.9] },
     ],
   },
   {
     catalogId: 'cycling',
-    frames: 48,
+    frames: 24,
     keys: [
       {
         t: 0.0,
@@ -552,7 +571,8 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'jump-rope',
-    frames: 48,
+    frames: 12,
+    props: [{ kind: 'rope' }],
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [2, 0], feet: [0, 0.09], hands: [-0.08, 1.0] },
       { t: 0.45, hip: [0, 0.96], feet: [0, 0.15], hands: [-0.02, 1.04] },
@@ -561,7 +581,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'assault-bike',
-    frames: 48,
+    frames: 24,
     keys: [
       {
         t: 0.0,
@@ -579,26 +599,26 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'stair-climbing',
-    frames: 48,
+    frames: 24,
     keys: [
       {
         t: 0.0,
         hip: [0, 0.9],
         lean: [6, 0],
         feet: { L: [-0.05, 0.4], R: [0.02, 0.09] },
-        hands: { L: [-0.1, 1.1], R: [0.1, 1.0] },
+        hands: { L: [0.1, 1.0], R: [-0.1, 1.1] },
       },
       {
         t: 0.5,
         hip: [0, 0.92],
         feet: { L: [0.02, 0.09], R: [-0.05, 0.4] },
-        hands: { L: [0.1, 1.0], R: [-0.1, 1.1] },
+        hands: { L: [-0.1, 1.1], R: [0.1, 1.0] },
       },
     ],
   },
   {
     catalogId: 'world-greatest-stretch',
-    frames: 48,
+    frames: 120,
     keys: [
       {
         t: 0.0,
@@ -613,7 +633,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'hip-flexor-stretch',
-    frames: 48,
+    frames: 120,
     keys: [
       {
         t: 0.0,
@@ -628,7 +648,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'thoracic-rotation',
-    frames: 48,
+    frames: 96,
     keys: [
       {
         t: 0.0,
@@ -642,7 +662,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'hamstring-stretch',
-    frames: 48,
+    frames: 120,
     keys: [
       { t: 0.0, hip: [0.1, 0.85], lean: [60, 5], feet: [0, 0.09], hands: [-0.25, 0.75] },
       { t: 0.45, hands: [-0.45, 0.55] },
@@ -651,7 +671,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'shoulder-dislocate',
-    frames: 48,
+    frames: 96,
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [-0.15, 1.1] },
       { t: 0.35, hands: [0.05, 1.85] },
@@ -661,20 +681,20 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'burpee',
-    frames: 48,
+    frames: 60,
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0.05, 0.84] },
       { t: 0.15, hip: [0.12, 0.52], lean: [25, 10], hands: [-0.35, 0.06] },
-      { t: 0.3, hip: [-0.2, 0.35], lean: [75, 0], feet: [0.5, 0.06], foot: 'follow' },
+      { t: 0.3, hip: [-0.2, 0.35], lean: [75, 0], feet: [0.5, 0.06], foot: 0 },
       { t: 0.45, hip: [-0.2, 0.35], lean: [75, 0] },
-      { t: 0.6, hip: [0.12, 0.52], lean: [25, 10], hands: [-0.35, 0.06] },
-      { t: 0.75, hip: [0, 0.98], lean: [0, 0], hands: [-0.05, 1.95] },
-      { t: 0.85, hip: [0, 0.92], lean: [0, 0], hands: [0.05, 0.84] },
+      { t: 0.6, hip: [0.12, 0.52], lean: [25, 10], hands: [-0.35, 0.06], feet: [0.15, 0.09] },
+      { t: 0.75, hip: [0, 0.98], lean: [0, 0], hands: [-0.05, 1.95], feet: [0, 0.18] },
+      { t: 0.85, hip: [0, 0.92], lean: [0, 0], hands: [0.05, 0.84], feet: [0, 0.09] },
     ],
   },
   {
     catalogId: 'kettlebell-swing',
-    frames: 48,
+    frames: 36,
     load: 'kettlebell',
     // Hand targets sit past the arm's reach so the elbows stay straight through
     // the whole swing; the IK clamps to the full arm length.
@@ -704,7 +724,8 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'wall-ball',
-    frames: 48,
+    frames: 60,
+    props: [{ kind: 'ball' }],
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [-0.2, 1.2] },
       { t: 0.3, hip: [0.09, 0.58], lean: [15, 8], hands: [-0.25, 0.95] },
@@ -715,7 +736,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'farmer-carry',
-    frames: 48,
+    frames: 24,
     load: 'dumbbell',
     keys: [
       {
@@ -730,14 +751,18 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'box-jump',
-    frames: 48,
+    frames: 72,
+    props: [{ kind: 'box', at: [-0.5, 0], height: 0.45 }],
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0, 0.84] },
-      { t: 0.2, hip: [0.1, 0.6], lean: [25, 10], hands: [0.1, 0.6] },
-      { t: 0.35, hip: [0, 1.05], lean: [5, 0], feet: [0, 0.3], hands: [-0.2, 1.2] },
-      { t: 0.5, hip: [0, 1.25], lean: [8, 0], feet: [0, 0.5], hands: [0, 1.45] },
-      { t: 0.65, hip: [0, 1.35], lean: [0, 0], feet: [0, 0.55], hands: [0, 1.55] },
-      { t: 0.8, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0, 0.84] },
+      { t: 0.12, hip: [0.06, 0.6], lean: [22, 8], hands: [0.05, 0.55] },
+      { t: 0.25, hip: [-0.08, 1.0], lean: [8, 4], feet: [-0.08, 0.3], hands: [-0.1, 1.1] },
+      { t: 0.38, hip: [-0.3, 1.32], lean: [4, 0], feet: [-0.32, 0.66], hands: [-0.1, 1.35] },
+      { t: 0.48, hip: [-0.45, 1.2], lean: [16, 6], feet: [-0.45, 0.45], hands: [-0.3, 1.2] },
+      { t: 0.58, hip: [-0.45, 1.28], lean: [0, 0], hands: [-0.2, 1.3] },
+      { t: 0.7, hip: [-0.38, 1.0], lean: [18, 6], hands: [-0.18, 1.1] },
+      { t: 0.8, hip: [-0.1, 1.1], lean: [6, 2], feet: [-0.05, 0.42], hands: [-0.1, 1.03] },
+      { t: 0.9, hip: [0.06, 0.6], lean: [20, 6], feet: [0, 0.09], hands: [0.05, 0.55] },
     ],
   },
 ]
