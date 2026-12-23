@@ -1,4 +1,5 @@
 import { clearActiveWorkout } from './activeWorkout'
+import { clearFormDrafts } from './formDrafts'
 import {
   clearLoggedResults,
   loadLoggedResults,
@@ -101,6 +102,7 @@ export function applyBackup(backup: Backup): void {
   savePlans(backup.plans)
   saveLoggedResults(backup.loggedResults)
   clearActiveWorkout()
+  clearFormDrafts()
 }
 
 export function deleteAllData(): void {
@@ -109,4 +111,5 @@ export function deleteAllData(): void {
   clearPlans()
   clearLoggedResults()
   clearActiveWorkout()
+  clearFormDrafts()
 }

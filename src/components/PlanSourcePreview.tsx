@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Chevron } from '@/components/Chevron'
@@ -27,6 +27,7 @@ import {
   type PlanSource,
   type PlanSourceDay,
 } from '@/lib/planSource'
+import type { RoutineInput } from '@/lib/routines'
 import { inputField, primaryButton } from '@/lib/styles'
 
 const NO_OVERRIDES: Record<string, ExerciseOverride> = {}
@@ -60,6 +61,11 @@ export type PlanSourcePreviewProps = {
   onSaved?: (planId: string) => void
   /** Generator answers stored on the plan, so it can be refreshed later. */
   generator?: PlanGeneratorConfig | null
+  /** False for generated plans: a routine with a stock name never replaces the new one. */
+  reuseByName?: boolean
+  /** The name the user chose, when the page keeps it across new sources. */
+  name?: string | null
+  onNameChange?: (name: string) => void
 }
 
 /**
@@ -80,6 +86,9 @@ export function PlanSourcePreview({
   swapFilter,
   onSaved,
   generator = null,
+  reuseByName = true,
+  name = null,
+  onNameChange,
 }: PlanSourcePreviewProps) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -88,15 +97,17 @@ export function PlanSourcePreview({
   const { createPlan } = usePlans()
   const language = i18n.resolvedLanguage ?? i18n.language
 
-  const [planName, setPlanName] = useState(source.name)
+  const [planName, setPlanName] = useState(name ?? source.name)
   const [startDate, setStartDate] = useState(source.startDate ?? today)
+  const [startError, setStartError] = useState(false)
   const [openDay, setOpenDay] = useState<number | null>(null)
   const dayPanelId = useId()
+  const startRef = useRef<HTMLInputElement>(null)
   const overrides = exerciseOverrides ?? NO_OVERRIDES
 
   useEffect(() => {
-    setPlanName(source.name)
-  }, [source.name])
+    setPlanName(name ?? source.name)
+  }, [name, source.name])
 
   useEffect(() => {
     setStartDate(source.startDate ?? today)
@@ -111,8 +122,9 @@ export function PlanSourcePreview({
         targetMinutes,
         exerciseOverrides: overrides,
         language,
+        reuseByName,
       }),
-    [source, routines, today, targetMinutes, overrides, language],
+    [source, routines, today, targetMinutes, overrides, language, reuseByName],
   )
 
   const exerciseRows = useMemo(
@@ -132,6 +144,12 @@ export function PlanSourcePreview({
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (unresolvedCount > 0) {
+      return
+    }
+
+    if (!startDate) {
+      setStartError(true)
+      startRef.current?.focus()
       return
     }
 
@@ -179,23 +197,24 @@ export function PlanSourcePreview({
     )
   }
 
-  function swapsFor(routineName: string): ReactNode {
-    if (!onSwapExercise) {
+  function swapsFor(sourceDay: PlanSourceDay | undefined, routine: RoutineInput): ReactNode {
+    if (!onSwapExercise || !sourceDay || !('routine' in sourceDay) || !sourceDay.routine) {
       return null
     }
 
+    // The compiled routine may have a numbered name, so look it up by the source day.
+    const sourceName = normalizeExerciseQuery(sourceDay.routine)
     const routineIndex = source.routines.findIndex(
-      (routine) => normalizeExerciseQuery(routine.name) === normalizeExerciseQuery(routineName),
+      (entry) => normalizeExerciseQuery(entry.name) === sourceName,
     )
     const sourceRoutine = source.routines[routineIndex]
-    const compiledRoutine = routineFor(routineName)
-    if (!sourceRoutine || !compiledRoutine) {
+    if (!sourceRoutine) {
       return null
     }
 
     const rows: ReactNode[] = []
     sourceRoutine.blocks.forEach((_, blockIndex) => {
-      const block = compiledRoutine.blocks[blockIndex]
+      const block = routine.blocks[blockIndex]
       if (!block) {
         return
       }
@@ -272,7 +291,10 @@ export function PlanSourcePreview({
           <input
             id="preview-plan-name"
             value={planName}
-            onChange={(event) => setPlanName(event.target.value)}
+            onChange={(event) => {
+              setPlanName(event.target.value)
+              onNameChange?.(event.target.value)
+            }}
             className={inputField}
           />
         </div>
@@ -283,10 +305,25 @@ export function PlanSourcePreview({
           <input
             id="preview-plan-start"
             type="date"
+            ref={startRef}
             value={startDate}
-            onChange={(event) => setStartDate(event.target.value)}
+            onChange={(event) => {
+              setStartDate(event.target.value)
+              setStartError(false)
+            }}
+            aria-invalid={startError}
+            aria-describedby={startError ? 'preview-plan-start-error' : undefined}
             className={inputField}
           />
+          {startError ? (
+            <p
+              id="preview-plan-start-error"
+              role="alert"
+              className="text-sm font-medium text-danger"
+            >
+              {t('plans.editor.errorStart')}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -333,6 +370,11 @@ export function PlanSourcePreview({
                       {t(`planWeek.weekdaysLong.${weekday}`)}
                     </span>
                     <span className="block truncate font-medium">{routineName}</span>
+                    {routine && !created ? (
+                      <span className="block text-xs text-ink-muted">
+                        {t('planImport.willReuse')}
+                      </span>
+                    ) : null}
                   </span>
                   <span className="flex items-center gap-2 text-xs text-ink-muted">
                     {routine ? (
@@ -354,14 +396,16 @@ export function PlanSourcePreview({
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <RoutineStats routine={routine} />
-                          <span className="text-xs font-medium text-ink-muted">
-                            {created ? t('planImport.willCreate') : t('planImport.willReuse')}
-                          </span>
+                          {created ? (
+                            <span className="text-xs font-medium text-ink-muted">
+                              {t('planImport.willCreate')}
+                            </span>
+                          ) : null}
                         </div>
                         {routine.blocks.map((block) => (
                           <RoutineBlockSummary key={block.id} block={block} />
                         ))}
-                        {swapsFor(routineName)}
+                        {swapsFor(sourceDay, routine)}
                       </>
                     ) : (
                       <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>

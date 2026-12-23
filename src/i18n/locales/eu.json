@@ -150,6 +150,12 @@
       "restBetweenRounds": "Atsedena erronden artean"
     }
   },
+  "drafts": {
+    "found": "Azken aldiko gorde gabeko aldaketak dituzu.",
+    "restore": "Berreskuratu",
+    "discard": "Baztertu",
+    "notSaved": "Ezin izan da zirriborroa gailu honetan gorde. Gorde orri honetatik irten aurretik."
+  },
   "editor": {
     "newTitle": "Errutina berria",
     "editTitle": "Errutina editatu",
@@ -646,9 +652,7 @@
       "startDate": "Hasiera data",
       "daysHeading": "Asteko egutegia",
       "daysHint": "Hutsik utzitako egunak atsedenekoak dira.",
-      "noRoutines": "Oraindik ez duzu errutinarik.",
-      "createRoutine": "Sortu bat",
-      "browseLibrary": "liburutegia arakatu",
+      "noRoutines": "Oraindik ez duzu errutinarik. Behean, egun bakoitzerako liburutegiko errutinak aukera ditzakezu.",
       "myRoutines": "Nire errutinak",
       "library": "Liburutegia",
       "save": "Gorde plana",
@@ -756,6 +760,7 @@
     "generate": "Sortu plana",
     "previewTitle": "Zure plana",
     "changeAnswers": "Aldatu erantzunak",
+    "changeAnswersConfirm": "Aldatutako ariketak eta birsortutako egunak baztertu?",
     "regenerateAll": "Sortu astea berriro",
     "regenerateDay": "Sortu egun hau berriro",
     "buildCustom": "Sortu plan pertsonalizatu bat",

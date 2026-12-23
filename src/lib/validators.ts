@@ -202,6 +202,11 @@ function isPlanGeneratorConfig(value: unknown): boolean {
     return false
   }
 
+  // Tolerated when missing: plans stored before the kind of plan was recorded.
+  if (value.custom !== undefined && typeof value.custom !== 'boolean') {
+    return false
+  }
+
   const options = value.options
   return (
     generatorGoalIds.some((id) => id === options.goal) &&

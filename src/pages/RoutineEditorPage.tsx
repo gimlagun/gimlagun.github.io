@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
+import { DraftNotice } from '@/components/DraftNotice'
 import { NumberInput } from '@/components/NumberInput'
+import { useFormDraft } from '@/hooks/useFormDraft'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseHasName, exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
+import { isRoutineDraft } from '@/lib/formDrafts'
 import { formatEstimate } from '@/lib/format'
 import { metricOptions } from '@/lib/metrics'
 import {
@@ -834,11 +837,12 @@ export function RoutineEditorPage() {
     null,
   )
 
-  const snapshotRef = useRef<string | null>(null)
-  if (snapshotRef.current === null) {
-    snapshotRef.current = JSON.stringify({ name, description, blocks })
-  }
-  const dirty = snapshotRef.current !== JSON.stringify({ name, description, blocks })
+  const draft = useFormDraft({
+    key: `routine:${routineId ?? 'new'}`,
+    value: { name, description, blocks },
+    isDraft: isRoutineDraft,
+  })
+  const { dirty } = draft
 
   useEffect(() => {
     if (!dirty) {
@@ -871,6 +875,19 @@ export function RoutineEditorPage() {
         </Link>
       </div>
     )
+  }
+
+  function restoreDraft() {
+    if (!draft.offer || (dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+      return
+    }
+
+    setName(draft.offer.name)
+    setDescription(draft.offer.description)
+    setBlocks(draft.offer.blocks)
+    setRemovedBlock(null)
+    setError(null)
+    draft.dismissOffer()
   }
 
   function replaceBlock(next: RoutineBlock) {
@@ -966,6 +983,7 @@ export function RoutineEditorPage() {
       createRoutine(input)
     }
 
+    draft.clear()
     navigate('/routines')
   }
 
@@ -974,6 +992,13 @@ export function RoutineEditorPage() {
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
         {existing ? t('editor.editTitle') : t('editor.newTitle')}
       </h1>
+
+      <DraftNotice
+        offered={draft.offer !== null}
+        saveFailed={draft.saveFailed}
+        onRestore={restoreDraft}
+        onDiscard={draft.dismissOffer}
+      />
 
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <div className="flex flex-col gap-1.5">
@@ -1105,7 +1130,13 @@ export function RoutineEditorPage() {
         <Link
           to="/routines"
           onClick={(event) => {
-            if (dirty && !window.confirm(t('editor.unsavedConfirm'))) {
+            if (!dirty) {
+              return
+            }
+
+            if (window.confirm(t('editor.unsavedConfirm'))) {
+              draft.clear()
+            } else {
               event.preventDefault()
             }
           }}

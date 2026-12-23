@@ -150,6 +150,12 @@
       "restBetweenRounds": "Descanso entre rondas"
     }
   },
+  "drafts": {
+    "found": "Tienes cambios sin guardar de la última vez.",
+    "restore": "Recuperar",
+    "discard": "Descartar",
+    "notSaved": "No se ha podido guardar un borrador en este dispositivo. Guarda antes de salir de esta página."
+  },
   "editor": {
     "newTitle": "Nueva rutina",
     "editTitle": "Editar rutina",
@@ -646,9 +652,7 @@
       "startDate": "Fecha de inicio",
       "daysHeading": "Calendario semanal",
       "daysHint": "Los días vacíos son de descanso.",
-      "noRoutines": "Aún no tienes rutinas.",
-      "createRoutine": "Crea una",
-      "browseLibrary": "explora la biblioteca",
+      "noRoutines": "Aún no tienes rutinas. Puedes elegir rutinas de la biblioteca para cada día aquí abajo.",
       "myRoutines": "Mis rutinas",
       "library": "Biblioteca",
       "save": "Guardar plan",
@@ -756,6 +760,7 @@
     "generate": "Generar plan",
     "previewTitle": "Tu plan",
     "changeAnswers": "Cambiar respuestas",
+    "changeAnswersConfirm": "¿Descartar los ejercicios cambiados y los días regenerados?",
     "regenerateAll": "Regenerar semana",
     "regenerateDay": "Regenerar este día",
     "buildCustom": "Crear un plan personalizado",

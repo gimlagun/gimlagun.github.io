@@ -383,8 +383,10 @@ The preview is where the generator earns trust. It reuses the import preview and
   Legs 14". Shows balance at a glance.
 - **Swap** on every exercise: `alternativeExercises`, filtered to the user's equipment, level cap
   and limitations. A swap is kept in the source before compiling.
-- **Regenerate this day** (new seed for one day template) and **regenerate all** (new seed). Swaps
-  are kept where the slot still exists.
+- **Regenerate this day** (new seed for one day template on every press, retried until its
+  exercises change) and **Regenerate week** (new seed). Both stay custom: a ready-made plan never
+  comes back after choosing **Build a custom plan instead**. Regenerating replaces swaps, and
+  **Change answers** asks first when there are any. The plan name the user typed is kept.
 - **Library days** show the library routine's name and a link to its library page. They have no
   swap or regenerate, because library routines aren't rewritten. The user can edit the copy in the
   routine editor after saving, or choose **Build a custom plan instead**.
@@ -393,7 +395,9 @@ The preview is where the generator earns trust. It reuses the import preview and
 
 Saving goes through `compilePlanSource` like an import: the routines are created first, then the
 plan. Generated routines and library copies are normal routines, editable in the routine editor
-afterwards.
+afterwards. Generated routines are always created: when the user already has one with the same name,
+the new one gets a numbered name ("Full body A 2"). Library days still reuse the copy with the same
+`libraryId`.
 
 ## Disclaimer
 
@@ -414,12 +418,13 @@ don't repeat the disclaimer, since routines are shared and edited on their own.
 
 ## Refresh
 
-`TrainingPlan` gets `generator: { options: GeneratorOptions; seed: number } | null`, set when the
-plan was generated. The app is pre-release, so the type changes directly. Backup validation in
+`TrainingPlan` gets `generator: { options: GeneratorOptions; seed: number; custom?: boolean } | null`,
+set when the plan was generated. The app is pre-release, so the type changes directly. Backup validation in
 `src/lib/backup.ts` has to accept the new field.
 
 The plan detail page then offers **Refresh exercises**: the generator opens with the stored
-answers and a new seed already applied to the preview. Ready-made plans store the answers derived
+answers, the plan's name and a new seed already applied to the preview. A `custom` plan is generated
+again and never matched to a ready-made one. Ready-made plans store the answers derived
 from the library plan, so they refresh the same way (and can fall back to a generated plan from
 the preview). Saving archives the old plan. History stays intact, because sessions keep a copy of
 the plan name.

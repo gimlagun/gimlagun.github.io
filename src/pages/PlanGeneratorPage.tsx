@@ -36,7 +36,7 @@ import { compilePlanSource, type PlanSource } from '@/lib/planSource'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 const GOALS = [
   'strength',
@@ -64,12 +64,6 @@ type Preview = {
 
 function toggle<T>(items: readonly T[], item: T): T[] {
   return items.includes(item) ? items.filter((entry) => entry !== item) : [...items, item]
-}
-
-function chipClass(selected: boolean): string {
-  return selected
-    ? 'rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-on-accent'
-    : 'rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink-muted'
 }
 
 function performedIdsFromSessions(): string[] {
@@ -118,6 +112,12 @@ export function PlanGeneratorPage() {
   )
   const [easeOn, setEaseOn] = useState<EaseOnArea[]>(initial?.easeOn ?? [])
   const [generation, setGeneration] = useState(0)
+  // Counts single-day changes, so every press uses a new seed.
+  const [dayVariation, setDayVariation] = useState(0)
+  // Swaps and regenerated days, which only live in the preview.
+  const [edited, setEdited] = useState(false)
+  // Survives a new preview: regenerating or changing an answer keeps the user's name.
+  const [planName, setPlanName] = useState<string | null>(refreshPlan?.name ?? null)
   const [preview, setPreview] = useState<Preview | null>(() => {
     if (!refreshConfig) {
       return null
@@ -130,7 +130,8 @@ export function PlanGeneratorPage() {
       language,
       favoriteKeys: loadFavoriteExerciseKeys(),
       performedCatalogIds: performedIdsFromSessions(),
-      useLibrary: true,
+      // Only a ready-made plan is matched to the library again.
+      useLibrary: refreshConfig.custom !== true,
     })
 
     return { ...result, options: refreshConfig.options, seed }
@@ -166,6 +167,7 @@ export function PlanGeneratorPage() {
     const seed = seedFor(value, variation)
     const result = generatePlan(value, contextFor(seed, useLibrary))
     setPreview({ ...result, options: value, seed })
+    setEdited(false)
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -178,14 +180,14 @@ export function PlanGeneratorPage() {
     show(options, 0, true)
   }
 
-  function regenerateAll(useLibrary: boolean) {
+  function regenerateAll() {
     if (!preview) {
       return
     }
 
     const next = generation + 1
     setGeneration(next)
-    show(preview.options, next, useLibrary)
+    show(preview.options, next, false)
   }
 
   function regenerateOneDay(weekday: number) {
@@ -193,18 +195,30 @@ export function PlanGeneratorPage() {
       return
     }
 
+    const next = dayVariation + 1
+    setDayVariation(next)
+    setEdited(true)
     setPreview({
       ...preview,
       source: regenerateDay(
         preview.source,
         weekday,
         preview.options,
-        contextFor(seedFor(preview.options, generation + 1), false),
+        contextFor(preview.seed + next * 104729, false),
       ),
     })
   }
 
+  function changeAnswers() {
+    if (edited && !window.confirm(t('planGenerator.changeAnswersConfirm'))) {
+      return
+    }
+
+    setPreview(null)
+  }
+
   function swapExercise(location: PlanSourceExerciseLocation, alternativeId: string) {
+    setEdited(true)
     setPreview((previous) => {
       if (!previous) {
         return previous
@@ -307,7 +321,7 @@ export function PlanGeneratorPage() {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {t('planGenerator.previewTitle')}
           </h1>
-          <button type="button" onClick={() => setPreview(null)} className={secondaryButton}>
+          <button type="button" onClick={changeAnswers} className={secondaryButton}>
             {t('planGenerator.changeAnswers')}
           </button>
         </header>
@@ -320,7 +334,10 @@ export function PlanGeneratorPage() {
 
         <PlanSourcePreview
           source={preview.source}
-          generator={{ options: preview.options, seed: preview.seed }}
+          generator={{ options: preview.options, seed: preview.seed, custom: !isLibraryPlan }}
+          reuseByName={false}
+          name={planName}
+          onNameChange={setPlanName}
           onSaved={
             refreshPlan
               ? (planId) => {
@@ -334,15 +351,11 @@ export function PlanGeneratorPage() {
           volume={volumeFor()}
           toolbar={
             isLibraryPlan ? (
-              <button
-                type="button"
-                onClick={() => regenerateAll(false)}
-                className={secondaryButton}
-              >
+              <button type="button" onClick={regenerateAll} className={secondaryButton}>
                 {t('planGenerator.buildCustom')}
               </button>
             ) : (
-              <button type="button" onClick={() => regenerateAll(true)} className={secondaryButton}>
+              <button type="button" onClick={regenerateAll} className={secondaryButton}>
                 {t('planGenerator.regenerateAll')}
               </button>
             )
@@ -391,7 +404,7 @@ export function PlanGeneratorPage() {
               type="button"
               aria-pressed={goal === id}
               onClick={() => setGoal(id)}
-              className={chipClass(goal === id)}
+              className={choiceChip(goal === id)}
             >
               {t(`planGenerator.goals.${id}`)}
             </button>
@@ -431,7 +444,7 @@ export function PlanGeneratorPage() {
               type="button"
               aria-pressed={experience === id}
               onClick={() => setExperience(id)}
-              className={chipClass(experience === id)}
+              className={choiceChip(experience === id)}
             >
               {t(`library.levels.${id}`)}
             </button>
@@ -461,7 +474,7 @@ export function PlanGeneratorPage() {
                       : [...previous, weekday].sort((a, b) => a - b),
                   )
                 }
-                className={chipClass(selected)}
+                className={choiceChip(selected)}
               >
                 {t(`planWeek.weekdays.${weekday}`)}
               </button>
@@ -481,7 +494,7 @@ export function PlanGeneratorPage() {
               type="button"
               aria-pressed={sessionMinutes === minutes}
               onClick={() => setSessionMinutes(minutes)}
-              className={chipClass(sessionMinutes === minutes)}
+              className={choiceChip(sessionMinutes === minutes)}
             >
               {t('planGenerator.minutes', { count: minutes })}
             </button>
@@ -500,7 +513,7 @@ export function PlanGeneratorPage() {
               type="button"
               aria-pressed={presetForEquipment(equipment) === id}
               onClick={() => setEquipment([...equipmentPresets[id]])}
-              className={chipClass(presetForEquipment(equipment) === id)}
+              className={choiceChip(presetForEquipment(equipment) === id)}
             >
               {t(`planGenerator.equipmentPresets.${id}`)}
             </button>
@@ -537,7 +550,7 @@ export function PlanGeneratorPage() {
               type="button"
               aria-pressed={easeOn.includes(id)}
               onClick={() => setEaseOn((previous) => toggle(previous, id))}
-              className={chipClass(easeOn.includes(id))}
+              className={choiceChip(easeOn.includes(id))}
             >
               {t(`planGenerator.easeOnAreas.${id}`)}
             </button>

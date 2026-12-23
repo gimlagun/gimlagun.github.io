@@ -150,6 +150,12 @@
       "restBetweenRounds": "Rest between rounds"
     }
   },
+  "drafts": {
+    "found": "You have unsaved changes from last time.",
+    "restore": "Restore",
+    "discard": "Discard",
+    "notSaved": "This device could not keep a draft. Save before you leave this page."
+  },
   "editor": {
     "newTitle": "New routine",
     "editTitle": "Edit routine",
@@ -646,9 +652,7 @@
       "startDate": "Start date",
       "daysHeading": "Weekly schedule",
       "daysHint": "Days left empty are rest days.",
-      "noRoutines": "You have no routines yet.",
-      "createRoutine": "Create one",
-      "browseLibrary": "browse the library",
+      "noRoutines": "You have no routines yet. You can pick library routines for each day below.",
       "myRoutines": "My routines",
       "library": "Library",
       "save": "Save plan",
@@ -756,6 +760,7 @@
     "generate": "Generate plan",
     "previewTitle": "Your plan",
     "changeAnswers": "Change answers",
+    "changeAnswersConfirm": "Discard your swaps and regenerated days?",
     "regenerateAll": "Regenerate week",
     "regenerateDay": "Regenerate this day",
     "buildCustom": "Build a custom plan instead",

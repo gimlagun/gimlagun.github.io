@@ -20,7 +20,7 @@ export type TrainingPlan = {
   days: PlanDay[]
   status: 'active' | 'archived'
   /** Answers and seed when the plan came from the generator, for Refresh. */
-  generator: { options: GeneratorOptions; seed: number } | null
+  generator: { options: GeneratorOptions; seed: number; custom?: boolean } | null
   createdAt: string
   updatedAt: string
 }
@@ -32,7 +32,11 @@ lists one row per active plan. Plans are stored under the `plans` key and are
 part of the JSON backup (version 3).
 
 `generator` is set by the generate flow and by ready-made plans, so the plan
-detail page can offer **Refresh exercises**. Backup validation accepts the field.
+detail page can offer **Refresh exercises**; `custom` tells the two apart. Backup validation
+accepts the field.
+
+The plan and routine editors keep unsaved changes in `src/lib/formDrafts.ts` (key `form-drafts`,
+one draft per form) and offer to restore them on the next visit. Drafts are not part of the backup.
 
 ## Library routines
 
@@ -124,7 +128,7 @@ imports and validates the answer. No API keys or backend.
    suggestions. The preview requires each one to be mapped to a catalog entry or explicitly kept
    as free text.
 5. **Compile** - `compilePlanSource` builds real blocks through the factories in `blocks.ts`,
-   reuses existing routines by name, estimates session time and warns about long sessions, empty
+   reuses existing routines by name (AI imports only; see `reuseByName`), estimates session time and warns about long sessions, empty
    routines or a plan without rest days. Saving creates the routines first and the plan last.
 
 The plan source format is versioned (`planSourceVersion`), so new block kinds can be added

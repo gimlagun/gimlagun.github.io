@@ -18,3 +18,10 @@ export const iconButton =
 
 export const inputField =
   'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-muted'
+
+/** Chip for choosing answers, such as a goal or the training days. */
+export function choiceChip(selected: boolean): string {
+  return selected
+    ? 'rounded-full border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink'
+    : 'rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink-muted'
+}

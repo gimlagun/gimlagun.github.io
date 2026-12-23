@@ -34,6 +34,7 @@ import {
   type SlotRole,
 } from '@/data/planTemplates'
 import { mapRotation } from '@/lib/planDays'
+import { numberedName } from '@/lib/planSource'
 import type {
   PlanSource,
   PlanSourceBlock,
@@ -775,9 +776,13 @@ export function generatePlan(
   }
 }
 
+/** Seeds to try before accepting that a day has no other exercises to offer. */
+const REGENERATE_ATTEMPTS = 8
+
 /**
  * Rebuilds one weekday with a new seed, keeping the rest of the week. The new
- * routine gets a numbered name when another day already uses it.
+ * routine gets a numbered name when another day already uses it. Returns the
+ * same source when the answers leave no other exercises for the day.
  */
 export function regenerateDay(
   source: PlanSource,
@@ -785,46 +790,47 @@ export function regenerateDay(
   options: GeneratorOptions,
   context: GeneratorContext,
 ): PlanSource {
-  const fresh = generatePlan(options, {
-    ...context,
-    seed: context.seed + 7919,
-    useLibrary: false,
-  }).source
-  const freshDay = fresh.days.find((day) => day.weekday === weekday)
-  if (!freshDay || !('routine' in freshDay) || freshDay.routine === null) {
-    return source
+  const oldDay = source.days.find((day) => day.weekday === weekday)
+  const oldName = oldDay && 'routine' in oldDay ? oldDay.routine : null
+  const oldBlocks = JSON.stringify(
+    source.routines.find((routine) => routine.name === oldName)?.blocks,
+  )
+
+  let freshRoutine: PlanSourceRoutine | undefined
+  for (let attempt = 1; attempt <= REGENERATE_ATTEMPTS && !freshRoutine; attempt += 1) {
+    const fresh = generatePlan(options, {
+      ...context,
+      seed: context.seed + attempt * 7919,
+      useLibrary: false,
+    }).source
+    const freshDay = fresh.days.find((day) => day.weekday === weekday)
+    const freshName = freshDay && 'routine' in freshDay ? freshDay.routine : null
+
+    freshRoutine = fresh.routines.find(
+      (routine) => routine.name === freshName && JSON.stringify(routine.blocks) !== oldBlocks,
+    )
   }
 
-  const freshRoutine = fresh.routines.find((routine) => routine.name === freshDay.routine)
   if (!freshRoutine) {
     return source
   }
 
-  const oldDay = source.days.find((day) => day.weekday === weekday)
-  const oldName = oldDay && 'routine' in oldDay ? oldDay.routine : null
   const otherNames = new Set(
     source.days.flatMap((day) =>
       day.weekday !== weekday && 'routine' in day && day.routine ? [day.routine] : [],
     ),
   )
+  const name = numberedName(freshRoutine.name, (value) => otherNames.has(value))
 
-  let name = freshRoutine.name
-  let variant = 2
-  while (otherNames.has(name)) {
-    name = `${freshRoutine.name} ${variant}`
-    variant += 1
+  return {
+    ...source,
+    days: source.days.map((day) => (day.weekday === weekday ? { weekday, routine: name } : day)),
+    // The replaced routine goes, unless another day still trains it.
+    routines: [
+      ...source.routines.filter(
+        (routine) => routine.name !== oldName || otherNames.has(routine.name),
+      ),
+      { ...freshRoutine, name },
+    ],
   }
-
-  const days = source.days.map((day) =>
-    day.weekday === weekday ? { weekday, routine: name } : day,
-  )
-  const oldStillUsed =
-    oldName !== null && days.some((day) => 'routine' in day && day.routine === oldName)
-  const routines = source.routines.filter((routine) => oldStillUsed || routine.name !== oldName)
-
-  if (!routines.some((routine) => routine.name === name)) {
-    routines.push({ ...freshRoutine, name })
-  }
-
-  return { ...source, days, routines }
 }

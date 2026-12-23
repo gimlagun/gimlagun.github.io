@@ -15,7 +15,7 @@ import type { GeneratorOptions } from '@/lib/planGenerator'
 import { defaultWeekdays, mapRotation } from '@/lib/planDays'
 import type { PlanSource } from '@/lib/planSource'
 import { hashString } from '@/lib/random'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { choiceChip, primaryButton, secondaryButton } from '@/lib/styles'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
@@ -147,11 +147,7 @@ export function LibraryPlanPage() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => toggleWeekday(weekday)}
-                className={
-                  selected
-                    ? 'rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-on-accent'
-                    : 'rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink-muted'
-                }
+                className={choiceChip(selected)}
               >
                 {t(`planWeek.weekdays.${weekday}`)}
               </button>
@@ -163,7 +159,8 @@ export function LibraryPlanPage() {
       <PlanSourcePreview
         source={source}
         targetMinutes={longestMinutes}
-        generator={{ options: generatorOptions, seed: hashString(plan.id) }}
+        generator={{ options: generatorOptions, seed: hashString(plan.id), custom: false }}
+        reuseByName={false}
         renderDayAction={(_, day) =>
           'library' in day ? (
             <p className="text-xs text-ink-muted">

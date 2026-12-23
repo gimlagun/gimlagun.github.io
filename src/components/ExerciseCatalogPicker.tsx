@@ -142,6 +142,39 @@ export function ExerciseCatalogPicker({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [open, detailId, onClose])
 
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  // The catalog covers the screen, so Back closes it instead of leaving the page:
+  // it gets its own history entry, which goes away again when it closes any other way.
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    const isCatalogEntry = () =>
+      (window.history.state as { exerciseCatalog?: boolean } | null)?.exerciseCatalog === true
+
+    // The router's own state is kept, so it sees the same location.
+    window.history.pushState({ ...window.history.state, exerciseCatalog: true }, '')
+
+    const handlePopState = () => {
+      if (!isCatalogEntry()) {
+        onCloseRef.current()
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+      if (isCatalogEntry()) {
+        window.history.back()
+      }
+    }
+  }, [open])
+
   // Keep focus inside the view that is showing: the details' back button when it
   // opens, and the row that opened it when it closes.
   useEffect(() => {

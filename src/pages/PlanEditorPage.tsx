@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { DraftNotice } from '@/components/DraftNotice'
 import {
   defaultRoutines,
   materializeLibraryRoutine,
   type LibraryRoutineRef,
 } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
+import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { isPlanDraft } from '@/lib/formDrafts'
 import { localDateKey } from '@/lib/planProgress'
 import type { TrainingPlanInput } from '@/lib/plans'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -40,6 +43,11 @@ export function PlanEditorPage() {
     return result
   })
   const [error, setError] = useState<string | null>(null)
+  const draft = useFormDraft({
+    key: `plan:${planId ?? 'new'}`,
+    value: { name, description, startDate, dayRoutines },
+    isDraft: isPlanDraft,
+  })
 
   if (editing && !existing) {
     return (
@@ -50,6 +58,36 @@ export function PlanEditorPage() {
         </Link>
       </div>
     )
+  }
+
+  /** Routines may have been added or deleted since the draft was stored. */
+  function currentChoice(choice: string): string {
+    const libraryId = choice.startsWith('library:') ? choice.slice('library:'.length) : null
+    if (libraryId === null) {
+      return routines.some((routine) => routine.id === choice) ? choice : ''
+    }
+
+    return routines.find((routine) => routine.libraryId === libraryId)?.id ?? choice
+  }
+
+  function restoreDraft() {
+    if (!draft.offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+      return
+    }
+
+    setName(draft.offer.name)
+    setDescription(draft.offer.description)
+    setStartDate(draft.offer.startDate)
+    setDayRoutines(
+      Object.fromEntries(
+        Object.entries(draft.offer.dayRoutines).map(([weekday, choice]) => [
+          weekday,
+          currentChoice(choice),
+        ]),
+      ),
+    )
+    setError(null)
+    draft.dismissOffer()
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -106,6 +144,7 @@ export function PlanEditorPage() {
       days,
     }
 
+    draft.clear()
     if (existing) {
       updatePlan(existing.id, input)
       navigate(`/plans/${existing.id}`)
@@ -123,6 +162,13 @@ export function PlanEditorPage() {
         </h1>
         <p className="mt-2 text-ink-muted">{t('plans.editor.subtitle')}</p>
       </header>
+
+      <DraftNotice
+        offered={draft.offer !== null}
+        saveFailed={draft.saveFailed}
+        onRestore={restoreDraft}
+        onDiscard={draft.dismissOffer}
+      />
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="plan-name" className="text-sm font-medium">
@@ -170,20 +216,7 @@ export function PlanEditorPage() {
 
         {routines.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-ink-muted">
-            {t('plans.editor.noRoutines')}{' '}
-            <Link
-              to="/routines/new"
-              className="font-medium text-accent underline-offset-4 hover:underline"
-            >
-              {t('plans.editor.createRoutine')}
-            </Link>{' '}
-            ·{' '}
-            <Link
-              to="/library"
-              className="font-medium text-accent underline-offset-4 hover:underline"
-            >
-              {t('plans.editor.browseLibrary')}
-            </Link>
+            {t('plans.editor.noRoutines')}
           </p>
         ) : null}
 
@@ -239,7 +272,21 @@ export function PlanEditorPage() {
         <button type="submit" className={primaryButton}>
           {t('plans.editor.save')}
         </button>
-        <Link to={existing ? `/plans/${existing.id}` : '/plans'} className={secondaryButton}>
+        <Link
+          to={existing ? `/plans/${existing.id}` : '/plans'}
+          onClick={(event) => {
+            if (!draft.dirty) {
+              return
+            }
+
+            if (window.confirm(t('editor.unsavedConfirm'))) {
+              draft.clear()
+            } else {
+              event.preventDefault()
+            }
+          }}
+          className={secondaryButton}
+        >
           {t('common.cancel')}
         </Link>
       </div>

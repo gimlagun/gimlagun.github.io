@@ -16,6 +16,8 @@ export type PlanStatus = 'active' | 'archived'
 export type PlanGeneratorConfig = {
   options: GeneratorOptions
   seed: number
+  /** True when the routines were generated, false for a ready-made plan. Missing on older plans. */
+  custom?: boolean
 }
 
 /** An ongoing weekly pattern: it repeats every week until the plan is archived. */
