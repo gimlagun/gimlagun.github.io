@@ -55,6 +55,10 @@ export type ExerciseAnimation = {
 export type ExerciseProp =
   /** Wall-mounted pull-up bar at the hands of the first frame. */
   | { kind: 'pullupBar' }
+  /** Parallel bars for dips, gripped at the hands of the first frame. */
+  | { kind: 'parallelBars' }
+  /** Wall behind the body, rising from `at` to the top of the frame. */
+  | { kind: 'wall'; at: Vec2 }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
    * head end up by that many degrees (0 for a flat bench). */
   | { kind: 'bench'; at: Vec2; angle?: number }

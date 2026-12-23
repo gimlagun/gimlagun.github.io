@@ -226,6 +226,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
         feet: [0.15, 0.09],
         hands: [-0.45, 1.1],
         bar: [-0.45, 1.1],
+        armBend: -1,
       },
       { t: 0.45, hands: [-0.3, 0.66], bar: [-0.3, 0.66] },
       { t: 0.55, hands: [-0.3, 0.66], bar: [-0.3, 0.66] },
@@ -243,6 +244,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
         feet: [0.2, 0.09],
         hands: [-0.3, 1.24],
         bar: [-0.3, 1.24],
+        armBend: -1,
       },
       { t: 0.45, hands: [-0.2, 0.77], bar: [-0.2, 0.77] },
       { t: 0.55, hands: [-0.2, 0.77], bar: [-0.2, 0.77] },
@@ -254,7 +256,14 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     props: [{ kind: 'bench', at: [0, 0.45] }],
     load: 'dumbbell-end',
     keys: [
-      { t: 0.0, hip: [0, 0.55], lean: [85, 5], feet: [0.15, 0.09], hands: [-0.44, 1.09] },
+      {
+        t: 0.0,
+        hip: [0, 0.55],
+        lean: [85, 5],
+        feet: [0.15, 0.09],
+        hands: [-0.44, 1.09],
+        armBend: -1,
+      },
       { t: 0.45, hands: [-0.32, 0.68] },
       { t: 0.55, hands: [-0.32, 0.68] },
     ],
@@ -271,6 +280,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'chest-dip',
     frames: 48,
+    props: [{ kind: 'parallelBars' }],
     keys: [
       { t: 0.0, hip: [0, 0.95], lean: [8, 0], feet: null, kneeAngle: 30, hands: [0.05, 0.95] },
       { t: 0.45, hip: [0, 0.78] },
@@ -459,6 +469,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'skull-crusher',
     frames: 48,
+    props: [{ kind: 'bench', at: [0.12, 0.45] }],
     keys: [
       {
         t: 0.0,
@@ -801,6 +812,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'handstand-hold',
     frames: 60,
+    props: [{ kind: 'wall', at: [0.2, 0] }],
     keys: [
       {
         t: 0.0,
@@ -818,6 +830,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'triceps-dip',
     frames: 48,
+    props: [{ kind: 'parallelBars' }],
     keys: [
       {
         t: 0.0,
@@ -882,6 +895,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'l-sit',
     frames: 60,
+    props: [{ kind: 'parallelBars' }],
     keys: [
       {
         t: 0.0,
@@ -978,6 +992,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'wall-sit',
     frames: 60,
+    props: [{ kind: 'wall', at: [0.2, 0] }],
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [-4, 0], feet: [0, 0.09], hands: [0.02, 0.86] },
       { t: 0.4, hip: [0, 0.55], lean: [-10, 0], feet: [-0.4, 0.09], hands: [0.04, 0.62] },

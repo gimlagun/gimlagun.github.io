@@ -82,6 +82,16 @@ describe('ExerciseFigure', () => {
 
     const bar = render(<ExerciseFigure catalogId="lat-pulldown" label="Lat pulldown" time={0.3} />)
     expect(bar.container.querySelector('[data-part="bar-end"]')).not.toBeNull()
+
+    const bars = render(<ExerciseFigure catalogId="chest-dip" label="Chest dip" time={0.3} />)
+    expect(bars.container.querySelector('[data-part="parallel-bars"]')).not.toBeNull()
+  })
+
+  it('draws the wall for wall exercises', () => {
+    const handstand = render(
+      <ExerciseFigure catalogId="handstand-hold" label="Handstand hold" time={0.2} />,
+    )
+    expect(handstand.container.querySelector('[data-part="wall"]')).not.toBeNull()
   })
 
   it('tilts the bench for the incline press', () => {

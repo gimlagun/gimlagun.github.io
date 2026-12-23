@@ -93,6 +93,13 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
   switch (prop.kind) {
     case 'pullupBar':
       return []
+    case 'parallelBars':
+      return [
+        [skeleton.sides.R.wrist[0] - 0.3, 0],
+        [skeleton.sides.R.wrist[0] + 0.3, 0],
+      ]
+    case 'wall':
+      return [prop.at]
     case 'bench': {
       const angle = ((prop.angle ?? 0) * Math.PI) / 180
       const cos = Math.cos(angle)
@@ -305,6 +312,56 @@ function PullupBar({ at, viewBox }: { at: Vec2; viewBox: [number, number, number
   )
 }
 
+/** Parallel bars for dips: the gripped bar on two posts, seen from the side. */
+function ParallelBars({ at }: { at: Vec2 }) {
+  const gripX = at[0]
+  const gripY = -at[1]
+  return (
+    <g data-part="parallel-bars">
+      <line
+        x1={gripX - 0.3}
+        y1={gripY}
+        x2={gripX + 0.3}
+        y2={gripY}
+        stroke={JOINT}
+        strokeWidth={0.035}
+        strokeLinecap="round"
+      />
+      <line
+        x1={gripX - 0.24}
+        y1={gripY}
+        x2={gripX - 0.24}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+      <line
+        x1={gripX + 0.24}
+        y1={gripY}
+        x2={gripX + 0.24}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+    </g>
+  )
+}
+
+/** Wall behind the body, up to the top of the frame. */
+function Wall({ at, viewBox }: { at: Vec2; viewBox: [number, number, number, number] }) {
+  return (
+    <line
+      data-part="wall"
+      x1={at[0]}
+      y1={-at[1]}
+      x2={at[0]}
+      y2={viewBox[1]}
+      stroke="var(--line)"
+      strokeWidth={0.03}
+    />
+  )
+}
+
 /** Bench pad under a lying body, with legs down to the floor. A positive
  * `angle` raises the head end for an incline bench. */
 function Bench({ at, angle = 0 }: { at: Vec2; angle?: number }) {
@@ -422,6 +479,10 @@ function Prop({
   switch (prop.kind) {
     case 'pullupBar':
       return <PullupBar at={first.sides.R.wrist} viewBox={viewBox} />
+    case 'parallelBars':
+      return <ParallelBars at={first.sides.R.wrist} />
+    case 'wall':
+      return <Wall at={prop.at} viewBox={viewBox} />
     case 'bench':
       return <Bench at={prop.at} angle={prop.angle} />
     case 'box':
