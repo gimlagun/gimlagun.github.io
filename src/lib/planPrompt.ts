@@ -4,6 +4,7 @@ import {
   localizedText,
   type EquipmentId,
 } from '@/data/exercises'
+import { defaultRoutineEstimatedMinutes, defaultRoutines } from '@/data/defaultRoutines'
 import type { Metric } from '@/lib/routines'
 import type { PlanSourceError } from './planSource'
 
@@ -101,12 +102,36 @@ export function buildCatalogIndex(options: {
 }
 
 /**
+ * One line per doable library routine: id, name, levels, estimate and the
+ * equipment it needs. Same idea as the catalog index: the AI only needs a
+ * stable reference and enough to decide whether the routine fits.
+ */
+export function buildLibraryIndex(options: {
+  equipment: EquipmentId[]
+  language?: string
+}): string {
+  const language = options.language ?? 'en'
+  const available = new Set<EquipmentId>(['bodyweight', ...options.equipment])
+
+  return defaultRoutines
+    .filter((routine) => routine.equipment.every((item) => available.has(item)))
+    .map(
+      (routine) =>
+        `${routine.id} | ${localizedText(routine.name, language)} | ${routine.levels.join(
+          '/',
+        )} | ${defaultRoutineEstimatedMinutes(routine)} min | ${routine.equipment.join(', ')}`,
+    )
+    .join('\n')
+}
+
+/**
  * The prompt the user copies into their own AI. It is always English: models
  * follow it best, and only the generated names and descriptions follow the app
  * language.
  */
 export function buildPlanBrief(options: PlanBriefOptions): string {
   const catalog = buildCatalogIndex({ equipment: options.equipment })
+  const library = buildLibraryIndex({ equipment: options.equipment })
   const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
 
   return `You are an experienced strength and conditioning coach.
@@ -125,7 +150,8 @@ Output rules
 - Answer with a single JSON object and nothing else: no prose, no markdown fence.
 - planSourceVersion must be 1.
 - weekdays use ISO numbering (1 = Monday ... 7 = Sunday); at most one entry per weekday.
-- Omit rest days, or list them as { "weekday": n, "routine": null }.
+- A day is { "weekday": n, "routine": "name" } for one of your routines, { "weekday": n, "routine": null } for rest, or { "weekday": n, "library": "id" } for a library routine. Never give both routine and library.
+- Omit rest days, or list them explicitly.
 - Every routine referenced by a day must be defined in "routines"; the same routine may be used on several days.
 - Routine names must be unique. "days", "routines" and every routine's "blocks" must not be empty.
 - For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
@@ -158,6 +184,10 @@ Plan rules
 
 JSON shape (values are illustrative: use the athlete's days and session length; translate names and descriptions to the requested language)
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}
+
+Library routines (id | name | levels | minutes | equipment)
+Prefer a library routine when it fits the goal and the session length: use it on a day with "library" and do not define a routine for that day. Write a routine only when nothing in the library fits.
+${library}
 
 Catalog (id | name | default target)
 The default target is a bare number for reps, with s for seconds, m for meters and cal for calories.

@@ -11,6 +11,7 @@ function routineWith(blocks: Routine['blocks']): Routine {
     name: 'Push day',
     description: '',
     blocks,
+    libraryId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }

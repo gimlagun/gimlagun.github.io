@@ -12,8 +12,9 @@ when one matches the answers. The generator builds routines from slots only when
 fits, which is mostly home and bodyweight training, short sessions and "go easy on" limitations.
 See [Library routines in plans](#library-routines-in-plans).
 
-**Status:** planned. Nothing here is implemented yet. Update this file as phases land, and move
-the parts that become the model into `training-plans.md`.
+**Status:** implemented. All six phases landed: library days, ready-made plans, the engine, the
+generate flow, swaps and "go easy on" limits, and refresh. Update this file when the design
+changes, and keep `training-plans.md` in step with the model.
 
 ## Goals
 
@@ -417,19 +418,20 @@ don't repeat the disclaimer, since routines are shared and edited on their own.
 plan was generated. The app is pre-release, so the type changes directly. Backup validation in
 `src/lib/backup.ts` has to accept the new field.
 
-The plan detail page then offers **Refresh exercises**: the same options and split with a new seed,
-opened in the preview. For a plan built from a ready-made plan, Refresh offers the other matching
-ready-made plans first, then a generated one. Saving archives the old plan. History stays intact, because sessions keep a
-copy of the plan name.
+The plan detail page then offers **Refresh exercises**: the generator opens with the stored
+answers and a new seed already applied to the preview. Ready-made plans store the answers derived
+from the library plan, so they refresh the same way (and can fall back to a generated plan from
+the preview). Saving archives the old plan. History stays intact, because sessions keep a copy of
+the plan name.
 
 The last generator options are also stored on their own (a `planGeneratorOptions` key behind
 `src/lib/storage.ts`), so the questions start from the previous answers.
 
 ## Routes and UI
 
-- `/plans/new` becomes a choice between **Generate**, **Ready-made** (the Library's plans
-  section), **Import from AI** and **Build manually** (the current editor). Manual creation keeps
-  working at its current URL.
+- `/plans/new` is a choice between **Generate**, **Ready-made** (the Library's plans section),
+  **Import from AI** and **Build manually**. The manual editor is at `/plans/new/manual`, and
+  still at `/plans/:planId/edit` when editing.
 - The Library page gets a **Plans** section above the routines, and a ready-made plan page at
   `/library/plans/:libraryPlanId` (`LibraryPlanPage`): rotation, weekday picker, preview and save.
 - The plan editor's day picker groups **My routines** and **Library**.
@@ -458,8 +460,10 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 - `src/lib/planGenerator.ts`: `generatePlan` and its helpers.
 - `src/lib/random.ts`: seeded random number generator (mulberry32).
 - `src/lib/planVolume.ts`: weekly sets per muscle group for the preview.
+- `src/lib/planGeneratorOptions.ts`: the last answers, behind storage.
 - `src/components/PlanSourcePreview.tsx`: shared preview and save, extracted from the import page.
 - `src/pages/PlanGeneratorPage.tsx`: route `/plans/generate`.
+- `src/pages/NewPlanPage.tsx`: the choice at `/plans/new`.
 
 ## Tests
 

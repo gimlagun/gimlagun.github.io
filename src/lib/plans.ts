@@ -1,6 +1,7 @@
 import { readValidatedList } from './persistence'
 import { removeStored, writeJson } from './storage'
 import { isTrainingPlan } from './validators'
+import type { GeneratorOptions } from './planGenerator'
 
 export type PlanDay = {
   /** ISO weekday: 1 = Monday ... 7 = Sunday. At most one entry per weekday. */
@@ -11,6 +12,12 @@ export type PlanDay = {
 
 export type PlanStatus = 'active' | 'archived'
 
+/** The answers and seed a generated plan came from, for Refresh. */
+export type PlanGeneratorConfig = {
+  options: GeneratorOptions
+  seed: number
+}
+
 /** An ongoing weekly pattern: it repeats every week until the plan is archived. */
 export type TrainingPlan = {
   id: string
@@ -20,11 +27,18 @@ export type TrainingPlan = {
   startDate: string
   days: PlanDay[]
   status: PlanStatus
+  /** Set when the plan came from the generator, so it can be refreshed. */
+  generator: PlanGeneratorConfig | null
   createdAt: string
   updatedAt: string
 }
 
-export type TrainingPlanInput = Pick<TrainingPlan, 'name' | 'description' | 'startDate' | 'days'>
+export type TrainingPlanInput = Pick<
+  TrainingPlan,
+  'name' | 'description' | 'startDate' | 'days'
+> & {
+  generator?: PlanGeneratorConfig | null
+}
 
 const PLANS_KEY = 'plans'
 

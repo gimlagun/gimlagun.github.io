@@ -364,7 +364,16 @@
       "hypertrophy": "Hipertrofia",
       "conditioning": "Egokitzapen fisikoa",
       "functional": "Funtzionala"
-    }
+    },
+    "plansTitle": "Prestatutako planak",
+    "plansSubtitle": "Liburutegiko errutinetatik osatutako banaketak. Aukeratu bat, hautatu zure egunak eta gorde.",
+    "planDays": "{{days}} egun astean",
+    "planRotation": "Errotazioa",
+    "planLongest": "Saiorik luzeena: gutxi gorabehera {{minutes}} min.",
+    "planWeekdays": "Entrenamendu egunak",
+    "planWeekdaysHint": "Aukeratu entrenatzeko dituzun egunak. Errotazioa horien artean errepikatzen da.",
+    "planDayFromLibrary": "Liburutegiko errutina:",
+    "planNotFound": "Plana ez da aurkitu"
   },
   "history": {
     "title": "Entrenamendu-historiala",
@@ -565,6 +574,26 @@
     "subtitle": "Zure errutinen asteko egutegia. Jarraitu astea, berreskuratu galdu dituzun egunak eta begiratu nola daramazun.",
     "import": "Sortu IArekin",
     "new": "Plan berria",
+    "newTitle": "Plan berria",
+    "newSubtitle": "Aukeratu nola sortu nahi duzun.",
+    "newOptions": {
+      "generate": {
+        "title": "Sortu",
+        "body": "Erantzun galdera batzuk eta lortu aste, egun eta materialerako plan orekatua."
+      },
+      "readyMade": {
+        "title": "Prestatutakoak",
+        "body": "Hasi liburutegiko errutinetatik osatutako banaketa batekin."
+      },
+      "import": {
+        "title": "IA-tik inportatu",
+        "body": "Utzi jada erabiltzen duzun IA bati plana idazten eta itsatsi bere erantzuna."
+      },
+      "manual": {
+        "title": "Eskuz sortu",
+        "body": "Aukeratu zure errutina bat asteko egun bakoitzeko."
+      }
+    },
     "emptyTitle": "Oraindik ez dago planik",
     "emptyBody": "Sortu asteko plana eskuz, edo utzi dagoeneko erabiltzen duzun IAri bat idazten eta inportatu haren erantzuna.",
     "activeHeading": "Aktiboak",
@@ -600,6 +629,7 @@
     "notFound": "Plana ez da aurkitu",
     "backToPlans": "Itzuli planetara",
     "edit": "Editatu plana",
+    "refreshExercises": "Berritu ariketak",
     "archive": "Artxibatu",
     "restore": "Berreskuratu",
     "delete": "Ezabatu plana",
@@ -625,6 +655,9 @@
       "daysHint": "Utzi eguna hutsik atsedenerako. Planak gutxienez entrenamendu egun bat behar du.",
       "noRoutines": "Oraindik ez duzu errutinarik.",
       "createRoutine": "Sortu bat",
+      "browseLibrary": "liburutegia arakatu",
+      "myRoutines": "Nire errutinak",
+      "library": "Liburutegia",
       "save": "Gorde plana",
       "errorName": "Eman izena planari.",
       "errorStart": "Aukeratu hasiera data bat.",
@@ -669,6 +702,7 @@
       "duplicateWeekday": "Egun bera bi aldiz agertzen da.",
       "duplicateRoutineName": "Bi errutinek izen bera dute.",
       "missingRoutine": "Egun batek definituta ez dagoen errutina bat aipatzen du.",
+      "unknownLibraryRoutine": "Liburutegiko errutina hori ez da existitzen.",
       "conflictingMetric": "Erabili reps, segundo, metro edo kaloria bat soilik.",
       "emptyPlan": "Planak ez du entrenamendu egunik."
     },
@@ -686,6 +720,9 @@
     },
     "exercisesTitle": "Ebazteko ariketak",
     "exercisesHint": "Aukeratu katalogoko ariketa bat edo mantendu IAren izena testu libre gisa.",
+    "swapHint": "Aldatu edozein ariketa alternatiba batengatik.",
+    "swapExercise": "Aldatu {{exercise}}",
+    "keepExercise": "Mantendu ariketa hau",
     "ambiguousHint": "{{count}} bat-etortze katalogoan",
     "unknownHint": "Ez da katalogoan aurkitu",
     "chooseExercise": "{{exercise}} ariketarako",
@@ -693,5 +730,113 @@
     "keepFreeText": "Mantendu testu libre gisa",
     "save": "Gorde plana",
     "saveHint": "Ebatzi ariketa guztiak lehenago."
+  },
+  "planGenerator": {
+    "goals": {
+      "strength": "Indarra irabazi",
+      "muscle": "Muskulua irabazi",
+      "fitness": "Forma orokorra",
+      "conditioning": "Prestakuntza",
+      "sport": "Kirol bat lagundu"
+    },
+    "title": "Sortu plan bat",
+    "subtitle": "Erantzun galdera batzuk eta appak asteko plan orekatua sortuko du, beroketa eta progresioa barne. Ezer ez da zure gailutik ateratzen.",
+    "goal": "Helburua",
+    "sport": "Kirola",
+    "sportPlaceholder": "Aukeratu kirol bat",
+    "experience": "Esperientzia",
+    "trainingDays": "Entrenamendu egunak",
+    "trainingDaysHint": "Aukeratu entrenatzeko dituzun egunak. Astearen gainerakoa atsedena da.",
+    "sessionLength": "Saioaren iraupena",
+    "minutes": "{{count}} min",
+    "equipment": "Materiala",
+    "editEquipment": "Editatu materiala",
+    "equipmentPresets": {
+      "none": "Bat ere ez",
+      "home": "Etxean",
+      "full-gym": "Gimnasio osoa"
+    },
+    "easeOn": "Kontuz ibili",
+    "easeOnHint": "Aukeratutako eremuetarako ariketa batzuk saihesten ditu. Ez da errehabilitazioa: zerbait min badago, kontsultatu profesional batekin.",
+    "easeOnAreas": {
+      "knees": "Belaunak",
+      "lower-back": "Gerrialdea",
+      "shoulders": "Sorbaldak",
+      "wrists": "Eskumuturrak"
+    },
+    "generate": "Sortu plana",
+    "previewTitle": "Zure plana",
+    "previewSubtitle": "Berrikusi astea, aldatu egokitzen ez dena eta gorde.",
+    "changeAnswers": "Aldatu erantzunak",
+    "regenerateAll": "Sortu astea berriro",
+    "regenerateDay": "Sortu egun hau berriro",
+    "buildCustom": "Sortu plan pertsonalizatu bat",
+    "refreshing": "{{plan}} berritzen: berrikusi aldaera berria eta gorde. Aurreko plana artxibatzen da.",
+    "libraryDay": "Ireki liburutegiko errutina",
+    "volumeTitle": "Asteko serieak muskulu bakoitzeko",
+    "planNames": {
+      "strength": "Indar plana",
+      "muscle": "Muskulu plana",
+      "fitness": "Gorputz osoko plana",
+      "conditioning": "Prestakuntza plana",
+      "sport": "Kirol indar plana"
+    },
+    "planDescription": "{{days}} entrenamendu egun astean, astero errepikatzen dena artxibatu arte.",
+    "routines": {
+      "full-body-a": "Gorputz osoa A",
+      "full-body-b": "Gorputz osoa B",
+      "full-body-c": "Gorputz osoa C",
+      "upper": "Goiko gorputza",
+      "lower": "Beheko gorputza",
+      "push": "Bultzada",
+      "pull": "Tiraketa",
+      "legs": "Hankak",
+      "mobility": "Mugikortasuna",
+      "conditioning-circuit": "Indar zirkuitua",
+      "conditioning-intervals": "Intervaloak",
+      "sport": "Kirol indarra"
+    },
+    "routineDescriptions": {
+      "fullBody": "Gorputz osoko saio orekatua: beroketa, eredu bakoitzeko ariketa nagusi bat eta core bloke labur bat.",
+      "upper": "Goiko gorputzeko eguna: bultzada eta tiraketa bi norabideetan, eta besoentzako eranskin labur bat.",
+      "lower": "Beheko gorputzeko eguna: squata, aldaka-tolestura eta hanka bakarreko blokea, eta corea.",
+      "push": "Bultzada eguna: press horizontala eta bertikala, trizepsarentzako eranskin batekin.",
+      "pull": "Tiraketa eguna: tiraketa bertikala eta horizontala, bizepsarentzako eranskin batekin.",
+      "legs": "Hanken eguna: squata, aldaka-tolestura eta luzaketa, eta corea.",
+      "mobility": "Mugikortasun eguna: mugimendu errazak aldaketarako, bizkarrezurrerako eta sorbaldetarako.",
+      "conditioningCircuit": "Mugimenduan mantentzen zaituen indar zirkuitua, denborak uzten badu AMRAP batekin amaituta.",
+      "conditioningIntervals": "Intervalo eguna: beroketa, eta gero ahalegin labur eta gogorrak atsedenarekin.",
+      "sport": "Zure kirolerako indarra: gorputz osoko eguna, kirolerako eranskin zehatz batekin."
+    },
+    "progression": {
+      "strength": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
+      "muscle": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
+      "fitness": "Gehitu errepikapen bat serie bakoitzean astero, 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
+      "sport": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
+    },
+    "intervalName": "Intervaloak",
+    "notes": {
+      "library-plan": "{{plan}} prestaturiko planean oinarrituta.",
+      "split-simplified": "Saio laburrak: banaketa gorputz osora sinplifikatu da.",
+      "slot-level": "Ez zegoen ariketa zehatzik {{pattern}}-erako; antzeko maila bat erabili da.",
+      "slot-dropped": "Ez dago ariketarik material honekin {{pattern}}-erako; zati hori alde batera utzi da.",
+      "limitation": "Ariketa batzuk saihestu dira {{area}} dela eta.",
+      "over-budget": "Saioak uste baino luzeago iraun dezake."
+    },
+    "patterns": {
+      "squat": "squata",
+      "lunge": "luzaketa",
+      "hinge": "aldaka-tolestura",
+      "h-push": "bultzada horizontala",
+      "v-push": "bultzada bertikala",
+      "h-pull": "tiraketa horizontala",
+      "v-pull": "tiraketa bertikala",
+      "core": "corea",
+      "carry": "garraioa",
+      "isolation": "isolamendua",
+      "cardio": "kardio",
+      "mobility": "mugikortasuna"
+    }
   }
 }

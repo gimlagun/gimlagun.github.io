@@ -1,0 +1,830 @@
+import {
+  exerciseCatalog,
+  exerciseCatalogById,
+  localizedText,
+  type CatalogExercise,
+  type EquipmentId,
+  type MovementPatternId,
+  type SportId,
+} from '@/data/exercises'
+import type { DefaultRoutine } from '@/data/defaultRoutines'
+import {
+  libraryPlanEquipment,
+  libraryPlanLongestMinutes,
+  libraryPlanRoutines,
+  libraryPlanSports,
+  libraryPlans,
+  type LibraryPlan,
+} from '@/data/libraryPlans'
+import {
+  dayTemplates,
+  defaultWarmupIds,
+  easeOnAreaIds,
+  experienceLevelIds,
+  generatorGoalIds,
+  limitationRules,
+  prescriptionFor,
+  splitFor,
+  warmupIdsForPatterns,
+  type DayTemplate,
+  type EaseOnArea,
+  type ExperienceLevel,
+  type GeneratorGoal,
+  type Slot,
+  type SlotRole,
+} from '@/data/planTemplates'
+import { mapRotation } from '@/lib/planDays'
+import type {
+  PlanSource,
+  PlanSourceBlock,
+  PlanSourceExercise,
+  PlanSourceRoutine,
+} from '@/lib/planSource'
+import {
+  catalogExerciseRef,
+  createExercise,
+  customExerciseRef,
+  type Exercise,
+  type RoutineBlock,
+} from '@/lib/routines'
+import {
+  createAmrapBlock,
+  createCircuitBlock,
+  createIntervalBlock,
+  createSetsBlock,
+  routineEstimatedSeconds,
+} from '@/lib/blocks'
+import { createRng, type Rng } from '@/lib/random'
+
+export { easeOnAreaIds, experienceLevelIds, generatorGoalIds }
+export type { EaseOnArea, ExperienceLevel, GeneratorGoal }
+
+export type GeneratorOptions = {
+  goal: GeneratorGoal
+  /** Required when the goal is to support a sport. */
+  sport: SportId | null
+  experience: ExperienceLevel
+  /** ISO weekdays 1..7, unique, at least one. */
+  weekdays: number[]
+  sessionMinutes: number
+  /** Bodyweight is always implied. */
+  equipment: EquipmentId[]
+  easeOn: EaseOnArea[]
+}
+
+export type GeneratorContext = {
+  seed: number
+  /** i18n for plan and routine names and descriptions. */
+  t: (key: string, options?: Record<string, unknown>) => string
+  /** For catalog and library names inside descriptions. */
+  language: string
+  /** Exercise keys the user starred. */
+  favoriteKeys: readonly string[]
+  /** Catalog ids found in session history. */
+  performedCatalogIds: readonly string[]
+  /** False skips the ready-made plan match. */
+  useLibrary: boolean
+}
+
+export type GeneratorNoteCode =
+  'library-plan' | 'split-simplified' | 'slot-level' | 'slot-dropped' | 'limitation' | 'over-budget'
+
+export type GeneratorNote = { code: GeneratorNoteCode; detail?: string }
+
+const LEVEL_CAPS: Record<ExperienceLevel, number> = {
+  beginner: 1,
+  intermediate: 2,
+  advanced: 3,
+}
+
+const TRANSITION_SHARE = 0.1
+const MIN_TRANSITION_SECONDS = 120
+
+/** Session length minus a transition allowance. */
+export function sessionBudgetSeconds(sessionMinutes: number): number {
+  const total = sessionMinutes * 60
+  return Math.max(60, total - Math.max(MIN_TRANSITION_SECONDS, total * TRANSITION_SHARE))
+}
+
+function availableEquipment(equipment: readonly EquipmentId[]): Set<EquipmentId> {
+  return new Set<EquipmentId>(['bodyweight', ...equipment])
+}
+
+function normalizeOptions(options: GeneratorOptions): GeneratorOptions {
+  const weekdays = [...new Set(options.weekdays)]
+    .filter((weekday) => Number.isInteger(weekday) && weekday >= 1 && weekday <= 7)
+    .sort((a, b) => a - b)
+
+  return {
+    ...options,
+    weekdays: weekdays.length > 0 ? weekdays : [1, 3, 5],
+    equipment: [...new Set(options.equipment)],
+    easeOn: [...new Set(options.easeOn)],
+  }
+}
+
+/** Whether an exercise is doable, at the right level and not excluded by the answers. */
+export function exerciseFitsOptions(entry: CatalogExercise, options: GeneratorOptions): boolean {
+  const equipment = availableEquipment(options.equipment)
+  return (
+    entry.equipment.every((item) => equipment.has(item)) &&
+    entry.level <= LEVEL_CAPS[options.experience] &&
+    !isExcluded(entry, options)
+  )
+}
+
+function isExcluded(entry: CatalogExercise, options: GeneratorOptions): boolean {
+  for (const area of options.easeOn) {
+    const rule = limitationRules[area]
+    if (rule.excludeIds.includes(entry.id)) {
+      return true
+    }
+
+    const cap = rule.patternCaps?.[entry.pattern]
+    if (cap !== undefined && entry.level > cap) {
+      return true
+    }
+
+    const allowed = rule.patternAllowIds?.[entry.pattern]
+    if (allowed && !allowed.includes(entry.id)) {
+      return true
+    }
+  }
+
+  return false
+}
+
+function defaultRoutineCatalogIds(routine: DefaultRoutine): string[] {
+  return routine.blocks.flatMap((block) => {
+    switch (block.kind) {
+      case 'sets':
+        return [block.exercise.catalogId]
+      case 'interval':
+        return []
+      default:
+        return block.exercises.map((exercise) => exercise.catalogId)
+    }
+  })
+}
+
+function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boolean {
+  const equipment = availableEquipment(options.equipment)
+
+  if (!plan.goals.includes(options.goal) || !plan.levels.includes(options.experience)) {
+    return false
+  }
+
+  if (!plan.dayCounts.includes(options.weekdays.length)) {
+    return false
+  }
+
+  if (!libraryPlanEquipment(plan).every((item) => equipment.has(item))) {
+    return false
+  }
+
+  if (libraryPlanLongestMinutes(plan) > options.sessionMinutes) {
+    return false
+  }
+
+  if (
+    options.goal === 'sport' &&
+    options.sport &&
+    !libraryPlanSports(plan).includes(options.sport)
+  ) {
+    return false
+  }
+
+  return libraryPlanRoutines(plan).every((routine) =>
+    defaultRoutineCatalogIds(routine).every((id) => {
+      const entry = exerciseCatalogById.get(id)
+      return !entry || !isExcluded(entry, options)
+    }),
+  )
+}
+
+/** Step 0: a ready-made plan that fits every answer, best loved first. */
+function matchLibraryPlan(
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): LibraryPlan | null {
+  const matches = libraryPlans.filter((plan) => libraryPlanMatches(plan, options))
+  if (matches.length === 0) {
+    return null
+  }
+
+  const favorites = new Set(context.favoriteKeys)
+  const performed = new Set(context.performedCatalogIds)
+  const scored = matches.map((plan) => {
+    const ids = libraryPlanRoutines(plan).flatMap(defaultRoutineCatalogIds)
+    const overlap = ids.filter((id) => favorites.has(id) || performed.has(id)).length
+    return { plan, overlap }
+  })
+
+  const bestOverlap = Math.max(...scored.map((entry) => entry.overlap))
+  const top = scored.filter((entry) => entry.overlap === bestOverlap).map((entry) => entry.plan)
+
+  return createRng(context.seed).pick(top) ?? null
+}
+
+/** Templates, simplified to full body when a short session cannot fit a split. */
+function chooseTemplates(options: GeneratorOptions, notes: GeneratorNote[]): string[] {
+  const split = splitFor(options.goal, options.experience, options.weekdays.length)
+  const dayCount = options.weekdays.length
+
+  if (options.sessionMinutes < 30 && options.goal !== 'conditioning') {
+    const isFullBody = split.every((key) => dayTemplates[key]?.fullBody)
+    if (!isFullBody) {
+      notes.push({ code: 'split-simplified' })
+      const full = ['full-body-a', 'full-body-b']
+      return Array.from({ length: dayCount }, (_, index) => full[index % full.length] as string)
+    }
+  }
+
+  return split
+}
+
+function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number): CatalogExercise[] {
+  const equipment = availableEquipment(options.equipment)
+
+  return exerciseCatalog.filter(
+    (entry) =>
+      slot.patterns.includes(entry.pattern) &&
+      entry.equipment.every((item) => equipment.has(item)) &&
+      entry.level <= levelCap &&
+      !isExcluded(entry, options) &&
+      (slot.role === 'accessory' ||
+        (entry.pattern !== 'isolation' &&
+          entry.pattern !== 'mobility' &&
+          entry.pattern !== 'cardio')),
+  )
+}
+
+function scoreExercise(
+  entry: CatalogExercise,
+  slot: Slot,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): number {
+  const cap = LEVEL_CAPS[options.experience]
+  const gap = cap - entry.level
+  let score = gap === 0 ? 6 : gap === 1 ? 4 : gap === -1 ? 2 : 1
+
+  if (context.favoriteKeys.includes(entry.id)) {
+    score += 3
+  }
+
+  if (context.performedCatalogIds.includes(entry.id)) {
+    score += 2
+  }
+
+  if (options.goal === 'sport' && options.sport && entry.sports.includes(options.sport)) {
+    score += 4
+  }
+
+  if (slot.focus) {
+    score += entry.muscles.filter((muscle) => slot.focus?.includes(muscle)).length * 2
+  }
+
+  return score
+}
+
+function pickExercise(
+  slot: Slot,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: ReadonlySet<string>,
+  notes: GeneratorNote[],
+): CatalogExercise | null {
+  const cap = LEVEL_CAPS[options.experience]
+  let candidates = candidatesFor(slot, options, cap)
+
+  if (candidates.length === 0) {
+    // One level lower or higher, then give up on the slot.
+    const equipment = availableEquipment(options.equipment)
+    const relaxed = exerciseCatalog.filter(
+      (entry) =>
+        slot.patterns.includes(entry.pattern) &&
+        entry.equipment.every((item) => equipment.has(item)) &&
+        entry.level >= Math.max(1, cap - 1) &&
+        entry.level <= Math.min(3, cap + 1) &&
+        !isExcluded(entry, options) &&
+        (slot.role === 'accessory' ||
+          (entry.pattern !== 'isolation' &&
+            entry.pattern !== 'mobility' &&
+            entry.pattern !== 'cardio')),
+    )
+
+    if (relaxed.length > 0) {
+      candidates = relaxed
+      notes.push({ code: 'slot-level', detail: slot.patterns[0] })
+    }
+  }
+
+  if (candidates.length === 0) {
+    return null
+  }
+
+  const unused = candidates.filter((entry) => !used.has(entry.id))
+  const pool = unused.length > 0 ? unused : candidates
+  const scored = pool.map((entry) => ({
+    entry,
+    score: scoreExercise(entry, slot, options, context),
+  }))
+  const best = Math.max(...scored.map((entry) => entry.score))
+  const top = scored.filter((entry) => entry.score === best).map((entry) => entry.entry)
+
+  return rng.pick(top) ?? null
+}
+
+function targetFor(
+  entry: CatalogExercise,
+  reps: number | null,
+): Pick<PlanSourceExercise, 'reps' | 'seconds' | 'meters' | 'calories'> {
+  switch (entry.metric) {
+    case 'time':
+      return { seconds: entry.defaultValue }
+    case 'distance':
+      return { meters: entry.defaultValue }
+    case 'calories':
+      return { calories: entry.defaultValue }
+    default:
+      return { reps: reps ?? 10 }
+  }
+}
+
+function setsBlock(
+  entry: CatalogExercise,
+  role: SlotRole,
+  options: GeneratorOptions,
+): PlanSourceBlock {
+  const prescription = prescriptionFor(options.goal, role, options.experience)
+
+  return {
+    kind: 'sets',
+    sets: prescription.sets,
+    restSeconds: prescription.restSeconds,
+    exercise: entry.id,
+    ...targetFor(entry, prescription.reps),
+  }
+}
+
+function warmupExercise(entry: CatalogExercise): PlanSourceExercise | null {
+  if (entry.metric === 'time') {
+    return { exercise: entry.id, seconds: Math.min(entry.defaultValue, 30) }
+  }
+
+  if (entry.metric === 'reps') {
+    return { exercise: entry.id, reps: Math.min(entry.defaultValue, 10) }
+  }
+
+  return { exercise: entry.id }
+}
+
+function warmupBlock(
+  patterns: readonly MovementPatternId[],
+  options: GeneratorOptions,
+): PlanSourceBlock {
+  const equipment = availableEquipment(options.equipment)
+  const ids: string[] = []
+
+  for (const id of [...warmupIdsForPatterns(patterns), ...defaultWarmupIds]) {
+    const entry = exerciseCatalogById.get(id)
+    if (
+      entry &&
+      !ids.includes(id) &&
+      entry.equipment.every((item) => equipment.has(item)) &&
+      !isExcluded(entry, options)
+    ) {
+      ids.push(id)
+    }
+    if (ids.length >= 3) {
+      break
+    }
+  }
+
+  const exercises = ids.flatMap((id) => {
+    const entry = exerciseCatalogById.get(id)
+    const source = entry ? warmupExercise(entry) : null
+    return source ? [source] : []
+  })
+
+  return {
+    kind: 'circuit',
+    rounds: 2,
+    roundDurationSeconds: options.sessionMinutes <= 30 ? 90 : 150,
+    restBetweenRoundsSeconds: 0,
+    exercises: exercises.length > 0 ? exercises : [{ exercise: 'cat-cow', reps: 10 }],
+  }
+}
+
+function circuitExercise(entry: CatalogExercise, options: GeneratorOptions): PlanSourceExercise {
+  const prescription = prescriptionFor(options.goal, 'secondary', options.experience)
+  const target = entry.metric === 'time' ? { seconds: 40 } : targetFor(entry, prescription.reps)
+
+  return { exercise: entry.id, ...target }
+}
+
+function conditioningCircuit(
+  template: DayTemplate,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+  notes: GeneratorNote[],
+): PlanSourceBlock {
+  const exercises: PlanSourceExercise[] = []
+
+  for (const slot of template.slots) {
+    const entry = pickExercise(slot, options, context, rng, used, notes)
+    if (!entry) {
+      notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })
+      continue
+    }
+    used.add(entry.id)
+    exercises.push(circuitExercise(entry, options))
+  }
+
+  return {
+    kind: 'circuit',
+    rounds: options.experience === 'beginner' ? 3 : 4,
+    restBetweenExercisesSeconds: 0,
+    restBetweenRoundsSeconds: 60,
+    exercises: exercises.length > 0 ? exercises : [{ exercise: 'air-squat', reps: 15 }],
+  }
+}
+
+function finisherBlock(
+  kind: NonNullable<DayTemplate['finisher']>,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): PlanSourceBlock | null {
+  if (kind === 'interval') {
+    return {
+      kind: 'interval',
+      name: context.t('planGenerator.intervalName'),
+      rounds: 6,
+      workSeconds: 30,
+      restSeconds: 30,
+    }
+  }
+
+  const equipment = availableEquipment(options.equipment)
+  const options_: { id: string; reps: number }[] = [
+    { id: 'burpee', reps: 5 },
+    { id: 'air-squat', reps: 10 },
+  ]
+  const exercises = options_.flatMap(({ id, reps }) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry &&
+      entry.equipment.every((item) => equipment.has(item)) &&
+      !isExcluded(entry, options)
+      ? [{ exercise: id, reps }]
+      : []
+  })
+
+  return exercises.length > 0 ? { kind: 'amrap', durationSeconds: 120, exercises } : null
+}
+
+type BuiltEntry = {
+  kind: 'warmup' | 'slot' | 'finisher'
+  role?: SlotRole
+  block: PlanSourceBlock
+}
+
+function toExercise(source: PlanSourceExercise): Exercise {
+  const entry = exerciseCatalogById.get(source.exercise)
+  const explicit =
+    source.seconds !== undefined
+      ? { metric: 'time' as const, value: source.seconds }
+      : source.meters !== undefined
+        ? { metric: 'distance' as const, value: source.meters }
+        : source.calories !== undefined
+          ? { metric: 'calories' as const, value: source.calories }
+          : source.reps !== undefined
+            ? { metric: 'reps' as const, value: source.reps }
+            : null
+
+  return createExercise({
+    ref: entry ? catalogExerciseRef(entry.id) : customExerciseRef(source.exercise),
+    target: {
+      metric: explicit?.metric ?? entry?.metric ?? 'reps',
+      value: explicit?.value ?? entry?.defaultValue ?? 10,
+      weightKg: source.weightKg ?? null,
+    },
+    perSide: entry?.perSide ?? false,
+  })
+}
+
+function toRoutineBlock(block: PlanSourceBlock): RoutineBlock {
+  switch (block.kind) {
+    case 'sets':
+      return createSetsBlock({
+        exercise: toExercise(block),
+        sets: block.sets,
+        restSeconds: block.restSeconds ?? 90,
+        setDurationSeconds: block.setDurationSeconds ?? null,
+      })
+    case 'circuit':
+      return createCircuitBlock({
+        exercises: block.exercises.map(toExercise),
+        rounds: block.rounds,
+        restBetweenExercisesSeconds: block.restBetweenExercisesSeconds ?? 0,
+        restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 0,
+        roundDurationSeconds: block.roundDurationSeconds ?? null,
+      })
+    case 'amrap':
+      return createAmrapBlock({
+        exercises: block.exercises.map(toExercise),
+        durationSeconds: block.durationSeconds,
+      })
+    case 'interval':
+      return createIntervalBlock({
+        name: block.name ?? '',
+        rounds: block.rounds,
+        work:
+          block.workMeters !== undefined
+            ? { metric: 'distance', value: block.workMeters }
+            : { metric: 'time', value: block.workSeconds ?? 60 },
+        restSeconds: block.restSeconds ?? 0,
+      })
+  }
+}
+
+function estimateEntries(entries: readonly BuiltEntry[]): number {
+  return routineEstimatedSeconds({ blocks: entries.map((entry) => toRoutineBlock(entry.block)) })
+}
+
+function reduceSets(entries: BuiltEntry[], role: SlotRole, minSets: number): boolean {
+  let changed = false
+
+  for (const entry of entries) {
+    if (entry.kind !== 'slot' || entry.role !== role) {
+      continue
+    }
+
+    if (entry.block.kind === 'sets' && entry.block.sets > minSets) {
+      entry.block.sets -= 1
+      changed = true
+    }
+
+    // A circuit never drops below two rounds, however tight the budget is.
+    if (entry.block.kind === 'circuit' && entry.block.rounds > Math.max(2, minSets)) {
+      entry.block.rounds -= 1
+      changed = true
+    }
+  }
+
+  return changed
+}
+
+/** Trims a day until its estimate fits the session budget, in the documented order. */
+function fitDay(
+  entries: BuiltEntry[],
+  budgetSeconds: number,
+  notes: GeneratorNote[],
+): BuiltEntry[] {
+  const current = [...entries]
+
+  while (estimateEntries(current) > budgetSeconds) {
+    // On an interval-only day the finisher is the session, so it stays.
+    const finisher = current.findIndex((entry) => entry.kind === 'finisher')
+    if (finisher >= 0 && current.some((entry) => entry.kind === 'slot')) {
+      current.splice(finisher, 1)
+      continue
+    }
+
+    const lastAccessory = current.findLastIndex(
+      (entry) => entry.kind === 'slot' && entry.role === 'accessory',
+    )
+    if (lastAccessory >= 0) {
+      current.splice(lastAccessory, 1)
+      continue
+    }
+
+    if (reduceSets(current, 'accessory', 1)) {
+      continue
+    }
+
+    if (reduceSets(current, 'secondary', 1)) {
+      continue
+    }
+
+    const lastSecondary = current.findLastIndex(
+      (entry) => entry.kind === 'slot' && entry.role === 'secondary',
+    )
+    if (lastSecondary >= 0) {
+      current.splice(lastSecondary, 1)
+      continue
+    }
+
+    if (reduceSets(current, 'main', 2)) {
+      continue
+    }
+
+    notes.push({ code: 'over-budget' })
+    break
+  }
+
+  return current
+}
+
+function descriptionKey(templateKey: string): string {
+  if (templateKey.startsWith('full-body')) return 'fullBody'
+  if (templateKey.startsWith('upper')) return 'upper'
+  if (templateKey.startsWith('lower')) return 'lower'
+  if (templateKey === 'push') return 'push'
+  if (templateKey === 'pull') return 'pull'
+  if (templateKey === 'legs') return 'legs'
+  if (templateKey === 'mobility') return 'mobility'
+  if (templateKey === 'conditioning-circuit') return 'conditioningCircuit'
+  if (templateKey === 'conditioning-intervals') return 'conditioningIntervals'
+  return 'sport'
+}
+
+function routineDescription(
+  templateKey: string,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): string {
+  const base = context.t(`planGenerator.routineDescriptions.${descriptionKey(templateKey)}`)
+  const progression = context.t(`planGenerator.progression.${options.goal}`)
+
+  return `${base} ${progression}`.trim()
+}
+
+function buildDay(
+  templateKey: string,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+  notes: GeneratorNote[],
+): PlanSourceRoutine {
+  const template = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
+  const name = context.t(`planGenerator.routines.${templateKey}`)
+  const entries: BuiltEntry[] = []
+  const patterns = template.slots.flatMap((slot) => slot.patterns)
+
+  const warmup = warmupBlock(patterns.length > 0 ? patterns : ['mobility'], options)
+  entries.push({ kind: 'warmup', block: warmup })
+  // The warm-up belongs to the routine too: slots never repeat its exercises.
+  for (const exercise of warmup.kind === 'circuit' ? warmup.exercises : []) {
+    used.add(exercise.exercise)
+  }
+
+  if (template.style === 'circuit') {
+    entries.push({
+      kind: 'slot',
+      role: 'secondary',
+      block: conditioningCircuit(template, options, context, rng, used, notes),
+    })
+  } else {
+    for (const slot of template.slots) {
+      const entry = pickExercise(slot, options, context, rng, used, notes)
+      if (!entry) {
+        notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })
+        continue
+      }
+
+      used.add(entry.id)
+      entries.push({ kind: 'slot', role: slot.role, block: setsBlock(entry, slot.role, options) })
+    }
+  }
+
+  if (template.finisher) {
+    const finisher = finisherBlock(template.finisher, options, context)
+    if (finisher) {
+      entries.push({ kind: 'finisher', block: finisher })
+    }
+  }
+
+  const fitted = fitDay(entries, sessionBudgetSeconds(options.sessionMinutes), notes)
+
+  return {
+    name,
+    description: routineDescription(templateKey, options, context),
+    blocks: fitted.map((entry) => entry.block),
+  }
+}
+
+/**
+ * Builds a weekly plan source from a few answers. Pure and seeded: the same
+ * options and seed always give the same plan.
+ */
+export function generatePlan(
+  rawOptions: GeneratorOptions,
+  context: GeneratorContext,
+): { source: PlanSource; notes: GeneratorNote[] } {
+  const options = normalizeOptions(rawOptions)
+  const notes: GeneratorNote[] = []
+
+  if (context.useLibrary) {
+    const match = matchLibraryPlan(options, context)
+    if (match) {
+      return {
+        source: {
+          planSourceVersion: 1,
+          name: localizedText(match.name, context.language),
+          description: localizedText(match.description, context.language),
+          days: mapRotation(match.rotation, options.weekdays).map(({ weekday, item }) => ({
+            weekday,
+            library: item,
+          })),
+          routines: [],
+        },
+        notes: [{ code: 'library-plan', detail: localizedText(match.name, context.language) }],
+      }
+    }
+  }
+
+  const rng = createRng(context.seed)
+  const templates = chooseTemplates(options, notes)
+  const mapped = mapRotation(templates, options.weekdays)
+  const used = new Set<string>()
+  const routines: PlanSourceRoutine[] = []
+  const routineByTemplate = new Map<string, PlanSourceRoutine>()
+
+  const days = mapped.map(({ weekday, item }) => {
+    let routine = routineByTemplate.get(item)
+    if (!routine) {
+      routine = buildDay(item, options, context, rng, used, notes)
+      routineByTemplate.set(item, routine)
+      routines.push(routine)
+    }
+
+    return { weekday, routine: routine.name }
+  })
+
+  const uniqueNotes = notes.filter(
+    (note, index) =>
+      notes.findIndex(
+        (candidate) => candidate.code === note.code && candidate.detail === note.detail,
+      ) === index,
+  )
+
+  return {
+    source: {
+      planSourceVersion: 1,
+      name: context.t(`planGenerator.planNames.${options.goal}`),
+      description: context.t('planGenerator.planDescription', { days: options.weekdays.length }),
+      days,
+      routines,
+    },
+    notes: uniqueNotes,
+  }
+}
+
+/**
+ * Rebuilds one weekday with a new seed, keeping the rest of the week. The new
+ * routine gets a numbered name when another day already uses it.
+ */
+export function regenerateDay(
+  source: PlanSource,
+  weekday: number,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): PlanSource {
+  const fresh = generatePlan(options, {
+    ...context,
+    seed: context.seed + 7919,
+    useLibrary: false,
+  }).source
+  const freshDay = fresh.days.find((day) => day.weekday === weekday)
+  if (!freshDay || !('routine' in freshDay) || freshDay.routine === null) {
+    return source
+  }
+
+  const freshRoutine = fresh.routines.find((routine) => routine.name === freshDay.routine)
+  if (!freshRoutine) {
+    return source
+  }
+
+  const oldDay = source.days.find((day) => day.weekday === weekday)
+  const oldName = oldDay && 'routine' in oldDay ? oldDay.routine : null
+  const otherNames = new Set(
+    source.days.flatMap((day) =>
+      day.weekday !== weekday && 'routine' in day && day.routine ? [day.routine] : [],
+    ),
+  )
+
+  let name = freshRoutine.name
+  let variant = 2
+  while (otherNames.has(name)) {
+    name = `${freshRoutine.name} ${variant}`
+    variant += 1
+  }
+
+  const days = source.days.map((day) =>
+    day.weekday === weekday ? { weekday, routine: name } : day,
+  )
+  const oldStillUsed =
+    oldName !== null && days.some((day) => 'routine' in day && day.routine === oldName)
+  const routines = source.routines.filter((routine) => oldStillUsed || routine.name !== oldName)
+
+  if (!routines.some((routine) => routine.name === name)) {
+    routines.push({ ...freshRoutine, name })
+  }
+
+  return { ...source, days, routines }
+}

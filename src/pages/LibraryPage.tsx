@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { FilterChips } from '@/components/FilterChips'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
+import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import {
   equipmentIds,
   localizedText,
@@ -23,6 +24,7 @@ import {
   type RoutineDurationId,
   type RoutineLevelId,
 } from '@/data/defaultRoutines'
+import { libraryPlans } from '@/data/libraryPlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
 import { formatEstimate } from '@/lib/format'
@@ -97,6 +99,46 @@ export function LibraryPage() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('library.title')}</h1>
         <p className="text-ink-muted">{t('library.subtitle')}</p>
       </header>
+
+      <section
+        id="library-plans"
+        aria-labelledby="library-plans-heading"
+        className="flex flex-col gap-4"
+      >
+        <div>
+          <h2
+            id="library-plans-heading"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            {t('library.plansTitle')}
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">{t('library.plansSubtitle')}</p>
+        </div>
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {libraryPlans.map((plan) => (
+            <li key={plan.id}>
+              <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-5">
+                <h3 className="text-lg font-semibold tracking-tight">
+                  <Link
+                    to={`/library/plans/${plan.id}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {localizedText(plan.name, language)}
+                  </Link>
+                </h3>
+                <p className="text-sm text-ink-muted">
+                  {localizedText(plan.description, language)}
+                </p>
+                <p className="mt-auto text-xs font-medium text-ink-muted">
+                  {plan.goals.map((goal) => t(`planGenerator.goals.${goal}`)).join(' · ')} ·{' '}
+                  {t('library.planDays', { days: plan.dayCounts.join('/') })}
+                </p>
+              </article>
+            </li>
+          ))}
+        </ul>
+        <PlanDisclaimer />
+      </section>
 
       <section
         aria-label={t('library.filters')}
@@ -251,7 +293,12 @@ export function LibraryPage() {
                         </Link>
                       </h3>
                       <p className="mt-1 text-sm text-ink-muted">
-                        {localizedText(routine.description, language)}
+                        <Link
+                          to={`/library/${routine.id}`}
+                          className="underline-offset-4 hover:underline"
+                        >
+                          {localizedText(routine.description, language)}
+                        </Link>
                       </p>
                       <LibraryRoutineTags routine={routine} className="mt-3" />
                     </div>

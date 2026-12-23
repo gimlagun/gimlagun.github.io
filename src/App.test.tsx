@@ -89,6 +89,7 @@ const pushDay: Routine = {
       setDurationSeconds: null,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
@@ -121,6 +122,7 @@ const circuitDay: Routine = {
       roundDurationSeconds: 180,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-02T00:00:00.000Z',
   updatedAt: '2026-01-02T00:00:00.000Z',
 }
@@ -139,6 +141,7 @@ const intervalDay: Routine = {
       restSeconds: 0,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-03T00:00:00.000Z',
   updatedAt: '2026-01-03T00:00:00.000Z',
 }
@@ -162,6 +165,7 @@ const amrapDay: Routine = {
       durationSeconds: 600,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-04T00:00:00.000Z',
   updatedAt: '2026-01-04T00:00:00.000Z',
 }
@@ -192,6 +196,7 @@ const emomDay: Routine = {
       everySeconds: 60,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-05T00:00:00.000Z',
   updatedAt: '2026-01-05T00:00:00.000Z',
 }
@@ -215,6 +220,7 @@ const ladderDay: Routine = {
       scheme: [2, 1],
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-06T00:00:00.000Z',
   updatedAt: '2026-01-06T00:00:00.000Z',
 }
@@ -239,6 +245,7 @@ const forTimeDay: Routine = {
       timeCapSeconds: 600,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-07T00:00:00.000Z',
   updatedAt: '2026-01-07T00:00:00.000Z',
 }
@@ -263,6 +270,7 @@ const restDay: Routine = {
       setDurationSeconds: null,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-08T00:00:00.000Z',
   updatedAt: '2026-01-08T00:00:00.000Z',
 }
@@ -287,6 +295,7 @@ const timeDay: Routine = {
       setDurationSeconds: null,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-09T00:00:00.000Z',
   updatedAt: '2026-01-09T00:00:00.000Z',
 }
@@ -311,6 +320,7 @@ const timedSetDay: Routine = {
       setDurationSeconds: 40,
     },
   ],
+  libraryId: null,
   createdAt: '2026-01-10T00:00:00.000Z',
   updatedAt: '2026-01-10T00:00:00.000Z',
 }
@@ -325,6 +335,7 @@ function activePlan(): TrainingPlan {
     startDate: today,
     days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
     status: 'active',
+    generator: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }

@@ -19,12 +19,16 @@ the user's browser through `src/lib/storage.ts`.
   occurrences), `src/lib/activeWorkout.ts` persists the in-progress workout and
   `src/lib/workout.ts` is the pure workout engine. `docs/workout-model.md` describes the model and
   has the checklist for adding a block kind. Training plans (`src/lib/plans.ts`,
-  `planProgress.ts`, `planSource.ts`, `planPrompt.ts`) are described in `docs/training-plans.md`.
+  `planProgress.ts`, `planSource.ts`, `planPrompt.ts`, `planGenerator.ts`, `planDays.ts`,
+  `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
+  `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and
+  `docs/plan-generator.md`.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
-  `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`, `/plans/new`, `/plans/import`,
-  `/plans/:planId`, `/plans/:planId/edit`, `/library`, `/history`, `/progress` (per-exercise progress), `/about`,
-  `/settings` (appearance & language), `/data` (backup & data management), `/feedback`
-  (bug reports and ideas → prefilled GitHub issue), `*` (404).
+  `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`, `/plans/new` (choice of ways to
+  create), `/plans/new/manual`, `/plans/generate`, `/plans/import`, `/plans/:planId`,
+  `/plans/:planId/edit`, `/library`, `/library/plans/:libraryPlanId`, `/history`, `/progress`
+  (per-exercise progress), `/about`, `/settings` (appearance & language), `/data` (backup & data
+  management), `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it.
 - The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,
   default metric and value. Category labels are translated under `catalog.categories`; exercise

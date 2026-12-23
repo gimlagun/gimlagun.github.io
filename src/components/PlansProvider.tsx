@@ -26,6 +26,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     const plan: TrainingPlan = {
       id: createId(),
       ...input,
+      generator: input.generator ?? null,
       status: 'active',
       createdAt: timestamp,
       updatedAt: timestamp,

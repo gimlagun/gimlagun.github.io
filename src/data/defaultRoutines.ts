@@ -4,6 +4,7 @@ import {
   catalogExerciseRef,
   createId,
   type Exercise,
+  type Routine,
   type RoutineBlock,
   type RoutineInput,
 } from '@/lib/routines'
@@ -154,5 +155,38 @@ export function createRoutineFromDefault(routine: DefaultRoutine, language: stri
     name: localizedText(routine.name, language),
     description: localizedText(routine.description, language),
     blocks: routine.blocks.map((block) => buildBlock(block, language)),
+    libraryId: routine.id,
   }
+}
+
+/** Library routine by id, for routes and plan references. */
+export function libraryRoutine(id: string): DefaultRoutine | undefined {
+  return defaultRoutines.find((routine) => routine.id === id)
+}
+
+/**
+ * The user's copy of a library routine, or a fresh one to create. Reuse is by
+ * `libraryId`, never by name, so it survives language changes and renames.
+ */
+export type LibraryRoutineRef = Pick<Routine, 'id' | 'name'> & { libraryId?: string | null }
+
+export type LibraryRoutineMaterialization =
+  { kind: 'existing'; routine: LibraryRoutineRef } | { kind: 'new'; routine: RoutineInput }
+
+export function materializeLibraryRoutine(
+  id: string,
+  routines: readonly LibraryRoutineRef[],
+  language: string,
+): LibraryRoutineMaterialization | null {
+  const library = libraryRoutine(id)
+  if (!library) {
+    return null
+  }
+
+  const existing = routines.find((routine) => routine.libraryId === id)
+  if (existing) {
+    return { kind: 'existing', routine: existing }
+  }
+
+  return { kind: 'new', routine: createRoutineFromDefault(library, language) }
 }

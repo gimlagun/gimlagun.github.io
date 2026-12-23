@@ -364,7 +364,16 @@
       "hypertrophy": "Hypertrophy",
       "conditioning": "Conditioning",
       "functional": "Functional"
-    }
+    },
+    "plansTitle": "Ready-made plans",
+    "plansSubtitle": "Curated splits built from library routines. Pick one, choose your days and save it.",
+    "planDays": "{{days}} days a week",
+    "planRotation": "Rotation",
+    "planLongest": "Longest session: about {{minutes}} min.",
+    "planWeekdays": "Training days",
+    "planWeekdaysHint": "Pick the days you can train. The rotation repeats across them.",
+    "planDayFromLibrary": "Library routine:",
+    "planNotFound": "Plan not found"
   },
   "history": {
     "title": "Workout history",
@@ -565,6 +574,26 @@
     "subtitle": "A weekly schedule of your routines. Follow the week, catch up on missed days and keep an eye on adherence.",
     "import": "Create with AI",
     "new": "New plan",
+    "newTitle": "New plan",
+    "newSubtitle": "Choose how you want to build it.",
+    "newOptions": {
+      "generate": {
+        "title": "Generate",
+        "body": "Answer a few questions and get a balanced plan for your week, days and equipment."
+      },
+      "readyMade": {
+        "title": "Ready-made",
+        "body": "Start from a curated split built from library routines."
+      },
+      "import": {
+        "title": "Import from AI",
+        "body": "Let an AI you already use write the plan and paste its answer back."
+      },
+      "manual": {
+        "title": "Build manually",
+        "body": "Pick one of your routines for each day of the week."
+      }
+    },
     "emptyTitle": "No plans yet",
     "emptyBody": "Create a weekly plan by hand, or let an AI you already use write one and import its answer.",
     "activeHeading": "Active",
@@ -600,6 +629,7 @@
     "notFound": "Plan not found",
     "backToPlans": "Back to plans",
     "edit": "Edit plan",
+    "refreshExercises": "Refresh exercises",
     "archive": "Archive",
     "restore": "Restore",
     "delete": "Delete plan",
@@ -625,6 +655,9 @@
       "daysHint": "Leave a day empty for rest. A plan needs at least one training day.",
       "noRoutines": "You have no routines yet.",
       "createRoutine": "Create one",
+      "browseLibrary": "browse the library",
+      "myRoutines": "My routines",
+      "library": "Library",
       "save": "Save plan",
       "errorName": "Give the plan a name.",
       "errorStart": "Set a start date.",
@@ -669,6 +702,7 @@
       "duplicateWeekday": "The same weekday appears twice.",
       "duplicateRoutineName": "Two routines share a name.",
       "missingRoutine": "A day references a routine that is not defined.",
+      "unknownLibraryRoutine": "That library routine does not exist.",
       "conflictingMetric": "Give only one of reps, seconds, meters or calories.",
       "emptyPlan": "The plan has no training days."
     },
@@ -686,6 +720,9 @@
     },
     "exercisesTitle": "Exercises to resolve",
     "exercisesHint": "Choose a catalog exercise or keep the AI's name as free text.",
+    "swapHint": "Swap any exercise for an alternative.",
+    "swapExercise": "Swap {{exercise}}",
+    "keepExercise": "Keep this exercise",
     "ambiguousHint": "{{count}} catalog matches",
     "unknownHint": "Not found in the catalog",
     "chooseExercise": "Exercise for {{exercise}}",
@@ -693,5 +730,113 @@
     "keepFreeText": "Keep as free text",
     "save": "Save plan",
     "saveHint": "Resolve every exercise first."
+  },
+  "planGenerator": {
+    "goals": {
+      "strength": "Get stronger",
+      "muscle": "Build muscle",
+      "fitness": "General fitness",
+      "conditioning": "Conditioning",
+      "sport": "Support a sport"
+    },
+    "title": "Generate a plan",
+    "subtitle": "Answer a few questions and the app builds a balanced weekly plan, with a warm-up and progression built in. Nothing leaves your device.",
+    "goal": "Goal",
+    "sport": "Sport",
+    "sportPlaceholder": "Choose a sport",
+    "experience": "Experience",
+    "trainingDays": "Training days",
+    "trainingDaysHint": "Pick the days you can train. The rest of the week is rest.",
+    "sessionLength": "Session length",
+    "minutes": "{{count}} min",
+    "equipment": "Equipment",
+    "editEquipment": "Edit equipment",
+    "equipmentPresets": {
+      "none": "None",
+      "home": "Home",
+      "full-gym": "Full gym"
+    },
+    "easeOn": "Go easy on",
+    "easeOnHint": "Avoids some exercises for the selected areas. It is not rehabilitation: if something hurts, check with a professional.",
+    "easeOnAreas": {
+      "knees": "Knees",
+      "lower-back": "Lower back",
+      "shoulders": "Shoulders",
+      "wrists": "Wrists"
+    },
+    "generate": "Generate plan",
+    "previewTitle": "Your plan",
+    "previewSubtitle": "Review the week, swap anything that does not fit and save it.",
+    "changeAnswers": "Change answers",
+    "regenerateAll": "Regenerate week",
+    "regenerateDay": "Regenerate this day",
+    "buildCustom": "Build a custom plan instead",
+    "refreshing": "Refreshing {{plan}}: review the new variation and save it. The old plan is archived.",
+    "libraryDay": "Open the library routine",
+    "volumeTitle": "Weekly sets per muscle",
+    "planNames": {
+      "strength": "Strength plan",
+      "muscle": "Muscle plan",
+      "fitness": "Full-body plan",
+      "conditioning": "Conditioning plan",
+      "sport": "Sport strength plan"
+    },
+    "planDescription": "{{days}} training days a week, repeating every week until you archive it.",
+    "routines": {
+      "full-body-a": "Full body A",
+      "full-body-b": "Full body B",
+      "full-body-c": "Full body C",
+      "upper": "Upper",
+      "lower": "Lower",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs",
+      "mobility": "Mobility",
+      "conditioning-circuit": "Strength circuit",
+      "conditioning-intervals": "Intervals",
+      "sport": "Sport strength"
+    },
+    "routineDescriptions": {
+      "fullBody": "A balanced full-body session: warm up, one main lift per pattern and a short core block.",
+      "upper": "Upper-body day: press and pull in both directions, plus a short arm accessory.",
+      "lower": "Lower-body day: squat, hinge and a single-leg block, plus core.",
+      "push": "Push day: horizontal and vertical presses with a triceps accessory.",
+      "pull": "Pull day: vertical and horizontal pulls with a biceps accessory.",
+      "legs": "Leg day: squat, hinge and lunge, plus core.",
+      "mobility": "A mobility day: easy movements for the hips, spine and shoulders.",
+      "conditioningCircuit": "A strength circuit that keeps you moving, finished with an AMRAP when time allows.",
+      "conditioningIntervals": "An interval day: warm up, then repeat short hard efforts with rest.",
+      "sport": "Strength for your sport: a full-body day with one sport-specific accessory."
+    },
+    "progression": {
+      "strength": "When you complete every set, add 2.5 kg (or a rep) next time.",
+      "muscle": "When you complete every set, add 2.5 kg (or a rep) next time.",
+      "fitness": "Add a rep per set each week, up to 15, then pick a harder variation.",
+      "conditioning": "Try to beat last week's rounds.",
+      "sport": "When you complete every set, add 2.5 kg (or a rep) next time."
+    },
+    "intervalName": "Intervals",
+    "notes": {
+      "library-plan": "Based on the ready-made plan {{plan}}.",
+      "split-simplified": "Short sessions: the split was simplified to full body.",
+      "slot-level": "No exercise matched exactly for {{pattern}}; a nearby level was used.",
+      "slot-dropped": "No exercise with this equipment for {{pattern}}; that part was left out.",
+      "limitation": "Some exercises were avoided for {{area}}.",
+      "over-budget": "The session may run a little long."
+    },
+    "patterns": {
+      "squat": "squat",
+      "lunge": "lunge",
+      "hinge": "hinge",
+      "h-push": "horizontal push",
+      "v-push": "vertical push",
+      "h-pull": "horizontal pull",
+      "v-pull": "vertical pull",
+      "core": "core",
+      "carry": "carry",
+      "isolation": "isolation",
+      "cardio": "cardio",
+      "mobility": "mobility"
+    }
   }
 }

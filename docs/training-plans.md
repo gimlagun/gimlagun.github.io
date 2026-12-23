@@ -19,6 +19,8 @@ export type TrainingPlan = {
   startDate: string // local date key, YYYY-MM-DD
   days: PlanDay[]
   status: 'active' | 'archived'
+  /** Answers and seed when the plan came from the generator, for Refresh. */
+  generator: { options: GeneratorOptions; seed: number } | null
   createdAt: string
   updatedAt: string
 }
@@ -28,6 +30,26 @@ A plan has no end date or week count: it is a weekly pattern that repeats every
 week until it is archived. Several plans can be active at once; the home card
 lists one row per active plan. Plans are stored under the `plans` key and are
 part of the JSON backup (version 3).
+
+`generator` is set by the generate flow and by ready-made plans, so the plan
+detail page can offer **Refresh exercises**. Backup validation accepts the field.
+
+## Library routines
+
+A routine copied from the library keeps `libraryId`, the library routine it came
+from. It survives edits, renames and language changes: an edited copy is still
+the user's version of that library routine. `materializeLibraryRoutine(id,
+routines, language)` returns the user's copy when it exists, or a new
+`RoutineInput` built from the library. The plan editor offers library routines
+directly and creates them only when the plan is saved.
+
+## Ready-made plans
+
+`src/data/libraryPlans.ts` holds curated plans built only from library routines,
+each with goals, levels, suitable day counts and a rotation. Equipment, sports
+and the longest session are derived from the routines, never written by hand.
+They are browsable at `/library/plans/:libraryPlanId`, where a weekday picker
+maps the rotation onto the week and saves through the same preview as an import.
 
 ## Calendar semantics
 
@@ -80,7 +102,7 @@ imports and validates the answer. No API keys or backend.
    {
      planSourceVersion: 1,
      name, description?, startDate?,
-     days: [{ weekday, routine: string | null }],
+     days: [{ weekday, routine: string | null } | { weekday, library: string }],
      routines: [{
        name, description?,
        blocks: PlanSourceBlock[] // sets | circuit | interval | amrap in v1
@@ -108,12 +130,13 @@ imports and validates the answer. No API keys or backend.
 The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
 without breaking old prompts.
 
-The on-device plan generator, which produces the same plan source format without an AI, is
-planned in [plan-generator.md](plan-generator.md). The same document plans using library routines in
-plans: a library group in the plan editor, `library` days in plan source and ready-made plans.
+The on-device plan generator, which produces the same plan source format without an AI, lives in
+[plan-generator.md](plan-generator.md): `src/lib/planGenerator.ts` seeds its choices from
+`src/data/planTemplates.ts`, and `src/components/PlanSourcePreview.tsx` is the review step shared
+with the AI import and ready-made plans.
 
-Plans only reference the user's routines. A library routine reaches a plan once it has been added
-from the Library.
+A library day is materialized by the compiler: the plan stores the routine like any other, and
+reuses the user's copy when one has the same `libraryId`.
 
 ## Code map
 
@@ -124,6 +147,15 @@ from the Library.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
 - `src/components/PlanWeekStrip.tsx`, `PlanSchedule.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx`,
   `PlanDisclaimer.tsx` - plan UI.
-- `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx` -
-  routes `/plans`, `/plans/:planId`, `/plans/:planId/edit`, `/plans/new`, `/plans/import`.
+- `src/lib/planDays.ts` - maps a rotation onto the picked weekdays; default weekday patterns.
+- `src/lib/planVolume.ts` - weekly sets per muscle group for the preview.
+- `src/lib/random.ts` - seeded random number generator (mulberry32).
+- `src/data/planTemplates.ts`, `src/lib/planGenerator.ts` - generator rules and engine.
+- `src/data/libraryPlans.ts` - ready-made plans built from library routines.
+- `src/components/PlanSourcePreview.tsx` - the shared review and save step.
+- `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx`,
+  `NewPlanPage.tsx`, `PlanGeneratorPage.tsx` - routes `/plans`, `/plans/:planId`,
+  `/plans/:planId/edit`, `/plans/new`, `/plans/new/manual`, `/plans/generate`, `/plans/import`.
+- `src/pages/LibraryPage.tsx`, `LibraryRoutinePage.tsx`, `LibraryPlanPage.tsx` - routes
+  `/library`, `/library/:routineId`, `/library/plans/:libraryPlanId`.
 - `src/hooks/useToday.ts` - the date key that survives midnight.

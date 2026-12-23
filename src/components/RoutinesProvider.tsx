@@ -32,6 +32,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
     const routine: Routine = {
       id: createId(),
       ...input,
+      libraryId: input.libraryId ?? null,
       createdAt: timestamp,
       updatedAt: timestamp,
     }

@@ -1,0 +1,169 @@
+import {
+  defaultRoutineEstimatedMinutes,
+  libraryRoutine,
+  type DefaultRoutine,
+  type RoutineLevelId,
+} from './defaultRoutines'
+import type { EquipmentId, LocalizedText, SportId } from './exercises'
+import type { GeneratorGoal } from './planTemplates'
+
+/**
+ * A curated plan built only from library routines. Equipment, sports and the
+ * longest session are derived from the rotation, never written by hand, so
+ * they cannot drift from the library.
+ */
+export type LibraryPlan = {
+  id: string
+  goals: GeneratorGoal[]
+  levels: RoutineLevelId[]
+  /** Training days per week it suits. */
+  dayCounts: number[]
+  /** Library routine ids, mapped onto the weekdays like a split. */
+  rotation: string[]
+  name: LocalizedText
+  description: LocalizedText
+}
+
+export const libraryPlans: LibraryPlan[] = [
+  {
+    id: 'beginner-full-body',
+    goals: ['strength', 'fitness'],
+    levels: ['beginner'],
+    dayCounts: [2, 3],
+    rotation: ['full-body-a', 'full-body-b'],
+    name: {
+      en: 'Beginner full body',
+      es: 'Cuerpo completo para empezar',
+      eu: 'Gorputz osoa hasteko',
+    },
+    description: {
+      en: 'Two full-body days that cover every movement, rotating through the week. When you complete every set, add 2.5 kg or a rep next time.',
+      es: 'Dos días de cuerpo completo que cubren todos los patrones, rotando por la semana. Cuando completes todas las series, sube 2,5 kg o una repetición.',
+      eu: 'Astean zehar txandakatzen diren gorputz osoko bi egun, eredu guztiak estaltzeko. Serie guztiak osatzean, igo 2,5 kg edo errepikapen bat.',
+    },
+  },
+  {
+    id: 'barbell-5x5',
+    goals: ['strength'],
+    levels: ['intermediate'],
+    dayCounts: [3],
+    rotation: ['strength-5x5-a', 'strength-5x5-b'],
+    name: { en: 'Barbell 5×5', es: '5×5 con barra', eu: '5×5 barrarekin' },
+    description: {
+      en: 'The classic 5×5: squat, bench press and row, alternating with the press day. When you complete every set, add 2.5 kg next time.',
+      es: 'El 5×5 clásico: sentadilla, press de banca y remo, alternando con el día de press militar. Cuando completes todas las series, sube 2,5 kg.',
+      eu: '5×5 klasikoa: squata, bankuko press-a eta arrauna, press militarraren egunarekin txandakatuta. Serie guztiak osatzean, igo 2,5 kg.',
+    },
+  },
+  {
+    id: 'big-three',
+    goals: ['strength'],
+    levels: ['intermediate', 'advanced'],
+    dayCounts: [3],
+    rotation: ['squat-day', 'bench-day', 'deadlift-day'],
+    name: { en: 'Big three', es: 'Los tres grandes', eu: 'Hiru handiak' },
+    description: {
+      en: 'One day each for the squat, the bench press and the deadlift, with supporting work. When you complete every set, add 2.5 kg next time.',
+      es: 'Un día para la sentadilla, otro para el press de banca y otro para el peso muerto, con trabajo de apoyo. Cuando completes todas las series, sube 2,5 kg.',
+      eu: 'Egun bat squatarako, beste bat bankuko press-erako eta beste bat pisu hilarenerako, laguntza-lanarekin. Serie guztiak osatzean, igo 2,5 kg.',
+    },
+  },
+  {
+    id: 'upper-lower-strength',
+    goals: ['strength'],
+    levels: ['intermediate'],
+    dayCounts: [4],
+    rotation: ['upper-strength', 'lower-strength'],
+    name: {
+      en: 'Upper / lower strength',
+      es: 'Fuerza torso / piernas',
+      eu: 'Goiko / beheko indarra',
+    },
+    description: {
+      en: 'Two upper-body and two lower-body strength days. When you complete every set, add 2.5 kg next time.',
+      es: 'Dos días de fuerza de tren superior y dos de tren inferior. Cuando completes todas las series, sube 2,5 kg.',
+      eu: 'Goiko gorputzeko bi indar-egun eta beheko gorputzeko bi. Serie guztiak osatzean, igo 2,5 kg.',
+    },
+  },
+  {
+    id: 'upper-lower-hypertrophy',
+    goals: ['muscle'],
+    levels: ['intermediate'],
+    dayCounts: [4],
+    rotation: ['upper-hypertrophy', 'lower-hypertrophy'],
+    name: {
+      en: 'Upper / lower hypertrophy',
+      es: 'Hipertrofia torso / piernas',
+      eu: 'Goiko / beheko hipertrofia',
+    },
+    description: {
+      en: 'Two upper-body and two lower-body hypertrophy days. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de hipertrofia de tren superior y dos de tren inferior. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Goiko gorputzeko bi hipertrofia-egun eta beheko gorputzeko bi. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'push-pull-legs',
+    goals: ['muscle'],
+    levels: ['intermediate'],
+    dayCounts: [3, 6],
+    rotation: ['push-day', 'pull-day', 'leg-day'],
+    name: {
+      en: 'Push / pull / legs',
+      es: 'Empuje / tirón / piernas',
+      eu: 'Bultzada / tiraketa / hankak',
+    },
+    description: {
+      en: 'Push, pull and legs days, repeating through the week. When you complete every set, add a rep or a little weight next time.',
+      es: 'Días de empuje, tirón y piernas que se repiten durante la semana. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bultzada, tiraketa eta hanken egunak, astean zehar errepikatzen direnak. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'bodyweight-start',
+    goals: ['fitness'],
+    levels: ['beginner'],
+    dayCounts: [2, 3],
+    rotation: ['bodyweight-basics', 'bodyweight-hiit'],
+    name: {
+      en: 'Bodyweight start',
+      es: 'Empieza con tu peso',
+      eu: 'Hasi gorputz-pisuarekin',
+    },
+    description: {
+      en: 'Start with your own body: a first full-body session and a short HIIT day. When every set feels easy, pick a harder variation.',
+      es: 'Empieza con tu propio cuerpo: una primera sesión de cuerpo completo y un día corto de HIIT. Cuando todo te resulte fácil, elige una variante más difícil.',
+      eu: 'Hasi zeure gorputzarekin: gorputz osoko lehen saioa eta HIIT egun labur bat. Dena erraz gertatzean, aukeratu aldaera zailago bat.',
+    },
+  },
+]
+
+export function libraryPlanById(id: string): LibraryPlan | undefined {
+  return libraryPlans.find((plan) => plan.id === id)
+}
+
+/** The plan's rotation resolved to library routines, skipping unknown ids. */
+export function libraryPlanRoutines(plan: LibraryPlan): DefaultRoutine[] {
+  return plan.rotation.flatMap((id) => {
+    const routine = libraryRoutine(id)
+    return routine ? [routine] : []
+  })
+}
+
+/** Every piece of equipment the rotation needs. */
+export function libraryPlanEquipment(plan: LibraryPlan): EquipmentId[] {
+  return [...new Set(libraryPlanRoutines(plan).flatMap((routine) => routine.equipment))]
+}
+
+/** Sports the rotation clearly helps. */
+export function libraryPlanSports(plan: LibraryPlan): SportId[] {
+  return [...new Set(libraryPlanRoutines(plan).flatMap((routine) => routine.sports))]
+}
+
+/** Longest routine estimate in the rotation, in minutes; 0 without routines. */
+export function libraryPlanLongestMinutes(plan: LibraryPlan): number {
+  return libraryPlanRoutines(plan).reduce(
+    (longest, routine) => Math.max(longest, defaultRoutineEstimatedMinutes(routine)),
+    0,
+  )
+}

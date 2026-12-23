@@ -36,6 +36,7 @@ function routineWith(blocks: RoutineBlock[]): Routine {
     name: 'Test routine',
     description: '',
     blocks,
+    libraryId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }

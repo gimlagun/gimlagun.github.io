@@ -364,7 +364,16 @@
       "hypertrophy": "Hipertrofia",
       "conditioning": "Acondicionamiento",
       "functional": "Funcional"
-    }
+    },
+    "plansTitle": "Planes preparados",
+    "plansSubtitle": "Divisiones curadas a partir de rutinas de la biblioteca. Elige una, escoge tus días y guárdala.",
+    "planDays": "{{days}} días por semana",
+    "planRotation": "Rotación",
+    "planLongest": "Sesión más larga: unos {{minutes}} min.",
+    "planWeekdays": "Días de entrenamiento",
+    "planWeekdaysHint": "Elige los días que puedes entrenar. La rotación se repite entre ellos.",
+    "planDayFromLibrary": "Rutina de biblioteca:",
+    "planNotFound": "Plan no encontrado"
   },
   "history": {
     "title": "Historial de entrenamientos",
@@ -565,6 +574,26 @@
     "subtitle": "Un calendario semanal con tus rutinas. Sigue la semana, recupera los días perdidos y vigila tu constancia.",
     "import": "Crear con IA",
     "new": "Nuevo plan",
+    "newTitle": "Nuevo plan",
+    "newSubtitle": "Elige cómo quieres crearlo.",
+    "newOptions": {
+      "generate": {
+        "title": "Generar",
+        "body": "Responde unas preguntas y obtén un plan equilibrado para tu semana, días y material."
+      },
+      "readyMade": {
+        "title": "Preparados",
+        "body": "Empieza con una división curada a partir de rutinas de la biblioteca."
+      },
+      "import": {
+        "title": "Importar de la IA",
+        "body": "Deja que una IA que ya usas escriba el plan y pega su respuesta."
+      },
+      "manual": {
+        "title": "Crear a mano",
+        "body": "Elige una de tus rutinas para cada día de la semana."
+      }
+    },
     "emptyTitle": "Aún no hay planes",
     "emptyBody": "Crea un plan semanal a mano, o deja que una IA que ya uses escriba uno e importa su respuesta.",
     "activeHeading": "Activos",
@@ -600,6 +629,7 @@
     "notFound": "Plan no encontrado",
     "backToPlans": "Volver a los planes",
     "edit": "Editar plan",
+    "refreshExercises": "Refrescar ejercicios",
     "archive": "Archivar",
     "restore": "Restaurar",
     "delete": "Eliminar plan",
@@ -625,6 +655,9 @@
       "daysHint": "Deja un día vacío para descansar. Un plan necesita al menos un día de entrenamiento.",
       "noRoutines": "Aún no tienes rutinas.",
       "createRoutine": "Crea una",
+      "browseLibrary": "explora la biblioteca",
+      "myRoutines": "Mis rutinas",
+      "library": "Biblioteca",
       "save": "Guardar plan",
       "errorName": "Ponle un nombre al plan.",
       "errorStart": "Elige una fecha de inicio.",
@@ -669,6 +702,7 @@
       "duplicateWeekday": "El mismo día aparece dos veces.",
       "duplicateRoutineName": "Dos rutinas tienen el mismo nombre.",
       "missingRoutine": "Un día hace referencia a una rutina que no está definida.",
+      "unknownLibraryRoutine": "Esa rutina de biblioteca no existe.",
       "conflictingMetric": "Usa solo una de reps, segundos, metros o calorías.",
       "emptyPlan": "El plan no tiene días de entrenamiento."
     },
@@ -686,6 +720,9 @@
     },
     "exercisesTitle": "Ejercicios por resolver",
     "exercisesHint": "Elige un ejercicio del catálogo o conserva el nombre de la IA como texto libre.",
+    "swapHint": "Cambia cualquier ejercicio por una alternativa.",
+    "swapExercise": "Cambiar {{exercise}}",
+    "keepExercise": "Mantener este ejercicio",
     "ambiguousHint": "{{count}} coincidencias en el catálogo",
     "unknownHint": "No se encontró en el catálogo",
     "chooseExercise": "Ejercicio para {{exercise}}",
@@ -693,5 +730,113 @@
     "keepFreeText": "Mantener como texto libre",
     "save": "Guardar plan",
     "saveHint": "Resuelve todos los ejercicios primero."
+  },
+  "planGenerator": {
+    "goals": {
+      "strength": "Ganar fuerza",
+      "muscle": "Ganar músculo",
+      "fitness": "Forma general",
+      "conditioning": "Acondicionamiento",
+      "sport": "Apoyar un deporte"
+    },
+    "title": "Genera un plan",
+    "subtitle": "Responde unas preguntas y la app crea un plan semanal equilibrado, con calentamiento y progresión incluidos. Nada sale de tu dispositivo.",
+    "goal": "Objetivo",
+    "sport": "Deporte",
+    "sportPlaceholder": "Elige un deporte",
+    "experience": "Experiencia",
+    "trainingDays": "Días de entrenamiento",
+    "trainingDaysHint": "Elige los días que puedes entrenar. El resto de la semana es descanso.",
+    "sessionLength": "Duración de la sesión",
+    "minutes": "{{count}} min",
+    "equipment": "Material",
+    "editEquipment": "Editar material",
+    "equipmentPresets": {
+      "none": "Ninguno",
+      "home": "En casa",
+      "full-gym": "Gimnasio completo"
+    },
+    "easeOn": "Cuidar",
+    "easeOnHint": "Evita algunos ejercicios para las zonas elegidas. No es rehabilitación: si algo duele, consulta con un profesional.",
+    "easeOnAreas": {
+      "knees": "Rodillas",
+      "lower-back": "Zona lumbar",
+      "shoulders": "Hombros",
+      "wrists": "Muñecas"
+    },
+    "generate": "Generar plan",
+    "previewTitle": "Tu plan",
+    "previewSubtitle": "Revisa la semana, cambia lo que no encaje y guárdalo.",
+    "changeAnswers": "Cambiar respuestas",
+    "regenerateAll": "Regenerar semana",
+    "regenerateDay": "Regenerar este día",
+    "buildCustom": "Crear un plan personalizado",
+    "refreshing": "Actualizando {{plan}}: revisa la nueva variación y guárdala. El plan anterior se archiva.",
+    "libraryDay": "Abrir la rutina de biblioteca",
+    "volumeTitle": "Series semanales por músculo",
+    "planNames": {
+      "strength": "Plan de fuerza",
+      "muscle": "Plan de músculo",
+      "fitness": "Plan de cuerpo completo",
+      "conditioning": "Plan de acondicionamiento",
+      "sport": "Plan de fuerza para tu deporte"
+    },
+    "planDescription": "{{days}} días de entrenamiento por semana, repitiéndose cada semana hasta que lo archives.",
+    "routines": {
+      "full-body-a": "Cuerpo completo A",
+      "full-body-b": "Cuerpo completo B",
+      "full-body-c": "Cuerpo completo C",
+      "upper": "Torso",
+      "lower": "Tren inferior",
+      "push": "Empuje",
+      "pull": "Tirón",
+      "legs": "Piernas",
+      "mobility": "Movilidad",
+      "conditioning-circuit": "Circuito de fuerza",
+      "conditioning-intervals": "Intervalos",
+      "sport": "Fuerza para el deporte"
+    },
+    "routineDescriptions": {
+      "fullBody": "Una sesión equilibrada de cuerpo completo: calentamiento, un ejercicio principal por patrón y un bloque corto de core.",
+      "upper": "Día de tren superior: empuje y tirón en ambas direcciones, más un accesorio corto de brazos.",
+      "lower": "Día de tren inferior: sentadilla, bisagra y un bloque a una pierna, más core.",
+      "push": "Día de empuje: press horizontal y vertical con un accesorio de tríceps.",
+      "pull": "Día de tirón: tracción vertical y horizontal con un accesorio de bíceps.",
+      "legs": "Día de piernas: sentadilla, bisagra y zancada, más core.",
+      "mobility": "Un día de movilidad: movimientos suaves para caderas, columna y hombros.",
+      "conditioningCircuit": "Un circuito de fuerza que te mantiene en movimiento, terminado con un AMRAP si el tiempo lo permite.",
+      "conditioningIntervals": "Un día de intervalos: calentamiento y luego esfuerzos cortos e intensos con descanso.",
+      "sport": "Fuerza para tu deporte: un día de cuerpo completo con un accesorio específico."
+    },
+    "progression": {
+      "strength": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",
+      "muscle": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",
+      "fitness": "Añade una repetición por serie cada semana, hasta 15, y luego elige una variante más difícil.",
+      "conditioning": "Intenta superar las rondas de la semana pasada.",
+      "sport": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez."
+    },
+    "intervalName": "Intervalos",
+    "notes": {
+      "library-plan": "Basado en el plan preparado {{plan}}.",
+      "split-simplified": "Sesiones cortas: la división se simplificó a cuerpo completo.",
+      "slot-level": "Ningún ejercicio coincidía exactamente para {{pattern}}; se usó un nivel cercano.",
+      "slot-dropped": "Ningún ejercicio con este material para {{pattern}}; esa parte se omitió.",
+      "limitation": "Se evitaron algunos ejercicios por {{area}}.",
+      "over-budget": "La sesión puede durar algo más de lo previsto."
+    },
+    "patterns": {
+      "squat": "sentadilla",
+      "lunge": "zancada",
+      "hinge": "bisagra",
+      "h-push": "empuje horizontal",
+      "v-push": "empuje vertical",
+      "h-pull": "tirón horizontal",
+      "v-pull": "tirón vertical",
+      "core": "core",
+      "carry": "transporte",
+      "isolation": "aislamiento",
+      "cardio": "cardio",
+      "mobility": "movilidad"
+    }
   }
 }

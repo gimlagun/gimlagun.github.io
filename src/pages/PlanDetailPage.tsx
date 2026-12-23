@@ -82,6 +82,11 @@ export function PlanDetailPage() {
           <Link to={`/plans/${plan.id}/edit`} className={primaryButton}>
             {t('plans.edit')}
           </Link>
+          {plan.generator ? (
+            <Link to={`/plans/generate?refresh=${plan.id}`} className={secondaryButton}>
+              {t('plans.refreshExercises')}
+            </Link>
+          ) : null}
           {plan.status === 'active' ? (
             <button type="button" onClick={() => archivePlan(plan.id)} className={secondaryButton}>
               {t('plans.archive')}

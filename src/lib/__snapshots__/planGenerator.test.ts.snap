@@ -1,0 +1,770 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generatePlan properties > snapshots a representative conditioning plan 1`] = `
+{
+  "days": [
+    {
+      "routine": "Strength circuit",
+      "weekday": 1,
+    },
+    {
+      "routine": "Intervals",
+      "weekday": 3,
+    },
+    {
+      "routine": "Strength circuit",
+      "weekday": 5,
+    },
+  ],
+  "description": "3 training days a week, repeating every week until you archive it.",
+  "name": "Conditioning plan",
+  "planSourceVersion": 1,
+  "routines": [
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "ankle-rock",
+              "reps": 10,
+            },
+            {
+              "exercise": "deep-squat-hold",
+              "seconds": 30,
+            },
+            {
+              "exercise": "leg-swings",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercises": [
+            {
+              "exercise": "wall-ball",
+              "reps": 12,
+            },
+            {
+              "exercise": "decline-bench-press",
+              "reps": 12,
+            },
+            {
+              "exercise": "t-bar-row",
+              "reps": 12,
+            },
+            {
+              "exercise": "hollow-body-rock",
+              "reps": 12,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenExercisesSeconds": 0,
+          "restBetweenRoundsSeconds": 60,
+          "rounds": 4,
+        },
+        {
+          "durationSeconds": 120,
+          "exercises": [
+            {
+              "exercise": "burpee",
+              "reps": 5,
+            },
+            {
+              "exercise": "air-squat",
+              "reps": 10,
+            },
+          ],
+          "kind": "amrap",
+        },
+      ],
+      "description": "A strength circuit that keeps you moving, finished with an AMRAP when time allows. Try to beat last week's rounds.",
+      "name": "Strength circuit",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+            {
+              "exercise": "hip-90-90-switch",
+              "reps": 8,
+            },
+            {
+              "exercise": "shoulder-dislocate",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "kind": "interval",
+          "name": "Intervals",
+          "restSeconds": 30,
+          "rounds": 6,
+          "workSeconds": 30,
+        },
+      ],
+      "description": "An interval day: warm up, then repeat short hard efforts with rest. Try to beat last week's rounds.",
+      "name": "Intervals",
+    },
+  ],
+}
+`;
+
+exports[`generatePlan properties > snapshots a representative fitness plan 1`] = `
+{
+  "days": [
+    {
+      "routine": "Push",
+      "weekday": 1,
+    },
+    {
+      "routine": "Pull",
+      "weekday": 3,
+    },
+    {
+      "routine": "Legs",
+      "weekday": 5,
+    },
+  ],
+  "description": "3 training days a week, repeating every week until you archive it.",
+  "name": "Full-body plan",
+  "planSourceVersion": 1,
+  "routines": [
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "arm-circles",
+              "reps": 10,
+            },
+            {
+              "exercise": "wall-slide",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "floor-press",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "pike-push-up",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "dumbbell-pullover",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 45,
+          "sets": 2,
+        },
+      ],
+      "description": "Push day: horizontal and vertical presses with a triceps accessory. Add a rep per set each week, up to 15, then pick a harder variation.",
+      "name": "Push",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "shoulder-dislocate",
+              "reps": 10,
+            },
+            {
+              "exercise": "wall-slide",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "chin-up",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "barbell-row",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "upright-row",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 45,
+          "sets": 2,
+        },
+      ],
+      "description": "Pull day: vertical and horizontal pulls with a biceps accessory. Add a rep per set each week, up to 15, then pick a harder variation.",
+      "name": "Pull",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "ankle-rock",
+              "reps": 10,
+            },
+            {
+              "exercise": "deep-squat-hold",
+              "seconds": 30,
+            },
+            {
+              "exercise": "leg-swings",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "front-squat",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "rack-pull",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "jump-lunge",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "l-sit",
+          "kind": "sets",
+          "restSeconds": 45,
+          "seconds": 20,
+          "sets": 2,
+        },
+      ],
+      "description": "Leg day: squat, hinge and lunge, plus core. Add a rep per set each week, up to 15, then pick a harder variation.",
+      "name": "Legs",
+    },
+  ],
+}
+`;
+
+exports[`generatePlan properties > snapshots a representative muscle plan 1`] = `
+{
+  "days": [
+    {
+      "routine": "Push",
+      "weekday": 1,
+    },
+    {
+      "routine": "Pull",
+      "weekday": 3,
+    },
+    {
+      "routine": "Legs",
+      "weekday": 5,
+    },
+  ],
+  "description": "3 training days a week, repeating every week until you archive it.",
+  "name": "Muscle plan",
+  "planSourceVersion": 1,
+  "routines": [
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "arm-circles",
+              "reps": 10,
+            },
+            {
+              "exercise": "wall-slide",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "floor-press",
+          "kind": "sets",
+          "reps": 8,
+          "restSeconds": 90,
+          "sets": 4,
+        },
+        {
+          "exercise": "pike-push-up",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "dumbbell-pullover",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+      ],
+      "description": "Push day: horizontal and vertical presses with a triceps accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Push",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "shoulder-dislocate",
+              "reps": 10,
+            },
+            {
+              "exercise": "wall-slide",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "chin-up",
+          "kind": "sets",
+          "reps": 8,
+          "restSeconds": 90,
+          "sets": 4,
+        },
+        {
+          "exercise": "barbell-row",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "upright-row",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+      ],
+      "description": "Pull day: vertical and horizontal pulls with a biceps accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Pull",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "ankle-rock",
+              "reps": 10,
+            },
+            {
+              "exercise": "deep-squat-hold",
+              "seconds": 30,
+            },
+            {
+              "exercise": "leg-swings",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "front-squat",
+          "kind": "sets",
+          "reps": 8,
+          "restSeconds": 90,
+          "sets": 4,
+        },
+        {
+          "exercise": "rack-pull",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "jump-lunge",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 75,
+          "sets": 3,
+        },
+        {
+          "exercise": "l-sit",
+          "kind": "sets",
+          "restSeconds": 60,
+          "seconds": 20,
+          "sets": 3,
+        },
+      ],
+      "description": "Leg day: squat, hinge and lunge, plus core. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Legs",
+    },
+  ],
+}
+`;
+
+exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
+{
+  "days": [
+    {
+      "routine": "Sport strength",
+      "weekday": 1,
+    },
+    {
+      "routine": "Sport strength",
+      "weekday": 3,
+    },
+    {
+      "routine": "Mobility",
+      "weekday": 5,
+    },
+  ],
+  "description": "3 training days a week, repeating every week until you archive it.",
+  "name": "Sport strength plan",
+  "planSourceVersion": 1,
+  "routines": [
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "ankle-rock",
+              "reps": 10,
+            },
+            {
+              "exercise": "deep-squat-hold",
+              "seconds": 30,
+            },
+            {
+              "exercise": "leg-swings",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "wall-ball",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "decline-bench-press",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "t-bar-row",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "hip-thrust",
+          "kind": "sets",
+          "reps": 8,
+          "restSeconds": 90,
+          "sets": 3,
+        },
+        {
+          "exercise": "hollow-hold",
+          "kind": "sets",
+          "restSeconds": 45,
+          "seconds": 45,
+          "sets": 2,
+        },
+      ],
+      "description": "Strength for your sport: a full-body day with one sport-specific accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Sport strength",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+            {
+              "exercise": "hip-90-90-switch",
+              "reps": 8,
+            },
+            {
+              "exercise": "shoulder-dislocate",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "downward-dog",
+          "kind": "sets",
+          "restSeconds": 45,
+          "seconds": 45,
+          "sets": 2,
+        },
+        {
+          "exercise": "cobra-press-up",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 45,
+          "sets": 2,
+        },
+        {
+          "exercise": "cross-body-shoulder-stretch",
+          "kind": "sets",
+          "restSeconds": 45,
+          "seconds": 30,
+          "sets": 2,
+        },
+      ],
+      "description": "A mobility day: easy movements for the hips, spine and shoulders. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Mobility",
+    },
+  ],
+}
+`;
+
+exports[`generatePlan properties > snapshots a representative strength plan 1`] = `
+{
+  "days": [
+    {
+      "routine": "Push",
+      "weekday": 1,
+    },
+    {
+      "routine": "Pull",
+      "weekday": 3,
+    },
+    {
+      "routine": "Legs",
+      "weekday": 5,
+    },
+  ],
+  "description": "3 training days a week, repeating every week until you archive it.",
+  "name": "Strength plan",
+  "planSourceVersion": 1,
+  "routines": [
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "arm-circles",
+              "reps": 10,
+            },
+            {
+              "exercise": "wall-slide",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "floor-press",
+          "kind": "sets",
+          "reps": 5,
+          "restSeconds": 150,
+          "sets": 4,
+        },
+        {
+          "exercise": "pike-push-up",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "dumbbell-pullover",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+      ],
+      "description": "Push day: horizontal and vertical presses with a triceps accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Push",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "shoulder-dislocate",
+              "reps": 10,
+            },
+            {
+              "exercise": "wall-slide",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "chin-up",
+          "kind": "sets",
+          "reps": 5,
+          "restSeconds": 150,
+          "sets": 4,
+        },
+        {
+          "exercise": "barbell-row",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "upright-row",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+      ],
+      "description": "Pull day: vertical and horizontal pulls with a biceps accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Pull",
+    },
+    {
+      "blocks": [
+        {
+          "exercises": [
+            {
+              "exercise": "ankle-rock",
+              "reps": 10,
+            },
+            {
+              "exercise": "deep-squat-hold",
+              "seconds": 30,
+            },
+            {
+              "exercise": "leg-swings",
+              "reps": 10,
+            },
+          ],
+          "kind": "circuit",
+          "restBetweenRoundsSeconds": 0,
+          "roundDurationSeconds": 150,
+          "rounds": 2,
+        },
+        {
+          "exercise": "front-squat",
+          "kind": "sets",
+          "reps": 5,
+          "restSeconds": 150,
+          "sets": 4,
+        },
+        {
+          "exercise": "rack-pull",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "jump-lunge",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "l-sit",
+          "kind": "sets",
+          "restSeconds": 60,
+          "seconds": 20,
+          "sets": 3,
+        },
+      ],
+      "description": "Leg day: squat, hinge and lunge, plus core. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "name": "Legs",
+    },
+  ],
+}
+`;

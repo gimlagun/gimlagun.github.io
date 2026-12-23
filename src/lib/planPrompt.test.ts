@@ -1,9 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { equipmentIds, exerciseCatalog } from '@/data/exercises'
+import { defaultRoutines } from '@/data/defaultRoutines'
 import {
   PLAN_SOURCE_SCHEMA_EXAMPLE,
   buildCatalogIndex,
+  buildLibraryIndex,
   buildPlanBrief,
   buildRepairPrompt,
 } from './planPrompt'
@@ -38,6 +40,29 @@ describe('buildCatalogIndex', () => {
     const index = buildCatalogIndex({ equipment: ['barbell', 'bench'], language: 'es' })
 
     expect(index).toContain('Press de banca')
+  })
+})
+
+describe('buildLibraryIndex', () => {
+  it('lists every routine when the user has every piece of equipment', () => {
+    const index = buildLibraryIndex({ equipment: [...equipmentIds] })
+    const rows = index.split('\n').filter((line) => line.trim() !== '')
+
+    expect(rows).toHaveLength(defaultRoutines.length)
+    expect(index).toContain('full-body-a')
+  })
+
+  it('filters by the equipment the user has', () => {
+    const index = buildLibraryIndex({ equipment: ['barbell', 'bench'] })
+
+    expect(index).toContain('strength-5x5-a')
+    expect(index).not.toContain('full-body-a')
+  })
+
+  it('localizes names', () => {
+    expect(buildLibraryIndex({ equipment: [...equipmentIds], language: 'es' })).toContain(
+      'Cuerpo completo A',
+    )
   })
 })
 

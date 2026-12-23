@@ -115,11 +115,19 @@ export type Routine = {
   name: string
   description: string
   blocks: RoutineBlock[]
+  /**
+   * Library routine this copy came from, or null. It survives edits and
+   * renames, so the app can reuse the user's copy instead of matching names.
+   */
+  libraryId: string | null
   createdAt: string
   updatedAt: string
 }
 
-export type RoutineInput = Pick<Routine, 'name' | 'description' | 'blocks'>
+/** A routine's editable content. Library routines are created with their id. */
+export type RoutineInput = Pick<Routine, 'name' | 'description' | 'blocks'> & {
+  libraryId?: string | null
+}
 
 /** Live, editable state for one set while a workout is in progress. */
 export type SetEntry = {

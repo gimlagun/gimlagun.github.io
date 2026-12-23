@@ -186,6 +186,79 @@ describe('resolveCatalogExercise', () => {
   })
 })
 
+describe('library days', () => {
+  const librarySource = {
+    planSourceVersion: 1,
+    name: 'Library plan',
+    days: [
+      { weekday: 1, library: 'full-body-a' },
+      { weekday: 4, library: 'full-body-a' },
+      { weekday: 6, library: 'bodyweight-basics' },
+    ],
+    routines: [],
+  }
+
+  it('accepts a plan made only of library days', () => {
+    const result = parsePlanSource(JSON.stringify(librarySource))
+
+    expect(result.ok).toBe(true)
+  })
+
+  it('rejects an unknown library id with suggestions', () => {
+    const result = parsePlanSource(
+      JSON.stringify({
+        ...librarySource,
+        days: [{ weekday: 1, library: 'full-body' }],
+      }),
+    )
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      const error = result.errors.find((entry) => entry.code === 'unknownLibraryRoutine')
+      expect(error?.path).toBe('days[0].library')
+      expect(error?.detail).toContain('full-body-a')
+    }
+  })
+
+  it('rejects a day with both a routine and a library id', () => {
+    expect(
+      errorCodes({
+        ...librarySource,
+        days: [{ weekday: 1, routine: 'Upper A', library: 'full-body-a' }],
+      }),
+    ).toContain('invalidField')
+  })
+
+  it('creates one routine per library id, even on several days', () => {
+    const compiled = compile(librarySource, { language: 'en' })
+
+    expect(compiled.routines.map((routine) => routine.name)).toEqual([
+      'Full body A',
+      'Bodyweight basics',
+    ])
+    expect(compiled.routines.map((routine) => routine.libraryId)).toEqual([
+      'full-body-a',
+      'bodyweight-basics',
+    ])
+    expect(compiled.days).toEqual([
+      { weekday: 1, routineName: 'Full body A' },
+      { weekday: 4, routineName: 'Full body A' },
+      { weekday: 6, routineName: 'Bodyweight basics' },
+    ])
+  })
+
+  it('reuses the user copy with the same library id, even when renamed', () => {
+    const compiled = compile(librarySource, {
+      language: 'en',
+      existingRoutines: [{ id: 'mine', name: 'Mi cuerpo completo', libraryId: 'full-body-a' }],
+    })
+
+    expect(compiled.routines.map((routine) => routine.name)).toEqual(['Bodyweight basics'])
+    expect(compiled.days[0]?.routineName).toBe('Mi cuerpo completo')
+    expect(compiled.days[1]?.routineName).toBe('Mi cuerpo completo')
+  })
+})
+
 describe('compilePlanSource', () => {
   it('compiles sets, circuit and interval blocks into routines', () => {
     const compiled = compile(validSource)

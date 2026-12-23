@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  defaultRoutines,
+  materializeLibraryRoutine,
+  type LibraryRoutineRef,
+} from '@/data/defaultRoutines'
+import { localizedText } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { localDateKey } from '@/lib/planProgress'
@@ -10,11 +16,15 @@ import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
 export function PlanEditorPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { planId } = useParams()
   const navigate = useNavigate()
   const { getPlan, createPlan, updatePlan } = usePlans()
-  const { routines } = useRoutines()
+  const { routines, createRoutine } = useRoutines()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const availableLibrary = defaultRoutines.filter(
+    (routine) => !routines.some((userRoutine) => userRoutine.libraryId === routine.id),
+  )
 
   const existing = planId ? getPlan(planId) : undefined
   const editing = planId !== undefined
@@ -55,9 +65,33 @@ export function PlanEditorPage() {
       return
     }
 
+    // Library picks become real routines only when the plan is saved.
+    const created: LibraryRoutineRef[] = []
     const days = WEEKDAYS.flatMap((weekday) => {
-      const routineId = dayRoutines[weekday]
-      return routineId ? [{ weekday, routineId }] : []
+      const choice = dayRoutines[weekday] ?? ''
+      if (!choice) {
+        return []
+      }
+
+      if (!choice.startsWith('library:')) {
+        return [{ weekday, routineId: choice }]
+      }
+
+      const libraryId = choice.slice('library:'.length)
+      const materialized = materializeLibraryRoutine(libraryId, [...routines, ...created], language)
+      if (!materialized) {
+        return []
+      }
+
+      const routine: LibraryRoutineRef =
+        materialized.kind === 'existing'
+          ? materialized.routine
+          : createRoutine(materialized.routine)
+      if (materialized.kind === 'new') {
+        created.push(routine)
+      }
+
+      return [{ weekday, routineId: routine.id }]
     })
 
     if (days.length === 0) {
@@ -142,6 +176,13 @@ export function PlanEditorPage() {
               className="font-medium text-accent underline-offset-4 hover:underline"
             >
               {t('plans.editor.createRoutine')}
+            </Link>{' '}
+            ·{' '}
+            <Link
+              to="/library"
+              className="font-medium text-accent underline-offset-4 hover:underline"
+            >
+              {t('plans.editor.browseLibrary')}
             </Link>
           </p>
         ) : null}
@@ -164,11 +205,24 @@ export function PlanEditorPage() {
                 className={`${inputField} w-full sm:w-64`}
               >
                 <option value="">{t('planWeek.rest')}</option>
-                {routines.map((routine) => (
-                  <option key={routine.id} value={routine.id}>
-                    {routine.name}
-                  </option>
-                ))}
+                {routines.length > 0 ? (
+                  <optgroup label={t('plans.editor.myRoutines')}>
+                    {routines.map((routine) => (
+                      <option key={routine.id} value={routine.id}>
+                        {routine.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
+                {availableLibrary.length > 0 ? (
+                  <optgroup label={t('plans.editor.library')}>
+                    {availableLibrary.map((routine) => (
+                      <option key={routine.id} value={`library:${routine.id}`}>
+                        {localizedText(routine.name, language)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : null}
               </select>
             </li>
           ))}

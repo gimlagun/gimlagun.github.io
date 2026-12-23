@@ -28,6 +28,7 @@ function plan(overrides: Partial<TrainingPlan> = {}): TrainingPlan {
       { weekday: 5, routineId: 'upper' },
     ],
     status: 'active',
+    generator: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,

@@ -1,3 +1,5 @@
+import { equipmentIds, sportIds } from '@/data/exercises'
+import { easeOnAreaIds, experienceLevelIds, generatorGoalIds } from '@/data/planTemplates'
 import { isBlockKind, type BlockKind } from './blocks'
 import { isMetric } from './metrics'
 import type { LoggedResult } from './loggedResults'
@@ -145,6 +147,10 @@ export function isRoutine(value: unknown): value is Routine {
     typeof value.description === 'string' &&
     Array.isArray(value.blocks) &&
     value.blocks.every(isRoutineBlock) &&
+    // Tolerated when missing: data stored before library routines existed.
+    (value.libraryId === undefined ||
+      value.libraryId === null ||
+      typeof value.libraryId === 'string') &&
     typeof value.createdAt === 'string' &&
     typeof value.updatedAt === 'string'
   )
@@ -184,6 +190,34 @@ export function isSessionPlanContext(value: unknown): value is SessionPlanContex
   )
 }
 
+function isStringArrayOf(value: unknown, allowed: readonly string[]): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === 'string' && allowed.includes(item))
+  )
+}
+
+function isPlanGeneratorConfig(value: unknown): boolean {
+  if (!isRecord(value) || !isRecord(value.options) || typeof value.seed !== 'number') {
+    return false
+  }
+
+  const options = value.options
+  return (
+    generatorGoalIds.some((id) => id === options.goal) &&
+    (options.sport === null || sportIds.some((id) => id === options.sport)) &&
+    experienceLevelIds.some((id) => id === options.experience) &&
+    Array.isArray(options.weekdays) &&
+    options.weekdays.length > 0 &&
+    options.weekdays.every(
+      (day) => typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= 7,
+    ) &&
+    typeof options.sessionMinutes === 'number' &&
+    isStringArrayOf(options.equipment, equipmentIds) &&
+    isStringArrayOf(options.easeOn, easeOnAreaIds)
+  )
+}
+
 export function isTrainingPlan(value: unknown): value is TrainingPlan {
   if (!isRecord(value)) {
     return false
@@ -202,6 +236,10 @@ export function isTrainingPlan(value: unknown): value is TrainingPlan {
         (day.routineId === null || typeof day.routineId === 'string'),
     ) &&
     (value.status === 'active' || value.status === 'archived') &&
+    // Tolerated when missing: plans stored before the generator existed.
+    (value.generator === undefined ||
+      value.generator === null ||
+      isPlanGeneratorConfig(value.generator)) &&
     typeof value.createdAt === 'string' &&
     typeof value.updatedAt === 'string'
   )

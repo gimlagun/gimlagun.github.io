@@ -5,6 +5,7 @@ import {
   defaultRoutineCategoryIds,
   defaultRoutineEstimatedMinutes,
   defaultRoutines,
+  materializeLibraryRoutine,
   routineDurationId,
   routineDurationIds,
   routineLevelIds,
@@ -188,6 +189,45 @@ describe('default routines library', () => {
     expect(firstBlock.kind === 'sets' ? exerciseName(firstBlock.exercise.ref, 'es') : null).toBe(
       'Press de banca',
     )
+  })
+})
+
+describe('materializeLibraryRoutine', () => {
+  const copy = { id: 'mine', name: 'Mi cuerpo completo', libraryId: 'full-body-a' }
+
+  it('builds a new routine with its library id when the user has no copy', () => {
+    const result = materializeLibraryRoutine('full-body-a', [], 'es')
+
+    expect(result?.kind).toBe('new')
+    if (result?.kind === 'new') {
+      expect(result.routine.libraryId).toBe('full-body-a')
+      expect(result.routine.name).toBe('Cuerpo completo A')
+    }
+  })
+
+  it('reuses the copy with the same library id, also after a rename', () => {
+    expect(materializeLibraryRoutine('full-body-a', [copy], 'es')).toEqual({
+      kind: 'existing',
+      routine: copy,
+    })
+    expect(
+      materializeLibraryRoutine('full-body-a', [{ ...copy, name: 'Renamed' }], 'eu'),
+    ).toMatchObject({ kind: 'existing', routine: { id: 'mine', name: 'Renamed' } })
+  })
+
+  it('ignores copies of other library routines and unknown ids', () => {
+    expect(
+      materializeLibraryRoutine('full-body-b', [{ ...copy, libraryId: 'full-body-a' }], 'en'),
+    ).toMatchObject({ kind: 'new' })
+    expect(materializeLibraryRoutine('nope', [copy], 'en')).toBeNull()
+  })
+
+  it('sets the library id when creating a routine from the library', () => {
+    const routine = defaultRoutines[0]
+    expect(routine).toBeDefined()
+    if (routine) {
+      expect(createRoutineFromDefault(routine, 'en').libraryId).toBe(routine.id)
+    }
   })
 })
 

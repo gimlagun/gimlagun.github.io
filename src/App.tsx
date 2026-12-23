@@ -25,11 +25,17 @@ const HistoryPage = lazy(() =>
 const LibraryPage = lazy(() =>
   import('@/pages/LibraryPage').then((module) => ({ default: module.LibraryPage })),
 )
+const LibraryPlanPage = lazy(() =>
+  import('@/pages/LibraryPlanPage').then((module) => ({ default: module.LibraryPlanPage })),
+)
 const LibraryRoutinePage = lazy(() =>
   import('@/pages/LibraryRoutinePage').then((module) => ({ default: module.LibraryRoutinePage })),
 )
 const LogPage = lazy(() =>
   import('@/pages/LogPage').then((module) => ({ default: module.LogPage })),
+)
+const NewPlanPage = lazy(() =>
+  import('@/pages/NewPlanPage').then((module) => ({ default: module.NewPlanPage })),
 )
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
@@ -39,6 +45,9 @@ const PlanDetailPage = lazy(() =>
 )
 const PlanEditorPage = lazy(() =>
   import('@/pages/PlanEditorPage').then((module) => ({ default: module.PlanEditorPage })),
+)
+const PlanGeneratorPage = lazy(() =>
+  import('@/pages/PlanGeneratorPage').then((module) => ({ default: module.PlanGeneratorPage })),
 )
 const PlanImportPage = lazy(() =>
   import('@/pages/PlanImportPage').then((module) => ({ default: module.PlanImportPage })),
@@ -86,11 +95,14 @@ function AppRoutes() {
         <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
         <Route path="/workout/:routineId" element={<WorkoutPage />} />
         <Route path="/plans" element={<PlansPage />} />
-        <Route path="/plans/new" element={<PlanEditorPage />} />
+        <Route path="/plans/new" element={<NewPlanPage />} />
+        <Route path="/plans/new/manual" element={<PlanEditorPage />} />
+        <Route path="/plans/generate" element={<PlanGeneratorPage />} />
         <Route path="/plans/import" element={<PlanImportPage />} />
         <Route path="/plans/:planId" element={<PlanDetailPage />} />
         <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
         <Route path="/library" element={<LibraryPage />} />
+        <Route path="/library/plans/:libraryPlanId" element={<LibraryPlanPage />} />
         <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/progress" element={<ProgressPage />} />
