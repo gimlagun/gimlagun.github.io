@@ -427,7 +427,8 @@
     "languageBody": "The interface is available in English, Spanish and Basque.",
     "dataTitle": "Data & backup",
     "dataBody": "Everything is stored in this browser. Export a backup or clear your data.",
-    "dataAction": "Manage data"
+    "dataAction": "Manage data",
+    "buildTime": "Built {{date}}"
   },
   "about": {
     "title": "About Gimlagun",

@@ -427,7 +427,8 @@
     "languageBody": "La interfaz está disponible en inglés, español y euskera.",
     "dataTitle": "Datos y copia de seguridad",
     "dataBody": "Todo se guarda en este navegador. Exporta una copia o borra tus datos.",
-    "dataAction": "Gestionar datos"
+    "dataAction": "Gestionar datos",
+    "buildTime": "Compilado el {{date}}"
   },
   "about": {
     "title": "Sobre Gimlagun",

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { buildTime } from '@/lib/buildInfo'
+import { formatDate } from '@/lib/locale'
 import { inputField, secondaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
 import { readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
@@ -107,6 +109,14 @@ export function SettingsPage() {
           {t('settings.dataAction')}
         </Link>
       </section>
+
+      {buildTime ? (
+        <footer className="text-xs text-ink-muted">
+          {t('settings.buildTime', {
+            date: formatDate(buildTime, { dateStyle: 'medium', timeStyle: 'short' }),
+          })}
+        </footer>
+      ) : null}
     </div>
   )
 }

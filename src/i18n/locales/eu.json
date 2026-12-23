@@ -427,7 +427,8 @@
     "languageBody": "Interfazea ingelesez, gaztelaniaz eta euskaraz dago erabilgarri.",
     "dataTitle": "Datuak eta segurtasun-kopia",
     "dataBody": "Dena nabigatzaile honetan gordetzen da. Esportatu kopia bat edo ezabatu zure datuak.",
-    "dataAction": "Kudeatu datuak"
+    "dataAction": "Kudeatu datuak",
+    "buildTime": "{{date}} eraikia"
   },
   "about": {
     "title": "Gimlagun-i buruz",
