@@ -5,6 +5,7 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatTimeSpan } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockExercises } from '@/lib/blocks'
+import { exerciseCatalogId, exerciseDescription, exerciseName } from '@/lib/exerciseRef'
 import type { Exercise, RoutineBlock } from '@/lib/routines'
 import { formatWeight } from '@/lib/units'
 import { Chevron } from './Chevron'
@@ -60,12 +61,16 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
 
 /** One exercise line; expands into the full catalog details when available. */
 function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const catalog = exercise.catalogId ? exerciseCatalogById.get(exercise.catalogId) : undefined
-  const hasDetails = Boolean(catalog || exercise.description)
+  const catalogId = exerciseCatalogId(exercise.ref)
+  const catalog = catalogId ? exerciseCatalogById.get(catalogId) : undefined
+  const name = exerciseName(exercise.ref, language)
+  const description = exerciseDescription(exercise.ref, language)
+  const hasDetails = Boolean(catalog || description)
 
   const target = (
     <span className="text-xs text-ink-muted">
@@ -80,7 +85,7 @@ function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
   if (!hasDetails) {
     return (
       <li className="flex items-center justify-between gap-3">
-        <span className="font-medium">{exercise.name}</span>
+        <span className="font-medium">{name}</span>
         {target}
       </li>
     )
@@ -95,7 +100,7 @@ function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
         aria-controls={panelId}
         className="flex w-full items-center justify-between gap-3 text-left"
       >
-        <span className="font-medium">{exercise.name}</span>
+        <span className="font-medium">{name}</span>
         <span className="flex items-center gap-2">
           {target}
           <Chevron open={open} />
@@ -106,7 +111,7 @@ function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
           {catalog ? (
             <ExerciseDetails exercise={catalog} />
           ) : (
-            <p className="text-sm text-ink-muted">{exercise.description}</p>
+            <p className="text-sm text-ink-muted">{description}</p>
           )}
         </div>
       ) : null}

@@ -8,7 +8,15 @@ import {
   createLadderBlock,
   createSetsBlock,
 } from './blocks'
-import { createExercise, type Routine, type RoutineBlock, type SetEntry } from './routines'
+import {
+  catalogExerciseRef,
+  createExercise,
+  customExerciseRef,
+  type Routine,
+  type RoutineBlock,
+  type SetEntry,
+} from './routines'
+import { exerciseName } from './exerciseRef'
 import { buildSession, buildSteps, countDoneSets, initialEntries, stepCue } from './workout'
 
 const t = (key: string) => key
@@ -113,11 +121,11 @@ describe('buildSteps', () => {
       sets: 2,
       restSeconds: 45,
       exercise: createExercise({
-        name: 'Plank',
+        ref: customExerciseRef('Plank'),
         target: { metric: 'time', value: 30, weightKg: null },
       }),
     })
-    const steps = buildSteps(routineWith([block]), t)
+    const steps = buildSteps(routineWith([block]), t, 'en')
 
     expect(steps).toHaveLength(2)
     expect(steps[0]).toMatchObject({
@@ -133,9 +141,9 @@ describe('buildSteps', () => {
     const block = createSetsBlock({
       sets: 2,
       restSeconds: 45,
-      exercise: createExercise({ name: 'Side plank', perSide: true }),
+      exercise: createExercise({ ref: customExerciseRef('Side plank'), perSide: true }),
     })
-    const steps = buildSteps(routineWith([block]), t)
+    const steps = buildSteps(routineWith([block]), t, 'en')
 
     expect(steps.map((step) => step.index)).toEqual([0, 1, 2, 3])
     expect(steps.map((step) => step.side)).toEqual(['left', 'right', 'left', 'right'])
@@ -145,28 +153,31 @@ describe('buildSteps', () => {
   })
 
   it('rests between exercises and between rounds in a circuit', () => {
-    const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
+    const exercises = [
+      createExercise({ ref: customExerciseRef('A') }),
+      createExercise({ ref: customExerciseRef('B') }),
+    ]
     const block = createCircuitBlock({
       exercises,
       rounds: 2,
       restBetweenExercisesSeconds: 10,
       restBetweenRoundsSeconds: 30,
     })
-    const steps = buildSteps(routineWith([block]), t)
+    const steps = buildSteps(routineWith([block]), t, 'en')
 
     expect(steps.map((step) => step.restAfterSeconds)).toEqual([10, 30, 10, 30])
   })
 
   it('removes rest when a circuit has a round duration', () => {
     const block = createCircuitBlock({ roundDurationSeconds: 180 })
-    const steps = buildSteps(routineWith([block]), t)
+    const steps = buildSteps(routineWith([block]), t, 'en')
 
     expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
   })
 
   it('removes rest when a set has a duration', () => {
     const block = createSetsBlock({ setDurationSeconds: 30, restSeconds: 60 })
-    const steps = buildSteps(routineWith([block]), t)
+    const steps = buildSteps(routineWith([block]), t, 'en')
 
     expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
   })
@@ -174,7 +185,7 @@ describe('buildSteps', () => {
   it('marks EMOM rounds as auto-completed and skips AMRAP', () => {
     const emom = createEmomBlock({ rounds: 3 })
     const amrap = createAmrapBlock()
-    const steps = buildSteps(routineWith([emom, amrap]), t)
+    const steps = buildSteps(routineWith([emom, amrap]), t, 'en')
 
     expect(steps).toHaveLength(3)
     expect(steps.every((step) => step.autoComplete)).toBe(true)
@@ -201,7 +212,7 @@ describe('buildSession', () => {
   it('keeps only completed sets and derives the duration', () => {
     const block = createSetsBlock({
       sets: 2,
-      exercise: createExercise({ catalogId: 'bench-press' }),
+      exercise: createExercise({ ref: catalogExerciseRef('bench-press') }),
     })
     const entries = {
       [block.exercise.id]: [
@@ -214,6 +225,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -222,7 +234,7 @@ describe('buildSession', () => {
     expect(session.items).toHaveLength(1)
     expect(session.items[0]).toMatchObject({
       blockId: block.id,
-      exerciseName: block.exercise.name,
+      exerciseName: exerciseName(block.exercise.ref, 'en'),
       catalogId: 'bench-press',
       roundIndex: 0,
       setIndex: 0,
@@ -234,7 +246,7 @@ describe('buildSession', () => {
   it('logs each side as its own item', () => {
     const block = createSetsBlock({
       sets: 2,
-      exercise: createExercise({ name: 'Split squat', perSide: true }),
+      exercise: createExercise({ ref: customExerciseRef('Split squat'), perSide: true }),
     })
     const entries = {
       [block.exercise.id]: [
@@ -249,6 +261,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -266,6 +279,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -280,7 +294,10 @@ describe('buildSession', () => {
   })
 
   it('logs one item per exercise for each completed EMOM round', () => {
-    const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
+    const exercises = [
+      createExercise({ ref: customExerciseRef('A') }),
+      createExercise({ ref: customExerciseRef('B') }),
+    ]
     const block = createEmomBlock({ exercises, rounds: 2 })
     const entries = { [block.id]: [entry({ done: true }), entry()] }
     const session = buildSession({
@@ -288,6 +305,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -296,7 +314,10 @@ describe('buildSession', () => {
   })
 
   it('logs one item per exercise and side for each completed EMOM round', () => {
-    const exercises = [createExercise({ name: 'A', perSide: true }), createExercise({ name: 'B' })]
+    const exercises = [
+      createExercise({ ref: customExerciseRef('A'), perSide: true }),
+      createExercise({ ref: customExerciseRef('B') }),
+    ]
     const block = createEmomBlock({ exercises, rounds: 2 })
     const entries = { [block.id]: [entry({ done: true }), entry()] }
     const session = buildSession({
@@ -304,6 +325,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -325,6 +347,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -348,6 +371,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 
@@ -358,7 +382,10 @@ describe('buildSession', () => {
   })
 
   it('logs AMRAP rounds for every exercise in the block', () => {
-    const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
+    const exercises = [
+      createExercise({ ref: customExerciseRef('A') }),
+      createExercise({ ref: customExerciseRef('B') }),
+    ]
     const block = createAmrapBlock({ exercises })
     const entries = { [block.id]: [entry({ done: true }), entry({ done: true })] }
     const session = buildSession({
@@ -366,6 +393,7 @@ describe('buildSession', () => {
       entries,
       startedAt,
       plan: null,
+      language: 'en',
       finishedAt,
     })
 

@@ -28,11 +28,14 @@ export type Target = {
   weightKg: number | null
 }
 
+/** Link to the catalog definition, or free text. */
+export type ExerciseRef =
+  | { source: 'catalog'; catalogId: string; name: string | null } // name = user rename
+  | { source: 'custom'; name: string; description: string }
+
 export type Exercise = {
   id: string
-  name: string
-  description: string
-  catalogId: string | null // link to src/data/exercises.ts
+  ref: ExerciseRef
   target: Target
   perSide: boolean // target applies to each side; one entry is logged per side
 }
@@ -46,6 +49,19 @@ export type Routine = {
   updatedAt: string
 }
 ```
+
+## Definition, prescription, record
+
+Three layers, each owning one thing:
+
+- **Definition** - `CatalogExercise` in `src/data/exercises.ts` owns names, descriptions,
+  instructions, muscles and equipment, localized. Nothing copies that prose into a routine.
+- **Prescription** - `Exercise` (`src/lib/routines.ts`) is what a block asks for: a `ref`, a
+  `target` and `perSide`. `src/lib/exerciseRef.ts` resolves a ref to a display name or
+  description (`exerciseName`, `exerciseDescription`, `exerciseCatalogId`); the catalog id is the
+  only bridge to the definition, and a catalog-backed exercise may carry a user rename.
+- **Record** - `SetEntry` (live) and `PerformedItem` (frozen history). A performed item snapshots
+  the name, catalog id and target, so history never depends on the catalog or the routine.
 
 ## Blocks
 
@@ -96,6 +112,7 @@ stored.
 ## Code map
 
 - `src/lib/routines.ts` - types, id/exercise factories and storage for routines and sessions.
+- `src/lib/exerciseRef.ts` - resolving an `ExerciseRef` to a catalog id, name or description.
 - `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,
   total entries). This is the registry every consumer goes through.
 - `src/lib/activeWorkout.ts` - persisting and resuming the in-progress workout.

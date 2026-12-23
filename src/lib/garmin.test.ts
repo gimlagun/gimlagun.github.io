@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createCircuitBlock, createIntervalBlock, createSetsBlock } from '@/lib/blocks'
 import { fitCrc16, fitTimestamp } from '@/lib/fit'
 import { encodeGarminWorkout, garminWorkoutFilename, garminWorkoutSteps } from '@/lib/garmin'
-import { createExercise, type Routine } from '@/lib/routines'
+import { createExercise, customExerciseRef, type Routine } from '@/lib/routines'
 
 function routineWith(blocks: Routine['blocks']): Routine {
   return {
@@ -16,8 +16,7 @@ function routineWith(blocks: Routine['blocks']): Routine {
 }
 
 const benchPress = createExercise({
-  name: 'Bench press',
-  description: 'Pause at the chest.',
+  ref: customExerciseRef('Bench press', 'Pause at the chest.'),
   target: { metric: 'reps', value: 8, weightKg: 60 },
 })
 
@@ -27,7 +26,7 @@ const setsRoutine = routineWith([
 
 describe('garminWorkoutSteps', () => {
   it('turns a sets block into a set, a rest and a repeat step', () => {
-    expect(garminWorkoutSteps(setsRoutine)).toEqual([
+    expect(garminWorkoutSteps(setsRoutine, 'en')).toEqual([
       {
         kind: 'step',
         name: 'Bench press',
@@ -52,7 +51,7 @@ describe('garminWorkoutSteps', () => {
       createIntervalBlock({ rounds: 4, work: { metric: 'distance', value: 400 }, restSeconds: 60 }),
     ])
 
-    const steps = garminWorkoutSteps(routine)
+    const steps = garminWorkoutSteps(routine, 'en')
 
     expect(steps).toHaveLength(6)
     expect(steps[2]).toEqual({ kind: 'repeat', from: 0, repetitions: 2 })
@@ -64,7 +63,7 @@ describe('garminWorkoutSteps', () => {
     const routine = routineWith([
       createSetsBlock({
         exercise: createExercise({
-          name: 'Split squat',
+          ref: customExerciseRef('Split squat'),
           perSide: true,
           target: { metric: 'reps', value: 8, weightKg: null },
         }),
@@ -73,7 +72,7 @@ describe('garminWorkoutSteps', () => {
       }),
     ])
 
-    expect(garminWorkoutSteps(routine)).toEqual([
+    expect(garminWorkoutSteps(routine, 'en')).toEqual([
       {
         kind: 'step',
         name: 'Split squat · L',
@@ -96,11 +95,11 @@ describe('garminWorkoutSteps', () => {
 
   it('skips blocks with no exercises', () => {
     const routine = routineWith([
-      createSetsBlock({ exercise: createExercise({ name: '' }), sets: 1, restSeconds: 0 }),
+      createSetsBlock({ exercise: createExercise(), sets: 1, restSeconds: 0 }),
       createCircuitBlock({ exercises: [], rounds: 2 }),
     ])
 
-    expect(garminWorkoutSteps(routine)).toHaveLength(1)
+    expect(garminWorkoutSteps(routine, 'en')).toHaveLength(1)
   })
 })
 
@@ -117,7 +116,7 @@ describe('fit encoding', () => {
   })
 
   it('writes a valid header, CRCs and every workout message', () => {
-    const bytes = encodeGarminWorkout(setsRoutine, new Date('2026-01-02T03:04:05Z'))
+    const bytes = encodeGarminWorkout(setsRoutine, 'en', new Date('2026-01-02T03:04:05Z'))
 
     expect(bytes[0]).toBe(14)
     expect(String.fromCharCode(...bytes.subarray(8, 12))).toBe('.FIT')
@@ -162,9 +161,9 @@ describe('fit encoding', () => {
       createIntervalBlock({ rounds: 1, work: { metric: 'distance', value: 400 }, restSeconds: 0 }),
     ])
 
-    const steps = decodeFit(encodeGarminWorkout(routine, new Date('2026-01-02T03:04:05Z'))).filter(
-      (message) => message.globalNum === 27,
-    )
+    const steps = decodeFit(
+      encodeGarminWorkout(routine, 'en', new Date('2026-01-02T03:04:05Z')),
+    ).filter((message) => message.globalNum === 27)
 
     expect(steps[0]?.values.get(1)).toBe(1) // distance
     expect(steps[0]?.values.get(2)).toBe(40000) // 400 m in centimeters

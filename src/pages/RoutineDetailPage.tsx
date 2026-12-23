@@ -8,7 +8,8 @@ import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function RoutineDetailPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const navigate = useNavigate()
   const { getRoutine, deleteRoutine } = useRoutines()
@@ -48,7 +49,7 @@ export function RoutineDetailPage() {
     navigate('/routines')
   }
 
-  const canExportToGarmin = garminWorkoutSteps(routine).length > 0
+  const canExportToGarmin = garminWorkoutSteps(routine, language).length > 0
 
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
@@ -70,7 +71,7 @@ export function RoutineDetailPage() {
           </Link>
           <button
             type="button"
-            onClick={() => downloadGarminWorkout(routine)}
+            onClick={() => downloadGarminWorkout(routine, language)}
             className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
             disabled={!canExportToGarmin}
           >

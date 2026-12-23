@@ -1,4 +1,5 @@
 import {
+  catalogExerciseRef,
   createId,
   type Exercise,
   type IntervalWork,
@@ -321,7 +322,7 @@ export const defaultRoutines: DefaultRoutine[] = [
   },
 ]
 
-function buildExercise(spec: DefaultExercise, language: string): Exercise {
+function buildExercise(spec: DefaultExercise): Exercise {
   const catalog = exerciseCatalogById.get(spec.catalogId)
 
   if (!catalog) {
@@ -330,9 +331,7 @@ function buildExercise(spec: DefaultExercise, language: string): Exercise {
 
   return {
     id: createId(),
-    name: localizedText(catalog.name, language),
-    description: localizedText(catalog.description, language),
-    catalogId: catalog.id,
+    ref: catalogExerciseRef(catalog.id),
     perSide: catalog.perSide ?? false,
     target: {
       metric: catalog.metric,
@@ -349,7 +348,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
       return {
         id: createId(),
         kind: 'sets',
-        exercise: buildExercise(block.exercise, language),
+        exercise: buildExercise(block.exercise),
         sets: block.sets,
         restSeconds: block.restSeconds,
         setDurationSeconds: null,
@@ -358,7 +357,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
       return {
         id: createId(),
         kind: 'circuit',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise, language)),
+        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
         rounds: block.rounds,
         restBetweenExercisesSeconds: block.restBetweenExercisesSeconds,
         restBetweenRoundsSeconds: block.restBetweenRoundsSeconds,
@@ -377,14 +376,14 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
       return {
         id: createId(),
         kind: 'amrap',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise, language)),
+        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
         durationSeconds: block.durationSeconds,
       }
     case 'emom':
       return {
         id: createId(),
         kind: 'emom',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise, language)),
+        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
         rounds: block.rounds,
         everySeconds: block.everySeconds,
       }
@@ -392,14 +391,14 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
       return {
         id: createId(),
         kind: 'ladder',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise, language)),
+        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
         scheme: block.scheme,
       }
     case 'forTime':
       return {
         id: createId(),
         kind: 'forTime',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise, language)),
+        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
         rounds: block.rounds,
         timeCapSeconds: block.timeCapSeconds,
       }

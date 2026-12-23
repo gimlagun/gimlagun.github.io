@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { lastPerformedSets, summarizeSessions } from './history'
-import type { Metric, PerformedItem, WorkoutSession } from './routines'
+import {
+  catalogExerciseRef,
+  customExerciseRef,
+  type Metric,
+  type PerformedItem,
+  type WorkoutSession,
+} from './routines'
 
 function item(
   exerciseName: string,
@@ -50,7 +56,11 @@ describe('lastPerformedSets', () => {
       items: [item('Bench press', 8, 45), item('Squat', 12, 60)],
     })
 
-    const result = lastPerformedSets([older, newer], { name: 'Bench press', catalogId: null })
+    const result = lastPerformedSets(
+      [older, newer],
+      { ref: customExerciseRef('Bench press') },
+      'en',
+    )
 
     expect(result?.sets).toHaveLength(1)
     expect(result?.sets[0]?.actual.weightKg).toBe(45)
@@ -58,7 +68,7 @@ describe('lastPerformedSets', () => {
   })
 
   it('returns null when the exercise has never been performed', () => {
-    expect(lastPerformedSets([], { name: 'Deadlift', catalogId: null })).toBeNull()
+    expect(lastPerformedSets([], { ref: customExerciseRef('Deadlift') }, 'en')).toBeNull()
   })
 
   it('matches a catalog exercise by id even when its name changed', () => {
@@ -76,7 +86,7 @@ describe('lastPerformedSets', () => {
       ],
     })
 
-    const result = lastPerformedSets([older, newer], { name: 'Pull-up', catalogId: 'pull-up' })
+    const result = lastPerformedSets([older, newer], { ref: catalogExerciseRef('pull-up') }, 'en')
 
     expect(result?.sets).toHaveLength(1)
     expect(result?.sets[0]?.actual.value).toBe(10)
@@ -89,7 +99,7 @@ describe('lastPerformedSets', () => {
       items: [item('Dip', 8, null, 'reps', 'chest-dip')],
     })
 
-    expect(lastPerformedSets([only], { name: 'Dip', catalogId: 'triceps-dip' })).toBeNull()
+    expect(lastPerformedSets([only], { ref: catalogExerciseRef('triceps-dip') }, 'en')).toBeNull()
   })
 })
 

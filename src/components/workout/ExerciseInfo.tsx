@@ -1,23 +1,16 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExerciseFigure } from '@/components/ExerciseFigure'
-import { exerciseCatalog, localizedText } from '@/data/exercises'
+import { exerciseCatalogById, localizedText } from '@/data/exercises'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { exerciseCatalogId, exerciseDescription, exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets, type LastPerformance, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
 import type { Exercise } from '@/lib/routines'
 import { formatWeight } from '@/lib/units'
 
-export function ExerciseDetails({
-  exerciseName,
-  catalogId,
-  description,
-}: {
-  exerciseName: string
-  catalogId: string | null
-  description: string
-}) {
+export function ExerciseDetails({ exercise }: { exercise: Exercise }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const [expanded, setExpanded] = useState(false)
@@ -28,9 +21,10 @@ export function ExerciseDetails({
   const hasRoomForDetails = breakpoint !== 'mobile'
   const shown = expanded || hasRoomForDetails
 
-  const catalogExercise = catalogId
-    ? exerciseCatalog.find((entry) => entry.id === catalogId)
-    : undefined
+  const catalogId = exerciseCatalogId(exercise.ref)
+  const name = exerciseName(exercise.ref, language)
+  const description = exerciseDescription(exercise.ref, language)
+  const catalogExercise = catalogId ? exerciseCatalogById.get(catalogId) : undefined
   const instructions = catalogExercise?.instructions
     ? localizedText(catalogExercise.instructions, language)
     : null
@@ -42,11 +36,7 @@ export function ExerciseDetails({
   return (
     <div className="mt-1">
       {shown && catalogId ? (
-        <ExerciseFigure
-          catalogId={catalogId}
-          label={exerciseName}
-          className="h-32 w-full sm:h-40"
-        />
+        <ExerciseFigure catalogId={catalogId} label={name} className="h-32 w-full sm:h-40" />
       ) : null}
       <div id={id}>
         {description ? (
@@ -112,7 +102,8 @@ export function ExerciseSummaryList({
   pastPerformance: PerformanceSource[]
 }) {
   const unit = useWeightUnit()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
 
   return (
     <ul className="mt-3 flex flex-col gap-1">
@@ -122,7 +113,7 @@ export function ExerciseSummaryList({
           className="rounded-lg border border-line bg-surface px-3 py-2 text-sm"
         >
           <div className="flex items-center justify-between gap-3">
-            <span className="font-medium">{exercise.name}</span>
+            <span className="font-medium">{exerciseName(exercise.ref, language)}</span>
             <span className="text-xs text-ink-muted">
               {formatMetricValue(exercise.target.metric, exercise.target.value)}
               {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
@@ -131,12 +122,10 @@ export function ExerciseSummaryList({
                 : ''}
             </span>
           </div>
-          <ExerciseDetails
-            exerciseName={exercise.name}
-            catalogId={exercise.catalogId}
-            description={exercise.description}
+          <ExerciseDetails exercise={exercise} />
+          <LastPerformanceHint
+            performance={lastPerformedSets(pastPerformance, exercise, language)}
           />
-          <LastPerformanceHint performance={lastPerformedSets(pastPerformance, exercise)} />
         </li>
       ))}
     </ul>

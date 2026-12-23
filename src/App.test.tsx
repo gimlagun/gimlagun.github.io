@@ -73,9 +73,7 @@ const pushDay: Routine = {
       kind: 'sets',
       exercise: {
         id: 'exercise-1',
-        name: 'Bench press',
-        description: 'Keep elbows at 45 degrees.',
-        catalogId: 'bench-press',
+        ref: { source: 'catalog', catalogId: 'bench-press', name: 'Bench press' },
         perSide: false,
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
@@ -99,17 +97,13 @@ const circuitDay: Routine = {
       exercises: [
         {
           id: 'exercise-2',
-          name: 'Kettlebell swing',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Kettlebell swing', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 15, weightKg: 16 },
         },
         {
           id: 'exercise-3',
-          name: 'Plank',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Plank', description: '' },
           perSide: false,
           target: { metric: 'time', value: 30, weightKg: null },
         },
@@ -153,9 +147,7 @@ const amrapDay: Routine = {
       exercises: [
         {
           id: 'amrap-exercise-1',
-          name: 'Burpee',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Burpee', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
@@ -178,17 +170,13 @@ const emomDay: Routine = {
       exercises: [
         {
           id: 'emom-exercise-1',
-          name: 'Burpee',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Burpee', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
         {
           id: 'emom-exercise-2',
-          name: 'Squat',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Squat', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 15, weightKg: 20 },
         },
@@ -212,9 +200,7 @@ const ladderDay: Routine = {
       exercises: [
         {
           id: 'ladder-exercise-1',
-          name: 'Thruster',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Thruster', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 10, weightKg: 20 },
         },
@@ -237,9 +223,7 @@ const forTimeDay: Routine = {
       exercises: [
         {
           id: 'fortime-exercise-1',
-          name: 'Burpee',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Burpee', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
@@ -262,9 +246,7 @@ const restDay: Routine = {
       kind: 'sets',
       exercise: {
         id: 'exercise-8',
-        name: 'Bench press',
-        description: '',
-        catalogId: null,
+        ref: { source: 'custom', name: 'Bench press', description: '' },
         perSide: false,
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
@@ -287,9 +269,7 @@ const timeDay: Routine = {
       kind: 'sets',
       exercise: {
         id: 'exercise-9',
-        name: 'Plank',
-        description: '',
-        catalogId: null,
+        ref: { source: 'custom', name: 'Plank', description: '' },
         perSide: false,
         target: { metric: 'time', value: 45, weightKg: null },
       },
@@ -312,9 +292,7 @@ const timedSetDay: Routine = {
       kind: 'sets',
       exercise: {
         id: 'exercise-10',
-        name: 'Plank',
-        description: '',
-        catalogId: null,
+        ref: { source: 'custom', name: 'Plank', description: '' },
         perSide: false,
         target: { metric: 'reps', value: 10, weightKg: null },
       },
@@ -399,7 +377,11 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Leg day' })).toBeInTheDocument()
 
     const firstBlock = loadRoutines()[0]?.blocks[0]
-    expect(firstBlock?.kind === 'sets' ? firstBlock.exercise.name : null).toBe('Squat')
+    expect(
+      firstBlock?.kind === 'sets' && firstBlock.exercise.ref.source === 'custom'
+        ? firstBlock.exercise.ref.name
+        : null,
+    ).toBe('Squat')
   })
 
   it('shows the translated validation message on save', async () => {
@@ -424,7 +406,11 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     expect(
-      loadRoutines()[0]?.blocks.map((block) => (block.kind === 'sets' ? block.exercise.name : '')),
+      loadRoutines()[0]?.blocks.map((block) =>
+        block.kind === 'sets' && block.exercise.ref.source === 'custom'
+          ? block.exercise.ref.name
+          : '',
+      ),
     ).toEqual(['Bench', 'Squat'])
   })
 
@@ -445,7 +431,11 @@ describe('App', () => {
     expect(saved?.blocks.map((block) => block.kind)).toEqual(['sets', 'circuit'])
 
     const circuit = saved?.blocks[1]
-    expect(circuit?.kind === 'circuit' ? circuit.exercises[0]?.name : null).toBe('Burpee')
+    expect(
+      circuit?.kind === 'circuit' && circuit.exercises[0]?.ref.source === 'custom'
+        ? circuit.exercises[0].ref.name
+        : null,
+    ).toBe('Burpee')
   })
 
   it('runs a circuit workout', async () => {
@@ -657,16 +647,16 @@ describe('App', () => {
 
     expect(screen.getByRole('button', { name: /choose from catalog/i })).toHaveFocus()
     expect(screen.getByLabelText('Exercise name')).toHaveValue('Bench press')
-    expect(screen.getByLabelText('Details (optional)')).toHaveValue(
-      'Barbell press from a flat bench, targeting the chest and triceps.',
-    )
     expect(screen.getByLabelText('Reps')).toHaveValue('10')
 
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     const block = loadRoutines()[0]?.blocks[0]
-    expect(block?.kind === 'sets' ? block.exercise.name : null).toBe('Bench press')
-    expect(block?.kind === 'sets' ? block.exercise.catalogId : null).toBe('bench-press')
+    expect(block?.kind === 'sets' ? block.exercise.ref : null).toEqual({
+      source: 'catalog',
+      catalogId: 'bench-press',
+      name: null,
+    })
   })
 
   it('shows catalog content in the selected language', async () => {
@@ -683,7 +673,9 @@ describe('App', () => {
     await renderAt('/workout/routine-1')
 
     const focus = screen.getByRole('region', { name: 'Now' })
-    expect(within(focus).getByText('Keep elbows at 45 degrees.')).toHaveClass('hidden')
+    expect(
+      within(focus).getByText('Barbell press from a flat bench, targeting the chest and triceps.'),
+    ).toHaveClass('hidden')
 
     const toggle = within(focus).getByRole('button', { name: /details/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -711,7 +703,11 @@ describe('App', () => {
 
       const focus = screen.getByRole('region', { name: 'Now' })
       expect(within(focus).getByRole('img', { name: 'Bench press' })).toBeInTheDocument()
-      expect(within(focus).getByText('Keep elbows at 45 degrees.')).toHaveClass('block')
+      expect(
+        within(focus).getByText(
+          'Barbell press from a flat bench, targeting the chest and triceps.',
+        ),
+      ).toHaveClass('block')
       expect(within(focus).queryByRole('button', { name: /details/i })).not.toBeInTheDocument()
     } finally {
       window.matchMedia = originalMatchMedia

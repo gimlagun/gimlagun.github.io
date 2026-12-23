@@ -16,6 +16,7 @@ import { RoundCountdown } from '@/components/workout/RoundCountdown'
 import { RoundsList } from '@/components/workout/RoundsList'
 import { SetCard } from '@/components/workout/SetCard'
 import { formatDuration } from '@/lib/format'
+import { exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets } from '@/lib/history'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
@@ -159,7 +160,8 @@ function collectAssignableSlots(
 }
 
 export function WorkoutPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -220,7 +222,10 @@ export function WorkoutPage() {
     () => (routine ? countDoneSets(routine, entries) : 0),
     [routine, entries],
   )
-  const steps = useMemo(() => (routine ? buildSteps(routine, t) : []), [routine, t])
+  const steps = useMemo(
+    () => (routine ? buildSteps(routine, t, language) : []),
+    [routine, t, language],
+  )
   const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
   const currentStepId = currentStep ? `${currentStep.key}:${currentStep.index}` : null
   const progressRef = useRef<StepProgress | null>(null)
@@ -520,6 +525,7 @@ export function WorkoutPage() {
       entries,
       startedAt,
       plan: planContext,
+      language,
     })
 
     appendSession(record)
@@ -839,24 +845,23 @@ export function WorkoutPage() {
           ) : null}
           {timedRound ? (
             <ul className="flex flex-col gap-3 text-sm">
-              {timedRound.exercises.map((exercise) => (
-                <li key={exercise.id}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-medium">{exercise.name}</span>
-                    <span className="text-ink-muted">
-                      {formatMetricValue(exercise.target.metric, exercise.target.value)}
-                      {exercise.target.weightKg !== null
-                        ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
-                        : ''}
-                    </span>
-                  </div>
-                  <ExerciseDetails
-                    exerciseName={exercise.name}
-                    catalogId={exercise.catalogId}
-                    description={exercise.description}
-                  />
-                </li>
-              ))}
+              {timedRound.exercises.map((exercise) => {
+                const name = exerciseName(exercise.ref, language)
+                return (
+                  <li key={exercise.id}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-medium">{name}</span>
+                      <span className="text-ink-muted">
+                        {formatMetricValue(exercise.target.metric, exercise.target.value)}
+                        {exercise.target.weightKg !== null
+                          ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
+                          : ''}
+                      </span>
+                    </div>
+                    <ExerciseDetails exercise={exercise} />
+                  </li>
+                )
+              })}
             </ul>
           ) : currentStep ? (
             <>
@@ -866,13 +871,7 @@ export function WorkoutPage() {
                   ? ` · ${formatWeight(currentStep.weightKg, unit)} ${unit}`
                   : ''}
               </p>
-              {currentExercise ? (
-                <ExerciseDetails
-                  exerciseName={currentExercise.name}
-                  catalogId={currentExercise.catalogId}
-                  description={currentExercise.description}
-                />
-              ) : null}
+              {currentExercise ? <ExerciseDetails exercise={currentExercise} /> : null}
             </>
           ) : null}
         </section>
@@ -932,20 +931,16 @@ export function WorkoutPage() {
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                        {block.exercise.name}
+                        {exerciseName(block.exercise.ref, language)}
                       </h2>
                       <span className="text-sm text-ink-muted tabular-nums">
                         {blockDone} / {blockTotal}
                       </span>
                     </div>
 
-                    <ExerciseDetails
-                      exerciseName={block.exercise.name}
-                      catalogId={block.exercise.catalogId}
-                      description={block.exercise.description}
-                    />
+                    <ExerciseDetails exercise={block.exercise} />
                     <LastPerformanceHint
-                      performance={lastPerformedSets(pastPerformance, block.exercise)}
+                      performance={lastPerformedSets(pastPerformance, block.exercise, language)}
                     />
 
                     <ul className="mt-3 flex flex-col gap-2">
@@ -959,7 +954,7 @@ export function WorkoutPage() {
                           <li key={index} data-step={`${block.exercise.id}:${index}`}>
                             <SetCard
                               title={title}
-                              name={block.exercise.name}
+                              name={exerciseName(block.exercise.ref, language)}
                               metric={block.exercise.target.metric}
                               entry={entry}
                               contextLabel={title}

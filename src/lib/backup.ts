@@ -131,6 +131,24 @@ function isTarget(value: unknown): boolean {
   )
 }
 
+function isExerciseRef(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  if (value.source === 'catalog') {
+    return (
+      typeof value.catalogId === 'string' && (value.name === null || typeof value.name === 'string')
+    )
+  }
+
+  if (value.source === 'custom') {
+    return typeof value.name === 'string' && typeof value.description === 'string'
+  }
+
+  return false
+}
+
 function isExercise(value: unknown): boolean {
   if (!isRecord(value)) {
     return false
@@ -138,9 +156,7 @@ function isExercise(value: unknown): boolean {
 
   return (
     typeof value.id === 'string' &&
-    typeof value.name === 'string' &&
-    typeof value.description === 'string' &&
-    (value.catalogId === null || typeof value.catalogId === 'string') &&
+    isExerciseRef(value.ref) &&
     typeof value.perSide === 'boolean' &&
     isTarget(value.target)
   )

@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { NumberInput } from '@/components/NumberInput'
-import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { exerciseHasName, exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
 import { metricOptions } from '@/lib/metrics'
 import {
@@ -19,6 +19,7 @@ import {
   type BlockKind,
 } from '@/lib/blocks'
 import {
+  catalogExerciseRef,
   createExercise,
   type AmrapBlock,
   type CircuitBlock,
@@ -109,8 +110,19 @@ function ExerciseFields({
         <input
           id={`${idPrefix}-name`}
           required
-          value={exercise.name}
-          onChange={(event) => onChange({ ...exercise, name: event.target.value, catalogId: null })}
+          value={exerciseName(exercise.ref, language)}
+          onChange={(event) => {
+            const value = event.target.value
+            onChange({
+              ...exercise,
+              ref: { ...exercise.ref, name: value },
+            })
+          }}
+          onBlur={() => {
+            if (exercise.ref.source === 'catalog' && exercise.ref.name?.trim() === '') {
+              onChange({ ...exercise, ref: { ...exercise.ref, name: null } })
+            }
+          }}
           placeholder={t('editor.exerciseNamePlaceholder')}
           className={inputField}
         />
@@ -121,9 +133,7 @@ function ExerciseFields({
           onSelect={(catalogExercise) =>
             onChange({
               ...exercise,
-              name: localizedText(catalogExercise.name, language),
-              description: localizedText(catalogExercise.description, language),
-              catalogId: catalogExercise.id,
+              ref: catalogExerciseRef(catalogExercise.id),
               target: {
                 ...exercise.target,
                 metric: catalogExercise.metric,
@@ -135,19 +145,29 @@ function ExerciseFields({
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">
-          {t('editor.exerciseDescription')}
-        </label>
-        <textarea
-          id={`${idPrefix}-description`}
-          rows={2}
-          value={exercise.description}
-          onChange={(event) => onChange({ ...exercise, description: event.target.value })}
-          placeholder={t('editor.exerciseDescriptionPlaceholder')}
-          className={`${inputField} min-h-16 py-3`}
-        />
-      </div>
+      {exercise.ref.source === 'custom' ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">
+            {t('editor.exerciseDescription')}
+          </label>
+          <textarea
+            id={`${idPrefix}-description`}
+            rows={2}
+            value={exercise.ref.description}
+            onChange={(event) =>
+              onChange({
+                ...exercise,
+                ref:
+                  exercise.ref.source === 'custom'
+                    ? { ...exercise.ref, description: event.target.value }
+                    : exercise.ref,
+              })
+            }
+            placeholder={t('editor.exerciseDescriptionPlaceholder')}
+            className={`${inputField} min-h-16 py-3`}
+          />
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
@@ -622,10 +642,18 @@ function BlockFields({
 }
 
 function sanitizeExercise(exercise: Exercise): Exercise {
+  const ref =
+    exercise.ref.source === 'catalog'
+      ? { ...exercise.ref, name: exercise.ref.name?.trim() || null }
+      : {
+          ...exercise.ref,
+          name: exercise.ref.name.trim(),
+          description: exercise.ref.description.trim(),
+        }
+
   return {
     ...exercise,
-    name: exercise.name.trim(),
-    description: exercise.description.trim(),
+    ref,
     perSide: exercise.perSide === true,
     target: {
       ...exercise.target,
@@ -712,7 +740,8 @@ function sanitizeBlock(block: RoutineBlock): RoutineBlock {
 }
 
 export function RoutineEditorPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const navigate = useNavigate()
   const { getRoutine, createRoutine, updateRoutine } = useRoutines()
@@ -843,7 +872,7 @@ export function RoutineEditorPage() {
       blocks.some(
         (block) =>
           block.kind !== 'interval' &&
-          blockExercises(block).some((exercise) => !exercise.name.trim()),
+          blockExercises(block).some((exercise) => !exerciseHasName(exercise.ref, language)),
       )
     ) {
       setError(t('editor.errorExerciseName'))

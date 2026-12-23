@@ -1,3 +1,4 @@
+import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import type { Exercise, PerformedItem, WorkoutSession } from './routines'
 
 export type LastPerformance = {
@@ -5,29 +6,35 @@ export type LastPerformance = {
   sets: PerformedItem[]
 }
 
-type ExerciseRef = Pick<Exercise, 'name' | 'catalogId'>
+type ExerciseIdentity = Pick<Exercise, 'ref'>
 
 /** One dated batch of performed items: a workout session or a logged result. */
 export type PerformanceSource = Pick<WorkoutSession, 'finishedAt' | 'items'>
 
 /** Catalog id wins when both sides have one, so renamed exercises keep their history. */
-function matchesExercise(item: PerformedItem, exercise: ExerciseRef): boolean {
-  if (exercise.catalogId !== null && typeof item.catalogId === 'string') {
-    return item.catalogId === exercise.catalogId
+function matchesExercise(
+  item: PerformedItem,
+  exercise: ExerciseIdentity,
+  language: string,
+): boolean {
+  const catalogId = exerciseCatalogId(exercise.ref)
+  if (catalogId !== null && typeof item.catalogId === 'string') {
+    return item.catalogId === catalogId
   }
 
-  return item.exerciseName === exercise.name
+  return item.exerciseName === exerciseName(exercise.ref, language)
 }
 
 /** Most recent completed sets for an exercise, across all saved sessions and logged results. */
 export function lastPerformedSets(
   sources: PerformanceSource[],
-  exercise: ExerciseRef,
+  exercise: ExerciseIdentity,
+  language: string,
 ): LastPerformance | null {
   const sorted = [...sources].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
 
   for (const source of sorted) {
-    const sets = source.items.filter((item) => matchesExercise(item, exercise))
+    const sets = source.items.filter((item) => matchesExercise(item, exercise, language))
     if (sets.length > 0) {
       return { finishedAt: source.finishedAt, sets }
     }

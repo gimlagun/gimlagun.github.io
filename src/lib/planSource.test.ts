@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseCatalog, type CatalogExercise } from '@/data/exercises'
+import { exerciseCatalogId } from './exerciseRef'
 import {
   compilePlanSource,
   parsePlanSource,
@@ -59,7 +60,6 @@ function compile(value: unknown, options: Partial<CompilePlanSourceOptions> = {}
   return compilePlanSource(parsedSource(value), {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    language: 'en',
     today: '2026-01-05',
     ...options,
   })
@@ -194,12 +194,15 @@ describe('compilePlanSource', () => {
 
     const sets = at(upper.blocks, 0)
     if (sets.kind !== 'sets') throw new Error('expected a sets block')
-    expect(sets.exercise.catalogId).toBe('bench-press')
+    expect(exerciseCatalogId(sets.exercise.ref)).toBe('bench-press')
     expect(sets.exercise.target).toEqual({ metric: 'reps', value: 8, weightKg: 60 })
 
     const circuit = at(upper.blocks, 1)
     if (circuit.kind !== 'circuit') throw new Error('expected a circuit block')
-    expect(circuit.exercises.map((exercise) => exercise.catalogId)).toEqual(['push-up', 'pull-up'])
+    expect(circuit.exercises.map((exercise) => exerciseCatalogId(exercise.ref))).toEqual([
+      'push-up',
+      'pull-up',
+    ])
 
     const interval = at(upper.blocks, 2)
     if (interval.kind !== 'interval') throw new Error('expected an interval block')
@@ -255,7 +258,10 @@ describe('compilePlanSource', () => {
     const amrap = at(blocks, 2)
     if (amrap.kind !== 'amrap') throw new Error('expected an amrap block')
     expect(amrap.durationSeconds).toBe(120)
-    expect(amrap.exercises.map((exercise) => exercise.catalogId)).toEqual(['burpee', 'air-squat'])
+    expect(amrap.exercises.map((exercise) => exerciseCatalogId(exercise.ref))).toEqual([
+      'burpee',
+      'air-squat',
+    ])
   })
 
   it('rejects an amrap without a duration or exercises', () => {
@@ -319,7 +325,7 @@ describe('compilePlanSource', () => {
     expect(unknown.warnings.map((warning) => warning.code)).toContain('unknownExercise')
     const unknownBlock = at(at(unknown.routines, 0).blocks, 0)
     if (unknownBlock.kind !== 'sets') throw new Error('expected a sets block')
-    expect(unknownBlock.exercise.catalogId).toBeNull()
+    expect(exerciseCatalogId(unknownBlock.exercise.ref)).toBeNull()
 
     const mapped = compile(source, {
       exerciseOverrides: { 'Mystery press': 'bench-press' },
@@ -327,7 +333,7 @@ describe('compilePlanSource', () => {
     expect(mapped.warnings.map((warning) => warning.code)).not.toContain('unknownExercise')
     const mappedBlock = at(at(mapped.routines, 0).blocks, 0)
     if (mappedBlock.kind !== 'sets') throw new Error('expected a sets block')
-    expect(mappedBlock.exercise.catalogId).toBe('bench-press')
+    expect(exerciseCatalogId(mappedBlock.exercise.ref)).toBe('bench-press')
 
     const free = compile(source, {
       exerciseOverrides: { 'Mystery press': 'free' },

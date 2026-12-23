@@ -7,6 +7,7 @@ import {
   entrySide,
   exerciseSides,
 } from './blocks'
+import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import {
   createId,
   type Metric,
@@ -89,7 +90,11 @@ function stepLabel(name: string, side: Side | null, context: string, t: (key: st
 }
 
 /** Flat queue of steps for the "now / next" guidance, in routine order. */
-export function buildSteps(routine: Routine, t: (key: string) => string): WorkoutStep[] {
+export function buildSteps(
+  routine: Routine,
+  t: (key: string) => string,
+  language: string,
+): WorkoutStep[] {
   const steps: WorkoutStep[] = []
 
   for (const block of routine.blocks) {
@@ -102,7 +107,12 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
           steps.push({
             key: block.exercise.id,
             index,
-            label: stepLabel(block.exercise.name, side, `${t('workout.set')} ${setIndex + 1}`, t),
+            label: stepLabel(
+              exerciseName(block.exercise.ref, language),
+              side,
+              `${t('workout.set')} ${setIndex + 1}`,
+              t,
+            ),
             metric: block.exercise.target.metric,
             targetValue: block.exercise.target.value,
             weightKg: block.exercise.target.weightKg,
@@ -123,7 +133,7 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
                 key: exercise.id,
                 index: roundIndex * sides + sideIndex,
                 label: stepLabel(
-                  exercise.name,
+                  exerciseName(exercise.ref, language),
                   entrySide(exercise, sideIndex),
                   `${t('workout.round')} ${roundIndex + 1}`,
                   t,
@@ -185,7 +195,7 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
                 key: exercise.id,
                 index: roundIndex * sides + sideIndex,
                 label: stepLabel(
-                  exercise.name,
+                  exerciseName(exercise.ref, language),
                   entrySide(exercise, sideIndex),
                   `${t('workout.round')} ${roundIndex + 1}`,
                   t,
@@ -211,7 +221,7 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
                 key: exercise.id,
                 index: roundIndex * sides + sideIndex,
                 label: stepLabel(
-                  exercise.name,
+                  exerciseName(exercise.ref, language),
                   entrySide(exercise, sideIndex),
                   `${t('workout.round')} ${roundIndex + 1}`,
                   t,
@@ -290,12 +300,15 @@ export function buildSession({
   entries,
   startedAt,
   plan,
+  language,
   finishedAt = Date.now(),
 }: {
   routine: Routine
   entries: Record<string, SetEntry[]>
   startedAt: number
   plan: SessionPlanContext | null
+  /** Language the exercise names are resolved in for the frozen snapshot. */
+  language: string
   finishedAt?: number
 }): WorkoutSession {
   const items: PerformedItem[] = []
@@ -333,8 +346,8 @@ export function buildSession({
           for (let sideIndex = 0; sideIndex < exerciseSides(exercise); sideIndex += 1) {
             items.push({
               blockId: block.id,
-              exerciseName: exercise.name,
-              catalogId: exercise.catalogId,
+              exerciseName: exerciseName(exercise.ref, language),
+              catalogId: exerciseCatalogId(exercise.ref),
               roundIndex: index,
               setIndex: sideIndex,
               side: entrySide(exercise, sideIndex),
@@ -360,8 +373,8 @@ export function buildSession({
 
           items.push({
             blockId: block.id,
-            exerciseName: exercise.name,
-            catalogId: exercise.catalogId,
+            exerciseName: exerciseName(exercise.ref, language),
+            catalogId: exerciseCatalogId(exercise.ref),
             roundIndex,
             setIndex: index,
             side: entrySide(exercise, index),
@@ -388,8 +401,8 @@ export function buildSession({
 
         items.push({
           blockId: block.id,
-          exerciseName: exercise.name,
-          catalogId: exercise.catalogId,
+          exerciseName: exerciseName(exercise.ref, language),
+          catalogId: exerciseCatalogId(exercise.ref),
           roundIndex:
             block.kind === 'circuit' || block.kind === 'forTime'
               ? entryOccurrence(exercise, index)

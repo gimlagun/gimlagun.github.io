@@ -25,9 +25,7 @@ const routine: Routine = {
       kind: 'sets',
       exercise: {
         id: 'exercise-1',
-        name: 'Bench press',
-        description: '',
-        catalogId: null,
+        ref: { source: 'custom', name: 'Bench press', description: '' },
         perSide: false,
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
@@ -41,9 +39,7 @@ const routine: Routine = {
       exercises: [
         {
           id: 'exercise-2',
-          name: 'Kettlebell swing',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Kettlebell swing', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 15, weightKg: 16 },
         },
@@ -59,9 +55,7 @@ const routine: Routine = {
       exercises: [
         {
           id: 'exercise-3',
-          name: 'Burpee',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Burpee', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },

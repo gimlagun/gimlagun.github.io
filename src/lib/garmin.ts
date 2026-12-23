@@ -1,4 +1,5 @@
 import { assertNever, blockIsEmpty } from './blocks'
+import { exerciseDescription, exerciseName } from './exerciseRef'
 import {
   FitEncoder,
   fitBaseType,
@@ -44,12 +45,14 @@ function durationFromTarget(target: Target): GarminDuration {
 function exerciseStep(
   exercise: Exercise,
   side: Side | null,
+  language: string,
   duration?: GarminDuration,
 ): GarminStep {
+  const name = exerciseName(exercise.ref, language)
   return {
     kind: 'step',
-    name: side ? `${exercise.name} · ${side === 'left' ? 'L' : 'R'}` : exercise.name,
-    notes: exercise.description || undefined,
+    name: side ? `${name} · ${side === 'left' ? 'L' : 'R'}` : name,
+    notes: exerciseDescription(exercise.ref, language) || undefined,
     duration: duration ?? durationFromTarget(exercise.target),
     intensity: 'active',
     weightKg: exercise.target.weightKg,
@@ -57,12 +60,19 @@ function exerciseStep(
 }
 
 /** One step per exercise, or one per side for unilateral work. */
-function exerciseSteps(exercise: Exercise, duration?: GarminDuration): GarminStep[] {
+function exerciseSteps(
+  exercise: Exercise,
+  language: string,
+  duration?: GarminDuration,
+): GarminStep[] {
   if (!exercise.perSide) {
-    return [exerciseStep(exercise, null, duration)]
+    return [exerciseStep(exercise, null, language, duration)]
   }
 
-  return [exerciseStep(exercise, 'left', duration), exerciseStep(exercise, 'right', duration)]
+  return [
+    exerciseStep(exercise, 'left', language, duration),
+    exerciseStep(exercise, 'right', language, duration),
+  ]
 }
 
 function restStep(seconds: number): GarminStep {
@@ -78,9 +88,9 @@ function repeatStep(from: number, repetitions: number): GarminStep {
   return { kind: 'repeat', from, repetitions }
 }
 
-function exerciseNotes(exercises: Exercise[]): string {
+function exerciseNotes(exercises: Exercise[], language: string): string {
   return exercises
-    .map((exercise) => `${exercise.name}${exercise.perSide ? ' (L/R)' : ''}`)
+    .map((exercise) => `${exerciseName(exercise.ref, language)}${exercise.perSide ? ' (L/R)' : ''}`)
     .join(' · ')
 }
 
@@ -88,14 +98,14 @@ function exerciseNotes(exercises: Exercise[]): string {
  * Steps for one block. `start` is the block's first step index in the workout,
  * which repeat steps refer back to.
  */
-function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
+function blockSteps(block: RoutineBlock, start: number, language: string): GarminStep[] {
   switch (block.kind) {
     case 'sets': {
       const duration: GarminDuration | undefined =
         block.setDurationSeconds !== null
           ? { type: 'time', value: block.setDurationSeconds }
           : undefined
-      const steps: GarminStep[] = exerciseSteps(block.exercise, duration)
+      const steps: GarminStep[] = exerciseSteps(block.exercise, language, duration)
       if (block.restSeconds > 0) {
         steps.push(restStep(block.restSeconds))
       }
@@ -109,7 +119,7 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
         const steps: GarminStep[] = [
           {
             kind: 'step',
-            name: exerciseNotes(block.exercises),
+            name: exerciseNotes(block.exercises, language),
             duration: { type: 'time', value: block.roundDurationSeconds },
             intensity: 'active',
           },
@@ -125,7 +135,7 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
 
       const steps: GarminStep[] = []
       block.exercises.forEach((exercise, index) => {
-        steps.push(...exerciseSteps(exercise))
+        steps.push(...exerciseSteps(exercise, language))
         const isLast = index === block.exercises.length - 1
         if (!isLast && block.restBetweenExercisesSeconds > 0) {
           steps.push(restStep(block.restBetweenExercisesSeconds))
@@ -164,7 +174,7 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
         {
           kind: 'step',
           name: 'AMRAP',
-          notes: exerciseNotes(block.exercises),
+          notes: exerciseNotes(block.exercises, language),
           duration: { type: 'time', value: block.durationSeconds },
           intensity: 'active',
         },
@@ -174,7 +184,7 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
         {
           kind: 'step',
           name: 'EMOM',
-          notes: exerciseNotes(block.exercises),
+          notes: exerciseNotes(block.exercises, language),
           duration: { type: 'time', value: block.everySeconds },
           intensity: 'active',
         },
@@ -188,13 +198,20 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
       const steps: GarminStep[] = []
       for (const value of block.scheme) {
         for (const exercise of block.exercises) {
-          steps.push(...exerciseSteps(exercise, { ...durationFromTarget(exercise.target), value }))
+          steps.push(
+            ...exerciseSteps(exercise, language, {
+              ...durationFromTarget(exercise.target),
+              value,
+            }),
+          )
         }
       }
       return steps
     }
     case 'forTime': {
-      const steps: GarminStep[] = block.exercises.flatMap((exercise) => exerciseSteps(exercise))
+      const steps: GarminStep[] = block.exercises.flatMap((exercise) =>
+        exerciseSteps(exercise, language),
+      )
       if (block.rounds > 1) {
         steps.push(repeatStep(start, block.rounds))
       }
@@ -206,13 +223,13 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
 }
 
 /** Flattens a routine into Garmin workout steps, in order. */
-export function garminWorkoutSteps(routine: Routine): GarminStep[] {
+export function garminWorkoutSteps(routine: Routine, language: string): GarminStep[] {
   const steps: GarminStep[] = []
   for (const block of routine.blocks) {
     if (blockIsEmpty(block)) {
       continue
     }
-    steps.push(...blockSteps(block, steps.length))
+    steps.push(...blockSteps(block, steps.length, language))
   }
   return steps
 }
@@ -319,8 +336,12 @@ function stepValues(step: GarminStep, index: number): FitValue[] {
 }
 
 /** Encodes a routine as a FIT workout file Garmin Connect can import. */
-export function encodeGarminWorkout(routine: Routine, createdAt = new Date()): Uint8Array {
-  const steps = garminWorkoutSteps(routine)
+export function encodeGarminWorkout(
+  routine: Routine,
+  language: string,
+  createdAt = new Date(),
+): Uint8Array {
+  const steps = garminWorkoutSteps(routine, language)
   if (steps.length === 0) {
     throw new Error('Routine has no steps to export')
   }
@@ -340,12 +361,16 @@ export function encodeGarminWorkout(routine: Routine, createdAt = new Date()): U
 }
 
 /** Downloads the routine as a .fit file. Returns false when there is nothing to export. */
-export function downloadGarminWorkout(routine: Routine, createdAt = new Date()): boolean {
-  if (garminWorkoutSteps(routine).length === 0) {
+export function downloadGarminWorkout(
+  routine: Routine,
+  language: string,
+  createdAt = new Date(),
+): boolean {
+  if (garminWorkoutSteps(routine, language).length === 0) {
     return false
   }
 
-  const blob = new Blob([encodeGarminWorkout(routine, createdAt)], {
+  const blob = new Blob([encodeGarminWorkout(routine, language, createdAt)], {
     type: 'application/octet-stream',
   })
   const url = URL.createObjectURL(blob)

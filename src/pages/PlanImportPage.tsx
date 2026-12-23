@@ -108,12 +108,11 @@ export function PlanImportPage() {
     return compilePlanSource(source, {
       catalog: exerciseCatalog,
       existingRoutines: routines,
-      language,
       today,
       targetMinutes: sessionMinutes,
       exerciseOverrides: overrides,
     })
-  }, [source, routines, language, today, sessionMinutes, overrides])
+  }, [source, routines, today, sessionMinutes, overrides])
 
   const exerciseRows = useMemo(() => {
     if (!compiled) {

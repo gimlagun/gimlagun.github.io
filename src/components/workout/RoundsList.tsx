@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { entrySide, exerciseSides } from '@/lib/blocks'
+import { exerciseName } from '@/lib/exerciseRef'
 import type { Exercise, SetEntry } from '@/lib/routines'
 import { SetCard } from './SetCard'
 
@@ -22,7 +23,8 @@ export function RoundsList({
     patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
   ) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
 
   return (
     <ol className="mt-3 flex flex-col gap-3">
@@ -36,6 +38,7 @@ export function RoundsList({
             <ul className="mt-2 flex flex-col gap-2">
               {exercises.map((exercise, exerciseIndex) => {
                 const sides = exerciseSides(exercise)
+                const name = exerciseName(exercise.ref, language)
 
                 return Array.from({ length: sides }, (_, sideIndex) => {
                   const entryIndex = roundIndex * sides + sideIndex
@@ -52,8 +55,8 @@ export function RoundsList({
                       data-step={`${exercise.id}:${entryIndex}`}
                     >
                       <SetCard
-                        title={`${exercise.name}${side ? ` · ${t(`workout.sides.${side}`)}` : ''}`}
-                        name={exercise.name}
+                        title={`${name}${side ? ` · ${t(`workout.sides.${side}`)}` : ''}`}
+                        name={name}
                         metric={exercise.target.metric}
                         entry={entry}
                         contextLabel={`${t('workout.round')} ${roundIndex + 1}`}

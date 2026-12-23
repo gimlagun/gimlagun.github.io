@@ -17,9 +17,7 @@ function routine(id: string, name: string): Routine {
         kind: 'sets',
         exercise: {
           id: `${id}-exercise`,
-          name: 'Squat',
-          description: '',
-          catalogId: null,
+          ref: { source: 'custom', name: 'Squat', description: '' },
           perSide: false,
           target: { metric: 'reps', value: 5, weightKg: null },
         },

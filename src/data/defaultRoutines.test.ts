@@ -5,6 +5,7 @@ import {
   defaultRoutines,
   routineLevelIds,
 } from './defaultRoutines'
+import { exerciseName } from '@/lib/exerciseRef'
 import { equipmentIds, sportIds } from './exercises'
 
 describe('default routines library', () => {
@@ -86,6 +87,8 @@ describe('default routines library', () => {
     }
 
     expect(materialized.name).toBe('Día de empuje')
-    expect(firstBlock.kind === 'sets' ? firstBlock.exercise.name : null).toBe('Press de banca')
+    expect(firstBlock.kind === 'sets' ? exerciseName(firstBlock.exercise.ref, 'es') : null).toBe(
+      'Press de banca',
+    )
   })
 })

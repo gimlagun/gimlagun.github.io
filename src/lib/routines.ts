@@ -12,12 +12,22 @@ export type Target = {
   weightKg: number | null
 }
 
+/**
+ * Where a prescribed exercise comes from. The catalog owns the definition:
+ * a routine stores only the link (plus an optional rename) or free text.
+ */
+export type ExerciseRef =
+  | {
+      source: 'catalog'
+      catalogId: string
+      /** User rename; null shows the catalog name. */
+      name: string | null
+    }
+  | { source: 'custom'; name: string; description: string }
+
 export type Exercise = {
   id: string
-  name: string
-  description: string
-  /** Stable link to the catalog entry this exercise came from, if any. */
-  catalogId: string | null
+  ref: ExerciseRef
   target: Target
   /** The target applies to each side; the workout logs one entry per side. */
   perSide: boolean
@@ -186,12 +196,20 @@ export function createId(): string {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
+/** Reference to a catalog exercise, optionally renamed by the user. */
+export function catalogExerciseRef(catalogId: string, name: string | null = null): ExerciseRef {
+  return { source: 'catalog', catalogId, name }
+}
+
+/** Free-text exercise with no catalog entry behind it. */
+export function customExerciseRef(name = '', description = ''): ExerciseRef {
+  return { source: 'custom', name, description }
+}
+
 export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
   return {
     id: createId(),
-    name: '',
-    description: '',
-    catalogId: null,
+    ref: customExerciseRef(),
     target: { metric: 'reps', value: 10, weightKg: null },
     perSide: false,
     ...overrides,

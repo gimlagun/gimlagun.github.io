@@ -1,5 +1,7 @@
 import {
+  catalogExerciseRef,
   createExercise,
+  customExerciseRef,
   type Exercise,
   type Metric,
   type Routine,
@@ -13,7 +15,6 @@ import {
   routineEstimatedSeconds,
 } from './blocks'
 import type { CatalogExercise } from '@/data/exercises'
-import { localizedText } from '@/data/exercises'
 import type { TrainingPlanInput } from './plans'
 
 /**
@@ -681,7 +682,6 @@ export type ExerciseOverride = string | 'free'
 export type CompilePlanSourceOptions = {
   catalog: CatalogExercise[]
   existingRoutines: Pick<Routine, 'id' | 'name'>[]
-  language: string
   today: string
   targetMinutes?: number | null
   exerciseOverrides?: Record<string, ExerciseOverride>
@@ -765,10 +765,9 @@ export function compilePlanSource(
     const value = explicit?.value ?? (entry && entry.metric === metric ? entry.defaultValue : 10)
 
     return createExercise({
-      name: entry ? localizedText(entry.name, options.language) : sourceExercise.exercise,
-      description: entry ? localizedText(entry.description, options.language) : '',
-      catalogId: entry?.id ?? null,
+      ref: entry ? catalogExerciseRef(entry.id) : customExerciseRef(sourceExercise.exercise),
       target: { metric, value, weightKg: sourceExercise.weightKg ?? null },
+      perSide: entry?.perSide ?? false,
     })
   }
 
