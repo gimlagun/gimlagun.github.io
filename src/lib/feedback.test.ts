@@ -21,9 +21,9 @@ describe('buildIssueUrl', () => {
   })
 
   it('maps ideas to the enhancement label and leaves other feedback unlabeled', () => {
-    expect(issueParams(buildIssueUrl({ kind: 'idea', title: 'A', details: 'B' })).get('labels')).toBe(
-      'enhancement',
-    )
+    expect(
+      issueParams(buildIssueUrl({ kind: 'idea', title: 'A', details: 'B' })).get('labels'),
+    ).toBe('enhancement')
     expect(
       issueParams(buildIssueUrl({ kind: 'other', title: 'A', details: 'B' })).get('labels'),
     ).toBeNull()

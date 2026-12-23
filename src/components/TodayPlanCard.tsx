@@ -86,9 +86,7 @@ export function TodayPlanCard() {
   const [sessions] = useState(loadSessions)
   const today = useToday()
 
-  const plansToday = activePlans.filter(
-    (plan) => planTodaySlot(plan, sessions, today) !== null,
-  )
+  const plansToday = activePlans.filter((plan) => planTodaySlot(plan, sessions, today) !== null)
 
   if (plansToday.length === 0) {
     return null
