@@ -29,13 +29,49 @@ describe('LibraryPage', () => {
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 
-  it('filters routines by level', () => {
+  it('keeps several levels selected at once', () => {
     renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
-
     expect(screen.getByRole('link', { name: 'Mobility flow' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Intermediate' }))
+    expect(screen.getByRole('link', { name: 'Mobility flow' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
+    expect(screen.queryByRole('link', { name: 'Mobility flow' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
+  })
+
+  it('combines facets: a level and a sport', () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Intermediate' }))
+    fireEvent.click(screen.getByRole('button', { name: /more filters/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Climbing' }))
+
+    expect(screen.getByRole('link', { name: 'Pull day' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mobility flow' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
+  })
+
+  it('clears every filter at once', () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: /search routines/i }), {
+      target: { value: 'mobility' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /clear filters/i }))
+
+    expect(screen.getByRole('button', { name: 'Beginner' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.getByRole('searchbox', { name: /search routines/i })).toHaveValue('')
+    expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
   })
 
   it('shows an empty state when nothing matches', () => {

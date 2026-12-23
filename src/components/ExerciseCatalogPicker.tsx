@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   exerciseCatalog,
@@ -7,8 +7,10 @@ import {
   type CatalogExercise,
   type ExerciseCategoryId,
 } from '@/data/exercises'
+import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
 import { inputField, primaryButton } from '@/lib/styles'
 import { ExerciseDetails } from './ExerciseDetails'
+import { FilterChips } from './FilterChips'
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -24,31 +26,6 @@ function Chevron({ direction }: { direction: 'left' | 'right' }) {
     >
       <path d="m9 18 6-6-6-6" />
     </svg>
-  )
-}
-
-function CategoryChip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-        active
-          ? 'border-accent bg-accent-soft text-accent'
-          : 'border-line text-ink-muted hover:bg-surface-raised'
-      }`}
-    >
-      {children}
-    </button>
   )
 }
 
@@ -70,7 +47,7 @@ export function ExerciseCatalogPicker({
   const backRef = useRef<HTMLButtonElement>(null)
   const focusedDetail = useRef(false)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState<ExerciseCategoryId | 'all'>('all')
+  const [categories, setCategories] = useState<ExerciseCategoryId[]>([])
   const [preview, setPreview] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [focusOnReturn, setFocusOnReturn] = useState<string | null>(null)
@@ -81,7 +58,7 @@ export function ExerciseCatalogPicker({
     }
 
     setQuery('')
-    setCategory('all')
+    setCategories([])
     setPreview(null)
     setDetailId(null)
     setFocusOnReturn(null)
@@ -162,26 +139,18 @@ export function ExerciseCatalogPicker({
   }, [open, detailId, focusOnReturn, idPrefix])
 
   const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-
-    const matchesTag = (id: string, namespace: 'muscles' | 'sports' | 'equipment') =>
-      id.includes(normalized) || t(`catalog.${namespace}.${id}`).toLowerCase().includes(normalized)
-
     return exerciseCatalog.filter((exercise) => {
-      const matchesCategory = category === 'all' || exercise.category === category
-      const matchesQuery =
-        normalized.length === 0 ||
-        Object.values(exercise.name).some((name) => name.toLowerCase().includes(normalized)) ||
-        Object.values(exercise.description).some((description) =>
-          description.toLowerCase().includes(normalized),
-        ) ||
-        exercise.muscles.some((muscle) => matchesTag(muscle, 'muscles')) ||
-        exercise.sports.some((sport) => matchesTag(sport, 'sports')) ||
-        exercise.equipment.some((equipment) => matchesTag(equipment, 'equipment'))
+      const texts = [
+        ...Object.values(exercise.name),
+        ...Object.values(exercise.description),
+        ...exercise.muscles.map((muscle) => t(`catalog.muscles.${muscle}`)),
+        ...exercise.sports.map((sport) => t(`catalog.sports.${sport}`)),
+        ...exercise.equipment.map((equipment) => t(`catalog.equipment.${equipment}`)),
+      ]
 
-      return matchesCategory && matchesQuery
+      return matchesFacet(categories, [exercise.category]) && matchesQuery(query, texts)
     })
-  }, [query, category, t])
+  }, [query, categories, t])
 
   const previewExercise = preview
     ? exerciseCatalog.find((exercise) => exercise.id === preview)
@@ -274,16 +243,17 @@ export function ExerciseCatalogPicker({
                 aria-label={t('catalog.search')}
                 className={inputField}
               />
-              <div className="flex flex-wrap gap-1.5">
-                <CategoryChip active={category === 'all'} onClick={() => setCategory('all')}>
-                  {t('catalog.all')}
-                </CategoryChip>
-                {exerciseCategoryIds.map((id) => (
-                  <CategoryChip key={id} active={category === id} onClick={() => setCategory(id)}>
-                    {t(`catalog.categories.${id}`)}
-                  </CategoryChip>
-                ))}
-              </div>
+              <FilterChips
+                legend={t('catalog.category')}
+                allLabel={t('catalog.all')}
+                options={exerciseCategoryIds.map((id) => ({
+                  id,
+                  label: t(`catalog.categories.${id}`),
+                }))}
+                selected={categories}
+                onToggle={(id) => setCategories((previous) => toggleSelection(previous, id))}
+                onClear={() => setCategories([])}
+              />
             </div>
 
             {previewExercise ? (

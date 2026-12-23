@@ -1,55 +1,72 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { FilterChips } from '@/components/FilterChips'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
-import { localizedText } from '@/data/exercises'
+import {
+  equipmentIds,
+  localizedText,
+  sportIds,
+  type EquipmentId,
+  type SportId,
+} from '@/data/exercises'
 import {
   createRoutineFromDefault,
   defaultRoutineCategoryIds,
   defaultRoutines,
   routineLevelIds,
   type DefaultRoutine,
+  type DefaultRoutineCategoryId,
   type RoutineLevelId,
 } from '@/data/defaultRoutines'
 import { useRoutines } from '@/hooks/useRoutines'
+import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
-
-function levelChipClass(active: boolean): string {
-  return `rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-    active
-      ? 'border-accent bg-accent-soft text-accent'
-      : 'border-line text-ink-muted hover:bg-surface-raised'
-  }`
-}
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { createRoutine } = useRoutines()
   const language = i18n.resolvedLanguage ?? i18n.language
+  const moreFiltersId = useId()
   const [query, setQuery] = useState('')
-  const [level, setLevel] = useState<RoutineLevelId | 'all'>('all')
+  const [levels, setLevels] = useState<RoutineLevelId[]>([])
+  const [categories, setCategories] = useState<DefaultRoutineCategoryId[]>([])
+  const [sports, setSports] = useState<SportId[]>([])
+  const [equipment, setEquipment] = useState<EquipmentId[]>([])
+  const [showMoreFilters, setShowMoreFilters] = useState(false)
 
   const filteredRoutines = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    const matchesTag = (id: string, label: string) =>
-      id.includes(normalized) || label.toLowerCase().includes(normalized)
-
     return defaultRoutines.filter((routine) => {
-      const matchesLevel = level === 'all' || routine.levels.includes(level)
-      const matchesQuery =
-        normalized.length === 0 ||
-        Object.values(routine.name).some((name) => name.toLowerCase().includes(normalized)) ||
-        Object.values(routine.description).some((description) =>
-          description.toLowerCase().includes(normalized),
-        ) ||
-        routine.levels.some((item) => matchesTag(item, t(`library.levels.${item}`))) ||
-        routine.sports.some((item) => matchesTag(item, t(`catalog.sports.${item}`))) ||
-        routine.equipment.some((item) => matchesTag(item, t(`catalog.equipment.${item}`)))
+      const texts = [
+        ...Object.values(routine.name),
+        ...Object.values(routine.description),
+        t(`library.categories.${routine.category}`),
+        ...routine.levels.map((id) => t(`library.levels.${id}`)),
+        ...routine.sports.map((id) => t(`catalog.sports.${id}`)),
+        ...routine.equipment.map((id) => t(`catalog.equipment.${id}`)),
+      ]
 
-      return matchesLevel && matchesQuery
+      return (
+        matchesQuery(query, texts) &&
+        matchesFacet(levels, routine.levels) &&
+        matchesFacet(categories, [routine.category]) &&
+        matchesFacet(sports, routine.sports) &&
+        matchesFacet(equipment, routine.equipment)
+      )
     })
-  }, [query, level, t])
+  }, [query, levels, categories, sports, equipment, t])
+
+  const secondaryFilterCount = categories.length + sports.length + equipment.length
+  const hasFilters = query.trim().length > 0 || levels.length > 0 || secondaryFilterCount > 0
+
+  function clearFilters() {
+    setQuery('')
+    setLevels([])
+    setCategories([])
+    setSports([])
+    setEquipment([])
+  }
 
   function addRoutine(routine: DefaultRoutine) {
     createRoutine(createRoutineFromDefault(routine, language))
@@ -63,7 +80,10 @@ export function LibraryPage() {
         <p className="text-ink-muted">{t('library.subtitle')}</p>
       </header>
 
-      <div className="flex flex-col gap-3">
+      <section
+        aria-label={t('library.filters')}
+        className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
+      >
         <input
           type="search"
           value={query}
@@ -72,28 +92,97 @@ export function LibraryPage() {
           aria-label={t('library.search')}
           className={inputField}
         />
-        <div className="flex flex-wrap gap-1.5">
+
+        <FilterChips
+          legend={t('library.level')}
+          allLabel={t('library.allLevels')}
+          options={routineLevelIds.map((id) => ({ id, label: t(`library.levels.${id}`) }))}
+          selected={levels}
+          onToggle={(id) => setLevels((previous) => toggleSelection(previous, id))}
+          onClear={() => setLevels([])}
+        />
+
+        <div className="border-t border-line pt-3">
           <button
             type="button"
-            aria-pressed={level === 'all'}
-            onClick={() => setLevel('all')}
-            className={levelChipClass(level === 'all')}
+            aria-expanded={showMoreFilters}
+            aria-controls={moreFiltersId}
+            onClick={() => setShowMoreFilters((value) => !value)}
+            className="flex w-full items-center justify-between gap-2 text-sm font-medium"
           >
-            {t('library.allLevels')}
-          </button>
-          {routineLevelIds.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={level === id}
-              onClick={() => setLevel(id)}
-              className={levelChipClass(level === id)}
+            <span className="flex items-center gap-2">
+              {t('library.moreFilters')}
+              {secondaryFilterCount > 0 ? (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+                  {secondaryFilterCount}
+                </span>
+              ) : null}
+            </span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`size-4 transition-transform ${showMoreFilters ? 'rotate-180' : ''}`}
             >
-              {t(`library.levels.${id}`)}
-            </button>
-          ))}
+              <path d="m4 6 4 4 4-4" />
+            </svg>
+          </button>
+
+          <div
+            id={moreFiltersId}
+            className={showMoreFilters ? 'mt-4 flex flex-col gap-4' : 'hidden'}
+          >
+            <FilterChips
+              legend={t('library.category')}
+              allLabel={t('library.allCategories')}
+              options={defaultRoutineCategoryIds.map((id) => ({
+                id,
+                label: t(`library.categories.${id}`),
+              }))}
+              selected={categories}
+              onToggle={(id) => setCategories((previous) => toggleSelection(previous, id))}
+              onClear={() => setCategories([])}
+            />
+            <FilterChips
+              legend={t('library.sport')}
+              allLabel={t('library.allSports')}
+              options={sportIds.map((id) => ({ id, label: t(`catalog.sports.${id}`) }))}
+              selected={sports}
+              onToggle={(id) => setSports((previous) => toggleSelection(previous, id))}
+              onClear={() => setSports([])}
+              visibleLimit={8}
+            />
+            <FilterChips
+              legend={t('library.equipment')}
+              allLabel={t('library.allEquipment')}
+              options={equipmentIds.map((id) => ({ id, label: t(`catalog.equipment.${id}`) }))}
+              selected={equipment}
+              onToggle={(id) => setEquipment((previous) => toggleSelection(previous, id))}
+              onClear={() => setEquipment([])}
+              visibleLimit={8}
+            />
+          </div>
         </div>
-      </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <p aria-live="polite" className="text-sm text-ink-muted">
+            {t('library.results', { count: filteredRoutines.length })}
+          </p>
+          {hasFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+            >
+              {t('library.clearFilters')}
+            </button>
+          ) : null}
+        </div>
+      </section>
 
       {filteredRoutines.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-ink-muted">

@@ -35,6 +35,22 @@ describe('ExerciseCatalogPicker', () => {
     expect(screen.queryByRole('button', { name: /^bench press/i })).not.toBeInTheDocument()
   })
 
+  it('combines several categories', () => {
+    render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chest' }))
+    expect(screen.getByRole('button', { name: /^bench press/i })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^back squat/i })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Legs' }))
+    expect(screen.getByRole('button', { name: /^bench press/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^back squat/i })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByRole('button', { name: /^bench press/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^back squat/i })).toBeInTheDocument()
+  })
+
   it('previews an alternative from the exercise details', () => {
     render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
 
