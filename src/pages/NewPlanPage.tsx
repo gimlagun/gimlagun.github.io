@@ -4,7 +4,7 @@ import { secondaryButton } from '@/lib/styles'
 
 const choices = [
   { id: 'generate', to: '/plans/generate' },
-  { id: 'readyMade', to: '/library#library-plans' },
+  { id: 'readyMade', to: '/plans#ready-made-plans' },
   { id: 'import', to: '/plans/import' },
   { id: 'manual', to: '/plans/new/manual' },
 ] as const

@@ -364,16 +364,7 @@
       "hypertrophy": "Hypertrophy",
       "conditioning": "Conditioning",
       "functional": "Functional"
-    },
-    "plansTitle": "Ready-made plans",
-    "plansSubtitle": "Curated splits built from library routines. Pick one, choose your days and save it.",
-    "planDays": "{{days}} days a week",
-    "planRotation": "Rotation",
-    "planLongest": "Longest session: about {{minutes}} min.",
-    "planWeekdays": "Training days",
-    "planWeekdaysHint": "Pick the days you can train. The rotation repeats across them.",
-    "planDayFromLibrary": "Library routine:",
-    "planNotFound": "Plan not found"
+    }
   },
   "history": {
     "title": "Workout history",
@@ -594,6 +585,14 @@
         "body": "Pick one of your routines for each day of the week."
       }
     },
+    "readyMadeTitle": "Ready-made plans",
+    "readyMadeSubtitle": "Curated splits built from library routines. Pick one, choose your days and save it.",
+    "readyMadeDays": "{{days}} days a week",
+    "planRotation": "Rotation",
+    "planLongest": "Longest session: about {{minutes}} min.",
+    "planWeekdays": "Training days",
+    "planWeekdaysHint": "Pick the days you can train. The rotation repeats across them.",
+    "planDayFromLibrary": "Library routine:",
     "emptyTitle": "No plans yet",
     "emptyBody": "Create a weekly plan by hand, or let an AI you already use write one and import its answer.",
     "activeHeading": "Active",

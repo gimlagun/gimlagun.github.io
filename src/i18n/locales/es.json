@@ -364,16 +364,7 @@
       "hypertrophy": "Hipertrofia",
       "conditioning": "Acondicionamiento",
       "functional": "Funcional"
-    },
-    "plansTitle": "Planes preparados",
-    "plansSubtitle": "Divisiones curadas a partir de rutinas de la biblioteca. Elige una, escoge tus días y guárdala.",
-    "planDays": "{{days}} días por semana",
-    "planRotation": "Rotación",
-    "planLongest": "Sesión más larga: unos {{minutes}} min.",
-    "planWeekdays": "Días de entrenamiento",
-    "planWeekdaysHint": "Elige los días que puedes entrenar. La rotación se repite entre ellos.",
-    "planDayFromLibrary": "Rutina de biblioteca:",
-    "planNotFound": "Plan no encontrado"
+    }
   },
   "history": {
     "title": "Historial de entrenamientos",
@@ -594,6 +585,14 @@
         "body": "Elige una de tus rutinas para cada día de la semana."
       }
     },
+    "readyMadeTitle": "Planes preparados",
+    "readyMadeSubtitle": "Divisiones curadas a partir de rutinas de la biblioteca. Elige una, escoge tus días y guárdala.",
+    "readyMadeDays": "{{days}} días por semana",
+    "planRotation": "Rotación",
+    "planLongest": "Sesión más larga: unos {{minutes}} min.",
+    "planWeekdays": "Días de entrenamiento",
+    "planWeekdaysHint": "Elige los días que puedes entrenar. La rotación se repite entre ellos.",
+    "planDayFromLibrary": "Rutina de biblioteca:",
     "emptyTitle": "Aún no hay planes",
     "emptyBody": "Crea un plan semanal a mano, o deja que una IA que ya uses escriba uno e importa su respuesta.",
     "activeHeading": "Activos",

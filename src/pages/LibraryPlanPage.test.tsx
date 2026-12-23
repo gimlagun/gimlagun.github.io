@@ -9,11 +9,12 @@ import { LibraryPlanPage } from './LibraryPlanPage'
 
 function renderPage(libraryPlanId: string) {
   return render(
-    <MemoryRouter initialEntries={[`/library/plans/${libraryPlanId}`]}>
+    <MemoryRouter initialEntries={[`/plans/library/${libraryPlanId}`]}>
       <RoutinesProvider>
         <PlansProvider>
           <Routes>
-            <Route path="/library/plans/:libraryPlanId" element={<LibraryPlanPage />} />
+            <Route path="/plans/library/:libraryPlanId" element={<LibraryPlanPage />} />
+            <Route path="/plans/:planId" element={<div />} />
           </Routes>
         </PlansProvider>
       </RoutinesProvider>

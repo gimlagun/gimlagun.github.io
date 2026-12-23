@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { PlanCard } from '@/components/PlanCard'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
+import { localizedText } from '@/data/exercises'
+import { libraryPlans } from '@/data/libraryPlans'
 import { usePlans } from '@/hooks/usePlans'
 import { useToday } from '@/hooks/useToday'
 import { loadSessions } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
 export function PlansPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const { plans } = usePlans()
   const [sessions] = useState(loadSessions)
   const today = useToday()
@@ -71,6 +74,45 @@ export function PlansPage() {
           ) : null}
         </>
       )}
+
+      <section
+        id="ready-made-plans"
+        aria-labelledby="ready-made-plans-heading"
+        className="flex flex-col gap-4"
+      >
+        <div>
+          <h2
+            id="ready-made-plans-heading"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            {t('plans.readyMadeTitle')}
+          </h2>
+          <p className="mt-1 text-sm text-ink-muted">{t('plans.readyMadeSubtitle')}</p>
+        </div>
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {libraryPlans.map((plan) => (
+            <li key={plan.id}>
+              <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-5">
+                <h3 className="text-lg font-semibold tracking-tight">
+                  <Link
+                    to={`/plans/library/${plan.id}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {localizedText(plan.name, language)}
+                  </Link>
+                </h3>
+                <p className="text-sm text-ink-muted">
+                  {localizedText(plan.description, language)}
+                </p>
+                <p className="mt-auto text-xs font-medium text-ink-muted">
+                  {plan.goals.map((goal) => t(`planGenerator.goals.${goal}`)).join(' · ')} ·{' '}
+                  {t('plans.readyMadeDays', { days: plan.dayCounts.join('/') })}
+                </p>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <PlanDisclaimer />
     </div>

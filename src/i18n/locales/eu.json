@@ -364,16 +364,7 @@
       "hypertrophy": "Hipertrofia",
       "conditioning": "Egokitzapen fisikoa",
       "functional": "Funtzionala"
-    },
-    "plansTitle": "Prestatutako planak",
-    "plansSubtitle": "Liburutegiko errutinetatik osatutako banaketak. Aukeratu bat, hautatu zure egunak eta gorde.",
-    "planDays": "{{days}} egun astean",
-    "planRotation": "Errotazioa",
-    "planLongest": "Saiorik luzeena: gutxi gorabehera {{minutes}} min.",
-    "planWeekdays": "Entrenamendu egunak",
-    "planWeekdaysHint": "Aukeratu entrenatzeko dituzun egunak. Errotazioa horien artean errepikatzen da.",
-    "planDayFromLibrary": "Liburutegiko errutina:",
-    "planNotFound": "Plana ez da aurkitu"
+    }
   },
   "history": {
     "title": "Entrenamendu-historiala",
@@ -594,6 +585,14 @@
         "body": "Aukeratu zure errutina bat asteko egun bakoitzeko."
       }
     },
+    "readyMadeTitle": "Prestatutako planak",
+    "readyMadeSubtitle": "Liburutegiko errutinetatik osatutako banaketak. Aukeratu bat, hautatu zure egunak eta gorde.",
+    "readyMadeDays": "{{days}} egun astean",
+    "planRotation": "Errotazioa",
+    "planLongest": "Saiorik luzeena: gutxi gorabehera {{minutes}} min.",
+    "planWeekdays": "Entrenamendu egunak",
+    "planWeekdaysHint": "Aukeratu entrenatzeko dituzun egunak. Errotazioa horien artean errepikatzen da.",
+    "planDayFromLibrary": "Liburutegiko errutina:",
     "emptyTitle": "Oraindik ez dago planik",
     "emptyBody": "Sortu asteko plana eskuz, edo utzi dagoeneko erabiltzen duzun IAri bat idazten eta inportatu haren erantzuna.",
     "activeHeading": "Aktiboak",

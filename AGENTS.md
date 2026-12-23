@@ -26,7 +26,7 @@ the user's browser through `src/lib/storage.ts`.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
   `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`, `/plans/new` (choice of ways to
   create), `/plans/new/manual`, `/plans/generate`, `/plans/import`, `/plans/:planId`,
-  `/plans/:planId/edit`, `/library`, `/library/plans/:libraryPlanId`, `/history`, `/progress`
+  `/plans/:planId/edit`, `/plans/library/:libraryPlanId`, `/library`, `/history`, `/progress`
   (per-exercise progress), `/about`, `/settings` (appearance & language), `/data` (backup & data
   management), `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it.

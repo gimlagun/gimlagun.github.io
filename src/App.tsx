@@ -99,10 +99,10 @@ function AppRoutes() {
         <Route path="/plans/new/manual" element={<PlanEditorPage />} />
         <Route path="/plans/generate" element={<PlanGeneratorPage />} />
         <Route path="/plans/import" element={<PlanImportPage />} />
+        <Route path="/plans/library/:libraryPlanId" element={<LibraryPlanPage />} />
         <Route path="/plans/:planId" element={<PlanDetailPage />} />
         <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
         <Route path="/library" element={<LibraryPage />} />
-        <Route path="/library/plans/:libraryPlanId" element={<LibraryPlanPage />} />
         <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/progress" element={<ProgressPage />} />

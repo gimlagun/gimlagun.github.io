@@ -48,7 +48,7 @@ directly and creates them only when the plan is saved.
 `src/data/libraryPlans.ts` holds curated plans built only from library routines,
 each with goals, levels, suitable day counts and a rotation. Equipment, sports
 and the longest session are derived from the routines, never written by hand.
-They are browsable at `/library/plans/:libraryPlanId`, where a weekday picker
+They are listed on the Plans page and browsable at `/plans/library/:libraryPlanId`, where a weekday picker
 maps the rotation onto the week and saves through the same preview as an import.
 
 ## Calendar semantics
@@ -157,5 +157,5 @@ reuses the user's copy when one has the same `libraryId`.
   `NewPlanPage.tsx`, `PlanGeneratorPage.tsx` - routes `/plans`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/new`, `/plans/new/manual`, `/plans/generate`, `/plans/import`.
 - `src/pages/LibraryPage.tsx`, `LibraryRoutinePage.tsx`, `LibraryPlanPage.tsx` - routes
-  `/library`, `/library/:routineId`, `/library/plans/:libraryPlanId`.
+  `/library`, `/library/:routineId`, `/plans/library/:libraryPlanId`.
 - `src/hooks/useToday.ts` - the date key that survives midnight.

@@ -338,7 +338,7 @@ so they can't drift from the library. The first set, from routines that exist to
 | Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-hiit`   |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
-`/library/plans/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
+`/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
 only for the weekdays, prefilled with a spread-out pattern for the smallest day count (Mon/Thu,
 Mon/Wed/Fri, Mon/Tue/Thu/Fri, ...). Saving builds a plan source with `library` days and goes
 through `compilePlanSource`, like the generator.
@@ -404,8 +404,8 @@ condition or after a long break, and stop if something hurts. It is already on t
 plan detail page and the AI import preview. The new surfaces add it in the same way:
 
 - the generator page, on the questions step and in the preview above the save button,
-- the ready-made plan page (`/library/plans/:libraryPlanId`), above the save button,
-- the Library's Plans section.
+- the ready-made plan page (`/plans/library/:libraryPlanId`), above the save button,
+- the ready-made section of the Plans page.
 
 It is a static note, not a dialog or a checkbox to accept: it stays visible without blocking. The
 "go easy on" question gets its own hint, because it is the one most likely to be read as medical:
@@ -429,11 +429,11 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 
 ## Routes and UI
 
-- `/plans/new` is a choice between **Generate**, **Ready-made** (the Library's plans section),
+- `/plans/new` is a choice between **Generate**, **Ready-made** (the Plans page's ready-made section),
   **Import from AI** and **Build manually**. The manual editor is at `/plans/new/manual`, and
   still at `/plans/:planId/edit` when editing.
 - The Library page gets a **Plans** section above the routines, and a ready-made plan page at
-  `/library/plans/:libraryPlanId` (`LibraryPlanPage`): rotation, weekday picker, preview and save.
+  `/plans/library/:libraryPlanId` (`LibraryPlanPage`): rotation, weekday picker, preview and save.
 - The plan editor's day picker groups **My routines** and **Library**.
 - New route `/plans/generate`, served by `PlanGeneratorPage`: questions, then the preview, on one
   page with two steps. It must work at 320px and 1920px wide.
@@ -454,7 +454,7 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 - `src/lib/planSource.ts`: `library` days, `unknownLibraryRoutine`, materialization in the
   compiler.
 - `src/lib/planPrompt.ts`: the library index in the brief.
-- `src/pages/LibraryPlanPage.tsx`: route `/library/plans/:libraryPlanId`.
+- `src/pages/LibraryPlanPage.tsx`: route `/plans/library/:libraryPlanId`.
 - `src/data/planTemplates.ts`: splits, day templates, prescriptions, warm-up mapping, limitation
   rules, equipment presets.
 - `src/lib/planGenerator.ts`: `generatePlan` and its helpers.
@@ -510,7 +510,7 @@ preset):
    plan editor, `library` days in plan source and the library index in the AI brief. Small, and
    useful on its own.
 2. **Ready-made plans.** `libraryPlans.ts`, `planDays.ts`, the extracted `PlanSourcePreview`, the
-   Library's Plans section and `/library/plans/:libraryPlanId`, each with the disclaimer.
+   ready-made section of the Plans page and `/plans/library/:libraryPlanId`, each with the disclaimer.
 3. **Engine.** `planTemplates.ts`, `random.ts`, `planGenerator.ts` (step 0 included) and their
    tests, without limitations. Nothing visible to users.
 4. **Generate flow.** Add `/plans/generate`, the choice on `/plans/new`, the weekly volume summary,

@@ -32,9 +32,9 @@ export function LibraryPlanPage() {
   if (!plan) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('library.planNotFound')}</h1>
-        <Link to="/library" className={primaryButton}>
-          {t('library.backToLibrary')}
+        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <Link to="/plans" className={primaryButton}>
+          {t('plans.backToPlans')}
         </Link>
       </div>
     )
@@ -103,14 +103,14 @@ export function LibraryPlanPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/library" className={secondaryButton}>
-            {t('library.backToLibrary')}
+          <Link to="/plans" className={secondaryButton}>
+            {t('plans.backToPlans')}
           </Link>
         </div>
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('library.planRotation')}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">{t('plans.planRotation')}</h2>
         <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
           {routines.map((routine) => (
             <li
@@ -130,15 +130,13 @@ export function LibraryPlanPage() {
           ))}
         </ul>
         <p className="text-xs text-ink-muted">
-          {t('library.planLongest', { minutes: longestMinutes })}
+          {t('plans.planLongest', { minutes: longestMinutes })}
         </p>
       </section>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">
-          {t('library.planWeekdays')}
-        </legend>
-        <p className="text-sm text-ink-muted">{t('library.planWeekdaysHint')}</p>
+        <legend className="text-xl font-semibold tracking-tight">{t('plans.planWeekdays')}</legend>
+        <p className="text-sm text-ink-muted">{t('plans.planWeekdaysHint')}</p>
         <div className="flex flex-wrap gap-2">
           {WEEKDAYS.map((weekday) => {
             const selected = weekdays.includes(weekday)
@@ -169,7 +167,7 @@ export function LibraryPlanPage() {
         renderDayAction={(_, day) =>
           'library' in day ? (
             <p className="text-xs text-ink-muted">
-              {t('library.planDayFromLibrary')}{' '}
+              {t('plans.planDayFromLibrary')}{' '}
               <Link
                 to={`/library/${day.library}`}
                 className="font-medium text-accent underline-offset-4 hover:underline"
