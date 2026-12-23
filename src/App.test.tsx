@@ -24,6 +24,7 @@ await Promise.all([
   import('@/pages/HistoryPage'),
   import('@/pages/LibraryPage'),
   import('@/pages/LibraryRoutinePage'),
+  import('@/pages/LogPage'),
   import('@/pages/NotFoundPage'),
   import('@/pages/PlanDetailPage'),
   import('@/pages/PlanEditorPage'),
@@ -1252,6 +1253,12 @@ describe('App', () => {
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: /barbell bench press trend/i })).toBeInTheDocument()
     expect(screen.getByText('760 kg')).toBeInTheDocument()
+  })
+
+  it('logs results for exercises done outside the app', async () => {
+    await renderAt('/log')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Log a result' })).toBeInTheDocument()
   })
 
   it('renders the plans page', async () => {

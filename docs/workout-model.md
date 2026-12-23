@@ -129,6 +129,30 @@ export type WorkoutSession = {
 history survives plan edits or deletion. Totals (sets done, volume, distance, rounds) are derived
 from `items`, never stored separately. See `docs/training-plans.md` for plans.
 
+## Logged results
+
+Exercises done outside the app are recorded by hand on `/log` and stored separately from workout
+sessions (`src/lib/loggedResults.ts`, storage key `loggedResults`):
+
+```ts
+export type LoggedSet = { value: number; weightKg: number | null }
+
+export type LoggedResult = {
+  id: string
+  exerciseName: string
+  catalogId: string | null // same stable key as performed items
+  metric: Metric
+  sets: LoggedSet[]
+  performedAt: string // when the exercise happened
+  createdAt: string
+}
+```
+
+`loggedResultItems` expands the sets into `PerformedItem`s, so progress (`buildExerciseProgress`)
+and last-performance hints (`lastPerformedSets`) read them exactly like session items. Both accept
+a structural source (`{ id, finishedAt, items }` / `{ finishedAt, items }`), so a logged result
+needs no fake workout session. Logged results are included in the backup on `/data`.
+
 ## Active workout
 
 ```ts

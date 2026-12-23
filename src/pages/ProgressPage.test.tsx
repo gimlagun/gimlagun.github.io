@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
+import { saveLoggedResults } from '@/lib/loggedResults'
 import { saveSessions, type PerformedItem, type WorkoutSession } from '@/lib/routines'
 import { ProgressPage } from './ProgressPage'
 
@@ -83,5 +84,29 @@ describe('ProgressPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove Push-up from favorites' }))
 
     expect(loadFavoriteExerciseKeys()).toEqual([])
+  })
+
+  it('includes results logged by hand', () => {
+    saveSessions([])
+    saveLoggedResults([
+      {
+        id: 'result-1',
+        exerciseName: 'Pull-up',
+        catalogId: 'pull-up',
+        metric: 'reps',
+        sets: [
+          { value: 12, weightKg: null },
+          { value: 10, weightKg: null },
+        ],
+        performedAt: '2026-01-04T10:00:00.000Z',
+        createdAt: '2026-01-04T10:05:00.000Z',
+      },
+    ])
+
+    renderPage()
+
+    expect(screen.getByRole('heading', { name: 'Pull-up' })).toBeInTheDocument()
+    expect(screen.getAllByText('2 sets').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('12').length).toBeGreaterThan(0)
   })
 })

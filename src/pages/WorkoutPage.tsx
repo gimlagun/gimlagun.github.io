@@ -17,6 +17,7 @@ import { RoundsList } from '@/components/workout/RoundsList'
 import { SetCard } from '@/components/workout/SetCard'
 import { formatDuration } from '@/lib/format'
 import { lastPerformedSets } from '@/lib/history'
+import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
 import {
   blockEntryKeys,
@@ -204,7 +205,13 @@ export function WorkoutPage() {
     () => initial?.blockTimers ?? {},
   )
   const [session, setSession] = useState<WorkoutSession | null>(null)
-  const [pastSessions] = useState(loadSessions)
+  const [pastPerformance] = useState(() => [
+    ...loadSessions(),
+    ...loadLoggedResults().map((result) => ({
+      finishedAt: result.performedAt,
+      items: loggedResultItems(result),
+    })),
+  ])
   const [showRoutine, setShowRoutine] = useState(false)
 
   const finished = session !== null
@@ -894,7 +901,7 @@ export function WorkoutPage() {
                       description={block.exercise.description}
                     />
                     <LastPerformanceHint
-                      performance={lastPerformedSets(pastSessions, block.exercise)}
+                      performance={lastPerformedSets(pastPerformance, block.exercise)}
                     />
 
                     <ul className="mt-3 flex flex-col gap-2">
@@ -1003,7 +1010,10 @@ export function WorkoutPage() {
                       }
                     />
 
-                    <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
+                    <ExerciseSummaryList
+                      exercises={block.exercises}
+                      pastPerformance={pastPerformance}
+                    />
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <button
@@ -1063,7 +1073,10 @@ export function WorkoutPage() {
                       onRoundComplete={(roundIndex) => completeEmomRound(block.id, roundIndex)}
                     />
 
-                    <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
+                    <ExerciseSummaryList
+                      exercises={block.exercises}
+                      pastPerformance={pastPerformance}
+                    />
 
                     <ul className="mt-3 flex flex-col gap-1">
                       {rounds.map((entry, roundIndex) => (
@@ -1107,7 +1120,10 @@ export function WorkoutPage() {
 
                     <p className="mt-1 text-sm text-ink-muted">{block.scheme.join(' · ')}</p>
 
-                    <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
+                    <ExerciseSummaryList
+                      exercises={block.exercises}
+                      pastPerformance={pastPerformance}
+                    />
 
                     <RoundsList
                       rounds={block.scheme.length}
@@ -1153,7 +1169,10 @@ export function WorkoutPage() {
                       onChange={(timer) => updateBlockTimer(block.id, timer)}
                     />
 
-                    <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
+                    <ExerciseSummaryList
+                      exercises={block.exercises}
+                      pastPerformance={pastPerformance}
+                    />
 
                     <RoundsList
                       rounds={block.rounds}
@@ -1187,7 +1206,10 @@ export function WorkoutPage() {
                     ) : null}
                   </div>
 
-                  <ExerciseSummaryList exercises={block.exercises} sessions={pastSessions} />
+                  <ExerciseSummaryList
+                    exercises={block.exercises}
+                    pastPerformance={pastPerformance}
+                  />
 
                   <RoundsList
                     rounds={block.rounds}

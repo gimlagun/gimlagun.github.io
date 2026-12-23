@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { applyBackup, createBackup, deleteAllData, downloadBackup, parseBackup } from '@/lib/backup'
+import { loadLoggedResults } from '@/lib/loggedResults'
 import { loadPlans } from '@/lib/plans'
 import { loadRoutines, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
@@ -13,6 +14,7 @@ export function DataPage() {
     routines: loadRoutines().length,
     sessions: loadSessions().length,
     plans: loadPlans().length,
+    results: loadLoggedResults().length,
   }))
   const [status, setStatus] = useState<Status | null>(null)
 
@@ -21,6 +23,7 @@ export function DataPage() {
       routines: loadRoutines().length,
       sessions: loadSessions().length,
       plans: loadPlans().length,
+      results: loadLoggedResults().length,
     })
   }
 
@@ -80,6 +83,7 @@ export function DataPage() {
             routines: counts.routines,
             sessions: counts.sessions,
             plans: counts.plans,
+            results: counts.results,
           })}
         </p>
         <button

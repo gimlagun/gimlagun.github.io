@@ -1,4 +1,4 @@
-import type { Metric, PerformedItem, WorkoutSession } from './routines'
+import type { Metric, PerformedItem } from './routines'
 
 /**
  * Stable key for one exercise across sessions: the catalog id when the
@@ -40,7 +40,17 @@ export type ExerciseProgress = {
   lastPerformedAt: string
 }
 
-type ItemWithSession = { item: PerformedItem; session: WorkoutSession }
+/**
+ * Anything one dated batch of performed items: a finished workout session or
+ * a result logged by hand. Only these fields feed progress.
+ */
+export type ProgressSource = {
+  id: string
+  finishedAt: string
+  items: PerformedItem[]
+}
+
+type ItemWithSession = { item: PerformedItem; session: ProgressSource }
 
 function maxOf(values: (number | null)[]): number | null {
   return values.reduce<number | null>(
@@ -50,12 +60,12 @@ function maxOf(values: (number | null)[]): number | null {
 }
 
 /**
- * Rolls every saved session up per exercise. Items are grouped by
- * `exerciseKey`, so one catalog exercise keeps a single history even when its
- * display name changes between routines or languages.
+ * Rolls every saved session and logged result up per exercise. Items are
+ * grouped by `exerciseKey`, so one catalog exercise keeps a single history
+ * even when its display name changes between routines or languages.
  */
-export function buildExerciseProgress(sessions: WorkoutSession[]): ExerciseProgress[] {
-  const chronological = [...sessions].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
+export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgress[] {
+  const chronological = [...sources].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
   const groups = new Map<string, { name: string; metric: Metric; items: ItemWithSession[] }>()
 
   for (const session of chronological) {

@@ -1,5 +1,11 @@
 import { clearActiveWorkout } from './activeWorkout'
 import { isBlockKind, type BlockKind } from './blocks'
+import {
+  clearLoggedResults,
+  loadLoggedResults,
+  saveLoggedResults,
+  type LoggedResult,
+} from './loggedResults'
 import { isMetric } from './metrics'
 import { clearPlans, loadPlans, savePlans, type TrainingPlan } from './plans'
 import {
@@ -23,16 +29,18 @@ export type Backup = {
   routines: Routine[]
   sessions: WorkoutSession[]
   plans: TrainingPlan[]
+  loggedResults: LoggedResult[]
 }
 
 export function createBackup(): Backup {
   return {
     app: 'gimlagun',
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
     routines: loadRoutines(),
     sessions: loadSessions(),
     plans: loadPlans(),
+    loggedResults: loadLoggedResults(),
   }
 }
 
@@ -72,7 +80,9 @@ export function parseBackup(raw: string): Backup | null {
     !Array.isArray(candidate.sessions) ||
     !candidate.sessions.every(isWorkoutSession) ||
     !Array.isArray(candidate.plans) ||
-    !candidate.plans.every(isTrainingPlan)
+    !candidate.plans.every(isTrainingPlan) ||
+    !Array.isArray(candidate.loggedResults) ||
+    !candidate.loggedResults.every(isLoggedResult)
   ) {
     return null
   }
@@ -85,6 +95,7 @@ export function parseBackup(raw: string): Backup | null {
     routines: candidate.routines,
     sessions: candidate.sessions,
     plans: candidate.plans,
+    loggedResults: candidate.loggedResults,
   }
 }
 
@@ -92,6 +103,7 @@ export function applyBackup(backup: Backup): void {
   saveRoutines(backup.routines)
   saveSessions(backup.sessions)
   savePlans(backup.plans)
+  saveLoggedResults(backup.loggedResults)
   clearActiveWorkout()
 }
 
@@ -99,6 +111,7 @@ export function deleteAllData(): void {
   clearRoutines()
   clearSessions()
   clearPlans()
+  clearLoggedResults()
   clearActiveWorkout()
 }
 
@@ -254,6 +267,28 @@ function isTrainingPlan(value: unknown): value is TrainingPlan {
     (value.status === 'active' || value.status === 'archived') &&
     typeof value.createdAt === 'string' &&
     typeof value.updatedAt === 'string'
+  )
+}
+
+function isLoggedResult(value: unknown): value is LoggedResult {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.exerciseName === 'string' &&
+    (value.catalogId === null || typeof value.catalogId === 'string') &&
+    isMetric(value.metric) &&
+    Array.isArray(value.sets) &&
+    value.sets.every(
+      (set) =>
+        isRecord(set) &&
+        typeof set.value === 'number' &&
+        (set.weightKg === null || typeof set.weightKg === 'number'),
+    ) &&
+    typeof value.performedAt === 'string' &&
+    typeof value.createdAt === 'string'
   )
 }
 

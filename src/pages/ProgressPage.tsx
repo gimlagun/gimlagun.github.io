@@ -9,6 +9,7 @@ import {
   toggleFavoriteExerciseKey,
 } from '@/lib/favorites'
 import { formatDate, formatNumber } from '@/lib/locale'
+import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
 import {
   buildExerciseProgress,
@@ -18,7 +19,7 @@ import {
   type SessionExerciseProgress,
 } from '@/lib/progression'
 import { loadSessions } from '@/lib/routines'
-import { secondaryButton } from '@/lib/styles'
+import { primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
 
 function formatLoad(weightKg: number, unit: WeightUnit): string {
@@ -215,8 +216,20 @@ export function ProgressPage() {
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const [sessions] = useState(() => loadSessions())
+  const [loggedResults] = useState(() => loadLoggedResults())
   const [favorites, setFavorites] = useState(() => loadFavoriteExerciseKeys())
-  const exercises = useMemo(() => buildExerciseProgress(sessions), [sessions])
+  const exercises = useMemo(
+    () =>
+      buildExerciseProgress([
+        ...sessions,
+        ...loggedResults.map((result) => ({
+          id: result.id,
+          finishedAt: result.performedAt,
+          items: loggedResultItems(result),
+        })),
+      ]),
+    [sessions, loggedResults],
+  )
 
   const { main, other } = useMemo(() => {
     const favoriteKeys = new Set(favorites)
@@ -270,9 +283,16 @@ export function ProgressPage() {
 
   return (
     <div className="flex flex-col gap-8 pb-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('progress.title')}</h1>
-        <p className="text-ink-muted">{t('progress.subtitle')}</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {t('progress.title')}
+          </h1>
+          <p className="text-ink-muted">{t('progress.subtitle')}</p>
+        </div>
+        <Link to="/log" className={primaryButton}>
+          {t('progress.logResult')}
+        </Link>
       </header>
 
       {exercises.length === 0 ? (

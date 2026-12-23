@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { ExerciseFigure } from '@/components/ExerciseFigure'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { lastPerformedSets, type LastPerformance } from '@/lib/history'
+import { lastPerformedSets, type LastPerformance, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
-import type { Exercise, WorkoutSession } from '@/lib/routines'
+import type { Exercise } from '@/lib/routines'
 import { formatWeight } from '@/lib/units'
 
 export function ExerciseDetails({
@@ -88,10 +88,10 @@ export function LastPerformanceHint({ performance }: { performance: LastPerforma
 
 export function ExerciseSummaryList({
   exercises,
-  sessions,
+  pastPerformance,
 }: {
   exercises: Exercise[]
-  sessions: WorkoutSession[]
+  pastPerformance: PerformanceSource[]
 }) {
   const unit = useWeightUnit()
 
@@ -116,7 +116,7 @@ export function ExerciseSummaryList({
             catalogId={exercise.catalogId}
             description={exercise.description}
           />
-          <LastPerformanceHint performance={lastPerformedSets(sessions, exercise)} />
+          <LastPerformanceHint performance={lastPerformedSets(pastPerformance, exercise)} />
         </li>
       ))}
     </ul>

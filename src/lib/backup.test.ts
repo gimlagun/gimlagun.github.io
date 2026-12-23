@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyBackup, createBackup, deleteAllData, parseBackup, type Backup } from './backup'
+import { loadLoggedResults, saveLoggedResults, type LoggedResult } from './loggedResults'
 import { loadPlans, savePlans, type TrainingPlan } from './plans'
 import {
   loadRoutines,
@@ -101,6 +102,19 @@ const planSession: WorkoutSession = {
   plan: { planId: 'plan-1', planName: 'Upper / Lower', weekIndex: 1, weekday: 1 },
 }
 
+const loggedResult: LoggedResult = {
+  id: 'result-1',
+  exerciseName: 'Bench press',
+  catalogId: 'bench-press',
+  metric: 'reps',
+  sets: [
+    { value: 10, weightKg: 40 },
+    { value: 8, weightKg: 45 },
+  ],
+  performedAt: '2026-01-06T10:00:00.000Z',
+  createdAt: '2026-01-06T10:05:00.000Z',
+}
+
 describe('backup', () => {
   it('exports the current routines and sessions', () => {
     saveRoutines([routine])
@@ -145,6 +159,34 @@ describe('backup', () => {
     expect(parsed?.sessions[0]?.plan).toEqual(planSession.plan)
   })
 
+  it('exports and restores logged results', () => {
+    saveLoggedResults([loggedResult])
+
+    const parsed = parseBackup(JSON.stringify(createBackup()))
+    expect(parsed?.loggedResults).toEqual([loggedResult])
+
+    saveLoggedResults([])
+    if (!parsed) {
+      throw new Error('Expected a valid parsed backup')
+    }
+
+    applyBackup(parsed)
+    expect(loadLoggedResults()).toEqual([loggedResult])
+  })
+
+  it('rejects logged results with invalid sets', () => {
+    const backup = createBackup()
+
+    expect(
+      parseBackup(
+        JSON.stringify({
+          ...backup,
+          loggedResults: [{ ...loggedResult, sets: [{ value: 'ten', weightKg: null }] }],
+        }),
+      ),
+    ).toBeNull()
+  })
+
   it('rejects plans and sessions with invalid plan data', () => {
     const backup = createBackup()
 
@@ -182,6 +224,7 @@ describe('backup', () => {
       routines: [routine],
       sessions: [],
       plans: [],
+      loggedResults: [],
     }
 
     saveRoutines([])
@@ -195,13 +238,16 @@ describe('backup', () => {
     saveRoutines([routine])
     saveSessions([])
     savePlans([plan])
+    saveLoggedResults([loggedResult])
 
     deleteAllData()
 
     expect(loadRoutines()).toEqual([])
     expect(loadSessions()).toEqual([])
     expect(loadPlans()).toEqual([])
+    expect(loadLoggedResults()).toEqual([])
     expect(window.localStorage.getItem('gimlagun:routines')).toBeNull()
     expect(window.localStorage.getItem('gimlagun:plans')).toBeNull()
+    expect(window.localStorage.getItem('gimlagun:loggedResults')).toBeNull()
   })
 })

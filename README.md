@@ -41,6 +41,8 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   your sets.
 - **Activity history** - finished sessions are summarized on the home screen, with a full history
   page including per-set details.
+- **Log results from outside** - record exercises you did away from the app; they feed progress
+  charts and last-performance hints like a finished workout.
 - **Backup & restore** - export everything as JSON and import it on another device or after
   clearing browser data.
 - **Every screen** - responsive shell for phones, tablets and wall displays, installable via the
