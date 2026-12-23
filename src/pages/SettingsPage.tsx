@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { buildTime } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/locale'
-import { inputField, secondaryButton } from '@/lib/styles'
+import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
 import { readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
@@ -16,6 +17,7 @@ export function SettingsPage() {
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference)
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
+  const { canInstall, promptInstall } = useInstallPrompt()
 
   function handleThemeChange(next: ThemePreference) {
     setTheme(next)
@@ -101,6 +103,20 @@ export function SettingsPage() {
           <LanguageSwitcher />
         </div>
       </section>
+
+      {canInstall ? (
+        <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+          <h2 className="text-lg font-semibold">{t('settings.installTitle')}</h2>
+          <p className="mt-1 text-sm text-ink-muted">{t('settings.installBody')}</p>
+          <button
+            type="button"
+            onClick={() => void promptInstall()}
+            className={`${primaryButton} mt-4`}
+          >
+            {t('settings.installAction')}
+          </button>
+        </section>
+      ) : null}
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
