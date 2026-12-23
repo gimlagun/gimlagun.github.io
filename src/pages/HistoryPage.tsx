@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { formatDistance, formatDuration, formatPace } from '@/lib/format'
 import { summarizeSessions } from '@/lib/history'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
 import { sessionTotalSets } from '@/lib/blocks'
 import { loadSessions, saveSessions, type Actual, type PerformedItem } from '@/lib/routines'
-import { inputField, primaryButton } from '@/lib/styles'
+import { inputField } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms, type WeightUnit } from '@/lib/units'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 
@@ -344,9 +343,6 @@ export function HistoryPage() {
         </>
       )}
 
-      <Link to="/routines" className={`${primaryButton} self-start`}>
-        {t('history.backToRoutines')}
-      </Link>
     </div>
   )
 }
