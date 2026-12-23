@@ -1,12 +1,11 @@
 import type { ExerciseAnimation } from '../exerciseAnimation'
 
-// Seen from above, head to the left: the arms stay out in a T and both bent
-// knees roll from one side, over the hips, to the other. The leg angles keep
-// growing through the middle pose so the shins fold back instead of
-// straightening on the way across.
+// Seen from above, head to the left: the arms stay out in a T while both bent
+// knees rest on one side, breathing, then roll up over the hips and down to the
+// other side.
 export const supineTwist: ExerciseAnimation = {
   catalogId: 'supine-twist',
-  frames: 144,
+  frames: 192,
   view: 'top',
   keys: [
     {
@@ -18,11 +17,13 @@ export const supineTwist: ExerciseAnimation = {
       thighAngle: 0,
       kneeAngle: 90,
       foot: 180,
+      legRoll: 0,
     },
-    { t: 0.2 },
-    { t: 0.35, thighAngle: 90, kneeAngle: 180 },
-    { t: 0.5, thighAngle: 180, kneeAngle: 270 },
-    { t: 0.7 },
-    { t: 0.85, thighAngle: 90, kneeAngle: 180 },
+    // The knees lift a little on the inhale and sink again on the exhale.
+    { t: 0.15, legRoll: 18 },
+    { t: 0.3, legRoll: 0 },
+    { t: 0.5, legRoll: 180 },
+    { t: 0.65, legRoll: 162 },
+    { t: 0.8, legRoll: 180 },
   ],
 }

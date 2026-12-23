@@ -17,8 +17,14 @@ export const dumbbellPullover: ExerciseAnimation = {
       hands: [-0.44, 1.09],
       armBend: -1,
     },
-    // Arc the dumbbell back over and behind the head.
-    { t: 0.45, hands: [-0.95, 0.68] },
-    { t: 0.55, hands: [-0.95, 0.68] },
+    // Sweep the dumbbell back along an arc around the shoulder, arms nearly
+    // straight, until it hangs a little below the bench behind the head.
+    { t: 0.15, hands: [-0.69, 1.04] },
+    { t: 0.3, hands: [-0.97, 0.69] },
+    { t: 0.45, hands: [-0.98, 0.45] },
+    { t: 0.55, hands: [-0.98, 0.45] },
+    // Pull it back up along the same arc.
+    { t: 0.7, hands: [-0.97, 0.69] },
+    { t: 0.85, hands: [-0.69, 1.04] },
   ],
 }
