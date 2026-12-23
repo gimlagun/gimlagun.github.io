@@ -34,6 +34,8 @@ export type ExerciseAnimationKey = {
   foot?: number | 'follow'
   wrist?: number | 'follow'
   bar?: Vec2 | null
+  /** Ball position when it leaves the hands (wall ball throw). */
+  ball?: Vec2 | null
 }
 
 export type ExerciseAnimation = {
@@ -59,6 +61,18 @@ export type ExerciseProp =
   | { kind: 'parallelBars' }
   /** Wall behind the body, rising from `at` to the top of the frame. */
   | { kind: 'wall'; at: Vec2 }
+  /** Cable stack: a column with a pulley at `at` and the cable out to the hands. */
+  | { kind: 'cable'; at: Vec2 }
+  /** Leg press machine: seat and backrest at `at`, platform at the feet. */
+  | { kind: 'legPress'; at: Vec2 }
+  /** Ab wheel seen edge-on, gripped by the hands. */
+  | { kind: 'wheel' }
+  /** Rowing machine: flywheel, foot stretcher, monorail and sliding seat. */
+  | { kind: 'rower' }
+  /** Bike with the wheels on the floor, a seat under the hips and grips at the hands. */
+  | { kind: 'bike' }
+  /** Resistance band stretched between the hands. */
+  | { kind: 'band' }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
    * head end up by that many degrees (0 for a flat bench). */
   | { kind: 'bench'; at: Vec2; angle?: number }
@@ -96,6 +110,7 @@ export type Pose = {
   foot: number | 'follow'
   wrist: number | 'follow'
   bar: Vec2 | null
+  ball: Vec2 | null
 }
 
 type NormalizedKey = Pose & { t: number }
@@ -114,6 +129,7 @@ const DEFAULTS: Pose = {
   foot: 0,
   wrist: 'follow',
   bar: null,
+  ball: null,
 }
 
 function toSides(value: LimbTargets | null): { L: Vec2; R: Vec2 } | null {
@@ -144,6 +160,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     foot: raw.foot ?? previous.foot,
     wrist: raw.wrist ?? previous.wrist,
     bar: raw.bar === undefined ? previous.bar : raw.bar,
+    ball: raw.ball === undefined ? previous.ball : raw.ball,
   }
 }
 
@@ -231,6 +248,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         foot: lerpValue(k0.foot, k1.foot, u),
         wrist: lerpValue(k0.wrist, k1.wrist, u),
         bar: lerpValue(k0.bar, k1.bar, u),
+        ball: lerpValue(k0.ball, k1.ball, u),
       }
     }
   }
@@ -253,6 +271,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     foot: last.foot,
     wrist: last.wrist,
     bar: last.bar,
+    ball: last.ball,
   }
 }
 
@@ -304,6 +323,7 @@ export type Skeleton = {
   head: Vec2
   sides: { L: SideSkeleton; R: SideSkeleton }
   bar: Vec2 | null
+  ball: Vec2 | null
 }
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180
@@ -353,7 +373,7 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     sides[side] = { elbow, wrist, knee, ankle, footTip }
   }
 
-  return { hip: pose.hip, spine, shoulder, head, sides, bar: pose.bar }
+  return { hip: pose.hip, spine, shoulder, head, sides, bar: pose.bar, ball: pose.ball }
 }
 
 export type FrontSideSkeleton = {

@@ -85,6 +85,23 @@ describe('ExerciseFigure', () => {
 
     const bars = render(<ExerciseFigure catalogId="chest-dip" label="Chest dip" time={0.3} />)
     expect(bars.container.querySelector('[data-part="parallel-bars"]')).not.toBeNull()
+
+    const cable = render(<ExerciseFigure catalogId="cable-fly" label="Cable fly" time={0.3} />)
+    expect(cable.container.querySelector('[data-part="cable"]')).not.toBeNull()
+
+    const rower = render(<ExerciseFigure catalogId="rowing" label="Rowing" time={0.3} />)
+    expect(rower.container.querySelector('[data-part="rower"]')).not.toBeNull()
+
+    const bike = render(<ExerciseFigure catalogId="cycling" label="Cycling" time={0.3} />)
+    expect(bike.container.querySelector('[data-part="bike"]')).not.toBeNull()
+
+    const wheel = render(
+      <ExerciseFigure catalogId="ab-wheel-rollout" label="Ab wheel rollout" time={0.3} />,
+    )
+    expect(wheel.container.querySelector('[data-part="ab-wheel"]')).not.toBeNull()
+
+    const press = render(<ExerciseFigure catalogId="leg-press" label="Leg press" time={0.3} />)
+    expect(press.container.querySelector('[data-part="leg-press"]')).not.toBeNull()
   })
 
   it('draws the wall for wall exercises', () => {

@@ -100,6 +100,34 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       ]
     case 'wall':
       return [prop.at]
+    case 'cable':
+      return [prop.at, [prop.at[0], 0]]
+    case 'legPress': {
+      const ankle = skeleton.sides.R.ankle
+      return [
+        prop.at,
+        [prop.at[0] + 0.24, 0],
+        [ankle[0] - 0.3, ankle[1] - 0.3],
+        [ankle[0] + 0.3, ankle[1] + 0.3],
+      ]
+    }
+    case 'wheel':
+      return [skeleton.sides.R.wrist]
+    case 'rower':
+      return [
+        [-0.8, 0],
+        [0.72, 0],
+        [skeleton.hip[0] + 0.13, skeleton.hip[1]],
+      ]
+    case 'bike':
+      return [
+        [-0.67, 0],
+        [0.67, 0],
+        [skeleton.hip[0] - 0.1, skeleton.hip[1]],
+        [skeleton.hip[0] + 0.1, skeleton.hip[1]],
+      ]
+    case 'band':
+      return [skeleton.sides.L.wrist, skeleton.sides.R.wrist]
     case 'bench': {
       const angle = ((prop.angle ?? 0) * Math.PI) / 180
       const cos = Math.cos(angle)
@@ -123,7 +151,7 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
     case 'rope':
       return [[skeleton.sides.R.wrist[0], 0]]
     case 'ball':
-      return [[skeleton.sides.R.wrist[0], skeleton.sides.R.wrist[1] + 0.13]]
+      return [skeleton.ball ?? skeleton.sides.R.wrist]
     case 'barEnd':
       return [skeleton.sides.R.wrist]
   }
@@ -362,6 +390,35 @@ function Wall({ at, viewBox }: { at: Vec2; viewBox: [number, number, number, num
   )
 }
 
+/** Cable stack: a column with a pulley at `at`, and the cable out to the hands. */
+function Cable({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
+  const hand = skeleton.sides.R.wrist
+  return (
+    <g data-part="cable">
+      <line
+        x1={at[0]}
+        y1={-at[1]}
+        x2={at[0]}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.025}
+        opacity={0.4}
+      />
+      <circle cx={at[0]} cy={-at[1]} r={0.04} fill={JOINT} opacity={0.8} />
+      <circle cx={at[0]} cy={-at[1]} r={0.015} fill="var(--surface)" opacity={0.5} />
+      <line
+        x1={at[0]}
+        y1={-at[1]}
+        x2={hand[0]}
+        y2={-hand[1]}
+        stroke={JOINT}
+        strokeWidth={0.012}
+        opacity={0.55}
+      />
+    </g>
+  )
+}
+
 /** Bench pad under a lying body, with legs down to the floor. A positive
  * `angle` raises the head end for an incline bench. */
 function Bench({ at, angle = 0 }: { at: Vec2; angle?: number }) {
@@ -418,16 +475,84 @@ function Box({ at, height, width = 0.5 }: { at: Vec2; height: number; width?: nu
   )
 }
 
-/** Jump rope looping from the hands under the feet. */
-function Rope({ skeleton }: { skeleton: Skeleton }) {
+/** Leg press sled: seat and backrest behind the body, platform at the feet. */
+function LegPressMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
+  const ankle = skeleton.sides.R.ankle
+  const dx = ankle[0] - at[0]
+  const dy = ankle[1] - at[1]
+  const length = Math.hypot(dx, dy) || 1
+  const across: Vec2 = [-dy / length, dx / length]
+  const shoulder = skeleton.shoulder
+  const bx = shoulder[0] - at[0]
+  const by = shoulder[1] - at[1]
+  const backLength = Math.hypot(bx, by) || 1
+  const back: Vec2 = [-by / backLength, bx / backLength]
+  const backrestStart: Vec2 = [at[0] + back[0] * 0.09, at[1] + back[1] * 0.09]
+  const backrestEnd: Vec2 = [shoulder[0] + back[0] * 0.09, shoulder[1] + back[1] * 0.09]
+  const half = 0.3
+  return (
+    <g data-part="leg-press">
+      <line
+        x1={at[0] - 0.16}
+        y1={-at[1]}
+        x2={at[0] + 0.24}
+        y2={-at[1]}
+        stroke={JOINT}
+        strokeWidth={0.07}
+        strokeLinecap="round"
+      />
+      <line
+        x1={at[0] + 0.18}
+        y1={-at[1]}
+        x2={at[0] + 0.18}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+      <line
+        x1={backrestStart[0]}
+        y1={-backrestStart[1]}
+        x2={backrestEnd[0]}
+        y2={-backrestEnd[1]}
+        stroke={JOINT}
+        strokeWidth={0.07}
+        strokeLinecap="round"
+      />
+      <line
+        x1={backrestEnd[0]}
+        y1={-backrestEnd[1]}
+        x2={backrestEnd[0]}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+      <line
+        x1={ankle[0] - across[0] * half}
+        y1={-(ankle[1] - across[1] * half)}
+        x2={ankle[0] + across[0] * half}
+        y2={-(ankle[1] + across[1] * half)}
+        stroke={JOINT}
+        strokeWidth={0.05}
+        strokeLinecap="round"
+      />
+    </g>
+  )
+}
+
+/** Jump rope swinging around the figure. The loop's lowest point sweeps from
+ * under the feet to the front and back as the rope turns. */
+function Rope({ skeleton, t }: { skeleton: Skeleton; t: number }) {
   const hand = skeleton.sides.R.wrist
   const foot = skeleton.sides.L.footTip
-  const lowX = Math.min(hand[0], foot[0]) - 0.06
-  const control: Vec2 = [2 * lowX - hand[0], 0.01 - hand[1]]
+  const swing = Math.sin(t * Math.PI * 2)
+  const low: Vec2 = [foot[0] + 0.35 * swing, 0.01]
+  const middle = (hand[1] + low[1]) / 2
+  const front: Vec2 = [low[0] - 0.26, middle]
+  const back: Vec2 = [low[0] + 0.26, middle]
   return (
     <path
       data-part="jump-rope"
-      d={`M ${hand[0]} ${-hand[1]} Q ${control[0]} ${-control[1]} ${hand[0]} ${-hand[1]}`}
+      d={`M ${hand[0]} ${-hand[1]} Q ${front[0]} ${-front[1]} ${low[0]} ${-low[1]} Q ${back[0]} ${-back[1]} ${hand[0]} ${-hand[1]}`}
       fill="none"
       stroke={JOINT}
       strokeWidth={0.012}
@@ -463,6 +588,146 @@ function BarEnd({ at }: { at: Vec2 }) {
   )
 }
 
+/** Ab wheel seen edge-on, gripped by the hands. */
+function Wheel({ at }: { at: Vec2 }) {
+  return (
+    <g data-part="ab-wheel">
+      <circle cx={at[0]} cy={-at[1]} r={0.07} fill={JOINT} opacity={0.85} />
+      <circle cx={at[0]} cy={-at[1]} r={0.025} fill="var(--accent-soft)" opacity={0.8} />
+    </g>
+  )
+}
+
+/** Bike with the wheels on the floor, a seat under the hips and grips at the
+ * hands; works for both the road bike and the assault bike. */
+function Bike({ skeleton }: { skeleton: Skeleton }) {
+  const hip = skeleton.hip
+  const crank: Vec2 = [0.22, 0.26]
+  const front: Vec2 = [-0.45, 0.22]
+  const rear: Vec2 = [0.45, 0.22]
+  const head: Vec2 = [-0.32, 0.6]
+  const seat: Vec2 = [hip[0], hip[1] - 0.1]
+  const frame = { stroke: JOINT, strokeWidth: 0.025, opacity: 0.6 }
+  return (
+    <g data-part="bike">
+      <circle
+        cx={front[0]}
+        cy={-front[1]}
+        r={0.22}
+        fill="none"
+        stroke={JOINT}
+        strokeWidth={0.03}
+        opacity={0.6}
+      />
+      <circle
+        cx={rear[0]}
+        cy={-rear[1]}
+        r={0.22}
+        fill="none"
+        stroke={JOINT}
+        strokeWidth={0.03}
+        opacity={0.6}
+      />
+      <line x1={front[0]} y1={-front[1]} x2={crank[0]} y2={-crank[1]} {...frame} />
+      <line x1={rear[0]} y1={-rear[1]} x2={crank[0]} y2={-crank[1]} {...frame} />
+      <line x1={rear[0]} y1={-rear[1]} x2={seat[0]} y2={-seat[1]} {...frame} />
+      <line x1={crank[0]} y1={-crank[1]} x2={seat[0]} y2={-seat[1]} {...frame} />
+      <line x1={crank[0]} y1={-crank[1]} x2={head[0]} y2={-head[1]} {...frame} />
+      <line x1={head[0]} y1={-head[1]} x2={front[0]} y2={-front[1]} {...frame} />
+      <line
+        x1={seat[0] - 0.1}
+        y1={-seat[1]}
+        x2={seat[0] + 0.1}
+        y2={-seat[1]}
+        stroke={JOINT}
+        strokeWidth={0.045}
+        strokeLinecap="round"
+      />
+      {[skeleton.sides.L.wrist, skeleton.sides.R.wrist].map((hand, index) => (
+        <line
+          key={index}
+          x1={hand[0] - 0.05}
+          y1={-hand[1]}
+          x2={hand[0] + 0.05}
+          y2={-hand[1]}
+          stroke={JOINT}
+          strokeWidth={0.035}
+          strokeLinecap="round"
+        />
+      ))}
+    </g>
+  )
+}
+
+/** Rowing machine: flywheel, foot stretcher, monorail and the sliding seat. */
+function Rower({ skeleton }: { skeleton: Skeleton }) {
+  const hip = skeleton.hip
+  const seat = Math.max(hip[1] - 0.1, 0.18)
+  const hand = skeleton.sides.R.wrist
+  return (
+    <g data-part="rower">
+      <line
+        x1={-0.5}
+        y1={-0.3}
+        x2={0.72}
+        y2={-0.3}
+        stroke={JOINT}
+        strokeWidth={0.04}
+        opacity={0.5}
+      />
+      <line x1={-0.35} y1={-0.3} x2={-0.35} y2={0} stroke={JOINT} strokeWidth={0.03} />
+      <line x1={0.55} y1={-0.3} x2={0.55} y2={0} stroke={JOINT} strokeWidth={0.03} />
+      <circle cx={-0.6} cy={-0.32} r={0.2} fill={JOINT} opacity={0.3} />
+      <circle cx={-0.6} cy={-0.32} r={0.07} fill={JOINT} opacity={0.5} />
+      <line x1={-0.38} y1={-0.1} x2={-0.22} y2={-0.38} stroke={JOINT} strokeWidth={0.035} />
+      <line
+        x1={hip[0] - 0.13}
+        y1={-seat}
+        x2={hip[0] + 0.13}
+        y2={-seat}
+        stroke={JOINT}
+        strokeWidth={0.05}
+        strokeLinecap="round"
+      />
+      <line x1={hip[0]} y1={-seat} x2={hip[0]} y2={-0.3} stroke={JOINT} strokeWidth={0.02} />
+      <line
+        x1={-0.6}
+        y1={-0.32}
+        x2={hand[0]}
+        y2={-hand[1]}
+        stroke={JOINT}
+        strokeWidth={0.01}
+        opacity={0.5}
+      />
+    </g>
+  )
+}
+
+/** Resistance band stretched between the hands. The hands nearly coincide in
+ * the side view, so the band bows a little to stay visible. */
+function Band({ skeleton }: { skeleton: Skeleton }) {
+  const left = skeleton.sides.L.wrist
+  const right = skeleton.sides.R.wrist
+  const dx = right[0] - left[0]
+  const dy = right[1] - left[1]
+  const length = Math.hypot(dx, dy) || 1
+  const control: Vec2 = [
+    (left[0] + right[0]) / 2 - (dy / length) * 0.06,
+    (left[1] + right[1]) / 2 + (dx / length) * 0.06,
+  ]
+  return (
+    <path
+      data-part="band"
+      d={`M ${left[0]} ${-left[1]} Q ${control[0]} ${-control[1]} ${right[0]} ${-right[1]}`}
+      fill="none"
+      stroke={JOINT}
+      strokeWidth={0.017}
+      strokeLinecap="round"
+      opacity={0.55}
+    />
+  )
+}
+
 /** One prop, drawn behind the figure. `first` is the skeleton of frame 0, for
  * props that stay put while the body moves. */
 function Prop({
@@ -470,11 +735,13 @@ function Prop({
   skeleton,
   first,
   viewBox,
+  t,
 }: {
   prop: ExerciseProp
   skeleton: Skeleton
   first: Skeleton
   viewBox: [number, number, number, number]
+  t: number
 }) {
   switch (prop.kind) {
     case 'pullupBar':
@@ -483,14 +750,26 @@ function Prop({
       return <ParallelBars at={first.sides.R.wrist} />
     case 'wall':
       return <Wall at={prop.at} viewBox={viewBox} />
+    case 'cable':
+      return <Cable at={prop.at} skeleton={skeleton} />
+    case 'legPress':
+      return <LegPressMachine at={prop.at} skeleton={skeleton} />
+    case 'wheel':
+      return <Wheel at={skeleton.sides.R.wrist} />
+    case 'rower':
+      return <Rower skeleton={skeleton} />
+    case 'bike':
+      return <Bike skeleton={skeleton} />
+    case 'band':
+      return <Band skeleton={skeleton} />
     case 'bench':
       return <Bench at={prop.at} angle={prop.angle} />
     case 'box':
       return <Box at={prop.at} height={prop.height} width={prop.width} />
     case 'rope':
-      return <Rope skeleton={skeleton} />
+      return <Rope skeleton={skeleton} t={t} />
     case 'ball':
-      return <Ball at={skeleton.sides.R.wrist} />
+      return <Ball at={skeleton.ball ?? skeleton.sides.R.wrist} />
     case 'barEnd':
       return <BarEnd at={skeleton.sides.R.wrist} />
   }
@@ -705,6 +984,7 @@ export function ExerciseFigure({
           skeleton={skeleton}
           first={first ?? skeleton}
           viewBox={viewBox}
+          t={t}
         />
       ))}
       <Side
@@ -732,13 +1012,14 @@ export function ExerciseFigure({
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.078} fill={BODY} />
       <Joint at={skeleton.shoulder} radius={0.032} color={JOINT} />
       <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
+      {/* The bar sits behind the near-side limbs so it never covers a leg. */}
+      {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       <Side
         skeleton={skeleton}
         side={skeleton.sides.L}
         load={animation.load}
         band={animation.band}
       />
-      {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       {animation.load === 'kettlebell' ? (
         <Kettlebell
           at={skeleton.sides.R.wrist}
