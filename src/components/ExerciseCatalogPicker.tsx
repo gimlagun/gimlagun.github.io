@@ -1,4 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   exerciseCatalog,
@@ -11,6 +18,9 @@ import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
 import { inputField, primaryButton } from '@/lib/styles'
 import { ExerciseDetails } from './ExerciseDetails'
 import { FilterChips } from './FilterChips'
+
+/** Horizontal travel, in pixels, that counts as a sweep. */
+const SWIPE_THRESHOLD = 48
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -45,6 +55,8 @@ export function ExerciseCatalogPicker({
   const dialogRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
+  const detailsScrollRef = useRef<HTMLDivElement>(null)
+  const swipeStart = useRef<{ x: number; y: number } | null>(null)
   const focusedDetail = useRef(false)
   const [query, setQuery] = useState('')
   const [categories, setCategories] = useState<ExerciseCategoryId[]>([])
@@ -138,6 +150,13 @@ export function ExerciseCatalogPicker({
     }
   }, [open, detailId, focusOnReturn, idPrefix])
 
+  // Each exercise starts at the top of the details, not where the last one was left.
+  useEffect(() => {
+    if (detailsScrollRef.current) {
+      detailsScrollRef.current.scrollTop = 0
+    }
+  }, [detailId])
+
   const results = useMemo(() => {
     return exerciseCatalog.filter((exercise) => {
       const texts = [
@@ -158,6 +177,47 @@ export function ExerciseCatalogPicker({
   const detailExercise = detailId
     ? exerciseCatalog.find((exercise) => exercise.id === detailId)
     : undefined
+
+  // Sweeping follows the list the reader came from; an exercise reached through
+  // the alternatives of another one is not in it, so fall back to the catalog.
+  const detailList =
+    detailExercise && results.some((exercise) => exercise.id === detailExercise.id)
+      ? results
+      : exerciseCatalog
+  const detailIndex = detailExercise
+    ? detailList.findIndex((exercise) => exercise.id === detailExercise.id)
+    : -1
+
+  const showAdjacentDetail = (offset: number) => {
+    if (detailIndex < 0) {
+      return
+    }
+
+    const adjacent = detailList[detailIndex + offset]
+    if (adjacent) {
+      setDetailId(adjacent.id)
+    }
+  }
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    swipeStart.current = { x: event.clientX, y: event.clientY }
+  }
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = swipeStart.current
+    swipeStart.current = null
+    if (!start) {
+      return
+    }
+
+    const deltaX = event.clientX - start.x
+    const deltaY = event.clientY - start.y
+    if (Math.abs(deltaX) < SWIPE_THRESHOLD || Math.abs(deltaX) <= Math.abs(deltaY)) {
+      return
+    }
+
+    showAdjacentDetail(deltaX < 0 ? 1 : -1)
+  }
 
   if (!open) {
     return null
@@ -215,7 +275,15 @@ export function ExerciseCatalogPicker({
 
         {detailExercise ? (
           <>
-            <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-5">
+            <div
+              ref={detailsScrollRef}
+              onPointerDown={handlePointerDown}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={() => {
+                swipeStart.current = null
+              }}
+              className="flex-1 touch-pan-y overflow-y-auto px-4 py-3 sm:px-5"
+            >
               <ExerciseDetails
                 exercise={detailExercise}
                 onSelectExercise={(exercise) => setDetailId(exercise.id)}

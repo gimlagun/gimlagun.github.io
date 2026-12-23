@@ -102,4 +102,37 @@ describe('ExerciseCatalogPicker', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalled()
   })
+
+  it('sweeps to the next and previous exercise details', () => {
+    render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
+
+    const swipe = (description: RegExp, fromX: number, toX: number, toY = 100) => {
+      const panel = screen.getByText(description)
+      // jsdom has no PointerEvent, so fireEvent.pointerDown would drop the coordinates.
+      const fire = (type: 'pointerdown' | 'pointerup', clientX: number, clientY: number) => {
+        const event = new Event(type, { bubbles: true })
+        Object.assign(event, { clientX, clientY })
+        fireEvent(panel, event)
+      }
+      fire('pointerdown', fromX, 100)
+      fire('pointerup', toX, toY)
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'View details of Bench press' }))
+    expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
+
+    // Sweeping left moves forward in the list, sweeping right goes back.
+    swipe(/barbell press from a flat bench/i, 300, 200)
+    expect(screen.getByRole('heading', { name: 'Incline bench press' })).toBeInTheDocument()
+
+    swipe(/inclined barbell press/i, 200, 300)
+    expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
+
+    // The first exercise has nothing before it, and a vertical drag is not a sweep.
+    swipe(/barbell press from a flat bench/i, 200, 300)
+    expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
+
+    swipe(/barbell press from a flat bench/i, 300, 100, 400)
+    expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
+  })
 })
