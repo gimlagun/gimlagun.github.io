@@ -1,0 +1,71 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { PlansContext } from '@/hooks/usePlans'
+import { loadPlans, savePlans, type TrainingPlan, type TrainingPlanInput } from '@/lib/plans'
+import { createId } from '@/lib/routines'
+
+/**
+ * Owns the plan list for the app tree, mirroring RoutinesProvider. Plan
+ * status only changes through explicit archive/restore actions.
+ */
+export function PlansProvider({ children }: { children: ReactNode }) {
+  const [plans, setPlans] = useState<TrainingPlan[]>(loadPlans)
+
+  useEffect(() => {
+    savePlans(plans)
+  }, [plans])
+
+  function createPlan(input: TrainingPlanInput): TrainingPlan {
+    const timestamp = new Date().toISOString()
+    const plan: TrainingPlan = {
+      id: createId(),
+      ...input,
+      status: 'active',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    }
+
+    setPlans((previous) => [...previous, plan])
+    return plan
+  }
+
+  function updatePlan(id: string, input: TrainingPlanInput): void {
+    setPlans((previous) =>
+      previous.map((plan) =>
+        plan.id === id ? { ...plan, ...input, updatedAt: new Date().toISOString() } : plan,
+      ),
+    )
+  }
+
+  function updateStatus(id: string, status: TrainingPlan['status']): void {
+    setPlans((previous) =>
+      previous.map((plan) =>
+        plan.id === id ? { ...plan, status, updatedAt: new Date().toISOString() } : plan,
+      ),
+    )
+  }
+
+  function deletePlan(id: string): void {
+    setPlans((previous) => previous.filter((plan) => plan.id !== id))
+  }
+
+  function getPlan(id: string): TrainingPlan | undefined {
+    return plans.find((plan) => plan.id === id)
+  }
+
+  return (
+    <PlansContext.Provider
+      value={{
+        plans,
+        activePlans: plans.filter((plan) => plan.status === 'active'),
+        createPlan,
+        updatePlan,
+        deletePlan,
+        getPlan,
+        archivePlan: (id) => updateStatus(id, 'archived'),
+        restorePlan: (id) => updateStatus(id, 'active'),
+      }}
+    >
+      {children}
+    </PlansContext.Provider>
+  )
+}

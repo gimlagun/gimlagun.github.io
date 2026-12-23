@@ -32,6 +32,7 @@ function session(
     prescription: [],
     items: [],
     ...overrides,
+    plan: overrides.plan ?? null,
   }
 }
 

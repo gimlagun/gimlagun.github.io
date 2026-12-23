@@ -102,6 +102,7 @@ describe('block registry', () => {
       startedAt: '2026-01-01T00:00:00.000Z',
       finishedAt: '2026-01-01T01:00:00.000Z',
       durationSeconds: 3600,
+      plan: null,
       prescription: routine.blocks,
       items: [],
     }

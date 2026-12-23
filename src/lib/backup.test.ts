@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyBackup, createBackup, deleteAllData, parseBackup, type Backup } from './backup'
-import { loadRoutines, loadSessions, saveRoutines, saveSessions, type Routine } from './routines'
+import { loadPlans, savePlans, type TrainingPlan } from './plans'
+import {
+  loadRoutines,
+  loadSessions,
+  saveRoutines,
+  saveSessions,
+  type Routine,
+  type WorkoutSession,
+} from './routines'
 
 afterEach(() => {
   window.localStorage.clear()
@@ -68,6 +76,30 @@ const routine: Routine = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
+const plan: TrainingPlan = {
+  id: 'plan-1',
+  name: 'Upper / Lower',
+  description: '',
+  startDate: '2026-01-05',
+  weeks: 8,
+  days: [{ weekday: 1, routineId: 'routine-1' }],
+  status: 'active',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+}
+
+const planSession: WorkoutSession = {
+  id: 'session-1',
+  routineId: 'routine-1',
+  routineName: 'Push day',
+  startedAt: '2026-01-05T18:00:00.000Z',
+  finishedAt: '2026-01-05T18:42:00.000Z',
+  durationSeconds: 2520,
+  prescription: [],
+  items: [],
+  plan: { planId: 'plan-1', planName: 'Upper / Lower', weekIndex: 1, weekday: 1 },
+}
+
 describe('backup', () => {
   it('exports the current routines and sessions', () => {
     saveRoutines([routine])
@@ -88,6 +120,41 @@ describe('backup', () => {
     expect(parsed?.routines[0]?.name).toBe('Push day')
   })
 
+  it('exports and restores plans', () => {
+    savePlans([plan])
+
+    const backup = createBackup()
+    expect(backup.plans).toEqual([plan])
+
+    savePlans([])
+    const parsed = parseBackup(JSON.stringify(backup))
+    if (!parsed) {
+      throw new Error('Expected a valid parsed backup')
+    }
+
+    applyBackup(parsed)
+    expect(loadPlans()).toEqual([plan])
+  })
+
+  it('keeps the plan context of a session', () => {
+    saveSessions([planSession])
+
+    const parsed = parseBackup(JSON.stringify(createBackup()))
+
+    expect(parsed?.sessions[0]?.plan).toEqual(planSession.plan)
+  })
+
+  it('rejects plans and sessions with invalid plan data', () => {
+    const backup = createBackup()
+
+    expect(
+      parseBackup(JSON.stringify({ ...backup, plans: [{ ...plan, status: 'paused' }] })),
+    ).toBeNull()
+    expect(
+      parseBackup(JSON.stringify({ ...backup, sessions: [{ ...planSession, plan: undefined }] })),
+    ).toBeNull()
+  })
+
   it('rejects files that are not valid Gimlagun backups', () => {
     expect(parseBackup('not json')).toBeNull()
     expect(parseBackup(JSON.stringify({ app: 'other', routines: [], sessions: [] }))).toBeNull()
@@ -103,6 +170,7 @@ describe('backup', () => {
       exportedAt: '2026-01-01T00:00:00.000Z',
       routines: [routine],
       sessions: [],
+      plans: [],
     }
 
     saveRoutines([])
@@ -115,11 +183,14 @@ describe('backup', () => {
   it('deletes all stored data', () => {
     saveRoutines([routine])
     saveSessions([])
+    savePlans([plan])
 
     deleteAllData()
 
     expect(loadRoutines()).toEqual([])
     expect(loadSessions()).toEqual([])
+    expect(loadPlans()).toEqual([])
     expect(window.localStorage.getItem('gimlagun:routines')).toBeNull()
+    expect(window.localStorage.getItem('gimlagun:plans')).toBeNull()
   })
 })

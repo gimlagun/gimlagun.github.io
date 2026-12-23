@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
@@ -11,6 +12,7 @@ export function RoutineDetailPage() {
   const { routineId } = useParams()
   const navigate = useNavigate()
   const { getRoutine, deleteRoutine } = useRoutines()
+  const { plans } = usePlans()
 
   const routine = routineId ? getRoutine(routineId) : undefined
 
@@ -26,7 +28,19 @@ export function RoutineDetailPage() {
   }
 
   function handleDelete() {
-    if (!routine || !window.confirm(t('routines.deleteConfirm', { name: routine.name }))) {
+    if (!routine) {
+      return
+    }
+
+    const planCount = plans.filter((plan) =>
+      plan.days.some((day) => day.routineId === routine.id),
+    ).length
+    const message =
+      planCount > 0
+        ? t('routines.deleteConfirmPlans', { name: routine.name, count: planCount })
+        : t('routines.deleteConfirm', { name: routine.name })
+
+    if (!window.confirm(message)) {
       return
     }
 

@@ -5,6 +5,9 @@ import App from './App'
 import i18n from './i18n'
 import { setWeightUnit } from '@/lib/units'
 import { readSoundEnabled } from '@/lib/sounds'
+import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { localDateKey, isoWeekday } from '@/lib/planProgress'
+import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import {
   loadRoutines,
   loadSessions,
@@ -22,6 +25,10 @@ await Promise.all([
   import('@/pages/LibraryPage'),
   import('@/pages/LibraryRoutinePage'),
   import('@/pages/NotFoundPage'),
+  import('@/pages/PlanDetailPage'),
+  import('@/pages/PlanEditorPage'),
+  import('@/pages/PlanImportPage'),
+  import('@/pages/PlansPage'),
   import('@/pages/ProgressPage'),
   import('@/pages/RoutineDetailPage'),
   import('@/pages/RoutineEditorPage'),
@@ -743,6 +750,7 @@ describe('App', () => {
         startedAt: '2026-12-20T18:00:00.000Z',
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
+        plan: null,
         prescription: pushDay.blocks,
         items: [
           {
@@ -1024,6 +1032,7 @@ describe('App', () => {
         startedAt: '2026-12-20T18:00:00.000Z',
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
+        plan: null,
         prescription: pushDay.blocks,
         items: [
           {
@@ -1059,6 +1068,7 @@ describe('App', () => {
         startedAt: '2026-12-20T18:00:00.000Z',
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
+        plan: null,
         prescription: pushDay.blocks,
         items: [
           {
@@ -1096,6 +1106,7 @@ describe('App', () => {
         startedAt: '2026-12-18T18:00:00.000Z',
         finishedAt: '2026-12-18T18:42:00.000Z',
         durationSeconds: 2520,
+        plan: null,
         prescription: pushDay.blocks,
         items: [
           {
@@ -1117,6 +1128,7 @@ describe('App', () => {
         startedAt: '2026-12-21T18:00:00.000Z',
         finishedAt: '2026-12-21T18:42:00.000Z',
         durationSeconds: 2520,
+        plan: null,
         prescription: pushDay.blocks,
         items: [
           {
@@ -1140,5 +1152,96 @@ describe('App', () => {
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: /barbell bench press trend/i })).toBeInTheDocument()
     expect(screen.getByText('760 kg')).toBeInTheDocument()
+  })
+
+  it('renders the plans page', async () => {
+    await renderAt('/plans')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Training plans' })).toBeInTheDocument()
+  })
+
+  it('shows today’s plan on the home screen', async () => {
+    const today = localDateKey(new Date())
+    const plan: TrainingPlan = {
+      id: 'plan-1',
+      name: 'Upper / Lower',
+      description: '',
+      startDate: today,
+      weeks: 8,
+      days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+
+    saveRoutines([pushDay])
+    savePlans([plan])
+
+    await renderAt('/')
+
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(screen.getByText('Upper / Lower')).toBeInTheDocument()
+  })
+
+  it('tags a workout started from a plan and keeps it in the draft', async () => {
+    const today = localDateKey(new Date())
+    const weekday = isoWeekday(today)
+    const plan: TrainingPlan = {
+      id: 'plan-1',
+      name: 'Upper / Lower',
+      description: '',
+      startDate: today,
+      weeks: 8,
+      days: [{ weekday, routineId: pushDay.id }],
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+
+    saveRoutines([pushDay])
+    savePlans([plan])
+
+    await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=1&weekday=${weekday}`)
+
+    expect(loadActiveWorkoutDraft()?.plan).toMatchObject({
+      planId: 'plan-1',
+      weekIndex: 1,
+      weekday,
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+
+    expect(loadSessions()[0]?.plan).toMatchObject({ planId: 'plan-1', weekIndex: 1, weekday })
+  })
+
+  it('imports an AI plan source and saves the routines and the plan', async () => {
+    const source = {
+      planSourceVersion: 1,
+      name: 'AI plan',
+      weeks: 4,
+      days: [{ weekday: 1, routine: 'Full body' }],
+      routines: [
+        {
+          name: 'Full body',
+          blocks: [{ kind: 'sets', exercise: 'bench-press', sets: 3, reps: 8 }],
+        },
+      ],
+    }
+
+    await renderAt('/plans/import')
+
+    fireEvent.change(screen.getByLabelText('AI answer'), {
+      target: { value: JSON.stringify(source) },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
+
+    expect(await screen.findByRole('heading', { name: '3. Review and save' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'AI plan' })).toBeInTheDocument()
+    expect(loadRoutines().map((routine) => routine.name)).toEqual(['Full body'])
+    expect(loadPlans()[0]?.name).toBe('AI plan')
+    expect(loadPlans()[0]?.days[0]?.routineId).toBe(loadRoutines()[0]?.id)
   })
 })

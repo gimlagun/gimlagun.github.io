@@ -120,6 +120,15 @@ export type PerformedItem = {
   completedAt: string
 }
 
+/** The plan slot a workout belongs to, frozen into the session for history. */
+export type SessionPlanContext = {
+  planId: string
+  planName: string
+  /** 1-based week of the plan. */
+  weekIndex: number
+  weekday: number
+}
+
 export type WorkoutSession = {
   id: string
   routineId: string
@@ -129,6 +138,7 @@ export type WorkoutSession = {
   durationSeconds: number
   prescription: RoutineBlock[]
   items: PerformedItem[]
+  plan: SessionPlanContext | null
 }
 
 export type StoredTimer = {
@@ -150,6 +160,8 @@ export type ActiveWorkout = {
   workEndsAt: number | null
   roundTimer: RoundTimer | null
   blockTimers: Record<string, StoredTimer>
+  /** Kept with the draft so resuming a plan workout never loses the slot. */
+  plan: SessionPlanContext | null
 }
 
 const ROUTINES_KEY = 'routines'

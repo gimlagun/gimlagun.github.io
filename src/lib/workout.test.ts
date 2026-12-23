@@ -159,7 +159,13 @@ describe('buildSession', () => {
         entry({ value: 10, weightKg: 40 }),
       ],
     }
-    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
 
     expect(session.durationSeconds).toBe(1800)
     expect(session.prescription).toEqual([block])
@@ -178,7 +184,13 @@ describe('buildSession', () => {
   it('names interval items after the block and uses the work target', () => {
     const block = createIntervalBlock({ name: '400 m repeats', rounds: 2 })
     const entries = { [block.id]: [entry({ value: 65, done: true }), entry()] }
-    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
 
     expect(session.items).toHaveLength(1)
     expect(session.items[0]).toMatchObject({
@@ -194,7 +206,13 @@ describe('buildSession', () => {
     const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
     const block = createEmomBlock({ exercises, rounds: 2 })
     const entries = { [block.id]: [entry({ done: true }), entry()] }
-    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
 
     expect(session.items.map((item) => item.exerciseName)).toEqual(['A', 'B'])
     expect(session.items.every((item) => item.roundIndex === 0 && item.setIndex === 0)).toBe(true)
@@ -206,7 +224,13 @@ describe('buildSession', () => {
     const entries = {
       [exercise?.id ?? '']: [entry(), entry({ value: 15, done: true })],
     }
-    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
 
     expect(session.items).toHaveLength(1)
     expect(session.items[0]).toMatchObject({
@@ -227,6 +251,7 @@ describe('buildSession', () => {
       routine: routineWith([circuit, forTime]),
       entries,
       startedAt,
+      plan: null,
       finishedAt,
     })
 
@@ -240,7 +265,13 @@ describe('buildSession', () => {
     const exercises = [createExercise({ name: 'A' }), createExercise({ name: 'B' })]
     const block = createAmrapBlock({ exercises })
     const entries = { [block.id]: [entry({ done: true }), entry({ done: true })] }
-    const session = buildSession({ routine: routineWith([block]), entries, startedAt, finishedAt })
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
 
     expect(session.items).toHaveLength(4)
     expect(session.items.map((item) => item.roundIndex)).toEqual([0, 0, 1, 1])

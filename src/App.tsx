@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
+import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { RoutinesPage } from '@/pages/RoutinesPage'
@@ -24,6 +25,18 @@ const LibraryRoutinePage = lazy(() =>
 )
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
+)
+const PlanDetailPage = lazy(() =>
+  import('@/pages/PlanDetailPage').then((module) => ({ default: module.PlanDetailPage })),
+)
+const PlanEditorPage = lazy(() =>
+  import('@/pages/PlanEditorPage').then((module) => ({ default: module.PlanEditorPage })),
+)
+const PlanImportPage = lazy(() =>
+  import('@/pages/PlanImportPage').then((module) => ({ default: module.PlanImportPage })),
+)
+const PlansPage = lazy(() =>
+  import('@/pages/PlansPage').then((module) => ({ default: module.PlansPage })),
 )
 const ProgressPage = lazy(() =>
   import('@/pages/ProgressPage').then((module) => ({ default: module.ProgressPage })),
@@ -60,23 +73,30 @@ export default function App() {
       <ScrollToTop />
       <AppShell>
         <RoutinesProvider>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route path="/" element={<RoutinesPage />} />
-              <Route path="/routines/new" element={<RoutineEditorPage />} />
-              <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
-              <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
-              <Route path="/workout/:routineId" element={<WorkoutPage />} />
-              <Route path="/library" element={<LibraryPage />} />
-              <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
-              <Route path="/history" element={<HistoryPage />} />
-              <Route path="/progress" element={<ProgressPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/data" element={<DataPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
+          <PlansProvider>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<RoutinesPage />} />
+                <Route path="/routines/new" element={<RoutineEditorPage />} />
+                <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
+                <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
+                <Route path="/workout/:routineId" element={<WorkoutPage />} />
+                <Route path="/plans" element={<PlansPage />} />
+                <Route path="/plans/new" element={<PlanEditorPage />} />
+                <Route path="/plans/import" element={<PlanImportPage />} />
+                <Route path="/plans/:planId" element={<PlanDetailPage />} />
+                <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
+                <Route path="/library" element={<LibraryPage />} />
+                <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
+                <Route path="/history" element={<HistoryPage />} />
+                <Route path="/progress" element={<ProgressPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/data" element={<DataPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </PlansProvider>
         </RoutinesProvider>
       </AppShell>
     </>

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { SessionSets } from '@/components/SessionSets'
 import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
@@ -24,6 +26,8 @@ import {
   routineTotalSets,
 } from '@/lib/blocks'
 import { clearActiveWorkout, loadActiveWorkout, saveActiveWorkout } from '@/lib/activeWorkout'
+import { planNextSlot, planSlotDate, planWeekIndex, sessionForSlot } from '@/lib/planProgress'
+import type { TrainingPlan } from '@/lib/plans'
 import {
   buildSession,
   buildSteps,
@@ -34,14 +38,22 @@ import {
 import {
   appendSession,
   loadSessions,
+  saveSessions,
   type CircuitBlock,
   type RoundTimer,
   type Routine,
+  type SessionPlanContext,
   type SetEntry,
   type StoredTimer,
   type WorkoutSession,
 } from '@/lib/routines'
-import { compactButton, compactPrimaryButton, primaryButton, secondaryButton } from '@/lib/styles'
+import {
+  compactButton,
+  compactPrimaryButton,
+  inputField,
+  primaryButton,
+  secondaryButton,
+} from '@/lib/styles'
 import { playCue, primeSounds } from '@/lib/sounds'
 import { formatWeight } from '@/lib/units'
 
@@ -62,17 +74,104 @@ function ChevronIcon({ open }: { open: boolean }) {
   )
 }
 
+type AssignableSlot = { plan: TrainingPlan; weekIndex: number; weekday: number }
+
+function planContextFromParams(
+  params: URLSearchParams,
+  routine: Routine,
+  getPlan: (id: string) => TrainingPlan | undefined,
+  today: string,
+): SessionPlanContext | null {
+  const planId = params.get('plan')
+  if (!planId) {
+    return null
+  }
+
+  const plan = getPlan(planId)
+  const weekIndex = Number(params.get('week'))
+  const weekday = Number(params.get('weekday'))
+
+  if (
+    !plan ||
+    !Number.isInteger(weekIndex) ||
+    weekIndex < 1 ||
+    !Number.isInteger(weekday) ||
+    weekday < 1 ||
+    weekday > 7 ||
+    (plan.weeks !== null && weekIndex > plan.weeks)
+  ) {
+    return null
+  }
+
+  const day = plan.days.find((entry) => entry.weekday === weekday)
+  const date = planSlotDate(plan, weekIndex, weekday)
+  if (!day || day.routineId !== routine.id || date < plan.startDate || date > today) {
+    return null
+  }
+
+  return { planId: plan.id, planName: plan.name, weekIndex, weekday }
+}
+
+/** Current week's open slots, used to credit an untagged session to a plan. */
+function collectAssignableSlots(
+  plans: TrainingPlan[],
+  sessions: WorkoutSession[],
+  today: string,
+): AssignableSlot[] {
+  const slots: AssignableSlot[] = []
+
+  for (const plan of plans) {
+    const weekIndex = planWeekIndex(plan, today)
+    if (weekIndex === null) {
+      continue
+    }
+
+    for (const day of plan.days) {
+      if (day.routineId === null) {
+        continue
+      }
+
+      const date = planSlotDate(plan, weekIndex, day.weekday)
+      if (date < plan.startDate || date > today) {
+        continue
+      }
+
+      if (!sessionForSlot(sessions, plan.id, weekIndex, day.weekday)) {
+        slots.push({ plan, weekIndex, weekday: day.weekday })
+      }
+    }
+  }
+
+  return slots
+}
+
 export function WorkoutPage() {
   const { t } = useTranslation()
   const { routineId } = useParams()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { getRoutine } = useRoutines()
+  const { getPlan, activePlans } = usePlans()
+  const today = useToday()
 
   const routine = routineId ? getRoutine(routineId) : undefined
   const unit = useWeightUnit()
 
   const [initial] = useState(() => (routine ? loadActiveWorkout(routine) : null))
   const [startedAt] = useState(() => initial?.startedAt ?? Date.now())
+  const [planContext] = useState<SessionPlanContext | null>(() => {
+    if (!routine) {
+      return null
+    }
+
+    return initial
+      ? (initial.plan ?? null)
+      : planContextFromParams(searchParams, routine, getPlan, today)
+  })
+  const [assignSlots] = useState(() =>
+    planContext ? [] : collectAssignableSlots(activePlans, loadSessions(), today),
+  )
+  const [assignChoice, setAssignChoice] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const [entries, setEntries] = useState<Record<string, SetEntry[]>>(
     () => initial?.entries ?? (routine ? initialEntries(routine) : {}),
@@ -222,8 +321,19 @@ export function WorkoutPage() {
       workEndsAt,
       roundTimer,
       blockTimers,
+      plan: planContext,
     })
-  }, [routine, startedAt, entries, restEndsAt, workEndsAt, roundTimer, blockTimers, session])
+  }, [
+    routine,
+    startedAt,
+    entries,
+    restEndsAt,
+    workEndsAt,
+    roundTimer,
+    blockTimers,
+    session,
+    planContext,
+  ])
 
   if (!routine) {
     return (
@@ -358,7 +468,12 @@ export function WorkoutPage() {
   }
 
   function finishWorkout(activeRoutine: Routine) {
-    const record = buildSession({ routine: activeRoutine, entries, startedAt })
+    const record = buildSession({
+      routine: activeRoutine,
+      entries,
+      startedAt,
+      plan: planContext,
+    })
 
     appendSession(record)
     clearActiveWorkout()
@@ -366,7 +481,40 @@ export function WorkoutPage() {
     setSession(record)
   }
 
+  /** Credits the saved session to one of the current week's open plan slots. */
+  function assignSessionToSlot() {
+    if (!session || !assignChoice) {
+      return
+    }
+
+    const slot = assignSlots.find(
+      (item) => `${item.plan.id}:${item.weekIndex}:${item.weekday}` === assignChoice,
+    )
+    if (!slot) {
+      return
+    }
+
+    const context: SessionPlanContext = {
+      planId: slot.plan.id,
+      planName: slot.plan.name,
+      weekIndex: slot.weekIndex,
+      weekday: slot.weekday,
+    }
+
+    saveSessions(
+      loadSessions().map((item) => (item.id === session.id ? { ...item, plan: context } : item)),
+    )
+    setSession({ ...session, plan: context })
+  }
+
   if (session) {
+    const finishedPlan = session.plan ? getPlan(session.plan.planId) : undefined
+    const nextSlot = finishedPlan ? planNextSlot(finishedPlan, loadSessions(), today) : null
+    const nextRoutineId = nextSlot
+      ? finishedPlan?.days.find((day) => day.weekday === nextSlot.weekday)?.routineId
+      : null
+    const nextRoutine = nextRoutineId ? getRoutine(nextRoutineId) : undefined
+
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 text-center">
         <span
@@ -396,6 +544,74 @@ export function WorkoutPage() {
             </dd>
           </div>
         </dl>
+
+        {session.plan ? (
+          <div className="flex max-w-md flex-col items-center gap-3">
+            <p className="text-sm font-medium">
+              {t('plans.sessionTag', {
+                plan: session.plan.planName,
+                week: session.plan.weekIndex,
+                weekday: t(`planWeek.weekdays.${session.plan.weekday}`),
+              })}
+            </p>
+            {nextSlot && nextRoutine ? (
+              <p className="text-sm text-ink-muted">
+                {t('plans.nextUp')}: {t(`planWeek.weekdays.${nextSlot.weekday}`)} ·{' '}
+                {nextRoutine.name}
+              </p>
+            ) : null}
+            <Link to={`/plans/${session.plan.planId}`} className={secondaryButton}>
+              {t('plans.backToPlan')}
+            </Link>
+          </div>
+        ) : assignSlots.length > 0 ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              assignSessionToSlot()
+            }}
+            className="flex w-full max-w-md flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4 text-left"
+          >
+            <label htmlFor="assign-slot" className="text-sm font-medium">
+              {t('plans.assignToSlot')}
+            </label>
+            <p className="text-xs text-ink-muted">{t('plans.assignToSlotHint')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                id="assign-slot"
+                value={assignChoice}
+                onChange={(event) => setAssignChoice(event.target.value)}
+                className={`${inputField} min-w-0 flex-1`}
+              >
+                <option value="">{t('plans.assignChoose')}</option>
+                {assignSlots.map((slot) => {
+                  const routineId = slot.plan.days.find(
+                    (day) => day.weekday === slot.weekday,
+                  )?.routineId
+                  const routineName = routineId
+                    ? (getRoutine(routineId)?.name ?? t('plans.missingRoutine'))
+                    : ''
+
+                  return (
+                    <option
+                      key={`${slot.plan.id}:${slot.weekIndex}:${slot.weekday}`}
+                      value={`${slot.plan.id}:${slot.weekIndex}:${slot.weekday}`}
+                    >
+                      {t(`planWeek.weekdays.${slot.weekday}`)} · {routineName} · {slot.plan.name}
+                    </option>
+                  )
+                })}
+              </select>
+              <button
+                type="submit"
+                disabled={!assignChoice}
+                className={`${compactPrimaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                {t('common.save')}
+              </button>
+            </div>
+          </form>
+        ) : null}
 
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link to="/" className={primaryButton}>

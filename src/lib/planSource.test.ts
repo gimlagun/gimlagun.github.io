@@ -1,0 +1,280 @@
+import { describe, expect, it } from 'vitest'
+import { exerciseCatalog, type CatalogExercise } from '@/data/exercises'
+import {
+  compilePlanSource,
+  parsePlanSource,
+  resolveCatalogExercise,
+  suggestCatalogExercises,
+  type CompilePlanSourceOptions,
+} from './planSource'
+
+function at<T>(items: T[], index: number): T {
+  const item = items[index]
+  if (item === undefined) {
+    throw new Error(`Expected an item at index ${index}`)
+  }
+  return item
+}
+
+const validSource = {
+  planSourceVersion: 1,
+  name: 'Upper / Lower',
+  description: 'Two sessions a week.',
+  weeks: 8,
+  days: [
+    { weekday: 1, routine: 'Upper A' },
+    { weekday: 3, routine: 'Lower A' },
+  ],
+  routines: [
+    {
+      name: 'Upper A',
+      blocks: [
+        { kind: 'sets', exercise: 'bench-press', sets: 3, reps: 8, weightKg: 60, restSeconds: 90 },
+        {
+          kind: 'circuit',
+          rounds: 2,
+          exercises: [
+            { exercise: 'push-up', reps: 10 },
+            { exercise: 'pull-up', reps: 6 },
+          ],
+        },
+        { kind: 'interval', name: 'Bike', rounds: 4, workSeconds: 30, restSeconds: 60 },
+      ],
+    },
+    {
+      name: 'Lower A',
+      blocks: [{ kind: 'sets', exercise: 'back-squat', sets: 3, reps: 5 }],
+    },
+  ],
+}
+
+function parsedSource(value: unknown, existingRoutineNames: string[] = []) {
+  const result = parsePlanSource(JSON.stringify(value), { existingRoutineNames })
+  if (!result.ok) {
+    throw new Error(`Expected a valid source: ${JSON.stringify(result.errors)}`)
+  }
+  return result.source
+}
+
+function compile(value: unknown, options: Partial<CompilePlanSourceOptions> = {}) {
+  return compilePlanSource(parsedSource(value), {
+    catalog: exerciseCatalog,
+    existingRoutines: [],
+    language: 'en',
+    today: '2026-01-05',
+    ...options,
+  })
+}
+
+function fakeExercise(id: string, name: string): CatalogExercise {
+  return {
+    id,
+    category: 'back',
+    metric: 'reps',
+    defaultValue: 10,
+    equipment: ['bodyweight'],
+    name: { en: name, es: name, eu: name },
+    description: { en: '', es: '', eu: '' },
+    muscles: ['lats'],
+    sports: ['running'],
+  }
+}
+
+function errorCodes(value: unknown, existingRoutineNames: string[] = []): string[] {
+  const result = parsePlanSource(JSON.stringify(value), { existingRoutineNames })
+  return result.ok ? [] : result.errors.map((error) => error.code)
+}
+
+describe('parsePlanSource', () => {
+  it('reads bare JSON, fenced JSON and JSON inside prose', () => {
+    const json = JSON.stringify(validSource)
+
+    expect(parsePlanSource(json).ok).toBe(true)
+    expect(parsePlanSource(`\`\`\`json\n${json}\n\`\`\``).ok).toBe(true)
+    expect(parsePlanSource(`Here is your plan:\n${json}\nEnjoy!`).ok).toBe(true)
+  })
+
+  it('rejects text without a JSON object', () => {
+    const result = parsePlanSource('no plan here')
+
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.errors[0]?.code).toBe('invalidJson')
+    }
+  })
+
+  it('reports structural errors', () => {
+    expect(errorCodes({ ...validSource, planSourceVersion: 2 })).toContain('invalidVersion')
+    expect(
+      errorCodes({
+        ...validSource,
+        days: [
+          { weekday: 1, routine: 'Upper A' },
+          { weekday: 1, routine: 'Lower A' },
+        ],
+      }),
+    ).toContain('duplicateWeekday')
+    expect(
+      errorCodes({
+        ...validSource,
+        routines: [validSource.routines[0], { ...validSource.routines[1], name: 'upper a' }],
+      }),
+    ).toContain('duplicateRoutineName')
+  })
+
+  it('requires day routines to exist in the source or the user routines', () => {
+    const unknownDay = {
+      ...validSource,
+      days: [{ weekday: 1, routine: 'Nope' }],
+    }
+
+    expect(errorCodes(unknownDay)).toContain('missingRoutine')
+    expect(errorCodes(unknownDay, ['Nope'])).not.toContain('missingRoutine')
+  })
+
+  it('rejects an exercise with two metrics', () => {
+    const source = {
+      ...validSource,
+      routines: [
+        {
+          name: 'Upper A',
+          blocks: [{ kind: 'sets', exercise: 'bench-press', sets: 3, reps: 8, seconds: 30 }],
+        },
+      ],
+      days: [{ weekday: 1, routine: 'Upper A' }],
+    }
+
+    expect(errorCodes(source)).toContain('conflictingMetric')
+  })
+})
+
+describe('resolveCatalogExercise', () => {
+  it('matches by id and by a name in any locale', () => {
+    expect(resolveCatalogExercise(exerciseCatalog, 'bench-press')).toMatchObject({
+      kind: 'matched',
+      entry: { id: 'bench-press' },
+    })
+    expect(resolveCatalogExercise(exerciseCatalog, 'Press de banca')).toMatchObject({
+      kind: 'matched',
+      entry: { id: 'bench-press' },
+    })
+    expect(resolveCatalogExercise(exerciseCatalog, 'Bankako pressa')).toMatchObject({
+      kind: 'matched',
+      entry: { id: 'bench-press' },
+    })
+  })
+
+  it('reports ambiguity instead of picking the first match', () => {
+    const resolution = resolveCatalogExercise(
+      [fakeExercise('row-a', 'Row'), fakeExercise('row-b', 'Row')],
+      'row',
+    )
+
+    expect(resolution.kind).toBe('ambiguous')
+    if (resolution.kind === 'ambiguous') {
+      expect(resolution.candidates.map((entry) => entry.id)).toEqual(['row-a', 'row-b'])
+    }
+  })
+
+  it('reports unknown queries and suggests close names', () => {
+    expect(resolveCatalogExercise(exerciseCatalog, 'Mystery press').kind).toBe('unknown')
+    expect(
+      suggestCatalogExercises(exerciseCatalog, 'bench press').map((entry) => entry.id),
+    ).toContain('bench-press')
+  })
+})
+
+describe('compilePlanSource', () => {
+  it('compiles sets, circuit and interval blocks into routines', () => {
+    const compiled = compile(validSource)
+
+    expect(compiled.routines).toHaveLength(2)
+    const upper = at(compiled.routines, 0)
+    expect(upper.name).toBe('Upper A')
+    expect(upper.blocks.map((block) => block.kind)).toEqual(['sets', 'circuit', 'interval'])
+
+    const sets = at(upper.blocks, 0)
+    if (sets.kind !== 'sets') throw new Error('expected a sets block')
+    expect(sets.exercise.catalogId).toBe('bench-press')
+    expect(sets.exercise.target).toEqual({ metric: 'reps', value: 8, weightKg: 60 })
+
+    const circuit = at(upper.blocks, 1)
+    if (circuit.kind !== 'circuit') throw new Error('expected a circuit block')
+    expect(circuit.exercises.map((exercise) => exercise.catalogId)).toEqual(['push-up', 'pull-up'])
+
+    const interval = at(upper.blocks, 2)
+    if (interval.kind !== 'interval') throw new Error('expected an interval block')
+    expect(interval.work).toEqual({ metric: 'time', value: 30 })
+    expect(interval.restSeconds).toBe(60)
+  })
+
+  it('builds the plan metadata and day mapping', () => {
+    const compiled = compile(validSource)
+
+    expect(compiled.plan).toMatchObject({
+      name: 'Upper / Lower',
+      description: 'Two sessions a week.',
+      startDate: '2026-01-05',
+      weeks: 8,
+    })
+    expect(compiled.days).toEqual([
+      { weekday: 1, routineName: 'Upper A' },
+      { weekday: 3, routineName: 'Lower A' },
+    ])
+  })
+
+  it('reuses existing routines by name instead of duplicating them', () => {
+    const compiled = compile(validSource, {
+      existingRoutines: [{ id: 'existing-1', name: 'upper a' }],
+    })
+
+    expect(compiled.routines.map((routine) => routine.name)).toEqual(['Lower A'])
+    expect(compiled.days[0]?.routineName).toBe('Upper A')
+  })
+
+  it('warns about unknown exercises until they are mapped or kept as text', () => {
+    const source = {
+      ...validSource,
+      routines: [
+        {
+          name: 'Upper A',
+          blocks: [{ kind: 'sets', exercise: 'Mystery press', sets: 2 }],
+        },
+      ],
+      days: [{ weekday: 1, routine: 'Upper A' }],
+    }
+
+    const unknown = compile(source)
+    expect(unknown.warnings.map((warning) => warning.code)).toContain('unknownExercise')
+    const unknownBlock = at(at(unknown.routines, 0).blocks, 0)
+    if (unknownBlock.kind !== 'sets') throw new Error('expected a sets block')
+    expect(unknownBlock.exercise.catalogId).toBeNull()
+
+    const mapped = compile(source, {
+      exerciseOverrides: { 'Mystery press': 'bench-press' },
+    })
+    expect(mapped.warnings.map((warning) => warning.code)).not.toContain('unknownExercise')
+    const mappedBlock = at(at(mapped.routines, 0).blocks, 0)
+    if (mappedBlock.kind !== 'sets') throw new Error('expected a sets block')
+    expect(mappedBlock.exercise.catalogId).toBe('bench-press')
+
+    const free = compile(source, {
+      exerciseOverrides: { 'Mystery press': 'free' },
+    })
+    expect(free.warnings.map((warning) => warning.code)).not.toContain('unknownExercise')
+  })
+
+  it('warns about sessions over the target time and about plans without rest', () => {
+    const long = compile(validSource, { targetMinutes: 1 })
+    expect(long.warnings.map((warning) => warning.code)).toContain('longSession')
+
+    const everyDay = compile({
+      ...validSource,
+      days: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+        weekday,
+        routine: weekday % 2 === 0 ? 'Lower A' : 'Upper A',
+      })),
+    })
+    expect(everyDay.warnings.map((warning) => warning.code)).toContain('noRestDay')
+  })
+})

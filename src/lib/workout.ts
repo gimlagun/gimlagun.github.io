@@ -4,6 +4,7 @@ import {
   type Metric,
   type PerformedItem,
   type Routine,
+  type SessionPlanContext,
   type SetEntry,
   type WorkoutSession,
 } from './routines'
@@ -206,11 +207,13 @@ export function buildSession({
   routine,
   entries,
   startedAt,
+  plan,
   finishedAt = Date.now(),
 }: {
   routine: Routine
   entries: Record<string, SetEntry[]>
   startedAt: number
+  plan: SessionPlanContext | null
   finishedAt?: number
 }): WorkoutSession {
   const items: PerformedItem[] = []
@@ -317,5 +320,6 @@ export function buildSession({
     durationSeconds: Math.round((finishedAt - startedAt) / 1000),
     prescription: routine.blocks,
     items,
+    plan,
   }
 }

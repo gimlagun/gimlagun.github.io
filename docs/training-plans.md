@@ -1,0 +1,108 @@
+# Training plans
+
+A training plan is a weekly schedule on top of routines: it answers _what should I do today, and
+how far into the plan am I?_ Routines stay the unit of a workout; plans only schedule them.
+
+**Status:** implemented. Update this file in the same change as the model.
+
+## Model
+
+`src/lib/plans.ts`:
+
+```ts
+export type PlanDay = { weekday: number; routineId: string | null } // ISO 1..7, null = rest
+
+export type TrainingPlan = {
+  id: string
+  name: string
+  description: string
+  startDate: string // local date key, YYYY-MM-DD
+  weeks: number | null // null repeats forever
+  days: PlanDay[]
+  status: 'active' | 'archived'
+  createdAt: string
+  updatedAt: string
+}
+```
+
+Several plans can be active at once; the home card lists one row per active plan. Plans are
+stored under the `plans` key and are part of the JSON backup (version 3).
+
+## Calendar semantics
+
+`src/lib/planProgress.ts` derives everything from `(plan, sessions, today)`. Nothing is stored as
+a cursor:
+
+- Weeks are anchored to the **Monday of the start date's calendar week**, so the week strip is a
+  real Monday-Sunday week even when the plan starts mid-week.
+- `weekIndex = floor(daysBetween(anchor, today) / 7) + 1`, bounded by `weeks`.
+- Slots before `startDate` are never planned. Missed days pass; the UI still allows starting
+  past and today's not-done slots of the current week (catch-up), never future ones.
+- A slot is done when a session carries a matching `plan.planId`, `weekIndex` and `weekday`.
+  Several sessions on one day count once.
+- Adherence counts elapsed, planned, non-rest slots against done ones.
+- Dates are handled as date keys only. Day math goes through UTC on the y/m/d components, so DST
+  never shifts a day; `useToday` refreshes the key at midnight and when the tab becomes visible.
+
+## Session context
+
+`WorkoutSession` and `ActiveWorkout` carry
+`plan: { planId, planName, weekIndex, weekday } | null`. The context is validated from the workout
+URL (`?plan=&week=&weekday=`), kept in the active draft, and frozen into the session on finish.
+The plan name is copied so history does not depend on the plan still existing. An untagged
+finished session can be assigned to one of the current week's open slots from the finish screen.
+
+## AI-assisted creation
+
+The app never calls a model. It writes a prompt, the user runs it in their own AI, and the app
+imports and validates the answer. No API keys or backend.
+
+1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, days,
+   session length, weeks and equipment. The catalog is projected to a compact index
+   (`id | name | equipment | metric default`, grouped by category, filtered by equipment,
+   bodyweight always included) - never the full catalog content. The output language only applies
+   to routine names and descriptions.
+2. **Answer** - the AI returns a **plan source** (`src/lib/planSource.ts`), a small versioned
+   format independent of the internal block model:
+
+   ```ts
+   {
+     planSourceVersion: 1,
+     name, description?, weeks, startDate?,
+     days: [{ weekday, routine: string | null }],
+     routines: [{
+       name, description?,
+       blocks: PlanSourceBlock[] // sets | circuit | interval in v1
+     }]
+   }
+   ```
+
+   Each exercise has `exercise` (catalog id or name), at most one of `reps`, `seconds`,
+   `meters`, `calories`, and optional `weightKg`.
+
+3. **Parse** - `parsePlanSource` accepts bare JSON, a fenced block or the first balanced object in
+   prose. It validates structure, unique ISO weekdays, positive numbers, routine references
+   (against the source or the user's routines), duplicate routine names and conflicting metrics.
+   Errors are structured (`{ code, path, detail }`) and can be turned into a repair prompt.
+4. **Resolve** - exercise queries match by exact id, then normalized name in en/es/eu.
+   Ambiguous names return every candidate instead of silently picking one; unknown names get
+   suggestions. The preview requires each one to be mapped to a catalog entry or explicitly kept
+   as free text.
+5. **Compile** - `compilePlanSource` builds real blocks through the factories in `blocks.ts`,
+   reuses existing routines by name, estimates session time and warns about long sessions, empty
+   routines or a plan without rest days. Saving creates the routines first and the plan last.
+
+The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
+without breaking old prompts.
+
+## Code map
+
+- `src/lib/plans.ts` - model and storage.
+- `src/lib/planProgress.ts` - date keys, week index, week states, adherence, next slot.
+- `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
+- `src/lib/planPrompt.ts` - brief, catalog index and repair prompt.
+- `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
+- `src/components/PlanWeekStrip.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx` - plan UI.
+- `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx` -
+  routes `/plans`, `/plans/:planId`, `/plans/:planId/edit`, `/plans/new`, `/plans/import`.
+- `src/hooks/useToday.ts` - the date key that survives midnight.

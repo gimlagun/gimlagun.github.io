@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
@@ -9,10 +10,12 @@ import { loadSessions } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
+import { TodayPlanCard } from '@/components/TodayPlanCard'
 
 export function RoutinesPage() {
   const { t } = useTranslation()
   const { routines, deleteRoutine } = useRoutines()
+  const { plans } = usePlans()
   const [sessions] = useState(() => loadSessions().slice(0, 5))
   const [draft, setDraft] = useState(() => {
     const stored = loadActiveWorkoutDraft()
@@ -33,7 +36,15 @@ export function RoutinesPage() {
   })
 
   function handleDelete(routineId: string, routineName: string) {
-    if (window.confirm(t('routines.deleteConfirm', { name: routineName }))) {
+    const planCount = plans.filter((plan) =>
+      plan.days.some((day) => day.routineId === routineId),
+    ).length
+    const message =
+      planCount > 0
+        ? t('routines.deleteConfirmPlans', { name: routineName, count: planCount })
+        : t('routines.deleteConfirm', { name: routineName })
+
+    if (window.confirm(message)) {
       deleteRoutine(routineId)
     }
   }
@@ -84,6 +95,8 @@ export function RoutinesPage() {
           </div>
         </section>
       ) : null}
+
+      <TodayPlanCard />
 
       {routines.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">

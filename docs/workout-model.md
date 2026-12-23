@@ -120,10 +120,13 @@ export type WorkoutSession = {
   durationSeconds: number
   prescription: RoutineBlock[] // frozen copy
   items: PerformedItem[] // what actually happened
+  plan: SessionPlanContext | null // plan slot this workout fulfilled, frozen
 }
 ```
 
-Totals (sets done, volume, distance, rounds) are derived from `items`, never stored separately.
+`SessionPlanContext` is `{ planId, planName, weekIndex, weekday }`, copied into the session so
+history survives plan edits or deletion. Totals (sets done, volume, distance, rounds) are derived
+from `items`, never stored separately. See `docs/training-plans.md` for plans.
 
 ## Active workout
 
@@ -136,6 +139,7 @@ export type ActiveWorkout = {
   workEndsAt: number | null
   roundTimer: RoundTimer | null
   blockTimers: Record<string, StoredTimer>
+  plan: SessionPlanContext | null // kept with the draft across reloads
 }
 ```
 

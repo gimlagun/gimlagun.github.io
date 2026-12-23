@@ -1,0 +1,787 @@
+import {
+  createExercise,
+  type Exercise,
+  type Metric,
+  type Routine,
+  type RoutineInput,
+} from './routines'
+import {
+  createCircuitBlock,
+  createIntervalBlock,
+  createSetsBlock,
+  routineEstimatedSeconds,
+} from './blocks'
+import type { CatalogExercise } from '@/data/exercises'
+import { localizedText } from '@/data/exercises'
+import type { TrainingPlanInput } from './plans'
+
+/**
+ * The AI-facing plan format. It is deliberately small and versioned: the app
+ * compiles it into routines and blocks, so the internal model can keep
+ * evolving while prompts stay stable.
+ */
+export type PlanSource = {
+  planSourceVersion: 1
+  name: string
+  description?: string
+  weeks: number | null
+  startDate?: string
+  days: PlanSourceDay[]
+  routines: PlanSourceRoutine[]
+}
+
+export type PlanSourceDay = { weekday: number; routine: string | null }
+
+export type PlanSourceRoutine = {
+  name: string
+  description?: string
+  blocks: PlanSourceBlock[]
+}
+
+export type PlanSourceExercise = {
+  /** Catalog id or a catalog name; free text is kept but flagged. */
+  exercise: string
+  reps?: number
+  seconds?: number
+  meters?: number
+  calories?: number
+  weightKg?: number
+}
+
+export type PlanSourceBlock =
+  | ({ kind: 'sets'; sets: number; restSeconds?: number } & PlanSourceExercise)
+  | {
+      kind: 'circuit'
+      rounds: number
+      exercises: PlanSourceExercise[]
+      restBetweenExercisesSeconds?: number
+      restBetweenRoundsSeconds?: number
+    }
+  | {
+      kind: 'interval'
+      name?: string
+      rounds: number
+      workSeconds?: number
+      workMeters?: number
+      restSeconds?: number
+    }
+
+export type PlanSourceErrorCode =
+  | 'invalidJson'
+  | 'invalidVersion'
+  | 'missingField'
+  | 'invalidField'
+  | 'duplicateWeekday'
+  | 'duplicateRoutineName'
+  | 'missingRoutine'
+  | 'conflictingMetric'
+  | 'emptyPlan'
+
+export type PlanSourceError = {
+  code: PlanSourceErrorCode
+  path: string
+  detail?: string
+}
+
+export type PlanSourceParseResult =
+  { ok: true; source: PlanSource } | { ok: false; errors: PlanSourceError[] }
+
+const LOCALES = ['en', 'es', 'eu'] as const
+
+export function normalizeExerciseQuery(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isPositiveNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+}
+
+function isNonNegativeNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return isPositiveNumber(value) && Number.isInteger(value)
+}
+
+function isDateKey(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+}
+
+function tryParseJson(text: string): unknown | null {
+  try {
+    return JSON.parse(text) as unknown
+  } catch {
+    return null
+  }
+}
+
+function balancedObjectAt(text: string, start: number): string | null {
+  let depth = 0
+  let inString = false
+  let escaped = false
+
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index]
+
+    if (inString) {
+      if (escaped) {
+        escaped = false
+      } else if (char === '\\') {
+        escaped = true
+      } else if (char === '"') {
+        inString = false
+      }
+      continue
+    }
+
+    if (char === '"') {
+      inString = true
+    } else if (char === '{') {
+      depth += 1
+    } else if (char === '}') {
+      depth -= 1
+      if (depth === 0) {
+        return text.slice(start, index + 1)
+      }
+    }
+  }
+
+  return null
+}
+
+/**
+ * Pulls a JSON object out of an AI answer: bare JSON, a fenced block, or the
+ * first balanced object inside prose.
+ */
+export function extractJsonObject(text: string): unknown | null {
+  const trimmed = text.trim()
+  const direct = tryParseJson(trimmed)
+  if (direct !== null) {
+    return direct
+  }
+
+  for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)) {
+    const fenced = tryParseJson((match[1] ?? '').trim())
+    if (fenced !== null) {
+      return fenced
+    }
+  }
+
+  for (let start = trimmed.indexOf('{'); start !== -1; start = trimmed.indexOf('{', start + 1)) {
+    const candidate = balancedObjectAt(trimmed, start)
+    if (candidate === null) {
+      continue
+    }
+
+    const parsed = tryParseJson(candidate)
+    if (parsed !== null) {
+      return parsed
+    }
+  }
+
+  return null
+}
+
+function validateExercise(
+  value: Record<string, unknown>,
+  path: string,
+  errors: PlanSourceError[],
+): PlanSourceExercise | null {
+  if (typeof value.exercise !== 'string' || value.exercise.trim() === '') {
+    errors.push({ code: 'missingField', path: `${path}.exercise` })
+    return null
+  }
+
+  const metricFields = ['reps', 'seconds', 'meters', 'calories'] as const
+  const present = metricFields.filter((field) => value[field] !== undefined)
+
+  if (present.length > 1) {
+    errors.push({
+      code: 'conflictingMetric',
+      path,
+      detail: present.join(', '),
+    })
+    return null
+  }
+
+  for (const field of present) {
+    if (!isPositiveNumber(value[field])) {
+      errors.push({ code: 'invalidField', path: `${path}.${field}` })
+      return null
+    }
+  }
+
+  if (value.weightKg !== undefined && !isNonNegativeNumber(value.weightKg)) {
+    errors.push({ code: 'invalidField', path: `${path}.weightKg` })
+    return null
+  }
+
+  return {
+    exercise: value.exercise.trim(),
+    reps: value.reps as number | undefined,
+    seconds: value.seconds as number | undefined,
+    meters: value.meters as number | undefined,
+    calories: value.calories as number | undefined,
+    weightKg: value.weightKg as number | undefined,
+  }
+}
+
+function validateBlock(
+  value: unknown,
+  path: string,
+  errors: PlanSourceError[],
+): PlanSourceBlock | null {
+  if (!isRecord(value)) {
+    errors.push({ code: 'invalidField', path })
+    return null
+  }
+
+  const errorCount = errors.length
+
+  if (value.kind === 'sets') {
+    if (!isPositiveInteger(value.sets)) {
+      errors.push({ code: 'invalidField', path: `${path}.sets` })
+    }
+
+    if (value.restSeconds !== undefined && !isNonNegativeNumber(value.restSeconds)) {
+      errors.push({ code: 'invalidField', path: `${path}.restSeconds` })
+    }
+
+    const exercise = validateExercise(value, path, errors)
+    if (!exercise || errors.length > errorCount) {
+      return null
+    }
+
+    return {
+      kind: 'sets',
+      sets: value.sets as number,
+      restSeconds: value.restSeconds as number | undefined,
+      ...exercise,
+    }
+  }
+
+  if (value.kind === 'circuit') {
+    if (!isPositiveInteger(value.rounds)) {
+      errors.push({ code: 'invalidField', path: `${path}.rounds` })
+    }
+
+    for (const field of ['restBetweenExercisesSeconds', 'restBetweenRoundsSeconds'] as const) {
+      if (value[field] !== undefined && !isNonNegativeNumber(value[field])) {
+        errors.push({ code: 'invalidField', path: `${path}.${field}` })
+      }
+    }
+
+    const exercises: PlanSourceExercise[] = []
+    if (!Array.isArray(value.exercises) || value.exercises.length === 0) {
+      errors.push({ code: 'missingField', path: `${path}.exercises` })
+    } else {
+      value.exercises.forEach((exercise, index) => {
+        if (!isRecord(exercise)) {
+          errors.push({ code: 'invalidField', path: `${path}.exercises[${index}]` })
+          return
+        }
+
+        const validated = validateExercise(exercise, `${path}.exercises[${index}]`, errors)
+        if (validated) {
+          exercises.push(validated)
+        }
+      })
+    }
+
+    if (errors.length > errorCount) {
+      return null
+    }
+
+    return {
+      kind: 'circuit',
+      rounds: value.rounds as number,
+      exercises,
+      restBetweenExercisesSeconds: value.restBetweenExercisesSeconds as number | undefined,
+      restBetweenRoundsSeconds: value.restBetweenRoundsSeconds as number | undefined,
+    }
+  }
+
+  if (value.kind === 'interval') {
+    if (!isPositiveInteger(value.rounds)) {
+      errors.push({ code: 'invalidField', path: `${path}.rounds` })
+    }
+
+    if (value.name !== undefined && typeof value.name !== 'string') {
+      errors.push({ code: 'invalidField', path: `${path}.name` })
+    }
+
+    const workFields = ['workSeconds', 'workMeters'] as const
+    const present = workFields.filter((field) => value[field] !== undefined)
+    if (present.length > 1) {
+      errors.push({ code: 'conflictingMetric', path, detail: present.join(', ') })
+    }
+    for (const field of present) {
+      if (!isPositiveNumber(value[field])) {
+        errors.push({ code: 'invalidField', path: `${path}.${field}` })
+      }
+    }
+
+    if (value.restSeconds !== undefined && !isNonNegativeNumber(value.restSeconds)) {
+      errors.push({ code: 'invalidField', path: `${path}.restSeconds` })
+    }
+
+    if (errors.length > errorCount) {
+      return null
+    }
+
+    return {
+      kind: 'interval',
+      name: value.name as string | undefined,
+      rounds: value.rounds as number,
+      workSeconds: value.workSeconds as number | undefined,
+      workMeters: value.workMeters as number | undefined,
+      restSeconds: value.restSeconds as number | undefined,
+    }
+  }
+
+  errors.push({ code: 'invalidField', path: `${path}.kind` })
+  return null
+}
+
+function validateRoutines(value: unknown, errors: PlanSourceError[]): PlanSourceRoutine[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push({ code: 'missingField', path: 'routines' })
+    return []
+  }
+
+  const names = new Set<string>()
+  const routines: PlanSourceRoutine[] = []
+
+  value.forEach((entry, index) => {
+    const path = `routines[${index}]`
+    if (!isRecord(entry)) {
+      errors.push({ code: 'invalidField', path })
+      return
+    }
+
+    if (typeof entry.name !== 'string' || entry.name.trim() === '') {
+      errors.push({ code: 'missingField', path: `${path}.name` })
+      return
+    }
+
+    const name = entry.name.trim()
+    const key = normalizeExerciseQuery(name)
+    if (names.has(key)) {
+      errors.push({ code: 'duplicateRoutineName', path: `${path}.name`, detail: name })
+      return
+    }
+    names.add(key)
+
+    if (entry.description !== undefined && typeof entry.description !== 'string') {
+      errors.push({ code: 'invalidField', path: `${path}.description` })
+    }
+
+    const blocks: PlanSourceBlock[] = []
+    if (!Array.isArray(entry.blocks) || entry.blocks.length === 0) {
+      errors.push({ code: 'missingField', path: `${path}.blocks` })
+    } else {
+      entry.blocks.forEach((block, blockIndex) => {
+        const validated = validateBlock(block, `${path}.blocks[${blockIndex}]`, errors)
+        if (validated) {
+          blocks.push(validated)
+        }
+      })
+    }
+
+    routines.push({
+      name,
+      description: entry.description as string | undefined,
+      blocks,
+    })
+  })
+
+  return routines
+}
+
+function validateDays(value: unknown, errors: PlanSourceError[]): PlanSourceDay[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push({ code: 'missingField', path: 'days' })
+    return []
+  }
+
+  const weekdays = new Set<number>()
+  const days: PlanSourceDay[] = []
+
+  value.forEach((entry, index) => {
+    const path = `days[${index}]`
+    if (!isRecord(entry)) {
+      errors.push({ code: 'invalidField', path })
+      return
+    }
+
+    const weekday = entry.weekday
+    if (typeof weekday !== 'number' || !Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
+      errors.push({ code: 'invalidField', path: `${path}.weekday` })
+      return
+    }
+
+    if (weekdays.has(weekday)) {
+      errors.push({ code: 'duplicateWeekday', path: `${path}.weekday`, detail: String(weekday) })
+      return
+    }
+    weekdays.add(weekday)
+
+    if (entry.routine !== null && typeof entry.routine !== 'string') {
+      errors.push({ code: 'invalidField', path: `${path}.routine` })
+      return
+    }
+
+    days.push({
+      weekday,
+      routine: entry.routine === null ? null : entry.routine.trim(),
+    })
+  })
+
+  return days
+}
+
+/** Validates a parsed value and normalizes it into a PlanSource. */
+export function validatePlanSource(
+  value: unknown,
+  existingRoutineNames: string[] = [],
+): PlanSourceParseResult {
+  if (!isRecord(value)) {
+    return { ok: false, errors: [{ code: 'invalidJson', path: '$' }] }
+  }
+
+  const errors: PlanSourceError[] = []
+
+  if (value.planSourceVersion !== 1) {
+    errors.push({ code: 'invalidVersion', path: 'planSourceVersion' })
+  }
+
+  if (typeof value.name !== 'string' || value.name.trim() === '') {
+    errors.push({ code: 'missingField', path: 'name' })
+  }
+
+  if (value.description !== undefined && typeof value.description !== 'string') {
+    errors.push({ code: 'invalidField', path: 'description' })
+  }
+
+  if (
+    value.weeks !== null &&
+    !(typeof value.weeks === 'number' && Number.isInteger(value.weeks) && value.weeks > 0)
+  ) {
+    errors.push({ code: 'invalidField', path: 'weeks' })
+  }
+
+  if (value.startDate !== undefined && !isDateKey(value.startDate)) {
+    errors.push({ code: 'invalidField', path: 'startDate' })
+  }
+
+  const days = validateDays(value.days, errors)
+  const routines = validateRoutines(value.routines, errors)
+
+  const routineNames = new Set(routines.map((routine) => normalizeExerciseQuery(routine.name)))
+  for (const name of existingRoutineNames) {
+    routineNames.add(normalizeExerciseQuery(name))
+  }
+
+  days.forEach((day, index) => {
+    if (day.routine !== null && !routineNames.has(normalizeExerciseQuery(day.routine))) {
+      errors.push({ code: 'missingRoutine', path: `days[${index}].routine`, detail: day.routine })
+    }
+  })
+
+  if (days.length > 0 && days.every((day) => day.routine === null)) {
+    errors.push({ code: 'emptyPlan', path: 'days' })
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors }
+  }
+
+  return {
+    ok: true,
+    source: {
+      planSourceVersion: 1,
+      name: (value.name as string).trim(),
+      description: value.description as string | undefined,
+      weeks: value.weeks as number | null,
+      startDate: value.startDate as string | undefined,
+      days,
+      routines,
+    },
+  }
+}
+
+export function parsePlanSource(
+  text: string,
+  options: { existingRoutineNames?: string[] } = {},
+): PlanSourceParseResult {
+  const extracted = extractJsonObject(text)
+  if (extracted === null) {
+    return { ok: false, errors: [{ code: 'invalidJson', path: '$' }] }
+  }
+
+  return validatePlanSource(extracted, options.existingRoutineNames)
+}
+
+export type ExerciseResolution =
+  | { kind: 'matched'; entry: CatalogExercise }
+  | { kind: 'ambiguous'; candidates: CatalogExercise[] }
+  | { kind: 'unknown' }
+
+export function resolveCatalogExercise(
+  catalog: CatalogExercise[],
+  query: string,
+): ExerciseResolution {
+  const trimmed = query.trim()
+  const byId = catalog.find((entry) => entry.id === trimmed)
+  if (byId) {
+    return { kind: 'matched', entry: byId }
+  }
+
+  const normalized = normalizeExerciseQuery(trimmed)
+  if (!normalized) {
+    return { kind: 'unknown' }
+  }
+
+  const matches = catalog.filter((entry) =>
+    LOCALES.some((locale) => normalizeExerciseQuery(entry.name[locale]) === normalized),
+  )
+
+  if (matches.length === 1) {
+    const entry = matches[0]
+    if (entry) {
+      return { kind: 'matched', entry }
+    }
+  }
+
+  if (matches.length > 1) {
+    return { kind: 'ambiguous', candidates: matches }
+  }
+
+  return { kind: 'unknown' }
+}
+
+/** Closest catalog entries by shared name tokens, for the preview suggestions. */
+export function suggestCatalogExercises(
+  catalog: CatalogExercise[],
+  query: string,
+  limit = 3,
+): CatalogExercise[] {
+  const tokens = new Set(normalizeExerciseQuery(query).split(' ').filter(Boolean))
+  if (tokens.size === 0) {
+    return []
+  }
+
+  return catalog
+    .map((entry) => {
+      const nameTokens = new Set(
+        LOCALES.flatMap((locale) =>
+          normalizeExerciseQuery(entry.name[locale]).split(' ').filter(Boolean),
+        ),
+      )
+      let shared = 0
+      for (const token of tokens) {
+        if (nameTokens.has(token)) {
+          shared += 1
+        }
+      }
+      return { entry, score: shared / Math.max(tokens.size, nameTokens.size) }
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ entry }) => entry)
+}
+
+export type PlanImportWarning = {
+  code: 'unknownExercise' | 'ambiguousExercise' | 'longSession' | 'noRestDay'
+  params?: Record<string, string | number>
+}
+
+/** A catalog id to force a match, or 'free' to keep the query as free text. */
+export type ExerciseOverride = string | 'free'
+
+export type CompilePlanSourceOptions = {
+  catalog: CatalogExercise[]
+  existingRoutines: Pick<Routine, 'id' | 'name'>[]
+  language: string
+  today: string
+  targetMinutes?: number | null
+  exerciseOverrides?: Record<string, ExerciseOverride>
+}
+
+export type CompiledPlanSource = {
+  /** New routines to create; routines reused by name are not included. */
+  routines: RoutineInput[]
+  days: { weekday: number; routineName: string | null }[]
+  plan: Omit<TrainingPlanInput, 'days'>
+  warnings: PlanImportWarning[]
+  exercises: { query: string; resolution: ExerciseResolution }[]
+}
+
+function explicitTarget(exercise: PlanSourceExercise): { metric: Metric; value: number } | null {
+  if (exercise.seconds !== undefined) {
+    return { metric: 'time', value: exercise.seconds }
+  }
+
+  if (exercise.meters !== undefined) {
+    return { metric: 'distance', value: exercise.meters }
+  }
+
+  if (exercise.calories !== undefined) {
+    return { metric: 'calories', value: exercise.calories }
+  }
+
+  if (exercise.reps !== undefined) {
+    return { metric: 'reps', value: exercise.reps }
+  }
+
+  return null
+}
+
+export function compilePlanSource(
+  source: PlanSource,
+  options: CompilePlanSourceOptions,
+): CompiledPlanSource {
+  const existingNames = new Set(
+    options.existingRoutines.map((routine) => normalizeExerciseQuery(routine.name)),
+  )
+  const overrides = options.exerciseOverrides ?? {}
+  const warnings: PlanImportWarning[] = []
+  const resolutions = new Map<string, ExerciseResolution>()
+  const routines: RoutineInput[] = []
+
+  function resolve(query: string): CatalogExercise | null {
+    const override = overrides[query]
+
+    if (override === 'free') {
+      resolutions.set(query, { kind: 'unknown' })
+      return null
+    }
+
+    if (override) {
+      const entry = options.catalog.find((candidate) => candidate.id === override) ?? null
+      resolutions.set(query, entry ? { kind: 'matched', entry } : { kind: 'unknown' })
+      return entry
+    }
+
+    const resolution = resolveCatalogExercise(options.catalog, query)
+    resolutions.set(query, resolution)
+
+    if (resolution.kind === 'ambiguous') {
+      warnings.push({ code: 'ambiguousExercise', params: { exercise: query } })
+      return null
+    }
+
+    if (resolution.kind === 'unknown') {
+      warnings.push({ code: 'unknownExercise', params: { exercise: query } })
+      return null
+    }
+
+    return resolution.entry
+  }
+
+  function buildExercise(sourceExercise: PlanSourceExercise): Exercise {
+    const entry = resolve(sourceExercise.exercise)
+    const explicit = explicitTarget(sourceExercise)
+    const metric = explicit?.metric ?? entry?.metric ?? 'reps'
+    const value = explicit?.value ?? (entry && entry.metric === metric ? entry.defaultValue : 10)
+
+    return createExercise({
+      name: entry ? localizedText(entry.name, options.language) : sourceExercise.exercise,
+      description: entry ? localizedText(entry.description, options.language) : '',
+      catalogId: entry?.id ?? null,
+      target: { metric, value, weightKg: sourceExercise.weightKg ?? null },
+    })
+  }
+
+  function buildBlock(block: PlanSourceBlock): RoutineInput['blocks'][number] {
+    if (block.kind === 'sets') {
+      return createSetsBlock({
+        exercise: buildExercise(block),
+        sets: block.sets,
+        restSeconds: block.restSeconds ?? 90,
+      })
+    }
+
+    if (block.kind === 'circuit') {
+      return createCircuitBlock({
+        exercises: block.exercises.map(buildExercise),
+        rounds: block.rounds,
+        restBetweenExercisesSeconds: block.restBetweenExercisesSeconds ?? 0,
+        restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 60,
+      })
+    }
+
+    return createIntervalBlock({
+      name: block.name?.trim() ?? '',
+      rounds: block.rounds,
+      work:
+        block.workMeters !== undefined
+          ? { metric: 'distance', value: block.workMeters }
+          : { metric: 'time', value: block.workSeconds ?? 60 },
+      restSeconds: block.restSeconds ?? 0,
+    })
+  }
+
+  for (const sourceRoutine of source.routines) {
+    if (existingNames.has(normalizeExerciseQuery(sourceRoutine.name))) {
+      continue
+    }
+
+    const routine: RoutineInput = {
+      name: sourceRoutine.name,
+      description: sourceRoutine.description?.trim() ?? '',
+      blocks: sourceRoutine.blocks.map(buildBlock),
+    }
+    routines.push(routine)
+
+    if (
+      options.targetMinutes &&
+      routineEstimatedSeconds(routine) > options.targetMinutes * 60 * 1.2
+    ) {
+      warnings.push({
+        code: 'longSession',
+        params: {
+          routine: routine.name,
+          minutes: Math.round(routineEstimatedSeconds(routine) / 60),
+        },
+      })
+    }
+  }
+
+  if (source.days.length === 7 && source.days.every((day) => day.routine !== null)) {
+    warnings.push({ code: 'noRestDay' })
+  }
+
+  const uniqueWarnings = warnings.filter(
+    (warning, index) =>
+      warnings.findIndex(
+        (candidate) =>
+          candidate.code === warning.code &&
+          JSON.stringify(candidate.params) === JSON.stringify(warning.params),
+      ) === index,
+  )
+
+  return {
+    routines,
+    days: source.days.map((day) => ({ weekday: day.weekday, routineName: day.routine })),
+    plan: {
+      name: source.name,
+      description: source.description?.trim() ?? '',
+      startDate: source.startDate ?? options.today,
+      weeks: source.weeks,
+    },
+    warnings: uniqueWarnings,
+    exercises: [...resolutions.entries()].map(([query, resolution]) => ({ query, resolution })),
+  }
+}

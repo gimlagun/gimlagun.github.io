@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { applyBackup, createBackup, deleteAllData, downloadBackup, parseBackup } from '@/lib/backup'
+import { loadPlans } from '@/lib/plans'
 import { loadRoutines, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -11,11 +12,16 @@ export function DataPage() {
   const [counts, setCounts] = useState(() => ({
     routines: loadRoutines().length,
     sessions: loadSessions().length,
+    plans: loadPlans().length,
   }))
   const [status, setStatus] = useState<Status | null>(null)
 
   function refreshCounts() {
-    setCounts({ routines: loadRoutines().length, sessions: loadSessions().length })
+    setCounts({
+      routines: loadRoutines().length,
+      sessions: loadSessions().length,
+      plans: loadPlans().length,
+    })
   }
 
   async function handleImport(file: File | undefined) {
@@ -70,7 +76,11 @@ export function DataPage() {
         <h2 className="text-lg font-semibold">{t('data.exportTitle')}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t('data.exportBody')}</p>
         <p className="mt-3 text-xs font-medium text-ink-muted">
-          {t('data.counts', { routines: counts.routines, sessions: counts.sessions })}
+          {t('data.counts', {
+            routines: counts.routines,
+            sessions: counts.sessions,
+            plans: counts.plans,
+          })}
         </p>
         <button
           type="button"

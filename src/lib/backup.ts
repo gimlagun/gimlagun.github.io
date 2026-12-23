@@ -1,6 +1,7 @@
 import { clearActiveWorkout } from './activeWorkout'
 import { isBlockKind, type BlockKind } from './blocks'
 import { isMetric } from './metrics'
+import { clearPlans, loadPlans, savePlans, type TrainingPlan } from './plans'
 import {
   clearRoutines,
   clearSessions,
@@ -11,6 +12,7 @@ import {
   type PerformedItem,
   type Routine,
   type RoutineBlock,
+  type SessionPlanContext,
   type WorkoutSession,
 } from './routines'
 
@@ -20,15 +22,17 @@ export type Backup = {
   exportedAt: string
   routines: Routine[]
   sessions: WorkoutSession[]
+  plans: TrainingPlan[]
 }
 
 export function createBackup(): Backup {
   return {
     app: 'gimlagun',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     routines: loadRoutines(),
     sessions: loadSessions(),
+    plans: loadPlans(),
   }
 }
 
@@ -66,7 +70,9 @@ export function parseBackup(raw: string): Backup | null {
     !Array.isArray(candidate.routines) ||
     !candidate.routines.every(isRoutine) ||
     !Array.isArray(candidate.sessions) ||
-    !candidate.sessions.every(isWorkoutSession)
+    !candidate.sessions.every(isWorkoutSession) ||
+    !Array.isArray(candidate.plans) ||
+    !candidate.plans.every(isTrainingPlan)
   ) {
     return null
   }
@@ -78,18 +84,21 @@ export function parseBackup(raw: string): Backup | null {
       typeof candidate.exportedAt === 'string' ? candidate.exportedAt : new Date().toISOString(),
     routines: candidate.routines,
     sessions: candidate.sessions,
+    plans: candidate.plans,
   }
 }
 
 export function applyBackup(backup: Backup): void {
   saveRoutines(backup.routines)
   saveSessions(backup.sessions)
+  savePlans(backup.plans)
   clearActiveWorkout()
 }
 
 export function deleteAllData(): void {
   clearRoutines()
   clearSessions()
+  clearPlans()
   clearActiveWorkout()
 }
 
@@ -210,6 +219,43 @@ function isPerformedItem(value: unknown): value is PerformedItem {
   )
 }
 
+function isSessionPlanContext(value: unknown): value is SessionPlanContext {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    typeof value.planId === 'string' &&
+    typeof value.planName === 'string' &&
+    typeof value.weekIndex === 'number' &&
+    typeof value.weekday === 'number'
+  )
+}
+
+function isTrainingPlan(value: unknown): value is TrainingPlan {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.description === 'string' &&
+    typeof value.startDate === 'string' &&
+    (value.weeks === null || typeof value.weeks === 'number') &&
+    Array.isArray(value.days) &&
+    value.days.every(
+      (day) =>
+        isRecord(day) &&
+        typeof day.weekday === 'number' &&
+        (day.routineId === null || typeof day.routineId === 'string'),
+    ) &&
+    (value.status === 'active' || value.status === 'archived') &&
+    typeof value.createdAt === 'string' &&
+    typeof value.updatedAt === 'string'
+  )
+}
+
 function isWorkoutSession(value: unknown): value is WorkoutSession {
   if (!isRecord(value)) {
     return false
@@ -225,6 +271,7 @@ function isWorkoutSession(value: unknown): value is WorkoutSession {
     Array.isArray(value.prescription) &&
     value.prescription.every(isRoutineBlock) &&
     Array.isArray(value.items) &&
-    value.items.every(isPerformedItem)
+    value.items.every(isPerformedItem) &&
+    (value.plan === null || isSessionPlanContext(value.plan))
   )
 }
