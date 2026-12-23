@@ -215,7 +215,7 @@ export function WorkoutBar({
           </section>
         ) : (
           <div className="flex items-center justify-between gap-3 text-xs text-ink-muted display:text-xl">
-            <span className="font-mono text-sm tabular-nums display:text-2xl">
+            <span className="shrink-0 font-mono text-sm whitespace-nowrap tabular-nums display:text-2xl">
               {formatDuration(elapsedSeconds)} · {doneSets}/{totalSets}
             </span>
             <span className="min-w-0 truncate text-right">
