@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Chevron } from '@/components/Chevron'
 import { NumberInput } from '@/components/NumberInput'
+import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { equipmentIds, exerciseCatalog, localizedText, type EquipmentId } from '@/data/exercises'
@@ -588,6 +589,8 @@ export function PlanImportPage() {
               </ul>
             </div>
           ) : null}
+
+          <PlanDisclaimer />
 
           <div className="flex flex-wrap items-center gap-3">
             <button

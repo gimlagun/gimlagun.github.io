@@ -48,6 +48,12 @@ a cursor:
 - Dates are handled as date keys only. Day math goes through UTC on the y/m/d components, so DST
   never shifts a day; `useToday` refreshes the key at midnight and when the tab becomes visible.
 
+## Disclaimer
+
+Plans are general guidance, not professional advice. `src/components/PlanDisclaimer.tsx` (copy
+under `plans.disclaimer`) is shown on the plans list, the plan detail page and the import preview
+above the save button. Any new plan surface, such as the generator, shows it too.
+
 ## Session context
 
 `WorkoutSession` and `ActiveWorkout` carry
@@ -102,6 +108,13 @@ imports and validates the answer. No API keys or backend.
 The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
 without breaking old prompts.
 
+The on-device plan generator, which produces the same plan source format without an AI, is
+planned in [plan-generator.md](plan-generator.md). The same document plans using library routines in
+plans: a library group in the plan editor, `library` days in plan source and ready-made plans.
+
+Plans only reference the user's routines. A library routine reaches a plan once it has been added
+from the Library.
+
 ## Code map
 
 - `src/lib/plans.ts` - model and storage.
@@ -109,8 +122,8 @@ without breaking old prompts.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
 - `src/lib/planPrompt.ts` - brief, catalog index and repair prompt.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
-- `src/components/PlanWeekStrip.tsx`, `PlanSchedule.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx` -
-  plan UI.
+- `src/components/PlanWeekStrip.tsx`, `PlanSchedule.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx`,
+  `PlanDisclaimer.tsx` - plan UI.
 - `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx` -
   routes `/plans`, `/plans/:planId`, `/plans/:planId/edit`, `/plans/new`, `/plans/import`.
 - `src/hooks/useToday.ts` - the date key that survives midnight.

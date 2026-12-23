@@ -15,6 +15,7 @@ source of truth for the project, stack and conventions, and is imported below.
 - The dev server is rarely needed: prefer tests and `npm run build`. If you start `npm run dev`,
   run it in the background and stop it when you are done.
 - Read `docs/workout-model.md` before changing block kinds or the workout engine, and
-  `docs/training-plans.md` before changing training plans.
+  `docs/training-plans.md` before changing training plans, and `docs/plan-generator.md` before
+  working on the plan generator.
 - Never hardcode user-facing copy: update `src/i18n/locales/{en,es,eu}.json` together (English is
   the reference catalog).

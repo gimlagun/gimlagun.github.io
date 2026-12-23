@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanSchedule } from '@/components/PlanSchedule'
 import { PlanWeekStrip } from '@/components/PlanWeekStrip'
 import { usePlans } from '@/hooks/usePlans'
@@ -121,6 +122,8 @@ export function PlanDetailPage() {
       </section>
 
       <PlanSchedule plan={plan} today={today} />
+
+      <PlanDisclaimer />
     </div>
   )
 }

@@ -1,0 +1,527 @@
+# Plan generator
+
+An on-device generator that builds a training plan from a few answers: goal, experience, training
+days, session length and equipment. It sits next to the AI-assisted import described in
+[training-plans.md](training-plans.md). The generator covers the common case offline and
+deterministically, and the AI import stays for unusual briefs.
+
+The routine library (`src/data/defaultRoutines/`) already holds hand-written, hand-timed split
+days: full body A/B, 5x5 A/B, upper/lower, push/pull/legs and one main lift per day. Plans use them
+first: as days in the manual editor, as **ready-made plans**, and as the generator's first choice
+when one matches the answers. The generator builds routines from slots only when no ready-made plan
+fits, which is mostly home and bodyweight training, short sessions and "go easy on" limitations.
+See [Library routines in plans](#library-routines-in-plans).
+
+**Status:** planned. Nothing here is implemented yet. Update this file as phases land, and move
+the parts that become the model into `training-plans.md`.
+
+## Goals
+
+1. **A good plan in under a minute.** One screen of questions with sensible defaults and no free
+   text.
+2. **A plan that fits the user's week:** the weekdays they can train, a time limit per session and
+   the equipment they own.
+3. **Trust.** The preview shows that the plan is balanced, and anything can be swapped before
+   saving.
+4. **It keeps working.** Week-to-week progression, and a fresh variation when the user wants one.
+
+Non-goals for now: multi-week periodization (deload weeks, phases), calling a model, injury
+rehabilitation programming.
+
+Generated and ready-made plans are general fitness guidance, not professional advice: see
+[Disclaimer](#disclaimer).
+
+## Principles
+
+- **Library first.** A curated library routine beats a generated one when both fit. The generator
+  fills the gaps the library leaves, and those gaps show where new library routines are most
+  useful.
+- **The output is a plan source.** The generator emits `PlanSource` v1 (see `src/lib/planSource.ts`)
+  with catalog ids and library routine ids, so the existing compile, preview and save path applies
+  and exercise resolution is always exact.
+- **Rules are data.** Splits, slot templates, prescriptions and limitation rules live in
+  `src/data/planTemplates.ts` as plain tables that can be reviewed and tuned without touching the
+  algorithm.
+- **Pure and seeded.** `generatePlan` has no React, storage or clock. The same options and seed
+  always give the same plan, and regenerating means changing the seed.
+- **One time estimate.** Time fitting uses `routineEstimatedSeconds` from `src/lib/blocks.ts`, the
+  same number the app shows, so the generator and the UI never disagree.
+
+## Inputs
+
+| Question       | Options                                                                    | Default         |
+| -------------- | -------------------------------------------------------------------------- | --------------- |
+| Goal           | Get stronger, build muscle, general fitness, conditioning, support a sport | General fitness |
+| Sport          | One of `sportIds`, only when the goal is to support a sport                | -               |
+| Experience     | Beginner, intermediate, advanced                                           | Beginner        |
+| Training days  | ISO weekdays picked on a week strip                                        | Mon, Wed, Fri   |
+| Session length | 20, 30, 45, 60 or 75 minutes                                               | 45              |
+| Equipment      | Presets (none, home, full gym) that can then be edited                     | Full gym        |
+| Go easy on     | Knees, lower back, shoulders, wrists (optional, multiple)                  | None            |
+
+Weekdays matter more than a count: users know which days they are busy. Days that aren't picked
+become rest days.
+
+Equipment presets:
+
+- **None:** `bodyweight`, `wall`, `stairs`.
+- **Home:** None plus `dumbbell`, `resistance-band`, `pull-up-bar`, `jump-rope`.
+- **Full gym:** every `equipmentIds` entry.
+
+```ts
+export type GeneratorGoal = 'strength' | 'muscle' | 'fitness' | 'conditioning' | 'sport'
+export type EaseOnArea = 'knees' | 'lower-back' | 'shoulders' | 'wrists'
+
+export type GeneratorOptions = {
+  goal: GeneratorGoal
+  sport: SportId | null // required when goal is 'sport'
+  experience: 'beginner' | 'intermediate' | 'advanced'
+  weekdays: number[] // ISO 1..7, unique, at least one
+  sessionMinutes: number
+  equipment: EquipmentId[] // bodyweight is always implied
+  easeOn: EaseOnArea[]
+}
+
+export type GeneratorContext = {
+  seed: number
+  t: (key: string) => string // i18n for plan and routine names and descriptions
+  language: string // for catalog names in descriptions
+  favoriteKeys: readonly string[] // from src/lib/favorites.ts
+  performedCatalogIds: readonly string[] // catalog ids found in session history
+  useLibrary: boolean // false skips the ready-made plan match (step 0)
+}
+
+export type GeneratorNote = { code: GeneratorNoteCode; detail?: string }
+
+export function generatePlan(
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): { source: PlanSource; notes: GeneratorNote[] }
+```
+
+`notes` explain the choices the user should know about. For example: a ready-made plan was used,
+the split was simplified because the session length was too short, a slot fell back to a lower
+level, a pattern had no exercise with this equipment, or limitations removed a pattern.
+
+## Pipeline
+
+```
+GeneratorOptions + context
+  0. match library plan    a ready-made plan that fits every answer -> library days, skip 1-7
+  1. choose split          splits table: goal x training-day count x experience
+  2. map days              split day templates onto the picked weekdays
+  3. fill slots            catalog filter + seeded scoring, no repeats within the week
+  4. prescribe             prescription table: goal x experience x slot role
+  5. warm-up + finisher    mobility circuit matched to the day; optional finisher by goal
+  6. fit time              trim until the estimate fits the session length
+  7. name and describe     i18n keys, plus the progression rule in each description
+  -> PlanSource v1 -> compilePlanSource -> preview -> save   (existing)
+```
+
+### 0. Matching a ready-made plan
+
+Before building anything, `generatePlan` looks for a [ready-made plan](#ready-made-plans) that fits:
+
+- its goals include the selected goal, and its levels include the selected experience,
+- the number of picked weekdays is one of its `dayCounts`,
+- every routine only uses equipment the user has,
+- every routine's `defaultRoutineEstimatedMinutes` is within the session length,
+- for a sport goal, at least one routine is tagged with that sport,
+- no exercise in it is excluded by the "go easy on" areas.
+
+Among the matches, the highest favorite and history overlap wins, then a seeded pick. The days are
+mapped with step 2, the source gets `library` days instead of routines, and the result carries a
+`library-plan` note naming the plan. Library routines are never trimmed or rewritten: if one
+doesn't fit, the plan doesn't match. The preview offers **Build a custom plan instead**, which
+reruns the generator with `useLibrary: false`.
+
+### 1. Splits
+
+A split is a list of day templates. The table is keyed by goal and the number of training days,
+with an experience override where it matters:
+
+| Days | Beginner                              | Intermediate / advanced            |
+| ---- | ------------------------------------- | ---------------------------------- |
+| 1    | Full body                             | Full body                          |
+| 2    | Full body A/B                         | Full body A/B                      |
+| 3    | Full body A/B/A                       | Push / pull / legs                 |
+| 4    | Upper / lower x2                      | Upper / lower x2                   |
+| 5    | Upper / lower + full body             | Push / pull / legs + upper / lower |
+| 6    | Upper / lower x3                      | Push / pull / legs x2              |
+| 7    | Six training days plus a mobility day | Same                               |
+
+Goal overrides:
+
+- **Conditioning:** alternates strength circuits with interval or AMRAP days. A full-body circuit
+  is the strength day.
+- **Sport:** two full-body strength days, each with one sport-specific accessory, plus a mobility
+  day once there are three or more training days.
+
+If the session length is too short for a split (under 30 minutes for anything but full body),
+fall back to full body and add a `split-simplified` note.
+
+### 2. Mapping days
+
+Day templates are assigned to the picked weekdays in order and repeat as needed (A, B, A, B, ...).
+When two picked weekdays are consecutive, the assignment avoids putting the same template, or two
+templates with the same main patterns, back to back. For full-body splits that means alternating A
+and B.
+
+### 3. Slots and exercise selection
+
+```ts
+type SlotRole = 'main' | 'secondary' | 'accessory'
+type Slot = { patterns: MovementPatternId[]; role: SlotRole; focus?: MuscleId[] }
+type DayTemplate = { key: string; slots: Slot[]; finisher: FinisherKind | null }
+```
+
+Example templates:
+
+- Full body A: squat (main), h-push (main), h-pull (secondary), hinge (secondary), core
+  (accessory).
+- Full body B: hinge (main), v-push (main), v-pull (secondary), lunge (secondary), core
+  (accessory).
+- Upper: h-push, v-pull (main), v-push, h-pull (secondary), isolation for arms (accessory).
+- Lower: squat or hinge (main), lunge (secondary), hinge or squat (secondary), core (accessory).
+
+Candidates for a slot are catalog entries that:
+
+- match one of the slot's patterns,
+- only use equipment the user has (bodyweight is always available),
+- are within the experience level cap: beginners 1, intermediate users 2, advanced users 3,
+- are not excluded by the user's "go easy on" areas,
+- for `main` and `secondary` slots, are not `isolation`, `mobility` or `cardio`.
+
+If no candidate is left, relax the constraints in order: one level lower or higher, then the
+slot's other patterns, then drop the slot and add a `slot-dropped` note.
+
+Scoring (higher is better, then a seeded pick among the top scores):
+
+- Level: the exact cap scores highest, one below scores a bit lower. Advanced users still get
+  level 2 compounds as main lifts.
+- Favorites (`favoriteKeys`) and exercises already in the history (`performedCatalogIds`) get a
+  boost, so the plan feels familiar.
+- For a sport goal, exercises tagged with that sport get a boost.
+- Exercises that already appear in the week are excluded, unless there's nothing else left.
+- For `focus` slots, the overlap with `muscles` counts.
+
+### 4. Prescriptions
+
+The table is keyed by goal and slot role. Experience adjusts it: beginners do one set fewer, and
+advanced users do one set more on main lifts.
+
+| Goal         | Main                                                              | Secondary    | Accessory    |
+| ------------ | ----------------------------------------------------------------- | ------------ | ------------ |
+| Strength     | 4 x 5, 150 s                                                      | 3 x 6, 120 s | 3 x 10, 60 s |
+| Muscle       | 4 x 8, 90 s                                                       | 3 x 10, 75 s | 3 x 12, 60 s |
+| Fitness      | 3 x 10, 75 s                                                      | 3 x 10, 60 s | 2 x 12, 45 s |
+| Conditioning | Circuit: 3-4 rounds, 40 s work or 10-15 reps, 60 s between rounds |              |
+| Sport        | 3 x 6, 120 s                                                      | 3 x 8, 90 s  | 2 x 12, 45 s |
+
+Time-based exercises (planks, holds, carries) keep their catalog metric and scale its default
+value instead of using reps. `perSide` exercises keep their flag. `weightKg` is never set: the
+workout prefills the last weight used, and the first session sets the starting point.
+
+### 5. Warm-up and finisher
+
+- **Warm-up:** the first block is a circuit of three mobility exercises chosen to match the day's
+  patterns (hips and ankles for lower days, thoracic spine and shoulders for upper days). The
+  mapping from pattern to mobility ids is in `planTemplates.ts`. It lasts about 5 minutes, or 3
+  minutes for sessions of 30 minutes or less.
+- **Finisher:** fitness and conditioning days end with a short AMRAP or interval block when the
+  time budget allows. Strength and muscle days don't get one.
+
+### 6. Time fitting
+
+The budget is the session length minus a transition allowance (10%, at least 2 minutes). Build each
+routine at full size, estimate it with `routineEstimatedSeconds`, and while it is over the budget
+remove, in order:
+
+1. the finisher,
+2. the last accessory slot,
+3. one set from each accessory,
+4. one set from each secondary slot,
+5. a secondary slot,
+6. one set from each main lift, never going below 2 sets.
+
+If the routine still doesn't fit, keep the minimum version and add a `over-budget` note. The
+compile step already warns about long sessions.
+
+### 7. Names, descriptions and progression
+
+Plan and routine names ("Upper A", "Full body B") and descriptions come from i18n keys under
+`planGenerator.*` in `src/i18n/locales/{en,es,eu}.json`, through `context.t`. Exercise names come
+from the catalog, because the source references catalog ids.
+
+The plan repeats every week and has no week count, so progression is a rule in each routine's
+description rather than data. The workout already prefills the last values, so the user only needs
+to know when to increase them:
+
+- Strength and muscle: "When you complete every set, add 2.5 kg (or a rep) next time".
+- Fitness: "Add a rep per set each week, up to 15, then pick a harder variation".
+- Conditioning: "Try to beat last week's rounds".
+
+## Library routines in plans
+
+Today a library routine reaches a plan only through a detour: add it from the Library, then pick it
+in the plan editor, which lists only the user's routines. The AI prompt and the generator don't
+know the library exists. This section connects them. None of it depends on the generator, so it
+lands first (see [Phases](#phases)).
+
+### Provenance
+
+`Routine` gets `libraryId: string | null`. `createRoutineFromDefault` sets it, every other way of
+creating a routine sets `null`, and it survives edits: an edited copy is still the user's version
+of that library routine. Backup validation in `src/lib/backup.ts` accepts the field. The app is
+pre-release, so the type changes directly.
+
+`libraryId` is what makes reuse reliable. Matching by name breaks as soon as the user switches
+language, because library names are localized. One helper, `materializeLibraryRoutine(id,
+routines, language)`, returns the user's routine with that `libraryId`, or a new `RoutineInput`
+built from the library. The editor, the compiler and the Library page all use it.
+
+### Plan editor
+
+Each day's picker gets two option groups: **My routines** and **Library** (the library list is
+filtered to routines the user hasn't added yet). Picking a library routine creates the routine when
+the plan is saved, not when it's picked, so cancelling the editor leaves nothing behind. The empty
+state ("no routines yet") links to the library as well as to the routine editor.
+
+### Plan source: library days
+
+`PlanSourceDay` gets a third form, additive to v1:
+
+```ts
+export type PlanSourceDay =
+  | { weekday: number; routine: string | null } // source or user routine name, null = rest
+  | { weekday: number; library: string } // library routine id
+```
+
+- **Validate:** an unknown id is a new `unknownLibraryRoutine` error with suggestions, like unknown
+  exercises. A day with both `routine` and `library` is `invalidField`.
+- **Compile:** `compilePlanSource` builds the routine with `materializeLibraryRoutine` in the
+  user's language, reusing the user's copy when there is one. The compiler works from library data
+  directly, so library days can use `emom`, `ladder` and `forTime` blocks, which plan source
+  routines can't express.
+- **Prompt:** `buildPlanBrief` adds a library index next to the catalog index, filtered by
+  equipment: `id | name | levels | minutes | equipment`. The brief tells the AI to prefer a library
+  routine when it fits the goal and session length, and to write a routine only otherwise.
+
+### Ready-made plans
+
+`src/data/libraryPlans.ts` holds curated plans built only from library routines:
+
+```ts
+export type LibraryPlan = {
+  id: string
+  goals: GeneratorGoal[]
+  levels: RoutineLevelId[]
+  dayCounts: number[] // training days per week it suits
+  rotation: string[] // library routine ids, mapped onto the weekdays like a split
+  name: LocalizedText
+  description: LocalizedText // includes the progression rule
+}
+```
+
+Equipment, sports and the longest session are derived from the routines, never written by hand,
+so they can't drift from the library. The first set, from routines that exist today:
+
+| Plan                      | Goals             | Levels                 | Days | Rotation                                 |
+| ------------------------- | ----------------- | ---------------------- | ---- | ---------------------------------------- |
+| Beginner full body        | Strength, fitness | Beginner               | 2-3  | `full-body-a`, `full-body-b`             |
+| Barbell 5x5               | Strength          | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`       |
+| Big three                 | Strength          | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day` |
+| Upper / lower strength    | Strength          | Intermediate           | 4    | `upper-strength`, `lower-strength`       |
+| Upper / lower hypertrophy | Muscle            | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy` |
+| Push / pull / legs        | Muscle            | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`        |
+| Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-hiit`   |
+
+Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
+`/library/plans/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
+only for the weekdays, prefilled with a spread-out pattern for the smallest day count (Mon/Thu,
+Mon/Wed/Fri, Mon/Tue/Thu/Fri, ...). Saving builds a plan source with `library` days and goes
+through `compilePlanSource`, like the generator.
+
+### Library gaps
+
+The library is gym-heavy and mostly intermediate, which limits step 0. These additions would let a
+ready-made plan cover most users, leaving the generator for unusual cases:
+
+- **Home dumbbell split:** an upper/lower pair with only dumbbells and a bench. Today a home user
+  gets `dumbbell-full-body` and single sessions, not a split.
+- **Bodyweight full body B,** to pair with `bodyweight-basics` for an A/B rotation with no
+  equipment.
+- **Beginner upper/lower,** for four-day beginners.
+- **An advanced split,** since advanced users only have single routines today.
+- **Sport plans:** pairs that use the existing sport tags (climbing, running, rowing).
+
+The generator's property tests report which option combinations fall through to generated
+routines. That report is the list of library routines to write next.
+
+## Limitations ("go easy on")
+
+Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern or level caps:
+
+- **Knees:** no jumps or plyometrics, `lunge` capped at level 1, no pistol or shrimp squats.
+- **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
+  extensions, no loaded carries above level 1.
+- **Shoulders:** no overhead barbell pressing, no dips, `v-push` capped at level 1.
+- **Wrists:** no floor push-up variations or handstand work, no front squats, prefer dumbbell and
+  machine presses.
+
+A test checks that every id in these lists exists in the catalog. A dedicated catalog tag
+(`stresses: Joint[]`) would be more precise, and is worth adding if these lists grow hard to
+maintain.
+
+## Preview and editing
+
+The preview is where the generator earns trust. It reuses the import preview and adds:
+
+- **A week strip:** training and rest days, each with its routine name and estimated time.
+- **Weekly sets per muscle group:** summed with `muscleWork`, for example "Back 12 · Chest 9 ·
+  Legs 14". Shows balance at a glance.
+- **Swap** on every exercise: `alternativeExercises`, filtered to the user's equipment, level cap
+  and limitations. A swap is kept in the source before compiling.
+- **Regenerate this day** (new seed for one day template) and **regenerate all** (new seed). Swaps
+  are kept where the slot still exists.
+- **Library days** show the library routine's name and a link to its library page. They have no
+  swap or regenerate, because library routines aren't rewritten. The user can edit the copy in the
+  routine editor after saving, or choose **Build a custom plan instead**.
+- **Notes** from `generatePlan`, shown as short explanations.
+- The `PlanDisclaimer`, above the save button (see [Disclaimer](#disclaimer)).
+
+Saving goes through `compilePlanSource` like an import: the routines are created first, then the
+plan. Generated routines and library copies are normal routines, editable in the routine editor
+afterwards.
+
+## Disclaimer
+
+Every plan surface shows `PlanDisclaimer` (`src/components/PlanDisclaimer.tsx`, copy under
+`plans.disclaimer`): plans are general guidance, not professional advice, they don't replace a
+coach, doctor or physiotherapist, check with a health professional first with an injury, a health
+condition or after a long break, and stop if something hurts. It is already on the plans list, the
+plan detail page and the AI import preview. The new surfaces add it in the same way:
+
+- the generator page, on the questions step and in the preview above the save button,
+- the ready-made plan page (`/library/plans/:libraryPlanId`), above the save button,
+- the Library's Plans section.
+
+It is a static note, not a dialog or a checkbox to accept: it stays visible without blocking. The
+"go easy on" question gets its own hint, because it is the one most likely to be read as medical:
+it only avoids some exercises and is not rehabilitation. Generated and ready-made descriptions
+don't repeat the disclaimer, since routines are shared and edited on their own.
+
+## Refresh
+
+`TrainingPlan` gets `generator: { options: GeneratorOptions; seed: number } | null`, set when the
+plan was generated. The app is pre-release, so the type changes directly. Backup validation in
+`src/lib/backup.ts` has to accept the new field.
+
+The plan detail page then offers **Refresh exercises**: the same options and split with a new seed,
+opened in the preview. For a plan built from a ready-made plan, Refresh offers the other matching
+ready-made plans first, then a generated one. Saving archives the old plan. History stays intact, because sessions keep a
+copy of the plan name.
+
+The last generator options are also stored on their own (a `planGeneratorOptions` key behind
+`src/lib/storage.ts`), so the questions start from the previous answers.
+
+## Routes and UI
+
+- `/plans/new` becomes a choice between **Generate**, **Ready-made** (the Library's plans
+  section), **Import from AI** and **Build manually** (the current editor). Manual creation keeps
+  working at its current URL.
+- The Library page gets a **Plans** section above the routines, and a ready-made plan page at
+  `/library/plans/:libraryPlanId` (`LibraryPlanPage`): rotation, weekday picker, preview and save.
+- The plan editor's day picker groups **My routines** and **Library**.
+- New route `/plans/generate`, served by `PlanGeneratorPage`: questions, then the preview, on one
+  page with two steps. It must work at 320px and 1920px wide.
+- Before that, the preview and save flow is extracted from `PlanImportPage.tsx` (608 lines) into a
+  shared `PlanSourcePreview` component used by the import, ready-made plan and generator pages.
+- All copy goes in the three locale catalogs. Basque terms follow the glossary referenced in
+  `AGENTS.md`.
+
+## Code map (planned)
+
+- `src/lib/routines.ts`: `Routine.libraryId`.
+- `src/data/defaultRoutines.ts`: `materializeLibraryRoutine`; `createRoutineFromDefault` sets
+  `libraryId`.
+- `src/data/libraryPlans.ts`: ready-made plans and their derived equipment, sports and longest
+  session.
+- `src/lib/planDays.ts`: maps a rotation onto picked weekdays (step 2), shared by ready-made plans
+  and the generator, plus the default weekday patterns.
+- `src/lib/planSource.ts`: `library` days, `unknownLibraryRoutine`, materialization in the
+  compiler.
+- `src/lib/planPrompt.ts`: the library index in the brief.
+- `src/pages/LibraryPlanPage.tsx`: route `/library/plans/:libraryPlanId`.
+- `src/data/planTemplates.ts`: splits, day templates, prescriptions, warm-up mapping, limitation
+  rules, equipment presets.
+- `src/lib/planGenerator.ts`: `generatePlan` and its helpers.
+- `src/lib/random.ts`: seeded random number generator (mulberry32).
+- `src/lib/planVolume.ts`: weekly sets per muscle group for the preview.
+- `src/components/PlanSourcePreview.tsx`: shared preview and save, extracted from the import page.
+- `src/pages/PlanGeneratorPage.tsx`: route `/plans/generate`.
+
+## Tests
+
+Library integration:
+
+- Every ready-made plan's rotation names existing library routines, its `dayCounts` are within
+  1-7, and its routines suit every level it lists.
+- `materializeLibraryRoutine` reuses the copy with the same `libraryId`, also after a language
+  change and a rename, and builds a new one otherwise.
+- Plan source: a `library` day validates, an unknown id gives `unknownLibraryRoutine` with
+  suggestions, `routine` plus `library` is `invalidField`, and compiling creates one routine per
+  library id even when it appears on several days.
+- The plan editor offers library routines and creates them only on save.
+- The generator, ready-made plan and import pages show the disclaimer.
+- The brief's library index respects the equipment filter.
+
+The generator is pure and seeded, so most tests are cheap property checks over the input matrix
+(every goal, every experience, 1 to 7 training days, every session length, every equipment
+preset):
+
+- The source passes `validatePlanSource` with no errors, and every exercise resolves to a catalog
+  id.
+- Only equipment the user selected is used, and no exercise exceeds the level cap unless a note
+  says so.
+- Every routine's estimate fits the budget, or the result has an `over-budget` note.
+- Step 0 picks a ready-made plan only when every condition holds, never with missing equipment, an
+  over-budget routine or an excluded exercise, and never with `useLibrary: false`.
+- A coverage report lists the option combinations that fall through to generated routines (see
+  [Library gaps](#library-gaps)). It informs, it doesn't fail.
+- The same options and seed give the same source; a different seed changes at least one exercise
+  when alternatives exist.
+- No exercise appears twice in a routine, and within a week only when the catalog has nothing
+  else.
+- Across the week, pull sets are at least equal to push sets.
+- Excluded exercises never appear for the selected "go easy on" areas, and every id in the
+  limitation lists exists in the catalog.
+- One snapshot per goal of a representative plan, so table changes are visible in review.
+- Page tests: the questions produce a preview, a swap changes the exercise, and saving creates a
+  plan and its routines.
+
+## Phases
+
+1. **Library in plans.** `Routine.libraryId`, `materializeLibraryRoutine`, the library group in the
+   plan editor, `library` days in plan source and the library index in the AI brief. Small, and
+   useful on its own.
+2. **Ready-made plans.** `libraryPlans.ts`, `planDays.ts`, the extracted `PlanSourcePreview`, the
+   Library's Plans section and `/library/plans/:libraryPlanId`, each with the disclaimer.
+3. **Engine.** `planTemplates.ts`, `random.ts`, `planGenerator.ts` (step 0 included) and their
+   tests, without limitations. Nothing visible to users.
+4. **Generate flow.** Add `/plans/generate`, the choice on `/plans/new`, the weekly volume summary,
+   the disclaimer and saving.
+5. **Editing.** Swap, regenerate one day, and "go easy on" limitations with their hint.
+6. **Keeping it fresh.** The `generator` field on plans and Refresh exercises, stored last answers,
+   the sport goal, and the boost for favorites and history.
+
+## Open questions
+
+- **Limitations as rules or a catalog tag.** The plan starts with id lists and pattern caps; a
+  `stresses` tag needs another tagging pass over the catalog.
+- **Multi-week plans.** Deload weeks or phases need a plan model with weeks. Progression notes and
+  Refresh cover most users for now.
+- **Library growth.** Each routine added from [Library gaps](#library-gaps) moves more users to a
+  ready-made plan. Decide from the coverage report whether the generator still needs every goal
+  override, or whether some can wait.
+- **Sport coverage.** Most sports have 20 or more tagged exercises, but `yoga` has 9 and `cycling` 19. Check that each sport offered gives a sensible plan, or hide the thin ones.

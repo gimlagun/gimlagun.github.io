@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { PlanCard } from '@/components/PlanCard'
+import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { usePlans } from '@/hooks/usePlans'
 import { useToday } from '@/hooks/useToday'
 import { loadSessions } from '@/lib/routines'
@@ -70,6 +71,8 @@ export function PlansPage() {
           ) : null}
         </>
       )}
+
+      <PlanDisclaimer />
     </div>
   )
 }
