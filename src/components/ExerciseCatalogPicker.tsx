@@ -445,10 +445,7 @@ export function ExerciseCatalogPicker({
               ) : (
                 <>
                   {range.start > 0 ? (
-                    <li
-                      aria-hidden="true"
-                      style={{ height: range.start * EXERCISE_ROW_HEIGHT }}
-                    />
+                    <li aria-hidden="true" style={{ height: range.start * EXERCISE_ROW_HEIGHT }} />
                   ) : null}
                   {results.slice(range.start, range.end).map((exercise, offset) => {
                     const index = range.start + offset
