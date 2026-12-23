@@ -329,8 +329,7 @@
     "workouts": "Workouts",
     "time": "Time",
     "volume": "Volume",
-    "distance": "Distance",
-    "progress": "Exercise progress"
+    "distance": "Distance"
   },
   "progress": {
     "title": "Exercise progress",

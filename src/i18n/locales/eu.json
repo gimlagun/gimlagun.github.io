@@ -329,8 +329,7 @@
     "workouts": "Entrenamenduak",
     "time": "Denbora",
     "volume": "Bolumena",
-    "distance": "Distantzia",
-    "progress": "Ariketen aurrerapena"
+    "distance": "Distantzia"
   },
   "progress": {
     "title": "Ariketen aurrerapena",

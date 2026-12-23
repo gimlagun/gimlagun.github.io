@@ -7,7 +7,7 @@ import { formatDate, formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
 import { sessionTotalSets } from '@/lib/blocks'
 import { loadSessions, saveSessions, type Actual, type PerformedItem } from '@/lib/routines'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { inputField, primaryButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms, type WeightUnit } from '@/lib/units'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 
@@ -188,11 +188,6 @@ export function HistoryPage() {
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('history.title')}</h1>
         <p className="text-ink-muted">{t('history.subtitle')}</p>
-        {sessions.length > 0 ? (
-          <Link to="/progress" className={`${secondaryButton} mt-2 self-start`}>
-            {t('history.progress')}
-          </Link>
-        ) : null}
       </header>
 
       {sessions.length === 0 ? (

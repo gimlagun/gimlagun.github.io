@@ -329,8 +329,7 @@
     "workouts": "Entrenamientos",
     "time": "Tiempo",
     "volume": "Volumen",
-    "distance": "Distancia",
-    "progress": "Progreso por ejercicio"
+    "distance": "Distancia"
   },
   "progress": {
     "title": "Progreso por ejercicio",
