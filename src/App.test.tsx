@@ -574,12 +574,11 @@ describe('App', () => {
 
       expect(screen.getByRole('heading', { name: '400 m repeats' })).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
       act(() => vi.advanceTimersByTime(1000))
       expect(screen.getByText('0:59')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /400 m repeats.*round 1.*start/i }))
-      act(() => vi.advanceTimersByTime(60_000))
+      act(() => vi.advanceTimersByTime(59_000))
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
 
       finishWorkout()
@@ -590,6 +589,21 @@ describe('App', () => {
         exerciseName: '400 m repeats',
         roundIndex: 0,
       })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('runs a single interval round from its card', async () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([intervalDay])
+      await renderAt('/workout/routine-3')
+
+      fireEvent.click(screen.getByRole('button', { name: /400 m repeats.*round 1.*start/i }))
+      act(() => vi.advanceTimersByTime(60_000))
+      expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -1113,7 +1127,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(screen.getAllByText('Sets: 4 · Rest: 2 min').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Sets: 4 · Set duration: 2 min 45 s').length).toBeGreaterThan(0)
     expect(screen.getByText(/Est\. time: ≈ \d/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /add routine/i }))
@@ -1273,7 +1287,7 @@ describe('App', () => {
       saveRoutines([intervalDay])
 
       const first = await renderAt('/workout/routine-3')
-      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
       act(() => vi.advanceTimersByTime(5000))
       expect(screen.getByText('0:55')).toBeInTheDocument()
       first.unmount()

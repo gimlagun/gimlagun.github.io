@@ -1,12 +1,14 @@
-import { routineEstimatedSeconds } from '@/lib/blocks'
+import { blockEstimatedSeconds, exerciseSeconds, routineEstimatedSeconds } from '@/lib/blocks'
 import { estimatedMinutes } from '@/lib/format'
 import {
   catalogExerciseRef,
   createId,
+  type CircuitBlock,
   type Exercise,
   type Routine,
   type RoutineBlock,
   type RoutineInput,
+  type SetsBlock,
 } from '@/lib/routines'
 import { exerciseCatalogById, localizedText } from './exercises'
 import { conditioningRoutines } from './defaultRoutines/conditioning'
@@ -87,20 +89,57 @@ function buildExercise(spec: DefaultExercise): Exercise {
   }
 }
 
+/** Windows end on a round number: 2:30, not 2:25. */
+const windowStepSeconds = 15
+
+function windowSeconds(seconds: number): number {
+  return Math.ceil(seconds / windowStepSeconds) * windowStepSeconds
+}
+
+/**
+ * Library sets run on the clock, so nobody has to tap after every set. Work and
+ * the rest after it share one window: whoever is faster rests longer. Holds are
+ * already timed, so they keep their own countdown and rest. A single set has no
+ * rest to share and stays untimed.
+ */
+function onTheClock(block: SetsBlock): SetsBlock {
+  if (block.sets < 2) {
+    return block
+  }
+
+  const work = exerciseSeconds(block.exercise)
+  if (block.exercise.target.metric === 'time') {
+    return { ...block, setDurationSeconds: work }
+  }
+
+  return { ...block, setDurationSeconds: windowSeconds(work + block.restSeconds), restSeconds: 0 }
+}
+
+/** The same for a circuit: one window per round, with every rest inside it. */
+function roundsOnTheClock(block: CircuitBlock): CircuitBlock {
+  const work = blockEstimatedSeconds({ ...block, rounds: 1 })
+  return {
+    ...block,
+    roundDurationSeconds: windowSeconds(work + block.restBetweenRoundsSeconds),
+    restBetweenExercisesSeconds: 0,
+    restBetweenRoundsSeconds: 0,
+  }
+}
+
 function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
   switch (block.kind) {
     case 'sets':
-      return {
+      return onTheClock({
         id: createId(),
         kind: 'sets',
         exercise: buildExercise(block.exercise),
         warmup: block.warmup ?? [],
         sets: block.sets,
         restSeconds: block.restSeconds,
-        setDurationSeconds: block.setDurationSeconds ?? null,
-      }
+        setDurationSeconds: null,
+      })
     case 'circuit':
-      return {
+      return roundsOnTheClock({
         id: createId(),
         kind: 'circuit',
         exercises: block.exercises.map((exercise) => buildExercise(exercise)),
@@ -108,7 +147,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
         restBetweenExercisesSeconds: block.restBetweenExercisesSeconds,
         restBetweenRoundsSeconds: block.restBetweenRoundsSeconds,
         roundDurationSeconds: null,
-      }
+      })
     case 'interval':
       return {
         id: createId(),

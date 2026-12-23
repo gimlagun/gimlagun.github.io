@@ -86,7 +86,7 @@ function exercisePace(exercise: Pick<Exercise, 'ref'>): number {
 }
 
 /** Seconds of work one occurrence of an exercise takes, both sides included. */
-function exerciseSeconds(
+export function exerciseSeconds(
   exercise: Exercise,
   target: Pick<Target, 'metric' | 'value'> = exercise.target,
 ): number {
@@ -228,16 +228,10 @@ export const blockSpecs: BlockSpecMap = {
           warmupSetOverheadSeconds,
         0,
       )
-      const work =
-        block.setDurationSeconds !== null
-          ? block.setDurationSeconds * exerciseSides(exercise)
-          : exerciseSeconds(exercise)
+      // The clock of a timed set covers both sides, and the next set follows it directly.
+      const perSet = block.setDurationSeconds ?? exerciseSeconds(exercise) + setSetupSeconds
 
-      return (
-        warmup +
-        block.sets * (work + setSetupSeconds) +
-        Math.max(0, block.sets - 1) * block.restSeconds
-      )
+      return warmup + block.sets * perSet + Math.max(0, block.sets - 1) * block.restSeconds
     },
   },
   circuit: {
@@ -381,13 +375,30 @@ export function blockEstimatedSeconds(block: RoutineBlock): number {
   return blockSpec(block).estimatedSeconds(block)
 }
 
+/** Time left on the clock of the last timed set or round once its work is done. */
+function lastWindowSlack(block: RoutineBlock): number {
+  if (block.kind === 'sets' && block.setDurationSeconds !== null) {
+    return Math.max(0, block.setDurationSeconds - exerciseSeconds(block.exercise))
+  }
+
+  if (block.kind === 'circuit' && block.roundDurationSeconds !== null) {
+    const work = blockEstimatedSeconds({ ...block, rounds: 1, roundDurationSeconds: null })
+    return Math.max(0, block.roundDurationSeconds - work)
+  }
+
+  return 0
+}
+
 /**
  * Conservative time a routine takes: work, prescribed rest, set setup and a
- * changeover per block.
+ * changeover per block, which starts in the time left on a timed block's clock.
  */
 export function routineEstimatedSeconds(routine: Pick<Routine, 'blocks'>): number {
   return routine.blocks.reduce(
-    (sum, block) => sum + blockEstimatedSeconds(block) + blockChangeoverSeconds,
+    (sum, block) =>
+      sum +
+      blockEstimatedSeconds(block) +
+      Math.max(0, blockChangeoverSeconds - lastWindowSlack(block)),
     0,
   )
 }

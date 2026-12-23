@@ -213,7 +213,7 @@ describe('time estimates', () => {
     expect(blockEstimatedSeconds(createEmomBlock({ rounds: 5, everySeconds: 60 }))).toBe(300)
 
     const timedSets = createSetsBlock({ sets: 3, restSeconds: 60, setDurationSeconds: 20 })
-    expect(blockEstimatedSeconds(timedSets)).toBe(225) // 3 × (20 + 15) + 2 × 60
+    expect(blockEstimatedSeconds(timedSets)).toBe(180) // 3 × 20 + 2 × 60
   })
 
   it('rests between ladder rungs and plans for-time work up to the cap', () => {
@@ -234,6 +234,22 @@ describe('time estimates', () => {
     const sets = createSetsBlock({ exercise, sets: 3, restSeconds: 60 })
 
     expect(blockEstimatedSeconds(sets)).toBe(405) // 3 × (2 × 40 + 15) + 2 × 60
+    // One clock covers both sides of a timed set.
+    expect(blockEstimatedSeconds({ ...sets, setDurationSeconds: 90 })).toBe(390) // 3 × 90 + 2 × 60
+  })
+
+  it('starts the changeover in the time left on the clock of a timed block', () => {
+    const exercise = createExercise({ target: { metric: 'reps', value: 10, weightKg: null } })
+    const timed = (seconds: number) =>
+      routineEstimatedSeconds({
+        blocks: [
+          createSetsBlock({ exercise, sets: 2, restSeconds: 0, setDurationSeconds: seconds }),
+        ],
+      })
+
+    expect(timed(40)).toBe(140) // 2 × 40 + 60
+    expect(timed(60)).toBe(160) // 2 × 60 + 60 - 20
+    expect(timed(120)).toBe(240) // the last window covers it
   })
 
   it('totals every block of a routine with a changeover per block', () => {

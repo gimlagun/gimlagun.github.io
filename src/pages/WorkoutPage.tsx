@@ -302,7 +302,9 @@ function WorkoutScreen() {
     return saved && (saved.pausedMs !== undefined || saved.endsAt > Date.now()) ? saved : null
   })
   // Timed rounds follow each other on their own only once the user has started one.
-  const [roundsRunning, setRoundsRunning] = useState(() => restEndsAt !== null)
+  const [roundsRunning, setRoundsRunning] = useState(
+    () => restEndsAt !== null || roundTimer !== null,
+  )
   const [blockTimers, setBlockTimers] = useState<Record<string, StoredTimer>>(
     () => initial?.blockTimers ?? {},
   )
@@ -738,6 +740,15 @@ function WorkoutScreen() {
         )
       }
 
+      // An interval has no exercises: its rounds are logged under the block.
+      if (round.exercises.length === 0) {
+        next[round.blockId] = (previous[round.blockId] ?? []).map((entry, index) =>
+          index === round.roundIndex
+            ? { ...entry, done: true, completedAt: entry.completedAt ?? Date.now() }
+            : entry,
+        )
+      }
+
       return next
     })
 
@@ -748,13 +759,28 @@ function WorkoutScreen() {
 
   /** Logs an interval round with the time its clock ran, then clears the clock. */
   function toggleInterval(blockId: string, roundIndex: number, restSeconds: number) {
+    // Ticking a round by hand ends its countdown, so undoing it starts afresh.
+    const countdown =
+      roundTimer?.blockId === blockId && roundTimer.roundIndex === roundIndex ? roundTimer : null
+    if (countdown) {
+      setRoundTimer(null)
+    }
+
     if (entries[blockId]?.[roundIndex]?.done) {
       toggleEntry(blockId, roundIndex, restSeconds)
       return
     }
 
     const timer = blockTimers[blockId]
-    const elapsed = timer ? timerElapsedSeconds(timer) : 0
+    const block = routine?.blocks.find((item) => item.id === blockId)
+    const elapsed =
+      countdown && block?.kind === 'interval'
+        ? Math.round(
+            block.work.value - (countdown.pausedMs ?? countdown.endsAt - Date.now()) / 1000,
+          )
+        : timer
+          ? timerElapsedSeconds(timer)
+          : 0
 
     toggleEntry(blockId, roundIndex, restSeconds, elapsed > 0 ? elapsed : null)
 
@@ -1112,6 +1138,23 @@ function WorkoutScreen() {
           unitKey: 'workout.set',
         }
       }
+
+      if (
+        block.kind === 'interval' &&
+        block.work.metric === 'time' &&
+        block.id === currentStep.key
+      ) {
+        return {
+          blockId: block.id,
+          name: block.name,
+          exercises: [],
+          roundIndex: currentStep.index,
+          totalRounds: block.rounds,
+          durationSeconds: block.work.value,
+          restAfterSeconds: block.restSeconds,
+          unitKey: 'workout.round',
+        }
+      }
     }
 
     return null
@@ -1147,7 +1190,10 @@ function WorkoutScreen() {
     ? { label: t('workout.startWorkout'), onClick: startFromBar }
     : currentBlock?.kind === 'amrap'
       ? { label: t('workout.completeRound'), onClick: () => addRound(currentBlock.id) }
-      : currentStep && !timedRound && !currentStep.autoComplete
+      : // A timed interval ends on its own; Done only cuts it short.
+        currentStep &&
+          (!timedRound || currentBlock?.kind === 'interval') &&
+          !currentStep.autoComplete
         ? { label: t('workout.markDone'), onClick: () => completeStep(currentStep) }
         : null
 
@@ -1388,10 +1434,9 @@ function WorkoutScreen() {
                       </span>
                     </div>
 
-                    {currentBlock?.id === block.id ? null : (
+                    {currentBlock?.id === block.id || block.work.metric === 'time' ? null : (
                       <BlockTimer
-                        seconds={block.work.value}
-                        countUp={block.work.metric === 'distance'}
+                        countUp
                         startedAt={blockTimers[block.id]?.startedAt ?? null}
                         elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
                         onChange={(timer) => updateBlockTimer(block.id, timer)}

@@ -14,9 +14,12 @@ import { compactButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 import type { WorkoutStep } from '@/lib/workout'
 
-/** A block round that runs on its own countdown: a timed circuit round or a timed set. */
+/** A round that runs on its own countdown: a timed circuit round, set or interval. */
 export type TimedRound = {
   blockId: string
+  /** Interval name, shown instead of exercises. */
+  name?: string
+  /** Empty for an interval, whose rounds belong to the block. */
   exercises: Exercise[]
   roundIndex: number
   totalRounds: number
@@ -108,7 +111,7 @@ export function NowCard({
           className="text-lg font-semibold tracking-tight lg:text-2xl display:text-[4rem] display:leading-tight"
         >
           {timedRound
-            ? `${t(timedRound.unitKey)} ${timedRound.roundIndex + 1} / ${timedRound.totalRounds}`
+            ? `${timedRound.name ? `${timedRound.name} · ` : ''}${t(timedRound.unitKey)} ${timedRound.roundIndex + 1} / ${timedRound.totalRounds}`
             : (currentStep?.label ?? t('workout.allDone'))}
         </p>
         {workEndsAt !== null ? (
@@ -173,11 +176,14 @@ export function NowCard({
         />
       ) : null}
 
-      {currentBlock?.kind === 'interval' ? (
+      {timedRound && timedRound.exercises.length > 0 && timedRound.restAfterSeconds === 0 ? (
+        <p className="text-sm text-ink-muted display:text-2xl">{t('workout.ownPace')}</p>
+      ) : null}
+
+      {currentBlock?.kind === 'interval' && !timedRound ? (
         <BlockTimer
           key={currentBlock.id}
-          seconds={currentBlock.work.value}
-          countUp={currentBlock.work.metric === 'distance'}
+          countUp
           startedAt={timer?.startedAt ?? null}
           elapsedBase={timer?.elapsed ?? 0}
           onChange={(next) => onTimerChange(currentBlock.id, next)}
@@ -243,7 +249,7 @@ export function NowCard({
         />
       ) : null}
 
-      {timedRound ? (
+      {timedRound && timedRound.exercises.length > 0 ? (
         <ul className="flex flex-col gap-3 text-sm display:text-2xl">
           {timedRound.exercises.map((exercise) => (
             <li key={exercise.id}>
@@ -251,6 +257,7 @@ export function NowCard({
                 <span className="font-medium">{exerciseName(exercise.ref, language)}</span>
                 <span className="text-ink-muted">
                   {formatMetricValue(exercise.target.metric, exercise.target.value)}
+                  {exercise.perSide ? ` · ${t('routines.perSide')}` : ''}
                   {exercise.target.weightKg !== null
                     ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
                     : ''}

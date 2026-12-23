@@ -301,6 +301,7 @@
     "pauseTimer": "Pause",
     "resetTimer": "Reset",
     "restartRound": "Restart",
+    "ownPace": "Go at your own pace and rest for whatever time is left.",
     "amrap": "AMRAP",
     "emom": "EMOM",
     "ladder": "Ladder",

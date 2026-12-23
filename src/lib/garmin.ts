@@ -8,6 +8,7 @@ import {
   type FitField,
   type FitValue,
 } from './fit'
+import { formatMetricValue } from './metrics'
 import type { Exercise, Routine, RoutineBlock, Side, Target } from './routines'
 
 /** One step of a Garmin workout, in user units: seconds, meters, reps or kcal. */
@@ -46,33 +47,25 @@ function exerciseStep(
   exercise: Exercise,
   side: Side | null,
   language: string,
-  duration?: GarminDuration,
-): GarminStep {
+): Extract<GarminStep, { kind: 'step' }> {
   const name = exerciseName(exercise.ref, language)
   return {
     kind: 'step',
     name: side ? `${name} · ${side === 'left' ? 'L' : 'R'}` : name,
     notes: exerciseDescription(exercise.ref, language) || undefined,
-    duration: duration ?? durationFromTarget(exercise.target),
+    duration: durationFromTarget(exercise.target),
     intensity: 'active',
     weightKg: exercise.target.weightKg,
   }
 }
 
 /** One step per exercise, or one per side for unilateral work. */
-function exerciseSteps(
-  exercise: Exercise,
-  language: string,
-  duration?: GarminDuration,
-): GarminStep[] {
+function exerciseSteps(exercise: Exercise, language: string): GarminStep[] {
   if (!exercise.perSide) {
-    return [exerciseStep(exercise, null, language, duration)]
+    return [exerciseStep(exercise, null, language)]
   }
 
-  return [
-    exerciseStep(exercise, 'left', language, duration),
-    exerciseStep(exercise, 'right', language, duration),
-  ]
+  return [exerciseStep(exercise, 'left', language), exerciseStep(exercise, 'right', language)]
 }
 
 function restStep(seconds: number): GarminStep {
@@ -88,9 +81,13 @@ function repeatStep(from: number, repetitions: number): GarminStep {
   return { kind: 'repeat', from, repetitions }
 }
 
+/** What to do in a step that runs on time, which would not show the targets otherwise. */
 function exerciseNotes(exercises: Exercise[], language: string): string {
   return exercises
-    .map((exercise) => `${exerciseName(exercise.ref, language)}${exercise.perSide ? ' (L/R)' : ''}`)
+    .map(({ ref, target, perSide }) => {
+      const amount = formatMetricValue(target.metric, target.value)
+      return `${amount} ${exerciseName(ref, language)}${perSide ? ' (L/R)' : ''}`
+    })
     .join(' · ')
 }
 
@@ -101,11 +98,17 @@ function exerciseNotes(exercises: Exercise[], language: string): string {
 function blockSteps(block: RoutineBlock, start: number, language: string): GarminStep[] {
   switch (block.kind) {
     case 'sets': {
-      const duration: GarminDuration | undefined =
+      // The clock of a timed set covers both sides, so it is one step.
+      const steps: GarminStep[] =
         block.setDurationSeconds !== null
-          ? { type: 'time', value: block.setDurationSeconds }
-          : undefined
-      const steps: GarminStep[] = exerciseSteps(block.exercise, language, duration)
+          ? [
+              {
+                ...exerciseStep(block.exercise, null, language),
+                name: exerciseNotes([block.exercise], language),
+                duration: { type: 'time', value: block.setDurationSeconds },
+              },
+            ]
+          : exerciseSteps(block.exercise, language)
       if (block.restSeconds > 0) {
         steps.push(restStep(block.restSeconds))
       }
@@ -199,10 +202,7 @@ function blockSteps(block: RoutineBlock, start: number, language: string): Garmi
       for (const value of block.scheme) {
         for (const exercise of block.exercises) {
           steps.push(
-            ...exerciseSteps(exercise, language, {
-              ...durationFromTarget(exercise.target),
-              value,
-            }),
+            ...exerciseSteps({ ...exercise, target: { ...exercise.target, value } }, language),
           )
         }
       }

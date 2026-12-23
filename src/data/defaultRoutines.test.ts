@@ -5,6 +5,7 @@ import {
   defaultRoutineCategoryIds,
   defaultRoutineEstimatedMinutes,
   defaultRoutines,
+  libraryRoutine,
   materializeLibraryRoutine,
   routineDurationId,
   routineDurationIds,
@@ -153,6 +154,44 @@ describe('default routines library', () => {
       expect(materialized.blocks).toHaveLength(routine.blocks.length)
       expect(new Set(ids).size).toBe(ids.length)
     }
+  })
+
+  it('runs every repeated set and round on the clock, with the rest inside', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of createRoutineFromDefault(routine, 'en').blocks) {
+        if (block.kind === 'circuit') {
+          expect(block.roundDurationSeconds, routine.id).toBeGreaterThan(0)
+          expect(block.restBetweenExercisesSeconds, routine.id).toBe(0)
+          expect(block.restBetweenRoundsSeconds, routine.id).toBe(0)
+        } else if (block.kind === 'sets' && block.sets > 1) {
+          expect(block.setDurationSeconds, routine.id).toBeGreaterThan(0)
+          if (block.exercise.target.metric !== 'time') {
+            expect(block.restSeconds, routine.id).toBe(0)
+          }
+        } else if (block.kind === 'sets') {
+          expect(block.setDurationSeconds, routine.id).toBeNull()
+        }
+      }
+    }
+  })
+
+  it('sizes the windows from the work and the rest', () => {
+    const blocksOf = (id: string) => {
+      const routine = libraryRoutine(id)
+      return routine ? createRoutineFromDefault(routine, 'en').blocks : []
+    }
+
+    // 10 reps × 4 s + 90 s of rest, rounded up to 15 s.
+    expect(blocksOf('full-body-a')[0]).toMatchObject({ setDurationSeconds: 135, restSeconds: 0 })
+    // Both sides of 8 reps + 60 s of rest.
+    expect(blocksOf('bodyweight-basics')[4]).toMatchObject({ setDurationSeconds: 135 })
+    // A hold keeps its own countdown and its rest.
+    expect(blocksOf('bodyweight-basics')[5]).toMatchObject({
+      setDurationSeconds: 30,
+      restSeconds: 45,
+    })
+    // 6 × 4 × 3 exercises + both sides of the lunge + 3 × 10 s to change + 90 s of rest.
+    expect(blocksOf('dumbbell-complex')[0]).toMatchObject({ roundDurationSeconds: 240 })
   })
 
   it('keeps warm-up sets on the main lifts', () => {

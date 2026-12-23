@@ -74,7 +74,7 @@ export type RoutineBlock =
 | ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------- |
 | `sets`     | `exercise`, `warmup`, `sets`, `restSeconds`, `setDurationSeconds`                                        | exercise id (one per set)    | Step queue: set → rest → set, optional timed sets |
 | `circuit`  | `exercises`, `rounds`, `restBetweenExercisesSeconds`, `restBetweenRoundsSeconds`, `roundDurationSeconds` | exercise id (one per round)  | Step queue, optional timed rounds                 |
-| `interval` | `name`, `rounds`, `work: { metric: 'time' \| 'distance', value }`, `restSeconds`                         | block id (one per round)     | Work/rest timer                                   |
+| `interval` | `name`, `rounds`, `work: { metric: 'time' \| 'distance', value }`, `restSeconds`                         | block id (one per round)     | Countdown for time, stopwatch + Done for distance |
 | `amrap`    | `exercises`, `durationSeconds`                                                                           | block id (open-ended)        | Block countdown, user logs rounds                 |
 | `emom`     | `exercises`, `rounds`, `everySeconds`                                                                    | block id (one per round)     | Block timer auto-completes rounds                 |
 | `ladder`   | `exercises`, `scheme: number[]`                                                                          | exercise id (one per scheme) | Step queue with per-round targets                 |
@@ -116,6 +116,20 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
 - `WorkoutSession.notes` is the one free-text note per session, written after the workout and
   editable in history. Item-level notes are not modeled.
 
+## Library routines on the clock
+
+Library sets and circuits are written with work and rest (`src/data/defaultRoutines/`), but
+`createRoutineFromDefault` turns them into timed blocks, so a workout runs with one Start per block
+instead of a tap per set:
+
+- Each set, or each circuit round, gets one window that holds the estimated work and the
+  rest, rounded up to 15 s (`setDurationSeconds` / `roundDurationSeconds`), and no separate rest.
+  Users work at their own pace and rest for whatever time is left.
+- Holds in straight sets are already timed: the window is the hold and the rest stays.
+- Blocks with a single set stay untimed, as do the kinds with their own rules (ladder, for time).
+
+A set's clock covers both sides of a per-side exercise.
+
 ## Time estimate
 
 `routineEstimatedSeconds` in `src/lib/blocks.ts` sums one estimate per block, used on the routine
@@ -132,7 +146,8 @@ so a routine fits the time a user picks it for:
 - Moving between exercises of a circuit round takes at least 10 s, and ladders rest 30 s between
   rungs.
 - For-time blocks with a cap plan for the whole cap.
-- Each block adds a 60 s changeover.
+- Each block adds a 60 s changeover. It starts in the time left on the clock of the last timed set
+  or round, so only the remainder counts.
 
 `formatEstimate` shows the result rounded **up** to five-minute steps (`estimatedMinutes` in
 `src/lib/format.ts`), prefixed with "≈". The estimate is derived on the fly and never stored, and
@@ -253,8 +268,9 @@ routine, but a started one never is: opening another routine shows `WorkoutConfl
 resume, finish or discard it first (`loadConflictingWorkout`). Until the workout starts, the plan
 day comes from the URL; afterwards it is the one kept in the draft.
 
-The first timed round of a block (`roundDurationSeconds`, `setDurationSeconds`) waits for Start;
-the next ones follow on their own. A round can be paused (`RoundTimer.pausedMs`) and restarted.
+The first timed round of a block (`roundDurationSeconds`, `setDurationSeconds` or a time interval)
+waits for Start; the next ones follow on their own. A round can be paused (`RoundTimer.pausedMs`) and
+restarted, and Done ends a time interval early. Distance intervals always wait for Done.
 Completing a set always restarts the rest, and undoing the latest set cancels it.
 
 An AMRAP is one step of the guided flow. It is over when its stored clock reaches the duration

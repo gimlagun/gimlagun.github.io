@@ -20,6 +20,10 @@ export type DefaultExercise = {
   target?: Partial<Target>
 }
 
+/**
+ * Sets and circuits are written with the work and rest a coach would prescribe.
+ * `createRoutineFromDefault` folds both into one timed window per set or round.
+ */
 export type DefaultBlock =
   | {
       kind: 'sets'
@@ -28,7 +32,6 @@ export type DefaultBlock =
       restSeconds: number
       /** Ramp-up sets shown before the working sets; they only add to the estimate. */
       warmup?: WarmupSet[]
-      setDurationSeconds?: number | null
     }
   | {
       kind: 'circuit'

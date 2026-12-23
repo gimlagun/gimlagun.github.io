@@ -2,10 +2,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import App from '@/App'
+import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { createIntervalBlock } from '@/lib/blocks'
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { savePlans } from '@/lib/plans'
-import { loadSessions, saveRoutines, type Routine } from '@/lib/routines'
+import { loadSessions, saveRoutines, type IntervalWork, type Routine } from '@/lib/routines'
 
 await import('@/pages/WorkoutPage')
 
@@ -203,6 +205,104 @@ describe('timed sets', () => {
     expect(screen.getByText('0:40')).toBeInTheDocument()
     advance(40_000)
     expect(draftDone()).toBe(1)
+  })
+})
+
+describe('a library routine', () => {
+  it('runs a whole block after one Start, also across a reload', async () => {
+    const library = libraryRoutine('full-body-a')
+    if (!library) {
+      throw new Error('Missing library routine')
+    }
+    saveRoutines([
+      {
+        ...first,
+        ...createRoutineFromDefault(library, 'en'),
+        id: 'library',
+        libraryId: library.id,
+      },
+    ])
+
+    const page = await open('/workout/library')
+    click('Now · Start')
+    expect(screen.getByText(/rest for whatever time is left/i)).toBeInTheDocument()
+    advance(100_000)
+    page.unmount()
+
+    await open('/workout/library')
+    advance(35_000)
+    expect(draftDone()).toBe(1)
+    expect(screen.queryByRole('button', { name: 'Skip rest' })).not.toBeInTheDocument()
+
+    advance(135_250)
+    advance(135_250)
+    expect(draftDone()).toBe(3)
+
+    // The next exercise waits, so there is time to set it up.
+    advance(300_000)
+    expect(draftDone()).toBe(3)
+  })
+})
+
+describe('intervals', () => {
+  function saveIntervals(work: IntervalWork) {
+    const interval = (id: string, name: string) =>
+      createIntervalBlock({ id, name, rounds: 3, work, restSeconds: 10 })
+    saveRoutines([
+      { ...first, id: 'intervals', blocks: [interval('i1', 'Squats'), interval('i2', 'Burpees')] },
+    ])
+  }
+
+  it('run every timed round and rest after one Start per block', async () => {
+    saveIntervals({ metric: 'time', value: 20 })
+    await open('/workout/intervals')
+    expect(screen.getByText('Squats · Round 1 / 3')).toBeInTheDocument()
+
+    click('Now · Start')
+    advance(20_000)
+    expect(draftDone()).toBe(1)
+    expect(screen.getByRole('button', { name: 'Skip rest' })).toBeInTheDocument()
+
+    advance(10_250)
+    advance(20_250)
+    expect(draftDone()).toBe(2)
+    advance(10_250)
+    advance(20_250)
+    expect(draftDone()).toBe(3)
+
+    // The next block waits for its own Start.
+    expect(screen.getByText('Burpees · Round 1 / 3')).toBeInTheDocument()
+    advance(120_000)
+    expect(draftDone()).toBe(3)
+    click('Now · Start')
+    advance(20_000)
+    expect(draftDone()).toBe(4)
+  })
+
+  it('can end a timed round early and carry on', async () => {
+    saveIntervals({ metric: 'time', value: 20 })
+    await open('/workout/intervals')
+    click('Now · Start')
+    advance(12_000)
+    click('Done')
+    expect(draftDone()).toBe(1)
+    expect(loadActiveWorkoutDraft()?.entries.i1?.[0]?.durationSeconds).toBe(12)
+
+    advance(10_250)
+    advance(20_250)
+    expect(draftDone()).toBe(2)
+  })
+
+  it('leave it to the user to end a distance round', async () => {
+    saveIntervals({ metric: 'distance', value: 400 })
+    await open('/workout/intervals')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Start' })[0] as HTMLElement)
+    advance(300_000)
+    expect(draftDone()).toBe(0)
+
+    click('Done')
+    expect(draftDone()).toBe(1)
+    expect(loadActiveWorkoutDraft()?.entries.i1?.[0]?.durationSeconds).toBe(300)
   })
 })
 

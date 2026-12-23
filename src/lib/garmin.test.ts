@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createCircuitBlock, createIntervalBlock, createSetsBlock } from '@/lib/blocks'
+import {
+  createCircuitBlock,
+  createIntervalBlock,
+  createLadderBlock,
+  createSetsBlock,
+} from '@/lib/blocks'
 import { fitCrc16, fitTimestamp } from '@/lib/fit'
 import { encodeGarminWorkout, garminWorkoutFilename, garminWorkoutSteps } from '@/lib/garmin'
 import { createExercise, customExerciseRef, type Routine } from '@/lib/routines'
@@ -92,6 +97,42 @@ describe('garminWorkoutSteps', () => {
         weightKg: null,
       },
       { kind: 'repeat', from: 0, repetitions: 2 },
+    ])
+  })
+
+  it('exports a timed set as one step that names the target and covers both sides', () => {
+    const routine = routineWith([
+      createSetsBlock({
+        exercise: createExercise({
+          ref: customExerciseRef('Split squat'),
+          perSide: true,
+          target: { metric: 'reps', value: 8, weightKg: 10 },
+        }),
+        sets: 2,
+        restSeconds: 0,
+        setDurationSeconds: 135,
+      }),
+    ])
+
+    expect(garminWorkoutSteps(routine, 'en')).toEqual([
+      {
+        kind: 'step',
+        name: '8 Split squat (L/R)',
+        notes: undefined,
+        duration: { type: 'time', value: 135 },
+        intensity: 'active',
+        weightKg: 10,
+      },
+      { kind: 'repeat', from: 0, repetitions: 2 },
+    ])
+  })
+
+  it('gives each ladder rung its own reps', () => {
+    const routine = routineWith([createLadderBlock({ exercises: [benchPress], scheme: [5, 3] })])
+
+    expect(garminWorkoutSteps(routine, 'en')).toMatchObject([
+      { duration: { type: 'reps', value: 5 } },
+      { duration: { type: 'reps', value: 3 } },
     ])
   })
 
