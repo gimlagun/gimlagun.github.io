@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { equipmentIds, exerciseCatalog } from '@/data/exercises'
 import { buildCatalogIndex, buildPlanBrief, buildRepairPrompt } from './planPrompt'
 import type { PlanSourceError } from './planSource'
 
@@ -9,6 +10,24 @@ describe('buildCatalogIndex', () => {
     expect(index).toContain('bench-press')
     expect(index).toContain('push-up')
     expect(index).not.toContain('dumbbell-bench-press')
+  })
+
+  it('keeps each line compact, with a short suffix for the default target', () => {
+    const index = buildCatalogIndex({ equipment: ['dumbbell', 'bike'] })
+
+    expect(index).toContain('push-up | Push-up | 15')
+    expect(index).toContain('plank | Plank | 60s')
+    expect(index).toContain('farmer-carry | Farmer carry | 40m')
+    expect(index).toContain('assault-bike | Assault bike | 15cal')
+  })
+
+  it('lists the whole catalog for the selected equipment instead of truncating it', () => {
+    const index = buildCatalogIndex({ equipment: [...equipmentIds] })
+    const rows = index
+      .split('\n')
+      .filter((line) => line.trim() !== '' && !line.startsWith('## '))
+
+    expect(rows).toHaveLength(exerciseCatalog.length)
   })
 
   it('uses the requested catalog language', () => {

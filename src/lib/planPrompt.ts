@@ -4,9 +4,16 @@ import {
   localizedText,
   type EquipmentId,
 } from '@/data/exercises'
+import type { Metric } from '@/lib/routines'
 import type { PlanSourceError } from './planSource'
 
-const MAX_CATALOG_LINES = 120
+/** Metric suffixes for the compact default target: a bare number means reps. */
+const METRIC_SUFFIXES: Record<Metric, string> = {
+  reps: '',
+  time: 's',
+  distance: 'm',
+  calories: 'cal',
+}
 
 export type PlanBriefOptions = {
   goal: string
@@ -48,9 +55,15 @@ export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
 }`
 
 /**
- * One line per doable exercise: id, name, equipment and default target.
- * Descriptions, instructions and muscle detail stay in the app - the AI only
- * needs something stable to reference.
+ * One line per doable exercise: id, name and default target, grouped by
+ * category. Every listed exercise can be done with the selected equipment, so
+ * repeating the equipment on each line would only cost tokens; descriptions,
+ * instructions and muscle detail also stay in the app - the AI only needs
+ * something stable to reference.
+ *
+ * The target is kept short: a bare number means reps, `s` seconds, `m` meters
+ * and `cal` calories. Nothing is truncated, so the list stays complete as the
+ * catalog grows.
  */
 export function buildCatalogIndex(options: {
   equipment: EquipmentId[]
@@ -72,17 +85,10 @@ export function buildCatalogIndex(options: {
 
     lines.push(`## ${category}`)
     for (const entry of entries) {
-      const equipment = entry.equipment.join(', ') || 'bodyweight'
-      lines.push(
-        `${entry.id} | ${localizedText(entry.name, language)} | ${equipment} | ${entry.metric} ${entry.defaultValue}`,
-      )
+      const target = `${entry.defaultValue}${METRIC_SUFFIXES[entry.metric]}`
+      lines.push(`${entry.id} | ${localizedText(entry.name, language)} | ${target}`)
     }
     lines.push('')
-  }
-
-  if (lines.length > MAX_CATALOG_LINES) {
-    lines.length = MAX_CATALOG_LINES
-    lines.push('- (catalog truncated; prefer the ids listed above)')
   }
 
   return lines.join('\n').trim()
@@ -125,7 +131,9 @@ Output rules
 JSON shape
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}
 
-Catalog (left to right: id | name | equipment it needs | default target)
+Catalog (id | name | default target)
+The default target is a bare number for reps, with s for seconds, m for meters and cal for calories.
+This is the complete list of exercises Gimlagun supports with the selected equipment; exercises that need other equipment are omitted on purpose, so do not report one as missing.
 ${catalog}
 `
 }
