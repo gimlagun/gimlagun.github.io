@@ -6,7 +6,6 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { NumberInput } from '@/components/NumberInput'
 import { SessionSets } from '@/components/SessionSets'
 import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
 import {
@@ -14,9 +13,11 @@ import {
   ExerciseSummaryList,
   LastPerformanceHint,
 } from '@/components/workout/ExerciseInfo'
-import { RoundCountdown } from '@/components/workout/RoundCountdown'
+import { NowCard, type TimedRound } from '@/components/workout/NowCard'
 import { RoundsList } from '@/components/workout/RoundsList'
+import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { SetCard } from '@/components/workout/SetCard'
+import { WorkoutBar } from '@/components/workout/WorkoutBar'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { formatDuration } from '@/lib/format'
 import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
@@ -70,15 +71,9 @@ import {
   type StoredTimer,
   type WorkoutSession,
 } from '@/lib/routines'
-import {
-  compactButton,
-  compactPrimaryButton,
-  inputField,
-  primaryButton,
-  secondaryButton,
-} from '@/lib/styles'
+import { compactPrimaryButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { playCue, primeSounds } from '@/lib/sounds'
-import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
+import { formatWeight } from '@/lib/units'
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -98,24 +93,6 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 type AssignableSlot = { plan: TrainingPlan; weekIndex: number; weekday: number }
-
-/** Quick effort rating after a set: three levels stored on the RPE scale. */
-const effortOptions = [
-  { key: 'easy', rpe: 6 },
-  { key: 'solid', rpe: 8 },
-  { key: 'max', rpe: 10 },
-] as const
-
-/** A block round that runs on its own countdown: a timed circuit round or a timed set. */
-type TimedRound = {
-  blockId: string
-  exercises: Exercise[]
-  roundIndex: number
-  totalRounds: number
-  durationSeconds: number
-  restAfterSeconds: number
-  unitKey: 'workout.set' | 'workout.round'
-}
 
 function planContextFromParams(
   params: URLSearchParams,
@@ -1056,182 +1033,37 @@ function WorkoutScreen() {
 
       <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-6">
         {loadExercises.length > 0 && (startedAt === null || showLoads) ? (
-          <section
-            aria-labelledby="loads-heading"
-            className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 id="loads-heading" className="text-lg font-semibold tracking-tight">
-                  {t('workout.loads')}
-                </h2>
-                <p className="text-xs text-ink-muted">{t('workout.loadsHint')}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLoadsOpen(!showLoads)}
-                aria-expanded={showLoads}
-                aria-controls="session-loads"
-                className={compactButton}
-              >
-                {showLoads ? t('workout.hideLoads') : t('workout.showLoads')}
-              </button>
-            </div>
-
-            <ul
-              id="session-loads"
-              className={`mt-3 flex-col gap-2 ${showLoads ? 'flex' : 'hidden'}`}
-            >
-              {loadExercises.map((exercise) => {
-                const name = exerciseName(exercise.ref, language)
-                const weightLabel =
-                  exerciseLoadKind(exercise.ref) === 'bodyweight'
-                    ? t('workout.addedWeightLabel', { unit })
-                    : t('workout.weightLabel', { unit })
-
-                return (
-                  <li
-                    key={exercise.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{name}</p>
-                      <p className="text-xs text-ink-muted">
-                        {formatMetricValue(exercise.target.metric, exercise.target.value)}
-                        {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
-                      </p>
-                    </div>
-                    <label className="flex shrink-0 items-center gap-1">
-                      <NumberInput
-                        min={0}
-                        value={toDisplayWeight(exercise.target.weightKg, unit)}
-                        onValueChange={(next) =>
-                          updateLoad(
-                            exercise.id,
-                            next === null ? null : (toKilograms(next, unit) ?? 0),
-                          )
-                        }
-                        aria-label={`${name} · ${t('workout.loads')} · ${weightLabel}`}
-                        className="h-10 w-20 rounded-lg border border-line-strong bg-surface-raised px-2 text-right text-sm text-ink"
-                      />
-                      <span className="text-xs text-ink-muted">{unit}</span>
-                    </label>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
+          <SessionLoadsPanel
+            exercises={loadExercises}
+            open={showLoads}
+            onToggle={() => setLoadsOpen(!showLoads)}
+            onChange={updateLoad}
+          />
         ) : null}
 
-        <section
-          aria-labelledby="focus-heading"
-          className="flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5 lg:gap-3 lg:p-6"
-        >
-          <p
-            id="focus-heading"
-            className="text-[11px] font-medium tracking-wide text-ink-muted uppercase"
-          >
-            {t('workout.now')}
-          </p>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p aria-live="polite" className="text-lg font-semibold tracking-tight lg:text-2xl">
-              {timedRound
-                ? `${t(timedRound.unitKey)} ${timedRound.roundIndex + 1} / ${timedRound.totalRounds}`
-                : (currentStep?.label ?? (hasAmrap ? t('workout.amrap') : t('workout.allDone')))}
-            </p>
-            <div className="flex items-center gap-2">
-              {workEndsAt !== null ? (
-                <>
-                  <span className="font-mono text-2xl font-semibold tabular-nums">
-                    {formatDuration(workRemaining)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setWorkEndsAt(null)}
-                    className={compactButton}
-                  >
-                    {t('workout.stopTimer')}
-                  </button>
-                </>
-              ) : currentStep?.timerCapable && !timedRound ? (
-                <button
-                  type="button"
-                  onClick={() => startWorkTimer(currentStep)}
-                  className={compactButton}
-                >
-                  {t('workout.startTimer')} {formatDuration(currentStep.targetValue)}
-                </button>
-              ) : null}
-              {currentStep && !timedRound && !currentStep.autoComplete ? (
-                <button
-                  type="button"
-                  onClick={() => completeStep(currentStep)}
-                  className={compactPrimaryButton}
-                >
-                  {t('workout.markDone')}
-                </button>
-              ) : null}
-            </div>
-          </div>
-          {timedRound && restEndsAt === null ? (
-            <RoundCountdown
-              key={`${timedRound.blockId}-${timedRound.roundIndex}`}
-              seconds={timedRound.durationSeconds}
-              clock={
-                roundTimer &&
-                roundTimer.blockId === timedRound.blockId &&
-                roundTimer.roundIndex === timedRound.roundIndex
-                  ? roundTimer
-                  : null
-              }
-              autoStart={roundsRunning && timedRound.roundIndex > 0}
-              onClockChange={(clock) => {
-                startClock()
-                setRoundsRunning(true)
-                setRoundTimer({
-                  blockId: timedRound.blockId,
-                  roundIndex: timedRound.roundIndex,
-                  ...clock,
-                })
-              }}
-              onComplete={() => {
-                setRoundTimer(null)
-                completeTimedRound(timedRound)
-              }}
-            />
-          ) : null}
-          {timedRound ? (
-            <ul className="flex flex-col gap-3 text-sm">
-              {timedRound.exercises.map((exercise) => {
-                const name = exerciseName(exercise.ref, language)
-                return (
-                  <li key={exercise.id}>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-medium">{name}</span>
-                      <span className="text-ink-muted">
-                        {formatMetricValue(exercise.target.metric, exercise.target.value)}
-                        {exercise.target.weightKg !== null
-                          ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
-                          : ''}
-                      </span>
-                    </div>
-                    <ExerciseDetails exercise={exercise} />
-                  </li>
-                )
-              })}
-            </ul>
-          ) : currentStep ? (
-            <>
-              <p className="text-xs text-ink-muted">
-                {formatMetricValue(currentStep.metric, currentStep.targetValue)}
-                {currentStep.weightKg !== null
-                  ? ` · ${formatWeight(currentStep.weightKg, unit)} ${unit}`
-                  : ''}
-              </p>
-              {currentExercise ? <ExerciseDetails exercise={currentExercise} /> : null}
-            </>
-          ) : null}
-        </section>
+        <NowCard
+          currentStep={currentStep}
+          currentExercise={currentExercise}
+          timedRound={timedRound}
+          hasAmrap={hasAmrap}
+          workEndsAt={workEndsAt}
+          workRemaining={workRemaining}
+          restEndsAt={restEndsAt}
+          roundTimer={roundTimer}
+          roundsRunning={roundsRunning}
+          onStopWork={() => setWorkEndsAt(null)}
+          onStartWork={startWorkTimer}
+          onDone={completeStep}
+          onRoundClockChange={(round, clock) => {
+            startClock()
+            setRoundsRunning(true)
+            setRoundTimer({ blockId: round.blockId, roundIndex: round.roundIndex, ...clock })
+          }}
+          onRoundComplete={(round) => {
+            setRoundTimer(null)
+            completeTimedRound(round)
+          }}
+        />
 
         <div className="order-3 flex flex-wrap items-center gap-3">
           {finishError ? (
@@ -1687,72 +1519,19 @@ function WorkoutScreen() {
         </ol>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
-          {restEndsAt !== null ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
-                  <p className="font-mono text-3xl font-semibold tabular-nums">
-                    {formatDuration(restRemaining)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button type="button" onClick={() => adjustRest(-15)} className={secondaryButton}>
-                    −15 s
-                  </button>
-                  <button type="button" onClick={() => adjustRest(15)} className={secondaryButton}>
-                    +15 s
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRestEndsAt(null)}
-                    className={secondaryButton}
-                  >
-                    {t('workout.skipRest')}
-                  </button>
-                </div>
-              </div>
-              {lastDone ? (
-                <div
-                  role="group"
-                  aria-label={t('workout.howWasIt')}
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  <span className="text-xs font-medium text-ink-muted">
-                    {t('workout.howWasIt')}
-                  </span>
-                  {effortOptions.map((option) => {
-                    const selected = entries[lastDone.key]?.[lastDone.index]?.rpe === option.rpe
-
-                    return (
-                      <button
-                        key={option.key}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setEntryRpe(lastDone.key, lastDone.index, option.rpe)}
-                        className={selected ? compactPrimaryButton : compactButton}
-                      >
-                        {t(`workout.effort.${option.key}`)}
-                      </button>
-                    )
-                  })}
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">
-              <span className="font-mono text-sm tabular-nums">
-                {formatDuration(elapsedSeconds)} · {doneSets}/{totalSets}
-              </span>
-              <span className="min-w-0 truncate text-right">
-                {nextStep ? `${t('workout.next')}: ${nextStep.label}` : t('workout.lastStep')}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
+      <WorkoutBar
+        restEndsAt={restEndsAt}
+        restRemaining={restRemaining}
+        onAdjustRest={adjustRest}
+        onSkipRest={() => setRestEndsAt(null)}
+        lastDone={lastDone}
+        lastRpe={lastDone ? (entries[lastDone.key]?.[lastDone.index]?.rpe ?? null) : null}
+        onRpe={setEntryRpe}
+        elapsedSeconds={elapsedSeconds}
+        doneSets={doneSets}
+        totalSets={totalSets}
+        nextLabel={nextStep?.label}
+      />
     </div>
   )
 }
