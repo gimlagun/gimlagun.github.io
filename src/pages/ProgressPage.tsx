@@ -1,11 +1,19 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import {
+  loadFavoriteExerciseKeys,
+  saveFavoriteExerciseKeys,
+  toggleFavoriteExerciseKey,
+} from '@/lib/favorites'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
 import {
   buildExerciseProgress,
+  isTrackableProgress,
+  orderProgressByFavorites,
   type ExerciseProgress,
   type SessionExerciseProgress,
 } from '@/lib/progression'
@@ -29,6 +37,21 @@ function bestLabel(
   }
 
   return formatMetricValue(metric, bestValue)
+}
+
+function StarIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinejoin="round"
+      className={`size-5 ${filled ? 'fill-current' : 'fill-none'}`}
+    >
+      <path d="m12 3.6 2.6 5.2 5.8.9-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.9z" />
+    </svg>
+  )
 }
 
 /** Simple trend line: no axes, just the shape of the series. */
@@ -95,7 +118,17 @@ function SessionRow({
   )
 }
 
-function ExerciseCard({ exercise, unit }: { exercise: ExerciseProgress; unit: WeightUnit }) {
+function ExerciseCard({
+  exercise,
+  unit,
+  isFavorite,
+  onToggleFavorite,
+}: {
+  exercise: ExerciseProgress
+  unit: WeightUnit
+  isFavorite: boolean
+  onToggleFavorite: () => void
+}) {
   const { t } = useTranslation()
   // Sessions come newest first; the trend reads left to right in time order.
   const trend = exercise.sessions
@@ -106,7 +139,7 @@ function ExerciseCard({ exercise, unit }: { exercise: ExerciseProgress; unit: We
   return (
     <article className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold tracking-tight">{exercise.name}</h2>
           <p className="text-xs text-ink-muted">
             {t(`metrics.${exercise.metric}`)} ·{' '}
@@ -114,24 +147,43 @@ function ExerciseCard({ exercise, unit }: { exercise: ExerciseProgress; unit: We
             {t('progress.sessionCount', { count: exercise.sessions.length })}
           </p>
         </div>
-        <dl className="flex flex-wrap gap-x-6 gap-y-2 text-right">
-          <div>
-            <dt className="text-xs font-medium text-ink-muted">
-              {exercise.bestOneRepMaxKg !== null
-                ? t('progress.estimatedOneRepMax')
-                : t('progress.best')}
-            </dt>
-            <dd className="font-semibold tabular-nums">
-              {bestLabel(exercise.metric, exercise.bestValue, exercise.bestOneRepMaxKg, unit)}
-            </dd>
-          </div>
-          {exercise.volumeKg > 0 ? (
+        <div className="flex items-start gap-2">
+          <dl className="flex flex-wrap justify-end gap-x-6 gap-y-2 text-right">
             <div>
-              <dt className="text-xs font-medium text-ink-muted">{t('progress.volume')}</dt>
-              <dd className="font-semibold tabular-nums">{formatLoad(exercise.volumeKg, unit)}</dd>
+              <dt className="text-xs font-medium text-ink-muted">
+                {exercise.bestOneRepMaxKg !== null
+                  ? t('progress.estimatedOneRepMax')
+                  : t('progress.best')}
+              </dt>
+              <dd className="font-semibold tabular-nums">
+                {bestLabel(exercise.metric, exercise.bestValue, exercise.bestOneRepMaxKg, unit)}
+              </dd>
             </div>
-          ) : null}
-        </dl>
+            {exercise.volumeKg > 0 ? (
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">{t('progress.volume')}</dt>
+                <dd className="font-semibold tabular-nums">
+                  {formatLoad(exercise.volumeKg, unit)}
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+          <button
+            type="button"
+            aria-pressed={isFavorite}
+            aria-label={
+              isFavorite
+                ? t('progress.unfavorite', { name: exercise.name })
+                : t('progress.favorite', { name: exercise.name })
+            }
+            onClick={onToggleFavorite}
+            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-surface ${
+              isFavorite ? 'text-accent' : 'text-ink-muted hover:text-accent'
+            }`}
+          >
+            <StarIcon filled={isFavorite} />
+          </button>
+        </div>
       </div>
 
       {trend.length > 1 ? (
@@ -163,7 +215,58 @@ export function ProgressPage() {
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const [sessions] = useState(() => loadSessions())
+  const [favorites, setFavorites] = useState(() => loadFavoriteExerciseKeys())
   const exercises = useMemo(() => buildExerciseProgress(sessions), [sessions])
+
+  const { main, other } = useMemo(() => {
+    const favoriteKeys = new Set(favorites)
+    const ordered = orderProgressByFavorites(exercises, (key) => favoriteKeys.has(key))
+    const main: ExerciseProgress[] = []
+    const other: ExerciseProgress[] = []
+
+    for (const exercise of ordered) {
+      // Mobility work has no progress series worth comparing, and a single
+      // session without a value has nothing to compare yet: both wait below,
+      // unless the user starred the exercise.
+      const trackable =
+        exerciseCatalogById.get(exercise.key)?.category !== 'mobility' &&
+        isTrackableProgress(exercise)
+
+      if (favoriteKeys.has(exercise.key) || trackable) {
+        main.push(exercise)
+      } else {
+        other.push(exercise)
+      }
+    }
+
+    // Nothing has enough history yet: showing the full list beats hiding it all.
+    if (main.length === 0) {
+      return { main: other, other: [] }
+    }
+
+    return { main, other }
+  }, [exercises, favorites])
+
+  function toggleFavorite(key: string) {
+    setFavorites((previous) => {
+      const next = toggleFavoriteExerciseKey(previous, key)
+      saveFavoriteExerciseKeys(next)
+      return next
+    })
+  }
+
+  function renderCard(exercise: ExerciseProgress) {
+    return (
+      <li key={exercise.key}>
+        <ExerciseCard
+          exercise={exercise}
+          unit={unit}
+          isFavorite={favorites.includes(exercise.key)}
+          onToggleFavorite={() => toggleFavorite(exercise.key)}
+        />
+      </li>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-8 pb-6">
@@ -178,13 +281,18 @@ export function ProgressPage() {
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('progress.emptyBody')}</p>
         </section>
       ) : (
-        <ol className="flex flex-col gap-4">
-          {exercises.map((exercise) => (
-            <li key={exercise.key}>
-              <ExerciseCard exercise={exercise} unit={unit} />
-            </li>
-          ))}
-        </ol>
+        <div className="flex flex-col gap-4">
+          <ol className="flex flex-col gap-4">{main.map(renderCard)}</ol>
+          {other.length > 0 ? (
+            <details className="rounded-2xl border border-dashed border-line px-4 py-3">
+              <summary className="cursor-pointer text-sm font-medium text-accent">
+                {t('progress.otherExercises', { count: other.length })}
+              </summary>
+              <p className="mt-2 text-xs text-ink-muted">{t('progress.otherExercisesHint')}</p>
+              <ol className="mt-4 flex flex-col gap-4">{other.map(renderCard)}</ol>
+            </details>
+          ) : null}
+        </div>
       )}
 
       <Link to="/history" className={`${secondaryButton} self-start`}>

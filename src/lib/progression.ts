@@ -161,3 +161,37 @@ export function buildExerciseProgress(sessions: WorkoutSession[]): ExerciseProgr
 
   return result.sort((a, b) => b.lastPerformedAt.localeCompare(a.lastPerformedAt))
 }
+
+/**
+ * Whether an exercise has something worth tracking: a loaded best, or at
+ * least two sessions with a logged value so there is a trend to compare.
+ */
+export function isTrackableProgress(exercise: ExerciseProgress): boolean {
+  if (exercise.bestOneRepMaxKg !== null) {
+    return true
+  }
+
+  return exercise.sessions.filter((session) => session.trend > 0).length >= 2
+}
+
+/**
+ * Favorites first, keeping the incoming order (newest first) inside each
+ * group.
+ */
+export function orderProgressByFavorites(
+  exercises: ExerciseProgress[],
+  isFavorite: (key: string) => boolean,
+): ExerciseProgress[] {
+  const favorites: ExerciseProgress[] = []
+  const rest: ExerciseProgress[] = []
+
+  for (const exercise of exercises) {
+    if (isFavorite(exercise.key)) {
+      favorites.push(exercise)
+    } else {
+      rest.push(exercise)
+    }
+  }
+
+  return [...favorites, ...rest]
+}

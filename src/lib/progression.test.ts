@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { buildExerciseProgress, estimateOneRepMax, exerciseKey } from './progression'
+import {
+  buildExerciseProgress,
+  estimateOneRepMax,
+  exerciseKey,
+  isTrackableProgress,
+  orderProgressByFavorites,
+  type ExerciseProgress,
+} from './progression'
 import type { PerformedItem, WorkoutSession } from './routines'
 
 function item(overrides: Partial<PerformedItem> = {}): PerformedItem {
@@ -28,6 +35,14 @@ function session(id: string, finishedAt: string, items: PerformedItem[]): Workou
     items,
     plan: null,
   }
+}
+
+function only(progress: ExerciseProgress[]): ExerciseProgress {
+  const [exercise] = progress
+  if (!exercise) {
+    throw new Error('expected one exercise')
+  }
+  return exercise
 }
 
 describe('exerciseKey', () => {
@@ -149,5 +164,61 @@ describe('buildExerciseProgress', () => {
     ])
 
     expect(progress.map((exercise) => exercise.key)).toEqual(['push-up', 'pull-up'])
+  })
+})
+
+describe('isTrackableProgress', () => {
+  it('needs two sessions with a value to show a trend', () => {
+    const single = buildExerciseProgress([session('s1', '2026-01-01T00:00:00.000Z', [item()])])
+
+    expect(isTrackableProgress(only(single))).toBe(false)
+  })
+
+  it('tracks an exercise once two sessions logged a value', () => {
+    const repeated = buildExerciseProgress([
+      session('s1', '2026-01-01T00:00:00.000Z', [item()]),
+      session('s2', '2026-01-02T00:00:00.000Z', [item()]),
+    ])
+
+    expect(isTrackableProgress(only(repeated))).toBe(true)
+  })
+
+  it('tracks loaded work from a single session', () => {
+    const weighted = buildExerciseProgress([
+      session('s1', '2026-01-01T00:00:00.000Z', [item({ actual: { value: 5, weightKg: 40 } })]),
+    ])
+
+    expect(isTrackableProgress(only(weighted))).toBe(true)
+  })
+
+  it('does not count sessions without a logged value', () => {
+    const empty = buildExerciseProgress([
+      session('s1', '2026-01-01T00:00:00.000Z', [
+        item({ actual: { value: null, weightKg: null } }),
+      ]),
+      session('s2', '2026-01-02T00:00:00.000Z', [
+        item({ actual: { value: null, weightKg: null } }),
+      ]),
+    ])
+
+    expect(isTrackableProgress(only(empty))).toBe(false)
+  })
+})
+
+describe('orderProgressByFavorites', () => {
+  it('puts favorites first and keeps the rest in order', () => {
+    const progress = buildExerciseProgress([
+      session('s1', '2026-01-01T00:00:00.000Z', [item({ catalogId: 'pull-up' })]),
+      session('s2', '2026-01-02T00:00:00.000Z', [
+        item({ catalogId: 'push-up', exerciseName: 'Push-up' }),
+      ]),
+      session('s3', '2026-01-03T00:00:00.000Z', [
+        item({ catalogId: 'deadlift', exerciseName: 'Deadlift' }),
+      ]),
+    ])
+
+    const ordered = orderProgressByFavorites(progress, (key) => key === 'pull-up')
+
+    expect(ordered.map((exercise) => exercise.key)).toEqual(['pull-up', 'deadlift', 'push-up'])
   })
 })
