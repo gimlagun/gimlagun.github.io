@@ -26,7 +26,7 @@ describe('exercise catalog', () => {
     }
   })
 
-  it('explains the benefits of every exercise and completes optional details', () => {
+  it('documents the benefits, risks and technique of every exercise', () => {
     for (const exercise of exerciseCatalog) {
       expect(exercise.benefits).toBeDefined()
       if (!exercise.benefits) {
@@ -38,6 +38,7 @@ describe('exercise catalog', () => {
       }
 
       for (const detail of [exercise.risks, exercise.instructions]) {
+        expect(detail, exercise.id).toBeDefined()
         if (!detail) {
           continue
         }
@@ -59,6 +60,11 @@ describe('exercise catalog', () => {
       for (const equipment of exercise.equipment) {
         expect(equipmentIds).toContain(equipment)
       }
+      // `bodyweight` means nothing else is needed, so it never sits next to other gear.
+      if (exercise.equipment.includes('bodyweight')) {
+        expect(exercise.equipment).toEqual(['bodyweight'])
+      }
+      expect(exercise.sports.length).toBeGreaterThan(0)
       for (const sport of exercise.sports) {
         expect(sportIds).toContain(sport)
       }

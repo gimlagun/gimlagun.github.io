@@ -338,7 +338,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Barbell press from a flat bench, targeting the chest and triceps.',
       es: 'Press con barra en banco plano, enfocado en pecho y tríceps.',
-      eu: 'Barra bidezko pressa banku lauan, bularra eta tricepsa lantzeko.',
+      eu: 'Barra bidezko pressa banku lauan, bularra eta trizepsa lantzeko.',
     },
     benefits: {
       en: 'Builds pressing strength in the chest, front shoulders and triceps, and carries over to most upper-body pushes.',
@@ -347,8 +347,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'Heavy loads stress the shoulders and lower back; use a spotter or safety pins and stop if the shoulder pinches.',
-      es: 'Las cargas altas cargan hombros y zona lumbar; usa un compañero o seguros y detente si el hombro pica.',
-      eu: 'Karga handiek sorbaldak eta gerri-eremua kargatzen dituzte; erabili laguntzailea edo segurtasunak, eta utzi sorbaldak min egiten badu.',
+      es: 'Las cargas altas cargan hombros y zona lumbar; usa un compañero o seguros y detente si notas pinzamiento en el hombro.',
+      eu: 'Karga handiek sorbaldak eta gerri-eremua kargatzen dituzte; erabili laguntzailea edo segurtasunekin, eta utzi sorbaldak min egiten badu.',
     },
     instructions: {
       en: 'Lie with the eyes under the bar and the feet planted. Grip slightly wider than the shoulders, lower to mid-chest with the elbows around 45 degrees, then press up without bouncing.',
@@ -374,7 +374,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Inclined barbell press that emphasizes the upper chest.',
       es: 'Press con barra inclinado que enfatiza la parte superior del pecho.',
-      eu: 'Pressa inklinatua, bularraren goiko aldea nabarmentzeko.',
+      eu: 'Barra bidezko pressa inklinatua, bularraren goiko aldea nabarmentzeko.',
     },
     benefits: {
       en: 'Shifts the work to the upper chest and front shoulders, filling a gap the flat press leaves.',
@@ -385,6 +385,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'The shoulder joint is still under load; keep the incline moderate (15-30 degrees) and warm up first.',
       es: 'El hombro sigue cargado; mantén la inclinación moderada (15-30 grados) y calienta antes.',
       eu: 'Sorbaldak karga jasaten du oraindik; mantendu inklinazioa neurriz (15-30 gradu) eta berotu lehenago.',
+    },
+    instructions: {
+      en: 'Set the bench at a low incline (15-30 degrees) with the feet planted. Lower the bar to the upper chest with the elbows around 45 degrees, then press up without arching the lower back.',
+      es: 'Ajusta el banco con poca inclinación (15-30 grados) y los pies apoyados. Baja la barra a la parte alta del pecho con los codos a unos 45 grados y empuja sin arquear la zona lumbar.',
+      eu: 'Jarri bankua inklinazio txikiarekin (15-30 gradu) eta oinak zapalduta. Jaitsi barra goiko bularrera ukondoak 45 gradu inguruan, eta bultzatu gerri-eremua arkuatu gabe.',
     },
     muscles: ['chest', 'front-delts', 'triceps'],
     sports: ['swimming', 'basketball'],
@@ -511,7 +516,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Deep dips load the shoulders heavily; stop at shoulder height if you feel pinching.',
       es: 'Los fondos profundos cargan mucho el hombro; quédate a la altura del hombro si notas pinzamiento.',
-      eu: 'Dipp sakonek sorbaldak asko kargatzen dituzte; geratu sorbaldaren altueran kosk egiten baduzu.',
+      eu: 'Dip sakonek sorbaldak asko kargatzen dituzte; geratu sorbaldaren altueran sorbaldan koska sentitzen baduzu.',
     },
     instructions: {
       en: 'Lean slightly forward, lower until the upper arms are nearly parallel to the floor and press back up without swinging.',
@@ -533,7 +538,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Overhand vertical pull from a bar, driven by the lats.',
       es: 'Dominada con agarre prono desde la barra, impulsada por los dorsales.',
-      eu: 'Tiraketa gaineko heldulekua, bizkar-hegalek bultzatuta.',
+      eu: 'Barratik egindako tiraketa bertikala gaineko heldulekuarekin, dorsalek bultzatuta.',
     },
     benefits: {
       en: 'The best bodyweight builder for the lats and grip, and a solid marker of relative strength.',
@@ -565,12 +570,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Underhand vertical pull that also works the biceps.',
       es: 'Dominada supina que también trabaja el bíceps.',
-      eu: 'Tiraketa supinua, bicepsa ere lantzen duena.',
+      eu: 'Tiraketa supinua, bizepsa ere lantzen duena.',
     },
     benefits: {
       en: 'Like the pull-up but with more biceps involvement, often easier to start with.',
-      es: 'Como el pull-up pero con más participación del bíceps, a menudo más fácil para empezar.',
-      eu: 'Pull-uparen antzekoa baina bizepea gehiago inplikatuta, askotan errazagoa hasteko.',
+      es: 'Como la dominada pero con más participación del bíceps, a menudo más fácil para empezar.',
+      eu: 'Tiraketaren antzekoa baina bizepsa gehiago inplikatuta, askotan errazagoa hasteko.',
     },
     risks: {
       en: 'Same shoulder and elbow load; do not drop from the top.',
@@ -590,7 +595,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 12,
-    equipment: ['machine'],
+    equipment: ['cable'],
     pattern: 'v-pull',
     level: 1,
     name: { en: 'Lat pulldown', es: 'Jalón al pecho', eu: 'Lat tiraketa' },
@@ -612,7 +617,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Set the thigh pad, grip wider than the shoulders, pull the bar to the upper chest leading with the elbows and return slowly.',
       es: 'Ajusta el apoyo de muslos, agarra más ancho que los hombros, lleva la barra al pecho alto dirigiendo con los codos y vuelve despacio.',
-      eu: 'Egokitu izterretako euskarria, heldu sorbaldak baino zabalago, eraman barra bular altura ukondoek gidatuta, eta itzuli poliki.',
+      eu: 'Egokitu izterretako euskarria, heldu sorbaldak baino zabalago, eraman barra goiko bularrera ukondoek gidatuta, eta itzuli poliki.',
     },
     muscles: ['lats', 'upper-back', 'biceps'],
     sports: ['swimming', 'climbing'],
@@ -690,11 +695,15 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['barbell'],
     pattern: 'hinge',
     level: 2,
-    name: { en: 'Deadlift', es: 'Peso muerto', eu: 'Pisu-hilak' },
+    name: {
+      en: 'Deadlift',
+      es: 'Peso muerto',
+      eu: 'Pisu-hila',
+    },
     description: {
       en: 'Hip hinge pulling the bar from the floor, loading the posterior chain.',
       es: 'Peso muerto que carga toda la cadena posterior desde el suelo.',
-      eu: 'Pisu-hilak, atzeko katea osoa kargatzen duena.',
+      eu: 'Pisu-hila, atzeko katea osoa zoruetik kargatzen duena.',
     },
     benefits: {
       en: 'Full-body strength: glutes, hamstrings, back, grip and core in one lift.',
@@ -704,7 +713,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'High load on the spine; rounding the back or jerking the bar are the main injury risks. Learn it light and with guidance.',
       es: 'Gran carga para la columna; redondear la espalda o dar tirones a la barra son los riesgos principales. Aprende con poco peso y supervisión.',
-      eu: 'Karga handia bizkarrezurrentzat; bizkarra biribiltzea edo barrari tira egitea dira arrisku nagusiak. Ikasi pisu arinarekin eta gainbegiratuta.',
+      eu: 'Karga handia bizkarrezurrarentzat; bizkarra biribiltzea edo barrari tira egitea dira arrisku nagusiak. Ikasi pisu arinarekin eta gainbegiratuta.',
     },
     instructions: {
       en: 'Bar over mid-foot, shins close, hips back and chest up. Brace, push the floor away and stand tall with the bar against the legs; reverse the path to lower.',
@@ -803,7 +812,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'The lower back rounds when the hamstrings run out of range; hinge only as far as you can control.',
-      es: 'La zona lumbar se redondea cuando los isquios se acaban; baja solo hasta donde controles.',
+      es: 'La zona lumbar se redondea cuando los isquios llegan a su límite de estiramiento; baja solo hasta donde controles.',
       eu: 'Gerri-eremua biribiltzen da hanken atzealdeak muga jotzen duenean; jaitsi kontrolatzen duzun arte soilik.',
     },
     instructions: {
@@ -831,12 +840,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Loads the legs heavily with back support, useful for volume or when squatting is limited.',
       es: 'Carga mucho las piernas con la espalda apoyada; útil para volumen o si la sentadilla no es posible.',
-      eu: 'Hankak asko kargatzen ditu bizkarraren euskarriarekin; erabilgarria bolumenerako edo squata mugatuta dagoenean.',
+      eu: 'Hankak asko kargatzen ditu bizkarraren euskarriarekin; erabilgarria bolumenerako edo squat egitea mugatuta dagoenean.',
     },
     risks: {
       en: 'Locking the knees at the top or letting the lower back peel off the pad in deep range can injure; keep the range controlled.',
       es: 'Bloquear las rodillas arriba o despegar la zona lumbar del respaldo en el fondo puede lesionar; controla el recorrido.',
-      eu: 'Goian belaunak blokeatzeak edo sakonean gerri-eremua bizkarretik askatzeak lesioa eragin dezake; kontrolatu ibilbidea.',
+      eu: 'Goian belaunak blokeatzeak edo sakonean gerri-eremua euskarritik askatzeak lesioa eragin dezake; kontrolatu ibilbidea.',
     },
     instructions: {
       en: 'Feet shoulder-width on the platform, lower until the knees reach about 90 degrees without the hips lifting, then press without locking the knees.',
@@ -854,7 +863,11 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['bodyweight'],
     pattern: 'lunge',
     level: 1,
-    name: { en: 'Walking lunge', es: 'Zancadas', eu: 'Urratsak' },
+    name: {
+      en: 'Walking lunge',
+      es: 'Zancadas caminando',
+      eu: 'Aurrerako urratsak ibiliz',
+    },
     description: {
       en: 'Alternating forward lunges for legs and balance.',
       es: 'Zancadas alternas hacia delante para piernas y equilibrio.',
@@ -979,6 +992,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'El mismo arqueo lumbar si la carga es excesiva; mantén las costillas abajo.',
       eu: 'Gerriaren arkuatze bera karga handiegia bada; mantendu saihetsak behera.',
     },
+    instructions: {
+      en: 'Start with the dumbbells at shoulder height and the forearms vertical. Press overhead until the arms are straight, then lower under control without arching the back.',
+      es: 'Empieza con las mancuernas a la altura de los hombros y los antebrazos verticales. Empuja por encima de la cabeza hasta estirar los brazos y baja con control sin arquear la espalda.',
+      eu: 'Hasi pisuak sorbalden altueran eta besaurrak bertikal. Bultzatu buru gainera besoak luzatu arte eta jaitsi kontrolarekin bizkarra arkuatu gabe.',
+    },
     muscles: ['front-delts', 'triceps', 'side-delts'],
     sports: ['swimming', 'basketball'],
   },
@@ -1010,6 +1028,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Encogerse o balancearse lo convierte en ejercicio de trapecio y puede pinzar el hombro; usa poco peso.',
       eu: 'Sorbaldak altxatu edo kulunka eginez gero trapezio-ariketa bihurtzen da eta sorbalda koska dezake; erabili pisu arina.',
     },
+    instructions: {
+      en: 'Stand with a slight bend in the elbows and raise the dumbbells out to the sides to shoulder height, leading with the elbows, then lower slowly without shrugging.',
+      es: 'De pie con los codos ligeramente flexionados, sube las mancuernas a los lados hasta la altura de los hombros dirigiendo con los codos y baja despacio sin encogerte.',
+      eu: 'Zutik ukondoak pixka bat tolestuta, igo pisuak alboetara sorbalden altuerara arte ukondoek gidatuta, eta jaitsi poliki sorbaldak altxatu gabe.',
+    },
     muscles: ['side-delts'],
     sports: ['swimming', 'basketball', 'tennis'],
   },
@@ -1036,6 +1059,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Swinging with the torso; keep the weight light.',
       es: 'Balancearse con el tronco; mantén el peso ligero.',
       eu: 'Tronkoarekin kulunka egitea; mantendu pisua arin.',
+    },
+    instructions: {
+      en: 'Stand tall with the dumbbells in front of the thighs, raise them straight ahead to shoulder height and lower slowly without leaning back.',
+      es: 'De pie con las mancuernas delante de los muslos, súbelas al frente hasta la altura de los hombros y baja despacio sin echarte atrás.',
+      eu: 'Zutik pisuak izterren aurrean, igo aurrera sorbalden altuerara arte eta jaitsi poliki atzera makurtu gabe.',
     },
     muscles: ['front-delts'],
     sports: ['swimming', 'martial-arts'],
@@ -1064,6 +1092,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'El impulso toma el control fácilmente; quédate ligero y controlado.',
       eu: 'Bultzadak erraz hartzen du kontrola; jarraitu arin eta kontrolatuta.',
     },
+    instructions: {
+      en: 'Hinge forward with a flat back and the dumbbells hanging under the shoulders. Open the arms out to the sides with soft elbows, squeeze the shoulder blades and lower slowly.',
+      es: 'Inclínate con la espalda recta y las mancuernas colgando bajo los hombros. Abre los brazos a los lados con los codos suaves, aprieta las escápulas y baja despacio.',
+      eu: 'Makurtu aurrera bizkarra zuzen eta pisuak sorbalden azpian zintzilik. Ireki besoak alboetara ukondo bigunekin, estutu eskapulak eta jaitsi poliki.',
+    },
     muscles: ['rear-delts', 'upper-back'],
     sports: ['swimming', 'tennis', 'rowing'],
   },
@@ -1084,7 +1117,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Works the rear shoulders, rotator cuff and upper back - solid shoulder-health work.',
       es: 'Trabaja hombro posterior, manguito rotador y espalda alta: buen trabajo preventivo.',
-      eu: 'Atzeko sorbalda, errotadore-kaxa eta goiko bizkarra lantzen ditu: sorbaldaren osasunerako lana.',
+      eu: 'Atzeko sorbalda, mahuka errotatzailea eta goiko bizkarra lantzen ditu: sorbaldaren osasunerako lana.',
     },
     risks: {
       en: 'Too much weight breaks the form; keep it light and strict.',
@@ -1120,12 +1153,17 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Builds the biceps and grip strength.',
       es: 'Desarrolla bíceps y fuerza de agarre.',
-      eu: 'Bizepea eta heldulekuaren indarra garatzen ditu.',
+      eu: 'Bizepsa eta heldulekuaren indarra garatzen ditu.',
     },
     risks: {
       en: 'Elbow or wrist pain from swinging; keep the elbows still.',
       es: 'Dolor de codo o muñeca por balanceo; mantén los codos quietos.',
       eu: 'Ukondo edo eskumuturreko mina kulunkagatik; mantendu ukondoak geldi.',
+    },
+    instructions: {
+      en: 'Stand with the elbows at your sides and curl the bar up without swinging the torso, then lower slowly to full extension.',
+      es: 'De pie con los codos pegados al cuerpo, sube la barra sin balancear el tronco y baja despacio hasta extender del todo.',
+      eu: 'Zutik ukondoak gorputzaren alboan, igo barra tronkoa kulunkatu gabe eta jaitsi poliki erabat luzatu arte.',
     },
     muscles: ['biceps', 'forearms'],
     sports: ['climbing', 'rowing'],
@@ -1142,17 +1180,22 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Neutral-grip curl for biceps and forearms.',
       es: 'Curl martillo con agarre neutro para bíceps y antebrazo.',
-      eu: 'Mailu-tolestura, helduleku neutroan, bicepsa eta besaurrea lantzeko.',
+      eu: 'Mailu-tolestura, helduleku neutroan, bizepsa eta besaurrea lantzeko.',
     },
     benefits: {
       en: 'Trains the biceps and the brachialis with a neutral grip, which adds thickness to the arm.',
       es: 'Entrena bíceps y braquial con agarre neutro, lo que da grosor al brazo.',
-      eu: 'Bizepea eta brakiala lantzen ditu helduleku neutroarekin, besoa loditzen duela.',
+      eu: 'Bizepsa eta brakiala lantzen ditu helduleku neutroarekin, besoa loditzen duela.',
     },
     risks: {
       en: 'The same swinging risk; keep it strict.',
       es: 'El mismo riesgo de balanceo; mantén la técnica estricta.',
       eu: 'Kulunkaren arrisku bera; mantendu teknika zorrotza.',
+    },
+    instructions: {
+      en: 'Hold the dumbbells with the palms facing each other, keep the elbows at your sides and curl up without twisting the wrists, then lower slowly.',
+      es: 'Sujeta las mancuernas con las palmas enfrentadas, codos pegados al cuerpo, sube sin girar las muñecas y baja despacio.',
+      eu: 'Heldu pisuei esku-ahurrak elkarri begira, ukondoak gorputzaren alboan, igo eskumuturrak biratu gabe eta jaitsi poliki.',
     },
     muscles: ['biceps', 'forearms'],
     sports: ['climbing', 'tennis'],
@@ -1168,12 +1211,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Triceps pushdown',
       es: 'Extensión de tríceps en polea',
-      eu: 'Triceps beheratzea',
+      eu: 'Trizeps beheratzea',
     },
     description: {
       en: 'Cable pushdown for the triceps.',
       es: 'Extensión de tríceps en polea.',
-      eu: 'Triceps beheratzea kablean.',
+      eu: 'Trizeps beheratzea kablean.',
     },
     benefits: {
       en: 'Isolates the triceps with constant cable tension.',
@@ -1184,6 +1227,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Leaning over the weight to push it down; keep the elbows pinned to the sides.',
       es: 'Inclinarse sobre el peso para empujarlo; mantén los codos pegados al cuerpo.',
       eu: 'Pisua bultzatzeko harengan makurtzea; mantendu ukondoak gorputzari itsatsita.',
+    },
+    instructions: {
+      en: 'Stand close to the cable with the elbows pinned to your sides, push the handle down until the arms are straight and let it rise slowly without moving the elbows.',
+      es: 'Colócate cerca de la polea con los codos pegados al cuerpo, empuja el agarre hasta estirar los brazos y déjalo subir despacio sin mover los codos.',
+      eu: 'Jarri polearen ondoan ukondoak gorputzari itsatsita, bultzatu heldulekua besoak luzatu arte eta utzi poliki igotzen ukondoak mugitu gabe.',
     },
     muscles: ['triceps'],
     sports: ['swimming', 'martial-arts'],
@@ -1199,12 +1247,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Overhead triceps extension',
       es: 'Extensión de tríceps sobre la cabeza',
-      eu: 'Triceps luzapena buru gainetik',
+      eu: 'Trizeps luzapena buru gainetik',
     },
     description: {
       en: 'Overhead extension that stretches the long head of the triceps.',
       es: 'Extensión sobre la cabeza que estira la cabeza larga del tríceps.',
-      eu: 'Triceps luzapena buru gainetik, tricepsaren buru luzea luzatzen duena.',
+      eu: 'Trizeps luzapena buru gainetik, trizepsaren buru luzea luzatzen duena.',
     },
     benefits: {
       en: 'Trains the long head of the triceps in a stretched position.',
@@ -1235,12 +1283,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Skull crusher',
       es: 'Extensión de tríceps tumbado',
-      eu: 'Triceps luzapena etzanda',
+      eu: 'Trizeps luzapena etzanda',
     },
     description: {
       en: 'Lying triceps extension with a bar or dumbbells.',
       es: 'Extensión de tríceps tumbado con barra o mancuernas.',
-      eu: 'Triceps luzapena etzanda, barrarekin edo mankurnekin.',
+      eu: 'Trizeps luzapena etzanda, barrarekin edo mankurnekin.',
     },
     benefits: {
       en: 'Heavy triceps isolation lying down.',
@@ -1271,7 +1319,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Preacher curl',
       es: 'Curl en banco Scott',
-      eu: 'Beso-tolestura isolatua',
+      eu: 'Beso-tolestura Scott bankuan',
     },
     description: {
       en: 'Curl with the arms braced on a pad to isolate the biceps.',
@@ -1281,12 +1329,17 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strict biceps work with the arms fixed on the pad.',
       es: 'Trabajo estricto de bíceps con los brazos fijados en el soporte.',
-      eu: 'Bizeperako lan zorrotza, besoak euskarrian finkatuta.',
+      eu: 'Bizepserako lan zorrotza, besoak euskarrian finkatuta.',
     },
     risks: {
       en: 'The bottom stretch stresses the elbows; do not bounce out of it.',
       es: 'El estiramiento del final tensa los codos; no rebotes desde abajo.',
       eu: 'Azpiko luzatzeak ukondoak tentsatzen ditu; ez egin errebotea behetik.',
+    },
+    instructions: {
+      en: 'Set the seat so the armpits rest on the top of the pad, curl up without lifting the elbows off it and lower slowly until the arms are almost straight.',
+      es: 'Ajusta el asiento para que las axilas queden sobre la parte alta del soporte, sube sin despegar los codos y baja despacio hasta casi extender los brazos.',
+      eu: 'Egokitu eserlekua besapeak euskarriaren goialdean egon daitezen, igo ukondoak altxatu gabe eta jaitsi poliki besoak ia luzatu arte.',
     },
     muscles: ['biceps'],
     sports: ['climbing', 'rowing'],
@@ -1300,9 +1353,9 @@ export const exerciseCatalog: CatalogExercise[] = [
     pattern: 'isolation',
     level: 1,
     name: {
-      en: 'Band bicep curl',
+      en: 'Band biceps curl',
       es: 'Curl de bíceps con banda',
-      eu: 'Biceps-kurla bandarekin',
+      eu: 'Beso-tolestura bandarekin',
     },
     description: {
       en: 'Stand on a resistance band and curl the handles up, keeping the elbows at your sides.',
@@ -1312,12 +1365,17 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Trained with constant tension through the whole curl, and the resistance is easy to scale by stepping wider on the band.',
       es: 'Trabaja con tensión constante en todo el recorrido, y la resistencia se ajusta fácil pisando más la banda.',
-      eu: 'Tentsio konstantea lantzen du ibilbide osoan, eta erresistentzia erraz egokitzen da banda gehiago zapalduta.',
+      eu: 'Tentsio konstantean lantzen da ibilbide osoan, eta erresistentzia erraz egokitzen da banda gehiago zapalduta.',
     },
     risks: {
       en: 'Check the band for tears before using it.',
       es: 'Revisa la banda antes de usarla por si está rota.',
-      eu: 'Egiaztatu goma erabili aurretik, urratuta ez dagoela.',
+      eu: 'Egiaztatu banda erabili aurretik urratuta ez dagoela.',
+    },
+    instructions: {
+      en: 'Stand on the band with the feet hip-width, keep the elbows at your sides and curl the handles up, then lower slowly against the tension.',
+      es: 'Pisa la banda con los pies a la anchura de caderas, codos pegados al cuerpo, sube los extremos y baja despacio resistiendo la tensión.',
+      eu: 'Zapaldu banda oinak aldaken zabaleran jarrita, ukondoak gorputzaren alboan, igo muturrak eta jaitsi poliki tentsioari eutsiz.',
     },
     muscles: ['biceps', 'forearms'],
     sports: ['climbing'],
@@ -1348,7 +1406,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     instructions: {
       en: 'Elbows under the shoulders, hips in line with shoulders and heels, squeeze the glutes and brace for the whole hold.',
-      es: 'Codos bajo los hombros, cadera alineada con hombros y talones, aprieta glúteos y abdomen durante toda la mantenida.',
+      es: 'Codos bajo los hombros, cadera alineada con hombros y talones, aprieta glúteos y abdomen durante toda la posición.',
       eu: 'Ukondoak sorbalden azpian, aldakak sorbalda eta orpoekin lerrokatuta, estutu gluteoak eta sabela eustaldi osoan.',
     },
     muscles: ['abs', 'obliques'],
@@ -1367,7 +1425,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Lateral isometric hold for the obliques and hips.',
       es: 'Plancha lateral para oblicuos y cadera.',
-      eu: 'Alboko plank-a, zeharkako sabeleko eta aldaka lantzeko.',
+      eu: 'Alboko plank-a, zeharkako sabelekoak eta aldaka lantzeko.',
     },
     benefits: {
       en: 'Targets the obliques and lateral hip stabilizers.',
@@ -1378,6 +1436,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Shoulder strain on the support arm; drop to the knee version if it hurts.',
       es: 'Carga en el hombro de apoyo; pasa a la versión con rodilla si duele.',
       eu: 'Euskarri-besoaren sorbaldako karga; pasa belauniko bertsiora min egiten badu.',
+    },
+    instructions: {
+      en: 'Lie on one side with the elbow under the shoulder, lift the hips until the body forms a straight line from head to feet and hold without letting the hips sag.',
+      es: 'Túmbate de lado con el codo bajo el hombro, eleva la cadera hasta formar una línea recta de la cabeza a los pies y aguanta sin dejar caer la cadera.',
+      eu: 'Etzan alde batera ukondoa sorbaldaren azpian, altxatu aldakak gorputza burutik oinetara lerro zuzenean egon arte eta eutsi aldakak erori gabe.',
     },
     muscles: ['obliques', 'abs'],
     sports: ['running', 'tennis', 'martial-arts'],
@@ -1412,10 +1475,10 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     instructions: {
       en: 'Hang with active shoulders, raise the legs without swinging and lower slowly; bend the knees if the straight version is too hard.',
-      es: 'Cuélgate con hombros activos, sube las piernas sin balanceo y baja despacio; flexiona las rodillas si recto es demasiado.',
-      eu: 'Zintzilikatu sorbaldak aktibo, igo hankak kulunka gabe eta jaitsi poliki; tolestu belaunak zuzen egitea zaila bada.',
+      es: 'Cuélgate con hombros activos, sube las piernas sin balanceo y baja despacio; flexiona las rodillas si con las piernas rectas es demasiado difícil.',
+      eu: 'Zintzilikatu sorbaldak aktibo, igo hankak kulunka gabe eta jaitsi poliki; tolestu belaunak hanka zuzenekin zaila bada.',
     },
-    muscles: ['abs', 'obliques', 'forearms'],
+    muscles: ['abs', 'hip-flexors', 'obliques', 'forearms'],
     sports: ['climbing', 'martial-arts'],
   },
   {
@@ -1503,7 +1566,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'The lower back overextends at full range; stop before the back sags.',
-      es: 'La zona lumbar se arqueará en todo el recorrido; detente antes de que la espalda ceda.',
+      es: 'La zona lumbar puede hiperextenderse en todo el recorrido; detente antes de que la espalda ceda.',
       eu: 'Gerri-eremua gehiegi luzatzen da ibilbide osoan; gelditu bizkarra erori aurretik.',
     },
     instructions: {
@@ -1537,6 +1600,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'High impact; increase mileage gradually and watch for knee or shin pain.',
       es: 'Alto impacto; aumenta el volumen poco a poco y vigila el dolor de rodilla o espinilla.',
       eu: 'Talka handia; handitu distantzia poliki-poliki eta zaindu belaun edo bernahezurreko mina.',
+    },
+    instructions: {
+      en: 'Run tall with a relaxed upper body and a quick, light cadence, landing under the hips. Keep a pace you could hold a conversation at for easy runs.',
+      es: 'Corre erguido con el tronco relajado y una cadencia ágil, apoyando bajo la cadera. Mantén un ritmo que te permita hablar en las salidas suaves.',
+      eu: 'Korritu zuzen goiko gorputza lasai eta kadentzia arinarekin, aldakaren azpian lurreratuz. Ibilaldi samurretan, mantendu hitz egiteko modukoa den erritmoa.',
     },
     muscles: ['quads', 'hamstrings', 'glutes', 'calves'],
     sports: ['running', 'football', 'basketball'],
@@ -1584,7 +1652,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: { en: 'Cycling', es: 'Ciclismo', eu: 'Bizikleta' },
     description: {
       en: 'Road, indoor bike or erg.',
-      es: 'Bicicleta de ruta, estática o ergómetro.',
+      es: 'Bicicleta de carretera, estática o ergómetro.',
       eu: 'Bizikleta, kalean edo gelan.',
     },
     benefits: {
@@ -1596,6 +1664,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Bike fit matters: a wrong saddle height often shows up as knee pain.',
       es: 'La posición importa: una altura de sillín incorrecta suele aparecer como dolor de rodilla.',
       eu: 'Posizioak axola du: eserlekuko altuera okerrak belauneko mina eragiten du normalean.',
+    },
+    instructions: {
+      en: 'Set the saddle so the knee stays slightly bent at the bottom of the pedal stroke. Pedal in smooth circles with relaxed shoulders and hands.',
+      es: 'Ajusta el sillín para que la rodilla quede ligeramente flexionada en el punto más bajo de la pedalada. Pedalea en círculos suaves con hombros y manos relajados.',
+      eu: 'Egokitu aulkia pedalaren puntu baxuenean belauna pixka bat tolestuta egon dadin. Pedalatu zirkulu leunetan sorbaldak eta eskuak lasai.',
     },
     muscles: ['quads', 'glutes', 'hamstrings', 'calves'],
     sports: ['cycling', 'running'],
@@ -1624,6 +1697,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Carga en gemelos y tobillos; empieza con series cortas en superficie blanda.',
       eu: 'Bikien eta orkatilen karga; hasi serie laburrekin gainazal bigunean.',
     },
+    instructions: {
+      en: 'Keep the elbows close and turn the rope from the wrists, jumping only a few centimeters and landing softly on the balls of the feet.',
+      es: 'Mantén los codos cerca del cuerpo, gira la cuerda con las muñecas, salta solo unos centímetros y aterriza suave sobre la punta de los pies.',
+      eu: 'Mantendu ukondoak gertu, biratu soka eskumuturretatik, egin salto zentimetro batzuk bakarrik eta lurreratu leun oinaren aurrealdean.',
+    },
     muscles: ['calves', 'ankles', 'forearms'],
     sports: ['running', 'basketball', 'tennis'],
   },
@@ -1643,15 +1721,20 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     benefits: {
       en: 'Very high cardio output with arms and legs together, ideal for intervals.',
-      es: 'Salida cardiovascular muy alta con brazos y piernas, ideal para intervalos.',
-      eu: 'Irteera kardiobaskular oso handia besoekin eta hankekin, tarteetarako egokia.',
+      es: 'Esfuerzo cardiovascular muy alto con brazos y piernas a la vez, ideal para intervalos.',
+      eu: 'Kardio-esfortzu oso handia besoekin eta hankekin batera, tarteetarako egokia.',
     },
     risks: {
       en: 'Easy to overdo; pace the intervals.',
       es: 'Fácil pasarse; dosifica los intervalos.',
       eu: 'Erraza da gehiegiz egitea; dosifikatu tarteak.',
     },
-    muscles: ['quads', 'hamstrings', 'abs'],
+    instructions: {
+      en: 'Sit tall and push and pull the handles while you pedal, so arms and legs work together. Go hard in short intervals and recover between them.',
+      es: 'Siéntate erguido y empuja y tira de las manijas mientras pedaleas, para que brazos y piernas trabajen juntos. Ve fuerte en intervalos cortos y recupera entre ellos.',
+      eu: 'Eseri zuzen eta bultzatu eta tiratu heldulekuak pedalatzen duzun bitartean, besoek eta hankek batera lan egin dezaten. Eman gogor tarte laburretan eta berreskuratu tarteen artean.',
+    },
+    muscles: ['quads', 'glutes', 'hamstrings', 'upper-back', 'abs'],
     sports: ['cycling', 'running'],
   },
   {
@@ -1682,6 +1765,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Carga en la rodilla al bajar; usa la barandilla si hace falta.',
       eu: 'Belauneko karga jaistean; erabili baranda behar bada.',
     },
+    instructions: {
+      en: 'Climb at a steady pace, placing the whole foot on each step and pushing through the heel with the torso slightly forward. Avoid leaning on the rails.',
+      es: 'Sube a ritmo constante apoyando todo el pie en cada escalón y empujando con el talón, con el tronco ligeramente inclinado. Evita apoyarte en la barandilla.',
+      eu: 'Igo erritmo egonkorrean, oin osoa maila bakoitzean jarrita eta orpotik bultzatuz, tronkoa pixka bat aurrera makurtuta. Saihestu barandan okertzea.',
+    },
     muscles: ['glutes', 'quads', 'calves'],
     sports: ['hiking', 'running', 'skiing'],
   },
@@ -1708,6 +1796,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Opens hips, hamstrings and mid-back in one move, ideal before training.',
       es: 'Abre cadera, isquios y espalda media en un solo movimiento, ideal antes de entrenar.',
       eu: 'Aldakak, hanken atzealdea eta bizkar erdialdea irekitzen ditu mugimendu bakarrean, entrenatu aurretik egokia.',
+    },
+    risks: {
+      en: 'Move within a pain-free range; ease off if the back knee, hips or lower back pinch, and keep the movement slow.',
+      es: 'Muévete en un rango sin dolor; reduce si te molestan la rodilla trasera, la cadera o la zona lumbar, y mantén el movimiento lento.',
+      eu: 'Mugitu minik gabeko barrutian; leundu atzeko belaunak, aldakak edo gerri-eremuak molestatzen badute, eta mantendu mugimendua mantsoa.',
     },
     instructions: {
       en: 'From a lunge, drop the back knee, plant the opposite hand, rotate the free arm to the ceiling and switch sides.',
@@ -1743,13 +1836,13 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'Arching the lower back fakes extra range; tuck the pelvis instead.',
-      es: 'Arquear la zona lumbar finge más recorrido; mete la pelvis en cambio.',
-      eu: 'Gerri-eremua arkuatzeak gezurrezko ibilbidea ematen du; sartu pelbisa ordez.',
+      es: 'Arquear la zona lumbar finge más recorrido; mete la pelvis en su lugar.',
+      eu: 'Gerri-eremua arkuatzeak gezurrezko ibilbidea ematen du; sartu pelbisa horren ordez.',
     },
     instructions: {
       en: 'Half-kneel, squeeze the back glute and push the hips slightly forward.',
-      es: 'De rodillas en semitándem, aprieta el glúteo trasero y lleva la cadera un poco adelante.',
-      eu: 'Belauniko erdi-tandem, estutu atzeko gluteoa eta eraman aldakak pixka bat aurrera.',
+      es: 'De rodillas con una pierna adelantada, aprieta el glúteo trasero y lleva la cadera un poco adelante.',
+      eu: 'Belauniko, hanka bat aurrera, estutu atzeko gluteoa eta eraman aldakak pixka bat aurrera.',
     },
     muscles: ['hip-flexors', 'quads'],
     sports: ['running', 'cycling', 'hiking'],
@@ -1766,12 +1859,17 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Flowing spinal flexion and extension.',
       es: 'Flexo-extensión fluida de la columna.',
-      eu: 'Bizkarrezurra artez eta biribilduz mugitzea.',
+      eu: 'Bizkarrezurraren tolestura eta luzatze jariakorra.',
     },
     benefits: {
       en: 'Warms the spine through flexion and extension and coordinates movement with breathing.',
       es: 'Calienta la columna en flexo-extensión y coordina el movimiento con la respiración.',
       eu: 'Bizkarrezurra berotzen du tolestze eta luzatzean, eta mugimendua arnasketarekin koordinatzen du.',
+    },
+    risks: {
+      en: 'Move within a pain-free range; ease off if you feel wrist, knee or neck strain.',
+      es: 'Muévete en un rango sin dolor; reduce si notas tensión en muñecas, rodillas o cuello.',
+      eu: 'Mugitu minik gabeko ibilbidean; moteldu eskumuturretan, belaunetan edo lepoan tentsioa sentitzen baduzu.',
     },
     instructions: {
       en: 'Move slowly segment by segment, inhaling to arch and exhaling to round.',
@@ -1805,10 +1903,15 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Recupera la rotación torácica, que protege la zona lumbar en los giros.',
       eu: 'Bizkar erdiko biraketa berreskuratzen du, eta horrek gerri-eremua babesten du biraketetan.',
     },
+    risks: {
+      en: 'Move within a pain-free range; ease off if you feel pinching in the shoulder or lower back.',
+      es: 'Muévete sin dolor; reduce si notas pinzamiento en el hombro o la zona lumbar.',
+      eu: 'Mugitu minik gabe; moteldu sorbaldan edo gerri-eremuan koska sentitzen baduzu.',
+    },
     instructions: {
       en: 'In open-book or quadruped, rotate from the ribs rather than the hips.',
       es: 'En libro abierto o cuadrupedia, gira desde las costillas y no desde la cadera.',
-      eu: 'Liburu irekia edo lau hanketan, biratu saihetsetatik aldaketatik baino.',
+      eu: 'Liburu irekian edo lau hanketan, biratu saihetsetatik, ez aldakatik.',
     },
     muscles: ['upper-back', 'obliques'],
     sports: ['swimming', 'tennis', 'climbing'],
@@ -1845,7 +1948,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Hinge from the hips with a long spine and stop at a strong but comfortable pull.',
       es: 'Haz bisagra desde la cadera con la espalda larga y detente en un estiramiento fuerte pero cómodo.',
-      eu: 'Egin bisagra aldaketatik bizkarra luzera, eta gelditu luzatze sendo baina eroso batean.',
+      eu: 'Egin bisagra aldakatik bizkarra luze mantenduta, eta gelditu tiratze sendo baina eroso batean.',
     },
     muscles: ['hamstrings', 'lower-back', 'calves'],
     sports: ['running', 'cycling', 'hiking'],
@@ -1905,6 +2008,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Calentamiento global para isquios, hombros y core.',
       eu: 'Gorputz osoko beroketa, hanken atzealderako, sorbaldetarako eta nukleorako.',
     },
+    risks: {
+      en: 'Soften the knees if the hamstrings are tight; move within a pain-free range and keep the core braced in the plank.',
+      es: 'Flexiona ligeramente las rodillas si tienes los isquios tensos; muévete sin dolor y mantén el core firme en la plancha.',
+      eu: 'Tolestu apur bat belaunak hanken atzealdea zurruna baduzu; mugitu minik gabe eta mantendu nukleoa tinko plank posizioan.',
+    },
     instructions: {
       en: 'Hinge, walk the hands to a plank, pause, walk them back and stand.',
       es: 'Flexiona el tronco, camina con las manos hasta la plancha, pausa, vuelve y levántate.',
@@ -1933,10 +2041,15 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Mejora la dorsiflexión de tobillo, necesaria para sentadillas profundas y aterrizajes estables.',
       eu: 'Orkatilaren dorsiflexioa hobetzen du, squat sakonetarako eta lurreratze egonkorrerako beharrezkoa.',
     },
+    risks: {
+      en: 'Move within a pain-free range; ease off if you feel pinching at the front of the ankle.',
+      es: 'Muévete sin dolor; reduce si notas pinzamiento en la parte delantera del tobillo.',
+      eu: 'Mugitu minik gabe; moteldu orkatilaren aurrealdean koska sentitzen baduzu.',
+    },
     instructions: {
-      en: 'Kneel with the toes on the floor, rock the knee forward over the toes without lifting the heel.',
-      es: 'De rodillas con los dedos en el suelo, lleva la rodilla adelante sobre los dedos sin levantar el talón.',
-      eu: 'Belauniko behatzak lurrean, eraman belauna aurrera behatzen gainetik, orpoa altxatu gabe.',
+      en: 'Stand facing a wall with the front foot a few inches away, bend the knee forward to touch the wall without lifting the heel; move the foot back as it gets easier.',
+      es: 'De pie frente a una pared con el pie adelantado a unos centímetros, lleva la rodilla hacia delante hasta tocar la pared sin levantar el talón; aleja el pie conforme te resulte más fácil.',
+      eu: 'Zutik hormaren aurrean, aurreko oina hormatik zentimetro batzuetara; eraman belauna aurrera hormara iritsi arte, orpoa altxatu gabe; urrundu oina errazago egiten zaizunean.',
     },
     muscles: ['ankles', 'calves'],
     sports: ['running', 'basketball', 'skiing'],
@@ -1964,6 +2077,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Trains both internal and external hip rotation, a range most programs ignore.',
       es: 'Entrena rotación interna y externa de cadera, un rango que casi todos los programas olvidan.',
       eu: 'Aldakaren barne eta kanpo biraketa lantzen ditu, programa gehienek ahazten duten ibilbidea.',
+    },
+    risks: {
+      en: 'Move within a pain-free range; ease off if you feel pinching in the hips or twisting in the knees, and sit on a cushion if needed.',
+      es: 'Muévete sin dolor; reduce si notas pinzamiento en la cadera o torsión en las rodillas, y siéntate sobre un cojín si lo necesitas.',
+      eu: 'Mugitu minik gabe; moteldu aldakan koska edo belaunetan bihurdura sentitzen baduzu, eta eseri kuxin baten gainean behar izanez gero.',
     },
     instructions: {
       en: 'Sit with both knees at 90 degrees, lift and switch sides without using the hands if possible.',
@@ -2039,7 +2157,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Desde cuadrupedia, adelanta una rodilla y cruza la espinilla, estira la pierna trasera y pliega el tronco sobre la cadera.',
       eu: 'Lau hanketatik, aurreratu belaun bat eta gurutzatu bernahezurra, luzatu atzeko hanka eta tolestu tronkoa aldakaren gainean.',
     },
-    muscles: ['glutes'],
+    muscles: ['glutes', 'hip-flexors'],
     sports: ['running', 'cycling'],
   },
   {
@@ -2093,6 +2211,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Entrena la flexión de hombro por encima de la cabeza con control escapular.',
       eu: 'Sorbaldaren tolestura buru gainetik lantzen du, eskapularen kontrolarekin.',
     },
+    risks: {
+      en: 'Keep the ribs down and do not force the arms up; ease off if you feel pinching at the front of the shoulder.',
+      es: 'Mantén las costillas abajo y no fuerces los brazos hacia arriba; reduce si notas pinzamiento en la parte delantera del hombro.',
+      eu: 'Mantendu saihetsak behera eta ez behartu besoak gora; moteldu sorbaldaren aurrealdean koska sentitzen baduzu.',
+    },
     instructions: {
       en: 'Stand with the back and arms against the wall, slide the arms up and down without losing contact.',
       es: 'De pie con la espalda y los brazos en la pared, desliza los brazos arriba y abajo sin perder el contacto.',
@@ -2120,6 +2243,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Relaja la zona lumbar y alarga los dorsales tras empujar o cargar.',
       eu: 'Gerri-eremua lasaitzen du eta dorsalak luzatzen ditu bultzatu edo kargatu ondoren.',
     },
+    risks: {
+      en: 'Place a cushion under the knees or hips if they are uncomfortable, and ease off if you feel knee pain.',
+      es: 'Pon un cojín bajo las rodillas o la cadera si te molestan, y reduce si notas dolor de rodilla.',
+      eu: 'Jarri kuxin bat belaunen edo aldakaren azpian deseroso bazaude, eta moteldu belauneko minik sentitzen baduzu.',
+    },
     instructions: {
       en: 'Kneel, sit the hips back, walk the hands forward and breathe into the ribs.',
       es: 'Arrodíllate, lleva la cadera atrás, camina con las manos adelante y respira en las costillas.',
@@ -2146,6 +2274,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Fast shoulder warm-up that prepares the joint for pressing or pulling.',
       es: 'Calentamiento rápido de hombro que prepara la articulación para empujar o tirar.',
       eu: 'Sorbaldaren beroketa azkarra, bultzatu edo tiratu aurretik artikulazioa prestatzen duena.',
+    },
+    risks: {
+      en: 'Keep the shoulders relaxed and move within a pain-free range; ease off if you feel pinching.',
+      es: 'Mantén los hombros relajados y muévete sin dolor; reduce si notas pinzamiento.',
+      eu: 'Mantendu sorbaldak lasai eta mugitu minik gabe; moteldu koska sentitzen baduzu.',
     },
     instructions: {
       en: 'Start with small circles and grow the range, forward first and then backward.',
@@ -2175,6 +2308,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Calentamiento dinámico de cadera que además activa el equilibrio.',
       eu: 'Aldakaren beroketa dinamikoa, oreka ere aktibatzen duena.',
     },
+    risks: {
+      en: 'Hold a stable support and keep the swings controlled; stay within a range you can manage without arching the lower back.',
+      es: 'Apóyate en algo estable y balancea con control; no superes un rango que puedas controlar sin arquear la zona lumbar.',
+      eu: 'Heldu euskarri egonkor bati eta kulunkatu kontrolarekin; ez gainditu gerri-eremua arkuatu gabe kontrolatu dezakezun ibilbidea.',
+    },
     instructions: {
       en: 'Hold a support and swing front to back, then across the body, increasing range gradually.',
       es: 'Apóyate y balancea la pierna adelante y atrás, luego cruzada, ampliando el rango poco a poco.',
@@ -2203,6 +2341,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Calienta la cadera en todo su rango antes de sentadillas o carrera.',
       eu: 'Aldaka bere ibilbide osoan berotzen du squat edo korrika egin aurretik.',
     },
+    risks: {
+      en: 'Keep the standing leg and torso steady; reduce the circle size if the hip pinches.',
+      es: 'Mantén firmes la pierna de apoyo y el tronco; reduce el tamaño del círculo si la cadera pinza.',
+      eu: 'Mantendu tinko euskarri-hanka eta tronkoa; txikitu zirkuluaren tamaina aldakak koska egiten badu.',
+    },
+    instructions: {
+      en: 'Stand on one leg holding a support, lift the knee and draw slow, wide circles with the hip, then reverse the direction.',
+      es: 'De pie sobre una pierna con apoyo, sube la rodilla y dibuja círculos amplios y lentos con la cadera; luego cambia el sentido.',
+      eu: 'Zutik hanka batean, euskarri bati eutsita, altxatu belauna eta marraztu zirkulu zabal eta mantsoak aldakarekin; gero aldatu noranzkoa.',
+    },
     muscles: ['glutes', 'hip-flexors', 'adductors'],
     sports: ['running', 'basketball'],
   },
@@ -2225,6 +2373,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Opens the ribcage and lats, which helps overhead positions.',
       es: 'Abre la caja torácica y los dorsales, lo que ayuda en posiciones sobre la cabeza.',
       eu: 'Saihets-kaxa eta dorsalak irekitzen ditu, buru gaineko posizioetan laguntzen du.',
+    },
+    risks: {
+      en: 'Bend sideways without twisting or leaning forward; ease off if you feel pinching in the lower back or shoulder.',
+      es: 'Inclínate de lado sin girar ni inclinarte hacia delante; reduce si notas pinzamiento en la zona lumbar o el hombro.',
+      eu: 'Makurtu albo batera biratu edo aurrera makurtu gabe; moteldu gerri-eremuan edo sorbaldan koska sentitzen baduzu.',
     },
     instructions: {
       en: 'Reach one arm overhead and bend sideways without twisting, then switch sides.',
@@ -2257,6 +2410,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       en: 'Releases the lower back and gently rotates the spine.',
       es: 'Libera la zona lumbar y rota la columna suavemente.',
       eu: 'Gerri-eremua askatzen du eta bizkarrezurra leunki biratzen du.',
+    },
+    risks: {
+      en: 'Avoid it or shorten the range with acute lower-back pain; do not force the knees toward the floor.',
+      es: 'Evítalo o reduce el rango con dolor lumbar agudo; no fuerces las rodillas hacia el suelo.',
+      eu: 'Saihestu edo murriztu ibilbidea gerri-min akutua baduzu; ez behartu belaunak zorurantz.',
+    },
+    instructions: {
+      en: 'Lie on your back with the arms out, drop both bent knees to one side without lifting the shoulders off the floor, and breathe slowly.',
+      es: 'Túmbate boca arriba con los brazos abiertos, deja caer ambas rodillas flexionadas a un lado sin despegar los hombros del suelo y respira despacio.',
+      eu: 'Etzan ahoz gora besoak zabalduta, utzi bi belaunak tolestuta albo batera sorbaldak zorutik askatu gabe, eta arnastu poliki.',
     },
     muscles: ['lower-back', 'obliques', 'glutes'],
     sports: ['yoga', 'running'],
@@ -2312,6 +2475,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Abre aductores e ingle, útil para posturas amplias y sentadillas.',
       eu: 'Adduktoreak eta iztakoa irekitzen ditu, jarrera zabaletarako eta squats egiteko erabilgarria.',
     },
+    risks: {
+      en: 'Do not bounce or press the knees down; ease off if you feel knee or groin pain.',
+      es: 'No rebotes ni empujes las rodillas hacia abajo; reduce si notas dolor en la rodilla o la ingle.',
+      eu: 'Ez egin errebotea eta ez bultzatu belaunak behera; moteldu belaunean edo iztakoan minik sentitzen baduzu.',
+    },
     instructions: {
       en: 'Sit with the soles together, hold the feet and let the knees drop without pressing hard.',
       es: 'Sentado con las plantas juntas, sujeta los pies y deja caer las rodillas sin presionar fuerte.',
@@ -2345,6 +2513,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Tensión en la rodilla si tiras fuerte del talón; ve suave.',
       eu: 'Belauneko tentsioa orpoa gogor tiratzen baduzu; joan leunki.',
     },
+    instructions: {
+      en: 'Hold a support, bend one knee and hold the foot behind you, keep the knees together and tuck the pelvis slightly.',
+      es: 'Apóyate en algo, flexiona una rodilla y sujeta el pie por detrás, mantén las rodillas juntas y mete ligeramente la pelvis.',
+      eu: 'Heldu euskarri bati, tolestu belaun bat eta heldu oinari atzetik, mantendu belaunak elkarrekin eta atzeratu pixka bat pelbisa.',
+    },
     muscles: ['quads', 'hip-flexors'],
     sports: ['running', 'cycling'],
   },
@@ -2372,6 +2545,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Trabaja el hombro posterior tras empujar o lanzar.',
       eu: 'Atzeko sorbalda lantzen du bultzatu edo jaurti ondoren.',
     },
+    risks: {
+      en: 'Pull gently and stop if you feel pinching at the front of the shoulder.',
+      es: 'Tira con suavidad y para si notas pinzamiento en la parte delantera del hombro.',
+      eu: 'Tiratu leunki eta gelditu sorbaldaren aurrealdean koska sentitzen baduzu.',
+    },
+    instructions: {
+      en: 'Bring one arm across the chest at shoulder height and pull it in with the other hand, keeping both shoulders down.',
+      es: 'Lleva un brazo cruzado sobre el pecho a la altura del hombro y tira de él con la otra mano, con los hombros abajo.',
+      eu: 'Eraman beso bat bularraren gainetik sorbalda-altueran eta tiratu beste eskuarekin, bi sorbaldak behera mantenduta.',
+    },
     muscles: ['rear-delts', 'rotator-cuff'],
     sports: ['swimming', 'tennis'],
   },
@@ -2385,14 +2568,19 @@ export const exerciseCatalog: CatalogExercise[] = [
     level: 1,
     name: { en: 'Wrist stretch', es: 'Estiramiento de muñeca', eu: 'Eskumuturreko luzatzea' },
     description: {
-      en: 'Palm-up and palm-down holds to mobilise the wrists.',
+      en: 'Palm-up and palm-down holds to mobilize the wrists.',
       es: 'Mantenidas con la palma arriba y abajo para movilizar las muñecas.',
       eu: 'Eskutxiki gora eta behera eutsita, eskumuturrak mugitzeko.',
     },
     benefits: {
-      en: 'Mobilises the wrists for planks, push-ups and front squats.',
+      en: 'Mobilizes the wrists for planks, push-ups and front squats.',
       es: 'Moviliza las muñecas para planchas, flexiones y sentadillas frontales.',
       eu: 'Eskumuturrak mugitzen ditu planks, push-up eta aurreko squats egiteko.',
+    },
+    risks: {
+      en: 'The wrists load quickly; stay gentle and ease off if you feel sharp pain.',
+      es: 'Las muñecas se cargan rápido; ve suave y reduce si notas dolor agudo.',
+      eu: 'Eskumuturrak azkar kargatzen dira; joan leunki eta moteldu min zorrotza sentitzen baduzu.',
     },
     instructions: {
       en: 'Kneel with the palms down, rock back and forth gently; then turn the palms up for the other side.',
@@ -2426,6 +2614,11 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Muévete suave y nunca fuerces la rotación con dolor.',
       eu: 'Mugitu leunki eta inoiz ez behartu biraketa minarekin.',
     },
+    instructions: {
+      en: 'Sit or stand tall, tilt the ear toward the shoulder and hold, then turn the chin gently toward the shoulder; keep the shoulders relaxed.',
+      es: 'Siéntate o ponte de pie erguido, inclina la oreja hacia el hombro y aguanta, luego gira suavemente la barbilla hacia el hombro; mantén los hombros relajados.',
+      eu: 'Eseri edo zutik zuzen, makurtu belarria sorbaldarantz eta eutsi, gero biratu leunki kokotsa sorbaldarantz; mantendu sorbaldak lasai.',
+    },
     muscles: ['neck', 'upper-back'],
     sports: ['swimming', 'martial-arts'],
   },
@@ -2449,6 +2642,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Mejora el rango de tobillo para correr, sentadillas y saltos.',
       eu: 'Orkatilaren ibilbidea hobetzen du korrika, squats eta jauzietarako.',
     },
+    risks: {
+      en: 'Keep the heel down and the foot pointing forward; ease off if you feel pulling at the Achilles tendon.',
+      es: 'Mantén el talón abajo y el pie apuntando adelante; reduce si notas tirones en el tendón de Aquiles.',
+      eu: 'Mantendu orpoa behera eta oina aurrera begira; moteldu Akilesen zainean tirakadak sentitzen badituzu.',
+    },
+    instructions: {
+      en: 'Stand facing a wall, step one foot back with the leg straight, press the heel down and lean forward until you feel the calf stretch.',
+      es: 'De pie frente a una pared, lleva un pie atrás con la pierna recta, presiona el talón hacia abajo e inclínate hacia delante hasta notar el estiramiento del gemelo.',
+      eu: 'Zutik hormaren aurrean, eraman oin bat atzera hanka zuzen, bultzatu orpoa behera eta makurtu aurrera bikia luzatzen sentitu arte.',
+    },
     muscles: ['calves', 'hamstrings'],
     sports: ['running', 'basketball', 'hiking'],
   },
@@ -2462,8 +2665,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     level: 2,
     name: { en: 'Burpee', es: 'Burpee', eu: 'Burpee-a' },
     description: {
-      en: 'Squat, kick back, push-up, jump - full-body conditioning.',
-      es: 'Flexión, salto y plancha: acondicionamiento de cuerpo entero.',
+      en: 'Squat, kick back, push-up, jump: full-body conditioning.',
+      es: 'Sentadilla, plancha, flexión y salto: acondicionamiento de cuerpo entero.',
       eu: 'Burpee-a: flexioa, jauzia eta plank-a, gorputz osoko lana.',
     },
     benefits: {
@@ -2479,7 +2682,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Squat, place the hands down, jump or step to a plank, optional push-up, jump the feet back in and stand or jump.',
       es: 'En cuclillas, apoya las manos, salta o camina a la plancha, flexión opcional, vuelve con los pies y levántate o salta.',
-      eu: 'Kukubilkatu, jarri eskuak, salto edo pausua plankeraino, aukerako push-up, itzuli oinak eta zutitu edo salto.',
+      eu: 'Kukurtu, jarri eskuak lurrean, jauzi egin edo ibili plank posiziora, aukeran flexio bat egin, itzuli oinak eta zutitu edo jauzi egin.',
     },
     muscles: ['chest', 'quads', 'glutes', 'abs'],
     sports: ['running', 'martial-arts', 'basketball'],
@@ -2532,12 +2735,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Front squat into an overhead press in one flow.',
       es: 'Sentadilla frontal seguida de press por encima de la cabeza.',
-      eu: 'Aurreko squat-a eta burutik gorako pressa segidan.',
+      eu: 'Aurreko squat-a eta buru gaineko press-a segidan, mugimendu jarraitu batean.',
     },
     benefits: {
       en: 'Combines front squat and press, giving huge full-body conditioning.',
       es: 'Combina sentadilla frontal y empuje, con un acondicionamiento global enorme.',
-      eu: 'Aurreko squata eta bultzada uztartzen ditu, gorputz osoko prestakuntza handia emanez.',
+      eu: 'Aurreko squat-a eta bultzada uztartzen ditu, gorputz osoko prestakuntza handia emanez.',
     },
     risks: {
       en: 'Fatigue makes the form slip; pace yourself and keep the core braced.',
@@ -2573,13 +2776,13 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'Catching the ball overhead with an arched back; keep the ribs down.',
-      es: 'Recibir la pelota arriba con la espalda arqueada; mantén las costillas abajo.',
-      eu: 'Balota buru gainean bizkarra arkuatuta hartzea; mantendu saihetsak behera.',
+      es: 'Recibir el balón arriba con la espalda arqueada; mantén las costillas abajo.',
+      eu: 'Baloia buru gainean bizkarra arkuatuta hartzea; mantendu saihetsak behera.',
     },
     instructions: {
       en: 'Squat deep with the ball at the chest and throw it to the target as you stand, catching it on the way down.',
-      es: 'Baja en sentadilla con la pelota al pecho y lánzala al objetivo al subir, recibiéndola al bajar.',
-      eu: 'Jaitsi squatean balota bularrean eta bota helburura zutitzean, jaisten duzun bitartean hartuz.',
+      es: 'Baja en sentadilla con el balón al pecho y lánzalo al objetivo al subir, recibiéndolo al bajar.',
+      eu: 'Jaitsi squatean baloia bularrean eta bota helburura zutitzean, jaisten duzun bitartean hartuz.',
     },
     muscles: ['quads', 'glutes', 'front-delts', 'triceps'],
     sports: ['basketball', 'running'],
@@ -2599,7 +2802,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Pisua esku bakoitzean eramanda ibiltzea.',
     },
     benefits: {
-      en: 'Grip, core and upper-back strength while walking - very transferable.',
+      en: 'Grip, core and upper-back strength while walking: very transferable.',
       es: 'Fuerza de agarre, core y espalda alta caminando: muy transferible.',
       eu: 'Heldulekuaren, nukleoaren eta goiko bizkarraren indarra oinez, oso transferigarria.',
     },
@@ -2624,11 +2827,15 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['box'],
     pattern: 'squat',
     level: 2,
-    name: { en: 'Box jump', es: 'Salto al cajón', eu: 'Kaxara jauzia' },
+    name: {
+      en: 'Box jump',
+      es: 'Salto al cajón',
+      eu: 'Kutxara jauzia',
+    },
     description: {
       en: 'Explosive jump onto a box or platform.',
       es: 'Salto explosivo sobre un cajón o plataforma.',
-      eu: 'Kaxara jauzi lehergarria.',
+      eu: 'Kutxara jauzi lehergarria.',
     },
     benefits: {
       en: 'Lower-body power and cardio in a short burst.',
@@ -2643,7 +2850,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Swing the arms, jump onto the box landing softly with the knees tracking, then step down; do not jump down from a high box.',
       es: 'Balancea los brazos, salta al cajón aterrizando suave con las rodillas alineadas y baja andando; no saltes abajo desde un cajón alto.',
-      eu: 'Kulunkatu besoak, salto egin kutxara belaunak ondo lerrokatuta leunki lurreratuz, eta jaitsi oinez; ez salto egin behera kutxa altutik.',
+      eu: 'Kulunkatu besoak, egin jauzi kutxara belaunak ondo lerrokatuta leunki lurreratuz, eta jaitsi oinez; ez egin jauzirik behera kutxa altutik.',
     },
     muscles: ['quads', 'glutes', 'calves'],
     sports: ['basketball', 'running', 'skiing'],
@@ -2696,7 +2903,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Flexioa eskuak bankuan goian dituzula, mugimenduan hasteko biderik errazena.',
     },
     benefits: {
-      en: 'Cuts the load of a push-up so the full range can be practised with good form.',
+      en: 'Cuts the load of a push-up so the full range can be practiced with good form.',
       es: 'Reduce la carga de la flexión para practicar el recorrido completo con buena técnica.',
       eu: 'Flexioaren karga txikiagotzen du, ibilbide osoa teknika onez praktikatzeko.',
     },
@@ -2730,7 +2937,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Builds overhead pressing strength with no equipment, a step toward the handstand.',
       es: 'Gana fuerza de empuje vertical sin material, un paso hacia el pino.',
-      eu: 'Bultzada bertikaleko indarra irabazten du materialik gabe, handstand-arendako urratsa.',
+      eu: 'Bultzada bertikaleko indarra irabazten du materialik gabe, handstand-erako urratsa.',
     },
     risks: {
       en: 'The neck takes the load if the head drops; keep the crown of the head toward the floor.',
@@ -2794,7 +3001,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'A direct bodyweight builder for the triceps and an easier step before the chest dip.',
       es: 'Un constructor directo de tríceps a peso corporal y un paso más fácil antes de los fondos de pecho.',
-      eu: 'Trizepsarentzako gorputz-piseko eraikitzaile zuzena eta bularreko dippaken urrats errazagoa.',
+      eu: 'Trizepsarentzako gorputz-piseko eraikitzaile zuzena eta bularreko dip-en aurreko urrats errazagoa.',
     },
     risks: {
       en: 'Do not sink below shoulder height; the shoulder joint runs out of room there.',
@@ -2804,7 +3011,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Support yourself on the bars with straight arms, lower with the elbows pointing back until the upper arms are parallel to the floor, then press up.',
       es: 'Sujétate en las paralelas con los brazos rectos, baja con los codos hacia atrás hasta que los brazos queden paralelos al suelo y empuja.',
-      eu: 'Eutsitake paraleloetan besoak zutik, jaitsi ukondoak atzera begira goiko besoak zoruarekiko paralelo egon arte, eta bultzatu gora.',
+      eu: 'Egin euskarria paraleloetan besoak zuzen, jaitsi ukondoak atzera begira goiko besoak zoruarekiko paralelo egon arte, eta bultzatu gora.',
     },
     muscles: ['triceps', 'chest', 'front-delts'],
     sports: ['climbing'],
@@ -2821,7 +3028,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Horizontal pull hanging under a low bar, the gateway to the pull-up.',
       es: 'Tirón horizontal colgado bajo una barra baja, la puerta a la dominada.',
-      eu: 'Tira horizontal barra baxu baten azpian zintzilik, tiraketarako atea.',
+      eu: 'Tiraketa horizontala barra baxu baten azpian zintzilik, tiraketa bertikalerako atea.',
     },
     benefits: {
       en: 'Trains the upper back and reinforces the pull pattern before vertical pulls are possible.',
@@ -2831,7 +3038,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'The bar must be solid and low enough to reach with straight arms.',
       es: 'La barra debe ser sólida y lo bastante baja para llegar con los brazos rectos.',
-      eu: 'Barrak sendo eta nahikoa baxua izan behar du besoak zutik iristeko.',
+      eu: 'Barrak sendo eta nahikoa baxua izan behar du besoak zuzen iristeko.',
     },
     instructions: {
       en: 'Hang under the bar with the heels on the floor and the body straight, pull the chest to the bar squeezing the shoulder blades, then lower slowly.',
@@ -2890,12 +3097,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Builds a rigid core and strong lats, the base for levers and planches.',
       es: 'Construye un core rígido y dorsales fuertes, la base para palancas y planchas.',
-      eu: 'Core tinkoa eta dorsalak indartsuak eraikitzen ditu, palankak eta planchearentzako oinarria.',
+      eu: 'Core tinkoa eta dorsal indartsuak eraikitzen ditu, palanketarako eta planche-rako oinarria.',
     },
     risks: {
       en: 'Progress through tuck variations; the lower back arches if you go straight to the full hold.',
-      es: 'Progresa con variantes encogidas; la lumbar se arquea si vas directo al hold completo.',
-      eu: 'Aurrera egin tuck-barianteekin; gerrialdea makurtzen da zuzenean hold osora bazoaz.',
+      es: 'Progresa con variantes encogidas; la zona lumbar se arquea si vas directo a la posición completa.',
+      eu: 'Aurreratu tuck aldaeren bidez; gerri-eremua makurtzen da zuzenean eustaldi osora jotzen baduzu.',
     },
     instructions: {
       en: 'From a hollow hang, pull the bar toward the hips with straight arms and lift the legs until the body is horizontal, then lower slowly.',
@@ -2932,7 +3139,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Support yourself on the bars with locked arms, push the shoulders down, lift the straight legs to hip height and hold, then lower.',
       es: 'Apóyate en las paralelas con los brazos bloqueados, empuja los hombros abajo, sube las piernas rectas a la altura de la cadera y aguanta, y baja.',
-      eu: 'Eutsitake paraleloetan besoak blokeatuta, bultzatu sorbaldak behera, igo hankak zuzen aldaka-altuerara eta eutsi, eta jaitsi.',
+      eu: 'Egin euskarria paraleloetan besoak blokeatuta, bultzatu sorbaldak behera, igo hankak zuzen aldaka-altuerara eta eutsi, eta jaitsi.',
     },
     muscles: ['abs', 'hip-flexors', 'triceps', 'quads'],
     sports: ['climbing', 'martial-arts'],
@@ -2944,11 +3151,11 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['pull-up-bar'],
     pattern: 'core',
-    level: 2,
+    level: 1,
     name: {
       en: 'Hanging knee raise',
       es: 'Elevación de rodillas colgado',
-      eu: 'Zintzilik daudela belaunak altxatzea',
+      eu: 'Zintzilik belaunak altxatzea',
     },
     description: {
       en: 'Knees to the chest from a hanging bar, an easier step to the leg raise.',
@@ -2994,16 +3201,16 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'The lower back takes it if it lifts off the floor; regress to a tuck.',
-      es: 'La lumbar sufre si se despega del suelo; regresa a la posición encogida.',
-      eu: 'Gerrialdeak sufritzen du zorutik askatzen bada; itzuli tuck posiziora.',
+      es: 'La zona lumbar sufre si se despega del suelo; regresa a la posición encogida.',
+      eu: 'Gerri-eremuak sufritzen du zorutik askatzen bada; itzuli tuck posiziora.',
     },
     instructions: {
       en: 'Lie on your back, press the lower back into the floor, lift the shoulders and legs slightly and rock back and forth keeping the shape.',
-      es: 'Túmbate boca arriba, pega la lumbar al suelo, eleva ligeramente hombros y piernas y balancéate manteniendo la forma.',
-      eu: 'Etzan bizkarrean, itsatsi gerrialdea zorura, altxatu sorbaldak eta hankak pixka bat eta kulunkatu forma mantenduz.',
+      es: 'Túmbate boca arriba, pega la zona lumbar al suelo, eleva ligeramente hombros y piernas y balancéate manteniendo la forma.',
+      eu: 'Etzan bizkarrean, itsatsi gerri-eremua zorura, altxatu sorbaldak eta hankak pixka bat eta kulunkatu forma mantenduz.',
     },
     muscles: ['abs', 'hip-flexors', 'quads'],
-    sports: [],
+    sports: ['swimming', 'climbing', 'martial-arts'],
   },
   {
     id: 'air-squat',
@@ -3095,8 +3302,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'The lower back arches if the glutes do not do the work; keep the ribs down.',
-      es: 'La lumbar se arquea si el glúteo no trabaja; mantén las costillas abajo.',
-      eu: 'Gerrialdea makurtzen da gluteoek lana egiten ez badute; mantendu saihetsak behera.',
+      es: 'La zona lumbar se arquea si el glúteo no trabaja; mantén las costillas abajo.',
+      eu: 'Gerri-eremua makurtzen da gluteoek lana egiten ez badute; mantendu saihetsak behera.',
     },
     instructions: {
       en: 'Lie on your back with the knees bent and the feet close to the hips, push through the heels, lift the hips until shoulders and knees form a line, then lower.',
@@ -3139,7 +3346,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Deslízate por la pared hasta que las rodillas formen un ángulo recto, espalda plana, y aguanta con el peso en todo el pie.',
       eu: 'Irristatu horman behera belaunak angelu zuzenean egon arte, bizkarra laua, eta eutsi pisua oin osoan duzula.',
     },
-    muscles: ['quads', 'glutes', 'calves'],
+    muscles: ['quads', 'glutes', 'adductors'],
     sports: ['skiing', 'basketball'],
   },
   {
@@ -3191,7 +3398,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     benefits: {
       en: 'Direct rotator-cuff work that face pulls only partly cover, and a classic for shoulder health.',
-      es: 'Trabajo directo del manguito rotador, que los face pulls cubren solo en parte, un clásico para la salud del hombro.',
+      es: 'Trabajo directo del manguito rotador, que los face pulls cubren solo en parte, y un clásico para la salud del hombro.',
       eu: 'Errotadore-kaxarako lan zuzena, face pull-ek soilik zati batean estaltzen dutena, sorbaldaren osasunerako klasikoa.',
     },
     risks: {
@@ -3251,7 +3458,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Bottoms-up carry',
       es: 'Paseo con pesa invertida',
-      eu: 'Pisu alderantzizko pasea',
+      eu: 'Pisu alderantzikatuarekin ibiltzea',
     },
     description: {
       en: 'Walk holding a kettlebell or dumbbell upside down, the ball above the fist.',
@@ -3265,7 +3472,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'Start very light; step away and drop it if you lose the position.',
-      es: 'Empieza muy ligero; aparta el pie y suelta la pesa si pierdes la posición.',
+      es: 'Empieza muy ligero; si pierdes la posición, aléjate y suelta la pesa.',
       eu: 'Hasi oso arin; urrundu eta utzi pisua posizioa galtzen baduzu.',
     },
     instructions: {
@@ -3365,9 +3572,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabat erlaxatuta zintzilikatzeak sorbalda luzatzen du; hasi zintzilikaldi aktibotik.',
     },
     instructions: {
-      en: 'From a dead hang, keep the arms straight and pull the shoulders down toward the hips, hold a second and release slowly.',
-      es: 'Desde colgado pasivo, mantén los brazos rectos y baja los hombros hacia la cadera, aguanta un segundo y suelta despacio.',
-      eu: 'Zintzilikaldi pasibotik, mantendu besoak zuzen eta jaitsi sorbaldak aldaketarantz, eutsi segundo bat eta askatu poliki.',
+      en: 'From a hang with the arms straight, pull the shoulders down away from the ears, hold a second and release slowly.',
+      es: 'Desde un colgado con los brazos rectos, baja los hombros alejándolos de las orejas, aguanta un segundo y suelta despacio.',
+      eu: 'Zintzilikaldian besoak zuzen mantenduta, jaitsi sorbaldak belarrietatik urrundu arte, eutsi segundo bat eta askatu poliki.',
     },
     muscles: ['upper-back', 'lats', 'forearms'],
     sports: ['climbing', 'swimming', 'rowing'],
@@ -3497,7 +3704,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Press the weight overhead with the biceps by the ears, brace the core and walk with short steps, swapping arms halfway.',
       es: 'Empuja el peso arriba con los bíceps junto a las orejas, aprieta el core y camina con pasos cortos, cambiando de brazo a mitad.',
-      eu: 'Bultzatu pisua gora bicepsak belarrien ondoan, estutu nukleoa eta ibili urrats laburretan, erdian besoa aldatuz.',
+      eu: 'Bultzatu pisua gora bizepsak belarrien ondoan, estutu nukleoa eta ibili urrats laburretan, erdian besoa aldatuz.',
     },
     muscles: ['front-delts', 'abs', 'rotator-cuff', 'upper-back'],
     sports: ['swimming', 'climbing', 'rowing'],
@@ -3510,8 +3717,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['dumbbell'],
     pattern: 'hinge',
-    level: 3,
-    name: { en: 'Dumbbell snatch', es: 'Snatch con mancuerna', eu: 'Snatch-a mankurnekin' },
+    level: 2,
+    name: {
+      en: 'Dumbbell snatch',
+      es: 'Snatch con mancuerna',
+      eu: 'Snatch-a mankurnarekin',
+    },
     description: {
       en: 'One-arm explosive pull from the floor to overhead.',
       es: 'Tirón explosivo a una mano desde el suelo hasta arriba.',
@@ -3520,7 +3731,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Power from the hips plus full-body coordination in one fast rep.',
       es: 'Potencia desde la cadera y coordinación total en una repetición rápida.',
-      eu: 'Aldaketatik potentzia eta gorputz osoko koordinazioa errepikapen bizkor batean.',
+      eu: 'Aldakatik datorren potentzia eta gorputz osoko koordinazioa errepikapen bizkor batean.',
     },
     risks: {
       en: 'The weight ends overhead, so the shoulders and lower back pay for sloppy technique; learn the hinge first.',
@@ -3537,7 +3748,6 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'clean-and-press',
-    perSide: true,
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 8,
@@ -3614,7 +3824,11 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['box'],
     pattern: 'lunge',
     level: 1,
-    name: { en: 'Step-up', es: 'Subida al cajón', eu: 'Koskarako igoera' },
+    name: {
+      en: 'Step-up',
+      es: 'Subida al cajón',
+      eu: 'Kutxarako igoera',
+    },
     description: {
       en: 'Step onto a box, driving through the top leg, and lower with control.',
       es: 'Sube a un cajón empujando con la pierna de arriba y baja con control.',
@@ -3727,12 +3941,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Works the upper chest one side at a time, so a weaker side cannot hide behind the stronger one.',
       es: 'Trabaja el pecho superior de cada lado por separado, así el lado débil no se esconde tras el fuerte.',
-      eu: 'Goiko bularra alde bakoitzetik modu independentean lantzen du, gune ahulak indartsuaren atzean ezkuta ez dadin.',
+      eu: 'Goiko bularra alde bakoitzetik modu independentean lantzen du, alde ahulak indartsuaren atzean ezkutatu ez dadin.',
     },
     risks: {
       en: 'A steep incline turns it into a shoulder press; keep it around 30 degrees and lower under control.',
       es: 'Una inclinación muy alta lo convierte en press de hombro; quédate en unos 30 grados y baja controlando.',
-      eu: 'Inklinazio handiegia sorbaldako pressa bihurtzen da; egon 30 gradu inguruan eta jaitsi kontrolatuta.',
+      eu: 'Inklinazio handiegiak sorbaldako pressa bihurtzen du; egon 30 gradu inguruan eta jaitsi kontrolatuta.',
     },
     instructions: {
       en: 'Set the bench near 30 degrees and start with the dumbbells at the upper chest. Press up and slightly inward, then lower until the chest stretches.',
@@ -3753,7 +3967,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Dumbbell fly',
       es: 'Aperturas con mancuernas',
-      eu: 'Irekitzak mankurnekin',
+      eu: 'Irekitzeak mankurnekin',
     },
     description: {
       en: 'Wide-arc chest isolation with dumbbells on a flat bench.',
@@ -3848,7 +4062,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Doitu eserlekua, bultzatu ukondoak blokeatu gabe eta itzuli bularra luzatzen den arte.',
     },
     muscles: ['chest', 'triceps', 'front-delts'],
-    sports: [],
+    sports: ['basketball', 'football'],
   },
   {
     id: 'floor-press',
@@ -3927,7 +4141,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'chest',
     metric: 'reps',
     defaultValue: 12,
-    equipment: ['bodyweight', 'box'],
+    equipment: ['box'],
     pattern: 'h-push',
     level: 2,
     name: {
@@ -4114,7 +4328,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Single-arm dumbbell row',
       es: 'Remo unilateral con mancuerna',
-      eu: 'Arrauna alde bakarrera pisuarekin',
+      eu: 'Beso bakarreko arrauna mankurnarekin',
     },
     description: {
       en: 'One-arm row with a hand on the bench, pulling each side separately.',
@@ -4124,17 +4338,17 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Adds range and a strong mind-muscle connection, and lets you correct side-to-side differences.',
       es: 'Gana recorrido y conexión mente-músculo, y permite corregir diferencias entre lados.',
-      eu: 'Ibilbidea eta burua-muskulua konexioa irabazten ditu, eta alboen arteko desberdintasunak zuzentzea ahalbidetzen du.',
+      eu: 'Ibilbidea eta buru-muskulu konexio sendoa irabazten ditu, eta alboen arteko desberdintasunak zuzentzea ahalbidetzen du.',
     },
     risks: {
       en: 'Rotating the torso to lift more weight loads the lower back; keep the hips square.',
-      es: 'Girar el torso para levantar más carga carga la zona lumbar; mantén la cadera cuadrada.',
+      es: 'Girar el torso para levantar más peso carga la zona lumbar; mantén la cadera cuadrada.',
       eu: 'Torsoa biratzeak pisu gehiago jasotzeko gerri-eremua kargatzen du; mantendu aldakak karratu.',
     },
     instructions: {
       en: 'Plant one knee and hand on the bench, the other foot on the floor. Pull the dumbbell to the hip with the elbow close, and lower until the lat stretches.',
       es: 'Apoya una rodilla y una mano en el banco y el otro pie en el suelo. Tira de la mancuerna a la cadera con el codo cerca y baja hasta estirar el dorsal.',
-      eu: 'Jarri belaun bat eta esku bat bankuan, eta bestea lurrean. Tira pisua aldakara, ukondoa gorputzari itsatsita, eta jaitsi latak luzatzen duen arte.',
+      eu: 'Jarri belaun bat eta esku bat bankuan, eta beste oina lurrean. Tira pisua aldakara, ukondoa gorputzari itsatsita, eta jaitsi latak luzatzen duen arte.',
     },
     muscles: ['lats', 'upper-back', 'biceps', 'rear-delts'],
     sports: ['climbing', 'rowing'],
@@ -4164,13 +4378,13 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'Heavy weights over a short range invite jerking; set the back before every pull and use straps if the grip gives first.',
-      es: 'Los pesos altos en un recorrido corto invitan a tirar a tirones; coloca la espalda antes de cada repetición y usa agarres si falla antes la mano.',
-      eu: 'Pisu handiek ibilbide laburrean tiraka aritzera bultzatzen dute; jarri bizkarra tiraketa bakoitzaren aurretik eta erabili heldulekuak eskuak lehenago huts egiten badu.',
+      es: 'Los pesos altos en un recorrido corto invitan a tirar a tirones; coloca la espalda antes de cada repetición y usa correas si falla antes el agarre.',
+      eu: 'Pisu handiek ibilbide laburrean tiraka aritzera bultzatzen dute; jarri bizkarra tiraketa bakoitzaren aurretik eta erabili uhalak eskuak lehenago huts egiten badu.',
     },
     instructions: {
       en: 'Set the pins just below the knees, brace with the bar against the shins, then push the floor away and finish standing tall.',
       es: 'Coloca los topes justo bajo la rodilla, aprieta el core con la barra pegada a las espinillas, empuja el suelo y termina de pie.',
-      eu: 'Jarri topak belaunaren azpian, estutu nukleoa barra izkinetan itsatsita, bultzatu zorua eta amaitu zutik.',
+      eu: 'Jarri topak belaunaren azpian, estutu nukleoa barra zangoen aurrealdean itsatsita, bultzatu zorua eta amaitu zutik.',
     },
     muscles: ['upper-back', 'lower-back', 'glutes', 'hamstrings', 'forearms'],
     sports: ['football', 'martial-arts'],
@@ -4180,13 +4394,13 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 12,
-    equipment: ['bodyweight', 'bench'],
+    equipment: ['bench'],
     pattern: 'hinge',
     level: 1,
     name: {
       en: 'Back extension',
       es: 'Extensión lumbar',
-      eu: 'Bizkar luzatzea',
+      eu: 'Gerriko luzapena',
     },
     description: {
       en: 'Hip hinge over a bench that strengthens the lower back, glutes and hamstrings.',
@@ -4221,8 +4435,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     level: 1,
     name: {
       en: 'Dumbbell shrug',
-      es: 'Encogimiento de hombros',
-      eu: 'Sorbaldak altxatzea',
+      es: 'Encogimiento de hombros con mancuernas',
+      eu: 'Sorbaldak altxatzea mankurnekin',
     },
     description: {
       en: 'Shoulder shrug holding dumbbells to build the upper traps and grip.',
@@ -4232,7 +4446,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strong traps support the neck and carry heavy loads, and the dumbbells add a little grip work.',
       es: 'Un trapecio fuerte sostiene el cuello y transporta cargas, y las mancuernas añaden algo de agarre.',
-      eu: 'Trapezio indartsuak lepoa eusten du eta karga astunak garraiatzen ditu, eta pisuak heldua ere lantzen du.',
+      eu: 'Trapezio indartsuak lepoari eusten dio eta karga astunak garraiatzen ditu, eta mankurnek heldua ere pixka bat lantzen dute.',
     },
     risks: {
       en: 'Rolling the shoulders and jerking the weight can irritate the neck; lift straight up and down.',
@@ -4258,12 +4472,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Band row',
       es: 'Remo con banda',
-      eu: 'Arrauna bandekin',
+      eu: 'Arrauna bandarekin',
     },
     description: {
       en: 'Seated or standing row with a resistance band, easy to do anywhere.',
       es: 'Remo sentado o de pie con banda elástica, fácil de hacer en cualquier sitio.',
-      eu: 'Eserita edo zutik bandekin egindako arrauna, edonon erraza egiteko.',
+      eu: 'Eserita edo zutik bandarekin egindako arrauna, edonon erraza egiteko.',
     },
     benefits: {
       en: 'Trains the pulling pattern with a load that gets harder as you stretch, and packs into any bag.',
@@ -4314,7 +4528,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Lie chest-down on an incline bench holding dumbbells. Pull them to the ribs with the elbows back, squeeze the shoulder blades and lower slowly.',
       es: 'Túmbate boca abajo en un banco inclinado con mancuernas. Tira de ellas a las costillas con los codos atrás, junta las escápulas y baja despacio.',
-      eu: 'Etzan ahuspez banku inklinatuan pisuak helduta. Tira haietatik saihetsetara ukondoak atzera, batu omoplatoak eta jaitsi poliki.',
+      eu: 'Etzan ahuspez banku inklinatuan pisuak helduta. Tira itzazu saihetsetara ukondoak atzera, batu omoplatoak eta jaitsi poliki.',
     },
     muscles: ['upper-back', 'lats', 'biceps', 'rear-delts'],
     sports: ['rowing', 'climbing'],
@@ -4345,12 +4559,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Arching the lower back to lift the bar shifts the work off the glutes; tuck the ribs and press through the heels.',
       es: 'Arquear la lumbar para subir la barra quita trabajo a los glúteos; baja las costillas y empuja con los talones.',
-      eu: 'Gerri-eremua arkudatzeak gluteoei lana kentzen die; jaitsi saihetsak eta bultzatu orpoekin.',
+      eu: 'Gerri-eremua arkuatzeak gluteoei lana kentzen die; jaitsi saihetsak eta bultzatu orpoekin.',
     },
     instructions: {
       en: 'Sit against a bench with the bar over the hips and the feet flat. Drive the hips up until the body is level, squeeze the glutes and lower under control.',
       es: 'Apóyate en un banco con la barra sobre la cadera y los pies planos. Empuja la cadera arriba hasta quedar en línea, aprieta los glúteos y baja controlando.',
-      eu: 'Babestu bankuan barra aldakan eta oinak lurrean. Bultzatu aldakak gora lerroan egon arte, estutu gluteoak eta jaitsi kontrolatuta.',
+      eu: 'Eseri lurrean bizkar gaina bankuan bermatuta, barra aldakan eta oinak lurrean. Bultzatu aldakak gora lerroan egon arte, estutu gluteoak eta jaitsi kontrolatuta.',
     },
     muscles: ['glutes', 'hamstrings', 'quads', 'abs'],
     sports: ['running', 'cycling'],
@@ -4422,7 +4636,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Set the pad on the shins with the knees aligned with the machine axis, extend the legs and lower slowly.',
       es: 'Coloca el apoyo en las espinillas y las rodillas alineadas con el eje de la máquina, extiende y baja despacio.',
-      eu: 'Jarri babesa izkinetan eta belaunak makinaren ardatzean lerrokatuta, luzatu eta jaitsi poliki.',
+      eu: 'Jarri babesa zangoen aurrealdean eta belaunak makinaren ardatzean lerrokatuta, luzatu eta jaitsi poliki.',
     },
     muscles: ['quads'],
     sports: ['cycling', 'running'],
@@ -4443,7 +4657,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Heel raise standing with dumbbells, training the calves.',
       es: 'Elevación de talones de pie con mancuernas para trabajar los gemelos.',
-      eu: 'Zutik orpoen altxatzea pisuak helduta, zangoa lantzeko.',
+      eu: 'Zutik orpoak altxatzea pisuak helduta, zangoak lantzeko.',
     },
     benefits: {
       en: 'Direct calf work that also trains balance and ankle stiffness, which matter for running and jumping.',
@@ -4453,7 +4667,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Bouncing out of the bottom uses the tendon like a spring; pause at the bottom for a full range.',
       es: 'Rebotar abajo usa el tendón como muelle; pausa abajo para recorrido completo.',
-      eu: 'Behean errebote egiteak tendoiak malguki gisa erabiltzen ditu; egin pausa behean ibilbide osoa lortzeko.',
+      eu: 'Behean errebote egiteak tendoia malgukia bezala erabiltzen du; egin pausa behean ibilbide osoa lortzeko.',
     },
     instructions: {
       en: 'Stand with the balls of the feet on a step and dumbbells at the sides. Drop the heels below the step, then rise onto the toes and pause.',
@@ -4514,8 +4728,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     description: {
       en: 'Wide-stance deadlift with the hands inside the knees.',
-      es: 'Peso muerto con stance amplio y manos dentro de las rodillas.',
-      eu: 'Deadlift-a hanka zabalarekin eta eskuak belaunen artean.',
+      es: 'Peso muerto con postura amplia y manos dentro de las rodillas.',
+      eu: 'Deadlift-a oinak zabalik eta eskuak belaunen artean.',
     },
     benefits: {
       en: 'Shifts more work to the glutes and adductors and shortens the pull, which suits lifters with long femurs.',
@@ -4551,7 +4765,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Sled-based machine squat that loads the quads with the back supported.',
       es: 'Sentadilla en máquina de trineo que carga los cuádriceps con la espalda apoyada.',
-      eu: 'Trene-makinaren gaineko squat-a, koadrizepsak kargatzen dituena bizkarra babestuta.',
+      eu: 'Lera motako makinan egindako squat-a, koadrizepsak kargatzen dituena bizkarra babestuta.',
     },
     benefits: {
       en: 'Lets the quads train hard without balancing the bar or loading the spine.',
@@ -4661,7 +4875,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Dumbbell press that rotates from a palms-in start to a palms-out finish.',
       es: 'Press con mancuernas que gira desde palmas hacia dentro hasta palmas hacia fuera.',
-      eu: 'Pisu bidezko pressa, hasieran esku-ahurrak barrura eta amaieran kanpora biratzen dituena.',
+      eu: 'Mankurnekin egindako pressa, hasieran esku-ahurrak barrura eta amaieran kanpora biratzen dituena.',
     },
     benefits: {
       en: 'Mixes the press and the rotation, hitting the front and side delts in one movement.',
@@ -4687,7 +4901,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     metric: 'reps',
     defaultValue: 12,
     equipment: ['barbell'],
-    pattern: 'h-pull',
+    pattern: 'v-pull',
     level: 2,
     name: {
       en: 'Upright row',
@@ -4739,7 +4953,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'The diagonal path is friendly to shoulders that dislike pressing straight overhead, and it trains the core to resist extension.',
       es: 'El recorrido diagonal es amable con hombros que no toleran el press vertical, y entrena al core para resistir la extensión.',
-      eu: 'Ibilbide diagonala atseginagoa da bertikalean bultzatzea gorroto duten sorbaldentzat, eta nukleoa luzatzearen aurka lantzen du.',
+      eu: 'Ibilbide diagonala atseginagoa da buruaren gainetik zuzen bultzatzea tolerantzen ez duten sorbaldentzat, eta nukleoa luzapenaren aurka egiten lantzen du.',
     },
     risks: {
       en: 'Leaning back turns it into an incline press and loads the lower back; keep the ribs down.',
@@ -4779,7 +4993,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     risks: {
       en: 'Shrugging or swinging the chest against the pad takes the work elsewhere; keep the chest glued and the elbows soft.',
-      es: 'Encogerse o balancear el pecho contra el apoyo le quita el trabajo al deltoide; pega el pecho y mantén codos suaves.',
+      es: 'Encogerse o balancear el pecho contra el apoyo le quita el trabajo al deltoide; pega el pecho y mantén los codos suaves.',
       eu: 'Sorbaldak altxatzeak edo bularra babesaren kontra kulunkatzeak lana kentzen dio sorbaldari; itsatsi bularra eta mantendu ukondoak bigun.',
     },
     instructions: {
@@ -4838,7 +5052,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Cuban press',
       es: 'Press cubano',
-      eu: 'Cuban press-a',
+      eu: 'Cuban pressa',
     },
     description: {
       en: 'Rear-delt and rotator cuff sequence from the elbows up, ending in a press.',
@@ -5071,7 +5285,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Going very narrow strains the wrists; keep the hands at shoulder width or slightly inside.',
       es: 'Un agarre demasiado estrecho castiga las muñecas; mantén las manos a la anchura de hombros o algo dentro.',
-      eu: 'Helduegia estutzeak eskumuturrak karga ditzake; mantendu eskuak sorbalden zabalera edo pixka bat barruago.',
+      eu: 'Heldu estuegiak eskumuturrak karga ditzake; mantendu eskuak sorbalden zabaleran edo pixka bat barruago.',
     },
     instructions: {
       en: 'Lie on the bench with the hands just inside the shoulders. Lower the bar to the lower chest with the elbows close, then press up.',
@@ -5138,7 +5352,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     benefits: {
       en: 'Trains the long head of the triceps under stretch, which the pushdown barely reaches.',
-      es: 'Trabaja la porción larga del tríceps en estiramiento, a la que el jalón apenas llega.',
+      es: 'Trabaja la porción larga del tríceps en estiramiento, a la que el press de tríceps en polea apenas llega.',
       eu: 'Trizepsaren buru luzea luzatzean lantzen du, push-down-ek ia iristen ez duena.',
     },
     risks: {
@@ -5184,8 +5398,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     instructions: {
       en: 'Rest the forearms on the thighs with the palms up and the wrists past the knees. Let the weight roll to the fingers, curl the wrists up and lower slowly.',
-      es: 'Apoya los antebrazos en los muslos con las palmas arriba y las muñecas fuera de las rodillas. Deja rodar el peso a los dedos, sube las muñecas y baja despacio.',
-      eu: 'Babestu aurrebesoak izterretan esku-ahurrak gora eta eskumuturrak belaunen kanpora. Utzi pisua hatzetara joaten, igo eskumuturrak eta jaitsi poliki.',
+      es: 'Apoya los antebrazos en los muslos con las palmas arriba y las muñecas más allá de las rodillas. Deja rodar el peso a los dedos, sube las muñecas y baja despacio.',
+      eu: 'Babestu aurrebesoak izterretan esku-ahurrak gora eta eskumuturrak belaunetatik harago. Utzi pisua hatzetara joaten, igo eskumuturrak eta jaitsi poliki.',
     },
     muscles: ['forearms'],
     sports: ['climbing', 'tennis'],
@@ -5231,13 +5445,13 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'arms',
     metric: 'reps',
     defaultValue: 12,
-    equipment: ['bodyweight', 'bench'],
+    equipment: ['bench'],
     pattern: 'h-push',
     level: 2,
     name: {
       en: 'Bench dip',
-      es: 'Fondo entre bancos',
-      eu: 'Bankuen arteko fondoa',
+      es: 'Fondo en banco',
+      eu: 'Bankuko fondoa',
     },
     description: {
       en: 'Dip with the hands on a bench behind the hips, easier than parallel-bar dips.',
@@ -5252,7 +5466,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Letting the shoulders round forward at the bottom strains the front capsule; stop when the upper arms are parallel to the floor.',
       es: 'Redondear los hombros abajo castiga la cápsula anterior; para cuando los brazos queden paralelos al suelo.',
-      eu: 'Behean sorbaldak aurrera biribiltzeak kapsula aurrekoa karga dezake; gelditu besoak zoruarekiko paralelo daudenean.',
+      eu: 'Behean sorbaldak aurrera biribiltzeak aurreko kapsula karga dezake; gelditu besoak zoruarekiko paralelo daudenean.',
     },
     instructions: {
       en: 'Sit on a bench with the hands next to the hips, slide the hips forward and lower until the elbows are near 90 degrees, then press back up.',
@@ -5293,7 +5507,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Kneel facing the pulley holding the rope beside the head. Curl the ribs toward the hips, exhale, and return until the abs stretch.',
       es: 'De rodillas frente a la polea con la cuerda junto a la cabeza. Lleva las costillas hacia la cadera, exhala y vuelve hasta estirar el abdomen.',
-      eu: 'Belauniko poleari begira soka buruaren ondoan. Eraman saihetsak aldaketarantz, bota airea eta itzuli sabela luzatzen den arte.',
+      eu: 'Belauniko poleari begira soka buruaren ondoan. Eraman saihetsak aldakarantz, bota airea eta itzuli sabela luzatzen den arte.',
     },
     muscles: ['abs', 'obliques'],
     sports: ['martial-arts', 'swimming'],
@@ -5314,7 +5528,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Seated rotation holding a medicine ball from side to side.',
       es: 'Rotación sentado con balón medicinal de lado a lado.',
-      eu: 'Eserita biraketa, medikuntza-baloia albo batetik bestera eramanez.',
+      eu: 'Eserita biraketa, baloi medizinala albo batetik bestera eramanez.',
     },
     benefits: {
       en: 'Works the obliques and rotational control that carries over to throwing and swinging sports.',
@@ -5324,7 +5538,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Rounding the lower back while twisting under load is the risk; sit tall and turn from the ribs.',
       es: 'Redondear la lumbar mientras giras con carga es el riesgo; siéntate alto y gira desde las costillas.',
-      eu: 'Karga biraka bizkarra biribiltzea da arriskua; eseri altu eta biratu saihetsetatik.',
+      eu: 'Kargarekin biratzean gerri-eremua biribiltzea da arriskua; eseri altu eta biratu saihetsetatik.',
     },
     instructions: {
       en: 'Sit with the knees bent, lean back slightly and hold the ball at the chest. Turn the ribs to one side, touch the ball near the hip, then turn to the other.',
@@ -5345,7 +5559,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Hanging windshield wiper',
       es: 'Limpiaparabrisas colgado',
-      eu: 'Zintzilikako hankak aldera',
+      eu: 'Parabrisa-garbigailua zintzilik',
     },
     description: {
       en: 'Hanging leg raise that sweeps side to side, loading the obliques.',
@@ -5372,6 +5586,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'suitcase-carry',
+    perSide: true,
     category: 'core',
     metric: 'time',
     defaultValue: 45,
@@ -5381,7 +5596,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Suitcase carry',
       es: 'Paseo del maletín',
-      eu: 'Maleta garraioa',
+      eu: 'Maleta-garraioa',
     },
     description: {
       en: 'Carrying one heavy dumbbell at the side, resisting the sideways lean.',
@@ -5433,10 +5648,10 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Yanking with the arms and rounding the back loads the spine badly; rotate from the hips and ribs with a firm core.',
       es: 'Tirar con los brazos y redondear la espalda carga mal la columna; gira desde cadera y costillas con el core firme.',
-      eu: 'Besoez tiraka eta bizkarra biribilduz aritzeak bizkarrezurra gaizki kargatzen du; biratu aldaketatik eta saihetsetatik nukleoa tinko.',
+      eu: 'Besoez tiraka eta bizkarra biribilduz aritzeak bizkarrezurra gaizki kargatzen du; biratu aldakatik eta saihetsetatik nukleoa tinko.',
     },
     instructions: {
-      en: 'Stand side-on to a high pulley, hold the handle with both hands and pull diagonally across the body to the outside hip, turning the torso. Reverse the path on the way back.',
+      en: 'Stand side-on to a high pulley, hold the handle with both hands and pull diagonally across the body to the opposite hip, turning the torso. Reverse the path on the way back.',
       es: 'De pie de lado a la polea alta, agarra la empuñadura con las dos manos y tira en diagonal por delante del cuerpo a la cadera opuesta, girando el torso. Deshaz el camino al volver.',
       eu: 'Zutik polea altuari alboz begira, heldu heldulekua bi eskuekin eta tira diagonalean gorputzaren aurrean kontrako aldakara, torsoa biratuz. Desegin bidea itzultzean.',
     },
@@ -5448,7 +5663,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'core',
     metric: 'reps',
     defaultValue: 12,
-    equipment: ['bodyweight', 'bench'],
+    equipment: ['bench'],
     pattern: 'core',
     level: 1,
     name: {
@@ -5549,7 +5764,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       es: 'Cuélgate con los brazos rectos, lleva la pelvis un poco atrás y sube las piernas a la barra sin balancearte, luego baja despacio.',
       eu: 'Zintzilikatu besoak zuzen, eraman pelbisa pixka bat atzera eta igo hankak barrara kulunka egin gabe, gero jaitsi poliki.',
     },
-    muscles: ['abs', 'forearms', 'lats'],
+    muscles: ['abs', 'hip-flexors', 'lats', 'forearms'],
     sports: ['climbing', 'martial-arts'],
   },
   {
@@ -5568,7 +5783,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Short, hard efforts up stairs, a low-impact way to spike the heart rate.',
       es: 'Series cortas y fuertes subiendo escaleras, una forma de bajo impacto de disparar el pulso.',
-      eu: 'Maila gogor eta laburrak eskaileretan gora, bihotz-maiztasuna goratzeaz batera kolpe gutxi ematen dituena.',
+      eu: 'Esfortzu labur eta gogorrak eskaileretan gora, bihotz-maiztasuna goratzeko kolpe gutxiko modua.',
     },
     benefits: {
       en: 'Builds leg power and conditioning at once, with the stairs absorbing some impact compared with sprinting.',
@@ -5604,7 +5819,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Alternating hard and easy stretches on the rower, a full-body cardio stimulus.',
       es: 'Alternar tramos fuertes y suaves en el remo, un estímulo cardiovascular de cuerpo completo.',
-      eu: 'Erremuan tarte gogorrak eta lasaiak txandakatzea, gorputz osoko karga kardiobaskularra.',
+      eu: 'Errematzeko makinan tarte gogorrak eta lasaiak txandakatzea, gorputz osoko karga kardiobaskularra.',
     },
     benefits: {
       en: 'Trains the heart and the whole posterior chain without pounding the joints.',
@@ -5650,7 +5865,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Sprinting with a badly set saddle bothers the knees; adjust the seat before you start.',
       es: 'Esprintar con el sillín mal regulado molesta las rodillas; ajusta el asiento antes de empezar.',
-      eu: 'Esprinta egitea eserleku okerrarekin belaunei eragiten die; doitu eserlekua hasi aurretik.',
+      eu: 'Eserleku gaizki doituarekin esprintatzeak belaunak mintzen ditu; doitu eserlekua hasi aurretik.',
     },
     instructions: {
       en: 'Warm up for a few minutes, then 20 seconds all-out and 40 easy, repeated. Spin lightly at the end.',
@@ -5681,12 +5896,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Builds calves, wrists and coordination while pushing the heart rate up quickly.',
       es: 'Trabaja gemelos, muñecas y coordinación mientras sube el pulso rápido.',
-      eu: 'Zangoa, eskumuturrak eta koordinazioa lantzen ditu, bihotz-maiztasuna azkar igoz.',
+      eu: 'Bikiak, eskumuturrak eta koordinazioa lantzen ditu, bihotz-maiztasuna azkar igoz.',
     },
     risks: {
       en: 'Landing stiff-legged and on the heels bounces the impact up the shins; land soft on the balls of the feet.',
       es: 'Aterrizar con las piernas rígidas y sobre los talones sube el impacto a las espinillas; cae blando sobre las puntas.',
-      eu: 'Hanka zurrunekin eta orpoetan lurreratzeak kolpea izkinetara igotzen du; lurreratu bigun eta oinen aurrekaldean.',
+      eu: 'Hanka zurrunekin eta orpoetan lurreratzeak kolpea zangoaren aurrealdera igotzen du; lurreratu bigun eta oinen aurrekaldean.',
     },
     instructions: {
       en: 'Jump just high enough, spin the rope with the wrists and keep the elbows close. If it fails, practice fast single unders first.',
@@ -5712,7 +5927,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Quick side-to-side stepping onto and off a low box, a coordination and cardio drill.',
       es: 'Paso rápido de lado a lado subiendo y bajando de un cajón bajo, ejercicio de coordinación y cardio.',
-      eu: 'Alde batetik bestera azkar pausatzea kutxa baxu batera igo eta jaitsiz, koordinazio eta kardio ariketa.',
+      eu: 'Alde batetik bestera pauso azkarrak kutxa baxu batera igo eta jaitsiz, koordinazio eta kardio ariketa.',
     },
     benefits: {
       en: 'Trains footwork, balance and the heart rate with a low ceiling for impact.',
@@ -5727,7 +5942,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     instructions: {
       en: 'Start with the feet straddling the box, step up with one foot, bring the other up, then step down on the other side. Alternate the lead foot.',
       es: 'Empieza con los pies a los lados del cajón, sube un pie, trae el otro y baja al otro lado. Alterna el pie que lidera.',
-      eu: 'Hasi oinak kutxaren alboan, igo oin bat, ekarri bestea eta jaitsi beste aldera. Txandakatu aurretik doan oina.',
+      eu: 'Hasi oinak kutxaren alboetan, igo oin bat, ekarri bestea eta jaitsi beste aldera. Txandakatu aurretik doan oina.',
     },
     muscles: ['quads', 'calves', 'glutes'],
     sports: ['football', 'tennis'],
@@ -5743,12 +5958,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Medicine ball slam',
       es: 'Golpe de balón medicinal',
-      eu: 'Medikuntza-baloaren kolpea',
+      eu: 'Baloi medizinalaren kolpea',
     },
     description: {
       en: 'Overhead slam of a medicine ball into the floor, explosive and easy to learn.',
       es: 'Golpe de balón medicinal al suelo desde arriba, explosivo y fácil de aprender.',
-      eu: 'Medikuntza-baloia zorura botatzea goitik, lehergarria eta erraz ikastekoa.',
+      eu: 'Baloi medizinala zorura jaurtitzea goitik, lehergarria eta erraz ikastekoa.',
     },
     benefits: {
       en: 'Trains the whole trunk with a fast, satisfying movement that raises the heart rate.',
@@ -5773,7 +5988,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
-    equipment: ['bodyweight', 'wall'],
+    equipment: ['wall'],
     pattern: 'mobility',
     level: 1,
     name: {
@@ -5794,7 +6009,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Pushing into pain does not speed it up; find the angle where it stretches, not pinches.',
       es: 'Empujar con dolor no acelera nada; busca el ángulo donde estire, no pellizque.',
-      eu: 'Minera bultzatzeak ez du azkartzen; aurkitu luzatzea sentitzen den angelua, estutzen ez duena.',
+      eu: 'Mina sentitu arte bultzatzeak ez du azkartzen; aurkitu luzatzea sentitzen den angelua, ez estutzen duena.',
     },
     instructions: {
       en: 'Place the forearm on a wall with the elbow at shoulder height, step the other foot forward and turn the chest away. Hold 20-30 seconds and breathe.',
@@ -5847,7 +6062,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     metric: 'time',
     defaultValue: 30,
     perSide: true,
-    equipment: ['bodyweight', 'wall'],
+    equipment: ['wall'],
     pattern: 'mobility',
     level: 1,
     name: {
@@ -5868,12 +6083,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Forcing the knee to the floor with a tight quad stresses the knee joint; pad it and stop early.',
       es: 'Forzar la rodilla al suelo con el cuádriceps tenso estresa la rodilla; pon algo blando y no fuerces.',
-      eu: 'Izterra tentsuarekin belauna zorura behartzeak belaunari kalte egiten dio; jarri zerbait bigun eta ez indar egin.',
+      eu: 'Izter-aurreko muskulu tentsuarekin belauna zorura behartzeak belauna estutzen du; jarri zerbait bigun eta ez behartu.',
     },
     instructions: {
       en: 'Kneel with the back foot against a wall and the other foot forward. Squeeze the glute to tilt the pelvis, then stand tall and hold.',
       es: 'Arrodíllate con el pie de atrás en la pared y el otro adelante. Aprieta el glúteo para bascular la pelvis, sube el pecho y aguanta.',
-      eu: 'Belauniko jarri atzeko oina horman eta bestea aurrerantzean. Estutu gluteoa pelbisa makurtzeko, igo bularra eta eutsi.',
+      eu: 'Belauniko jarri atzeko oina horman eta bestea aurrean. Estutu gluteoa pelbisa makurtzeko, igo bularra eta eutsi.',
     },
     muscles: ['quads', 'hip-flexors'],
     sports: ['running', 'cycling'],
@@ -5883,7 +6098,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
-    equipment: ['bodyweight', 'bench'],
+    equipment: ['bench'],
     pattern: 'mobility',
     level: 1,
     name: {
@@ -5931,7 +6146,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Knee-to-wall ankle drill with a band pulling the shin forward.',
       es: 'Movilidad de tobillo llevando la rodilla a la pared con una banda que tira de la espinilla.',
-      eu: 'Orkatilaren mugikortasuna belauna hormara eramanez, banda batek izkina aurrera tiratzen duela.',
+      eu: 'Orkatilaren mugikortasuna belauna hormara eramanez, banda batek zangoaren aurrealdea aurrera tiratzen duela.',
     },
     benefits: {
       en: 'Improves the ankle range that squats and running need, an easy daily fix.',
@@ -5972,7 +6187,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Trains power from the hips through the whole body, plus timing and coordination.',
       es: 'Entrena potencia desde la cadera por todo el cuerpo, además de timing y coordinación.',
-      eu: 'Potentzia aldaketatik gorputz osora lantzen du, baita denbora-koordinazioa ere.',
+      eu: 'Potentzia aldakatik gorputz osora lantzen du, baita denbora-koordinazioa ere.',
     },
     risks: {
       en: 'Pulling with the arms early is the classic error and hard on the elbows; learn it light first, ideally with coaching.',
@@ -6003,7 +6218,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Pulling the bar from the floor to overhead in one explosive movement.',
       es: 'Llevar la barra del suelo arriba en un solo movimiento explosivo.',
-      eu: 'Barra zorutik buruz gora eramatea mugimendu lehergarri bakarrean.',
+      eu: 'Barra zorutik buruaren gainera eramatea mugimendu lehergarri bakarrean.',
     },
     benefits: {
       en: 'The most powerful full-body lift there is, demanding speed, mobility and coordination.',
@@ -6017,7 +6232,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     instructions: {
       en: 'Grip wide over mid-foot with the chest up. Push the floor, extend the hips fast, keep the bar close and catch it overhead with straight arms before standing.',
-      es: 'Agarra ancho sobre el medio pie, pecho alto. Empuja el suelo, extiende la cadera rápido, mantén la barra cerca y recíbela arriba con brazos rectos antes de ponerte del todo.',
+      es: 'Agarra ancho sobre el medio pie, pecho alto. Empuja el suelo, extiende la cadera rápido, mantén la barra cerca y recíbela arriba con brazos rectos antes de ponerte de pie del todo.',
       eu: 'Heldu zabal oin erdian, bularra altu. Bultzatu zorua, luzatu aldakak azkar, mantendu barra gertu eta jaso goian beso zuzenekin, zutitu baino lehen.',
     },
     muscles: ['glutes', 'hamstrings', 'upper-back', 'front-delts', 'quads'],
@@ -6034,12 +6249,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Overhead squat',
       es: 'Sentadilla overhead',
-      eu: 'Buruz gaineko squata',
+      eu: 'Buruaren gaineko squat-a',
     },
     description: {
       en: 'Squat with the bar held overhead, demanding mobility and a solid trunk.',
       es: 'Sentadilla con la barra sobre la cabeza, exigente de movilidad y tronco firme.',
-      eu: 'Squata barra buruaren gainean, mugikortasuna eta enbor tinkoa eskatzen dituena.',
+      eu: 'Squat-a barra buruaren gainean duzula, mugikortasuna eta enbor tinkoa eskatzen dituena.',
     },
     benefits: {
       en: 'Exposes and improves shoulder, hip and ankle mobility while training the whole body.',
@@ -6089,7 +6304,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     instructions: {
       en: 'Start standing with the dumbbells at the sides, squat and plant them on the floor, kick back to a plank (or push-up), jump in, then swing the dumbbells overhead.',
-      es: 'Empieza de pie con mancuernas a los lados, baja y apóyalas, lleva los pies atrás a plancha (o haz flexión), vuelve a recogerlos y sube las mancuernas arriba.',
+      es: 'Empieza de pie con mancuernas a los lados, baja y apóyalas, lleva los pies atrás a plancha (o haz flexión), salta con los pies hacia las mancuernas y sube estas por encima de la cabeza.',
       eu: 'Hasi zutik pisuak alboan, makurtu eta jarri lurrean, eraman oinak atzera plantxa egiteko (edo egin flexioa), ekarri oinak eta igo pisuak goian.',
     },
     muscles: ['front-delts', 'quads', 'glutes', 'abs'],
@@ -6116,7 +6331,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Packs pressing, pulling and legs into one movement, a very efficient conditioning piece.',
       es: 'Junta empuje, tirón y piernas en un movimiento, muy eficiente para acondicionamiento.',
-      eu: 'Bultzada, tiraketa eta hankak mugimendu bakarrean biltzen ditu, oso eraginkorra kardiovaskularra lantzeko.',
+      eu: 'Bultzada, tiraketa eta hankak mugimendu bakarrean biltzen ditu, oso eraginkorra kondizionamendua lantzeko.',
     },
     risks: {
       en: 'It multiplies the ways to lose form; use light dumbbells and keep the plank solid through the push-up and row.',
@@ -6194,7 +6409,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Fatigue makes the landing sloppy; stop the set when the drop to the floor stops being controlled.',
       es: 'La fatiga hace sucio el aterrizaje; corta la serie cuando la bajada al suelo deje de ser controlada.',
-      eu: 'Nekeak lurreratzeak zikintzen ditu; moztu seriea zorura jaistea kontrolatua izateari uzten dionean.',
+      eu: 'Nekeak lurreratzea okertzen du; moztu seriea zorura jaistea kontrolatua izateari uzten dionean.',
     },
     instructions: {
       en: 'Do a burpee, then jump to the bar and do a pull-up. Keep the chest up on the jump and the chin over the bar at the top.',
@@ -6225,7 +6440,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Teaches the clean pattern with a more forgiving implement than the barbell.',
       es: 'Enseña el patrón de cargada con un implemento más tolerante que la barra.',
-      eu: 'Cargada patroia irakasten du, barra baino elementu ulerkorragoarekin.',
+      eu: 'Cargada patroia irakasten du, barra baino barkakorragoa den tresnarekin.',
     },
     risks: {
       en: 'Curling the dumbbells up with the biceps instead of snapping the hips is the common error; keep the elbows high in the catch.',
@@ -6233,9 +6448,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bizepsekin pisuak igotzea aldakak kolpatu beharrean ohiko errorea da; mantendu ukondoak goian jasotzean.',
     },
     instructions: {
-      en: 'Hinge over the dumbbells, snap the hips and pull them to the shoulders, catching with the elbows down and the chest up. Lower with control.',
-      es: 'Flexiona sobre las mancuernas, extiende la cadera y súbelas a los hombros, recibiendo con codos abajo y pecho alto. Baja con control.',
-      eu: 'Tolestu pisu gainean, luzatu aldakak eta igo sorbaldetara, ukondoak behera eta bularra altu jasoz. Jaitsi kontrolatuta.',
+      en: 'Hinge over the dumbbells, snap the hips and pull them to the shoulders, catching with the elbows forward and the chest up. Lower with control.',
+      es: 'Flexiona sobre las mancuernas, extiende la cadera y súbelas a los hombros, recibiendo con codos adelante y pecho alto. Baja con control.',
+      eu: 'Tolestu pisu gainean, luzatu aldakak eta igo sorbaldetara, ukondoak aurrera eta bularra altu jasoz. Jaitsi kontrolatuta.',
     },
     muscles: ['glutes', 'hamstrings', 'upper-back', 'front-delts'],
     sports: ['football', 'martial-arts'],
@@ -6267,7 +6482,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Rushing the press while still moving the lunge throws you off balance; finish the step, then press.',
       es: 'Empujar mientras todavía te mueves en la zancada te desequilibra; termina el paso y luego empuja.',
-      eu: 'Urratsean oraindik mugitzen ari zarela bultatzeak oreka galtzen du; amaitu urratsa eta gero bultzatu.',
+      eu: 'Urratsean oraindik mugitzen ari zarela bultzatzeak oreka galtzen du; amaitu urratsa eta gero bultzatu.',
     },
     instructions: {
       en: 'With dumbbells at the shoulders, step back into a lunge, push back up and press the dumbbells overhead. Alternate legs.',
