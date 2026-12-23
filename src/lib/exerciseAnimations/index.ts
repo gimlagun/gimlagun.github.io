@@ -182,6 +182,14 @@ import { uprightRow } from './upright-row'
 import { wallChestStretch } from './wall-chest-stretch'
 import { woodChop } from './wood-chop'
 import { wristCurl } from './wrist-curl'
+import { pikeHold } from './pike-hold'
+import { singleLegGluteBridge } from './single-leg-glute-bridge'
+import { archerPushUp } from './archer-push-up'
+import { pseudoPlanchePushUp } from './pseudo-planche-push-up'
+import { splitSquat } from './split-squat'
+import { shrimpSquat } from './shrimp-squat'
+import { jumpLunge } from './jump-lunge'
+import { proneRow } from './prone-row'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -361,4 +369,12 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   wallChestStretch,
   woodChop,
   wristCurl,
+  pikeHold,
+  singleLegGluteBridge,
+  archerPushUp,
+  pseudoPlanchePushUp,
+  splitSquat,
+  shrimpSquat,
+  jumpLunge,
+  proneRow,
 ]

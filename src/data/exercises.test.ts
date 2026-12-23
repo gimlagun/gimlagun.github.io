@@ -116,7 +116,7 @@ describe('exercise catalog', () => {
     }
   })
 
-  it('offers a level-1 bodyweight option for the main patterns, except the documented gaps', () => {
+  it('offers a level-1 bodyweight option for the main patterns', () => {
     const requiredPatterns: { pattern: MovementPatternId; equipment: EquipmentId[] }[] = [
       { pattern: 'squat', equipment: ['bodyweight'] },
       { pattern: 'lunge', equipment: ['bodyweight'] },
@@ -140,11 +140,54 @@ describe('exercise catalog', () => {
       )
       .map(({ pattern }) => pattern)
 
-    // No level-1 bodyweight entry exists for these yet: horizontal pulls need
-    // a bar or a band, and the easiest bodyweight vertical press (pike
-    // push-up) is already intermediate. Add catalog entries instead of
-    // mislabeling existing ones to make this pass.
-    expect(uncovered).toEqual(['v-push', 'h-pull'])
+    expect(uncovered).toEqual([])
+  })
+
+  it('offers level-1 bodyweight and dumbbell options for the main patterns', () => {
+    const patterns: MovementPatternId[] = [
+      'squat',
+      'lunge',
+      'hinge',
+      'h-push',
+      'v-push',
+      'h-pull',
+      'v-pull',
+    ]
+    const has = (pattern: MovementPatternId, level: number, equipment: EquipmentId[]) =>
+      exerciseCatalog.some(
+        (exercise) =>
+          exercise.pattern === pattern &&
+          exercise.level === level &&
+          exercise.equipment.every((item) => equipment.includes(item)),
+      )
+
+    const uncovered: string[] = []
+    for (const pattern of patterns) {
+      // A vertical pull may use the bar it hangs from.
+      const bodyweight: EquipmentId[] =
+        pattern === 'v-pull' ? ['bodyweight', 'pull-up-bar'] : ['bodyweight']
+      if (!has(pattern, 1, bodyweight)) {
+        uncovered.push(`${pattern}:bodyweight`)
+      }
+      if (!has(pattern, 1, ['dumbbell', 'bench'])) {
+        uncovered.push(`${pattern}:dumbbell`)
+      }
+    }
+
+    // A vertical pull needs a bar or a cable: with dumbbells the closest
+    // movement is a pullover, which is isolation, so v-pull has no dumbbell
+    // entry. Every other pattern has both options.
+    expect(uncovered).toEqual(['v-pull:dumbbell'])
+  })
+
+  it('offers an advanced option for the main strength patterns', () => {
+    const patterns: MovementPatternId[] = ['squat', 'hinge', 'h-push', 'v-pull']
+    const missing = patterns.filter(
+      (pattern) =>
+        !exerciseCatalog.some((exercise) => exercise.pattern === pattern && exercise.level === 3),
+    )
+
+    expect(missing).toEqual([])
   })
 
   it('pins the pattern and level of representative exercises', () => {
