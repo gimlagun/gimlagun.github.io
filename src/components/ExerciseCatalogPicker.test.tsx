@@ -4,14 +4,6 @@ import { exerciseCatalog } from '@/data/exercises'
 import { ExerciseCatalogPicker } from './ExerciseCatalogPicker'
 
 describe('ExerciseCatalogPicker', () => {
-  it('previews the figure of the focused exercise', () => {
-    render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
-
-    fireEvent.focus(screen.getByRole('button', { name: /^back squat/i }))
-
-    expect(screen.getByRole('img', { name: 'Back squat' })).toBeInTheDocument()
-  })
-
   // The search itself (name, muscle, sport, equipment, category faceting) is
   // covered in exerciseSearch.test.ts; here one query is enough to prove the
   // search box is wired to it.
@@ -60,15 +52,15 @@ describe('ExerciseCatalogPicker', () => {
     expect(screen.getByText(last.name.en)).toBeInTheDocument()
   })
 
-  it('previews an alternative from the exercise details', () => {
+  it('opens an alternative from the exercise details', () => {
     render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
 
-    fireEvent.focus(screen.getByRole('button', { name: /^bench press/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'View details of Bench press' }))
 
     const alternatives = screen.getByRole('group', { name: /alternatives/i })
     fireEvent.click(within(alternatives).getByRole('button', { name: 'Dumbbell bench press' }))
 
-    expect(screen.getByRole('img', { name: 'Dumbbell bench press' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Dumbbell bench press' })).toBeInTheDocument()
   })
 
   it('opens the full details of an exercise and returns to the list', () => {
@@ -77,6 +69,7 @@ describe('ExerciseCatalogPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View details of Back squat' }))
 
     expect(screen.getByRole('heading', { name: 'Back squat' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Back squat' })).toBeInTheDocument()
     expect(screen.getByText('Instructions')).toBeInTheDocument()
     expect(screen.getByText(/feet shoulder-width/i)).toBeInTheDocument()
 

@@ -74,7 +74,6 @@ export function ExerciseCatalogPicker({
   const focusedDetail = useRef(false)
   const [query, setQuery] = useState('')
   const [categories, setCategories] = useState<ExerciseCategoryId[]>([])
-  const [preview, setPreview] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [focusOnReturn, setFocusOnReturn] = useState<string | null>(null)
   const [dragOffset, setDragOffset] = useState(0)
@@ -87,7 +86,6 @@ export function ExerciseCatalogPicker({
 
     setQuery('')
     setCategories([])
-    setPreview(null)
     setDetailId(null)
     setFocusOnReturn(null)
     focusedDetail.current = false
@@ -188,7 +186,6 @@ export function ExerciseCatalogPicker({
     resetKey: `${query}\u0000${categories.join(',')}`,
   })
 
-  const previewExercise = preview ? exerciseCatalogById.get(preview) : undefined
   const detailExercise = detailId ? exerciseCatalogById.get(detailId) : undefined
 
   // Sweeping follows the list the reader came from; an exercise reached through
@@ -423,15 +420,6 @@ export function ExerciseCatalogPicker({
               />
             </div>
 
-            {previewExercise ? (
-              <div className="max-h-72 overflow-y-auto border-b border-line px-4 py-3 sm:px-5">
-                <ExerciseDetails
-                  exercise={previewExercise}
-                  onSelectExercise={(exercise) => setPreview(exercise.id)}
-                />
-              </div>
-            ) : null}
-
             <ul
               ref={listRef}
               onScroll={onScroll}
@@ -461,9 +449,6 @@ export function ExerciseCatalogPicker({
                         <button
                           type="button"
                           onClick={() => choose(exercise)}
-                          onMouseEnter={() => setPreview(exercise.id)}
-                          onMouseLeave={() => setPreview(null)}
-                          onFocus={() => setPreview(exercise.id)}
                           className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 overflow-hidden px-4 text-left transition-colors hover:bg-surface-raised sm:px-5"
                         >
                           <span className="flex min-w-0 items-center gap-2">
