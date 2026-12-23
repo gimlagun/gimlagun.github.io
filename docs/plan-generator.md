@@ -327,15 +327,15 @@ export type LibraryPlan = {
 Equipment, sports and the longest session are derived from the routines, never written by hand,
 so they can't drift from the library. The first set, from routines that exist today:
 
-| Plan                      | Goals             | Levels                 | Days | Rotation                                 |
-| ------------------------- | ----------------- | ---------------------- | ---- | ---------------------------------------- |
-| Beginner full body        | Strength, fitness | Beginner               | 2-3  | `full-body-a`, `full-body-b`             |
-| Barbell 5x5               | Strength          | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`       |
-| Big three                 | Strength          | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day` |
-| Upper / lower strength    | Strength          | Intermediate           | 4    | `upper-strength`, `lower-strength`       |
-| Upper / lower hypertrophy | Muscle            | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy` |
-| Push / pull / legs        | Muscle            | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`        |
-| Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-hiit`   |
+| Plan                      | Goals             | Levels                 | Days | Rotation                                       |
+| ------------------------- | ----------------- | ---------------------- | ---- | ---------------------------------------------- |
+| Beginner full body        | Strength, fitness | Beginner               | 2-3  | `full-body-a`, `full-body-b`                   |
+| Barbell 5x5               | Strength          | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`             |
+| Big three                 | Strength          | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`       |
+| Upper / lower strength    | Strength          | Intermediate           | 4    | `upper-strength`, `lower-strength`             |
+| Upper / lower hypertrophy | Muscle            | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`       |
+| Push / pull / legs        | Muscle            | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`              |
+| Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `low-impact-conditioning` |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks

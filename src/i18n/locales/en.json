@@ -490,7 +490,7 @@
   "landing": {
     "eyebrow": "Gym & sport routine tracker",
     "title": "Your routines, ready for every workout.",
-    "subtitle": "Gimlagun helps you build routines from strength sets, circuits, intervals, AMRAP, EMOM, ladders or for-time blocks, follow them set by set, and see your progress add up.",
+    "subtitle": "Gimlagun helps you build routines from strength sets, circuits, intervals, AMRAP, EMOM, ladders or for-time blocks, follow them set by set, plan your week, and see your progress add up.",
     "cta": "Open Gimlagun",
     "secondaryCta": "Browse the library",
     "ctaHint": "No account needed. Works offline. Your data stays on your device.",
@@ -506,7 +506,15 @@
       },
       "plans": {
         "title": "Weekly training plans",
-        "body": "Schedule your routines for the week, follow the plan day by day and keep an eye on adherence."
+        "body": "Build a plan by hand, generate one on device from your goals or import it from an AI assistant, then follow it day by day."
+      },
+      "catalog": {
+        "title": "Exercise catalog",
+        "body": "Search a categorized catalog with instructions, muscles, equipment and animations for each exercise, or type your own."
+      },
+      "library": {
+        "title": "Ready-made library",
+        "body": "Start from dozens of gym, conditioning and functional routines and curated plans, filtered by level, sport, equipment or time."
       },
       "progress": {
         "title": "Progress you can see",

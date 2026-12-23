@@ -124,16 +124,16 @@ export const libraryPlans: LibraryPlan[] = [
     goals: ['fitness'],
     levels: ['beginner'],
     dayCounts: [2, 3],
-    rotation: ['bodyweight-basics', 'bodyweight-hiit'],
+    rotation: ['bodyweight-basics', 'low-impact-conditioning'],
     name: {
       en: 'Bodyweight start',
       es: 'Empieza con tu peso',
       eu: 'Hasi gorputz-pisuarekin',
     },
     description: {
-      en: 'Start with your own body: a first full-body session and a short HIIT day. When every set feels easy, pick a harder variation.',
-      es: 'Empieza con tu propio cuerpo: una primera sesión de cuerpo completo y un día corto de HIIT. Cuando todo te resulte fácil, elige una variante más difícil.',
-      eu: 'Hasi zeure gorputzarekin: gorputz osoko lehen saioa eta HIIT egun labur bat. Dena erraz gertatzean, aukeratu aldaera zailago bat.',
+      en: 'Start with your own body: a first full-body session and a conditioning day without jumps. When every set feels easy, pick a harder variation.',
+      es: 'Empieza con tu propio cuerpo: una primera sesión de cuerpo completo y un día de acondicionamiento sin saltos. Cuando todo te resulte fácil, elige una variante más difícil.',
+      eu: 'Hasi zeure gorputzarekin: gorputz osoko lehen saioa eta jauzirik gabeko prestakuntza fisikoko egun bat. Dena erraz gertatzean, aukeratu aldaera zailago bat.',
     },
   },
 ]

@@ -153,22 +153,18 @@ describe('default routines library', () => {
     expect(block?.kind === 'sets' ? block.warmup.length : 0).toBeGreaterThan(0)
   })
 
-  it('models a timed circuit', () => {
-    const superset = defaultRoutines.find((routine) => routine.id === 'three-minute-superset')
-    expect(superset).toBeDefined()
-    if (!superset) {
-      return
-    }
+  it('prescribes every target outside ladders instead of using catalog defaults', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of routine.blocks) {
+        if (block.kind === 'interval' || block.kind === 'ladder') {
+          continue
+        }
 
-    const materialized = createRoutineFromDefault(superset, 'en')
-    const block = materialized.blocks[0]
-    expect(block).toBeDefined()
-    if (!block) {
-      return
+        for (const exercise of block.kind === 'sets' ? [block.exercise] : block.exercises) {
+          expect(exercise.target?.value, `${routine.id}: ${exercise.catalogId}`).toBeGreaterThan(0)
+        }
+      }
     }
-
-    expect(block.kind === 'circuit' ? block.roundDurationSeconds : null).toBe(180)
-    expect(block.kind === 'circuit' ? block.rounds : null).toBe(3)
   })
 
   it('localizes routine and exercise names', () => {

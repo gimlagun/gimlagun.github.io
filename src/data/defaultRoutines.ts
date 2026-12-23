@@ -106,7 +106,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
         rounds: block.rounds,
         restBetweenExercisesSeconds: block.restBetweenExercisesSeconds,
         restBetweenRoundsSeconds: block.restBetweenRoundsSeconds,
-        roundDurationSeconds: block.roundDurationSeconds ?? null,
+        roundDurationSeconds: null,
       }
     case 'interval':
       return {

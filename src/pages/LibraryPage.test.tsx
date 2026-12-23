@@ -24,12 +24,12 @@ describe('LibraryPage', () => {
     expect(screen.queryByRole('link', { name: 'Leg day' })).not.toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: 'kettlebell' } })
-    expect(screen.getByRole('link', { name: 'Functional circuit' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '3-minute superset' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Kettlebell basics' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Every four minutes' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: 'quick' } })
-    expect(screen.getByRole('link', { name: '3-minute superset' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Arms express' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 

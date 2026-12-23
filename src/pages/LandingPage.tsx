@@ -4,7 +4,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
-const featureKeys = ['formats', 'workout', 'plans', 'progress'] as const
+const featureKeys = ['formats', 'workout', 'plans', 'catalog', 'library', 'progress'] as const
 
 export function LandingPage() {
   const { t } = useTranslation()
@@ -52,7 +52,7 @@ export function LandingPage() {
             <h2 id="landing-features" className="text-2xl font-semibold tracking-tight sm:text-3xl">
               {t('landing.featuresTitle')}
             </h2>
-            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {featureKeys.map((key) => (
                 <li key={key} className="rounded-2xl border border-line bg-surface p-5">
                   <h3 className="font-semibold">{t(`landing.features.${key}.title`)}</h3>

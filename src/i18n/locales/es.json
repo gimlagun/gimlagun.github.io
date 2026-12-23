@@ -490,7 +490,7 @@
   "landing": {
     "eyebrow": "Registro de rutinas para gimnasio y deporte",
     "title": "Tus rutinas, listas para cada entrenamiento.",
-    "subtitle": "Gimlagun te ayuda a crear rutinas con series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras o bloques por tiempo, a seguirlas serie a serie y a ver cómo suma tu progreso.",
+    "subtitle": "Gimlagun te ayuda a crear rutinas con series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras o bloques por tiempo, a seguirlas serie a serie, a planificar tu semana y a ver cómo suma tu progreso.",
     "cta": "Abrir Gimlagun",
     "secondaryCta": "Explorar la biblioteca",
     "ctaHint": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo.",
@@ -506,7 +506,15 @@
       },
       "plans": {
         "title": "Planes semanales",
-        "body": "Programa tus rutinas para la semana, sigue el plan día a día y controla su cumplimiento."
+        "body": "Crea un plan a mano, genera uno en el dispositivo según tus objetivos o impórtalo desde una IA, y síguelo día a día."
+      },
+      "catalog": {
+        "title": "Catálogo de ejercicios",
+        "body": "Busca en un catálogo por categorías con instrucciones, músculos, material y animaciones para cada ejercicio, o escribe el tuyo."
+      },
+      "library": {
+        "title": "Biblioteca lista para usar",
+        "body": "Empieza con decenas de rutinas y planes de gimnasio, acondicionamiento y funcional, filtrados por nivel, deporte, material o tiempo."
       },
       "progress": {
         "title": "Progreso visible",

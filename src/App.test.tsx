@@ -1099,7 +1099,7 @@ describe('App', () => {
     for (const text of estimates()) {
       expect(Number(/^≈ (\d+) min$/.exec(text ?? '')?.[1])).toBeLessThanOrEqual(20)
     }
-    expect(screen.getByRole('link', { name: '3-minute superset' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Arms express' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /clear filters/i }))
     expect(estimates()).toHaveLength(defaultRoutines.length)

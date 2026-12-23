@@ -35,7 +35,6 @@ export type DefaultBlock =
       rounds: number
       restBetweenExercisesSeconds: number
       restBetweenRoundsSeconds: number
-      roundDurationSeconds?: number | null
     }
   | {
       kind: 'interval'
