@@ -94,6 +94,26 @@ describe('exerciseAnimation', () => {
     }
   })
 
+  it('alternates the opposite arm and leg in the dead bug', () => {
+    const deadBug = animationFor('dead-bug')
+    const rest = skeletonAt(deadBug, 0)
+    for (const side of ['L', 'R'] as const) {
+      // Tabletop: knee over the hip, shin pointing away from the head, arm up.
+      expect(rest.sides[side].knee[1]).toBeGreaterThan(rest.hip[1] + 0.3)
+      expect(rest.sides[side].ankle[0]).toBeGreaterThan(0.3)
+      expect(rest.sides[side].wrist[1]).toBeGreaterThan(rest.shoulder[1] + 0.4)
+    }
+
+    const extended = skeletonAt(deadBug, 0.25)
+    // Right arm reaches overhead along the floor while the left leg extends.
+    expect(extended.sides.R.wrist[0]).toBeLessThan(extended.head[0] - 0.3)
+    expect(extended.sides.R.wrist[1]).toBeLessThan(0.25)
+    expect(extended.sides.L.ankle[0]).toBeGreaterThan(0.7)
+    // The other side holds the tabletop.
+    expect(extended.sides.L.wrist[1]).toBeGreaterThan(0.6)
+    expect(extended.sides.R.knee[1]).toBeGreaterThan(0.5)
+  })
+
   it('has no animation for ids outside the catalog', () => {
     expect(findExerciseAnimation('not-an-exercise')).toBeUndefined()
   })
