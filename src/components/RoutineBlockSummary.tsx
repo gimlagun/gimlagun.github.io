@@ -7,6 +7,7 @@ import { formatMetricValue } from '@/lib/metrics'
 import { blockExercises } from '@/lib/blocks'
 import type { Exercise, RoutineBlock } from '@/lib/routines'
 import { formatWeight } from '@/lib/units'
+import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
 
 function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
@@ -30,23 +31,6 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
           : ''
       }`
   }
-}
-
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
 }
 
 /** One exercise line; expands into the full catalog details when available. */

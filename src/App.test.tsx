@@ -1183,6 +1183,38 @@ describe('App', () => {
     expect(screen.getByText('Upper / Lower')).toBeInTheDocument()
   })
 
+  it('inspects a plan down to the exercises of each day', async () => {
+    const today = localDateKey(new Date())
+    const plan: TrainingPlan = {
+      id: 'plan-1',
+      name: 'Upper / Lower',
+      description: '',
+      startDate: today,
+      weeks: 8,
+      days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+
+    saveRoutines([pushDay])
+    savePlans([plan])
+
+    await renderAt('/plans/plan-1')
+
+    expect(screen.getByRole('heading', { name: 'Weekly schedule' })).toBeInTheDocument()
+    expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /push day/i }))
+
+    expect(screen.getByText('Bench press')).toBeInTheDocument()
+    expect(screen.getByText('Sets: 2 · Rest (s): 0s')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /open routine/i })).toHaveAttribute(
+      'href',
+      '/routines/routine-1',
+    )
+  })
+
   it('tags a workout started from a plan and keeps it in the draft', async () => {
     const today = localDateKey(new Date())
     const weekday = isoWeekday(today)
@@ -1236,6 +1268,10 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
 
     expect(await screen.findByRole('heading', { name: '3. Review and save' })).toBeInTheDocument()
+
+    expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /full body.*new routine/i }))
+    expect(screen.getByText('Bench press')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 

@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
+import { routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import { formatEstimate } from '@/lib/format'
+import { formatDateKey } from '@/lib/locale'
 import { planWeek, planWeekIndex, type PlanSlotState } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import type { WorkoutSession } from '@/lib/routines'
@@ -47,12 +50,23 @@ export function PlanWeekStrip({
             key={slot.weekday}
             className={`flex flex-col gap-1.5 rounded-xl border p-3 text-sm ${slotClasses[slot.state]}`}
           >
-            <span className="text-[11px] font-medium tracking-wide text-ink-muted uppercase">
-              {t(`planWeek.weekdays.${slot.weekday}`)}
+            <span className="flex items-baseline justify-between gap-1 text-[11px] font-medium tracking-wide text-ink-muted uppercase">
+              <span>{t(`planWeek.weekdays.${slot.weekday}`)}</span>
+              <span className="tracking-normal tabular-nums">
+                {slot.date >= plan.startDate
+                  ? formatDateKey(slot.date, { day: 'numeric', month: 'short' })
+                  : ''}
+              </span>
             </span>
             <span className="font-medium">
               {slot.routineId ? (routine?.name ?? t('plans.missingRoutine')) : t('planWeek.rest')}
             </span>
+            {routine ? (
+              <span className="text-xs text-ink-muted tabular-nums">
+                {t('plans.exerciseCount', { count: routineExerciseCount(routine) })} ·{' '}
+                {formatEstimate(routineEstimatedSeconds(routine))}
+              </span>
+            ) : null}
             <span className="text-xs text-ink-muted">{t(`planWeek.states.${slot.state}`)}</span>
             {canStart ? (
               <Link

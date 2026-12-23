@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { PlanSchedule } from '@/components/PlanSchedule'
 import { PlanWeekStrip } from '@/components/PlanWeekStrip'
-import { RoutineStats } from '@/components/RoutineStats'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
@@ -49,9 +49,6 @@ export function PlanDetailPage() {
     ? plan.days.find((day) => day.weekday === next.weekday)?.routineId
     : null
   const nextRoutine = nextRoutineId ? getRoutine(nextRoutineId) : undefined
-  const routineIds = [...new Set(plan.days.map((day) => day.routineId))].filter(
-    (id): id is string => id !== null,
-  )
 
   function handleDelete() {
     if (!plan || !window.confirm(t('plans.deleteConfirm'))) {
@@ -130,40 +127,7 @@ export function PlanDetailPage() {
         ) : null}
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('plans.routinesHeading')}</h2>
-        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
-          {routineIds.map((routineId) => {
-            const routine = getRoutine(routineId)
-
-            return (
-              <li
-                key={routineId}
-                className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
-              >
-                {routine ? (
-                  <>
-                    <div className="min-w-0">
-                      <Link
-                        to={`/routines/${routine.id}`}
-                        className="font-medium underline-offset-4 hover:underline"
-                      >
-                        {routine.name}
-                      </Link>
-                      <RoutineStats routine={routine} />
-                    </div>
-                    <Link to={`/routines/${routine.id}/edit`} className={secondaryButton}>
-                      {t('routines.edit')}
-                    </Link>
-                  </>
-                ) : (
-                  <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </section>
+      <PlanSchedule plan={plan} today={today} />
     </div>
   )
 }

@@ -1,6 +1,8 @@
-import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useId, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { Chevron } from '@/components/Chevron'
+import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { equipmentIds, exerciseCatalog, localizedText, type EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -88,6 +90,8 @@ export function PlanImportPage() {
   const [planName, setPlanName] = useState('')
   const [startDate, setStartDate] = useState(today)
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null)
+  const [openRoutine, setOpenRoutine] = useState<string | null>(null)
+  const routinePanelId = useId()
 
   const brief = buildPlanBrief({
     goal,
@@ -164,6 +168,7 @@ export function PlanImportPage() {
     setErrors([])
     setSource(result.source)
     setOverrides({})
+    setOpenRoutine(null)
     setPlanName(result.source.name)
     setStartDate(result.source.startDate ?? today)
   }
@@ -467,8 +472,9 @@ export function PlanImportPage() {
 
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">{t('planImport.routinesHeading')}</h3>
+            <p className="text-xs text-ink-muted">{t('planImport.inspectHint')}</p>
             <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
-              {source.routines.map((sourceRoutine) => {
+              {source.routines.map((sourceRoutine, index) => {
                 const created = compiled.routines.find(
                   (routine) =>
                     normalizeExerciseQuery(routine.name) ===
@@ -480,17 +486,39 @@ export function PlanImportPage() {
                     normalizeExerciseQuery(sourceRoutine.name),
                 )
                 const routine = created ?? reused
+                const panelId = `${routinePanelId}-${index}`
+                const isOpen = openRoutine === sourceRoutine.name
 
                 return (
-                  <li
-                    key={sourceRoutine.name}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm"
-                  >
-                    <span className="font-medium">{sourceRoutine.name}</span>
-                    <span className="text-xs text-ink-muted">
-                      {created ? t('planImport.willCreate') : t('planImport.willReuse')}
-                      {routine ? ` · ${formatEstimate(routineEstimatedSeconds(routine))}` : ''}
-                    </span>
+                  <li key={sourceRoutine.name}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenRoutine(isOpen ? null : sourceRoutine.name)}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-sm transition-colors hover:bg-surface"
+                    >
+                      <span className="font-medium">{sourceRoutine.name}</span>
+                      <span className="flex items-center gap-2 text-xs text-ink-muted">
+                        {created ? t('planImport.willCreate') : t('planImport.willReuse')}
+                        {routine ? ` · ${formatEstimate(routineEstimatedSeconds(routine))}` : ''}
+                        <Chevron open={isOpen} />
+                      </span>
+                    </button>
+                    {isOpen ? (
+                      <div
+                        id={panelId}
+                        className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3"
+                      >
+                        {routine ? (
+                          routine.blocks.map((block) => (
+                            <RoutineBlockSummary key={block.id} block={block} />
+                          ))
+                        ) : (
+                          <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
+                        )}
+                      </div>
+                    ) : null}
                   </li>
                 )
               })}

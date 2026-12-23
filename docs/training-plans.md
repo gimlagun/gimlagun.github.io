@@ -102,7 +102,8 @@ without breaking old prompts.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
 - `src/lib/planPrompt.ts` - brief, catalog index and repair prompt.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
-- `src/components/PlanWeekStrip.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx` - plan UI.
+- `src/components/PlanWeekStrip.tsx`, `PlanSchedule.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx` -
+  plan UI.
 - `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx` -
   routes `/plans`, `/plans/:planId`, `/plans/:planId/edit`, `/plans/new`, `/plans/import`.
 - `src/hooks/useToday.ts` - the date key that survives midnight.
