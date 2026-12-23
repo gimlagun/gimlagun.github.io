@@ -170,7 +170,9 @@ export const blockSpecs: BlockSpecMap = {
         exercisesSeconds(block.exercises) +
         Math.max(0, block.exercises.length - 1) * block.restBetweenExercisesSeconds
 
-      return perRound * block.rounds + Math.max(0, block.rounds - 1) * block.restBetweenRoundsSeconds
+      return (
+        perRound * block.rounds + Math.max(0, block.rounds - 1) * block.restBetweenRoundsSeconds
+      )
     },
   },
   interval: {
