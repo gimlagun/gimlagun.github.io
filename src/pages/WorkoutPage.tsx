@@ -235,7 +235,7 @@ export function WorkoutPage() {
     })),
   ])
   const [showRoutine, setShowRoutine] = useState(false)
-  // null follows the default (open before the first set, closed after); ?adjust opens them.
+  // null follows the default (shown before the workout starts); ?adjust also shows it later.
   const [loadsOpen, setLoadsOpen] = useState<boolean | null>(
     searchParams.get('adjust') === '1' ? true : null,
   )
@@ -267,7 +267,8 @@ export function WorkoutPage() {
 
     return [...unique.values()]
   }, [routine])
-  const showLoads = loadsOpen ?? doneSets === 0
+  // Loads are set up before starting; once the workout runs, single sets are adjusted instead.
+  const showLoads = loadsOpen ?? startedAt === null
   const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
   const currentStepId = currentStep ? `${currentStep.key}:${currentStep.index}` : null
   const progressRef = useRef<StepProgress | null>(null)
@@ -914,7 +915,7 @@ export function WorkoutPage() {
       </header>
 
       <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-6">
-        {loadExercises.length > 0 ? (
+        {loadExercises.length > 0 && (startedAt === null || showLoads) ? (
           <section
             aria-labelledby="loads-heading"
             className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"

@@ -256,5 +256,7 @@ Changing a load also patches the live entries of that exercise that are not done
 sets keep the weight they were done with. Loads live in the active workout draft.
 
 The workout clock (`startedAt`) stays `null` until the user presses start or logs the first work,
-so configuring loads never counts as workout time. `/workout/:routineId?adjust=1` (the Adjust loads
-action on a routine card) opens the loads panel, also once the workout is under way.
+so configuring loads never counts as workout time. The loads panel is a setup step: it shows until
+the workout starts, and afterwards individual sets are adjusted in their cards.
+`/workout/:routineId?adjust=1` (the Adjust loads action on a routine card) can still open it once
+the workout is under way.
