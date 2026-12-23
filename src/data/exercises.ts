@@ -158,7 +158,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
   // Hinge
   ['deadlift', 'romanian-deadlift', 'kettlebell-swing', 'single-leg-romanian-deadlift'],
   // Squats
-  ['back-squat', 'front-squat', 'leg-press', 'air-squat'],
+  ['back-squat', 'front-squat', 'leg-press', 'air-squat', 'goblet-squat'],
   ['walking-lunge', 'bulgarian-split-squat', 'pistol-squat', 'step-up'],
   // Shoulders
   ['overhead-press', 'dumbbell-shoulder-press', 'pike-push-up'],
@@ -3266,6 +3266,36 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     muscles: ['quads', 'glutes', 'hamstrings'],
     sports: ['running', 'hiking', 'basketball'],
+  },
+  {
+    id: 'goblet-squat',
+    category: 'legs',
+    metric: 'reps',
+    defaultValue: 12,
+    equipment: ['dumbbell'],
+    name: { en: 'Goblet squat', es: 'Sentadilla goblet', eu: 'Goblet kukubilkada' },
+    description: {
+      en: 'Squat holding a dumbbell at the chest, which keeps the torso upright.',
+      es: 'Sentadilla con la mancuerna al pecho, que mantiene el tronco erguido.',
+      eu: 'Kukubilkada, mankurna bularrean eutsita, tronkoa zuzen mantentzeko.',
+    },
+    benefits: {
+      en: 'Teaches a deep, upright squat and builds the quads and glutes with far less load on the spine than a barbell.',
+      es: 'Enseña una sentadilla profunda y erguida y construye cuádriceps y glúteos con mucha menos carga en la columna que con barra.',
+      eu: 'Kukubilkada sakona eta zuzena irakasten du, eta koadrizepsak eta gluteoak eraikitzen ditu barrak baino karga askoz gutxiagorekin bizkarrezurrean.',
+    },
+    risks: {
+      en: 'Heels lift if the ankles are stiff and the knees can cave in; keep the weight against the chest and use a heel support if needed.',
+      es: 'Los talones se despegan si el tobillo está rígido y las rodillas pueden meterse hacia dentro; mantén el peso contra el pecho y usa un apoyo bajo el talón si hace falta.',
+      eu: 'Orpoak altxatzen dira orkatila zurruna bada eta belaunak barrura joan daitezke; mantendu pisua bularraren kontra eta erabili orpoaren azpian euskarria behar izanez gero.',
+    },
+    instructions: {
+      en: 'Hold a dumbbell vertically under the chin with both hands, elbows down. Feet a bit wider than the shoulders, sit down between the hips with the chest tall and the knees over the toes, then drive up through the whole foot.',
+      es: 'Sujeta una mancuerna en vertical bajo la barbilla con las dos manos, codos abajo. Pies algo más anchos que los hombros, baja entre las caderas con el pecho alto y las rodillas sobre los pies, y sube empujando con el pie entero.',
+      eu: 'Eutsi mankurna bertikalean kokotsaren azpian bi eskuekin, ukondoak behera. Oinak sorbaldak baino pixka bat zabalago, jaitsi aldaken artean bularra altu eta belaunak oinen gainean, eta igo oin osoarekin bultzatuz.',
+    },
+    muscles: ['quads', 'glutes', 'adductors', 'abs'],
+    sports: ['running', 'skiing', 'basketball'],
   },
 ]
 
