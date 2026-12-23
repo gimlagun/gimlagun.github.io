@@ -5,12 +5,7 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
-import {
-  isoWeekday,
-  planNextSlot,
-  planWeek,
-  planWeekIndex,
-} from '@/lib/planProgress'
+import { isoWeekday, planNextSlot, planWeek, planWeekIndex } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import { loadSessions, type WorkoutSession } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
