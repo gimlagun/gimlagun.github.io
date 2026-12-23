@@ -69,6 +69,15 @@ describe('exerciseAnimation', () => {
     expect(skeleton.sides.L.wrist[1]).toBeCloseTo(pose.hands.L[1], 3)
   })
 
+  it('pulls the face pull cable up to the face with high elbows', () => {
+    const facePull = animationFor('face-pull')
+    const skeleton = skeletonAt(facePull, 0.5)
+    const { wrist, elbow } = skeleton.sides.R
+    expect(Math.abs(wrist[1] - skeleton.head[1])).toBeLessThan(0.1)
+    expect(wrist[1]).toBeGreaterThan(skeleton.shoulder[1])
+    expect(elbow[1]).toBeGreaterThan(skeleton.shoulder[1] - 0.1)
+  })
+
   it('keeps the arms straight through the kettlebell swing', () => {
     const swing = animationFor('kettlebell-swing')
     const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
