@@ -30,3 +30,6 @@ npm-debug.log*
 # misc
 *.local
 *.tsbuildinfo
+
+# Local dev tools (animation previews, debug helpers)
+scripts/
