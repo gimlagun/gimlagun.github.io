@@ -94,6 +94,31 @@ describe('exerciseAnimation', () => {
     }
   })
 
+  it('drives the rowing legs from folded to extended on a sliding seat', () => {
+    const rowing = animationFor('rowing')
+    const leg = MANNEQUIN.thigh + MANNEQUIN.shin
+    const legReach = (t: number) => {
+      const skeleton = skeletonAt(rowing, t)
+      const ankle = skeleton.sides.R.ankle
+      return Math.hypot(ankle[0] - skeleton.hip[0], ankle[1] - skeleton.hip[1])
+    }
+
+    // Catch: knees folded. Finish: legs nearly straight.
+    expect(legReach(0)).toBeLessThan(leg * 0.6)
+    expect(legReach(0.4)).toBeGreaterThan(leg * 0.95)
+
+    // The seat slides along the rail instead of bobbing up and down.
+    const catchSeat = skeletonAt(rowing, 0)
+    const finishSeat = skeletonAt(rowing, 0.4)
+    expect(finishSeat.hip[0] - catchSeat.hip[0]).toBeGreaterThan(0.3)
+    for (const t of [0.2, 0.4, 0.6, 0.8]) {
+      expect(skeletonAt(rowing, t).hip[1]).toBeCloseTo(catchSeat.hip[1], 6)
+    }
+
+    // The handle comes to the ribs, below the shoulders.
+    expect(finishSeat.sides.R.wrist[1]).toBeLessThan(finishSeat.shoulder[1] - 0.05)
+  })
+
   it('alternates the opposite arm and leg in the dead bug', () => {
     const deadBug = animationFor('dead-bug')
     const rest = skeletonAt(deadBug, 0)
