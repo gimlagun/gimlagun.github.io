@@ -181,6 +181,32 @@ describe('exerciseAnimation', () => {
     expect(highestSwing).toBeGreaterThan(0.15)
   })
 
+  it('walks the inchworm out to a plank without sinking a knee through the floor', () => {
+    const inchworm = animationFor('inchworm')
+    for (let frame = 0; frame <= inchworm.frames; frame += 1) {
+      const skeleton = skeletonAt(inchworm, frame / inchworm.frames)
+      // The feet stay planted, so the knees must never dip below the ground.
+      expect(skeleton.sides.L.knee[1]).toBeGreaterThan(0)
+      expect(skeleton.sides.R.knee[1]).toBeGreaterThan(0)
+    }
+
+    // At the plank pause the arms are straight and the legs nearly extended.
+    const plank = skeletonAt(inchworm, 0.48)
+    const armReach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+    const legReach = MANNEQUIN.thigh + MANNEQUIN.shin
+    for (const side of ['L', 'R'] as const) {
+      const limb = plank.sides[side]
+      const arm = Math.hypot(
+        limb.wrist[0] - plank.shoulders[side][0],
+        limb.wrist[1] - plank.shoulders[side][1],
+      )
+      const leg = Math.hypot(limb.ankle[0] - plank.hip[0], limb.ankle[1] - plank.hip[1])
+      expect(arm).toBeCloseTo(armReach, 2)
+      expect(leg).toBeGreaterThan(legReach * 0.9)
+      expect(limb.ankle[1]).toBeCloseTo(0.09, 3)
+    }
+  })
+
   it('has no animation for ids outside the catalog', () => {
     expect(findExerciseAnimation('not-an-exercise')).toBeUndefined()
   })
