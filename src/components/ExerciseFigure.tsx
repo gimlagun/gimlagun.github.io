@@ -43,6 +43,7 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
   for (let step = 0; step < 8; step += 1) {
     const skeleton = skeletonAt(animation, step / 8)
     points.push(skeleton.hip, skeleton.spine, skeleton.shoulder, skeleton.head)
+    points.push(skeleton.shoulders.L, skeleton.shoulders.R)
     if (skeleton.bar) {
       points.push(
         [skeleton.bar[0], skeleton.bar[1] + 0.24],
@@ -821,12 +822,15 @@ function dumbbellAngle(elbow: Vec2, wrist: Vec2): number {
 function Side({
   skeleton,
   side,
+  root,
   opacity,
   load,
   band,
 }: {
   skeleton: Skeleton
   side: SideSkeleton
+  /** Shoulder joint the arm hangs from, offset when the chest twists. */
+  root: Vec2
   opacity?: number
   load?: ExerciseAnimation['load']
   band?: boolean
@@ -836,13 +840,7 @@ function Side({
       <Limb from={skeleton.hip} to={side.knee} fromWidth={0.14} toWidth={0.1} color={BODY} />
       <Limb from={side.knee} to={side.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
       <Limb from={side.ankle} to={side.footTip} fromWidth={0.06} toWidth={0.04} color={BODY} />
-      <Limb
-        from={skeleton.shoulder}
-        to={side.elbow}
-        fromWidth={0.085}
-        toWidth={0.06}
-        color={BODY}
-      />
+      <Limb from={root} to={side.elbow} fromWidth={0.085} toWidth={0.06} color={BODY} />
       <Limb from={side.elbow} to={side.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
       <circle cx={side.wrist[0]} cy={-side.wrist[1]} r={0.04} fill={BODY} />
       {load === 'dumbbell' ? (
@@ -1017,16 +1015,25 @@ export function ExerciseFigure({
       <Side
         skeleton={skeleton}
         side={skeleton.sides.R}
+        root={skeleton.shoulders.R}
         opacity={0.3}
         load={animation.load}
         band={animation.band}
       />
       <Limb from={skeleton.hip} to={skeleton.spine} fromWidth={0.16} toWidth={0.14} color={BODY} />
+      {/* The chest fans out to both shoulders, so a twist widens the ribcage. */}
       <Limb
         from={skeleton.spine}
-        to={skeleton.shoulder}
+        to={skeleton.shoulders.R}
         fromWidth={0.15}
-        toWidth={0.2}
+        toWidth={0.19}
+        color={BODY}
+      />
+      <Limb
+        from={skeleton.spine}
+        to={skeleton.shoulders.L}
+        fromWidth={0.15}
+        toWidth={0.19}
         color={BODY}
       />
       <Limb
@@ -1042,6 +1049,7 @@ export function ExerciseFigure({
       <Side
         skeleton={skeleton}
         side={skeleton.sides.L}
+        root={skeleton.shoulders.L}
         load={animation.load}
         band={animation.band}
       />

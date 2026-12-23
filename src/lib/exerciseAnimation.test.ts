@@ -193,6 +193,39 @@ describe('exerciseAnimation', () => {
     expect(top.sides.L.wrist[0]).toBeCloseTo(-top.sides.R.wrist[0])
   })
 
+  it('separates the shoulders when the chest twists', () => {
+    const rotation = animationFor('thoracic-rotation')
+    const closed = skeletonAt(rotation, 0)
+    const open = skeletonAt(rotation, 0.6)
+
+    // The pelvis stays square while the ribcage turns: in a quadruped the
+    // shoulder line goes from flat to vertical.
+    expect(open.hip).toEqual(closed.hip)
+    expect(closed.shoulders.L[1]).toBeLessThan(closed.shoulders.R[1])
+    expect(open.shoulders.L[1] - open.shoulders.R[1]).toBeGreaterThan(0.15)
+  })
+
+  it('foreshortens a twisted chest in the front view', () => {
+    const twist: ExerciseAnimation = {
+      catalogId: 'twist-fixture',
+      frames: 1,
+      keys: [
+        { t: 0, hip: [0, 0.92], lean: [0, 0], hands: [-0.3, 1.3] },
+        { t: 1, twist: 60 },
+      ],
+    }
+    const upright = skeletonAt(twist, 1)
+    // An upright chest turned to the left swings its left shoulder back.
+    expect(upright.shoulders.L[0]).toBeGreaterThan(upright.shoulder[0])
+    expect(upright.shoulders.R[0]).toBeLessThan(upright.shoulder[0])
+
+    const width = (t: number) => {
+      const front = frontSkeletonAt(twist, t)
+      return Math.abs(front.sides.L.armRoot[0] - front.sides.R.armRoot[0])
+    }
+    expect(width(1)).toBeLessThan(width(0))
+  })
+
   it('leans the torso sideways for the front-view side plank', () => {
     const sidePlank = animationFor('side-plank')
     const front = frontSkeletonAt(sidePlank, 0)

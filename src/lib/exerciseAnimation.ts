@@ -24,6 +24,11 @@ export type ExerciseAnimationKey = {
   hip?: Vec2
   /** Lower-spine and chest lean in degrees, or a single lower-spine value. */
   lean?: number | Vec2
+  /** Axial rotation of the chest about the spine in degrees. Positive turns
+   * the chest toward the figure's left: the left shoulder moves back when
+   * upright and up when the torso is horizontal. The pelvis stays square, so
+   * this reads as thoracic rather than lumbar rotation. */
+  twist?: number
   hands?: LimbTargets | null
   feet?: LimbTargets | null
   armBend?: 1 | -1
@@ -101,6 +106,7 @@ export const MANNEQUIN = {
   thigh: 0.4,
   shin: 0.43,
   torsoSegment: 0.23,
+  shoulderHalf: 0.11,
   upperArm: 0.28,
   forearm: 0.26,
   headOffset: 0.16,
@@ -109,6 +115,7 @@ export const MANNEQUIN = {
 export type Pose = {
   hip: Vec2
   lean: Vec2
+  twist: number
   hands: { L: Vec2; R: Vec2 } | null
   feet: { L: Vec2; R: Vec2 } | null
   armBend: number
@@ -129,6 +136,7 @@ type NormalizedKey = Pose & { t: number }
 const DEFAULTS: Pose = {
   hip: [0, MANNEQUIN.hipHeight],
   lean: [0, 0],
+  twist: 0,
   hands: null,
   feet: null,
   armBend: 1,
@@ -165,6 +173,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     t: raw.t,
     hip: raw.hip ?? previous.hip,
     lean,
+    twist: raw.twist ?? previous.twist,
     hands: raw.hands === undefined ? previous.hands : toSides(raw.hands),
     feet: raw.feet === undefined ? previous.feet : toSides(raw.feet),
     armBend: raw.armBend ?? previous.armBend,
@@ -254,6 +263,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
       return {
         hip: lerpValue(k0.hip, k1.hip, u),
         lean: lerpValue(k0.lean, k1.lean, u),
+        twist: lerpValue(k0.twist, k1.twist, u),
         hands: lerpValue(k0.hands, k1.hands, u),
         feet: lerpValue(k0.feet, k1.feet, u),
         armBend: lerpValue(k0.armBend, k1.armBend, u),
@@ -278,6 +288,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
   return {
     hip: last.hip,
     lean: last.lean,
+    twist: last.twist,
     hands: last.hands,
     feet: last.feet,
     armBend: last.armBend,
@@ -338,7 +349,11 @@ export type SideSkeleton = {
 export type Skeleton = {
   hip: Vec2
   spine: Vec2
+  /** Midpoint of the shoulder line. */
   shoulder: Vec2
+  /** Shoulder joints once the chest twists. They coincide with `shoulder`
+   * when the twist is zero. */
+  shoulders: { L: Vec2; R: Vec2 }
   head: Vec2
   sides: { L: SideSkeleton; R: SideSkeleton }
   bar: Vec2 | null
@@ -362,18 +377,33 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     spine[0] - MANNEQUIN.torsoSegment * Math.sin(chestWorld),
     spine[1] + MANNEQUIN.torsoSegment * Math.cos(chestWorld),
   ]
+
+  // The chest turns about the spine axis. Seen from the side, the shoulder
+  // line swings out of the camera axis by sin(twist) along the axis normal,
+  // so the two shoulders separate exactly as much as the ribcage turns.
+  const chest: Vec2 = [shoulder[0] - spine[0], shoulder[1] - spine[1]]
+  const chestLength = Math.hypot(chest[0], chest[1]) || 1
+  const axis: Vec2 = [chest[0] / chestLength, chest[1] / chestLength]
+  const swing = MANNEQUIN.shoulderHalf * Math.sin(toRadians(pose.twist))
+  const shoulders = {
+    L: [shoulder[0] + axis[1] * swing, shoulder[1] - axis[0] * swing] as Vec2,
+    R: [shoulder[0] - axis[1] * swing, shoulder[1] + axis[0] * swing] as Vec2,
+  }
+
+  // The head turns with the ribcage, so it drifts off the spine axis by a
+  // fraction of the shoulder swing rather than staying rigidly centered.
   const head: Vec2 = [
-    shoulder[0] - MANNEQUIN.headOffset * Math.sin(chestWorld),
-    shoulder[1] + MANNEQUIN.headOffset * Math.cos(chestWorld),
+    shoulder[0] - MANNEQUIN.headOffset * Math.sin(chestWorld) + axis[1] * swing * 0.5,
+    shoulder[1] + MANNEQUIN.headOffset * Math.cos(chestWorld) - axis[0] * swing * 0.5,
   ]
 
   const sides = { L: undefined as unknown as SideSkeleton, R: undefined as unknown as SideSkeleton }
   for (const side of ['L', 'R'] as const) {
     const hand = pose.hands ? pose.hands[side] : null
     const [armAngle, elbowAngle] = hand
-      ? solveTwoBone(shoulder, hand, MANNEQUIN.upperArm, MANNEQUIN.forearm, pose.armBend)
+      ? solveTwoBone(shoulders[side], hand, MANNEQUIN.upperArm, MANNEQUIN.forearm, pose.armBend)
       : [toRadians(5), toRadians(10)]
-    const elbow = offset(shoulder, armAngle, MANNEQUIN.upperArm)
+    const elbow = offset(shoulders[side], armAngle, MANNEQUIN.upperArm)
     const wrist = offset(elbow, armAngle + elbowAngle, MANNEQUIN.forearm)
 
     const foot = pose.feet ? pose.feet[side] : null
@@ -392,7 +422,7 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     sides[side] = { elbow, wrist, knee, ankle, footTip }
   }
 
-  return { hip: pose.hip, spine, shoulder, head, sides, bar: pose.bar, ball: pose.ball }
+  return { hip: pose.hip, spine, shoulder, shoulders, head, sides, bar: pose.bar, ball: pose.ball }
 }
 
 export type FrontSideSkeleton = {
@@ -435,6 +465,8 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
 
   const hip: Vec2 = [0, side.hip[1]]
   const lean = toRadians(pose.leanSide)
+  // A turned chest shows less of its shoulder line from the front.
+  const facing = Math.cos(toRadians(pose.twist))
   const torso = Math.hypot(side.shoulder[0] - side.hip[0], side.shoulder[1] - side.hip[1])
   const axis: Vec2 = [-Math.sin(lean), Math.cos(lean)]
   const across: Vec2 = [Math.cos(lean), Math.sin(lean)]
@@ -449,8 +481,11 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
     const sx = s === 'L' ? 1 : -1
     const limb = side.sides[s]
 
-    const armRoot: Vec2 = [shoulder[0] + across[0] * 0.2 * sx, shoulder[1] + across[1] * 0.2 * sx]
-    const armAngle = angleOf(side.shoulder, limb.elbow)
+    const armRoot: Vec2 = [
+      shoulder[0] + across[0] * 0.2 * facing * sx,
+      shoulder[1] + across[1] * 0.2 * facing * sx,
+    ]
+    const armAngle = angleOf(side.shoulders[s], limb.elbow)
     const elbowWorld = angleOf(limb.elbow, limb.wrist)
     const elbow = projectFront(armRoot, armAngle, pose.armAbduct[s], MANNEQUIN.upperArm, sx)
     const wrist = projectFront(elbow, elbowWorld, pose.armAbduct[s], MANNEQUIN.forearm, sx)
