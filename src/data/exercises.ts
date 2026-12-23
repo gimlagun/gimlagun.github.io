@@ -1800,7 +1800,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Prone press-up that extends the spine and opens the chest.',
       es: 'Extensión boca abajo que arquea la columna y abre el pecho.',
-      eu: 'Ahoz behera zabaltzea, bizkarrezurra luzatu eta bularra irekitzeko.',
+      eu: 'Ahoz behera bultzatzea, bizkarrezurra luzatu eta bularra irekitzeko.',
     },
     benefits: {
       en: 'Restores spinal extension and opens the chest after sitting.',
@@ -1808,16 +1808,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bizkarrezurraren luzatzea berreskuratzen du eta bularra irekitzen du eserita egon ondoren.',
     },
     risks: {
-      en: 'Do not crank into the lower back; spread the movement through the spine.',
-      es: 'No cargues la zona lumbar; reparte el movimiento por toda la columna.',
-      eu: 'Ez kargatu gerri-eremua; banatu mugimendua bizkarrezur osoan.',
+      en: 'Skip it with acute lower-back pain or a recent back injury; do not crank into the lower back, spread the movement through the spine.',
+      es: 'Evítalo con dolor lumbar agudo o una lesión reciente; no cargues la zona lumbar, reparte el movimiento por toda la columna.',
+      eu: 'Baztertu gerri-min akutua edo azken lesioa baduzu; ez kargatu gerri-eremua, banatu mugimendua bizkarrezur osoan.',
     },
     instructions: {
-      en: 'Lie face down with the hands under the shoulders, press up gently and lift the chest while keeping the hips down.',
-      es: 'Boca abajo con las manos bajo los hombros, empuja suavemente y levanta el pecho manteniendo la cadera abajo.',
-      eu: 'Ahoz behera eskuak sorbalden azpian, bultzatu leunki eta altxatu bularra aldakak behera mantenduta.',
+      en: 'Lie face down with the hands under the shoulders, press up gently and lift the chest while keeping the hips down; exhale as you rise and stop before the lower back pinches.',
+      es: 'Boca abajo con las manos bajo los hombros, empuja suavemente y levanta el pecho manteniendo la cadera abajo; exhala al subir y detente antes de notar pinchazo en la zona lumbar.',
+      eu: 'Etzan ahoz behera, eskuak sorbalden azpian; bultzatu leunki eta altxatu bularra, aldakak behera mantenduta; bota arnasa igotzean eta gelditu gerri-eremuan koska sentitu aurretik.',
     },
-    muscles: ['lower-back', 'chest', 'hip-flexors'],
+    muscles: ['upper-back', 'chest', 'abs', 'hip-flexors'],
     sports: ['swimming', 'cycling', 'yoga'],
   },
   {
