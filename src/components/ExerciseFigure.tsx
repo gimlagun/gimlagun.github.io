@@ -4,6 +4,7 @@ import {
   frontSkeletonAt,
   handShape,
   loadFor,
+  poseAt,
   skeletonAt,
   type ExerciseAnimation,
   type ExerciseProp,
@@ -176,6 +177,8 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       ]
     case 'band':
       return [skeleton.sides.L.wrist, skeleton.sides.R.wrist]
+    case 'bandAnchor':
+      return [prop.at]
     case 'bench': {
       const angle = ((prop.angle ?? 0) * Math.PI) / 180
       const cos = Math.cos(angle)
@@ -232,6 +235,10 @@ function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, 
       points.push([x - (prop.length ?? 0.62), top], [x + 0.3, 0])
     }
   }
+  const bar = frontBarFor(animation)
+  if (bar) {
+    points.push([-bar.grip, bar.height], [bar.grip, bar.height])
+  }
 
   const xs = points.map((point) => point[0])
   const zs = points.map((point) => point[1])
@@ -242,6 +249,40 @@ function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, 
   const width = Math.max(maxX - minX, 0.6)
   const height = Math.max(maxZ - minZ, 0.8)
   return [minX, -maxZ, width, height]
+}
+
+/** The front view draws a pull-up bar only for hands pinned in that plane, at
+ * the height of the first frame's grip and wide enough to clear it. */
+function frontBarFor(animation: ExerciseAnimation): { grip: number; height: number } | null {
+  if (!animation.props?.some((prop) => prop.kind === 'pullupBar')) {
+    return null
+  }
+  const hands = poseAt(animation, 0).frontHands
+  if (!hands) {
+    return null
+  }
+  const grip = Math.max(Math.abs(hands.L[0]), Math.abs(hands.R[0]))
+  return { grip: grip + 0.22, height: hands.L[1] }
+}
+
+/** A pull-up bar seen face on, between two uprights. */
+function FrontPullupBar({ grip, height }: { grip: number; height: number }) {
+  return (
+    <g data-part="pullup-bar">
+      {[-grip, grip].map((x) => (
+        <line key={x} x1={x} y1={0} x2={x} y2={-height} stroke="var(--line)" strokeWidth={0.03} />
+      ))}
+      <line
+        x1={-grip}
+        y1={-height}
+        x2={grip}
+        y2={-height}
+        stroke={JOINT}
+        strokeWidth={0.03}
+        strokeLinecap="round"
+      />
+    </g>
+  )
 }
 
 /** Tapered capsule between two joints, filled as one path. */
@@ -1291,6 +1332,67 @@ function Band({ skeleton }: { skeleton: Skeleton }) {
   )
 }
 
+/** Where an anchored band is tied. One pulled by the hands hangs from above. */
+function BandAnchor({
+  at,
+  to,
+  viewBox,
+}: {
+  at: Vec2
+  to: 'hands' | 'foot'
+  viewBox: [number, number, number, number]
+}) {
+  return (
+    <g data-part="band-anchor">
+      {to === 'hands' ? (
+        <line
+          x1={at[0]}
+          y1={viewBox[1]}
+          x2={at[0]}
+          y2={-at[1]}
+          stroke={JOINT}
+          strokeWidth={0.025}
+          opacity={0.4}
+        />
+      ) : null}
+      <circle cx={at[0]} cy={-at[1]} r={0.03} fill={JOINT} opacity={0.8} />
+    </g>
+  )
+}
+
+/** The stretch of an anchored band, drawn in front of the body so it stays
+ * visible when it runs along it. */
+function AnchoredBand({
+  at,
+  to,
+  skeleton,
+}: {
+  at: Vec2
+  to: 'hands' | 'foot'
+  skeleton: Skeleton
+}) {
+  const { L, R } = skeleton.sides
+  const sole: Vec2 = [(L.ankle[0] + L.footTip[0]) / 2, (L.ankle[1] + L.footTip[1]) / 2 - 0.035]
+  const ends = to === 'hands' ? [R.wrist, L.wrist] : [sole]
+  return (
+    <g data-part="band">
+      {ends.map((end, index) => (
+        <line
+          key={index}
+          x1={at[0]}
+          y1={-at[1]}
+          x2={end[0]}
+          y2={-end[1]}
+          stroke={JOINT}
+          strokeWidth={0.017}
+          strokeLinecap="round"
+          opacity={0.55}
+        />
+      ))}
+    </g>
+  )
+}
+
 /** Staircase rising toward -x from `at` on the floor. */
 function Stairs({ at }: { at: Vec2 }) {
   const rise = 0.14
@@ -1326,7 +1428,7 @@ function Prop({
 }) {
   switch (prop.kind) {
     case 'pullupBar':
-      return <PullupBar at={first.sides.R.wrist} viewBox={viewBox} />
+      return <PullupBar at={first.sides[prop.grip ?? 'R'].wrist} viewBox={viewBox} />
     case 'parallelBars':
       return <ParallelBars at={first.sides.R.wrist} />
     case 'wall':
@@ -1351,6 +1453,8 @@ function Prop({
       return <Bike skeleton={skeleton} />
     case 'band':
       return <Band skeleton={skeleton} />
+    case 'bandAnchor':
+      return <BandAnchor at={prop.at} to={prop.to} viewBox={viewBox} />
     case 'bench':
       return <Bench at={prop.at} angle={prop.angle} length={prop.length} />
     case 'preacherBench':
@@ -1419,7 +1523,7 @@ function Side({
   root: Vec2
   opacity?: number
   load?: ExerciseAnimation['load']
-  band?: boolean
+  band?: ExerciseAnimation['band']
   hand: HandShape
 }) {
   return (
@@ -1442,8 +1546,8 @@ function Side({
           <line
             x1={side.ankle[0]}
             y1={-side.ankle[1]}
-            x2={side.wrist[0]}
-            y2={-side.wrist[1]}
+            x2={band === 'shoulders' ? root[0] : side.wrist[0]}
+            y2={-(band === 'shoulders' ? root[1] : side.wrist[1])}
             stroke={JOINT}
             strokeWidth={0.017}
             strokeLinecap="round"
@@ -1475,7 +1579,13 @@ function FrontFigure({
     const limb = skeleton.sides[s]
     return (
       <g>
-        <Limb from={[0.11 * sx, hipZ]} to={limb.knee} fromWidth={0.15} toWidth={0.1} color={BODY} />
+        <Limb
+          from={[skeleton.hip[0] + 0.11 * sx, hipZ]}
+          to={limb.knee}
+          fromWidth={0.15}
+          toWidth={0.1}
+          color={BODY}
+        />
         <Limb from={limb.knee} to={limb.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
         <Joint at={limb.knee} radius={0.032} color={JOINT} />
       </g>
@@ -1569,6 +1679,7 @@ export function ExerciseFigure({
   const hand = handShape(animation)
 
   if (animation.view === 'front') {
+    const bar = frontBarFor(animation)
     return (
       <svg
         viewBox={viewBox.join(' ')}
@@ -1586,7 +1697,8 @@ export function ExerciseFigure({
           strokeWidth={0.015}
         />
         <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
-        {/* Only benches are drawn face on; the other props are side-view shapes. */}
+        {bar ? <FrontPullupBar grip={bar.grip} height={bar.height} /> : null}
+        {/* Besides that bar only benches are drawn face on; the other props are side-view shapes. */}
         {animation.props?.map((prop, index) =>
           prop.kind === 'bench' ? (
             <Bench key={index} at={prop.at} angle={prop.angle} length={prop.length} />
@@ -1689,6 +1801,11 @@ export function ExerciseFigure({
         band={animation.band}
         hand={hand}
       />
+      {animation.props?.map((prop, index) =>
+        prop.kind === 'bandAnchor' ? (
+          <AnchoredBand key={index} at={prop.at} to={prop.to} skeleton={skeleton} />
+        ) : null,
+      )}
       {/* A fixed reference for the ribcage moving between the shoulder blades. */}
       {animation.keys.some((key) => key.scapula !== undefined) ? (
         <Joint at={skeleton.shoulders.L} radius={0.032} color={JOINT} />

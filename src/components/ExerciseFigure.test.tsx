@@ -160,4 +160,48 @@ describe('ExerciseFigure', () => {
     )
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('ties an anchored band to the hands or to the near foot', () => {
+    const lines = (catalogId: string) => {
+      const { container } = render(
+        <ExerciseFigure catalogId={catalogId} label={catalogId} time={0.3} />,
+      )
+      expect(container.querySelector('[data-part="band-anchor"]')).not.toBeNull()
+      return container.querySelectorAll('[data-part="band"] line').length
+    }
+    expect(lines('band-lat-pulldown')).toBe(2)
+    expect(lines('band-assisted-pull-up')).toBe(1)
+  })
+
+  it('runs the good morning band from the feet to the shoulders', () => {
+    const { container } = render(
+      <ExerciseFigure catalogId="good-morning" label="Band good morning" time={0} />,
+    )
+    const bands = container.querySelectorAll('[data-part="band"] line')
+    expect(bands.length).toBe(2)
+    const { shoulders } = skeletonAt(findExerciseAnimation('good-morning')!, 0)
+    expect(Number(bands[1]?.getAttribute('y2'))).toBeCloseTo(-shoulders.L[1])
+  })
+
+  it('mounts the pull-up bar on the near hand for the one-arm row', () => {
+    const { container } = render(
+      <ExerciseFigure catalogId="one-arm-inverted-row" label="One-arm inverted row" time={0} />,
+    )
+    const grip = container.querySelector('[data-part="pullup-bar"] circle')
+    const { sides } = skeletonAt(findExerciseAnimation('one-arm-inverted-row')!, 0)
+    expect(Number(grip?.getAttribute('cx'))).toBeCloseTo(sides.L.wrist[0])
+    expect(Number(grip?.getAttribute('cy'))).toBeCloseTo(-sides.L.wrist[1])
+  })
+
+  it('draws the front-view pull-up bar only for hands pinned to it', () => {
+    const archer = render(
+      <ExerciseFigure catalogId="archer-pull-up" label="Archer pull-up" time={0.25} />,
+    )
+    expect(archer.container.querySelector('[data-part="pullup-bar"]')).not.toBeNull()
+
+    const wiper = render(
+      <ExerciseFigure catalogId="hanging-windshield-wiper" label="Windshield wiper" time={0.25} />,
+    )
+    expect(wiper.container.querySelector('[data-part="pullup-bar"]')).toBeNull()
+  })
 })

@@ -191,6 +191,18 @@ import { shrimpSquat } from './shrimp-squat'
 import { jumpLunge } from './jump-lunge'
 import { proneRow } from './prone-row'
 import { dumbbellRomanianDeadlift } from './dumbbell-romanian-deadlift'
+import { bandLatPulldown } from './band-lat-pulldown'
+import { bandAssistedPullUp } from './band-assisted-pull-up'
+import { goodMorning } from './good-morning'
+import { oneArmInvertedRow } from './one-arm-inverted-row'
+import { archerPullUp } from './archer-pull-up'
+import { dumbbellFloorPress } from './dumbbell-floor-press'
+import { kettlebellDeadlift } from './kettlebell-deadlift'
+import { bandOverheadPress } from './band-overhead-press'
+import { halfKneelingDumbbellPress } from './half-kneeling-dumbbell-press'
+import { negativePullUp } from './negative-pull-up'
+import { handstandPushUp } from './handstand-push-up'
+import { curtsyLunge } from './curtsy-lunge'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -379,4 +391,16 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   jumpLunge,
   proneRow,
   dumbbellRomanianDeadlift,
+  bandLatPulldown,
+  bandAssistedPullUp,
+  goodMorning,
+  oneArmInvertedRow,
+  archerPullUp,
+  dumbbellFloorPress,
+  kettlebellDeadlift,
+  bandOverheadPress,
+  halfKneelingDumbbellPress,
+  negativePullUp,
+  handstandPushUp,
+  curtsyLunge,
 ]

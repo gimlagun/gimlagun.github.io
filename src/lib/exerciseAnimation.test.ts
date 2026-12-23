@@ -644,6 +644,43 @@ describe('exerciseAnimation', () => {
     expect(top.head[1] - 0.078).toBeGreaterThan(-0.01)
   })
 
+  it('keeps both hands on the bar while the archer pull-up shifts side to side', () => {
+    const archer = animationFor('archer-pull-up')
+    for (let frame = 0; frame <= archer.frames; frame += 1) {
+      const { sides } = frontSkeletonAt(archer, frame / archer.frames)
+      for (const [side, x] of [
+        ['L', 0.54],
+        ['R', -0.54],
+      ] as const) {
+        expect(sides[side].wrist[0], `${side} at frame ${frame}`).toBeCloseTo(x, 2)
+        expect(sides[side].wrist[1], `${side} at frame ${frame}`).toBeCloseTo(2.05, 2)
+      }
+    }
+  })
+
+  it('pulls toward one hand with the other arm long in the archer pull-up', () => {
+    const archer = animationFor('archer-pull-up')
+    const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+    for (const [t, near, far] of [
+      [0.25, 'L', 'R'],
+      [0.75, 'R', 'L'],
+    ] as const) {
+      const { sides } = frontSkeletonAt(archer, t)
+      const length = (side: 'L' | 'R') =>
+        Math.hypot(
+          sides[side].wrist[0] - sides[side].armRoot[0],
+          sides[side].wrist[1] - sides[side].armRoot[1],
+        )
+      expect(length(far)).toBeGreaterThan(reach * 0.95)
+      expect(length(near)).toBeLessThan(reach * 0.5)
+    }
+  })
+
+  it('animates every catalog exercise', () => {
+    const missing = exerciseCatalog.filter((exercise) => !findExerciseAnimation(exercise.id))
+    expect(missing.map((exercise) => exercise.id)).toEqual([])
+  })
+
   it('only animates exercises that exist in the catalog', () => {
     const catalogIds = new Set(exerciseCatalog.map((exercise) => exercise.id))
     for (const animation of exerciseAnimations) {

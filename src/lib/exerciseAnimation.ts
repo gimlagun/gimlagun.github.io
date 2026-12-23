@@ -33,6 +33,13 @@ export type ExerciseAnimationKey = {
    * of the ribcage. Positive is protraction, negative retraction. */
   scapula?: number
   hands?: LimbTargets | null
+  /** Hand targets in the front plane, [lateral, up] with +lateral toward the
+   * figure's left. Front view only: the arms are solved onto them with the
+   * elbows bending outward, so the hands can stay put while the body moves. */
+  frontHands?: LimbTargets | null
+  /** Sideways shift of the hips in meters, +toward the figure's left, for the
+   * front view. */
+  hipSide?: number
   feet?: LimbTargets | null
   armBend?: 1 | -1
   legBend?: 1 | -1
@@ -80,8 +87,9 @@ export type ExerciseAnimation = {
   props?: ExerciseProp[]
   /** A bar that stays in the hands, for arms driven by angle. */
   barInHands?: boolean
-  /** Resistance band running from the feet to the hands. */
-  band?: boolean
+  /** Resistance band running from the feet to the hands, or to the shoulders
+   * for a band laid across the upper back. */
+  band?: boolean | 'shoulders'
   /** Overrides the hand shape. By default the hands are fists while they
    * hold a load, a bar, a band or a handle, and open otherwise. */
   hand?: HandShape
@@ -106,6 +114,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'latPulldown',
   'rope',
   'band',
+  'bandAnchor',
 ])
 
 /** The load held by one side's hand, if any. */
@@ -125,15 +134,16 @@ export function handShape(animation: ExerciseAnimation): HandShape {
   const grips =
     animation.load !== undefined ||
     gripsBar ||
-    animation.band === true ||
+    Boolean(animation.band) ||
     (animation.props ?? []).some((prop) => GRIPPED_PROPS.has(prop.kind))
   return grips ? 'fist' : 'open'
 }
 
 /** A prop drawn alongside the mannequin: fixed equipment or something held. */
 export type ExerciseProp =
-  /** Wall-mounted pull-up bar at the hands of the first frame. */
-  | { kind: 'pullupBar' }
+  /** Wall-mounted pull-up bar at the hand of the first frame: the far (right)
+   * one, or the near one with `grip` when only that hand holds it. */
+  | { kind: 'pullupBar'; grip?: 'L' }
   /** Parallel bars for dips, gripped at the hands of the first frame. */
   | { kind: 'parallelBars' }
   /** Wall behind the body, rising from `at` to the top of the frame. */
@@ -156,6 +166,9 @@ export type ExerciseProp =
   | { kind: 'bike' }
   /** Resistance band stretched between the hands. */
   | { kind: 'band' }
+  /** Resistance band tied at `at`, pulled by both hands (band pulldown) or
+   * looped under the near foot (band-assisted pull-up). */
+  | { kind: 'bandAnchor'; at: Vec2; to: 'hands' | 'foot' }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
    * head end up by that many degrees (0 for a flat bench) and `length` caps how
    * far the pad reaches toward the head. */
@@ -202,6 +215,8 @@ export type Pose = {
   twist: number
   scapula: number
   hands: { L: Vec2; R: Vec2 } | null
+  frontHands: { L: Vec2; R: Vec2 } | null
+  hipSide: number
   feet: { L: Vec2; R: Vec2 } | null
   armBend: number
   legBend: number
@@ -226,6 +241,8 @@ const DEFAULTS: Pose = {
   twist: 0,
   scapula: 0,
   hands: null,
+  frontHands: null,
+  hipSide: 0,
   feet: null,
   armBend: 1,
   legBend: -1,
@@ -266,6 +283,8 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     twist: raw.twist ?? previous.twist,
     scapula: raw.scapula ?? previous.scapula,
     hands: raw.hands === undefined ? previous.hands : toSides(raw.hands),
+    frontHands: raw.frontHands === undefined ? previous.frontHands : toSides(raw.frontHands),
+    hipSide: raw.hipSide ?? previous.hipSide,
     feet: raw.feet === undefined ? previous.feet : toSides(raw.feet),
     armBend: raw.armBend ?? previous.armBend,
     legBend: raw.legBend ?? previous.legBend,
@@ -359,6 +378,8 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         twist: lerpValue(k0.twist, k1.twist, u),
         scapula: lerpValue(k0.scapula, k1.scapula, u),
         hands: lerpValue(k0.hands, k1.hands, u),
+        frontHands: lerpValue(k0.frontHands, k1.frontHands, u),
+        hipSide: lerpValue(k0.hipSide, k1.hipSide, u),
         feet: lerpValue(k0.feet, k1.feet, u),
         armBend: lerpValue(k0.armBend, k1.armBend, u),
         legBend: lerpValue(k0.legBend, k1.legBend, u),
@@ -387,6 +408,8 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     twist: last.twist,
     scapula: last.scapula,
     hands: last.hands,
+    frontHands: last.frontHands,
+    hipSide: last.hipSide,
     feet: last.feet,
     armBend: last.armBend,
     legBend: last.legBend,
@@ -584,7 +607,7 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
   const side = skeletonAt(animation, t)
   const angleOf = (from: Vec2, to: Vec2) => Math.atan2(to[0] - from[0], -(to[1] - from[1]))
 
-  const hip: Vec2 = [0, side.hip[1]]
+  const hip: Vec2 = [pose.hipSide, side.hip[1]]
   const lean = toRadians(pose.leanSide)
   // A turned chest shows less of its shoulder line from the front.
   const facing = Math.cos(toRadians(pose.twist))
@@ -606,10 +629,25 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
       shoulder[0] + across[0] * 0.2 * facing * sx,
       shoulder[1] + across[1] * 0.2 * facing * sx,
     ]
-    const armAngle = angleOf(side.shoulders[s], limb.elbow)
-    const elbowWorld = angleOf(limb.elbow, limb.wrist)
-    const elbow = projectFront(armRoot, armAngle, pose.armAbduct[s], MANNEQUIN.upperArm, sx)
-    const wrist = projectFront(elbow, elbowWorld, pose.armAbduct[s], MANNEQUIN.forearm, sx)
+    let elbow: Vec2
+    let wrist: Vec2
+    const target = pose.frontHands?.[s]
+    if (target) {
+      const [upper, bend] = solveTwoBone(
+        armRoot,
+        target,
+        MANNEQUIN.upperArm,
+        MANNEQUIN.forearm,
+        -sx,
+      )
+      elbow = offset(armRoot, upper, MANNEQUIN.upperArm)
+      wrist = offset(elbow, upper + bend, MANNEQUIN.forearm)
+    } else {
+      const armAngle = angleOf(side.shoulders[s], limb.elbow)
+      const elbowWorld = angleOf(limb.elbow, limb.wrist)
+      elbow = projectFront(armRoot, armAngle, pose.armAbduct[s], MANNEQUIN.upperArm, sx)
+      wrist = projectFront(elbow, elbowWorld, pose.armAbduct[s], MANNEQUIN.forearm, sx)
+    }
     const handScale = MANNEQUIN.hand / MANNEQUIN.forearm
     const handTip: Vec2 = [
       wrist[0] + (wrist[0] - elbow[0]) * handScale,
@@ -619,7 +657,7 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
     const thighAngle = angleOf(side.hip, limb.knee)
     const kneeWorld = angleOf(limb.knee, limb.ankle)
     const knee = projectFront(
-      [0.11 * sx, side.hip[1]],
+      [hip[0] + 0.11 * sx, hip[1]],
       thighAngle,
       pose.legAbduct[s],
       MANNEQUIN.thigh,
