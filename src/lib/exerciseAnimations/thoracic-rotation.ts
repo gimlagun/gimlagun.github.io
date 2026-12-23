@@ -11,6 +11,7 @@ export const thoracicRotation: ExerciseAnimation = {
       hands: { L: [-0.4, 0.15], R: [-0.46, 0.06] },
       feet: [0.43, 0.06],
       twist: -20,
+      wrist: 0,
     },
     { t: 0.15, hands: { L: [-0.65, 0.15], R: [-0.46, 0.06] }, twist: -5 },
     { t: 0.3, hands: { L: [-0.8, 0.4], R: [-0.46, 0.06] }, twist: 20 },

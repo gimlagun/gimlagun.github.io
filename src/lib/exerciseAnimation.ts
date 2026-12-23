@@ -62,7 +62,40 @@ export type ExerciseAnimation = {
   props?: ExerciseProp[]
   /** Resistance band running from the feet to the hands. */
   band?: boolean
+  /** Overrides the hand shape. By default the hands are fists while they
+   * hold a load, a bar, a band or a handle, and open otherwise. */
+  hand?: HandShape
   keys: ExerciseAnimationKey[]
+}
+
+/** How a hand is drawn: open fingers or closed around what it holds. */
+export type HandShape = 'open' | 'fist'
+
+/** Props the hands wrap around, so they close into fists. */
+const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
+  'pullupBar',
+  'parallelBars',
+  'barEnd',
+  'cable',
+  'wheel',
+  'rower',
+  'bike',
+  'rope',
+  'band',
+])
+
+/** Whether the hands are drawn open or as fists for this animation. */
+export function handShape(animation: ExerciseAnimation): HandShape {
+  if (animation.hand) {
+    return animation.hand
+  }
+  const gripsBar = animation.keys.some((key) => key.bar)
+  const grips =
+    animation.load !== undefined ||
+    gripsBar ||
+    animation.band === true ||
+    (animation.props ?? []).some((prop) => GRIPPED_PROPS.has(prop.kind))
+  return grips ? 'fist' : 'open'
 }
 
 /** A prop drawn alongside the mannequin: fixed equipment or something held. */
@@ -110,6 +143,7 @@ export const MANNEQUIN = {
   upperArm: 0.28,
   forearm: 0.26,
   headOffset: 0.16,
+  hand: 0.13,
 } as const
 
 export type Pose = {
@@ -342,6 +376,8 @@ export type SideSkeleton = {
   elbow: Vec2
   wrist: Vec2
   knee: Vec2
+  /** End of the hand, oriented by the pose's `wrist` pitch. */
+  handTip: Vec2
   ankle: Vec2
   footTip: Vec2
 }
@@ -407,6 +443,13 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const wrist = offset(elbow, armAngle + elbowAngle, MANNEQUIN.forearm)
 
     const foot = pose.feet ? pose.feet[side] : null
+    const armWorld = armAngle + elbowAngle
+    const handWorld = pose.wrist === 'follow' ? armWorld : toRadians(pose.wrist)
+    const handTip: Vec2 = [
+      wrist[0] - MANNEQUIN.hand * Math.cos(handWorld),
+      wrist[1] - MANNEQUIN.hand * Math.sin(handWorld),
+    ]
+
     const [thighAngle, kneeAngle] = foot
       ? solveTwoBone(pose.hip, foot, MANNEQUIN.thigh, MANNEQUIN.shin, pose.legBend)
       : [toRadians(pose.thighAngle), toRadians(pose.kneeAngle)]
@@ -419,7 +462,7 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
       ankle[1] - 0.16 * Math.sin(footWorld),
     ]
 
-    sides[side] = { elbow, wrist, knee, ankle, footTip }
+    sides[side] = { elbow, wrist, handTip, knee, ankle, footTip }
   }
 
   return { hip: pose.hip, spine, shoulder, shoulders, head, sides, bar: pose.bar, ball: pose.ball }
@@ -431,6 +474,8 @@ export type FrontSideSkeleton = {
   elbow: Vec2
   wrist: Vec2
   knee: Vec2
+  /** End of the hand, continuing the forearm in the front plane. */
+  handTip: Vec2
   ankle: Vec2
 }
 
@@ -490,6 +535,11 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
     const elbow = projectFront(armRoot, armAngle, pose.armAbduct[s], MANNEQUIN.upperArm, sx)
     const wrist = projectFront(elbow, elbowWorld, pose.armAbduct[s], MANNEQUIN.forearm, sx)
 
+    const handScale = MANNEQUIN.hand / MANNEQUIN.forearm
+    const handTip: Vec2 = [
+      wrist[0] + (wrist[0] - elbow[0]) * handScale,
+      wrist[1] + (wrist[1] - elbow[1]) * handScale,
+    ]
     const thighAngle = angleOf(side.hip, limb.knee)
     const kneeWorld = angleOf(limb.knee, limb.ankle)
     const knee = projectFront(
@@ -501,7 +551,7 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
     )
     const ankle = projectFront(knee, kneeWorld, pose.legAbduct[s], MANNEQUIN.shin, sx)
 
-    sides[s] = { armRoot, elbow, wrist, knee, ankle }
+    sides[s] = { armRoot, elbow, wrist, handTip, knee, ankle }
   }
 
   return { hip, shoulder, head, sides }

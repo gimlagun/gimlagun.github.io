@@ -11,6 +11,7 @@ export const childsPose: ExerciseAnimation = {
       hands: [-0.5, 0.06],
       feet: [0.5, 0.06],
       foot: 180,
+      wrist: 0,
     },
     { t: 0.5, hip: [0.3, 0.36], lean: [102, -10], hands: [-0.52, 0.06] },
   ],

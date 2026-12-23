@@ -12,6 +12,7 @@ export const bearCrawl: ExerciseAnimation = {
       hands: { L: [-0.4, 0.06], R: [-0.4, 0.15] },
       feet: { L: [0.42, 0.18], R: [0.42, 0.14] },
       foot: 40,
+      wrist: 0,
     },
     {
       // Right hand and left foot plant forward; left hand and right foot at the back.

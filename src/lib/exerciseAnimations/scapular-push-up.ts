@@ -11,6 +11,7 @@ export const scapularPushUp: ExerciseAnimation = {
       hands: [-0.97, 0.06],
       feet: [0.55, 0.06],
       foot: 0,
+      wrist: 0,
     },
     { t: 0.3, hip: [-0.262, 0.21], lean: [80, 0] },
     { t: 0.55, hip: [-0.262, 0.26], lean: [76, 0] },

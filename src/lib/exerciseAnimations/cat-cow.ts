@@ -11,6 +11,7 @@ export const catCow: ExerciseAnimation = {
       hands: [-0.45, 0.06],
       feet: [0.43, 0.06],
       foot: 180,
+      wrist: 0,
     },
     { t: 0.5, hip: [0, 0.54], lean: [100, -20], hands: [-0.45, 0.06], feet: [0.43, 0.06] },
   ],

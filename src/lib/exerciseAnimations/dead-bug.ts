@@ -15,6 +15,7 @@ export const deadBug: ExerciseAnimation = {
       armBend: -1,
       legBend: 1,
       foot: 180,
+      wrist: 0,
     },
     {
       // The right arm reaches overhead while the left leg extends out.

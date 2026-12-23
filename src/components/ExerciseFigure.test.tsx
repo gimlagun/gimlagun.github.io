@@ -134,6 +134,16 @@ describe('ExerciseFigure', () => {
     ).toContain('rotate(30')
   })
 
+  it('closes the hands into fists while holding a weight and opens them when free', () => {
+    const curl = render(<ExerciseFigure catalogId="barbell-curl" label="Barbell curl" time={0.3} />)
+    expect(curl.container.querySelector('[data-part="hand"][data-shape="fist"]')).not.toBeNull()
+
+    const stretch = render(
+      <ExerciseFigure catalogId="wrist-stretch" label="Wrist stretch" time={0.3} />,
+    )
+    expect(stretch.container.querySelector('[data-part="hand"][data-shape="open"]')).not.toBeNull()
+  })
+
   it('renders nothing when the exercise has no animation', () => {
     const { container } = render(
       <ExerciseFigure catalogId="not-an-exercise" label="Unknown" time={0} />,

@@ -13,6 +13,7 @@ export const handstandHold: ExerciseAnimation = {
       thighAngle: 175,
       kneeAngle: 8,
       foot: 'follow',
+      wrist: 0,
     },
     { t: 0.5, hip: [0.03, 1.07], lean: [176, 4], kneeAngle: 12 },
     { t: 0.6, hip: [0.03, 1.07], lean: [176, 4], kneeAngle: 12 },

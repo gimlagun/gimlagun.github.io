@@ -186,6 +186,28 @@ describe('exerciseAnimation', () => {
     expect(extended.sides.R.knee[1]).toBeGreaterThan(0.5)
   })
 
+  it('rocks the wrist stretch over planted hands and flips the palms', () => {
+    const stretch = animationFor('wrist-stretch')
+    const forward = skeletonAt(stretch, 0)
+    const back = skeletonAt(stretch, 0.2)
+
+    // Kneeling: the hips sit low and the knees stay on the floor.
+    expect(forward.hip[1]).toBeLessThan(0.6)
+    expect(forward.sides.R.knee[1]).toBeLessThan(0.2)
+
+    // The hands stay planted while the hips rock back...
+    expect(forward.sides.R.wrist[1]).toBeCloseTo(0.06, 2)
+    expect(back.sides.R.wrist[1]).toBeCloseTo(0.06, 2)
+    expect(back.hip[0] - forward.hip[0]).toBeGreaterThan(0.2)
+
+    // ...and the second half turns the palms over, bringing the hands closer in.
+    const palmDown = skeletonAt(stretch, 0).sides.R
+    const palmUp = skeletonAt(stretch, 0.5).sides.R
+    expect(palmDown.handTip[0]).toBeLessThan(palmDown.wrist[0])
+    expect(palmUp.handTip[0]).toBeGreaterThan(palmUp.wrist[0])
+    expect(palmUp.wrist[0]).toBeGreaterThan(palmDown.wrist[0])
+  })
+
   it('keeps the walking lunge grounded instead of hopping', () => {
     const lunge = animationFor('walking-lunge')
     const standing = poseAt(lunge, 0).hip[1]

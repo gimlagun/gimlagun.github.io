@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   findExerciseAnimation,
   frontSkeletonAt,
+  handShape,
   skeletonAt,
   type ExerciseAnimation,
   type ExerciseProp,
   type FrontSkeleton,
+  type HandShape,
   type SideSkeleton,
   type Skeleton,
   type Vec2,
@@ -51,7 +53,7 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
       )
     }
     for (const side of [skeleton.sides.L, skeleton.sides.R]) {
-      points.push(side.elbow, side.wrist, side.knee, side.ankle, side.footTip)
+      points.push(side.elbow, side.wrist, side.handTip, side.knee, side.ankle, side.footTip)
       points.push(...loadPoints(animation.load, side))
     }
     for (const prop of animation.props ?? []) {
@@ -169,7 +171,7 @@ function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, 
     const skeleton = frontSkeletonAt(animation, step / 8)
     points.push(skeleton.hip, skeleton.shoulder, skeleton.head)
     for (const side of [skeleton.sides.L, skeleton.sides.R]) {
-      points.push(side.elbow, side.wrist, side.knee, side.ankle)
+      points.push(side.elbow, side.wrist, side.handTip, side.knee, side.ankle)
     }
   }
 
@@ -819,6 +821,25 @@ function dumbbellAngle(elbow: Vec2, wrist: Vec2): number {
   return forearmAngle(elbow, wrist) + 90
 }
 
+/** End of the arm: open fingers, or a fist closed around a load or handle. */
+function Hand({ at, tip, shape }: { at: Vec2; tip: Vec2; shape: HandShape }) {
+  if (shape === 'fist') {
+    const middle: Vec2 = [(at[0] + tip[0]) / 2, (at[1] + tip[1]) / 2]
+    return (
+      <g data-part="hand" data-shape="fist">
+        <Limb from={at} to={middle} fromWidth={0.064} toWidth={0.052} color={BODY} />
+        <circle cx={at[0]} cy={-at[1]} r={0.043} fill={BODY} />
+      </g>
+    )
+  }
+  return (
+    <g data-part="hand" data-shape="open">
+      <Limb from={at} to={tip} fromWidth={0.05} toWidth={0.03} color={BODY} />
+      <circle cx={at[0]} cy={-at[1]} r={0.038} fill={BODY} />
+    </g>
+  )
+}
+
 function Side({
   skeleton,
   side,
@@ -826,6 +847,7 @@ function Side({
   opacity,
   load,
   band,
+  hand,
 }: {
   skeleton: Skeleton
   side: SideSkeleton
@@ -834,6 +856,7 @@ function Side({
   opacity?: number
   load?: ExerciseAnimation['load']
   band?: boolean
+  hand: HandShape
 }) {
   return (
     <g opacity={opacity}>
@@ -842,7 +865,7 @@ function Side({
       <Limb from={side.ankle} to={side.footTip} fromWidth={0.06} toWidth={0.04} color={BODY} />
       <Limb from={root} to={side.elbow} fromWidth={0.085} toWidth={0.06} color={BODY} />
       <Limb from={side.elbow} to={side.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
-      <circle cx={side.wrist[0]} cy={-side.wrist[1]} r={0.04} fill={BODY} />
+      <Hand at={side.wrist} tip={side.handTip} shape={hand} />
       {load === 'dumbbell' ? (
         <Dumbbell at={side.wrist} angle={dumbbellAngle(side.elbow, side.wrist)} />
       ) : null}
@@ -871,9 +894,11 @@ function Side({
 function FrontFigure({
   skeleton,
   load,
+  hand,
 }: {
   skeleton: FrontSkeleton
   load?: ExerciseAnimation['load']
+  hand: HandShape
 }) {
   const hipZ = skeleton.hip[1]
   const drawSide = (s: 'L' | 'R') => {
@@ -886,6 +911,7 @@ function FrontFigure({
         <Joint at={limb.knee} radius={0.032} color={JOINT} />
         <Limb from={limb.armRoot} to={limb.elbow} fromWidth={0.09} toWidth={0.06} color={BODY} />
         <Limb from={limb.elbow} to={limb.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
+        <Hand at={limb.wrist} tip={limb.handTip} shape={hand} />
         <Joint at={limb.elbow} radius={0.026} color={JOINT} />
       </g>
     )
@@ -958,6 +984,7 @@ export function ExerciseFigure({
   }
 
   const t = time ?? (reduced ? 0 : clock)
+  const hand = handShape(animation)
 
   if (animation.view === 'front') {
     return (
@@ -977,7 +1004,7 @@ export function ExerciseFigure({
           strokeWidth={0.015}
         />
         <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
-        <FrontFigure skeleton={frontSkeletonAt(animation, t)} load={animation.load} />
+        <FrontFigure skeleton={frontSkeletonAt(animation, t)} load={animation.load} hand={hand} />
       </svg>
     )
   }
@@ -1019,6 +1046,7 @@ export function ExerciseFigure({
         opacity={0.3}
         load={animation.load}
         band={animation.band}
+        hand={hand}
       />
       <Limb from={skeleton.hip} to={skeleton.spine} fromWidth={0.16} toWidth={0.14} color={BODY} />
       {/* The chest fans out to both shoulders, so a twist widens the ribcage. */}
@@ -1052,6 +1080,7 @@ export function ExerciseFigure({
         root={skeleton.shoulders.L}
         load={animation.load}
         band={animation.band}
+        hand={hand}
       />
       {/* The near plate is in front of the lifter, so it covers the body in side view. */}
       {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
