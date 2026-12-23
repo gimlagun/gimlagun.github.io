@@ -106,33 +106,52 @@ describe('ExerciseCatalogPicker', () => {
   it('sweeps to the next and previous exercise details', () => {
     render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
 
-    const swipe = (description: RegExp, fromX: number, toX: number, toY = 100) => {
-      const panel = screen.getByText(description)
-      // jsdom has no PointerEvent, so fireEvent.pointerDown would drop the coordinates.
-      const fire = (type: 'pointerdown' | 'pointerup', clientX: number, clientY: number) => {
-        const event = new Event(type, { bubbles: true })
-        Object.assign(event, { clientX, clientY })
-        fireEvent(panel, event)
-      }
-      fire('pointerdown', fromX, 100)
-      fire('pointerup', toX, toY)
+    // jsdom has no PointerEvent, so fireEvent.pointerDown would drop the coordinates.
+    const fire = (panel: Element, type: string, clientX: number, clientY: number) => {
+      const event = new Event(type, { bubbles: true })
+      Object.assign(event, { clientX, clientY, pointerId: 1 })
+      fireEvent(panel, event)
+    }
+
+    // jsdom has no TransitionEvent either, so propertyName needs the same treatment.
+    const settle = (panel: Element) => {
+      const event = new Event('transitionend', { bubbles: true })
+      Object.assign(event, { propertyName: 'transform' })
+      fireEvent(panel, event)
     }
 
     fireEvent.click(screen.getByRole('button', { name: 'View details of Bench press' }))
-    expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
 
-    // Sweeping left moves forward in the list, sweeping right goes back.
-    swipe(/barbell press from a flat bench/i, 300, 200)
+    // Dragging left follows the finger and reveals the next exercise.
+    let panel = screen.getByText(/barbell press from a flat bench/i)
+    fire(panel, 'pointerdown', 300, 100)
+    fire(panel, 'pointermove', 200, 104)
+    expect(screen.getByText(/inclined barbell press/i)).toBeInTheDocument()
+    fire(panel, 'pointerup', 200, 104)
+    settle(panel)
     expect(screen.getByRole('heading', { name: 'Incline bench press' })).toBeInTheDocument()
 
-    swipe(/inclined barbell press/i, 200, 300)
+    // Dragging right goes back to the previous one.
+    panel = screen.getByText(/inclined barbell press/i)
+    fire(panel, 'pointerdown', 200, 100)
+    fire(panel, 'pointermove', 300, 104)
+    fire(panel, 'pointerup', 300, 104)
+    settle(panel)
     expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
 
-    // The first exercise has nothing before it, and a vertical drag is not a sweep.
-    swipe(/barbell press from a flat bench/i, 200, 300)
+    // A short drag snaps back...
+    panel = screen.getByText(/barbell press from a flat bench/i)
+    fire(panel, 'pointerdown', 300, 100)
+    fire(panel, 'pointermove', 280, 100)
+    fire(panel, 'pointerup', 280, 100)
+    settle(panel)
     expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
 
-    swipe(/barbell press from a flat bench/i, 300, 100, 400)
+    // ...and so does a mostly vertical drag, which is a scroll instead.
+    fire(panel, 'pointerdown', 300, 100)
+    fire(panel, 'pointermove', 310, 300)
+    expect(screen.queryByText(/inclined barbell press/i)).not.toBeInTheDocument()
+    fire(panel, 'pointerup', 310, 300)
     expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
   })
 })

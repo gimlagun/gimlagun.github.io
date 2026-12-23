@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
+  type TransitionEvent as ReactTransitionEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -21,6 +22,8 @@ import { FilterChips } from './FilterChips'
 
 /** Horizontal travel, in pixels, that counts as a sweep. */
 const SWIPE_THRESHOLD = 48
+/** How long the strip takes to settle after a sweep. */
+const SWIPE_SETTLE_MS = 200
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -55,14 +58,22 @@ export function ExerciseCatalogPicker({
   const dialogRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const backRef = useRef<HTMLButtonElement>(null)
+  const detailsRef = useRef<HTMLDivElement>(null)
   const detailsScrollRef = useRef<HTMLDivElement>(null)
-  const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const gesture = useRef<{
+    startX: number
+    startY: number
+    axis: 'horizontal' | 'vertical' | null
+  } | null>(null)
+  const settleTarget = useRef<string | null>(null)
   const focusedDetail = useRef(false)
   const [query, setQuery] = useState('')
   const [categories, setCategories] = useState<ExerciseCategoryId[]>([])
   const [preview, setPreview] = useState<string | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [focusOnReturn, setFocusOnReturn] = useState<string | null>(null)
+  const [dragOffset, setDragOffset] = useState(0)
+  const [settling, setSettling] = useState<'prev' | 'next' | 'back' | null>(null)
 
   useEffect(() => {
     if (!open) {
@@ -187,36 +198,96 @@ export function ExerciseCatalogPicker({
   const detailIndex = detailExercise
     ? detailList.findIndex((exercise) => exercise.id === detailExercise.id)
     : -1
+  const previousExercise = detailIndex > 0 ? detailList[detailIndex - 1] : undefined
+  const nextExercise =
+    detailIndex >= 0 && detailIndex < detailList.length - 1
+      ? detailList[detailIndex + 1]
+      : undefined
 
-  const showAdjacentDetail = (offset: number) => {
-    if (detailIndex < 0) {
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (settling) {
       return
     }
 
-    const adjacent = detailList[detailIndex + offset]
-    if (adjacent) {
-      setDetailId(adjacent.id)
-    }
+    gesture.current = { startX: event.clientX, startY: event.clientY, axis: null }
   }
 
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    swipeStart.current = { x: event.clientX, y: event.clientY }
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const current = gesture.current
+    if (!current || settling) {
+      return
+    }
+
+    const deltaX = event.clientX - current.startX
+    const deltaY = event.clientY - current.startY
+
+    if (!current.axis) {
+      if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) {
+        return
+      }
+      current.axis = Math.abs(deltaX) > Math.abs(deltaY) ? 'horizontal' : 'vertical'
+    }
+    if (current.axis !== 'horizontal') {
+      return
+    }
+
+    // Resist when there is nothing to sweep to in that direction.
+    const blocked = (deltaX > 0 && !previousExercise) || (deltaX < 0 && !nextExercise)
+    setDragOffset(blocked ? deltaX / 3 : deltaX)
   }
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const start = swipeStart.current
-    swipeStart.current = null
-    if (!start) {
+    const current = gesture.current
+    gesture.current = null
+    if (!current) {
       return
     }
 
-    const deltaX = event.clientX - start.x
-    const deltaY = event.clientY - start.y
-    if (Math.abs(deltaX) < SWIPE_THRESHOLD || Math.abs(deltaX) <= Math.abs(deltaY)) {
+    if (current.axis !== 'horizontal') {
+      setDragOffset(0)
       return
     }
 
-    showAdjacentDetail(deltaX < 0 ? 1 : -1)
+    const deltaX = event.clientX - current.startX
+    const direction =
+      deltaX <= -SWIPE_THRESHOLD && nextExercise
+        ? 'next'
+        : deltaX >= SWIPE_THRESHOLD && previousExercise
+          ? 'prev'
+          : 'back'
+
+    if (direction === 'back' && dragOffset === 0) {
+      return
+    }
+
+    const width = detailsRef.current?.clientWidth ?? 0
+    settleTarget.current =
+      direction === 'next'
+        ? (nextExercise?.id ?? null)
+        : direction === 'prev'
+          ? (previousExercise?.id ?? null)
+          : null
+    setSettling(direction)
+    setDragOffset(direction === 'next' ? -width : direction === 'prev' ? width : 0)
+  }
+
+  const handlePointerCancel = () => {
+    gesture.current = null
+    setDragOffset(0)
+  }
+
+  const handleTransitionEnd = (event: ReactTransitionEvent<HTMLDivElement>) => {
+    if (!settling || event.propertyName !== 'transform') {
+      return
+    }
+
+    const target = settleTarget.current
+    settleTarget.current = null
+    setSettling(null)
+    setDragOffset(0)
+    if (target) {
+      setDetailId(target)
+    }
   }
 
   if (!open) {
@@ -235,7 +306,7 @@ export function ExerciseCatalogPicker({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center sm:p-6"
+      className="fixed inset-0 z-30 flex justify-center bg-black/40 sm:items-center sm:p-6"
       onClick={onClose}
       role="presentation"
     >
@@ -245,7 +316,7 @@ export function ExerciseCatalogPicker({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface sm:rounded-2xl"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-auto sm:max-h-[85dvh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-line"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
@@ -276,18 +347,44 @@ export function ExerciseCatalogPicker({
         {detailExercise ? (
           <>
             <div
-              ref={detailsScrollRef}
+              ref={detailsRef}
               onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              onPointerCancel={() => {
-                swipeStart.current = null
-              }}
-              className="flex-1 touch-pan-y overflow-y-auto px-4 py-3 sm:px-5"
+              onPointerCancel={handlePointerCancel}
+              onTransitionEnd={handleTransitionEnd}
+              className="flex-1 touch-pan-y overflow-hidden"
             >
-              <ExerciseDetails
-                exercise={detailExercise}
-                onSelectExercise={(exercise) => setDetailId(exercise.id)}
-              />
+              <div
+                className="flex h-full"
+                style={{
+                  transform: `translateX(calc(-100% + ${dragOffset}px))`,
+                  transition: settling ? `transform ${SWIPE_SETTLE_MS}ms ease-out` : 'none',
+                }}
+              >
+                {[previousExercise, detailExercise, nextExercise].map((panel, index) => {
+                  const isCurrent = index === 1
+                  const visible =
+                    isCurrent || (index === 0 && dragOffset > 0) || (index === 2 && dragOffset < 0)
+
+                  return (
+                    <div
+                      key={index}
+                      ref={isCurrent ? detailsScrollRef : undefined}
+                      inert={!isCurrent}
+                      aria-hidden={isCurrent ? undefined : true}
+                      className="h-full w-full shrink-0 overflow-y-auto px-4 py-3 sm:px-5"
+                    >
+                      {panel && visible ? (
+                        <ExerciseDetails
+                          exercise={panel}
+                          onSelectExercise={(exercise) => setDetailId(exercise.id)}
+                        />
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
             </div>
             <div className="border-t border-line px-4 py-3 sm:px-5">
               <button
