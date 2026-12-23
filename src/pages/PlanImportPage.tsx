@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Chevron } from '@/components/Chevron'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
+import { RoutineStats } from '@/components/RoutineStats'
 import { equipmentIds, exerciseCatalog, localizedText, type EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
-import { routineEstimatedSeconds } from '@/lib/blocks'
+import { routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { formatEstimate } from '@/lib/format'
 import { buildPlanBrief, buildRepairPrompt } from '@/lib/planPrompt'
 import {
@@ -90,8 +91,8 @@ export function PlanImportPage() {
   const [planName, setPlanName] = useState('')
   const [startDate, setStartDate] = useState(today)
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null)
-  const [openRoutine, setOpenRoutine] = useState<string | null>(null)
-  const routinePanelId = useId()
+  const [openDay, setOpenDay] = useState<number | null>(null)
+  const dayPanelId = useId()
 
   const brief = buildPlanBrief({
     goal,
@@ -168,7 +169,7 @@ export function PlanImportPage() {
     setErrors([])
     setSource(result.source)
     setOverrides({})
-    setOpenRoutine(null)
+    setOpenDay(null)
     setPlanName(result.source.name)
     setStartDate(result.source.startDate ?? today)
   }
@@ -452,56 +453,64 @@ export function PlanImportPage() {
 
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">{t('planImport.weekHeading')}</h3>
-            <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-7">
+            <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
               {[1, 2, 3, 4, 5, 6, 7].map((weekday) => {
                 const day = compiled.days.find((entry) => entry.weekday === weekday)
-                return (
-                  <li
-                    key={weekday}
-                    className="rounded-lg border border-line bg-surface p-2 text-center text-xs"
-                  >
-                    <span className="block font-medium text-ink-muted">
-                      {t(`planWeek.weekdays.${weekday}`)}
-                    </span>
-                    <span className="block truncate">{day?.routineName ?? t('planWeek.rest')}</span>
-                  </li>
-                )
-              })}
-            </ol>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold">{t('planImport.routinesHeading')}</h3>
-            <p className="text-xs text-ink-muted">{t('planImport.inspectHint')}</p>
-            <ul className="flex flex-col divide-y divide-line rounded-xl border border-line">
-              {source.routines.map((sourceRoutine, index) => {
-                const created = compiled.routines.find(
-                  (routine) =>
-                    normalizeExerciseQuery(routine.name) ===
-                    normalizeExerciseQuery(sourceRoutine.name),
-                )
-                const reused = routines.find(
-                  (routine) =>
-                    normalizeExerciseQuery(routine.name) ===
-                    normalizeExerciseQuery(sourceRoutine.name),
-                )
+                const routineName = day?.routineName ?? null
+                const created = routineName
+                  ? compiled.routines.find(
+                      (routine) =>
+                        normalizeExerciseQuery(routine.name) ===
+                        normalizeExerciseQuery(routineName),
+                    )
+                  : undefined
+                const reused = routineName
+                  ? routines.find(
+                      (routine) =>
+                        normalizeExerciseQuery(routine.name) ===
+                        normalizeExerciseQuery(routineName),
+                    )
+                  : undefined
                 const routine = created ?? reused
-                const panelId = `${routinePanelId}-${index}`
-                const isOpen = openRoutine === sourceRoutine.name
+                const panelId = `${dayPanelId}-${weekday}`
+                const isOpen = openDay === weekday
+
+                if (!routineName) {
+                  return (
+                    <li
+                      key={weekday}
+                      className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm"
+                    >
+                      <span className="font-medium">{t(`planWeek.weekdaysLong.${weekday}`)}</span>
+                      <span className="text-xs text-ink-muted">{t('planWeek.rest')}</span>
+                    </li>
+                  )
+                }
 
                 return (
-                  <li key={sourceRoutine.name}>
+                  <li key={weekday}>
                     <button
                       type="button"
-                      onClick={() => setOpenRoutine(isOpen ? null : sourceRoutine.name)}
+                      onClick={() => setOpenDay(isOpen ? null : weekday)}
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-sm transition-colors hover:bg-surface"
                     >
-                      <span className="font-medium">{sourceRoutine.name}</span>
+                      <span className="min-w-0">
+                        <span className="block text-[11px] font-medium tracking-wide text-ink-muted uppercase">
+                          {t(`planWeek.weekdaysLong.${weekday}`)}
+                        </span>
+                        <span className="block truncate font-medium">{routineName}</span>
+                      </span>
                       <span className="flex items-center gap-2 text-xs text-ink-muted">
-                        {created ? t('planImport.willCreate') : t('planImport.willReuse')}
-                        {routine ? ` · ${formatEstimate(routineEstimatedSeconds(routine))}` : ''}
+                        {routine ? (
+                          <span className="tabular-nums">
+                            {t('plans.exerciseCount', {
+                              count: routineExerciseCount(routine),
+                            })}{' '}
+                            · {formatEstimate(routineEstimatedSeconds(routine))}
+                          </span>
+                        ) : null}
                         <Chevron open={isOpen} />
                       </span>
                     </button>
@@ -511,9 +520,17 @@ export function PlanImportPage() {
                         className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3"
                       >
                         {routine ? (
-                          routine.blocks.map((block) => (
-                            <RoutineBlockSummary key={block.id} block={block} />
-                          ))
+                          <>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <RoutineStats routine={routine} />
+                              <span className="text-xs font-medium text-ink-muted">
+                                {created ? t('planImport.willCreate') : t('planImport.willReuse')}
+                              </span>
+                            </div>
+                            {routine.blocks.map((block) => (
+                              <RoutineBlockSummary key={block.id} block={block} />
+                            ))}
+                          </>
                         ) : (
                           <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
                         )}

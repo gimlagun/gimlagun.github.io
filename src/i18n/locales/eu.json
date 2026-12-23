@@ -529,8 +529,6 @@
     "planName": "Planaren izena",
     "startDate": "Hasiera data",
     "weekHeading": "Astea",
-    "routinesHeading": "Errutinak",
-    "inspectHint": "Ireki errutina bat haren ariketak berrikusteko gorde aurretik.",
     "willCreate": "Errutina berria",
     "willReuse": "Zure errutina erabiltzen du",
     "warnings": {

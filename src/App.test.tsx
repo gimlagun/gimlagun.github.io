@@ -1270,8 +1270,9 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: '3. Review and save' })).toBeInTheDocument()
 
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /full body.*new routine/i }))
+    fireEvent.click(screen.getByRole('button', { name: /monday.*full body/i }))
     expect(screen.getByText('Bench press')).toBeInTheDocument()
+    expect(screen.getByText('New routine')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 

@@ -529,8 +529,6 @@
     "planName": "Nombre del plan",
     "startDate": "Fecha de inicio",
     "weekHeading": "Semana",
-    "routinesHeading": "Rutinas",
-    "inspectHint": "Abre una rutina para revisar sus ejercicios antes de guardar.",
     "willCreate": "Rutina nueva",
     "willReuse": "Usa tu rutina existente",
     "warnings": {
