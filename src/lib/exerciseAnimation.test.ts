@@ -85,7 +85,7 @@ describe('exerciseAnimation', () => {
   })
 
   it('solves the arm IK onto the hand target', () => {
-    const curl = animationFor('barbell-curl')
+    const curl = animationFor('band-row')
     const pose = poseAt(curl, 0.45)
     if (!pose.hands) {
       throw new Error('Expected hand targets')
@@ -93,6 +93,43 @@ describe('exerciseAnimation', () => {
     const skeleton = skeletonAt(curl, 0.45)
     expect(skeleton.sides.L.wrist[0]).toBeCloseTo(pose.hands.L[0], 3)
     expect(skeleton.sides.L.wrist[1]).toBeCloseTo(pose.hands.L[1], 3)
+  })
+
+  it('takes every curl through the full elbow and knee range', () => {
+    const flexion = (root: [number, number], joint: [number, number], end: [number, number]) => {
+      const upper = Math.atan2(joint[1] - root[1], joint[0] - root[0])
+      const lower = Math.atan2(end[1] - joint[1], end[0] - joint[0])
+      const turn = Math.abs(lower - upper) % (2 * Math.PI)
+      return (Math.min(turn, 2 * Math.PI - turn) * 180) / Math.PI
+    }
+    const curls = [
+      'barbell-curl',
+      'reverse-curl',
+      'cable-curl',
+      'band-curl',
+      'hammer-curl',
+      'incline-dumbbell-curl',
+      'preacher-curl',
+      'spider-curl',
+      'concentration-curl',
+    ]
+    for (const id of curls) {
+      const animation = animationFor(id)
+      const angle = (t: number) => {
+        const skeleton = skeletonAt(animation, t)
+        return flexion(skeleton.shoulders.L, skeleton.sides.L.elbow, skeleton.sides.L.wrist)
+      }
+      expect(angle(0), id).toBeLessThan(10)
+      expect(angle(0.5), id).toBeGreaterThan(120)
+    }
+
+    const legCurl = animationFor('leg-curl')
+    const knee = (t: number) => {
+      const skeleton = skeletonAt(legCurl, t)
+      return flexion(skeleton.hip, skeleton.sides.L.knee, skeleton.sides.L.ankle)
+    }
+    expect(knee(0)).toBeLessThan(10)
+    expect(knee(0.5)).toBeGreaterThan(120)
   })
 
   it('pulls the face pull cable up to the face with high elbows', () => {
@@ -139,6 +176,32 @@ describe('exerciseAnimation', () => {
         Math.abs((skeleton.head[0] - pulley[0]) * dz - (skeleton.head[1] - pulley[1]) * dx) / length
       expect(headDistance).toBeGreaterThan(0.2)
     }
+  })
+
+  it.each(['t-bar-row', 'landmine-press'])('keeps the bar length constant in %s', (id) => {
+    const animation = animationFor(id)
+    const anchor = animation.props?.find((prop) => prop.kind === 'anchoredBar')?.at
+    if (!anchor) {
+      throw new Error(`No anchored bar for ${id}`)
+    }
+    const reach = (t: number) => {
+      const { wrist } = skeletonAt(animation, t).sides.L
+      return Math.hypot(wrist[0] - anchor[0], wrist[1] - anchor[1])
+    }
+    for (const t of [0.15, 0.25, 0.5, 0.8]) {
+      // Hands move in a straight line between keys, so allow 1% off the true arc.
+      expect(Math.abs(reach(t) / reach(0) - 1)).toBeLessThan(0.01)
+    }
+  })
+
+  it('presses the landmine up and forward with one arm', () => {
+    const press = animationFor('landmine-press')
+    const start = skeletonAt(press, 0)
+    const top = skeletonAt(press, 0.55)
+    // Forward is -x, the way the toes point.
+    expect(top.sides.L.wrist[0]).toBeLessThan(start.sides.L.wrist[0] - 0.2)
+    expect(top.sides.L.wrist[1]).toBeGreaterThan(start.sides.L.wrist[1] + 0.2)
+    expect(top.sides.R.wrist[1]).toBeCloseTo(start.sides.R.wrist[1], 5)
   })
 
   it('seats the lat pulldown and pulls the bar from overhead to the chest', () => {
@@ -367,6 +430,21 @@ describe('exerciseAnimation', () => {
     }
   })
 
+  it('raises the heels in the seated calf raise with the hips on the seat', () => {
+    const animation = findExerciseAnimation('seated-calf-raise')!
+    const bottom = skeletonAt(animation, 0)
+    const top = skeletonAt(animation, 0.45)
+
+    expect(top.hip).toEqual(bottom.hip)
+    // Heels go from below the balls of the feet to above them.
+    expect(bottom.sides.L.ankle[1]).toBeLessThan(bottom.sides.L.footTip[1])
+    expect(top.sides.L.ankle[1]).toBeGreaterThan(top.sides.L.footTip[1])
+    expect(top.sides.L.knee[1]).toBeGreaterThan(bottom.sides.L.knee[1] + 0.1)
+    // The balls of the feet stay on the platform.
+    expect(top.sides.L.footTip[0]).toBeCloseTo(bottom.sides.L.footTip[0], 1)
+    expect(top.sides.L.footTip[1]).toBeCloseTo(bottom.sides.L.footTip[1], 1)
+  })
+
   it('has no animation for ids outside the catalog', () => {
     expect(findExerciseAnimation('not-an-exercise')).toBeUndefined()
   })
@@ -385,7 +463,7 @@ describe('exerciseAnimation', () => {
     const open = skeletonAt(rotation, 0.6)
 
     // The pelvis stays square while the ribcage turns: in a quadruped the
-    // shoulder line goes from flat to vertical.
+    // shoulder line tips from nearly level to clearly stacked.
     expect(open.hip).toEqual(closed.hip)
     expect(closed.shoulders.L[1]).toBeLessThan(closed.shoulders.R[1])
     expect(open.shoulders.L[1] - open.shoulders.R[1]).toBeGreaterThan(0.15)
@@ -497,6 +575,19 @@ describe('exerciseAnimation', () => {
     }
   })
 
+  it('swings straight arms from the shoulder in the straight-arm pulldown', () => {
+    const pulldown = animationFor('straight-arm-pulldown')
+    for (let step = 0; step <= 20; step += 1) {
+      const { shoulders, sides } = skeletonAt(pulldown, step / 20)
+      const reach = Math.hypot(sides.L.wrist[0] - shoulders.L[0], sides.L.wrist[1] - shoulders.L[1])
+      expect(reach).toBeGreaterThan(0.53)
+    }
+    const top = skeletonAt(pulldown, 0)
+    const bottom = skeletonAt(pulldown, 0.5)
+    expect(top.sides.L.wrist[1]).toBeGreaterThan(top.shoulder[1])
+    expect(bottom.sides.L.wrist[1]).toBeLessThan(bottom.hip[1])
+  })
+
   it('keeps the scapular push-up on straight arms', () => {
     const scapular = animationFor('scapular-push-up')
     const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
@@ -512,6 +603,15 @@ describe('exerciseAnimation', () => {
     }
   })
 
+  it('moves the ribcage between still shoulders in the scapular push-up', () => {
+    const scapular = animationFor('scapular-push-up')
+    const rounded = skeletonAt(scapular, 0.3)
+    const sunk = skeletonAt(scapular, 0.75)
+    expect(rounded.shoulder[1] - sunk.shoulder[1]).toBeGreaterThan(0.06)
+    expect(Math.abs(rounded.shoulders.L[1] - sunk.shoulders.L[1])).toBeLessThan(0.02)
+    expect(rounded.hip).toEqual(sunk.hip)
+  })
+
   it('keeps the walking lunge front knee over the foot', () => {
     const lunge = animationFor('walking-lunge')
     const bottom = skeletonAt(lunge, 0.24)
@@ -520,7 +620,19 @@ describe('exerciseAnimation', () => {
 
   it('kneels the back leg in the hip flexor stretch', () => {
     const stretch = animationFor('hip-flexor-stretch')
-    expect(skeletonAt(stretch, 0.5).sides.R.knee[1]).toBeLessThan(0.12)
+    for (let frame = 0; frame <= stretch.frames; frame += 1) {
+      const knee = skeletonAt(stretch, frame / stretch.frames).sides.R.knee
+      expect(knee[1], `frame ${frame}`).toBeLessThan(0.12)
+    }
+  })
+
+  it('pushes the hips forward past the back knee in the hip flexor stretch', () => {
+    const stretch = animationFor('hip-flexor-stretch')
+    const start = skeletonAt(stretch, 0)
+    const held = skeletonAt(stretch, 0.5)
+    // Forward is -x: the hip travels ahead of the planted knee to extend it.
+    expect(held.hip[0]).toBeLessThan(start.hip[0] - 0.1)
+    expect(held.sides.R.knee[0] - held.hip[0]).toBeGreaterThan(0.12)
   })
 
   it('lifts the glute bridge hips without lifting the shoulders', () => {

@@ -29,6 +29,9 @@ export type ExerciseAnimationKey = {
    * upright and up when the torso is horizontal. The pelvis stays square, so
    * this reads as thoracic rather than lumbar rotation. */
   twist?: number
+  /** Shoulder blade travel: meters the shoulder joints sit in front of the top
+   * of the ribcage. Positive is protraction, negative retraction. */
+  scapula?: number
   hands?: LimbTargets | null
   feet?: LimbTargets | null
   armBend?: 1 | -1
@@ -42,6 +45,11 @@ export type ExerciseAnimationKey = {
   /** Direct leg angles in degrees, used when `feet` is null. */
   thighAngle?: number
   kneeAngle?: number
+  /** Direct arm angles in degrees, used when `hands` is null: the upper arm
+   * from the downward vertical and the elbow relative to it. Negative flexes
+   * the elbow of an upright figure. The hands travel on an arc. */
+  armAngle?: SidedValue
+  elbowAngle?: SidedValue
   /** World pitch of the foot/wrist in degrees, or "follow" the parent limb. */
   foot?: number | 'follow'
   wrist?: number | 'follow'
@@ -53,15 +61,25 @@ export type ExerciseAnimationKey = {
 export type ExerciseAnimation = {
   catalogId: string
   frames: number
-  /** Projection used to draw the figure. Defaults to the side view. */
-  view?: 'side' | 'front'
+  /** Projection used to draw the figure. Defaults to the side view. A top view
+   * reads the same coordinates as a floor plan of a lying figure: no floor is
+   * drawn and neither side is faded. */
+  view?: 'side' | 'front' | 'top'
+  /** Front view only: draws all limbs over the torso, for limbs reaching
+   * toward the viewer. By default the right ones pass behind it. */
+  limbsInFront?: boolean
   /** Weight drawn in the hands: a kettlebell, a dumbbell whose axis lies in
    * the sagittal plane (neutral grip), or one seen end-on (lateral grip). */
   load?: 'kettlebell' | 'dumbbell' | 'dumbbell-end'
+  /** Keeps a kettlebell hanging straight down instead of in line with the
+   * forearm, for a weight held still against the body (goblet squat). */
+  loadUpright?: boolean
   /** Only this hand holds the load (suitcase carry, one-arm rows). Both by default. */
   loadSide?: 'L' | 'R'
   /** Equipment and held objects drawn with the figure, in side-view meters. */
   props?: ExerciseProp[]
+  /** A bar that stays in the hands, for arms driven by angle. */
+  barInHands?: boolean
   /** Resistance band running from the feet to the hands. */
   band?: boolean
   /** Overrides the hand shape. By default the hands are fists while they
@@ -78,8 +96,11 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'pullupBar',
   'parallelBars',
   'barEnd',
+  'anchoredBar',
   'cable',
   'wheel',
+  'legExtension',
+  'calfRaise',
   'rower',
   'bike',
   'latPulldown',
@@ -100,7 +121,7 @@ export function handShape(animation: ExerciseAnimation): HandShape {
   if (animation.hand) {
     return animation.hand
   }
-  const gripsBar = animation.keys.some((key) => key.bar)
+  const gripsBar = animation.barInHands === true || animation.keys.some((key) => key.bar)
   const grips =
     animation.load !== undefined ||
     gripsBar ||
@@ -121,6 +142,12 @@ export type ExerciseProp =
   | { kind: 'cable'; at: Vec2 }
   /** Leg press machine: seat top at `at`, backrest behind the body, platform at the feet. */
   | { kind: 'legPress'; at: Vec2 }
+  /** Leg extension machine: seat and backrest, side handles at the hands and a
+   * lever pivoting at the knees with a roller pad in front of the shins. */
+  | { kind: 'legExtension' }
+  /** Seated calf raise: a pad on the thighs by the knees, on a weighted lever
+   * pivoting on a post in front of the feet. */
+  | { kind: 'calfRaise' }
   /** Ab wheel seen edge-on, gripped by the hands. */
   | { kind: 'wheel' }
   /** Rowing machine: flywheel, foot stretcher, monorail and sliding seat. */
@@ -133,6 +160,9 @@ export type ExerciseProp =
    * head end up by that many degrees (0 for a flat bench) and `length` caps how
    * far the pad reaches toward the head. */
   | { kind: 'bench'; at: Vec2; angle?: number; length?: number }
+  /** Preacher bench: a pad under the upper arms of the first frame and a seat
+   * under the hips. */
+  | { kind: 'preacherBench' }
   /** Staircase rising toward -x from `at` on the floor. */
   | { kind: 'stairs'; at: Vec2 }
   /** Plyometric box standing on the floor, centered at `at`. */
@@ -143,9 +173,15 @@ export type ExerciseProp =
   | { kind: 'ball' }
   /** Bar seen end-on, gripped by the hands. */
   | { kind: 'barEnd' }
+  /** Barbell with one end pivoting on the floor at `at`, running to the near
+   * (left) hand. The plate sits just past the hand (T-bar row), or short of it
+   * with `gripEnd`, when the hand holds the very end of the bar (landmine). */
+  | { kind: 'anchoredBar'; at: Vec2; gripEnd?: boolean }
   /** Lat pulldown station: the high pulley at `at`, an upright frame behind
    * it, a seat under the hips and a thigh pad over the thighs. */
   | { kind: 'latPulldown'; at: Vec2 }
+  /** Leg curl roller behind the ankles, on a lever pivoting at the knee. */
+  | { kind: 'legRoller' }
 
 /** Skeleton segment lengths in meters, shared by every figure. */
 export const MANNEQUIN = {
@@ -164,6 +200,7 @@ export type Pose = {
   hip: Vec2
   lean: Vec2
   twist: number
+  scapula: number
   hands: { L: Vec2; R: Vec2 } | null
   feet: { L: Vec2; R: Vec2 } | null
   armBend: number
@@ -173,6 +210,8 @@ export type Pose = {
   leanSide: number
   thighAngle: number
   kneeAngle: number
+  armAngle: { L: number; R: number }
+  elbowAngle: { L: number; R: number }
   foot: number | 'follow'
   wrist: number | 'follow'
   bar: Vec2 | null
@@ -185,6 +224,7 @@ const DEFAULTS: Pose = {
   hip: [0, MANNEQUIN.hipHeight],
   lean: [0, 0],
   twist: 0,
+  scapula: 0,
   hands: null,
   feet: null,
   armBend: 1,
@@ -194,6 +234,8 @@ const DEFAULTS: Pose = {
   leanSide: 0,
   thighAngle: 0,
   kneeAngle: 0,
+  armAngle: { L: 5, R: 5 },
+  elbowAngle: { L: 10, R: 10 },
   foot: 0,
   wrist: 'follow',
   bar: null,
@@ -222,6 +264,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     hip: raw.hip ?? previous.hip,
     lean,
     twist: raw.twist ?? previous.twist,
+    scapula: raw.scapula ?? previous.scapula,
     hands: raw.hands === undefined ? previous.hands : toSides(raw.hands),
     feet: raw.feet === undefined ? previous.feet : toSides(raw.feet),
     armBend: raw.armBend ?? previous.armBend,
@@ -231,6 +274,8 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     leanSide: raw.leanSide ?? previous.leanSide,
     thighAngle: raw.thighAngle ?? previous.thighAngle,
     kneeAngle: raw.kneeAngle ?? previous.kneeAngle,
+    armAngle: raw.armAngle === undefined ? previous.armAngle : toSidedValue(raw.armAngle),
+    elbowAngle: raw.elbowAngle === undefined ? previous.elbowAngle : toSidedValue(raw.elbowAngle),
     foot: raw.foot ?? previous.foot,
     wrist: raw.wrist ?? previous.wrist,
     bar: raw.bar === undefined ? previous.bar : raw.bar,
@@ -312,6 +357,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         hip: lerpValue(k0.hip, k1.hip, u),
         lean: lerpValue(k0.lean, k1.lean, u),
         twist: lerpValue(k0.twist, k1.twist, u),
+        scapula: lerpValue(k0.scapula, k1.scapula, u),
         hands: lerpValue(k0.hands, k1.hands, u),
         feet: lerpValue(k0.feet, k1.feet, u),
         armBend: lerpValue(k0.armBend, k1.armBend, u),
@@ -321,6 +367,8 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         leanSide: lerpValue(k0.leanSide, k1.leanSide, u),
         thighAngle: lerpValue(k0.thighAngle, k1.thighAngle, u),
         kneeAngle: lerpValue(k0.kneeAngle, k1.kneeAngle, u),
+        armAngle: lerpValue(k0.armAngle, k1.armAngle, u),
+        elbowAngle: lerpValue(k0.elbowAngle, k1.elbowAngle, u),
         foot: lerpValue(k0.foot, k1.foot, u),
         wrist: lerpValue(k0.wrist, k1.wrist, u),
         bar: lerpValue(k0.bar, k1.bar, u),
@@ -337,6 +385,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     hip: last.hip,
     lean: last.lean,
     twist: last.twist,
+    scapula: last.scapula,
     hands: last.hands,
     feet: last.feet,
     armBend: last.armBend,
@@ -346,6 +395,8 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     leanSide: last.leanSide,
     thighAngle: last.thighAngle,
     kneeAngle: last.kneeAngle,
+    armAngle: last.armAngle,
+    elbowAngle: last.elbowAngle,
     foot: last.foot,
     wrist: last.wrist,
     bar: last.bar,
@@ -399,10 +450,13 @@ export type SideSkeleton = {
 export type Skeleton = {
   hip: Vec2
   spine: Vec2
-  /** Midpoint of the shoulder line. */
+  /** Top of the ribcage, midway along the shoulder line. */
   shoulder: Vec2
-  /** Shoulder joints once the chest twists. They coincide with `shoulder`
-   * when the twist is zero. */
+  /** Ends of the shoulder line once the chest twists. They coincide with
+   * `shoulder` when the twist is zero. */
+  ribs: { L: Vec2; R: Vec2 }
+  /** Shoulder joints the arms hang from. They coincide with `ribs` unless the
+   * shoulder blades move (`scapula`). */
   shoulders: { L: Vec2; R: Vec2 }
   head: Vec2
   sides: { L: SideSkeleton; R: SideSkeleton }
@@ -435,9 +489,16 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
   const chestLength = Math.hypot(chest[0], chest[1]) || 1
   const axis: Vec2 = [chest[0] / chestLength, chest[1] / chestLength]
   const swing = MANNEQUIN.shoulderHalf * Math.sin(toRadians(pose.twist))
-  const shoulders = {
+  const ribs = {
     L: [shoulder[0] + axis[1] * swing, shoulder[1] - axis[0] * swing] as Vec2,
     R: [shoulder[0] - axis[1] * swing, shoulder[1] + axis[0] * swing] as Vec2,
+  }
+  // The shoulder blades slide around the ribcage, moving the joints toward the
+  // front of the body (protraction) or behind it (retraction).
+  const reach: Vec2 = [-axis[1] * pose.scapula, axis[0] * pose.scapula]
+  const shoulders = {
+    L: [ribs.L[0] + reach[0], ribs.L[1] + reach[1]] as Vec2,
+    R: [ribs.R[0] + reach[0], ribs.R[1] + reach[1]] as Vec2,
   }
 
   // The head turns with the ribcage, so it drifts off the spine axis by a
@@ -452,7 +513,7 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const hand = pose.hands ? pose.hands[side] : null
     const [armAngle, elbowAngle] = hand
       ? solveTwoBone(shoulders[side], hand, MANNEQUIN.upperArm, MANNEQUIN.forearm, pose.armBend)
-      : [toRadians(5), toRadians(10)]
+      : [toRadians(pose.armAngle[side]), toRadians(pose.elbowAngle[side])]
     const elbow = offset(shoulders[side], armAngle, MANNEQUIN.upperArm)
     const wrist = offset(elbow, armAngle + elbowAngle, MANNEQUIN.forearm)
 
@@ -479,7 +540,8 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     sides[side] = { elbow, wrist, handTip, knee, ankle, footTip }
   }
 
-  return { hip: pose.hip, spine, shoulder, shoulders, head, sides, bar: pose.bar, ball: pose.ball }
+  const bar = animation.barInHands ? sides.L.wrist : pose.bar
+  return { hip: pose.hip, spine, shoulder, ribs, shoulders, head, sides, bar, ball: pose.ball }
 }
 
 export type FrontSideSkeleton = {

@@ -81,6 +81,7 @@ import { hip9090Switch } from './hip-90-90-switch'
 import { deepSquatHold } from './deep-squat-hold'
 import { pigeonStretch } from './pigeon-stretch'
 import { cobraPressUp } from './cobra-press-up'
+import { wallSlide } from './wall-slide'
 import { childsPose } from './childs-pose'
 import { armCircles } from './arm-circles'
 import { legSwings } from './leg-swings'
@@ -259,6 +260,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   deepSquatHold,
   pigeonStretch,
   cobraPressUp,
+  wallSlide,
   childsPose,
   armCircles,
   legSwings,

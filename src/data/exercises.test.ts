@@ -12,7 +12,7 @@ import {
   muscleWork,
   sportIds,
 } from './exercises'
-import type { EquipmentId, MovementPatternId } from './exercises'
+import type { EquipmentId, ExerciseCategoryId, MovementPatternId, MuscleId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
 
@@ -68,6 +68,44 @@ describe('exercise catalog', () => {
       for (const sport of exercise.sports) {
         expect(sportIds).toContain(sport)
       }
+    }
+  })
+
+  it('files strength exercises under the group of their primary muscle', () => {
+    // cardio, mobility and fullBody describe how an exercise is used, not a muscle group.
+    const groupOf: Partial<Record<MuscleId, ExerciseCategoryId>> = {
+      chest: 'chest',
+      lats: 'back',
+      'upper-back': 'back',
+      'lower-back': 'back',
+      'front-delts': 'shoulders',
+      'side-delts': 'shoulders',
+      'rear-delts': 'shoulders',
+      'rotator-cuff': 'shoulders',
+      biceps: 'arms',
+      triceps: 'arms',
+      forearms: 'arms',
+      abs: 'core',
+      obliques: 'core',
+      glutes: 'legs',
+      quads: 'legs',
+      hamstrings: 'legs',
+      adductors: 'legs',
+      'hip-flexors': 'legs',
+      calves: 'legs',
+    }
+    const mismatches = exerciseCatalog
+      .filter((exercise) => !['cardio', 'mobility', 'fullBody'].includes(exercise.category))
+      .filter((exercise) => groupOf[exercise.muscles[0] as MuscleId] !== exercise.category)
+      .map((exercise) => exercise.id)
+
+    expect(mismatches).toEqual([])
+  })
+
+  it('has no two exercises with the same name', () => {
+    for (const language of languages) {
+      const names = exerciseCatalog.map((exercise) => exercise.name[language].toLowerCase())
+      expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([])
     }
   })
 
@@ -160,10 +198,10 @@ describe('exercise catalog', () => {
   })
 
   it('localizes by base language and falls back to English', () => {
-    const text = { en: 'Plank', es: 'Plancha', eu: 'Plank-a' }
+    const text = { en: 'Plank', es: 'Plancha', eu: 'Ohola' }
 
     expect(localizedText(text, 'es-ES')).toBe('Plancha')
-    expect(localizedText(text, 'eu')).toBe('Plank-a')
+    expect(localizedText(text, 'eu')).toBe('Ohola')
     expect(localizedText(text, 'fr')).toBe('Plank')
   })
 })

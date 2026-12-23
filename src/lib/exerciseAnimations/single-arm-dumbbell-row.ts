@@ -5,18 +5,19 @@ export const singleArmDumbbellRow: ExerciseAnimation = {
   frames: 48,
   load: 'dumbbell-end',
   loadSide: 'L',
-  props: [{ kind: 'bench', at: [-0.2, 0.45] }],
+  props: [{ kind: 'bench', at: [0.24, 0.45] }],
   keys: [
-    // Free hand on the bench, working arm hanging under the shoulder.
+    // Far knee and hand on the bench, near foot on the floor, back flat.
+    // The working arm hangs beside the bench under the shoulder.
     {
       t: 0.0,
-      hip: [0.15, 0.72],
-      lean: [55, 10],
-      feet: [0, 0.09],
-      hands: { L: [-0.3, 0.42], R: [-0.42, 0.5] },
+      hip: [0.1, 0.86],
+      lean: [80, 5],
+      feet: { L: [0.02, 0.09], R: [0.5, 0.5] },
+      hands: { L: [-0.3, 0.4], R: [-0.3, 0.5] },
     },
-    // Row the dumbbell to the hip while the other hand stays planted.
-    { t: 0.45, hands: { L: [-0.12, 0.7], R: [-0.42, 0.5] } },
-    { t: 0.55, hands: { L: [-0.12, 0.7], R: [-0.42, 0.5] } },
+    // Row the dumbbell to the hip, elbow close, support hand planted.
+    { t: 0.45, hands: { L: [-0.06, 0.74], R: [-0.3, 0.5] } },
+    { t: 0.55, hands: { L: [-0.06, 0.74], R: [-0.3, 0.5] } },
   ],
 }

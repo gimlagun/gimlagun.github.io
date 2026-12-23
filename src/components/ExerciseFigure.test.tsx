@@ -49,6 +49,14 @@ describe('ExerciseFigure', () => {
     expect(bar.container.querySelector('[data-part="pullup-bar"]')).not.toBeNull()
   })
 
+  it.each(['t-bar-row', 'landmine-press'])('anchors the bar on the floor for %s', (catalogId) => {
+    const { container } = render(
+      <ExerciseFigure catalogId={catalogId} label={catalogId} time={0.5} />,
+    )
+    expect(container.querySelector('[data-part="anchored-bar"]')).not.toBeNull()
+    expect(container.querySelector('[data-part="barbell"]')).toBeNull()
+  })
+
   it('draws the dumbbell for dumbbell exercises', () => {
     const { container } = render(
       <ExerciseFigure catalogId="hammer-curl" label="Hammer curl" time={0.3} />,
@@ -113,7 +121,7 @@ describe('ExerciseFigure', () => {
     const preacher = render(
       <ExerciseFigure catalogId="preacher-curl" label="Preacher curl" time={0.2} />,
     )
-    expect(preacher.container.querySelector('[data-part="bench"]')).not.toBeNull()
+    expect(preacher.container.querySelector('[data-part="preacher-bench"]')).not.toBeNull()
   })
 
   it('draws the wall for wall exercises', () => {
@@ -129,10 +137,10 @@ describe('ExerciseFigure', () => {
       <ExerciseFigure catalogId="incline-bench-press" label="Incline bench press" time={0} />,
     )
     expect(
-      flat.container.querySelector('[data-part="bench"]')?.getAttribute('transform'),
+      flat.container.querySelector('[data-part="bench"] rect')?.getAttribute('transform'),
     ).not.toContain('rotate(30')
     expect(
-      incline.container.querySelector('[data-part="bench"]')?.getAttribute('transform'),
+      incline.container.querySelector('[data-part="bench"] rect')?.getAttribute('transform'),
     ).toContain('rotate(30')
   })
 

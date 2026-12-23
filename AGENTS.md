@@ -77,6 +77,10 @@ all pass.
   use landmarks, real buttons and links, and label icon-only controls.
 - i18n: never hardcode user-facing copy. Use `useTranslation()` and add the key to all catalogs in
   `src/i18n/locales/{en,es,eu}.json`. English is the reference catalog and the fallback.
+- Basque terminology: follow the
+  [Nudo Cero glossary](https://nudocero.es/glosario-deportivo-castellano-euskera/) for sports and
+  anatomy terms (`squata`, `ohola`, `dominada`, `luzaketa`, `gerrialdea`, ...), in the locale catalog
+  and in `src/data/`.
 - Persistence: keep browser storage behind `src/lib/storage.ts` (JSON values, `gimlagun:`
   namespace) and the load/save helpers in `src/lib`. Never store secrets or credentials.
 - Tests: colocate as `*.test.tsx` next to the code or under `src/`. Render routed components inside

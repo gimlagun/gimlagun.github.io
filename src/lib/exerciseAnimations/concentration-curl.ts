@@ -7,16 +7,18 @@ export const concentrationCurl: ExerciseAnimation = {
   loadSide: 'L',
   props: [{ kind: 'bench', at: [0.1, 0.45], length: 0.5 }],
   keys: [
-    // Seated, leaning forward, working arm hanging inside the thigh
+    // Seated, leaning forward, working arm extended inside the thigh and the
+    // other hand resting on its leg
     {
       t: 0.0,
       hip: [0.1, 0.5],
       lean: [45, 10],
-      feet: { L: [-0.4, 0.09], R: [-0.4, 0.09] },
-      hands: { L: [-0.15, 0.3], R: [-0.28, 0.58] },
+      feet: [-0.4, 0.09],
+      armAngle: { L: 10, R: 54 },
+      elbowAngle: { L: -8, R: -133 },
     },
     // Curl toward the shoulder
-    { t: 0.45, hands: { L: [-0.3, 0.75], R: [-0.28, 0.58] } },
-    { t: 0.55, hands: { L: [-0.3, 0.75], R: [-0.28, 0.58] } },
+    { t: 0.45, elbowAngle: { L: -140, R: -133 } },
+    { t: 0.55, elbowAngle: { L: -140, R: -133 } },
   ],
 }

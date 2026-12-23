@@ -110,7 +110,7 @@ export const defaultRoutines: DefaultRoutine[] = [
     description: {
       en: 'Deadlift, vertical and horizontal pulls, arms.',
       es: 'Peso muerto, tirones verticales y horizontales, brazos.',
-      eu: 'Pisu-hilak, tiraketa bertikalak eta horizontalak, besoak.',
+      eu: 'Pisu hilak, tiraketa bertikalak eta horizontalak, besoak.',
     },
     blocks: [
       { kind: 'sets', exercise: ex('deadlift', { weightKg: 80 }), sets: 4, restSeconds: 150 },
@@ -130,7 +130,7 @@ export const defaultRoutines: DefaultRoutine[] = [
     description: {
       en: 'Squat, hinge and machine work for the lower body.',
       es: 'Sentadilla, bisagra y máquina para el tren inferior.',
-      eu: 'Squat-a, aldaka-tolestura eta makina, beheko gorputzarentzat.',
+      eu: 'Squata, aldaka-tolestura eta makina, beheko gorputzarentzat.',
     },
     blocks: [
       { kind: 'sets', exercise: ex('back-squat', { weightKg: 60 }), sets: 4, restSeconds: 150 },
@@ -213,7 +213,7 @@ export const defaultRoutines: DefaultRoutine[] = [
     description: {
       en: 'Warm up, 8×400 m with 90 s rest, cool down.',
       es: 'Calentamiento, 8×400 m con 90 s de descanso y vuelta a la calma.',
-      eu: 'Beroketa, 8×400 m 90 s atsedenarekin, eta lasaitzea.',
+      eu: 'Berotzea, 8×400 m 90 s atsedenarekin, eta lasaitzea.',
     },
     blocks: [
       { kind: 'sets', exercise: ex('running', { value: 1000 }), sets: 1, restSeconds: 0 },

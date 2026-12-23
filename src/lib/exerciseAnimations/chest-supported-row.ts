@@ -4,7 +4,7 @@ export const chestSupportedRow: ExerciseAnimation = {
   catalogId: 'chest-supported-row',
   frames: 48,
   load: 'dumbbell-end',
-  props: [{ kind: 'bench', at: [0.04, 0.82], angle: 45, length: 0.5 }],
+  props: [{ kind: 'bench', at: [0.17, 0.94], angle: 45, length: 0.2 }],
   keys: [
     // Chest against the incline pad, dumbbells hanging toward the floor.
     {

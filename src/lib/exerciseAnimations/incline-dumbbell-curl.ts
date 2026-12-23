@@ -4,18 +4,12 @@ export const inclineDumbbellCurl: ExerciseAnimation = {
   catalogId: 'incline-dumbbell-curl',
   frames: 48,
   load: 'dumbbell',
-  props: [{ kind: 'bench', at: [0.27, 0.45], angle: -55, length: 0.9 }],
+  props: [{ kind: 'bench', at: [0.41, 0.68], angle: -57, length: 0.25 }],
   keys: [
-    // Reclined on the incline bench, arms hanging straight down behind the torso
-    {
-      t: 0.0,
-      hip: [0.22, 0.56],
-      lean: [-33, 0],
-      feet: { L: [-0.25, 0.09], R: [-0.25, 0.09] },
-      hands: [0.22, 0.52],
-    },
+    // Reclined on the incline bench, arms extended straight down behind the torso
+    { t: 0.0, hip: [0.22, 0.56], lean: [-33, 0], feet: [-0.25, 0.09], armAngle: 0, elbowAngle: -5 },
     // Curl up, upper arms staying back
-    { t: 0.45, hands: [0.05, 0.9] },
-    { t: 0.55, hands: [0.05, 0.9] },
+    { t: 0.45, elbowAngle: -137 },
+    { t: 0.55, elbowAngle: -137 },
   ],
 }

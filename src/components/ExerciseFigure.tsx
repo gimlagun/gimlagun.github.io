@@ -67,7 +67,9 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
   const zs = points.map((point) => point[1])
   const minY = Math.min(...ys) - PADDING
   const maxY = Math.max(...ys) + PADDING
-  const minZ = Math.min(0, Math.min(...zs)) - 0.05
+  // A top view has no floor to keep in frame.
+  const minZ =
+    animation.view === 'top' ? Math.min(...zs) - PADDING : Math.min(0, Math.min(...zs)) - 0.05
   const maxZ = Math.max(...zs) + PADDING
   const width = Math.max(maxY - minY, 0.6)
   const height = Math.max(maxZ - minZ, 0.8)
@@ -122,6 +124,23 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [sled.center[0] + 0.28, sled.center[1] + 0.28],
       ]
     }
+    case 'legExtension': {
+      const { pad } = legExtensionLever(skeleton)
+      return [
+        [skeleton.hip[0] + 0.32, 0],
+        [skeleton.hip[0] + 0.24, skeleton.shoulder[1] + 0.08],
+        [pad[0] - 0.06, pad[1] - 0.06],
+        [pad[0] + 0.06, pad[1] + 0.06],
+      ]
+    }
+    case 'calfRaise': {
+      const { pivot, pad, plate } = calfRaiseLever(skeleton)
+      return [
+        [pivot[0] - 0.08, 0],
+        [pad[0] + 0.07, pad[1] + 0.05],
+        [plate[0], plate[1] + CALF_PLATE_RADIUS],
+      ]
+    }
     case 'wheel':
       return [skeleton.sides.R.wrist]
     case 'rower':
@@ -139,6 +158,13 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [skeleton.hip[0] - 0.2, skeleton.hip[1] - 0.09],
         [knee[0] + 0.02, knee[1] + 0.1],
         [knee[0] + 0.36, knee[1] + 0.1],
+      ]
+    }
+    case 'legRoller': {
+      const [x, y] = legRollerCenter(skeleton)
+      return [
+        [x - LEG_ROLLER_RADIUS, y - LEG_ROLLER_RADIUS],
+        [x + LEG_ROLLER_RADIUS, y + LEG_ROLLER_RADIUS],
       ]
     }
     case 'bike':
@@ -163,6 +189,10 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       }
       return corners
     }
+    case 'preacherBench': {
+      const { top, bottom, seatY } = preacherBenchLayout(skeleton)
+      return [top, bottom, [skeleton.hip[0] + 0.16, seatY], [bottom[0], 0]]
+    }
     case 'box': {
       const half = (prop.width ?? 0.5) / 2
       return [
@@ -180,6 +210,10 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       return [skeleton.ball ?? skeleton.sides.R.wrist]
     case 'barEnd':
       return [skeleton.sides.R.wrist]
+    case 'anchoredBar': {
+      const { end, plate } = anchoredBarLayout(prop.at, skeleton, prop.gripEnd)
+      return [[prop.at[0] - 0.08, 0], [prop.at[0] + 0.08, 0], end, ...plate]
+    }
   }
 }
 
@@ -190,6 +224,12 @@ function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, 
     points.push(skeleton.hip, skeleton.shoulder, skeleton.head)
     for (const side of [skeleton.sides.L, skeleton.sides.R]) {
       points.push(side.elbow, side.wrist, side.handTip, side.knee, side.ankle)
+    }
+  }
+  for (const prop of animation.props ?? []) {
+    if (prop.kind === 'bench') {
+      const [x, top] = prop.at
+      points.push([x - (prop.length ?? 0.62), top], [x + 0.3, 0])
     }
   }
 
@@ -451,24 +491,96 @@ function Bench({ at, angle = 0, length = 0.62 }: { at: Vec2; angle?: number; len
   const [x, top] = at
   const x0 = x - length
   const x1 = x + 0.3
+  const cos = Math.cos((angle * Math.PI) / 180)
+  const sin = Math.sin((angle * Math.PI) / 180)
   return (
-    <g data-part="bench" transform={`rotate(${angle} ${x} ${-top})`}>
-      <rect x={x0} y={-top} width={x1 - x0} height={0.07} rx={0.035} fill={JOINT} opacity={0.9} />
+    <g data-part="bench">
+      {/* Legs stay vertical under the tilted pad, from its underside to the floor. */}
+      {[x0 + 0.12, x1 - 0.12].map((legX) => {
+        const footX = x + (legX - x) * cos - 0.07 * sin
+        const underside = -top + (legX - x) * sin + 0.07 * cos
+        return (
+          <line
+            key={legX}
+            x1={footX}
+            y1={underside}
+            x2={footX}
+            y2={0}
+            stroke={JOINT}
+            strokeWidth={0.03}
+          />
+        )
+      })}
+      <rect
+        x={x0}
+        y={-top}
+        width={x1 - x0}
+        height={0.07}
+        rx={0.035}
+        fill={JOINT}
+        opacity={0.9}
+        transform={`rotate(${angle} ${x} ${-top})`}
+      />
+    </g>
+  )
+}
+
+/** Where the preacher bench sits, from a skeleton with its upper arms on it. */
+function preacherBenchLayout(skeleton: Skeleton) {
+  const shoulder = skeleton.shoulders.R
+  const elbow = skeleton.sides.R.elbow
+  const dx = elbow[0] - shoulder[0]
+  const dy = elbow[1] - shoulder[1]
+  const length = Math.hypot(dx, dy) || 1
+  const along: Vec2 = [dx / length, dy / length]
+  // Half the pad plus the arm, toward the underside of the upper arm.
+  const under: Vec2 = [-along[1] * 0.07, along[0] * 0.07]
+  if (under[1] > 0) {
+    under[0] = -under[0]
+    under[1] = -under[1]
+  }
+  const top: Vec2 = [
+    shoulder[0] + along[0] * 0.07 + under[0],
+    shoulder[1] + along[1] * 0.07 + under[1],
+  ]
+  const bottom: Vec2 = [
+    elbow[0] + along[0] * 0.04 + under[0],
+    elbow[1] + along[1] * 0.04 + under[1],
+  ]
+  return { top, bottom, seatY: skeleton.hip[1] - 0.09 }
+}
+
+/** Preacher bench: the slanted arm pad and the seat, joined by a floor frame. */
+function PreacherBench({ skeleton }: { skeleton: Skeleton }) {
+  const { top, bottom, seatY } = preacherBenchLayout(skeleton)
+  const hipX = skeleton.hip[0]
+  const postX = (top[0] + bottom[0]) / 2
+  const postTop = (top[1] + bottom[1]) / 2
+  const frame = { stroke: JOINT, strokeWidth: 0.03, opacity: 0.65 }
+  return (
+    <g data-part="preacher-bench">
+      <line x1={postX} y1={0} x2={hipX} y2={0} {...frame} />
+      <line x1={postX} y1={-postTop} x2={postX} y2={0} {...frame} />
+      <line x1={hipX} y1={-seatY} x2={hipX} y2={0} {...frame} />
       <line
-        x1={x0 + 0.12}
-        y1={-top + 0.07}
-        x2={x0 + 0.12}
-        y2={0}
+        x1={hipX - 0.12}
+        y1={-seatY}
+        x2={hipX + 0.12}
+        y2={-seatY}
         stroke={JOINT}
-        strokeWidth={0.03}
+        strokeWidth={0.07}
+        strokeLinecap="round"
+        opacity={0.9}
       />
       <line
-        x1={x1 - 0.12}
-        y1={-top + 0.07}
-        x2={x1 - 0.12}
-        y2={0}
+        x1={top[0]}
+        y1={-top[1]}
+        x2={bottom[0]}
+        y2={-bottom[1]}
         stroke={JOINT}
-        strokeWidth={0.03}
+        strokeWidth={0.07}
+        strokeLinecap="round"
+        opacity={0.9}
       />
     </g>
   )
@@ -607,6 +719,130 @@ function LegPressMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
   )
 }
 
+/** Roller pad of the leg extension lever, resting on the front of the shin just
+ * above the ankle. */
+function legExtensionLever(skeleton: Skeleton): { pivot: Vec2; pad: Vec2 } {
+  const pivot = skeleton.sides.R.knee
+  const ankle = skeleton.sides.R.ankle
+  const dx = ankle[0] - pivot[0]
+  const dy = ankle[1] - pivot[1]
+  const length = Math.hypot(dx, dy) || 1
+  const along: Vec2 = [dx / length, dy / length]
+  const front: Vec2 = [along[1], -along[0]]
+  const reach = length - 0.07
+  return {
+    pivot,
+    pad: [
+      pivot[0] + along[0] * reach + front[0] * 0.085,
+      pivot[1] + along[1] * reach + front[1] * 0.085,
+    ],
+  }
+}
+
+/** Leg extension machine: a seat and backrest on a floor frame, a handle beside
+ * the seat and the lever that swings with the shins. */
+function LegExtensionMachine({ skeleton }: { skeleton: Skeleton }) {
+  const hip = skeleton.hip
+  const shoulder = skeleton.shoulder
+  const hand = skeleton.sides.R.wrist
+  const { pivot, pad } = legExtensionLever(skeleton)
+  const seatTop = hip[1] - 0.09
+  const seatFront = hip[0] - 0.3
+  const seatBack = hip[0] + 0.14
+
+  // The backrest runs parallel to the torso, just behind it.
+  const torso: Vec2 = [shoulder[0] - hip[0], shoulder[1] - hip[1]]
+  const torsoLength = Math.hypot(torso[0], torso[1]) || 1
+  const up: Vec2 = [torso[0] / torsoLength, torso[1] / torsoLength]
+  const back: Vec2 = [up[1], -up[0]]
+  const behind = (from: Vec2, rise: number): Vec2 => [
+    from[0] + back[0] * 0.13 + up[0] * rise,
+    from[1] + back[1] * 0.13 + up[1] * rise,
+  ]
+  const restStart = behind(hip, 0.06)
+  const restEnd = behind(shoulder, 0)
+  const frame = { stroke: JOINT, strokeWidth: 0.03, opacity: 0.6 }
+  return (
+    <g data-part="leg-extension">
+      <line
+        x1={seatFront}
+        y1={0}
+        x2={hip[0] + 0.32}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.05}
+        strokeLinecap="round"
+      />
+      <line x1={seatFront + 0.08} y1={-seatTop} x2={seatFront + 0.08} y2={0} {...frame} />
+      <line x1={hip[0] + 0.1} y1={-seatTop} x2={hip[0] + 0.1} y2={0} {...frame} />
+      <line x1={restStart[0]} y1={-restStart[1]} x2={hip[0] + 0.26} y2={0} {...frame} />
+      <rect
+        x={seatFront}
+        y={-seatTop}
+        width={seatBack - seatFront}
+        height={0.07}
+        rx={0.03}
+        fill={JOINT}
+        opacity={0.9}
+      />
+      <line
+        x1={restStart[0]}
+        y1={-restStart[1]}
+        x2={restEnd[0]}
+        y2={-restEnd[1]}
+        stroke={JOINT}
+        strokeWidth={0.09}
+        strokeLinecap="round"
+        opacity={0.9}
+      />
+      <line x1={hand[0]} y1={-hand[1]} x2={hand[0]} y2={-seatTop} {...frame} />
+      <line x1={pivot[0]} y1={-pivot[1]} x2={pad[0]} y2={-pad[1]} {...frame} />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.05} fill={JOINT} opacity={0.5} />
+      <circle data-part="leg-extension-pad" cx={pad[0]} cy={-pad[1]} r={0.055} fill={JOINT} />
+    </g>
+  )
+}
+
+const CALF_PLATE_RADIUS = 0.1
+
+/** Pad resting on the thigh just behind the knee, and its lever. */
+function calfRaiseLever(skeleton: Skeleton): { pivot: Vec2; pad: Vec2; plate: Vec2 } {
+  const knee = skeleton.sides.R.knee
+  const pad: Vec2 = [knee[0] + 0.07, knee[1] + 0.09]
+  const pivot: Vec2 = [skeleton.hip[0] - 0.8, skeleton.hip[1]]
+  const plate: Vec2 = [(pivot[0] + pad[0]) / 2, (pivot[1] + pad[1]) / 2]
+  return { pivot, pad, plate }
+}
+
+/** Seated calf raise machine: the thigh pad and the weighted lever. */
+function CalfRaiseMachine({ skeleton }: { skeleton: Skeleton }) {
+  const { pivot, pad, plate } = calfRaiseLever(skeleton)
+  return (
+    <g data-part="calf-raise">
+      <line x1={pivot[0]} y1={-pivot[1]} x2={pivot[0]} y2={0} stroke={JOINT} strokeWidth={0.03} />
+      <line
+        x1={pivot[0]}
+        y1={-pivot[1]}
+        x2={pad[0]}
+        y2={-pad[1]}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} />
+      <circle cx={plate[0]} cy={-plate[1]} r={CALF_PLATE_RADIUS} fill={JOINT} opacity={0.6} />
+      <circle cx={plate[0]} cy={-plate[1]} r={0.025} fill="var(--accent-soft)" />
+      <rect
+        x={pad[0] - 0.07}
+        y={-pad[1] - 0.035}
+        width={0.14}
+        height={0.07}
+        rx={0.035}
+        fill={JOINT}
+      />
+    </g>
+  )
+}
+
 /** Jump rope seen from the side. The strand is held at the hands and its loose
  * loop pivots around them once per turn, riding around the body: above the
  * head, in front, under the feet and behind. */
@@ -685,6 +921,166 @@ function BarEnd({ at }: { at: Vec2 }) {
     <g data-part="bar-end">
       <circle cx={at[0]} cy={-at[1]} r={0.05} fill={JOINT} />
       <circle cx={at[0]} cy={-at[1]} r={0.018} fill="var(--accent-soft)" opacity={0.8} />
+    </g>
+  )
+}
+
+/** Plate radius of an anchored bar, shared by both of its drawings. */
+const ANCHORED_PLATE_RADIUS = 0.16
+
+/** Loaded end of an anchored bar and the two rims of its plate across the bar.
+ * The bar runs from the pivot to the near hand. */
+function anchoredBarLayout(
+  at: Vec2,
+  skeleton: Skeleton,
+  gripEnd = false,
+): { end: Vec2; plate: [Vec2, Vec2] } {
+  const hand = skeleton.sides.L.wrist
+  const dx = hand[0] - at[0]
+  const dz = hand[1] - at[1]
+  const length = Math.hypot(dx, dz) || 1
+  const along: Vec2 = [dx / length, dz / length]
+  const past = (distance: number, across: number): Vec2 => [
+    hand[0] + along[0] * distance - along[1] * across,
+    hand[1] + along[1] * distance + along[0] * across,
+  ]
+  const plateAt = gripEnd ? -0.22 : 0.18
+  return {
+    end: past(gripEnd ? 0.05 : 0.27, 0),
+    plate: [past(plateAt, ANCHORED_PLATE_RADIUS), past(plateAt, -ANCHORED_PLATE_RADIUS)],
+  }
+}
+
+/** Plate of a landmine bar, turned a little toward the viewer so it reads as a
+ * disc threaded on the sleeve rather than as a crossbar. The sleeve is drawn
+ * over it, up to the hand holding its end. */
+function LandminePlate({ plate, end }: { plate: [Vec2, Vec2]; end: Vec2 }) {
+  const center: Vec2 = [(plate[0][0] + plate[1][0]) / 2, (plate[0][1] + plate[1][1]) / 2]
+  const dx = end[0] - center[0]
+  const dz = end[1] - center[1]
+  const length = Math.hypot(dx, dz) || 1
+  const along: Vec2 = [dx / length, dz / length]
+  const angle = (-Math.atan2(along[1], along[0]) * 180) / Math.PI
+  const shifted = (distance: number): Vec2 => [
+    center[0] + along[0] * distance,
+    center[1] + along[1] * distance,
+  ]
+  const disc = (distance: number) => {
+    const [x, z] = shifted(distance)
+    return {
+      cx: x,
+      cy: -z,
+      rx: ANCHORED_PLATE_RADIUS * 0.42,
+      ry: ANCHORED_PLATE_RADIUS,
+      transform: `rotate(${angle} ${x} ${-z})`,
+    }
+  }
+  const sleeve = shifted(-0.14)
+  return (
+    <g data-part="landmine-plate">
+      {/* The far face and the rim give the plate its thickness. */}
+      <ellipse {...disc(-0.045)} fill={JOINT} />
+      <ellipse {...disc(0)} fill={JOINT} stroke="var(--surface)" strokeWidth={0.012} />
+      <ellipse
+        {...disc(0)}
+        rx={ANCHORED_PLATE_RADIUS * 0.2}
+        ry={ANCHORED_PLATE_RADIUS * 0.48}
+        fill="none"
+        stroke="var(--surface)"
+        strokeWidth={0.012}
+        opacity={0.6}
+      />
+      {/* Collar and sleeve: thicker than the shaft. */}
+      <line
+        x1={sleeve[0]}
+        y1={-sleeve[1]}
+        x2={shifted(-0.09)[0]}
+        y2={-shifted(-0.09)[1]}
+        stroke={JOINT}
+        strokeWidth={0.085}
+      />
+      <line
+        x1={center[0]}
+        y1={-center[1]}
+        x2={end[0]}
+        y2={-end[1]}
+        stroke={JOINT}
+        strokeWidth={0.05}
+        strokeLinecap="round"
+      />
+    </g>
+  )
+}
+
+/** Barbell pivoting on the floor at one end, with a plate next to the hands. */
+function AnchoredBar({
+  at,
+  gripEnd,
+  skeleton,
+}: {
+  at: Vec2
+  gripEnd?: boolean
+  skeleton: Skeleton
+}) {
+  const { end, plate } = anchoredBarLayout(at, skeleton, gripEnd)
+  return (
+    <g data-part="anchored-bar">
+      <path
+        d={`M ${at[0] - 0.08} 0 L ${at[0]} ${-at[1] - 0.05} L ${at[0] + 0.08} 0 Z`}
+        fill={JOINT}
+        opacity={0.6}
+      />
+      <line
+        x1={at[0]}
+        y1={-at[1]}
+        x2={end[0]}
+        y2={-end[1]}
+        stroke={JOINT}
+        strokeWidth={0.03}
+        strokeLinecap="round"
+      />
+      {gripEnd ? (
+        <LandminePlate plate={plate} end={end} />
+      ) : (
+        <line
+          x1={plate[0][0]}
+          y1={-plate[0][1]}
+          x2={plate[1][0]}
+          y2={-plate[1][1]}
+          stroke={JOINT}
+          strokeWidth={0.07}
+          strokeLinecap="round"
+        />
+      )}
+    </g>
+  )
+}
+
+const LEG_ROLLER_RADIUS = 0.055
+
+/** The roller rests on the back of the leg, just above the ankle. */
+function legRollerCenter(skeleton: Skeleton): Vec2 {
+  const { knee, ankle } = skeleton.sides.L
+  const dx = ankle[0] - knee[0]
+  const dy = ankle[1] - knee[1]
+  const length = Math.hypot(dx, dy) || 1
+  const along: Vec2 = [dx / length, dy / length]
+  const behind: Vec2 = [-along[1], along[0]]
+  return [
+    ankle[0] - along[0] * 0.05 + behind[0] * 0.08,
+    ankle[1] - along[1] * 0.05 + behind[1] * 0.08,
+  ]
+}
+
+/** Leg curl lever from the knee pivot out to the padded roller. */
+function LegRoller({ skeleton }: { skeleton: Skeleton }) {
+  const knee = skeleton.sides.L.knee
+  const [x, y] = legRollerCenter(skeleton)
+  return (
+    <g data-part="leg-roller">
+      <line x1={knee[0]} y1={-knee[1]} x2={x} y2={-y} stroke={JOINT} strokeWidth={0.025} />
+      <circle cx={x} cy={-y} r={LEG_ROLLER_RADIUS} fill={JOINT} />
+      <circle cx={x} cy={-y} r={0.018} fill="var(--accent-soft)" opacity={0.8} />
     </g>
   )
 }
@@ -939,10 +1335,16 @@ function Prop({
       return <Cable at={prop.at} skeleton={skeleton} />
     case 'legPress':
       return <LegPressMachine at={prop.at} skeleton={skeleton} />
+    case 'legExtension':
+      return <LegExtensionMachine skeleton={skeleton} />
+    case 'calfRaise':
+      return <CalfRaiseMachine skeleton={skeleton} />
     case 'wheel':
       return <Wheel at={skeleton.sides.R.wrist} />
     case 'rower':
       return <Rower skeleton={skeleton} />
+    case 'legRoller':
+      return <LegRoller skeleton={skeleton} />
     case 'latPulldown':
       return <LatPulldownMachine at={prop.at} skeleton={skeleton} />
     case 'bike':
@@ -951,6 +1353,8 @@ function Prop({
       return <Band skeleton={skeleton} />
     case 'bench':
       return <Bench at={prop.at} angle={prop.angle} length={prop.length} />
+    case 'preacherBench':
+      return <PreacherBench skeleton={first} />
     case 'stairs':
       return <Stairs at={prop.at} />
     case 'box':
@@ -961,6 +1365,8 @@ function Prop({
       return <Ball at={skeleton.ball ?? skeleton.sides.R.wrist} />
     case 'barEnd':
       return <BarEnd at={skeleton.sides.R.wrist} />
+    case 'anchoredBar':
+      return <AnchoredBar at={prop.at} gripEnd={prop.gripEnd} skeleton={skeleton} />
   }
 }
 
@@ -1054,22 +1460,33 @@ function FrontFigure({
   load,
   loadSide,
   hand,
+  limbsInFront,
 }: {
   skeleton: FrontSkeleton
   load?: ExerciseAnimation['load']
   loadSide?: 'L' | 'R'
   hand: HandShape
+  limbsInFront?: boolean
 }) {
   const hipZ = skeleton.hip[1]
   const sides = loadSide ? [loadSide] : (['L', 'R'] as const)
-  const drawSide = (s: 'L' | 'R') => {
+  const drawLeg = (s: 'L' | 'R') => {
     const sx = s === 'L' ? 1 : -1
     const limb = skeleton.sides[s]
     return (
-      <g key={s}>
+      <g>
         <Limb from={[0.11 * sx, hipZ]} to={limb.knee} fromWidth={0.15} toWidth={0.1} color={BODY} />
         <Limb from={limb.knee} to={limb.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
         <Joint at={limb.knee} radius={0.032} color={JOINT} />
+      </g>
+    )
+  }
+  const drawArm = (s: 'L' | 'R') => {
+    const limb = skeleton.sides[s]
+    // Arms crossing the torso need an outline to stand out from it.
+    const outline = limbsInFront ? { stroke: 'var(--surface)', strokeWidth: 0.012 } : {}
+    return (
+      <g {...outline}>
         <Limb from={limb.armRoot} to={limb.elbow} fromWidth={0.09} toWidth={0.06} color={BODY} />
         <Limb from={limb.elbow} to={limb.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
         <Hand at={limb.wrist} tip={limb.handTip} shape={hand} />
@@ -1080,7 +1497,8 @@ function FrontFigure({
 
   return (
     <>
-      {drawSide('R')}
+      {limbsInFront ? null : drawLeg('R')}
+      {limbsInFront ? null : drawArm('R')}
       <Limb
         from={skeleton.hip}
         to={skeleton.shoulder}
@@ -1089,7 +1507,10 @@ function FrontFigure({
         color={BODY}
       />
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.09} fill={BODY} />
-      {drawSide('L')}
+      {limbsInFront ? drawLeg('R') : null}
+      {drawLeg('L')}
+      {limbsInFront ? drawArm('R') : null}
+      {drawArm('L')}
       {load === 'dumbbell-end'
         ? sides.map((s) => (
             <Dumbbell
@@ -1165,11 +1586,18 @@ export function ExerciseFigure({
           strokeWidth={0.015}
         />
         <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
+        {/* Only benches are drawn face on; the other props are side-view shapes. */}
+        {animation.props?.map((prop, index) =>
+          prop.kind === 'bench' ? (
+            <Bench key={index} at={prop.at} angle={prop.angle} length={prop.length} />
+          ) : null,
+        )}
         <FrontFigure
           skeleton={frontSkeletonAt(animation, t)}
           load={animation.load}
           loadSide={animation.loadSide}
           hand={hand}
+          limbsInFront={animation.limbsInFront}
         />
       </svg>
     )
@@ -1186,15 +1614,19 @@ export function ExerciseFigure({
       aria-label={label}
       preserveAspectRatio="xMidYMid meet"
     >
-      <line
-        x1={viewBox[0]}
-        y1={0}
-        x2={viewBox[0] + viewBox[2]}
-        y2={0}
-        stroke="var(--line)"
-        strokeWidth={0.015}
-      />
-      <ellipse cx={shadowX} cy={0} rx={0.4} ry={0.05} fill={JOINT} opacity={0.08} />
+      {animation.view === 'top' ? null : (
+        <>
+          <line
+            x1={viewBox[0]}
+            y1={0}
+            x2={viewBox[0] + viewBox[2]}
+            y2={0}
+            stroke="var(--line)"
+            strokeWidth={0.015}
+          />
+          <ellipse cx={shadowX} cy={0} rx={0.4} ry={0.05} fill={JOINT} opacity={0.08} />
+        </>
+      )}
       {animation.props?.map((prop, index) => (
         <Prop
           key={index}
@@ -1209,7 +1641,7 @@ export function ExerciseFigure({
         skeleton={skeleton}
         side={skeleton.sides.R}
         root={skeleton.shoulders.R}
-        opacity={0.3}
+        opacity={animation.view === 'top' ? 1 : 0.3}
         load={loadFor(animation, 'R')}
         band={animation.band}
         hand={hand}
@@ -1218,14 +1650,14 @@ export function ExerciseFigure({
       {/* The chest fans out to both shoulders, so a twist widens the ribcage. */}
       <Limb
         from={skeleton.spine}
-        to={skeleton.shoulders.R}
+        to={skeleton.ribs.R}
         fromWidth={0.15}
         toWidth={0.19}
         color={BODY}
       />
       <Limb
         from={skeleton.spine}
-        to={skeleton.shoulders.L}
+        to={skeleton.ribs.L}
         fromWidth={0.15}
         toWidth={0.19}
         color={BODY}
@@ -1238,7 +1670,14 @@ export function ExerciseFigure({
         color={BODY}
       />
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.078} fill={BODY} />
-      <Joint at={skeleton.shoulder} radius={0.032} color={JOINT} />
+      <Joint
+        at={[
+          (skeleton.shoulders.L[0] + skeleton.shoulders.R[0]) / 2,
+          (skeleton.shoulders.L[1] + skeleton.shoulders.R[1]) / 2,
+        ]}
+        radius={0.032}
+        color={JOINT}
+      />
       <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
       {/* The near half of the rope passes in front of the body but under the
           gripping hand. */}
@@ -1250,16 +1689,22 @@ export function ExerciseFigure({
         band={animation.band}
         hand={hand}
       />
+      {/* A fixed reference for the ribcage moving between the shoulder blades. */}
+      {animation.keys.some((key) => key.scapula !== undefined) ? (
+        <Joint at={skeleton.shoulders.L} radius={0.032} color={JOINT} />
+      ) : null}
       {/* The near plate is in front of the lifter, so it covers the body in side view. */}
       {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       {animation.load === 'kettlebell' ? (
         <Kettlebell
           at={skeleton.sides[animation.loadSide ?? 'R'].wrist}
           angle={
-            forearmAngle(
-              skeleton.sides[animation.loadSide ?? 'R'].elbow,
-              skeleton.sides[animation.loadSide ?? 'R'].wrist,
-            ) - 90
+            animation.loadUpright
+              ? 0
+              : forearmAngle(
+                  skeleton.sides[animation.loadSide ?? 'R'].elbow,
+                  skeleton.sides[animation.loadSide ?? 'R'].wrist,
+                ) - 90
           }
         />
       ) : null}

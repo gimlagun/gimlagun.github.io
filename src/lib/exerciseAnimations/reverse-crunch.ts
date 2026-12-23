@@ -16,8 +16,9 @@ export const reverseCrunch: ExerciseAnimation = {
       foot: 180,
       wrist: 0,
     },
-    // The knees curl toward the chest and the hips peel off the floor.
-    { t: 0.45, hip: [0.06, 0.34], lean: [100, 0], feet: [0.05, 0.6] },
-    { t: 0.55, hip: [0.06, 0.34], lean: [100, 0], feet: [0.05, 0.6] },
+    // The knees curl toward the chest and the pelvis rolls off the floor: the
+    // lower spine flexes while the chest and shoulders stay down.
+    { t: 0.45, hip: [-0.06, 0.29], lean: [132, -39], feet: [0.1, 0.7] },
+    { t: 0.55, hip: [-0.06, 0.29], lean: [132, -39], feet: [0.1, 0.7] },
   ],
 }

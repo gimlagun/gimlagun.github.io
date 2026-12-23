@@ -1,22 +1,29 @@
 import type { ExerciseAnimation } from '../exerciseAnimation'
 
+// Seen from above, lying face down with the head to the left: the arms move
+// through a Y, a T and a W. From the side the T and the W can't be told apart.
 export const yTWRaise: ExerciseAnimation = {
   catalogId: 'y-t-w-raise',
-  frames: 72,
+  frames: 144,
+  view: 'top',
   load: 'dumbbell-end',
   keys: [
+    // Y
     {
       t: 0.0,
-      hip: [0.05, 0.16],
-      lean: [88, 0],
-      feet: [0.88, 0.09],
-      legBend: -1,
+      hip: [0, 0.8],
+      lean: [90, 0],
+      armAngle: { L: 225, R: -45 },
+      elbowAngle: 0,
+      thighAngle: 90,
       foot: 180,
-      hands: [-0.8, 0.3],
-      armBend: 1,
     },
-    { t: 0.3, hands: [-0.5, 0.5] },
-    { t: 0.6, hands: [-0.3, 0.42], armBend: -1 },
-    { t: 0.75, hands: [-0.3, 0.42], armBend: -1 },
+    { t: 0.2 },
+    // T
+    { t: 0.33, armAngle: { L: 180, R: 0 } },
+    { t: 0.53 },
+    // W
+    { t: 0.66, armAngle: { L: 135, R: 45 }, elbowAngle: { L: 90, R: -90 } },
+    { t: 0.86 },
   ],
 }

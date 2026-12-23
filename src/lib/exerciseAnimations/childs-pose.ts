@@ -6,13 +6,14 @@ export const childsPose: ExerciseAnimation = {
   keys: [
     {
       t: 0.0,
-      hip: [0.36, 0.3],
-      lean: [100, -10],
-      hands: [-0.5, 0.06],
+      hip: [0.43, 0.22],
+      lean: [93, 15],
+      hands: [-0.54, 0.05],
       feet: [0.5, 0.06],
       foot: 180,
       wrist: 0,
     },
-    { t: 0.5, hip: [0.38, 0.32], lean: [102, -10], hands: [-0.52, 0.06] },
+    // A breath in lifts the back a little; hands and forehead stay down.
+    { t: 0.5, hip: [0.43, 0.23], lean: [89, 18] },
   ],
 }

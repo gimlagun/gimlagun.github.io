@@ -160,7 +160,7 @@ describe('resolveCatalogExercise', () => {
       kind: 'matched',
       entry: { id: 'bench-press' },
     })
-    expect(resolveCatalogExercise(exerciseCatalog, 'Bankako pressa')).toMatchObject({
+    expect(resolveCatalogExercise(exerciseCatalog, 'Bankuko press-a')).toMatchObject({
       kind: 'matched',
       entry: { id: 'bench-press' },
     })

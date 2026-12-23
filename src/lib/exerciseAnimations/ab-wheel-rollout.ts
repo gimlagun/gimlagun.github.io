@@ -5,10 +5,18 @@ export const abWheelRollout: ExerciseAnimation = {
   frames: 60,
   props: [{ kind: 'wheel' }],
   keys: [
-    // Kneeling tall over the wheel, knees on the floor under the hips.
-    { t: 0.0, hip: [0.3, 0.46], lean: [75, 0], hands: [-0.22, 0.08], feet: [0.72, 0.06] },
-    // Wheel rolls out, hips drift forward and drop, body near straight.
-    { t: 0.45, hip: [0.1, 0.4], lean: [88, 0], hands: [-0.56, 0.08], feet: [0.52, 0.06] },
-    { t: 0.55, hip: [0.1, 0.4], lean: [88, 0], hands: [-0.56, 0.08], feet: [0.52, 0.06] },
+    // The arms are driven by angle so they stay straight through the whole rep.
+    // Kneeling over the wheel.
+    {
+      t: 0.0,
+      hip: [0.29, 0.47],
+      lean: [72, 0],
+      armAngle: -14.8,
+      elbowAngle: 0,
+      feet: [0.72, 0.06],
+    },
+    // Knees stay put; the thighs swing forward and the arms reach out straight.
+    { t: 0.45, hip: [0.007, 0.353], lean: [84, 0], armAngle: -54.8 },
+    { t: 0.55 },
   ],
 }
