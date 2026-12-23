@@ -870,6 +870,19 @@ describe('App', () => {
     )
   })
 
+  it('drops the session loads once the workout starts', async () => {
+    saveRoutines([pushDay])
+    await renderAt('/workout/routine-1')
+
+    expect(screen.getByLabelText(/bench press · session loads · weight/i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+
+    expect(screen.queryByLabelText(/bench press · session loads · weight/i)).not.toBeInTheDocument()
+    // Single sets can still be adjusted during the workout.
+    expect(screen.getByLabelText(/bench press · set 2 · weight/i)).toBeInTheDocument()
+  })
+
   it('records effort during rest and the session note at the end', async () => {
     saveRoutines([restDay])
     await renderAt('/workout/routine-8')
@@ -1463,6 +1476,9 @@ describe('App', () => {
     await renderAt('/plans')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Training plans' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('complementary', { name: 'General guidance, not professional advice' }),
+    ).toBeInTheDocument()
   })
 
   it('shows today’s plan on the home screen', async () => {
