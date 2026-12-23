@@ -201,9 +201,20 @@ export type ActiveWorkout = {
   workEndsAt: number | null
   roundTimer: RoundTimer | null
   blockTimers: Record<string, StoredTimer>
+  loads: SessionLoads // weight picked per exercise id, applied over the routine target
   plan: SessionPlanContext | null // kept with the draft across reloads
 }
 ```
 
 `loadActiveWorkout(routine)` only returns a draft whose entry keys and lengths still match the
 routine, so editing a routine invalidates an incompatible draft.
+
+## Session loads
+
+Before starting (and any time later) the workout screen lists every exercise with a weight field,
+so a load is set once instead of per set. `SessionLoads` (`src/lib/routines.ts`) maps an exercise id
+to the picked weight in kilograms, `null` included. `applySessionLoads` in `src/lib/workout.ts`
+returns the routine with those weights applied, and the workout screen uses that routine for
+entries, steps, summaries and the saved session, so one adjusted prescription flows everywhere.
+Changing a load also patches the live entries of that exercise that are not done yet; completed
+sets keep the weight they were done with. Loads live in the active workout draft.

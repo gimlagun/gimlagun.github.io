@@ -5,6 +5,7 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { NumberInput } from '@/components/NumberInput'
 import { SessionSets } from '@/components/SessionSets'
 import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
 import {
@@ -32,6 +33,7 @@ import { clearActiveWorkout, loadActiveWorkout, saveActiveWorkout } from '@/lib/
 import { planNextSlot, planSlotDate, planWeekIndex, sessionForSlot } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import {
+  applySessionLoads,
   buildSession,
   buildSteps,
   countDoneSets,
@@ -47,6 +49,7 @@ import {
   type Exercise,
   type RoundTimer,
   type Routine,
+  type SessionLoads,
   type SessionPlanContext,
   type SetEntry,
   type StoredTimer,
@@ -60,7 +63,7 @@ import {
   secondaryButton,
 } from '@/lib/styles'
 import { playCue, primeSounds } from '@/lib/sounds'
-import { formatWeight } from '@/lib/units'
+import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -169,10 +172,16 @@ export function WorkoutPage() {
   const { getPlan, activePlans } = usePlans()
   const today = useToday()
 
-  const routine = routineId ? getRoutine(routineId) : undefined
+  const baseRoutine = routineId ? getRoutine(routineId) : undefined
   const unit = useWeightUnit()
 
-  const [initial] = useState(() => (routine ? loadActiveWorkout(routine) : null))
+  const [initial] = useState(() => (baseRoutine ? loadActiveWorkout(baseRoutine) : null))
+  // Loads picked for this session, applied over the weights the routine prescribes.
+  const [loads, setLoads] = useState<SessionLoads>(() => initial?.loads ?? {})
+  const routine = useMemo(
+    () => (baseRoutine ? applySessionLoads(baseRoutine, loads) : undefined),
+    [baseRoutine, loads],
+  )
   const [startedAt] = useState(() => initial?.startedAt ?? Date.now())
   const [planContext] = useState<SessionPlanContext | null>(() => {
     if (!routine) {
@@ -215,6 +224,8 @@ export function WorkoutPage() {
     })),
   ])
   const [showRoutine, setShowRoutine] = useState(false)
+  // null follows the default (open before the first set, closed after).
+  const [loadsOpen, setLoadsOpen] = useState<boolean | null>(null)
 
   const finished = session !== null
   const totalSets = useMemo(() => (routine ? routineTotalSets(routine) : 0), [routine])
@@ -226,6 +237,23 @@ export function WorkoutPage() {
     () => (routine ? buildSteps(routine, t, language) : []),
     [routine, t, language],
   )
+  const loadExercises = useMemo(() => {
+    if (!routine) {
+      return []
+    }
+
+    const unique = new Map<string, Exercise>()
+    for (const block of routine.blocks) {
+      for (const exercise of blockExercises(block)) {
+        if (!unique.has(exercise.id)) {
+          unique.set(exercise.id, exercise)
+        }
+      }
+    }
+
+    return [...unique.values()]
+  }, [routine])
+  const showLoads = loadsOpen ?? doneSets === 0
   const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
   const currentStepId = currentStep ? `${currentStep.key}:${currentStep.index}` : null
   const progressRef = useRef<StepProgress | null>(null)
@@ -373,6 +401,7 @@ export function WorkoutPage() {
       workEndsAt,
       roundTimer,
       blockTimers,
+      loads,
       plan: planContext,
     })
   }, [
@@ -383,6 +412,7 @@ export function WorkoutPage() {
     workEndsAt,
     roundTimer,
     blockTimers,
+    loads,
     session,
     planContext,
   ])
@@ -442,6 +472,22 @@ export function WorkoutPage() {
         entryIndex === index ? { ...entry, ...patch } : entry,
       ),
     }))
+  }
+
+  /** Applies one load to an exercise for the session: target plus every set not done yet. */
+  function updateLoad(exerciseId: string, weightKg: number | null) {
+    setLoads((previous) => ({ ...previous, [exerciseId]: weightKg }))
+    setEntries((previous) => {
+      const list = previous[exerciseId]
+      if (!list) {
+        return previous
+      }
+
+      return {
+        ...previous,
+        [exerciseId]: list.map((entry) => (entry.done ? entry : { ...entry, weightKg })),
+      }
+    })
   }
 
   function adjustRest(deltaSeconds: number) {
@@ -769,6 +815,70 @@ export function WorkoutPage() {
       </header>
 
       <div className="contents lg:col-start-1 lg:row-start-2 lg:flex lg:flex-col lg:gap-6">
+        {loadExercises.length > 0 ? (
+          <section
+            aria-labelledby="loads-heading"
+            className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 id="loads-heading" className="text-lg font-semibold tracking-tight">
+                  {t('workout.loads')}
+                </h2>
+                <p className="text-xs text-ink-muted">{t('workout.loadsHint')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLoadsOpen(!showLoads)}
+                aria-expanded={showLoads}
+                aria-controls="session-loads"
+                className={compactButton}
+              >
+                {showLoads ? t('workout.hideLoads') : t('workout.showLoads')}
+              </button>
+            </div>
+
+            <ul
+              id="session-loads"
+              className={`mt-3 flex-col gap-2 ${showLoads ? 'flex' : 'hidden'}`}
+            >
+              {loadExercises.map((exercise) => {
+                const name = exerciseName(exercise.ref, language)
+
+                return (
+                  <li
+                    key={exercise.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{name}</p>
+                      <p className="text-xs text-ink-muted">
+                        {formatMetricValue(exercise.target.metric, exercise.target.value)}
+                        {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
+                      </p>
+                    </div>
+                    <label className="flex shrink-0 items-center gap-1">
+                      <NumberInput
+                        min={0}
+                        value={toDisplayWeight(exercise.target.weightKg, unit)}
+                        onValueChange={(next) =>
+                          updateLoad(
+                            exercise.id,
+                            next === null ? null : (toKilograms(next, unit) ?? 0),
+                          )
+                        }
+                        aria-label={`${name} · ${t('workout.loads')} · ${t('workout.weightLabel', { unit })}`}
+                        className="h-10 w-20 rounded-lg border border-line bg-surface-raised px-2 text-right text-sm text-ink"
+                      />
+                      <span className="text-xs text-ink-muted">{unit}</span>
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ) : null}
+
         <section
           aria-labelledby="focus-heading"
           className="flex flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5 lg:gap-3 lg:p-6"

@@ -173,6 +173,9 @@ export type RoundTimer = {
   endsAt: number
 }
 
+/** Weight picked per exercise id for this session, applied over the routine target. */
+export type SessionLoads = Record<string, number | null>
+
 export type ActiveWorkout = {
   routineId: string
   startedAt: number
@@ -181,6 +184,8 @@ export type ActiveWorkout = {
   workEndsAt: number | null
   roundTimer: RoundTimer | null
   blockTimers: Record<string, StoredTimer>
+  /** Loads adjusted for this session, so they survive a reload. */
+  loads: SessionLoads
   /** Kept with the draft so resuming a plan workout never loses the slot. */
   plan: SessionPlanContext | null
 }

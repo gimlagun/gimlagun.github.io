@@ -768,6 +768,21 @@ describe('App', () => {
     }
   })
 
+  it('adjusts the session load before starting', async () => {
+    saveRoutines([pushDay])
+    await renderAt('/workout/routine-1')
+
+    const load = screen.getByLabelText(/bench press · session loads · weight/i)
+    expect(load).toHaveValue('40')
+
+    fireEvent.change(load, { target: { value: '50' } })
+
+    for (const input of screen.getAllByLabelText(/bench press · set \d · weight/i)) {
+      expect(input).toHaveValue('50')
+    }
+    expect(loadActiveWorkoutDraft()?.loads).toEqual({ 'exercise-1': 50 })
+  })
+
   it('announces the next set when rest ends', async () => {
     vi.useFakeTimers()
     const vibrate = vi.fn()

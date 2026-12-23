@@ -18,7 +18,14 @@ import {
   type SetEntry,
 } from './routines'
 import { exerciseName } from './exerciseRef'
-import { buildSession, buildSteps, countDoneSets, initialEntries, stepCue } from './workout'
+import {
+  applySessionLoads,
+  buildSession,
+  buildSteps,
+  countDoneSets,
+  initialEntries,
+  stepCue,
+} from './workout'
 
 const t = (key: string) => key
 
@@ -113,6 +120,47 @@ describe('initialEntries', () => {
     for (const exercise of exercises) {
       expect(entries[exercise.id]).toHaveLength(3)
     }
+  })
+})
+
+describe('applySessionLoads', () => {
+  it('returns the routine untouched when no load is picked', () => {
+    const routine = routineWith([createSetsBlock()])
+    expect(applySessionLoads(routine, {})).toBe(routine)
+  })
+
+  it('overrides the prescribed weight per exercise across block kinds', () => {
+    const sets = createSetsBlock({
+      exercise: createExercise({ target: { metric: 'reps', value: 5, weightKg: 60 } }),
+    })
+    const circuitExercise = createExercise({
+      target: { metric: 'reps', value: 8, weightKg: 20 },
+    })
+    const circuit = createCircuitBlock({ exercises: [circuitExercise] })
+    const amrapExercise = createExercise({
+      target: { metric: 'reps', value: 10, weightKg: 12 },
+    })
+    const amrap = createAmrapBlock({ exercises: [amrapExercise] })
+
+    const loaded = applySessionLoads(routineWith([sets, circuit, amrap]), {
+      [sets.exercise.id]: 80,
+      [amrapExercise.id]: null,
+    })
+
+    const loadedSets = loaded.blocks[0]
+    expect(loadedSets?.kind === 'sets' ? loadedSets.exercise.target.weightKg : undefined).toBe(80)
+    const loadedCircuit = loaded.blocks[1]
+    expect(
+      loadedCircuit?.kind === 'circuit' ? loadedCircuit.exercises[0]?.target.weightKg : undefined,
+    ).toBe(20)
+    const loadedAmrap = loaded.blocks[2]
+    expect(
+      loadedAmrap?.kind === 'amrap' ? loadedAmrap.exercises[0]?.target.weightKg : undefined,
+    ).toBeNull()
+
+    // The source routine keeps its prescription.
+    expect(sets.exercise.target.weightKg).toBe(60)
+    expect(amrapExercise.target.weightKg).toBe(12)
   })
 })
 

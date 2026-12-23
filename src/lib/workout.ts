@@ -10,14 +10,47 @@ import {
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import {
   createId,
+  type Exercise,
   type Metric,
   type PerformedItem,
   type Routine,
+  type SessionLoads,
   type SessionPlanContext,
   type SetEntry,
   type Side,
   type WorkoutSession,
 } from './routines'
+
+/**
+ * The routine with the loads picked for this session applied over the
+ * prescribed weights, so entries, steps, summaries and the saved session all
+ * read one adjusted prescription. Exercises without a picked load keep theirs.
+ */
+export function applySessionLoads(routine: Routine, loads: SessionLoads): Routine {
+  if (Object.keys(loads).length === 0) {
+    return routine
+  }
+
+  const withLoad = (exercise: Exercise): Exercise =>
+    exercise.id in loads
+      ? { ...exercise, target: { ...exercise.target, weightKg: loads[exercise.id] ?? null } }
+      : exercise
+
+  return {
+    ...routine,
+    blocks: routine.blocks.map((block) => {
+      if (block.kind === 'interval') {
+        return block
+      }
+
+      if (block.kind === 'sets') {
+        return { ...block, exercise: withLoad(block.exercise) }
+      }
+
+      return { ...block, exercises: block.exercises.map(withLoad) }
+    }),
+  }
+}
 
 export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
   const result: Record<string, SetEntry[]> = {}
