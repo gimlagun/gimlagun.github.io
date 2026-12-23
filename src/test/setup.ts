@@ -1,40 +1,50 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import './memoryStorage'
-import i18n from '@/i18n'
+
+// Pure logic tests run in the node environment (`@vitest-environment node`).
+// Only install the DOM helpers, and load the React and i18n modules they need,
+// when the test actually has a DOM.
+const hasDom = typeof window !== 'undefined' && typeof document !== 'undefined'
+
+const { cleanup } = hasDom ? await import('@testing-library/react') : { cleanup: () => {} }
+const i18n = hasDom ? (await import('@/i18n')).default : null
 
 afterEach(async () => {
   cleanup()
-  await i18n.changeLanguage('en')
-  window.localStorage.clear()
-  document.documentElement.classList.remove('dark')
+  await i18n?.changeLanguage('en')
+  globalThis.localStorage?.clear()
+  if (hasDom) {
+    document.documentElement.classList.remove('dark')
+  }
 })
 
-// jsdom does not implement scrolling.
-Object.defineProperty(window, 'scrollTo', {
-  writable: true,
-  value: () => {},
-})
+if (hasDom) {
+  // jsdom does not implement scrolling.
+  Object.defineProperty(window, 'scrollTo', {
+    writable: true,
+    value: () => {},
+  })
 
-Object.defineProperty(Element.prototype, 'scrollIntoView', {
-  writable: true,
-  configurable: true,
-  value: () => {},
-})
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    writable: true,
+    configurable: true,
+    value: () => {},
+  })
 
-// jsdom does not implement matchMedia, which the responsive hook relies on.
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: (query: string): MediaQueryList =>
-    ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
-      dispatchEvent: () => false,
-    }) as MediaQueryList,
-})
+  // jsdom does not implement matchMedia, which the responsive hook relies on.
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query: string): MediaQueryList =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  })
+}

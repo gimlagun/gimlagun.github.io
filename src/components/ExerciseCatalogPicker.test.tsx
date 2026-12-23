@@ -12,27 +12,17 @@ describe('ExerciseCatalogPicker', () => {
     expect(screen.getByRole('img', { name: 'Back squat' })).toBeInTheDocument()
   })
 
-  it('finds exercises by muscle and by sport', () => {
+  // The search itself (name, muscle, sport, equipment, category faceting) is
+  // covered in exerciseSearch.test.ts; here one query is enough to prove the
+  // search box is wired to it.
+  it('filters the catalog from the search box', () => {
     render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
 
-    const search = screen.getByRole('searchbox', { name: /search exercises/i })
+    fireEvent.change(screen.getByRole('searchbox', { name: /search exercises/i }), {
+      target: { value: 'glutes' },
+    })
 
-    fireEvent.change(search, { target: { value: 'glutes' } })
     expect(screen.getByRole('button', { name: /^back squat/i })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^bench press/i })).not.toBeInTheDocument()
-
-    fireEvent.change(search, { target: { value: 'climbing' } })
-    expect(screen.getByRole('button', { name: /^pull-up/i })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^bench press/i })).not.toBeInTheDocument()
-  })
-
-  it('finds exercises by equipment', () => {
-    render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
-
-    const search = screen.getByRole('searchbox', { name: /search exercises/i })
-    fireEvent.change(search, { target: { value: 'pull-up bar' } })
-
-    expect(screen.getByRole('button', { name: /^pull-up/i })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^bench press/i })).not.toBeInTheDocument()
   })
 

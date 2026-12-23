@@ -65,7 +65,7 @@ describe('ProgressPage', () => {
     expect(screen.getByText('Other exercise (1)')).toBeInTheDocument()
   })
 
-  it('puts a starred exercise first and remembers the star', () => {
+  it('puts a starred exercise first, remembers the star and removes it again', () => {
     renderPage()
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Push-up to favorites' }))
@@ -76,12 +76,7 @@ describe('ProgressPage', () => {
       'aria-pressed',
       'true',
     )
-  })
 
-  it('removes the star again', () => {
-    renderPage()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Add Push-up to favorites' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove Push-up from favorites' }))
 
     expect(loadFavoriteExerciseKeys()).toEqual([])

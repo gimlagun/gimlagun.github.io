@@ -19,7 +19,12 @@ const memoryStorage: Storage = {
   },
 }
 
-for (const target of new Set<object>([globalThis, window])) {
+const targets: object[] = [globalThis]
+if (typeof window !== 'undefined') {
+  targets.push(window)
+}
+
+for (const target of new Set(targets)) {
   try {
     Object.defineProperty(target, 'localStorage', {
       configurable: true,

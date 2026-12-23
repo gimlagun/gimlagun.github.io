@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { equipmentIds, exerciseCatalog } from '@/data/exercises'
 import {

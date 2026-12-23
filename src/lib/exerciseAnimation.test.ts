@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
 import {
@@ -424,6 +425,15 @@ describe('exerciseAnimation', () => {
   })
 
   it('keeps every bodyweight figure above the floor with its targets in reach', () => {
+    // Collect violations and assert once: one expect per frame is an order of
+    // magnitude more matcher work than the skeleton math it checks.
+    const failures: string[] = []
+    const check = (condition: boolean, where: string) => {
+      if (!condition) {
+        failures.push(where)
+      }
+    }
+
     const bodyweight = exerciseCatalog.filter(
       (exercise) => exercise.equipment.length === 1 && exercise.equipment[0] === 'bodyweight',
     )
@@ -437,7 +447,7 @@ describe('exerciseAnimation', () => {
         const where = `${exercise.id} at ${t}`
 
         const head = front ? front.head : skeleton.head
-        expect(head[1] - 0.078, where).toBeGreaterThanOrEqual(-0.01)
+        check(head[1] - 0.078 >= -0.01, `${where} head`)
         for (const side of ['L', 'R'] as const) {
           const limb = skeleton.sides[side]
           const drawn = front ? front.sides[side] : limb
@@ -448,28 +458,30 @@ describe('exerciseAnimation', () => {
             ['knee', drawn.knee],
             ['ankle', drawn.ankle],
           ] as const) {
-            expect(joint[1], `${where} ${side} ${name}`).toBeGreaterThanOrEqual(-0.01)
+            check(joint[1] >= -0.01, `${where} ${side} ${name}`)
           }
           if (!front) {
-            expect(limb.footTip[1], `${where} ${side} foot`).toBeGreaterThanOrEqual(-0.01)
+            check(limb.footTip[1] >= -0.01, `${where} ${side} foot`)
           }
           if (pose.hands) {
             const target = pose.hands[side]
-            expect(
-              Math.hypot(target[0] - limb.wrist[0], target[1] - limb.wrist[1]),
+            check(
+              Math.hypot(target[0] - limb.wrist[0], target[1] - limb.wrist[1]) <= 0.01,
               `${where} ${side} hand target`,
-            ).toBeLessThanOrEqual(0.01)
+            )
           }
           if (pose.feet) {
             const target = pose.feet[side]
-            expect(
-              Math.hypot(target[0] - limb.ankle[0], target[1] - limb.ankle[1]),
+            check(
+              Math.hypot(target[0] - limb.ankle[0], target[1] - limb.ankle[1]) <= 0.01,
               `${where} ${side} foot target`,
-            ).toBeLessThanOrEqual(0.01)
+            )
           }
         }
       }
     }
+
+    expect(failures).toEqual([])
   })
 
   it('extends the arms at the top of the push-up', () => {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { equipmentIds, muscleIds, sportIds } from '@/data/exercises'
 import en from '@/i18n/locales/en.json'

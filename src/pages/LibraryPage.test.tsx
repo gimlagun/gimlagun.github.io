@@ -29,10 +29,11 @@ describe('LibraryPage', () => {
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 
-  it('keeps several levels selected at once', () => {
+  it('combines several filters', () => {
     renderPage()
-
     fireEvent.click(screen.getByRole('button', { name: /more filters/i }))
+
+    // Several values of one facet widen the match...
     fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
     expect(screen.getByRole('link', { name: 'Mobility flow' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
@@ -44,17 +45,10 @@ describe('LibraryPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
     expect(screen.queryByRole('link', { name: 'Mobility flow' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
-  })
 
-  it('combines facets: a level and a sport', () => {
-    renderPage()
-
-    fireEvent.click(screen.getByRole('button', { name: /more filters/i }))
-    fireEvent.click(screen.getByRole('button', { name: 'Intermediate' }))
+    // ...while different facets narrow it together.
     fireEvent.click(screen.getByRole('button', { name: 'Climbing' }))
-
     expect(screen.getByRole('link', { name: 'Pull day' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Mobility flow' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 

@@ -305,6 +305,21 @@ const timedSetDay: Routine = {
   updatedAt: '2026-01-10T00:00:00.000Z',
 }
 
+function activePlan(): TrainingPlan {
+  const today = localDateKey(new Date())
+
+  return {
+    id: 'plan-1',
+    name: 'Upper / Lower',
+    description: '',
+    startDate: today,
+    days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
+    status: 'active',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  }
+}
+
 describe('App', () => {
   it('presents the app on the public landing page', async () => {
     await renderAt('/')
@@ -1285,20 +1300,8 @@ describe('App', () => {
   })
 
   it('shows today’s plan on the home screen', async () => {
-    const today = localDateKey(new Date())
-    const plan: TrainingPlan = {
-      id: 'plan-1',
-      name: 'Upper / Lower',
-      description: '',
-      startDate: today,
-      days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
-      status: 'active',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    }
-
     saveRoutines([pushDay])
-    savePlans([plan])
+    savePlans([activePlan()])
 
     await renderAt('/routines')
 
@@ -1307,20 +1310,8 @@ describe('App', () => {
   })
 
   it('inspects a plan down to the exercises of each day', async () => {
-    const today = localDateKey(new Date())
-    const plan: TrainingPlan = {
-      id: 'plan-1',
-      name: 'Upper / Lower',
-      description: '',
-      startDate: today,
-      days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
-      status: 'active',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    }
-
     saveRoutines([pushDay])
-    savePlans([plan])
+    savePlans([activePlan()])
 
     await renderAt('/plans/plan-1')
 
@@ -1338,21 +1329,10 @@ describe('App', () => {
   })
 
   it('tags a workout started from a plan and keeps it in the draft', async () => {
-    const today = localDateKey(new Date())
-    const weekday = isoWeekday(today)
-    const plan: TrainingPlan = {
-      id: 'plan-1',
-      name: 'Upper / Lower',
-      description: '',
-      startDate: today,
-      days: [{ weekday, routineId: pushDay.id }],
-      status: 'active',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    }
+    const weekday = isoWeekday(localDateKey(new Date()))
 
     saveRoutines([pushDay])
-    savePlans([plan])
+    savePlans([activePlan()])
 
     await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=1&weekday=${weekday}`)
 
@@ -1368,21 +1348,10 @@ describe('App', () => {
   })
 
   it('credits a workout started ahead of its planned day', async () => {
-    const today = localDateKey(new Date())
-    const weekday = isoWeekday(today)
-    const plan: TrainingPlan = {
-      id: 'plan-1',
-      name: 'Upper / Lower',
-      description: '',
-      startDate: today,
-      days: [{ weekday, routineId: pushDay.id }],
-      status: 'active',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    }
+    const weekday = isoWeekday(localDateKey(new Date()))
 
     saveRoutines([pushDay])
-    savePlans([plan])
+    savePlans([activePlan()])
 
     await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=2&weekday=${weekday}`)
 

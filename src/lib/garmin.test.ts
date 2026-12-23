@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { createCircuitBlock, createIntervalBlock, createSetsBlock } from '@/lib/blocks'
 import { fitCrc16, fitTimestamp } from '@/lib/fit'
