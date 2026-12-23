@@ -77,9 +77,16 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** Starts the workout from the main button, past the guard against a double tap. */
+function start() {
+  fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
+  act(() => vi.advanceTimersByTime(600))
+}
+
 describe('a workout already in progress', () => {
   async function runAlphaThenOpen(path: string) {
     const page = await open('/workout/a')
+    start()
     click('Done')
     page.unmount()
     return open(path)
@@ -202,6 +209,7 @@ describe('timed sets', () => {
 describe('rest', () => {
   it('starts again when a set is done before the last rest ends', async () => {
     await open('/workout/a')
+    start()
     click('Done')
     advance(50_000)
     expect(screen.getByText('0:10')).toBeInTheDocument()
@@ -212,6 +220,7 @@ describe('rest', () => {
 
   it('stops when the set that started it is undone', async () => {
     await open('/workout/a')
+    start()
     click('Done')
     advance(1000)
     click('Done')
@@ -236,6 +245,7 @@ describe('finishing', () => {
   it('asks when sets are missing', async () => {
     confirm.mockReturnValue(false)
     await open('/workout/a')
+    start()
     click('Done')
     click('Finish workout')
 
@@ -246,6 +256,7 @@ describe('finishing', () => {
 
   it('goes back to the workout and saves it only once', async () => {
     await open('/workout/a')
+    start()
     click('Done')
     click('Finish workout')
     fireEvent.change(screen.getByLabelText(/how did it go/i), { target: { value: 'Good' } })
@@ -264,6 +275,7 @@ describe('finishing', () => {
 
   it('keeps the workout when it cannot be saved', async () => {
     await open('/workout/a')
+    start()
     click('Done')
 
     const setItem = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {

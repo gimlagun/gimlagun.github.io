@@ -78,6 +78,12 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** Starts the workout from the main button, past the guard against a double tap. */
+function start() {
+  fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
+  act(() => vi.advanceTimersByTime(600))
+}
+
 describe('logging from the Now card', () => {
   it('logs the reps and weight shown, as edited there', async () => {
     await open('/workout/strength')
@@ -85,6 +91,7 @@ describe('logging from the Now card', () => {
     click('Now · Reps · Less')
     click('Now · Weight (kg) · More')
     expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('62.5')
+    start()
     click('Done')
 
     expect(entry(0)).toMatchObject({ done: true, value: 4, weightKg: 62.5 })
@@ -93,6 +100,7 @@ describe('logging from the Now card', () => {
   it('takes a double tap as one set and offers to undo or correct it', async () => {
     await open('/workout/strength')
 
+    start()
     click('Done')
     click('Done')
     expect(entry(1)?.done).toBe(false)
@@ -108,6 +116,7 @@ describe('logging from the Now card', () => {
 
   it('announces the rest once and keeps focus when it is skipped', async () => {
     await open('/workout/strength')
+    start()
     click('Done')
 
     expect(screen.getByRole('status')).toHaveTextContent('Rest, 2 min')
@@ -123,6 +132,7 @@ describe('logging from the Now card', () => {
 describe('an AMRAP block', () => {
   it('has its own step, and is not reported as done until it has run', async () => {
     await open('/workout/conditioning')
+    start()
     click('Done')
 
     expect(now().getByText('AMRAP')).toBeInTheDocument()
@@ -133,6 +143,7 @@ describe('an AMRAP block', () => {
 
   it('logs rounds from the main button and ends with its clock', async () => {
     await open('/workout/conditioning')
+    start()
     click('Done')
 
     click('Complete round')
@@ -164,6 +175,7 @@ describe('loads', () => {
     click('Use last time · Squat')
     expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('80')
 
+    start()
     click('Done')
     advance(600)
     click('Finish workout')
@@ -172,5 +184,23 @@ describe('loads', () => {
 
     const block = loadRoutines()[0]?.blocks[0]
     expect(block?.kind === 'sets' ? block.exercise.target.weightKg : null).toBe(80)
+  })
+})
+
+describe('before the workout starts', () => {
+  it('offers to start, not to log a set that is still out of sight', async () => {
+    saveRoutines([strength])
+    await open('/workout/strength')
+
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Start workout' })).toHaveLength(1)
+
+    click('Start workout')
+    click('Done')
+
+    expect(entry(0)?.done).toBe(false)
+    advance(600)
+    click('Done')
+    expect(entry(0)?.done).toBe(true)
   })
 })

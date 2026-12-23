@@ -616,6 +616,7 @@ describe('App', () => {
       await renderAt('/workout/routine-4')
 
       expect(screen.getByText('Rounds: 0')).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
       fireEvent.click(screen.getByRole('button', { name: /complete round/i }))
       fireEvent.click(screen.getByRole('button', { name: /complete round/i }))
       expect(screen.getByText('Rounds: 2')).toBeInTheDocument()

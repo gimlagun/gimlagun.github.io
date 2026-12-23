@@ -1132,8 +1132,20 @@ function WorkoutScreen() {
           showWeight: loggedExercise !== undefined,
         }
       : null
-  const action =
-    currentBlock?.kind === 'amrap'
+  // While the loads are being set up the current set is out of sight below them, so the
+  // main button starts the workout instead of logging a set nobody has looked at.
+  const settingUp = startedAt === null && showLoads && loadExercises.length > 0
+
+  function startFromBar() {
+    primeSounds()
+    // A double tap must not log the first set as well.
+    lastDoneTapRef.current = Date.now()
+    startClock()
+  }
+
+  const action = settingUp
+    ? { label: t('workout.startWorkout'), onClick: startFromBar }
+    : currentBlock?.kind === 'amrap'
       ? { label: t('workout.completeRound'), onClick: () => addRound(currentBlock.id) }
       : currentStep && !timedRound && !currentStep.autoComplete
         ? { label: t('workout.markDone'), onClick: () => completeStep(currentStep) }
@@ -1159,7 +1171,7 @@ function WorkoutScreen() {
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {startedAt === null ? (
+            {startedAt === null && !settingUp ? (
               <button type="button" onClick={startClock} className={compactPrimaryButton}>
                 {t('workout.startWorkout')}
               </button>
@@ -1691,7 +1703,7 @@ function WorkoutScreen() {
         elapsedSeconds={elapsedSeconds}
         doneSets={doneSets}
         totalSets={totalSets}
-        nextLabel={nextStep?.label}
+        nextLabel={startedAt === null ? currentStep?.label : nextStep?.label}
       />
     </div>
   )
