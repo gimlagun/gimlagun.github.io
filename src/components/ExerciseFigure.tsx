@@ -169,7 +169,11 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       ]
     }
     case 'rope':
-      return [[skeleton.sides.R.wrist[0], 0]]
+      return [
+        [skeleton.sides.R.wrist[0] - 0.36, 0],
+        [skeleton.sides.R.wrist[0] + 0.36, 0],
+        [skeleton.sides.R.wrist[0], skeleton.head[1] + 0.2],
+      ]
     case 'ball':
       return [skeleton.ball ?? skeleton.sides.R.wrist]
     case 'barEnd':
@@ -601,25 +605,99 @@ function LegPressMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
   )
 }
 
-/** Jump rope swinging around the figure. The loop's lowest point sweeps from
- * under the feet to the front and back as the rope turns. */
-function Rope({ skeleton, t }: { skeleton: Skeleton; t: number }) {
-  const hand = skeleton.sides.R.wrist
-  const foot = skeleton.sides.L.footTip
-  const swing = Math.sin(t * Math.PI * 2)
-  const low: Vec2 = [foot[0] + 0.35 * swing, 0.01]
-  const middle = (hand[1] + low[1]) / 2
-  const front: Vec2 = [low[0] - 0.26, middle]
-  const back: Vec2 = [low[0] + 0.26, middle]
+/** Smooth open path through the middle points, using their neighbours as
+ * tangents (Catmull-Rom, emitted as cubic Béziers). */
+function smoothPath(points: Vec2[]): string {
+  const first = points[1]
+  if (!first) {
+    return ''
+  }
+  let d = `M ${first[0]} ${-first[1]}`
+  for (let i = 1; i < points.length - 2; i += 1) {
+    const p0 = points[i - 1]
+    const p1 = points[i]
+    const p2 = points[i + 1]
+    const p3 = points[i + 2]
+    if (!p0 || !p1 || !p2 || !p3) {
+      continue
+    }
+    const c1: Vec2 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
+    const c2: Vec2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+    d += ` C ${c1[0]} ${-c1[1]} ${c2[0]} ${-c2[1]} ${p2[0]} ${-p2[1]}`
+  }
+  return d
+}
+
+/** Jump rope loop seen from the side. It wraps the whole figure: up in front
+ * of the chest, over the head, down the back and under the feet. A wave travels
+ * around the loop once per turn, so the rope visibly turns with the jump. */
+function ropeLoop(skeleton: Skeleton, t: number): { back: string; front: string } {
+  const turn = t * Math.PI * 2
+  const sway = Math.sin(turn)
+  const hand: Vec2 = [
+    (skeleton.sides.L.wrist[0] + skeleton.sides.R.wrist[0]) / 2,
+    (skeleton.sides.L.wrist[1] + skeleton.sides.R.wrist[1]) / 2,
+  ]
+  const ankle = skeleton.sides.L.ankle
+  const hip = skeleton.hip[1]
+  const shoulder = skeleton.shoulder[1]
+  const headTop = skeleton.head[1] + 0.09
+  const center: Vec2 = [0, (hip + headTop) / 2]
+
+  // Push a point along its radius by a wave that lags around the loop, so the
+  // slack bulge appears to travel from the head to the back, the feet and the
+  // front. In a side view the loop is seen face-on, so this travelling bulge
+  // (not a rotation of the oval) is what shows the rope turning.
+  const wave = (point: Vec2, lag: number): Vec2 => {
+    const dx = point[0] - center[0]
+    const dy = point[1] - center[1]
+    const length = Math.hypot(dx, dy) || 1
+    const push = 0.08 * Math.sin(turn - lag)
+    return [point[0] + (dx / length) * push, point[1] + (dy / length) * push]
+  }
+
+  // In loop order: hand, chest, over the head, back, under the feet, shin.
+  const chest = wave([-0.14, shoulder + 0.02], (5 * Math.PI) / 3)
+  const top = wave([skeleton.head[0], headTop + 0.05], 0)
+  const backUpper = wave([0.14, shoulder], Math.PI / 3)
+  const backLower = wave([0.2, hip - 0.16], (2 * Math.PI) / 3)
+  const low = wave([ankle[0] - 0.04 - 0.04 * sway, 0.01], Math.PI)
+  const shin = wave([-0.2, hip - 0.2], (4 * Math.PI) / 3)
+
+  return {
+    // Far side: over the head, down the back and under the feet.
+    back: smoothPath([chest, top, backUpper, backLower, low, shin]),
+    // Near side, in two pieces that meet at the hands and under the feet.
+    front: `${smoothPath([shin, hand, chest, top, backUpper])} ${smoothPath([backLower, low, shin, hand, chest])}`,
+  }
+}
+
+/** Far half of the jump rope loop, drawn behind the figure. */
+function RopeBack({ skeleton, t }: { skeleton: Skeleton; t: number }) {
+  return (
+    <path
+      data-part="jump-rope-back"
+      d={ropeLoop(skeleton, t).back}
+      fill="none"
+      stroke={JOINT}
+      strokeWidth={0.018}
+      strokeLinecap="round"
+      opacity={0.3}
+    />
+  )
+}
+
+/** Near half of the jump rope loop, drawn over the figure. */
+function RopeFront({ skeleton, t }: { skeleton: Skeleton; t: number }) {
   return (
     <path
       data-part="jump-rope"
-      d={`M ${hand[0]} ${-hand[1]} Q ${front[0]} ${-front[1]} ${low[0]} ${-low[1]} Q ${back[0]} ${-back[1]} ${hand[0]} ${-hand[1]}`}
+      d={ropeLoop(skeleton, t).front}
       fill="none"
       stroke={JOINT}
-      strokeWidth={0.012}
+      strokeWidth={0.018}
       strokeLinecap="round"
-      opacity={0.55}
+      opacity={0.6}
     />
   )
 }
@@ -917,7 +995,7 @@ function Prop({
     case 'box':
       return <Box at={prop.at} height={prop.height} width={prop.width} />
     case 'rope':
-      return <Rope skeleton={skeleton} t={t} />
+      return <RopeBack skeleton={skeleton} t={t} />
     case 'ball':
       return <Ball at={skeleton.ball ?? skeleton.sides.R.wrist} />
     case 'barEnd':
@@ -1193,6 +1271,11 @@ export function ExerciseFigure({
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.078} fill={BODY} />
       <Joint at={skeleton.shoulder} radius={0.032} color={JOINT} />
       <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
+      {/* The near half of the rope passes in front of the body but under the
+          gripping hand. */}
+      {animation.props?.some((prop) => prop.kind === 'rope') ? (
+        <RopeFront skeleton={skeleton} t={t} />
+      ) : null}
       <Side
         skeleton={skeleton}
         side={skeleton.sides.L}

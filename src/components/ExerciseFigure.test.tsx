@@ -76,6 +76,7 @@ describe('ExerciseFigure', () => {
 
     const rope = render(<ExerciseFigure catalogId="jump-rope" label="Jump rope" time={0.3} />)
     expect(rope.container.querySelector('[data-part="jump-rope"]')).not.toBeNull()
+    expect(rope.container.querySelector('[data-part="jump-rope-back"]')).not.toBeNull()
 
     const ball = render(<ExerciseFigure catalogId="wall-ball" label="Wall ball" time={0.3} />)
     expect(ball.container.querySelector('[data-part="medicine-ball"]')).not.toBeNull()

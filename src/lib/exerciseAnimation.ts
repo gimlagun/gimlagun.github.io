@@ -146,8 +146,8 @@ export const MANNEQUIN = {
   shoulderHalf: 0.11,
   upperArm: 0.28,
   forearm: 0.26,
-  headOffset: 0.16,
   hand: 0.13,
+  headOffset: 0.16,
 } as const
 
 export type Pose = {
@@ -379,9 +379,9 @@ const offset = (origin: Vec2, angle: number, length: number): Vec2 => [
 export type SideSkeleton = {
   elbow: Vec2
   wrist: Vec2
-  knee: Vec2
   /** End of the hand, oriented by the pose's `wrist` pitch. */
   handTip: Vec2
+  knee: Vec2
   ankle: Vec2
   footTip: Vec2
 }
@@ -446,7 +446,6 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const elbow = offset(shoulders[side], armAngle, MANNEQUIN.upperArm)
     const wrist = offset(elbow, armAngle + elbowAngle, MANNEQUIN.forearm)
 
-    const foot = pose.feet ? pose.feet[side] : null
     const armWorld = armAngle + elbowAngle
     const handWorld = pose.wrist === 'follow' ? armWorld : toRadians(pose.wrist)
     const handTip: Vec2 = [
@@ -454,6 +453,7 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
       wrist[1] - MANNEQUIN.hand * Math.sin(handWorld),
     ]
 
+    const foot = pose.feet ? pose.feet[side] : null
     const [thighAngle, kneeAngle] = foot
       ? solveTwoBone(pose.hip, foot, MANNEQUIN.thigh, MANNEQUIN.shin, pose.legBend)
       : [toRadians(pose.thighAngle), toRadians(pose.kneeAngle)]
@@ -477,9 +477,9 @@ export type FrontSideSkeleton = {
   armRoot: Vec2
   elbow: Vec2
   wrist: Vec2
-  knee: Vec2
   /** End of the hand, continuing the forearm in the front plane. */
   handTip: Vec2
+  knee: Vec2
   ankle: Vec2
 }
 
@@ -538,12 +538,12 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
     const elbowWorld = angleOf(limb.elbow, limb.wrist)
     const elbow = projectFront(armRoot, armAngle, pose.armAbduct[s], MANNEQUIN.upperArm, sx)
     const wrist = projectFront(elbow, elbowWorld, pose.armAbduct[s], MANNEQUIN.forearm, sx)
-
     const handScale = MANNEQUIN.hand / MANNEQUIN.forearm
     const handTip: Vec2 = [
       wrist[0] + (wrist[0] - elbow[0]) * handScale,
       wrist[1] + (wrist[1] - elbow[1]) * handScale,
     ]
+
     const thighAngle = angleOf(side.hip, limb.knee)
     const kneeWorld = angleOf(limb.knee, limb.ankle)
     const knee = projectFront(

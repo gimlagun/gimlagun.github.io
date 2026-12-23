@@ -230,6 +230,29 @@ describe('exerciseAnimation', () => {
     expect(palmUp.wrist[0]).toBeGreaterThan(palmDown.wrist[0])
   })
 
+  it('bounces the jump rope with a landing crouch and pointed toes', () => {
+    const rope = animationFor('jump-rope')
+    const contact = skeletonAt(rope, 0)
+    const apex = skeletonAt(rope, 0.5)
+    const legReach = MANNEQUIN.thigh + MANNEQUIN.shin
+
+    // The knees absorb the landing instead of the legs staying locked...
+    const contactLeg = Math.hypot(
+      contact.sides.R.ankle[0] - contact.hip[0],
+      contact.sides.R.ankle[1] - contact.hip[1],
+    )
+    expect(contactLeg).toBeLessThan(legReach * 0.97)
+    expect(contact.sides.R.ankle[1]).toBeCloseTo(0.09, 2)
+
+    // ...the feet leave the floor...
+    expect(apex.hip[1]).toBeGreaterThan(contact.hip[1])
+    expect(apex.sides.R.ankle[1] - contact.sides.R.ankle[1]).toBeGreaterThan(0.05)
+
+    // ...and the toes point in flight but stay flat on the floor.
+    expect(poseAt(rope, 0).foot).toBe(0)
+    expect(poseAt(rope, 0.5).foot).toBeGreaterThan(20)
+  })
+
   it('keeps the walking lunge grounded instead of hopping', () => {
     const lunge = animationFor('walking-lunge')
     const standing = poseAt(lunge, 0).hip[1]
