@@ -80,7 +80,6 @@ function planContextFromParams(
   params: URLSearchParams,
   routine: Routine,
   getPlan: (id: string) => TrainingPlan | undefined,
-  today: string,
 ): SessionPlanContext | null {
   const planId = params.get('plan')
   if (!planId) {
@@ -105,7 +104,7 @@ function planContextFromParams(
 
   const day = plan.days.find((entry) => entry.weekday === weekday)
   const date = planSlotDate(plan, weekIndex, weekday)
-  if (!day || day.routineId !== routine.id || date < plan.startDate || date > today) {
+  if (!day || day.routineId !== routine.id || date < plan.startDate) {
     return null
   }
 
@@ -166,7 +165,7 @@ export function WorkoutPage() {
 
     return initial
       ? (initial.plan ?? null)
-      : planContextFromParams(searchParams, routine, getPlan, today)
+      : planContextFromParams(searchParams, routine, getPlan)
   })
   const [assignSlots] = useState(() =>
     planContext ? [] : collectAssignableSlots(activePlans, loadSessions(), today),

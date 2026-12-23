@@ -36,8 +36,10 @@ a cursor:
 - Weeks are anchored to the **Monday of the start date's calendar week**, so the week strip is a
   real Monday-Sunday week even when the plan starts mid-week.
 - `weekIndex = floor(daysBetween(anchor, today) / 7) + 1`, bounded by `weeks`.
-- Slots before `startDate` are never planned. Missed days pass; the UI still allows starting
-  past and today's not-done slots of the current week (catch-up), never future ones.
+- Slots before `startDate` are never planned. The plan is a guide: any not-done
+  planned slot of the current week can be started, including upcoming ones, and a
+  started slot is credited to its day even when that day is still ahead. A picker
+  under the week strip starts any routine off-plan.
 - A slot is done when a session carries a matching `plan.planId`, `weekIndex` and `weekday`.
   Several sessions on one day count once.
 - Adherence counts elapsed, planned, non-rest slots against done ones.

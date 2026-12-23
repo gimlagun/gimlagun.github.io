@@ -466,6 +466,8 @@
     "assignToSlotHint": "Cuenta este entrenamiento como uno de los días abiertos de esta semana.",
     "assignChoose": "Elige un día",
     "startSlot": "Empezar {{routine}} el {{weekday}}",
+    "startAnyRoutine": "Empezar otra rutina",
+    "startAnyRoutineChoose": "Elige una rutina",
     "editor": {
       "newTitle": "Nuevo plan",
       "editTitle": "Editar plan",

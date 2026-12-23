@@ -466,6 +466,8 @@
     "assignToSlotHint": "Kontatu entrenamendu hau asteko egun irekietako batean.",
     "assignChoose": "Aukeratu egun bat",
     "startSlot": "Hasi {{routine}} {{weekday}} egunean",
+    "startAnyRoutine": "Hasi beste errutina bat",
+    "startAnyRoutineChoose": "Aukeratu errutina bat",
     "editor": {
       "newTitle": "Plan berria",
       "editTitle": "Editatu plana",

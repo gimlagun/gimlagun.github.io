@@ -466,6 +466,8 @@
     "assignToSlotHint": "Credit this workout to one of this week's open plan days.",
     "assignChoose": "Choose a slot",
     "startSlot": "Start {{routine}} on {{weekday}}",
+    "startAnyRoutine": "Start another routine",
+    "startAnyRoutineChoose": "Choose a routine",
     "editor": {
       "newTitle": "New plan",
       "editTitle": "Edit plan",

@@ -1246,6 +1246,33 @@ describe('App', () => {
     expect(loadSessions()[0]?.plan).toMatchObject({ planId: 'plan-1', weekIndex: 1, weekday })
   })
 
+  it('credits a workout started ahead of its planned day', async () => {
+    const today = localDateKey(new Date())
+    const weekday = isoWeekday(today)
+    const plan: TrainingPlan = {
+      id: 'plan-1',
+      name: 'Upper / Lower',
+      description: '',
+      startDate: today,
+      weeks: 8,
+      days: [{ weekday, routineId: pushDay.id }],
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+
+    saveRoutines([pushDay])
+    savePlans([plan])
+
+    await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=2&weekday=${weekday}`)
+
+    expect(loadActiveWorkoutDraft()?.plan).toMatchObject({
+      planId: 'plan-1',
+      weekIndex: 2,
+      weekday,
+    })
+  })
+
   it('imports an AI plan source and saves the routines and the plan', async () => {
     const source = {
       planSourceVersion: 1,

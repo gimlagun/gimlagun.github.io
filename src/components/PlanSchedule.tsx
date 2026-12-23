@@ -7,7 +7,7 @@ import { formatEstimate } from '@/lib/format'
 import { formatDateKey } from '@/lib/locale'
 import { isoWeekday, planSlotDate, planWeekIndex } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
-import { compactButton } from '@/lib/styles'
+import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { Chevron } from './Chevron'
 import { RoutineBlockSummary } from './RoutineBlockSummary'
 import { RoutineStats } from './RoutineStats'
@@ -16,11 +16,13 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
 function PlanDayRow({
   plan,
+  weekIndex,
   weekday,
   date,
   isToday,
 }: {
   plan: TrainingPlan
+  weekIndex: number | null
   weekday: number
   date: string | null
   isToday: boolean
@@ -80,6 +82,18 @@ function PlanDayRow({
                 <RoutineBlockSummary key={block.id} block={block} />
               ))}
               <div className="flex flex-wrap gap-2">
+                {plan.status === 'active' ? (
+                  <Link
+                    to={
+                      weekIndex !== null && date !== null && date >= plan.startDate
+                        ? `/workout/${routine.id}?plan=${plan.id}&week=${weekIndex}&weekday=${weekday}`
+                        : `/workout/${routine.id}`
+                    }
+                    className={compactPrimaryButton}
+                  >
+                    {t('routines.start')}
+                  </Link>
+                ) : null}
                 <Link to={`/routines/${routine.id}`} className={compactButton}>
                   {t('plans.openRoutine')}
                 </Link>
@@ -125,6 +139,7 @@ export function PlanSchedule({ plan, today }: { plan: TrainingPlan; today: strin
             <PlanDayRow
               key={weekday}
               plan={plan}
+              weekIndex={weekIndex}
               weekday={weekday}
               date={date}
               isToday={weekday === todayWeekday && weekIndex !== null}
