@@ -190,6 +190,7 @@ import { splitSquat } from './split-squat'
 import { shrimpSquat } from './shrimp-squat'
 import { jumpLunge } from './jump-lunge'
 import { proneRow } from './prone-row'
+import { dumbbellRomanianDeadlift } from './dumbbell-romanian-deadlift'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -377,4 +378,5 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   shrimpSquat,
   jumpLunge,
   proneRow,
+  dumbbellRomanianDeadlift,
 ]
