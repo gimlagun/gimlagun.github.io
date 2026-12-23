@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDistance, formatDuration, formatEstimate } from './format'
+import { formatDistance, formatDuration, formatEstimate, formatTimeSpan } from './format'
 
 describe('formatDuration', () => {
   it('formats minutes and seconds', () => {
@@ -16,12 +16,35 @@ describe('formatDuration', () => {
   })
 })
 
+describe('formatTimeSpan', () => {
+  it('keeps sub-minute durations in seconds', () => {
+    expect(formatTimeSpan(0)).toBe('0 s')
+    expect(formatTimeSpan(45)).toBe('45 s')
+  })
+
+  it('uses minutes when the duration is a whole number of minutes', () => {
+    expect(formatTimeSpan(60)).toBe('1 min')
+    expect(formatTimeSpan(120)).toBe('2 min')
+  })
+
+  it('combines minutes and seconds when it does not round to minutes', () => {
+    expect(formatTimeSpan(90)).toBe('1 min 30 s')
+    expect(formatTimeSpan(125)).toBe('2 min 5 s')
+  })
+
+  it('adds hours for long durations', () => {
+    expect(formatTimeSpan(3600)).toBe('1 h')
+    expect(formatTimeSpan(5400)).toBe('1 h 30 min')
+    expect(formatTimeSpan(3661)).toBe('1 h 1 min 1 s')
+  })
+})
+
 describe('formatEstimate', () => {
   it('rounds to whole minutes with an approximate marker', () => {
-    expect(formatEstimate(0)).toBe('≈ 0:00')
-    expect(formatEstimate(30)).toBe('≈ 1:00')
-    expect(formatEstimate(2690)).toBe('≈ 45:00')
-    expect(formatEstimate(5400)).toBe('≈ 1:30:00')
+    expect(formatEstimate(0)).toBe('≈ 0 s')
+    expect(formatEstimate(30)).toBe('≈ 1 min')
+    expect(formatEstimate(2690)).toBe('≈ 45 min')
+    expect(formatEstimate(5400)).toBe('≈ 1 h 30 min')
   })
 })
 

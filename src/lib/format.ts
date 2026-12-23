@@ -13,10 +13,31 @@ export function formatDuration(totalSeconds: number): string {
   return `${minutes}:${seconds}`
 }
 
+/**
+ * Human-friendly fixed duration: hours, minutes and seconds with empty parts
+ * dropped, so a whole number of minutes reads as "2 min" instead of "120 s".
+ */
+export function formatTimeSpan(totalSeconds: number): string {
+  const safeSeconds = Math.max(0, Math.round(totalSeconds))
+  const hours = Math.floor(safeSeconds / 3600)
+  const minutes = Math.floor((safeSeconds % 3600) / 60)
+  const seconds = safeSeconds % 60
+
+  if (hours === 0 && minutes === 0) {
+    return `${seconds} s`
+  }
+
+  const parts: string[] = []
+  if (hours > 0) parts.push(`${hours} h`)
+  if (minutes > 0) parts.push(`${minutes} min`)
+  if (seconds > 0) parts.push(`${seconds} s`)
+  return parts.join(' ')
+}
+
 /** Approximate duration for plan estimates: whole minutes, prefixed with "≈". */
 export function formatEstimate(totalSeconds: number): string {
   const minutes = Math.round(Math.max(0, totalSeconds) / 60)
-  return `≈ ${formatDuration(minutes * 60)}`
+  return `≈ ${formatTimeSpan(minutes * 60)}`
 }
 
 export function formatDistance(meters: number): string {

@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { formatDuration } from '@/lib/format'
+import { formatTimeSpan } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockExercises } from '@/lib/blocks'
 import type { Exercise, RoutineBlock } from '@/lib/routines'
@@ -20,34 +20,37 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
     case 'sets':
       return metaLine([
         `${t('routines.sets')}: ${block.sets}`,
-        block.restSeconds > 0 && `${t('routines.blockMeta.rest')}: ${block.restSeconds}s`,
+        block.restSeconds > 0 &&
+          `${t('routines.blockMeta.rest')}: ${formatTimeSpan(block.restSeconds)}`,
       ])
     case 'circuit':
       return metaLine([
         `${t('routines.blockMeta.rounds')}: ${block.rounds}`,
-        Boolean(block.roundDurationSeconds) &&
-          `${t('routines.blockMeta.roundDuration')}: ${block.roundDurationSeconds}s`,
+        block.roundDurationSeconds !== null &&
+          block.roundDurationSeconds > 0 &&
+          `${t('routines.blockMeta.roundDuration')}: ${formatTimeSpan(block.roundDurationSeconds)}`,
         block.restBetweenExercisesSeconds > 0 &&
-          `${t('routines.blockMeta.restBetweenExercises')}: ${block.restBetweenExercisesSeconds}s`,
+          `${t('routines.blockMeta.restBetweenExercises')}: ${formatTimeSpan(block.restBetweenExercisesSeconds)}`,
         block.restBetweenRoundsSeconds > 0 &&
-          `${t('routines.blockMeta.restBetweenRounds')}: ${block.restBetweenRoundsSeconds}s`,
+          `${t('routines.blockMeta.restBetweenRounds')}: ${formatTimeSpan(block.restBetweenRoundsSeconds)}`,
       ])
     case 'interval':
       return metaLine([
         `${block.rounds} × ${formatMetricValue(block.work.metric, block.work.value)}`,
-        block.restSeconds > 0 && `${t('routines.blockMeta.rest')}: ${block.restSeconds}s`,
+        block.restSeconds > 0 &&
+          `${t('routines.blockMeta.rest')}: ${formatTimeSpan(block.restSeconds)}`,
       ])
     case 'amrap':
-      return formatDuration(block.durationSeconds)
+      return formatTimeSpan(block.durationSeconds)
     case 'emom':
-      return `${block.rounds} × ${formatDuration(block.everySeconds)}`
+      return `${block.rounds} × ${formatTimeSpan(block.everySeconds)}`
     case 'ladder':
       return block.scheme.join(' · ')
     case 'forTime':
       return metaLine([
         `${t('routines.blockMeta.rounds')}: ${block.rounds}`,
         Boolean(block.timeCapSeconds) &&
-          `${t('workout.timeCap')}: ${formatDuration(block.timeCapSeconds ?? 0)}`,
+          `${t('workout.timeCap')}: ${formatTimeSpan(block.timeCapSeconds ?? 0)}`,
       ])
   }
 }

@@ -825,7 +825,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(screen.getAllByText('Sets: 4 · Rest: 120s').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Sets: 4 · Rest: 2 min').length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: /add routine/i }))
 
@@ -922,7 +922,7 @@ describe('App', () => {
 
     await renderAt('/routines/routine-2')
 
-    expect(screen.getByText('Rounds: 2 · Round duration: 180s')).toBeInTheDocument()
+    expect(screen.getByText('Rounds: 2 · Round duration: 3 min')).toBeInTheDocument()
     expect(screen.queryByText(/rest between/i)).not.toBeInTheDocument()
   })
 
