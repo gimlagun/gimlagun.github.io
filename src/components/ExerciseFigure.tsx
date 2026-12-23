@@ -3,6 +3,7 @@ import {
   findExerciseAnimation,
   frontSkeletonAt,
   handShape,
+  loadFor,
   skeletonAt,
   type ExerciseAnimation,
   type ExerciseProp,
@@ -52,9 +53,10 @@ function boundsFor(animation: ExerciseAnimation): [number, number, number, numbe
         [skeleton.bar[0], skeleton.bar[1] - 0.24],
       )
     }
-    for (const side of [skeleton.sides.L, skeleton.sides.R]) {
+    for (const name of ['L', 'R'] as const) {
+      const side = skeleton.sides[name]
       points.push(side.elbow, side.wrist, side.handTip, side.knee, side.ankle, side.footTip)
-      points.push(...loadPoints(animation.load, side))
+      points.push(...loadPoints(loadFor(animation, name), side))
     }
     for (const prop of animation.props ?? []) {
       points.push(...propPoints(prop, skeleton))
@@ -1050,13 +1052,16 @@ function Side({
 function FrontFigure({
   skeleton,
   load,
+  loadSide,
   hand,
 }: {
   skeleton: FrontSkeleton
   load?: ExerciseAnimation['load']
+  loadSide?: 'L' | 'R'
   hand: HandShape
 }) {
   const hipZ = skeleton.hip[1]
+  const sides = loadSide ? [loadSide] : (['L', 'R'] as const)
   const drawSide = (s: 'L' | 'R') => {
     const sx = s === 'L' ? 1 : -1
     const limb = skeleton.sides[s]
@@ -1086,7 +1091,7 @@ function FrontFigure({
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.09} fill={BODY} />
       {drawSide('L')}
       {load === 'dumbbell-end'
-        ? (['L', 'R'] as const).map((s) => (
+        ? sides.map((s) => (
             <Dumbbell
               key={s}
               at={skeleton.sides[s].wrist}
@@ -1094,7 +1099,7 @@ function FrontFigure({
             />
           ))
         : load === 'dumbbell'
-          ? (['L', 'R'] as const).map((s) => <DumbbellEnd key={s} at={skeleton.sides[s].wrist} />)
+          ? sides.map((s) => <DumbbellEnd key={s} at={skeleton.sides[s].wrist} />)
           : null}
     </>
   )
@@ -1160,7 +1165,12 @@ export function ExerciseFigure({
           strokeWidth={0.015}
         />
         <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
-        <FrontFigure skeleton={frontSkeletonAt(animation, t)} load={animation.load} hand={hand} />
+        <FrontFigure
+          skeleton={frontSkeletonAt(animation, t)}
+          load={animation.load}
+          loadSide={animation.loadSide}
+          hand={hand}
+        />
       </svg>
     )
   }
@@ -1200,7 +1210,7 @@ export function ExerciseFigure({
         side={skeleton.sides.R}
         root={skeleton.shoulders.R}
         opacity={0.3}
-        load={animation.load}
+        load={loadFor(animation, 'R')}
         band={animation.band}
         hand={hand}
       />
@@ -1236,7 +1246,7 @@ export function ExerciseFigure({
         skeleton={skeleton}
         side={skeleton.sides.L}
         root={skeleton.shoulders.L}
-        load={animation.load}
+        load={loadFor(animation, 'L')}
         band={animation.band}
         hand={hand}
       />
@@ -1244,8 +1254,13 @@ export function ExerciseFigure({
       {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       {animation.load === 'kettlebell' ? (
         <Kettlebell
-          at={skeleton.sides.R.wrist}
-          angle={forearmAngle(skeleton.sides.R.elbow, skeleton.sides.R.wrist) - 90}
+          at={skeleton.sides[animation.loadSide ?? 'R'].wrist}
+          angle={
+            forearmAngle(
+              skeleton.sides[animation.loadSide ?? 'R'].elbow,
+              skeleton.sides[animation.loadSide ?? 'R'].wrist,
+            ) - 90
+          }
         />
       ) : null}
     </svg>

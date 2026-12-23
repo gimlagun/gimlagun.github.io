@@ -6,13 +6,15 @@ export const pallofPress: ExerciseAnimation = {
   props: [{ kind: 'band' }],
   keys: [
     {
+      // Hands held at the chest, elbows down.
       t: 0.0,
       hip: [0, 0.92],
       lean: [0, 0],
       feet: { L: [-0.1, 0.09], R: [0.1, 0.09] },
-      hands: { L: [0.0, 1.25], R: [0.0, 1.15] },
+      hands: { L: [-0.2, 1.2], R: [-0.2, 1.17] },
     },
-    { t: 0.4, hands: { L: [-0.4, 1.3], R: [-0.4, 1.18] }, lean: [2, 0] },
-    { t: 0.55, hands: { L: [-0.4, 1.3], R: [-0.4, 1.18] }, lean: [2, 0] },
+    // Press straight out in front of the chest and hold.
+    { t: 0.4, hands: { L: [-0.6, 1.3], R: [-0.6, 1.27] }, lean: [2, 0] },
+    { t: 0.55, hands: { L: [-0.6, 1.3], R: [-0.6, 1.27] }, lean: [2, 0] },
   ],
 }

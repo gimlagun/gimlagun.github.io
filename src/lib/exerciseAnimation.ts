@@ -58,6 +58,8 @@ export type ExerciseAnimation = {
   /** Weight drawn in the hands: a kettlebell, a dumbbell whose axis lies in
    * the sagittal plane (neutral grip), or one seen end-on (lateral grip). */
   load?: 'kettlebell' | 'dumbbell' | 'dumbbell-end'
+  /** Only this hand holds the load (suitcase carry, one-arm rows). Both by default. */
+  loadSide?: 'L' | 'R'
   /** Equipment and held objects drawn with the figure, in side-view meters. */
   props?: ExerciseProp[]
   /** Resistance band running from the feet to the hands. */
@@ -84,6 +86,14 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'rope',
   'band',
 ])
+
+/** The load held by one side's hand, if any. */
+export function loadFor(
+  animation: ExerciseAnimation,
+  side: 'L' | 'R',
+): ExerciseAnimation['load'] | undefined {
+  return animation.loadSide && animation.loadSide !== side ? undefined : animation.load
+}
 
 /** Whether the hands are drawn open or as fists for this animation. */
 export function handShape(animation: ExerciseAnimation): HandShape {

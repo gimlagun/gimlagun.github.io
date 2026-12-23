@@ -7,8 +7,8 @@ export const invertedRow: ExerciseAnimation = {
   keys: [
     {
       t: 0.0,
-      hip: [0.28, 0.15],
-      lean: [68, 0],
+      hip: [0.3, 0.3],
+      lean: [72, 0],
       hands: [-0.22, 0.82],
       feet: [1.1, 0.06],
       foot: 0,

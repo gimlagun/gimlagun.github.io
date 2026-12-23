@@ -7,6 +7,7 @@
 import type { ExerciseAnimation } from '../exerciseAnimation'
 import { backSquat } from './back-squat'
 import { pushUp } from './push-up'
+import { diamondPushUp } from './diamond-push-up'
 import { deadlift } from './deadlift'
 import { pullUp } from './pull-up'
 import { overheadPress } from './overhead-press'
@@ -110,10 +111,83 @@ import { dumbbellSnatch } from './dumbbell-snatch'
 import { cleanAndPress } from './clean-and-press'
 import { singleLegRomanianDeadlift } from './single-leg-romanian-deadlift'
 import { stepUp } from './step-up'
+import { arnoldPress } from './arnold-press'
+import { backExtension } from './back-extension'
+import { bandAnkleMobility } from './band-ankle-mobility'
+import { bandHamstringStretch } from './band-hamstring-stretch'
+import { bandRow } from './band-row'
+import { benchDip } from './bench-dip'
+import { benchThoracicExtension } from './bench-thoracic-extension'
+import { bikeSprints } from './bike-sprints'
+import { boxShuffle } from './box-shuffle'
+import { burpeePullUp } from './burpee-pull-up'
+import { cableCrunch } from './cable-crunch'
+import { cableCurl } from './cable-curl'
+import { cableLateralRaise } from './cable-lateral-raise'
+import { chestSupportedRow } from './chest-supported-row'
+import { clean } from './clean'
+import { closeGripBenchPress } from './close-grip-bench-press'
+import { concentrationCurl } from './concentration-curl'
+import { couchStretch } from './couch-stretch'
+import { cubanPress } from './cuban-press'
+import { declineBenchPress } from './decline-bench-press'
+import { declinePushUp } from './decline-push-up'
+import { devilPress } from './devil-press'
+import { doubleUnders } from './double-unders'
+import { dumbbellClean } from './dumbbell-clean'
+import { dumbbellFly } from './dumbbell-fly'
+import { dumbbellKickback } from './dumbbell-kickback'
+import { dumbbellPullover } from './dumbbell-pullover'
+import { dumbbellShrug } from './dumbbell-shrug'
+import { floorPress } from './floor-press'
+import { gobletSquat } from './goblet-squat'
+import { hackSquat } from './hack-squat'
+import { hangingWindshieldWiper } from './hanging-windshield-wiper'
+import { hipThrust } from './hip-thrust'
+import { inclineDumbbellCurl } from './incline-dumbbell-curl'
+import { inclineDumbbellPress } from './incline-dumbbell-press'
+import { kettlebellCleanAndJerk } from './kettlebell-clean-and-jerk'
+import { landminePress } from './landmine-press'
+import { lateralLunge } from './lateral-lunge'
+import { leanAwayLateralRaise } from './lean-away-lateral-raise'
+import { legCurl } from './leg-curl'
+import { legExtension } from './leg-extension'
+import { lungeToPress } from './lunge-to-press'
+import { machineChestPress } from './machine-chest-press'
+import { manMaker } from './man-maker'
+import { medicineBallSlam } from './medicine-ball-slam'
+import { overheadCableExtension } from './overhead-cable-extension'
+import { overheadSquat } from './overhead-squat'
+import { pecDeck } from './pec-deck'
+import { rackPull } from './rack-pull'
+import { rearDeltMachine } from './rear-delt-machine'
+import { reverseCrunch } from './reverse-crunch'
+import { reverseCurl } from './reverse-curl'
+import { reverseLunge } from './reverse-lunge'
+import { rowingIntervals } from './rowing-intervals'
+import { russianTwist } from './russian-twist'
+import { saxonSideBend } from './saxon-side-bend'
+import { seatedCableRow } from './seated-cable-row'
+import { seatedCalfRaise } from './seated-calf-raise'
+import { singleArmDumbbellRow } from './single-arm-dumbbell-row'
+import { snatch } from './snatch'
+import { spiderCurl } from './spider-curl'
+import { stairSprints } from './stair-sprints'
+import { standingCalfRaise } from './standing-calf-raise'
+import { straightArmPulldown } from './straight-arm-pulldown'
+import { suitcaseCarry } from './suitcase-carry'
+import { sumoDeadlift } from './sumo-deadlift'
+import { tBarRow } from './t-bar-row'
+import { toesToBar } from './toes-to-bar'
+import { uprightRow } from './upright-row'
+import { wallChestStretch } from './wall-chest-stretch'
+import { woodChop } from './wood-chop'
+import { wristCurl } from './wrist-curl'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
   pushUp,
+  diamondPushUp,
   deadlift,
   pullUp,
   overheadPress,
@@ -217,4 +291,76 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   cleanAndPress,
   singleLegRomanianDeadlift,
   stepUp,
+  arnoldPress,
+  backExtension,
+  bandAnkleMobility,
+  bandHamstringStretch,
+  bandRow,
+  benchDip,
+  benchThoracicExtension,
+  bikeSprints,
+  boxShuffle,
+  burpeePullUp,
+  cableCrunch,
+  cableCurl,
+  cableLateralRaise,
+  chestSupportedRow,
+  clean,
+  closeGripBenchPress,
+  concentrationCurl,
+  couchStretch,
+  cubanPress,
+  declineBenchPress,
+  declinePushUp,
+  devilPress,
+  doubleUnders,
+  dumbbellClean,
+  dumbbellFly,
+  dumbbellKickback,
+  dumbbellPullover,
+  dumbbellShrug,
+  floorPress,
+  gobletSquat,
+  hackSquat,
+  hangingWindshieldWiper,
+  hipThrust,
+  inclineDumbbellCurl,
+  inclineDumbbellPress,
+  kettlebellCleanAndJerk,
+  landminePress,
+  lateralLunge,
+  leanAwayLateralRaise,
+  legCurl,
+  legExtension,
+  lungeToPress,
+  machineChestPress,
+  manMaker,
+  medicineBallSlam,
+  overheadCableExtension,
+  overheadSquat,
+  pecDeck,
+  rackPull,
+  rearDeltMachine,
+  reverseCrunch,
+  reverseCurl,
+  reverseLunge,
+  rowingIntervals,
+  russianTwist,
+  saxonSideBend,
+  seatedCableRow,
+  seatedCalfRaise,
+  singleArmDumbbellRow,
+  snatch,
+  spiderCurl,
+  stairSprints,
+  standingCalfRaise,
+  straightArmPulldown,
+  suitcaseCarry,
+  sumoDeadlift,
+  tBarRow,
+  toesToBar,
+  uprightRow,
+  wallChestStretch,
+  woodChop,
+  wristCurl,
 ]

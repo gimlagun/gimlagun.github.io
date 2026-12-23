@@ -73,6 +73,8 @@ function fakeExercise(id: string, name: string): CatalogExercise {
     metric: 'reps',
     defaultValue: 10,
     equipment: ['bodyweight'],
+    pattern: 'v-pull',
+    level: 1,
     name: { en: name, es: name, eu: name },
     description: { en: '', es: '', eu: '' },
     muscles: ['lats'],

@@ -5,11 +5,14 @@ import {
   equipmentIds,
   exerciseAlternativeGroups,
   exerciseCatalog,
+  exerciseLevels,
   localizedText,
+  movementPatternIds,
   muscleIds,
   muscleWork,
   sportIds,
 } from './exercises'
+import type { EquipmentId, MovementPatternId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
 
@@ -60,6 +63,52 @@ describe('exercise catalog', () => {
         expect(sportIds).toContain(sport)
       }
     }
+  })
+
+  it('tags every exercise with a movement pattern and a level', () => {
+    for (const exercise of exerciseCatalog) {
+      expect(movementPatternIds).toContain(exercise.pattern)
+      expect(exerciseLevels).toContain(exercise.level)
+    }
+  })
+
+  it('offers a level-1 bodyweight option for the main patterns, except the documented gaps', () => {
+    const requiredPatterns: { pattern: MovementPatternId; equipment: EquipmentId[] }[] = [
+      { pattern: 'squat', equipment: ['bodyweight'] },
+      { pattern: 'lunge', equipment: ['bodyweight'] },
+      { pattern: 'hinge', equipment: ['bodyweight'] },
+      { pattern: 'h-push', equipment: ['bodyweight'] },
+      { pattern: 'v-push', equipment: ['bodyweight'] },
+      { pattern: 'h-pull', equipment: ['bodyweight'] },
+      { pattern: 'v-pull', equipment: ['bodyweight', 'pull-up-bar'] },
+      { pattern: 'core', equipment: ['bodyweight'] },
+    ]
+
+    const uncovered = requiredPatterns
+      .filter(
+        ({ pattern, equipment }) =>
+          !exerciseCatalog.some(
+            (exercise) =>
+              exercise.pattern === pattern &&
+              exercise.level === 1 &&
+              exercise.equipment.every((item) => equipment.includes(item)),
+          ),
+      )
+      .map(({ pattern }) => pattern)
+
+    // No level-1 bodyweight entry exists for these yet: horizontal pulls need
+    // a bar or a band, and the easiest bodyweight vertical press (pike
+    // push-up) is already intermediate. Add catalog entries instead of
+    // mislabeling existing ones to make this pass.
+    expect(uncovered).toEqual(['v-push', 'h-pull'])
+  })
+
+  it('pins the pattern and level of representative exercises', () => {
+    const byId = (id: string) => exerciseCatalog.find((exercise) => exercise.id === id)
+
+    expect(byId('push-up')).toMatchObject({ pattern: 'h-push', level: 1 })
+    expect(byId('deadlift')).toMatchObject({ pattern: 'hinge' })
+    expect(byId('pull-up')).toMatchObject({ pattern: 'v-pull' })
   })
 
   it('ranks every worked muscle from primary to supporting', () => {
