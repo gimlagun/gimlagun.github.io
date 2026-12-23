@@ -62,6 +62,13 @@ function at<T>(items: T[], index: number): T {
   return item
 }
 
+/** Finishes the workout, accepting the question about sets that are not done. */
+function finishWorkout() {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+  confirm.mockRestore()
+}
+
 type BlockKind = 'sets' | 'circuit' | 'interval' | 'amrap' | 'emom' | 'ladder' | 'forTime'
 
 function addBlock(kind: BlockKind) {
@@ -520,7 +527,7 @@ describe('App', () => {
 
   it('runs a circuit workout', async () => {
     vi.useFakeTimers()
-    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const scrollTo = vi.spyOn(Element.prototype, 'scrollTo')
 
     try {
       saveRoutines([circuitDay])
@@ -532,11 +539,9 @@ describe('App', () => {
 
       fireEvent.click(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i }))
       expect(screen.getByText('1 / 4 sets')).toBeInTheDocument()
-      expect(scrollIntoView.mock.contexts.at(-1)).toBe(
-        document.querySelector('[data-step="exercise-3:0"]'),
-      )
+      expect(scrollTo.mock.contexts.at(-1)).toBe(document.querySelector('#routine-blocks'))
 
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -545,7 +550,7 @@ describe('App', () => {
         roundIndex: 0,
       })
     } finally {
-      scrollIntoView.mockRestore()
+      scrollTo.mockRestore()
       vi.useRealTimers()
     }
   })
@@ -581,7 +586,7 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(60_000))
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -623,7 +628,7 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: /undo/i }))
       expect(screen.getByText('Rounds: 1')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
       expect(loadSessions()[0]?.items).toHaveLength(1)
     } finally {
       vi.useRealTimers()
@@ -667,7 +672,7 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(60_000))
       expect(screen.getByText('2 / 2')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
       expect(loadSessions()[0]?.items).toHaveLength(4)
     } finally {
       vi.useRealTimers()
@@ -686,7 +691,7 @@ describe('App', () => {
       expect(screen.getByLabelText(/thruster.*round 2.*reps/i)).toHaveValue('1')
 
       fireEvent.click(screen.getByRole('checkbox', { name: /thruster.*round 1/i }))
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
 
       expect(loadSessions()[0]?.items[0]?.target.value).toBe(2)
     } finally {
@@ -703,7 +708,7 @@ describe('App', () => {
 
       expect(screen.getByText(/time cap/i)).toBeInTheDocument()
       fireEvent.click(screen.getByRole('checkbox', { name: /burpee.*round 1/i }))
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -902,7 +907,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Solid' }))
-    fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+    finishWorkout()
 
     expect(loadSessions()[0]?.items[0]?.actual.rpe).toBe(8)
 
@@ -1221,6 +1226,7 @@ describe('App', () => {
       saveRoutines([circuitDay])
       await renderAt('/workout/routine-2')
 
+      fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
       act(() => vi.advanceTimersByTime(180_000))
 
       expect(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i })).toBeChecked()
@@ -1236,6 +1242,7 @@ describe('App', () => {
       saveRoutines([timedSetDay])
       await renderAt('/workout/routine-10')
 
+      fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
       act(() => vi.advanceTimersByTime(40_000))
 
       expect(screen.getByRole('checkbox', { name: /plank.*set 1/i })).toBeChecked()
@@ -1251,6 +1258,7 @@ describe('App', () => {
       saveRoutines([circuitDay])
 
       const first = await renderAt('/workout/routine-2')
+      fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
       act(() => vi.advanceTimersByTime(30_000))
       expect(screen.getByText('2:30')).toBeInTheDocument()
       first.unmount()
@@ -1291,7 +1299,7 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+      finishWorkout()
 
       expect(screen.getByRole('heading', { name: /workout complete/i })).toBeInTheDocument()
 
@@ -1537,7 +1545,8 @@ describe('App', () => {
       weekday,
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+    finishWorkout()
 
     expect(loadSessions()[0]?.plan).toMatchObject({ planId: 'plan-1', weekIndex: 1, weekday })
   })

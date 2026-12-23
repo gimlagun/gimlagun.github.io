@@ -26,6 +26,12 @@ if (hasDom) {
     value: () => {},
   })
 
+  Object.defineProperty(Element.prototype, 'scrollTo', {
+    writable: true,
+    configurable: true,
+    value: () => {},
+  })
+
   Object.defineProperty(Element.prototype, 'scrollIntoView', {
     writable: true,
     configurable: true,

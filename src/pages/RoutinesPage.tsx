@@ -28,7 +28,7 @@ export function RoutinesPage() {
       .flat()
       .filter((entry) => entry.done).length
 
-    if (!routine || (doneSets === 0 && stored.restEndsAt === null)) {
+    if (!routine || stored.startedAt === null) {
       return null
     }
 

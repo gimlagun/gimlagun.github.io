@@ -31,6 +31,16 @@ export function loadActiveWorkoutDraft(): ActiveWorkout | null {
   return readValidated(ACTIVE_WORKOUT_KEY, (value) => (isActiveWorkout(value) ? value : null), null)
 }
 
+/**
+ * The running workout of another routine, or null. There is one draft slot, so a
+ * workout that has started must be resumed, finished or discarded before a
+ * different routine may use it. Unstarted drafts can be replaced freely.
+ */
+export function loadConflictingWorkout(routineId: string): ActiveWorkout | null {
+  const stored = loadActiveWorkoutDraft()
+  return stored && stored.startedAt !== null && stored.routineId !== routineId ? stored : null
+}
+
 export function saveActiveWorkout(workout: ActiveWorkout): boolean {
   return writeJson(ACTIVE_WORKOUT_KEY, workout)
 }

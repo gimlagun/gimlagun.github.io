@@ -323,7 +323,8 @@ function isRoundTimer(value: unknown): value is RoundTimer {
   return (
     typeof value.blockId === 'string' &&
     typeof value.roundIndex === 'number' &&
-    typeof value.endsAt === 'number'
+    typeof value.endsAt === 'number' &&
+    (value.pausedMs === undefined || typeof value.pausedMs === 'number')
   )
 }
 

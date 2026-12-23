@@ -199,6 +199,8 @@ export type RoundTimer = {
   blockId: string
   roundIndex: number
   endsAt: number
+  /** Milliseconds left while paused; `endsAt` only counts when this is missing. */
+  pausedMs?: number
 }
 
 /** Weight picked per exercise id for this session, applied over the routine target. */

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
@@ -16,6 +17,7 @@ import {
 import { RoundCountdown } from '@/components/workout/RoundCountdown'
 import { RoundsList } from '@/components/workout/RoundsList'
 import { SetCard } from '@/components/workout/SetCard'
+import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { formatDuration } from '@/lib/format'
 import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets } from '@/lib/history'
@@ -29,7 +31,12 @@ import {
   entryOccurrence,
   routineTotalSets,
 } from '@/lib/blocks'
-import { clearActiveWorkout, loadActiveWorkout, saveActiveWorkout } from '@/lib/activeWorkout'
+import {
+  clearActiveWorkout,
+  loadActiveWorkout,
+  loadConflictingWorkout,
+  saveActiveWorkout,
+} from '@/lib/activeWorkout'
 import { planNextSlot, planSlotDate, planWeekIndex, sessionForSlot } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import {
@@ -170,7 +177,81 @@ function collectAssignableSlots(
   return slots
 }
 
+/** Asks before ending a workout with sets missing. True when it can be finished. */
+function confirmFinish(t: TFunction, doneSets: number, totalSets: number): boolean {
+  const missing = totalSets - doneSets
+  return (
+    missing <= 0 || window.confirm(t('workout.finishConfirm', { count: missing, total: totalSets }))
+  )
+}
+
 export function WorkoutPage() {
+  const { routineId } = useParams()
+
+  return <WorkoutGate key={routineId} />
+}
+
+/** Holds the workout back while another routine's workout is still running. */
+function WorkoutGate() {
+  const { t, i18n } = useTranslation()
+  const { routineId } = useParams()
+  const { getRoutine } = useRoutines()
+  const [conflict, setConflict] = useState(() =>
+    routineId ? loadConflictingWorkout(routineId) : null,
+  )
+  const [error, setError] = useState<string | null>(null)
+
+  const next = routineId ? getRoutine(routineId) : undefined
+  // A draft whose routine was deleted cannot be resumed, so it blocks nothing.
+  const running = conflict ? getRoutine(conflict.routineId) : undefined
+
+  if (!conflict || !running || !next) {
+    return <WorkoutScreen />
+  }
+
+  const loaded = applySessionLoads(running, conflict.loads)
+  const doneSets = countDoneSets(loaded, conflict.entries)
+  const record = buildSession({
+    routine: loaded,
+    entries: conflict.entries,
+    startedAt: conflict.startedAt ?? Date.now(),
+    plan: conflict.plan,
+    language: i18n.resolvedLanguage ?? i18n.language,
+  })
+
+  function finishRunning() {
+    if (!confirmFinish(t, doneSets, routineTotalSets(loaded))) {
+      return
+    }
+
+    if (!appendSession(record)) {
+      setError(t('workout.saveError'))
+      return
+    }
+
+    clearActiveWorkout()
+    setConflict(null)
+  }
+
+  return (
+    <WorkoutConflict
+      runningId={running.id}
+      runningName={running.name}
+      doneSets={doneSets}
+      nextName={next.name}
+      error={error}
+      onFinish={record.items.length > 0 ? finishRunning : undefined}
+      onDiscard={() => {
+        if (window.confirm(t('workout.discardConfirm'))) {
+          clearActiveWorkout()
+          setConflict(null)
+        }
+      }}
+    />
+  )
+}
+
+function WorkoutScreen() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
@@ -192,12 +273,15 @@ export function WorkoutPage() {
   )
   // The clock only runs once the workout starts: pressing start or logging the first work.
   const [startedAt, setStartedAt] = useState<number | null>(() => initial?.startedAt ?? null)
-  const [planContext] = useState<SessionPlanContext | null>(() => {
+  const [planContext, setPlanContext] = useState<SessionPlanContext | null>(() => {
     if (!routine) {
       return null
     }
 
-    return initial ? (initial.plan ?? null) : planContextFromParams(searchParams, routine, getPlan)
+    // Until the workout starts, the link that opened it decides the plan day.
+    return initial && initial.startedAt !== null
+      ? initial.plan
+      : planContextFromParams(searchParams, routine, getPlan)
   })
   const [assignSlots] = useState(() =>
     planContext ? [] : collectAssignableSlots(activePlans, loadSessions(), today),
@@ -219,12 +303,17 @@ export function WorkoutPage() {
   const [workRemaining, setWorkRemaining] = useState(0)
   const [roundTimer, setRoundTimer] = useState<RoundTimer | null>(() => {
     const saved = initial?.roundTimer
-    return saved && saved.endsAt > Date.now() ? saved : null
+    return saved && (saved.pausedMs !== undefined || saved.endsAt > Date.now()) ? saved : null
   })
+  // Timed rounds follow each other on their own only once the user has started one.
+  const [roundsRunning, setRoundsRunning] = useState(() => restEndsAt !== null)
   const [blockTimers, setBlockTimers] = useState<Record<string, StoredTimer>>(
     () => initial?.blockTimers ?? {},
   )
   const [session, setSession] = useState<WorkoutSession | null>(null)
+  // Kept when the user goes back from the summary, so the note is not lost.
+  const [sessionNotes, setSessionNotes] = useState('')
+  const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
   const [pastPerformance] = useState(() => [
@@ -301,9 +390,20 @@ export function WorkoutPage() {
     }
 
     // Keep the current step in view in the routine list as the workout advances.
-    routineListRef.current
-      ?.querySelector(`[data-step="${currentStepId}"]`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    // Only the list scrolls: scrollIntoView would also move the page.
+    const list = routineListRef.current
+    const step = list?.querySelector(`[data-step="${currentStepId}"]`)
+    if (!list || !step) {
+      return
+    }
+
+    const stepRect = step.getBoundingClientRect()
+    const offset = stepRect.top - list.getBoundingClientRect().top
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    list.scrollTo({
+      top: list.scrollTop + offset - (list.clientHeight - stepRect.height) / 2,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    })
   }, [currentStepId, finished, showRoutine])
 
   useEffect(() => {
@@ -473,6 +573,7 @@ export function WorkoutPage() {
     restAfterSeconds: number,
     durationSeconds: number | null = null,
   ) {
+    const completedAt = entries[key]?.[index]?.completedAt ?? null
     const willBeDone = !entries[key]?.[index]?.done
 
     setEntries((previous) => ({
@@ -491,16 +592,25 @@ export function WorkoutPage() {
 
     if (willBeDone) {
       startClock()
+      setFinishError(null)
       setLastDone({ key, index })
 
-      if (restEndsAt === null) {
-        const remainingAfter = totalSets - (doneSets + 1)
-        if (remainingAfter > 0 && restAfterSeconds > 0) {
-          setRestEndsAt(Date.now() + restAfterSeconds * 1000)
-        }
+      // Every set gets its own rest, even when it was done before the last one ran out.
+      const remainingAfter = totalSets - (doneSets + 1)
+      setRestEndsAt(
+        remainingAfter > 0 && restAfterSeconds > 0 ? Date.now() + restAfterSeconds * 1000 : null,
+      )
+    } else {
+      setRoundsRunning(false)
+
+      // The running rest belongs to the latest set, so undoing that set cancels it.
+      const latest = Math.max(
+        ...Object.values(entries).flatMap((list) => list.map((entry) => entry.completedAt ?? 0)),
+      )
+      if (completedAt === latest) {
+        setRestEndsAt(null)
+        setLastDone(null)
       }
-    } else if (lastDone?.key === key && lastDone.index === index) {
-      setLastDone(null)
     }
   }
 
@@ -635,18 +745,59 @@ export function WorkoutPage() {
   }
 
   function finishWorkout(activeRoutine: Routine) {
-    const record = buildSession({
-      routine: activeRoutine,
-      entries,
-      startedAt: startedAt ?? Date.now(),
-      plan: planContext,
-      language,
-    })
+    const record = {
+      ...buildSession({
+        routine: activeRoutine,
+        entries,
+        startedAt: startedAt ?? Date.now(),
+        plan: planContext,
+        language,
+      }),
+      notes: sessionNotes,
+    }
 
-    appendSession(record)
+    if (record.items.length === 0) {
+      setFinishError(t('workout.finishEmpty'))
+      return
+    }
+
+    if (!confirmFinish(t, doneSets, totalSets)) {
+      return
+    }
+
+    if (!appendSession(record)) {
+      setFinishError(t('workout.saveError'))
+      return
+    }
+
     clearActiveWorkout()
+    setFinishError(null)
     setRestEndsAt(null)
+    setWorkEndsAt(null)
+    setRoundTimer(null)
+    setRoundsRunning(false)
+    // Stop the block clocks, so going back does not credit time spent on the summary.
+    setBlockTimers((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).map(([id, timer]) => [
+          id,
+          { startedAt: null, elapsed: timerElapsedSeconds(timer) },
+        ]),
+      ),
+    )
     setSession(record)
+  }
+
+  /** Takes the saved session back, so the workout goes on and is saved only once. */
+  function backToWorkout() {
+    if (!session) {
+      return
+    }
+
+    saveSessions(loadSessions().filter((item) => item.id !== session.id))
+    setSessionNotes(session.notes)
+    setPlanContext(session.plan)
+    setSession(null)
   }
 
   /** The session is already saved, so notes update the stored record directly. */
@@ -803,6 +954,9 @@ export function WorkoutPage() {
           <Link to="/routines" className={primaryButton}>
             {t('workout.backToRoutines')}
           </Link>
+          <button type="button" onClick={backToWorkout} className={secondaryButton}>
+            {t('workout.backToWorkout')}
+          </button>
           <Link to="/history" className={secondaryButton}>
             {t('workout.viewActivity')}
           </Link>
@@ -1031,19 +1185,21 @@ export function WorkoutPage() {
             <RoundCountdown
               key={`${timedRound.blockId}-${timedRound.roundIndex}`}
               seconds={timedRound.durationSeconds}
-              endsAt={
+              clock={
                 roundTimer &&
                 roundTimer.blockId === timedRound.blockId &&
                 roundTimer.roundIndex === timedRound.roundIndex
-                  ? roundTimer.endsAt
+                  ? roundTimer
                   : null
               }
-              onStart={(endsAt) => {
+              autoStart={roundsRunning && timedRound.roundIndex > 0}
+              onClockChange={(clock) => {
                 startClock()
+                setRoundsRunning(true)
                 setRoundTimer({
                   blockId: timedRound.blockId,
                   roundIndex: timedRound.roundIndex,
-                  endsAt,
+                  ...clock,
                 })
               }}
               onComplete={() => {
@@ -1086,7 +1242,16 @@ export function WorkoutPage() {
         </section>
 
         <div className="order-3 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => finishWorkout(routine)} className={primaryButton}>
+          {finishError ? (
+            <p role="alert" className="w-full text-sm font-medium text-danger">
+              {finishError}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => finishWorkout(routine)}
+            className={doneSets >= totalSets ? primaryButton : secondaryButton}
+          >
             {t('workout.finish')}
           </button>
           <button

@@ -245,6 +245,18 @@ export type ActiveWorkout = {
 `loadActiveWorkout(routine)` only returns a draft whose entry keys and lengths still match the
 routine, so editing a routine invalidates an incompatible draft.
 
+There is one draft slot. An unstarted draft (`startedAt === null`) may be replaced by any other
+routine, but a started one never is: opening another routine shows `WorkoutConflict`, which asks to
+resume, finish or discard it first (`loadConflictingWorkout`). Until the workout starts, the plan
+day comes from the URL; afterwards it is the one kept in the draft.
+
+The first timed round of a block (`roundDurationSeconds`, `setDurationSeconds`) waits for Start;
+the next ones follow on their own. A round can be paused (`RoundTimer.pausedMs`) and restarted.
+Completing a set always restarts the rest, and undoing the latest set cancels it.
+
+Finishing asks first when sets are missing and never saves an empty session. "Back to workout" on
+the summary removes the saved session and restores the draft.
+
 ## Session loads
 
 Before starting (and any time later) the workout screen lists every exercise with a weight field,
