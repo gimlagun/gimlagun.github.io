@@ -61,6 +61,13 @@
     scroll-padding-bottom: calc(var(--bottom-nav) + var(--bottom-bar) + 1rem);
   }
 
+  /* Wall displays are read from across the room. Matches the `display` breakpoint. */
+  @media (width >= 120rem) {
+    html {
+      font-size: 137.5%;
+    }
+  }
+
   @media (height >= 30rem) {
     html {
       --header-height: calc(3.875rem + env(safe-area-inset-top));

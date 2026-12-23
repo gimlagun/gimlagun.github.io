@@ -26,6 +26,16 @@ export function BlockTimer({
   const onCompleteRef = useRef(onComplete)
   onCompleteRef.current = onComplete
 
+  // A stopped clock shows what is stored, which another control may have changed.
+  useEffect(() => {
+    if (startedAt === null) {
+      setElapsed(elapsedBase)
+      if (elapsedBase === 0) {
+        alertedRef.current = false
+      }
+    }
+  }, [startedAt, elapsedBase])
+
   useEffect(() => {
     if (startedAt === null) {
       return
@@ -54,7 +64,9 @@ export function BlockTimer({
         <p className="text-xs font-medium text-ink-muted">
           {countUp ? t('workout.elapsed') : t('workout.remaining')}
         </p>
-        <p className="font-mono text-2xl font-semibold tabular-nums">{formatDuration(remaining)}</p>
+        <p className="font-mono text-2xl font-semibold tabular-nums display:text-[5rem]">
+          {formatDuration(remaining)}
+        </p>
       </div>
       <div className="flex items-center gap-2">
         {startedAt === null ? (
@@ -154,7 +166,7 @@ export function EmomTimer({
         <p className="text-xs font-medium text-ink-muted">
           {t('workout.round')} {currentRound} / {rounds}
         </p>
-        <p className="font-mono text-2xl font-semibold tabular-nums">
+        <p className="font-mono text-2xl font-semibold tabular-nums display:text-[5rem]">
           {formatDuration(roundRemaining)}
         </p>
       </div>

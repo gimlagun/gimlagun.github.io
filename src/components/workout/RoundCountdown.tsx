@@ -75,7 +75,7 @@ export function RoundCountdown({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft px-3 py-2">
-      <p className="font-mono text-2xl font-semibold tabular-nums">
+      <p className="font-mono text-2xl font-semibold tabular-nums display:text-[5rem]">
         {formatDuration(Math.ceil(remainingMs / 1000))}
       </p>
       <div className="flex items-center gap-2">

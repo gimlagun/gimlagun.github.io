@@ -128,6 +128,8 @@ export type WorkoutStep = {
   side: Side | null
   /** The block's own clock completes this step; no manual check. */
   autoComplete?: boolean
+  /** A whole AMRAP block: it logs rounds and is over when its clock is. */
+  amrap?: boolean
 }
 
 function stepLabel(name: string, side: Side | null, context: string, t: (key: string) => string) {
@@ -283,11 +285,92 @@ export function buildSteps(
         }
         break
       case 'amrap':
+        steps.push({
+          key: block.id,
+          index: 0,
+          label: t('workout.amrap'),
+          metric: 'time',
+          targetValue: block.durationSeconds,
+          weightKg: null,
+          restAfterSeconds: 0,
+          timerCapable: false,
+          side: null,
+          amrap: true,
+        })
         break
     }
   }
 
   return steps
+}
+
+/** An AMRAP is over once its clock has run its whole duration, or the user ended it. */
+export function isStepDone(
+  step: WorkoutStep,
+  entries: Record<string, SetEntry[]>,
+  blockTimers: Record<string, StoredTimer>,
+): boolean {
+  if (step.amrap) {
+    return (blockTimers[step.key]?.elapsed ?? 0) >= step.targetValue
+  }
+
+  return entries[step.key]?.[step.index]?.done === true
+}
+
+/** AMRAP blocks nobody has run: no round logged and time still on the clock. */
+export function unrunAmraps(
+  routine: Routine,
+  entries: Record<string, SetEntry[]>,
+  blockTimers: Record<string, StoredTimer>,
+): number {
+  return routine.blocks.filter(
+    (block) =>
+      block.kind === 'amrap' &&
+      (entries[block.id]?.length ?? 0) === 0 &&
+      (blockTimers[block.id]?.elapsed ?? 0) < block.durationSeconds,
+  ).length
+}
+
+/** Share of the workout done, in percent. Each AMRAP counts as one unit, over when its clock is. */
+export function workoutProgress(
+  routine: Routine,
+  blockTimers: Record<string, StoredTimer>,
+  doneSets: number,
+  totalSets: number,
+): number {
+  const amraps = routine.blocks.filter((block) => block.kind === 'amrap')
+  const amrapsDone = amraps.filter(
+    (block) => (blockTimers[block.id]?.elapsed ?? 0) >= block.durationSeconds,
+  ).length
+  const total = totalSets + amraps.length
+  const done = doneSets + amrapsDone
+
+  // Never round up to 100 while something is still left.
+  return total === 0 ? 0 : done >= total ? 100 : Math.min(99, Math.round((done / total) * 100))
+}
+
+/**
+ * Weights used this session that differ from what the routine prescribes, per
+ * exercise id: the last completed set of each exercise counts.
+ */
+export function changedLoads(routine: Routine, entries: Record<string, SetEntry[]>): SessionLoads {
+  const changed: SessionLoads = {}
+
+  for (const block of routine.blocks) {
+    if (block.kind === 'interval') {
+      continue
+    }
+
+    for (const exercise of blockExercises(block)) {
+      const done = (entries[exercise.id] ?? []).filter((entry) => entry.done)
+      const last = done.sort((a, b) => (a.completedAt ?? 0) - (b.completedAt ?? 0)).at(-1)
+      if (last && last.weightKg !== null && last.weightKg !== exercise.target.weightKg) {
+        changed[exercise.id] = last.weightKg
+      }
+    }
+  }
+
+  return changed
 }
 
 /** Where the workout is, used to decide when a beginning deserves a cue. */

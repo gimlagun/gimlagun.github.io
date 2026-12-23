@@ -257,7 +257,12 @@ The first timed round of a block (`roundDurationSeconds`, `setDurationSeconds`) 
 the next ones follow on their own. A round can be paused (`RoundTimer.pausedMs`) and restarted.
 Completing a set always restarts the rest, and undoing the latest set cancels it.
 
-Finishing asks first when sets are missing and never saves an empty session. "Back to workout" on
+An AMRAP is one step of the guided flow. It is over when its stored clock reaches the duration
+(by running out or with "End AMRAP"); `isStepDone` in `src/lib/workout.ts` covers both kinds of
+step. The Now card holds the current block's timer and fields, and the full routine leaves that
+block's timer out, so each clock is mounted once.
+
+Finishing asks first when sets or an AMRAP are missing and never saves an empty session. "Back to workout" on
 the summary removes the saved session and restores the draft.
 
 ## Session loads
@@ -273,5 +278,7 @@ sets keep the weight they were done with. Loads live in the active workout draft
 The workout clock (`startedAt`) stays `null` until the user presses start or logs the first work,
 so configuring loads never counts as workout time. The loads panel is a setup step: it shows until
 the workout starts, and afterwards individual sets are adjusted in their cards.
+It shows last time's heaviest weight per exercise, applied only on request. After finishing, weights
+that differ from the routine can be saved to it (`changedLoads`).
 `/workout/:routineId?adjust=1` (the Adjust loads action on a routine card) can still open it once
 the workout is under way.

@@ -1019,7 +1019,8 @@ describe('App', () => {
 
     await renderAt('/workout/routine-1')
 
-    expect(screen.getByText(/last time/i)).toBeInTheDocument()
+    // Once beside the session load and once in the full routine.
+    expect(screen.getAllByText(/last time/i)).toHaveLength(2)
     expect(screen.getByText(/10 × 40 kg/)).toBeInTheDocument()
   })
 

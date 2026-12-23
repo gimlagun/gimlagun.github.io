@@ -254,6 +254,7 @@ describe('finishing', () => {
     expect(loadSessions()).toHaveLength(0)
     expect(draftDone()).toBe(1)
 
+    advance(600)
     click('Done')
     click('Finish workout')
     expect(loadSessions()).toHaveLength(1)

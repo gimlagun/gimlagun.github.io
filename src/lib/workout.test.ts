@@ -243,13 +243,14 @@ describe('buildSteps', () => {
     expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
   })
 
-  it('marks EMOM rounds as auto-completed and skips AMRAP', () => {
+  it('marks EMOM rounds as auto-completed and queues an AMRAP as one step', () => {
     const emom = createEmomBlock({ rounds: 3 })
     const amrap = createAmrapBlock()
     const steps = buildSteps(routineWith([emom, amrap]), t, 'en')
 
-    expect(steps).toHaveLength(3)
-    expect(steps.every((step) => step.autoComplete)).toBe(true)
+    expect(steps).toHaveLength(4)
+    expect(steps.slice(0, 3).every((step) => step.autoComplete)).toBe(true)
+    expect(steps[3]).toMatchObject({ key: amrap.id, amrap: true })
   })
 })
 

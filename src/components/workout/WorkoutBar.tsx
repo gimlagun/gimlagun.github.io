@@ -1,6 +1,13 @@
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SetFields } from '@/components/workout/SetFields'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
+import type { LoadKind } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
-import { compactButton, compactPrimaryButton, secondaryButton } from '@/lib/styles'
+import { formatMetricValue } from '@/lib/metrics'
+import type { Metric, SetEntry } from '@/lib/routines'
+import { compactButton, compactPrimaryButton, primaryButton } from '@/lib/styles'
+import { formatWeight } from '@/lib/units'
 
 /** Quick effort rating after a set: three levels stored on the RPE scale. */
 const effortOptions = [
@@ -9,86 +16,206 @@ const effortOptions = [
   { key: 'max', rpe: 10 },
 ] as const
 
-/** The bar fixed to the bottom: the running rest, or where the workout stands. */
+/** The set logged last, which can still be rated, corrected or taken back. */
+export type LoggedSet = {
+  /** `${key}:${index}`, so each set gets its own closed editor. */
+  id: string
+  entry: SetEntry
+  metric: Metric
+  loadKind: LoadKind
+  showWeight: boolean
+}
+
+function LastSetRow({
+  logged,
+  resting,
+  onRpe,
+  onChange,
+  onUndo,
+}: {
+  logged: LoggedSet
+  /** The effort is asked while the rest after the set runs. */
+  resting: boolean
+  onRpe: (rpe: number) => void
+  onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onUndo: () => void
+}) {
+  const { t } = useTranslation()
+  const unit = useWeightUnit()
+  const [editing, setEditing] = useState(false)
+  const { entry } = logged
+  const summary = [
+    entry.value === null ? null : formatMetricValue(logged.metric, entry.value),
+    entry.weightKg === null ? null : `${formatWeight(entry.weightKg, unit)} ${unit}`,
+  ]
+    .filter(Boolean)
+    .join(' × ')
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <p className={`min-w-0 truncate text-sm ${resting ? 'sr-only sm:not-sr-only' : 'mr-auto'}`}>
+        <span className="font-semibold">{t('workout.setLogged')}</span>
+        <span className="text-ink-muted not-tall:sr-only"> · {summary}</span>
+      </p>
+      {resting ? (
+        <div
+          role="group"
+          aria-label={t('workout.howWasIt')}
+          data-rest-controls
+          className="mr-auto flex gap-1"
+        >
+          {effortOptions.map((option) => {
+            const selected = entry.rpe === option.rpe
+
+            return (
+              <button
+                key={option.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onRpe(option.rpe)}
+                className={selected ? compactPrimaryButton : compactButton}
+              >
+                {t(`workout.effort.${option.key}`)}
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
+      <div className="flex gap-1">
+        <button
+          type="button"
+          onClick={() => setEditing((value) => !value)}
+          aria-expanded={editing}
+          aria-label={`${t('workout.lastSet')} · ${editing ? t('workout.closeEdit') : t('workout.editLogged')}`}
+          className={compactButton}
+        >
+          {editing ? t('workout.closeEdit') : t('workout.editLogged')}
+        </button>
+        <button
+          type="button"
+          onClick={onUndo}
+          aria-label={`${t('workout.setLogged')} · ${t('workout.undoSet')}`}
+          className={compactButton}
+        >
+          {t('workout.undoSet')}
+        </button>
+      </div>
+      {editing ? (
+        <div className="basis-full">
+          <SetFields
+            context={t('workout.lastSet')}
+            metric={logged.metric}
+            entry={entry}
+            loadKind={logged.loadKind}
+            showWeight={logged.showWeight}
+            onChange={onChange}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** The bar fixed to the bottom: the running rest, the last set and the main action. */
 export function WorkoutBar({
+  actionRef,
+  onHeight,
   restEndsAt,
   restRemaining,
   onAdjustRest,
   onSkipRest,
-  lastDone,
-  lastRpe,
+  restNext,
+  logged,
   onRpe,
+  onChangeLogged,
+  onUndoLogged,
+  action,
   elapsedSeconds,
   doneSets,
   totalSets,
   nextLabel,
 }: {
+  actionRef: Ref<HTMLButtonElement>
+  onHeight: (height: number) => void
   restEndsAt: number | null
   restRemaining: number
   onAdjustRest: (deltaSeconds: number) => void
   onSkipRest: () => void
-  lastDone: { key: string; index: number } | null
-  lastRpe: number | null
-  onRpe: (key: string, index: number, rpe: number) => void
+  /** What comes after the rest, shown where the Now card is out of sight. */
+  restNext: string | undefined
+  logged: LoggedSet | null
+  onRpe: (rpe: number) => void
+  onChangeLogged: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onUndoLogged: () => void
+  action: { label: string; onClick: () => void } | null
   elapsedSeconds: number
   doneSets: number
   totalSets: number
   nextLabel: string | undefined
 }) {
   const { t } = useTranslation()
+  const barRef = useRef<HTMLDivElement>(null)
+
+  // The bar's height changes with its content; the page keeps that much room free.
+  useEffect(() => {
+    const node = barRef.current
+    if (!node || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--bottom-bar', `${node.offsetHeight}px`)
+      onHeight(node.offsetHeight)
+    })
+    observer.observe(node)
+
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--bottom-bar')
+    }
+  }, [onHeight])
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+    <div
+      ref={barRef}
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur"
+    >
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] not-tall:flex-row not-tall:flex-wrap not-tall:items-center sm:px-6 lg:px-8 display:max-w-7xl display:flex-row display:flex-wrap display:items-center display:gap-6">
         {restEndsAt !== null ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
-                <p className="font-mono text-3xl font-semibold tabular-nums">
-                  {formatDuration(restRemaining)}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => onAdjustRest(-15)} className={secondaryButton}>
-                  −15 s
-                </button>
-                <button type="button" onClick={() => onAdjustRest(15)} className={secondaryButton}>
-                  +15 s
-                </button>
-                <button type="button" onClick={onSkipRest} className={secondaryButton}>
-                  {t('workout.skipRest')}
-                </button>
-              </div>
+          <section
+            aria-label={t('workout.rest')}
+            data-rest-controls
+            className="flex flex-wrap items-center justify-between gap-2"
+          >
+            <div className="flex items-baseline gap-2">
+              <p className="sr-only text-xs font-medium text-ink-muted sm:not-sr-only display:text-2xl">
+                {t('workout.rest')}
+              </p>
+              <p className="font-mono text-2xl font-semibold tabular-nums sm:text-3xl display:text-[5rem] display:leading-none">
+                {formatDuration(restRemaining)}
+              </p>
             </div>
-            {lastDone ? (
-              <div
-                role="group"
-                aria-label={t('workout.howWasIt')}
-                className="flex flex-wrap items-center gap-2"
-              >
-                <span className="text-xs font-medium text-ink-muted">{t('workout.howWasIt')}</span>
-                {effortOptions.map((option) => {
-                  const selected = lastRpe === option.rpe
-
-                  return (
-                    <button
-                      key={option.key}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => onRpe(lastDone.key, lastDone.index, option.rpe)}
-                      className={selected ? compactPrimaryButton : compactButton}
-                    >
-                      {t(`workout.effort.${option.key}`)}
-                    </button>
-                  )
-                })}
-              </div>
+            {restNext ? (
+              <p className="hidden max-w-52 truncate text-sm font-medium not-tall:block">
+                {t('workout.next')}: {restNext}
+              </p>
             ) : null}
-          </div>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => onAdjustRest(-15)} className={compactButton}>
+                −15 s
+              </button>
+              <button type="button" onClick={() => onAdjustRest(15)} className={compactButton}>
+                +15 s
+              </button>
+              <button type="button" onClick={onSkipRest} className={compactButton}>
+                {t('workout.skipRest')}
+              </button>
+            </div>
+          </section>
         ) : (
-          <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">
-            <span className="font-mono text-sm tabular-nums">
+          <div className="flex items-center justify-between gap-3 text-xs text-ink-muted display:text-xl">
+            <span className="font-mono text-sm tabular-nums display:text-2xl">
               {formatDuration(elapsedSeconds)} · {doneSets}/{totalSets}
             </span>
             <span className="min-w-0 truncate text-right">
@@ -96,6 +223,26 @@ export function WorkoutBar({
             </span>
           </div>
         )}
+        {logged ? (
+          <LastSetRow
+            key={logged.id}
+            logged={logged}
+            resting={restEndsAt !== null}
+            onRpe={onRpe}
+            onChange={onChangeLogged}
+            onUndo={onUndoLogged}
+          />
+        ) : null}
+        {action ? (
+          <button
+            ref={actionRef}
+            type="button"
+            onClick={action.onClick}
+            className={`${primaryButton} min-h-14 w-full text-lg not-tall:ml-auto not-tall:w-auto not-tall:px-8 display:ml-auto display:w-auto display:px-20 display:min-h-24 display:text-3xl`}
+          >
+            {action.label}
+          </button>
+        ) : null}
       </div>
     </div>
   )

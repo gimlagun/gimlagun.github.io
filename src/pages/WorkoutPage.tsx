@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -19,7 +19,7 @@ import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { SetCard } from '@/components/workout/SetCard'
 import { WorkoutBar } from '@/components/workout/WorkoutBar'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
-import { formatDuration } from '@/lib/format'
+import { formatDuration, formatTimeSpan } from '@/lib/format'
 import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets } from '@/lib/history'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
@@ -51,10 +51,14 @@ import {
   applySessionLoads,
   buildSession,
   buildSteps,
+  changedLoads,
   countDoneSets,
   initialEntries,
+  isStepDone,
   stepCue,
   timerElapsedSeconds,
+  unrunAmraps,
+  workoutProgress,
   type StepProgress,
   type WorkoutStep,
 } from '@/lib/workout'
@@ -151,12 +155,29 @@ function collectAssignableSlots(
   return slots
 }
 
-/** Asks before ending a workout with sets missing. True when it can be finished. */
-function confirmFinish(t: TFunction, doneSets: number, totalSets: number): boolean {
+/** Taps on Done closer together than this are one tap. */
+const DOUBLE_TAP_MS = 500
+
+/** Asks before ending a workout with work missing. True when it can be finished. */
+function confirmFinish(
+  t: TFunction,
+  doneSets: number,
+  totalSets: number,
+  missingAmraps: number,
+): boolean {
   const missing = totalSets - doneSets
-  return (
-    missing <= 0 || window.confirm(t('workout.finishConfirm', { count: missing, total: totalSets }))
-  )
+  const parts: string[] = []
+
+  if (missingAmraps > 0) {
+    parts.push(t('workout.amrapNotRun'))
+  }
+  if (missing > 0) {
+    parts.push(t('workout.finishConfirm', { count: missing, total: totalSets }))
+  } else if (missingAmraps > 0) {
+    parts.push(t('workout.finishAnyway'))
+  }
+
+  return parts.length === 0 || window.confirm(parts.join(' '))
 }
 
 export function WorkoutPage() {
@@ -194,7 +215,8 @@ function WorkoutGate() {
   })
 
   function finishRunning() {
-    if (!confirmFinish(t, doneSets, routineTotalSets(loaded))) {
+    const missingAmraps = unrunAmraps(loaded, conflict?.entries ?? {}, conflict?.blockTimers ?? {})
+    if (!confirmFinish(t, doneSets, routineTotalSets(loaded), missingAmraps)) {
       return
     }
 
@@ -231,7 +253,7 @@ function WorkoutScreen() {
   const { routineId } = useParams()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { getRoutine } = useRoutines()
+  const { getRoutine, updateRoutine } = useRoutines()
   const { getPlan, activePlans } = usePlans()
   const today = useToday()
 
@@ -302,6 +324,15 @@ function WorkoutScreen() {
   const [loadsOpen, setLoadsOpen] = useState<boolean | null>(
     searchParams.get('adjust') === '1' ? true : null,
   )
+  const [loadsSaved, setLoadsSaved] = useState(false)
+  // What screen readers hear about the rest; the ticking number stays silent.
+  const [restNews, setRestNews] = useState<{ seconds: number } | 'over' | null>(null)
+  const [barHeight, setBarHeight] = useState(0)
+  const updateBarHeight = useCallback((height: number) => setBarHeight(height), [])
+  const actionRef = useRef<HTMLButtonElement>(null)
+  const headingRef = useRef<HTMLParagraphElement>(null)
+  const restoreFocusRef = useRef(false)
+  const lastDoneTapRef = useRef(0)
 
   const finished = session !== null
   const elapsedSeconds = startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000))
@@ -332,7 +363,19 @@ function WorkoutScreen() {
   }, [routine])
   // Loads are set up before starting; once the workout runs, single sets are adjusted instead.
   const showLoads = loadsOpen ?? startedAt === null
-  const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
+  const lastLoads = useMemo(() => {
+    const result: Record<string, number> = {}
+    for (const exercise of loadExercises) {
+      const weights = (lastPerformedSets(pastPerformance, exercise, language)?.sets ?? []).flatMap(
+        (set) => (set.actual.weightKg === null ? [] : [set.actual.weightKg]),
+      )
+      if (weights.length > 0) {
+        result[exercise.id] = Math.max(...weights)
+      }
+    }
+    return result
+  }, [loadExercises, pastPerformance, language])
+  const currentStep = steps.find((step) => !isStepDone(step, entries, blockTimers))
   const currentStepId = currentStep ? `${currentStep.key}:${currentStep.index}` : null
   const progressRef = useRef<StepProgress | null>(null)
   const routineListRef = useRef<HTMLOListElement>(null)
@@ -399,7 +442,7 @@ function WorkoutScreen() {
       const remaining = Math.max(0, Math.ceil((restEndsAt - Date.now()) / 1000))
       setRestRemaining(remaining)
       if (remaining === 0) {
-        setRestEndsAt(null)
+        endRest()
       }
     }
 
@@ -408,10 +451,11 @@ function WorkoutScreen() {
     return () => window.clearInterval(interval)
   }, [restEndsAt])
 
-  // The effort prompt belongs to the rest it was logged in.
+  // Focus that was inside the rest controls must not vanish with them.
   useEffect(() => {
-    if (restEndsAt === null) {
-      setLastDone(null)
+    if (restEndsAt === null && restoreFocusRef.current) {
+      restoreFocusRef.current = false
+      ;(actionRef.current ?? headingRef.current)?.focus()
     }
   }, [restEndsAt])
 
@@ -514,6 +558,18 @@ function WorkoutScreen() {
     planContext,
   ])
 
+  /** The rest ran out or was skipped. */
+  function endRest() {
+    restoreFocusRef.current = Boolean(document.activeElement?.closest('[data-rest-controls]'))
+    setRestEndsAt(null)
+    setRestNews('over')
+  }
+
+  function beginRest(seconds: number) {
+    setRestEndsAt(Date.now() + seconds * 1000)
+    setRestNews({ seconds })
+  }
+
   if (!routine) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
@@ -570,10 +626,14 @@ function WorkoutScreen() {
       setLastDone({ key, index })
 
       // Every set gets its own rest, even when it was done before the last one ran out.
-      const remainingAfter = totalSets - (doneSets + 1)
-      setRestEndsAt(
-        remainingAfter > 0 && restAfterSeconds > 0 ? Date.now() + restAfterSeconds * 1000 : null,
-      )
+      const remainingAfter =
+        totalSets - (doneSets + 1) + (routine ? unrunAmraps(routine, entries, blockTimers) : 0)
+      if (remainingAfter > 0 && restAfterSeconds > 0) {
+        beginRest(restAfterSeconds)
+      } else {
+        setRestEndsAt(null)
+        setRestNews(null)
+      }
     } else {
       setRoundsRunning(false)
 
@@ -583,6 +643,9 @@ function WorkoutScreen() {
       )
       if (completedAt === latest) {
         setRestEndsAt(null)
+        setRestNews(null)
+      }
+      if (lastDone?.key === key && lastDone.index === index) {
         setLastDone(null)
       }
     }
@@ -628,14 +691,16 @@ function WorkoutScreen() {
   }
 
   function adjustRest(deltaSeconds: number) {
-    setRestEndsAt((previous) => {
-      if (previous === null) {
-        return null
-      }
+    if (restEndsAt === null) {
+      return
+    }
 
-      const next = previous + deltaSeconds * 1000
-      return next > Date.now() ? next : null
-    })
+    const next = restEndsAt + deltaSeconds * 1000
+    if (next > Date.now()) {
+      setRestEndsAt(next)
+    } else {
+      endRest()
+    }
   }
 
   function updateBlockTimer(blockId: string, timer: StoredTimer) {
@@ -648,6 +713,7 @@ function WorkoutScreen() {
 
   function completeEmomRound(blockId: string, roundIndex: number) {
     startClock()
+    setLastDone(null)
     setEntries((previous) => ({
       ...previous,
       [blockId]: (previous[blockId] ?? []).map((entry, index) =>
@@ -660,6 +726,7 @@ function WorkoutScreen() {
 
   function completeTimedRound(round: TimedRound) {
     startClock()
+    setLastDone(null)
     setEntries((previous) => {
       const next = { ...previous }
 
@@ -675,21 +742,52 @@ function WorkoutScreen() {
     })
 
     if (round.roundIndex + 1 < round.totalRounds && round.restAfterSeconds > 0) {
-      setRestEndsAt(Date.now() + round.restAfterSeconds * 1000)
+      beginRest(round.restAfterSeconds)
+    }
+  }
+
+  /** Logs an interval round with the time its clock ran, then clears the clock. */
+  function toggleInterval(blockId: string, roundIndex: number, restSeconds: number) {
+    if (entries[blockId]?.[roundIndex]?.done) {
+      toggleEntry(blockId, roundIndex, restSeconds)
+      return
+    }
+
+    const timer = blockTimers[blockId]
+    const elapsed = timer ? timerElapsedSeconds(timer) : 0
+
+    toggleEntry(blockId, roundIndex, restSeconds, elapsed > 0 ? elapsed : null)
+
+    if (timer) {
+      updateBlockTimer(blockId, {
+        startedAt: timer.startedAt !== null ? Date.now() : null,
+        elapsed: 0,
+      })
     }
   }
 
   function startWorkTimer(step: WorkoutStep) {
+    const seconds = entries[step.key]?.[step.index]?.value ?? step.targetValue
     primeSounds()
     startClock()
-    setWorkRemaining(step.targetValue)
-    setWorkEndsAt(Date.now() + step.targetValue * 1000)
+    setWorkRemaining(seconds)
+    setWorkEndsAt(Date.now() + seconds * 1000)
   }
 
   function completeStep(step: WorkoutStep) {
+    const tappedAt = Date.now()
+    if (tappedAt - lastDoneTapRef.current < DOUBLE_TAP_MS) {
+      return
+    }
+    lastDoneTapRef.current = tappedAt
+
     primeSounds()
     setWorkEndsAt(null)
-    toggleEntry(step.key, step.index, step.restAfterSeconds)
+    if (routine?.blocks.some((block) => block.id === step.key && block.kind === 'interval')) {
+      toggleInterval(step.key, step.index, step.restAfterSeconds)
+    } else {
+      toggleEntry(step.key, step.index, step.restAfterSeconds)
+    }
   }
 
   function addRound(key: string) {
@@ -735,7 +833,7 @@ function WorkoutScreen() {
       return
     }
 
-    if (!confirmFinish(t, doneSets, totalSets)) {
+    if (!confirmFinish(t, doneSets, totalSets, unrunAmraps(activeRoutine, entries, blockTimers))) {
       return
     }
 
@@ -772,6 +870,21 @@ function WorkoutScreen() {
     setSessionNotes(session.notes)
     setPlanContext(session.plan)
     setSession(null)
+    setLoadsSaved(false)
+  }
+
+  /** Makes this session's weights the ones the routine prescribes from now on. */
+  function saveLoadsToRoutine() {
+    if (!baseRoutine) {
+      return
+    }
+
+    updateRoutine(baseRoutine.id, {
+      name: baseRoutine.name,
+      description: baseRoutine.description,
+      blocks: applySessionLoads(baseRoutine, changedLoads(baseRoutine, entries)).blocks,
+    })
+    setLoadsSaved(true)
   }
 
   /** The session is already saved, so notes update the stored record directly. */
@@ -851,6 +964,16 @@ function WorkoutScreen() {
             className={inputField}
           />
         </label>
+
+        {loadsSaved ? (
+          <p role="status" className="text-sm font-medium">
+            {t('workout.loadsSaved')}
+          </p>
+        ) : baseRoutine && Object.keys(changedLoads(baseRoutine, entries)).length > 0 ? (
+          <button type="button" onClick={saveLoadsToRoutine} className={secondaryButton}>
+            {t('workout.saveLoads')}
+          </button>
+        ) : null}
 
         {session.plan ? (
           <div className="flex max-w-md flex-col items-center gap-3">
@@ -934,13 +1057,21 @@ function WorkoutScreen() {
     )
   }
 
-  const progress = totalSets === 0 ? 0 : Math.round((doneSets / totalSets) * 100)
+  const progress = workoutProgress(routine, blockTimers, doneSets, totalSets)
   const nextStep = currentStep
     ? steps
         .slice(steps.indexOf(currentStep) + 1)
-        .find((step) => !entries[step.key]?.[step.index]?.done)
+        .find((step) => !isStepDone(step, entries, blockTimers))
     : undefined
-  const hasAmrap = routine.blocks.some((block) => block.kind === 'amrap')
+  const allDone = doneSets >= totalSets && unrunAmraps(routine, entries, blockTimers) === 0
+  const exercises = routine.blocks.flatMap((block) => blockExercises(block))
+  const currentBlock = currentStep
+    ? routine.blocks.find(
+        (block) =>
+          block.id === currentStep.key ||
+          blockExercises(block).some((exercise) => exercise.id === currentStep.key),
+      )
+    : undefined
   const showBlockCount = routine.blocks.length > 1
   const timedRound = ((): TimedRound | null => {
     if (!currentStep) {
@@ -985,15 +1116,44 @@ function WorkoutScreen() {
 
     return null
   })()
-  const currentExercise = currentStep
-    ? routine.blocks
-        .flatMap((block) => blockExercises(block))
-        .find((exercise) => exercise.id === currentStep.key)
-    : undefined
+  const currentExercise = exercises.find((exercise) => exercise.id === currentStep?.key)
+  const loggedStep = steps.find(
+    (step) => step.key === lastDone?.key && step.index === lastDone.index,
+  )
+  const loggedEntry = lastDone ? entries[lastDone.key]?.[lastDone.index] : undefined
+  const loggedExercise = exercises.find((exercise) => exercise.id === lastDone?.key)
+  const logged =
+    lastDone && loggedStep && loggedEntry?.done
+      ? {
+          id: `${lastDone.key}:${lastDone.index}`,
+          entry: loggedEntry,
+          metric: loggedStep.metric,
+          loadKind: loggedExercise ? exerciseLoadKind(loggedExercise.ref) : ('external' as const),
+          showWeight: loggedExercise !== undefined,
+        }
+      : null
+  const action =
+    currentBlock?.kind === 'amrap'
+      ? { label: t('workout.completeRound'), onClick: () => addRound(currentBlock.id) }
+      : currentStep && !timedRound && !currentStep.autoComplete
+        ? { label: t('workout.markDone'), onClick: () => completeStep(currentStep) }
+        : null
 
   return (
-    <div className="flex flex-col gap-8 pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
-      <header className="flex flex-col gap-4 lg:col-span-2 lg:row-start-1">
+    <div
+      className="flex flex-col gap-8 pb-56 not-tall:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10"
+      style={barHeight ? { paddingBottom: barHeight + 16 } : undefined}
+    >
+      <p role="status" className="sr-only">
+        {restNews === null
+          ? ''
+          : restNews === 'over'
+            ? currentStep
+              ? t('workout.restOver', { next: currentStep.label })
+              : t('workout.restOverDone')
+            : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })}
+      </p>
+      <header className="flex flex-col gap-4 not-tall:gap-2 lg:col-span-2 lg:row-start-1">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
@@ -1035,6 +1195,7 @@ function WorkoutScreen() {
         {loadExercises.length > 0 && (startedAt === null || showLoads) ? (
           <SessionLoadsPanel
             exercises={loadExercises}
+            lastLoads={lastLoads}
             open={showLoads}
             onToggle={() => setLoadsOpen(!showLoads)}
             onChange={updateLoad}
@@ -1042,10 +1203,14 @@ function WorkoutScreen() {
         ) : null}
 
         <NowCard
+          headingRef={headingRef}
           currentStep={currentStep}
+          currentBlock={currentBlock}
           currentExercise={currentExercise}
+          entries={entries}
+          timer={currentBlock ? blockTimers[currentBlock.id] : undefined}
+          pastPerformance={pastPerformance}
           timedRound={timedRound}
-          hasAmrap={hasAmrap}
           workEndsAt={workEndsAt}
           workRemaining={workRemaining}
           restEndsAt={restEndsAt}
@@ -1053,7 +1218,10 @@ function WorkoutScreen() {
           roundsRunning={roundsRunning}
           onStopWork={() => setWorkEndsAt(null)}
           onStartWork={startWorkTimer}
-          onDone={completeStep}
+          onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
+          onTimerChange={updateBlockTimer}
+          onEmomRound={completeEmomRound}
+          onUndoRound={undoRound}
           onRoundClockChange={(round, clock) => {
             startClock()
             setRoundsRunning(true)
@@ -1074,7 +1242,7 @@ function WorkoutScreen() {
           <button
             type="button"
             onClick={() => finishWorkout(routine)}
-            className={doneSets >= totalSets ? primaryButton : secondaryButton}
+            className={allDone ? primaryButton : secondaryButton}
           >
             {t('workout.finish')}
           </button>
@@ -1208,13 +1376,15 @@ function WorkoutScreen() {
                       </span>
                     </div>
 
-                    <BlockTimer
-                      seconds={block.work.value}
-                      countUp={block.work.metric === 'distance'}
-                      startedAt={blockTimers[block.id]?.startedAt ?? null}
-                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
-                      onChange={(timer) => updateBlockTimer(block.id, timer)}
-                    />
+                    {currentBlock?.id === block.id ? null : (
+                      <BlockTimer
+                        seconds={block.work.value}
+                        countUp={block.work.metric === 'distance'}
+                        startedAt={blockTimers[block.id]?.startedAt ?? null}
+                        elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                        onChange={(timer) => updateBlockTimer(block.id, timer)}
+                      />
+                    )}
 
                     <ul className="mt-3 flex flex-col gap-2">
                       {(entries[block.id] ?? []).map((entry, roundIndex) => (
@@ -1226,29 +1396,7 @@ function WorkoutScreen() {
                             entry={entry}
                             contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
                             showWeight={false}
-                            onToggle={() => {
-                              if (entries[block.id]?.[roundIndex]?.done) {
-                                toggleEntry(block.id, roundIndex, block.restSeconds)
-                                return
-                              }
-
-                              const timer = blockTimers[block.id]
-                              const elapsed = timer ? timerElapsedSeconds(timer) : 0
-
-                              toggleEntry(
-                                block.id,
-                                roundIndex,
-                                block.restSeconds,
-                                elapsed > 0 ? elapsed : null,
-                              )
-
-                              if (timer) {
-                                updateBlockTimer(block.id, {
-                                  startedAt: timer.startedAt !== null ? Date.now() : null,
-                                  elapsed: 0,
-                                })
-                              }
-                            }}
+                            onToggle={() => toggleInterval(block.id, roundIndex, block.restSeconds)}
                             onChange={(patch) => updateEntry(block.id, roundIndex, patch)}
                           />
                         </li>
@@ -1263,8 +1411,10 @@ function WorkoutScreen() {
               const rounds = entries[block.id] ?? []
               const timeUp = (blockTimers[block.id]?.elapsed ?? 0) >= block.durationSeconds
 
+              const current = currentBlock?.id === block.id
+
               return (
-                <li key={block.id}>
+                <li key={block.id} data-step={`${block.id}:0`}>
                   <section
                     aria-labelledby={`block-${block.id}`}
                     className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
@@ -1276,49 +1426,53 @@ function WorkoutScreen() {
                       <span
                         className={`text-sm tabular-nums ${timeUp ? 'font-semibold text-accent' : 'text-ink-muted'}`}
                       >
-                        {timeUp ? t('workout.timeUp') : null} {t('workout.roundsDone')}:{' '}
-                        {rounds.length}
+                        {timeUp ? t('workout.timeUp') : null}{' '}
+                        {current ? null : `${t('workout.roundsDone')}: ${rounds.length}`}
                       </span>
                     </div>
 
-                    <BlockTimer
-                      seconds={block.durationSeconds}
-                      startedAt={blockTimers[block.id]?.startedAt ?? null}
-                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
-                      onChange={(timer) => updateBlockTimer(block.id, timer)}
-                      onComplete={() =>
-                        updateBlockTimer(block.id, {
-                          startedAt: null,
-                          elapsed: block.durationSeconds,
-                        })
-                      }
-                    />
+                    {current ? null : (
+                      <BlockTimer
+                        seconds={block.durationSeconds}
+                        startedAt={blockTimers[block.id]?.startedAt ?? null}
+                        elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                        onChange={(timer) => updateBlockTimer(block.id, timer)}
+                        onComplete={() =>
+                          updateBlockTimer(block.id, {
+                            startedAt: null,
+                            elapsed: block.durationSeconds,
+                          })
+                        }
+                      />
+                    )}
 
                     <ExerciseSummaryList
                       exercises={block.exercises}
                       pastPerformance={pastPerformance}
                     />
 
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => addRound(block.id)}
-                        disabled={timeUp}
-                        className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
-                      >
-                        {t('workout.completeRound')}
-                      </button>
-                      {rounds.length > 0 ? (
+                    {current ? null : (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => undoRound(block.id)}
+                          onClick={() => addRound(block.id)}
                           disabled={timeUp}
-                          className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+                          className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
                         >
-                          {t('workout.undoRound')}
+                          {t('workout.completeRound')}
                         </button>
-                      ) : null}
-                    </div>
+                        {rounds.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => undoRound(block.id)}
+                            disabled={timeUp}
+                            className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+                          >
+                            {t('workout.undoRound')}
+                          </button>
+                        ) : null}
+                      </div>
+                    )}
                   </section>
                 </li>
               )
@@ -1347,15 +1501,17 @@ function WorkoutScreen() {
                       {formatDuration(block.everySeconds)} × {block.rounds}
                     </p>
 
-                    <EmomTimer
-                      everySeconds={block.everySeconds}
-                      rounds={block.rounds}
-                      roundsDone={roundsDone}
-                      startedAt={blockTimers[block.id]?.startedAt ?? null}
-                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
-                      onChange={(timer) => updateBlockTimer(block.id, timer)}
-                      onRoundComplete={(roundIndex) => completeEmomRound(block.id, roundIndex)}
-                    />
+                    {currentBlock?.id === block.id ? null : (
+                      <EmomTimer
+                        everySeconds={block.everySeconds}
+                        rounds={block.rounds}
+                        roundsDone={roundsDone}
+                        startedAt={blockTimers[block.id]?.startedAt ?? null}
+                        elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                        onChange={(timer) => updateBlockTimer(block.id, timer)}
+                        onRoundComplete={(roundIndex) => completeEmomRound(block.id, roundIndex)}
+                      />
+                    )}
 
                     <ExerciseSummaryList
                       exercises={block.exercises}
@@ -1520,13 +1676,18 @@ function WorkoutScreen() {
       </div>
 
       <WorkoutBar
+        actionRef={actionRef}
+        onHeight={updateBarHeight}
         restEndsAt={restEndsAt}
         restRemaining={restRemaining}
         onAdjustRest={adjustRest}
-        onSkipRest={() => setRestEndsAt(null)}
-        lastDone={lastDone}
-        lastRpe={lastDone ? (entries[lastDone.key]?.[lastDone.index]?.rpe ?? null) : null}
-        onRpe={setEntryRpe}
+        onSkipRest={endRest}
+        restNext={currentStep?.label}
+        logged={logged}
+        onRpe={(rpe) => lastDone && setEntryRpe(lastDone.key, lastDone.index, rpe)}
+        onChangeLogged={(patch) => lastDone && updateEntry(lastDone.key, lastDone.index, patch)}
+        onUndoLogged={() => lastDone && toggleEntry(lastDone.key, lastDone.index, 0)}
+        action={action}
         elapsedSeconds={elapsedSeconds}
         doneSets={doneSets}
         totalSets={totalSets}

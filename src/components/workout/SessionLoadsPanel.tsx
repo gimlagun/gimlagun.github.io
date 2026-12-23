@@ -5,16 +5,19 @@ import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { formatMetricValue } from '@/lib/metrics'
 import type { Exercise } from '@/lib/routines'
 import { compactButton } from '@/lib/styles'
-import { toDisplayWeight, toKilograms } from '@/lib/units'
+import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
 
 /** One weight field per exercise, applied to every set of this session. */
 export function SessionLoadsPanel({
   exercises,
+  lastLoads,
   open,
   onToggle,
   onChange,
 }: {
   exercises: Exercise[]
+  /** Heaviest weight of the previous time, per exercise id. */
+  lastLoads: Record<string, number>
   open: boolean
   onToggle: () => void
   onChange: (exerciseId: string, weightKg: number | null) => void
@@ -59,12 +62,28 @@ export function SessionLoadsPanel({
               key={exercise.id}
               className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2"
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{name}</p>
                 <p className="text-xs text-ink-muted">
                   {formatMetricValue(exercise.target.metric, exercise.target.value)}
                   {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
                 </p>
+                {lastLoads[exercise.id] !== undefined ? (
+                  <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium">
+                    {t('workout.lastTime')} {formatWeight(lastLoads[exercise.id] ?? null, unit)}{' '}
+                    {unit}
+                    {lastLoads[exercise.id] !== exercise.target.weightKg ? (
+                      <button
+                        type="button"
+                        onClick={() => onChange(exercise.id, lastLoads[exercise.id] ?? null)}
+                        aria-label={t('workout.useLastFor', { name })}
+                        className={compactButton}
+                      >
+                        {t('workout.useLast')}
+                      </button>
+                    ) : null}
+                  </p>
+                ) : null}
               </div>
               <label className="flex shrink-0 items-center gap-1">
                 <NumberInput
