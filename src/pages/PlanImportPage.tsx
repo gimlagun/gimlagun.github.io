@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Chevron } from '@/components/Chevron'
@@ -43,6 +43,20 @@ function NumberField({
   max?: number
   onChange: (value: number) => void
 }) {
+  const [draft, setDraft] = useState(String(value))
+
+  useEffect(() => {
+    setDraft(String(value))
+  }, [value])
+
+  const commit = () => {
+    const parsed = Number.parseInt(draft, 10)
+    const clamped = Math.max(min, Number.isNaN(parsed) ? min : parsed)
+    const next = max === undefined ? clamped : Math.min(max, clamped)
+    setDraft(String(next))
+    onChange(next)
+  }
+
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
@@ -54,10 +68,14 @@ function NumberField({
         inputMode="numeric"
         min={min}
         max={max}
-        value={value}
-        onChange={(event) => {
-          const parsed = Number.parseInt(event.target.value, 10)
-          onChange(Number.isNaN(parsed) ? min : Math.max(min, parsed))
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            commit()
+          }
         }}
         className={inputField}
       />
