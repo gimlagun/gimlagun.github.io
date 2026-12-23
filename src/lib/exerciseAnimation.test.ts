@@ -100,7 +100,45 @@ describe('exerciseAnimation', () => {
     const { wrist, elbow } = skeleton.sides.R
     expect(Math.abs(wrist[1] - skeleton.head[1])).toBeLessThan(0.1)
     expect(wrist[1]).toBeGreaterThan(skeleton.shoulder[1])
-    expect(elbow[1]).toBeGreaterThan(skeleton.shoulder[1] - 0.1)
+    // At the end of the pull the elbow is at shoulder height or above.
+    expect(elbow[1]).toBeGreaterThanOrEqual(skeleton.shoulders.R[1] - 1e-6)
+  })
+
+  it('keeps the cable fly elbows soft at the end of the press', () => {
+    const fly = animationFor('cable-fly')
+    const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+    for (const t of [0.45, 0.5, 0.55]) {
+      const skeleton = skeletonAt(fly, t)
+      const shoulder = skeleton.shoulders.R
+      const wrist = skeleton.sides.R.wrist
+      const extension = Math.hypot(wrist[0] - shoulder[0], wrist[1] - shoulder[1])
+      // The arms extend through the fly without locking straight.
+      expect(extension).toBeGreaterThan(reach * 0.8)
+      expect(extension).toBeLessThan(reach * 0.97)
+    }
+  })
+
+  it('keeps the pushdown cable in front of the body and clear of the head', () => {
+    const pushdown = animationFor('triceps-pushdown')
+    const cable = pushdown.props?.find((prop) => prop.kind === 'cable')
+    if (!cable || cable.kind !== 'cable') {
+      throw new Error('Expected a cable prop')
+    }
+    const pulley = cable.at
+    for (let frame = 0; frame <= pushdown.frames; frame += 1) {
+      const skeleton = skeletonAt(pushdown, frame / pushdown.frames)
+      const wrist = skeleton.sides.R.wrist
+      // The hands work in front of the torso, never inside it.
+      expect(wrist[0]).toBeLessThanOrEqual(-0.08)
+      // The cable segment stays clear of the head.
+      const dx = wrist[0] - pulley[0]
+      const dz = wrist[1] - pulley[1]
+      const length = Math.hypot(dx, dz) || 1
+      const headDistance = Math.abs(
+        (skeleton.head[0] - pulley[0]) * dz - (skeleton.head[1] - pulley[1]) * dx,
+      ) / length
+      expect(headDistance).toBeGreaterThan(0.2)
+    }
   })
 
   it('seats the lat pulldown and pulls the bar from overhead to the chest', () => {
