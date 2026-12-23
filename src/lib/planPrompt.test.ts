@@ -23,9 +23,7 @@ describe('buildCatalogIndex', () => {
 
   it('lists the whole catalog for the selected equipment instead of truncating it', () => {
     const index = buildCatalogIndex({ equipment: [...equipmentIds] })
-    const rows = index
-      .split('\n')
-      .filter((line) => line.trim() !== '' && !line.startsWith('## '))
+    const rows = index.split('\n').filter((line) => line.trim() !== '' && !line.startsWith('## '))
 
     expect(rows).toHaveLength(exerciseCatalog.length)
   })

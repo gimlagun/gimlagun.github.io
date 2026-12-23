@@ -2905,7 +2905,11 @@ export const exerciseCatalog: CatalogExercise[] = [
     metric: 'distance',
     defaultValue: 20,
     equipment: ['kettlebell'],
-    name: { en: 'Bottoms-up carry', es: 'Paseo con pesa invertida', eu: 'Pisu alderantzizko pasea' },
+    name: {
+      en: 'Bottoms-up carry',
+      es: 'Paseo con pesa invertida',
+      eu: 'Pisu alderantzizko pasea',
+    },
     description: {
       en: 'Walk holding a kettlebell or dumbbell upside down, the ball above the fist.',
       es: 'Camina con una kettlebell o mancuerna invertida, la pesa por encima del puño.',

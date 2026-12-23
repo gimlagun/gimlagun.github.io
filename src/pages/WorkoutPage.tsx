@@ -163,9 +163,7 @@ export function WorkoutPage() {
       return null
     }
 
-    return initial
-      ? (initial.plan ?? null)
-      : planContextFromParams(searchParams, routine, getPlan)
+    return initial ? (initial.plan ?? null) : planContextFromParams(searchParams, routine, getPlan)
   })
   const [assignSlots] = useState(() =>
     planContext ? [] : collectAssignableSlots(activePlans, loadSessions(), today),
