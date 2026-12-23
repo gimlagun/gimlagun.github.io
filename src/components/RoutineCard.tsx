@@ -49,7 +49,11 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
           </Link>
         </h2>
         {routine.description ? (
-          <p className="text-sm text-ink-muted">{routine.description}</p>
+          <p className="text-sm text-ink-muted">
+            <Link to={`/routines/${routine.id}`} className="underline-offset-4 hover:underline">
+              {routine.description}
+            </Link>
+          </p>
         ) : null}
         <RoutineStats routine={routine} className="mt-1" />
       </div>
