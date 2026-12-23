@@ -37,16 +37,30 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     catalogId: 'deadlift',
     frames: 72,
     keys: [
+      // Setup: shoulders over the bar, hips back, shins against the bar.
       {
         t: 0.0,
-        hip: [0.16, 0.46],
+        hip: [0.25, 0.52],
         feet: [0, 0.09],
-        lean: [40, 25],
-        hands: [-0.1, 0.22],
-        bar: [-0.1, 0.22],
+        lean: [60, 0],
+        hands: [-0.07, 0.22],
+        bar: [-0.07, 0.22],
+        foot: 0,
       },
-      { t: 0.5, hip: [0.0, 0.92], lean: [4, 2], hands: [0.0, 0.88], bar: [0.0, 0.88] },
-      { t: 0.62, hip: [0.0, 0.92], lean: [4, 2], hands: [0.0, 0.88], bar: [0.0, 0.88] },
+      // Legs drive: hips rise faster than the bar.
+      { t: 0.12, hip: [0.2, 0.59], lean: [52, 6], hands: [-0.07, 0.33], bar: [-0.07, 0.33] },
+      // Bar at the knee, torso still inclined.
+      { t: 0.28, hip: [0.15, 0.69], lean: [38, 6], hands: [-0.07, 0.5], bar: [-0.07, 0.5] },
+      // Hips extend, bar along the thighs.
+      { t: 0.38, hip: [0.08, 0.79], lean: [22, 4], hands: [-0.07, 0.68], bar: [-0.07, 0.68] },
+      // Lockout.
+      { t: 0.48, hip: [0.0, 0.92], lean: [-2, 0], hands: [-0.07, 0.85], bar: [-0.07, 0.85] },
+      { t: 0.58, hip: [0.0, 0.92], lean: [-2, 0], hands: [-0.07, 0.85], bar: [-0.07, 0.85] },
+      // Descent: hips back first, then the knees bend as the bar passes them.
+      { t: 0.68, hip: [0.06, 0.82], lean: [18, 4], hands: [-0.07, 0.72], bar: [-0.07, 0.72] },
+      { t: 0.78, hip: [0.13, 0.7], lean: [34, 6], hands: [-0.07, 0.52], bar: [-0.07, 0.52] },
+      { t: 0.88, hip: [0.2, 0.6], lean: [50, 6], hands: [-0.07, 0.34], bar: [-0.07, 0.34] },
+      { t: 0.96, hip: [0.25, 0.53], lean: [58, 0], hands: [-0.07, 0.24], bar: [-0.07, 0.24] },
     ],
   },
   {
@@ -558,22 +572,37 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   },
   {
     catalogId: 'dead-bug',
-    frames: 72,
+    frames: 96,
     keys: [
       {
         t: 0.0,
         hip: [0, 0.18],
         lean: [93, 0],
-        // One arm straight up and one reaching overhead on the floor, with the
-        // opposite leg in a tabletop position and the other one extended.
-        hands: { L: [-0.42, 0.68], R: [-0.92, 0.22] },
-        feet: { L: [0.78, 0.1], R: [-0.43, 0.58] },
+        // Lying on the back: both arms point at the ceiling and both knees sit
+        // over the hips with the shins horizontal.
+        hands: [-0.45, 0.69],
+        feet: [0.43, 0.58],
         armBend: -1,
+        legBend: 1,
+        foot: 180,
       },
       {
+        // The right arm reaches overhead while the left leg extends out.
+        t: 0.25,
+        hands: { L: [-0.45, 0.69], R: [-0.99, 0.12] },
+        feet: { L: [0.82, 0.19], R: [0.43, 0.58] },
+      },
+      {
+        // Back to the tabletop before switching sides.
         t: 0.5,
-        hands: { L: [-0.92, 0.22], R: [-0.42, 0.68] },
-        feet: { L: [-0.43, 0.58], R: [0.78, 0.1] },
+        hands: [-0.45, 0.69],
+        feet: [0.43, 0.58],
+      },
+      {
+        // The left arm reaches overhead while the right leg extends out.
+        t: 0.75,
+        hands: { L: [-0.99, 0.12], R: [-0.45, 0.69] },
+        feet: { L: [0.43, 0.58], R: [0.82, 0.19] },
       },
     ],
   },
@@ -610,10 +639,18 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     frames: 48,
     props: [{ kind: 'rower' }],
     keys: [
-      { t: 0.0, hip: [0.15, 0.45], lean: [20, 5], feet: [-0.3, 0.25], hands: [-0.6, 0.8] },
-      { t: 0.25, hip: [0.18, 0.5], lean: [5, 5], hands: [-0.25, 0.92] },
-      { t: 0.5, hip: [0.25, 0.5], lean: [-15, 5], hands: [0.2, 0.95] },
-      { t: 0.75, hip: [0.2, 0.48], lean: [5, 5], hands: [-0.2, 0.9] },
+      // Catch: knees folded, body forward, arms long over the shins.
+      { t: 0.0, hip: [0.12, 0.43], lean: [30, 0], feet: [-0.3, 0.25], hands: [-0.55, 0.62] },
+      // The drive starts with the legs while the arms stay long.
+      { t: 0.14, hip: [0.3, 0.43], lean: [28, 0], hands: [-0.44, 0.64] },
+      { t: 0.24, hip: [0.47, 0.43], lean: [22, 0], hands: [-0.28, 0.68] },
+      // Then the torso swings back and the arms pull the handle to the ribs.
+      { t: 0.32, hip: [0.5, 0.43], lean: [0, 5], hands: [-0.02, 0.72] },
+      { t: 0.4, hip: [0.5, 0.43], lean: [-20, 5], hands: [0.42, 0.76] },
+      // Recovery: arms away, then the body, then the knees fold.
+      { t: 0.55, hip: [0.48, 0.43], lean: [-12, 5], hands: [0.1, 0.68] },
+      { t: 0.7, hip: [0.4, 0.43], lean: [12, 0], hands: [-0.15, 0.62] },
+      { t: 0.85, hip: [0.24, 0.43], lean: [26, 0], hands: [-0.38, 0.6] },
     ],
   },
   {

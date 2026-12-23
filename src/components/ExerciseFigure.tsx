@@ -664,24 +664,35 @@ function Bike({ skeleton }: { skeleton: Skeleton }) {
   )
 }
 
+/** Height of the rowing machine's monorail above the floor. */
+const MONORAIL_HEIGHT = 0.3
+
 /** Rowing machine: flywheel, foot stretcher, monorail and the sliding seat. */
 function Rower({ skeleton }: { skeleton: Skeleton }) {
   const hip = skeleton.hip
-  const seat = Math.max(hip[1] - 0.1, 0.18)
+  // The seat is a slider on the rail, so its height is fixed; only it slides.
+  const seat = MONORAIL_HEIGHT + 0.03
   const hand = skeleton.sides.R.wrist
   return (
     <g data-part="rower">
       <line
         x1={-0.5}
-        y1={-0.3}
+        y1={-MONORAIL_HEIGHT}
         x2={0.72}
-        y2={-0.3}
+        y2={-MONORAIL_HEIGHT}
         stroke={JOINT}
         strokeWidth={0.04}
         opacity={0.5}
       />
-      <line x1={-0.35} y1={-0.3} x2={-0.35} y2={0} stroke={JOINT} strokeWidth={0.03} />
-      <line x1={0.55} y1={-0.3} x2={0.55} y2={0} stroke={JOINT} strokeWidth={0.03} />
+      <line
+        x1={-0.35}
+        y1={-MONORAIL_HEIGHT}
+        x2={-0.35}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.03}
+      />
+      <line x1={0.55} y1={-MONORAIL_HEIGHT} x2={0.55} y2={0} stroke={JOINT} strokeWidth={0.03} />
       <circle cx={-0.6} cy={-0.32} r={0.2} fill={JOINT} opacity={0.3} />
       <circle cx={-0.6} cy={-0.32} r={0.07} fill={JOINT} opacity={0.5} />
       <line x1={-0.38} y1={-0.1} x2={-0.22} y2={-0.38} stroke={JOINT} strokeWidth={0.035} />
@@ -694,7 +705,6 @@ function Rower({ skeleton }: { skeleton: Skeleton }) {
         strokeWidth={0.05}
         strokeLinecap="round"
       />
-      <line x1={hip[0]} y1={-seat} x2={hip[0]} y2={-0.3} stroke={JOINT} strokeWidth={0.02} />
       <line
         x1={-0.6}
         y1={-0.32}
@@ -1036,14 +1046,14 @@ export function ExerciseFigure({
       <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.078} fill={BODY} />
       <Joint at={skeleton.shoulder} radius={0.032} color={JOINT} />
       <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
-      {/* The bar sits behind the near-side limbs so it never covers a leg. */}
-      {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       <Side
         skeleton={skeleton}
         side={skeleton.sides.L}
         load={animation.load}
         band={animation.band}
       />
+      {/* The near plate is in front of the lifter, so it covers the body in side view. */}
+      {skeleton.bar !== null ? <Barbell at={skeleton.bar} /> : null}
       {animation.load === 'kettlebell' ? (
         <Kettlebell
           at={skeleton.sides.R.wrist}
