@@ -140,7 +140,14 @@
     "viewAll": "Ikusi dena",
     "noSessions": "Amaitutako entrenamenduak hemen agertuko dira.",
     "sessionSets": "{{done}} / {{total}} serie",
-    "sessionSetsDone": "Serieak: {{done}}"
+    "sessionSetsDone": "Serieak: {{done}}",
+    "blockMeta": {
+      "rounds": "Errondak",
+      "roundDuration": "Errondaren iraupena",
+      "rest": "Atsedena",
+      "restBetweenExercises": "Atsedena ariketen artean",
+      "restBetweenRounds": "Atsedena erronden artean"
+    }
   },
   "editor": {
     "newTitle": "Errutina berria",

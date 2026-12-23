@@ -140,7 +140,14 @@
     "viewAll": "Ver todo",
     "noSessions": "Los entrenamientos terminados aparecerán aquí.",
     "sessionSets": "{{done}} / {{total}} series",
-    "sessionSetsDone": "Series: {{done}}"
+    "sessionSetsDone": "Series: {{done}}",
+    "blockMeta": {
+      "rounds": "Rondas",
+      "roundDuration": "Duración de la ronda",
+      "rest": "Descanso",
+      "restBetweenExercises": "Descanso entre ejercicios",
+      "restBetweenRounds": "Descanso entre rondas"
+    }
   },
   "editor": {
     "newTitle": "Nueva rutina",

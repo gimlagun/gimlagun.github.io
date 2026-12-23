@@ -825,7 +825,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(screen.getAllByText('Sets: 4 · Rest (s): 120s').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Sets: 4 · Rest: 120s').length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: /add routine/i }))
 
@@ -915,6 +915,15 @@ describe('App', () => {
       'href',
       '/workout/routine-1',
     )
+  })
+
+  it('summarizes a block with its duration and only the rest it has', async () => {
+    saveRoutines([circuitDay])
+
+    await renderAt('/routines/routine-2')
+
+    expect(screen.getByText('Rounds: 2 · Round duration: 180s')).toBeInTheDocument()
+    expect(screen.queryByText(/rest between/i)).not.toBeInTheDocument()
   })
 
   it('auto-completes a timed circuit round', async () => {
@@ -1208,7 +1217,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /push day/i }))
 
     expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(screen.getByText('Sets: 2 · Rest (s): 0s')).toBeInTheDocument()
+    expect(screen.getByText('Sets: 2')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /open routine/i })).toHaveAttribute(
       'href',
       '/routines/routine-1',

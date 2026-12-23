@@ -140,7 +140,14 @@
     "viewAll": "View all",
     "noSessions": "Finished workouts will show up here.",
     "sessionSets": "{{done}} / {{total}} sets",
-    "sessionSetsDone": "Sets: {{done}}"
+    "sessionSetsDone": "Sets: {{done}}",
+    "blockMeta": {
+      "rounds": "Rounds",
+      "roundDuration": "Round duration",
+      "rest": "Rest",
+      "restBetweenExercises": "Rest between exercises",
+      "restBetweenRounds": "Rest between rounds"
+    }
   },
   "editor": {
     "newTitle": "New routine",

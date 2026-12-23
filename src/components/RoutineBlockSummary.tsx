@@ -10,14 +10,33 @@ import { formatWeight } from '@/lib/units'
 import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
 
+/** Joins the parts of a block summary, dropping the ones that do not apply. */
+function metaLine(parts: Array<string | false>): string {
+  return parts.filter((part): part is string => Boolean(part)).join(' · ')
+}
+
 function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
   switch (block.kind) {
     case 'sets':
-      return `${t('editor.sets')}: ${block.sets} · ${t('editor.rest')}: ${block.restSeconds}s`
+      return metaLine([
+        `${t('routines.sets')}: ${block.sets}`,
+        block.restSeconds > 0 && `${t('routines.blockMeta.rest')}: ${block.restSeconds}s`,
+      ])
     case 'circuit':
-      return `${t('editor.rounds')}: ${block.rounds} · ${t('editor.restBetweenRounds')}: ${block.restBetweenRoundsSeconds}s`
+      return metaLine([
+        `${t('routines.blockMeta.rounds')}: ${block.rounds}`,
+        Boolean(block.roundDurationSeconds) &&
+          `${t('routines.blockMeta.roundDuration')}: ${block.roundDurationSeconds}s`,
+        block.restBetweenExercisesSeconds > 0 &&
+          `${t('routines.blockMeta.restBetweenExercises')}: ${block.restBetweenExercisesSeconds}s`,
+        block.restBetweenRoundsSeconds > 0 &&
+          `${t('routines.blockMeta.restBetweenRounds')}: ${block.restBetweenRoundsSeconds}s`,
+      ])
     case 'interval':
-      return `${block.rounds} × ${formatMetricValue(block.work.metric, block.work.value)} · ${t('editor.rest')}: ${block.restSeconds}s`
+      return metaLine([
+        `${block.rounds} × ${formatMetricValue(block.work.metric, block.work.value)}`,
+        block.restSeconds > 0 && `${t('routines.blockMeta.rest')}: ${block.restSeconds}s`,
+      ])
     case 'amrap':
       return formatDuration(block.durationSeconds)
     case 'emom':
@@ -25,11 +44,11 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
     case 'ladder':
       return block.scheme.join(' · ')
     case 'forTime':
-      return `${t('editor.rounds')}: ${block.rounds}${
-        block.timeCapSeconds
-          ? ` · ${t('workout.timeCap')}: ${formatDuration(block.timeCapSeconds)}`
-          : ''
-      }`
+      return metaLine([
+        `${t('routines.blockMeta.rounds')}: ${block.rounds}`,
+        Boolean(block.timeCapSeconds) &&
+          `${t('workout.timeCap')}: ${formatDuration(block.timeCapSeconds ?? 0)}`,
+      ])
   }
 }
 
