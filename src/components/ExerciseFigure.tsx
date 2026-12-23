@@ -102,6 +102,11 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       return [prop.at]
     case 'cable':
       return [prop.at, [prop.at[0], 0]]
+    case 'stairs':
+      return [
+        [prop.at[0], prop.at[1]],
+        [prop.at[0] - 0.75, prop.at[1] + 0.42],
+      ]
     case 'legPress': {
       const ankle = skeleton.sides.R.ankle
       return [
@@ -421,9 +426,9 @@ function Cable({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
 
 /** Bench pad under a lying body, with legs down to the floor. A positive
  * `angle` raises the head end for an incline bench. */
-function Bench({ at, angle = 0 }: { at: Vec2; angle?: number }) {
+function Bench({ at, angle = 0, length = 0.62 }: { at: Vec2; angle?: number; length?: number }) {
   const [x, top] = at
-  const x0 = x - 0.62
+  const x0 = x - length
   const x1 = x + 0.3
   return (
     <g data-part="bench" transform={`rotate(${angle} ${x} ${-top})`}>
@@ -728,6 +733,24 @@ function Band({ skeleton }: { skeleton: Skeleton }) {
   )
 }
 
+/** Staircase rising toward -x from `at` on the floor. */
+function Stairs({ at }: { at: Vec2 }) {
+  const rise = 0.14
+  const tread = 0.25
+  const count = 3
+  let x = at[0]
+  let y = at[1]
+  const points: string[] = [`M ${x} ${-y}`]
+  for (let step = 0; step < count; step += 1) {
+    y += rise
+    points.push(`L ${x} ${-y}`)
+    x -= tread
+    points.push(`L ${x} ${-y}`)
+  }
+  points.push(`L ${x} ${-at[1]}`, `L ${at[0]} ${-at[1]}`, 'Z')
+  return <path data-part="stairs" d={points.join(' ')} fill={JOINT} opacity={0.22} />
+}
+
 /** One prop, drawn behind the figure. `first` is the skeleton of frame 0, for
  * props that stay put while the body moves. */
 function Prop({
@@ -763,7 +786,9 @@ function Prop({
     case 'band':
       return <Band skeleton={skeleton} />
     case 'bench':
-      return <Bench at={prop.at} angle={prop.angle} />
+      return <Bench at={prop.at} angle={prop.angle} length={prop.length} />
+    case 'stairs':
+      return <Stairs at={prop.at} />
     case 'box':
       return <Box at={prop.at} height={prop.height} width={prop.width} />
     case 'rope':

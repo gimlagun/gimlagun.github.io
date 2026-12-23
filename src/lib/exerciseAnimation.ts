@@ -81,8 +81,11 @@ export type ExerciseProp =
   /** Resistance band stretched between the hands. */
   | { kind: 'band' }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
-   * head end up by that many degrees (0 for a flat bench). */
-  | { kind: 'bench'; at: Vec2; angle?: number }
+   * head end up by that many degrees (0 for a flat bench) and `length` caps how
+   * far the pad reaches toward the head. */
+  | { kind: 'bench'; at: Vec2; angle?: number; length?: number }
+  /** Staircase rising toward -x from `at` on the floor. */
+  | { kind: 'stairs'; at: Vec2 }
   /** Plyometric box standing on the floor, centered at `at`. */
   | { kind: 'box'; at: Vec2; height: number; width?: number }
   /** Jump rope looping from the hands under the feet. */

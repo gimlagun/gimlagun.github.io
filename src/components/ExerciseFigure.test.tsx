@@ -102,6 +102,16 @@ describe('ExerciseFigure', () => {
 
     const press = render(<ExerciseFigure catalogId="leg-press" label="Leg press" time={0.3} />)
     expect(press.container.querySelector('[data-part="leg-press"]')).not.toBeNull()
+
+    const stairs = render(
+      <ExerciseFigure catalogId="stair-climbing" label="Stair climbing" time={0.2} />,
+    )
+    expect(stairs.container.querySelector('[data-part="stairs"]')).not.toBeNull()
+
+    const preacher = render(
+      <ExerciseFigure catalogId="preacher-curl" label="Preacher curl" time={0.2} />,
+    )
+    expect(preacher.container.querySelector('[data-part="bench"]')).not.toBeNull()
   })
 
   it('draws the wall for wall exercises', () => {

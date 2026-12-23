@@ -328,6 +328,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
     catalogId: 'dumbbell-row',
     frames: 48,
     load: 'dumbbell-end',
+    props: [{ kind: 'bench', at: [-0.2, 0.45] }],
     keys: [
       { t: 0.0, hip: [0.15, 0.72], lean: [55, 10], feet: [0, 0.09], hands: [-0.3, 0.42] },
       { t: 0.45, hands: [-0.12, 0.7] },
@@ -466,6 +467,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'triceps-pushdown',
     frames: 48,
+    props: [{ kind: 'cable', at: [0.25, 1.6] }],
     keys: [
       { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [-0.2, 1.28] },
       { t: 0.45, hands: [0, 0.82] },
@@ -503,6 +505,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'preacher-curl',
     frames: 48,
+    props: [{ kind: 'bench', at: [-0.02, 0.6], angle: 48, length: 0.5 }],
     keys: [
       {
         t: 0.0,
@@ -658,18 +661,19 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   {
     catalogId: 'stair-climbing',
     frames: 24,
+    props: [{ kind: 'stairs', at: [0.15, 0] }],
     keys: [
       {
         t: 0.0,
         hip: [0, 0.9],
         lean: [6, 0],
-        feet: { L: [-0.05, 0.4], R: [0.02, 0.09] },
+        feet: { L: [-0.42, 0.42], R: [0.02, 0.14] },
         hands: { L: [0.1, 1.0], R: [-0.1, 1.1] },
       },
       {
         t: 0.5,
         hip: [0, 0.92],
-        feet: { L: [0.02, 0.09], R: [-0.05, 0.4] },
+        feet: { L: [0.02, 0.14], R: [-0.42, 0.42] },
         hands: { L: [-0.1, 1.1], R: [0.1, 1.0] },
       },
     ],
