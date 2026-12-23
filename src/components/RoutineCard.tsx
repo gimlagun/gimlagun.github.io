@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { routineExerciseCount, routineTotalSets } from '@/lib/blocks'
 import type { Routine } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
+import { RoutineStats } from './RoutineStats'
 
 export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete: () => void }) {
   const { t } = useTranslation()
@@ -18,10 +18,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
         {routine.description ? (
           <p className="text-sm text-ink-muted">{routine.description}</p>
         ) : null}
-        <p className="mt-1 text-xs font-medium text-ink-muted">
-          {t('routines.exercises')}: {routineExerciseCount(routine)} · {t('routines.sets')}:{' '}
-          {routineTotalSets(routine)}
-        </p>
+        <RoutineStats routine={routine} className="mt-1" />
       </div>
 
       <div className="mt-auto flex flex-wrap items-center gap-2">

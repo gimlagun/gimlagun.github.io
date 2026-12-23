@@ -5,6 +5,7 @@ import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { formatEstimate } from '@/lib/format'
 import { metricOptions } from '@/lib/metrics'
 import {
   assertNever,
@@ -13,6 +14,7 @@ import {
   blockKindIds,
   blockSpecs,
   createSetsBlock,
+  routineEstimatedSeconds,
   type BlockKind,
 } from '@/lib/blocks'
 import {
@@ -923,6 +925,10 @@ export function RoutineEditorPage() {
             </button>
           </div>
         </div>
+
+        <p className="text-xs font-medium text-ink-muted">
+          {t('routines.estimatedTime')}: {formatEstimate(routineEstimatedSeconds({ blocks }))}
+        </p>
 
         {removedBlock ? (
           <div

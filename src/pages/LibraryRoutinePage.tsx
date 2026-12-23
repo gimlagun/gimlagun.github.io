@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
+import { RoutineStats } from '@/components/RoutineStats'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
-import { routineExerciseCount, routineTotalSets } from '@/lib/blocks'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
 export function LibraryRoutinePage() {
@@ -51,10 +51,7 @@ export function LibraryRoutinePage() {
           </h1>
           <p className="mt-2 text-ink-muted">{localizedText(routine.description, language)}</p>
           <LibraryRoutineTags routine={routine} className="mt-3" />
-          <p className="mt-2 text-xs font-medium text-ink-muted">
-            {t('routines.exercises')}: {routineExerciseCount(materialized)} · {t('routines.sets')}:{' '}
-            {routineTotalSets(materialized)}
-          </p>
+          <RoutineStats routine={materialized} className="mt-2" />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

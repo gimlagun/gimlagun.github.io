@@ -8,9 +8,11 @@ import {
   type ForTimeBlock,
   type IntervalBlock,
   type LadderBlock,
+  type Metric,
   type Routine,
   type RoutineBlock,
   type SetsBlock,
+  type Target,
   type WorkoutSession,
 } from './routines'
 
@@ -30,6 +32,27 @@ type BlockSpec<K extends BlockKind> = {
   /** Storage keys for live entries: exercise ids, or the block id for open formats. */
   entryKeys: (block: BlockOf<K>) => string[]
   totalEntries: (block: BlockOf<K>) => number
+  /** Rough seconds the block takes, for the routine time estimate. */
+  estimatedSeconds: (block: BlockOf<K>) => number
+}
+
+/**
+ * Assumed seconds of work per unit for targets without a clock. A rep or a
+ * calorie takes about three seconds; distance is counted at a 5:00 min/km pace.
+ */
+const secondsPerUnit: Record<Exclude<Metric, 'time'>, number> = {
+  reps: 3,
+  distance: 0.3,
+  calories: 3,
+}
+
+/** Seconds of work a target asks for, assuming a pace when it is not timed. */
+export function targetSeconds(target: Pick<Target, 'metric' | 'value'>): number {
+  return target.metric === 'time' ? target.value : target.value * secondsPerUnit[target.metric]
+}
+
+function exercisesSeconds(exercises: Exercise[]): number {
+  return exercises.reduce((sum, exercise) => sum + targetSeconds(exercise.target), 0)
 }
 
 type BlockSpecMap = { [K in BlockKind]: BlockSpec<K> }
@@ -125,6 +148,9 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.sets,
     entryKeys: (block) => [block.exercise.id],
     totalEntries: (block) => block.sets,
+    estimatedSeconds: (block) =>
+      block.sets * targetSeconds(block.exercise.target) +
+      Math.max(0, block.sets - 1) * block.restSeconds,
   },
   circuit: {
     create: createCircuitBlock,
@@ -132,6 +158,20 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.rounds,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
     totalEntries: (block) => block.rounds * block.exercises.length,
+    estimatedSeconds: (block) => {
+      if (block.roundDurationSeconds !== null) {
+        return (
+          block.rounds * block.roundDurationSeconds +
+          Math.max(0, block.rounds - 1) * block.restBetweenRoundsSeconds
+        )
+      }
+
+      const perRound =
+        exercisesSeconds(block.exercises) +
+        Math.max(0, block.exercises.length - 1) * block.restBetweenExercisesSeconds
+
+      return perRound * block.rounds + Math.max(0, block.rounds - 1) * block.restBetweenRoundsSeconds
+    },
   },
   interval: {
     create: createIntervalBlock,
@@ -139,6 +179,8 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.rounds,
     entryKeys: (block) => [block.id],
     totalEntries: (block) => block.rounds,
+    estimatedSeconds: (block) =>
+      block.rounds * targetSeconds(block.work) + Math.max(0, block.rounds - 1) * block.restSeconds,
   },
   amrap: {
     create: createAmrapBlock,
@@ -146,6 +188,7 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: () => 0,
     entryKeys: (block) => [block.id],
     totalEntries: () => 0,
+    estimatedSeconds: (block) => block.durationSeconds,
   },
   emom: {
     create: createEmomBlock,
@@ -153,6 +196,7 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.rounds,
     entryKeys: (block) => [block.id],
     totalEntries: (block) => block.rounds * block.exercises.length,
+    estimatedSeconds: (block) => block.rounds * block.everySeconds,
   },
   ladder: {
     create: createLadderBlock,
@@ -160,6 +204,17 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.scheme.length,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
     totalEntries: (block) => block.scheme.length * block.exercises.length,
+    estimatedSeconds: (block) =>
+      block.scheme.reduce(
+        (sum, value) =>
+          sum +
+          block.exercises.reduce(
+            (roundSum, exercise) =>
+              roundSum + targetSeconds({ metric: exercise.target.metric, value }),
+            0,
+          ),
+        0,
+      ),
   },
   forTime: {
     create: createForTimeBlock,
@@ -167,6 +222,10 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.rounds,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
     totalEntries: (block) => block.rounds * block.exercises.length,
+    estimatedSeconds: (block) => {
+      const seconds = block.rounds * exercisesSeconds(block.exercises)
+      return block.timeCapSeconds !== null ? Math.min(seconds, block.timeCapSeconds) : seconds
+    },
   },
 }
 
@@ -183,6 +242,7 @@ type AnyBlockSpec = {
   occurrences: (block: RoutineBlock) => number
   entryKeys: (block: RoutineBlock) => string[]
   totalEntries: (block: RoutineBlock) => number
+  estimatedSeconds: (block: RoutineBlock) => number
 }
 
 function blockSpec(block: RoutineBlock): AnyBlockSpec {
@@ -203,6 +263,15 @@ export function blockEntryKeys(block: RoutineBlock): string[] {
 
 export function blockTotalEntries(block: RoutineBlock): number {
   return blockSpec(block).totalEntries(block)
+}
+
+export function blockEstimatedSeconds(block: RoutineBlock): number {
+  return blockSpec(block).estimatedSeconds(block)
+}
+
+/** Rough time a routine takes, including prescribed rest between work. */
+export function routineEstimatedSeconds(routine: Pick<Routine, 'blocks'>): number {
+  return routine.blocks.reduce((sum, block) => sum + blockEstimatedSeconds(block), 0)
 }
 
 export function blockIsEmpty(block: RoutineBlock): boolean {

@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import {
   blockEntryKeys,
+  blockEstimatedSeconds,
   blockExercises,
   blockIsEmpty,
   blockKindIds,
   blockOccurrences,
   blockSpecs,
   blockTotalEntries,
+  createAmrapBlock,
   createCircuitBlock,
   createEmomBlock,
   createForTimeBlock,
   createIntervalBlock,
   createLadderBlock,
+  createSetsBlock,
   isBlockKind,
+  routineEstimatedSeconds,
   routineTotalSets,
   sessionTotalSets,
+  targetSeconds,
 } from './blocks'
 import { createExercise, type Routine, type WorkoutSession } from './routines'
 
@@ -103,5 +108,67 @@ describe('block registry', () => {
 
     expect(routineTotalSets(routine)).toBe(11)
     expect(sessionTotalSets(session)).toBe(11)
+  })
+})
+
+describe('time estimates', () => {
+  it('estimates work from the clock when a target has one', () => {
+    expect(targetSeconds({ metric: 'time', value: 90 })).toBe(90)
+    expect(targetSeconds({ metric: 'reps', value: 10 })).toBe(30)
+    expect(targetSeconds({ metric: 'distance', value: 1000 })).toBe(300)
+    expect(targetSeconds({ metric: 'calories', value: 10 })).toBe(30)
+  })
+
+  it('adds rest between sets and rounds but not after the last one', () => {
+    const exercise = createExercise({ target: { metric: 'time', value: 40, weightKg: null } })
+    const sets = createSetsBlock({ exercise, sets: 3, restSeconds: 60 })
+    expect(blockEstimatedSeconds(sets)).toBe(240) // 3 × 40 + 2 × 60
+
+    const interval = createIntervalBlock({
+      rounds: 4,
+      work: { metric: 'time', value: 30 },
+      restSeconds: 15,
+    })
+    expect(blockEstimatedSeconds(interval)).toBe(165) // 4 × 30 + 3 × 15
+
+    const circuit = createCircuitBlock({
+      exercises: [exercise, exercise],
+      rounds: 2,
+      restBetweenExercisesSeconds: 20,
+      restBetweenRoundsSeconds: 60,
+      roundDurationSeconds: null,
+    })
+    expect(blockEstimatedSeconds(circuit)).toBe(260) // 2 × (80 + 20) + 60
+  })
+
+  it('uses the block clock for timed rounds, AMRAP and EMOM', () => {
+    const circuit = createCircuitBlock({
+      rounds: 3,
+      roundDurationSeconds: 120,
+      restBetweenRoundsSeconds: 30,
+    })
+    expect(blockEstimatedSeconds(circuit)).toBe(420) // 3 × 120 + 2 × 30
+    expect(blockEstimatedSeconds(createAmrapBlock({ durationSeconds: 600 }))).toBe(600)
+    expect(blockEstimatedSeconds(createEmomBlock({ rounds: 5, everySeconds: 60 }))).toBe(300)
+  })
+
+  it('scales ladder rounds by the scheme and caps for-time work', () => {
+    const exercise = createExercise({ target: { metric: 'reps', value: 10, weightKg: null } })
+    const ladder = createLadderBlock({ exercises: [exercise], scheme: [10, 5] })
+    expect(blockEstimatedSeconds(ladder)).toBe(45) // 10 × 3 + 5 × 3
+
+    const forTime = createForTimeBlock({ exercises: [exercise, exercise], rounds: 2 })
+    expect(blockEstimatedSeconds(forTime)).toBe(120)
+    expect(blockEstimatedSeconds({ ...forTime, timeCapSeconds: 60 })).toBe(60)
+  })
+
+  it('totals every block of a routine', () => {
+    const routine = {
+      blocks: [
+        createAmrapBlock({ durationSeconds: 600 }),
+        createEmomBlock({ rounds: 10, everySeconds: 60 }),
+      ],
+    }
+    expect(routineEstimatedSeconds(routine)).toBe(1200)
   })
 })

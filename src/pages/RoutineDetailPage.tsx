@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
+import { RoutineStats } from '@/components/RoutineStats'
 import { useRoutines } from '@/hooks/useRoutines'
-import { routineExerciseCount, routineTotalSets } from '@/lib/blocks'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -44,10 +44,7 @@ export function RoutineDetailPage() {
           {routine.description ? (
             <p className="mt-2 text-ink-muted">{routine.description}</p>
           ) : null}
-          <p className="mt-2 text-xs font-medium text-ink-muted">
-            {t('routines.exercises')}: {routineExerciseCount(routine)} · {t('routines.sets')}:{' '}
-            {routineTotalSets(routine)}
-          </p>
+          <RoutineStats routine={routine} className="mt-2" />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

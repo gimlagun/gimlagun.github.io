@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDistance, formatDuration } from './format'
+import { formatDistance, formatDuration, formatEstimate } from './format'
 
 describe('formatDuration', () => {
   it('formats minutes and seconds', () => {
@@ -13,6 +13,15 @@ describe('formatDuration', () => {
 
   it('clamps negative values', () => {
     expect(formatDuration(-10)).toBe('0:00')
+  })
+})
+
+describe('formatEstimate', () => {
+  it('rounds to whole minutes with an approximate marker', () => {
+    expect(formatEstimate(0)).toBe('≈ 0:00')
+    expect(formatEstimate(30)).toBe('≈ 1:00')
+    expect(formatEstimate(2690)).toBe('≈ 45:00')
+    expect(formatEstimate(5400)).toBe('≈ 1:30:00')
   })
 })
 

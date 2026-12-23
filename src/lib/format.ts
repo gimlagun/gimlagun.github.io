@@ -13,6 +13,12 @@ export function formatDuration(totalSeconds: number): string {
   return `${minutes}:${seconds}`
 }
 
+/** Approximate duration for plan estimates: whole minutes, prefixed with "≈". */
+export function formatEstimate(totalSeconds: number): string {
+  const minutes = Math.round(Math.max(0, totalSeconds) / 60)
+  return `≈ ${formatDuration(minutes * 60)}`
+}
+
 export function formatDistance(meters: number): string {
   if (meters >= 1000) {
     return `${formatNumber(meters / 1000, { maximumFractionDigits: 1 })} km`

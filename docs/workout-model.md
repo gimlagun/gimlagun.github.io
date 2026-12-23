@@ -65,6 +65,14 @@ export type RoutineBlock =
 
 `Tabata` is an interval preset (8 rounds, 20 s work / 10 s rest), not a separate kind.
 
+## Time estimate
+
+`routineEstimatedSeconds` in `src/lib/blocks.ts` sums one estimate per block, used as a plan hint
+on the routine screens and in the editor. Blocks with their own clock (AMRAP, EMOM, timed circuit
+rounds) use it exactly; rest counts between work, not after the last set or round. Targets without
+a clock assume 3 s per rep or calorie and a 5:00 min/km pace for distance. For-time blocks are
+capped by their time cap when they have one. The estimate is derived on the fly and never stored.
+
 ## Code map
 
 - `src/lib/routines.ts` - types, id/exercise factories and storage for routines and sessions.
