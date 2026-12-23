@@ -118,12 +118,26 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
 
 ## Time estimate
 
-`routineEstimatedSeconds` in `src/lib/blocks.ts` sums one estimate per block, used as a plan hint
-on the routine screens and in the editor. Blocks with their own clock (AMRAP, EMOM, timed circuit
-rounds or sets) use it exactly; rest counts between work, not after the last set or round. Targets
-without a clock assume 3 s per rep or calorie and a 5:00 min/km pace for distance. For-time blocks
-are capped by their time cap when they have one. The estimate is derived on the fly and never
-stored.
+`routineEstimatedSeconds` in `src/lib/blocks.ts` sums one estimate per block, used on the routine
+screens, in the editor, in plan schedules and in the library. It is deliberately **conservative**,
+so a routine fits the time a user picks it for:
+
+- Blocks with their own clock (AMRAP, EMOM, timed circuit rounds or sets) use it exactly. Rest
+  counts between work, not after the last set or round.
+- Targets without a clock assume 4 s per rep or calorie. Distance uses the catalog
+  `paceSecondsPerMeter` of the exercise (running 6:00 min/km, rowing about 2:15/500 m, cycling
+  about 24 km/h, carries 1 s/m), and the running pace when there is none, as in distance
+  intervals.
+- Every set adds 15 s of setup; every warm-up set adds its work plus 75 s of rest and setup.
+- Moving between exercises of a circuit round takes at least 10 s, and ladders rest 30 s between
+  rungs.
+- For-time blocks with a cap plan for the whole cap.
+- Each block adds a 60 s changeover.
+
+`formatEstimate` shows the result rounded **up** to five-minute steps (`estimatedMinutes` in
+`src/lib/format.ts`), prefixed with "≈". The estimate is derived on the fly and never stored, and
+the library's duration bands (`routineDurationId` in `src/data/defaultRoutines.ts`) come from the
+same number.
 
 ## Code map
 

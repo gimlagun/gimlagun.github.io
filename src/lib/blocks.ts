@@ -16,6 +16,7 @@ import {
   type Target,
   type WorkoutSession,
 } from './routines'
+import { catalogExercise } from './exerciseRef'
 
 export type BlockKind = RoutineBlock['kind']
 
@@ -38,25 +39,62 @@ type BlockSpec<K extends BlockKind> = {
 }
 
 /**
- * Assumed seconds of work per unit for targets without a clock. A rep or a
- * calorie takes about three seconds; distance is counted at a 5:00 min/km pace.
+ * The time estimate is deliberately conservative, so a routine fits the time a
+ * user picks it for. A rep or a calorie takes about four seconds; distance uses
+ * the catalog pace of the exercise, or a 6:00 min/km run when there is none.
  */
-const secondsPerUnit: Record<Exclude<Metric, 'time'>, number> = {
-  reps: 3,
-  distance: 0.3,
-  calories: 3,
+const secondsPerUnit: Record<Exclude<Metric, 'time' | 'distance'>, number> = {
+  reps: 4,
+  calories: 4,
 }
 
+/** Pace for distance work without a catalog pace, such as distance intervals. */
+export const defaultSecondsPerMeter = 0.36
+
+/** Unracking, setting up and logging each set. */
+const setSetupSeconds = 15
+
+/** Rest and setup after each warm-up set. */
+const warmupSetOverheadSeconds = 75
+
+/** Moving between exercises of a round, even when no rest is prescribed. */
+const minTransitionSeconds = 10
+
+/** Catching breath between the rungs of a ladder. */
+const ladderRungRestSeconds = 30
+
+/** Setting up each block: loading a bar, moving to a station, starting a timer. */
+export const blockChangeoverSeconds = 60
+
 /** Seconds of work a target asks for, assuming a pace when it is not timed. */
-export function targetSeconds(target: Pick<Target, 'metric' | 'value'>): number {
-  return target.metric === 'time' ? target.value : target.value * secondsPerUnit[target.metric]
+export function targetSeconds(
+  target: Pick<Target, 'metric' | 'value'>,
+  secondsPerMeter = defaultSecondsPerMeter,
+): number {
+  switch (target.metric) {
+    case 'time':
+      return target.value
+    case 'distance':
+      return target.value * secondsPerMeter
+    default:
+      return target.value * secondsPerUnit[target.metric]
+  }
+}
+
+function exercisePace(exercise: Pick<Exercise, 'ref'>): number {
+  return catalogExercise(exercise.ref)?.paceSecondsPerMeter ?? defaultSecondsPerMeter
+}
+
+/** Seconds of work one occurrence of an exercise takes, both sides included. */
+function exerciseSeconds(
+  exercise: Exercise,
+  target: Pick<Target, 'metric' | 'value'> = exercise.target,
+): number {
+  return targetSeconds(target, exercisePace(exercise)) * exerciseSides(exercise)
 }
 
 function exercisesSeconds(exercises: Exercise[]): number {
-  return exercises.reduce(
-    (sum, exercise) => sum + targetSeconds(exercise.target) * exerciseSides(exercise),
-    0,
-  )
+  return exercises.reduce((sum, exercise) => sum + exerciseSeconds(exercise), 0)
 }
 
 /** Entries one exercise produces per occurrence: two when the target is per side. */
@@ -178,16 +216,29 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.sets,
     entryKeys: (block) => [block.exercise.id],
     totalEntries: (block) => block.sets * exerciseSides(block.exercise),
-    estimatedSeconds: (block) =>
-      block.warmup.reduce(
+    estimatedSeconds: (block) => {
+      const { exercise } = block
+      const warmup = block.warmup.reduce(
         (sum, set) =>
-          sum + targetSeconds({ metric: block.exercise.target.metric, value: set.value }),
+          sum +
+          targetSeconds(
+            { metric: exercise.target.metric, value: set.value },
+            exercisePace(exercise),
+          ) +
+          warmupSetOverheadSeconds,
         0,
-      ) +
-      block.sets *
-        exerciseSides(block.exercise) *
-        (block.setDurationSeconds ?? targetSeconds(block.exercise.target)) +
-      Math.max(0, block.sets - 1) * block.restSeconds,
+      )
+      const work =
+        block.setDurationSeconds !== null
+          ? block.setDurationSeconds * exerciseSides(exercise)
+          : exerciseSeconds(exercise)
+
+      return (
+        warmup +
+        block.sets * (work + setSetupSeconds) +
+        Math.max(0, block.sets - 1) * block.restSeconds
+      )
+    },
   },
   circuit: {
     create: createCircuitBlock,
@@ -205,7 +256,8 @@ export const blockSpecs: BlockSpecMap = {
 
       const perRound =
         exercisesSeconds(block.exercises) +
-        Math.max(0, block.exercises.length - 1) * block.restBetweenExercisesSeconds
+        Math.max(0, block.exercises.length - 1) *
+          Math.max(minTransitionSeconds, block.restBetweenExercisesSeconds)
 
       return (
         perRound * block.rounds + Math.max(0, block.rounds - 1) * block.restBetweenRoundsSeconds
@@ -249,12 +301,12 @@ export const blockSpecs: BlockSpecMap = {
           sum +
           block.exercises.reduce(
             (roundSum, exercise) =>
-              roundSum +
-              targetSeconds({ metric: exercise.target.metric, value }) * exerciseSides(exercise),
+              roundSum + exerciseSeconds(exercise, { metric: exercise.target.metric, value }),
             0,
           ),
         0,
-      ),
+      ) +
+      Math.max(0, block.scheme.length - 1) * ladderRungRestSeconds,
   },
   forTime: {
     create: createForTimeBlock,
@@ -262,10 +314,9 @@ export const blockSpecs: BlockSpecMap = {
     occurrences: (block) => block.rounds,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
     totalEntries: (block) => block.rounds * blockSideUnits(block),
-    estimatedSeconds: (block) => {
-      const seconds = block.rounds * exercisesSeconds(block.exercises)
-      return block.timeCapSeconds !== null ? Math.min(seconds, block.timeCapSeconds) : seconds
-    },
+    // The cap is the conservative bound: plan for the time the block may take.
+    estimatedSeconds: (block) =>
+      block.timeCapSeconds ?? block.rounds * exercisesSeconds(block.exercises),
   },
 }
 
@@ -330,9 +381,15 @@ export function blockEstimatedSeconds(block: RoutineBlock): number {
   return blockSpec(block).estimatedSeconds(block)
 }
 
-/** Rough time a routine takes, including prescribed rest between work. */
+/**
+ * Conservative time a routine takes: work, prescribed rest, set setup and a
+ * changeover per block.
+ */
 export function routineEstimatedSeconds(routine: Pick<Routine, 'blocks'>): number {
-  return routine.blocks.reduce((sum, block) => sum + blockEstimatedSeconds(block), 0)
+  return routine.blocks.reduce(
+    (sum, block) => sum + blockEstimatedSeconds(block) + blockChangeoverSeconds,
+    0,
+  )
 }
 
 export function blockIsEmpty(block: RoutineBlock): boolean {

@@ -13,14 +13,19 @@ import {
 import {
   createRoutineFromDefault,
   defaultRoutineCategoryIds,
+  defaultRoutineEstimatedMinutes,
   defaultRoutines,
+  routineDurationId,
+  routineDurationIds,
   routineLevelIds,
   type DefaultRoutine,
   type DefaultRoutineCategoryId,
+  type RoutineDurationId,
   type RoutineLevelId,
 } from '@/data/defaultRoutines'
 import { useRoutines } from '@/hooks/useRoutines'
 import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
+import { formatEstimate } from '@/lib/format'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function LibraryPage() {
@@ -34,10 +39,12 @@ export function LibraryPage() {
   const [categories, setCategories] = useState<DefaultRoutineCategoryId[]>([])
   const [sports, setSports] = useState<SportId[]>([])
   const [equipment, setEquipment] = useState<EquipmentId[]>([])
+  const [durations, setDurations] = useState<RoutineDurationId[]>([])
   const [showMoreFilters, setShowMoreFilters] = useState(false)
 
   const filteredRoutines = useMemo(() => {
-    return defaultRoutines.filter((routine) => {
+    const matching = defaultRoutines.filter((routine) => {
+      const duration = routineDurationId(defaultRoutineEstimatedMinutes(routine))
       const texts = [
         ...Object.values(routine.name),
         ...Object.values(routine.description),
@@ -45,6 +52,7 @@ export function LibraryPage() {
         ...routine.levels.map((id) => t(`library.levels.${id}`)),
         ...routine.sports.map((id) => t(`catalog.sports.${id}`)),
         ...routine.equipment.map((id) => t(`catalog.equipment.${id}`)),
+        t(`library.durations.${duration}`),
       ]
 
       return (
@@ -52,12 +60,21 @@ export function LibraryPage() {
         matchesFacet(levels, routine.levels) &&
         matchesFacet(categories, [routine.category]) &&
         matchesFacet(sports, routine.sports) &&
-        matchesFacet(equipment, routine.equipment)
+        matchesFacet(equipment, routine.equipment) &&
+        matchesFacet(durations, [duration])
       )
     })
-  }, [query, levels, categories, sports, equipment, t])
 
-  const secondaryFilterCount = levels.length + categories.length + sports.length + equipment.length
+    // Shortest first within each category section, then by name in the current language.
+    return matching.sort(
+      (a, b) =>
+        defaultRoutineEstimatedMinutes(a) - defaultRoutineEstimatedMinutes(b) ||
+        localizedText(a.name, language).localeCompare(localizedText(b.name, language), language),
+    )
+  }, [query, levels, categories, sports, equipment, durations, language, t])
+
+  const secondaryFilterCount =
+    levels.length + categories.length + durations.length + sports.length + equipment.length
   const hasFilters = query.trim().length > 0 || secondaryFilterCount > 0
 
   function clearFilters() {
@@ -66,6 +83,7 @@ export function LibraryPage() {
     setCategories([])
     setSports([])
     setEquipment([])
+    setDurations([])
   }
 
   function addRoutine(routine: DefaultRoutine) {
@@ -145,6 +163,17 @@ export function LibraryPage() {
               selected={categories}
               onToggle={(id) => setCategories((previous) => toggleSelection(previous, id))}
               onClear={() => setCategories([])}
+            />
+            <FilterChips
+              legend={t('library.duration')}
+              allLabel={t('library.allDurations')}
+              options={routineDurationIds.map((id) => ({
+                id,
+                label: t(`library.durations.${id}`),
+              }))}
+              selected={durations}
+              onToggle={(id) => setDurations((previous) => toggleSelection(previous, id))}
+              onClear={() => setDurations([])}
             />
             <FilterChips
               legend={t('library.sport')}
@@ -227,7 +256,11 @@ export function LibraryPage() {
                       <LibraryRoutineTags routine={routine} className="mt-3" />
                     </div>
                     <p className="text-xs font-medium text-ink-muted">
-                      {t('library.blocks')}: {routine.blocks.length} · {t('library.formats')}:{' '}
+                      {t('routines.estimatedTime')}:{' '}
+                      <span className="font-semibold text-ink">
+                        {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
+                      </span>{' '}
+                      · {t('library.blocks')}: {routine.blocks.length} · {t('library.formats')}:{' '}
                       {new Set(routine.blocks.map((block) => block.kind)).size}
                     </p>
                     <div className="mt-auto flex flex-wrap items-center gap-2">

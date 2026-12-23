@@ -311,7 +311,7 @@
   },
   "library": {
     "title": "Library",
-    "subtitle": "Ready-made routines across every block format: strength sets, circuits, intervals, AMRAP, EMOM, ladders and for time. Add one and adapt it to your level.",
+    "subtitle": "Ready-made gym, conditioning and functional routines, each with a conservative time estimate so you can pick one that fits your session. Add one and adapt it to your level.",
     "add": "Add routine",
     "details": "Details",
     "backToLibrary": "Back to library",
@@ -328,6 +328,8 @@
     "allSports": "All sports",
     "equipment": "Equipment",
     "allEquipment": "All equipment",
+    "duration": "Duration",
+    "allDurations": "All durations",
     "filters": "Filters",
     "moreFilters": "More filters",
     "clearFilters": "Clear filters",
@@ -338,11 +340,16 @@
       "intermediate": "Intermediate",
       "advanced": "Advanced"
     },
+    "durations": {
+      "quick": "Quick (up to 20 min)",
+      "medium": "Medium (25–40 min)",
+      "long": "Long (45 min or more)"
+    },
     "categories": {
       "strength": "Strength",
+      "hypertrophy": "Hypertrophy",
       "conditioning": "Conditioning",
-      "core": "Core",
-      "mobility": "Mobility"
+      "functional": "Functional"
     }
   },
   "history": {

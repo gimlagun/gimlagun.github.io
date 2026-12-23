@@ -16,6 +16,7 @@ import {
 } from './blocks'
 import type { CatalogExercise } from '@/data/exercises'
 import type { TrainingPlanInput } from './plans'
+import { estimatedMinutes } from './format'
 
 /**
  * The AI-facing plan format. It is deliberately small and versioned: the app
@@ -829,7 +830,7 @@ export function compilePlanSource(
         code: 'longSession',
         params: {
           routine: routine.name,
-          minutes: Math.round(routineEstimatedSeconds(routine) / 60),
+          minutes: estimatedMinutes(routineEstimatedSeconds(routine)),
         },
       })
     }

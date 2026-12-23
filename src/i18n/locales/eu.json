@@ -311,7 +311,7 @@
   },
   "library": {
     "title": "Liburutegia",
-    "subtitle": "Prest dauden errutinak formatu guztiekin: indar-serieak, zirkuituak, tarteak, AMRAP, EMOM, eskailerak eta denborarakoak. Gehitu bat eta egokitu zure mailara.",
+    "subtitle": "Prest dauden gimnasioko, egokitzapen fisikoko eta entrenamendu funtzionaleko errutinak, bakoitza denbora-estimazio kontserbadore batekin, zure saiora egokitzen dena aukera dezazun. Gehitu bat eta egokitu zure mailara.",
     "add": "Gehitu errutina",
     "details": "Xehetasunak",
     "backToLibrary": "Itzuli liburutegira",
@@ -328,6 +328,8 @@
     "allSports": "Kirol guztiak",
     "equipment": "Materiala",
     "allEquipment": "Material guztia",
+    "duration": "Iraupena",
+    "allDurations": "Iraupen guztiak",
     "filters": "Iragazkiak",
     "moreFilters": "Iragazki gehiago",
     "clearFilters": "Garbitu iragazkiak",
@@ -338,11 +340,16 @@
       "intermediate": "Ertaina",
       "advanced": "Aurreratua"
     },
+    "durations": {
+      "quick": "Laburra (20 min arte)",
+      "medium": "Ertaina (25–40 min)",
+      "long": "Luzea (45 min edo gehiago)"
+    },
     "categories": {
       "strength": "Indarra",
-      "conditioning": "Prestakuntza",
-      "core": "Corea",
-      "mobility": "Mugikortasuna"
+      "hypertrophy": "Hipertrofia",
+      "conditioning": "Egokitzapen fisikoa",
+      "functional": "Funtzionala"
     }
   },
   "history": {

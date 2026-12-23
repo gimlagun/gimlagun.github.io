@@ -3,13 +3,42 @@ import { describe, expect, it } from 'vitest'
 import {
   createRoutineFromDefault,
   defaultRoutineCategoryIds,
+  defaultRoutineEstimatedMinutes,
   defaultRoutines,
+  routineDurationId,
+  routineDurationIds,
   routineLevelIds,
+  type DefaultBlock,
+  type DefaultRoutine,
 } from './defaultRoutines'
 import { exerciseName } from '@/lib/exerciseRef'
-import { equipmentIds, sportIds } from './exercises'
+import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
+
+const languages = ['en', 'es', 'eu'] as const
+
+function blockCatalogIds(block: DefaultBlock): string[] {
+  switch (block.kind) {
+    case 'sets':
+      return [block.exercise.catalogId]
+    case 'interval':
+      return []
+    default:
+      return block.exercises.map((exercise) => exercise.catalogId)
+  }
+}
+
+function routineCatalogIds(routine: DefaultRoutine): string[] {
+  return routine.blocks.flatMap(blockCatalogIds)
+}
 
 describe('default routines library', () => {
+  it('has fifty routines with unique ids', () => {
+    const ids = defaultRoutines.map((routine) => routine.id)
+
+    expect(ids).toHaveLength(50)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
   it('cover every block format', () => {
     const kinds = new Set(
       defaultRoutines.flatMap((routine) => routine.blocks.map((block) => block.kind)),
@@ -26,11 +55,35 @@ describe('default routines library', () => {
     }
   })
 
+  it('offers every level and every duration band in each category', () => {
+    for (const category of defaultRoutineCategoryIds) {
+      const routines = defaultRoutines.filter((routine) => routine.category === category)
+      const levels = new Set(routines.flatMap((routine) => routine.levels))
+      const durations = new Set(
+        routines.map((routine) => routineDurationId(defaultRoutineEstimatedMinutes(routine))),
+      )
+
+      expect([...levels].sort(), category).toEqual([...routineLevelIds].sort())
+      expect([...durations].sort(), category).toEqual([...routineDurationIds].sort())
+    }
+  })
+
+  it('estimates every routine between 10 and 75 minutes', () => {
+    for (const routine of defaultRoutines) {
+      const minutes = defaultRoutineEstimatedMinutes(routine)
+
+      expect(minutes, routine.id).toBeGreaterThanOrEqual(10)
+      expect(minutes, routine.id).toBeLessThanOrEqual(75)
+    }
+  })
+
   it('tags every routine with known levels, sports and equipment', () => {
     for (const routine of defaultRoutines) {
-      expect(routine.levels.length).toBeGreaterThan(0)
-      expect(routine.sports.length).toBeGreaterThan(0)
-      expect(routine.equipment.length).toBeGreaterThan(0)
+      expect(routine.levels.length, routine.id).toBeGreaterThan(0)
+      expect(routine.equipment.length, routine.id).toBeGreaterThan(0)
+      expect(new Set(routine.levels).size, routine.id).toBe(routine.levels.length)
+      expect(new Set(routine.sports).size, routine.id).toBe(routine.sports.length)
+      expect(new Set(routine.equipment).size, routine.id).toBe(routine.equipment.length)
 
       for (const level of routine.levels) {
         expect(routineLevelIds).toContain(level)
@@ -44,6 +97,39 @@ describe('default routines library', () => {
     }
   })
 
+  it('lists the equipment every exercise needs', () => {
+    for (const routine of defaultRoutines) {
+      const needed = new Set<EquipmentId>()
+
+      for (const catalogId of routineCatalogIds(routine)) {
+        const exercise = exerciseCatalogById.get(catalogId)
+        expect(exercise, `${routine.id}: ${catalogId}`).toBeDefined()
+        for (const equipment of exercise?.equipment ?? []) {
+          needed.add(equipment)
+        }
+      }
+
+      for (const equipment of needed) {
+        expect(routine.equipment, `${routine.id} needs ${equipment}`).toContain(equipment)
+      }
+    }
+  })
+
+  it('names and describes every routine and interval in every language', () => {
+    for (const routine of defaultRoutines) {
+      for (const language of languages) {
+        expect(routine.name[language].trim(), routine.id).not.toBe('')
+        expect(routine.description[language].trim(), routine.id).not.toBe('')
+
+        for (const block of routine.blocks) {
+          if (block.kind === 'interval') {
+            expect(block.name[language].trim(), routine.id).not.toBe('')
+          }
+        }
+      }
+    }
+  })
+
   it('materialize into routines with unique block ids', () => {
     for (const routine of defaultRoutines) {
       const materialized = createRoutineFromDefault(routine, 'en')
@@ -53,6 +139,17 @@ describe('default routines library', () => {
       expect(materialized.blocks).toHaveLength(routine.blocks.length)
       expect(new Set(ids).size).toBe(ids.length)
     }
+  })
+
+  it('keeps warm-up sets on the main lifts', () => {
+    const pushDay = defaultRoutines.find((routine) => routine.id === 'push-day')
+    expect(pushDay).toBeDefined()
+    if (!pushDay) {
+      return
+    }
+
+    const block = createRoutineFromDefault(pushDay, 'en').blocks[0]
+    expect(block?.kind === 'sets' ? block.warmup.length : 0).toBeGreaterThan(0)
   })
 
   it('models a timed circuit', () => {
@@ -91,5 +188,15 @@ describe('default routines library', () => {
     expect(firstBlock.kind === 'sets' ? exerciseName(firstBlock.exercise.ref, 'es') : null).toBe(
       'Press de banca',
     )
+  })
+})
+
+describe('duration bands', () => {
+  it('splits estimates into quick, medium and long', () => {
+    expect(routineDurationId(10)).toBe('quick')
+    expect(routineDurationId(20)).toBe('quick')
+    expect(routineDurationId(25)).toBe('medium')
+    expect(routineDurationId(40)).toBe('medium')
+    expect(routineDurationId(45)).toBe('long')
   })
 })

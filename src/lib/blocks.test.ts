@@ -26,7 +26,7 @@ import {
   sessionTotalSets,
   targetSeconds,
 } from './blocks'
-import { createExercise, type Routine, type WorkoutSession } from './routines'
+import { catalogExerciseRef, createExercise, type Routine, type WorkoutSession } from './routines'
 
 describe('block registry', () => {
   it('creates every kind with its own discriminant and an id', () => {
@@ -148,15 +148,27 @@ describe('block registry', () => {
 describe('time estimates', () => {
   it('estimates work from the clock when a target has one', () => {
     expect(targetSeconds({ metric: 'time', value: 90 })).toBe(90)
-    expect(targetSeconds({ metric: 'reps', value: 10 })).toBe(30)
-    expect(targetSeconds({ metric: 'distance', value: 1000 })).toBe(300)
-    expect(targetSeconds({ metric: 'calories', value: 10 })).toBe(30)
+    expect(targetSeconds({ metric: 'reps', value: 10 })).toBe(40)
+    expect(targetSeconds({ metric: 'distance', value: 1000 })).toBe(360)
+    expect(targetSeconds({ metric: 'distance', value: 1000 }, 0.15)).toBe(150)
+    expect(targetSeconds({ metric: 'calories', value: 10 })).toBe(40)
   })
 
-  it('adds rest between sets and rounds but not after the last one', () => {
+  it('uses the catalog pace for distance exercises', () => {
+    const rowing = createExercise({
+      ref: catalogExerciseRef('rowing'),
+      target: { metric: 'distance', value: 1000, weightKg: null },
+    })
+    const custom = createExercise({ target: { metric: 'distance', value: 1000, weightKg: null } })
+
+    expect(blockEstimatedSeconds(createSetsBlock({ exercise: rowing, sets: 1 }))).toBe(285) // 270 + 15
+    expect(blockEstimatedSeconds(createSetsBlock({ exercise: custom, sets: 1 }))).toBe(375) // 360 + 15
+  })
+
+  it('adds setup to every set and rest between sets and rounds', () => {
     const exercise = createExercise({ target: { metric: 'time', value: 40, weightKg: null } })
     const sets = createSetsBlock({ exercise, sets: 3, restSeconds: 60 })
-    expect(blockEstimatedSeconds(sets)).toBe(240) // 3 × 40 + 2 × 60
+    expect(blockEstimatedSeconds(sets)).toBe(285) // 3 × (40 + 15) + 2 × 60
     const interval = createIntervalBlock({
       rounds: 4,
       work: { metric: 'time', value: 30 },
@@ -172,9 +184,10 @@ describe('time estimates', () => {
       roundDurationSeconds: null,
     })
     expect(blockEstimatedSeconds(circuit)).toBe(260) // 2 × (80 + 20) + 60
+    expect(blockEstimatedSeconds({ ...circuit, restBetweenExercisesSeconds: 0 })).toBe(240) // 10 s transitions
   })
 
-  it('counts warm-up sets in the estimate but not in the entries', () => {
+  it('counts warm-up sets with their rest in the estimate but not in the entries', () => {
     const block = createSetsBlock({
       sets: 2,
       warmup: [
@@ -185,7 +198,7 @@ describe('time estimates', () => {
     })
 
     expect(blockTotalEntries(block)).toBe(2)
-    expect(blockEstimatedSeconds(block)).toBe(204) // 10×3 + 8×3 warm-up, 2×30 work, 90 rest
+    expect(blockEstimatedSeconds(block)).toBe(422) // (40 + 75) + (32 + 75) warm-up, 2 × 55, 90 rest
   })
 
   it('uses the block clock for timed rounds, AMRAP and EMOM', () => {
@@ -199,17 +212,17 @@ describe('time estimates', () => {
     expect(blockEstimatedSeconds(createEmomBlock({ rounds: 5, everySeconds: 60 }))).toBe(300)
 
     const timedSets = createSetsBlock({ sets: 3, restSeconds: 60, setDurationSeconds: 20 })
-    expect(blockEstimatedSeconds(timedSets)).toBe(180) // 3 × 20 + 2 × 60
+    expect(blockEstimatedSeconds(timedSets)).toBe(225) // 3 × (20 + 15) + 2 × 60
   })
 
-  it('scales ladder rounds by the scheme and caps for-time work', () => {
+  it('rests between ladder rungs and plans for-time work up to the cap', () => {
     const exercise = createExercise({ target: { metric: 'reps', value: 10, weightKg: null } })
     const ladder = createLadderBlock({ exercises: [exercise], scheme: [10, 5] })
-    expect(blockEstimatedSeconds(ladder)).toBe(45) // 10 × 3 + 5 × 3
+    expect(blockEstimatedSeconds(ladder)).toBe(90) // 10 × 4 + 5 × 4 + 30
 
     const forTime = createForTimeBlock({ exercises: [exercise, exercise], rounds: 2 })
-    expect(blockEstimatedSeconds(forTime)).toBe(120)
-    expect(blockEstimatedSeconds({ ...forTime, timeCapSeconds: 60 })).toBe(60)
+    expect(blockEstimatedSeconds(forTime)).toBe(160)
+    expect(blockEstimatedSeconds({ ...forTime, timeCapSeconds: 600 })).toBe(600)
   })
 
   it('counts both sides in per-side work', () => {
@@ -219,16 +232,16 @@ describe('time estimates', () => {
     })
     const sets = createSetsBlock({ exercise, sets: 3, restSeconds: 60 })
 
-    expect(blockEstimatedSeconds(sets)).toBe(360) // 3 × 2 × 40 + 2 × 60
+    expect(blockEstimatedSeconds(sets)).toBe(405) // 3 × (2 × 40 + 15) + 2 × 60
   })
 
-  it('totals every block of a routine', () => {
+  it('totals every block of a routine with a changeover per block', () => {
     const routine = {
       blocks: [
         createAmrapBlock({ durationSeconds: 600 }),
         createEmomBlock({ rounds: 10, everySeconds: 60 }),
       ],
     }
-    expect(routineEstimatedSeconds(routine)).toBe(1200)
+    expect(routineEstimatedSeconds(routine)).toBe(1320) // 600 + 600 + 2 × 60
   })
 })

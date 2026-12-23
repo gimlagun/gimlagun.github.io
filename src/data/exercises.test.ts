@@ -26,6 +26,16 @@ describe('exercise catalog', () => {
     }
   })
 
+  it('gives every distance exercise a pace for the time estimate', () => {
+    for (const exercise of exerciseCatalog) {
+      if (exercise.metric === 'distance') {
+        expect(exercise.paceSecondsPerMeter, exercise.id).toBeGreaterThan(0)
+      } else {
+        expect(exercise.paceSecondsPerMeter, exercise.id).toBeUndefined()
+      }
+    }
+  })
+
   it('documents the benefits, risks and technique of every exercise', () => {
     for (const exercise of exerciseCatalog) {
       expect(exercise.benefits).toBeDefined()

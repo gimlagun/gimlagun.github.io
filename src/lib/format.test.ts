@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatDistance,
   formatDuration,
+  estimatedMinutes,
   formatEstimate,
   formatPace,
   formatTimeSpan,
@@ -47,11 +48,21 @@ describe('formatTimeSpan', () => {
 })
 
 describe('formatEstimate', () => {
-  it('rounds to whole minutes with an approximate marker', () => {
+  it('rounds up to five-minute steps with an approximate marker', () => {
     expect(formatEstimate(0)).toBe('≈ 0 s')
-    expect(formatEstimate(30)).toBe('≈ 1 min')
+    expect(formatEstimate(30)).toBe('≈ 5 min')
     expect(formatEstimate(2690)).toBe('≈ 45 min')
+    expect(formatEstimate(2701)).toBe('≈ 50 min')
     expect(formatEstimate(5400)).toBe('≈ 1 h 30 min')
+  })
+})
+
+describe('estimatedMinutes', () => {
+  it('rounds up to the next five minutes', () => {
+    expect(estimatedMinutes(0)).toBe(0)
+    expect(estimatedMinutes(60)).toBe(5)
+    expect(estimatedMinutes(1200)).toBe(20)
+    expect(estimatedMinutes(1201)).toBe(25)
   })
 })
 

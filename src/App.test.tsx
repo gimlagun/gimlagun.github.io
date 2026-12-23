@@ -9,6 +9,11 @@ import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
 import { localDateKey, isoWeekday } from '@/lib/planProgress'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import {
+  defaultRoutineEstimatedMinutes,
+  defaultRoutines,
+  routineDurationId,
+} from '@/data/defaultRoutines'
+import {
   loadRoutines,
   loadSessions,
   saveRoutines,
@@ -956,10 +961,46 @@ describe('App', () => {
   it('adds a default routine from the library', async () => {
     await renderAt('/library')
 
-    fireEvent.click(at(screen.getAllByRole('button', { name: /add routine/i }), 0))
+    const card = screen.getByRole('link', { name: 'Push day' }).closest('article')
+    if (!card) {
+      throw new Error('Expected the Push day card')
+    }
+    fireEvent.click(within(card).getByRole('button', { name: /add routine/i }))
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(loadRoutines()).toHaveLength(1)
+  })
+
+  it('shows an estimate on every library card and filters by duration', async () => {
+    await renderAt('/library')
+
+    const estimates = () => screen.getAllByText(/^≈ /).map((element) => element.textContent)
+    expect(estimates()).toHaveLength(defaultRoutines.length)
+
+    // Shortest routines come first within a category section.
+    const strength = screen.getByRole('region', { name: 'Strength' })
+    const minutes = within(strength)
+      .getAllByText(/^≈ /)
+      .map((element) => Number(/(\d+) min/.exec(element.textContent ?? '')?.[1]))
+    expect(minutes).toEqual([...minutes].sort((a, b) => a - b))
+
+    const quick = defaultRoutines.filter(
+      (routine) => routineDurationId(defaultRoutineEstimatedMinutes(routine)) === 'quick',
+    )
+    expect(quick.length).toBeGreaterThan(0)
+    expect(quick.length).toBeLessThan(defaultRoutines.length)
+
+    fireEvent.click(screen.getByRole('button', { name: /more filters/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Quick (up to 20 min)' }))
+
+    expect(estimates()).toHaveLength(quick.length)
+    for (const text of estimates()) {
+      expect(Number(/^≈ (\d+) min$/.exec(text ?? '')?.[1])).toBeLessThanOrEqual(20)
+    }
+    expect(screen.getByRole('link', { name: '3-minute superset' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /clear filters/i }))
+    expect(estimates()).toHaveLength(defaultRoutines.length)
   })
 
   it('shows the full details of a default routine before adding it', async () => {
@@ -968,6 +1009,7 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(screen.getByText('Bench press')).toBeInTheDocument()
     expect(screen.getAllByText('Sets: 4 · Rest: 2 min').length).toBeGreaterThan(0)
+    expect(screen.getByText(/Est\. time: ≈ \d/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /add routine/i }))
 

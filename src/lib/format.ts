@@ -34,10 +34,18 @@ export function formatTimeSpan(totalSeconds: number): string {
   return parts.join(' ')
 }
 
-/** Approximate duration for plan estimates: whole minutes, prefixed with "≈". */
+/** Estimates are rounded up to this many minutes, so they stay on the safe side. */
+const estimateStepMinutes = 5
+
+/** Estimated seconds as whole minutes, rounded up to the next five-minute step. */
+export function estimatedMinutes(totalSeconds: number): number {
+  const minutes = Math.max(0, totalSeconds) / 60
+  return Math.ceil(minutes / estimateStepMinutes) * estimateStepMinutes
+}
+
+/** Approximate duration for routine estimates: five-minute steps, prefixed with "≈". */
 export function formatEstimate(totalSeconds: number): string {
-  const minutes = Math.round(Math.max(0, totalSeconds) / 60)
-  return `≈ ${formatTimeSpan(minutes * 60)}`
+  return `≈ ${formatTimeSpan(estimatedMinutes(totalSeconds) * 60)}`
 }
 
 export function formatDistance(meters: number): string {

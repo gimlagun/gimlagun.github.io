@@ -27,6 +27,10 @@ describe('LibraryPage', () => {
     expect(screen.getByRole('link', { name: 'Functional circuit' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '3-minute superset' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
+
+    fireEvent.change(search, { target: { value: 'quick' } })
+    expect(screen.getByRole('link', { name: '3-minute superset' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 
   it('combines several filters', () => {
@@ -35,15 +39,15 @@ describe('LibraryPage', () => {
 
     // Several values of one facet widen the match...
     fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
-    expect(screen.getByRole('link', { name: 'Mobility flow' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Core basics' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Intermediate' }))
-    expect(screen.getByRole('link', { name: 'Mobility flow' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Core basics' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
-    expect(screen.queryByRole('link', { name: 'Mobility flow' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Core basics' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
 
     // ...while different facets narrow it together.

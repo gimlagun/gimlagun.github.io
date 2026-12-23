@@ -115,6 +115,12 @@ export type CatalogExercise = {
   category: ExerciseCategoryId
   metric: Metric
   defaultValue: number
+  /**
+   * Conservative pace for distance targets, used by the time estimate. Every
+   * distance exercise sets one: walking carries and rowing are slower per meter
+   * than running, cycling is faster.
+   */
+  paceSecondsPerMeter?: number
   /** The target is per side (unilateral exercise); the workout logs each side. */
   perSide?: boolean
   /** What you need to do it; `bodyweight` when nothing else is required. */
@@ -1580,6 +1586,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'distance',
     defaultValue: 5000,
+    paceSecondsPerMeter: 0.36,
     equipment: ['bodyweight'],
     pattern: 'cardio',
     level: 1,
@@ -1612,6 +1619,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'distance',
     defaultValue: 2000,
+    paceSecondsPerMeter: 0.27,
     equipment: ['rower'],
     pattern: 'cardio',
     level: 1,
@@ -1644,6 +1652,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'cardio',
     metric: 'distance',
     defaultValue: 10000,
+    paceSecondsPerMeter: 0.15,
     equipment: ['bike'],
     pattern: 'cardio',
     level: 1,
@@ -2790,6 +2799,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'distance',
     defaultValue: 40,
+    paceSecondsPerMeter: 1,
     equipment: ['dumbbell'],
     pattern: 'carry',
     level: 1,
@@ -3450,6 +3460,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'distance',
     defaultValue: 20,
+    paceSecondsPerMeter: 1,
     equipment: ['kettlebell'],
     pattern: 'carry',
     level: 2,
@@ -3680,6 +3691,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'fullBody',
     metric: 'distance',
     defaultValue: 20,
+    paceSecondsPerMeter: 1,
     equipment: ['dumbbell'],
     pattern: 'carry',
     level: 1,

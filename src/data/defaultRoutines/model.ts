@@ -1,0 +1,79 @@
+import type { IntervalWork, Target, WarmupSet } from '@/lib/routines'
+import type { EquipmentId, LocalizedText, SportId } from '../exercises'
+
+export const defaultRoutineCategoryIds = [
+  'strength',
+  'hypertrophy',
+  'conditioning',
+  'functional',
+] as const
+
+export type DefaultRoutineCategoryId = (typeof defaultRoutineCategoryIds)[number]
+
+export const routineLevelIds = ['beginner', 'intermediate', 'advanced'] as const
+
+export type RoutineLevelId = (typeof routineLevelIds)[number]
+
+export type DefaultExercise = {
+  catalogId: string
+  target?: Partial<Target>
+}
+
+export type DefaultBlock =
+  | {
+      kind: 'sets'
+      exercise: DefaultExercise
+      sets: number
+      restSeconds: number
+      /** Ramp-up sets shown before the working sets; they only add to the estimate. */
+      warmup?: WarmupSet[]
+      setDurationSeconds?: number | null
+    }
+  | {
+      kind: 'circuit'
+      exercises: DefaultExercise[]
+      rounds: number
+      restBetweenExercisesSeconds: number
+      restBetweenRoundsSeconds: number
+      roundDurationSeconds?: number | null
+    }
+  | {
+      kind: 'interval'
+      name: LocalizedText
+      rounds: number
+      work: IntervalWork
+      restSeconds: number
+    }
+  | { kind: 'amrap'; exercises: DefaultExercise[]; durationSeconds: number }
+  | { kind: 'emom'; exercises: DefaultExercise[]; rounds: number; everySeconds: number }
+  | { kind: 'ladder'; exercises: DefaultExercise[]; scheme: number[] }
+  | {
+      kind: 'forTime'
+      exercises: DefaultExercise[]
+      rounds: number
+      timeCapSeconds: number | null
+    }
+
+export type DefaultRoutine = {
+  id: string
+  category: DefaultRoutineCategoryId
+  /** Fitness levels the routine suits. */
+  levels: RoutineLevelId[]
+  /** Sports the routine clearly helps; empty for general training. */
+  sports: SportId[]
+  /** Equipment needed to run it, including the catalog equipment of every exercise. */
+  equipment: EquipmentId[]
+  name: LocalizedText
+  description: LocalizedText
+  blocks: DefaultBlock[]
+}
+
+/** A catalog exercise with an optional target override. */
+export function ex(catalogId: string, target?: Partial<Target>): DefaultExercise {
+  return { catalogId, target }
+}
+
+/** Ramp-up sets for a main lift: `[reps, kg]` pairs. */
+export function warmup(...sets: [number, number | null][]): WarmupSet[] {
+  return sets.map(([value, weightKg]) => ({ value, weightKg }))
+}

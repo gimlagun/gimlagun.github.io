@@ -311,7 +311,7 @@
   },
   "library": {
     "title": "Biblioteca",
-    "subtitle": "Rutinas listas con todos los formatos: series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras y por tiempo. Añade una y adáptala a tu nivel.",
+    "subtitle": "Rutinas listas de gimnasio, acondicionamiento y entrenamiento funcional, cada una con una estimación de tiempo conservadora para que elijas la que encaje en tu sesión. Añade una y adáptala a tu nivel.",
     "add": "Añadir rutina",
     "details": "Detalles",
     "backToLibrary": "Volver a la biblioteca",
@@ -328,6 +328,8 @@
     "allSports": "Todos los deportes",
     "equipment": "Material",
     "allEquipment": "Todo el material",
+    "duration": "Duración",
+    "allDurations": "Todas las duraciones",
     "filters": "Filtros",
     "moreFilters": "Más filtros",
     "clearFilters": "Borrar filtros",
@@ -338,11 +340,16 @@
       "intermediate": "Intermedio",
       "advanced": "Avanzado"
     },
+    "durations": {
+      "quick": "Corta (hasta 20 min)",
+      "medium": "Media (25–40 min)",
+      "long": "Larga (45 min o más)"
+    },
     "categories": {
       "strength": "Fuerza",
+      "hypertrophy": "Hipertrofia",
       "conditioning": "Acondicionamiento",
-      "core": "Core",
-      "mobility": "Movilidad"
+      "functional": "Funcional"
     }
   },
   "history": {
