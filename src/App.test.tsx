@@ -419,7 +419,7 @@ describe('App', () => {
     expect(screen.queryByRole('link', { name: /^edit$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^delete$/i })).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /tools/i }))
+    fireEvent.click(screen.getByRole('button', { name: /more options/i }))
 
     expect(screen.getByRole('link', { name: /^edit$/i })).toHaveAttribute(
       'href',
@@ -1076,7 +1076,7 @@ describe('App', () => {
     }
     fireEvent.click(within(card).getByRole('button', { name: /add routine/i }))
 
-    expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(loadRoutines()).toHaveLength(1)
   })
 

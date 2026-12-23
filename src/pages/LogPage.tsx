@@ -198,6 +198,10 @@ export function LogPage() {
             open={catalogOpen}
             onClose={() => setCatalogOpen(false)}
             onSelect={chooseCatalogExercise}
+            onSelectCustom={(name) => {
+              setExerciseName(name)
+              setCatalogId(null)
+            }}
           />
         </div>
 

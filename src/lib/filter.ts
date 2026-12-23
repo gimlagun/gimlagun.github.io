@@ -1,30 +1,136 @@
-/** Lowercases and trims a free-text query. */
+/** Lowercases, trims and strips accents, so "Búlgara" and "bulgara" compare equal. */
 export function normalizeQuery(query: string): string {
-  return query.trim().toLowerCase()
+  return query.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+}
+
+/** Searchable text prepared once, so matching a query only scans strings. */
+export type SearchText = {
+  text: string
+  words: readonly string[]
+  /** Neighbouring words written as one: "push-up" also gives "pushup". */
+  joined: readonly string[]
+}
+
+const MIN_JOINED_LENGTH = 5
+const MIN_TYPO_LENGTH = 5
+const SEPARATORS = /[^\p{L}\p{N}]+/u
+
+export function createSearchText(texts: readonly string[]): SearchText {
+  const lines = texts.map(normalizeQuery)
+  const words = new Set<string>()
+  const joined = new Set<string>()
+
+  for (const line of lines) {
+    const lineWords = line.split(SEPARATORS).filter(Boolean)
+    lineWords.forEach((word, index) => {
+      words.add(word)
+      const next = lineWords[index + 1]
+      if (next) {
+        joined.add(word + next)
+      }
+    })
+  }
+
+  return { text: lines.join('\n'), words: [...words], joined: [...joined] }
 }
 
 /**
- * True when every word of the query appears in at least one of the texts, so
- * word order does not matter ("press banca" matches "Press de banca").
+ * True when the token begins the word, give or take one missing, extra, wrong
+ * or swapped letter. The first letter must be right, which keeps lookalikes out.
  */
-export function matchesQuery(query: string, texts: readonly string[]): boolean {
-  const tokens = normalizeQuery(query).split(/\s+/).filter(Boolean)
+function startsWithOneTypo(word: string, token: string): boolean {
+  let index = 0
+  while (index < token.length && word[index] === token[index]) {
+    index += 1
+  }
 
-  if (tokens.length === 0) {
+  if (index === 0) {
+    return false
+  }
+
+  return (
+    index === token.length ||
+    word.startsWith(token.slice(index + 1), index + 1) ||
+    word.startsWith(token.slice(index), index + 1) ||
+    word.startsWith(token.slice(index + 1), index) ||
+    (word[index] === token[index + 1] &&
+      word[index + 1] === token[index] &&
+      word.startsWith(token.slice(index + 2), index + 2))
+  )
+}
+
+function matchesToken(search: SearchText, token: string, allowTypos: boolean): boolean {
+  if (search.text.includes(token)) {
     return true
   }
 
-  const haystack = texts.map((text) => text.toLowerCase())
-  return tokens.every((token) => haystack.some((text) => text.includes(token)))
+  // Hyphens and spaces are optional: "pushup" finds "Push-up", "push-up" finds "Push up".
+  const plain = token.split(SEPARATORS).join('')
+  if (plain === '') {
+    return false
+  }
+
+  if (plain !== token || plain.length >= MIN_JOINED_LENGTH) {
+    const startsWithPlain = (word: string) => word.startsWith(plain)
+    if (search.joined.some(startsWithPlain) || search.words.some(startsWithPlain)) {
+      return true
+    }
+  }
+
+  if (!allowTypos || plain.length < MIN_TYPO_LENGTH) {
+    return false
+  }
+
+  const isClose = (word: string) => startsWithOneTypo(word, plain)
+  return search.words.some(isClose) || search.joined.some(isClose)
+}
+
+/**
+ * Items where every word of the query appears, in any order ("press banca"
+ * finds "Press de banca"). Spelling mistakes are tolerated only when nothing
+ * matches as typed, so a correct query never brings lookalikes.
+ */
+export function searchItems<T>(
+  items: readonly T[],
+  query: string,
+  searchText: (item: T) => SearchText,
+): T[] {
+  const tokens = normalizeQuery(query).split(/\s+/).filter(Boolean)
+  if (tokens.length === 0) {
+    return [...items]
+  }
+
+  const find = (allowTypos: boolean) =>
+    items.filter((item) => {
+      const search = searchText(item)
+      return tokens.every((token) => matchesToken(search, token, allowTypos))
+    })
+
+  const exact = find(false)
+  return exact.length > 0 ? exact : find(true)
 }
 
 /**
  * Facet matching: an empty selection does not restrict, and within one facet
  * any selected value matches (OR). Chain facets with `&&` to require all of
- * them (AND), e.g. beginner OR intermediate, AND requiring a barbell.
+ * them (AND), e.g. beginner OR intermediate, AND lasting up to 20 minutes.
  */
 export function matchesFacet(selected: readonly string[], values: readonly string[]): boolean {
   return selected.length === 0 || values.some((value) => selected.includes(value))
+}
+
+/**
+ * Equipment is what the user has, so everything required must be available.
+ * Bodyweight always is, and an empty selection does not restrict.
+ */
+export function matchesEquipment(
+  available: readonly string[],
+  required: readonly string[],
+): boolean {
+  return (
+    available.length === 0 ||
+    required.every((item) => item === 'bodyweight' || available.includes(item))
+  )
 }
 
 /** Adds a value to a selection, or removes it when it is already there. */

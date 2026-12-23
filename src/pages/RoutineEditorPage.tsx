@@ -133,6 +133,9 @@ function ExerciseFields({
         <ExerciseCatalogPicker
           open={catalogOpen}
           onClose={() => setCatalogOpen(false)}
+          onSelectCustom={(name) =>
+            onChange({ ...exercise, ref: { source: 'custom', name, description: '' } })
+          }
           onSelect={(catalogExercise) =>
             onChange({
               ...exercise,

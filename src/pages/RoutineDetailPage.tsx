@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
+import { isRecord } from '@/lib/validators'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function RoutineDetailPage() {
@@ -14,6 +15,8 @@ export function RoutineDetailPage() {
   const navigate = useNavigate()
   const { getRoutine, deleteRoutine } = useRoutines()
   const { plans } = usePlans()
+  const location = useLocation()
+  const justAdded = isRecord(location.state) && location.state.added === true
 
   const routine = routineId ? getRoutine(routineId) : undefined
 
@@ -53,6 +56,14 @@ export function RoutineDetailPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
+      {justAdded ? (
+        <p
+          role="status"
+          className="rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium"
+        >
+          {t('routines.added')}
+        </p>
+      ) : null}
       <header className="flex flex-col gap-4">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>

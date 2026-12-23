@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
@@ -6,16 +6,29 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { clearActiveWorkout, loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { createSearchText, searchItems } from '@/lib/filter'
 import { loadSessions } from '@/lib/routines'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 import { TodayPlanCard } from '@/components/TodayPlanCard'
+
+/** From this many routines on, the list gets a search box. */
+const SEARCH_THRESHOLD = 10
 
 export function RoutinesPage() {
   const { t } = useTranslation()
   const { routines, deleteRoutine } = useRoutines()
   const { plans } = usePlans()
+  const [query, setQuery] = useState('')
+  const showSearch = routines.length >= SEARCH_THRESHOLD
+  const visibleRoutines = useMemo(
+    () =>
+      searchItems(routines, showSearch ? query : '', (routine) =>
+        createSearchText([routine.name, routine.description]),
+      ),
+    [routines, showSearch, query],
+  )
   const [sessions] = useState(() => loadSessions().slice(0, 5))
   const [draft, setDraft] = useState(() => {
     const stored = loadActiveWorkoutDraft()
@@ -102,16 +115,38 @@ export function RoutinesPage() {
           </Link>
         </section>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {routines.map((routine) => (
-            <li key={routine.id}>
-              <RoutineCard
-                routine={routine}
-                onDelete={() => handleDelete(routine.id, routine.name)}
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-col gap-4">
+          {showSearch ? (
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('library.search')}
+              aria-label={t('library.search')}
+              className={inputField}
+            />
+          ) : null}
+          <p
+            role="status"
+            className={visibleRoutines.length === 0 ? 'text-sm text-ink-muted' : 'sr-only'}
+          >
+            {visibleRoutines.length === 0
+              ? t('routines.searchEmpty')
+              : query.trim()
+                ? t('library.results', { count: visibleRoutines.length })
+                : ''}
+          </p>
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {visibleRoutines.map((routine) => (
+              <li key={routine.id}>
+                <RoutineCard
+                  routine={routine}
+                  onDelete={() => handleDelete(routine.id, routine.name)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <section aria-labelledby="recent-heading">

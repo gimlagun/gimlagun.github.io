@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FilterChips } from '@/components/FilterChips'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import {
@@ -24,46 +24,114 @@ import {
   type RoutineLevelId,
 } from '@/data/defaultRoutines'
 import { useRoutines } from '@/hooks/useRoutines'
-import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
+import {
+  createSearchText,
+  matchesEquipment,
+  matchesFacet,
+  searchItems,
+  toggleSelection,
+} from '@/lib/filter'
 import { formatEstimate } from '@/lib/format'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+
+type LibraryFilters = {
+  query: string
+  levels: RoutineLevelId[]
+  categories: DefaultRoutineCategoryId[]
+  sports: SportId[]
+  equipment: EquipmentId[]
+  durations: RoutineDurationId[]
+}
+
+const noFilters: LibraryFilters = {
+  query: '',
+  levels: [],
+  categories: [],
+  sports: [],
+  equipment: [],
+  durations: [],
+}
+
+/** Reads one facet from the address, ignoring values the app does not know. */
+function readFacet<T extends string>(params: URLSearchParams, key: string, ids: readonly T[]): T[] {
+  const values = params.get(key)?.split(',') ?? []
+  return ids.filter((id) => values.includes(id))
+}
+
+function readFilters(params: URLSearchParams): LibraryFilters {
+  return {
+    query: params.get('q') ?? '',
+    levels: readFacet(params, 'level', routineLevelIds),
+    categories: readFacet(params, 'category', defaultRoutineCategoryIds),
+    sports: readFacet(params, 'sport', sportIds),
+    equipment: readFacet(params, 'equipment', equipmentIds),
+    durations: readFacet(params, 'duration', routineDurationIds),
+  }
+}
+
+function filterParams(filters: LibraryFilters): URLSearchParams {
+  const values = {
+    q: filters.query,
+    level: filters.levels.join(','),
+    category: filters.categories.join(','),
+    sport: filters.sports.join(','),
+    equipment: filters.equipment.join(','),
+    duration: filters.durations.join(','),
+  }
+
+  return new URLSearchParams(Object.entries(values).filter(([, value]) => value !== ''))
+}
+
+function facetCount(filters: LibraryFilters): number {
+  return (
+    filters.levels.length +
+    filters.categories.length +
+    filters.sports.length +
+    filters.equipment.length +
+    filters.durations.length
+  )
+}
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const { createRoutine } = useRoutines()
+  const { routines: savedRoutines, createRoutine } = useRoutines()
   const language = i18n.resolvedLanguage ?? i18n.language
   const moreFiltersId = useId()
-  const [query, setQuery] = useState('')
-  const [levels, setLevels] = useState<RoutineLevelId[]>([])
-  const [categories, setCategories] = useState<DefaultRoutineCategoryId[]>([])
-  const [sports, setSports] = useState<SportId[]>([])
-  const [equipment, setEquipment] = useState<EquipmentId[]>([])
-  const [durations, setDurations] = useState<RoutineDurationId[]>([])
-  const [showMoreFilters, setShowMoreFilters] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+  // The address keeps the filters, so coming back from a routine restores them.
+  const [filters, setFilters] = useState(() => readFilters(searchParams))
+  const [showMoreFilters, setShowMoreFilters] = useState(() => facetCount(filters) > 0)
+  const { query, levels, categories, sports, equipment, durations } = filters
+  const detailsState = { librarySearch: filterParams(filters).toString() }
+
+  function updateFilters(patch: Partial<LibraryFilters>) {
+    const next = { ...filters, ...patch }
+    setFilters(next)
+    setSearchParams(filterParams(next), { replace: true })
+  }
 
   const filteredRoutines = useMemo(() => {
-    const matching = defaultRoutines.filter((routine) => {
-      const duration = routineDurationId(defaultRoutineEstimatedMinutes(routine))
-      const texts = [
+    const durationOf = (routine: DefaultRoutine) =>
+      routineDurationId(defaultRoutineEstimatedMinutes(routine))
+    const matching = searchItems(defaultRoutines, query, (routine) =>
+      createSearchText([
         ...Object.values(routine.name),
         ...Object.values(routine.description),
         t(`library.categories.${routine.category}`),
         ...routine.levels.map((id) => t(`library.levels.${id}`)),
         ...routine.sports.map((id) => t(`catalog.sports.${id}`)),
         ...routine.equipment.map((id) => t(`catalog.equipment.${id}`)),
-        t(`library.durations.${duration}`),
-      ]
-
-      return (
-        matchesQuery(query, texts) &&
+        t(`library.durations.${durationOf(routine)}`),
+      ]),
+    ).filter(
+      (routine) =>
         matchesFacet(levels, routine.levels) &&
         matchesFacet(categories, [routine.category]) &&
         matchesFacet(sports, routine.sports) &&
-        matchesFacet(equipment, routine.equipment) &&
-        matchesFacet(durations, [duration])
-      )
-    })
+        matchesEquipment(equipment, routine.equipment) &&
+        matchesFacet(durations, [durationOf(routine)]),
+    )
 
     // Shortest first within each category section, then by name in the current language.
     return matching.sort(
@@ -73,22 +141,12 @@ export function LibraryPage() {
     )
   }, [query, levels, categories, sports, equipment, durations, language, t])
 
-  const secondaryFilterCount =
-    levels.length + categories.length + durations.length + sports.length + equipment.length
+  const secondaryFilterCount = facetCount(filters)
   const hasFilters = query.trim().length > 0 || secondaryFilterCount > 0
 
-  function clearFilters() {
-    setQuery('')
-    setLevels([])
-    setCategories([])
-    setSports([])
-    setEquipment([])
-    setDurations([])
-  }
-
   function addRoutine(routine: DefaultRoutine) {
-    createRoutine(createRoutineFromDefault(routine, language))
-    navigate('/routines')
+    const added = createRoutine(createRoutineFromDefault(routine, language))
+    navigate(`/routines/${added.id}`, { state: { added: true } })
   }
 
   return (
@@ -104,7 +162,7 @@ export function LibraryPage() {
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => updateFilters({ query: event.target.value })}
           placeholder={t('library.search')}
           aria-label={t('library.search')}
           className={inputField}
@@ -149,8 +207,8 @@ export function LibraryPage() {
               allLabel={t('library.allLevels')}
               options={routineLevelIds.map((id) => ({ id, label: t(`library.levels.${id}`) }))}
               selected={levels}
-              onToggle={(id) => setLevels((previous) => toggleSelection(previous, id))}
-              onClear={() => setLevels([])}
+              onToggle={(id) => updateFilters({ levels: toggleSelection(levels, id) })}
+              onClear={() => updateFilters({ levels: [] })}
             />
             <FilterChips
               legend={t('library.category')}
@@ -160,8 +218,8 @@ export function LibraryPage() {
                 label: t(`library.categories.${id}`),
               }))}
               selected={categories}
-              onToggle={(id) => setCategories((previous) => toggleSelection(previous, id))}
-              onClear={() => setCategories([])}
+              onToggle={(id) => updateFilters({ categories: toggleSelection(categories, id) })}
+              onClear={() => updateFilters({ categories: [] })}
             />
             <FilterChips
               legend={t('library.duration')}
@@ -171,16 +229,16 @@ export function LibraryPage() {
                 label: t(`library.durations.${id}`),
               }))}
               selected={durations}
-              onToggle={(id) => setDurations((previous) => toggleSelection(previous, id))}
-              onClear={() => setDurations([])}
+              onToggle={(id) => updateFilters({ durations: toggleSelection(durations, id) })}
+              onClear={() => updateFilters({ durations: [] })}
             />
             <FilterChips
               legend={t('library.sport')}
               allLabel={t('library.allSports')}
               options={sportIds.map((id) => ({ id, label: t(`catalog.sports.${id}`) }))}
               selected={sports}
-              onToggle={(id) => setSports((previous) => toggleSelection(previous, id))}
-              onClear={() => setSports([])}
+              onToggle={(id) => updateFilters({ sports: toggleSelection(sports, id) })}
+              onClear={() => updateFilters({ sports: [] })}
               visibleLimit={8}
             />
             <FilterChips
@@ -188,8 +246,8 @@ export function LibraryPage() {
               allLabel={t('library.allEquipment')}
               options={equipmentIds.map((id) => ({ id, label: t(`catalog.equipment.${id}`) }))}
               selected={equipment}
-              onToggle={(id) => setEquipment((previous) => toggleSelection(previous, id))}
-              onClear={() => setEquipment([])}
+              onToggle={(id) => updateFilters({ equipment: toggleSelection(equipment, id) })}
+              onClear={() => updateFilters({ equipment: [] })}
               visibleLimit={8}
             />
           </div>
@@ -202,7 +260,7 @@ export function LibraryPage() {
           {hasFilters ? (
             <button
               type="button"
-              onClick={clearFilters}
+              onClick={() => updateFilters(noFilters)}
               className="text-sm font-medium text-accent underline-offset-4 hover:underline"
             >
               {t('library.clearFilters')}
@@ -237,51 +295,72 @@ export function LibraryPage() {
               {t(`library.categories.${category}`)}
             </h2>
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {routines.map((routine) => (
-                <li key={routine.id}>
-                  <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-                    <div>
-                      <h3 className="text-lg font-semibold tracking-tight">
-                        <Link
-                          to={`/library/${routine.id}`}
-                          className="underline-offset-4 hover:underline"
-                        >
-                          {localizedText(routine.name, language)}
-                        </Link>
-                      </h3>
-                      <p className="mt-1 text-sm text-ink-muted">
-                        <Link
-                          to={`/library/${routine.id}`}
-                          className="underline-offset-4 hover:underline"
-                        >
-                          {localizedText(routine.description, language)}
-                        </Link>
+              {routines.map((routine) => {
+                const saved = savedRoutines.find((item) => item.libraryId === routine.id)
+
+                return (
+                  <li key={routine.id}>
+                    <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+                      <div>
+                        <h3 className="text-lg font-semibold tracking-tight">
+                          <Link
+                            to={`/library/${routine.id}`}
+                            state={detailsState}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {localizedText(routine.name, language)}
+                          </Link>
+                        </h3>
+                        <p className="mt-1 text-sm text-ink-muted">
+                          <Link
+                            to={`/library/${routine.id}`}
+                            state={detailsState}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {localizedText(routine.description, language)}
+                          </Link>
+                        </p>
+                        <LibraryRoutineTags routine={routine} className="mt-3" />
+                        {saved ? (
+                          <p className="mt-3 text-xs font-semibold text-accent">
+                            {t('library.added')}
+                          </p>
+                        ) : null}
+                      </div>
+                      <p className="text-xs font-medium text-ink-muted">
+                        {t('routines.estimatedTime')}:{' '}
+                        <span className="font-semibold text-ink">
+                          {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
+                        </span>{' '}
+                        · {t('library.blocks')}: {routine.blocks.length} · {t('library.formats')}:{' '}
+                        {new Set(routine.blocks.map((block) => block.kind)).size}
                       </p>
-                      <LibraryRoutineTags routine={routine} className="mt-3" />
-                    </div>
-                    <p className="text-xs font-medium text-ink-muted">
-                      {t('routines.estimatedTime')}:{' '}
-                      <span className="font-semibold text-ink">
-                        {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
-                      </span>{' '}
-                      · {t('library.blocks')}: {routine.blocks.length} · {t('library.formats')}:{' '}
-                      {new Set(routine.blocks.map((block) => block.kind)).size}
-                    </p>
-                    <div className="mt-auto flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => addRoutine(routine)}
-                        className={primaryButton}
-                      >
-                        {t('library.add')}
-                      </button>
-                      <Link to={`/library/${routine.id}`} className={secondaryButton}>
-                        {t('library.details')}
-                      </Link>
-                    </div>
-                  </article>
-                </li>
-              ))}
+                      <div className="mt-auto flex flex-wrap items-center gap-2">
+                        {saved ? (
+                          <Link to={`/routines/${saved.id}`} className={primaryButton}>
+                            {t('library.open')}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => addRoutine(routine)}
+                            className={primaryButton}
+                          >
+                            {t('library.add')}
+                          </button>
+                        )}
+                        <Link
+                          to={`/library/${routine.id}`}
+                          state={detailsState}
+                          className={secondaryButton}
+                        >
+                          {t('library.details')}
+                        </Link>
+                      </div>
+                    </article>
+                  </li>
+                )
+              })}
             </ul>
           </section>
         )

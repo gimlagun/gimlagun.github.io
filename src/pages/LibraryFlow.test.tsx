@@ -1,0 +1,127 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { PlansProvider } from '@/components/PlansProvider'
+import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
+import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
+import { LibraryPage } from './LibraryPage'
+import { LibraryRoutinePage } from './LibraryRoutinePage'
+import { RoutineDetailPage } from './RoutineDetailPage'
+import { RoutinesPage } from './RoutinesPage'
+
+function Address() {
+  const { pathname, search } = useLocation()
+  return <output data-testid="address">{pathname + search}</output>
+}
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <RoutinesProvider>
+        <PlansProvider>
+          <Address />
+          <Routes>
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
+            <Route path="/routines" element={<RoutinesPage />} />
+            <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
+          </Routes>
+        </PlansProvider>
+      </RoutinesProvider>
+    </MemoryRouter>,
+  )
+}
+
+function savedCopies(count: number): Routine[] {
+  return defaultRoutines.slice(0, count).map((routine, index) => ({
+    ...createRoutineFromDefault(routine, 'en'),
+    id: `copy-${index}`,
+    libraryId: routine.id,
+    createdAt: '2026-12-01T10:00:00.000Z',
+    updatedAt: '2026-12-01T10:00:00.000Z',
+  }))
+}
+
+const search = () => screen.getByRole('searchbox', { name: /search routines/i })
+const address = () => screen.getByTestId('address').textContent
+
+describe('library flow', () => {
+  it('keeps the filters when coming back from a routine', async () => {
+    renderAt('/library')
+    fireEvent.click(screen.getByRole('button', { name: /more filters/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
+    fireEvent.change(search(), { target: { value: 'core' } })
+    await waitFor(() => expect(address()).toBe('/library?q=core&level=beginner'))
+
+    fireEvent.click(screen.getByRole('link', { name: 'Core basics' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Back to library' }))
+
+    await waitFor(() => expect(address()).toBe('/library?q=core&level=beginner'))
+    expect(search()).toHaveValue('core')
+    expect(screen.getByRole('button', { name: 'Beginner' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('ignores unknown filter values in the address', () => {
+    renderAt('/library?level=expert&equipment=barbell,spoon')
+
+    expect(screen.getByRole('button', { name: 'All levels' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'Barbell' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('lists only routines the chosen equipment is enough for', () => {
+    renderAt('/library?equipment=bodyweight')
+
+    const feasible = defaultRoutines.filter((routine) =>
+      routine.equipment.every((id) => id === 'bodyweight'),
+    )
+    expect(feasible.length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('article')).toHaveLength(feasible.length)
+    expect(screen.queryByRole('link', { name: 'Full body B' })).not.toBeInTheDocument()
+  })
+
+  it('opens the added routine and marks it in the library', async () => {
+    const { unmount } = renderAt('/library')
+    const card = () => {
+      const article = screen.getByRole('link', { name: 'Push day' }).closest('article')
+      if (!article) {
+        throw new Error('Expected the Push day card')
+      }
+      return within(article)
+    }
+    fireEvent.click(card().getByRole('button', { name: 'Add routine' }))
+
+    expect(await screen.findByText('Added to your routines.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start' })).toBeInTheDocument()
+    const saved = loadRoutines()[0]
+    expect(address()).toBe(`/routines/${saved?.id}`)
+
+    unmount()
+    renderAt('/library')
+    expect(card().queryByRole('button', { name: 'Add routine' })).not.toBeInTheDocument()
+    expect(card().getByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      `/routines/${saved?.id}`,
+    )
+  })
+
+  it('offers a search only on a long routine list', () => {
+    saveRoutines(savedCopies(9))
+    const { unmount } = renderAt('/routines')
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    unmount()
+
+    const copies = savedCopies(10)
+    saveRoutines(copies)
+    renderAt('/routines')
+    fireEvent.change(search(), { target: { value: copies[3]?.name } })
+    expect(screen.getByRole('link', { name: copies[3]?.name })).toBeInTheDocument()
+    expect(screen.getAllByRole('article').length).toBeLessThan(10)
+
+    fireEvent.change(search(), { target: { value: 'zzz' } })
+    expect(screen.getByText('No routines match your search.')).toBeInTheDocument()
+  })
+})

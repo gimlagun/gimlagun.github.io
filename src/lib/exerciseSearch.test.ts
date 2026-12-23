@@ -15,6 +15,15 @@ describe('exerciseSearch', () => {
     expect(searchExercises(index, 'pull-up bar', []).map((entry) => entry.id)).toContain('pull-up')
   })
 
+  it('forgives spelling variants', () => {
+    const index = exerciseSearchIndex('en', translate)
+
+    expect(searchExercises(index, 'pushup', []).map((entry) => entry.id)).toContain('push-up')
+    expect(searchExercises(index, 'dumbell bench', []).map((entry) => entry.id)).toContain(
+      'dumbbell-bench-press',
+    )
+  })
+
   it('requires every query word', () => {
     const index = exerciseSearchIndex('en', translate)
 

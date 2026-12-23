@@ -19,7 +19,7 @@ import {
 import { useVirtualRows } from '@/hooks/useVirtualRows'
 import { exerciseSearchIndex, searchExercises } from '@/lib/exerciseSearch'
 import { toggleSelection } from '@/lib/filter'
-import { inputField, primaryButton } from '@/lib/styles'
+import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { ExerciseDetails } from './ExerciseDetails'
 import { FilterChips } from './FilterChips'
 
@@ -51,10 +51,13 @@ export function ExerciseCatalogPicker({
   open,
   onClose,
   onSelect,
+  onSelectCustom,
 }: {
   open: boolean
   onClose: () => void
   onSelect: (exercise: CatalogExercise) => void
+  /** Uses the search text as a free-text exercise when nothing matches. */
+  onSelectCustom?: (name: string) => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -461,7 +464,19 @@ export function ExerciseCatalogPicker({
             >
               {results.length === 0 ? (
                 <li className="px-4 py-8 text-center text-sm text-ink-muted">
-                  {t('catalog.empty')}
+                  <p>{t('catalog.empty')}</p>
+                  {onSelectCustom && query.trim() ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectCustom(query.trim())
+                        onClose()
+                      }}
+                      className={`${secondaryButton} mt-4`}
+                    >
+                      {t('catalog.useCustom', { name: query.trim() })}
+                    </button>
+                  ) : null}
                 </li>
               ) : (
                 <>

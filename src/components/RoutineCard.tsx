@@ -49,29 +49,25 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
             </Link>
           </h2>
 
-          <div ref={toolsRef} className="relative -mt-1.5 -mr-1.5 shrink-0">
+          <div ref={toolsRef} className="relative -mt-2.5 -mr-2.5 shrink-0">
             <button
               ref={toolsButtonRef}
               type="button"
               onClick={() => setToolsOpen((open) => !open)}
               aria-expanded={toolsOpen}
               aria-controls={toolsId}
-              aria-label={t('routines.tools')}
-              className="inline-flex size-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+              aria-label={`${t('routines.moreOptions')} · ${routine.name}`}
+              className="inline-flex size-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface hover:text-ink"
             >
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                fill="currentColor"
                 className="size-5 shrink-0"
               >
-                <path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" />
-                <path d="m18 15 4-4" />
-                <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" />
+                <circle cx="12" cy="5" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="12" cy="19" r="2" />
               </svg>
             </button>
 

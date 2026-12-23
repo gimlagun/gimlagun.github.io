@@ -7,6 +7,27 @@ describe('ExerciseCatalogPicker', () => {
   // The search itself (name, muscle, sport, equipment, category faceting) is
   // covered in exerciseSearch.test.ts; here one query is enough to prove the
   // search box is wired to it.
+  it('offers the search text as a custom exercise when nothing matches', () => {
+    const onClose = vi.fn()
+    const onSelectCustom = vi.fn()
+    render(
+      <ExerciseCatalogPicker
+        open
+        onClose={onClose}
+        onSelect={vi.fn()}
+        onSelectCustom={onSelectCustom}
+      />,
+    )
+
+    fireEvent.change(screen.getByRole('searchbox', { name: /search exercises/i }), {
+      target: { value: 'zzzz ' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Use "zzzz" as a custom exercise' }))
+
+    expect(onSelectCustom).toHaveBeenCalledWith('zzzz')
+    expect(onClose).toHaveBeenCalled()
+  })
+
   it('filters the catalog from the search box', () => {
     render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
 

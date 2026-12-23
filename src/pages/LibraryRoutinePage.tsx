@@ -1,19 +1,27 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
+import { isRecord } from '@/lib/validators'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
 export function LibraryRoutinePage() {
   const { t, i18n } = useTranslation()
   const { routineId } = useParams()
   const navigate = useNavigate()
-  const { createRoutine } = useRoutines()
+  const location = useLocation()
+  const { routines, createRoutine } = useRoutines()
+  const saved = routines.find((item) => item.libraryId === routineId)
+  // The library passes its filters along, so going back returns to the same list.
+  const librarySearch =
+    isRecord(location.state) && typeof location.state.librarySearch === 'string'
+      ? location.state.librarySearch
+      : ''
   const language = i18n.resolvedLanguage ?? i18n.language
 
   const routine = defaultRoutines.find((item) => item.id === routineId)
@@ -38,8 +46,8 @@ export function LibraryRoutinePage() {
       return
     }
 
-    createRoutine(materialized)
-    navigate('/routines')
+    const added = createRoutine(materialized)
+    navigate(`/routines/${added.id}`, { state: { added: true } })
   }
 
   return (
@@ -52,13 +60,22 @@ export function LibraryRoutinePage() {
           <p className="mt-2 text-ink-muted">{materialized.description}</p>
           <LibraryRoutineTags routine={routine} className="mt-3" />
           <RoutineStats routine={materialized} className="mt-2" />
+          {saved ? (
+            <p className="mt-2 text-sm font-semibold text-accent">{t('library.added')}</p>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={handleAdd} className={primaryButton}>
-            {t('library.add')}
-          </button>
-          <Link to="/library" className={secondaryButton}>
+          {saved ? (
+            <Link to={`/routines/${saved.id}`} className={primaryButton}>
+              {t('library.open')}
+            </Link>
+          ) : (
+            <button type="button" onClick={handleAdd} className={primaryButton}>
+              {t('library.add')}
+            </button>
+          )}
+          <Link to={{ pathname: '/library', search: librarySearch }} className={secondaryButton}>
             {t('library.backToLibrary')}
           </Link>
         </div>
