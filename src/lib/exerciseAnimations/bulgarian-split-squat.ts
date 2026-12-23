@@ -13,7 +13,7 @@ export const bulgarianSplitSquat: ExerciseAnimation = {
       feet: { L: [-0.25, 0.09], R: [0.3, 0.4] },
       hands: [-0.15, 0.75],
     },
-    { t: 0.45, hip: [0, 0.55], hands: [-0.18, 0.53] },
-    { t: 0.55, hip: [0, 0.55], hands: [-0.18, 0.53] },
+    { t: 0.45, hip: [0, 0.48], hands: [-0.18, 0.46] },
+    { t: 0.55, hip: [0, 0.48], hands: [-0.18, 0.46] },
   ],
 }

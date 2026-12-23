@@ -58,6 +58,31 @@ describe('exerciseAnimation', () => {
     expect(bottom.sides.L.knee[0]).toBeLessThan(0)
   })
 
+  it('takes every squat at least to a parallel femur', () => {
+    const squats = [
+      'back-squat',
+      'front-squat',
+      'air-squat',
+      'pistol-squat',
+      'deep-squat-hold',
+      'bulgarian-split-squat',
+      'thruster',
+    ]
+    for (const id of squats) {
+      const animation = animationFor(id)
+      let bottom = skeletonAt(animation, 0)
+      for (let frame = 1; frame <= animation.frames; frame += 1) {
+        const skeleton = skeletonAt(animation, frame / animation.frames)
+        if (skeleton.hip[1] < bottom.hip[1]) {
+          bottom = skeleton
+        }
+      }
+      // A valid squat brings the femur to the floor or below it, so at the
+      // lowest point the knee is never lower than the hip.
+      expect(bottom.sides.L.knee[1], id).toBeGreaterThanOrEqual(bottom.hip[1])
+    }
+  })
+
   it('solves the arm IK onto the hand target', () => {
     const curl = animationFor('barbell-curl')
     const pose = poseAt(curl, 0.45)
@@ -137,6 +162,23 @@ describe('exerciseAnimation', () => {
     // The other side holds the tabletop.
     expect(extended.sides.L.wrist[1]).toBeGreaterThan(0.6)
     expect(extended.sides.R.knee[1]).toBeGreaterThan(0.5)
+  })
+
+  it('keeps the walking lunge grounded instead of hopping', () => {
+    const lunge = animationFor('walking-lunge')
+    const standing = poseAt(lunge, 0).hip[1]
+    let highestSwing = 0
+    for (let frame = 0; frame <= lunge.frames; frame += 1) {
+      const skeleton = skeletonAt(lunge, frame / lunge.frames)
+      // A hop would lift the hip above standing height...
+      expect(skeleton.hip[1]).toBeLessThanOrEqual(standing + 1e-9)
+      // ...and take both feet off the floor, but one foot always stays planted.
+      const ankles = [skeleton.sides.L.ankle[1], skeleton.sides.R.ankle[1]]
+      expect(Math.min(...ankles)).toBeCloseTo(0.09, 3)
+      highestSwing = Math.max(highestSwing, Math.max(...ankles))
+    }
+    // The other foot still leaves the floor to step through.
+    expect(highestSwing).toBeGreaterThan(0.15)
   })
 
   it('has no animation for ids outside the catalog', () => {
