@@ -72,8 +72,9 @@ function finishWorkout() {
 type BlockKind = 'sets' | 'circuit' | 'interval' | 'amrap' | 'emom' | 'ladder' | 'forTime'
 
 function addBlock(kind: BlockKind) {
-  fireEvent.change(screen.getByLabelText('Block type'), { target: { value: kind } })
   fireEvent.click(screen.getByRole('button', { name: /add block/i }))
+  const types = within(screen.getByRole('list', { name: 'Block type' }))
+  fireEvent.click(types.getByText(i18n.t(`editor.blockKinds.${kind}`)))
 }
 
 const pushDay: Routine = {
@@ -486,8 +487,7 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
     addBlock('sets')
 
-    const nameInputs = screen.getAllByLabelText('Exercise name')
-    fireEvent.change(at(nameInputs, 1), { target: { value: 'Bench' } })
+    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Bench' } })
 
     fireEvent.click(at(screen.getAllByRole('button', { name: /move up/i }), 1))
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
@@ -505,13 +505,9 @@ describe('App', () => {
     await renderAt('/routines/new')
 
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Full body' } })
+    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Swing' } })
     addBlock('circuit')
-
-    const nameInputs = screen.getAllByLabelText('Exercise name')
-    expect(nameInputs).toHaveLength(2)
-
-    fireEvent.change(at(nameInputs, 0), { target: { value: 'Swing' } })
-    fireEvent.change(at(nameInputs, 1), { target: { value: 'Burpee' } })
+    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Burpee' } })
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     const saved = loadRoutines()[0]
@@ -606,8 +602,7 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
     addBlock('amrap')
 
-    const nameInputs = screen.getAllByLabelText('Exercise name')
-    fireEvent.change(at(nameInputs, 1), { target: { value: 'Burpee' } })
+    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Burpee' } })
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     expect(loadRoutines()[0]?.blocks.map((block) => block.kind)).toEqual(['sets', 'amrap'])
@@ -968,15 +963,14 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
     addBlock('circuit')
 
-    const nameInputs = screen.getAllByLabelText('Exercise name')
-    fireEvent.change(at(nameInputs, 1), { target: { value: 'Lunge' } })
+    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Lunge' } })
 
-    fireEvent.click(at(screen.getAllByRole('button', { name: /remove block/i }), 0))
+    fireEvent.click(screen.getByRole('button', { name: /remove block/i }))
     expect(screen.getByText('Block removed')).toBeInTheDocument()
-    expect(screen.getAllByLabelText('Exercise name')).toHaveLength(1)
+    expect(screen.queryByLabelText('Exercise name')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /^undo$/i }))
-    expect(screen.getAllByLabelText('Exercise name')).toHaveLength(2)
+    expect(screen.getByLabelText('Exercise name')).toHaveValue('Lunge')
   })
 
   it('guards unsaved editor changes', async () => {

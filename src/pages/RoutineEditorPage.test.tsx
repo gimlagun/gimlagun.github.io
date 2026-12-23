@@ -1,0 +1,218 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { PlansProvider } from '@/components/PlansProvider'
+import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { createCircuitBlock, createIntervalBlock, createSetsBlock } from '@/lib/blocks'
+import {
+  createExercise,
+  customExerciseRef,
+  loadRoutines,
+  saveRoutines,
+  type RoutineBlock,
+} from '@/lib/routines'
+import { RoutineEditorPage } from './RoutineEditorPage'
+import { RoutinesPage } from './RoutinesPage'
+
+const named = (id: string, name: string) => createExercise({ id, ref: customExerciseRef(name) })
+
+const squat = createSetsBlock({
+  id: 'squat',
+  sets: 5,
+  exercise: {
+    ...named('squat-ex', 'Squat'),
+    target: { metric: 'reps', value: 3, weightKg: 60 },
+  },
+})
+const circuit = createCircuitBlock({
+  id: 'circuit',
+  exercises: [named('swing', 'Swing'), named('burpee', 'Burpee')],
+})
+const intervals = createIntervalBlock({ id: 'intervals', name: 'Repeats' })
+
+function store(id: string, blocks: RoutineBlock[]) {
+  return { id, name: id, description: '', blocks, libraryId: null, createdAt: '', updatedAt: '' }
+}
+
+function open(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <RoutinesProvider>
+        <PlansProvider>
+          <Routes>
+            <Route path="/routines" element={<RoutinesPage />} />
+            <Route path="/routines/new" element={<RoutineEditorPage />} />
+            <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
+          </Routes>
+        </PlansProvider>
+      </RoutinesProvider>
+    </MemoryRouter>,
+  )
+}
+
+function edit(blocks: RoutineBlock[] = [squat, circuit, intervals]) {
+  saveRoutines([store('Day', blocks)])
+  return open('/routines/Day/edit')
+}
+
+const button = (name: string | RegExp) => screen.getByRole('button', { name })
+const click = (name: string | RegExp) => fireEvent.click(button(name))
+const toggle = (id: string) => {
+  const element = document.getElementById(`${id}-toggle`)
+  if (!element) {
+    throw new Error(`No block ${id}`)
+  }
+  return element
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+describe('routine editor blocks', () => {
+  it('starts collapsed, opens one block at a time and does not make a draft', () => {
+    const view = edit()
+    expect(toggle('squat')).toHaveTextContent('Exercise 1 · 5 × 3 · 60 kgSquat')
+    expect(toggle('circuit')).toHaveTextContent('Swing, Burpee')
+    expect(screen.queryByLabelText('Exercise name')).toBeNull()
+
+    fireEvent.click(toggle('squat'))
+    expect(toggle('squat')).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByLabelText('Exercise name')).toHaveValue('Squat')
+
+    fireEvent.click(toggle('intervals'))
+    expect(toggle('squat')).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByLabelText('Interval name')).toHaveValue('Repeats')
+
+    view.unmount()
+    open('/routines/Day/edit')
+    expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull()
+  })
+
+  it('opens a block from the outline', () => {
+    edit()
+    const outline = within(screen.getByRole('navigation', { name: 'Routine outline' }))
+    fireEvent.click(outline.getByRole('button', { name: /Repeats/ }))
+    expect(toggle('intervals')).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle('intervals')).toHaveFocus()
+  })
+
+  it('keeps rare fields under More options, open when one holds a value', () => {
+    const view = edit([squat])
+    expect(screen.queryByLabelText('Set duration (s)')).toBeNull()
+    click('More options')
+    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
+    view.unmount()
+
+    edit([{ ...squat, setDurationSeconds: 40 }])
+    fireEvent.change(screen.getByLabelText('Set duration (s)'), { target: { value: '' } })
+    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
+  })
+
+  it('opens the invalid block, focuses its field and clears the error on change', () => {
+    edit([squat, circuit, { ...intervals, name: '' }])
+    click(/save routine/i)
+
+    const field = screen.getByLabelText('Interval name')
+    expect(field).toHaveFocus()
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field).toHaveAccessibleDescription('Give the interval a name.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Interval 3: Give the interval a name.')
+
+    fireEvent.change(field, { target: { value: 'Sprints' } })
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(field).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('points at Add block when the routine has none', () => {
+    edit([squat])
+    click(/remove block/i)
+    click(/save routine/i)
+    expect(button('Add block')).toHaveFocus()
+    expect(button('Add block')).toHaveAccessibleDescription('Add at least one exercise.')
+  })
+
+  it('explains the block types and focuses the first field of the new block', () => {
+    edit()
+    click('Add block')
+    const types = screen.getByRole('list', { name: 'Block type' })
+    expect(within(types).getAllByRole('button')).toHaveLength(7)
+    expect(within(types).getAllByRole('button')[0]).toHaveFocus()
+
+    fireEvent.keyDown(types, { key: 'Escape' })
+    expect(button('Add block')).toHaveFocus()
+
+    click('Add block')
+    click(/^EMOM.*every minute/)
+    expect(screen.getByLabelText('Rounds')).toHaveFocus()
+    expect(screen.getByLabelText('Every (s)')).toBeInTheDocument()
+  })
+
+  it('moves focus to Undo, keeps it while focused and restores the block', () => {
+    vi.useFakeTimers()
+    edit()
+    fireEvent.click(toggle('circuit'))
+    click('Remove block: Circuit 2, Swing, Burpee')
+    expect(button('Undo')).toHaveFocus()
+
+    act(() => vi.advanceTimersByTime(20_000))
+    click('Undo')
+    expect(toggle('circuit')).toHaveFocus()
+    expect(toggle('circuit')).toHaveTextContent('Circuit 2')
+
+    click(/^remove block/i)
+    act(() => button('Undo').blur())
+    act(() => vi.advanceTimersByTime(8000))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
+
+  it('undoes removing an exercise inside a block', () => {
+    edit()
+    fireEvent.click(toggle('circuit'))
+    click('Remove: Exercise 1, Swing')
+    expect(toggle('circuit')).toHaveTextContent('Burpee')
+    expect(toggle('circuit')).not.toHaveTextContent('Swing')
+
+    // The undo survives other edits and only puts the exercise back.
+    fireEvent.change(screen.getByLabelText('Rounds'), { target: { value: '7' } })
+    click('Undo')
+    expect(toggle('circuit')).toHaveTextContent('Rounds: 7Swing, Burpee')
+    expect(screen.getAllByLabelText('Exercise name')[0]).toHaveFocus()
+  })
+
+  it('keeps focus on a usable arrow when a block reaches either end', () => {
+    edit()
+    click('Move up: Circuit 2, Swing, Burpee')
+    expect(button('Move down: Circuit 1, Swing, Burpee')).toHaveFocus()
+    click('Move down: Circuit 1, Swing, Burpee')
+    expect(button('Move down: Circuit 2, Swing, Burpee')).toHaveFocus()
+    click('Move down: Circuit 2, Swing, Burpee')
+    expect(button('Move up: Circuit 3, Swing, Burpee')).toHaveFocus()
+
+    click(/save routine/i)
+    expect(loadRoutines()[0]?.blocks.map((block) => block.id)).toEqual([
+      'squat',
+      'intervals',
+      'circuit',
+    ])
+  })
+})
+
+describe('deleting a routine', () => {
+  it('moves focus to a neighbouring card', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    saveRoutines([store('One', [squat]), store('Two', [circuit])])
+    open('/routines')
+
+    const card = screen.getByRole('heading', { name: 'One' }).closest('li')
+    if (!card) {
+      throw new Error('No card')
+    }
+    fireEvent.click(within(card).getByRole('button', { name: /^More options/ }))
+    fireEvent.click(within(card).getByRole('button', { name: 'Delete' }))
+
+    expect(screen.queryByRole('heading', { name: 'One' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Two' }).closest('li')).toHaveFocus()
+  })
+})

@@ -167,7 +167,6 @@
     "routineNamePlaceholder": "Push day",
     "description": "Description (optional)",
     "descriptionPlaceholder": "What is this routine for?",
-    "exercisesHeading": "Exercises",
     "addExercise": "Add exercise",
     "addBlock": "Add block",
     "blockType": "Block type",
@@ -180,7 +179,20 @@
       "ladder": "Ladder",
       "forTime": "For time"
     },
+    "blockHints": {
+      "sets": "One exercise for several sets, with rest in between.",
+      "circuit": "Several exercises in a row, repeated for rounds.",
+      "interval": "Repeat one effort by time or distance, such as 8 × 400 m.",
+      "amrap": "As many rounds as you can before the time runs out.",
+      "emom": "Start a round every minute, or at the interval you set.",
+      "ladder": "The reps change every round, such as 21, 15, 9.",
+      "forTime": "Finish every round as fast as you can."
+    },
+    "unnamed": "No name yet",
+    "moreOptions": "More options",
+    "outline": "Routine outline",
     "blockRemoved": "Block removed",
+    "exerciseRemoved": "Exercise removed",
     "undo": "Undo",
     "unsavedConfirm": "Discard unsaved changes?",
     "circuitLegend": "Circuit {{number}}",

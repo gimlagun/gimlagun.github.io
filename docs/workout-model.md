@@ -148,7 +148,8 @@ same number.
 - `src/lib/activeWorkout.ts` - persisting and resuming the in-progress workout.
 - `src/lib/workout.ts` - the pure engine: initial entries, step queue, done-set count and session
   building from live entries.
-- `src/pages/WorkoutPage.tsx` - workout UI; `src/pages/RoutineEditorPage.tsx` - editor UI.
+- `src/pages/WorkoutPage.tsx` - workout UI; `src/pages/RoutineEditorPage.tsx` and
+  `src/components/editor/` - editor UI; `src/lib/routineForm.ts` - its validation and summaries.
 
 ## Adding a block kind
 
@@ -156,8 +157,10 @@ same number.
 2. Add a factory and a spec in `src/lib/blocks.ts` - the `BlockSpecMap` type fails until it exists.
 3. Add a validator to `blockValidators` in `src/lib/backup.ts`.
 4. Handle the kind in `src/lib/workout.ts` (initial entries, steps, session items).
-5. Add editor fields, a legend key and a sanitizer case in `src/pages/RoutineEditorPage.tsx`.
-6. Add a label to `src/i18n/locales/{en,es,eu}.json` under `editor.blockKinds` and any new copy.
+5. Add editor fields in `src/components/editor/BlockFields.tsx`, and a legend key, a summary, a
+   sanitizer case and any validation in `src/lib/routineForm.ts`.
+6. Add a label and a one-line explanation to `src/i18n/locales/{en,es,eu}.json` under
+   `editor.blockKinds` and `editor.blockHints`, and any new copy.
 7. Add a workout UI branch in `src/pages/WorkoutPage.tsx` and a summary in
    `src/components/RoutineBlockSummary.tsx`.
 8. Cover it in `src/App.test.tsx` and the relevant unit tests (`blocks`, `workout`, `backup`).

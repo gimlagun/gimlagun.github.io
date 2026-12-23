@@ -57,7 +57,7 @@ export function ExerciseDetails({ exercise }: { exercise: Exercise }) {
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
           aria-controls={id}
-          className="mt-1 text-xs font-semibold text-accent underline-offset-4 hover:underline"
+          className="-mb-2 inline-flex min-h-11 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline"
         >
           {expanded ? t('workout.hideDetails') : t('workout.showDetails')}
         </button>

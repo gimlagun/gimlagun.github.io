@@ -167,7 +167,6 @@
     "routineNamePlaceholder": "Bultza egiteko eguna",
     "description": "Deskribapena (aukerakoa)",
     "descriptionPlaceholder": "Zertarako da errutina hau?",
-    "exercisesHeading": "Ariketak",
     "addExercise": "Gehitu ariketa",
     "addBlock": "Gehitu blokea",
     "blockType": "Bloke mota",
@@ -180,7 +179,20 @@
       "ladder": "Eskailera",
       "forTime": "Denborarako"
     },
+    "blockHints": {
+      "sets": "Ariketa bat hainbat serietan, tartean atsedenarekin.",
+      "circuit": "Hainbat ariketa jarraian, errondaka errepikatuta.",
+      "interval": "Errepikatu ahalegin bat denboraren edo distantziaren arabera, adibidez 8 × 400 m.",
+      "amrap": "Ahal beste erronda denbora amaitu baino lehen.",
+      "emom": "Hasi erronda bat minuturo, edo zuk aukeratutako tartean.",
+      "ladder": "Errepikapenak aldatu egiten dira erronda bakoitzean, adibidez 21, 15, 9.",
+      "forTime": "Amaitu erronda guztiak ahalik eta azkarren."
+    },
+    "unnamed": "Izenik gabe",
+    "moreOptions": "Aukera gehiago",
+    "outline": "Errutinaren eskema",
     "blockRemoved": "Blokea kenduta",
+    "exerciseRemoved": "Ariketa kenduta",
     "undo": "Desegin",
     "unsavedConfirm": "Gorde gabeko aldaketak baztertu?",
     "circuitLegend": "{{number}}. zirkuitua",

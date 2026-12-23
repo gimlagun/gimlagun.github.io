@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
@@ -29,6 +29,7 @@ export function RoutinesPage() {
       ),
     [routines, showSearch, query],
   )
+  const listRef = useRef<HTMLUListElement>(null)
   const [sessions] = useState(() => loadSessions().slice(0, 5))
   const [draft, setDraft] = useState(() => {
     const stored = loadActiveWorkoutDraft()
@@ -58,6 +59,14 @@ export function RoutinesPage() {
         : t('routines.deleteConfirm', { name: routineName })
 
     if (window.confirm(message)) {
+      // The deleted card had focus: hand it to a neighbour instead of losing it.
+      const index = routines.findIndex((routine) => routine.id === routineId)
+      const cards = listRef.current?.children
+      const next = cards?.[index + 1] ?? cards?.[index - 1] ?? document.querySelector('h1')
+      if (next instanceof HTMLElement) {
+        next.tabIndex = -1
+        next.focus({ preventScroll: true })
+      }
       deleteRoutine(routineId)
     }
   }
@@ -136,7 +145,7 @@ export function RoutinesPage() {
                 ? t('library.results', { count: visibleRoutines.length })
                 : ''}
           </p>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul ref={listRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {visibleRoutines.map((routine) => (
               <li key={routine.id}>
                 <RoutineCard

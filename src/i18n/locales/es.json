@@ -167,7 +167,6 @@
     "routineNamePlaceholder": "Día de empuje",
     "description": "Descripción (opcional)",
     "descriptionPlaceholder": "¿Para qué sirve esta rutina?",
-    "exercisesHeading": "Ejercicios",
     "addExercise": "Añadir ejercicio",
     "addBlock": "Añadir bloque",
     "blockType": "Tipo de bloque",
@@ -180,7 +179,20 @@
       "ladder": "Escalera",
       "forTime": "Por tiempo"
     },
+    "blockHints": {
+      "sets": "Un ejercicio en varias series, con descanso entre ellas.",
+      "circuit": "Varios ejercicios seguidos, repetidos por rondas.",
+      "interval": "Repite un esfuerzo por tiempo o distancia, como 8 × 400 m.",
+      "amrap": "Tantas rondas como puedas antes de que acabe el tiempo.",
+      "emom": "Empieza una ronda cada minuto, o con el intervalo que elijas.",
+      "ladder": "Las repeticiones cambian en cada ronda, como 21, 15, 9.",
+      "forTime": "Termina todas las rondas lo más rápido que puedas."
+    },
+    "unnamed": "Sin nombre",
+    "moreOptions": "Más opciones",
+    "outline": "Esquema de la rutina",
     "blockRemoved": "Bloque eliminado",
+    "exerciseRemoved": "Ejercicio eliminado",
     "undo": "Deshacer",
     "unsavedConfirm": "¿Descartar los cambios sin guardar?",
     "circuitLegend": "Circuito {{number}}",
