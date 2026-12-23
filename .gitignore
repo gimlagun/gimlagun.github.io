@@ -24,6 +24,9 @@ npm-debug.log*
 .idea
 .DS_Store
 
+# claude code local settings
+.claude/settings.local.json
+
 # misc
 *.local
 *.tsbuildinfo
