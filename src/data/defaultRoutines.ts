@@ -10,6 +10,7 @@ import {
 } from '@/lib/routines'
 import { exerciseCatalogById, localizedText } from './exercises'
 import { conditioningRoutines } from './defaultRoutines/conditioning'
+import { routineCues } from './defaultRoutines/cues'
 import { functionalRoutines } from './defaultRoutines/functional'
 import { hypertrophyRoutines } from './defaultRoutines/hypertrophy'
 import type { DefaultBlock, DefaultExercise, DefaultRoutine } from './defaultRoutines/model'
@@ -153,7 +154,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
 export function createRoutineFromDefault(routine: DefaultRoutine, language: string): RoutineInput {
   return {
     name: localizedText(routine.name, language),
-    description: localizedText(routine.description, language),
+    description: `${localizedText(routine.description, language)} ${localizedText(routineCues[routine.cue], language)}`,
     blocks: routine.blocks.map((block) => buildBlock(block, language)),
     libraryId: routine.id,
   }

@@ -352,6 +352,8 @@ describe('App', () => {
       'href',
       '/routines',
     )
+    expect(screen.getByRole('heading', { name: /exercise catalog/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /ready-made library/i })).toBeInTheDocument()
   })
 
   it('translates the landing page into the three languages', async () => {

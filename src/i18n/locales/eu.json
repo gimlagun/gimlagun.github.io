@@ -490,7 +490,7 @@
   "landing": {
     "eyebrow": "Gimnasio eta kirolerako errutinen jarraipena",
     "title": "Zure errutinak, entrenamendu bakoitzerako prest.",
-    "subtitle": "Gimlagunek indar-serie, zirkuitu, tarte, AMRAP, EMOM, eskailera edo denborarako blokeekin errutinak sortzen, seriez serie jarraitzen eta zure aurrerapena nola gehitzen den ikusten laguntzen dizu.",
+    "subtitle": "Gimlagunek indar-serie, zirkuitu, tarte, AMRAP, EMOM, eskailera edo denborarako blokeekin errutinak sortzen, seriez serie jarraitzen, zure astea planifikatzen eta zure aurrerapena nola gehitzen den ikusten laguntzen dizu.",
     "cta": "Ireki Gimlagun",
     "secondaryCta": "Arakatu liburutegia",
     "ctaHint": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira.",
@@ -506,7 +506,15 @@
       },
       "plans": {
         "title": "Asteko planak",
-        "body": "Programatu errutinak asterako, jarraitu plana egunez egun eta kontrolatu betetze-maila."
+        "body": "Sortu plana eskuz, sortu bat gailuan zure helburuen arabera edo inportatu IA batetik, eta jarraitu egunez egun."
+      },
+      "catalog": {
+        "title": "Ariketa-katalogoa",
+        "body": "Bilatu kategoriaz sailkatutako katalogoa argibide, muskulu, material eta animazioekin, edo idatzi zure ariketa."
+      },
+      "library": {
+        "title": "Prest dauden errutinak",
+        "body": "Hasi gimnasio, egokitzapen fisiko eta funtzionaleko dozenaka errutina eta planekin, mailaren, kirolaren, materialaren edo denboraren arabera iragazita."
       },
       "progress": {
         "title": "Aurrerapena begi bistakoa",

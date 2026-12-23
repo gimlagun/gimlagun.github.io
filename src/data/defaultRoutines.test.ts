@@ -12,6 +12,7 @@ import {
   type DefaultBlock,
   type DefaultRoutine,
 } from './defaultRoutines'
+import { routineCueIds, routineCues } from './defaultRoutines/cues'
 import { exerciseName } from '@/lib/exerciseRef'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
 
@@ -127,6 +128,18 @@ describe('default routines library', () => {
             expect(block.name[language].trim(), routine.id).not.toBe('')
           }
         }
+      }
+    }
+  })
+
+  it('adds effort and progression advice to every routine in every language', () => {
+    expect(new Set(defaultRoutines.map((routine) => routine.cue))).toEqual(new Set(routineCueIds))
+
+    for (const routine of defaultRoutines) {
+      for (const language of languages) {
+        expect(createRoutineFromDefault(routine, language).description, routine.id).toBe(
+          `${routine.description[language]} ${routineCues[routine.cue][language]}`,
+        )
       }
     }
   })

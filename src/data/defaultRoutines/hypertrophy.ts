@@ -13,6 +13,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Pecho, hombros y tríceps para ganar músculo: tres presses y una superserie de elevaciones y extensiones en polea.',
       eu: 'Bularra, sorbaldak eta trizepsa muskulua irabazteko: hiru press eta alboko jasotzeen eta trizeps beheratzeen superseriea.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -57,6 +58,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Espalda y bíceps para ganar músculo: peso muerto, dominadas y remo, y una superserie de tirón a la cara y curl martillo.',
       eu: 'Bizkarra eta bizepsa muskulua irabazteko: pisu hila, dominadak eta arrauna, eta aurpegirako tiraketen eta mailu-tolesturen superseriea.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -93,6 +95,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Cuádriceps, glúteos e isquiotibiales para ganar músculo: sentadilla, peso muerto rumano y búlgara, y una superserie de curl femoral y gemelos.',
       eu: 'Koadrizepsak, gluteoak eta iskiotibialak muskulua irabazteko: squata, pisu hil errumaniarra eta squat bulgariarra, eta hankako curl-aren eta orpo-igoeren superseriea.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -141,6 +144,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren superior con mucho volumen: presses y remos en series, y superseries de pecho, deltoides posterior y brazos.',
       eu: 'Goiko gorputza bolumen handiz: press-ak eta arraunak serieetan, eta bularreko, atzeko sorbaldako eta besoetako superserieak.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -194,6 +198,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren inferior con mucho volumen: sentadilla hack, empuje de cadera y zancadas, una superserie de extensión y curl femoral, y gemelos.',
       eu: 'Beheko gorputza bolumen handiz: hack squata, aldaka-bultzada eta aurrerapausoak, koadrizeps luzatzearen eta hankako curl-aren superseriea, eta orpo-igoerak.',
     },
+    cue: 'hypertrophy',
     blocks: [
       { kind: 'sets', exercise: ex('hack-squat', { value: 10 }), sets: 4, restSeconds: 120 },
       {
@@ -225,6 +230,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Pecho y espalda para ganar músculo en tres superseries de empuje y tirón.',
       eu: 'Bularra eta bizkarra muskulua irabazteko, bultzada eta tiraketako hiru superserietan.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'circuit',
@@ -267,6 +273,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Hombros y brazos para ganar músculo: press Arnold y superseries de bíceps y tríceps y de deltoides.',
       eu: 'Sorbaldak eta besoak muskulua irabazteko: Arnold press-a, eta bizeps-trizeps eta sorbaldako superserieak.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -322,6 +329,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Cadena posterior para ganar músculo: empuje de cadera, variantes de peso muerto y curl femoral, y un par de aductores y glúteos.',
       eu: 'Atzeko katea muskulua irabazteko: aldaka-bultzada, pisu hilaren aldaerak eta hankako curl-a, eta aduktoreen eta gluteoen bikote bat.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -366,6 +374,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Una primera sesión sencilla en el gimnasio: tres rondas por siete máquinas y poleas para todo el cuerpo.',
       eu: 'Gimnasioko lehen saio erraza: hiru erronda gorputz osorako zazpi makina eta kabletan.',
     },
+    cue: 'learn',
     blocks: [
       {
         kind: 'circuit',
@@ -400,6 +409,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Músculo para todo el cuerpo solo con mancuernas y un banco, en series que acaban con un acarreo.',
       eu: 'Gorputz osoko muskulua mankuernekin eta banku batekin bakarrik, garraio batekin amaitzen diren serieetan.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
@@ -451,6 +461,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Un bombeo corto de brazos: dos superseries de bíceps y tríceps.',
       eu: 'Beso-saio laburra: bizeps eta trizepseko bi superserie.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'circuit',
@@ -486,6 +497,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Una sesión corta de pierna con mancuernas: dos superseries de cuádriceps, isquiotibiales, glúteos y gemelos.',
       eu: 'Hanka-saio laburra mankuernekin: koadrizeps, iskiotibial, gluteo eta bikietarako bi superserie.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'circuit',
@@ -525,6 +537,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Una sesión larga de cuerpo completo para avanzados: cinco ejercicios básicos, una serie gigante de brazos y hombros, y core.',
       eu: 'Gorputz osoko saio luzea aurreratuentzat: oinarrizko bost ariketa, besoetako eta sorbaldetako serie erraldoi bat, eta corea.',
     },
+    cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',

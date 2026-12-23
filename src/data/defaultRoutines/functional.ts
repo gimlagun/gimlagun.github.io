@@ -17,6 +17,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Dos rondas suaves para cadera, columna y hombros, antes de entrenar o en un día de descanso.',
       eu: 'Bi erronda lasai aldakak, bizkarrezurra eta sorbaldak mugitzeko, entrenatu aurretik edo atseden-egunean.',
     },
+    cue: 'easy',
     blocks: [
       {
         kind: 'circuit',
@@ -50,6 +51,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Una kettlebell de 16 kg: peso muerto, EMOM de swings y un circuito de sentadillas divididas, flexiones y bicho muerto.',
       eu: '16 kg-ko kettlebell bat: pisu hila, kulunken EMOMa eta squat zatitu, flexio eta dead bug zirkuitua.',
     },
+    cue: 'learn',
     blocks: [
       {
         kind: 'sets',
@@ -92,6 +94,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Un par de mancuernas, cuatro ejercicios seguidos sin soltarlas, cinco rondas.',
       eu: 'Mankuerna pare bat, lau ariketa segidan mankuernak lurrean utzi gabe, bost erronda.',
     },
+    cue: 'technique',
     blocks: [
       {
         kind: 'circuit',
@@ -123,6 +126,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Agarre y estabilidad del tronco: un circuito de paseos con carga y otro de antirrotación e inclinaciones.',
       eu: 'Heldulekua eta enborraren egonkortasuna: kargadun ibilaldien zirkuitua, eta biraketaren aurkako eta alboko makurtzeen zirkuitua.',
     },
+    cue: 'control',
     blocks: [
       {
         kind: 'circuit',
@@ -160,6 +164,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Un comienzo suave para el tronco: tres rondas de bicho muerto, planchas, puentes y gateos.',
       eu: 'Enborrarentzako hasiera arina: hiru erronda dead bug, ohol, zubi eta hartz-ibiltzeekin.',
     },
+    cue: 'control',
     blocks: [
       {
         kind: 'circuit',
@@ -188,6 +193,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Tres rondas de isométricos y elevaciones para todo el tronco.',
       eu: 'Hiru erronda, enbor osoa lantzeko isometriko eta jasotzeekin.',
     },
+    cue: 'control',
     blocks: [
       {
         kind: 'circuit',
@@ -216,6 +222,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Fuerza avanzada del tronco: EMOM de pies a la barra y después limpiaparabrisas, L-sit y rueda abdominal.',
       eu: 'Enborraren indar aurreratua: oinak barrara EMOMa, eta gero parabrisa-garbigailuak, L-sit-a eta sabel-gurpila.',
     },
+    cue: 'control',
     blocks: [
       {
         kind: 'emom',
@@ -249,6 +256,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Una primera sesión de cuerpo completo sin material: sentadillas, flexiones, puentes, remos, sentadillas divididas y planchas.',
       eu: 'Gorputz osoko lehen saioa materialik gabe: squatak, flexioak, zubiak, errenkadak, squat zatituak eta oholak.',
     },
+    cue: 'control',
     blocks: [
       { kind: 'sets', exercise: ex('air-squat', { value: 15 }), sets: 3, restSeconds: 60 },
       { kind: 'sets', exercise: ex('push-up', { value: 8 }), sets: 3, restSeconds: 60 },
@@ -274,6 +282,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Progresa hacia la dominada: dominadas escapulares, negativas, asistidas con banda, remos y hollow hold.',
       eu: 'Dominadara iristeko progresioa: eskapula-dominadak, negatiboak, bandarekin lagunduak, errenkadak eta hollow hold-a.',
     },
+    cue: 'control',
     blocks: [
       { kind: 'sets', exercise: ex('scapular-pull-up', { value: 8 }), sets: 3, restSeconds: 60 },
       { kind: 'sets', exercise: ex('negative-pull-up', { value: 3 }), sets: 4, restSeconds: 90 },
@@ -299,6 +308,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Trabajo en barra y paralelas: dominadas, fondos, remos, flexiones en pica, elevaciones de piernas y L-sit.',
       eu: 'Barra eta paraleloetako lana: dominadak, dip-ak, errenkadak, flexioak pikuan, hanka-jasotzeak eta L-sit-a.',
     },
+    cue: 'control',
     blocks: [
       { kind: 'sets', exercise: ex('pull-up', { value: 6 }), sets: 4, restSeconds: 120 },
       { kind: 'sets', exercise: ex('chest-dip', { value: 8 }), sets: 4, restSeconds: 120 },
@@ -324,6 +334,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Práctica de habilidades, las más técnicas primero: pino y front lever, EMOM de muscle-ups, y después flexiones pseudo plancha y pistolas.',
       eu: 'Trebetasunen praktika, zailenak lehenengo: handstand-a eta front lever-a, muscle-up EMOMa, eta gero pseudo planche flexioak eta pistol squatak.',
     },
+    cue: 'technique',
     blocks: [
       { kind: 'sets', exercise: ex('handstand-hold', { value: 30 }), sets: 4, restSeconds: 60 },
       { kind: 'sets', exercise: ex('front-lever', { value: 10 }), sets: 4, restSeconds: 90 },
@@ -354,6 +365,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Piernas y cadera explosivas: saltos al cajón, zancadas con salto, swings, golpes de balón y zancadas laterales.',
       eu: 'Hanka eta aldaka leherkorrak: kutxara jauziak, jauzizko urratsak, kulunkak, baloi-kolpeak eta alboko aurrerapausoak.',
     },
+    cue: 'technique',
     blocks: [
       { kind: 'sets', exercise: ex('box-jump', { value: 5 }), sets: 4, restSeconds: 90 },
       { kind: 'sets', exercise: ex('jump-lunge', { value: 6 }), sets: 3, restSeconds: 90 },

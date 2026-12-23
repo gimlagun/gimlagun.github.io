@@ -17,6 +17,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Acondicionamiento sin saltos y suave para las articulaciones: cuatro rondas de cinco movimientos sencillos.',
       eu: 'Jauzirik gabeko prestakuntza, artikulazioentzat arina: bost mugimendu erraz, lau errondatan.',
     },
+    cue: 'steady',
     blocks: [
       {
         kind: 'circuit',
@@ -49,6 +50,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Cardio sin material: cuatro rondas de sentadillas, flexiones, saltos, gateos y burpees.',
       eu: 'Materialik gabeko kardioa: lau erronda squat, flexio, jauzi, hartz-ibiltze eta burpeerekin.',
     },
+    cue: 'metcon',
     blocks: [
       {
         kind: 'circuit',
@@ -77,6 +79,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Cuatro tabatas de 20 s de trabajo y 10 s de descanso: sentadillas, flexiones, burpees y balanceos hollow.',
       eu: 'Lau tabata, 20 s lan eta 10 s atseden: squatak, flexioak, burpeeak eta hollow kulunkak.',
     },
+    cue: 'intervals',
     blocks: [
       {
         kind: 'interval',
@@ -120,6 +123,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Los cuatro ejercicios cada cuatro minutos, cinco veces, descansando el tiempo que sobre.',
       eu: 'Lau ariketak lau minuturo, bost aldiz, geratzen den denboran atseden hartuz.',
     },
+    cue: 'metcon',
     blocks: [
       {
         kind: 'emom',
@@ -146,6 +150,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Un par de mancuernas: AMRAP de 20 minutos de press, sentadillas, snatch y zancadas, y después paseos del granjero.',
       eu: 'Mankuerna pare bat: 20 minutuko AMRAPa press, squat, arrankada eta urratsekin, eta gero nekazariaren ibilaldiak.',
     },
+    cue: 'metcon',
     blocks: [
       {
         kind: 'amrap',
@@ -181,6 +186,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Una larga lista por tiempo, de 50 sentadillas a 10 burpees, con un límite de 25 minutos.',
       eu: 'Zerrenda luze bat denboraren kontra, 50 squatetik 10 burpeera, 25 minutuko mugarekin.',
     },
+    cue: 'metcon',
     blocks: [
       {
         kind: 'forTime',
@@ -208,6 +214,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Una escalera descendente de burpees y sentadillas, de 10 repeticiones a 1.',
       eu: 'Burpee eta squaten eskailera beheranzkoa, 10 errepikapenetik 1era.',
     },
+    cue: 'metcon',
     blocks: [
       {
         kind: 'ladder',
@@ -228,6 +235,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Un bloque corto e intenso de thrusters y dominadas, y después series de remo a ritmo constante.',
       eu: 'Thruster eta dominaden bloke labur eta gogorra, eta gero arraun-serieak erritmo berean.',
     },
+    cue: 'intervals',
     blocks: [
       { kind: 'sets', exercise: ex('rowing', { value: 1000 }), sets: 1, restSeconds: 0 },
       {
@@ -266,6 +274,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Ensayo de carrera: dos rondas por tiempo de carrera, remo, paseos, zancadas, wall balls y burpees.',
       eu: 'Lasterketaren entsegua: bi erronda denboraren kontra korrika, arrauna, ibilaldiak, urratsak, wall ball-ak eta burpeeak.',
     },
+    cue: 'metcon',
     blocks: [
       {
         kind: 'forTime',
@@ -294,6 +303,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Series de remo: 1000 m suaves, 5 × 500 m fuertes con 90 s de descanso y 1000 m suaves.',
       eu: 'Arraun-serieak: 1000 m arin, 5 × 500 m gogor 90 s atsedenarekin eta 1000 m arin.',
     },
+    cue: 'intervals',
     blocks: [
       { kind: 'sets', exercise: ex('rowing', { value: 1000 }), sets: 1, restSeconds: 0 },
       {
@@ -318,6 +328,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Trabajo en bicicleta: 10 minutos de calentamiento, 4 × 5 min fuertes pero sostenibles y 5 minutos de vuelta a la calma.',
       eu: 'Bizikleta-lana: 10 minutuko beroketa, 4 × 5 min gogor baina eusteko moduko erritmoan eta 5 minutuko lasaitzea.',
     },
+    cue: 'intervals',
     blocks: [
       {
         kind: 'interval',
@@ -358,6 +369,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Base aeróbica constante: tres rondas de remo, bicicleta y comba a un ritmo sostenible.',
       eu: 'Oinarri aerobiko jarraitua: hiru erronda arraun, bizikleta eta sokasaltorekin, eutsi daitekeen erritmoan.',
     },
+    cue: 'steady',
     blocks: [
       {
         kind: 'circuit',
@@ -384,6 +396,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Trabajo de velocidad: 2 km suaves, 8 × 400 m a ritmo de 5K con 90 s de descanso y 1 km suave.',
       eu: 'Abiadura-lana: 2 km arin, 8 × 400 m 5 km-ko erritmoan 90 s atsedenarekin eta 1 km arin.',
     },
+    cue: 'intervals',
     blocks: [
       { kind: 'sets', exercise: ex('running', { value: 2000 }), sets: 1, restSeconds: 0 },
       {

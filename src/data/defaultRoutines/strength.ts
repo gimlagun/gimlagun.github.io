@@ -13,6 +13,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Fuerza de cuerpo completo para empezar: sentadilla, press, tirón y bisagra en series, y un par de core.',
       eu: 'Gorputz osoko indarra hasteko: squata, press-a, tiraketa eta aldaka-tolestura serieetan, eta core-ko bikote bat.',
     },
+    cue: 'learn',
     blocks: [
       { kind: 'sets', exercise: ex('goblet-squat', { value: 10 }), sets: 3, restSeconds: 90 },
       {
@@ -49,6 +50,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Un segundo día de cuerpo completo para empezar, con máquinas y mancuernas en series y un par de core.',
       eu: 'Hasteko gorputz osoko bigarren eguna, makinekin eta mankuernekin serieetan, eta core-ko bikote bat.',
     },
+    cue: 'learn',
     blocks: [
       { kind: 'sets', exercise: ex('leg-press', { value: 10 }), sets: 3, restSeconds: 90 },
       { kind: 'sets', exercise: ex('seated-cable-row', { value: 10 }), sets: 3, restSeconds: 90 },
@@ -80,6 +82,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Aprende la sentadilla, el press de banca, el remo y el peso muerto con series ligeras de cinco a ocho.',
       eu: 'Ikasi squata, bankuko press-a, arrauna eta pisu hila barrarekin, bost eta zortzi arteko serie arinetan.',
     },
+    cue: 'learn',
     blocks: [
       {
         kind: 'sets',
@@ -122,6 +125,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Cinco series de cinco en sentadilla, press de banca y remo con barra.',
       eu: 'Bost errepikapeneko bost serie squatean, bankuko press-ean eta barrarekin arraunean.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -157,6 +161,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Cinco series de cinco en sentadilla y press militar, y una serie pesada de peso muerto.',
       eu: 'Bost errepikapeneko bost serie squatean eta burutik gorako press-ean, eta pisu hileko serie astun bat.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -193,6 +198,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Triples pesados de sentadilla, luego sentadilla frontal, sentadilla búlgara y rueda abdominal.',
       eu: 'Squat astuneko hirukoteak, eta ondoren aurreko squata, squat bulgariarra eta sabel-gurpila.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -228,6 +234,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Triples pesados de press de banca, luego press con agarre cerrado, dominadas supinas y press con mancuernas.',
       eu: 'Bankuko press astuneko hirukoteak, eta ondoren heldu estuko press-a, dominada supinuak eta press-a mankuernekin.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -263,6 +270,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Triples pesados de peso muerto, luego peso muerto rumano, remo con barra y extensiones lumbares.',
       eu: 'Pisu hil astuneko hirukoteak, eta ondoren pisu hil errumaniarra, arrauna barrarekin eta gerrialdeko luzapenak.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -302,6 +310,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Empujes y tirones horizontales y verticales pesados en series de seis.',
       eu: 'Bultzada eta tiraketa horizontal eta bertikal astunak, seiko serieetan.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -341,6 +350,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Fuerza de sentadilla y bisagra en series, luego sentadilla dividida, gemelos y elevaciones de piernas colgado.',
       eu: 'Squateko eta aldaka-tolesturako indarra serieetan, eta ondoren squat zatitua, orpo-igoerak eta zintzilik hankak jasotzea.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'sets',
@@ -377,6 +387,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Sesión corta de fuerza en dos superseries: sentadilla frontal con dominadas supinas y press con remo con mancuernas.',
       eu: 'Indar-saio laburra bi superserietan: aurreko squata dominada supinuekin, eta press-a arraunarekin mankuernekin.',
     },
+    cue: 'strength',
     blocks: [
       {
         kind: 'circuit',
@@ -409,6 +420,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Potencia explosiva: dobles de arrancada y cargada con energía al principio, luego sentadilla frontal pesada.',
       eu: 'Potentzia lehergarria: arrankada eta clean bikoteak indarberri zaudela, eta ondoren aurreko squat astuna.',
     },
+    cue: 'technique',
     blocks: [
       {
         kind: 'sets',

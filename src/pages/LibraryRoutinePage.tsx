@@ -49,7 +49,7 @@ export function LibraryRoutinePage() {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {localizedText(routine.name, language)}
           </h1>
-          <p className="mt-2 text-ink-muted">{localizedText(routine.description, language)}</p>
+          <p className="mt-2 text-ink-muted">{materialized.description}</p>
           <LibraryRoutineTags routine={routine} className="mt-3" />
           <RoutineStats routine={materialized} className="mt-2" />
         </div>

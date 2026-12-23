@@ -1,5 +1,6 @@
 import type { IntervalWork, Target, WarmupSet } from '@/lib/routines'
 import type { EquipmentId, LocalizedText, SportId } from '../exercises'
+import type { RoutineCueId } from './cues'
 
 export const defaultRoutineCategoryIds = [
   'strength',
@@ -64,6 +65,8 @@ export type DefaultRoutine = {
   equipment: EquipmentId[]
   name: LocalizedText
   description: LocalizedText
+  /** Effort and progression advice, added to the description of the user's copy. */
+  cue: RoutineCueId
   blocks: DefaultBlock[]
 }
 
