@@ -684,14 +684,7 @@ function Rower({ skeleton }: { skeleton: Skeleton }) {
         strokeWidth={0.04}
         opacity={0.5}
       />
-      <line
-        x1={-0.35}
-        y1={-MONORAIL_HEIGHT}
-        x2={-0.35}
-        y2={0}
-        stroke={JOINT}
-        strokeWidth={0.03}
-      />
+      <line x1={-0.35} y1={-MONORAIL_HEIGHT} x2={-0.35} y2={0} stroke={JOINT} strokeWidth={0.03} />
       <line x1={0.55} y1={-MONORAIL_HEIGHT} x2={0.55} y2={0} stroke={JOINT} strokeWidth={0.03} />
       <circle cx={-0.6} cy={-0.32} r={0.2} fill={JOINT} opacity={0.3} />
       <circle cx={-0.6} cy={-0.32} r={0.07} fill={JOINT} opacity={0.5} />
