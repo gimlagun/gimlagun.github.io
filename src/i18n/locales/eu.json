@@ -1,6 +1,7 @@
 {
   "nav": {
     "label": "Nagusia",
+    "skipToContent": "Joan edukira",
     "routines": "Errutinak",
     "plans": "Planak",
     "activity": "Jarduera",
@@ -304,6 +305,7 @@
   },
   "data": {
     "title": "Datuak eta segurtasun-kopia",
+    "backToSettings": "Itzuli ezarpenetara",
     "intro": "Dena nabigatzaile honetan bakarrik gordetzen da. Esportatu kopia bat gunearen datuak ezabatu edo gailuz aldatu aurretik.",
     "exportTitle": "Esportatu kopia",
     "exportAction": "Deskargatu kopia",
@@ -374,7 +376,7 @@
     }
   },
   "history": {
-    "title": "Entrenamendu-historiala",
+    "title": "Jarduera",
     "emptyTitle": "Oraindik ez dago entrenamendurik",
     "details": "Ikusi ariketak",
     "editSet": "Editatu seriea",

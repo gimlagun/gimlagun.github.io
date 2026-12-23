@@ -1,6 +1,7 @@
 {
   "nav": {
     "label": "Main",
+    "skipToContent": "Skip to content",
     "routines": "Routines",
     "plans": "Plans",
     "activity": "Activity",
@@ -304,6 +305,7 @@
   },
   "data": {
     "title": "Data & backup",
+    "backToSettings": "Back to settings",
     "intro": "Everything is stored only in this browser. Export a backup before clearing site data or changing device.",
     "exportTitle": "Export backup",
     "exportAction": "Download backup",
@@ -374,7 +376,7 @@
     }
   },
   "history": {
-    "title": "Workout history",
+    "title": "Activity",
     "emptyTitle": "No workouts yet",
     "details": "View exercises",
     "editSet": "Edit set",

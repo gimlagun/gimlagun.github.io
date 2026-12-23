@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Room for bars that stay on screen: false on landscape phones and with very large text. */
+@custom-variant tall (@media (height >= 30rem));
+
 @theme {
   --breakpoint-display: 120rem;
 
@@ -10,6 +13,7 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
@@ -23,6 +27,8 @@
   --ink: oklch(22% 0.02 260);
   --ink-muted: oklch(48% 0.02 260);
   --line: oklch(90% 0.01 260);
+  /* Edges of form controls: at least 3:1 on both surfaces. */
+  --line-strong: oklch(62% 0.02 260);
   --accent: oklch(52% 0.19 275);
   --accent-ink: oklch(99% 0 0);
   --accent-soft: oklch(94% 0.04 275);
@@ -36,6 +42,7 @@
   --ink: oklch(96% 0.005 260);
   --ink-muted: oklch(72% 0.015 260);
   --line: oklch(30% 0.02 260);
+  --line-strong: oklch(55% 0.02 260);
   --accent: oklch(72% 0.15 275);
   --accent-ink: oklch(15% 0.02 275);
   --accent-soft: oklch(30% 0.06 275);
@@ -46,12 +53,47 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    --header-height: 0px;
+    --bottom-nav: 0px;
+    --bottom-bar: 0px;
+    /* Focused controls stop clear of the bars fixed to the top and bottom. */
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    scroll-padding-bottom: calc(var(--bottom-nav) + var(--bottom-bar) + 1rem);
+  }
+
+  @media (height >= 30rem) {
+    html {
+      --header-height: calc(3.875rem + env(safe-area-inset-top));
+    }
+
+    /* A page's own bar, such as the save bar of the routine editor. */
+    html:has([data-bottom-bar]) {
+      --bottom-bar: 5rem;
+    }
+  }
+
+  /* Height of the phone navigation; 0 wherever it is not fixed to the bottom. */
+  @media (width < 40rem) and (height >= 30rem) {
+    html:has([data-bottom-nav]) {
+      --bottom-nav: calc(3.5rem + env(safe-area-inset-bottom));
+    }
   }
 
   body {
     @apply bg-surface font-sans text-ink antialiased;
     min-height: 100dvh;
     text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+  }
+
+  /* Lets a long word in a page title shrink inside a flex row. */
+  h1 {
+    overflow-wrap: anywhere;
+  }
+
+  /* Browsers never shrink a fieldset below its content otherwise. */
+  fieldset {
+    min-width: 0;
   }
 
   #root {

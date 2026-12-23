@@ -1087,7 +1087,7 @@ export function RoutineEditorPage() {
             <div className="flex flex-col gap-4">
               <BlockFields block={block} onChange={replaceBlock} />
 
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <button type="button" onClick={() => removeBlock(block)} className={dangerButton}>
                   {t('editor.removeBlock')}
                 </button>
@@ -1123,7 +1123,10 @@ export function RoutineEditorPage() {
         </p>
       ) : null}
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div
+        data-bottom-bar
+        className="tall:sticky bottom-(--bottom-nav) z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+      >
         <button type="submit" className={primaryButton}>
           {t('editor.save')}
         </button>

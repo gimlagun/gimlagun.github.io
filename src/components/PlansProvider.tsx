@@ -21,6 +21,13 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     savePlans(plans)
   }, [plans])
 
+  function reloadPlans(): void {
+    const stored = loadPlans()
+    // Already in storage: mark it as saved so the effect does not write it back.
+    saved.current = stored
+    setPlans(stored)
+  }
+
   function createPlan(input: TrainingPlanInput): TrainingPlan {
     const timestamp = new Date().toISOString()
     const plan: TrainingPlan = {
@@ -69,6 +76,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
         updatePlan,
         deletePlan,
         getPlan,
+        reloadPlans,
         archivePlan: (id) => updateStatus(id, 'archived'),
         restorePlan: (id) => updateStatus(id, 'active'),
       }}

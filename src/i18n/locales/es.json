@@ -1,6 +1,7 @@
 {
   "nav": {
     "label": "Principal",
+    "skipToContent": "Saltar al contenido",
     "routines": "Rutinas",
     "plans": "Planes",
     "activity": "Actividad",
@@ -304,6 +305,7 @@
   },
   "data": {
     "title": "Datos y copia de seguridad",
+    "backToSettings": "Volver a ajustes",
     "intro": "Todo se guarda solo en este navegador. Exporta una copia antes de borrar los datos del sitio o cambiar de dispositivo.",
     "exportTitle": "Exportar copia",
     "exportAction": "Descargar copia",
@@ -374,7 +376,7 @@
     }
   },
   "history": {
-    "title": "Historial de entrenamientos",
+    "title": "Actividad",
     "emptyTitle": "Aún no hay entrenamientos",
     "details": "Ver ejercicios",
     "editSet": "Editar serie",

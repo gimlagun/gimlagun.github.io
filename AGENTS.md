@@ -110,6 +110,8 @@ src/
 1. Create `src/pages/FooPage.tsx` (named export).
 2. Register it in `src/App.tsx` with a `<Route path="/foo" ... />`.
 3. Add it to `navItems` in `src/components/AppShell.tsx` only if it belongs in the main nav.
+   Otherwise, add its path to the `sections` of the item it belongs to. Give the page one `<h1>`: it
+   names the browser tab and receives focus after navigation.
 4. Add a smoke test if the page has behavior worth protecting.
 
 ## Guardrails

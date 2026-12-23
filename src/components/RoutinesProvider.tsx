@@ -27,6 +27,13 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
     saveRoutines(routines)
   }, [routines])
 
+  function reloadRoutines(): void {
+    const stored = loadRoutines()
+    // Already in storage: mark it as saved so the effect does not write it back.
+    saved.current = stored
+    setRoutines(stored)
+  }
+
   function createRoutine(input: RoutineInput): Routine {
     const timestamp = new Date().toISOString()
     const routine: Routine = {
@@ -59,7 +66,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
 
   return (
     <RoutinesContext.Provider
-      value={{ routines, createRoutine, updateRoutine, deleteRoutine, getRoutine }}
+      value={{ routines, createRoutine, updateRoutine, deleteRoutine, getRoutine, reloadRoutines }}
     >
       {children}
     </RoutinesContext.Provider>

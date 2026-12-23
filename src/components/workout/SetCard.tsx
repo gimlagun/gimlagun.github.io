@@ -122,7 +122,7 @@ export function SetCard({
             value={entry.value}
             onValueChange={(value) => onChange({ value })}
             aria-label={`${name} · ${contextLabel} · ${metricLabel}`}
-            className="h-10 w-full rounded-lg border border-line bg-surface-raised px-2 text-sm text-ink"
+            className="h-10 w-full rounded-lg border border-line-strong bg-surface-raised px-2 text-sm text-ink"
           />
         </label>
         {showWeight ? (
@@ -137,7 +137,7 @@ export function SetCard({
                 })
               }
               aria-label={`${name} · ${contextLabel} · ${weightLabel}`}
-              className="h-10 w-full rounded-lg border border-line bg-surface-raised px-2 text-sm text-ink"
+              className="h-10 w-full rounded-lg border border-line-strong bg-surface-raised px-2 text-sm text-ink"
             />
           </label>
         ) : null}

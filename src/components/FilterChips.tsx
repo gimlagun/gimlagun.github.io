@@ -10,7 +10,7 @@ function chipClass(active: boolean): string {
   return `inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
     active
       ? 'border-accent bg-accent-soft text-accent'
-      : 'border-line text-ink-muted hover:border-accent hover:text-accent'
+      : 'border-line-strong text-ink-muted hover:border-accent hover:text-accent'
   }`
 }
 

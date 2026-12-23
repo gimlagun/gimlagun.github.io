@@ -1,0 +1,151 @@
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import App from '@/App'
+import { createBackup, deleteAllData } from '@/lib/backup'
+import { loadPlans, savePlans } from '@/lib/plans'
+import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
+
+const routine: Routine = {
+  id: 'routine-1',
+  name: 'Push day',
+  description: '',
+  blocks: [
+    {
+      id: 'block-1',
+      kind: 'sets',
+      warmup: [],
+      exercise: {
+        id: 'exercise-1',
+        ref: { source: 'custom', name: 'Bench press', description: '' },
+        perSide: false,
+        target: { metric: 'reps', value: 10, weightKg: null },
+      },
+      sets: 1,
+      restSeconds: 0,
+      setDurationSeconds: null,
+    },
+  ],
+  libraryId: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+}
+
+async function renderAt(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+  // The first visit to a page also loads its chunk.
+  await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+}
+
+const nav = () => within(screen.getByRole('navigation', { name: 'Main' }))
+
+async function goTo(name: string, heading: string) {
+  fireEvent.click(nav().getByRole('link', { name }))
+  return screen.findByRole('heading', { level: 1, name: heading })
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('app shell', () => {
+  it('leaves the focus alone on the first load but titles the page', async () => {
+    await renderAt('/routines')
+
+    expect(document.title).toBe('Your routines - Gimlagun')
+    expect(document.body).toHaveFocus()
+  })
+
+  it('keeps the header and moves focus to the heading on navigation', async () => {
+    await renderAt('/routines')
+    const logo = screen.getByRole('link', { name: 'Gimlagun' })
+
+    const heading = await goTo('Plans', 'Training plans')
+
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(document.title).toBe('Training plans - Gimlagun')
+    expect(screen.getByRole('link', { name: 'Gimlagun' })).toBe(logo)
+
+    const back = await goTo('Routines', 'Your routines')
+    await waitFor(() => expect(back).toHaveFocus())
+  })
+
+  it('names Activity the same in the navigation and on its page', async () => {
+    await renderAt('/routines')
+
+    await goTo('Activity', 'Activity')
+    expect(document.title).toBe('Activity - Gimlagun')
+  })
+
+  it.each([
+    ['/log', 'Progress'],
+    ['/data', 'Settings'],
+    ['/library', 'Routines'],
+  ])('marks the section of %s', async (path, name) => {
+    await renderAt(path)
+
+    expect(nav().getByRole('link', { name })).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('skips to the content', async () => {
+    await renderAt('/routines')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }))
+
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
+  it('drops deleted data from the shared state without writing it back', async () => {
+    saveRoutines([routine])
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await renderAt('/data')
+
+    fireEvent.click(screen.getByRole('button', { name: /delete everything/i }))
+    fireEvent.click(screen.getByRole('link', { name: 'Back to settings' }))
+    await screen.findByRole('heading', { level: 1, name: 'Settings' })
+    await goTo('Routines', 'Your routines')
+
+    expect(screen.queryByText('Push day')).not.toBeInTheDocument()
+    expect(loadRoutines()).toEqual([])
+  })
+
+  it('shows restored routines and plans without a reload', async () => {
+    saveRoutines([routine])
+    savePlans([
+      {
+        id: 'plan-1',
+        name: 'Upper / Lower',
+        description: '',
+        startDate: '2026-01-05',
+        days: [{ weekday: 1, routineId: routine.id }],
+        status: 'active',
+        generator: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ])
+    const backup = JSON.stringify(createBackup())
+    // jsdom does not implement File.text().
+    const file = Object.assign(new File([backup], 'backup.json'), { text: async () => backup })
+    deleteAllData()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await renderAt('/data')
+
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText(/choose|import|select/i, { selector: 'input' }), {
+        target: { files: [file] },
+      })
+    })
+    await screen.findByRole('status')
+
+    await goTo('Routines', 'Your routines')
+    expect(screen.getAllByText('Push day').length).toBeGreaterThan(0)
+    await goTo('Plans', 'Training plans')
+    expect(screen.getByText('Upper / Lower')).toBeInTheDocument()
+    expect(loadPlans()).toHaveLength(1)
+  })
+})

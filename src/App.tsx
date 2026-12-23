@@ -1,9 +1,10 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { AppErrorBoundary } from '@/components/AppErrorBoundary'
+import { AppErrorBoundary, PageErrorBoundary } from '@/components/AppErrorBoundary'
 import { AppShell } from '@/components/AppShell'
 import { PlansProvider } from '@/components/PlansProvider'
+import { RouteFocus } from '@/components/RouteFocus'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { ScrollToTop } from '@/components/ScrollToTop'
 import { LandingPage } from '@/pages/LandingPage'
@@ -84,52 +85,61 @@ function RouteFallback() {
   )
 }
 
-function AppRoutes() {
+function AppRoutes({ navigated }: { navigated: boolean }) {
+  const { pathname } = useLocation()
+
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/routines" element={<RoutinesPage />} />
-        <Route path="/routines/new" element={<RoutineEditorPage />} />
-        <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
-        <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
-        <Route path="/workout/:routineId" element={<WorkoutPage />} />
-        <Route path="/plans" element={<PlansPage />} />
-        <Route path="/plans/new" element={<NewPlanPage />} />
-        <Route path="/plans/new/manual" element={<PlanEditorPage />} />
-        <Route path="/plans/generate" element={<PlanGeneratorPage />} />
-        <Route path="/plans/import" element={<PlanImportPage />} />
-        <Route path="/plans/library/:libraryPlanId" element={<LibraryPlanPage />} />
-        <Route path="/plans/:planId" element={<PlanDetailPage />} />
-        <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
-        <Route path="/library" element={<LibraryPage />} />
-        <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
-        <Route path="/history" element={<HistoryPage />} />
-        <Route path="/progress" element={<ProgressPage />} />
-        <Route path="/log" element={<LogPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/data" element={<DataPage />} />
-        <Route path="/feedback" element={<FeedbackPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+    <PageErrorBoundary>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/routines" element={<RoutinesPage />} />
+          <Route path="/routines/new" element={<RoutineEditorPage />} />
+          <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
+          <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
+          <Route path="/workout/:routineId" element={<WorkoutPage />} />
+          <Route path="/plans" element={<PlansPage />} />
+          <Route path="/plans/new" element={<NewPlanPage />} />
+          <Route path="/plans/new/manual" element={<PlanEditorPage />} />
+          <Route path="/plans/generate" element={<PlanGeneratorPage />} />
+          <Route path="/plans/import" element={<PlanImportPage />} />
+          <Route path="/plans/library/:libraryPlanId" element={<LibraryPlanPage />} />
+          <Route path="/plans/:planId" element={<PlanDetailPage />} />
+          <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
+          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/log" element={<LogPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/data" element={<DataPage />} />
+          <Route path="/feedback" element={<FeedbackPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+        <RouteFocus moveFocus={navigated} useHeading={pathname !== '/'} />
+      </Suspense>
+    </PageErrorBoundary>
   )
 }
 
 export default function App() {
-  const isLanding = useLocation().pathname === '/'
+  const location = useLocation()
+  const isLanding = location.pathname === '/'
+  const [initialLocation] = useState(location)
+  // Any later location, even a return to the first page, is a new object.
+  const navigated = location !== initialLocation
 
   return (
     <AppErrorBoundary>
       <ScrollToTop />
       {isLanding ? (
-        <AppRoutes />
+        <AppRoutes navigated={navigated} />
       ) : (
         <AppShell>
           <RoutinesProvider>
             <PlansProvider>
-              <AppRoutes />
+              <AppRoutes navigated={navigated} />
             </PlansProvider>
           </RoutinesProvider>
         </AppShell>

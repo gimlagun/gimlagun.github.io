@@ -1029,7 +1029,7 @@ function WorkoutScreen() {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {startedAt === null ? (
               <button type="button" onClick={startClock} className={compactPrimaryButton}>
                 {t('workout.startWorkout')}
@@ -1120,7 +1120,7 @@ function WorkoutScreen() {
                           )
                         }
                         aria-label={`${name} · ${t('workout.loads')} · ${weightLabel}`}
-                        className="h-10 w-20 rounded-lg border border-line bg-surface-raised px-2 text-right text-sm text-ink"
+                        className="h-10 w-20 rounded-lg border border-line-strong bg-surface-raised px-2 text-right text-sm text-ink"
                       />
                       <span className="text-xs text-ink-muted">{unit}</span>
                     </label>

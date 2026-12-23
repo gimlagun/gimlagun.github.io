@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { usePlans } from '@/hooks/usePlans'
+import { useRoutines } from '@/hooks/useRoutines'
 import { applyBackup, createBackup, deleteAllData, downloadBackup, parseBackup } from '@/lib/backup'
 import { formatDate } from '@/lib/locale'
 import { loadLoggedResults } from '@/lib/loggedResults'
@@ -12,6 +15,8 @@ type Status = { kind: 'success' | 'error'; message: string }
 
 export function DataPage() {
   const { t } = useTranslation()
+  const { reloadRoutines } = useRoutines()
+  const { reloadPlans } = usePlans()
   const [counts, setCounts] = useState(() => ({
     routines: loadRoutines().length,
     sessions: loadSessions().length,
@@ -21,7 +26,10 @@ export function DataPage() {
   const [status, setStatus] = useState<Status | null>(null)
   const [quarantine, setQuarantine] = useState(() => readQuarantine())
 
-  function refreshCounts() {
+  /** The stored data was replaced: refresh this page and the shared state. */
+  function refreshData() {
+    reloadRoutines()
+    reloadPlans()
     setCounts({
       routines: loadRoutines().length,
       sessions: loadSessions().length,
@@ -47,7 +55,7 @@ export function DataPage() {
     }
 
     applyBackup(backup)
-    refreshCounts()
+    refreshData()
     setStatus({ kind: 'success', message: t('data.importSuccess') })
   }
 
@@ -57,7 +65,7 @@ export function DataPage() {
     }
 
     deleteAllData()
-    refreshCounts()
+    refreshData()
     setStatus({ kind: 'success', message: t('data.deleted') })
   }
 
@@ -74,6 +82,12 @@ export function DataPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
+        <Link
+          to="/settings"
+          className="mb-2 inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline"
+        >
+          {t('data.backToSettings')}
+        </Link>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('data.title')}</h1>
         <p className="mt-3 text-ink-muted">{t('data.intro')}</p>
       </header>

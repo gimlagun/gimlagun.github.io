@@ -271,13 +271,13 @@ export function PlanImportPage() {
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
+          <label className="flex max-w-full min-w-0 flex-col gap-1.5 text-sm font-medium">
             {t('planImport.fileLabel')}
             <input
               type="file"
               accept=".json,.txt,.md,application/json,text/plain"
               onChange={handleFile}
-              className="text-sm text-ink-muted"
+              className="w-full min-w-0 text-sm text-ink-muted"
             />
           </label>
           {clipboard?.readText ? (

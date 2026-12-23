@@ -13,7 +13,7 @@ export function LanguageSwitcher() {
       <select
         value={current}
         onChange={(event) => void i18n.changeLanguage(event.target.value as Language)}
-        className="h-10 min-w-0 cursor-pointer rounded-lg border border-line bg-surface-raised px-2.5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
+        className="h-10 min-w-0 cursor-pointer rounded-lg border border-line-strong bg-surface-raised px-2.5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
       >
         {supportedLanguages.map((language) => (
           <option key={language.code} value={language.code}>

@@ -10,6 +10,8 @@ export type PlansStore = {
   getPlan: (id: string) => TrainingPlan | undefined
   archivePlan: (id: string) => void
   restorePlan: (id: string) => void
+  /** Re-reads storage after something replaced it, such as a restored backup. */
+  reloadPlans: () => void
 }
 
 export const PlansContext = createContext<PlansStore | null>(null)

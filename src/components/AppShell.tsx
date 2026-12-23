@@ -1,14 +1,45 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useThemeSync } from '@/hooks/useThemeSync'
 
+// `sections` are the paths that light up an item: sub-pages live outside its own path.
 const navItems = [
-  { to: '/routines', labelKey: 'nav.routines', end: true, Icon: RoutinesIcon, iconOnly: false },
-  { to: '/plans', labelKey: 'nav.plans', end: false, Icon: PlansIcon, iconOnly: false },
-  { to: '/history', labelKey: 'nav.activity', end: false, Icon: ActivityIcon, iconOnly: false },
-  { to: '/progress', labelKey: 'nav.progress', end: false, Icon: ProgressIcon, iconOnly: false },
-  { to: '/settings', labelKey: 'nav.settings', end: false, Icon: SettingsIcon, iconOnly: true },
+  {
+    to: '/routines',
+    sections: ['/routines', '/library', '/workout'],
+    labelKey: 'nav.routines',
+    Icon: RoutinesIcon,
+    iconOnly: false,
+  },
+  {
+    to: '/plans',
+    sections: ['/plans'],
+    labelKey: 'nav.plans',
+    Icon: PlansIcon,
+    iconOnly: false,
+  },
+  {
+    to: '/history',
+    sections: ['/history'],
+    labelKey: 'nav.activity',
+    Icon: ActivityIcon,
+    iconOnly: false,
+  },
+  {
+    to: '/progress',
+    sections: ['/progress', '/log'],
+    labelKey: 'nav.progress',
+    Icon: ProgressIcon,
+    iconOnly: false,
+  },
+  {
+    to: '/settings',
+    sections: ['/settings', '/data'],
+    labelKey: 'nav.settings',
+    Icon: SettingsIcon,
+    iconOnly: true,
+  },
 ] as const
 
 function NavIcon({ children }: { children: ReactNode }) {
@@ -72,9 +103,14 @@ function SettingsIcon() {
   )
 }
 
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+function isInSection(pathname: string, sections: readonly string[]): boolean {
+  return sections.some((section) => pathname === section || pathname.startsWith(`${section}/`))
+}
+
+// The phone labels scale with the viewport too, so five columns always fit.
+const navLinkClass = (isActive: boolean) =>
   [
-    'inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium transition-colors sm:px-3',
+    'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[min(0.6875rem,3.1vw)] font-medium tracking-tight transition-colors sm:tracking-normal sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm',
     isActive
       ? 'bg-accent-soft text-accent'
       : 'text-ink-muted hover:bg-surface-raised hover:text-ink',
@@ -83,38 +119,68 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   useThemeSync()
+  const { pathname } = useLocation()
+  // A running workout has its own bottom bar, so phones keep only the logo link there.
+  const inWorkout = isInSection(pathname, ['/workout'])
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface text-ink">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface/80 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-surface pb-(--bottom-nav) text-ink">
+      <a
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById('content')?.focus()
+        }}
+        className="sr-only z-30 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-5 focus:py-3"
+      >
+        {t('nav.skipToContent')}
+      </a>
+      {/* No backdrop filter on phones: it would anchor the fixed navigation to the header. */}
+      <header className="top-0 z-10 border-b border-line bg-surface sm:bg-surface/80 sm:backdrop-blur tall:sticky">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 lg:px-8 display:max-w-7xl">
           <NavLink
             to="/routines"
             className="flex items-center gap-2 text-base font-semibold tracking-tight"
           >
             <img src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
-            <span className="hidden min-[360px]:inline">Gimlagun</span>
+            <span className="sr-only min-[360px]:not-sr-only">Gimlagun</span>
           </NavLink>
-          <div className="ml-auto flex items-center gap-2">
-            <nav aria-label={t('nav.label')} className="flex items-center gap-0.5 sm:gap-1">
-              {navItems.map(({ to, labelKey, end, Icon, iconOnly }) => (
-                <NavLink
+          <nav
+            aria-label={t('nav.label')}
+            data-bottom-nav={inWorkout ? undefined : true}
+            className={`-mx-3 w-[calc(100%+1.5rem)] items-stretch gap-px sm:mr-0 sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-1 ${
+              inWorkout
+                ? 'hidden'
+                : 'flex max-sm:tall:fixed max-sm:tall:inset-x-0 max-sm:tall:mx-0 max-sm:tall:w-full max-sm:tall:bottom-0 max-sm:tall:h-(--bottom-nav) max-sm:tall:border-t max-sm:tall:border-line max-sm:tall:bg-surface-raised max-sm:tall:px-1 max-sm:tall:pb-[env(safe-area-inset-bottom)]'
+            }`}
+          >
+            {navItems.map(({ to, sections, labelKey, Icon, iconOnly }) => {
+              const active = isInSection(pathname, sections)
+
+              return (
+                <Link
                   key={to}
                   to={to}
-                  end={end}
                   aria-label={t(labelKey)}
-                  className={navLinkClass}
+                  aria-current={pathname === to ? 'page' : active ? 'true' : undefined}
+                  className={navLinkClass(active)}
                 >
                   <Icon />
-                  {!iconOnly && <span className="hidden sm:inline">{t(labelKey)}</span>}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+                  <span className={`max-w-full truncate ${iconOnly ? 'sm:hidden' : ''}`}>
+                    {t(labelKey)}
+                  </span>
+                </Link>
+              )
+            })}
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:px-8 display:max-w-7xl">
+      <main
+        id="content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:px-8 display:max-w-7xl outline-none"
+      >
         {children}
       </main>
 

@@ -158,7 +158,7 @@ function ExerciseCard({
   return (
     <article className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full min-[24rem]:basis-0">
           <h2 className="text-lg font-semibold tracking-tight">{exercise.name}</h2>
           <p className="text-xs text-ink-muted">
             {t(`metrics.${exercise.metric}`)} ·{' '}

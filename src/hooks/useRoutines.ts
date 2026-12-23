@@ -7,6 +7,8 @@ export type RoutinesStore = {
   updateRoutine: (id: string, input: RoutineInput) => void
   deleteRoutine: (id: string) => void
   getRoutine: (id: string) => Routine | undefined
+  /** Re-reads storage after something replaced it, such as a restored backup. */
+  reloadRoutines: () => void
 }
 
 export const RoutinesContext = createContext<RoutinesStore | null>(null)

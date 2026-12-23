@@ -45,7 +45,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 const chipButton =
   'rounded-md border border-line px-2 py-0.5 text-xs text-ink transition-colors hover:border-accent hover:text-accent'
 const compactInput =
-  'h-8 w-16 rounded-md border border-line bg-surface-raised px-2 text-xs text-ink'
+  'h-8 w-16 rounded-md border border-line-strong bg-surface-raised px-2 text-xs text-ink'
 const compactPrimaryButton =
   'inline-flex min-h-8 items-center justify-center rounded-md bg-accent px-2.5 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90'
 const compactSecondaryButton =

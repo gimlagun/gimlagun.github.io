@@ -5,7 +5,7 @@ import { deleteAllData } from '@/lib/backup'
 import { downloadRawData } from '@/lib/persistence'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
-type BoundaryProps = { children: ReactNode }
+type BoundaryProps = { children: ReactNode; resetKey: string }
 type BoundaryState = { error: Error | null }
 
 class ErrorBoundary extends Component<BoundaryProps, BoundaryState> {
@@ -17,6 +17,12 @@ class ErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('Gimlagun failed to render', error, info.componentStack)
+  }
+
+  componentDidUpdate(previous: BoundaryProps): void {
+    if (this.state.error && previous.resetKey !== this.props.resetKey) {
+      this.setState({ error: null })
+    }
   }
 
   render(): ReactNode {
@@ -41,7 +47,7 @@ function ErrorFallback({ error }: { error: Error }) {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-surface px-4 py-10 text-ink">
+    <div className="flex min-h-[70dvh] items-center justify-center bg-surface px-4 py-10 text-ink">
       <div
         role="alert"
         className="w-full max-w-lg rounded-2xl border border-line bg-surface-raised p-6 sm:p-8"
@@ -78,10 +84,22 @@ function ErrorFallback({ error }: { error: Error }) {
 /**
  * Catches render errors anywhere below it, so a bad value never leaves the app
  * blank. It resets on navigation, letting the user reach the data page and
- * recover without a reload.
+ * recover without a reload. It is not keyed, so the shell and the data
+ * providers survive navigation.
  */
 export function AppErrorBoundary({ children }: { children: ReactNode }) {
-  const location = useLocation()
+  const { pathname } = useLocation()
 
-  return <ErrorBoundary key={location.pathname}>{children}</ErrorBoundary>
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>
+}
+
+/** The same boundary around one page, which mounts afresh for every path. */
+export function PageErrorBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+
+  return (
+    <ErrorBoundary key={pathname} resetKey={pathname}>
+      {children}
+    </ErrorBoundary>
+  )
 }
