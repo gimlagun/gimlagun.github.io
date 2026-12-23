@@ -4,6 +4,7 @@ export const concentrationCurl: ExerciseAnimation = {
   catalogId: 'concentration-curl',
   frames: 48,
   load: 'dumbbell',
+  loadSide: 'L',
   props: [{ kind: 'bench', at: [0.1, 0.45], length: 0.5 }],
   keys: [
     // Seated, leaning forward, working arm hanging inside the thigh

@@ -4,6 +4,7 @@ export const singleArmDumbbellRow: ExerciseAnimation = {
   catalogId: 'single-arm-dumbbell-row',
   frames: 48,
   load: 'dumbbell-end',
+  loadSide: 'L',
   props: [{ kind: 'bench', at: [-0.2, 0.45] }],
   keys: [
     // Free hand on the bench, working arm hanging under the shoulder.
