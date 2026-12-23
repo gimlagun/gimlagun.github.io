@@ -38,7 +38,7 @@ describe('LogPage', () => {
     expect(loadLoggedResults()).toHaveLength(1)
     expect(loadLoggedResults()[0]).toMatchObject({
       exerciseName: 'Pull-up',
-      catalogId: null,
+      catalogId: 'pull-up',
       metric: 'reps',
       sets: [{ value: 8, weightKg: 10 }],
     })

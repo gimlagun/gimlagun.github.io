@@ -1,11 +1,17 @@
+import { catalogIdForName } from './exerciseRef'
 import type { Metric, PerformedItem } from './routines'
 
 /**
  * Stable key for one exercise across sessions: the catalog id when the
- * exercise came from the catalog, a normalized name otherwise.
+ * exercise came from the catalog or is typed with its exact catalog name, a
+ * normalized name otherwise.
  */
 export function exerciseKey(item: Pick<PerformedItem, 'catalogId' | 'exerciseName'>): string {
-  return item.catalogId ?? `name:${item.exerciseName.trim().toLowerCase()}`
+  return (
+    item.catalogId ??
+    catalogIdForName(item.exerciseName) ??
+    `name:${item.exerciseName.trim().toLowerCase()}`
+  )
 }
 
 /** Epley estimate of a one-rep max from a set's reps and added weight. */

@@ -346,7 +346,22 @@
     "dangerBody": "Gailu honetako guztia ezabatzen du, martxan dagoen entrenamendua barne. Ezin da desegin.",
     "dangerAction": "Ezabatu dena",
     "dangerConfirm": "Errutina, plan, historial eta erregistratutako emaitza guztiak ezabatu? Ezin da desegin.",
-    "deleted": "Datu guztiak ezabatu dira."
+    "deleted": "Datu guztiak ezabatu dira.",
+    "fileDate": "Fitxategia noiz gordea: {{date}}",
+    "compareKind": "Datuak",
+    "compareCurrent": "Orain",
+    "compareFile": "Fitxategian",
+    "kinds": {
+      "routines": "Errutinak",
+      "plans": "Planak",
+      "sessions": "Saioak",
+      "results": "Erregistratutako emaitzak"
+    },
+    "importLosesWorkout": "Abian den entrenamendua baztertuko da.",
+    "downloadCurrent": "Deskargatu uneko datuak",
+    "replaceData": "Ordeztu datuak",
+    "lastBackup": "Azken babeskopia: {{date}}",
+    "neverBackedUp": "Oraindik ez dago babeskopiarik."
   },
   "library": {
     "title": "Liburutegia",
@@ -405,7 +420,22 @@
     "workouts": "Entrenamenduak",
     "time": "Denbora",
     "volume": "Bolumena",
-    "distance": "Distantzia"
+    "distance": "Distantzia",
+    "jumpToMonth": "Hilabetea",
+    "chooseMonth": "Joan hona…",
+    "showOlder": "Ikusi zaharragoak",
+    "delete": "Ezabatu entrenamendua",
+    "deleteSession": "Ezabatu entrenamendua: {{name}}, {{date}}",
+    "deleted": "{{name}} ezabatuta.",
+    "undo": "Desegin",
+    "saveError": "Ezin izan da gorde: nabigatzailearen biltegia beteta dago edo ez dago erabilgarri.",
+    "loggedByHand": "Eskuz erregistratua",
+    "manage": "Editatu edo ezabatu",
+    "manageLogged": "Editatu edo ezabatu {{name}}, {{date}}",
+    "backupTitle": "Babeskopia",
+    "backupReminder": "Zure azken entrenamenduak nabigatzaile honetan bakarrik daude.",
+    "backupAction": "Egin kopia",
+    "dismiss": "Baztertu"
   },
   "log": {
     "title": "Erregistratu emaitza bat",
@@ -436,7 +466,6 @@
     "best": "Onena",
     "estimatedOneRepMax": "1RM estim.",
     "volume": "Bolumena",
-    "trend": "{{name}} ariketaren joera",
     "sessionHistory": "Saioen historia",
     "performedSets": "Egindako serieak",
     "favorite": "Gehitu {{name}} gogokoetara",
@@ -447,7 +476,16 @@
     "setCount_one": "{{count}} serie",
     "setCount_other": "{{count}} serie",
     "sessionCount_one": "{{count}} saio",
-    "sessionCount_other": "{{count}} saio"
+    "sessionCount_other": "{{count}} saio",
+    "range": "Tartea: {{low}} – {{high}}",
+    "trendSummary": "{{name}}, {{metric}}: {{first}} ({{firstDate}}), {{latest}} ({{latestDate}}), aldaketa {{change}}. Tartea: {{low}} – {{high}}.",
+    "period": "Aldia",
+    "periods": {
+      "all": "Dena",
+      "year": "Azken urtea",
+      "quarter": "Azken 3 hilabeteak"
+    },
+    "noTrend": "Aldi honetan ez dago joera ikusteko adina emaitza."
   },
   "settings": {
     "title": "Ezarpenak",

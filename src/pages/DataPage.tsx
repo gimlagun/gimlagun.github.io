@@ -1,9 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { applyBackup, createBackup, deleteAllData, downloadBackup, parseBackup } from '@/lib/backup'
+import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import {
+  applyBackup,
+  createBackup,
+  deleteAllData,
+  downloadBackup,
+  parseBackup,
+  type Backup,
+} from '@/lib/backup'
+import { loadBackupStatus } from '@/lib/backupStatus'
 import { formatDate } from '@/lib/locale'
 import { loadLoggedResults } from '@/lib/loggedResults'
 import { clearQuarantine, downloadQuarantinedData, readQuarantine } from '@/lib/persistence'
@@ -11,7 +20,123 @@ import { loadPlans } from '@/lib/plans'
 import { loadRoutines, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
-type Status = { kind: 'success' | 'error'; message: string }
+type Status = {
+  kind: 'success' | 'error'
+  message: string
+  /** The card that triggered it, so the message shows up there. */
+  where: 'import' | 'quarantine' | 'danger'
+}
+
+/** Shows a result next to what caused it, scrolled into view and announced. */
+function StatusMessage({ status }: { status: Status }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    ref.current?.focus()
+  }, [status])
+
+  return (
+    <p
+      ref={ref}
+      role="status"
+      tabIndex={-1}
+      className={`mt-3 text-sm font-medium ${
+        status.kind === 'error' ? 'text-danger' : 'text-accent'
+      }`}
+    >
+      {status.message}
+    </p>
+  )
+}
+
+function workoutInProgress(): boolean {
+  const draft = loadActiveWorkoutDraft()
+  return draft !== null && draft.startedAt !== null
+}
+
+/** What the chosen file holds next to what it would replace. */
+function ImportReview({
+  backup,
+  onReplace,
+  onCancel,
+}: {
+  backup: Backup
+  onReplace: () => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation()
+  const ref = useRef<HTMLDivElement>(null)
+  const current = createBackup()
+  const rows = [
+    ['routines', current.routines.length, backup.routines.length],
+    ['plans', current.plans.length, backup.plans.length],
+    ['sessions', current.sessions.length, backup.sessions.length],
+    ['results', current.loggedResults.length, backup.loggedResults.length],
+  ] as const
+
+  useEffect(() => {
+    ref.current?.focus()
+  }, [backup])
+
+  return (
+    <div
+      ref={ref}
+      tabIndex={-1}
+      role="group"
+      aria-labelledby="import-review-title"
+      className="mt-4 rounded-xl border border-line bg-surface p-4"
+    >
+      <h3 id="import-review-title" className="font-semibold">
+        {t('data.importConfirm')}
+      </h3>
+      <p className="mt-1 text-sm text-ink-muted">
+        {t('data.fileDate', {
+          date: formatDate(backup.exportedAt, { dateStyle: 'medium', timeStyle: 'short' }),
+        })}
+      </p>
+      <table className="mt-3 w-full text-sm tabular-nums">
+        <thead>
+          <tr className="text-ink-muted">
+            <th scope="col" className="text-left font-medium">
+              <span className="sr-only">{t('data.compareKind')}</span>
+            </th>
+            <th scope="col" className="text-right font-medium">
+              {t('data.compareCurrent')}
+            </th>
+            <th scope="col" className="text-right font-medium">
+              {t('data.compareFile')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([kind, now, file]) => (
+            <tr key={kind}>
+              <th scope="row" className="py-1 text-left font-medium">
+                {t(`data.kinds.${kind}`)}
+              </th>
+              <td className="text-right">{now}</td>
+              <td className="text-right">{file}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {workoutInProgress() ? (
+        <p className="mt-3 text-sm font-medium text-danger">{t('data.importLosesWorkout')}</p>
+      ) : null}
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" onClick={() => downloadBackup(current)} className={secondaryButton}>
+          {t('data.downloadCurrent')}
+        </button>
+        <button type="button" onClick={onReplace} className={primaryButton}>
+          {t('data.replaceData')}
+        </button>
+        <button type="button" onClick={onCancel} className={secondaryButton}>
+          {t('common.cancel')}
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export function DataPage() {
   const { t } = useTranslation()
@@ -25,6 +150,8 @@ export function DataPage() {
   }))
   const [status, setStatus] = useState<Status | null>(null)
   const [quarantine, setQuarantine] = useState(() => readQuarantine())
+  const [pending, setPending] = useState<Backup | null>(null)
+  const [lastBackupAt, setLastBackupAt] = useState(() => loadBackupStatus().lastBackupAt)
 
   /** The stored data was replaced: refresh this page and the shared state. */
   function refreshData() {
@@ -37,6 +164,12 @@ export function DataPage() {
       results: loadLoggedResults().length,
     })
     setQuarantine(readQuarantine())
+    setLastBackupAt(loadBackupStatus().lastBackupAt)
+  }
+
+  function handleExport() {
+    downloadBackup(createBackup())
+    setLastBackupAt(loadBackupStatus().lastBackupAt)
   }
 
   async function handleImport(file: File | undefined) {
@@ -45,18 +178,19 @@ export function DataPage() {
     }
 
     const backup = parseBackup(await file.text())
-    if (!backup) {
-      setStatus({ kind: 'error', message: t('data.importError') })
+    setPending(backup)
+    setStatus(backup ? null : { kind: 'error', message: t('data.importError'), where: 'import' })
+  }
+
+  function handleReplace() {
+    if (!pending) {
       return
     }
 
-    if (!window.confirm(t('data.importConfirm'))) {
-      return
-    }
-
-    applyBackup(backup)
+    applyBackup(pending)
+    setPending(null)
     refreshData()
-    setStatus({ kind: 'success', message: t('data.importSuccess') })
+    setStatus({ kind: 'success', message: t('data.importSuccess'), where: 'import' })
   }
 
   function handleDeleteAll() {
@@ -65,8 +199,9 @@ export function DataPage() {
     }
 
     deleteAllData()
+    setPending(null)
     refreshData()
-    setStatus({ kind: 'success', message: t('data.deleted') })
+    setStatus({ kind: 'success', message: t('data.deleted'), where: 'danger' })
   }
 
   function handleClearQuarantine() {
@@ -76,7 +211,7 @@ export function DataPage() {
 
     clearQuarantine()
     setQuarantine([])
-    setStatus({ kind: 'success', message: t('data.quarantineCleared') })
+    setStatus({ kind: 'success', message: t('data.quarantineCleared'), where: 'quarantine' })
   }
 
   return (
@@ -92,17 +227,6 @@ export function DataPage() {
         <p className="mt-3 text-ink-muted">{t('data.intro')}</p>
       </header>
 
-      {status ? (
-        <p
-          role="status"
-          className={`text-sm font-medium ${
-            status.kind === 'error' ? 'text-danger' : 'text-accent'
-          }`}
-        >
-          {status.message}
-        </p>
-      ) : null}
-
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('data.exportTitle')}</h2>
         <p className="mt-3 text-xs font-medium text-ink-muted">
@@ -113,11 +237,14 @@ export function DataPage() {
             results: counts.results,
           })}
         </p>
-        <button
-          type="button"
-          onClick={() => downloadBackup(createBackup())}
-          className={`${primaryButton} mt-4`}
-        >
+        <p className="mt-1 text-xs text-ink-muted">
+          {lastBackupAt
+            ? t('data.lastBackup', {
+                date: formatDate(lastBackupAt, { dateStyle: 'medium', timeStyle: 'short' }),
+              })
+            : t('data.neverBackedUp')}
+        </p>
+        <button type="button" onClick={handleExport} className={`${primaryButton} mt-4`}>
           {t('data.exportAction')}
         </button>
       </section>
@@ -137,7 +264,17 @@ export function DataPage() {
             }}
           />
         </label>
+        {pending ? (
+          <ImportReview
+            backup={pending}
+            onReplace={handleReplace}
+            onCancel={() => setPending(null)}
+          />
+        ) : null}
+        {status?.where === 'import' ? <StatusMessage status={status} /> : null}
       </section>
+
+      {status?.where === 'quarantine' ? <StatusMessage status={status} /> : null}
 
       {quarantine.length > 0 ? (
         <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
@@ -186,6 +323,7 @@ export function DataPage() {
         >
           {t('data.dangerAction')}
         </button>
+        {status?.where === 'danger' ? <StatusMessage status={status} /> : null}
       </section>
     </div>
   )

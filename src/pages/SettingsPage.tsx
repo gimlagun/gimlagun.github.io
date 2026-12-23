@@ -41,6 +41,14 @@ export function SettingsPage() {
       </header>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.dataBody')}</p>
+        <Link to="/data" className={`${secondaryButton} mt-4`}>
+          {t('settings.dataAction')}
+        </Link>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('settings.appearanceTitle')}</h2>
         <div className="mt-4 flex flex-col gap-1.5">
           <label htmlFor="theme" className="text-sm font-medium">
@@ -113,14 +121,6 @@ export function SettingsPage() {
           </button>
         </section>
       ) : null}
-
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('settings.dataBody')}</p>
-        <Link to="/data" className={`${secondaryButton} mt-4`}>
-          {t('settings.dataAction')}
-        </Link>
-      </section>
 
       {buildTime ? (
         <footer className="text-xs text-ink-muted">

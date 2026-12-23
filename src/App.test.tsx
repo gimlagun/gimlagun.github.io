@@ -1477,7 +1477,9 @@ describe('App', () => {
     expect(screen.getAllByRole('article')).toHaveLength(1)
     expect(screen.getByRole('heading', { name: 'Barbell bench press' })).toBeInTheDocument()
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /barbell bench press trend/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: /^barbell bench press, est\. 1rm/i }),
+    ).toBeInTheDocument()
     expect(screen.getByText('760 kg')).toBeInTheDocument()
   })
 

@@ -6,6 +6,28 @@ import {
 } from '@/data/exercises'
 import type { ExerciseRef } from './routines'
 
+const normalizeName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
+
+let catalogIdsByName: Map<string, string | null> | null = null
+
+/**
+ * Catalog id of the exercise with exactly this name in any app language,
+ * ignoring case. Null when no exercise, or more than one, carries it.
+ */
+export function catalogIdForName(name: string): string | null {
+  if (!catalogIdsByName) {
+    catalogIdsByName = new Map()
+    for (const exercise of exerciseCatalogById.values()) {
+      for (const entry of new Set(Object.values(exercise.name).map(normalizeName))) {
+        const taken = catalogIdsByName.has(entry) && catalogIdsByName.get(entry) !== exercise.id
+        catalogIdsByName.set(entry, taken ? null : exercise.id)
+      }
+    }
+  }
+
+  return catalogIdsByName.get(normalizeName(name)) ?? null
+}
+
 /** Catalog entry behind a ref, or null for free text. */
 export function exerciseCatalogId(ref: ExerciseRef): string | null {
   return ref.source === 'catalog' ? ref.catalogId : null

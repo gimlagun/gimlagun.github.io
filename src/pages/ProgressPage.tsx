@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { TrendChart } from '@/components/history/TrendChart'
 import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import {
@@ -19,7 +20,7 @@ import {
   type SessionExerciseProgress,
 } from '@/lib/progression'
 import { loadSessions } from '@/lib/routines'
-import { primaryButton } from '@/lib/styles'
+import { inputField, primaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
 
 function formatLoad(weightKg: number, unit: WeightUnit): string {
@@ -55,46 +56,28 @@ function StarIcon({ filled }: { filled: boolean }) {
   )
 }
 
-/** Simple trend line: no axes, just the shape of the series. */
-function Sparkline({ values, label }: { values: number[]; label: string }) {
-  const width = 240
-  const height = 48
-  const padding = 4
-  const min = Math.min(...values)
-  const max = Math.max(...values)
-  const span = max - min
+type Period = 'all' | '3m' | '1y'
 
-  const points = values.map((value, index) => {
-    const x = padding + (index / (values.length - 1)) * (width - padding * 2)
-    const y =
-      span === 0 ? height / 2 : padding + (1 - (value - min) / span) * (height - padding * 2)
-    return `${x.toFixed(1)},${y.toFixed(1)}`
-  })
+const PERIOD_MONTHS: Record<Exclude<Period, 'all'>, number> = { '3m': 3, '1y': 12 }
 
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-label={label}
-      className="h-12 w-full max-w-72 text-accent"
-    >
-      <polyline
-        points={points.join(' ')}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+/** Oldest instant a period includes, as an ISO string that sorts before any later one. */
+function periodStart(period: Period): string {
+  if (period === 'all') {
+    return ''
+  }
+
+  const date = new Date()
+  date.setMonth(date.getMonth() - PERIOD_MONTHS[period])
+  return date.toISOString()
 }
 
 function SessionRow({
   session,
   metric,
   unit,
+  loggedByHand,
 }: {
+  loggedByHand: boolean
   session: SessionExerciseProgress
   metric: ExerciseProgress['metric']
   unit: WeightUnit
@@ -106,6 +89,14 @@ function SessionRow({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-ink-muted">
           {formatDate(session.finishedAt, { dateStyle: 'medium' })}
+          {loggedByHand ? (
+            <>
+              {' · '}
+              <Link to="/log" className="font-medium text-accent underline underline-offset-4">
+                {t('history.loggedByHand')}
+              </Link>
+            </>
+          ) : null}
         </span>
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
           <span>{t('progress.setCount', { count: session.setCount })}</span>
@@ -142,17 +133,27 @@ function ExerciseCard({
   unit,
   isFavorite,
   onToggleFavorite,
+  since,
+  loggedIds,
 }: {
+  since: string
+  loggedIds: ReadonlySet<string>
   exercise: ExerciseProgress
   unit: WeightUnit
   isFavorite: boolean
   onToggleFavorite: () => void
 }) {
   const { t } = useTranslation()
-  // Sessions come newest first; the trend reads left to right in time order.
+  const weighted = exercise.bestOneRepMaxKg !== null
+  // Sessions come newest first; the trend reads left to right in time order. A
+  // weighted exercise plots estimated maxes only, never mixed with rep counts.
   const trend = exercise.sessions
-    .map((session) => session.trend)
-    .filter((value) => value > 0)
+    .filter((session) => session.finishedAt >= since)
+    .map((session) => ({
+      at: session.finishedAt,
+      value: weighted ? (session.bestOneRepMaxKg ?? 0) : session.trend,
+    }))
+    .filter((point) => point.value > 0)
     .reverse()
 
   return (
@@ -207,8 +208,21 @@ function ExerciseCard({
 
       {trend.length > 1 ? (
         <div className="mt-4">
-          <Sparkline values={trend} label={t('progress.trend', { name: exercise.name })} />
+          <TrendChart
+            name={exercise.name}
+            metricLabel={
+              weighted
+                ? `${t('progress.estimatedOneRepMax')} (${unit})`
+                : t(`metrics.${exercise.metric}`)
+            }
+            points={trend}
+            format={(value) =>
+              weighted ? formatLoad(value, unit) : formatMetricValue(exercise.metric, value)
+            }
+          />
         </div>
+      ) : since && exercise.sessions.length > 1 ? (
+        <p className="mt-4 text-xs text-ink-muted">{t('progress.noTrend')}</p>
       ) : null}
 
       <details className="mt-4 border-t border-line pt-3">
@@ -222,6 +236,7 @@ function ExerciseCard({
               session={session}
               metric={exercise.metric}
               unit={unit}
+              loggedByHand={loggedIds.has(session.sessionId)}
             />
           ))}
         </ol>
@@ -236,6 +251,12 @@ export function ProgressPage() {
   const [sessions] = useState(() => loadSessions())
   const [loggedResults] = useState(() => loadLoggedResults())
   const [favorites, setFavorites] = useState(() => loadFavoriteExerciseKeys())
+  const [period, setPeriod] = useState<Period>('all')
+  const since = periodStart(period)
+  const loggedIds = useMemo(
+    () => new Set(loggedResults.map((result) => result.id)),
+    [loggedResults],
+  )
   const exercises = useMemo(
     () =>
       buildExerciseProgress([
@@ -292,6 +313,8 @@ export function ProgressPage() {
         <ExerciseCard
           exercise={exercise}
           unit={unit}
+          since={since}
+          loggedIds={loggedIds}
           isFavorite={favorites.includes(exercise.key)}
           onToggleFavorite={() => toggleFavorite(exercise.key)}
         />
@@ -315,6 +338,18 @@ export function ProgressPage() {
         </section>
       ) : (
         <div className="flex flex-col gap-4">
+          <label className="flex items-center gap-2 self-end text-sm">
+            <span className="font-medium">{t('progress.period')}</span>
+            <select
+              value={period}
+              onChange={(event) => setPeriod(event.target.value as Period)}
+              className={`${inputField} w-auto`}
+            >
+              <option value="all">{t('progress.periods.all')}</option>
+              <option value="1y">{t('progress.periods.year')}</option>
+              <option value="3m">{t('progress.periods.quarter')}</option>
+            </select>
+          </label>
           <ol className="flex flex-col gap-4">{main.map(renderCard)}</ol>
           {other.length > 0 ? (
             <details className="rounded-2xl border border-dashed border-line px-4 py-3">

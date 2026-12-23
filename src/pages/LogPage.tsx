@@ -2,9 +2,11 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
+import { SaveError } from '@/components/history/SaveError'
 import { NumberInput } from '@/components/NumberInput'
-import { localizedText, type CatalogExercise } from '@/data/exercises'
+import { exerciseCatalog, localizedText, type CatalogExercise } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { catalogIdForName } from '@/lib/exerciseRef'
 import { formatDate } from '@/lib/locale'
 import {
   appendLoggedResult,
@@ -15,7 +17,7 @@ import {
 } from '@/lib/loggedResults'
 import { formatMetricValue, metricOptions } from '@/lib/metrics'
 import { localDateKey } from '@/lib/planProgress'
-import type { Metric } from '@/lib/routines'
+import { loadSessions, type Metric } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, toKilograms } from '@/lib/units'
 
@@ -86,6 +88,18 @@ export function LogPage() {
   const [dateKey, setDateKey] = useState(() => localDateKey(new Date()))
   const [results, setResults] = useState<LoggedResult[]>(loadLoggedResults)
   const [saved, setSaved] = useState(false)
+  const [failed, setFailed] = useState<'save' | 'delete' | null>(null)
+  const [usedNames] = useState(() =>
+    loadSessions().flatMap((session) => session.items.map((item) => item.exerciseName)),
+  )
+  // Names to offer while typing: what the user already did first, then the catalog.
+  const suggestions = [
+    ...new Set([
+      ...results.map((result) => result.exerciseName),
+      ...usedNames,
+      ...exerciseCatalog.map((exercise) => localizedText(exercise.name, language)),
+    ]),
+  ]
 
   const orderedResults = [...results].sort((a, b) => b.performedAt.localeCompare(a.performedAt))
   const canSave = exerciseName.trim().length > 0 && draftSets.some((set) => set.value !== null)
@@ -132,15 +146,23 @@ export function LogPage() {
           ],
     )
 
-    appendLoggedResult(
+    const stored = appendLoggedResult(
       createLoggedResult({
         exerciseName: exerciseName.trim(),
-        catalogId,
+        // A typed catalog name joins that exercise's history.
+        catalogId: catalogId ?? catalogIdForName(exerciseName),
         metric,
         sets,
         performedAt: performedAtFromDate(dateKey),
       }),
     )
+
+    // Nothing was stored: keep the form as typed.
+    setFailed(stored ? null : 'save')
+    if (!stored) {
+      setSaved(false)
+      return
+    }
 
     setResults(loadLoggedResults())
     setExerciseName('')
@@ -154,7 +176,8 @@ export function LogPage() {
       return
     }
 
-    removeLoggedResult(result.id)
+    setSaved(false)
+    setFailed(removeLoggedResult(result.id) ? null : 'delete')
     setResults(loadLoggedResults())
   }
 
@@ -191,8 +214,16 @@ export function LogPage() {
               setCatalogId(null)
             }}
             placeholder={t('log.exerciseNamePlaceholder')}
+            list={`${idPrefix}-names`}
+            autoComplete="off"
             className={inputField}
           />
+
+          <datalist id={`${idPrefix}-names`}>
+            {suggestions.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
 
           <ExerciseCatalogPicker
             open={catalogOpen}
@@ -309,11 +340,13 @@ export function LogPage() {
               {t('log.saved')}
             </p>
           ) : null}
+          {failed === 'save' ? <SaveError /> : null}
         </div>
       </form>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('log.loggedResults')}</h2>
+        {failed === 'delete' ? <SaveError /> : null}
 
         {orderedResults.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-10 text-center">

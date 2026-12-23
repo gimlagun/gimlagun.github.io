@@ -346,7 +346,22 @@
     "dangerBody": "Removes everything from this device, including any workout in progress. This cannot be undone.",
     "dangerAction": "Delete everything",
     "dangerConfirm": "Delete all routines, plans, workout history and logged results? This cannot be undone.",
-    "deleted": "All data deleted."
+    "deleted": "All data deleted.",
+    "fileDate": "File saved {{date}}",
+    "compareKind": "Data",
+    "compareCurrent": "Now",
+    "compareFile": "In file",
+    "kinds": {
+      "routines": "Routines",
+      "plans": "Plans",
+      "sessions": "Sessions",
+      "results": "Logged results"
+    },
+    "importLosesWorkout": "The workout in progress will be discarded.",
+    "downloadCurrent": "Download current data",
+    "replaceData": "Replace data",
+    "lastBackup": "Last backup: {{date}}",
+    "neverBackedUp": "No backup yet."
   },
   "library": {
     "title": "Library",
@@ -405,7 +420,22 @@
     "workouts": "Workouts",
     "time": "Time",
     "volume": "Volume",
-    "distance": "Distance"
+    "distance": "Distance",
+    "jumpToMonth": "Month",
+    "chooseMonth": "Go to…",
+    "showOlder": "Show older",
+    "delete": "Delete workout",
+    "deleteSession": "Delete workout: {{name}}, {{date}}",
+    "deleted": "{{name}} deleted.",
+    "undo": "Undo",
+    "saveError": "Could not save: browser storage is full or unavailable.",
+    "loggedByHand": "Logged by hand",
+    "manage": "Edit or delete",
+    "manageLogged": "Edit or delete {{name}}, {{date}}",
+    "backupTitle": "Backup",
+    "backupReminder": "Your recent workouts exist only in this browser.",
+    "backupAction": "Back up",
+    "dismiss": "Dismiss"
   },
   "log": {
     "title": "Log a result",
@@ -436,7 +466,6 @@
     "best": "Best",
     "estimatedOneRepMax": "Est. 1RM",
     "volume": "Volume",
-    "trend": "{{name}} trend",
     "sessionHistory": "Session history",
     "performedSets": "Sets performed",
     "favorite": "Add {{name}} to favorites",
@@ -447,7 +476,16 @@
     "setCount_one": "{{count}} set",
     "setCount_other": "{{count}} sets",
     "sessionCount_one": "{{count}} session",
-    "sessionCount_other": "{{count}} sessions"
+    "sessionCount_other": "{{count}} sessions",
+    "range": "Range {{low}} to {{high}}",
+    "trendSummary": "{{name}}, {{metric}}: {{first}} on {{firstDate}}, {{latest}} on {{latestDate}}, change {{change}}. Range {{low}} to {{high}}.",
+    "period": "Period",
+    "periods": {
+      "all": "All",
+      "year": "Last year",
+      "quarter": "Last 3 months"
+    },
+    "noTrend": "Not enough results in this period for a trend."
   },
   "settings": {
     "title": "Settings",

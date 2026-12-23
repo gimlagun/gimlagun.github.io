@@ -1,4 +1,6 @@
 import { clearActiveWorkout } from './activeWorkout'
+import { clearBackupStatus, recordBackup } from './backupStatus'
+import { loadFavoriteExerciseKeys, saveFavoriteExerciseKeys } from './favorites'
 import { clearFormDrafts } from './formDrafts'
 import {
   clearLoggedResults,
@@ -27,6 +29,8 @@ export type Backup = {
   sessions: WorkoutSession[]
   plans: TrainingPlan[]
   loggedResults: LoggedResult[]
+  /** Starred exercise keys. Missing on backups made before they were included. */
+  favorites?: string[]
 }
 
 export function createBackup(): Backup {
@@ -38,6 +42,7 @@ export function createBackup(): Backup {
     sessions: loadSessions(),
     plans: loadPlans(),
     loggedResults: loadLoggedResults(),
+    favorites: loadFavoriteExerciseKeys(),
   }
 }
 
@@ -55,6 +60,7 @@ export function downloadBackup(backup: Backup): void {
   anchor.click()
 
   URL.revokeObjectURL(url)
+  recordBackup()
 }
 
 export function parseBackup(raw: string): Backup | null {
@@ -93,6 +99,9 @@ export function parseBackup(raw: string): Backup | null {
     sessions: candidate.sessions,
     plans: candidate.plans,
     loggedResults: candidate.loggedResults,
+    ...(Array.isArray(candidate.favorites)
+      ? { favorites: candidate.favorites.filter((key): key is string => typeof key === 'string') }
+      : {}),
   }
 }
 
@@ -101,6 +110,9 @@ export function applyBackup(backup: Backup): void {
   saveSessions(backup.sessions)
   savePlans(backup.plans)
   saveLoggedResults(backup.loggedResults)
+  if (backup.favorites) {
+    saveFavoriteExerciseKeys(backup.favorites)
+  }
   clearActiveWorkout()
   clearFormDrafts()
 }
@@ -110,6 +122,8 @@ export function deleteAllData(): void {
   clearSessions()
   clearPlans()
   clearLoggedResults()
+  saveFavoriteExerciseKeys([])
+  clearBackupStatus()
   clearActiveWorkout()
   clearFormDrafts()
 }

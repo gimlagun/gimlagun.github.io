@@ -346,7 +346,22 @@
     "dangerBody": "Elimina todo de este dispositivo, incluido cualquier entrenamiento en curso. No se puede deshacer.",
     "dangerAction": "Borrar todo",
     "dangerConfirm": "¿Borrar todas las rutinas, planes, historial y resultados registrados? No se puede deshacer.",
-    "deleted": "Todos los datos borrados."
+    "deleted": "Todos los datos borrados.",
+    "fileDate": "Archivo guardado: {{date}}",
+    "compareKind": "Datos",
+    "compareCurrent": "Ahora",
+    "compareFile": "En el archivo",
+    "kinds": {
+      "routines": "Rutinas",
+      "plans": "Planes",
+      "sessions": "Sesiones",
+      "results": "Resultados anotados"
+    },
+    "importLosesWorkout": "Se descartará el entreno en curso.",
+    "downloadCurrent": "Descargar datos actuales",
+    "replaceData": "Reemplazar datos",
+    "lastBackup": "Última copia: {{date}}",
+    "neverBackedUp": "Todavía no hay copia."
   },
   "library": {
     "title": "Biblioteca",
@@ -405,7 +420,22 @@
     "workouts": "Entrenamientos",
     "time": "Tiempo",
     "volume": "Volumen",
-    "distance": "Distancia"
+    "distance": "Distancia",
+    "jumpToMonth": "Mes",
+    "chooseMonth": "Ir a…",
+    "showOlder": "Ver anteriores",
+    "delete": "Eliminar entreno",
+    "deleteSession": "Eliminar entreno: {{name}}, {{date}}",
+    "deleted": "{{name}} eliminado.",
+    "undo": "Deshacer",
+    "saveError": "No se ha podido guardar: el almacenamiento del navegador está lleno o no disponible.",
+    "loggedByHand": "Anotado a mano",
+    "manage": "Editar o eliminar",
+    "manageLogged": "Editar o eliminar {{name}}, {{date}}",
+    "backupTitle": "Copia de seguridad",
+    "backupReminder": "Tus últimos entrenos solo existen en este navegador.",
+    "backupAction": "Hacer copia",
+    "dismiss": "Descartar"
   },
   "log": {
     "title": "Registrar un resultado",
@@ -436,7 +466,6 @@
     "best": "Mejor",
     "estimatedOneRepMax": "1RM est.",
     "volume": "Volumen",
-    "trend": "Tendencia de {{name}}",
     "sessionHistory": "Historial de sesiones",
     "performedSets": "Series realizadas",
     "favorite": "Añadir {{name}} a favoritos",
@@ -447,7 +476,16 @@
     "setCount_one": "{{count}} serie",
     "setCount_other": "{{count}} series",
     "sessionCount_one": "{{count}} sesión",
-    "sessionCount_other": "{{count}} sesiones"
+    "sessionCount_other": "{{count}} sesiones",
+    "range": "Rango de {{low}} a {{high}}",
+    "trendSummary": "{{name}}, {{metric}}: {{first}} el {{firstDate}}, {{latest}} el {{latestDate}}, cambio {{change}}. Rango de {{low}} a {{high}}.",
+    "period": "Periodo",
+    "periods": {
+      "all": "Todo",
+      "year": "Último año",
+      "quarter": "Últimos 3 meses"
+    },
+    "noTrend": "No hay suficientes resultados en este periodo para ver la tendencia."
   },
   "settings": {
     "title": "Ajustes",

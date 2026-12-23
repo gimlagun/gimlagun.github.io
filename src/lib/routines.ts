@@ -1,3 +1,4 @@
+import { requestPersistentStorage } from './persistentStorage'
 import { readValidatedList } from './persistence'
 import { removeStored, writeJson } from './storage'
 import { isRoutine, isWorkoutSession } from './validators'
@@ -277,5 +278,10 @@ export function clearSessions(): void {
 }
 
 export function appendSession(session: WorkoutSession): boolean {
-  return saveSessions([session, ...loadSessions()])
+  const saved = saveSessions([session, ...loadSessions()])
+  if (saved) {
+    requestPersistentStorage()
+  }
+
+  return saved
 }

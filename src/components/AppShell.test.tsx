@@ -132,7 +132,6 @@ describe('app shell', () => {
     // jsdom does not implement File.text().
     const file = Object.assign(new File([backup], 'backup.json'), { text: async () => backup })
     deleteAllData()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     await renderAt('/data')
 
     await act(async () => {
@@ -140,7 +139,7 @@ describe('app shell', () => {
         target: { files: [file] },
       })
     })
-    await screen.findByRole('status')
+    fireEvent.click(await screen.findByRole('button', { name: 'Replace data' }))
 
     await goTo('Routines', 'Your routines')
     expect(screen.getAllByText('Push day').length).toBeGreaterThan(0)
