@@ -2806,6 +2806,11 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
 ]
 
+/** Catalog entries by id, for constant-time lookups. */
+export const exerciseCatalogById: ReadonlyMap<string, CatalogExercise> = new Map(
+  exerciseCatalog.map((entry) => [entry.id, entry]),
+)
+
 /**
  * Catalog entries that can replace an exercise, from every group it belongs
  * to. The relation is symmetric: a group recorded once lists each member as an
@@ -2825,5 +2830,13 @@ export function alternativeExercises(exercise: CatalogExercise): CatalogExercise
     }
   }
 
-  return exerciseCatalog.filter((entry) => alternatives.has(entry.id))
+  const found: CatalogExercise[] = []
+  for (const id of alternatives) {
+    const entry = exerciseCatalogById.get(id)
+    if (entry) {
+      found.push(entry)
+    }
+  }
+
+  return found
 }

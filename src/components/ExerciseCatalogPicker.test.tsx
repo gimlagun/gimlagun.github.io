@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { exerciseCatalog } from '@/data/exercises'
 import { ExerciseCatalogPicker } from './ExerciseCatalogPicker'
 
 describe('ExerciseCatalogPicker', () => {
@@ -49,6 +50,24 @@ describe('ExerciseCatalogPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'All' }))
     expect(screen.getByRole('button', { name: /^bench press/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^back squat/i })).toBeInTheDocument()
+  })
+
+  it('mounts only the rows around the viewport', () => {
+    render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
+
+    const last = exerciseCatalog.at(-1)
+    expect(last).toBeDefined()
+    if (!last) {
+      return
+    }
+
+    expect(screen.queryByText(last.name.en)).not.toBeInTheDocument()
+
+    const list = screen.getByRole('list', { name: /exercise catalog/i })
+    list.scrollTop = 1_000_000
+    fireEvent.scroll(list)
+
+    expect(screen.getByText(last.name.en)).toBeInTheDocument()
   })
 
   it('previews an alternative from the exercise details', () => {

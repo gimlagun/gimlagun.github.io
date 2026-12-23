@@ -10,12 +10,15 @@ import {
 import { useTranslation } from 'react-i18next'
 import {
   exerciseCatalog,
+  exerciseCatalogById,
   exerciseCategoryIds,
   localizedText,
   type CatalogExercise,
   type ExerciseCategoryId,
 } from '@/data/exercises'
-import { matchesFacet, matchesQuery, toggleSelection } from '@/lib/filter'
+import { useVirtualRows } from '@/hooks/useVirtualRows'
+import { exerciseSearchIndex, searchExercises } from '@/lib/exerciseSearch'
+import { toggleSelection } from '@/lib/filter'
 import { inputField, primaryButton } from '@/lib/styles'
 import { ExerciseDetails } from './ExerciseDetails'
 import { FilterChips } from './FilterChips'
@@ -24,6 +27,8 @@ import { FilterChips } from './FilterChips'
 const SWIPE_THRESHOLD = 48
 /** How long the strip takes to settle after a sweep. */
 const SWIPE_SETTLE_MS = 200
+/** Fixed height of a catalog row, so the list can be windowed. */
+const EXERCISE_ROW_HEIGHT = 64
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
   return (
@@ -168,26 +173,23 @@ export function ExerciseCatalogPicker({
     }
   }, [detailId])
 
-  const results = useMemo(() => {
-    return exerciseCatalog.filter((exercise) => {
-      const texts = [
-        ...Object.values(exercise.name),
-        ...Object.values(exercise.description),
-        ...exercise.muscles.map((muscle) => t(`catalog.muscles.${muscle}`)),
-        ...exercise.sports.map((sport) => t(`catalog.sports.${sport}`)),
-        ...exercise.equipment.map((equipment) => t(`catalog.equipment.${equipment}`)),
-      ]
+  const searchIndex = useMemo(() => exerciseSearchIndex(language, t), [language, t])
+  const results = useMemo(
+    () => searchExercises(searchIndex, query, categories),
+    [searchIndex, query, categories],
+  )
 
-      return matchesFacet(categories, [exercise.category]) && matchesQuery(query, texts)
-    })
-  }, [query, categories, t])
+  // Only the rows around the viewport are mounted, however big the catalog is.
+  const {
+    ref: listRef,
+    range,
+    onScroll,
+  } = useVirtualRows<HTMLUListElement>(results.length, EXERCISE_ROW_HEIGHT, {
+    resetKey: `${query}\u0000${categories.join(',')}`,
+  })
 
-  const previewExercise = preview
-    ? exerciseCatalog.find((exercise) => exercise.id === preview)
-    : undefined
-  const detailExercise = detailId
-    ? exerciseCatalog.find((exercise) => exercise.id === detailId)
-    : undefined
+  const previewExercise = preview ? exerciseCatalogById.get(preview) : undefined
+  const detailExercise = detailId ? exerciseCatalogById.get(detailId) : undefined
 
   // Sweeping follows the list the reader came from; an exercise reached through
   // the alternatives of another one is not in it, so fall back to the catalog.
@@ -430,47 +432,76 @@ export function ExerciseCatalogPicker({
               </div>
             ) : null}
 
-            <ul className="flex-1 divide-y divide-line overflow-y-auto">
+            <ul
+              ref={listRef}
+              onScroll={onScroll}
+              aria-label={t('catalog.title')}
+              className="flex-1 overflow-y-auto"
+            >
               {results.length === 0 ? (
                 <li className="px-4 py-8 text-center text-sm text-ink-muted">
                   {t('catalog.empty')}
                 </li>
               ) : (
-                results.map((exercise) => (
-                  <li key={exercise.id} className="flex items-stretch">
-                    <button
-                      type="button"
-                      onClick={() => choose(exercise)}
-                      onMouseEnter={() => setPreview(exercise.id)}
-                      onMouseLeave={() => setPreview(null)}
-                      onFocus={() => setPreview(exercise.id)}
-                      className="flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-3 text-left transition-colors hover:bg-surface-raised sm:px-5"
-                    >
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold">
-                          {localizedText(exercise.name, language)}
-                        </span>
-                        <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
-                          {t(`catalog.categories.${exercise.category}`)}
-                        </span>
-                      </span>
-                      <span className="text-xs text-ink-muted">
-                        {localizedText(exercise.description, language)}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      id={`${idPrefix}-details-${exercise.id}`}
-                      onClick={() => setDetailId(exercise.id)}
-                      aria-label={t('catalog.viewDetails', {
-                        name: localizedText(exercise.name, language),
-                      })}
-                      className="flex w-12 shrink-0 items-center justify-center border-l border-line text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
-                    >
-                      <Chevron direction="right" />
-                    </button>
-                  </li>
-                ))
+                <>
+                  {range.start > 0 ? (
+                    <li
+                      aria-hidden="true"
+                      style={{ height: range.start * EXERCISE_ROW_HEIGHT }}
+                    />
+                  ) : null}
+                  {results.slice(range.start, range.end).map((exercise, offset) => {
+                    const index = range.start + offset
+
+                    return (
+                      <li
+                        key={exercise.id}
+                        aria-posinset={index + 1}
+                        aria-setsize={results.length}
+                        style={{ height: EXERCISE_ROW_HEIGHT }}
+                        className="flex items-stretch border-b border-line"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => choose(exercise)}
+                          onMouseEnter={() => setPreview(exercise.id)}
+                          onMouseLeave={() => setPreview(null)}
+                          onFocus={() => setPreview(exercise.id)}
+                          className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 overflow-hidden px-4 text-left transition-colors hover:bg-surface-raised sm:px-5"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="truncate text-sm font-semibold">
+                              {localizedText(exercise.name, language)}
+                            </span>
+                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                              {t(`catalog.categories.${exercise.category}`)}
+                            </span>
+                          </span>
+                          <span className="truncate text-xs text-ink-muted">
+                            {localizedText(exercise.description, language)}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          id={`${idPrefix}-details-${exercise.id}`}
+                          onClick={() => setDetailId(exercise.id)}
+                          aria-label={t('catalog.viewDetails', {
+                            name: localizedText(exercise.name, language),
+                          })}
+                          className="flex w-12 shrink-0 items-center justify-center border-l border-line text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink"
+                        >
+                          <Chevron direction="right" />
+                        </button>
+                      </li>
+                    )
+                  })}
+                  {range.end < results.length ? (
+                    <li
+                      aria-hidden="true"
+                      style={{ height: (results.length - range.end) * EXERCISE_ROW_HEIGHT }}
+                    />
+                  ) : null}
+                </>
               )}
             </ul>
           </>

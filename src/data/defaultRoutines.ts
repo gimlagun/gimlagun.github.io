@@ -7,7 +7,7 @@ import {
   type Target,
 } from '@/lib/routines'
 import {
-  exerciseCatalog,
+  exerciseCatalogById,
   localizedText,
   type EquipmentId,
   type LocalizedText,
@@ -322,7 +322,7 @@ export const defaultRoutines: DefaultRoutine[] = [
 ]
 
 function buildExercise(spec: DefaultExercise, language: string): Exercise {
-  const catalog = exerciseCatalog.find((entry) => entry.id === spec.catalogId)
+  const catalog = exerciseCatalogById.get(spec.catalogId)
 
   if (!catalog) {
     throw new Error(`Unknown catalog exercise: ${spec.catalogId}`)

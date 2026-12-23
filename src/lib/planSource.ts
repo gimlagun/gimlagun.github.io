@@ -97,6 +97,32 @@ export function normalizeExerciseQuery(value: string): string {
     .trim()
 }
 
+/** Normalized names and name tokens per catalog entry, computed once per entry. */
+const normalizedNames = new WeakMap<CatalogExercise, readonly string[]>()
+const nameTokens = new WeakMap<CatalogExercise, ReadonlySet<string>>()
+
+function entryNames(entry: CatalogExercise): readonly string[] {
+  const cached = normalizedNames.get(entry)
+  if (cached) {
+    return cached
+  }
+
+  const names = LOCALES.map((locale) => normalizeExerciseQuery(entry.name[locale]))
+  normalizedNames.set(entry, names)
+  return names
+}
+
+function entryNameTokens(entry: CatalogExercise): ReadonlySet<string> {
+  const cached = nameTokens.get(entry)
+  if (cached) {
+    return cached
+  }
+
+  const tokens = new Set(entryNames(entry).flatMap((name) => name.split(' ').filter(Boolean)))
+  nameTokens.set(entry, tokens)
+  return tokens
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -552,9 +578,7 @@ export function resolveCatalogExercise(
     return { kind: 'unknown' }
   }
 
-  const matches = catalog.filter((entry) =>
-    LOCALES.some((locale) => normalizeExerciseQuery(entry.name[locale]) === normalized),
-  )
+  const matches = catalog.filter((entry) => entryNames(entry).some((name) => name === normalized))
 
   if (matches.length === 1) {
     const entry = matches[0]
@@ -583,18 +607,14 @@ export function suggestCatalogExercises(
 
   return catalog
     .map((entry) => {
-      const nameTokens = new Set(
-        LOCALES.flatMap((locale) =>
-          normalizeExerciseQuery(entry.name[locale]).split(' ').filter(Boolean),
-        ),
-      )
+      const entryTokens = entryNameTokens(entry)
       let shared = 0
       for (const token of tokens) {
-        if (nameTokens.has(token)) {
+        if (entryTokens.has(token)) {
           shared += 1
         }
       }
-      return { entry, score: shared / Math.max(tokens.size, nameTokens.size) }
+      return { entry, score: shared / Math.max(tokens.size, entryTokens.size) }
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)

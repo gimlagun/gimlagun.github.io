@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { exerciseCatalog } from '@/data/exercises'
+import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
@@ -38,9 +38,7 @@ function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
   const unit = useWeightUnit()
   const [open, setOpen] = useState(false)
   const panelId = useId()
-  const catalog = exercise.catalogId
-    ? exerciseCatalog.find((entry) => entry.id === exercise.catalogId)
-    : undefined
+  const catalog = exercise.catalogId ? exerciseCatalogById.get(exercise.catalogId) : undefined
   const hasDetails = Boolean(catalog || exercise.description)
 
   const target = (
