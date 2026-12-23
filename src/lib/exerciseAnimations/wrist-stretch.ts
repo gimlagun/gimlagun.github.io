@@ -19,7 +19,7 @@ export const wristStretch: ExerciseAnimation = {
     // Forward again, then turn the hands over for the palm-up half. The
     // negative angle keeps the flip turning upward instead of through the floor.
     { t: 0.42, hip: [0.02, 0.52], lean: [80, 10] },
-    { t: 0.5, hands: [-0.15, 0.06], wrist: -180 },
+    { t: 0.5, hands: [-0.25, 0.07], wrist: -180 },
     { t: 0.65, hip: [0.28, 0.44], lean: [98, 6] },
     { t: 0.8, hip: [0.28, 0.44], lean: [98, 6] },
     { t: 0.92, hip: [0.02, 0.52], lean: [80, 10] },

@@ -9,7 +9,7 @@ export const calfStretch: ExerciseAnimation = {
       t: 0.0,
       hip: [0.15, 0.85],
       lean: [12, 0],
-      feet: { L: [-0.22, 0.09], R: [0.42, 0.09] },
+      feet: { L: [-0.17, 0.09], R: [0.42, 0.09] },
       hands: [-0.45, 1.15],
     },
     { t: 0.45, hip: [0.02, 0.8], lean: [16, 0], hands: [-0.45, 1.1] },

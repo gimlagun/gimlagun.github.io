@@ -423,6 +423,103 @@ describe('exerciseAnimation', () => {
     expect(front.sides.R.ankle[0]).toBeGreaterThan(0.3)
   })
 
+  it('keeps every bodyweight figure above the floor with its targets in reach', () => {
+    const bodyweight = exerciseCatalog.filter(
+      (exercise) => exercise.equipment.length === 1 && exercise.equipment[0] === 'bodyweight',
+    )
+    for (const exercise of bodyweight) {
+      const animation = animationFor(exercise.id)
+      for (let frame = 0; frame <= 96; frame += 1) {
+        const t = frame / 96
+        const skeleton = skeletonAt(animation, t)
+        const front = animation.view === 'front' ? frontSkeletonAt(animation, t) : null
+        const pose = poseAt(animation, t)
+        const where = `${exercise.id} at ${t}`
+
+        const head = front ? front.head : skeleton.head
+        expect(head[1] - 0.078, where).toBeGreaterThanOrEqual(-0.01)
+        for (const side of ['L', 'R'] as const) {
+          const limb = skeleton.sides[side]
+          const drawn = front ? front.sides[side] : limb
+          for (const [name, joint] of [
+            ['elbow', drawn.elbow],
+            ['wrist', drawn.wrist],
+            ['hand', drawn.handTip],
+            ['knee', drawn.knee],
+            ['ankle', drawn.ankle],
+          ] as const) {
+            expect(joint[1], `${where} ${side} ${name}`).toBeGreaterThanOrEqual(-0.01)
+          }
+          if (!front) {
+            expect(limb.footTip[1], `${where} ${side} foot`).toBeGreaterThanOrEqual(-0.01)
+          }
+          if (pose.hands) {
+            const target = pose.hands[side]
+            expect(
+              Math.hypot(target[0] - limb.wrist[0], target[1] - limb.wrist[1]),
+              `${where} ${side} hand target`,
+            ).toBeLessThanOrEqual(0.01)
+          }
+          if (pose.feet) {
+            const target = pose.feet[side]
+            expect(
+              Math.hypot(target[0] - limb.ankle[0], target[1] - limb.ankle[1]),
+              `${where} ${side} foot target`,
+            ).toBeLessThanOrEqual(0.01)
+          }
+        }
+      }
+    }
+  })
+
+  it('extends the arms at the top of the push-up', () => {
+    const pushUp = animationFor('push-up')
+    const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+    const top = skeletonAt(pushUp, 0)
+    for (const side of ['L', 'R'] as const) {
+      const arm = Math.hypot(
+        top.sides[side].wrist[0] - top.shoulders[side][0],
+        top.sides[side].wrist[1] - top.shoulders[side][1],
+      )
+      expect(arm).toBeGreaterThan(reach * 0.97)
+    }
+  })
+
+  it('keeps the scapular push-up on straight arms', () => {
+    const scapular = animationFor('scapular-push-up')
+    const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+    for (let frame = 0; frame <= scapular.frames; frame += 1) {
+      const skeleton = skeletonAt(scapular, frame / scapular.frames)
+      for (const side of ['L', 'R'] as const) {
+        const arm = Math.hypot(
+          skeleton.sides[side].wrist[0] - skeleton.shoulders[side][0],
+          skeleton.sides[side].wrist[1] - skeleton.shoulders[side][1],
+        )
+        expect(arm, `${side} at frame ${frame}`).toBeGreaterThan(reach * 0.95)
+      }
+    }
+  })
+
+  it('keeps the walking lunge front knee over the foot', () => {
+    const lunge = animationFor('walking-lunge')
+    const bottom = skeletonAt(lunge, 0.24)
+    expect(Math.abs(bottom.sides.L.knee[0] - bottom.sides.L.ankle[0])).toBeLessThan(0.08)
+  })
+
+  it('kneels the back leg in the hip flexor stretch', () => {
+    const stretch = animationFor('hip-flexor-stretch')
+    expect(skeletonAt(stretch, 0.5).sides.R.knee[1]).toBeLessThan(0.12)
+  })
+
+  it('lifts the glute bridge hips without lifting the shoulders', () => {
+    const bridge = animationFor('glute-bridge')
+    const bottom = skeletonAt(bridge, 0)
+    const top = skeletonAt(bridge, 0.5)
+    expect(top.hip[1]).toBeGreaterThan(bottom.hip[1] + 0.15)
+    expect(top.shoulder[1]).toBeLessThan(0.16)
+    expect(top.head[1] - 0.078).toBeGreaterThan(-0.01)
+  })
+
   it('only animates exercises that exist in the catalog', () => {
     const catalogIds = new Set(exerciseCatalog.map((exercise) => exercise.id))
     for (const animation of exerciseAnimations) {

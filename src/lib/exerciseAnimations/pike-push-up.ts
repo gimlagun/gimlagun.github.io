@@ -6,7 +6,7 @@ export const pikePushUp: ExerciseAnimation = {
   keys: [
     {
       t: 0.0,
-      hip: [0.1, 0.89],
+      hip: [0.1, 0.86],
       lean: [120, 20],
       hands: [-0.4, 0.06],
       feet: [0.35, 0.09],
