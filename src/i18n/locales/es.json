@@ -364,10 +364,6 @@
     "trend": "Tendencia de {{name}}",
     "sessionHistory": "Historial de sesiones",
     "performedSets": "Series realizadas",
-    "side": {
-      "left": "Izquierda",
-      "right": "Derecha"
-    },
     "favorite": "Añadir {{name}} a favoritos",
     "unfavorite": "Quitar {{name}} de favoritos",
     "otherExercises_one": "Otro ejercicio ({{count}})",

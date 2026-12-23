@@ -127,7 +127,6 @@ function SessionRow({
               key={index}
               className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-muted"
             >
-              {set.side ? `${t(`progress.side.${set.side}`)} · ` : null}
               {formatMetricValue(metric, set.value)}
               {set.weightKg !== null ? ` × ${formatLoad(set.weightKg, unit)}` : null}
             </li>

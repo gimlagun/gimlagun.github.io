@@ -17,7 +17,6 @@ function item(overrides: Partial<PerformedItem> = {}): PerformedItem {
     actual: { value: 8, weightKg: null },
     completedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
-    side: overrides.side ?? null,
   }
 }
 
@@ -91,7 +90,7 @@ describe('ProgressPage', () => {
     saveSessions([
       session('s1', '2026-01-01T00:00:00.000Z', [
         item({ actual: { value: 8, weightKg: 20 } }),
-        item({ setIndex: 1, side: 'right', actual: { value: 6, weightKg: 20 } }),
+        item({ setIndex: 1, actual: { value: 6, weightKg: 20 } }),
       ]),
     ])
 
@@ -99,7 +98,7 @@ describe('ProgressPage', () => {
 
     expect(screen.getByLabelText('Sets performed')).toBeInTheDocument()
     expect(screen.getByText('8 × 20 kg')).toBeInTheDocument()
-    expect(screen.getByText('Right · 6 × 20 kg')).toBeInTheDocument()
+    expect(screen.getByText('6 × 20 kg')).toBeInTheDocument()
   })
 
   it('includes results logged by hand', () => {

@@ -20,7 +20,6 @@ function item(overrides: Partial<PerformedItem> = {}): PerformedItem {
     actual: { value: 8, weightKg: null },
     completedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
-    side: overrides.side ?? null,
   }
 }
 
@@ -116,15 +115,15 @@ describe('buildExerciseProgress', () => {
     const progress = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [
         item({ actual: { value: 10, weightKg: 20 } }),
-        item({ setIndex: 1, side: 'left', actual: { value: 8, weightKg: 22.5 } }),
+        item({ setIndex: 1, actual: { value: 8, weightKg: 22.5 } }),
       ]),
     ])
 
     expect(progress[0]?.sessions[0]).toMatchObject({
       setCount: 2,
       sets: [
-        { value: 10, weightKg: 20, side: null },
-        { value: 8, weightKg: 22.5, side: 'left' },
+        { value: 10, weightKg: 20 },
+        { value: 8, weightKg: 22.5 },
       ],
     })
   })

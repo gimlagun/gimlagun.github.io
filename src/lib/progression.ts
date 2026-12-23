@@ -1,4 +1,4 @@
-import type { Metric, PerformedItem, Side } from './routines'
+import type { Metric, PerformedItem } from './routines'
 
 /**
  * Stable key for one exercise across sessions: the catalog id when the
@@ -17,7 +17,6 @@ export function estimateOneRepMax(reps: number, weightKg: number): number {
 export type ProgressSet = {
   value: number | null
   weightKg: number | null
-  side: Side | null
 }
 
 export type SessionExerciseProgress = {
@@ -130,7 +129,6 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
       summary.sets.push({
         value: item.actual.value,
         weightKg: item.actual.weightKg,
-        side: item.side ?? null,
       })
 
       const value = item.actual.value
