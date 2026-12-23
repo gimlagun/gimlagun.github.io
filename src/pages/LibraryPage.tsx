@@ -57,8 +57,8 @@ export function LibraryPage() {
     })
   }, [query, levels, categories, sports, equipment, t])
 
-  const secondaryFilterCount = categories.length + sports.length + equipment.length
-  const hasFilters = query.trim().length > 0 || levels.length > 0 || secondaryFilterCount > 0
+  const secondaryFilterCount = levels.length + categories.length + sports.length + equipment.length
+  const hasFilters = query.trim().length > 0 || secondaryFilterCount > 0
 
   function clearFilters() {
     setQuery('')
@@ -91,15 +91,6 @@ export function LibraryPage() {
           placeholder={t('library.search')}
           aria-label={t('library.search')}
           className={inputField}
-        />
-
-        <FilterChips
-          legend={t('library.level')}
-          allLabel={t('library.allLevels')}
-          options={routineLevelIds.map((id) => ({ id, label: t(`library.levels.${id}`) }))}
-          selected={levels}
-          onToggle={(id) => setLevels((previous) => toggleSelection(previous, id))}
-          onClear={() => setLevels([])}
         />
 
         <div className="border-t border-line pt-3">
@@ -136,6 +127,14 @@ export function LibraryPage() {
             id={moreFiltersId}
             className={showMoreFilters ? 'mt-4 flex flex-col gap-4' : 'hidden'}
           >
+            <FilterChips
+              legend={t('library.level')}
+              allLabel={t('library.allLevels')}
+              options={routineLevelIds.map((id) => ({ id, label: t(`library.levels.${id}`) }))}
+              selected={levels}
+              onToggle={(id) => setLevels((previous) => toggleSelection(previous, id))}
+              onClear={() => setLevels([])}
+            />
             <FilterChips
               legend={t('library.category')}
               allLabel={t('library.allCategories')}
