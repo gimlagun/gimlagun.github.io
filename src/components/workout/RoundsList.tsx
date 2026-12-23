@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { entrySide, exerciseSides } from '@/lib/blocks'
 import type { Exercise, SetEntry } from '@/lib/routines'
 import { SetCard } from './SetCard'
 
@@ -14,10 +15,10 @@ export function RoundsList({
   exercises: Exercise[]
   entries: Record<string, SetEntry[]>
   restAfterExercise: (exerciseIndex: number, roundIndex: number) => number
-  onToggle: (exercise: Exercise, roundIndex: number, restSeconds: number) => void
+  onToggle: (exercise: Exercise, entryIndex: number, restSeconds: number) => void
   onUpdate: (
     exerciseId: string,
-    roundIndex: number,
+    entryIndex: number,
     patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
   ) => void
 }) {
@@ -34,26 +35,42 @@ export function RoundsList({
 
             <ul className="mt-2 flex flex-col gap-2">
               {exercises.map((exercise, exerciseIndex) => {
-                const entry = entries[exercise.id]?.[roundIndex]
-                if (!entry) {
-                  return null
-                }
+                const sides = exerciseSides(exercise)
 
-                return (
-                  <li key={exercise.id}>
-                    <SetCard
-                      title={exercise.name}
-                      name={exercise.name}
-                      metric={exercise.target.metric}
-                      entry={entry}
-                      contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
-                      onToggle={() =>
-                        onToggle(exercise, roundIndex, restAfterExercise(exerciseIndex, roundIndex))
-                      }
-                      onChange={(patch) => onUpdate(exercise.id, roundIndex, patch)}
-                    />
-                  </li>
-                )
+                return Array.from({ length: sides }, (_, sideIndex) => {
+                  const entryIndex = roundIndex * sides + sideIndex
+                  const entry = entries[exercise.id]?.[entryIndex]
+                  const side = entrySide(exercise, sideIndex)
+
+                  if (!entry) {
+                    return null
+                  }
+
+                  return (
+                    <li
+                      key={`${exercise.id}-${sideIndex}`}
+                      data-step={`${exercise.id}:${entryIndex}`}
+                    >
+                      <SetCard
+                        title={`${exercise.name}${side ? ` · ${t(`workout.sides.${side}`)}` : ''}`}
+                        name={exercise.name}
+                        metric={exercise.target.metric}
+                        entry={entry}
+                        contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
+                        onToggle={() =>
+                          onToggle(
+                            exercise,
+                            entryIndex,
+                            sideIndex === sides - 1
+                              ? restAfterExercise(exerciseIndex, roundIndex)
+                              : 0,
+                          )
+                        }
+                        onChange={(patch) => onUpdate(exercise.id, entryIndex, patch)}
+                      />
+                    </li>
+                  )
+                })
               })}
             </ul>
           </div>

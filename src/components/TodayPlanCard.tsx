@@ -5,7 +5,13 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
-import { isoWeekday, planNextSlot, planWeek, planWeekIndex } from '@/lib/planProgress'
+import {
+  isoWeekday,
+  planNextSlot,
+  planTodaySlot,
+  planWeek,
+  planWeekIndex,
+} from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import { loadSessions, type WorkoutSession } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
@@ -73,14 +79,18 @@ function TodayPlanRow({
   )
 }
 
-/** Today's plan workouts, one row per active plan, above the routine list. */
+/** Today's plan workouts, one row per active plan with a routine today, above the routine list. */
 export function TodayPlanCard() {
   const { t } = useTranslation()
   const { activePlans } = usePlans()
   const [sessions] = useState(loadSessions)
   const today = useToday()
 
-  if (activePlans.length === 0) {
+  const plansToday = activePlans.filter(
+    (plan) => planTodaySlot(plan, sessions, today) !== null,
+  )
+
+  if (plansToday.length === 0) {
     return null
   }
 
@@ -101,7 +111,7 @@ export function TodayPlanCard() {
         </Link>
       </div>
       <ul className="flex flex-col divide-y divide-line">
-        {activePlans.map((plan) => (
+        {plansToday.map((plan) => (
           <TodayPlanRow key={plan.id} plan={plan} sessions={sessions} today={today} />
         ))}
       </ul>

@@ -57,6 +57,7 @@ export function loggedResultItems(result: LoggedResult): PerformedItem[] {
     catalogId: result.catalogId,
     roundIndex: 0,
     setIndex: index,
+    side: null,
     target: { metric: result.metric, value: set.value, weightKg: set.weightKg },
     actual: { value: set.value, weightKg: set.weightKg },
     completedAt: result.performedAt,

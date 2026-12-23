@@ -25,7 +25,7 @@ function routineWith(blocks: RoutineBlock[]): Routine {
 }
 
 function entry(overrides: Partial<SetEntry> = {}): SetEntry {
-  return { value: 10, weightKg: null, done: false, completedAt: null, ...overrides }
+  return { value: 10, weightKg: null, done: false, completedAt: null, side: null, ...overrides }
 }
 
 describe('initialEntries', () => {
@@ -39,7 +39,23 @@ describe('initialEntries', () => {
       weightKg: block.exercise.target.weightKg,
       done: false,
       completedAt: null,
+      side: null,
     })
+  })
+
+  it('seeds one left and one right entry per set for per-side work', () => {
+    const block = createSetsBlock({
+      sets: 2,
+      exercise: createExercise({ perSide: true }),
+    })
+    const entries = initialEntries(routineWith([block]))
+
+    expect(entries[block.exercise.id]?.map((item) => item.side)).toEqual([
+      'left',
+      'right',
+      'left',
+      'right',
+    ])
   })
 
   it('keys interval rounds by block id and starts at the work value', () => {
@@ -65,6 +81,18 @@ describe('initialEntries', () => {
     const entries = initialEntries(routineWith([block]))
 
     expect(entries[block.exercises[0]?.id ?? '']?.map((item) => item.value)).toEqual([21, 15, 9])
+  })
+
+  it('repeats the ladder scheme for each side', () => {
+    const block = createLadderBlock({
+      scheme: [21, 15],
+      exercises: [createExercise({ perSide: true })],
+    })
+    const entries = initialEntries(routineWith([block]))
+
+    expect(entries[block.exercises[0]?.id ?? '']?.map((item) => item.value)).toEqual([
+      21, 21, 15, 15,
+    ])
   })
 
   it('seeds circuit and for-time entries per exercise and round', () => {
@@ -99,6 +127,21 @@ describe('buildSteps', () => {
       restAfterSeconds: 45,
       timerCapable: true,
     })
+  })
+
+  it('queues left then right steps and rests only after the right side', () => {
+    const block = createSetsBlock({
+      sets: 2,
+      restSeconds: 45,
+      exercise: createExercise({ name: 'Side plank', perSide: true }),
+    })
+    const steps = buildSteps(routineWith([block]), t)
+
+    expect(steps.map((step) => step.index)).toEqual([0, 1, 2, 3])
+    expect(steps.map((step) => step.side)).toEqual(['left', 'right', 'left', 'right'])
+    expect(steps.map((step) => step.restAfterSeconds)).toEqual([0, 45, 0, 45])
+    expect(steps[0]?.label).toBe('Side plank · workout.sides.left · workout.set 1')
+    expect(steps[1]?.label).toBe('Side plank · workout.sides.right · workout.set 1')
   })
 
   it('rests between exercises and between rounds in a circuit', () => {
@@ -188,6 +231,33 @@ describe('buildSession', () => {
     })
   })
 
+  it('logs each side as its own item', () => {
+    const block = createSetsBlock({
+      sets: 2,
+      exercise: createExercise({ name: 'Split squat', perSide: true }),
+    })
+    const entries = {
+      [block.exercise.id]: [
+        entry({ done: true, side: 'left' }),
+        entry({ done: true, side: 'right' }),
+        entry(),
+        entry(),
+      ],
+    }
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
+
+    expect(session.items.map((item) => [item.setIndex, item.side])).toEqual([
+      [0, 'left'],
+      [1, 'right'],
+    ])
+  })
+
   it('names interval items after the block and uses the work target', () => {
     const block = createIntervalBlock({ name: '400 m repeats', rounds: 2 })
     const entries = { [block.id]: [entry({ value: 65, done: true }), entry()] }
@@ -223,6 +293,25 @@ describe('buildSession', () => {
 
     expect(session.items.map((item) => item.exerciseName)).toEqual(['A', 'B'])
     expect(session.items.every((item) => item.roundIndex === 0 && item.setIndex === 0)).toBe(true)
+  })
+
+  it('logs one item per exercise and side for each completed EMOM round', () => {
+    const exercises = [createExercise({ name: 'A', perSide: true }), createExercise({ name: 'B' })]
+    const block = createEmomBlock({ exercises, rounds: 2 })
+    const entries = { [block.id]: [entry({ done: true }), entry()] }
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      finishedAt,
+    })
+
+    expect(session.items.map((item) => [item.exerciseName, item.side])).toEqual([
+      ['A', 'left'],
+      ['A', 'right'],
+      ['B', null],
+    ])
   })
 
   it('takes ladder targets from the scheme', () => {

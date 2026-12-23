@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   blockEntryKeys,
+  blockEntryLengths,
   blockEstimatedSeconds,
   blockExercises,
   blockIsEmpty,
@@ -15,6 +16,9 @@ import {
   createIntervalBlock,
   createLadderBlock,
   createSetsBlock,
+  entryOccurrence,
+  entrySide,
+  exerciseSides,
   isBlockKind,
   routineEstimatedSeconds,
   routineTotalSets,
@@ -76,6 +80,33 @@ describe('block registry', () => {
 
     const forTime = createForTimeBlock({ exercises, rounds: 2 })
     expect(blockTotalEntries(forTime)).toBe(4)
+  })
+
+  it('doubles entries for per-side exercises', () => {
+    const exercise = createExercise({ perSide: true })
+    const sets = createSetsBlock({ exercise, sets: 3 })
+    const circuit = createCircuitBlock({ exercises: [exercise, createExercise()], rounds: 2 })
+
+    expect(exerciseSides(exercise)).toBe(2)
+    expect(blockTotalEntries(sets)).toBe(6)
+    expect(blockEntryLengths(sets)).toEqual({ [exercise.id]: 6 })
+    expect(blockEntryLengths(circuit)).toMatchObject({
+      [exercise.id]: 4,
+      [circuit.exercises[1]?.id ?? '']: 2,
+    })
+  })
+
+  it('alternates entries between the left and right side', () => {
+    const exercise = createExercise({ perSide: true })
+
+    expect([0, 1, 2, 3].map((index) => entrySide(exercise, index))).toEqual([
+      'left',
+      'right',
+      'left',
+      'right',
+    ])
+    expect([0, 1, 2, 3].map((index) => entryOccurrence(exercise, index))).toEqual([0, 0, 1, 1])
+    expect(entrySide(createExercise(), 1)).toBeNull()
   })
 
   it('only treats exercise blocks without exercises as empty', () => {
@@ -164,6 +195,16 @@ describe('time estimates', () => {
     const forTime = createForTimeBlock({ exercises: [exercise, exercise], rounds: 2 })
     expect(blockEstimatedSeconds(forTime)).toBe(120)
     expect(blockEstimatedSeconds({ ...forTime, timeCapSeconds: 60 })).toBe(60)
+  })
+
+  it('counts both sides in per-side work', () => {
+    const exercise = createExercise({
+      perSide: true,
+      target: { metric: 'time', value: 40, weightKg: null },
+    })
+    const sets = createSetsBlock({ exercise, sets: 3, restSeconds: 60 })
+
+    expect(blockEstimatedSeconds(sets)).toBe(360) // 3 × 2 × 40 + 2 × 60
   })
 
   it('totals every block of a routine', () => {

@@ -76,6 +76,7 @@ const pushDay: Routine = {
         name: 'Bench press',
         description: 'Keep elbows at 45 degrees.',
         catalogId: 'bench-press',
+        perSide: false,
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
       sets: 2,
@@ -101,6 +102,7 @@ const circuitDay: Routine = {
           name: 'Kettlebell swing',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 15, weightKg: 16 },
         },
         {
@@ -108,6 +110,7 @@ const circuitDay: Routine = {
           name: 'Plank',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'time', value: 30, weightKg: null },
         },
       ],
@@ -153,6 +156,7 @@ const amrapDay: Routine = {
           name: 'Burpee',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],
@@ -177,6 +181,7 @@ const emomDay: Routine = {
           name: 'Burpee',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
         {
@@ -184,6 +189,7 @@ const emomDay: Routine = {
           name: 'Squat',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 15, weightKg: 20 },
         },
       ],
@@ -209,6 +215,7 @@ const ladderDay: Routine = {
           name: 'Thruster',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 10, weightKg: 20 },
         },
       ],
@@ -233,6 +240,7 @@ const forTimeDay: Routine = {
           name: 'Burpee',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 10, weightKg: null },
         },
       ],
@@ -257,6 +265,7 @@ const restDay: Routine = {
         name: 'Bench press',
         description: '',
         catalogId: null,
+        perSide: false,
         target: { metric: 'reps', value: 10, weightKg: 40 },
       },
       sets: 2,
@@ -281,6 +290,7 @@ const timeDay: Routine = {
         name: 'Plank',
         description: '',
         catalogId: null,
+        perSide: false,
         target: { metric: 'time', value: 45, weightKg: null },
       },
       sets: 1,
@@ -305,6 +315,7 @@ const timedSetDay: Routine = {
         name: 'Plank',
         description: '',
         catalogId: null,
+        perSide: false,
         target: { metric: 'reps', value: 10, weightKg: null },
       },
       sets: 2,
@@ -439,6 +450,7 @@ describe('App', () => {
 
   it('runs a circuit workout', async () => {
     vi.useFakeTimers()
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
 
     try {
       saveRoutines([circuitDay])
@@ -450,6 +462,9 @@ describe('App', () => {
 
       fireEvent.click(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i }))
       expect(screen.getByText('1 / 4 sets')).toBeInTheDocument()
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(
+        document.querySelector('[data-step="exercise-3:0"]'),
+      )
 
       fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
 
@@ -460,6 +475,7 @@ describe('App', () => {
         roundIndex: 0,
       })
     } finally {
+      scrollIntoView.mockRestore()
       vi.useRealTimers()
     }
   })
@@ -836,6 +852,7 @@ describe('App', () => {
             catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
+            side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
             actual: { value: 10, weightKg: 40 },
             completedAt: '2026-12-20T18:10:00.000Z',
@@ -1142,6 +1159,7 @@ describe('App', () => {
             catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
+            side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
             actual: { value: 10, weightKg: 40 },
             completedAt: '2026-12-20T18:10:00.000Z',
@@ -1178,6 +1196,7 @@ describe('App', () => {
             catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
+            side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
             actual: { value: 10, weightKg: 40 },
             completedAt: '2026-12-20T18:10:00.000Z',
@@ -1216,6 +1235,7 @@ describe('App', () => {
             catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
+            side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
             actual: { value: 10, weightKg: 40 },
             completedAt: '2026-12-18T18:10:00.000Z',
@@ -1238,6 +1258,7 @@ describe('App', () => {
             catalogId: 'bench-press',
             roundIndex: 0,
             setIndex: 0,
+            side: null,
             target: { metric: 'reps', value: 8, weightKg: 45 },
             actual: { value: 8, weightKg: 45 },
             completedAt: '2026-12-21T18:10:00.000Z',

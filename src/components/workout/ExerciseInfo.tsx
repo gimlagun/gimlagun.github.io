@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExerciseFigure } from '@/components/ExerciseFigure'
+import { exerciseCatalog, localizedText } from '@/data/exercises'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { lastPerformedSets, type LastPerformance, type PerformanceSource } from '@/lib/history'
@@ -17,7 +18,8 @@ export function ExerciseDetails({
   catalogId: string | null
   description: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const [expanded, setExpanded] = useState(false)
   const id = useId()
   const breakpoint = useBreakpoint()
@@ -26,7 +28,14 @@ export function ExerciseDetails({
   const hasRoomForDetails = breakpoint !== 'mobile'
   const shown = expanded || hasRoomForDetails
 
-  if (!catalogId && !description) {
+  const catalogExercise = catalogId
+    ? exerciseCatalog.find((entry) => entry.id === catalogId)
+    : undefined
+  const instructions = catalogExercise?.instructions
+    ? localizedText(catalogExercise.instructions, language)
+    : null
+
+  if (!catalogId && !description && !instructions) {
     return null
   }
 
@@ -39,17 +48,25 @@ export function ExerciseDetails({
           className="h-32 w-full sm:h-40"
         />
       ) : null}
-      {description ? (
-        <p id={id} className={`text-sm text-ink-muted ${shown ? 'block' : 'hidden'}`}>
-          {description}
-        </p>
-      ) : null}
+      <div id={id}>
+        {description ? (
+          <p className={`text-sm text-ink-muted ${shown ? 'block' : 'hidden'}`}>{description}</p>
+        ) : null}
+        {instructions ? (
+          <div className={`mt-1 ${shown ? 'block' : 'hidden'}`}>
+            <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+              {t('catalog.instructions')}
+            </span>
+            <p className="text-sm text-ink-muted">{instructions}</p>
+          </div>
+        ) : null}
+      </div>
       {hasRoomForDetails ? null : (
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          aria-controls={description ? id : undefined}
+          aria-controls={id}
           className="mt-1 text-xs font-semibold text-accent underline-offset-4 hover:underline"
         >
           {expanded ? t('workout.hideDetails') : t('workout.showDetails')}
@@ -73,9 +90,10 @@ export function LastPerformanceHint({ performance }: { performance: LastPerforma
     <p className="mt-1 text-xs text-ink-muted">
       <span className="font-medium">{t('workout.lastTime')}:</span>{' '}
       {shown.map((item, index) => (
-        <span key={`${item.roundIndex}-${item.setIndex}`}>
+        <span key={`${item.roundIndex}-${item.setIndex}-${item.side ?? 'both'}`}>
           {index > 0 ? ' · ' : ''}
           {formatMetricValue(item.target.metric, item.actual.value)}
+          {item.side ? ` (${t(`workout.sides.${item.side}`)})` : ''}
           {item.actual.weightKg !== null
             ? ` × ${formatWeight(item.actual.weightKg, unit)} ${unit}`
             : ''}
@@ -94,6 +112,7 @@ export function ExerciseSummaryList({
   pastPerformance: PerformanceSource[]
 }) {
   const unit = useWeightUnit()
+  const { t } = useTranslation()
 
   return (
     <ul className="mt-3 flex flex-col gap-1">
@@ -106,6 +125,7 @@ export function ExerciseSummaryList({
             <span className="font-medium">{exercise.name}</span>
             <span className="text-xs text-ink-muted">
               {formatMetricValue(exercise.target.metric, exercise.target.value)}
+              {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
               {exercise.target.weightKg !== null
                 ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
                 : ''}

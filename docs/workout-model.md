@@ -34,6 +34,7 @@ export type Exercise = {
   description: string
   catalogId: string | null // link to src/data/exercises.ts
   target: Target
+  perSide: boolean // target applies to each side; one entry is logged per side
 }
 
 export type Routine = {
@@ -64,6 +65,24 @@ export type RoutineBlock =
 | `forTime`  | `exercises`, `rounds`, `timeCapSeconds`                                                                  | exercise id (one per round)  | Count-up block timer with optional cap            |
 
 `Tabata` is an interval preset (8 rounds, 20 s work / 10 s rest), not a separate kind.
+
+## Per-side exercises
+
+Some exercises are unilateral (Bulgarian split squat, side plank, single-arm row): the target
+applies to each side and each side is its own unit of work. An exercise marks this with
+`perSide: true`; the catalog can suggest it when picking an exercise.
+
+- Entry count per exercise is `occurrences × 2`, stored under the same key, ordered
+  **left, right, left, right**. `entrySide` and `entryOccurrence` in `src/lib/blocks.ts` map an
+  index back to its side and set/round, so the engine and UI never do the arithmetic themselves.
+- `SetEntry.side` and `PerformedItem.side` record the side (`null` for bilateral work).
+- Rest comes after the right side, not between sides; AMRAP and EMOM rounds stay one entry per
+  round that covers both sides, and expand into one item per exercise and side when logged.
+- Alternating exercises (walking lunge, dead bug) stay bilateral with a total target: only
+  "the target is per side" is modeled.
+
+`blockEntryLengths` is the single source for the expected entries per key, used when resuming a
+draft. Per-side work doubles `blockTotalEntries`, time estimates and session sets.
 
 ## Time estimate
 
@@ -107,6 +126,7 @@ export type PerformedItem = {
   catalogId: string | null // catalog entry behind the name, when known
   roundIndex: number
   setIndex: number
+  side: Side | null // left/right for per-side work, null when bilateral
   target: Target
   actual: Actual
   completedAt: string

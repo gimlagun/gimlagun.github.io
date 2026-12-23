@@ -129,6 +129,7 @@ function ExerciseFields({
                 metric: catalogExercise.metric,
                 value: catalogExercise.defaultValue,
               },
+              perSide: catalogExercise.perSide ?? false,
             })
           }
         />
@@ -148,7 +149,7 @@ function ExerciseFields({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${idPrefix}-metric`} className="text-sm font-medium">
             {t('editor.metric')}
@@ -178,28 +179,38 @@ function ExerciseFields({
           min={exercise.target.metric === 'reps' ? 1 : 0}
           onChange={(value) => onChange({ ...exercise, target: { ...exercise.target, value } })}
         />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
+            {t('editor.weight', { unit })}
+          </label>
+          <NumberInput
+            id={`${idPrefix}-weight`}
+            min={0}
+            value={toDisplayWeight(exercise.target.weightKg, unit)}
+            onValueChange={(next) =>
+              onChange({
+                ...exercise,
+                target: {
+                  ...exercise.target,
+                  weightKg: next === null ? null : toKilograms(next, unit),
+                },
+              })
+            }
+            className={inputField}
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
-          {t('editor.weight', { unit })}
-        </label>
-        <NumberInput
-          id={`${idPrefix}-weight`}
-          min={0}
-          value={toDisplayWeight(exercise.target.weightKg, unit)}
-          onValueChange={(next) =>
-            onChange({
-              ...exercise,
-              target: {
-                ...exercise.target,
-                weightKg: next === null ? null : toKilograms(next, unit),
-              },
-            })
-          }
-          className={inputField}
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input
+          type="checkbox"
+          checked={exercise.perSide}
+          onChange={(event) => onChange({ ...exercise, perSide: event.target.checked })}
+          className="size-4 accent-accent"
         />
-      </div>
+        {t('editor.perSide')}
+        <span className="font-normal text-ink-muted">{t('editor.perSideHint')}</span>
+      </label>
     </div>
   )
 }
@@ -221,7 +232,7 @@ function SetsBlockFields({
         onChange={(exercise) => onChange({ ...block, exercise })}
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <NumberField
           id={`${block.id}-sets`}
           label={t('editor.sets')}
@@ -236,20 +247,19 @@ function SetsBlockFields({
           min={0}
           onChange={(restSeconds) => onChange({ ...block, restSeconds })}
         />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${block.id}-set-duration`} className="text-sm font-medium">
-          {t('editor.setDuration')}
-        </label>
-        <NumberInput
-          id={`${block.id}-set-duration`}
-          inputMode="numeric"
-          min={0}
-          value={block.setDurationSeconds}
-          onValueChange={(setDurationSeconds) => onChange({ ...block, setDurationSeconds })}
-          className={inputField}
-        />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${block.id}-set-duration`} className="text-sm font-medium">
+            {t('editor.setDuration')}
+          </label>
+          <NumberInput
+            id={`${block.id}-set-duration`}
+            inputMode="numeric"
+            min={0}
+            value={block.setDurationSeconds}
+            onValueChange={(setDurationSeconds) => onChange({ ...block, setDurationSeconds })}
+            className={inputField}
+          />
+        </div>
       </div>
     </>
   )
@@ -314,7 +324,7 @@ function CircuitBlockFields({
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <NumberField
           id={`${block.id}-rounds`}
           label={t('editor.rounds')}
@@ -338,20 +348,19 @@ function CircuitBlockFields({
           min={0}
           onChange={(restBetweenRoundsSeconds) => onChange({ ...block, restBetweenRoundsSeconds })}
         />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${block.id}-round-duration`} className="text-sm font-medium">
-          {t('editor.roundDuration')}
-        </label>
-        <NumberInput
-          id={`${block.id}-round-duration`}
-          inputMode="numeric"
-          min={0}
-          value={block.roundDurationSeconds}
-          onValueChange={(roundDurationSeconds) => onChange({ ...block, roundDurationSeconds })}
-          className={inputField}
-        />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${block.id}-round-duration`} className="text-sm font-medium">
+            {t('editor.roundDuration')}
+          </label>
+          <NumberInput
+            id={`${block.id}-round-duration`}
+            inputMode="numeric"
+            min={0}
+            value={block.roundDurationSeconds}
+            onValueChange={(roundDurationSeconds) => onChange({ ...block, roundDurationSeconds })}
+            className={inputField}
+          />
+        </div>
       </div>
 
       <ExerciseListEditor
@@ -617,6 +626,7 @@ function sanitizeExercise(exercise: Exercise): Exercise {
     ...exercise,
     name: exercise.name.trim(),
     description: exercise.description.trim(),
+    perSide: exercise.perSide === true,
     target: {
       ...exercise.target,
       value:

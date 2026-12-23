@@ -94,6 +94,8 @@ export type CatalogExercise = {
   category: ExerciseCategoryId
   metric: Metric
   defaultValue: number
+  /** The target is per side (unilateral exercise); the workout logs each side. */
+  perSide?: boolean
   /** What you need to do it; `bodyweight` when nothing else is required. */
   equipment: EquipmentId[]
   /** Why the exercise is useful. */
@@ -497,6 +499,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'dumbbell-row',
+    perSide: true,
     category: 'back',
     metric: 'reps',
     defaultValue: 12,
@@ -711,6 +714,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'bulgarian-split-squat',
+    perSide: true,
     category: 'legs',
     metric: 'reps',
     defaultValue: 10,
@@ -1156,6 +1160,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'side-plank',
+    perSide: true,
     category: 'core',
     metric: 'time',
     defaultValue: 45,
@@ -1464,6 +1469,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'world-greatest-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
@@ -1493,6 +1499,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'hip-flexor-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
@@ -1552,6 +1559,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'thoracic-rotation',
+    perSide: true,
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
@@ -1581,6 +1589,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'hamstring-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
@@ -1674,6 +1683,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'ankle-rock',
+    perSide: true,
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
@@ -1699,6 +1709,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'hip-90-90-switch',
+    perSide: true,
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
@@ -1762,6 +1773,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'pigeon-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
@@ -1897,6 +1909,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'leg-swings',
+    perSide: true,
     category: 'mobility',
     metric: 'reps',
     defaultValue: 10,
@@ -1922,6 +1935,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'hip-circles',
+    perSide: true,
     category: 'mobility',
     metric: 'reps',
     defaultValue: 8,
@@ -1942,6 +1956,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'standing-side-bend',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
@@ -1967,6 +1982,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'supine-twist',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 45,
@@ -2046,6 +2062,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'quad-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
@@ -2071,6 +2088,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'cross-body-shoulder-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
@@ -2145,6 +2163,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'calf-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
     defaultValue: 30,
@@ -2349,6 +2368,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'turkish-get-up',
+    perSide: true,
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 5,
@@ -2717,6 +2737,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'pistol-squat',
+    perSide: true,
     category: 'legs',
     metric: 'reps',
     defaultValue: 8,
@@ -2841,6 +2862,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'external-rotation',
+    perSide: true,
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 12,
@@ -2901,6 +2923,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'bottoms-up-carry',
+    perSide: true,
     category: 'shoulders',
     metric: 'distance',
     defaultValue: 20,
@@ -3025,6 +3048,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'copenhagen-plank',
+    perSide: true,
     category: 'core',
     metric: 'time',
     defaultValue: 30,
@@ -3055,6 +3079,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'pallof-press',
+    perSide: true,
     category: 'core',
     metric: 'reps',
     defaultValue: 12,
@@ -3145,6 +3170,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'dumbbell-snatch',
+    perSide: true,
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 10,
@@ -3175,6 +3201,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'clean-and-press',
+    perSide: true,
     category: 'fullBody',
     metric: 'reps',
     defaultValue: 8,
@@ -3205,6 +3232,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'single-leg-romanian-deadlift',
+    perSide: true,
     category: 'legs',
     metric: 'reps',
     defaultValue: 10,
@@ -3239,6 +3267,7 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'step-up',
+    perSide: true,
     category: 'legs',
     metric: 'reps',
     defaultValue: 12,

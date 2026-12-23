@@ -60,6 +60,40 @@ describe('garminWorkoutSteps', () => {
     expect(steps[5]).toEqual({ kind: 'repeat', from: 3, repetitions: 4 })
   })
 
+  it('exports one step per side for unilateral exercises', () => {
+    const routine = routineWith([
+      createSetsBlock({
+        exercise: createExercise({
+          name: 'Split squat',
+          perSide: true,
+          target: { metric: 'reps', value: 8, weightKg: null },
+        }),
+        sets: 2,
+        restSeconds: 0,
+      }),
+    ])
+
+    expect(garminWorkoutSteps(routine)).toEqual([
+      {
+        kind: 'step',
+        name: 'Split squat · L',
+        notes: undefined,
+        duration: { type: 'reps', value: 8 },
+        intensity: 'active',
+        weightKg: null,
+      },
+      {
+        kind: 'step',
+        name: 'Split squat · R',
+        notes: undefined,
+        duration: { type: 'reps', value: 8 },
+        intensity: 'active',
+        weightKg: null,
+      },
+      { kind: 'repeat', from: 0, repetitions: 2 },
+    ])
+  })
+
   it('skips blocks with no exercises', () => {
     const routine = routineWith([
       createSetsBlock({ exercise: createExercise({ name: '' }), sets: 1, restSeconds: 0 }),

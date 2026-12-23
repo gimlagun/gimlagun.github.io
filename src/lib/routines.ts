@@ -2,6 +2,9 @@ import { readJson, removeStored, writeJson } from './storage'
 
 export type Metric = 'reps' | 'time' | 'distance' | 'calories'
 
+/** Which body side an entry covers. Unilateral work logs one entry per side. */
+export type Side = 'left' | 'right'
+
 /** What a set asks for: value is reps, seconds, meters or kcal depending on metric. */
 export type Target = {
   metric: Metric
@@ -16,6 +19,8 @@ export type Exercise = {
   /** Stable link to the catalog entry this exercise came from, if any. */
   catalogId: string | null
   target: Target
+  /** The target applies to each side; the workout logs one entry per side. */
+  perSide: boolean
 }
 
 export type SetsBlock = {
@@ -102,6 +107,8 @@ export type SetEntry = {
   weightKg: number | null
   done: boolean
   completedAt: number | null
+  /** Side this entry covers; null for bilateral work or a round that covers both sides. */
+  side: Side | null
 }
 
 export type Actual = {
@@ -117,6 +124,8 @@ export type PerformedItem = {
   catalogId: string | null
   roundIndex: number
   setIndex: number
+  /** Side this item covers; null for bilateral work. */
+  side: Side | null
   target: Target
   actual: Actual
   completedAt: string
@@ -184,6 +193,7 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
     description: '',
     catalogId: null,
     target: { metric: 'reps', value: 10, weightKg: null },
+    perSide: false,
     ...overrides,
   }
 }

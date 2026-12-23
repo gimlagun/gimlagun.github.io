@@ -333,6 +333,7 @@ function buildExercise(spec: DefaultExercise, language: string): Exercise {
     name: localizedText(catalog.name, language),
     description: localizedText(catalog.description, language),
     catalogId: catalog.id,
+    perSide: catalog.perSide ?? false,
     target: {
       metric: catalog.metric,
       value: catalog.defaultValue,

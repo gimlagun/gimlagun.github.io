@@ -7,7 +7,7 @@ import {
   type FitField,
   type FitValue,
 } from './fit'
-import type { Exercise, Routine, RoutineBlock, Target } from './routines'
+import type { Exercise, Routine, RoutineBlock, Side, Target } from './routines'
 
 /** One step of a Garmin workout, in user units: seconds, meters, reps or kcal. */
 export type GarminDuration = {
@@ -41,15 +41,28 @@ function durationFromTarget(target: Target): GarminDuration {
   }
 }
 
-function exerciseStep(exercise: Exercise): GarminStep {
+function exerciseStep(
+  exercise: Exercise,
+  side: Side | null,
+  duration?: GarminDuration,
+): GarminStep {
   return {
     kind: 'step',
-    name: exercise.name,
+    name: side ? `${exercise.name} · ${side === 'left' ? 'L' : 'R'}` : exercise.name,
     notes: exercise.description || undefined,
-    duration: durationFromTarget(exercise.target),
+    duration: duration ?? durationFromTarget(exercise.target),
     intensity: 'active',
     weightKg: exercise.target.weightKg,
   }
+}
+
+/** One step per exercise, or one per side for unilateral work. */
+function exerciseSteps(exercise: Exercise, duration?: GarminDuration): GarminStep[] {
+  if (!exercise.perSide) {
+    return [exerciseStep(exercise, null, duration)]
+  }
+
+  return [exerciseStep(exercise, 'left', duration), exerciseStep(exercise, 'right', duration)]
 }
 
 function restStep(seconds: number): GarminStep {
@@ -66,7 +79,9 @@ function repeatStep(from: number, repetitions: number): GarminStep {
 }
 
 function exerciseNotes(exercises: Exercise[]): string {
-  return exercises.map((exercise) => exercise.name).join(' · ')
+  return exercises
+    .map((exercise) => `${exercise.name}${exercise.perSide ? ' (L/R)' : ''}`)
+    .join(' · ')
 }
 
 /**
@@ -76,18 +91,11 @@ function exerciseNotes(exercises: Exercise[]): string {
 function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
   switch (block.kind) {
     case 'sets': {
-      const step: GarminStep =
+      const duration: GarminDuration | undefined =
         block.setDurationSeconds !== null
-          ? {
-              kind: 'step',
-              name: block.exercise.name,
-              notes: block.exercise.description || undefined,
-              duration: { type: 'time', value: block.setDurationSeconds },
-              intensity: 'active',
-              weightKg: block.exercise.target.weightKg,
-            }
-          : exerciseStep(block.exercise)
-      const steps: GarminStep[] = [step]
+          ? { type: 'time', value: block.setDurationSeconds }
+          : undefined
+      const steps: GarminStep[] = exerciseSteps(block.exercise, duration)
       if (block.restSeconds > 0) {
         steps.push(restStep(block.restSeconds))
       }
@@ -117,7 +125,7 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
 
       const steps: GarminStep[] = []
       block.exercises.forEach((exercise, index) => {
-        steps.push(exerciseStep(exercise))
+        steps.push(...exerciseSteps(exercise))
         const isLast = index === block.exercises.length - 1
         if (!isLast && block.restBetweenExercisesSeconds > 0) {
           steps.push(restStep(block.restBetweenExercisesSeconds))
@@ -180,20 +188,13 @@ function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
       const steps: GarminStep[] = []
       for (const value of block.scheme) {
         for (const exercise of block.exercises) {
-          steps.push({
-            kind: 'step',
-            name: exercise.name,
-            notes: exercise.description || undefined,
-            duration: { ...durationFromTarget(exercise.target), value },
-            intensity: 'active',
-            weightKg: exercise.target.weightKg,
-          })
+          steps.push(...exerciseSteps(exercise, { ...durationFromTarget(exercise.target), value }))
         }
       }
       return steps
     }
     case 'forTime': {
-      const steps: GarminStep[] = block.exercises.map(exerciseStep)
+      const steps: GarminStep[] = block.exercises.flatMap((exercise) => exerciseSteps(exercise))
       if (block.rounds > 1) {
         steps.push(repeatStep(start, block.rounds))
       }

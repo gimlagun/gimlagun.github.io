@@ -60,6 +60,7 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
 
 /** One exercise line; expands into the full catalog details when available. */
 function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
+  const { t } = useTranslation()
   const unit = useWeightUnit()
   const [open, setOpen] = useState(false)
   const panelId = useId()
@@ -69,6 +70,7 @@ function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
   const target = (
     <span className="text-xs text-ink-muted">
       {formatMetricValue(exercise.target.metric, exercise.target.value)}
+      {exercise.perSide ? ` · ${t('routines.perSide')}` : ''}
       {exercise.target.weightKg !== null
         ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
         : ''}

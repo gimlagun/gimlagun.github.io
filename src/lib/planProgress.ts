@@ -146,6 +146,16 @@ export function planWeek(
   })
 }
 
+/** Today's slot when the plan is running and has a routine scheduled today. */
+export function planTodaySlot(
+  plan: TrainingPlan,
+  sessions: WorkoutSession[],
+  today: string,
+): PlanSlotState | null {
+  const slot = planWeek(plan, sessions, today).find((entry) => entry.weekday === isoWeekday(today))
+  return slot && slot.routineId !== null ? slot : null
+}
+
 export type PlanAdherence = { planned: number; done: number; rate: number }
 
 /** How many planned workouts have passed and how many were actually logged. */

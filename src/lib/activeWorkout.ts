@@ -1,4 +1,4 @@
-import { blockEntryKeys, blockOccurrences } from './blocks'
+import { blockEntryLengths } from './blocks'
 import { readJson, removeStored, writeJson } from './storage'
 import type { ActiveWorkout, Routine } from './routines'
 
@@ -15,9 +15,9 @@ export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
       return Array.isArray(stored.entries?.[block.id])
     }
 
-    return blockEntryKeys(block).every((key) => {
+    return Object.entries(blockEntryLengths(block)).every(([key, length]) => {
       const entries = stored.entries?.[key]
-      return Array.isArray(entries) && entries.length === blockOccurrences(block)
+      return Array.isArray(entries) && entries.length === length
     })
   })
 

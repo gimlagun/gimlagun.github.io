@@ -35,7 +35,7 @@ export type Backup = {
 export function createBackup(): Backup {
   return {
     app: 'gimlagun',
-    version: 4,
+    version: 5,
     exportedAt: new Date().toISOString(),
     routines: loadRoutines(),
     sessions: loadSessions(),
@@ -141,6 +141,7 @@ function isExercise(value: unknown): boolean {
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
     (value.catalogId === null || typeof value.catalogId === 'string') &&
+    typeof value.perSide === 'boolean' &&
     isTarget(value.target)
   )
 }
@@ -226,6 +227,7 @@ function isPerformedItem(value: unknown): value is PerformedItem {
     (value.catalogId === null || typeof value.catalogId === 'string') &&
     typeof value.roundIndex === 'number' &&
     typeof value.setIndex === 'number' &&
+    (value.side === null || value.side === 'left' || value.side === 'right') &&
     isTarget(value.target) &&
     (value.actual.value === null || typeof value.actual.value === 'number') &&
     (value.actual.weightKg === null || typeof value.actual.weightKg === 'number') &&

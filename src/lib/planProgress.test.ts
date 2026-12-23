@@ -6,6 +6,7 @@ import {
   localDateKey,
   planAdherence,
   planNextSlot,
+  planTodaySlot,
   planWeek,
   planWeekIndex,
 } from './planProgress'
@@ -111,6 +112,26 @@ describe('plan week', () => {
     expect(week[0]?.state).toBe('rest')
     expect(week[1]?.state).toBe('rest')
     expect(week[2]?.state).toBe('today')
+  })
+})
+
+describe('plan today slot', () => {
+  it('returns the slot of today when a routine is planned', () => {
+    expect(planTodaySlot(plan(), [], '2026-01-07')?.routineId).toBe('lower')
+    expect(planTodaySlot(plan(), [], '2026-01-05')?.state).toBe('today')
+  })
+
+  it('is null on rest days, before the start and without a routine', () => {
+    expect(planTodaySlot(plan(), [], '2026-01-06')).toBeNull() // Tuesday: rest
+    expect(planTodaySlot(plan(), [], '2026-01-01')).toBeNull() // before the start
+    expect(planTodaySlot(plan({ days: [] }), [], '2026-01-05')).toBeNull()
+  })
+
+  it('keeps the slot of today once its session is done', () => {
+    const slot = planTodaySlot(plan(), [session('plan-1', 1, 1)], '2026-01-05')
+
+    expect(slot?.state).toBe('done')
+    expect(slot?.routineId).toBe('upper')
   })
 })
 

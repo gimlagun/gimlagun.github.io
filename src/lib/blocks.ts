@@ -12,6 +12,7 @@ import {
   type Routine,
   type RoutineBlock,
   type SetsBlock,
+  type Side,
   type Target,
   type WorkoutSession,
 } from './routines'
@@ -52,7 +53,34 @@ export function targetSeconds(target: Pick<Target, 'metric' | 'value'>): number 
 }
 
 function exercisesSeconds(exercises: Exercise[]): number {
-  return exercises.reduce((sum, exercise) => sum + targetSeconds(exercise.target), 0)
+  return exercises.reduce(
+    (sum, exercise) => sum + targetSeconds(exercise.target) * exerciseSides(exercise),
+    0,
+  )
+}
+
+/** Entries one exercise produces per occurrence: two when the target is per side. */
+export function exerciseSides(exercise: Pick<Exercise, 'perSide'>): number {
+  return exercise.perSide ? 2 : 1
+}
+
+/** Side of the entry at `index`, alternating left/right for per-side work. */
+export function entrySide(exercise: Pick<Exercise, 'perSide'>, index: number): Side | null {
+  if (!exercise.perSide) {
+    return null
+  }
+
+  return index % 2 === 0 ? 'left' : 'right'
+}
+
+/** The set or round the entry at `index` belongs to. */
+export function entryOccurrence(exercise: Pick<Exercise, 'perSide'>, index: number): number {
+  return Math.floor(index / exerciseSides(exercise))
+}
+
+/** Work units one occurrence of a block covers: one per exercise and side. */
+export function blockSideUnits(block: RoutineBlock): number {
+  return blockExercises(block).reduce((sum, exercise) => sum + exerciseSides(exercise), 0)
 }
 
 type BlockSpecMap = { [K in BlockKind]: BlockSpec<K> }
@@ -148,9 +176,11 @@ export const blockSpecs: BlockSpecMap = {
     exercises: (block) => [block.exercise],
     occurrences: (block) => block.sets,
     entryKeys: (block) => [block.exercise.id],
-    totalEntries: (block) => block.sets,
+    totalEntries: (block) => block.sets * exerciseSides(block.exercise),
     estimatedSeconds: (block) =>
-      block.sets * (block.setDurationSeconds ?? targetSeconds(block.exercise.target)) +
+      block.sets *
+        exerciseSides(block.exercise) *
+        (block.setDurationSeconds ?? targetSeconds(block.exercise.target)) +
       Math.max(0, block.sets - 1) * block.restSeconds,
   },
   circuit: {
@@ -158,7 +188,7 @@ export const blockSpecs: BlockSpecMap = {
     exercises: (block) => block.exercises,
     occurrences: (block) => block.rounds,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
-    totalEntries: (block) => block.rounds * block.exercises.length,
+    totalEntries: (block) => block.rounds * blockSideUnits(block),
     estimatedSeconds: (block) => {
       if (block.roundDurationSeconds !== null) {
         return (
@@ -198,7 +228,7 @@ export const blockSpecs: BlockSpecMap = {
     exercises: (block) => block.exercises,
     occurrences: (block) => block.rounds,
     entryKeys: (block) => [block.id],
-    totalEntries: (block) => block.rounds * block.exercises.length,
+    totalEntries: (block) => block.rounds * blockSideUnits(block),
     estimatedSeconds: (block) => block.rounds * block.everySeconds,
   },
   ladder: {
@@ -206,14 +236,15 @@ export const blockSpecs: BlockSpecMap = {
     exercises: (block) => block.exercises,
     occurrences: (block) => block.scheme.length,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
-    totalEntries: (block) => block.scheme.length * block.exercises.length,
+    totalEntries: (block) => block.scheme.length * blockSideUnits(block),
     estimatedSeconds: (block) =>
       block.scheme.reduce(
         (sum, value) =>
           sum +
           block.exercises.reduce(
             (roundSum, exercise) =>
-              roundSum + targetSeconds({ metric: exercise.target.metric, value }),
+              roundSum +
+              targetSeconds({ metric: exercise.target.metric, value }) * exerciseSides(exercise),
             0,
           ),
         0,
@@ -224,7 +255,7 @@ export const blockSpecs: BlockSpecMap = {
     exercises: (block) => block.exercises,
     occurrences: (block) => block.rounds,
     entryKeys: (block) => block.exercises.map((exercise) => exercise.id),
-    totalEntries: (block) => block.rounds * block.exercises.length,
+    totalEntries: (block) => block.rounds * blockSideUnits(block),
     estimatedSeconds: (block) => {
       const seconds = block.rounds * exercisesSeconds(block.exercises)
       return block.timeCapSeconds !== null ? Math.min(seconds, block.timeCapSeconds) : seconds
@@ -262,6 +293,27 @@ export function blockOccurrences(block: RoutineBlock): number {
 
 export function blockEntryKeys(block: RoutineBlock): string[] {
   return blockSpec(block).entryKeys(block)
+}
+
+/**
+ * Fixed entry count per storage key. Empty for AMRAP, whose rounds are open.
+ * Per-side exercises get one entry per side.
+ */
+export function blockEntryLengths(block: RoutineBlock): Record<string, number> {
+  if (block.kind === 'interval' || block.kind === 'emom') {
+    return { [block.id]: block.rounds }
+  }
+
+  if (block.kind === 'amrap') {
+    return {}
+  }
+
+  return Object.fromEntries(
+    blockExercises(block).map((exercise) => [
+      exercise.id,
+      blockOccurrences(block) * exerciseSides(exercise),
+    ]),
+  )
 }
 
 export function blockTotalEntries(block: RoutineBlock): number {

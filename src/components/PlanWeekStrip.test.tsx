@@ -20,6 +20,7 @@ function routine(id: string, name: string): Routine {
           name: 'Squat',
           description: '',
           catalogId: null,
+          perSide: false,
           target: { metric: 'reps', value: 5, weightKg: null },
         },
         sets: 1,

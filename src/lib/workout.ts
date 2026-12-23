@@ -1,4 +1,12 @@
-import { blockEntryKeys, blockExercises, blockOccurrences } from './blocks'
+import {
+  blockEntryKeys,
+  blockExercises,
+  blockOccurrences,
+  blockSideUnits,
+  entryOccurrence,
+  entrySide,
+  exerciseSides,
+} from './blocks'
 import {
   createId,
   type Metric,
@@ -6,6 +14,7 @@ import {
   type Routine,
   type SessionPlanContext,
   type SetEntry,
+  type Side,
   type WorkoutSession,
 } from './routines'
 
@@ -19,6 +28,7 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
         weightKg: null,
         done: false,
         completedAt: null,
+        side: null,
       }))
       continue
     }
@@ -34,29 +44,25 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
         weightKg: null,
         done: false,
         completedAt: null,
+        side: null,
       }))
-      continue
-    }
-
-    if (block.kind === 'ladder') {
-      for (const exercise of block.exercises) {
-        result[exercise.id] = block.scheme.map((value) => ({
-          value,
-          weightKg: exercise.target.weightKg,
-          done: false,
-          completedAt: null,
-        }))
-      }
       continue
     }
 
     for (const exercise of blockExercises(block)) {
-      result[exercise.id] = Array.from({ length: blockOccurrences(block) }, () => ({
-        value: exercise.target.value,
-        weightKg: exercise.target.weightKg,
-        done: false,
-        completedAt: null,
-      }))
+      result[exercise.id] = Array.from(
+        { length: blockOccurrences(block) * exerciseSides(exercise) },
+        (_, index) => ({
+          value:
+            block.kind === 'ladder'
+              ? (block.scheme[entryOccurrence(exercise, index)] ?? exercise.target.value)
+              : exercise.target.value,
+          weightKg: exercise.target.weightKg,
+          done: false,
+          completedAt: null,
+          side: entrySide(exercise, index),
+        }),
+      )
     }
   }
 
@@ -72,8 +78,14 @@ export type WorkoutStep = {
   weightKg: number | null
   restAfterSeconds: number
   timerCapable: boolean
+  /** Side this step covers, when the exercise is per side. */
+  side: Side | null
   /** The block's own clock completes this step; no manual check. */
   autoComplete?: boolean
+}
+
+function stepLabel(name: string, side: Side | null, context: string, t: (key: string) => string) {
+  return side ? `${name} · ${t(`workout.sides.${side}`)} · ${context}` : `${name} · ${context}`
 }
 
 /** Flat queue of steps for the "now / next" guidance, in routine order. */
@@ -83,37 +95,52 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
   for (const block of routine.blocks) {
     switch (block.kind) {
       case 'sets':
-        for (let setIndex = 0; setIndex < block.sets; setIndex += 1) {
+        for (let index = 0; index < block.sets * exerciseSides(block.exercise); index += 1) {
+          const side = entrySide(block.exercise, index)
+          const setIndex = entryOccurrence(block.exercise, index)
+
           steps.push({
             key: block.exercise.id,
-            index: setIndex,
-            label: `${block.exercise.name} · ${t('workout.set')} ${setIndex + 1}`,
+            index,
+            label: stepLabel(block.exercise.name, side, `${t('workout.set')} ${setIndex + 1}`, t),
             metric: block.exercise.target.metric,
             targetValue: block.exercise.target.value,
             weightKg: block.exercise.target.weightKg,
-            restAfterSeconds: block.setDurationSeconds !== null ? 0 : block.restSeconds,
+            restAfterSeconds:
+              block.setDurationSeconds !== null || side === 'left' ? 0 : block.restSeconds,
             timerCapable: block.exercise.target.metric === 'time',
+            side,
           })
         }
         break
       case 'circuit':
         for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
           block.exercises.forEach((exercise, exerciseIndex) => {
-            steps.push({
-              key: exercise.id,
-              index: roundIndex,
-              label: `${exercise.name} · ${t('workout.round')} ${roundIndex + 1}`,
-              metric: exercise.target.metric,
-              targetValue: exercise.target.value,
-              weightKg: exercise.target.weightKg,
-              restAfterSeconds:
-                block.roundDurationSeconds !== null
-                  ? 0
-                  : exerciseIndex === block.exercises.length - 1
-                    ? block.restBetweenRoundsSeconds
-                    : block.restBetweenExercisesSeconds,
-              timerCapable: exercise.target.metric === 'time',
-            })
+            const sides = exerciseSides(exercise)
+
+            for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
+              steps.push({
+                key: exercise.id,
+                index: roundIndex * sides + sideIndex,
+                label: stepLabel(
+                  exercise.name,
+                  entrySide(exercise, sideIndex),
+                  `${t('workout.round')} ${roundIndex + 1}`,
+                  t,
+                ),
+                metric: exercise.target.metric,
+                targetValue: exercise.target.value,
+                weightKg: exercise.target.weightKg,
+                restAfterSeconds:
+                  block.roundDurationSeconds !== null || sideIndex < sides - 1
+                    ? 0
+                    : exerciseIndex === block.exercises.length - 1
+                      ? block.restBetweenRoundsSeconds
+                      : block.restBetweenExercisesSeconds,
+                timerCapable: exercise.target.metric === 'time',
+                side: entrySide(exercise, sideIndex),
+              })
+            }
           })
         }
         break
@@ -128,6 +155,7 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
             weightKg: null,
             restAfterSeconds: block.restSeconds,
             timerCapable: false,
+            side: null,
           })
         }
         break
@@ -142,6 +170,7 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
             weightKg: null,
             restAfterSeconds: 0,
             timerCapable: false,
+            side: null,
             autoComplete: true,
           })
         }
@@ -149,32 +178,52 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
       case 'ladder':
         block.scheme.forEach((reps, roundIndex) => {
           block.exercises.forEach((exercise) => {
-            steps.push({
-              key: exercise.id,
-              index: roundIndex,
-              label: `${exercise.name} · ${t('workout.round')} ${roundIndex + 1}`,
-              metric: exercise.target.metric,
-              targetValue: reps,
-              weightKg: exercise.target.weightKg,
-              restAfterSeconds: 0,
-              timerCapable: exercise.target.metric === 'time',
-            })
+            const sides = exerciseSides(exercise)
+
+            for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
+              steps.push({
+                key: exercise.id,
+                index: roundIndex * sides + sideIndex,
+                label: stepLabel(
+                  exercise.name,
+                  entrySide(exercise, sideIndex),
+                  `${t('workout.round')} ${roundIndex + 1}`,
+                  t,
+                ),
+                metric: exercise.target.metric,
+                targetValue: reps,
+                weightKg: exercise.target.weightKg,
+                restAfterSeconds: 0,
+                timerCapable: exercise.target.metric === 'time',
+                side: entrySide(exercise, sideIndex),
+              })
+            }
           })
         })
         break
       case 'forTime':
         for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
           block.exercises.forEach((exercise) => {
-            steps.push({
-              key: exercise.id,
-              index: roundIndex,
-              label: `${exercise.name} · ${t('workout.round')} ${roundIndex + 1}`,
-              metric: exercise.target.metric,
-              targetValue: exercise.target.value,
-              weightKg: exercise.target.weightKg,
-              restAfterSeconds: 0,
-              timerCapable: exercise.target.metric === 'time',
-            })
+            const sides = exerciseSides(exercise)
+
+            for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
+              steps.push({
+                key: exercise.id,
+                index: roundIndex * sides + sideIndex,
+                label: stepLabel(
+                  exercise.name,
+                  entrySide(exercise, sideIndex),
+                  `${t('workout.round')} ${roundIndex + 1}`,
+                  t,
+                ),
+                metric: exercise.target.metric,
+                targetValue: exercise.target.value,
+                weightKg: exercise.target.weightKg,
+                restAfterSeconds: 0,
+                timerCapable: exercise.target.metric === 'time',
+                side: entrySide(exercise, sideIndex),
+              })
+            }
           })
         }
         break
@@ -231,7 +280,7 @@ export function countDoneSets(routine: Routine, entries: Record<string, SetEntry
       0,
     )
 
-    return sum + (block.kind === 'emom' ? done * block.exercises.length : done)
+    return sum + (block.kind === 'emom' ? done * blockSideUnits(block) : done)
   }, 0)
 }
 
@@ -264,6 +313,7 @@ export function buildSession({
           catalogId: null,
           roundIndex: index,
           setIndex: 0,
+          side: null,
           target: { metric: block.work.metric, value: block.work.value, weightKg: null },
           actual: { value: entry.value, weightKg: null },
           completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
@@ -280,16 +330,19 @@ export function buildSession({
         }
 
         for (const exercise of block.exercises) {
-          items.push({
-            blockId: block.id,
-            exerciseName: exercise.name,
-            catalogId: exercise.catalogId,
-            roundIndex: index,
-            setIndex: 0,
-            target: exercise.target,
-            actual: { value: exercise.target.value, weightKg: exercise.target.weightKg },
-            completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
-          })
+          for (let sideIndex = 0; sideIndex < exerciseSides(exercise); sideIndex += 1) {
+            items.push({
+              blockId: block.id,
+              exerciseName: exercise.name,
+              catalogId: exercise.catalogId,
+              roundIndex: index,
+              setIndex: sideIndex,
+              side: entrySide(exercise, sideIndex),
+              target: exercise.target,
+              actual: { value: exercise.target.value, weightKg: exercise.target.weightKg },
+              completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
+            })
+          }
         }
       })
 
@@ -303,15 +356,18 @@ export function buildSession({
             return
           }
 
+          const roundIndex = entryOccurrence(exercise, index)
+
           items.push({
             blockId: block.id,
             exerciseName: exercise.name,
             catalogId: exercise.catalogId,
-            roundIndex: index,
+            roundIndex,
             setIndex: index,
+            side: entrySide(exercise, index),
             target: {
               ...exercise.target,
-              value: block.scheme[index] ?? exercise.target.value,
+              value: block.scheme[roundIndex] ?? exercise.target.value,
             },
             actual: { value: entry.value, weightKg: entry.weightKg },
             completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
@@ -334,8 +390,12 @@ export function buildSession({
           blockId: block.id,
           exerciseName: exercise.name,
           catalogId: exercise.catalogId,
-          roundIndex: block.kind === 'circuit' || block.kind === 'forTime' ? index : 0,
+          roundIndex:
+            block.kind === 'circuit' || block.kind === 'forTime'
+              ? entryOccurrence(exercise, index)
+              : 0,
           setIndex: index,
+          side: entrySide(exercise, index),
           target: exercise.target,
           actual: { value: entry.value, weightKg: entry.weightKg },
           completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
