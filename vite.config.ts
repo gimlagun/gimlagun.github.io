@@ -18,6 +18,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered from main.tsx with `virtual:pwa-register`, which reloads the
+      // page when a new build takes over (the plain injected script does not).
+      injectRegister: null,
       manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
