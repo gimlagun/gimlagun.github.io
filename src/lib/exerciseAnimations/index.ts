@@ -25,7 +25,6 @@ import { chestDip } from './chest-dip'
 import { chinUp } from './chin-up'
 import { latPulldown } from './lat-pulldown'
 import { barbellRow } from './barbell-row'
-import { dumbbellRow } from './dumbbell-row'
 import { frontSquat } from './front-squat'
 import { romanianDeadlift } from './romanian-deadlift'
 import { legPress } from './leg-press'
@@ -82,7 +81,6 @@ import { hip9090Switch } from './hip-90-90-switch'
 import { deepSquatHold } from './deep-squat-hold'
 import { pigeonStretch } from './pigeon-stretch'
 import { cobraPressUp } from './cobra-press-up'
-import { wallSlide } from './wall-slide'
 import { childsPose } from './childs-pose'
 import { armCircles } from './arm-circles'
 import { legSwings } from './leg-swings'
@@ -205,7 +203,6 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   chinUp,
   latPulldown,
   barbellRow,
-  dumbbellRow,
   frontSquat,
   romanianDeadlift,
   legPress,
@@ -262,7 +259,6 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   deepSquatHold,
   pigeonStretch,
   cobraPressUp,
-  wallSlide,
   childsPose,
   armCircles,
   legSwings,
