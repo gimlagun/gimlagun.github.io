@@ -208,6 +208,68 @@ describe('compilePlanSource', () => {
     expect(interval.restSeconds).toBe(60)
   })
 
+  it('compiles timed circuits and amrap blocks', () => {
+    const compiled = compile({
+      ...validSource,
+      routines: [
+        {
+          name: 'Conditioning',
+          blocks: [
+            {
+              kind: 'circuit',
+              rounds: 3,
+              roundDurationSeconds: 120,
+              exercises: [{ exercise: 'push-up', reps: 10 }],
+            },
+            {
+              kind: 'amrap',
+              durationSeconds: 120,
+              exercises: [
+                { exercise: 'burpee', reps: 5 },
+                { exercise: 'air-squat', reps: 10 },
+              ],
+            },
+          ],
+        },
+      ],
+      days: [{ weekday: 1, routine: 'Conditioning' }],
+    })
+
+    const blocks = at(compiled.routines, 0).blocks
+    expect(blocks.map((block) => block.kind)).toEqual(['circuit', 'amrap'])
+
+    const circuit = at(blocks, 0)
+    if (circuit.kind !== 'circuit') throw new Error('expected a circuit block')
+    expect(circuit.roundDurationSeconds).toBe(120)
+
+    const amrap = at(blocks, 1)
+    if (amrap.kind !== 'amrap') throw new Error('expected an amrap block')
+    expect(amrap.durationSeconds).toBe(120)
+    expect(amrap.exercises.map((exercise) => exercise.catalogId)).toEqual(['burpee', 'air-squat'])
+  })
+
+  it('rejects an amrap without a duration or exercises', () => {
+    const source = {
+      ...validSource,
+      routines: [
+        {
+          name: 'Broken',
+          blocks: [{ kind: 'amrap', exercises: [{ exercise: 'burpee', reps: 5 }] }],
+        },
+      ],
+      days: [{ weekday: 1, routine: 'Broken' }],
+    }
+
+    const codes = errorCodes(source)
+    expect(codes).toContain('invalidField')
+    expect(
+      errorCodes({
+        ...source,
+        routines: [{ name: 'Broken', blocks: [{ kind: 'amrap', durationSeconds: 120 }] }],
+      }),
+    ).toContain('missingField')
+  })
+
   it('builds the plan metadata and day mapping', () => {
     const compiled = compile(validSource)
 

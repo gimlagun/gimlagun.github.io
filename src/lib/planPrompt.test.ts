@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { equipmentIds, exerciseCatalog } from '@/data/exercises'
-import { buildCatalogIndex, buildPlanBrief, buildRepairPrompt } from './planPrompt'
-import type { PlanSourceError } from './planSource'
+import {
+  PLAN_SOURCE_SCHEMA_EXAMPLE,
+  buildCatalogIndex,
+  buildPlanBrief,
+  buildRepairPrompt,
+} from './planPrompt'
+import { validatePlanSource, type PlanSourceError } from './planSource'
 
 describe('buildCatalogIndex', () => {
   it('lists doable exercises and always keeps bodyweight', () => {
@@ -52,8 +57,40 @@ describe('buildPlanBrief', () => {
     expect(brief).toContain('Get stronger')
     expect(brief).toContain('45 minutes')
     expect(brief).toContain('Bad shoulder')
-    expect(brief).toContain('Language for routine names and descriptions: eu')
+    expect(brief).toContain(
+      'Language for plan and routine names, descriptions and free-text exercise names: eu',
+    )
     expect(brief).toContain('bench-press')
+  })
+
+  it('explains block timing, rest defaults and plan repetition', () => {
+    const brief = buildPlanBrief({
+      goal: 'Conditioning',
+      daysPerWeek: 7,
+      sessionMinutes: 60,
+      weeks: 12,
+      equipment: ['barbell', 'bench'],
+      experience: 'intermediate',
+      notes: 'Warmup, six 6-minute blocks, 2-minute AMRAP',
+      outputLanguage: 'en',
+    })
+
+    expect(brief).toContain('roundDurationSeconds')
+    expect(brief).toContain('"kind": "amrap"')
+    expect(brief).toContain('restSeconds is the rest between sets; it defaults to 90')
+    expect(brief).toContain('set every rest field to 0')
+    expect(brief).toContain('3 seconds per rep or calorie')
+    expect(brief).toContain('no per-week variation')
+    expect(brief).toContain('Routine names must be unique')
+    expect(brief).toContain('one block per requested part')
+  })
+
+  it('ships an example that the importer accepts and that fits any equipment', () => {
+    const parsed: unknown = JSON.parse(PLAN_SOURCE_SCHEMA_EXAMPLE)
+
+    expect(validatePlanSource(parsed).ok).toBe(true)
+    expect(PLAN_SOURCE_SCHEMA_EXAMPLE).not.toContain('"weightKg"')
+    expect(PLAN_SOURCE_SCHEMA_EXAMPLE).not.toContain('Bike')
   })
 
   it('stays in English regardless of the output language', () => {

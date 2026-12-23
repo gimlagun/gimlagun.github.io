@@ -61,9 +61,10 @@ imports and validates the answer. No API keys or backend.
 
 1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, days,
    session length, weeks and equipment. The catalog is projected to a compact index
-   (`id | name | equipment | metric default`, grouped by category, filtered by equipment,
-   bodyweight always included) - never the full catalog content. The output language only applies
-   to routine names and descriptions.
+   (`id | name | default target`, grouped by category, filtered by equipment, bodyweight always
+   included) - never the full catalog content. The prompt spells out block semantics, rest
+   defaults, time estimation, plan repetition and the output language, which applies to plan and
+   routine names, descriptions and free-text exercise names.
 2. **Answer** - the AI returns a **plan source** (`src/lib/planSource.ts`), a small versioned
    format independent of the internal block model:
 
@@ -74,13 +75,15 @@ imports and validates the answer. No API keys or backend.
      days: [{ weekday, routine: string | null }],
      routines: [{
        name, description?,
-       blocks: PlanSourceBlock[] // sets | circuit | interval in v1
+       blocks: PlanSourceBlock[] // sets | circuit | interval | amrap in v1
      }]
    }
    ```
 
    Each exercise has `exercise` (catalog id or name), at most one of `reps`, `seconds`,
-   `meters`, `calories`, and optional `weightKg`.
+   `meters`, `calories`, and optional `weightKg`. A circuit may cap each round with
+   `roundDurationSeconds`, and an `amrap` block has `durationSeconds` plus exercises. These are
+   additive to v1, so answers from older prompts still import.
 
 3. **Parse** - `parsePlanSource` accepts bare JSON, a fenced block or the first balanced object in
    prose. It validates structure, unique ISO weekdays, positive numbers, routine references

@@ -6,6 +6,7 @@ import {
   type RoutineInput,
 } from './routines'
 import {
+  createAmrapBlock,
   createCircuitBlock,
   createIntervalBlock,
   createSetsBlock,
@@ -56,6 +57,8 @@ export type PlanSourceBlock =
       exercises: PlanSourceExercise[]
       restBetweenExercisesSeconds?: number
       restBetweenRoundsSeconds?: number
+      /** Caps each round at this many seconds, so a block can last an exact time. */
+      roundDurationSeconds?: number
     }
   | {
       kind: 'interval'
@@ -64,6 +67,11 @@ export type PlanSourceBlock =
       workSeconds?: number
       workMeters?: number
       restSeconds?: number
+    }
+  | {
+      kind: 'amrap'
+      durationSeconds: number
+      exercises: PlanSourceExercise[]
     }
 
 export type PlanSourceErrorCode =
@@ -307,6 +315,10 @@ function validateBlock(
       }
     }
 
+    if (value.roundDurationSeconds !== undefined && !isPositiveNumber(value.roundDurationSeconds)) {
+      errors.push({ code: 'invalidField', path: `${path}.roundDurationSeconds` })
+    }
+
     const exercises: PlanSourceExercise[] = []
     if (!Array.isArray(value.exercises) || value.exercises.length === 0) {
       errors.push({ code: 'missingField', path: `${path}.exercises` })
@@ -334,6 +346,7 @@ function validateBlock(
       exercises,
       restBetweenExercisesSeconds: value.restBetweenExercisesSeconds as number | undefined,
       restBetweenRoundsSeconds: value.restBetweenRoundsSeconds as number | undefined,
+      roundDurationSeconds: value.roundDurationSeconds as number | undefined,
     }
   }
 
@@ -372,6 +385,39 @@ function validateBlock(
       workSeconds: value.workSeconds as number | undefined,
       workMeters: value.workMeters as number | undefined,
       restSeconds: value.restSeconds as number | undefined,
+    }
+  }
+
+  if (value.kind === 'amrap') {
+    if (!isPositiveNumber(value.durationSeconds)) {
+      errors.push({ code: 'invalidField', path: `${path}.durationSeconds` })
+    }
+
+    const exercises: PlanSourceExercise[] = []
+    if (!Array.isArray(value.exercises) || value.exercises.length === 0) {
+      errors.push({ code: 'missingField', path: `${path}.exercises` })
+    } else {
+      value.exercises.forEach((exercise, index) => {
+        if (!isRecord(exercise)) {
+          errors.push({ code: 'invalidField', path: `${path}.exercises[${index}]` })
+          return
+        }
+
+        const validated = validateExercise(exercise, `${path}.exercises[${index}]`, errors)
+        if (validated) {
+          exercises.push(validated)
+        }
+      })
+    }
+
+    if (errors.length > errorCount) {
+      return null
+    }
+
+    return {
+      kind: 'amrap',
+      durationSeconds: value.durationSeconds as number,
+      exercises,
     }
   }
 
@@ -739,6 +785,14 @@ export function compilePlanSource(
         rounds: block.rounds,
         restBetweenExercisesSeconds: block.restBetweenExercisesSeconds ?? 0,
         restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 60,
+        roundDurationSeconds: block.roundDurationSeconds ?? null,
+      })
+    }
+
+    if (block.kind === 'amrap') {
+      return createAmrapBlock({
+        exercises: block.exercises.map(buildExercise),
+        durationSeconds: block.durationSeconds,
       })
     }
 
