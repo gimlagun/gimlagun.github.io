@@ -119,6 +119,28 @@ describe('exerciseAnimation', () => {
     }
   })
 
+  it('straightens the arms at the top of the incline push-up', () => {
+    const incline = animationFor('incline-push-up')
+    const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
+    const armLength = (t: number) => {
+      const skeleton = skeletonAt(incline, t)
+      const side = skeleton.sides.R
+      return Math.hypot(
+        side.wrist[0] - skeleton.shoulders.R[0],
+        side.wrist[1] - skeleton.shoulders.R[1],
+      )
+    }
+
+    // The top of the loop is a fully extended arm...
+    expect(armLength(0)).toBeCloseTo(reach, 2)
+    // ...and the bottom folds the elbow while the hands stay on the bench.
+    expect(armLength(0.5)).toBeLessThan(reach * 0.75)
+    const top = skeletonAt(incline, 0).sides.R.wrist
+    const bottom = skeletonAt(incline, 0.5).sides.R.wrist
+    expect(bottom[0]).toBeCloseTo(top[0], 3)
+    expect(bottom[1]).toBeCloseTo(top[1], 3)
+  })
+
   it('drives the rowing legs from folded to extended on a sliding seat', () => {
     const rowing = animationFor('rowing')
     const leg = MANNEQUIN.thigh + MANNEQUIN.shin
