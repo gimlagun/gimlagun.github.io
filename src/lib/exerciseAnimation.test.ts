@@ -134,9 +134,8 @@ describe('exerciseAnimation', () => {
       const dx = wrist[0] - pulley[0]
       const dz = wrist[1] - pulley[1]
       const length = Math.hypot(dx, dz) || 1
-      const headDistance = Math.abs(
-        (skeleton.head[0] - pulley[0]) * dz - (skeleton.head[1] - pulley[1]) * dx,
-      ) / length
+      const headDistance =
+        Math.abs((skeleton.head[0] - pulley[0]) * dz - (skeleton.head[1] - pulley[1]) * dx) / length
       expect(headDistance).toBeGreaterThan(0.2)
     }
   })
