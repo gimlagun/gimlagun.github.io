@@ -693,3 +693,26 @@ describe('exerciseAnimation', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 })
+
+describe('deadlift animations', () => {
+  const deadlifts = exerciseAnimations.filter(({ catalogId }) =>
+    /deadlift|rack-pull/.test(catalogId),
+  )
+
+  it.each(deadlifts.map((animation) => [animation.catalogId, animation] as const))(
+    'keeps the arms straight in %s',
+    (_, animation) => {
+      for (let frame = 0; frame <= animation.frames; frame += 1) {
+        const { shoulders, sides, bar } = skeletonAt(animation, frame / animation.frames)
+        for (const side of ['L', 'R'] as const) {
+          const [from, to] = [shoulders[side], sides[side].wrist]
+          const reach = Math.hypot(to[0] - from[0], to[1] - from[1])
+          expect(reach).toBeCloseTo(MANNEQUIN.upperArm + MANNEQUIN.forearm, 5)
+        }
+        if (bar) {
+          expect(bar).toEqual(sides.L.wrist)
+        }
+      }
+    },
+  )
+})

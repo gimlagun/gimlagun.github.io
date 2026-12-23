@@ -3,27 +3,29 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const sumoDeadlift: ExerciseAnimation = {
   catalogId: 'sumo-deadlift',
   frames: 72,
+  barInHands: true,
+  // The arms are driven by angle so they hang straight through the whole pull.
   keys: [
     // Wide stance: hips low and close to the bar, torso much more upright than a
     // conventional pull, arms hanging vertically between the knees.
     {
-      t: 0.0,
-      hip: [0.16, 0.5],
+      t: 0,
+      hip: [0.12, 0.432],
+      lean: [50, 0],
       feet: [0, 0.09],
-      lean: [42, 0],
-      hands: [-0.03, 0.22],
-      bar: [-0.03, 0.22],
+      armAngle: 19.7,
+      elbowAngle: 0,
       foot: 0,
     },
-    { t: 0.15, hip: [0.12, 0.58], lean: [38, 4], hands: [-0.03, 0.32], bar: [-0.03, 0.32] },
-    { t: 0.3, hip: [0.07, 0.7], lean: [28, 4], hands: [-0.03, 0.5], bar: [-0.03, 0.5] },
-    { t: 0.42, hip: [0.02, 0.84], lean: [12, 2], hands: [-0.03, 0.7], bar: [-0.03, 0.7] },
+    { t: 0.15, hip: [0.09, 0.505], lean: [44, 4], armAngle: 20.7 },
+    { t: 0.3, hip: [0.06, 0.637], lean: [32, 4], armAngle: 15.8 },
+    { t: 0.42, hip: [0.02, 0.794], lean: [15, 2], armAngle: 6 },
     // Lockout.
-    { t: 0.5, hip: [0, 0.92], lean: [-2, 0], hands: [-0.03, 0.85], bar: [-0.03, 0.85] },
-    { t: 0.6, hip: [0, 0.92], lean: [-2, 0], hands: [-0.03, 0.85], bar: [-0.03, 0.85] },
+    { t: 0.5, hip: [0, 0.92], lean: [-2, 0], armAngle: -7 },
+    { t: 0.6, hip: [0, 0.92], lean: [-2, 0], armAngle: -7 },
     // Lower under control.
-    { t: 0.72, hip: [0.07, 0.72], lean: [26, 4], hands: [-0.03, 0.52], bar: [-0.03, 0.52] },
-    { t: 0.86, hip: [0.13, 0.57], lean: [38, 2], hands: [-0.03, 0.32], bar: [-0.03, 0.32] },
-    { t: 0.96, hip: [0.16, 0.51], lean: [42, 0], hands: [-0.03, 0.23], bar: [-0.03, 0.23] },
+    { t: 0.72, hip: [0.06, 0.652], lean: [30, 4], armAngle: 14.3 },
+    { t: 0.86, hip: [0.1, 0.505], lean: [44, 2], armAngle: 18.9 },
+    { t: 0.96, hip: [0.12, 0.442], lean: [50, 0], armAngle: 19.7 },
   ],
 }
