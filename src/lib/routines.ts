@@ -196,7 +196,8 @@ export type SessionLoads = Record<string, number | null>
 
 export type ActiveWorkout = {
   routineId: string
-  startedAt: number
+  /** Null until the workout starts, so setting up loads never counts as workout time. */
+  startedAt: number | null
   entries: Record<string, SetEntry[]>
   restEndsAt: number | null
   workEndsAt: number | null

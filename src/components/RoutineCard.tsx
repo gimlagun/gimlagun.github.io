@@ -1,11 +1,44 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { Routine } from '@/lib/routines'
-import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton, secondaryButton } from '@/lib/styles'
+import { Chevron } from './Chevron'
 import { RoutineStats } from './RoutineStats'
 
 export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete: () => void }) {
   const { t } = useTranslation()
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const toolsRef = useRef<HTMLDivElement>(null)
+  const toolsButtonRef = useRef<HTMLButtonElement>(null)
+
+  // The tools menu is a disclosure: close it when the pointer leaves or Escape is pressed.
+  useEffect(() => {
+    if (!toolsOpen) {
+      return
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!toolsRef.current?.contains(event.target as Node)) {
+        setToolsOpen(false)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setToolsOpen(false)
+        toolsButtonRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [toolsOpen])
+
+  const toolsId = `routine-tools-${routine.id}`
 
   return (
     <article className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
@@ -25,12 +58,48 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
         <Link to={`/workout/${routine.id}`} className={primaryButton}>
           {t('routines.start')}
         </Link>
-        <Link to={`/routines/${routine.id}/edit`} className={secondaryButton}>
-          {t('routines.edit')}
+        <Link to={`/workout/${routine.id}?adjust=1`} className={secondaryButton}>
+          {t('routines.adjustLoads')}
         </Link>
-        <button type="button" onClick={onDelete} className={`${dangerButton} ml-auto`}>
-          {t('routines.delete')}
-        </button>
+
+        <div ref={toolsRef} className="relative ml-auto">
+          <button
+            ref={toolsButtonRef}
+            type="button"
+            onClick={() => setToolsOpen((open) => !open)}
+            aria-expanded={toolsOpen}
+            aria-controls={toolsId}
+            className={`${secondaryButton} gap-2`}
+          >
+            {t('routines.tools')}
+            <Chevron open={toolsOpen} />
+          </button>
+
+          {toolsOpen ? (
+            <div
+              id={toolsId}
+              className="absolute right-0 z-10 mt-2 flex min-w-44 flex-col rounded-xl border border-line bg-surface-raised p-1 shadow-lg"
+            >
+              <Link
+                to={`/routines/${routine.id}/edit`}
+                onClick={() => setToolsOpen(false)}
+                className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors hover:bg-surface"
+              >
+                {t('routines.edit')}
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setToolsOpen(false)
+                  onDelete()
+                }}
+                className="flex min-h-10 items-center rounded-lg px-3 text-left text-sm font-medium text-danger transition-colors hover:bg-surface"
+              >
+                {t('routines.delete')}
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
     </article>
   )

@@ -131,6 +131,8 @@
     "perSide": "aldeko",
     "estimatedTime": "Denbora estimatua",
     "start": "Hasi",
+    "adjustLoads": "Egokitu kargak",
+    "tools": "Tresnak",
     "edit": "Editatu",
     "delete": "Ezabatu",
     "deleteConfirm": "Errutina hau ezabatu?",
@@ -223,6 +225,7 @@
   },
   "workout": {
     "elapsed": "Denbora",
+    "startWorkout": "Hasi entrenamendua",
     "progress": "{{done}} / {{total}} serie",
     "set": "Seriea",
     "round": "Erronda",

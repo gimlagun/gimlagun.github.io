@@ -231,7 +231,7 @@ needs no fake workout session. Logged results are included in the backup on `/da
 ```ts
 export type ActiveWorkout = {
   routineId: string
-  startedAt: number
+  startedAt: number | null // null until the workout starts
   entries: Record<string, SetEntry[]> // keyed per block kind, see the table above
   restEndsAt: number | null
   workEndsAt: number | null
@@ -254,3 +254,7 @@ returns the routine with those weights applied, and the workout screen uses that
 entries, steps, summaries and the saved session, so one adjusted prescription flows everywhere.
 Changing a load also patches the live entries of that exercise that are not done yet; completed
 sets keep the weight they were done with. Loads live in the active workout draft.
+
+The workout clock (`startedAt`) stays `null` until the user presses start or logs the first work,
+so configuring loads never counts as workout time. `/workout/:routineId?adjust=1` (the Adjust loads
+action on a routine card) opens the loads panel, also once the workout is under way.

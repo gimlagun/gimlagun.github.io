@@ -365,6 +365,26 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: /no routines yet/i })).toBeInTheDocument()
   })
 
+  it('keeps the routine tools collapsed and links to the loads setup', async () => {
+    saveRoutines([pushDay])
+    await renderAt('/routines')
+
+    expect(screen.getByRole('link', { name: /adjust loads/i })).toHaveAttribute(
+      'href',
+      '/workout/routine-1?adjust=1',
+    )
+    expect(screen.queryByRole('link', { name: /^edit$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^delete$/i })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /tools/i }))
+
+    expect(screen.getByRole('link', { name: /^edit$/i })).toHaveAttribute(
+      'href',
+      '/routines/routine-1/edit',
+    )
+    expect(screen.getByRole('button', { name: /^delete$/i })).toBeInTheDocument()
+  })
+
   it('renders a not-found page for unknown routes', async () => {
     await renderAt('/missing')
 
@@ -790,6 +810,41 @@ describe('App', () => {
       expect(input).toHaveValue('50')
     }
     expect(loadActiveWorkoutDraft()?.loads).toEqual({ 'exercise-1': 50 })
+    // Setting loads up does not start the workout clock.
+    expect(loadActiveWorkoutDraft()?.startedAt).toBeNull()
+    expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
+  })
+
+  it('starts the workout clock on demand or with the first set', async () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([pushDay])
+      await renderAt('/workout/routine-1')
+
+      act(() => vi.advanceTimersByTime(90_000))
+      expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
+
+      fireEvent.click(screen.getByRole('button', { name: /start workout/i }))
+      act(() => vi.advanceTimersByTime(5_000))
+
+      expect(screen.getAllByText('0:05').length).toBeGreaterThan(0)
+      expect(loadActiveWorkoutDraft()?.startedAt).not.toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps the loads open after the first set when adjusting', async () => {
+    saveRoutines([pushDay])
+    await renderAt('/workout/routine-1?adjust=1')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+
+    expect(screen.getByRole('button', { name: /hide loads/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
   })
 
   it('records effort during rest and the session note at the end', async () => {

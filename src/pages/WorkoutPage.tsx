@@ -190,7 +190,8 @@ export function WorkoutPage() {
     () => (baseRoutine ? applySessionLoads(baseRoutine, loads) : undefined),
     [baseRoutine, loads],
   )
-  const [startedAt] = useState(() => initial?.startedAt ?? Date.now())
+  // The clock only runs once the workout starts: pressing start or logging the first work.
+  const [startedAt, setStartedAt] = useState<number | null>(() => initial?.startedAt ?? null)
   const [planContext] = useState<SessionPlanContext | null>(() => {
     if (!routine) {
       return null
@@ -234,10 +235,13 @@ export function WorkoutPage() {
     })),
   ])
   const [showRoutine, setShowRoutine] = useState(false)
-  // null follows the default (open before the first set, closed after).
-  const [loadsOpen, setLoadsOpen] = useState<boolean | null>(null)
+  // null follows the default (open before the first set, closed after); ?adjust opens them.
+  const [loadsOpen, setLoadsOpen] = useState<boolean | null>(
+    searchParams.get('adjust') === '1' ? true : null,
+  )
 
   const finished = session !== null
+  const elapsedSeconds = startedAt === null ? 0 : Math.max(0, Math.floor((now - startedAt) / 1000))
   const totalSets = useMemo(() => (routine ? routineTotalSets(routine) : 0), [routine])
   const doneSets = useMemo(
     () => (routine ? countDoneSets(routine, entries) : 0),
@@ -302,13 +306,14 @@ export function WorkoutPage() {
   }, [currentStepId, finished, showRoutine])
 
   useEffect(() => {
-    if (finished) {
+    if (finished || startedAt === null) {
       return
     }
 
+    setNow(Date.now())
     const interval = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(interval)
-  }, [finished])
+  }, [finished, startedAt])
 
   useEffect(() => {
     if (restEndsAt === null) {
@@ -458,6 +463,11 @@ export function WorkoutPage() {
     )
   }
 
+  /** Starts the workout clock once; pressing start or the first logged work does it. */
+  function startClock() {
+    setStartedAt((previous) => previous ?? Date.now())
+  }
+
   function toggleEntry(
     key: string,
     index: number,
@@ -481,6 +491,7 @@ export function WorkoutPage() {
     }))
 
     if (willBeDone) {
+      startClock()
       setLastDone({ key, index })
 
       if (restEndsAt === null) {
@@ -545,10 +556,15 @@ export function WorkoutPage() {
   }
 
   function updateBlockTimer(blockId: string, timer: StoredTimer) {
+    if (timer.startedAt !== null) {
+      startClock()
+    }
+
     setBlockTimers((previous) => ({ ...previous, [blockId]: timer }))
   }
 
   function completeEmomRound(blockId: string, roundIndex: number) {
+    startClock()
     setEntries((previous) => ({
       ...previous,
       [blockId]: (previous[blockId] ?? []).map((entry, index) =>
@@ -560,6 +576,7 @@ export function WorkoutPage() {
   }
 
   function completeTimedRound(round: TimedRound) {
+    startClock()
     setEntries((previous) => {
       const next = { ...previous }
 
@@ -581,6 +598,7 @@ export function WorkoutPage() {
 
   function startWorkTimer(step: WorkoutStep) {
     primeSounds()
+    startClock()
     setWorkRemaining(step.targetValue)
     setWorkEndsAt(Date.now() + step.targetValue * 1000)
   }
@@ -592,6 +610,7 @@ export function WorkoutPage() {
   }
 
   function addRound(key: string) {
+    startClock()
     setEntries((previous) => ({
       ...previous,
       [key]: [
@@ -620,7 +639,7 @@ export function WorkoutPage() {
     const record = buildSession({
       routine: activeRoutine,
       entries,
-      startedAt,
+      startedAt: startedAt ?? Date.now(),
       plan: planContext,
       language,
     })
@@ -861,11 +880,18 @@ export function WorkoutPage() {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
           </div>
-          <div className="text-right">
-            <p className="text-xs font-medium text-ink-muted">{t('workout.elapsed')}</p>
-            <p className="font-mono text-2xl font-semibold tabular-nums">
-              {formatDuration(Math.floor((now - startedAt) / 1000))}
-            </p>
+          <div className="flex items-center gap-3">
+            {startedAt === null ? (
+              <button type="button" onClick={startClock} className={compactPrimaryButton}>
+                {t('workout.startWorkout')}
+              </button>
+            ) : null}
+            <div className="text-right">
+              <p className="text-xs font-medium text-ink-muted">{t('workout.elapsed')}</p>
+              <p className="font-mono text-2xl font-semibold tabular-nums">
+                {formatDuration(elapsedSeconds)}
+              </p>
+            </div>
           </div>
         </div>
 
@@ -1017,13 +1043,14 @@ export function WorkoutPage() {
                   ? roundTimer.endsAt
                   : null
               }
-              onStart={(endsAt) =>
+              onStart={(endsAt) => {
+                startClock()
                 setRoundTimer({
                   blockId: timedRound.blockId,
                   roundIndex: timedRound.roundIndex,
                   endsAt,
                 })
-              }
+              }}
               onComplete={() => {
                 setRoundTimer(null)
                 completeTimedRound(timedRound)
@@ -1565,7 +1592,7 @@ export function WorkoutPage() {
           ) : (
             <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">
               <span className="font-mono text-sm tabular-nums">
-                {formatDuration(Math.floor((now - startedAt) / 1000))} · {doneSets}/{totalSets}
+                {formatDuration(elapsedSeconds)} · {doneSets}/{totalSets}
               </span>
               <span className="min-w-0 truncate text-right">
                 {nextStep ? `${t('workout.next')}: ${nextStep.label}` : t('workout.lastStep')}

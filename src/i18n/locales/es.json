@@ -131,6 +131,8 @@
     "perSide": "por lado",
     "estimatedTime": "Tiempo est.",
     "start": "Empezar",
+    "adjustLoads": "Ajustar cargas",
+    "tools": "Herramientas",
     "edit": "Editar",
     "delete": "Eliminar",
     "deleteConfirm": "¿Eliminar esta rutina?",
@@ -223,6 +225,7 @@
   },
   "workout": {
     "elapsed": "Tiempo",
+    "startWorkout": "Empezar entrenamiento",
     "progress": "{{done}} / {{total}} series",
     "set": "Serie",
     "round": "Ronda",

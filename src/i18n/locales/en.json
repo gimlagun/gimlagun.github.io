@@ -131,6 +131,8 @@
     "perSide": "per side",
     "estimatedTime": "Est. time",
     "start": "Start",
+    "adjustLoads": "Adjust loads",
+    "tools": "Tools",
     "edit": "Edit",
     "delete": "Delete",
     "deleteConfirm": "Delete this routine?",
@@ -223,6 +225,7 @@
   },
   "workout": {
     "elapsed": "Elapsed",
+    "startWorkout": "Start workout",
     "progress": "{{done}} / {{total}} sets",
     "set": "Set",
     "round": "Round",
