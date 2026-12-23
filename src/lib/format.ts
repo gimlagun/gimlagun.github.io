@@ -47,3 +47,12 @@ export function formatDistance(meters: number): string {
 
   return `${formatNumber(Math.round(meters))} m`
 }
+
+/** Pace per kilometre for a timed distance, e.g. "5:24 /km". */
+export function formatPace(durationSeconds: number, meters: number): string | null {
+  if (durationSeconds <= 0 || meters <= 0) {
+    return null
+  }
+
+  return `${formatDuration((durationSeconds / meters) * 1000)} /km`
+}

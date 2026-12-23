@@ -14,7 +14,7 @@ function item(overrides: Partial<PerformedItem> = {}): PerformedItem {
     roundIndex: 0,
     setIndex: 0,
     target: { metric: 'reps', value: 8, weightKg: null },
-    actual: { value: 8, weightKg: null },
+    actual: { value: 8, weightKg: null, rpe: null, durationSeconds: null },
     completedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
     side: overrides.side ?? null,
@@ -32,6 +32,7 @@ function session(id: string, finishedAt: string, items: PerformedItem[]): Workou
     prescription: [],
     items,
     plan: null,
+    notes: '',
   }
 }
 
@@ -85,8 +86,8 @@ describe('ProgressPage', () => {
   it('lists the sets performed under each session', () => {
     saveSessions([
       session('s1', '2026-01-01T00:00:00.000Z', [
-        item({ actual: { value: 8, weightKg: 20 } }),
-        item({ setIndex: 1, actual: { value: 6, weightKg: 20 } }),
+        item({ actual: { value: 8, weightKg: 20, rpe: null, durationSeconds: null } }),
+        item({ setIndex: 1, actual: { value: 6, weightKg: 20, rpe: null, durationSeconds: null } }),
       ]),
     ])
 

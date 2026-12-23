@@ -149,6 +149,17 @@ function isExerciseRef(value: unknown): boolean {
   return false
 }
 
+function isWarmupSet(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false
+  }
+
+  return (
+    typeof value.value === 'number' &&
+    (value.weightKg === null || typeof value.weightKg === 'number')
+  )
+}
+
 function isExercise(value: unknown): boolean {
   if (!isRecord(value)) {
     return false
@@ -178,6 +189,8 @@ const blockValidators: Record<BlockKind, BlockValidator> = {
     typeof value.sets === 'number' &&
     typeof value.restSeconds === 'number' &&
     (value.setDurationSeconds === null || typeof value.setDurationSeconds === 'number') &&
+    Array.isArray(value.warmup) &&
+    value.warmup.every(isWarmupSet) &&
     isExercise(value.exercise),
   circuit: (value) =>
     hasExercises(value) &&
@@ -247,6 +260,8 @@ function isPerformedItem(value: unknown): value is PerformedItem {
     isTarget(value.target) &&
     (value.actual.value === null || typeof value.actual.value === 'number') &&
     (value.actual.weightKg === null || typeof value.actual.weightKg === 'number') &&
+    (value.actual.rpe === null || typeof value.actual.rpe === 'number') &&
+    (value.actual.durationSeconds === null || typeof value.actual.durationSeconds === 'number') &&
     typeof value.completedAt === 'string'
   )
 }
@@ -325,6 +340,7 @@ function isWorkoutSession(value: unknown): value is WorkoutSession {
     value.prescription.every(isRoutineBlock) &&
     Array.isArray(value.items) &&
     value.items.every(isPerformedItem) &&
+    typeof value.notes === 'string' &&
     (value.plan === null || isSessionPlanContext(value.plan))
   )
 }

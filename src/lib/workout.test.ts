@@ -25,6 +25,7 @@ import {
   countDoneSets,
   initialEntries,
   stepCue,
+  timerElapsedSeconds,
 } from './workout'
 
 const t = (key: string) => key
@@ -41,7 +42,15 @@ function routineWith(blocks: RoutineBlock[]): Routine {
 }
 
 function entry(overrides: Partial<SetEntry> = {}): SetEntry {
-  return { value: 10, weightKg: null, done: false, completedAt: null, side: null, ...overrides }
+  return {
+    value: overrides.value ?? 10,
+    weightKg: overrides.weightKg ?? null,
+    done: overrides.done ?? false,
+    completedAt: overrides.completedAt ?? null,
+    side: overrides.side ?? null,
+    rpe: overrides.rpe ?? null,
+    durationSeconds: overrides.durationSeconds ?? null,
+  }
 }
 
 describe('initialEntries', () => {
@@ -56,6 +65,8 @@ describe('initialEntries', () => {
       done: false,
       completedAt: null,
       side: null,
+      rpe: null,
+      durationSeconds: null,
     })
   })
 
@@ -448,6 +459,31 @@ describe('buildSession', () => {
 
     expect(session.items).toHaveLength(4)
     expect(session.items.map((item) => item.roundIndex)).toEqual([0, 0, 1, 1])
+  })
+
+  it('copies effort and elapsed time into the performed items', () => {
+    const block = createSetsBlock({ sets: 1 })
+    const entries = {
+      [block.exercise.id]: [entry({ done: true, rpe: 8, durationSeconds: 324 })],
+    }
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries,
+      startedAt,
+      plan: null,
+      language: 'en',
+      finishedAt,
+    })
+
+    expect(session.items[0]?.actual).toMatchObject({ rpe: 8, durationSeconds: 324 })
+    expect(session.notes).toBe('')
+  })
+})
+
+describe('timerElapsedSeconds', () => {
+  it('reads a paused timer from its base and a running one from the clock', () => {
+    expect(timerElapsedSeconds({ startedAt: null, elapsed: 42 })).toBe(42)
+    expect(timerElapsedSeconds({ startedAt: 1000, elapsed: 0 }, 6000)).toBe(5)
   })
 })
 

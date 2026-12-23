@@ -18,6 +18,7 @@ import {
   type SessionPlanContext,
   type SetEntry,
   type Side,
+  type StoredTimer,
   type WorkoutSession,
 } from './routines'
 
@@ -52,6 +53,11 @@ export function applySessionLoads(routine: Routine, loads: SessionLoads): Routin
   }
 }
 
+/** Seconds a stored timer has run: the saved base plus time since it started. */
+export function timerElapsedSeconds(timer: StoredTimer, now = Date.now()): number {
+  return timer.startedAt === null ? timer.elapsed : Math.floor((now - timer.startedAt) / 1000)
+}
+
 export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
   const result: Record<string, SetEntry[]> = {}
 
@@ -63,6 +69,8 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
         done: false,
         completedAt: null,
         side: null,
+        rpe: null,
+        durationSeconds: null,
       }))
       continue
     }
@@ -79,6 +87,8 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
         done: false,
         completedAt: null,
         side: null,
+        rpe: null,
+        durationSeconds: null,
       }))
       continue
     }
@@ -95,6 +105,8 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
           done: false,
           completedAt: null,
           side: entrySide(exercise, index),
+          rpe: null,
+          durationSeconds: null,
         }),
       )
     }
@@ -361,7 +373,12 @@ export function buildSession({
           setIndex: 0,
           side: null,
           target: { metric: block.work.metric, value: block.work.value, weightKg: null },
-          actual: { value: entry.value, weightKg: null },
+          actual: {
+            value: entry.value,
+            weightKg: null,
+            rpe: entry.rpe,
+            durationSeconds: entry.durationSeconds,
+          },
           completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
         })
       })
@@ -385,7 +402,12 @@ export function buildSession({
               setIndex: sideIndex,
               side: entrySide(exercise, sideIndex),
               target: exercise.target,
-              actual: { value: exercise.target.value, weightKg: exercise.target.weightKg },
+              actual: {
+                value: exercise.target.value,
+                weightKg: exercise.target.weightKg,
+                rpe: null,
+                durationSeconds: null,
+              },
               completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
             })
           }
@@ -415,7 +437,12 @@ export function buildSession({
               ...exercise.target,
               value: block.scheme[roundIndex] ?? exercise.target.value,
             },
-            actual: { value: entry.value, weightKg: entry.weightKg },
+            actual: {
+              value: entry.value,
+              weightKg: entry.weightKg,
+              rpe: entry.rpe,
+              durationSeconds: entry.durationSeconds,
+            },
             completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
           })
         })
@@ -443,7 +470,12 @@ export function buildSession({
           setIndex: index,
           side: entrySide(exercise, index),
           target: exercise.target,
-          actual: { value: entry.value, weightKg: entry.weightKg },
+          actual: {
+            value: entry.value,
+            weightKg: entry.weightKg,
+            rpe: entry.rpe,
+            durationSeconds: entry.durationSeconds,
+          },
           completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
         })
       })
@@ -460,5 +492,6 @@ export function buildSession({
     prescription: routine.blocks,
     items,
     plan,
+    notes: '',
   }
 }

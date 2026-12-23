@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { formatDistance, formatDuration, formatEstimate, formatTimeSpan } from './format'
+import {
+  formatDistance,
+  formatDuration,
+  formatEstimate,
+  formatPace,
+  formatTimeSpan,
+} from './format'
 
 describe('formatDuration', () => {
   it('formats minutes and seconds', () => {
@@ -57,5 +63,17 @@ describe('formatDistance', () => {
   it('switches to kilometers past 1000 m', () => {
     expect(formatDistance(5200)).toBe('5.2 km')
     expect(formatDistance(1000)).toBe('1 km')
+  })
+})
+
+describe('formatPace', () => {
+  it('turns a timed distance into a per-kilometer pace', () => {
+    expect(formatPace(1620, 5000)).toBe('5:24 /km')
+    expect(formatPace(600, 2000)).toBe('5:00 /km')
+  })
+
+  it('has no pace without a time or a distance', () => {
+    expect(formatPace(0, 5000)).toBeNull()
+    expect(formatPace(600, 0)).toBeNull()
   })
 })

@@ -72,7 +72,7 @@ export type RoutineBlock =
 
 | Kind       | Fields                                                                                                   | Live entries keyed by        | Runtime                                           |
 | ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------- |
-| `sets`     | `exercise`, `sets`, `restSeconds`, `setDurationSeconds`                                                  | exercise id (one per set)    | Step queue: set → rest → set, optional timed sets |
+| `sets`     | `exercise`, `warmup`, `sets`, `restSeconds`, `setDurationSeconds`                                        | exercise id (one per set)    | Step queue: set → rest → set, optional timed sets |
 | `circuit`  | `exercises`, `rounds`, `restBetweenExercisesSeconds`, `restBetweenRoundsSeconds`, `roundDurationSeconds` | exercise id (one per round)  | Step queue, optional timed rounds                 |
 | `interval` | `name`, `rounds`, `work: { metric: 'time' \| 'distance', value }`, `restSeconds`                         | block id (one per round)     | Work/rest timer                                   |
 | `amrap`    | `exercises`, `durationSeconds`                                                                           | block id (open-ended)        | Block countdown, user logs rounds                 |
@@ -99,6 +99,22 @@ applies to each side and each side is its own unit of work. An exercise marks th
 
 `blockEntryLengths` is the single source for the expected entries per key, used when resuming a
 draft. Per-side work doubles `blockTotalEntries`, time estimates and session sets.
+
+## Warm-up, effort and cardio time
+
+- **Warm-up sets** are a hint, not work: `SetsBlock.warmup` lists `{ value, weightKg }` ramp-up
+  sets that the workout shows above the working sets. They never become entries, so they don't
+  count toward sets, volume or records; they only add to the time estimate.
+- **Effort** is `rpe: number | null` (1-10) on `SetEntry` and `Actual`. The rest bar offers three
+  quick chips (6 easy, 8 solid, 10 max); the exact value can be corrected in history. Tapping the
+  selected chip clears it.
+- **Cardio time** is `durationSeconds: number | null` on `SetEntry` and `Actual`. Completing a
+  distance interval round stores the round timer's elapsed seconds and resets the timer; pace is
+  derived for display (`formatPace`), never stored.
+- **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
+  exercises label the weight field as added weight. It is never stored on the prescription.
+- `WorkoutSession.notes` is the one free-text note per session, written after the workout and
+  editable in history. Item-level notes are not modeled.
 
 ## Time estimate
 
@@ -135,7 +151,12 @@ stored.
 ## Logging
 
 ```ts
-export type Actual = { value: number | null; weightKg: number | null }
+export type Actual = {
+  value: number | null
+  weightKg: number | null
+  rpe: number | null // effort 1-10, when the user rated the set
+  durationSeconds: number | null // elapsed time for distance work, when timed
+}
 
 export type PerformedItem = {
   blockId: string
@@ -159,6 +180,7 @@ export type WorkoutSession = {
   prescription: RoutineBlock[] // frozen copy
   items: PerformedItem[] // what actually happened
   plan: SessionPlanContext | null // plan slot this workout fulfilled, frozen
+  notes: string // one free-text note, written after the workout
 }
 ```
 

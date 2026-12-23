@@ -17,7 +17,7 @@ import { RoundCountdown } from '@/components/workout/RoundCountdown'
 import { RoundsList } from '@/components/workout/RoundsList'
 import { SetCard } from '@/components/workout/SetCard'
 import { formatDuration } from '@/lib/format'
-import { exerciseName } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets } from '@/lib/history'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
@@ -39,6 +39,7 @@ import {
   countDoneSets,
   initialEntries,
   stepCue,
+  timerElapsedSeconds,
   type StepProgress,
   type WorkoutStep,
 } from '@/lib/workout'
@@ -83,6 +84,13 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 type AssignableSlot = { plan: TrainingPlan; weekIndex: number; weekday: number }
+
+/** Quick effort rating after a set: three levels stored on the RPE scale. */
+const effortOptions = [
+  { key: 'easy', rpe: 6 },
+  { key: 'solid', rpe: 8 },
+  { key: 'max', rpe: 10 },
+] as const
 
 /** A block round that runs on its own countdown: a timed circuit round or a timed set. */
 type TimedRound = {
@@ -216,6 +224,8 @@ export function WorkoutPage() {
     () => initial?.blockTimers ?? {},
   )
   const [session, setSession] = useState<WorkoutSession | null>(null)
+  // Last set ticked off, so the rest bar can ask for its effort while it rests.
+  const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
   const [pastPerformance] = useState(() => [
     ...loadSessions(),
     ...loadLoggedResults().map((result) => ({
@@ -316,6 +326,13 @@ export function WorkoutPage() {
     tick()
     const interval = window.setInterval(tick, 250)
     return () => window.clearInterval(interval)
+  }, [restEndsAt])
+
+  // The effort prompt belongs to the rest it was logged in.
+  useEffect(() => {
+    if (restEndsAt === null) {
+      setLastDone(null)
+    }
   }, [restEndsAt])
 
   useEffect(() => {
@@ -441,24 +458,50 @@ export function WorkoutPage() {
     )
   }
 
-  function toggleEntry(key: string, index: number, restAfterSeconds: number) {
+  function toggleEntry(
+    key: string,
+    index: number,
+    restAfterSeconds: number,
+    durationSeconds: number | null = null,
+  ) {
     const willBeDone = !entries[key]?.[index]?.done
 
     setEntries((previous) => ({
       ...previous,
       [key]: (previous[key] ?? []).map((entry, entryIndex) =>
         entryIndex === index
-          ? { ...entry, done: !entry.done, completedAt: entry.done ? null : Date.now() }
+          ? {
+              ...entry,
+              done: !entry.done,
+              completedAt: entry.done ? null : Date.now(),
+              durationSeconds: entry.done ? null : durationSeconds,
+            }
           : entry,
       ),
     }))
 
-    if (willBeDone && restEndsAt === null) {
-      const remainingAfter = totalSets - (doneSets + 1)
-      if (remainingAfter > 0 && restAfterSeconds > 0) {
-        setRestEndsAt(Date.now() + restAfterSeconds * 1000)
+    if (willBeDone) {
+      setLastDone({ key, index })
+
+      if (restEndsAt === null) {
+        const remainingAfter = totalSets - (doneSets + 1)
+        if (remainingAfter > 0 && restAfterSeconds > 0) {
+          setRestEndsAt(Date.now() + restAfterSeconds * 1000)
+        }
       }
+    } else if (lastDone?.key === key && lastDone.index === index) {
+      setLastDone(null)
     }
+  }
+
+  /** Effort chips: tapping the selected value again clears it. */
+  function setEntryRpe(key: string, index: number, rpe: number) {
+    setEntries((previous) => ({
+      ...previous,
+      [key]: (previous[key] ?? []).map((entry, entryIndex) =>
+        entryIndex === index ? { ...entry, rpe: entry.rpe === rpe ? null : rpe } : entry,
+      ),
+    }))
   }
 
   function updateEntry(
@@ -553,7 +596,15 @@ export function WorkoutPage() {
       ...previous,
       [key]: [
         ...(previous[key] ?? []),
-        { value: null, weightKg: null, done: true, completedAt: Date.now(), side: null },
+        {
+          value: null,
+          weightKg: null,
+          done: true,
+          completedAt: Date.now(),
+          side: null,
+          rpe: null,
+          durationSeconds: null,
+        },
       ],
     }))
   }
@@ -578,6 +629,17 @@ export function WorkoutPage() {
     clearActiveWorkout()
     setRestEndsAt(null)
     setSession(record)
+  }
+
+  /** The session is already saved, so notes update the stored record directly. */
+  function updateSessionNotes(notes: string) {
+    if (!session) {
+      return
+    }
+
+    const next = { ...session, notes }
+    setSession(next)
+    saveSessions(loadSessions().map((item) => (item.id === next.id ? next : item)))
   }
 
   /** Credits the saved session to one of the current week's open plan slots. */
@@ -643,6 +705,17 @@ export function WorkoutPage() {
             </dd>
           </div>
         </dl>
+
+        <label className="flex w-full max-w-md flex-col gap-1 text-left">
+          <span className="text-sm font-medium">{t('workout.sessionNotes')}</span>
+          <textarea
+            rows={3}
+            value={session.notes}
+            onChange={(event) => updateSessionNotes(event.target.value)}
+            placeholder={t('workout.sessionNotesPlaceholder')}
+            className={inputField}
+          />
+        </label>
 
         {session.plan ? (
           <div className="flex max-w-md flex-col items-center gap-3">
@@ -844,6 +917,10 @@ export function WorkoutPage() {
             >
               {loadExercises.map((exercise) => {
                 const name = exerciseName(exercise.ref, language)
+                const weightLabel =
+                  exerciseLoadKind(exercise.ref) === 'bodyweight'
+                    ? t('workout.addedWeightLabel', { unit })
+                    : t('workout.weightLabel', { unit })
 
                 return (
                   <li
@@ -867,7 +944,7 @@ export function WorkoutPage() {
                             next === null ? null : (toKilograms(next, unit) ?? 0),
                           )
                         }
-                        aria-label={`${name} · ${t('workout.loads')} · ${t('workout.weightLabel', { unit })}`}
+                        aria-label={`${name} · ${t('workout.loads')} · ${weightLabel}`}
                         className="h-10 w-20 rounded-lg border border-line bg-surface-raised px-2 text-right text-sm text-ink"
                       />
                       <span className="text-xs text-ink-muted">{unit}</span>
@@ -1053,6 +1130,21 @@ export function WorkoutPage() {
                       performance={lastPerformedSets(pastPerformance, block.exercise, language)}
                     />
 
+                    {block.warmup.length > 0 ? (
+                      <p className="mt-2 text-sm text-ink-muted">
+                        <span className="font-medium">{t('workout.warmup')}:</span>{' '}
+                        {block.warmup.map((set, index) => (
+                          <span key={index}>
+                            {index > 0 ? ' · ' : ''}
+                            {formatMetricValue(block.exercise.target.metric, set.value)}
+                            {set.weightKg !== null
+                              ? ` × ${formatWeight(set.weightKg, unit)} ${unit}`
+                              : ''}
+                          </span>
+                        ))}
+                      </p>
+                    ) : null}
+
                     <ul className="mt-3 flex flex-col gap-2">
                       {(entries[block.exercise.id] ?? []).map((entry, index) => {
                         const setNumber = entryOccurrence(block.exercise, index) + 1
@@ -1068,6 +1160,7 @@ export function WorkoutPage() {
                               metric={block.exercise.target.metric}
                               entry={entry}
                               contextLabel={title}
+                              loadKind={exerciseLoadKind(block.exercise.ref)}
                               onToggle={() =>
                                 toggleEntry(
                                   block.exercise.id,
@@ -1122,7 +1215,29 @@ export function WorkoutPage() {
                             entry={entry}
                             contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
                             showWeight={false}
-                            onToggle={() => toggleEntry(block.id, roundIndex, block.restSeconds)}
+                            onToggle={() => {
+                              if (entries[block.id]?.[roundIndex]?.done) {
+                                toggleEntry(block.id, roundIndex, block.restSeconds)
+                                return
+                              }
+
+                              const timer = blockTimers[block.id]
+                              const elapsed = timer ? timerElapsedSeconds(timer) : 0
+
+                              toggleEntry(
+                                block.id,
+                                roundIndex,
+                                block.restSeconds,
+                                elapsed > 0 ? elapsed : null,
+                              )
+
+                              if (timer) {
+                                updateBlockTimer(block.id, {
+                                  startedAt: timer.startedAt !== null ? Date.now() : null,
+                                  elapsed: 0,
+                                })
+                              }
+                            }}
                             onChange={(patch) => updateEntry(block.id, roundIndex, patch)}
                           />
                         </li>
@@ -1396,28 +1511,56 @@ export function WorkoutPage() {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
           {restEndsAt !== null ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
-                <p className="font-mono text-3xl font-semibold tabular-nums">
-                  {formatDuration(restRemaining)}
-                </p>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-medium text-ink-muted">{t('workout.rest')}</p>
+                  <p className="font-mono text-3xl font-semibold tabular-nums">
+                    {formatDuration(restRemaining)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => adjustRest(-15)} className={secondaryButton}>
+                    −15 s
+                  </button>
+                  <button type="button" onClick={() => adjustRest(15)} className={secondaryButton}>
+                    +15 s
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRestEndsAt(null)}
+                    className={secondaryButton}
+                  >
+                    {t('workout.skipRest')}
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => adjustRest(-15)} className={secondaryButton}>
-                  −15 s
-                </button>
-                <button type="button" onClick={() => adjustRest(15)} className={secondaryButton}>
-                  +15 s
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRestEndsAt(null)}
-                  className={secondaryButton}
+              {lastDone ? (
+                <div
+                  role="group"
+                  aria-label={t('workout.howWasIt')}
+                  className="flex flex-wrap items-center gap-2"
                 >
-                  {t('workout.skipRest')}
-                </button>
-              </div>
+                  <span className="text-xs font-medium text-ink-muted">
+                    {t('workout.howWasIt')}
+                  </span>
+                  {effortOptions.map((option) => {
+                    const selected = entries[lastDone.key]?.[lastDone.index]?.rpe === option.rpe
+
+                    return (
+                      <button
+                        key={option.key}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setEntryRpe(lastDone.key, lastDone.index, option.rpe)}
+                        className={selected ? compactPrimaryButton : compactButton}
+                      >
+                        {t(`workout.effort.${option.key}`)}
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : null}
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">

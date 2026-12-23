@@ -23,6 +23,7 @@ const routine: Routine = {
     {
       id: 'block-1',
       kind: 'sets',
+      warmup: [],
       exercise: {
         id: 'exercise-1',
         ref: { source: 'custom', name: 'Bench press', description: '' },
@@ -96,6 +97,7 @@ const planSession: WorkoutSession = {
   prescription: [],
   items: [],
   plan: { planId: 'plan-1', planName: 'Upper / Lower', weekIndex: 1, weekday: 1 },
+  notes: '',
 }
 
 const loggedResult: LoggedResult = {

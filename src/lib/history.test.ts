@@ -24,7 +24,7 @@ function item(
     setIndex: 0,
     side: null,
     target: { metric, value, weightKg },
-    actual: { value, weightKg },
+    actual: { value, weightKg, rpe: null, durationSeconds: null },
     completedAt: '2026-01-01T00:00:00.000Z',
   }
 }
@@ -41,6 +41,7 @@ function session(
     items: [],
     ...overrides,
     plan: overrides.plan ?? null,
+    notes: overrides.notes ?? '',
   }
 }
 

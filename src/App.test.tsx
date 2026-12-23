@@ -71,6 +71,7 @@ const pushDay: Routine = {
     {
       id: 'block-1',
       kind: 'sets',
+      warmup: [],
       exercise: {
         id: 'exercise-1',
         ref: { source: 'catalog', catalogId: 'bench-press', name: 'Bench press' },
@@ -244,6 +245,7 @@ const restDay: Routine = {
     {
       id: 'block-8',
       kind: 'sets',
+      warmup: [],
       exercise: {
         id: 'exercise-8',
         ref: { source: 'custom', name: 'Bench press', description: '' },
@@ -267,6 +269,7 @@ const timeDay: Routine = {
     {
       id: 'block-9',
       kind: 'sets',
+      warmup: [],
       exercise: {
         id: 'exercise-9',
         ref: { source: 'custom', name: 'Plank', description: '' },
@@ -290,6 +293,7 @@ const timedSetDay: Routine = {
     {
       id: 'block-10',
       kind: 'sets',
+      warmup: [],
       exercise: {
         id: 'exercise-10',
         ref: { source: 'custom', name: 'Plank', description: '' },
@@ -783,6 +787,23 @@ describe('App', () => {
     expect(loadActiveWorkoutDraft()?.loads).toEqual({ 'exercise-1': 50 })
   })
 
+  it('records effort during rest and the session note at the end', async () => {
+    saveRoutines([restDay])
+    await renderAt('/workout/routine-8')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Solid' }))
+    fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
+
+    expect(loadSessions()[0]?.items[0]?.actual.rpe).toBe(8)
+
+    fireEvent.change(screen.getByLabelText(/how did it go/i), {
+      target: { value: 'Felt strong.' },
+    })
+
+    expect(loadSessions()[0]?.notes).toBe('Felt strong.')
+  })
+
   it('announces the next set when rest ends', async () => {
     vi.useFakeTimers()
     const vibrate = vi.fn()
@@ -870,6 +891,7 @@ describe('App', () => {
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
         plan: null,
+        notes: '',
         prescription: pushDay.blocks,
         items: [
           {
@@ -880,7 +902,7 @@ describe('App', () => {
             setIndex: 0,
             side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
-            actual: { value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-20T18:10:00.000Z',
           },
         ],
@@ -1132,7 +1154,7 @@ describe('App', () => {
       expect(session?.items[0]).toMatchObject({
         exerciseName: 'Bench press',
         catalogId: 'bench-press',
-        actual: { value: 10, weightKg: 40 },
+        actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
       })
     } finally {
       vi.useRealTimers()
@@ -1177,6 +1199,7 @@ describe('App', () => {
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
         plan: null,
+        notes: '',
         prescription: pushDay.blocks,
         items: [
           {
@@ -1187,7 +1210,7 @@ describe('App', () => {
             setIndex: 0,
             side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
-            actual: { value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-20T18:10:00.000Z',
           },
         ],
@@ -1214,6 +1237,7 @@ describe('App', () => {
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
         plan: null,
+        notes: '',
         prescription: pushDay.blocks,
         items: [
           {
@@ -1224,7 +1248,7 @@ describe('App', () => {
             setIndex: 0,
             side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
-            actual: { value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-20T18:10:00.000Z',
           },
         ],
@@ -1240,7 +1264,12 @@ describe('App', () => {
 
     expect(screen.getByText('8 × 45 kg')).toBeInTheDocument()
     expect(screen.getByText('360 kg')).toBeInTheDocument()
-    expect(loadSessions()[0]?.items[0]?.actual).toEqual({ value: 8, weightKg: 45 })
+    expect(loadSessions()[0]?.items[0]?.actual).toEqual({
+      value: 8,
+      weightKg: 45,
+      rpe: null,
+      durationSeconds: null,
+    })
   })
 
   it('charts one exercise across sessions by catalog id', async () => {
@@ -1253,6 +1282,7 @@ describe('App', () => {
         finishedAt: '2026-12-18T18:42:00.000Z',
         durationSeconds: 2520,
         plan: null,
+        notes: '',
         prescription: pushDay.blocks,
         items: [
           {
@@ -1263,7 +1293,7 @@ describe('App', () => {
             setIndex: 0,
             side: null,
             target: { metric: 'reps', value: 10, weightKg: 40 },
-            actual: { value: 10, weightKg: 40 },
+            actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-18T18:10:00.000Z',
           },
         ],
@@ -1276,6 +1306,7 @@ describe('App', () => {
         finishedAt: '2026-12-21T18:42:00.000Z',
         durationSeconds: 2520,
         plan: null,
+        notes: '',
         prescription: pushDay.blocks,
         items: [
           {
@@ -1286,7 +1317,7 @@ describe('App', () => {
             setIndex: 0,
             side: null,
             target: { metric: 'reps', value: 8, weightKg: 45 },
-            actual: { value: 8, weightKg: 45 },
+            actual: { value: 8, weightKg: 45, rpe: null, durationSeconds: null },
             completedAt: '2026-12-21T18:10:00.000Z',
           },
         ],

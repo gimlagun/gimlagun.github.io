@@ -90,6 +90,7 @@ export function createSetsBlock(overrides: Partial<Omit<SetsBlock, 'kind'>> = {}
     id: createId(),
     kind: 'sets',
     exercise: createExercise(),
+    warmup: [],
     sets: 3,
     restSeconds: 90,
     setDurationSeconds: null,
@@ -178,6 +179,11 @@ export const blockSpecs: BlockSpecMap = {
     entryKeys: (block) => [block.exercise.id],
     totalEntries: (block) => block.sets * exerciseSides(block.exercise),
     estimatedSeconds: (block) =>
+      block.warmup.reduce(
+        (sum, set) =>
+          sum + targetSeconds({ metric: block.exercise.target.metric, value: set.value }),
+        0,
+      ) +
       block.sets *
         exerciseSides(block.exercise) *
         (block.setDurationSeconds ?? targetSeconds(block.exercise.target)) +

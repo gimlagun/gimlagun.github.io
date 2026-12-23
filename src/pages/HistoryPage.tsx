@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { formatDistance, formatDuration } from '@/lib/format'
+import { formatDistance, formatDuration, formatPace } from '@/lib/format'
 import { summarizeSessions } from '@/lib/history'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
@@ -66,15 +66,21 @@ function SetChip({
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
   const [weight, setWeight] = useState('')
+  const [rpe, setRpe] = useState('')
 
   const metricLabel = t(`metrics.${item.target.metric}`)
   const showWeight = item.actual.weightKg !== null || item.target.weightKg !== null
   const weightLabel = t('workout.weightLabel', { unit })
+  const pace =
+    item.target.metric === 'distance' && item.actual.durationSeconds !== null
+      ? formatPace(item.actual.durationSeconds, item.actual.value ?? 0)
+      : null
 
   function open() {
     setValue(item.actual.value === null ? '' : String(item.actual.value))
     const displayWeight = toDisplayWeight(item.actual.weightKg, unit)
     setWeight(displayWeight === null ? '' : String(displayWeight))
+    setRpe(item.actual.rpe === null ? '' : String(item.actual.rpe))
     setEditing(true)
   }
 
@@ -82,6 +88,7 @@ function SetChip({
     event.preventDefault()
     const parsedValue = Number.parseFloat(value)
     const parsedWeight = Number.parseFloat(weight)
+    const parsedRpe = Number.parseFloat(rpe)
 
     onSave({
       value: Number.isNaN(parsedValue) ? null : Math.max(0, parsedValue),
@@ -90,6 +97,8 @@ function SetChip({
           ? null
           : Math.max(0, toKilograms(parsedWeight, unit) ?? 0)
         : null,
+      rpe: Number.isNaN(parsedRpe) ? null : Math.min(10, Math.max(1, parsedRpe)),
+      durationSeconds: item.actual.durationSeconds,
     })
     setEditing(false)
   }
@@ -125,6 +134,18 @@ function SetChip({
             className={compactInput}
           />
         ) : null}
+        <input
+          type="number"
+          inputMode="decimal"
+          min={1}
+          max={10}
+          step={0.5}
+          value={rpe}
+          onChange={(event) => setRpe(event.target.value)}
+          placeholder={t('history.rpe')}
+          aria-label={`${item.exerciseName} · ${t('history.rpe')}`}
+          className={compactInput}
+        />
         <button type="submit" className={compactPrimaryButton}>
           {t('common.save')}
         </button>
@@ -147,6 +168,8 @@ function SetChip({
         {item.actual.weightKg !== null
           ? ` × ${formatWeight(item.actual.weightKg, unit)} ${unit}`
           : ''}
+        {item.actual.rpe !== null ? ` · ${t('history.rpe')} ${item.actual.rpe}` : ''}
+        {pace ? ` · ${pace}` : ''}
       </span>
     </button>
   )
@@ -170,6 +193,15 @@ export function HistoryPage() {
             ),
           }
         : session,
+    )
+
+    setSessions(next)
+    saveSessions(next)
+  }
+
+  function updateNotes(sessionId: string, notes: string) {
+    const next = sessions.map((session) =>
+      session.id === sessionId ? { ...session, notes } : session,
     )
 
     setSessions(next)
@@ -262,11 +294,29 @@ export function HistoryPage() {
                     </div>
                   </div>
 
+                  {session.notes ? (
+                    <p className="mt-3 border-t border-line pt-3 text-sm text-ink-muted">
+                      {session.notes}
+                    </p>
+                  ) : null}
+
                   {session.items.length > 0 ? (
                     <details className="mt-4 border-t border-line pt-3">
                       <summary className="cursor-pointer text-sm font-medium text-accent">
                         {t('history.details')}
                       </summary>
+                      <label className="mt-3 flex flex-col gap-1">
+                        <span className="text-xs font-medium text-ink-muted">
+                          {t('history.sessionNotes')}
+                        </span>
+                        <textarea
+                          rows={2}
+                          value={session.notes}
+                          onChange={(event) => updateNotes(session.id, event.target.value)}
+                          placeholder={t('history.sessionNotesPlaceholder')}
+                          className={`${inputField} text-sm`}
+                        />
+                      </label>
                       <ul className="mt-3 flex flex-col gap-3">
                         {groupItems(session.items).map((group) => (
                           <li key={group.key}>

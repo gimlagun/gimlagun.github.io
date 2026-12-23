@@ -45,6 +45,7 @@ function session(planId: string, weekIndex: number, weekday: number): WorkoutSes
     prescription: [],
     items: [],
     plan: { planId, planName: 'Upper / Lower', weekIndex, weekday },
+    notes: '',
   }
 }
 

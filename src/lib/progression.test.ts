@@ -18,7 +18,7 @@ function item(overrides: Partial<PerformedItem> = {}): PerformedItem {
     roundIndex: 0,
     setIndex: 0,
     target: { metric: 'reps', value: 8, weightKg: null },
-    actual: { value: 8, weightKg: null },
+    actual: { value: 8, weightKg: null, rpe: null, durationSeconds: null },
     completedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,
     side: overrides.side ?? null,
@@ -36,6 +36,7 @@ function session(id: string, finishedAt: string, items: PerformedItem[]): Workou
     prescription: [],
     items,
     plan: null,
+    notes: '',
   }
 }
 
@@ -70,7 +71,10 @@ describe('buildExerciseProgress', () => {
     const progress = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [item({ exerciseName: 'Pull-up' })]),
       session('s2', '2026-01-02T00:00:00.000Z', [
-        item({ exerciseName: 'Dominada', actual: { value: 10, weightKg: null } }),
+        item({
+          exerciseName: 'Dominada',
+          actual: { value: 10, weightKg: null, rpe: null, durationSeconds: null },
+        }),
       ]),
     ])
 
@@ -103,8 +107,8 @@ describe('buildExerciseProgress', () => {
   it('tracks volume and estimated 1RM for weighted sets', () => {
     const progress = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [
-        item({ actual: { value: 10, weightKg: 20 } }),
-        item({ setIndex: 1, actual: { value: 8, weightKg: 25 } }),
+        item({ actual: { value: 10, weightKg: 20, rpe: null, durationSeconds: null } }),
+        item({ setIndex: 1, actual: { value: 8, weightKg: 25, rpe: null, durationSeconds: null } }),
       ]),
     ])
 
@@ -116,8 +120,11 @@ describe('buildExerciseProgress', () => {
   it('keeps every set behind a session summary', () => {
     const progress = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [
-        item({ actual: { value: 10, weightKg: 20 } }),
-        item({ setIndex: 1, actual: { value: 8, weightKg: 22.5 } }),
+        item({ actual: { value: 10, weightKg: 20, rpe: null, durationSeconds: null } }),
+        item({
+          setIndex: 1,
+          actual: { value: 8, weightKg: 22.5, rpe: null, durationSeconds: null },
+        }),
       ]),
     ])
 
@@ -137,7 +144,7 @@ describe('buildExerciseProgress', () => {
           catalogId: 'hollow-hold',
           exerciseName: 'Hollow hold',
           target: { metric: 'time', value: 45, weightKg: null },
-          actual: { value: 50, weightKg: null },
+          actual: { value: 50, weightKg: null, rpe: null, durationSeconds: null },
         }),
       ]),
     ])
@@ -151,10 +158,12 @@ describe('buildExerciseProgress', () => {
       session('s1', '2026-01-01T00:00:00.000Z', [
         item({
           target: { metric: 'time', value: 60, weightKg: null },
-          actual: { value: 60, weightKg: null },
+          actual: { value: 60, weightKg: null, rpe: null, durationSeconds: null },
         }),
       ]),
-      session('s2', '2026-01-02T00:00:00.000Z', [item({ actual: { value: 10, weightKg: null } })]),
+      session('s2', '2026-01-02T00:00:00.000Z', [
+        item({ actual: { value: 10, weightKg: null, rpe: null, durationSeconds: null } }),
+      ]),
     ])
 
     expect(progress[0]?.metric).toBe('reps')
@@ -165,7 +174,7 @@ describe('buildExerciseProgress', () => {
   it('counts sets with no logged value but leaves their best empty', () => {
     const progress = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [
-        item({ actual: { value: null, weightKg: null } }),
+        item({ actual: { value: null, weightKg: null, rpe: null, durationSeconds: null } }),
       ]),
     ])
 
@@ -204,7 +213,9 @@ describe('isTrackableProgress', () => {
 
   it('tracks loaded work from a single session', () => {
     const weighted = buildExerciseProgress([
-      session('s1', '2026-01-01T00:00:00.000Z', [item({ actual: { value: 5, weightKg: 40 } })]),
+      session('s1', '2026-01-01T00:00:00.000Z', [
+        item({ actual: { value: 5, weightKg: 40, rpe: null, durationSeconds: null } }),
+      ]),
     ])
 
     expect(isTrackableProgress(only(weighted))).toBe(true)
@@ -213,10 +224,10 @@ describe('isTrackableProgress', () => {
   it('does not count sessions without a logged value', () => {
     const empty = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [
-        item({ actual: { value: null, weightKg: null } }),
+        item({ actual: { value: null, weightKg: null, rpe: null, durationSeconds: null } }),
       ]),
       session('s2', '2026-01-02T00:00:00.000Z', [
-        item({ actual: { value: null, weightKg: null } }),
+        item({ actual: { value: null, weightKg: null, rpe: null, durationSeconds: null } }),
       ]),
     ])
 

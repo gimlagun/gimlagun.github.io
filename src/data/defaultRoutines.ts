@@ -349,6 +349,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
         id: createId(),
         kind: 'sets',
         exercise: buildExercise(block.exercise),
+        warmup: [],
         sets: block.sets,
         restSeconds: block.restSeconds,
         setDurationSeconds: null,

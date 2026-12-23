@@ -15,6 +15,7 @@ function routine(id: string, name: string): Routine {
       {
         id: `${id}-block`,
         kind: 'sets',
+        warmup: [],
         exercise: {
           id: `${id}-exercise`,
           ref: { source: 'custom', name: 'Squat', description: '' },

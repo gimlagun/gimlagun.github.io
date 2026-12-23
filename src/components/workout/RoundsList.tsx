@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { entrySide, exerciseSides } from '@/lib/blocks'
-import { exerciseName } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import type { Exercise, SetEntry } from '@/lib/routines'
 import { SetCard } from './SetCard'
 
@@ -60,6 +60,7 @@ export function RoundsList({
                         metric={exercise.target.metric}
                         entry={entry}
                         contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
+                        loadKind={exerciseLoadKind(exercise.ref)}
                         onToggle={() =>
                           onToggle(
                             exercise,

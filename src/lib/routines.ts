@@ -37,10 +37,18 @@ export type SetsBlock = {
   id: string
   kind: 'sets'
   exercise: Exercise
+  /** Ramp-up sets shown before the working sets; they are never logged as entries. */
+  warmup: WarmupSet[]
   sets: number
   restSeconds: number
   /** Caps each set at this many seconds; the set timer completes it when it ends. */
   setDurationSeconds: number | null
+}
+
+/** One ramp-up set: the reps and load to do before the working sets. */
+export type WarmupSet = {
+  value: number
+  weightKg: number | null
 }
 
 export type CircuitBlock = {
@@ -119,11 +127,19 @@ export type SetEntry = {
   completedAt: number | null
   /** Side this entry covers; null for bilateral work or a round that covers both sides. */
   side: Side | null
+  /** Effort of the set, 1-10, when the user rated it. */
+  rpe: number | null
+  /** Elapsed time for distance work, in seconds, when the app timed it. */
+  durationSeconds: number | null
 }
 
 export type Actual = {
   value: number | null
   weightKg: number | null
+  /** Effort of the set, 1-10, when the user rated it. */
+  rpe: number | null
+  /** Elapsed time for distance work, in seconds, when the app timed it. */
+  durationSeconds: number | null
 }
 
 /** One completed unit of work, whatever block produced it. */
@@ -160,6 +176,8 @@ export type WorkoutSession = {
   prescription: RoutineBlock[]
   items: PerformedItem[]
   plan: SessionPlanContext | null
+  /** Free-text note about the session, written by the user afterwards. */
+  notes: string
 }
 
 export type StoredTimer = {

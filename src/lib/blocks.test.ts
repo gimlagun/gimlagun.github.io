@@ -137,6 +137,7 @@ describe('block registry', () => {
       plan: null,
       prescription: routine.blocks,
       items: [],
+      notes: '',
     }
 
     expect(routineTotalSets(routine)).toBe(11)
@@ -156,7 +157,6 @@ describe('time estimates', () => {
     const exercise = createExercise({ target: { metric: 'time', value: 40, weightKg: null } })
     const sets = createSetsBlock({ exercise, sets: 3, restSeconds: 60 })
     expect(blockEstimatedSeconds(sets)).toBe(240) // 3 × 40 + 2 × 60
-
     const interval = createIntervalBlock({
       rounds: 4,
       work: { metric: 'time', value: 30 },
@@ -172,6 +172,20 @@ describe('time estimates', () => {
       roundDurationSeconds: null,
     })
     expect(blockEstimatedSeconds(circuit)).toBe(260) // 2 × (80 + 20) + 60
+  })
+
+  it('counts warm-up sets in the estimate but not in the entries', () => {
+    const block = createSetsBlock({
+      sets: 2,
+      warmup: [
+        { value: 10, weightKg: 20 },
+        { value: 8, weightKg: 30 },
+      ],
+      exercise: createExercise({ target: { metric: 'reps', value: 10, weightKg: 40 } }),
+    })
+
+    expect(blockTotalEntries(block)).toBe(2)
+    expect(blockEstimatedSeconds(block)).toBe(204) // 10×3 + 8×3 warm-up, 2×30 work, 90 rest
   })
 
   it('uses the block clock for timed rounds, AMRAP and EMOM', () => {

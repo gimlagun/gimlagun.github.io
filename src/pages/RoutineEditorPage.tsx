@@ -5,7 +5,7 @@ import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { NumberInput } from '@/components/NumberInput'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { exerciseHasName, exerciseName } from '@/lib/exerciseRef'
+import { exerciseHasName, exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
 import { metricOptions } from '@/lib/metrics'
 import {
@@ -201,7 +201,9 @@ function ExerciseFields({
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
-            {t('editor.weight', { unit })}
+            {exerciseLoadKind(exercise.ref) === 'bodyweight'
+              ? t('editor.addedWeight', { unit })
+              : t('editor.weight', { unit })}
           </label>
           <NumberInput
             id={`${idPrefix}-weight`}
@@ -243,6 +245,7 @@ function SetsBlockFields({
   onChange: (next: SetsBlock) => void
 }) {
   const { t } = useTranslation()
+  const unit = useWeightUnit()
 
   return (
     <>
@@ -280,6 +283,79 @@ function SetsBlockFields({
             className={inputField}
           />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-medium">{t('editor.warmup')}</span>
+          <button
+            type="button"
+            onClick={() =>
+              onChange({
+                ...block,
+                warmup: [...block.warmup, { value: block.exercise.target.value, weightKg: null }],
+              })
+            }
+            className="text-xs font-semibold text-accent underline-offset-4 hover:underline"
+          >
+            {t('editor.addWarmup')}
+          </button>
+        </div>
+        {block.warmup.map((set, index) => (
+          <div
+            key={index}
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2"
+          >
+            <NumberField
+              id={`${block.id}-warmup-${index}-value`}
+              label={t(`metrics.${block.exercise.target.metric}`)}
+              value={set.value}
+              min={0}
+              onChange={(value) =>
+                onChange({
+                  ...block,
+                  warmup: block.warmup.map((item, itemIndex) =>
+                    itemIndex === index ? { ...item, value } : item,
+                  ),
+                })
+              }
+            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${block.id}-warmup-${index}-weight`} className="text-sm font-medium">
+                {t('editor.weight', { unit })}
+              </label>
+              <NumberInput
+                id={`${block.id}-warmup-${index}-weight`}
+                min={0}
+                value={toDisplayWeight(set.weightKg, unit)}
+                onValueChange={(next) =>
+                  onChange({
+                    ...block,
+                    warmup: block.warmup.map((item, itemIndex) =>
+                      itemIndex === index
+                        ? {
+                            ...item,
+                            weightKg: next === null ? null : toKilograms(next, unit),
+                          }
+                        : item,
+                    ),
+                  })
+                }
+                className={inputField}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onChange({ ...block, warmup: block.warmup.filter((_, i) => i !== index) })
+              }
+              aria-label={t('editor.removeWarmup')}
+              className={iconButton}
+            >
+              ×
+            </button>
+          </div>
+        ))}
       </div>
     </>
   )

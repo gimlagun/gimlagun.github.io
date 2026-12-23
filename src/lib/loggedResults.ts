@@ -59,7 +59,12 @@ export function loggedResultItems(result: LoggedResult): PerformedItem[] {
     setIndex: index,
     side: null,
     target: { metric: result.metric, value: set.value, weightKg: set.weightKg },
-    actual: { value: set.value, weightKg: set.weightKg },
+    actual: {
+      value: set.value,
+      weightKg: set.weightKg,
+      rpe: null,
+      durationSeconds: null,
+    },
     completedAt: result.performedAt,
   }))
 }

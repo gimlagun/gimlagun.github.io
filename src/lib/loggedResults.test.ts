@@ -62,6 +62,11 @@ describe('logged results', () => {
       actual: { value: 8, weightKg: null },
       completedAt: '2026-01-02T10:00:00.000Z',
     })
-    expect(items[1]?.actual).toEqual({ value: 6, weightKg: 5 })
+    expect(items[1]?.actual).toEqual({
+      value: 6,
+      weightKg: 5,
+      rpe: null,
+      durationSeconds: null,
+    })
   })
 })
