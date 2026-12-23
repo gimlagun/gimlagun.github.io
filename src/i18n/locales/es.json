@@ -329,6 +329,7 @@
     "importBody": "Reemplaza los datos de este dispositivo.",
     "importAction": "Elegir archivo",
     "importSuccess": "Copia importada.",
+    "importFailed": "No se ha podido guardar la copia. Tus datos no han cambiado.",
     "importError": "Ese archivo no es una copia válida de Gimlagun.",
     "importConfirm": "¿Reemplazar los datos actuales con esta copia?",
     "quarantineTitle": "Datos ilegibles",

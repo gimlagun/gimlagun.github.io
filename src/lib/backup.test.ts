@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyBackup, createBackup, deleteAllData, parseBackup, type Backup } from './backup'
 import { loadLoggedResults, saveLoggedResults, type LoggedResult } from './loggedResults'
 import { loadPlans, savePlans, type TrainingPlan } from './plans'
@@ -249,5 +249,29 @@ describe('backup', () => {
     expect(window.localStorage.getItem('gimlagun:routines')).toBeNull()
     expect(window.localStorage.getItem('gimlagun:plans')).toBeNull()
     expect(window.localStorage.getItem('gimlagun:loggedResults')).toBeNull()
+  })
+})
+
+describe('a backup that does not fit', () => {
+  it('leaves the stored data as it was', () => {
+    window.localStorage.setItem('gimlagun:routines', '[]')
+    window.localStorage.setItem('gimlagun:plans', '["kept"]')
+    const backup = createBackup()
+    const setItem = window.localStorage.setItem.bind(window.localStorage)
+    const spy = vi.spyOn(window.localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === 'gimlagun:plans' && value === '[]') {
+        throw new DOMException('full', 'QuotaExceededError')
+      }
+      setItem(key, value)
+    })
+
+    try {
+      expect(applyBackup({ ...backup, plans: [] })).toBe(false)
+    } finally {
+      spy.mockRestore()
+    }
+
+    expect(window.localStorage.getItem('gimlagun:plans')).toBe('["kept"]')
+    expect(window.localStorage.getItem('gimlagun:sessions')).toBeNull()
   })
 })

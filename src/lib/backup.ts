@@ -1,4 +1,5 @@
 import { clearActiveWorkout } from './activeWorkout'
+import { readAllRaw, restoreAllRaw } from './storage'
 import { clearBackupStatus, recordBackup } from './backupStatus'
 import { loadFavoriteExerciseKeys, saveFavoriteExerciseKeys } from './favorites'
 import { clearFormDrafts } from './formDrafts'
@@ -105,16 +106,24 @@ export function parseBackup(raw: string): Backup | null {
   }
 }
 
-export function applyBackup(backup: Backup): void {
-  saveRoutines(backup.routines)
-  saveSessions(backup.sessions)
-  savePlans(backup.plans)
-  saveLoggedResults(backup.loggedResults)
-  if (backup.favorites) {
-    saveFavoriteExerciseKeys(backup.favorites)
+/** Replaces the data with the backup's. Returns false, changing nothing, when it does not fit. */
+export function applyBackup(backup: Backup): boolean {
+  const previous = readAllRaw()
+  const stored =
+    saveRoutines(backup.routines) &&
+    saveSessions(backup.sessions) &&
+    savePlans(backup.plans) &&
+    saveLoggedResults(backup.loggedResults) &&
+    (!backup.favorites || saveFavoriteExerciseKeys(backup.favorites))
+
+  if (!stored) {
+    restoreAllRaw(previous)
+    return false
   }
+
   clearActiveWorkout()
   clearFormDrafts()
+  return true
 }
 
 export function deleteAllData(): void {

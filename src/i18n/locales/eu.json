@@ -329,6 +329,7 @@
     "importBody": "Gailu honetako datuak ordezkatzen ditu.",
     "importAction": "Aukeratu fitxategia",
     "importSuccess": "Kopia inportatuta.",
+    "importFailed": "Ezin izan da kopia gorde. Zure datuak ez dira aldatu.",
     "importError": "Fitxategi hori ez da Gimlagun-en kopia baliozkoa.",
     "importConfirm": "Oraingo datuak kopia honekin ordezkatu?",
     "quarantineTitle": "Irakurri ezin diren datuak",

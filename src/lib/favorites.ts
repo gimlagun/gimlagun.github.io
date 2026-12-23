@@ -11,8 +11,8 @@ export function loadFavoriteExerciseKeys(): string[] {
   return Array.isArray(stored) ? stored.filter((key): key is string => typeof key === 'string') : []
 }
 
-export function saveFavoriteExerciseKeys(keys: readonly string[]): void {
-  writeJson(FAVORITES_KEY, keys)
+export function saveFavoriteExerciseKeys(keys: readonly string[]): boolean {
+  return writeJson(FAVORITES_KEY, keys)
 }
 
 /** Adds or removes one key, returning the new list. */

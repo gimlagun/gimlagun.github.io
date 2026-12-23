@@ -187,7 +187,11 @@ export function DataPage() {
       return
     }
 
-    applyBackup(pending)
+    if (!applyBackup(pending)) {
+      setStatus({ kind: 'error', message: t('data.importFailed'), where: 'import' })
+      return
+    }
+
     setPending(null)
     refreshData()
     setStatus({ kind: 'success', message: t('data.importSuccess'), where: 'import' })

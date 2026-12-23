@@ -329,6 +329,7 @@
     "importBody": "Replaces the data on this device.",
     "importAction": "Choose file",
     "importSuccess": "Backup imported.",
+    "importFailed": "The backup could not be saved. Your data was not changed.",
     "importError": "That file is not a valid Gimlagun backup.",
     "importConfirm": "Replace the current data with this backup?",
     "quarantineTitle": "Unreadable data",

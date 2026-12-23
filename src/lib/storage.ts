@@ -68,6 +68,26 @@ export function readRaw(key: string): string | null {
   }
 }
 
+/** Replaces the whole namespace with values from `readAllRaw`, to undo a partial write. */
+export function restoreAllRaw(values: Record<string, string>): void {
+  const storage = getStorage()
+  if (!storage) {
+    return
+  }
+
+  try {
+    // Remove first, so the previous values have the room they took before.
+    for (const key of Object.keys(readAllRaw())) {
+      storage.removeItem(storageKey(key))
+    }
+    for (const [key, value] of Object.entries(values)) {
+      storage.setItem(storageKey(key), value)
+    }
+  } catch {
+    // Storage became unavailable: there is nothing left to try.
+  }
+}
+
 /** Every raw value in the app namespace, keyed without the prefix. */
 export function readAllRaw(): Record<string, string> {
   const storage = getStorage()
