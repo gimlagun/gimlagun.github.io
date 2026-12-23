@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
+import { NumberInput } from '@/components/NumberInput'
 import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
@@ -48,14 +49,14 @@ function NumberField({
   label,
   value,
   min,
-  step,
+  max,
   onChange,
 }: {
   id: string
   label: string
   value: number
   min?: number
-  step?: number
+  max?: number
   onChange: (value: number) => void
 }) {
   return (
@@ -63,14 +64,13 @@ function NumberField({
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <input
+      <NumberInput
         id={id}
-        type="number"
         inputMode="numeric"
         min={min}
-        step={step}
-        value={Number.isNaN(value) ? '' : value}
-        onChange={(event) => onChange(event.target.valueAsNumber)}
+        max={max}
+        value={Number.isNaN(value) ? null : value}
+        onValueChange={(next) => onChange(next ?? min ?? 0)}
         className={inputField}
       />
     </div>
@@ -184,23 +184,19 @@ function ExerciseFields({
         <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
           {t('editor.weight', { unit })}
         </label>
-        <input
+        <NumberInput
           id={`${idPrefix}-weight`}
-          type="number"
-          inputMode="decimal"
           min={0}
-          step={unit === 'kg' ? 0.5 : 1}
-          value={toDisplayWeight(exercise.target.weightKg, unit) ?? ''}
-          onChange={(event) => {
-            const parsed = Number.parseFloat(event.target.value)
+          value={toDisplayWeight(exercise.target.weightKg, unit)}
+          onValueChange={(next) =>
             onChange({
               ...exercise,
               target: {
                 ...exercise.target,
-                weightKg: Number.isNaN(parsed) ? null : toKilograms(parsed, unit),
+                weightKg: next === null ? null : toKilograms(next, unit),
               },
             })
-          }}
+          }
           className={inputField}
         />
       </div>
@@ -238,7 +234,6 @@ function SetsBlockFields({
           label={t('editor.rest')}
           value={block.restSeconds}
           min={0}
-          step={5}
           onChange={(restSeconds) => onChange({ ...block, restSeconds })}
         />
       </div>
@@ -318,7 +313,6 @@ function CircuitBlockFields({
           label={t('editor.restBetweenExercises')}
           value={block.restBetweenExercisesSeconds}
           min={0}
-          step={5}
           onChange={(restBetweenExercisesSeconds) =>
             onChange({ ...block, restBetweenExercisesSeconds })
           }
@@ -328,7 +322,6 @@ function CircuitBlockFields({
           label={t('editor.restBetweenRounds')}
           value={block.restBetweenRoundsSeconds}
           min={0}
-          step={5}
           onChange={(restBetweenRoundsSeconds) => onChange({ ...block, restBetweenRoundsSeconds })}
         />
       </div>
@@ -337,20 +330,12 @@ function CircuitBlockFields({
         <label htmlFor={`${block.id}-round-duration`} className="text-sm font-medium">
           {t('editor.roundDuration')}
         </label>
-        <input
+        <NumberInput
           id={`${block.id}-round-duration`}
-          type="number"
           inputMode="numeric"
           min={0}
-          step={15}
-          value={block.roundDurationSeconds ?? ''}
-          onChange={(event) => {
-            const parsed = Number.parseInt(event.target.value, 10)
-            onChange({
-              ...block,
-              roundDurationSeconds: Number.isNaN(parsed) ? null : Math.max(0, parsed),
-            })
-          }}
+          value={block.roundDurationSeconds}
+          onValueChange={(roundDurationSeconds) => onChange({ ...block, roundDurationSeconds })}
           className={inputField}
         />
       </div>
@@ -434,7 +419,6 @@ function IntervalBlockFields({
           label={t('editor.rest')}
           value={block.restSeconds}
           min={0}
-          step={5}
           onChange={(restSeconds) => onChange({ ...block, restSeconds })}
         />
       </div>
@@ -458,7 +442,6 @@ function AmrapBlockFields({
         label={t('editor.duration')}
         value={block.durationSeconds}
         min={30}
-        step={30}
         onChange={(durationSeconds) => onChange({ ...block, durationSeconds })}
       />
       <ExerciseListEditor
@@ -494,7 +477,6 @@ function EmomBlockFields({
           label={t('editor.everySeconds')}
           value={block.everySeconds}
           min={10}
-          step={5}
           onChange={(everySeconds) => onChange({ ...block, everySeconds })}
         />
       </div>
@@ -570,20 +552,12 @@ function ForTimeBlockFields({
           <label htmlFor={`${block.id}-cap`} className="text-sm font-medium">
             {t('editor.timeCap')}
           </label>
-          <input
+          <NumberInput
             id={`${block.id}-cap`}
-            type="number"
             inputMode="numeric"
             min={0}
-            step={30}
-            value={block.timeCapSeconds ?? ''}
-            onChange={(event) => {
-              const parsed = Number.parseInt(event.target.value, 10)
-              onChange({
-                ...block,
-                timeCapSeconds: Number.isNaN(parsed) ? null : Math.max(0, parsed),
-              })
-            }}
+            value={block.timeCapSeconds}
+            onValueChange={(timeCapSeconds) => onChange({ ...block, timeCapSeconds })}
             className={inputField}
           />
         </div>

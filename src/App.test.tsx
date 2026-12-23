@@ -540,8 +540,8 @@ describe('App', () => {
       await renderAt('/workout/routine-6')
 
       expect(screen.getByText('2 · 1')).toBeInTheDocument()
-      expect(screen.getByLabelText(/thruster.*round 1.*reps/i)).toHaveValue(2)
-      expect(screen.getByLabelText(/thruster.*round 2.*reps/i)).toHaveValue(1)
+      expect(screen.getByLabelText(/thruster.*round 1.*reps/i)).toHaveValue('2')
+      expect(screen.getByLabelText(/thruster.*round 2.*reps/i)).toHaveValue('1')
 
       fireEvent.click(screen.getByRole('checkbox', { name: /thruster.*round 1/i }))
       fireEvent.click(screen.getByRole('button', { name: /finish workout/i }))
@@ -588,7 +588,7 @@ describe('App', () => {
     expect(screen.getByLabelText('Details (optional)')).toHaveValue(
       'Barbell press from a flat bench, targeting the chest and triceps.',
     )
-    expect(screen.getByLabelText('Reps')).toHaveValue(10)
+    expect(screen.getByLabelText('Reps')).toHaveValue('10')
 
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
@@ -781,7 +781,7 @@ describe('App', () => {
     try {
       await renderAt('/workout/routine-1')
 
-      expect(screen.getByLabelText(/bench press.*set 1.*weight/i)).toHaveValue(88.2)
+      expect(screen.getByLabelText(/bench press.*set 1.*weight/i)).toHaveValue('88.2')
     } finally {
       vi.useRealTimers()
     }
@@ -1015,8 +1015,8 @@ describe('App', () => {
       await renderAt('/workout/routine-1')
 
       expect(screen.getByRole('checkbox', { name: /bench press.*set 1/i })).toBeChecked()
-      expect(screen.getByLabelText(/bench press.*set 1.*reps/i)).toHaveValue(8)
-      expect(screen.getByLabelText(/bench press.*set 1.*weight/i)).toHaveValue(45)
+      expect(screen.getByLabelText(/bench press.*set 1.*reps/i)).toHaveValue('8')
+      expect(screen.getByLabelText(/bench press.*set 1.*weight/i)).toHaveValue('45')
       expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
     } finally {
       vi.useRealTimers()

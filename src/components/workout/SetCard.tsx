@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatDuration } from '@/lib/format'
 import type { Metric, SetEntry } from '@/lib/routines'
@@ -97,15 +98,11 @@ export function SetCard({
       <div className={`mt-2 grid gap-2 ${showWeight ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-ink-muted">{metricLabel}</span>
-          <input
-            type="number"
+          <NumberInput
             inputMode="numeric"
             min={0}
-            value={entry.value ?? ''}
-            onChange={(event) => {
-              const parsed = Number.parseFloat(event.target.value)
-              onChange({ value: Number.isNaN(parsed) ? null : parsed })
-            }}
+            value={entry.value}
+            onValueChange={(value) => onChange({ value })}
             aria-label={`${name} · ${contextLabel} · ${metricLabel}`}
             className="h-10 w-full rounded-lg border border-line bg-surface-raised px-2 text-sm text-ink"
           />
@@ -115,20 +112,14 @@ export function SetCard({
             <span className="text-xs font-medium text-ink-muted">
               {t('workout.weightLabel', { unit })}
             </span>
-            <input
-              type="number"
-              inputMode="decimal"
+            <NumberInput
               min={0}
-              step={unit === 'kg' ? 0.5 : 1}
-              value={toDisplayWeight(entry.weightKg, unit) ?? ''}
-              onChange={(event) => {
-                const parsed = Number.parseFloat(event.target.value)
+              value={toDisplayWeight(entry.weightKg, unit)}
+              onValueChange={(next) =>
                 onChange({
-                  weightKg: Number.isNaN(parsed)
-                    ? null
-                    : Math.max(0, toKilograms(parsed, unit) ?? 0),
+                  weightKg: next === null ? null : Math.max(0, toKilograms(next, unit) ?? 0),
                 })
-              }}
+              }
               aria-label={`${name} · ${contextLabel} · ${t('workout.weightLabel', { unit })}`}
               className="h-10 w-full rounded-lg border border-line bg-surface-raised px-2 text-sm text-ink"
             />
