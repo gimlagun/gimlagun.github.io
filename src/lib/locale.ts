@@ -1,20 +1,29 @@
 import i18n from '@/i18n'
+import { basqueNumberLocale, formatBasqueDate, hasBasqueLocaleData } from './basqueLocale'
 
 /**
  * The language configured in the app. Every localized value goes through it so
- * Intl never falls back to the browser or OS default.
+ * Intl never falls back to the browser or OS default. Basque needs its own
+ * fallback, because Chromium has no locale data for it.
  */
 export function currentLanguage(): string {
   return i18n.resolvedLanguage ?? i18n.language
 }
 
 export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(currentLanguage(), options).format(value)
+  const language = currentLanguage()
+  const locale = language === 'eu' && !hasBasqueLocaleData() ? basqueNumberLocale : language
+  return new Intl.NumberFormat(locale, options).format(value)
 }
 
 export function formatDate(value: Date | string, options: Intl.DateTimeFormatOptions): string {
   const date = typeof value === 'string' ? new Date(value) : value
-  return new Intl.DateTimeFormat(currentLanguage(), options).format(date)
+  const language = currentLanguage()
+  if (language === 'eu' && !hasBasqueLocaleData()) {
+    return formatBasqueDate(date, options)
+  }
+
+  return new Intl.DateTimeFormat(language, options).format(date)
 }
 
 /** Formats a local date key (YYYY-MM-DD) without the UTC shift of `new Date(key)`. */
