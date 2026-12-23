@@ -231,7 +231,6 @@ function ExerciseFields({
           className="size-4 accent-accent"
         />
         {t('editor.perSide')}
-        <span className="font-normal text-ink-muted">{t('editor.perSideHint')}</span>
       </label>
     </div>
   )

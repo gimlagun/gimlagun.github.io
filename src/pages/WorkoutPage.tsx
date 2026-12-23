@@ -444,7 +444,6 @@ export function WorkoutPage() {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-2xl font-semibold">{t('workout.notFound')}</h1>
-        <p className="max-w-md text-ink-muted">{t('workout.notFoundBody')}</p>
         <Link to="/routines" className={primaryButton}>
           {t('workout.backToRoutines')}
         </Link>
@@ -456,7 +455,6 @@ export function WorkoutPage() {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-2xl font-semibold">{t('workout.emptyTitle')}</h1>
-        <p className="max-w-md text-ink-muted">{t('workout.emptyBody')}</p>
         <Link to={`/routines/${routine.id}/edit`} className={primaryButton}>
           {t('workout.editRoutine')}
         </Link>
@@ -704,12 +702,9 @@ export function WorkoutPage() {
         >
           ✓
         </span>
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t('workout.completeTitle')}
-          </h1>
-          <p className="mt-2 text-ink-muted">{t('workout.completeBody')}</p>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t('workout.completeTitle')}
+        </h1>
 
         <dl className="grid w-full max-w-sm grid-cols-2 gap-3">
           <div className="rounded-2xl border border-line bg-surface-raised p-4 text-left">
@@ -767,7 +762,6 @@ export function WorkoutPage() {
             <label htmlFor="assign-slot" className="text-sm font-medium">
               {t('plans.assignToSlot')}
             </label>
-            <p className="text-xs text-ink-muted">{t('plans.assignToSlotHint')}</p>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 id="assign-slot"

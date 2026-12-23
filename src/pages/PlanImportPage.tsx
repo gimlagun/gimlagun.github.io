@@ -255,7 +255,6 @@ export function PlanImportPage() {
         className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
       >
         <h2 className="text-xl font-semibold tracking-tight">{t('planImport.answerTitle')}</h2>
-        <p className="text-sm text-ink-muted">{t('planImport.answerHint')}</p>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="plan-answer" className="text-sm font-medium">

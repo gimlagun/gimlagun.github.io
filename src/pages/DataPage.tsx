@@ -91,7 +91,6 @@ export function DataPage() {
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('data.exportTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('data.exportBody')}</p>
         <p className="mt-3 text-xs font-medium text-ink-muted">
           {t('data.counts', {
             routines: counts.routines,

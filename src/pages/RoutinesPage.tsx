@@ -52,12 +52,7 @@ export function RoutinesPage() {
   return (
     <div className="flex flex-col gap-10 pb-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t('routines.title')}
-          </h1>
-          <p className="mt-2 text-ink-muted">{t('routines.subtitle')}</p>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('routines.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/library" className={primaryButton}>
             {t('routines.library')}

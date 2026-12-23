@@ -302,12 +302,7 @@ export function ProgressPage() {
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t('progress.title')}
-          </h1>
-          <p className="text-ink-muted">{t('progress.subtitle')}</p>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('progress.title')}</h1>
         <Link to="/log" className={primaryButton}>
           {t('progress.logResult')}
         </Link>

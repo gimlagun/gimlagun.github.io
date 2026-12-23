@@ -16,7 +16,6 @@ export function NewPlanPage() {
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('plans.newTitle')}</h1>
-        <p className="mt-2 text-ink-muted">{t('plans.newSubtitle')}</p>
       </header>
 
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">

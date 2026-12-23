@@ -37,7 +37,7 @@ export function PlanWeekStrip({
   const week = planWeek(plan, sessions, today)
 
   if (weekIndex === null || week.length === 0) {
-    return <p className="text-sm text-ink-muted">{t('plans.weekUnavailable')}</p>
+    return <p className="text-sm text-ink-muted">{t('plans.notStarted')}</p>
   }
 
   return (

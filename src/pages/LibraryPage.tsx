@@ -95,7 +95,6 @@ export function LibraryPage() {
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('library.title')}</h1>
-        <p className="text-ink-muted">{t('library.subtitle')}</p>
       </header>
 
       <section

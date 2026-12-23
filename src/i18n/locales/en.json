@@ -110,22 +110,18 @@
       "wall": "Wall"
     }
   },
-  "footer": {
-    "tagline": "Gimlagun · your routines, on every screen"
-  },
   "routines": {
     "title": "Your routines",
     "blocksHeading": "Blocks",
     "notFound": "Routine not found",
     "backToRoutines": "Back to routines",
-    "subtitle": "Pick a routine and start training, or add a ready-made one from the library.",
     "new": "New routine",
     "library": "Library",
     "inProgress": "Workout in progress",
     "resume": "Resume",
     "discardDraft": "Discard",
     "emptyTitle": "No routines yet",
-    "emptyBody": "Add a routine from the library and it will be ready for your next session.",
+    "emptyBody": "Add one from the library or create your own.",
     "exercises": "Exercises",
     "sets": "Sets",
     "perSide": "per side",
@@ -139,7 +135,7 @@
     "deleteConfirmPlans_one": "Delete this routine? It is used in {{count}} plan.",
     "deleteConfirmPlans_other": "Delete this routine? It is used in {{count}} plans.",
     "exportGarmin": "Export to Garmin",
-    "exportGarminHint": "Downloads a .fit workout file you can import in Garmin Connect and send to your watch.",
+    "exportGarminHint": "The Garmin export is a .fit file to import in Garmin Connect.",
     "recentTitle": "Recent activity",
     "viewAll": "View all",
     "noSessions": "Finished workouts will show up here.",
@@ -197,7 +193,6 @@
     "exerciseDescriptionPlaceholder": "Notes, technique cues, equipment...",
     "metric": "Type",
     "perSide": "Per side",
-    "perSideHint": "the target applies to each side",
     "sets": "Sets",
     "rounds": "Rounds",
     "roundDuration": "Round duration (s)",
@@ -259,7 +254,7 @@
     "hideRoutine": "Hide full routine",
     "fullRoutine": "Full routine",
     "loads": "Session loads",
-    "loadsHint": "Set the weight once and it applies to every set of that exercise.",
+    "loadsHint": "Applies to every set of the exercise.",
     "showLoads": "Show loads",
     "hideLoads": "Hide loads",
     "showDetails": "Details",
@@ -283,34 +278,30 @@
     "discard": "Discard",
     "discardConfirm": "Discard this workout?",
     "completeTitle": "Workout complete",
-    "completeBody": "Nice work. Your session has been saved to this device.",
     "setsDone": "Sets",
     "backToRoutines": "Back to routines",
     "viewActivity": "View activity",
     "emptyTitle": "This routine has no exercises",
-    "emptyBody": "Edit the routine and add at least one exercise before starting.",
     "editRoutine": "Edit routine",
-    "notFound": "Routine not found",
-    "notFoundBody": "It may have been deleted. Go back and pick another one."
+    "notFound": "Routine not found"
   },
   "data": {
     "title": "Data & backup",
-    "intro": "Everything is stored in this browser on this device. Export a backup before clearing site data or moving to another device.",
+    "intro": "Everything is stored only in this browser. Export a backup before clearing site data or changing device.",
     "exportTitle": "Export backup",
-    "exportBody": "Download a JSON file with your routines, plans, workout history and logged results.",
     "exportAction": "Download backup",
     "counts": "Routines: {{routines}} · Plans: {{plans}} · Sessions: {{sessions}} · Logged results: {{results}}",
     "importTitle": "Import backup",
-    "importBody": "Restore a JSON backup. Importing replaces the data currently on this device.",
+    "importBody": "Replaces the data on this device.",
     "importAction": "Choose file",
     "importSuccess": "Backup imported.",
     "importError": "That file is not a valid Gimlagun backup.",
     "importConfirm": "Replace the current data with this backup?",
     "quarantineTitle": "Unreadable data",
-    "quarantineBody": "Some stored data could not be read and was set aside instead of deleted. Download a copy before clearing it.",
+    "quarantineBody": "Some stored data could not be read. Download a copy before clearing it.",
     "quarantineDownload": "Download set-aside data",
     "quarantineClear": "Clear saved copy",
-    "quarantineClearConfirm": "Delete the unreadable data saved here? Download it first if you may want to recover it.",
+    "quarantineClearConfirm": "Delete the unreadable data? Download it first if you may want to recover it.",
     "quarantineCleared": "Unreadable data cleared.",
     "quarantineReasons": {
       "invalid-json": "invalid JSON",
@@ -318,14 +309,13 @@
       "invalid-items": "invalid entries"
     },
     "dangerTitle": "Delete all data",
-    "dangerBody": "Remove your routines, plans, workout history, logged results and any in-progress workout from this device. This cannot be undone.",
+    "dangerBody": "Removes everything from this device, including any workout in progress. This cannot be undone.",
     "dangerAction": "Delete everything",
     "dangerConfirm": "Delete all routines, plans, workout history and logged results? This cannot be undone.",
     "deleted": "All data deleted."
   },
   "library": {
     "title": "Library",
-    "subtitle": "Ready-made gym, conditioning and functional routines, each with a conservative time estimate so you can pick one that fits your session. Add one and adapt it to your level.",
     "add": "Add routine",
     "details": "Details",
     "backToLibrary": "Back to library",
@@ -368,9 +358,7 @@
   },
   "history": {
     "title": "Workout history",
-    "subtitle": "Every finished session on this device.",
     "emptyTitle": "No workouts yet",
-    "emptyBody": "Finish your first workout and it will show up here.",
     "details": "View exercises",
     "editSet": "Edit set",
     "rpe": "RPE",
@@ -385,7 +373,7 @@
   },
   "log": {
     "title": "Log a result",
-    "subtitle": "Record exercises you did outside the app and they count in your progress like any finished workout.",
+    "subtitle": "For exercises done outside the app. They count towards your progress.",
     "exerciseName": "Exercise",
     "exerciseNamePlaceholder": "e.g. Pull-up",
     "chooseFromCatalog": "Choose from catalog",
@@ -399,16 +387,15 @@
     "save": "Save result",
     "saved": "Result saved.",
     "loggedResults": "Logged results",
-    "emptyBody": "Nothing logged yet. Results you add here feed exercise progress and last-performance hints.",
+    "emptyBody": "No results logged yet.",
     "delete": "Delete {{name}} result",
     "deleteConfirm": "Delete this {{name}} result?",
     "backToProgress": "Back to progress"
   },
   "progress": {
     "title": "Exercise progress",
-    "subtitle": "Best sets, holds and trends per exercise, across every saved session.",
     "emptyTitle": "No progress yet",
-    "emptyBody": "Finish a workout or log a result and the exercises you track will show up here.",
+    "emptyBody": "Finish a workout or log a result to start.",
     "logResult": "Log a result",
     "best": "Best",
     "estimatedOneRepMax": "Est. 1RM",
@@ -420,7 +407,7 @@
     "unfavorite": "Remove {{name}} from favorites",
     "otherExercises_one": "Other exercise ({{count}})",
     "otherExercises_other": "Other exercises ({{count}})",
-    "otherExercisesHint": "Mobility work and exercises without a trend yet. Star one to keep it on top.",
+    "otherExercisesHint": "Star an exercise to keep it on top.",
     "setCount_one": "{{count}} set",
     "setCount_other": "{{count}} sets",
     "sessionCount_one": "{{count}} session",
@@ -428,9 +415,7 @@
   },
   "settings": {
     "title": "Settings",
-    "subtitle": "Appearance, language and your data.",
     "appearanceTitle": "Appearance",
-    "appearanceBody": "Choose how the app looks. System follows your device.",
     "theme": "Theme",
     "themes": {
       "system": "System",
@@ -438,39 +423,36 @@
       "dark": "Dark"
     },
     "unitsTitle": "Units",
-    "unitsBody": "Choose how weights are shown. Values are stored in one base unit, so switching loses nothing.",
     "weightUnit": "Weight",
     "soundTitle": "Sound",
-    "soundBody": "Beeps and vibration when an exercise starts and when a timer finishes.",
+    "soundBody": "When an exercise starts and when a timer ends.",
     "soundCues": "Sound and vibration",
     "languageTitle": "Language",
-    "languageBody": "The interface is available in English, Spanish and Basque.",
     "installTitle": "Install app",
-    "installBody": "Add Gimlagun to your home screen and open it like any other app, even offline.",
+    "installBody": "Open it from your home screen, even offline.",
     "installAction": "Install",
     "dataTitle": "Data & backup",
-    "dataBody": "Everything is stored in this browser. Export a backup or clear your data.",
+    "dataBody": "Your data is stored only in this browser.",
     "dataAction": "Manage data",
     "buildTime": "Built {{date}}"
   },
   "about": {
     "title": "About Gimlagun",
-    "intro": "Gimlagun is a routine tracker for the gym and other sports. Build routines from strength sets, circuits, intervals, AMRAP, EMOM, ladders or for-time blocks, and follow them step by step during your workout.",
+    "intro": "A routine tracker for the gym and other sports.",
     "points": {
       "privacy": {
         "title": "Your data stays on your device",
-        "body": "Routines and history live in this browser. There is no account and no server - export a backup if you want to keep them safe."
+        "body": "No account, no server. Export a backup to keep it safe."
       },
       "offline": {
         "title": "Works offline",
-        "body": "Once loaded, Gimlagun keeps working without a connection and can be installed to your home screen."
+        "body": "No connection needed after the first load."
       }
     },
     "backup": "Manage data & backup"
   },
   "feedback": {
     "title": "Feedback",
-    "subtitle": "Found a bug or have an idea? Write it here and we'll open an issue on GitHub.",
     "kind": "Type",
     "kinds": {
       "bug": "Bug",
@@ -483,56 +465,54 @@
     "detailsPlaceholder": "What happened, what you expected, or what you would like to see…",
     "includeContext": "Include technical details (language, screen size, browser)",
     "submit": "Continue on GitHub",
-    "hint": "This opens a prefilled issue on GitHub in a new tab. You need a GitHub account to submit it.",
+    "hint": "Opens a prefilled GitHub issue. You need a GitHub account to submit it.",
     "opened": "GitHub should have opened in a new tab.",
     "fallback": "Open it again"
   },
   "landing": {
     "eyebrow": "Gym & sport routine tracker",
     "title": "Your routines, ready for every workout.",
-    "subtitle": "Gimlagun helps you build routines from strength sets, circuits, intervals, AMRAP, EMOM, ladders or for-time blocks, follow them set by set, plan your week, and see your progress add up.",
+    "subtitle": "Build routines, follow them set by set, plan your week and see your progress.",
     "cta": "Open Gimlagun",
     "secondaryCta": "Browse the library",
-    "ctaHint": "No account needed. Works offline. Your data stays on your device.",
+    "ctaHint": "No account. Works offline. Your data stays on your device.",
     "featuresTitle": "Everything you need to train",
     "features": {
       "formats": {
         "title": "Every workout format",
-        "body": "Strength sets, circuits, intervals, AMRAP, EMOM, ladders and for-time blocks in one routine builder."
+        "body": "Strength sets, circuits, intervals, AMRAP, EMOM, ladders and for-time blocks."
       },
       "workout": {
         "title": "Guided workouts",
-        "body": "Follow the routine set by set with rest timers, weight and rep tracking, and resume right where you left off."
+        "body": "Rest timers, weight and rep tracking, and resume where you left off."
       },
       "plans": {
         "title": "Weekly training plans",
-        "body": "Build a plan by hand, generate one on device from your goals or import it from an AI assistant, then follow it day by day."
+        "body": "Build one by hand, generate it from your goals or import it from an AI."
       },
       "catalog": {
         "title": "Exercise catalog",
-        "body": "Search a categorized catalog with instructions, muscles, equipment and animations for each exercise, or type your own."
+        "body": "Instructions, muscles, equipment and animations for each exercise."
       },
       "library": {
         "title": "Ready-made library",
-        "body": "Start from dozens of gym, conditioning and functional routines and curated plans, filtered by level, sport, equipment or time."
+        "body": "Dozens of routines and plans, by level, sport, equipment or time."
       },
       "progress": {
         "title": "Progress you can see",
-        "body": "Workout history and per-exercise trends show how each lift, hold or distance is improving."
+        "body": "Workout history and trends for each exercise."
       }
     },
     "finalTitle": "Ready for your next session?",
-    "finalBody": "Open the app and start from a ready-made routine or build your own.",
     "finalCta": "Start training"
   },
   "notFound": {
     "title": "Screen not found",
-    "body": "The route you opened is not part of the app yet. Head back home and keep building.",
     "backHome": "Back home"
   },
   "error": {
     "title": "Something went wrong",
-    "body": "The app hit an unexpected error. Your data is still on this device: reload, download a copy, or reset it.",
+    "body": "Your data is still on this device. Reload, download a copy or delete it.",
     "details": "Error details",
     "reload": "Reload",
     "download": "Download my data",
@@ -570,39 +550,36 @@
   },
   "plans": {
     "title": "Training plans",
-    "subtitle": "A weekly schedule of your routines. Follow the week, catch up on missed days and keep an eye on adherence.",
     "import": "Create with AI",
     "new": "New plan",
     "newTitle": "New plan",
-    "newSubtitle": "Choose how you want to build it.",
     "newOptions": {
       "generate": {
         "title": "Generate",
-        "body": "Answer a few questions and get a balanced plan for your week, days and equipment."
+        "body": "A balanced plan for your goal, days and equipment."
       },
       "readyMade": {
         "title": "Ready-made",
-        "body": "Start from a curated split built from library routines."
+        "body": "Weekly splits built from library routines."
       },
       "import": {
         "title": "Import from AI",
-        "body": "Let an AI you already use write the plan and paste its answer back."
+        "body": "Have an AI you already use write it, then paste its answer."
       },
       "manual": {
         "title": "Build manually",
-        "body": "Pick one of your routines for each day of the week."
+        "body": "Pick a routine for each day."
       }
     },
     "readyMadeTitle": "Ready-made plans",
-    "readyMadeSubtitle": "Curated splits built from library routines. Pick one, choose your days and save it.",
     "readyMadeDays": "{{days}} days a week",
     "planRotation": "Rotation",
     "planLongest": "Longest session: about {{minutes}} min.",
     "planWeekdays": "Training days",
-    "planWeekdaysHint": "Pick the days you can train. The rotation repeats across them.",
+    "planWeekdaysHint": "The rotation repeats across the days you pick.",
     "planDayFromLibrary": "Library routine:",
     "emptyTitle": "No plans yet",
-    "emptyBody": "Create a weekly plan by hand, or let an AI you already use write one and import its answer.",
+    "emptyBody": "Create one or start from a ready-made plan below.",
     "activeHeading": "Active",
     "archivedHeading": "Archived",
     "statusActive": "Active",
@@ -626,13 +603,12 @@
     "thisWeek": "This week",
     "notStarted": "Not started yet",
     "scheduleHeading": "Weekly schedule",
-    "scheduleHint": "Open a day to see its blocks and exercises.",
     "exerciseCount_one": "{{count}} exercise",
     "exerciseCount_other": "{{count}} exercises",
     "openRoutine": "Open routine",
-    "restDayBody": "Rest day. Nothing planned.",
+    "restDayBody": "Nothing planned.",
     "missingRoutine": "Routine missing",
-    "missingRoutineBody": "The routine for this day was deleted. Edit the plan to choose another one.",
+    "missingRoutineBody": "This routine was deleted. Edit the plan to choose another.",
     "notFound": "Plan not found",
     "backToPlans": "Back to plans",
     "edit": "Edit plan",
@@ -643,23 +619,22 @@
     "deleteConfirm": "Delete this plan? Finished workouts stay in your history.",
     "sessionTag": "{{plan}} · Week {{week}} · {{weekday}}",
     "backToPlan": "Back to plan",
-    "assignToSlot": "Assign to a plan slot",
-    "assignToSlotHint": "Credit this workout to one of this week's open plan days.",
-    "assignChoose": "Choose a slot",
+    "assignToSlot": "Count towards a plan day this week",
+    "assignChoose": "Choose a day",
     "startSlot": "Start {{routine}} on {{weekday}}",
     "startAnyRoutine": "Start another routine",
     "startAnyRoutineChoose": "Choose a routine",
     "editor": {
       "newTitle": "New plan",
       "editTitle": "Edit plan",
-      "subtitle": "Pick a routine for each day of the week. The plan repeats every week until you archive it.",
+      "subtitle": "The plan repeats every week until you archive it.",
       "name": "Plan name",
       "namePlaceholder": "Upper / Lower",
       "description": "Description (optional)",
       "descriptionPlaceholder": "What is this plan for?",
       "startDate": "Start date",
       "daysHeading": "Weekly schedule",
-      "daysHint": "Leave a day empty for rest. A plan needs at least one training day.",
+      "daysHint": "Days left empty are rest days.",
       "noRoutines": "You have no routines yet.",
       "createRoutine": "Create one",
       "browseLibrary": "browse the library",
@@ -672,12 +647,12 @@
     },
     "disclaimer": {
       "title": "General guidance, not professional advice",
-      "body": "Plans in Gimlagun, including the ones you create with AI, are general fitness guidance. They don't replace a coach, doctor or physiotherapist. If you have an injury, a health condition or are returning after a long break, check with a health professional before you start, and stop if something hurts."
+      "body": "Plans, including AI-created ones, don't replace a coach, doctor or physiotherapist. With an injury, a health condition or after a long break, check with a health professional first. Stop if something hurts."
     }
   },
   "planImport": {
     "title": "Create a plan with AI",
-    "subtitle": "Gimlagun writes the prompt. Run it in any AI you already use, paste the answer back, and the app turns it into routines and a plan.",
+    "subtitle": "Run the prompt in any AI you use, then paste its answer here.",
     "briefTitle": "1. Describe the plan",
     "goal": "Goal",
     "goalPlaceholder": "Build strength, prepare for a Hyrox...",
@@ -690,9 +665,8 @@
     "copyPrompt": "Copy prompt",
     "copiedPrompt": "Prompt copied.",
     "copyError": "Could not copy. Select the prompt manually.",
-    "privacy": "The prompt includes your equipment, goal and notes. It is only sent to the AI you choose.",
+    "privacy": "The prompt includes your goal, equipment and notes.",
     "answerTitle": "2. Paste the answer",
-    "answerHint": "Ask the AI to answer with JSON only, then paste or load the answer here.",
     "answerLabel": "AI answer",
     "answerPlaceholder": "{ \"planSourceVersion\": 1, ... }",
     "fileLabel": "Load a file",
@@ -723,11 +697,10 @@
       "unknownExercise": "Not in the catalog: {{exercise}}.",
       "ambiguousExercise": "Several catalog matches: {{exercise}}.",
       "longSession": "{{routine}} may take about {{minutes}} min.",
-      "noRestDay": "Every day has a workout; consider a rest day."
+      "noRestDay": "No rest day in the week."
     },
     "exercisesTitle": "Exercises to resolve",
-    "exercisesHint": "Choose a catalog exercise or keep the AI's name as free text.",
-    "swapHint": "Swap any exercise for an alternative.",
+    "swapHint": "Swap exercises",
     "swapExercise": "Swap {{exercise}}",
     "keepExercise": "Keep this exercise",
     "ambiguousHint": "{{count}} catalog matches",
@@ -747,13 +720,11 @@
       "sport": "Support a sport"
     },
     "title": "Generate a plan",
-    "subtitle": "Answer a few questions and the app builds a balanced weekly plan, with a warm-up and progression built in. Nothing leaves your device.",
     "goal": "Goal",
     "sport": "Sport",
     "sportPlaceholder": "Choose a sport",
     "experience": "Experience",
     "trainingDays": "Training days",
-    "trainingDaysHint": "Pick the days you can train. The rest of the week is rest.",
     "sessionLength": "Session length",
     "minutes": "{{count}} min",
     "equipment": "Equipment",
@@ -764,7 +735,7 @@
       "full-gym": "Full gym"
     },
     "easeOn": "Go easy on",
-    "easeOnHint": "Avoids some exercises for the selected areas. It is not rehabilitation: if something hurts, check with a professional.",
+    "easeOnHint": "Avoids some exercises for these areas. This is not rehabilitation.",
     "easeOnAreas": {
       "knees": "Knees",
       "lower-back": "Lower back",
@@ -773,12 +744,11 @@
     },
     "generate": "Generate plan",
     "previewTitle": "Your plan",
-    "previewSubtitle": "Review the week, swap anything that does not fit and save it.",
     "changeAnswers": "Change answers",
     "regenerateAll": "Regenerate week",
     "regenerateDay": "Regenerate this day",
     "buildCustom": "Build a custom plan instead",
-    "refreshing": "Refreshing {{plan}}: review the new variation and save it. The old plan is archived.",
+    "refreshing": "Refreshing {{plan}}. Saving archives the old plan.",
     "libraryDay": "Open the library routine",
     "volumeTitle": "Weekly sets per muscle",
     "planNames": {
@@ -788,7 +758,7 @@
       "conditioning": "Conditioning plan",
       "sport": "Sport strength plan"
     },
-    "planDescription": "{{days}} training days a week, repeating every week until you archive it.",
+    "planDescription": "{{days}} training days a week.",
     "routines": {
       "full-body-a": "Full body A",
       "full-body-b": "Full body B",
@@ -804,16 +774,16 @@
       "sport": "Sport strength"
     },
     "routineDescriptions": {
-      "fullBody": "A balanced full-body session: warm up, one main lift per pattern and a short core block.",
-      "upper": "Upper-body day: press and pull in both directions, plus a short arm accessory.",
-      "lower": "Lower-body day: squat, hinge and a single-leg block, plus core.",
-      "push": "Push day: horizontal and vertical presses with a triceps accessory.",
-      "pull": "Pull day: vertical and horizontal pulls with a biceps accessory.",
-      "legs": "Leg day: squat, hinge and lunge, plus core.",
-      "mobility": "A mobility day: easy movements for the hips, spine and shoulders.",
-      "conditioningCircuit": "A strength circuit that keeps you moving, finished with an AMRAP when time allows.",
-      "conditioningIntervals": "An interval day: warm up, then repeat short hard efforts with rest.",
-      "sport": "Strength for your sport: a full-body day with one sport-specific accessory."
+      "fullBody": "One main lift per pattern and a short core block.",
+      "upper": "Presses and pulls in both directions, plus arms.",
+      "lower": "Squat, hinge and single-leg work, plus core.",
+      "push": "Horizontal and vertical presses, plus triceps.",
+      "pull": "Vertical and horizontal pulls, plus biceps.",
+      "legs": "Squat, hinge and lunge, plus core.",
+      "mobility": "Easy movements for the hips, spine and shoulders.",
+      "conditioningCircuit": "A strength circuit, with an AMRAP to finish when time allows.",
+      "conditioningIntervals": "Short hard efforts with rest.",
+      "sport": "Full-body strength with one sport-specific accessory."
     },
     "progression": {
       "strength": "When you complete every set, add 2.5 kg (or a rep) next time.",
@@ -825,9 +795,9 @@
     "intervalName": "Intervals",
     "notes": {
       "library-plan": "Based on the ready-made plan {{plan}}.",
-      "split-simplified": "Short sessions: the split was simplified to full body.",
-      "slot-level": "No exercise matched exactly for {{pattern}}; a nearby level was used.",
-      "slot-dropped": "No exercise with this equipment for {{pattern}}; that part was left out.",
+      "split-simplified": "Short sessions: switched to full body.",
+      "slot-level": "No exact match for {{pattern}}; used a nearby level.",
+      "slot-dropped": "No {{pattern}} exercise for this equipment; left out.",
       "limitation": "Some exercises were avoided for {{area}}.",
       "over-budget": "The session may run a little long."
     },

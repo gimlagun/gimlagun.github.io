@@ -126,10 +126,7 @@ export function PlanSchedule({ plan, today }: { plan: TrainingPlan; today: strin
 
   return (
     <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight">{t('plans.scheduleHeading')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('plans.scheduleHint')}</p>
-      </div>
+      <h2 className="text-xl font-semibold tracking-tight">{t('plans.scheduleHeading')}</h2>
       <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
         {WEEKDAYS.map((weekday) => {
           const slotDate = weekIndex === null ? null : planSlotDate(plan, weekIndex, weekday)

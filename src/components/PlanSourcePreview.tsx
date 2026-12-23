@@ -390,7 +390,6 @@ export function PlanSourcePreview({
       {exerciseRows.length > 0 ? (
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">{t('planImport.exercisesTitle')}</h3>
-          <p className="text-xs text-ink-muted">{t('planImport.exercisesHint')}</p>
           <ul className="flex flex-col gap-2">
             {exerciseRows.map((row) => {
               const candidates =

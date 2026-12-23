@@ -304,12 +304,9 @@ export function PlanGeneratorPage() {
     return (
       <div className="flex max-w-3xl flex-col gap-6 pb-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t('planGenerator.previewTitle')}
-            </h1>
-            <p className="mt-2 text-ink-muted">{t('planGenerator.previewSubtitle')}</p>
-          </div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {t('planGenerator.previewTitle')}
+          </h1>
           <button type="button" onClick={() => setPreview(null)} className={secondaryButton}>
             {t('planGenerator.changeAnswers')}
           </button>
@@ -383,7 +380,6 @@ export function PlanGeneratorPage() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {t('planGenerator.title')}
         </h1>
-        <p className="mt-2 text-ink-muted">{t('planGenerator.subtitle')}</p>
       </header>
 
       <fieldset className="flex flex-col gap-3">
@@ -447,7 +443,6 @@ export function PlanGeneratorPage() {
         <legend className="text-xl font-semibold tracking-tight">
           {t('planGenerator.trainingDays')}
         </legend>
-        <p className="text-sm text-ink-muted">{t('planGenerator.trainingDaysHint')}</p>
         <div className="flex flex-wrap gap-2">
           {WEEKDAYS.map((weekday) => {
             const selected = weekdays.includes(weekday)

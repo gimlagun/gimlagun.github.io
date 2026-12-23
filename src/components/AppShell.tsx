@@ -120,7 +120,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
-          <p>{t('footer.tagline')}</p>
           <div className="flex items-center gap-4">
             <Link
               to="/feedback"

@@ -23,10 +23,7 @@ export function PlansPage() {
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('plans.title')}</h1>
-          <p className="mt-2 text-ink-muted">{t('plans.subtitle')}</p>
-        </div>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('plans.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/plans/import" className={primaryButton}>
             {t('plans.import')}
@@ -80,15 +77,12 @@ export function PlansPage() {
         aria-labelledby="ready-made-plans-heading"
         className="flex flex-col gap-4"
       >
-        <div>
-          <h2
-            id="ready-made-plans-heading"
-            className="text-xl font-semibold tracking-tight sm:text-2xl"
-          >
-            {t('plans.readyMadeTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-ink-muted">{t('plans.readyMadeSubtitle')}</p>
-        </div>
+        <h2
+          id="ready-made-plans-heading"
+          className="text-xl font-semibold tracking-tight sm:text-2xl"
+        >
+          {t('plans.readyMadeTitle')}
+        </h2>
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {libraryPlans.map((plan) => (
             <li key={plan.id}>

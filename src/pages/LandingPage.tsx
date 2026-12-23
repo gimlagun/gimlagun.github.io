@@ -71,7 +71,6 @@ export function LandingPage() {
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {t('landing.finalTitle')}
               </h2>
-              <p className="mt-2 text-ink-muted">{t('landing.finalBody')}</p>
             </div>
             <Link to="/routines" className={`${primaryButton} self-start lg:self-auto`}>
               {t('landing.finalCta')}
@@ -82,7 +81,6 @@ export function LandingPage() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
-          <p>{t('footer.tagline')}</p>
           <Link
             to="/about"
             className="underline-offset-4 transition-colors hover:text-ink hover:underline"

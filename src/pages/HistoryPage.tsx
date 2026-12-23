@@ -218,13 +218,11 @@ export function HistoryPage() {
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('history.title')}</h1>
-        <p className="text-ink-muted">{t('history.subtitle')}</p>
       </header>
 
       {sessions.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
           <h2 className="text-lg font-semibold">{t('history.emptyTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('history.emptyBody')}</p>
         </section>
       ) : (
         <>
