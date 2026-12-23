@@ -169,4 +169,9 @@ describe('exerciseAnimation', () => {
       expect(catalogIds.has(animation.catalogId)).toBe(true)
     }
   })
+
+  it('registers each animation once', () => {
+    const ids = exerciseAnimations.map((animation) => animation.catalogId)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 })

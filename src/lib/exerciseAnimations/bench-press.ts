@@ -1,0 +1,22 @@
+import type { ExerciseAnimation } from '../exerciseAnimation'
+
+export const benchPress: ExerciseAnimation = {
+  catalogId: 'bench-press',
+  frames: 60,
+  props: [{ kind: 'bench', at: [0, 0.45] }],
+  keys: [
+    {
+      t: 0.0,
+      hip: [0, 0.55],
+      lean: [85, 5],
+      feet: { L: [0.38, 0.09], R: [0.3, 0.09] },
+      foot: 180,
+      legBend: 1,
+      hands: [-0.45, 1.1],
+      bar: [-0.45, 1.1],
+      armBend: -1,
+    },
+    { t: 0.45, hands: [-0.3, 0.66], bar: [-0.3, 0.66] },
+    { t: 0.55, hands: [-0.3, 0.66], bar: [-0.3, 0.66] },
+  ],
+}

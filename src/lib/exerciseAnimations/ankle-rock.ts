@@ -1,0 +1,18 @@
+import type { ExerciseAnimation } from '../exerciseAnimation'
+
+export const ankleRock: ExerciseAnimation = {
+  catalogId: 'ankle-rock',
+  frames: 72,
+  props: [{ kind: 'wall', at: [-0.5, 0] }],
+  keys: [
+    {
+      t: 0.0,
+      hip: [0.15, 0.75],
+      lean: [8, 0],
+      feet: { L: [-0.35, 0.09], R: [0.35, 0.09] },
+      hands: [-0.42, 1.12],
+    },
+    { t: 0.4, hip: [0.0, 0.74], lean: [14, 0] },
+    { t: 0.55, hip: [0.0, 0.74], lean: [14, 0] },
+  ],
+}
