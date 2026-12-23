@@ -97,6 +97,18 @@ describe('exerciseAnimation', () => {
     expect(top.sides.L.wrist[0]).toBeCloseTo(-top.sides.R.wrist[0])
   })
 
+  it('leans the torso sideways for the front-view side plank', () => {
+    const sidePlank = animationFor('side-plank')
+    const front = frontSkeletonAt(sidePlank, 0)
+    expect(front.shoulder[0]).toBeLessThan(front.hip[0] - 0.2)
+    // One arm props on the floor while the other reaches up.
+    expect(front.sides.R.wrist[1]).toBeCloseTo(0, 1)
+    expect(front.sides.L.wrist[1]).toBeGreaterThan(1)
+    // Both legs stack toward the same side.
+    expect(front.sides.L.ankle[0]).toBeGreaterThan(0.3)
+    expect(front.sides.R.ankle[0]).toBeGreaterThan(0.3)
+  })
+
   it('only animates exercises that exist in the catalog', () => {
     const catalogIds = new Set(exerciseCatalog.map((exercise) => exercise.id))
     for (const animation of exerciseAnimations) {

@@ -16,6 +16,9 @@ export type Vec2 = [number, number]
 /** A target for both sides, or per side (L/R) for asymmetric poses. */
 export type LimbTargets = Vec2 | { L: Vec2; R: Vec2 }
 
+/** A value for both sides, or per side (L/R) for asymmetric poses. */
+export type SidedValue = number | { L: number; R: number }
+
 export type ExerciseAnimationKey = {
   t: number
   hip?: Vec2
@@ -25,8 +28,12 @@ export type ExerciseAnimationKey = {
   feet?: LimbTargets | null
   armBend?: 1 | -1
   legBend?: 1 | -1
-  armAbduct?: number
-  legAbduct?: number
+  /** Abduction of the arms from the body in degrees, for the front view. */
+  armAbduct?: SidedValue
+  /** Abduction of the legs from the body in degrees, for the front view. */
+  legAbduct?: SidedValue
+  /** Sideways lean of the torso in degrees, for the front view. */
+  leanSide?: number
   /** Direct leg angles in degrees, used when `feet` is null. */
   thighAngle?: number
   kneeAngle?: number
@@ -103,8 +110,9 @@ export type Pose = {
   feet: { L: Vec2; R: Vec2 } | null
   armBend: number
   legBend: number
-  armAbduct: number
-  legAbduct: number
+  armAbduct: { L: number; R: number }
+  legAbduct: { L: number; R: number }
+  leanSide: number
   thighAngle: number
   kneeAngle: number
   foot: number | 'follow'
@@ -122,8 +130,9 @@ const DEFAULTS: Pose = {
   feet: null,
   armBend: 1,
   legBend: -1,
-  armAbduct: 0,
-  legAbduct: 0,
+  armAbduct: { L: 0, R: 0 },
+  legAbduct: { L: 0, R: 0 },
+  leanSide: 0,
   thighAngle: 0,
   kneeAngle: 0,
   foot: 0,
@@ -142,6 +151,10 @@ function toSides(value: LimbTargets | null): { L: Vec2; R: Vec2 } | null {
   return value
 }
 
+function toSidedValue(value: SidedValue): { L: number; R: number } {
+  return typeof value === 'number' ? { L: value, R: value } : value
+}
+
 function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): NormalizedKey {
   const lean: Vec2 =
     raw.lean === undefined ? previous.lean : typeof raw.lean === 'number' ? [raw.lean, 0] : raw.lean
@@ -153,8 +166,9 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     feet: raw.feet === undefined ? previous.feet : toSides(raw.feet),
     armBend: raw.armBend ?? previous.armBend,
     legBend: raw.legBend ?? previous.legBend,
-    armAbduct: raw.armAbduct ?? previous.armAbduct,
-    legAbduct: raw.legAbduct ?? previous.legAbduct,
+    armAbduct: raw.armAbduct === undefined ? previous.armAbduct : toSidedValue(raw.armAbduct),
+    legAbduct: raw.legAbduct === undefined ? previous.legAbduct : toSidedValue(raw.legAbduct),
+    leanSide: raw.leanSide ?? previous.leanSide,
     thighAngle: raw.thighAngle ?? previous.thighAngle,
     kneeAngle: raw.kneeAngle ?? previous.kneeAngle,
     foot: raw.foot ?? previous.foot,
@@ -243,6 +257,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         legBend: lerpValue(k0.legBend, k1.legBend, u),
         armAbduct: lerpValue(k0.armAbduct, k1.armAbduct, u),
         legAbduct: lerpValue(k0.legAbduct, k1.legAbduct, u),
+        leanSide: lerpValue(k0.leanSide, k1.leanSide, u),
         thighAngle: lerpValue(k0.thighAngle, k1.thighAngle, u),
         kneeAngle: lerpValue(k0.kneeAngle, k1.kneeAngle, u),
         foot: lerpValue(k0.foot, k1.foot, u),
@@ -266,6 +281,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     legBend: last.legBend,
     armAbduct: last.armAbduct,
     legAbduct: last.legAbduct,
+    leanSide: last.leanSide,
     thighAngle: last.thighAngle,
     kneeAngle: last.kneeAngle,
     foot: last.foot,
@@ -377,6 +393,8 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
 }
 
 export type FrontSideSkeleton = {
+  /** Root of the arm on the shoulder line. */
+  armRoot: Vec2
   elbow: Vec2
   wrist: Vec2
   knee: Vec2
@@ -404,11 +422,21 @@ function projectFront(
   return [joint[0] - reach * Math.sin(theta), joint[1] - reach * Math.cos(theta)]
 }
 
-/** Joint positions for a loop time, seen from the front. */
+/** Joint positions for a loop time, seen from the front. The torso can lean
+ * sideways (`leanSide`) and each limb abducts on its own, so asymmetrical poses
+ * like a side plank can be drawn. */
 export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontSkeleton {
   const pose = poseAt(animation, t)
   const side = skeletonAt(animation, t)
   const angleOf = (from: Vec2, to: Vec2) => Math.atan2(to[0] - from[0], -(to[1] - from[1]))
+
+  const hip: Vec2 = [0, side.hip[1]]
+  const lean = toRadians(pose.leanSide)
+  const torso = Math.hypot(side.shoulder[0] - side.hip[0], side.shoulder[1] - side.hip[1])
+  const axis: Vec2 = [-Math.sin(lean), Math.cos(lean)]
+  const across: Vec2 = [Math.cos(lean), Math.sin(lean)]
+  const shoulder: Vec2 = [hip[0] + axis[0] * torso, hip[1] + axis[1] * torso]
+  const head: Vec2 = [shoulder[0] + axis[0] * 0.16, shoulder[1] + axis[1] * 0.16]
 
   const sides = {
     L: undefined as unknown as FrontSideSkeleton,
@@ -418,35 +446,25 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
     const sx = s === 'L' ? 1 : -1
     const limb = side.sides[s]
 
+    const armRoot: Vec2 = [shoulder[0] + across[0] * 0.2 * sx, shoulder[1] + across[1] * 0.2 * sx]
     const armAngle = angleOf(side.shoulder, limb.elbow)
     const elbowWorld = angleOf(limb.elbow, limb.wrist)
-    const elbow = projectFront(
-      [0.2 * sx, side.shoulder[1]],
-      armAngle,
-      pose.armAbduct,
-      MANNEQUIN.upperArm,
-      sx,
-    )
-    const wrist = projectFront(elbow, elbowWorld, pose.armAbduct, MANNEQUIN.forearm, sx)
+    const elbow = projectFront(armRoot, armAngle, pose.armAbduct[s], MANNEQUIN.upperArm, sx)
+    const wrist = projectFront(elbow, elbowWorld, pose.armAbduct[s], MANNEQUIN.forearm, sx)
 
     const thighAngle = angleOf(side.hip, limb.knee)
     const kneeWorld = angleOf(limb.knee, limb.ankle)
     const knee = projectFront(
       [0.11 * sx, side.hip[1]],
       thighAngle,
-      pose.legAbduct,
+      pose.legAbduct[s],
       MANNEQUIN.thigh,
       sx,
     )
-    const ankle = projectFront(knee, kneeWorld, pose.legAbduct, MANNEQUIN.shin, sx)
+    const ankle = projectFront(knee, kneeWorld, pose.legAbduct[s], MANNEQUIN.shin, sx)
 
-    sides[s] = { elbow, wrist, knee, ankle }
+    sides[s] = { armRoot, elbow, wrist, knee, ankle }
   }
 
-  return {
-    hip: [0, side.hip[1]],
-    shoulder: [0, side.shoulder[1]],
-    head: [0, side.head[1]],
-    sides,
-  }
+  return { hip, shoulder, head, sides }
 }

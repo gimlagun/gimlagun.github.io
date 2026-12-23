@@ -850,7 +850,6 @@ function FrontFigure({
   load?: ExerciseAnimation['load']
 }) {
   const hipZ = skeleton.hip[1]
-  const shoulderZ = skeleton.shoulder[1]
   const drawSide = (s: 'L' | 'R') => {
     const sx = s === 'L' ? 1 : -1
     const limb = skeleton.sides[s]
@@ -859,13 +858,7 @@ function FrontFigure({
         <Limb from={[0.11 * sx, hipZ]} to={limb.knee} fromWidth={0.15} toWidth={0.1} color={BODY} />
         <Limb from={limb.knee} to={limb.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
         <Joint at={limb.knee} radius={0.032} color={JOINT} />
-        <Limb
-          from={[0.2 * sx, shoulderZ]}
-          to={limb.elbow}
-          fromWidth={0.09}
-          toWidth={0.06}
-          color={BODY}
-        />
+        <Limb from={limb.armRoot} to={limb.elbow} fromWidth={0.09} toWidth={0.06} color={BODY} />
         <Limb from={limb.elbow} to={limb.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
         <Joint at={limb.elbow} radius={0.026} color={JOINT} />
       </g>
@@ -875,8 +868,14 @@ function FrontFigure({
   return (
     <>
       {drawSide('R')}
-      <Limb from={[0, hipZ]} to={[0, shoulderZ]} fromWidth={0.26} toWidth={0.34} color={BODY} />
-      <circle cx={0} cy={-skeleton.head[1]} r={0.09} fill={BODY} />
+      <Limb
+        from={skeleton.hip}
+        to={skeleton.shoulder}
+        fromWidth={0.26}
+        toWidth={0.34}
+        color={BODY}
+      />
+      <circle cx={skeleton.head[0]} cy={-skeleton.head[1]} r={0.09} fill={BODY} />
       {drawSide('L')}
       {load === 'dumbbell-end'
         ? (['L', 'R'] as const).map((s) => (
