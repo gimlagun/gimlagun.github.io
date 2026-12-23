@@ -342,7 +342,6 @@ export function HistoryPage() {
           </ol>
         </>
       )}
-
     </div>
   )
 }
