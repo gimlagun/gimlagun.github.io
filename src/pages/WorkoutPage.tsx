@@ -367,7 +367,7 @@ export function WorkoutPage() {
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-2xl font-semibold">{t('workout.notFound')}</h1>
         <p className="max-w-md text-ink-muted">{t('workout.notFoundBody')}</p>
-        <Link to="/" className={primaryButton}>
+        <Link to="/routines" className={primaryButton}>
           {t('workout.backToRoutines')}
         </Link>
       </div>
@@ -641,7 +641,7 @@ export function WorkoutPage() {
         ) : null}
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link to="/" className={primaryButton}>
+          <Link to="/routines" className={primaryButton}>
             {t('workout.backToRoutines')}
           </Link>
           <Link to="/history" className={secondaryButton}>
@@ -1221,7 +1221,7 @@ export function WorkoutPage() {
           onClick={() => {
             if (window.confirm(t('workout.discardConfirm'))) {
               clearActiveWorkout()
-              navigate('/')
+              navigate('/routines')
             }
           }}
           className={secondaryButton}

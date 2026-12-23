@@ -39,7 +39,7 @@ export function LibraryRoutinePage() {
     }
 
     createRoutine(materialized)
-    navigate('/')
+    navigate('/routines')
   }
 
   return (

@@ -391,6 +391,36 @@
     },
     "backup": "Gestionar datos y copia"
   },
+  "landing": {
+    "eyebrow": "Registro de rutinas para gimnasio y deporte",
+    "title": "Tus rutinas, listas para cada entrenamiento.",
+    "subtitle": "Gimlagun te ayuda a crear rutinas con series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras o bloques por tiempo, a seguirlas serie a serie y a ver cómo suma tu progreso.",
+    "cta": "Abrir Gimlagun",
+    "secondaryCta": "Explorar la biblioteca",
+    "ctaHint": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo.",
+    "featuresTitle": "Todo lo que necesitas para entrenar",
+    "features": {
+      "formats": {
+        "title": "Todos los formatos",
+        "body": "Series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras y bloques por tiempo en un mismo editor."
+      },
+      "workout": {
+        "title": "Entrenamientos guiados",
+        "body": "Sigue la rutina serie a serie, con descansos y registro de peso y repeticiones, y retoma donde lo dejaste."
+      },
+      "plans": {
+        "title": "Planes semanales",
+        "body": "Programa tus rutinas para la semana, sigue el plan día a día y controla su cumplimiento."
+      },
+      "progress": {
+        "title": "Progreso visible",
+        "body": "El historial y las tendencias por ejercicio muestran cómo mejoran tus marcas, tiempos y distancias."
+      }
+    },
+    "finalTitle": "¿Listo para tu próximo entrenamiento?",
+    "finalBody": "Abre la app y empieza con una rutina ya preparada o crea la tuya.",
+    "finalCta": "Empezar a entrenar"
+  },
   "notFound": {
     "title": "Pantalla no encontrada",
     "body": "La ruta que abriste aún no forma parte de la app. Vuelve al inicio y sigue construyendo.",

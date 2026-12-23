@@ -2,7 +2,7 @@
   "name": "Gimlagun",
   "short_name": "Gimlagun",
   "description": "A responsive web app for phones, tablets and displays.",
-  "start_url": "./",
+  "start_url": "./routines",
   "display": "standalone",
   "background_color": "#f9f9fb",
   "theme_color": "#f9f9fb",

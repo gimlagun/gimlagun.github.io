@@ -20,7 +20,7 @@ export function RoutineDetailPage() {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-2xl font-semibold">{t('routines.notFound')}</h1>
-        <Link to="/" className={primaryButton}>
+        <Link to="/routines" className={primaryButton}>
           {t('routines.backToRoutines')}
         </Link>
       </div>
@@ -45,7 +45,7 @@ export function RoutineDetailPage() {
     }
 
     deleteRoutine(routine.id)
-    navigate('/')
+    navigate('/routines')
   }
 
   const canExportToGarmin = garminWorkoutSteps(routine).length > 0

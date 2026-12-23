@@ -299,7 +299,7 @@ export function HistoryPage() {
         </>
       )}
 
-      <Link to="/" className={`${primaryButton} self-start`}>
+      <Link to="/routines" className={`${primaryButton} self-start`}>
         {t('history.backToRoutines')}
       </Link>
     </div>

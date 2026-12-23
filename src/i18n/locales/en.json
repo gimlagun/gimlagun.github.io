@@ -391,6 +391,36 @@
     },
     "backup": "Manage data & backup"
   },
+  "landing": {
+    "eyebrow": "Gym & sport routine tracker",
+    "title": "Your routines, ready for every workout.",
+    "subtitle": "Gimlagun helps you build routines from strength sets, circuits, intervals, AMRAP, EMOM, ladders or for-time blocks, follow them set by set, and see your progress add up.",
+    "cta": "Open Gimlagun",
+    "secondaryCta": "Browse the library",
+    "ctaHint": "No account needed. Works offline. Your data stays on your device.",
+    "featuresTitle": "Everything you need to train",
+    "features": {
+      "formats": {
+        "title": "Every workout format",
+        "body": "Strength sets, circuits, intervals, AMRAP, EMOM, ladders and for-time blocks in one routine builder."
+      },
+      "workout": {
+        "title": "Guided workouts",
+        "body": "Follow the routine set by set with rest timers, weight and rep tracking, and resume right where you left off."
+      },
+      "plans": {
+        "title": "Weekly training plans",
+        "body": "Schedule your routines for the week, follow the plan day by day and keep an eye on adherence."
+      },
+      "progress": {
+        "title": "Progress you can see",
+        "body": "Workout history and per-exercise trends show how each lift, hold or distance is improving."
+      }
+    },
+    "finalTitle": "Ready for your next session?",
+    "finalBody": "Open the app and start from a ready-made routine or build your own.",
+    "finalCta": "Start training"
+  },
   "notFound": {
     "title": "Screen not found",
     "body": "The route you opened is not part of the app yet. Head back home and keep building.",

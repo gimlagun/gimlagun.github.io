@@ -391,6 +391,36 @@
     },
     "backup": "Kudeatu datuak eta kopia"
   },
+  "landing": {
+    "eyebrow": "Gimnasio eta kirolerako errutinen jarraipena",
+    "title": "Zure errutinak, entrenamendu bakoitzerako prest.",
+    "subtitle": "Gimlagunek indar-serie, zirkuitu, tarte, AMRAP, EMOM, eskailera edo denborarako blokeekin errutinak sortzen, seriez serie jarraitzen eta zure aurrerapena nola gehitzen den ikusten laguntzen dizu.",
+    "cta": "Ireki Gimlagun",
+    "secondaryCta": "Arakatu liburutegia",
+    "ctaHint": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira.",
+    "featuresTitle": "Entrenatzeko behar duzun guztia",
+    "features": {
+      "formats": {
+        "title": "Formatu guztiak",
+        "body": "Indar-serieak, zirkuituak, tarteak, AMRAP, EMOM, eskailerak eta denborarako blokeak editore berean."
+      },
+      "workout": {
+        "title": "Entrenamendu gidatuak",
+        "body": "Jarraitu errutina seriez serie, atsedenekin eta pisua zein errepikapenak erregistratuta, eta jarraitu utzi zenuen tokian."
+      },
+      "plans": {
+        "title": "Asteko planak",
+        "body": "Programatu errutinak asterako, jarraitu plana egunez egun eta kontrolatu betetze-maila."
+      },
+      "progress": {
+        "title": "Aurrerapena begi bistakoa",
+        "body": "Historialak eta ariketako joerek erakusten dute nola hobetzen diren zure markak, denborak eta distantziak."
+      }
+    },
+    "finalTitle": "Prest zure hurrengo entrenamendurako?",
+    "finalBody": "Ireki aplikazioa eta hasi prest dagoen errutina batekin edo sortu zeurea.",
+    "finalCta": "Hasi entrenatzen"
+  },
   "notFound": {
     "title": "Ez da pantaila aurkitu",
     "body": "Ireki duzun ibilbidea ez da oraindik aplikazioaren parte. Itzuli hasierara eta jarraitu eraikitzen.",

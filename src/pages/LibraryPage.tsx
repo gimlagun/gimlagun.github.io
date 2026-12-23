@@ -70,7 +70,7 @@ export function LibraryPage() {
 
   function addRoutine(routine: DefaultRoutine) {
     createRoutine(createRoutineFromDefault(routine, language))
-    navigate('/')
+    navigate('/routines')
   }
 
   return (

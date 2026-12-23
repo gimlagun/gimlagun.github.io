@@ -1,10 +1,10 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router-dom'
-import { applyTheme, readThemePreference } from '@/lib/theme'
+import { useThemeSync } from '@/hooks/useThemeSync'
 
 const navItems = [
-  { to: '/', labelKey: 'nav.routines', end: true, Icon: RoutinesIcon, iconOnly: false },
+  { to: '/routines', labelKey: 'nav.routines', end: true, Icon: RoutinesIcon, iconOnly: false },
   { to: '/plans', labelKey: 'nav.plans', end: false, Icon: PlansIcon, iconOnly: false },
   { to: '/history', labelKey: 'nav.activity', end: false, Icon: ActivityIcon, iconOnly: false },
   { to: '/progress', labelKey: 'nav.progress', end: false, Icon: ProgressIcon, iconOnly: false },
@@ -82,22 +82,14 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
-
-  useEffect(() => {
-    applyTheme(readThemePreference())
-
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const handleChange = () => applyTheme(readThemePreference())
-    media.addEventListener('change', handleChange)
-    return () => media.removeEventListener('change', handleChange)
-  }, [])
+  useThemeSync()
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface text-ink">
       <header className="sticky top-0 z-10 border-b border-line bg-surface/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 lg:px-8 display:max-w-7xl">
           <NavLink
-            to="/"
+            to="/routines"
             className="flex items-center gap-2 text-base font-semibold tracking-tight"
           >
             <img src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />

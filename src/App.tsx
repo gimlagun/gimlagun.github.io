@@ -1,13 +1,14 @@
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { LandingPage } from '@/pages/LandingPage'
 import { RoutinesPage } from '@/pages/RoutinesPage'
 
-// The home route ships in the entry chunk; every other screen loads on demand.
+// The landing and routines home ship in the entry chunk; every other screen loads on demand.
 const AboutPage = lazy(() =>
   import('@/pages/AboutPage').then((module) => ({ default: module.AboutPage })),
 )
@@ -67,38 +68,51 @@ function RouteFallback() {
   )
 }
 
+function AppRoutes() {
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/routines" element={<RoutinesPage />} />
+        <Route path="/routines/new" element={<RoutineEditorPage />} />
+        <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
+        <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
+        <Route path="/workout/:routineId" element={<WorkoutPage />} />
+        <Route path="/plans" element={<PlansPage />} />
+        <Route path="/plans/new" element={<PlanEditorPage />} />
+        <Route path="/plans/import" element={<PlanImportPage />} />
+        <Route path="/plans/:planId" element={<PlanDetailPage />} />
+        <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/progress" element={<ProgressPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/data" element={<DataPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
+  )
+}
+
 export default function App() {
+  const isLanding = useLocation().pathname === '/'
+
   return (
     <>
       <ScrollToTop />
-      <AppShell>
-        <RoutinesProvider>
-          <PlansProvider>
-            <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                <Route path="/" element={<RoutinesPage />} />
-                <Route path="/routines/new" element={<RoutineEditorPage />} />
-                <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
-                <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
-                <Route path="/workout/:routineId" element={<WorkoutPage />} />
-                <Route path="/plans" element={<PlansPage />} />
-                <Route path="/plans/new" element={<PlanEditorPage />} />
-                <Route path="/plans/import" element={<PlanImportPage />} />
-                <Route path="/plans/:planId" element={<PlanDetailPage />} />
-                <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
-                <Route path="/library" element={<LibraryPage />} />
-                <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
-                <Route path="/history" element={<HistoryPage />} />
-                <Route path="/progress" element={<ProgressPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/data" element={<DataPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </PlansProvider>
-        </RoutinesProvider>
-      </AppShell>
+      {isLanding ? (
+        <AppRoutes />
+      ) : (
+        <AppShell>
+          <RoutinesProvider>
+            <PlansProvider>
+              <AppRoutes />
+            </PlansProvider>
+          </RoutinesProvider>
+        </AppShell>
+      )}
     </>
   )
 }

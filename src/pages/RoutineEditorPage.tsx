@@ -752,7 +752,7 @@ export function RoutineEditorPage() {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-2xl font-semibold">{t('editor.notFound')}</h1>
-        <Link to="/" className={primaryButton}>
+        <Link to="/routines" className={primaryButton}>
           {t('editor.backToRoutines')}
         </Link>
       </div>
@@ -852,7 +852,7 @@ export function RoutineEditorPage() {
       createRoutine(input)
     }
 
-    navigate('/')
+    navigate('/routines')
   }
 
   return (
@@ -989,7 +989,7 @@ export function RoutineEditorPage() {
           {t('editor.save')}
         </button>
         <Link
-          to="/"
+          to="/routines"
           onClick={(event) => {
             if (dirty && !window.confirm(t('editor.unsavedConfirm'))) {
               event.preventDefault()

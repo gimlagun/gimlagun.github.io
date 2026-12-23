@@ -316,8 +316,36 @@ const timedSetDay: Routine = {
 }
 
 describe('App', () => {
+  it('presents the app on the public landing page', async () => {
+    await renderAt('/')
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /your routines, ready for every workout/i,
+    )
+    expect(screen.getByRole('link', { name: /open gimlagun/i })).toHaveAttribute(
+      'href',
+      '/routines',
+    )
+  })
+
+  it('translates the landing page into the three languages', async () => {
+    await renderAt('/')
+
+    const switcher = screen.getByRole('combobox', { name: /language/i })
+
+    fireEvent.change(switcher, { target: { value: 'es' } })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /tus rutinas, listas para cada entrenamiento/i,
+    )
+
+    fireEvent.change(switcher, { target: { value: 'eu' } })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /zure errutinak, entrenamendu bakoitzerako prest/i,
+    )
+  })
+
   it('renders the routines home with an empty state', async () => {
-    await renderAt()
+    await renderAt('/routines')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/your routines/i)
     expect(screen.getByRole('heading', { name: /no routines yet/i })).toBeInTheDocument()
@@ -743,7 +771,7 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
       first.unmount()
 
-      await renderAt('/')
+      await renderAt('/routines')
 
       expect(screen.getByText(/workout in progress/i)).toBeInTheDocument()
       expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute(
@@ -847,7 +875,7 @@ describe('App', () => {
     const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 
     try {
-      await renderAt('/')
+      await renderAt('/routines')
       scrollTo.mockClear()
 
       fireEvent.click(screen.getByRole('link', { name: /about/i }))
@@ -1249,7 +1277,7 @@ describe('App', () => {
     saveRoutines([pushDay])
     savePlans([plan])
 
-    await renderAt('/')
+    await renderAt('/routines')
 
     expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
     expect(screen.getByText('Upper / Lower')).toBeInTheDocument()
