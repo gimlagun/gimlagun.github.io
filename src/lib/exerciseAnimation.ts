@@ -80,6 +80,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'wheel',
   'rower',
   'bike',
+  'latPulldown',
   'rope',
   'band',
 ])
@@ -108,7 +109,7 @@ export type ExerciseProp =
   | { kind: 'wall'; at: Vec2 }
   /** Cable stack: a column with a pulley at `at` and the cable out to the hands. */
   | { kind: 'cable'; at: Vec2 }
-  /** Leg press machine: seat and backrest at `at`, platform at the feet. */
+  /** Leg press machine: seat top at `at`, backrest behind the body, platform at the feet. */
   | { kind: 'legPress'; at: Vec2 }
   /** Ab wheel seen edge-on, gripped by the hands. */
   | { kind: 'wheel' }
@@ -132,6 +133,9 @@ export type ExerciseProp =
   | { kind: 'ball' }
   /** Bar seen end-on, gripped by the hands. */
   | { kind: 'barEnd' }
+  /** Lat pulldown station: the high pulley at `at`, an upright frame behind
+   * it, a seat under the hips and a thigh pad over the thighs. */
+  | { kind: 'latPulldown'; at: Vec2 }
 
 /** Skeleton segment lengths in meters, shared by every figure. */
 export const MANNEQUIN = {

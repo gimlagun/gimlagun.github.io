@@ -82,6 +82,7 @@ describe('ExerciseFigure', () => {
 
     const bar = render(<ExerciseFigure catalogId="lat-pulldown" label="Lat pulldown" time={0.3} />)
     expect(bar.container.querySelector('[data-part="bar-end"]')).not.toBeNull()
+    expect(bar.container.querySelector('[data-part="lat-pulldown"]')).not.toBeNull()
 
     const bars = render(<ExerciseFigure catalogId="chest-dip" label="Chest dip" time={0.3} />)
     expect(bars.container.querySelector('[data-part="parallel-bars"]')).not.toBeNull()
@@ -102,6 +103,7 @@ describe('ExerciseFigure', () => {
 
     const press = render(<ExerciseFigure catalogId="leg-press" label="Leg press" time={0.3} />)
     expect(press.container.querySelector('[data-part="leg-press"]')).not.toBeNull()
+    expect(press.container.querySelector('[data-part="leg-press-platform"]')).not.toBeNull()
 
     const stairs = render(
       <ExerciseFigure catalogId="stair-climbing" label="Stair climbing" time={0.2} />,

@@ -103,6 +103,28 @@ describe('exerciseAnimation', () => {
     expect(elbow[1]).toBeGreaterThan(skeleton.shoulder[1] - 0.1)
   })
 
+  it('seats the lat pulldown and pulls the bar from overhead to the chest', () => {
+    const pulldown = animationFor('lat-pulldown')
+    const start = skeletonAt(pulldown, 0)
+    const pull = skeletonAt(pulldown, 0.5)
+
+    // Seated: the hips stay at seat height and the feet plant on the floor
+    // ahead of the body.
+    expect(pull.hip[1]).toBeCloseTo(start.hip[1], 6)
+    expect(start.hip[1]).toBeGreaterThan(0.45)
+    expect(start.hip[1]).toBeLessThan(0.55)
+    expect(start.sides.R.ankle[1]).toBeCloseTo(0.09, 2)
+    expect(start.sides.R.ankle[0]).toBeLessThan(start.hip[0] - 0.2)
+    // The knees bend: the thigh runs forward and the shin drops to the floor.
+    expect(start.sides.R.knee[0]).toBeLessThan(start.hip[0] - 0.2)
+    expect(start.sides.R.knee[1]).toBeGreaterThan(start.hip[1] - 0.05)
+
+    // The bar starts above the head and comes down to the upper chest.
+    expect(start.sides.R.wrist[1]).toBeGreaterThan(start.head[1] + 0.1)
+    expect(pull.sides.R.wrist[1]).toBeLessThan(pull.shoulder[1] + 0.1)
+    expect(pull.sides.R.wrist[1]).toBeLessThan(start.sides.R.wrist[1] - 0.3)
+  })
+
   it('keeps the arms straight through the kettlebell swing', () => {
     const swing = animationFor('kettlebell-swing')
     const reach = MANNEQUIN.upperArm + MANNEQUIN.forearm
@@ -248,6 +270,39 @@ describe('exerciseAnimation', () => {
       expect(arm).toBeCloseTo(armReach, 2)
       expect(leg).toBeGreaterThan(legReach * 0.9)
       expect(limb.ankle[1]).toBeCloseTo(0.09, 3)
+    }
+  })
+
+  it('seats the leg press and drives the sled from folded knees', () => {
+    const press = animationFor('leg-press')
+    const start = skeletonAt(press, 0)
+    const extended = skeletonAt(press, 0.45)
+    const legReach = (skeleton: typeof start) =>
+      Math.hypot(
+        skeleton.sides.R.ankle[0] - skeleton.hip[0],
+        skeleton.sides.R.ankle[1] - skeleton.hip[1],
+      )
+    const full = MANNEQUIN.thigh + MANNEQUIN.shin
+
+    // Seated: the hips stay at seat height and the back reclines behind them.
+    expect(start.hip[1]).toBeGreaterThan(0.3)
+    expect(start.hip[1]).toBeLessThan(0.5)
+    for (let frame = 0; frame <= press.frames; frame += 1) {
+      expect(skeletonAt(press, frame / press.frames).hip[1]).toBeCloseTo(start.hip[1], 6)
+    }
+    expect(start.shoulder[0]).toBeGreaterThan(start.hip[0])
+
+    // Knees deeply folded at the start, nearly straight as the sled presses.
+    expect(legReach(start)).toBeLessThan(full * 0.7)
+    expect(legReach(extended)).toBeGreaterThan(full * 0.95)
+    expect(start.sides.R.knee[1]).toBeGreaterThan(start.hip[1] + 0.2)
+    expect(extended.sides.R.ankle[0]).toBeLessThan(start.sides.R.ankle[0] - 0.2)
+
+    // The feet stay in front of the body, toes up so the sole faces the plate.
+    for (let frame = 0; frame <= press.frames; frame += 1) {
+      const side = skeletonAt(press, frame / press.frames).sides.R
+      expect(side.ankle[0]).toBeLessThan(start.hip[0] - 0.3)
+      expect(side.footTip[1]).toBeGreaterThan(side.ankle[1] + 0.1)
     }
   })
 

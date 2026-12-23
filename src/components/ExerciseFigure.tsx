@@ -111,12 +111,13 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [prop.at[0] - 0.75, prop.at[1] + 0.42],
       ]
     case 'legPress': {
-      const ankle = skeleton.sides.R.ankle
+      const sled = legPressSled(skeleton)
       return [
-        prop.at,
-        [prop.at[0] + 0.24, 0],
-        [ankle[0] - 0.3, ankle[1] - 0.3],
-        [ankle[0] + 0.3, ankle[1] + 0.3],
+        [prop.at[0] - 0.98, 0],
+        [prop.at[0] + 0.46, 0],
+        [prop.at[0] + 0.4, skeleton.shoulder[1] + 0.12],
+        [sled.center[0] - 0.28, sled.center[1] - 0.28],
+        [sled.center[0] + 0.28, sled.center[1] + 0.28],
       ]
     }
     case 'wheel':
@@ -127,6 +128,17 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [0.72, 0],
         [skeleton.hip[0] + 0.13, skeleton.hip[1]],
       ]
+    case 'latPulldown': {
+      const knee = skeleton.sides.R.knee
+      return [
+        prop.at,
+        [prop.at[0] + 0.38, prop.at[1] + 0.06],
+        [prop.at[0] + 0.58, 0],
+        [skeleton.hip[0] - 0.2, skeleton.hip[1] - 0.09],
+        [knee[0] + 0.02, knee[1] + 0.1],
+        [knee[0] + 0.36, knee[1] + 0.1],
+      ]
+    }
     case 'bike':
       return [
         [-0.67, 0],
@@ -483,64 +495,106 @@ function Box({ at, height, width = 0.5 }: { at: Vec2; height: number; width?: nu
   )
 }
 
-/** Leg press sled: seat and backrest behind the body, platform at the feet. */
-function LegPressMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
+/** Footplate center and its long axis for the leg press. The plate sits just
+ * in front of the foot and stays perpendicular to the press direction. */
+function legPressSled(skeleton: Skeleton): { center: Vec2; across: Vec2 } {
   const ankle = skeleton.sides.R.ankle
-  const dx = ankle[0] - at[0]
-  const dy = ankle[1] - at[1]
+  const footTip = skeleton.sides.R.footTip
+  const dx = ankle[0] - skeleton.hip[0]
+  const dy = ankle[1] - skeleton.hip[1]
   const length = Math.hypot(dx, dy) || 1
-  const across: Vec2 = [-dy / length, dx / length]
+  const forward: Vec2 = [dx / length, dy / length]
+  const foot: Vec2 = [(ankle[0] + footTip[0]) / 2, (ankle[1] + footTip[1]) / 2]
+  return {
+    center: [foot[0] + forward[0] * 0.06, foot[1] + forward[1] * 0.06],
+    across: [-forward[1], forward[0]],
+  }
+}
+
+/** Leg press machine: a seat under the hips, a backrest behind the torso, a
+ * footplate on a sled at the feet and a rail frame on the floor. `at` is the
+ * top of the seat. */
+function LegPressMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
+  const hip = skeleton.hip
   const shoulder = skeleton.shoulder
-  const bx = shoulder[0] - at[0]
-  const by = shoulder[1] - at[1]
-  const backLength = Math.hypot(bx, by) || 1
-  const back: Vec2 = [-by / backLength, bx / backLength]
-  const backrestStart: Vec2 = [at[0] + back[0] * 0.09, at[1] + back[1] * 0.09]
-  const backrestEnd: Vec2 = [shoulder[0] + back[0] * 0.09, shoulder[1] + back[1] * 0.09]
-  const half = 0.3
+  const sled = legPressSled(skeleton)
+
+  // The backrest runs parallel to the torso, just behind it.
+  const torso: Vec2 = [shoulder[0] - hip[0], shoulder[1] - hip[1]]
+  const torsoLength = Math.hypot(torso[0], torso[1]) || 1
+  const up: Vec2 = [torso[0] / torsoLength, torso[1] / torsoLength]
+  const back: Vec2 = [up[1], -up[0]]
+  const backrestStart: Vec2 = [hip[0] + back[0] * 0.12, hip[1] + back[1] * 0.12]
+  const backrestEnd: Vec2 = [
+    shoulder[0] + back[0] * 0.12 + up[0] * 0.08,
+    shoulder[1] + back[1] * 0.12 + up[1] * 0.08,
+  ]
+  const backrestMid: Vec2 = [
+    (backrestStart[0] + backrestEnd[0]) / 2,
+    (backrestStart[1] + backrestEnd[1]) / 2,
+  ]
+
+  const rail = 0.15
+  const railFront = at[0] - 0.92
+  const railBack = at[0] + 0.1
+  const slider: Vec2 = [sled.center[0] + 0.12, rail]
+  const frame = { stroke: JOINT, strokeWidth: 0.025, opacity: 0.6 }
   return (
     <g data-part="leg-press">
+      {/* Floor frame and the sled rail. */}
       <line
-        x1={at[0] - 0.16}
-        y1={-at[1]}
-        x2={at[0] + 0.24}
-        y2={-at[1]}
-        stroke={JOINT}
-        strokeWidth={0.07}
-        strokeLinecap="round"
-      />
-      <line
-        x1={at[0] + 0.18}
-        y1={-at[1]}
-        x2={at[0] + 0.18}
+        x1={railFront - 0.06}
+        y1={0}
+        x2={at[0] + 0.44}
         y2={0}
         stroke={JOINT}
-        strokeWidth={0.03}
+        strokeWidth={0.05}
+        strokeLinecap="round"
       />
+      <line x1={railFront} y1={-rail} x2={railBack} y2={-rail} {...frame} />
+      <line x1={railFront} y1={-rail} x2={railFront} y2={0} {...frame} />
+      <line x1={railBack} y1={-rail} x2={railBack} y2={0} {...frame} />
+      {/* Seat pad under the hips, on its post. */}
+      <rect
+        x={hip[0] - 0.24}
+        y={-at[1]}
+        width={0.44}
+        height={0.07}
+        rx={0.03}
+        fill={JOINT}
+        opacity={0.9}
+      />
+      <line x1={hip[0] + 0.09} y1={-at[1] + 0.07} x2={hip[0] + 0.09} y2={0} {...frame} />
+      {/* Backrest behind the torso, on its own post. */}
       <line
         x1={backrestStart[0]}
         y1={-backrestStart[1]}
         x2={backrestEnd[0]}
         y2={-backrestEnd[1]}
         stroke={JOINT}
-        strokeWidth={0.07}
+        strokeWidth={0.09}
         strokeLinecap="round"
       />
-      <line
-        x1={backrestEnd[0]}
-        y1={-backrestEnd[1]}
-        x2={backrestEnd[0]}
-        y2={0}
-        stroke={JOINT}
-        strokeWidth={0.03}
+      <line x1={backrestMid[0]} y1={-backrestMid[1]} x2={backrestMid[0]} y2={0} {...frame} />
+      {/* Sled carriage and the footplate. */}
+      <line x1={sled.center[0]} y1={-sled.center[1]} x2={slider[0]} y2={-slider[1]} {...frame} />
+      <rect
+        x={slider[0] - 0.05}
+        y={-rail - 0.03}
+        width={0.1}
+        height={0.06}
+        rx={0.015}
+        fill={JOINT}
+        opacity={0.75}
       />
       <line
-        x1={ankle[0] - across[0] * half}
-        y1={-(ankle[1] - across[1] * half)}
-        x2={ankle[0] + across[0] * half}
-        y2={-(ankle[1] + across[1] * half)}
+        data-part="leg-press-platform"
+        x1={sled.center[0] - sled.across[0] * 0.2}
+        y1={-(sled.center[1] - sled.across[1] * 0.2)}
+        x2={sled.center[0] + sled.across[0] * 0.2}
+        y2={-(sled.center[1] + sled.across[1] * 0.2)}
         stroke={JOINT}
-        strokeWidth={0.05}
+        strokeWidth={0.055}
         strokeLinecap="round"
       />
     </g>
@@ -714,6 +768,69 @@ function Rower({ skeleton }: { skeleton: Skeleton }) {
   )
 }
 
+/** Lat pulldown station: an upright frame with a high pulley, a seat under the
+ * hips and a thigh pad over the thighs. `at` is the pulley. */
+function LatPulldownMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
+  const hip = skeleton.hip
+  const knee = skeleton.sides.R.knee
+  const hand = skeleton.sides.R.wrist
+  const columnX = at[0] + 0.38
+  const columnTop = at[1] + 0.06
+  const seatTop = hip[1] - 0.09
+  const seatFront = hip[0] - 0.2
+  const seatBack = hip[0] + 0.24
+  const padY = knee[1] + 0.1
+  const padStart = knee[0] + 0.02
+  const padPost = padStart + 0.24
+  const frame = { stroke: JOINT, strokeWidth: 0.03, opacity: 0.65 }
+  return (
+    <g data-part="lat-pulldown">
+      <line
+        x1={padPost - 0.06}
+        y1={0}
+        x2={columnX + 0.2}
+        y2={0}
+        stroke={JOINT}
+        strokeWidth={0.05}
+        strokeLinecap="round"
+      />
+      <line x1={columnX} y1={0} x2={columnX} y2={-columnTop} {...frame} />
+      <line x1={columnX} y1={-columnTop} x2={at[0]} y2={-at[1]} {...frame} />
+      <circle cx={at[0]} cy={-at[1]} r={0.055} fill={JOINT} opacity={0.85} />
+      <circle cx={at[0]} cy={-at[1]} r={0.02} fill="var(--surface)" opacity={0.6} />
+      <line
+        x1={at[0]}
+        y1={-at[1]}
+        x2={hand[0]}
+        y2={-hand[1]}
+        stroke={JOINT}
+        strokeWidth={0.012}
+        opacity={0.55}
+      />
+      <rect
+        x={seatFront}
+        y={-seatTop}
+        width={seatBack - seatFront}
+        height={0.07}
+        rx={0.03}
+        fill={JOINT}
+        opacity={0.9}
+      />
+      <line x1={hip[0] + 0.06} y1={-seatTop + 0.07} x2={hip[0] + 0.06} y2={0} {...frame} />
+      <rect
+        x={padStart}
+        y={-padY}
+        width={0.34}
+        height={0.07}
+        rx={0.03}
+        fill={JOINT}
+        opacity={0.9}
+      />
+      <line x1={padPost} y1={-padY + 0.07} x2={padPost} y2={0} {...frame} />
+    </g>
+  )
+}
+
 /** Resistance band stretched between the hands. The hands nearly coincide in
  * the side view, so the band bows a little to stay visible. */
 function Band({ skeleton }: { skeleton: Skeleton }) {
@@ -787,6 +904,8 @@ function Prop({
       return <Wheel at={skeleton.sides.R.wrist} />
     case 'rower':
       return <Rower skeleton={skeleton} />
+    case 'latPulldown':
+      return <LatPulldownMachine at={prop.at} skeleton={skeleton} />
     case 'bike':
       return <Bike skeleton={skeleton} />
     case 'band':
