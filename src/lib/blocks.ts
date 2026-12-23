@@ -64,6 +64,7 @@ export function createSetsBlock(overrides: Partial<Omit<SetsBlock, 'kind'>> = {}
     exercise: createExercise(),
     sets: 3,
     restSeconds: 90,
+    setDurationSeconds: null,
     ...overrides,
   }
 }
@@ -149,7 +150,7 @@ export const blockSpecs: BlockSpecMap = {
     entryKeys: (block) => [block.exercise.id],
     totalEntries: (block) => block.sets,
     estimatedSeconds: (block) =>
-      block.sets * targetSeconds(block.exercise.target) +
+      block.sets * (block.setDurationSeconds ?? targetSeconds(block.exercise.target)) +
       Math.max(0, block.sets - 1) * block.restSeconds,
   },
   circuit: {

@@ -144,6 +144,7 @@
     "blockMeta": {
       "rounds": "Rounds",
       "roundDuration": "Round duration",
+      "setDuration": "Set duration",
       "rest": "Rest",
       "restBetweenExercises": "Rest between exercises",
       "restBetweenRounds": "Rest between rounds"
@@ -194,6 +195,7 @@
     "sets": "Sets",
     "rounds": "Rounds",
     "roundDuration": "Round duration (s)",
+    "setDuration": "Set duration (s)",
     "restBetweenExercises": "Rest between exercises (s)",
     "restBetweenRounds": "Rest between rounds (s)",
     "weight": "Weight ({{unit}})",

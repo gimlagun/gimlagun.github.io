@@ -79,6 +79,7 @@ const pushDay: Routine = {
       },
       sets: 2,
       restSeconds: 0,
+      setDurationSeconds: null,
     },
   ],
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -259,6 +260,7 @@ const restDay: Routine = {
       },
       sets: 2,
       restSeconds: 60,
+      setDurationSeconds: null,
     },
   ],
   createdAt: '2026-01-08T00:00:00.000Z',
@@ -282,10 +284,35 @@ const timeDay: Routine = {
       },
       sets: 1,
       restSeconds: 0,
+      setDurationSeconds: null,
     },
   ],
   createdAt: '2026-01-09T00:00:00.000Z',
   updatedAt: '2026-01-09T00:00:00.000Z',
+}
+
+const timedSetDay: Routine = {
+  id: 'routine-10',
+  name: 'Timed set day',
+  description: '',
+  blocks: [
+    {
+      id: 'block-10',
+      kind: 'sets',
+      exercise: {
+        id: 'exercise-10',
+        name: 'Plank',
+        description: '',
+        catalogId: null,
+        target: { metric: 'reps', value: 10, weightKg: null },
+      },
+      sets: 2,
+      restSeconds: 30,
+      setDurationSeconds: 40,
+    },
+  ],
+  createdAt: '2026-01-10T00:00:00.000Z',
+  updatedAt: '2026-01-10T00:00:00.000Z',
 }
 
 describe('App', () => {
@@ -936,6 +963,21 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(180_000))
 
       expect(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i })).toBeChecked()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('auto-completes a timed set', async () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([timedSetDay])
+      await renderAt('/workout/routine-10')
+
+      act(() => vi.advanceTimersByTime(40_000))
+
+      expect(screen.getByRole('checkbox', { name: /plank.*set 1/i })).toBeChecked()
     } finally {
       vi.useRealTimers()
     }

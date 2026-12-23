@@ -31,6 +31,7 @@ const routine: Routine = {
       },
       sets: 2,
       restSeconds: 90,
+      setDurationSeconds: null,
     },
     {
       id: 'block-2',
@@ -161,6 +162,16 @@ describe('backup', () => {
     expect(
       parseBackup(JSON.stringify({ app: 'gimlagun', routines: [{ nope: true }], sessions: [] })),
     ).toBeNull()
+  })
+
+  it('rejects a sets block without the set duration field', () => {
+    const json = JSON.parse(JSON.stringify(routine)) as {
+      blocks: Array<Record<string, unknown>>
+    }
+    delete json.blocks[0]?.setDurationSeconds
+
+    const backup = { ...createBackup(), routines: [json] }
+    expect(parseBackup(JSON.stringify(backup))).toBeNull()
   })
 
   it('applies a backup over the current data', () => {

@@ -208,13 +208,20 @@ describe('compilePlanSource', () => {
     expect(interval.restSeconds).toBe(60)
   })
 
-  it('compiles timed circuits and amrap blocks', () => {
+  it('compiles timed sets, circuits and amrap blocks', () => {
     const compiled = compile({
       ...validSource,
       routines: [
         {
           name: 'Conditioning',
           blocks: [
+            {
+              kind: 'sets',
+              exercise: 'plank',
+              sets: 3,
+              seconds: 30,
+              setDurationSeconds: 45,
+            },
             {
               kind: 'circuit',
               rounds: 3,
@@ -236,13 +243,17 @@ describe('compilePlanSource', () => {
     })
 
     const blocks = at(compiled.routines, 0).blocks
-    expect(blocks.map((block) => block.kind)).toEqual(['circuit', 'amrap'])
+    expect(blocks.map((block) => block.kind)).toEqual(['sets', 'circuit', 'amrap'])
 
-    const circuit = at(blocks, 0)
+    const sets = at(blocks, 0)
+    if (sets.kind !== 'sets') throw new Error('expected a sets block')
+    expect(sets.setDurationSeconds).toBe(45)
+
+    const circuit = at(blocks, 1)
     if (circuit.kind !== 'circuit') throw new Error('expected a circuit block')
     expect(circuit.roundDurationSeconds).toBe(120)
 
-    const amrap = at(blocks, 1)
+    const amrap = at(blocks, 2)
     if (amrap.kind !== 'amrap') throw new Error('expected an amrap block')
     expect(amrap.durationSeconds).toBe(120)
     expect(amrap.exercises.map((exercise) => exercise.catalogId)).toEqual(['burpee', 'air-squat'])

@@ -24,6 +24,8 @@ export type SetsBlock = {
   exercise: Exercise
   sets: number
   restSeconds: number
+  /** Caps each set at this many seconds; the set timer completes it when it ends. */
+  setDurationSeconds: number | null
 }
 
 export type CircuitBlock = {

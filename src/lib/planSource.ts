@@ -50,7 +50,13 @@ export type PlanSourceExercise = {
 }
 
 export type PlanSourceBlock =
-  | ({ kind: 'sets'; sets: number; restSeconds?: number } & PlanSourceExercise)
+  | ({
+      kind: 'sets'
+      sets: number
+      restSeconds?: number
+      /** Caps each set at this many seconds, like a circuit's round duration. */
+      setDurationSeconds?: number
+    } & PlanSourceExercise)
   | {
       kind: 'circuit'
       rounds: number
@@ -291,6 +297,10 @@ function validateBlock(
       errors.push({ code: 'invalidField', path: `${path}.restSeconds` })
     }
 
+    if (value.setDurationSeconds !== undefined && !isPositiveNumber(value.setDurationSeconds)) {
+      errors.push({ code: 'invalidField', path: `${path}.setDurationSeconds` })
+    }
+
     const exercise = validateExercise(value, path, errors)
     if (!exercise || errors.length > errorCount) {
       return null
@@ -300,6 +310,7 @@ function validateBlock(
       kind: 'sets',
       sets: value.sets as number,
       restSeconds: value.restSeconds as number | undefined,
+      setDurationSeconds: value.setDurationSeconds as number | undefined,
       ...exercise,
     }
   }
@@ -776,6 +787,7 @@ export function compilePlanSource(
         exercise: buildExercise(block),
         sets: block.sets,
         restSeconds: block.restSeconds ?? 90,
+        setDurationSeconds: block.setDurationSeconds ?? null,
       })
     }
 

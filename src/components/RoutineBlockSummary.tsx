@@ -20,6 +20,9 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
     case 'sets':
       return metaLine([
         `${t('routines.sets')}: ${block.sets}`,
+        block.setDurationSeconds !== null &&
+          block.setDurationSeconds > 0 &&
+          `${t('routines.blockMeta.setDuration')}: ${formatTimeSpan(block.setDurationSeconds)}`,
         block.restSeconds > 0 &&
           `${t('routines.blockMeta.rest')}: ${formatTimeSpan(block.restSeconds)}`,
       ])

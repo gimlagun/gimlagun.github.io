@@ -237,6 +237,20 @@ function SetsBlockFields({
           onChange={(restSeconds) => onChange({ ...block, restSeconds })}
         />
       </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${block.id}-set-duration`} className="text-sm font-medium">
+          {t('editor.setDuration')}
+        </label>
+        <NumberInput
+          id={`${block.id}-set-duration`}
+          inputMode="numeric"
+          min={0}
+          value={block.setDurationSeconds}
+          onValueChange={(setDurationSeconds) => onChange({ ...block, setDurationSeconds })}
+          className={inputField}
+        />
+      </div>
     </>
   )
 }
@@ -620,6 +634,8 @@ function sanitizeBlock(block: RoutineBlock): RoutineBlock {
       exercise: sanitizeExercise(block.exercise),
       sets: Math.max(1, block.sets || 1),
       restSeconds: Math.max(0, block.restSeconds || 0),
+      setDurationSeconds:
+        block.setDurationSeconds && block.setDurationSeconds > 0 ? block.setDurationSeconds : null,
     }
   }
 

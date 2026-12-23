@@ -151,6 +151,9 @@ describe('time estimates', () => {
     expect(blockEstimatedSeconds(circuit)).toBe(420) // 3 × 120 + 2 × 30
     expect(blockEstimatedSeconds(createAmrapBlock({ durationSeconds: 600 }))).toBe(600)
     expect(blockEstimatedSeconds(createEmomBlock({ rounds: 5, everySeconds: 60 }))).toBe(300)
+
+    const timedSets = createSetsBlock({ sets: 3, restSeconds: 60, setDurationSeconds: 20 })
+    expect(blockEstimatedSeconds(timedSets)).toBe(180) // 3 × 20 + 2 × 60
   })
 
   it('scales ladder rounds by the scheme and caps for-time work', () => {

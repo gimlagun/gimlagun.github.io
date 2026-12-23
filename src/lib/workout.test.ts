@@ -121,6 +121,13 @@ describe('buildSteps', () => {
     expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
   })
 
+  it('removes rest when a set has a duration', () => {
+    const block = createSetsBlock({ setDurationSeconds: 30, restSeconds: 60 })
+    const steps = buildSteps(routineWith([block]), t)
+
+    expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
+  })
+
   it('marks EMOM rounds as auto-completed and skips AMRAP', () => {
     const emom = createEmomBlock({ rounds: 3 })
     const amrap = createAmrapBlock()

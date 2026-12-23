@@ -24,6 +24,7 @@ function routine(id: string, name: string): Routine {
         },
         sets: 1,
         restSeconds: 0,
+        setDurationSeconds: null,
       },
     ],
     createdAt: '2026-01-01T00:00:00.000Z',

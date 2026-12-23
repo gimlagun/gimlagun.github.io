@@ -144,6 +144,7 @@
     "blockMeta": {
       "rounds": "Errondak",
       "roundDuration": "Errondaren iraupena",
+      "setDuration": "Seriearen iraupena",
       "rest": "Atsedena",
       "restBetweenExercises": "Atsedena ariketen artean",
       "restBetweenRounds": "Atsedena erronden artean"
@@ -194,6 +195,7 @@
     "sets": "Serieak",
     "rounds": "Errondak",
     "roundDuration": "Errondaren iraupena (s)",
+    "setDuration": "Seriearen iraupena (s)",
     "restBetweenExercises": "Atsedena ariketen artean (s)",
     "restBetweenRounds": "Atsedena erronden artean (s)",
     "weight": "Pisua ({{unit}})",

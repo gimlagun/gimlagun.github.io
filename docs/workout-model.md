@@ -53,15 +53,15 @@ export type RoutineBlock =
   SetsBlock | CircuitBlock | IntervalBlock | AmrapBlock | EmomBlock | LadderBlock | ForTimeBlock
 ```
 
-| Kind       | Fields                                                                                                   | Live entries keyed by        | Runtime                                |
-| ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------- |
-| `sets`     | `exercise`, `sets`, `restSeconds`                                                                        | exercise id (one per set)    | Step queue: set → rest → set           |
-| `circuit`  | `exercises`, `rounds`, `restBetweenExercisesSeconds`, `restBetweenRoundsSeconds`, `roundDurationSeconds` | exercise id (one per round)  | Step queue, optional timed rounds      |
-| `interval` | `name`, `rounds`, `work: { metric: 'time' \| 'distance', value }`, `restSeconds`                         | block id (one per round)     | Work/rest timer                        |
-| `amrap`    | `exercises`, `durationSeconds`                                                                           | block id (open-ended)        | Block countdown, user logs rounds      |
-| `emom`     | `exercises`, `rounds`, `everySeconds`                                                                    | block id (one per round)     | Block timer auto-completes rounds      |
-| `ladder`   | `exercises`, `scheme: number[]`                                                                          | exercise id (one per scheme) | Step queue with per-round targets      |
-| `forTime`  | `exercises`, `rounds`, `timeCapSeconds`                                                                  | exercise id (one per round)  | Count-up block timer with optional cap |
+| Kind       | Fields                                                                                                   | Live entries keyed by        | Runtime                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------- |
+| `sets`     | `exercise`, `sets`, `restSeconds`, `setDurationSeconds`                                                  | exercise id (one per set)    | Step queue: set → rest → set, optional timed sets |
+| `circuit`  | `exercises`, `rounds`, `restBetweenExercisesSeconds`, `restBetweenRoundsSeconds`, `roundDurationSeconds` | exercise id (one per round)  | Step queue, optional timed rounds                 |
+| `interval` | `name`, `rounds`, `work: { metric: 'time' \| 'distance', value }`, `restSeconds`                         | block id (one per round)     | Work/rest timer                                   |
+| `amrap`    | `exercises`, `durationSeconds`                                                                           | block id (open-ended)        | Block countdown, user logs rounds                 |
+| `emom`     | `exercises`, `rounds`, `everySeconds`                                                                    | block id (one per round)     | Block timer auto-completes rounds                 |
+| `ladder`   | `exercises`, `scheme: number[]`                                                                          | exercise id (one per scheme) | Step queue with per-round targets                 |
+| `forTime`  | `exercises`, `rounds`, `timeCapSeconds`                                                                  | exercise id (one per round)  | Count-up block timer with optional cap            |
 
 `Tabata` is an interval preset (8 rounds, 20 s work / 10 s rest), not a separate kind.
 
@@ -69,9 +69,10 @@ export type RoutineBlock =
 
 `routineEstimatedSeconds` in `src/lib/blocks.ts` sums one estimate per block, used as a plan hint
 on the routine screens and in the editor. Blocks with their own clock (AMRAP, EMOM, timed circuit
-rounds) use it exactly; rest counts between work, not after the last set or round. Targets without
-a clock assume 3 s per rep or calorie and a 5:00 min/km pace for distance. For-time blocks are
-capped by their time cap when they have one. The estimate is derived on the fly and never stored.
+rounds or sets) use it exactly; rest counts between work, not after the last set or round. Targets
+without a clock assume 3 s per rep or calorie and a 5:00 min/km pace for distance. For-time blocks
+are capped by their time cap when they have one. The estimate is derived on the fly and never
+stored.
 
 ## Code map
 

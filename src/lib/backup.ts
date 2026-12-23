@@ -147,6 +147,7 @@ const blockValidators: Record<BlockKind, BlockValidator> = {
   sets: (value) =>
     typeof value.sets === 'number' &&
     typeof value.restSeconds === 'number' &&
+    (value.setDurationSeconds === null || typeof value.setDurationSeconds === 'number') &&
     isExercise(value.exercise),
   circuit: (value) =>
     hasExercises(value) &&

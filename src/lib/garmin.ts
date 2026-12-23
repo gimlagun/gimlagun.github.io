@@ -76,7 +76,18 @@ function exerciseNotes(exercises: Exercise[]): string {
 function blockSteps(block: RoutineBlock, start: number): GarminStep[] {
   switch (block.kind) {
     case 'sets': {
-      const steps: GarminStep[] = [exerciseStep(block.exercise)]
+      const step: GarminStep =
+        block.setDurationSeconds !== null
+          ? {
+              kind: 'step',
+              name: block.exercise.name,
+              notes: block.exercise.description || undefined,
+              duration: { type: 'time', value: block.setDurationSeconds },
+              intensity: 'active',
+              weightKg: block.exercise.target.weightKg,
+            }
+          : exerciseStep(block.exercise)
+      const steps: GarminStep[] = [step]
       if (block.restSeconds > 0) {
         steps.push(restStep(block.restSeconds))
       }

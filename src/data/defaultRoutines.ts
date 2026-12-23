@@ -351,6 +351,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
         exercise: buildExercise(block.exercise, language),
         sets: block.sets,
         restSeconds: block.restSeconds,
+        setDurationSeconds: null,
       }
     case 'circuit':
       return {

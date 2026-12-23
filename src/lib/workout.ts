@@ -91,7 +91,7 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
             metric: block.exercise.target.metric,
             targetValue: block.exercise.target.value,
             weightKg: block.exercise.target.weightKg,
-            restAfterSeconds: block.restSeconds,
+            restAfterSeconds: block.setDurationSeconds !== null ? 0 : block.restSeconds,
             timerCapable: block.exercise.target.metric === 'time',
           })
         }

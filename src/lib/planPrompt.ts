@@ -138,7 +138,7 @@ Output rules
 - weightKg and restSeconds are optional numbers. Only set weightKg when the athlete gave a reference load; otherwise omit it.
 
 Block semantics
-- "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work.
+- "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work. setDurationSeconds is optional: when set, each set is capped at that time, which is how a single exercise is made to last an exact time.
 - "circuit": exercises repeated for N rounds. restBetweenExercisesSeconds defaults to 0 and restBetweenRoundsSeconds to 60. roundDurationSeconds is optional: when set, each round is capped at that time, which is how a block is made to last an exact time.
 - "interval": cardio only, with no exercise list. "name" is the activity (for example "Running"). It is N rounds of workSeconds or workMeters, with restSeconds between rounds (default 0).
 - "amrap": as many rounds as possible of the listed exercises in durationSeconds. Use it for AMRAP finishers.
@@ -146,7 +146,7 @@ Block semantics
 
 Timing
 - Estimate work as 3 seconds per rep or calorie, 0.3 seconds per meter (5:00 min/km) and the given seconds for time targets. Add rest.
-- sets: sets x work + (sets - 1) x restSeconds.
+- sets: sets x work + (sets - 1) x restSeconds; the work is setDurationSeconds when set.
 - circuit: rounds x round time + (rounds - 1) x restBetweenRoundsSeconds; the round time is roundDurationSeconds when set, otherwise the exercises plus rest between them.
 - interval: rounds x work + (rounds - 1) x restSeconds. amrap: durationSeconds.
 - Keep the warmup, every block and the finisher within the target session length, leaving a few minutes for transitions. Finishing early is fine.
@@ -186,7 +186,7 @@ Format reminder
 - weekdays are ISO numbers 1..7, at most one entry each.
 - every routine referenced by a day must exist in "routines"; routine names are unique.
 - block kinds: sets, circuit, interval, amrap.
-- circuit roundDurationSeconds caps each round; amrap has durationSeconds and exercises.
+- sets setDurationSeconds and circuit roundDurationSeconds cap each round; amrap has durationSeconds and exercises.
 - at most one of reps, seconds, meters, calories per exercise.
 
 Expected shape

@@ -39,7 +39,7 @@ import {
   appendSession,
   loadSessions,
   saveSessions,
-  type CircuitBlock,
+  type Exercise,
   type RoundTimer,
   type Routine,
   type SessionPlanContext,
@@ -75,6 +75,17 @@ function ChevronIcon({ open }: { open: boolean }) {
 }
 
 type AssignableSlot = { plan: TrainingPlan; weekIndex: number; weekday: number }
+
+/** A block round that runs on its own countdown: a timed circuit round or a timed set. */
+type TimedRound = {
+  blockId: string
+  exercises: Exercise[]
+  roundIndex: number
+  totalRounds: number
+  durationSeconds: number
+  restAfterSeconds: number
+  unitKey: 'workout.set' | 'workout.round'
+}
 
 function planContextFromParams(
   params: URLSearchParams,
@@ -415,13 +426,13 @@ export function WorkoutPage() {
     }))
   }
 
-  function completeRound(block: CircuitBlock, roundIndex: number) {
+  function completeTimedRound(round: TimedRound) {
     setEntries((previous) => {
       const next = { ...previous }
 
-      for (const exercise of block.exercises) {
+      for (const exercise of round.exercises) {
         next[exercise.id] = (previous[exercise.id] ?? []).map((entry, index) =>
-          index === roundIndex
+          index === round.roundIndex
             ? { ...entry, done: true, completedAt: entry.completedAt ?? Date.now() }
             : entry,
         )
@@ -430,8 +441,8 @@ export function WorkoutPage() {
       return next
     })
 
-    if (block.restBetweenRoundsSeconds > 0) {
-      setRestEndsAt(Date.now() + block.restBetweenRoundsSeconds * 1000)
+    if (round.roundIndex + 1 < round.totalRounds && round.restAfterSeconds > 0) {
+      setRestEndsAt(Date.now() + round.restAfterSeconds * 1000)
     }
   }
 
@@ -632,17 +643,42 @@ export function WorkoutPage() {
     : undefined
   const hasAmrap = routine.blocks.some((block) => block.kind === 'amrap')
   const showBlockCount = routine.blocks.length > 1
-  const timedRound = (() => {
+  const timedRound = ((): TimedRound | null => {
     if (!currentStep) {
       return null
     }
 
     for (const block of routine.blocks) {
-      if (block.kind !== 'circuit' || block.roundDurationSeconds === null) {
-        continue
+      if (
+        block.kind === 'circuit' &&
+        block.roundDurationSeconds !== null &&
+        block.exercises.some((exercise) => exercise.id === currentStep.key)
+      ) {
+        return {
+          blockId: block.id,
+          exercises: block.exercises,
+          roundIndex: currentStep.index,
+          totalRounds: block.rounds,
+          durationSeconds: block.roundDurationSeconds,
+          restAfterSeconds: block.restBetweenRoundsSeconds,
+          unitKey: 'workout.round',
+        }
       }
-      if (block.exercises.some((exercise) => exercise.id === currentStep.key)) {
-        return { block, roundIndex: currentStep.index }
+
+      if (
+        block.kind === 'sets' &&
+        block.setDurationSeconds !== null &&
+        block.exercise.id === currentStep.key
+      ) {
+        return {
+          blockId: block.id,
+          exercises: [block.exercise],
+          roundIndex: currentStep.index,
+          totalRounds: block.sets,
+          durationSeconds: block.setDurationSeconds,
+          restAfterSeconds: block.restSeconds,
+          unitKey: 'workout.set',
+        }
       }
     }
 
@@ -700,7 +736,7 @@ export function WorkoutPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p aria-live="polite" className="text-lg font-semibold tracking-tight">
             {timedRound
-              ? `${t('workout.round')} ${timedRound.roundIndex + 1} / ${timedRound.block.rounds}`
+              ? `${t(timedRound.unitKey)} ${timedRound.roundIndex + 1} / ${timedRound.totalRounds}`
               : (currentStep?.label ?? (hasAmrap ? t('workout.amrap') : t('workout.allDone')))}
           </p>
           <div className="flex items-center gap-2">
@@ -735,31 +771,31 @@ export function WorkoutPage() {
         </div>
         {timedRound && restEndsAt === null ? (
           <RoundCountdown
-            key={`${timedRound.block.id}-${timedRound.roundIndex}`}
-            seconds={timedRound.block.roundDurationSeconds ?? 0}
+            key={`${timedRound.blockId}-${timedRound.roundIndex}`}
+            seconds={timedRound.durationSeconds}
             endsAt={
               roundTimer &&
-              roundTimer.blockId === timedRound.block.id &&
+              roundTimer.blockId === timedRound.blockId &&
               roundTimer.roundIndex === timedRound.roundIndex
                 ? roundTimer.endsAt
                 : null
             }
             onStart={(endsAt) =>
               setRoundTimer({
-                blockId: timedRound.block.id,
+                blockId: timedRound.blockId,
                 roundIndex: timedRound.roundIndex,
                 endsAt,
               })
             }
             onComplete={() => {
               setRoundTimer(null)
-              completeRound(timedRound.block, timedRound.roundIndex)
+              completeTimedRound(timedRound)
             }}
           />
         ) : null}
         {timedRound ? (
           <ul className="flex flex-col gap-3 text-sm">
-            {timedRound.block.exercises.map((exercise) => (
+            {timedRound.exercises.map((exercise) => (
               <li key={exercise.id}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-medium">{exercise.name}</span>
@@ -854,7 +890,11 @@ export function WorkoutPage() {
                             entry={entry}
                             contextLabel={`${t('workout.set')} ${setIndex + 1}`}
                             onToggle={() =>
-                              toggleEntry(block.exercise.id, setIndex, block.restSeconds)
+                              toggleEntry(
+                                block.exercise.id,
+                                setIndex,
+                                block.setDurationSeconds !== null ? 0 : block.restSeconds,
+                              )
                             }
                             onChange={(patch) => updateEntry(block.exercise.id, setIndex, patch)}
                           />
