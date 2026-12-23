@@ -19,6 +19,9 @@ export type LimbTargets = Vec2 | { L: Vec2; R: Vec2 }
 /** A value for both sides, or per side (L/R) for asymmetric poses. */
 export type SidedValue = number | { L: number; R: number }
 
+/** 0 points the toes forward (-x), positive values point them down. */
+export type FootPitch = number | 'follow'
+
 export type ExerciseAnimationKey = {
   t: number
   hip?: Vec2
@@ -61,8 +64,9 @@ export type ExerciseAnimationKey = {
    * the elbow of an upright figure. The hands travel on an arc. */
   armAngle?: SidedValue
   elbowAngle?: SidedValue
-  /** World pitch of the foot/wrist in degrees, or "follow" the parent limb. */
-  foot?: number | 'follow'
+  /** World pitch of the foot in degrees, or "follow" the shin. */
+  foot?: FootPitch | { L: FootPitch; R: FootPitch }
+  /** World pitch of the wrist in degrees, or "follow" the forearm. */
   wrist?: number | 'follow'
   bar?: Vec2 | null
   /** Ball position when it leaves the hands (wall ball throw). */
@@ -232,7 +236,7 @@ export type Pose = {
   legRoll: number
   armAngle: { L: number; R: number }
   elbowAngle: { L: number; R: number }
-  foot: number | 'follow'
+  foot: { L: FootPitch; R: FootPitch }
   wrist: number | 'follow'
   bar: Vec2 | null
   ball: Vec2 | null
@@ -259,7 +263,7 @@ const DEFAULTS: Pose = {
   legRoll: 0,
   armAngle: { L: 5, R: 5 },
   elbowAngle: { L: 10, R: 10 },
-  foot: 0,
+  foot: { L: 0, R: 0 },
   wrist: 'follow',
   bar: null,
   ball: null,
@@ -277,6 +281,10 @@ function toSides(value: LimbTargets | null): { L: Vec2; R: Vec2 } | null {
 
 function toSidedValue(value: SidedValue): { L: number; R: number } {
   return typeof value === 'number' ? { L: value, R: value } : value
+}
+
+function toSidedFoot(value: FootPitch | { L: FootPitch; R: FootPitch }) {
+  return typeof value === 'object' ? value : { L: value, R: value }
 }
 
 function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): NormalizedKey {
@@ -302,7 +310,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     legRoll: raw.legRoll ?? previous.legRoll,
     armAngle: raw.armAngle === undefined ? previous.armAngle : toSidedValue(raw.armAngle),
     elbowAngle: raw.elbowAngle === undefined ? previous.elbowAngle : toSidedValue(raw.elbowAngle),
-    foot: raw.foot ?? previous.foot,
+    foot: raw.foot === undefined ? previous.foot : toSidedFoot(raw.foot),
     wrist: raw.wrist ?? previous.wrist,
     bar: raw.bar === undefined ? previous.bar : raw.bar,
     ball: raw.ball === undefined ? previous.ball : raw.ball,
@@ -566,7 +574,8 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const knee = offset(pose.hip, thighAngle, MANNEQUIN.thigh)
     const ankle = offset(knee, thighAngle + kneeAngle, MANNEQUIN.shin)
 
-    const footWorld = pose.foot === 'follow' ? thighAngle + kneeAngle : toRadians(pose.foot)
+    const pitch = pose.foot[side]
+    const footWorld = pitch === 'follow' ? thighAngle + kneeAngle : toRadians(pitch)
     const footTip: Vec2 = [
       ankle[0] - 0.16 * Math.cos(footWorld),
       ankle[1] - 0.16 * Math.sin(footWorld),
@@ -593,6 +602,39 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
 
   const bar = animation.barInHands ? sides.L.wrist : pose.bar
   return { hip: pose.hip, spine, shoulder, ribs, shoulders, head, sides, bar, ball: pose.ball }
+}
+
+/** How far the sole line sits below a flat foot's ankle. The outline is stroked
+ * with a round edge, which adds the rest of the standing ankle height. */
+const SOLE_DEPTH = 0.075
+const HEEL_LENGTH = 0.04
+
+/**
+ * Outline of a foot in the side view: ankle, instep, toe, sole and heel.
+ *
+ * The sole is on the side of the foot facing away from the knee. A pointed foot
+ * lines up with the shin and has no such side, so the depth fades out instead of
+ * flipping.
+ */
+export function footOutline({ knee, ankle, footTip }: SideSkeleton): Vec2[] {
+  const length = Math.hypot(footTip[0] - ankle[0], footTip[1] - ankle[1]) || 1
+  const along: Vec2 = [(footTip[0] - ankle[0]) / length, (footTip[1] - ankle[1]) / length]
+  const shin = Math.hypot(knee[0] - ankle[0], knee[1] - ankle[1]) || 1
+  // Sine of the angle from the shin to the foot; full depth from 30 degrees on.
+  const turn = ((knee[0] - ankle[0]) * along[1] - (knee[1] - ankle[1]) * along[0]) / shin
+  const facing = clamp(turn / 0.5)
+  const down: Vec2 = [-along[1] * facing, along[0] * facing]
+  const at = (from: Vec2, forward: number, depth: number): Vec2 => [
+    from[0] + along[0] * forward + down[0] * depth,
+    from[1] + along[1] * forward + down[1] * depth,
+  ]
+  return [
+    ankle,
+    at(footTip, 0, SOLE_DEPTH * 0.55),
+    at(footTip, 0, SOLE_DEPTH),
+    at(ankle, -HEEL_LENGTH, SOLE_DEPTH),
+    at(ankle, -HEEL_LENGTH * 0.75, 0),
+  ]
 }
 
 export type FrontSideSkeleton = {

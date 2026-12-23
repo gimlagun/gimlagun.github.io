@@ -13,7 +13,7 @@ export const quadStretch: ExerciseAnimation = {
       feet: { L: [0, 0.09], R: [0.17, 0.84] },
       hands: { L: [-0.05, 0.86], R: [0.17, 0.86] },
       legBend: -1,
-      foot: 'follow',
+      foot: { L: 0, R: 'follow' },
     },
     {
       // Ease the heel to the glute and the knee slightly back to deepen the stretch.

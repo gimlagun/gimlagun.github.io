@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const standingCalfRaise: ExerciseAnimation = {
   catalogId: 'standing-calf-raise',
   frames: 60,
-  props: [{ kind: 'box', at: [-0.21, 0], height: 0.185, width: 0.18 }],
+  props: [{ kind: 'box', at: [-0.21, 0], height: 0.135, width: 0.18 }],
   keys: [
     // Balls of the feet on the step, heels dropped below the edge for a full
     // calf stretch. The toes stay put while the ankles travel around them.

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
 import {
   findExerciseAnimation,
+  footOutline,
   frontSkeletonAt,
   MANNEQUIN,
   poseAt,
@@ -350,8 +351,8 @@ describe('exerciseAnimation', () => {
     expect(apex.sides.R.ankle[1] - contact.sides.R.ankle[1]).toBeGreaterThan(0.05)
 
     // ...and the toes point in flight but stay flat on the floor.
-    expect(poseAt(rope, 0).foot).toBe(0)
-    expect(poseAt(rope, 0.5).foot).toBeGreaterThan(20)
+    expect(poseAt(rope, 0).foot.L).toBe(0)
+    expect(poseAt(rope, 0.5).foot.L).toBeGreaterThan(20)
   })
 
   it('keeps the walking lunge grounded instead of hopping', () => {
@@ -443,6 +444,24 @@ describe('exerciseAnimation', () => {
     // The balls of the feet stay on the platform.
     expect(top.sides.L.footTip[0]).toBeCloseTo(bottom.sides.L.footTip[0], 1)
     expect(top.sides.L.footTip[1]).toBeCloseTo(bottom.sides.L.footTip[1], 1)
+  })
+
+  it('puts the sole under a standing foot, level with the floor', () => {
+    const outline = footOutline(skeletonAt(animationFor('air-squat'), 0).sides.L)
+    // The stroke around the outline covers the last 15 mm to the floor.
+    expect(Math.min(...outline.map(([, up]) => up))).toBeCloseTo(0.015, 2)
+  })
+
+  it('turns the sole away from the leg when the figure lies on its back', () => {
+    const side = skeletonAt(animationFor('bench-press'), 0).sides.L
+    const lowest = Math.min(...footOutline(side).map(([, up]) => up))
+    expect(lowest).toBeLessThan(side.ankle[1] - 0.05)
+  })
+
+  it('pitches each foot on its own', () => {
+    const side = skeletonAt(animationFor('quad-stretch'), 0).sides
+    expect(side.L.footTip[1]).toBeCloseTo(side.L.ankle[1])
+    expect(side.R.footTip[1]).not.toBeCloseTo(side.R.ankle[1])
   })
 
   it('has no animation for ids outside the catalog', () => {

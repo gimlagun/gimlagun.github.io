@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   findExerciseAnimation,
+  footOutline,
   frontSkeletonAt,
   handShape,
   loadFor,
@@ -665,7 +666,8 @@ function legPressSled(skeleton: Skeleton): { center: Vec2; across: Vec2 } {
   const forward: Vec2 = [dx / length, dy / length]
   const foot: Vec2 = [(ankle[0] + footTip[0]) / 2, (ankle[1] + footTip[1]) / 2]
   return {
-    center: [foot[0] + forward[0] * 0.06, foot[1] + forward[1] * 0.06],
+    // Clear of the sole, which reaches 9 cm past the ankle.
+    center: [foot[0] + forward[0] * 0.115, foot[1] + forward[1] * 0.115],
     across: [-forward[1], forward[0]],
   }
 }
@@ -1372,7 +1374,7 @@ function AnchoredBand({
   skeleton: Skeleton
 }) {
   const { L, R } = skeleton.sides
-  const sole: Vec2 = [(L.ankle[0] + L.footTip[0]) / 2, (L.ankle[1] + L.footTip[1]) / 2 - 0.035]
+  const sole: Vec2 = [(L.ankle[0] + L.footTip[0]) / 2, (L.ankle[1] + L.footTip[1]) / 2 - 0.09]
   const ends = to === 'hands' ? [R.wrist, L.wrist] : [sole]
   return (
     <g data-part="band">
@@ -1489,6 +1491,22 @@ function dumbbellAngle(elbow: Vec2, wrist: Vec2): number {
   return forearmAngle(elbow, wrist) + 90
 }
 
+/** Heel, sole and toes, with a round edge so a pointed foot keeps some width. */
+function Foot({ side }: { side: SideSkeleton }) {
+  return (
+    <polygon
+      data-part="foot"
+      points={footOutline(side)
+        .map(([x, y]) => `${x},${-y}`)
+        .join(' ')}
+      fill={BODY}
+      stroke={BODY}
+      strokeWidth={0.03}
+      strokeLinejoin="round"
+    />
+  )
+}
+
 /** End of the arm: open fingers, or a fist closed around a load or handle. */
 function Hand({ at, tip, shape }: { at: Vec2; tip: Vec2; shape: HandShape }) {
   if (shape === 'fist') {
@@ -1516,6 +1534,7 @@ function Side({
   load,
   band,
   hand,
+  flatFeet,
 }: {
   skeleton: Skeleton
   side: SideSkeleton
@@ -1525,12 +1544,18 @@ function Side({
   load?: ExerciseAnimation['load']
   band?: ExerciseAnimation['band']
   hand: HandShape
+  /** Seen from above, feet have no sole to show. */
+  flatFeet?: boolean
 }) {
   return (
     <g opacity={opacity}>
       <Limb from={skeleton.hip} to={side.knee} fromWidth={0.14} toWidth={0.1} color={BODY} />
       <Limb from={side.knee} to={side.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
-      <Limb from={side.ankle} to={side.footTip} fromWidth={0.06} toWidth={0.04} color={BODY} />
+      {flatFeet ? (
+        <Limb from={side.ankle} to={side.footTip} fromWidth={0.06} toWidth={0.04} color={BODY} />
+      ) : (
+        <Foot side={side} />
+      )}
       <Limb from={root} to={side.elbow} fromWidth={0.085} toWidth={0.06} color={BODY} />
       <Limb from={side.elbow} to={side.wrist} fromWidth={0.06} toWidth={0.042} color={BODY} />
       <Hand at={side.wrist} tip={side.handTip} shape={hand} />
@@ -1757,6 +1782,7 @@ export function ExerciseFigure({
         load={loadFor(animation, 'R')}
         band={animation.band}
         hand={hand}
+        flatFeet={animation.view === 'top'}
       />
       <Limb from={skeleton.hip} to={skeleton.spine} fromWidth={0.16} toWidth={0.14} color={BODY} />
       {/* The chest fans out to both shoulders, so a twist widens the ribcage. */}
@@ -1800,6 +1826,7 @@ export function ExerciseFigure({
         load={loadFor(animation, 'L')}
         band={animation.band}
         hand={hand}
+        flatFeet={animation.view === 'top'}
       />
       {animation.props?.map((prop, index) =>
         prop.kind === 'bandAnchor' ? (
