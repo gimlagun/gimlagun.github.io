@@ -52,6 +52,10 @@ export type ExerciseAnimationKey = {
   /** Direct leg angles in degrees, used when `feet` is null. */
   thighAngle?: number
   kneeAngle?: number
+  /** Top view only: roll of both bent legs about the spine axis in degrees.
+   * 0 leaves them on the floor as drawn, 90 points the knees at the viewer,
+   * side by side, and 180 lays them on the other side. */
+  legRoll?: number
   /** Direct arm angles in degrees, used when `hands` is null: the upper arm
    * from the downward vertical and the elbow relative to it. Negative flexes
    * the elbow of an upright figure. The hands travel on an arc. */
@@ -225,6 +229,7 @@ export type Pose = {
   leanSide: number
   thighAngle: number
   kneeAngle: number
+  legRoll: number
   armAngle: { L: number; R: number }
   elbowAngle: { L: number; R: number }
   foot: number | 'follow'
@@ -251,6 +256,7 @@ const DEFAULTS: Pose = {
   leanSide: 0,
   thighAngle: 0,
   kneeAngle: 0,
+  legRoll: 0,
   armAngle: { L: 5, R: 5 },
   elbowAngle: { L: 10, R: 10 },
   foot: 0,
@@ -293,6 +299,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     leanSide: raw.leanSide ?? previous.leanSide,
     thighAngle: raw.thighAngle ?? previous.thighAngle,
     kneeAngle: raw.kneeAngle ?? previous.kneeAngle,
+    legRoll: raw.legRoll ?? previous.legRoll,
     armAngle: raw.armAngle === undefined ? previous.armAngle : toSidedValue(raw.armAngle),
     elbowAngle: raw.elbowAngle === undefined ? previous.elbowAngle : toSidedValue(raw.elbowAngle),
     foot: raw.foot ?? previous.foot,
@@ -388,6 +395,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         leanSide: lerpValue(k0.leanSide, k1.leanSide, u),
         thighAngle: lerpValue(k0.thighAngle, k1.thighAngle, u),
         kneeAngle: lerpValue(k0.kneeAngle, k1.kneeAngle, u),
+        legRoll: lerpValue(k0.legRoll, k1.legRoll, u),
         armAngle: lerpValue(k0.armAngle, k1.armAngle, u),
         elbowAngle: lerpValue(k0.elbowAngle, k1.elbowAngle, u),
         foot: lerpValue(k0.foot, k1.foot, u),
@@ -418,6 +426,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     leanSide: last.leanSide,
     thighAngle: last.thighAngle,
     kneeAngle: last.kneeAngle,
+    legRoll: last.legRoll,
     armAngle: last.armAngle,
     elbowAngle: last.elbowAngle,
     foot: last.foot,
@@ -486,6 +495,9 @@ export type Skeleton = {
   bar: Vec2 | null
   ball: Vec2 | null
 }
+
+/** Half the distance between the hip joints, shown only by rolling legs. */
+const HIP_HALF = 0.08
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180
 
@@ -560,7 +572,23 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
       ankle[1] - 0.16 * Math.sin(footWorld),
     ]
 
-    sides[side] = { elbow, wrist, handTip, knee, ankle, footTip }
+    // Rolling about the spine shortens the sideways reach seen from above, and
+    // turns the hips from stacked to side by side.
+    const roll = toRadians(pose.legRoll)
+    const apart = (side === 'L' ? 1 : -1) * HIP_HALF * Math.sin(roll)
+    const rolled = (point: Vec2): Vec2 =>
+      pose.legRoll === 0
+        ? point
+        : [point[0], pose.hip[1] + (point[1] - pose.hip[1]) * Math.cos(roll) + apart]
+
+    sides[side] = {
+      elbow,
+      wrist,
+      handTip,
+      knee: rolled(knee),
+      ankle: rolled(ankle),
+      footTip: rolled(footTip),
+    }
   }
 
   const bar = animation.barInHands ? sides.L.wrist : pose.bar
