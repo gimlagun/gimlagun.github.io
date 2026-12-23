@@ -364,6 +364,11 @@
     "volume": "Volume",
     "trend": "{{name}} trend",
     "sessionHistory": "Session history",
+    "performedSets": "Sets performed",
+    "side": {
+      "left": "Left",
+      "right": "Right"
+    },
     "favorite": "Add {{name}} to favorites",
     "unfavorite": "Remove {{name}} from favorites",
     "otherExercises_one": "Other exercise ({{count}})",

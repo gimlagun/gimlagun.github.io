@@ -1,4 +1,4 @@
-import type { Metric, PerformedItem } from './routines'
+import type { Metric, PerformedItem, Side } from './routines'
 
 /**
  * Stable key for one exercise across sessions: the catalog id when the
@@ -13,10 +13,19 @@ export function estimateOneRepMax(reps: number, weightKg: number): number {
   return weightKg * (1 + reps / 30)
 }
 
+/** One set as it was performed, so progress can list the series behind a summary. */
+export type ProgressSet = {
+  value: number | null
+  weightKg: number | null
+  side: Side | null
+}
+
 export type SessionExerciseProgress = {
   sessionId: string
   finishedAt: string
-  sets: number
+  setCount: number
+  /** Every set that fed this summary, in the order it was recorded. */
+  sets: ProgressSet[]
   totalValue: number
   volumeKg: number
   bestValue: number | null
@@ -105,7 +114,8 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
         summary = {
           sessionId: session.id,
           finishedAt: session.finishedAt,
-          sets: 0,
+          setCount: 0,
+          sets: [],
           totalValue: 0,
           volumeKg: 0,
           bestValue: null,
@@ -116,7 +126,12 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
         bySession.set(session.id, summary)
       }
 
-      summary.sets += 1
+      summary.setCount += 1
+      summary.sets.push({
+        value: item.actual.value,
+        weightKg: item.actual.weightKg,
+        side: item.side ?? null,
+      })
 
       const value = item.actual.value
       if (value === null) {
@@ -164,7 +179,7 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
       bestWeightKg: maxOf(ordered.map((summary) => summary.bestWeightKg)),
       bestOneRepMaxKg: maxOf(ordered.map((summary) => summary.bestOneRepMaxKg)),
       volumeKg: ordered.reduce((sum, summary) => sum + summary.volumeKg, 0),
-      totalSets: ordered.reduce((sum, summary) => sum + summary.sets, 0),
+      totalSets: ordered.reduce((sum, summary) => sum + summary.setCount, 0),
       lastPerformedAt: latest?.finishedAt ?? '',
     })
   }

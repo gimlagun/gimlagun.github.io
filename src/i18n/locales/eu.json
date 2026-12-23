@@ -364,6 +364,11 @@
     "volume": "Bolumena",
     "trend": "{{name}} ariketaren joera",
     "sessionHistory": "Saioen historia",
+    "performedSets": "Egindako serieak",
+    "side": {
+      "left": "Ezkerra",
+      "right": "Eskuma"
+    },
     "favorite": "Gehitu {{name}} gogokoetara",
     "unfavorite": "Kendu {{name}} gogokoetatik",
     "otherExercises_one": "Beste ariketa bat ({{count}})",

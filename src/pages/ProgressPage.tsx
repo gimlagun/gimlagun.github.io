@@ -102,19 +102,38 @@ function SessionRow({
   const { t } = useTranslation()
 
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line py-2 text-sm last:border-b-0">
-      <span className="text-ink-muted">
-        {formatDate(session.finishedAt, { dateStyle: 'medium' })}
-      </span>
-      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
-        <span>{t('progress.setCount', { count: session.sets })}</span>
-        <span className="font-semibold">
-          {bestLabel(metric, session.bestValue, session.bestOneRepMaxKg, unit)}
+    <li className="border-b border-line py-2 text-sm last:border-b-0">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-ink-muted">
+          {formatDate(session.finishedAt, { dateStyle: 'medium' })}
         </span>
-        {session.volumeKg > 0 ? (
-          <span className="text-xs text-ink-muted">{formatLoad(session.volumeKg, unit)}</span>
-        ) : null}
-      </span>
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
+          <span>{t('progress.setCount', { count: session.setCount })}</span>
+          <span className="font-semibold">
+            {bestLabel(metric, session.bestValue, session.bestOneRepMaxKg, unit)}
+          </span>
+          {session.volumeKg > 0 ? (
+            <span className="text-xs text-ink-muted">{formatLoad(session.volumeKg, unit)}</span>
+          ) : null}
+        </span>
+      </div>
+      {session.sets.length > 0 ? (
+        <ul
+          aria-label={t('progress.performedSets')}
+          className="mt-1.5 flex flex-wrap gap-1.5 tabular-nums"
+        >
+          {session.sets.map((set, index) => (
+            <li
+              key={index}
+              className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-muted"
+            >
+              {set.side ? `${t(`progress.side.${set.side}`)} · ` : null}
+              {formatMetricValue(metric, set.value)}
+              {set.weightKg !== null ? ` × ${formatLoad(set.weightKg, unit)}` : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   )
 }
