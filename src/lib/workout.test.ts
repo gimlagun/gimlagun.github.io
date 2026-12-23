@@ -9,7 +9,7 @@ import {
   createSetsBlock,
 } from './blocks'
 import { createExercise, type Routine, type RoutineBlock, type SetEntry } from './routines'
-import { buildSession, buildSteps, countDoneSets, initialEntries } from './workout'
+import { buildSession, buildSteps, countDoneSets, initialEntries, stepCue } from './workout'
 
 const t = (key: string) => key
 
@@ -282,5 +282,28 @@ describe('buildSession', () => {
 
     expect(session.items).toHaveLength(4)
     expect(session.items.map((item) => item.roundIndex)).toEqual([0, 0, 1, 1])
+  })
+})
+
+describe('stepCue', () => {
+  const resting = { stepId: 'a:1', doneSets: 3, resting: true }
+  const working = { stepId: 'a:1', doneSets: 3, resting: false }
+
+  it('announces the next step when rest ends', () => {
+    expect(stepCue(resting, { ...resting, resting: false })).toBe('start')
+  })
+
+  it('announces a step that follows without rest', () => {
+    expect(stepCue(working, { stepId: 'a:2', doneSets: 4, resting: false })).toBe('start')
+  })
+
+  it('stays quiet for the first snapshot, while resting, and on undo', () => {
+    expect(stepCue(null, working)).toBeNull()
+    expect(stepCue(working, { stepId: 'a:2', doneSets: 4, resting: true })).toBeNull()
+    expect(stepCue({ stepId: 'a:2', doneSets: 4, resting: false }, working)).toBeNull()
+  })
+
+  it('marks the finish when the last step is done', () => {
+    expect(stepCue(working, { stepId: null, doneSets: 4, resting: false })).toBe('finish')
   })
 })

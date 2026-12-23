@@ -41,12 +41,54 @@ export function primeSounds(): void {
   }
 }
 
-type Cue = 'start' | 'done'
+export type Cue = 'start' | 'done' | 'finish'
+
+type Tone = { frequency: number; offset: number; duration: number }
+
+/**
+ * Short motifs, meant to be told apart from across the room:
+ * start rises and repeats, done falls once, finish climbs a triad.
+ */
+const tones: Record<Cue, Tone[]> = {
+  start: [
+    { frequency: 659, offset: 0, duration: 0.12 },
+    { frequency: 880, offset: 0.16, duration: 0.12 },
+    { frequency: 1175, offset: 0.32, duration: 0.24 },
+    { frequency: 659, offset: 0.9, duration: 0.12 },
+    { frequency: 880, offset: 1.06, duration: 0.12 },
+    { frequency: 1175, offset: 1.22, duration: 0.32 },
+  ],
+  done: [
+    { frequency: 880, offset: 0, duration: 0.15 },
+    { frequency: 660, offset: 0.2, duration: 0.32 },
+  ],
+  finish: [
+    { frequency: 523, offset: 0, duration: 0.16 },
+    { frequency: 659, offset: 0.18, duration: 0.16 },
+    { frequency: 784, offset: 0.36, duration: 0.5 },
+  ],
+}
+
+const vibrations: Record<Cue, number[]> = {
+  start: [120, 80, 120, 80, 220, 350, 120, 80, 120, 80, 260],
+  done: [220],
+  finish: [90, 60, 90, 60, 90, 60, 320],
+}
+
+function vibrate(pattern: number[]): void {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+    return
+  }
+
+  navigator.vibrate(pattern)
+}
 
 export function playCue(cue: Cue = 'done'): void {
   if (!readSoundEnabled()) {
     return
   }
+
+  vibrate(vibrations[cue])
 
   const audio = getContext()
   if (!audio) {
@@ -57,27 +99,20 @@ export function playCue(cue: Cue = 'done'): void {
     void audio.resume()
   }
 
-  const beep = (frequency: number, offset: number, duration: number) => {
+  for (const tone of tones[cue]) {
     const oscillator = audio.createOscillator()
     const gain = audio.createGain()
-    const start = audio.currentTime + offset
+    const start = audio.currentTime + tone.offset
 
     oscillator.type = 'sine'
-    oscillator.frequency.value = frequency
+    oscillator.frequency.value = tone.frequency
     gain.gain.setValueAtTime(0.0001, start)
-    gain.gain.exponentialRampToValueAtTime(0.2, start + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+    gain.gain.exponentialRampToValueAtTime(0.3, start + 0.01)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + tone.duration)
 
     oscillator.connect(gain)
     gain.connect(audio.destination)
     oscillator.start(start)
-    oscillator.stop(start + duration + 0.02)
-  }
-
-  if (cue === 'done') {
-    beep(880, 0, 0.15)
-    beep(1174, 0.2, 0.25)
-  } else {
-    beep(523, 0, 0.12)
+    oscillator.stop(start + tone.duration + 0.02)
   }
 }

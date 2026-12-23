@@ -39,9 +39,6 @@ export function RoundCountdown({
 
       if (next === 0) {
         done = true
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(200)
-        }
         playCue('done')
         onCompleteRef.current()
       }

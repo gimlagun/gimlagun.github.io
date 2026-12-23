@@ -186,6 +186,39 @@ export function buildSteps(routine: Routine, t: (key: string) => string): Workou
   return steps
 }
 
+/** Where the workout is, used to decide when a beginning deserves a cue. */
+export type StepProgress = {
+  /** `${key}:${index}` of the first unfinished step, or null when none is left. */
+  stepId: string | null
+  doneSets: number
+  resting: boolean
+}
+
+/**
+ * The cue to play when progress changes: 'start' when the next step begins, either
+ * straight after the previous one or when rest ends, and 'finish' when the last step is
+ * done. Null for the first snapshot, while resting (the beginning waits for rest to end)
+ * and when the user undoes a set.
+ */
+export function stepCue(
+  previous: StepProgress | null,
+  next: StepProgress,
+): 'start' | 'finish' | null {
+  if (!previous) {
+    return null
+  }
+
+  if (previous.resting && !next.resting) {
+    return 'start'
+  }
+
+  if (next.resting || next.stepId === previous.stepId || next.doneSets <= previous.doneSets) {
+    return null
+  }
+
+  return next.stepId === null ? 'finish' : 'start'
+}
+
 /** Sets ticked off so far, counting each EMOM round once per exercise in it. */
 export function countDoneSets(routine: Routine, entries: Record<string, SetEntry[]>): number {
   return routine.blocks.reduce((sum, block) => {

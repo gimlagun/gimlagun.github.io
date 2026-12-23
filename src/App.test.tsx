@@ -712,6 +712,27 @@ describe('App', () => {
     }
   })
 
+  it('announces the next set when rest ends', async () => {
+    vi.useFakeTimers()
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate })
+
+    try {
+      saveRoutines([restDay])
+      await renderAt('/workout/routine-8')
+
+      fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+      expect(vibrate).not.toHaveBeenCalled()
+
+      act(() => vi.advanceTimersByTime(60_000))
+
+      expect(vibrate).toHaveBeenCalled()
+    } finally {
+      Reflect.deleteProperty(navigator, 'vibrate')
+      vi.useRealTimers()
+    }
+  })
+
   it('offers to resume an in-progress workout from home', async () => {
     vi.useFakeTimers()
 
@@ -817,7 +838,7 @@ describe('App', () => {
   it('toggles sound cues from settings', async () => {
     await renderAt('/settings')
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /sound cues/i }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /sound and vibration/i }))
 
     expect(readSoundEnabled()).toBe(false)
   })

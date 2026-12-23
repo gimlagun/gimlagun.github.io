@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
@@ -33,6 +33,8 @@ import {
   buildSteps,
   countDoneSets,
   initialEntries,
+  stepCue,
+  type StepProgress,
   type WorkoutStep,
 } from '@/lib/workout'
 import {
@@ -211,6 +213,30 @@ export function WorkoutPage() {
     () => (routine ? countDoneSets(routine, entries) : 0),
     [routine, entries],
   )
+  const steps = useMemo(() => (routine ? buildSteps(routine, t) : []), [routine, t])
+  const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
+  const progressRef = useRef<StepProgress | null>(null)
+
+  // Announce the beginning of the next step, whether it follows immediately or after rest.
+  useEffect(() => {
+    if (finished || !routine) {
+      return
+    }
+
+    const next: StepProgress = {
+      stepId: currentStep ? `${currentStep.key}:${currentStep.index}` : null,
+      doneSets,
+      resting: restEndsAt !== null,
+    }
+
+    const previous = progressRef.current
+    progressRef.current = next
+
+    const cue = stepCue(previous, next)
+    if (cue) {
+      playCue(cue)
+    }
+  }, [finished, routine, currentStep, doneSets, restEndsAt])
 
   useEffect(() => {
     if (finished) {
@@ -230,10 +256,6 @@ export function WorkoutPage() {
       const remaining = Math.max(0, Math.ceil((restEndsAt - Date.now()) / 1000))
       setRestRemaining(remaining)
       if (remaining === 0) {
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(200)
-        }
-        playCue('done')
         setRestEndsAt(null)
       }
     }
@@ -260,9 +282,6 @@ export function WorkoutPage() {
 
       if (remaining === 0) {
         completed = true
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(200)
-        }
         playCue('done')
         setWorkEndsAt(null)
       }
@@ -634,8 +653,6 @@ export function WorkoutPage() {
   }
 
   const progress = totalSets === 0 ? 0 : Math.round((doneSets / totalSets) * 100)
-  const steps = buildSteps(routine, t)
-  const currentStep = steps.find((step) => !entries[step.key]?.[step.index]?.done)
   const nextStep = currentStep
     ? steps
         .slice(steps.indexOf(currentStep) + 1)
