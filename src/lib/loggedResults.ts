@@ -31,16 +31,16 @@ export function loadLoggedResults(): LoggedResult[] {
   return readValidatedList(LOGGED_RESULTS_KEY, isLoggedResult)
 }
 
-export function saveLoggedResults(results: LoggedResult[]): void {
-  writeJson(LOGGED_RESULTS_KEY, results)
+export function saveLoggedResults(results: LoggedResult[]): boolean {
+  return writeJson(LOGGED_RESULTS_KEY, results)
 }
 
-export function appendLoggedResult(result: LoggedResult): void {
-  saveLoggedResults([result, ...loadLoggedResults()])
+export function appendLoggedResult(result: LoggedResult): boolean {
+  return saveLoggedResults([result, ...loadLoggedResults()])
 }
 
-export function removeLoggedResult(id: string): void {
-  saveLoggedResults(loadLoggedResults().filter((result) => result.id !== id))
+export function removeLoggedResult(id: string): boolean {
+  return saveLoggedResults(loadLoggedResults().filter((result) => result.id !== id))
 }
 
 export function clearLoggedResults(): void {

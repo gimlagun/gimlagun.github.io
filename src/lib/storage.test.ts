@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readJson, removeStored, writeJson } from './storage'
 
 afterEach(() => {
@@ -18,6 +18,19 @@ describe('storage', () => {
 
     window.localStorage.setItem('gimlagun:broken', '{not json')
     expect(readJson('broken', 42)).toBe(42)
+  })
+
+  it('reports whether the value was stored', () => {
+    expect(writeJson('ok', 1)).toBe(true)
+
+    const setItem = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    try {
+      expect(writeJson('full', 1)).toBe(false)
+    } finally {
+      setItem.mockRestore()
+    }
   })
 
   it('removes a stored value', () => {

@@ -31,8 +31,8 @@ export function loadActiveWorkoutDraft(): ActiveWorkout | null {
   return readValidated(ACTIVE_WORKOUT_KEY, (value) => (isActiveWorkout(value) ? value : null), null)
 }
 
-export function saveActiveWorkout(workout: ActiveWorkout): void {
-  writeJson(ACTIVE_WORKOUT_KEY, workout)
+export function saveActiveWorkout(workout: ActiveWorkout): boolean {
+  return writeJson(ACTIVE_WORKOUT_KEY, workout)
 }
 
 export function clearActiveWorkout(): void {

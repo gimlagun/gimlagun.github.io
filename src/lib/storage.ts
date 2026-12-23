@@ -35,16 +35,22 @@ export function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-export function writeJson<T>(key: string, value: T): void {
+/**
+ * Writes a JSON value. Returns false when nothing was stored (quota exceeded,
+ * storage disabled), so callers never report a save that did not happen.
+ */
+export function writeJson<T>(key: string, value: T): boolean {
   const storage = getStorage()
   if (!storage) {
-    return
+    return false
   }
 
   try {
     storage.setItem(storageKey(key), JSON.stringify(value))
+    return true
   } catch {
     // Quota exceeded or storage disabled: keep the app usable without persistence.
+    return false
   }
 }
 

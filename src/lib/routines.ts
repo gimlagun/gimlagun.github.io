@@ -254,16 +254,16 @@ export function loadRoutines(): Routine[] {
   return readValidatedList(ROUTINES_KEY, isRoutine)
 }
 
-export function saveRoutines(routines: Routine[]): void {
-  writeJson(ROUTINES_KEY, routines)
+export function saveRoutines(routines: Routine[]): boolean {
+  return writeJson(ROUTINES_KEY, routines)
 }
 
 export function loadSessions(): WorkoutSession[] {
   return readValidatedList(SESSIONS_KEY, isWorkoutSession)
 }
 
-export function saveSessions(sessions: WorkoutSession[]): void {
-  writeJson(SESSIONS_KEY, sessions)
+export function saveSessions(sessions: WorkoutSession[]): boolean {
+  return writeJson(SESSIONS_KEY, sessions)
 }
 
 export function clearRoutines(): void {
@@ -274,6 +274,6 @@ export function clearSessions(): void {
   removeStored(SESSIONS_KEY)
 }
 
-export function appendSession(session: WorkoutSession): void {
-  saveSessions([session, ...loadSessions()])
+export function appendSession(session: WorkoutSession): boolean {
+  return saveSessions([session, ...loadSessions()])
 }

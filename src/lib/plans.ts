@@ -46,8 +46,8 @@ export function loadPlans(): TrainingPlan[] {
   return readValidatedList(PLANS_KEY, isTrainingPlan)
 }
 
-export function savePlans(plans: TrainingPlan[]): void {
-  writeJson(PLANS_KEY, plans)
+export function savePlans(plans: TrainingPlan[]): boolean {
+  return writeJson(PLANS_KEY, plans)
 }
 
 export function clearPlans(): void {
