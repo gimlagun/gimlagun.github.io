@@ -19,7 +19,7 @@ import {
   type SessionExerciseProgress,
 } from '@/lib/progression'
 import { loadSessions } from '@/lib/routines'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
 
 function formatLoad(weightKg: number, unit: WeightUnit): string {
@@ -333,10 +333,6 @@ export function ProgressPage() {
           ) : null}
         </div>
       )}
-
-      <Link to="/history" className={`${secondaryButton} self-start`}>
-        {t('progress.backToHistory')}
-      </Link>
     </div>
   )
 }
