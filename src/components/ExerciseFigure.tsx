@@ -170,9 +170,9 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
     }
     case 'rope':
       return [
-        [skeleton.sides.R.wrist[0] - 0.36, 0],
-        [skeleton.sides.R.wrist[0] + 0.36, 0],
-        [skeleton.sides.R.wrist[0], skeleton.head[1] + 0.2],
+        [skeleton.sides.R.wrist[0] - 0.55, 0],
+        [skeleton.sides.R.wrist[0] + 0.55, 0],
+        [skeleton.sides.R.wrist[0], skeleton.head[1] + 0.5],
       ]
     case 'ball':
       return [skeleton.ball ?? skeleton.sides.R.wrist]
@@ -605,99 +605,58 @@ function LegPressMachine({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
   )
 }
 
-/** Smooth open path through the middle points, using their neighbours as
- * tangents (Catmull-Rom, emitted as cubic Béziers). */
-function smoothPath(points: Vec2[]): string {
-  const first = points[1]
-  if (!first) {
-    return ''
-  }
-  let d = `M ${first[0]} ${-first[1]}`
-  for (let i = 1; i < points.length - 2; i += 1) {
-    const p0 = points[i - 1]
-    const p1 = points[i]
-    const p2 = points[i + 1]
-    const p3 = points[i + 2]
-    if (!p0 || !p1 || !p2 || !p3) {
-      continue
-    }
-    const c1: Vec2 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6]
-    const c2: Vec2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
-    d += ` C ${c1[0]} ${-c1[1]} ${c2[0]} ${-c2[1]} ${p2[0]} ${-p2[1]}`
-  }
-  return d
-}
-
-/** Jump rope loop seen from the side. It wraps the whole figure: up in front
- * of the chest, over the head, down the back and under the feet. A wave travels
- * around the loop once per turn, so the rope visibly turns with the jump. */
-function ropeLoop(skeleton: Skeleton, t: number): { back: string; front: string } {
+/** Jump rope seen from the side. The strand is held at the hands and its loose
+ * loop pivots around them once per turn, riding around the body: above the
+ * head, in front, under the feet and behind. */
+function Rope({ skeleton, t }: { skeleton: Skeleton; t: number }) {
   const turn = t * Math.PI * 2
-  const sway = Math.sin(turn)
   const hand: Vec2 = [
     (skeleton.sides.L.wrist[0] + skeleton.sides.R.wrist[0]) / 2,
     (skeleton.sides.L.wrist[1] + skeleton.sides.R.wrist[1]) / 2,
   ]
-  const ankle = skeleton.sides.L.ankle
-  const hip = skeleton.hip[1]
-  const shoulder = skeleton.shoulder[1]
   const headTop = skeleton.head[1] + 0.09
-  const center: Vec2 = [0, (hip + headTop) / 2]
+  const top = headTop + 0.2
+  const bottom = 0.2
+  const center: Vec2 = [0, (top + bottom) / 2]
+  // The far end of the loop travels around the figure, so the loop is above the
+  // head at contact, in front, then under the feet at the apex, then behind.
+  const far: Vec2 = [
+    center[0] + 0.35 * Math.cos(turn + Math.PI / 2),
+    center[1] + ((top - bottom) / 2) * Math.sin(turn + Math.PI / 2),
+  ]
 
-  // Push a point along its radius by a wave that lags around the loop, so the
-  // slack bulge appears to travel from the head to the back, the feet and the
-  // front. In a side view the loop is seen face-on, so this travelling bulge
-  // (not a rotation of the oval) is what shows the rope turning.
-  const wave = (point: Vec2, lag: number): Vec2 => {
-    const dx = point[0] - center[0]
-    const dy = point[1] - center[1]
-    const length = Math.hypot(dx, dy) || 1
-    const push = 0.08 * Math.sin(turn - lag)
-    return [point[0] + (dx / length) * push, point[1] + (dy / length) * push]
-  }
-
-  // In loop order: hand, chest, over the head, back, under the feet, shin.
-  const chest = wave([-0.14, shoulder + 0.02], (5 * Math.PI) / 3)
-  const top = wave([skeleton.head[0], headTop + 0.05], 0)
-  const backUpper = wave([0.14, shoulder], Math.PI / 3)
-  const backLower = wave([0.2, hip - 0.16], (2 * Math.PI) / 3)
-  const low = wave([ankle[0] - 0.04 - 0.04 * sway, 0.01], Math.PI)
-  const shin = wave([-0.2, hip - 0.2], (4 * Math.PI) / 3)
-
-  return {
-    // Far side: over the head, down the back and under the feet.
-    back: smoothPath([chest, top, backUpper, backLower, low, shin]),
-    // Near side, in two pieces that meet at the hands and under the feet.
-    front: `${smoothPath([shin, hand, chest, top, backUpper])} ${smoothPath([backLower, low, shin, hand, chest])}`,
-  }
-}
-
-/** Far half of the jump rope loop, drawn behind the figure. */
-function RopeBack({ skeleton, t }: { skeleton: Skeleton; t: number }) {
-  return (
-    <path
-      data-part="jump-rope-back"
-      d={ropeLoop(skeleton, t).back}
-      fill="none"
-      stroke={JOINT}
-      strokeWidth={0.018}
-      strokeLinecap="round"
-      opacity={0.3}
-    />
-  )
-}
-
-/** Near half of the jump rope loop, drawn over the figure. */
-function RopeFront({ skeleton, t }: { skeleton: Skeleton; t: number }) {
+  const axis: Vec2 = [far[0] - hand[0], far[1] - hand[1]]
+  const length = Math.hypot(axis[0], axis[1]) || 1
+  const along: Vec2 = [axis[0] / length, axis[1] / length]
+  const across: Vec2 = [-along[1], along[0]]
+  const width = Math.min(0.2, 0.1 + length * 0.1)
+  const point = (distance: number, side: number): Vec2 => [
+    hand[0] + along[0] * length * distance + across[0] * width * side,
+    hand[1] + along[1] * length * distance + across[1] * width * side,
+  ]
+  const c1 = point(0.25, 1)
+  const c2 = point(0.7, 1)
+  const c3 = point(0.7, -1)
+  const c4 = point(0.25, -1)
+  // Round the far end with a semicircle instead of letting the two sides meet
+  // at a point.
+  const side: Vec2 = [across[0] * width, across[1] * width]
+  const cap: Vec2 = [along[0] * width * (4 / 3), along[1] * width * (4 / 3)]
+  const farUp: Vec2 = [far[0] + side[0], far[1] + side[1]]
+  const farDown: Vec2 = [far[0] - side[0], far[1] - side[1]]
+  const capUp: Vec2 = [farUp[0] + cap[0], farUp[1] + cap[1]]
+  const capDown: Vec2 = [farDown[0] + cap[0], farDown[1] + cap[1]]
+  // A short tail past the grip, so the hand sits on the rope rather than at its end.
+  const tail: Vec2 = [hand[0] - along[0] * 0.13, hand[1] - along[1] * 0.13]
   return (
     <path
       data-part="jump-rope"
-      d={ropeLoop(skeleton, t).front}
+      d={`M ${tail[0]} ${-tail[1]} L ${hand[0]} ${-hand[1]} C ${c1[0]} ${-c1[1]} ${c2[0]} ${-c2[1]} ${farUp[0]} ${-farUp[1]} C ${capUp[0]} ${-capUp[1]} ${capDown[0]} ${-capDown[1]} ${farDown[0]} ${-farDown[1]} C ${c3[0]} ${-c3[1]} ${c4[0]} ${-c4[1]} ${hand[0]} ${-hand[1]}`}
       fill="none"
       stroke={JOINT}
       strokeWidth={0.018}
       strokeLinecap="round"
-      opacity={0.6}
+      opacity={0.5}
     />
   )
 }
@@ -995,7 +954,7 @@ function Prop({
     case 'box':
       return <Box at={prop.at} height={prop.height} width={prop.width} />
     case 'rope':
-      return <RopeBack skeleton={skeleton} t={t} />
+      return <Rope skeleton={skeleton} t={t} />
     case 'ball':
       return <Ball at={skeleton.ball ?? skeleton.sides.R.wrist} />
     case 'barEnd':
@@ -1273,9 +1232,6 @@ export function ExerciseFigure({
       <Joint at={skeleton.hip} radius={0.04} color={JOINT} />
       {/* The near half of the rope passes in front of the body but under the
           gripping hand. */}
-      {animation.props?.some((prop) => prop.kind === 'rope') ? (
-        <RopeFront skeleton={skeleton} t={t} />
-      ) : null}
       <Side
         skeleton={skeleton}
         side={skeleton.sides.L}
