@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { applyBackup, createBackup, deleteAllData, downloadBackup, parseBackup } from '@/lib/backup'
+import { formatDate } from '@/lib/locale'
 import { loadLoggedResults } from '@/lib/loggedResults'
+import { clearQuarantine, downloadQuarantinedData, readQuarantine } from '@/lib/persistence'
 import { loadPlans } from '@/lib/plans'
 import { loadRoutines, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
@@ -17,6 +19,7 @@ export function DataPage() {
     results: loadLoggedResults().length,
   }))
   const [status, setStatus] = useState<Status | null>(null)
+  const [quarantine, setQuarantine] = useState(() => readQuarantine())
 
   function refreshCounts() {
     setCounts({
@@ -25,6 +28,7 @@ export function DataPage() {
       plans: loadPlans().length,
       results: loadLoggedResults().length,
     })
+    setQuarantine(readQuarantine())
   }
 
   async function handleImport(file: File | undefined) {
@@ -55,6 +59,16 @@ export function DataPage() {
     deleteAllData()
     refreshCounts()
     setStatus({ kind: 'success', message: t('data.deleted') })
+  }
+
+  function handleClearQuarantine() {
+    if (!window.confirm(t('data.quarantineClearConfirm'))) {
+      return
+    }
+
+    clearQuarantine()
+    setQuarantine([])
+    setStatus({ kind: 'success', message: t('data.quarantineCleared') })
   }
 
   return (
@@ -111,6 +125,43 @@ export function DataPage() {
           />
         </label>
       </section>
+
+      {quarantine.length > 0 ? (
+        <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+          <h2 className="text-lg font-semibold">{t('data.quarantineTitle')}</h2>
+          <p className="mt-1 text-sm text-ink-muted">{t('data.quarantineBody')}</p>
+          <ul className="mt-4 flex flex-col gap-2">
+            {quarantine.map((entry) => (
+              <li
+                key={`${entry.key}-${entry.at}-${entry.reason}`}
+                className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2"
+              >
+                <span className="font-mono text-xs">{entry.key}</span>
+                <span className="text-xs text-ink-muted">
+                  {formatDate(entry.at, { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
+                  {t(`data.quarantineReasons.${entry.reason}`)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => downloadQuarantinedData()}
+              className={secondaryButton}
+            >
+              {t('data.quarantineDownload')}
+            </button>
+            <button
+              type="button"
+              onClick={handleClearQuarantine}
+              className={`${dangerButton} border border-line`}
+            >
+              {t('data.quarantineClear')}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('data.dangerTitle')}</h2>

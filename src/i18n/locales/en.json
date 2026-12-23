@@ -306,6 +306,17 @@
     "importSuccess": "Backup imported.",
     "importError": "That file is not a valid Gimlagun backup.",
     "importConfirm": "Replace the current data with this backup?",
+    "quarantineTitle": "Unreadable data",
+    "quarantineBody": "Some stored data could not be read and was set aside instead of deleted. Download a copy before clearing it.",
+    "quarantineDownload": "Download set-aside data",
+    "quarantineClear": "Clear saved copy",
+    "quarantineClearConfirm": "Delete the unreadable data saved here? Download it first if you may want to recover it.",
+    "quarantineCleared": "Unreadable data cleared.",
+    "quarantineReasons": {
+      "invalid-json": "invalid JSON",
+      "invalid-shape": "old or unknown format",
+      "invalid-items": "invalid entries"
+    },
     "dangerTitle": "Delete all data",
     "dangerBody": "Remove your routines, plans, workout history, logged results and any in-progress workout from this device. This cannot be undone.",
     "dangerAction": "Delete everything",
@@ -509,6 +520,16 @@
     "body": "The route you opened is not part of the app yet. Head back home and keep building.",
     "backHome": "Back home"
   },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The app hit an unexpected error. Your data is still on this device: reload, download a copy, or reset it.",
+    "details": "Error details",
+    "reload": "Reload",
+    "download": "Download my data",
+    "openData": "Data & backup",
+    "delete": "Delete local data",
+    "deleteConfirm": "Delete all data stored on this device? This cannot be undone."
+  },
   "planWeek": {
     "weekdays": {
       "1": "Mon",
@@ -606,6 +627,10 @@
       "errorName": "Give the plan a name.",
       "errorStart": "Set a start date.",
       "errorDays": "Add at least one training day."
+    },
+    "disclaimer": {
+      "title": "General guidance, not professional advice",
+      "body": "Plans in Gimlagun, including the ones you create with AI, are general fitness guidance. They don't replace a coach, doctor or physiotherapist. If you have an injury, a health condition or are returning after a long break, check with a health professional before you start, and stop if something hurts."
     }
   },
   "planImport": {

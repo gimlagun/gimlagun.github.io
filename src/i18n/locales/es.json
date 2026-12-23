@@ -306,6 +306,17 @@
     "importSuccess": "Copia importada.",
     "importError": "Ese archivo no es una copia válida de Gimlagun.",
     "importConfirm": "¿Reemplazar los datos actuales con esta copia?",
+    "quarantineTitle": "Datos ilegibles",
+    "quarantineBody": "Algunos datos guardados no se pudieron leer y se apartaron en lugar de borrarse. Descarga una copia antes de vaciarlos.",
+    "quarantineDownload": "Descargar datos apartados",
+    "quarantineClear": "Vaciar copia guardada",
+    "quarantineClearConfirm": "¿Borrar los datos ilegibles guardados? Descárgalos antes si quieres recuperarlos.",
+    "quarantineCleared": "Datos ilegibles borrados.",
+    "quarantineReasons": {
+      "invalid-json": "JSON no válido",
+      "invalid-shape": "formato antiguo o desconocido",
+      "invalid-items": "entradas no válidas"
+    },
     "dangerTitle": "Borrar todos los datos",
     "dangerBody": "Elimina de este dispositivo tus rutinas, planes, historial de entrenamientos, resultados registrados y cualquier entrenamiento en curso. No se puede deshacer.",
     "dangerAction": "Borrar todo",
@@ -509,6 +520,16 @@
     "body": "La ruta que abriste aún no forma parte de la app. Vuelve al inicio y sigue construyendo.",
     "backHome": "Volver al inicio"
   },
+  "error": {
+    "title": "Algo ha salido mal",
+    "body": "La app ha tenido un error inesperado. Tus datos siguen en este dispositivo: recarga, descarga una copia o restablécelos.",
+    "details": "Detalles del error",
+    "reload": "Recargar",
+    "download": "Descargar mis datos",
+    "openData": "Datos y copia",
+    "delete": "Borrar datos locales",
+    "deleteConfirm": "¿Borrar todos los datos guardados en este dispositivo? No se puede deshacer."
+  },
   "planWeek": {
     "weekdays": {
       "1": "Lun",
@@ -606,6 +627,10 @@
       "errorName": "Ponle un nombre al plan.",
       "errorStart": "Elige una fecha de inicio.",
       "errorDays": "Añade al menos un día de entrenamiento."
+    },
+    "disclaimer": {
+      "title": "Orientación general, no asesoramiento profesional",
+      "body": "Los planes de Gimlagun, incluidos los que creas con IA, son orientaciones generales de entrenamiento. No sustituyen a un entrenador, médico o fisioterapeuta. Si tienes una lesión o un problema de salud, o vuelves tras un parón largo, consulta con un profesional sanitario antes de empezar, y para si algo te duele."
     }
   },
   "planImport": {

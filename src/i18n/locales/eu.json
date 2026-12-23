@@ -306,6 +306,17 @@
     "importSuccess": "Kopia inportatuta.",
     "importError": "Fitxategi hori ez da Gimlagun-en kopia baliozkoa.",
     "importConfirm": "Oraingo datuak kopia honekin ordezkatu?",
+    "quarantineTitle": "Irakurri ezin diren datuak",
+    "quarantineBody": "Gordetako datu batzuk ezin izan dira irakurri eta ezabatu beharrean apartatu egin dira. Deskargatu kopia bat hustu aurretik.",
+    "quarantineDownload": "Deskargatu apartatutako datuak",
+    "quarantineClear": "Hustu gordetako kopia",
+    "quarantineClearConfirm": "Irakurri ezin diren datuak ezabatu? Deskargatu lehenago berreskuratu nahi badituzu.",
+    "quarantineCleared": "Irakurri ezin ziren datuak ezabatu dira.",
+    "quarantineReasons": {
+      "invalid-json": "JSON baliogabea",
+      "invalid-shape": "formatu zaharra edo ezezaguna",
+      "invalid-items": "sarrera baliogabeak"
+    },
     "dangerTitle": "Ezabatu datu guztiak",
     "dangerBody": "Ezabatu gailu honetatik zure errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak eta martxan dagoen entrenamendua. Ezin da desegin.",
     "dangerAction": "Ezabatu dena",
@@ -509,6 +520,16 @@
     "body": "Ireki duzun ibilbidea ez da oraindik aplikazioaren parte. Itzuli hasierara eta jarraitu eraikitzen.",
     "backHome": "Itzuli hasierara"
   },
+  "error": {
+    "title": "Zerbait oker joan da",
+    "body": "Aplikazioak ustekabeko errore bat izan du. Zure datuak gailuan daude oraindik: berritu, deskargatu kopia bat edo berrezarri.",
+    "details": "Errorearen xehetasunak",
+    "reload": "Berritu",
+    "download": "Deskargatu nire datuak",
+    "openData": "Datuak eta segurtasun-kopia",
+    "delete": "Ezabatu gailuko datuak",
+    "deleteConfirm": "Gailu honetan gordetako datu guztiak ezabatu? Ezin da desegin."
+  },
   "planWeek": {
     "weekdays": {
       "1": "Al",
@@ -606,6 +627,10 @@
       "errorName": "Eman izena planari.",
       "errorStart": "Aukeratu hasiera data bat.",
       "errorDays": "Gehitu gutxienez entrenamendu egun bat."
+    },
+    "disclaimer": {
+      "title": "Orientabide orokorra, ez aholkularitza profesionala",
+      "body": "Gimlaguneko planak, IArekin sortzen dituzunak barne, entrenamendurako orientabide orokorrak dira. Ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesioren bat edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu osasun-profesional bati hasi aurretik, eta gelditu zerbaitek min ematen badizu."
     }
   },
   "planImport": {

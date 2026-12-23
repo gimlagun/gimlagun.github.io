@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PlansContext } from '@/hooks/usePlans'
 import { loadPlans, savePlans, type TrainingPlan, type TrainingPlanInput } from '@/lib/plans'
 import { createId } from '@/lib/routines'
@@ -9,8 +9,15 @@ import { createId } from '@/lib/routines'
  */
 export function PlansProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState<TrainingPlan[]>(loadPlans)
+  // Same contract as RoutinesProvider: loading the app never rewrites storage.
+  const saved = useRef(plans)
 
   useEffect(() => {
+    if (saved.current === plans) {
+      return
+    }
+
+    saved.current = plans
     savePlans(plans)
   }, [plans])
 

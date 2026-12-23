@@ -48,6 +48,43 @@ export function writeJson<T>(key: string, value: T): void {
   }
 }
 
+/** Raw string value of a key, before any parsing. Used to preserve unreadable data. */
+export function readRaw(key: string): string | null {
+  const storage = getStorage()
+  if (!storage) {
+    return null
+  }
+
+  try {
+    return storage.getItem(storageKey(key))
+  } catch {
+    return null
+  }
+}
+
+/** Every raw value in the app namespace, keyed without the prefix. */
+export function readAllRaw(): Record<string, string> {
+  const storage = getStorage()
+  if (!storage) {
+    return {}
+  }
+
+  const values: Record<string, string> = {}
+
+  try {
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index)
+      if (key?.startsWith(`${NAMESPACE}:`)) {
+        values[key.slice(NAMESPACE.length + 1)] = storage.getItem(key) ?? ''
+      }
+    }
+  } catch {
+    // Keep whatever was read before storage became unavailable.
+  }
+
+  return values
+}
+
 export function removeStored(key: string): void {
   const storage = getStorage()
   if (!storage) {

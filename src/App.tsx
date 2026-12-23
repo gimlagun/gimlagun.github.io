@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import { AppErrorBoundary } from '@/components/AppErrorBoundary'
 import { AppShell } from '@/components/AppShell'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
@@ -108,7 +109,7 @@ export default function App() {
   const isLanding = useLocation().pathname === '/'
 
   return (
-    <>
+    <AppErrorBoundary>
       <ScrollToTop />
       {isLanding ? (
         <AppRoutes />
@@ -121,6 +122,6 @@ export default function App() {
           </RoutinesProvider>
         </AppShell>
       )}
-    </>
+    </AppErrorBoundary>
   )
 }

@@ -1,4 +1,6 @@
-import { readJson, removeStored, writeJson } from './storage'
+import { readValidatedList } from './persistence'
+import { removeStored, writeJson } from './storage'
+import { isLoggedResult } from './validators'
 import { createId, type Metric, type PerformedItem } from './routines'
 
 /**
@@ -26,7 +28,7 @@ export type LoggedResult = {
 const LOGGED_RESULTS_KEY = 'loggedResults'
 
 export function loadLoggedResults(): LoggedResult[] {
-  return readJson<LoggedResult[]>(LOGGED_RESULTS_KEY, [])
+  return readValidatedList(LOGGED_RESULTS_KEY, isLoggedResult)
 }
 
 export function saveLoggedResults(results: LoggedResult[]): void {

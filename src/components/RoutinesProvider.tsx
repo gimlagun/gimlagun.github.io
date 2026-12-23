@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { RoutinesContext } from '@/hooks/useRoutines'
 import {
   createId,
@@ -14,8 +14,16 @@ import {
  */
 export function RoutinesProvider({ children }: { children: ReactNode }) {
   const [routines, setRoutines] = useState<Routine[]>(loadRoutines)
+  // Reads never write: unreadable entries stay in storage (and quarantine)
+  // until the user actually changes something.
+  const saved = useRef(routines)
 
   useEffect(() => {
+    if (saved.current === routines) {
+      return
+    }
+
+    saved.current = routines
     saveRoutines(routines)
   }, [routines])
 

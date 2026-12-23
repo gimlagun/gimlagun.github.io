@@ -1,5 +1,7 @@
 import { blockEntryLengths } from './blocks'
-import { readJson, removeStored, writeJson } from './storage'
+import { readValidated } from './persistence'
+import { removeStored, writeJson } from './storage'
+import { isActiveWorkout } from './validators'
 import type { ActiveWorkout, Routine } from './routines'
 
 const ACTIVE_WORKOUT_KEY = 'active-workout'
@@ -26,7 +28,7 @@ export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
 
 /** Raw in-progress workout, without validating it against a routine. */
 export function loadActiveWorkoutDraft(): ActiveWorkout | null {
-  return readJson<ActiveWorkout | null>(ACTIVE_WORKOUT_KEY, null)
+  return readValidated(ACTIVE_WORKOUT_KEY, (value) => (isActiveWorkout(value) ? value : null), null)
 }
 
 export function saveActiveWorkout(workout: ActiveWorkout): void {

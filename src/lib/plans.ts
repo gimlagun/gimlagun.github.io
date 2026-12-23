@@ -1,4 +1,6 @@
-import { readJson, removeStored, writeJson } from './storage'
+import { readValidatedList } from './persistence'
+import { removeStored, writeJson } from './storage'
+import { isTrainingPlan } from './validators'
 
 export type PlanDay = {
   /** ISO weekday: 1 = Monday ... 7 = Sunday. At most one entry per weekday. */
@@ -27,7 +29,7 @@ export type TrainingPlanInput = Pick<TrainingPlan, 'name' | 'description' | 'sta
 const PLANS_KEY = 'plans'
 
 export function loadPlans(): TrainingPlan[] {
-  return readJson<TrainingPlan[]>(PLANS_KEY, [])
+  return readValidatedList(PLANS_KEY, isTrainingPlan)
 }
 
 export function savePlans(plans: TrainingPlan[]): void {

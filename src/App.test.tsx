@@ -6,6 +6,7 @@ import i18n from './i18n'
 import { setWeightUnit } from '@/lib/units'
 import { readSoundEnabled } from '@/lib/sounds'
 import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { readQuarantine } from '@/lib/persistence'
 import { localDateKey, isoWeekday } from '@/lib/planProgress'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import {
@@ -362,6 +363,28 @@ describe('App', () => {
     await renderAt('/routines')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/your routines/i)
+    expect(screen.getByRole('heading', { name: /no routines yet/i })).toBeInTheDocument()
+  })
+
+  it('keeps the valid routines when stored data is stale', async () => {
+    window.localStorage.setItem(
+      'gimlagun:routines',
+      JSON.stringify([{ id: 'old', name: 'Old routine' }, pushDay]),
+    )
+
+    await renderAt('/routines')
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/your routines/i)
+    expect(screen.getByText('Push day')).toBeInTheDocument()
+    expect(screen.queryByText('Old routine')).not.toBeInTheDocument()
+    expect(readQuarantine()).toHaveLength(1)
+  })
+
+  it('renders the routines home when stored data is not even a list', async () => {
+    window.localStorage.setItem('gimlagun:routines', 'null')
+
+    await renderAt('/routines')
+
     expect(screen.getByRole('heading', { name: /no routines yet/i })).toBeInTheDocument()
   })
 

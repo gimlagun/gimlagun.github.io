@@ -1,4 +1,6 @@
-import { readJson, removeStored, writeJson } from './storage'
+import { readValidatedList } from './persistence'
+import { removeStored, writeJson } from './storage'
+import { isRoutine, isWorkoutSession } from './validators'
 
 export type Metric = 'reps' | 'time' | 'distance' | 'calories'
 
@@ -241,7 +243,7 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
 }
 
 export function loadRoutines(): Routine[] {
-  return readJson<Routine[]>(ROUTINES_KEY, [])
+  return readValidatedList(ROUTINES_KEY, isRoutine)
 }
 
 export function saveRoutines(routines: Routine[]): void {
@@ -249,7 +251,7 @@ export function saveRoutines(routines: Routine[]): void {
 }
 
 export function loadSessions(): WorkoutSession[] {
-  return readJson<WorkoutSession[]>(SESSIONS_KEY, [])
+  return readValidatedList(SESSIONS_KEY, isWorkoutSession)
 }
 
 export function saveSessions(sessions: WorkoutSession[]): void {
