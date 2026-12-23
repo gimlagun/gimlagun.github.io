@@ -373,7 +373,7 @@ export function ExerciseCatalogPicker({
                       ref={isCurrent ? detailsScrollRef : undefined}
                       inert={!isCurrent}
                       aria-hidden={isCurrent ? undefined : true}
-                      className="h-full w-full shrink-0 overflow-y-auto px-4 py-3 sm:px-5"
+                      className="h-full w-full shrink-0 touch-pan-y overflow-y-auto px-4 py-3 sm:px-5"
                     >
                       {panel && visible ? (
                         <ExerciseDetails
