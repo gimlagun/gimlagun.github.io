@@ -5,7 +5,11 @@ import {
   daysBetween,
   isoWeekday,
   localDateKey,
+  dayHistoryAfterEdit,
+  dayHistoryAfterRestore,
   planAdherence,
+  planMissedSlot,
+  stampSessionDates,
   planNextSlot,
   planTodaySlot,
   planWeek,
@@ -112,8 +116,8 @@ describe('plan week', () => {
   it('does not plan days before the start date', () => {
     const week = planWeek(plan({ startDate: '2026-01-07' }), [], '2026-01-07')
 
-    expect(week[0]?.state).toBe('rest')
-    expect(week[1]?.state).toBe('rest')
+    expect(week[0]?.state).toBe('before')
+    expect(week[1]?.state).toBe('before')
     expect(week[2]?.state).toBe('today')
   })
 })
@@ -165,8 +169,8 @@ describe('plan adherence', () => {
 
 describe('plan next slot', () => {
   it('returns the first open slot from today', () => {
-    expect(planNextSlot(plan(), [], '2026-01-05')).toEqual({ weekIndex: 1, weekday: 1 })
-    expect(planNextSlot(plan(), [session('plan-1', 1, 1)], '2026-01-05')).toEqual({
+    expect(planNextSlot(plan(), [], '2026-01-05')).toMatchObject({ weekIndex: 1, weekday: 1 })
+    expect(planNextSlot(plan(), [session('plan-1', 1, 1)], '2026-01-05')).toMatchObject({
       weekIndex: 1,
       weekday: 3,
     })
@@ -175,13 +179,64 @@ describe('plan next slot', () => {
   it('looks into the next week when this one is done', () => {
     const sessions = [session('plan-1', 1, 1), session('plan-1', 1, 3), session('plan-1', 1, 5)]
 
-    expect(planNextSlot(plan(), sessions, '2026-01-09')).toEqual({
+    expect(planNextSlot(plan(), sessions, '2026-01-09')).toMatchObject({
       weekIndex: 2,
       weekday: 1,
     })
   })
 
   it('keeps returning slots far into the plan', () => {
-    expect(planNextSlot(plan(), [], '2026-02-02')).toEqual({ weekIndex: 5, weekday: 1 })
+    expect(planNextSlot(plan(), [], '2026-02-02')).toMatchObject({ weekIndex: 5, weekday: 1 })
+  })
+})
+
+describe('plan edits never rewrite the past', () => {
+  const today = '2026-01-21' // Wednesday of week 3
+
+  it('matches a dated session by its date, so a new start date does not move it', () => {
+    const logged = session('plan-1', 2, 1)
+    logged.plan = { planId: 'plan-1', planName: '', weekIndex: 2, weekday: 1, date: '2026-01-12' }
+
+    expect(planWeek(plan(), [logged], '2026-01-14')[0]?.state).toBe('done')
+    expect(planWeek(plan({ startDate: '2026-01-12' }), [logged], today)[0]?.state).toBe('missed')
+  })
+
+  it('dates older sessions from the plan they were logged under', () => {
+    const stamped = stampSessionDates([session('plan-1', 2, 3)], plan())
+
+    expect(stamped?.[0]?.plan?.date).toBe('2026-01-14')
+    expect(stampSessionDates(stamped ?? [], plan())).toBeNull()
+  })
+
+  it('applies new days from the day of the edit', () => {
+    const before = plan()
+    const days = [...before.days, { weekday: 2, routineId: 'lower' }]
+    const edited = plan({ days, dayHistory: dayHistoryAfterEdit(before, days, today) })
+
+    expect(planAdherence(edited, [], today).planned).toBe(planAdherence(before, [], today).planned)
+    expect(planNextSlot(edited, [], '2026-01-27')?.weekday).toBe(2)
+  })
+
+  it('stops counting at the archive date and offers nothing next', () => {
+    const archived = plan({ status: 'archived', archivedAt: '2026-01-09' })
+
+    expect(planAdherence(archived, [], '2026-03-01').planned).toBe(3)
+    expect(planNextSlot(archived, [], '2026-03-01')).toBeNull()
+
+    const restored = plan({ dayHistory: dayHistoryAfterRestore(archived, '2026-03-02') })
+    // Three slots before archiving, and the Monday of the restore.
+    expect(planAdherence(restored, [], '2026-03-02').planned).toBe(4)
+  })
+
+  it('reports the last planned day when it was missed', () => {
+    expect(planMissedSlot(plan(), [], '2026-01-22')).toMatchObject({ weekIndex: 3, weekday: 3 })
+    expect(planMissedSlot(plan(), [session('plan-1', 3, 3)], '2026-01-22')).toBeNull()
+    expect(planMissedSlot(plan(), [], START)).toBeNull()
+  })
+
+  it('labels the days of the first week before the start', () => {
+    const week = planWeek(plan({ startDate: '2026-01-07' }), [], '2026-01-07')
+
+    expect(week[0]?.state).toBe('before')
   })
 })

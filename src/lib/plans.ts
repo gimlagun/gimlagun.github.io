@@ -12,6 +12,9 @@ export type PlanDay = {
 
 export type PlanStatus = 'active' | 'archived'
 
+/** The weekly pattern that applied to every date before `until` (a local date key). */
+export type PlanDayChange = { until: string; days: PlanDay[] }
+
 /** The answers and seed a generated plan came from, for Refresh. */
 export type PlanGeneratorConfig = {
   options: GeneratorOptions
@@ -29,6 +32,10 @@ export type TrainingPlan = {
   startDate: string
   days: PlanDay[]
   status: PlanStatus
+  /** Local date key of archiving; adherence stops there. Missing on older plans. */
+  archivedAt?: string | null
+  /** Earlier patterns, oldest first, so that editing the days never rewrites the past. */
+  dayHistory?: PlanDayChange[]
   /** Set when the plan came from the generator, so it can be refreshed. */
   generator: PlanGeneratorConfig | null
   createdAt: string

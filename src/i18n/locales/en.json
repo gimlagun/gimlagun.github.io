@@ -620,13 +620,15 @@
       "missed": "Missed",
       "today": "Today",
       "upcoming": "Upcoming",
-      "rest": "Rest"
+      "rest": "Rest",
+      "before": "Before start"
     }
   },
   "plans": {
     "title": "Training plans",
     "import": "Create with AI",
     "new": "New plan",
+    "suggested": "Suggested",
     "newTitle": "New plan",
     "newOptions": {
       "generate": {
@@ -638,7 +640,7 @@
         "body": "Weekly splits built from library routines."
       },
       "import": {
-        "title": "Import from AI",
+        "title": "Create with AI",
         "body": "Have an AI you already use write it, then paste its answer."
       },
       "manual": {
@@ -662,6 +664,8 @@
     "weekOpen": "Week {{week}}",
     "adherenceShort": "{{percent}}% adherence",
     "nextUp": "Next up",
+    "nextOn": "Next: {{weekday}}, {{routine}}",
+    "missedOn": "Missed {{weekday}}: {{routine}}",
     "nothingUpcoming": "Nothing scheduled ahead.",
     "open": "Open plan",
     "todayTitle": "Today",
@@ -724,7 +728,7 @@
     }
   },
   "planImport": {
-    "title": "Create a plan with AI",
+    "title": "Create with AI",
     "subtitle": "Run the prompt in any AI you use, then paste its answer here.",
     "briefTitle": "1. Describe the plan",
     "goal": "Goal",
@@ -737,7 +741,7 @@
     "notesPlaceholder": "Injuries, preferences, exercises to avoid...",
     "copyPrompt": "Copy prompt",
     "copiedPrompt": "Prompt copied.",
-    "copyError": "Could not copy. Select the prompt manually.",
+    "copyError": "Could not copy. Select the text below and copy it.",
     "privacy": "The prompt includes your goal, equipment and notes.",
     "answerTitle": "2. Paste the answer",
     "answerLabel": "AI answer",
@@ -746,8 +750,17 @@
     "pasteClipboard": "Paste from clipboard",
     "previewAction": "Preview plan",
     "errorsTitle": "The answer could not be read",
+    "reviewStep": "3. Review and save",
     "copyRepair": "Copy repair prompt",
     "copiedRepair": "Repair prompt copied.",
+    "showPrompt": "Show prompt",
+    "showRepair": "Show repair prompt",
+    "location": {
+      "routine": "Routine {{number}}",
+      "day": "day {{number}}",
+      "block": "block {{number}}",
+      "exercise": "exercise {{number}}"
+    },
     "errors": {
       "invalidJson": "No JSON object found.",
       "invalidVersion": "Unsupported plan source version.",
@@ -758,9 +771,10 @@
       "missingRoutine": "A day references a routine that is not defined.",
       "unknownLibraryRoutine": "That library routine does not exist.",
       "conflictingMetric": "Give only one of reps, seconds, meters or calories.",
-      "emptyPlan": "The plan has no training days."
+      "emptyPlan": "The plan has no training days.",
+      "incomplete": "The answer looks incomplete or has a typing error. Copy it again in full."
     },
-    "previewTitle": "3. Review and save",
+    "previewTitle": "Review and save",
     "planName": "Plan name",
     "startDate": "Start date",
     "weekHeading": "Week",

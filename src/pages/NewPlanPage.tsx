@@ -23,11 +23,18 @@ export function NewPlanPage() {
           <li key={choice.id}>
             <Link
               to={choice.to}
-              className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-5 transition-colors hover:border-accent sm:p-6"
+              className={`flex h-full flex-col gap-2 rounded-2xl border bg-surface-raised p-5 transition-colors hover:border-accent sm:p-6 ${choice.id === 'generate' ? 'border-accent' : 'border-line'}`}
             >
-              <h2 className="text-lg font-semibold tracking-tight">
-                {t(`plans.newOptions.${choice.id}.title`)}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold tracking-tight">
+                  {t(`plans.newOptions.${choice.id}.title`)}
+                </h2>
+                {choice.id === 'generate' ? (
+                  <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent">
+                    {t('plans.suggested')}
+                  </span>
+                ) : null}
+              </div>
               <p className="text-sm text-ink-muted">{t(`plans.newOptions.${choice.id}.body`)}</p>
             </Link>
           </li>

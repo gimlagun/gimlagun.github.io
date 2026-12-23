@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { PlanCard } from '@/components/PlanCard'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { localizedText } from '@/data/exercises'
@@ -16,6 +16,15 @@ export function PlansPage() {
   const { plans } = usePlans()
   const [sessions] = useState(loadSessions)
   const today = useToday()
+  const { hash } = useLocation()
+  const readyMadeRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (hash === '#ready-made-plans') {
+      readyMadeRef.current?.scrollIntoView()
+      readyMadeRef.current?.focus({ preventScroll: true })
+    }
+  }, [hash])
 
   const active = plans.filter((plan) => plan.status === 'active')
   const archived = plans.filter((plan) => plan.status === 'archived')
@@ -25,11 +34,11 @@ export function PlansPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('plans.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/plans/import" className={primaryButton}>
-            {t('plans.import')}
-          </Link>
-          <Link to="/plans/new" className={secondaryButton}>
+          <Link to="/plans/new" className={primaryButton}>
             {t('plans.new')}
+          </Link>
+          <Link to="/plans/import" className={secondaryButton}>
+            {t('plans.import')}
           </Link>
         </div>
       </header>
@@ -38,8 +47,8 @@ export function PlansPage() {
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
           <h2 className="text-lg font-semibold">{t('plans.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('plans.emptyBody')}</p>
-          <Link to="/plans/import" className={`${primaryButton} mt-6`}>
-            {t('plans.import')}
+          <Link to="/plans/new" className={`${primaryButton} mt-6`}>
+            {t('plans.new')}
           </Link>
         </section>
       ) : (
@@ -79,7 +88,9 @@ export function PlansPage() {
       >
         <h2
           id="ready-made-plans-heading"
-          className="text-xl font-semibold tracking-tight sm:text-2xl"
+          ref={readyMadeRef}
+          tabIndex={-1}
+          className="scroll-mt-24 text-xl font-semibold tracking-tight sm:text-2xl"
         >
           {t('plans.readyMadeTitle')}
         </h2>

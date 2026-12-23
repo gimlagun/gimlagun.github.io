@@ -620,13 +620,15 @@
       "missed": "Galdua",
       "today": "Gaur",
       "upcoming": "Hurrengoa",
-      "rest": "Atsedena"
+      "rest": "Atsedena",
+      "before": "Hasi aurretik"
     }
   },
   "plans": {
     "title": "Entrenamendu planak",
     "import": "Sortu IArekin",
     "new": "Plan berria",
+    "suggested": "Gomendatua",
     "newTitle": "Plan berria",
     "newOptions": {
       "generate": {
@@ -638,7 +640,7 @@
         "body": "Liburutegiko errutinekin osatutako asteko banaketak."
       },
       "import": {
-        "title": "IA-tik inportatu",
+        "title": "Sortu IArekin",
         "body": "Eskatu erabiltzen duzun IA bati idazteko, eta itsatsi haren erantzuna."
       },
       "manual": {
@@ -662,6 +664,8 @@
     "weekOpen": "{{week}}. astea",
     "adherenceShort": "{{percent}}% jarraipena",
     "nextUp": "Hurrengoa",
+    "nextOn": "Hurrengoa: {{weekday}}, {{routine}}",
+    "missedOn": "Galdua {{weekday}}: {{routine}}",
     "nothingUpcoming": "Ez dago ezer programatuta aurretik.",
     "open": "Ireki plana",
     "todayTitle": "Gaur",
@@ -724,7 +728,7 @@
     }
   },
   "planImport": {
-    "title": "Sortu plana IArekin",
+    "title": "Sortu IArekin",
     "subtitle": "Exekutatu prompta erabiltzen duzun IAn eta itsatsi haren erantzuna hemen.",
     "briefTitle": "1. Deskribatu plana",
     "goal": "Helburua",
@@ -737,7 +741,7 @@
     "notesPlaceholder": "Lesioak, gustuak, saihestu beharreko ariketak...",
     "copyPrompt": "Kopiatu prompta",
     "copiedPrompt": "Prompta kopiatuta.",
-    "copyError": "Ezin izan da kopiatu. Hautatu prompta eskuz.",
+    "copyError": "Ezin izan da kopiatu. Hautatu beheko testua eta kopiatu.",
     "privacy": "Promptak zure helburua, materiala eta oharrak ditu.",
     "answerTitle": "2. Itsatsi erantzuna",
     "answerLabel": "IAren erantzuna",
@@ -746,8 +750,17 @@
     "pasteClipboard": "Itsatsi arbeletik",
     "previewAction": "Aurrebista",
     "errorsTitle": "Ezin izan da erantzuna irakurri",
+    "reviewStep": "3. Berrikusi eta gorde",
     "copyRepair": "Kopiatu zuzenketa-prompta",
     "copiedRepair": "Zuzenketa-prompta kopiatuta.",
+    "showPrompt": "Erakutsi prompta",
+    "showRepair": "Erakutsi zuzentzeko prompta",
+    "location": {
+      "routine": "{{number}}. errutina",
+      "day": "{{number}}. eguna",
+      "block": "{{number}}. blokea",
+      "exercise": "{{number}}. ariketa"
+    },
     "errors": {
       "invalidJson": "Ez da JSON objekturik aurkitu.",
       "invalidVersion": "Formatuaren bertsioa ez da onartzen.",
@@ -758,9 +771,10 @@
       "missingRoutine": "Egun batek definituta ez dagoen errutina bat aipatzen du.",
       "unknownLibraryRoutine": "Liburutegiko errutina hori ez da existitzen.",
       "conflictingMetric": "Erabili reps, segundo, metro edo kaloria bat soilik.",
-      "emptyPlan": "Planak ez du entrenamendu egunik."
+      "emptyPlan": "Planak ez du entrenamendu egunik.",
+      "incomplete": "Erantzuna osatu gabe dagoela edo idazketa-akatsen bat duela dirudi. Kopiatu berriro osorik."
     },
-    "previewTitle": "3. Berrikusi eta gorde",
+    "previewTitle": "Berrikusi eta gorde",
     "planName": "Planaren izena",
     "startDate": "Hasiera data",
     "weekHeading": "Astea",

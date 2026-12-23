@@ -4,11 +4,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanSchedule } from '@/components/PlanSchedule'
 import { PlanWeekStrip } from '@/components/PlanWeekStrip'
+import { PlanTodayRow } from '@/components/TodayPlanCard'
 import { usePlans } from '@/hooks/usePlans'
-import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
-import { planAdherence, planNextSlot, planWeekIndex } from '@/lib/planProgress'
+import { planAdherence, planEndDay, planWeekIndex } from '@/lib/planProgress'
 import { loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -26,7 +26,6 @@ export function PlanDetailPage() {
   const { planId } = useParams()
   const navigate = useNavigate()
   const { getPlan, deletePlan, archivePlan, restorePlan } = usePlans()
-  const { getRoutine } = useRoutines()
   const [sessions] = useState(loadSessions)
   const today = useToday()
 
@@ -43,13 +42,9 @@ export function PlanDetailPage() {
     )
   }
 
-  const weekIndex = planWeekIndex(plan, today)
+  const active = plan.status === 'active'
+  const weekIndex = planWeekIndex(plan, planEndDay(plan, today))
   const adherence = planAdherence(plan, sessions, today)
-  const next = planNextSlot(plan, sessions, today)
-  const nextRoutineId = next
-    ? plan.days.find((day) => day.weekday === next.weekday)?.routineId
-    : null
-  const nextRoutine = nextRoutineId ? getRoutine(nextRoutineId) : undefined
 
   function handleDelete() {
     if (!plan || !window.confirm(t('plans.deleteConfirm'))) {
@@ -77,30 +72,21 @@ export function PlanDetailPage() {
             })}
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/plans/${plan.id}/edit`} className={primaryButton}>
-            {t('plans.edit')}
-          </Link>
-          {plan.generator ? (
-            <Link to={`/plans/generate?refresh=${plan.id}`} className={secondaryButton}>
-              {t('plans.refreshExercises')}
-            </Link>
-          ) : null}
-          {plan.status === 'active' ? (
-            <button type="button" onClick={() => archivePlan(plan.id)} className={secondaryButton}>
-              {t('plans.archive')}
-            </button>
-          ) : (
-            <button type="button" onClick={() => restorePlan(plan.id)} className={secondaryButton}>
-              {t('plans.restore')}
-            </button>
-          )}
-          <button type="button" onClick={handleDelete} className={`${dangerButton} ml-auto`}>
-            {t('plans.delete')}
-          </button>
-        </div>
       </header>
+
+      {active ? (
+        <section
+          aria-labelledby="plan-today-heading"
+          className="rounded-2xl border border-line bg-surface-raised px-5 py-3"
+        >
+          <h2 id="plan-today-heading" className="pt-2 text-lg font-semibold tracking-tight">
+            {t('plans.todayTitle')}
+          </h2>
+          <ul>
+            <PlanTodayRow plan={plan} sessions={sessions} today={today} onPlanPage />
+          </ul>
+        </section>
+      ) : null}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label={t('plans.weekLabel')} value={weekIndex === null ? '–' : String(weekIndex)} />
@@ -109,24 +95,45 @@ export function PlanDetailPage() {
         <Stat label={t('plans.adherenceLabel')} value={`${Math.round(adherence.rate * 100)}%`} />
       </dl>
 
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-semibold tracking-tight">{t('plans.thisWeek')}</h2>
-          {weekIndex !== null ? (
-            <span className="text-sm text-ink-muted">
-              {t('plans.weekOpen', { week: weekIndex })}
-            </span>
-          ) : null}
-        </div>
-        <PlanWeekStrip plan={plan} sessions={sessions} today={today} />
-        {next && nextRoutine ? (
-          <p className="text-sm text-ink-muted">
-            {t('plans.nextUp')}: {t(`planWeek.weekdays.${next.weekday}`)} · {nextRoutine.name}
-          </p>
-        ) : null}
-      </section>
+      {active ? (
+        <section className="flex flex-col gap-3">
+          {/* Phones merge this week into the schedule below. */}
+          <div className="hidden flex-wrap items-baseline justify-between gap-2 sm:flex">
+            <h2 className="text-xl font-semibold tracking-tight">{t('plans.thisWeek')}</h2>
+            {weekIndex !== null ? (
+              <span className="text-sm text-ink-muted">
+                {t('plans.weekOpen', { week: weekIndex })}
+              </span>
+            ) : null}
+          </div>
+          <PlanWeekStrip plan={plan} sessions={sessions} today={today} />
+        </section>
+      ) : null}
 
-      <PlanSchedule plan={plan} today={today} />
+      <PlanSchedule plan={plan} sessions={sessions} today={today} />
+
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-6">
+        <Link to={`/plans/${plan.id}/edit`} className={secondaryButton}>
+          {t('plans.edit')}
+        </Link>
+        {plan.generator ? (
+          <Link to={`/plans/generate?refresh=${plan.id}`} className={secondaryButton}>
+            {t('plans.refreshExercises')}
+          </Link>
+        ) : null}
+        {plan.status === 'active' ? (
+          <button type="button" onClick={() => archivePlan(plan.id)} className={secondaryButton}>
+            {t('plans.archive')}
+          </button>
+        ) : (
+          <button type="button" onClick={() => restorePlan(plan.id)} className={secondaryButton}>
+            {t('plans.restore')}
+          </button>
+        )}
+        <button type="button" onClick={handleDelete} className={`${dangerButton} ml-auto`}>
+          {t('plans.delete')}
+        </button>
+      </div>
 
       <PlanDisclaimer />
     </div>

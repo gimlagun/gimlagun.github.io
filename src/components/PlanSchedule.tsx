@@ -5,8 +5,15 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { formatEstimate } from '@/lib/format'
 import { formatDateKey } from '@/lib/locale'
-import { isoWeekday, planSlotDate, planWeekIndex } from '@/lib/planProgress'
+import {
+  isoWeekday,
+  planSlotDate,
+  planWeek,
+  planWeekIndex,
+  type PlanSlotState,
+} from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
+import type { WorkoutSession } from '@/lib/routines'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { Chevron } from './Chevron'
 import { RoutineBlockSummary } from './RoutineBlockSummary'
@@ -20,12 +27,15 @@ function PlanDayRow({
   weekday,
   date,
   isToday,
+  state,
 }: {
   plan: TrainingPlan
   weekIndex: number | null
   weekday: number
   date: string | null
   isToday: boolean
+  /** Where this week's slot stands, shown on phones in place of the week strip. */
+  state: PlanSlotState['state'] | null
 }) {
   const { t } = useTranslation()
   const { getRoutine } = useRoutines()
@@ -60,6 +70,7 @@ function PlanDayRow({
           </span>
           <span className="block truncate text-sm text-ink-muted">
             {routineId ? (routine?.name ?? t('plans.missingRoutine')) : t('planWeek.rest')}
+            {state ? <span className="sm:hidden"> · {t(`planWeek.states.${state}`)}</span> : null}
           </span>
         </span>
         <span className="flex items-center gap-2 text-xs text-ink-muted">
@@ -119,14 +130,45 @@ function PlanDayRow({
 }
 
 /** The plan's weekly pattern, expandable down to every block and exercise. */
-export function PlanSchedule({ plan, today }: { plan: TrainingPlan; today: string }) {
+export function PlanSchedule({
+  plan,
+  sessions,
+  today,
+}: {
+  plan: TrainingPlan
+  sessions: WorkoutSession[]
+  today: string
+}) {
   const { t } = useTranslation()
   const weekIndex = planWeekIndex(plan, today)
   const todayWeekday = isoWeekday(today)
+  const week = plan.status === 'active' ? planWeek(plan, sessions, today) : []
+
+  /** Null when the slot says nothing, or this week ran on an older pattern that day. */
+  function stateOf(weekday: number): PlanSlotState['state'] | null {
+    const slot = week.find((entry) => entry.weekday === weekday)
+    const routineId = plan.days.find((day) => day.weekday === weekday)?.routineId ?? null
+    if (
+      !slot ||
+      slot.state === 'rest' ||
+      (slot.state !== 'before' && slot.routineId !== routineId)
+    ) {
+      return null
+    }
+
+    return slot.state
+  }
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold tracking-tight">{t('plans.scheduleHeading')}</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-xl font-semibold tracking-tight">{t('plans.scheduleHeading')}</h2>
+        {weekIndex !== null && week.length > 0 ? (
+          <span className="text-sm text-ink-muted sm:hidden">
+            {t('plans.weekOpen', { week: weekIndex })}
+          </span>
+        ) : null}
+      </div>
       <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
         {WEEKDAYS.map((weekday) => {
           const slotDate = weekIndex === null ? null : planSlotDate(plan, weekIndex, weekday)
@@ -140,6 +182,7 @@ export function PlanSchedule({ plan, today }: { plan: TrainingPlan; today: strin
               weekday={weekday}
               date={date}
               isToday={weekday === todayWeekday && weekIndex !== null}
+              state={stateOf(weekday)}
             />
           )
         })}

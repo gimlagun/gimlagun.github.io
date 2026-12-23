@@ -66,6 +66,8 @@ export type PlanSourcePreviewProps = {
   /** The name the user chose, when the page keeps it across new sources. */
   name?: string | null
   onNameChange?: (name: string) => void
+  /** Title of the step, when the page numbers its steps. */
+  heading?: string
 }
 
 /**
@@ -89,6 +91,7 @@ export function PlanSourcePreview({
   reuseByName = true,
   name = null,
   onNameChange,
+  heading,
 }: PlanSourcePreviewProps) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -279,7 +282,9 @@ export function PlanSourcePreview({
       className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">{t('planImport.previewTitle')}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">
+          {heading ?? t('planImport.previewTitle')}
+        </h2>
         {toolbar}
       </div>
 

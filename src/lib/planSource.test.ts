@@ -4,6 +4,7 @@ import { exerciseCatalog, type CatalogExercise } from '@/data/exercises'
 import { exerciseCatalogId } from './exerciseRef'
 import {
   compilePlanSource,
+  locatePlanError,
   parsePlanSource,
   resolveCatalogExercise,
   suggestCatalogExercises,
@@ -429,5 +430,25 @@ describe('compilePlanSource', () => {
       })),
     })
     expect(everyDay.warnings.map((warning) => warning.code)).toContain('noRestDay')
+  })
+})
+
+describe('broken answers', () => {
+  it.each([
+    '{"planSourceVersion": 1, "name": "A", "routines": [{"name": "Pull", "blocks": [',
+    '```json\n{"planSourceVersion": 1, "days": [{"weekday": 1, "routine": "Pull"}],}\n```',
+    '{"name": "Cut",',
+  ])('reports %s as incomplete', (text) => {
+    expect(parsePlanSource(text)).toEqual({ ok: false, errors: [{ code: 'incomplete', path: '' }] })
+  })
+
+  it('names the routine behind an error path', () => {
+    const answer = '{"routines": [{"name": "Pull"}]}'
+
+    expect(locatePlanError('routines[0].blocks[1].sets', answer)).toMatchObject({
+      routine: 'Pull',
+      block: 2,
+      field: 'sets',
+    })
   })
 })

@@ -1,5 +1,5 @@
-import type { TrainingPlan } from './plans'
-import type { WorkoutSession } from './routines'
+import type { PlanDay, PlanDayChange, TrainingPlan } from './plans'
+import type { SessionPlanContext, WorkoutSession } from './routines'
 
 const DAY_MS = 86_400_000
 
@@ -84,29 +84,137 @@ export function planSlotDate(plan: TrainingPlan, weekIndex: number, weekday: num
   return addDays(planWeekAnchor(plan), (weekIndex - 1) * 7 + (weekday - 1))
 }
 
-function plannedRoutineId(plan: TrainingPlan, weekday: number): string | null {
-  return plan.days.find((day) => day.weekday === weekday)?.routineId ?? null
+/** The weekly pattern that applies to a date: day changes never reach back. */
+export function planDaysOn(plan: TrainingPlan, date: string): PlanDay[] {
+  return plan.dayHistory?.find((change) => date < change.until)?.days ?? plan.days
+}
+
+export function plannedRoutineId(plan: TrainingPlan, date: string): string | null {
+  const weekday = isoWeekday(date)
+  return planDaysOn(plan, date).find((day) => day.weekday === weekday)?.routineId ?? null
+}
+
+/** When an archived plan was archived; older ones only know their last update. */
+export function planArchiveDate(plan: TrainingPlan): string | null {
+  return plan.status === 'archived'
+    ? (plan.archivedAt ?? localDateKey(new Date(plan.updatedAt)))
+    : null
+}
+
+/** The last day the plan counts: today, or the day it was archived. */
+export function planEndDay(plan: TrainingPlan, today: string): string {
+  const archived = planArchiveDate(plan)
+  return archived !== null && archived < today ? archived : today
+}
+
+function samePattern(a: PlanDay[], b: PlanDay[]): boolean {
+  const pattern = (days: PlanDay[]) =>
+    [1, 2, 3, 4, 5, 6, 7]
+      .map((weekday) => days.find((day) => day.weekday === weekday)?.routineId ?? '')
+      .join('|')
+  return pattern(a) === pattern(b)
+}
+
+/** The history to keep when a plan's days are about to become `days`. */
+export function dayHistoryAfterEdit(
+  plan: TrainingPlan,
+  days: PlanDay[],
+  today: string,
+): PlanDayChange[] | undefined {
+  const archived = planArchiveDate(plan)
+  // Everything before the cutoff keeps the old pattern.
+  const cutoff = archived === null ? today : addDays(archived, 1)
+  const history = plan.dayHistory ?? []
+
+  if (
+    cutoff <= plan.startDate ||
+    samePattern(plan.days, days) ||
+    history.some((change) => change.until >= cutoff)
+  ) {
+    return plan.dayHistory
+  }
+
+  return [...history, { until: cutoff, days: plan.days }]
+}
+
+/** The history to keep when a plan is restored: nothing was planned while it was archived. */
+export function dayHistoryAfterRestore(
+  plan: TrainingPlan,
+  today: string,
+): PlanDayChange[] | undefined {
+  const archived = planArchiveDate(plan)
+  if (archived === null || addDays(archived, 1) >= today) {
+    return plan.dayHistory
+  }
+
+  return [
+    ...(plan.dayHistory ?? []).filter((change) => change.until <= archived),
+    { until: addDays(archived, 1), days: planDaysOn(plan, archived) },
+    { until: today, days: [] },
+  ]
+}
+
+/** What a workout started for a plan slot records. */
+export function planSlotContext(
+  plan: TrainingPlan,
+  weekIndex: number,
+  weekday: number,
+): SessionPlanContext {
+  return {
+    planId: plan.id,
+    planName: plan.name,
+    weekIndex,
+    weekday,
+    date: planSlotDate(plan, weekIndex, weekday),
+  }
+}
+
+/**
+ * Gives older sessions of a plan the date of their slot. Call it with the plan
+ * as it was before its start date moves. Null when there is nothing to change.
+ */
+export function stampSessionDates(
+  sessions: WorkoutSession[],
+  plan: TrainingPlan,
+): WorkoutSession[] | null {
+  let changed = false
+  const stamped = sessions.map((session) => {
+    if (session.plan?.planId !== plan.id || session.plan.date !== undefined) {
+      return session
+    }
+
+    changed = true
+    const date = planSlotDate(plan, session.plan.weekIndex, session.plan.weekday)
+    return { ...session, plan: { ...session.plan, date } }
+  })
+
+  return changed ? stamped : null
 }
 
 export function sessionForSlot(
   sessions: WorkoutSession[],
-  planId: string,
+  plan: TrainingPlan,
   weekIndex: number,
   weekday: number,
 ): WorkoutSession | undefined {
-  return sessions.find(
-    (session) =>
-      session.plan?.planId === planId &&
-      session.plan.weekIndex === weekIndex &&
-      session.plan.weekday === weekday,
-  )
+  const date = planSlotDate(plan, weekIndex, weekday)
+
+  return sessions.find((session) => {
+    if (session.plan?.planId !== plan.id) {
+      return false
+    }
+
+    return session.plan.date === undefined
+      ? session.plan.weekIndex === weekIndex && session.plan.weekday === weekday
+      : session.plan.date === date
+  })
 }
 
 export type PlanSlotState = {
   weekday: number
   routineId: string | null
   date: string
-  state: 'done' | 'missed' | 'today' | 'upcoming' | 'rest'
+  state: 'done' | 'missed' | 'today' | 'upcoming' | 'rest' | 'before'
 }
 
 /** The seven days of the plan's current calendar week. Empty before the start or after the end. */
@@ -122,16 +230,16 @@ export function planWeek(
 
   return Array.from({ length: 7 }, (_, index) => {
     const weekday = index + 1
-    const routineId = plannedRoutineId(plan, weekday)
     const date = planSlotDate(plan, weekIndex, weekday)
-    const done = sessionForSlot(sessions, plan.id, weekIndex, weekday) !== undefined
+    const routineId = plannedRoutineId(plan, date)
+    const done = sessionForSlot(sessions, plan, weekIndex, weekday) !== undefined
 
     let state: PlanSlotState['state']
     if (done) {
       state = 'done'
     } else if (date < plan.startDate) {
       // Days of the plan's first calendar week that predate the start date.
-      state = 'rest'
+      state = 'before'
     } else if (routineId === null) {
       state = 'rest'
     } else if (date < today) {
@@ -156,6 +264,35 @@ export function planTodaySlot(
   return slot && slot.routineId !== null ? slot : null
 }
 
+export type PlanMissedSlot = { weekIndex: number; weekday: number; routineId: string }
+
+/** The last planned slot before today, if it was not done. Looks one week back. */
+export function planMissedSlot(
+  plan: TrainingPlan,
+  sessions: WorkoutSession[],
+  today: string,
+): PlanMissedSlot | null {
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const date = addDays(today, -offset)
+    const weekIndex = planWeekIndex(plan, date)
+    if (weekIndex === null) {
+      return null
+    }
+
+    const routineId = plannedRoutineId(plan, date)
+    if (routineId === null) {
+      continue
+    }
+
+    const weekday = isoWeekday(date)
+    return sessionForSlot(sessions, plan, weekIndex, weekday)
+      ? null
+      : { weekIndex, weekday, routineId }
+  }
+
+  return null
+}
+
 export type PlanAdherence = { planned: number; done: number; rate: number }
 
 /** How many planned workouts have passed and how many were actually logged. */
@@ -164,27 +301,24 @@ export function planAdherence(
   sessions: WorkoutSession[],
   today: string,
 ): PlanAdherence {
-  if (!planHasStarted(plan, today)) {
+  const end = planEndDay(plan, today)
+  if (!planHasStarted(plan, end)) {
     return { planned: 0, done: 0, rate: 0 }
   }
 
-  const elapsedWeeks = Math.floor(daysBetween(planWeekAnchor(plan), today) / 7) + 1
+  const elapsedWeeks = Math.floor(daysBetween(planWeekAnchor(plan), end) / 7) + 1
   let planned = 0
   let done = 0
 
   for (let weekIndex = 1; weekIndex <= elapsedWeeks; weekIndex += 1) {
     for (let weekday = 1; weekday <= 7; weekday += 1) {
-      if (plannedRoutineId(plan, weekday) === null) {
-        continue
-      }
-
       const date = planSlotDate(plan, weekIndex, weekday)
-      if (date < plan.startDate || date > today) {
+      if (date < plan.startDate || date > end || plannedRoutineId(plan, date) === null) {
         continue
       }
 
       planned += 1
-      if (sessionForSlot(sessions, plan.id, weekIndex, weekday)) {
+      if (sessionForSlot(sessions, plan, weekIndex, weekday)) {
         done += 1
       }
     }
@@ -193,35 +327,30 @@ export function planAdherence(
   return { planned, done, rate: planned === 0 ? 0 : done / planned }
 }
 
-export type PlanNextSlot = { weekIndex: number; weekday: number }
+export type PlanNextSlot = { weekIndex: number; weekday: number; date: string; routineId: string }
 
-/** First open planned slot from today on, looking a few weeks ahead. */
+/** First open planned slot from today on, looking a few weeks ahead. Null when archived. */
 export function planNextSlot(
   plan: TrainingPlan,
   sessions: WorkoutSession[],
   today: string,
 ): PlanNextSlot | null {
-  const current = planWeekIndex(plan, today)
-  const firstWeek = current ?? 1
-  const lastWeek = firstWeek + 4
+  if (plan.status === 'archived') {
+    return null
+  }
 
-  for (let weekIndex = firstWeek; weekIndex <= lastWeek; weekIndex += 1) {
+  const firstWeek = planWeekIndex(plan, today) ?? 1
+
+  for (let weekIndex = firstWeek; weekIndex <= firstWeek + 4; weekIndex += 1) {
     for (let weekday = 1; weekday <= 7; weekday += 1) {
-      if (weekIndex === firstWeek && weekday < isoWeekday(today)) {
-        continue
-      }
-
-      if (plannedRoutineId(plan, weekday) === null) {
-        continue
-      }
-
       const date = planSlotDate(plan, weekIndex, weekday)
       if (date < plan.startDate || date < today) {
         continue
       }
 
-      if (!sessionForSlot(sessions, plan.id, weekIndex, weekday)) {
-        return { weekIndex, weekday }
+      const routineId = plannedRoutineId(plan, date)
+      if (routineId !== null && !sessionForSlot(sessions, plan, weekIndex, weekday)) {
+        return { weekIndex, weekday, date, routineId }
       }
     }
   }

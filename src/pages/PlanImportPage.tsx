@@ -6,6 +6,7 @@ import { equipmentIds, type EquipmentId } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
 import { buildPlanBrief, buildRepairPrompt } from '@/lib/planPrompt'
 import {
+  locatePlanError,
   parsePlanSource,
   type ExerciseOverride,
   type PlanSource,
@@ -14,9 +15,39 @@ import {
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 type Experience = 'beginner' | 'intermediate' | 'advanced'
-type CopyStatus = 'prompt' | 'repair' | 'error' | null
+type CopyStatus = 'prompt' | 'repair' | 'promptError' | 'repairError' | null
 
 const EXPERIENCE_LEVELS: Experience[] = ['beginner', 'intermediate', 'advanced']
+
+function PromptText({
+  label,
+  value,
+  open,
+  onToggle,
+}: {
+  label: string
+  value: string
+  open: boolean
+  onToggle: (open: boolean) => void
+}) {
+  return (
+    <details
+      open={open}
+      onToggle={(event) => onToggle(event.currentTarget.open)}
+      className="rounded-xl border border-line p-3"
+    >
+      <summary className="cursor-pointer text-sm font-medium">{label}</summary>
+      <textarea
+        readOnly
+        rows={10}
+        value={value}
+        aria-label={label}
+        onFocus={(event) => event.target.select()}
+        className={`${inputField} mt-3 py-3 font-mono text-xs`}
+      />
+    </details>
+  )
+}
 
 function NumberField({
   id,
@@ -71,6 +102,8 @@ export function PlanImportPage() {
   const [source, setSource] = useState<PlanSource | null>(null)
   const [overrides, setOverrides] = useState<Record<string, ExerciseOverride>>({})
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null)
+  const [showPrompt, setShowPrompt] = useState(false)
+  const [showRepair, setShowRepair] = useState(false)
 
   const brief = buildPlanBrief({
     goal,
@@ -96,11 +129,44 @@ export function PlanImportPage() {
   }
 
   async function copyPrompt() {
-    setCopyStatus((await copyText(brief)) ? 'prompt' : 'error')
+    const copied = await copyText(brief)
+    setCopyStatus(copied ? 'prompt' : 'promptError')
+    if (!copied) {
+      setShowPrompt(true)
+    }
   }
 
   async function copyRepair() {
-    setCopyStatus((await copyText(buildRepairPrompt(errors, answer))) ? 'repair' : 'error')
+    const copied = await copyText(buildRepairPrompt(errors, answer))
+    setCopyStatus(copied ? 'repair' : 'repairError')
+    if (!copied) {
+      setShowRepair(true)
+    }
+  }
+
+  /** Editing the answer makes the errors of the previous one stale. */
+  function changeAnswer(next: string) {
+    setAnswer(next)
+    setErrors([])
+  }
+
+  function describeError(error: PlanSourceError): string {
+    const { routine, day, block, exercise, field } = locatePlanError(
+      error.path === '$' ? '' : error.path,
+      answer,
+    )
+    const where = [
+      typeof routine === 'number' ? t('planImport.location.routine', { number: routine }) : routine,
+      day === undefined ? undefined : t('planImport.location.day', { number: day }),
+      block === undefined ? undefined : t('planImport.location.block', { number: block }),
+      exercise === undefined ? undefined : t('planImport.location.exercise', { number: exercise }),
+      field,
+    ]
+      .filter(Boolean)
+      .join(', ')
+    const message = t(`planImport.errors.${error.code}`)
+
+    return where ? `${where}: ${message}` : message
   }
 
   function handlePreview(event: FormEvent<HTMLFormElement>) {
@@ -124,7 +190,7 @@ export function PlanImportPage() {
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (file) {
-      setAnswer(await file.text())
+      changeAnswer(await file.text())
     }
   }
 
@@ -134,7 +200,7 @@ export function PlanImportPage() {
     }
 
     try {
-      setAnswer(await clipboard.readText())
+      changeAnswer(await clipboard.readText())
     } catch {
       // Clipboard permission denied: the textarea still works.
     }
@@ -243,11 +309,17 @@ export function PlanImportPage() {
           </button>
           {copyStatus === 'prompt' ? (
             <span className="text-sm font-medium text-accent">{t('planImport.copiedPrompt')}</span>
-          ) : copyStatus === 'error' ? (
+          ) : copyStatus === 'promptError' ? (
             <span className="text-sm font-medium text-danger">{t('planImport.copyError')}</span>
           ) : null}
         </div>
         <p className="text-xs text-ink-muted">{t('planImport.privacy')}</p>
+        <PromptText
+          label={t('planImport.showPrompt')}
+          value={brief}
+          open={showPrompt}
+          onToggle={setShowPrompt}
+        />
       </section>
 
       <form
@@ -264,7 +336,7 @@ export function PlanImportPage() {
             id="plan-answer"
             rows={8}
             value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
+            onChange={(event) => changeAnswer(event.target.value)}
             placeholder={t('planImport.answerPlaceholder')}
             className={`${inputField} min-h-40 py-3 font-mono text-xs`}
           />
@@ -296,9 +368,11 @@ export function PlanImportPage() {
             <ul className="flex flex-col gap-1 text-sm">
               {errors.map((error, index) => (
                 <li key={`${error.code}-${error.path}-${index}`}>
-                  <span className="font-mono text-xs text-ink-muted">{error.path}</span>{' '}
-                  {t(`planImport.errors.${error.code}`)}
+                  {describeError(error)}
                   {error.detail ? ` · ${error.detail}` : ''}
+                  {error.path && error.path !== '$' ? (
+                    <span className="block font-mono text-xs text-ink-muted">{error.path}</span>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -307,7 +381,15 @@ export function PlanImportPage() {
             </button>
             {copyStatus === 'repair' ? (
               <p className="text-sm font-medium text-accent">{t('planImport.copiedRepair')}</p>
+            ) : copyStatus === 'repairError' ? (
+              <p className="text-sm font-medium text-danger">{t('planImport.copyError')}</p>
             ) : null}
+            <PromptText
+              label={t('planImport.showRepair')}
+              value={buildRepairPrompt(errors, answer)}
+              open={showRepair}
+              onToggle={setShowRepair}
+            />
           </div>
         ) : null}
 
@@ -323,6 +405,7 @@ export function PlanImportPage() {
       {source ? (
         <PlanSourcePreview
           source={source}
+          heading={t('planImport.reviewStep')}
           targetMinutes={sessionMinutes}
           exerciseOverrides={overrides}
           onExerciseOverridesChange={setOverrides}

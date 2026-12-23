@@ -16,6 +16,7 @@ const slotClasses: Record<PlanSlotState['state'], string> = {
   today: 'border-accent bg-surface-raised',
   upcoming: 'border-line bg-surface-raised',
   rest: 'border-dashed border-line bg-surface',
+  before: 'border-dashed border-line bg-surface',
 }
 
 /** The plan's current calendar week, Monday to Sunday. */
@@ -42,7 +43,7 @@ export function PlanWeekStrip({
 
   return (
     <div className="flex flex-col gap-3">
-      <ol className="grid grid-cols-1 gap-2 sm:grid-cols-7">
+      <ol className="hidden gap-2 sm:grid sm:grid-cols-7">
         {week.map((slot) => {
           const routine = slot.routineId ? getRoutine(slot.routineId) : undefined
           const canStart =

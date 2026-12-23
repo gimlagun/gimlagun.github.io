@@ -620,13 +620,15 @@
       "missed": "Perdido",
       "today": "Hoy",
       "upcoming": "Próximo",
-      "rest": "Descanso"
+      "rest": "Descanso",
+      "before": "Antes del inicio"
     }
   },
   "plans": {
     "title": "Planes de entrenamiento",
     "import": "Crear con IA",
     "new": "Nuevo plan",
+    "suggested": "Recomendado",
     "newTitle": "Nuevo plan",
     "newOptions": {
       "generate": {
@@ -638,7 +640,7 @@
         "body": "Divisiones semanales con rutinas de la biblioteca."
       },
       "import": {
-        "title": "Importar de la IA",
+        "title": "Crear con IA",
         "body": "Pide a una IA que ya uses que lo escriba y pega su respuesta."
       },
       "manual": {
@@ -662,6 +664,8 @@
     "weekOpen": "Semana {{week}}",
     "adherenceShort": "{{percent}} % de constancia",
     "nextUp": "Siguiente",
+    "nextOn": "Siguiente: {{weekday}}, {{routine}}",
+    "missedOn": "Perdido {{weekday}}: {{routine}}",
     "nothingUpcoming": "Nada programado por delante.",
     "open": "Abrir plan",
     "todayTitle": "Hoy",
@@ -724,7 +728,7 @@
     }
   },
   "planImport": {
-    "title": "Crear un plan con IA",
+    "title": "Crear con IA",
     "subtitle": "Ejecuta el prompt en la IA que uses y pega aquí su respuesta.",
     "briefTitle": "1. Describe el plan",
     "goal": "Objetivo",
@@ -737,7 +741,7 @@
     "notesPlaceholder": "Lesiones, preferencias, ejercicios a evitar...",
     "copyPrompt": "Copiar prompt",
     "copiedPrompt": "Prompt copiado.",
-    "copyError": "No se pudo copiar. Selecciona el prompt a mano.",
+    "copyError": "No se pudo copiar. Selecciona el texto de abajo y cópialo.",
     "privacy": "El prompt incluye tu objetivo, material y notas.",
     "answerTitle": "2. Pega la respuesta",
     "answerLabel": "Respuesta de la IA",
@@ -746,8 +750,17 @@
     "pasteClipboard": "Pegar del portapapeles",
     "previewAction": "Previsualizar plan",
     "errorsTitle": "No se pudo leer la respuesta",
+    "reviewStep": "3. Revisar y guardar",
     "copyRepair": "Copiar prompt de corrección",
     "copiedRepair": "Prompt de corrección copiado.",
+    "showPrompt": "Ver el prompt",
+    "showRepair": "Ver el prompt de corrección",
+    "location": {
+      "routine": "Rutina {{number}}",
+      "day": "día {{number}}",
+      "block": "bloque {{number}}",
+      "exercise": "ejercicio {{number}}"
+    },
     "errors": {
       "invalidJson": "No se encontró ningún objeto JSON.",
       "invalidVersion": "Versión del formato no soportada.",
@@ -758,9 +771,10 @@
       "missingRoutine": "Un día hace referencia a una rutina que no está definida.",
       "unknownLibraryRoutine": "Esa rutina de biblioteca no existe.",
       "conflictingMetric": "Usa solo una de reps, segundos, metros o calorías.",
-      "emptyPlan": "El plan no tiene días de entrenamiento."
+      "emptyPlan": "El plan no tiene días de entrenamiento.",
+      "incomplete": "La respuesta parece incompleta o tiene un error de escritura. Vuelve a copiarla entera."
     },
-    "previewTitle": "3. Revisa y guarda",
+    "previewTitle": "Revisar y guardar",
     "planName": "Nombre del plan",
     "startDate": "Fecha de inicio",
     "weekHeading": "Semana",

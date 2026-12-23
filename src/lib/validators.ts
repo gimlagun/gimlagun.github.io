@@ -186,7 +186,8 @@ export function isSessionPlanContext(value: unknown): value is SessionPlanContex
     typeof value.planId === 'string' &&
     typeof value.planName === 'string' &&
     typeof value.weekIndex === 'number' &&
-    typeof value.weekday === 'number'
+    typeof value.weekday === 'number' &&
+    (value.date === undefined || typeof value.date === 'string')
   )
 }
 
@@ -223,6 +224,18 @@ function isPlanGeneratorConfig(value: unknown): boolean {
   )
 }
 
+function isPlanDays(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (day) =>
+        isRecord(day) &&
+        typeof day.weekday === 'number' &&
+        (day.routineId === null || typeof day.routineId === 'string'),
+    )
+  )
+}
+
 export function isTrainingPlan(value: unknown): value is TrainingPlan {
   if (!isRecord(value)) {
     return false
@@ -233,13 +246,17 @@ export function isTrainingPlan(value: unknown): value is TrainingPlan {
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
     typeof value.startDate === 'string' &&
-    Array.isArray(value.days) &&
-    value.days.every(
-      (day) =>
-        isRecord(day) &&
-        typeof day.weekday === 'number' &&
-        (day.routineId === null || typeof day.routineId === 'string'),
-    ) &&
+    isPlanDays(value.days) &&
+    // Tolerated when missing: plans that were never archived or re-planned.
+    (value.archivedAt === undefined ||
+      value.archivedAt === null ||
+      typeof value.archivedAt === 'string') &&
+    (value.dayHistory === undefined ||
+      (Array.isArray(value.dayHistory) &&
+        value.dayHistory.every(
+          (change) =>
+            isRecord(change) && typeof change.until === 'string' && isPlanDays(change.days),
+        ))) &&
     (value.status === 'active' || value.status === 'archived') &&
     // Tolerated when missing: plans stored before the generator existed.
     (value.generator === undefined ||

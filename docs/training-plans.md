@@ -19,6 +19,8 @@ export type TrainingPlan = {
   startDate: string // local date key, YYYY-MM-DD
   days: PlanDay[]
   status: 'active' | 'archived'
+  archivedAt?: string | null // date key; adherence stops there
+  dayHistory?: { until: string; days: PlanDay[] }[] // patterns that applied before `until`
   /** Answers and seed when the plan came from the generator, for Refresh. */
   generator: { options: GeneratorOptions; seed: number; custom?: boolean } | null
   createdAt: string
@@ -28,7 +30,8 @@ export type TrainingPlan = {
 
 A plan has no end date or week count: it is a weekly pattern that repeats every
 week until it is archived. Several plans can be active at once; the home card
-lists one row per active plan. Plans are stored under the `plans` key and are
+lists one row per active plan: today's workout with Start, or "Rest day" or "Done today" with
+the next session, plus the last planned workout when it was missed. Plans are stored under the `plans` key and are
 part of the JSON backup (version 3).
 
 `generator` is set by the generate flow and by ready-made plans, so the plan
@@ -68,9 +71,14 @@ a cursor:
   planned slot of the current week can be started, including upcoming ones, and a
   started slot is credited to its day even when that day is still ahead. A picker
   under the week strip starts any routine off-plan.
-- A slot is done when a session carries a matching `plan.planId`, `weekIndex` and `weekday`.
-  Several sessions on one day count once.
-- Adherence counts elapsed, planned, non-rest slots against done ones.
+- A slot is done when a session carries a matching `plan.planId` and slot `date`. Sessions
+  without a date match by `weekIndex` and `weekday`; they are given their date before the plan's
+  start date changes. Several sessions on one day count once.
+- Editing the days applies from today on: the previous pattern is kept in `dayHistory`. Restoring
+  an archived plan records the archived stretch as having nothing planned.
+- Adherence counts elapsed, planned, non-rest slots against done ones, up to the archive date.
+  Archived plans offer no next session.
+- Days of the first week before the start date are labelled "Before start".
 - Dates are handled as date keys only. Day math goes through UTC on the y/m/d components, so DST
   never shifts a day; `useToday` refreshes the key at midnight and when the tab becomes visible.
 
@@ -83,7 +91,7 @@ above the save button. Any new plan surface, such as the generator, shows it too
 ## Session context
 
 `WorkoutSession` and `ActiveWorkout` carry
-`plan: { planId, planName, weekIndex, weekday } | null`. The context is validated from the workout
+`plan: { planId, planName, weekIndex, weekday, date? } | null`. The context is validated from the workout
 URL (`?plan=&week=&weekday=`), kept in the active draft, and frozen into the session on finish.
 The plan name is copied so history does not depend on the plan still existing. An untagged
 finished session can be assigned to one of the current week's open slots from the finish screen.

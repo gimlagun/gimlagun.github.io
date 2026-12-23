@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
-import { planAdherence, planNextSlot, planWeekIndex } from '@/lib/planProgress'
+import { planAdherence, planEndDay, planNextSlot, planWeekIndex } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import type { WorkoutSession } from '@/lib/routines'
 import { secondaryButton } from '@/lib/styles'
@@ -17,13 +17,10 @@ export function PlanCard({
 }) {
   const { t } = useTranslation()
   const { getRoutine } = useRoutines()
-  const weekIndex = planWeekIndex(plan, today)
+  const weekIndex = planWeekIndex(plan, planEndDay(plan, today))
   const adherence = planAdherence(plan, sessions, today)
   const next = planNextSlot(plan, sessions, today)
-  const nextRoutineId = next
-    ? plan.days.find((day) => day.weekday === next.weekday)?.routineId
-    : null
-  const nextRoutine = nextRoutineId ? getRoutine(nextRoutineId) : undefined
+  const nextRoutine = next ? getRoutine(next.routineId) : undefined
 
   const statusLabel =
     weekIndex === null ? t('plans.notStarted') : t('plans.weekOpen', { week: weekIndex })
@@ -49,11 +46,14 @@ export function PlanCard({
 
       {next && nextRoutine ? (
         <p className="text-sm">
-          {t('plans.nextUp')}: {t(`planWeek.weekdays.${next.weekday}`)} · {nextRoutine.name}
+          {next.date === today
+            ? t('plans.todayTitle')
+            : `${t('plans.nextUp')}: ${t(`planWeek.weekdays.${next.weekday}`)}`}{' '}
+          · {nextRoutine.name}
         </p>
-      ) : (
+      ) : plan.status === 'active' ? (
         <p className="text-sm text-ink-muted">{t('plans.nothingUpcoming')}</p>
-      )}
+      ) : null}
 
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <Link to={`/plans/${plan.id}`} className={secondaryButton}>

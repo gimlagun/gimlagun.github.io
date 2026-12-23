@@ -37,7 +37,14 @@ import {
   loadConflictingWorkout,
   saveActiveWorkout,
 } from '@/lib/activeWorkout'
-import { planNextSlot, planSlotDate, planWeekIndex, sessionForSlot } from '@/lib/planProgress'
+import {
+  plannedRoutineId,
+  planNextSlot,
+  planSlotContext,
+  planSlotDate,
+  planWeek,
+  planWeekIndex,
+} from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import {
   applySessionLoads,
@@ -135,13 +142,12 @@ function planContextFromParams(
     return null
   }
 
-  const day = plan.days.find((entry) => entry.weekday === weekday)
   const date = planSlotDate(plan, weekIndex, weekday)
-  if (!day || day.routineId !== routine.id || date < plan.startDate) {
+  if (plannedRoutineId(plan, date) !== routine.id || date < plan.startDate) {
     return null
   }
 
-  return { planId: plan.id, planName: plan.name, weekIndex, weekday }
+  return planSlotContext(plan, weekIndex, weekday)
 }
 
 /** Current week's open slots, used to credit an untagged session to a plan. */
@@ -158,18 +164,9 @@ function collectAssignableSlots(
       continue
     }
 
-    for (const day of plan.days) {
-      if (day.routineId === null) {
-        continue
-      }
-
-      const date = planSlotDate(plan, weekIndex, day.weekday)
-      if (date < plan.startDate || date > today) {
-        continue
-      }
-
-      if (!sessionForSlot(sessions, plan.id, weekIndex, day.weekday)) {
-        slots.push({ plan, weekIndex, weekday: day.weekday })
+    for (const slot of planWeek(plan, sessions, today)) {
+      if (slot.routineId !== null && (slot.state === 'missed' || slot.state === 'today')) {
+        slots.push({ plan, weekIndex, weekday: slot.weekday })
       }
     }
   }
@@ -824,12 +821,7 @@ function WorkoutScreen() {
       return
     }
 
-    const context: SessionPlanContext = {
-      planId: slot.plan.id,
-      planName: slot.plan.name,
-      weekIndex: slot.weekIndex,
-      weekday: slot.weekday,
-    }
+    const context = planSlotContext(slot.plan, slot.weekIndex, slot.weekday)
 
     saveSessions(
       loadSessions().map((item) => (item.id === session.id ? { ...item, plan: context } : item)),

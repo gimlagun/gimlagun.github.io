@@ -175,6 +175,8 @@ export type SessionPlanContext = {
   /** 1-based week of the plan. */
   weekIndex: number
   weekday: number
+  /** Local date key of the slot, which survives start date changes. Missing on older sessions. */
+  date?: string
 }
 
 export type WorkoutSession = {

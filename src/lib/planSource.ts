@@ -98,6 +98,7 @@ export type PlanSourceErrorCode =
   | 'unknownLibraryRoutine'
   | 'conflictingMetric'
   | 'emptyPlan'
+  | 'incomplete'
 
 export type PlanSourceError = {
   code: PlanSourceErrorCode
@@ -257,6 +258,42 @@ export function extractJsonObject(text: string): unknown | null {
   }
 
   return null
+}
+
+export type PlanSourceLocation = {
+  /** The routine's name, or its 1-based position when the answer gives none. */
+  routine?: string | number
+  day?: number
+  block?: number
+  exercise?: number
+  field?: string
+}
+
+/** Turns an error path such as `routines[1].blocks[0].sets` into its parts, counted from 1. */
+export function locatePlanError(path: string, answer: string): PlanSourceLocation {
+  const day = /^days\[(\d+)\](?:\.(\w+))?$/.exec(path)
+  if (day) {
+    return { day: Number(day[1]) + 1, field: day[2] }
+  }
+
+  const match =
+    /^routines\[(\d+)\](?:\.blocks\[(\d+)\])?(?:\.exercises\[(\d+)\])?(?:\.(\w+))?$/.exec(path)
+  if (!match) {
+    return { field: path || undefined }
+  }
+
+  const [, routineIndex, block, exercise, field] = match
+  const parsed = extractJsonObject(answer)
+  const routines = isRecord(parsed) && Array.isArray(parsed.routines) ? parsed.routines : []
+  const routine: unknown = routines[Number(routineIndex)]
+  const name = isRecord(routine) && typeof routine.name === 'string' ? routine.name.trim() : ''
+
+  return {
+    routine: name || Number(routineIndex) + 1,
+    block: block === undefined ? undefined : Number(block) + 1,
+    exercise: exercise === undefined ? undefined : Number(exercise) + 1,
+    field,
+  }
 }
 
 function validateExercise(
@@ -657,6 +694,15 @@ export function parsePlanSource(
   options: { existingRoutineNames?: string[] } = {},
 ): PlanSourceParseResult {
   const extracted = extractJsonObject(text)
+  // A cut-off or mistyped plan still holds smaller objects: report the plan, not their fields.
+  const isPlan = isRecord(extracted) && extracted.planSourceVersion !== undefined
+  if (
+    !isPlan &&
+    (text.includes('"planSourceVersion"') || (extracted === null && text.includes('{')))
+  ) {
+    return { ok: false, errors: [{ code: 'incomplete', path: '' }] }
+  }
+
   if (extracted === null) {
     return { ok: false, errors: [{ code: 'invalidJson', path: '$' }] }
   }

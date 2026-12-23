@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { PlansContext } from '@/hooks/usePlans'
+import {
+  dayHistoryAfterEdit,
+  dayHistoryAfterRestore,
+  localDateKey,
+  stampSessionDates,
+} from '@/lib/planProgress'
 import { loadPlans, savePlans, type TrainingPlan, type TrainingPlanInput } from '@/lib/plans'
-import { createId } from '@/lib/routines'
+import { createId, loadSessions, saveSessions } from '@/lib/routines'
 
 /**
  * Owns the plan list for the app tree, mirroring RoutinesProvider. Plan
@@ -43,20 +49,42 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     return plan
   }
 
-  function updatePlan(id: string, input: TrainingPlanInput): void {
+  function change(id: string, patch: (plan: TrainingPlan) => Partial<TrainingPlan>): void {
     setPlans((previous) =>
       previous.map((plan) =>
-        plan.id === id ? { ...plan, ...input, updatedAt: new Date().toISOString() } : plan,
+        plan.id === id ? { ...plan, ...patch(plan), updatedAt: new Date().toISOString() } : plan,
       ),
     )
   }
 
-  function updateStatus(id: string, status: TrainingPlan['status']): void {
-    setPlans((previous) =>
-      previous.map((plan) =>
-        plan.id === id ? { ...plan, status, updatedAt: new Date().toISOString() } : plan,
-      ),
-    )
+  function updatePlan(id: string, input: TrainingPlanInput): void {
+    const current = plans.find((plan) => plan.id === id)
+    // Sessions without a slot date would move with the start date, so date them first.
+    if (current && current.startDate !== input.startDate) {
+      const stamped = stampSessionDates(loadSessions(), current)
+      if (stamped) {
+        saveSessions(stamped)
+      }
+    }
+
+    const today = localDateKey(new Date())
+    change(id, (plan) => ({
+      ...input,
+      dayHistory: dayHistoryAfterEdit(plan, input.days, today),
+    }))
+  }
+
+  function archivePlan(id: string): void {
+    change(id, () => ({ status: 'archived', archivedAt: localDateKey(new Date()) }))
+  }
+
+  function restorePlan(id: string): void {
+    const today = localDateKey(new Date())
+    change(id, (plan) => ({
+      status: 'active',
+      archivedAt: null,
+      dayHistory: dayHistoryAfterRestore(plan, today),
+    }))
   }
 
   function deletePlan(id: string): void {
@@ -77,8 +105,8 @@ export function PlansProvider({ children }: { children: ReactNode }) {
         deletePlan,
         getPlan,
         reloadPlans,
-        archivePlan: (id) => updateStatus(id, 'archived'),
-        restorePlan: (id) => updateStatus(id, 'active'),
+        archivePlan,
+        restorePlan,
       }}
     >
       {children}
