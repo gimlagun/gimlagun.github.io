@@ -22,10 +22,6 @@ export function PlanEditorPage() {
   const [name, setName] = useState(existing?.name ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
   const [startDate, setStartDate] = useState(existing?.startDate ?? localDateKey(new Date()))
-  const [repeatForever, setRepeatForever] = useState(existing ? existing.weeks === null : false)
-  const [weeks, setWeeks] = useState(
-    existing?.weeks === null || existing?.weeks === undefined ? '8' : String(existing.weeks),
-  )
   const [dayRoutines, setDayRoutines] = useState<Record<number, string>>(() => {
     const result: Record<number, string> = {}
     for (const weekday of WEEKDAYS) {
@@ -69,12 +65,10 @@ export function PlanEditorPage() {
       return
     }
 
-    const parsedWeeks = Number.parseInt(weeks, 10)
     const input: TrainingPlanInput = {
       name: name.trim(),
       description: description.trim(),
       startDate,
-      weeks: repeatForever ? null : Math.max(1, Number.isNaN(parsedWeeks) ? 8 : parsedWeeks),
       days,
     }
 
@@ -123,42 +117,17 @@ export function PlanEditorPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="plan-start" className="text-sm font-medium">
-            {t('plans.editor.startDate')}
-          </label>
-          <input
-            id="plan-start"
-            type="date"
-            value={startDate}
-            onChange={(event) => setStartDate(event.target.value)}
-            className={inputField}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="plan-weeks" className="text-sm font-medium">
-            {t('plans.editor.weeks')}
-          </label>
-          <input
-            id="plan-weeks"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            value={weeks}
-            disabled={repeatForever}
-            onChange={(event) => setWeeks(event.target.value)}
-            className={`${inputField} disabled:cursor-not-allowed disabled:opacity-40`}
-          />
-          <label className="flex items-center gap-2 text-sm text-ink-muted">
-            <input
-              type="checkbox"
-              checked={repeatForever}
-              onChange={(event) => setRepeatForever(event.target.checked)}
-            />
-            {t('plans.editor.repeatForever')}
-          </label>
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="plan-start" className="text-sm font-medium">
+          {t('plans.editor.startDate')}
+        </label>
+        <input
+          id="plan-start"
+          type="date"
+          value={startDate}
+          onChange={(event) => setStartDate(event.target.value)}
+          className={inputField}
+        />
       </div>
 
       <section className="flex flex-col gap-3">

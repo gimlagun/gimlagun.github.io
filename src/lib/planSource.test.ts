@@ -20,7 +20,6 @@ const validSource = {
   planSourceVersion: 1,
   name: 'Upper / Lower',
   description: 'Two sessions a week.',
-  weeks: 8,
   days: [
     { weekday: 1, routine: 'Upper A' },
     { weekday: 3, routine: 'Lower A' },
@@ -288,7 +287,6 @@ describe('compilePlanSource', () => {
       name: 'Upper / Lower',
       description: 'Two sessions a week.',
       startDate: '2026-01-05',
-      weeks: 8,
     })
     expect(compiled.days).toEqual([
       { weekday: 1, routineName: 'Upper A' },

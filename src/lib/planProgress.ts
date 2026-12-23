@@ -71,22 +71,13 @@ export function planHasStarted(plan: TrainingPlan, today: string): boolean {
   return daysBetween(plan.startDate, today) >= 0
 }
 
-/** 1-based week of the plan for a date, or null before the start and after the end. */
+/** 1-based week of the plan for a date, or null before the start. The plan has no end. */
 export function planWeekIndex(plan: TrainingPlan, today: string): number | null {
   if (!planHasStarted(plan, today)) {
     return null
   }
 
-  const index = Math.floor(daysBetween(planWeekAnchor(plan), today) / 7) + 1
-  return plan.weeks !== null && index > plan.weeks ? null : index
-}
-
-export function planIsFinished(plan: TrainingPlan, today: string): boolean {
-  if (!planHasStarted(plan, today) || plan.weeks === null) {
-    return false
-  }
-
-  return Math.floor(daysBetween(planWeekAnchor(plan), today) / 7) + 1 > plan.weeks
+  return Math.floor(daysBetween(planWeekAnchor(plan), today) / 7) + 1
 }
 
 export function planSlotDate(plan: TrainingPlan, weekIndex: number, weekday: number): string {
@@ -168,11 +159,10 @@ export function planAdherence(
   }
 
   const elapsedWeeks = Math.floor(daysBetween(planWeekAnchor(plan), today) / 7) + 1
-  const lastWeek = plan.weeks === null ? elapsedWeeks : Math.min(elapsedWeeks, plan.weeks)
   let planned = 0
   let done = 0
 
-  for (let weekIndex = 1; weekIndex <= lastWeek; weekIndex += 1) {
+  for (let weekIndex = 1; weekIndex <= elapsedWeeks; weekIndex += 1) {
     for (let weekday = 1; weekday <= 7; weekday += 1) {
       if (plannedRoutineId(plan, weekday) === null) {
         continue
@@ -201,13 +191,9 @@ export function planNextSlot(
   sessions: WorkoutSession[],
   today: string,
 ): PlanNextSlot | null {
-  if (planIsFinished(plan, today)) {
-    return null
-  }
-
   const current = planWeekIndex(plan, today)
   const firstWeek = current ?? 1
-  const lastWeek = plan.weeks === null ? firstWeek + 4 : Math.min(firstWeek + 4, plan.weeks)
+  const lastWeek = firstWeek + 4
 
   for (let weekIndex = firstWeek; weekIndex <= lastWeek; weekIndex += 1) {
     for (let weekday = 1; weekday <= 7; weekday += 1) {

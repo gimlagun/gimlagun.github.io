@@ -7,7 +7,6 @@ import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
 import {
   isoWeekday,
-  planIsFinished,
   planNextSlot,
   planWeek,
   planWeekIndex,
@@ -38,9 +37,7 @@ function TodayPlanRow({
   const todaysRoutine = slot?.routineId ? getRoutine(slot.routineId) : undefined
 
   let detail: string
-  if (planIsFinished(plan, today)) {
-    detail = t('plans.finished')
-  } else if (weekIndex === null) {
+  if (weekIndex === null) {
     detail = t('plans.startsOn', {
       date: formatDateKey(plan.startDate, { dateStyle: 'medium' }),
     })

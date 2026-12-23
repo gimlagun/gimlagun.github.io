@@ -83,7 +83,6 @@ const plan: TrainingPlan = {
   name: 'Upper / Lower',
   description: '',
   startDate: '2026-01-05',
-  weeks: 8,
   days: [{ weekday: 1, routineId: 'routine-1' }],
   status: 'active',
   createdAt: '2026-01-01T00:00:00.000Z',

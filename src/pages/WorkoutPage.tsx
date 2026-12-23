@@ -110,8 +110,7 @@ function planContextFromParams(
     weekIndex < 1 ||
     !Number.isInteger(weekday) ||
     weekday < 1 ||
-    weekday > 7 ||
-    (plan.weeks !== null && weekIndex > plan.weeks)
+    weekday > 7
   ) {
     return null
   }

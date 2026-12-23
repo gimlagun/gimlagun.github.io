@@ -46,7 +46,6 @@ describe('buildPlanBrief', () => {
       goal: 'Get stronger',
       daysPerWeek: 3,
       sessionMinutes: 45,
-      weeks: 8,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
       notes: 'Bad shoulder',
@@ -68,7 +67,6 @@ describe('buildPlanBrief', () => {
       goal: 'Conditioning',
       daysPerWeek: 7,
       sessionMinutes: 60,
-      weeks: 12,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
       notes: 'Warmup, six 6-minute blocks, 2-minute AMRAP',
@@ -98,7 +96,6 @@ describe('buildPlanBrief', () => {
       goal: '',
       daysPerWeek: 2,
       sessionMinutes: 30,
-      weeks: null,
       equipment: [],
       experience: 'beginner',
       notes: '',
@@ -106,7 +103,7 @@ describe('buildPlanBrief', () => {
     })
 
     expect(brief).toContain('Output rules')
-    expect(brief).toContain('open-ended')
+    expect(brief).toContain('repeats until the athlete archives it')
     expect(brief).toContain('bodyweight only')
   })
 })

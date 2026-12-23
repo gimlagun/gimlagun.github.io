@@ -7,7 +7,7 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
-import { planAdherence, planIsFinished, planNextSlot, planWeekIndex } from '@/lib/planProgress'
+import { planAdherence, planNextSlot, planWeekIndex } from '@/lib/planProgress'
 import { loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -73,11 +73,7 @@ export function PlanDetailPage() {
           <p className="mt-2 text-xs font-medium text-ink-muted">
             {t('plans.startsOnShort', {
               date: formatDateKey(plan.startDate, { dateStyle: 'medium' }),
-            })}{' '}
-            ·{' '}
-            {plan.weeks === null
-              ? t('plans.repeatsForever')
-              : t('plans.weeksCount', { count: plan.weeks })}
+            })}
           </p>
         </div>
 
@@ -116,9 +112,6 @@ export function PlanDetailPage() {
             </span>
           ) : null}
         </div>
-        {planIsFinished(plan, today) ? (
-          <p className="text-sm text-ink-muted">{t('plans.finishedBody')}</p>
-        ) : null}
         <PlanWeekStrip plan={plan} sessions={sessions} today={today} />
         {next && nextRoutine ? (
           <p className="text-sm text-ink-muted">

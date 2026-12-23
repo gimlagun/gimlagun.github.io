@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
-import { planAdherence, planIsFinished, planNextSlot, planWeekIndex } from '@/lib/planProgress'
+import { planAdherence, planNextSlot, planWeekIndex } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import type { WorkoutSession } from '@/lib/routines'
 import { secondaryButton } from '@/lib/styles'
@@ -25,13 +25,8 @@ export function PlanCard({
     : null
   const nextRoutine = nextRoutineId ? getRoutine(nextRoutineId) : undefined
 
-  const statusLabel = planIsFinished(plan, today)
-    ? t('plans.finished')
-    : weekIndex === null
-      ? t('plans.notStarted')
-      : plan.weeks === null
-        ? t('plans.weekOpen', { week: weekIndex })
-        : t('plans.week', { week: weekIndex, weeks: plan.weeks })
+  const statusLabel =
+    weekIndex === null ? t('plans.notStarted') : t('plans.weekOpen', { week: weekIndex })
 
   return (
     <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">

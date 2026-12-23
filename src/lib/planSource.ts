@@ -25,7 +25,6 @@ export type PlanSource = {
   planSourceVersion: 1
   name: string
   description?: string
-  weeks: number | null
   startDate?: string
   days: PlanSourceDay[]
   routines: PlanSourceRoutine[]
@@ -556,13 +555,6 @@ export function validatePlanSource(
     errors.push({ code: 'invalidField', path: 'description' })
   }
 
-  if (
-    value.weeks !== null &&
-    !(typeof value.weeks === 'number' && Number.isInteger(value.weeks) && value.weeks > 0)
-  ) {
-    errors.push({ code: 'invalidField', path: 'weeks' })
-  }
-
   if (value.startDate !== undefined && !isDateKey(value.startDate)) {
     errors.push({ code: 'invalidField', path: 'startDate' })
   }
@@ -595,7 +587,6 @@ export function validatePlanSource(
       planSourceVersion: 1,
       name: (value.name as string).trim(),
       description: value.description as string | undefined,
-      weeks: value.weeks as number | null,
       startDate: value.startDate as string | undefined,
       days,
       routines,
@@ -865,7 +856,6 @@ export function compilePlanSource(
       name: source.name,
       description: source.description?.trim() ?? '',
       startDate: source.startDate ?? options.today,
-      weeks: source.weeks,
     },
     warnings: uniqueWarnings,
     exercises: [...resolutions.entries()].map(([query, resolution]) => ({ query, resolution })),

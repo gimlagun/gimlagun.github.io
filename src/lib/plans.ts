@@ -9,24 +9,20 @@ export type PlanDay = {
 
 export type PlanStatus = 'active' | 'archived'
 
+/** An ongoing weekly pattern: it repeats every week until the plan is archived. */
 export type TrainingPlan = {
   id: string
   name: string
   description: string
   /** Local date key, YYYY-MM-DD. */
   startDate: string
-  /** Number of weeks; null repeats forever. */
-  weeks: number | null
   days: PlanDay[]
   status: PlanStatus
   createdAt: string
   updatedAt: string
 }
 
-export type TrainingPlanInput = Pick<
-  TrainingPlan,
-  'name' | 'description' | 'startDate' | 'weeks' | 'days'
->
+export type TrainingPlanInput = Pick<TrainingPlan, 'name' | 'description' | 'startDate' | 'days'>
 
 const PLANS_KEY = 'plans'
 

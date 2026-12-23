@@ -17,7 +17,6 @@ export type TrainingPlan = {
   name: string
   description: string
   startDate: string // local date key, YYYY-MM-DD
-  weeks: number | null // null repeats forever
   days: PlanDay[]
   status: 'active' | 'archived'
   createdAt: string
@@ -25,8 +24,10 @@ export type TrainingPlan = {
 }
 ```
 
-Several plans can be active at once; the home card lists one row per active plan. Plans are
-stored under the `plans` key and are part of the JSON backup (version 3).
+A plan has no end date or week count: it is a weekly pattern that repeats every
+week until it is archived. Several plans can be active at once; the home card
+lists one row per active plan. Plans are stored under the `plans` key and are
+part of the JSON backup (version 3).
 
 ## Calendar semantics
 
@@ -35,7 +36,8 @@ a cursor:
 
 - Weeks are anchored to the **Monday of the start date's calendar week**, so the week strip is a
   real Monday-Sunday week even when the plan starts mid-week.
-- `weekIndex = floor(daysBetween(anchor, today) / 7) + 1`, bounded by `weeks`.
+- `weekIndex = floor(daysBetween(anchor, today) / 7) + 1`; it keeps counting with no upper bound,
+  since the plan only ends when the user archives it.
 - Slots before `startDate` are never planned. The plan is a guide: any not-done
   planned slot of the current week can be started, including upcoming ones, and a
   started slot is credited to its day even when that day is still ahead. A picker
@@ -60,7 +62,7 @@ The app never calls a model. It writes a prompt, the user runs it in their own A
 imports and validates the answer. No API keys or backend.
 
 1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, days,
-   session length, weeks and equipment. The catalog is projected to a compact index
+   session length and equipment. The catalog is projected to a compact index
    (`id | name | default target`, grouped by category, filtered by equipment, bodyweight always
    included) - never the full catalog content. The prompt spells out block semantics, rest
    defaults, time estimation, plan repetition and the output language, which applies to plan and
@@ -71,7 +73,7 @@ imports and validates the answer. No API keys or backend.
    ```ts
    {
      planSourceVersion: 1,
-     name, description?, weeks, startDate?,
+     name, description?, startDate?,
      days: [{ weekday, routine: string | null }],
      routines: [{
        name, description?,

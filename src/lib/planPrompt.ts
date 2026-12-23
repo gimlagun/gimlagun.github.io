@@ -19,7 +19,6 @@ export type PlanBriefOptions = {
   goal: string
   daysPerWeek: number
   sessionMinutes: number
-  weeks: number | null
   equipment: EquipmentId[]
   experience: 'beginner' | 'intermediate' | 'advanced'
   notes: string
@@ -29,9 +28,8 @@ export type PlanBriefOptions = {
 
 export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
   "planSourceVersion": 1,
-  "name": "Full body - 8 weeks",
-  "description": "Three sessions a week, repeated for the plan length.",
-  "weeks": 8,
+  "name": "Full body",
+  "description": "Three sessions a week that repeat until the plan is archived.",
   "days": [
     { "weekday": 1, "routine": "Full body" },
     { "weekday": 3, "routine": "Full body" },
@@ -109,7 +107,6 @@ export function buildCatalogIndex(options: {
  */
 export function buildPlanBrief(options: PlanBriefOptions): string {
   const catalog = buildCatalogIndex({ equipment: options.equipment })
-  const weeks = options.weeks === null ? 'open-ended, repeats forever' : `${options.weeks} weeks`
   const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
 
   return `You are an experienced strength and conditioning coach.
@@ -120,7 +117,6 @@ Athlete
 - Experience: ${options.experience}
 - Training days per week: ${options.daysPerWeek}
 - Target session length: ${options.sessionMinutes} minutes (a ceiling, not a quota)
-- Plan length: ${weeks}
 - Available equipment: ${equipment}
 - Notes: ${options.notes.trim() || 'none'}
 - Language for plan and routine names, descriptions and free-text exercise names: ${options.outputLanguage}
@@ -132,7 +128,6 @@ Output rules
 - Omit rest days, or list them as { "weekday": n, "routine": null }.
 - Every routine referenced by a day must be defined in "routines"; the same routine may be used on several days.
 - Routine names must be unique. "days", "routines" and every routine's "blocks" must not be empty.
-- "weeks" is required: a positive integer, or null when the plan repeats forever.
 - For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
 - Give at most one of reps, seconds, meters or calories per exercise; omit it to use the catalog default.
 - weightKg and restSeconds are optional numbers. Only set weightKg when the athlete gave a reference load; otherwise omit it.
@@ -154,14 +149,14 @@ Timing
 - Always give a target when the catalog default is longer than the block (for example a 5000 m run or a 60 s plank inside a 6-minute block).
 
 Plan rules
-- A plan is one weekly schedule repeated for "weeks" weeks; there is no per-week variation. Describe progression in the plan or routine descriptions.
+- A plan is one weekly schedule that repeats until the athlete archives it; there is no per-week variation. Describe progression in the plan or routine descriptions.
 - Follow the notes' structure exactly when it gives one: one block per requested part, in the requested order and with the requested durations.
 - If the notes ask for a warmup, make it the first block (a circuit of mobility exercises) and count its time.
 - Put the finisher last.
 - With 6-7 training days, make at least one day light (mobility or recovery).
 - There is no per-side field: for "each side" work use one entry with the per-side target and write "each side" in the routine description.
 
-JSON shape (values are illustrative: use the athlete's days, weeks and session length; translate names and descriptions to the requested language)
+JSON shape (values are illustrative: use the athlete's days and session length; translate names and descriptions to the requested language)
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}
 
 Catalog (id | name | default target)

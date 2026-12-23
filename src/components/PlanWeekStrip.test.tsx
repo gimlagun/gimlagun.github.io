@@ -40,7 +40,6 @@ const plan: TrainingPlan = {
   name: 'Upper / Lower',
   description: '',
   startDate: '2026-01-05',
-  weeks: 8,
   days: [
     { weekday: 1, routineId: pushDay.id },
     { weekday: 3, routineId: legDay.id },

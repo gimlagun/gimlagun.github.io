@@ -256,7 +256,6 @@ function isTrainingPlan(value: unknown): value is TrainingPlan {
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
     typeof value.startDate === 'string' &&
-    (value.weeks === null || typeof value.weeks === 'number') &&
     Array.isArray(value.days) &&
     value.days.every(
       (day) =>

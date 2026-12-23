@@ -76,7 +76,6 @@ export function PlanImportPage() {
   const [goal, setGoal] = useState('')
   const [daysPerWeek, setDaysPerWeek] = useState(3)
   const [sessionMinutes, setSessionMinutes] = useState(45)
-  const [weeks, setWeeks] = useState(8)
   const [experience, setExperience] = useState<Experience>('beginner')
   const [equipment, setEquipment] = useState<EquipmentId[]>([...equipmentIds])
   const [notes, setNotes] = useState('')
@@ -95,7 +94,6 @@ export function PlanImportPage() {
     goal,
     daysPerWeek: Math.min(7, daysPerWeek),
     sessionMinutes,
-    weeks,
     equipment,
     experience,
     notes,
@@ -283,13 +281,6 @@ export function PlanImportPage() {
             value={sessionMinutes}
             min={10}
             onChange={setSessionMinutes}
-          />
-          <NumberField
-            id="brief-weeks"
-            label={t('planImport.weeks')}
-            value={weeks}
-            min={1}
-            onChange={setWeeks}
           />
         </div>
 

@@ -5,7 +5,6 @@ import {
   isoWeekday,
   localDateKey,
   planAdherence,
-  planIsFinished,
   planNextSlot,
   planWeek,
   planWeekIndex,
@@ -21,7 +20,6 @@ function plan(overrides: Partial<TrainingPlan> = {}): TrainingPlan {
     name: 'Upper / Lower',
     description: '',
     startDate: START,
-    weeks: 4,
     days: [
       { weekday: 1, routineId: 'upper' },
       { weekday: 3, routineId: 'lower' },
@@ -67,11 +65,9 @@ describe('plan week index', () => {
     expect(planWeekIndex(plan(), '2026-01-12')).toBe(2)
   })
 
-  it('ends finite plans after their last week and repeats open-ended ones', () => {
-    expect(planWeekIndex(plan(), '2026-02-02')).toBeNull()
-    expect(planIsFinished(plan(), '2026-02-02')).toBe(true)
-    expect(planWeekIndex(plan({ weeks: null }), '2026-02-02')).toBe(5)
-    expect(planIsFinished(plan({ weeks: null }), '2026-02-02')).toBe(false)
+  it('keeps counting weeks with no end', () => {
+    expect(planWeekIndex(plan(), '2026-02-02')).toBe(5)
+    expect(planWeekIndex(plan(), '2027-01-04')).toBe(53)
   })
 
   it('anchors weeks to the Monday of the start date even for a mid-week start', () => {
@@ -161,7 +157,7 @@ describe('plan next slot', () => {
     })
   })
 
-  it('is null once the plan is finished', () => {
-    expect(planNextSlot(plan(), [], '2026-02-02')).toBeNull()
+  it('keeps returning slots far into the plan', () => {
+    expect(planNextSlot(plan(), [], '2026-02-02')).toEqual({ weekIndex: 5, weekday: 1 })
   })
 })

@@ -1274,7 +1274,6 @@ describe('App', () => {
       name: 'Upper / Lower',
       description: '',
       startDate: today,
-      weeks: 8,
       days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
       status: 'active',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1297,7 +1296,6 @@ describe('App', () => {
       name: 'Upper / Lower',
       description: '',
       startDate: today,
-      weeks: 8,
       days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
       status: 'active',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1330,7 +1328,6 @@ describe('App', () => {
       name: 'Upper / Lower',
       description: '',
       startDate: today,
-      weeks: 8,
       days: [{ weekday, routineId: pushDay.id }],
       status: 'active',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1361,7 +1358,6 @@ describe('App', () => {
       name: 'Upper / Lower',
       description: '',
       startDate: today,
-      weeks: 8,
       days: [{ weekday, routineId: pushDay.id }],
       status: 'active',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -1384,7 +1380,6 @@ describe('App', () => {
     const source = {
       planSourceVersion: 1,
       name: 'AI plan',
-      weeks: 4,
       days: [{ weekday: 1, routine: 'Full body' }],
       routines: [
         {
