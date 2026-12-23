@@ -15,6 +15,9 @@ const AboutPage = lazy(() =>
 const DataPage = lazy(() =>
   import('@/pages/DataPage').then((module) => ({ default: module.DataPage })),
 )
+const FeedbackPage = lazy(() =>
+  import('@/pages/FeedbackPage').then((module) => ({ default: module.FeedbackPage })),
+)
 const HistoryPage = lazy(() =>
   import('@/pages/HistoryPage').then((module) => ({ default: module.HistoryPage })),
 )
@@ -94,6 +97,7 @@ function AppRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/data" element={<DataPage />} />
+        <Route path="/feedback" element={<FeedbackPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>

@@ -6,6 +6,7 @@
     "activity": "Activity",
     "progress": "Progress",
     "about": "About",
+    "feedback": "Feedback",
     "settings": "Settings"
   },
   "common": {
@@ -419,6 +420,25 @@
       }
     },
     "backup": "Manage data & backup"
+  },
+  "feedback": {
+    "title": "Feedback",
+    "subtitle": "Found a bug or have an idea? Write it here and we'll open an issue on GitHub.",
+    "kind": "Type",
+    "kinds": {
+      "bug": "Bug",
+      "idea": "Idea",
+      "other": "Something else"
+    },
+    "titleLabel": "Title",
+    "titlePlaceholder": "A short summary",
+    "detailsLabel": "Details",
+    "detailsPlaceholder": "What happened, what you expected, or what you would like to see…",
+    "includeContext": "Include technical details (language, screen size, browser)",
+    "submit": "Continue on GitHub",
+    "hint": "This opens a prefilled issue on GitHub in a new tab. You need a GitHub account to submit it.",
+    "opened": "GitHub should have opened in a new tab.",
+    "fallback": "Open it again"
   },
   "landing": {
     "eyebrow": "Gym & sport routine tracker",

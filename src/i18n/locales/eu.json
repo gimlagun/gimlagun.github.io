@@ -6,6 +6,7 @@
     "activity": "Jarduera",
     "progress": "Aurrerapena",
     "about": "Honi buruz",
+    "feedback": "Iritzia",
     "settings": "Ezarpenak"
   },
   "common": {
@@ -419,6 +420,25 @@
       }
     },
     "backup": "Kudeatu datuak eta kopia"
+  },
+  "feedback": {
+    "title": "Iritzia",
+    "subtitle": "Akats bat aurkitu duzu edo ideia bat duzu? Idatzi hemen eta GitHub-en issue bat irekiko dugu.",
+    "kind": "Mota",
+    "kinds": {
+      "bug": "Akatsa",
+      "idea": "Ideia",
+      "other": "Beste zerbait"
+    },
+    "titleLabel": "Izenburua",
+    "titlePlaceholder": "Laburpen laburra",
+    "detailsLabel": "Xehetasunak",
+    "detailsPlaceholder": "Zer gertatu zen, zer espero zenuen edo zer ikusi nahiko zenukeen…",
+    "includeContext": "Sartu xehetasun teknikoak (hizkuntza, pantaila-tamaina, nabigatzailea)",
+    "submit": "Jarraitu GitHub-en",
+    "hint": "Honek GitHub-en aurrebetetako issue bat irekiko du fitxa berri batean. Issuea bidaltzeko GitHub kontua behar da.",
+    "opened": "GitHub fitxa berri batean ireki beharko zatekeen.",
+    "fallback": "Ireki berriro"
   },
   "landing": {
     "eyebrow": "Gimnasio eta kirolerako errutinen jarraipena",

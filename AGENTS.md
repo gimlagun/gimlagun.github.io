@@ -23,7 +23,8 @@ the user's browser through `src/lib/storage.ts`.
 - Routes: `/` (routine list + recent activity), `/routines/new`,
   `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`, `/plans/new`, `/plans/import`,
   `/plans/:planId`, `/plans/:planId/edit`, `/library`, `/history`, `/progress` (per-exercise progress), `/about`,
-  `/settings` (appearance & language), `/data` (backup & data management), `*` (404).
+  `/settings` (appearance & language), `/data` (backup & data management), `/feedback`
+  (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it.
 - The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,
   default metric and value. Category labels are translated under `catalog.categories`; exercise

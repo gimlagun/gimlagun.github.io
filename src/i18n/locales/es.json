@@ -6,6 +6,7 @@
     "activity": "Actividad",
     "progress": "Progreso",
     "about": "Acerca de",
+    "feedback": "Comentarios",
     "settings": "Ajustes"
   },
   "common": {
@@ -419,6 +420,25 @@
       }
     },
     "backup": "Gestionar datos y copia"
+  },
+  "feedback": {
+    "title": "Comentarios",
+    "subtitle": "¿Has encontrado un fallo o tienes una idea? Cuéntanoslo y abriremos un issue en GitHub.",
+    "kind": "Tipo",
+    "kinds": {
+      "bug": "Fallo",
+      "idea": "Idea",
+      "other": "Otro"
+    },
+    "titleLabel": "Título",
+    "titlePlaceholder": "Un resumen breve",
+    "detailsLabel": "Detalles",
+    "detailsPlaceholder": "Qué pasó, qué esperabas o qué te gustaría ver…",
+    "includeContext": "Incluir detalles técnicos (idioma, tamaño de pantalla, navegador)",
+    "submit": "Continuar en GitHub",
+    "hint": "Esto abre un issue rellenado previamente en GitHub, en una pestaña nueva. Hace falta una cuenta de GitHub para enviarlo.",
+    "opened": "GitHub debería haberse abierto en una pestaña nueva.",
+    "fallback": "Abrirlo de nuevo"
   },
   "landing": {
     "eyebrow": "Registro de rutinas para gimnasio y deporte",

@@ -49,6 +49,7 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   web manifest.
 - **Settings** - light / dark / system theme override and language selection, remembered on the
   device.
+- **Feedback** - send a bug report or an idea; the app opens a prefilled GitHub issue.
 
 ## Getting started
 
