@@ -44,6 +44,13 @@ function savedCopies(count: number): Routine[] {
 }
 
 const search = () => screen.getByRole('searchbox', { name: /search routines/i })
+const card = () => {
+  const article = screen.getByRole('link', { name: 'Push day' }).closest('article')
+  if (!article) {
+    throw new Error('Expected the Push day card')
+  }
+  return within(article)
+}
 const address = () => screen.getByTestId('address').textContent
 
 describe('library flow', () => {
@@ -83,25 +90,44 @@ describe('library flow', () => {
     expect(screen.queryByRole('link', { name: 'Full body B' })).not.toBeInTheDocument()
   })
 
-  it('opens the added routine and marks it in the library', async () => {
-    const { unmount } = renderAt('/library')
-    const card = () => {
-      const article = screen.getByRole('link', { name: 'Push day' }).closest('article')
-      if (!article) {
-        throw new Error('Expected the Push day card')
-      }
-      return within(article)
+  it('starts from a card: saves the routine once and opens the workout', async () => {
+    renderAt('/library')
+    fireEvent.click(card().getByRole('button', { name: 'Start Push day' }))
+
+    await waitFor(() => expect(loadRoutines()).toHaveLength(1))
+    const saved = loadRoutines()[0]
+    expect(address()).toBe(`/workout/${saved?.id}`)
+  })
+
+  it('reuses the saved copy when starting a saved routine', async () => {
+    const [copy] = savedCopies(1)
+    saveRoutines(copy ? [copy] : [])
+    renderAt('/library')
+    const name = copy?.name ?? ''
+    const article = screen.getByRole('link', { name }).closest('article')
+    if (!article) {
+      throw new Error('Expected the card')
     }
-    fireEvent.click(card().getByRole('button', { name: 'Add routine' }))
+    expect(within(article).getByRole('link', { name: 'Open' })).toHaveAttribute(
+      'href',
+      '/routines/copy-0',
+    )
+    fireEvent.click(within(article).getByRole('button', { name: `Start ${name}` }))
+
+    await waitFor(() => expect(address()).toBe('/workout/copy-0'))
+    expect(loadRoutines()).toHaveLength(1)
+  })
+
+  it('adds from the routine page and marks it in the library', async () => {
+    const { unmount } = renderAt('/library/push-day')
+    fireEvent.click(screen.getByRole('button', { name: 'Add routine' }))
 
     expect(await screen.findByText('Added to your routines.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start' })).toBeInTheDocument()
     const saved = loadRoutines()[0]
     expect(address()).toBe(`/routines/${saved?.id}`)
 
     unmount()
     renderAt('/library')
-    expect(card().queryByRole('button', { name: 'Add routine' })).not.toBeInTheDocument()
     expect(card().getByRole('link', { name: 'Open' })).toHaveAttribute(
       'href',
       `/routines/${saved?.id}`,

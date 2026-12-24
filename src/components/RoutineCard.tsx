@@ -43,11 +43,11 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
     <article className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="min-w-0 text-lg font-semibold tracking-tight">
+          <h3 className="min-w-0 text-lg font-semibold tracking-tight">
             <Link to={`/routines/${routine.id}`} className="underline-offset-4 hover:underline">
               {routine.name}
             </Link>
-          </h2>
+          </h3>
 
           <div ref={toolsRef} className="relative -mt-2.5 -mr-2.5 shrink-0">
             <button

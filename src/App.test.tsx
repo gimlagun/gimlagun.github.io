@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -383,8 +383,8 @@ describe('App', () => {
   it('renders the routines home with an empty state', async () => {
     await renderAt('/routines')
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/your routines/i)
-    expect(screen.getByRole('heading', { name: /no routines yet/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/train today/i)
+    expect(screen.getByRole('heading', { name: /good to start with/i })).toBeInTheDocument()
   })
 
   it('keeps the valid routines when stored data is stale', async () => {
@@ -395,8 +395,8 @@ describe('App', () => {
 
     await renderAt('/routines')
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/your routines/i)
-    expect(screen.getByText('Push day')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^train$/i)
+    expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(screen.queryByText('Old routine')).not.toBeInTheDocument()
     expect(readQuarantine()).toHaveLength(1)
   })
@@ -406,7 +406,7 @@ describe('App', () => {
 
     await renderAt('/routines')
 
-    expect(screen.getByRole('heading', { name: /no routines yet/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /good to start with/i })).toBeInTheDocument()
   })
 
   it('keeps the routine tools collapsed and links to the loads setup', async () => {
@@ -1088,10 +1088,9 @@ describe('App', () => {
     if (!card) {
       throw new Error('Expected the Push day card')
     }
-    fireEvent.click(within(card).getByRole('button', { name: /add routine/i }))
+    fireEvent.click(within(card).getByRole('button', { name: /start push day/i }))
 
-    expect(await screen.findByRole('heading', { name: 'Push day' })).toBeInTheDocument()
-    expect(loadRoutines()).toHaveLength(1)
+    await waitFor(() => expect(loadRoutines()).toHaveLength(1))
   })
 
   it('shows an estimate on every library card and filters by duration', async () => {
@@ -1134,10 +1133,10 @@ describe('App', () => {
     expect(screen.getAllByText('Sets: 4 · Set duration: 2 min 45 s').length).toBeGreaterThan(0)
     expect(screen.getByText(/Est\. time: ≈ \d/)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /add routine/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add routine' }))
 
     expect(loadRoutines()).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Push day' })).toBeInTheDocument()
   })
 
   it('expands the full exercise details inside a routine', async () => {
@@ -1667,12 +1666,12 @@ describe('routines list and storage failures', () => {
       throw new DOMException('full', 'QuotaExceededError')
     })
     render(
-      <MemoryRouter initialEntries={[{ pathname: '/library' }]}>
+      <MemoryRouter initialEntries={[{ pathname: '/library/full-body-a' }]}>
         <App />
       </MemoryRouter>,
     )
     await act(async () => {})
-    fireEvent.click(screen.getAllByRole('button', { name: /^add/i })[0] as HTMLElement)
+    fireEvent.click(screen.getByRole('button', { name: 'Add routine' }))
     await act(async () => {})
 
     expect(screen.queryByText('Added to your routines.')).not.toBeInTheDocument()

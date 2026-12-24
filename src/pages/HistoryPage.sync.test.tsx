@@ -47,4 +47,16 @@ describe('HistoryPage and replaced data', () => {
 
     expect(loadSessions().map((entry) => entry.id)).toEqual(['b'])
   })
+
+  it('links home while empty', () => {
+    render(
+      <MemoryRouter>
+        <HistoryPage />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Start a workout' })).toHaveAttribute(
+      'href',
+      '/routines',
+    )
+  })
 })

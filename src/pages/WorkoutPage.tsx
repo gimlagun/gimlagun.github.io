@@ -23,6 +23,7 @@ import {
   type TimedRound,
 } from '@/components/workout/NowCard'
 import { RoundsList } from '@/components/workout/RoundsList'
+import { RepeatWeekly } from '@/components/workout/RepeatWeekly'
 import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { SetCard } from '@/components/workout/SetCard'
 import { WorkoutBar } from '@/components/workout/WorkoutBar'
@@ -341,6 +342,8 @@ function WorkoutScreen() {
   // Kept when the user goes back from the summary, so the note is not lost.
   const [sessionNotes, setSessionNotes] = useState('')
   const [assignSlots] = useState(() => collectAssignableSlots(activePlans, loadSessions(), today))
+  // Decided once: creating a plan from the summary must not hide its confirmation.
+  const [offerRepeat] = useState(() => activePlans.length === 0)
 
   // Before Start the draft follows the saved routine and the plan day in the link; afterwards
   // only the copy it took counts, even if the routine is edited or deleted.
@@ -375,6 +378,7 @@ function WorkoutScreen() {
         finished={finished}
         savedRoutine={saved}
         assignSlots={finished.session.plan ? [] : assignSlots}
+        offerRepeat={offerRepeat}
         onChange={(session) => setFinished({ ...finished, session })}
         onBack={backToWorkout}
       />
@@ -410,6 +414,7 @@ function WorkoutSummary({
   finished,
   savedRoutine,
   assignSlots,
+  offerRepeat,
   onChange,
   onBack,
 }: {
@@ -417,6 +422,8 @@ function WorkoutSummary({
   /** The routine as it is saved now; null when it was deleted. */
   savedRoutine: Routine | undefined
   assignSlots: AssignableSlot[]
+  /** No plan was active when the workout ended, so it can become a weekly plan. */
+  offerRepeat: boolean
   onChange: (session: WorkoutSession) => void
   onBack: () => void
 }) {
@@ -474,8 +481,11 @@ function WorkoutSummary({
       return
     }
 
-    const context = planSlotContext(slot.plan, slot.weekIndex, slot.weekday)
+    creditSession(planSlotContext(slot.plan, slot.weekIndex, slot.weekday))
+  }
 
+  /** Saves the plan slot on the stored session and switches the summary to its plan section. */
+  function creditSession(context: SessionPlanContext) {
     saveSessions(
       loadSessions().map((item) => (item.id === session.id ? { ...item, plan: context } : item)),
     )
@@ -602,6 +612,8 @@ function WorkoutSummary({
             </button>
           </div>
         </form>
+      ) : offerRepeat && savedRoutine && !savedRoutine.planOnly ? (
+        <RepeatWeekly routine={savedRoutine} session={session} onCredit={creditSession} />
       ) : null}
 
       <div className="flex flex-wrap items-center justify-center gap-3">

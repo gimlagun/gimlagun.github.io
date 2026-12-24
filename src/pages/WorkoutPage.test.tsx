@@ -13,7 +13,7 @@ import {
   createLadderBlock,
 } from '@/lib/blocks'
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
-import { savePlans } from '@/lib/plans'
+import { loadPlans, savePlans } from '@/lib/plans'
 import {
   loadRoutines,
   loadSessions,
@@ -248,6 +248,78 @@ describe('assigning a finished workout to a plan slot', () => {
 
     expect(screen.getByRole('option', { name: /Wed · Alpha · Plan/ })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Beta/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('repeating a finished workout every week', () => {
+  const thursday = () => vi.setSystemTime(new Date(2026, 0, 8, 12))
+
+  async function finishAlpha() {
+    await open('/workout/a')
+    start()
+    click('Done')
+    click('Finish workout')
+  }
+
+  it('creates a plan and counts the session when today is one of the days', async () => {
+    thursday()
+    await finishAlpha()
+
+    expect(screen.getByRole('heading', { name: 'Repeat this every week?' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thu' })).toHaveAttribute('aria-pressed', 'true')
+    click('Mon')
+    click('Make it weekly')
+
+    const [plan] = loadPlans()
+    expect(plan?.name).toBe('Alpha')
+    expect(plan?.days).toEqual([
+      { weekday: 1, routineId: 'a' },
+      { weekday: 4, routineId: 'a' },
+    ])
+    expect(loadSessions()[0]?.plan).toMatchObject({ planId: plan?.id, weekday: 4 })
+    expect(screen.getByRole('link', { name: 'Back to plan' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Make it weekly' })).not.toBeInTheDocument()
+  })
+
+  it('does not count the session without today among the days', async () => {
+    thursday()
+    await finishAlpha()
+
+    click('Thu')
+    expect(screen.getByRole('button', { name: 'Make it weekly' })).toBeDisabled()
+    click('Tue')
+    click('Make it weekly')
+
+    expect(loadPlans()).toHaveLength(1)
+    expect(loadSessions()[0]?.plan).toBeNull()
+    expect(screen.getByRole('link', { name: 'Back to plan' })).toHaveAttribute(
+      'href',
+      `/plans/${loadPlans()[0]?.id}`,
+    )
+
+    click('Back to workout')
+    click('Finish workout')
+    expect(screen.queryByRole('button', { name: 'Make it weekly' })).not.toBeInTheDocument()
+  })
+
+  it('is not offered while a plan is active', async () => {
+    thursday()
+    savePlans([
+      {
+        id: 'plan-1',
+        name: 'Plan',
+        description: '',
+        startDate: '2026-01-05',
+        days: [{ weekday: 3, routineId: 'b' }],
+        status: 'active',
+        generator: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ])
+    await finishAlpha()
+
+    expect(screen.queryByRole('heading', { name: 'Repeat this every week?' })).toBeNull()
   })
 })
 

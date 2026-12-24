@@ -1,0 +1,52 @@
+# Start flow
+
+How a new user learns what to do, without guides or tooltips: the next step is always the biggest
+thing on the screen. The path is **pick → train → repeat → plan**. The first workout comes before
+the plan, because it asks for less commitment and shows what the app does.
+
+## Home (`/routines`, "Train" in the navigation)
+
+The home answers "what do I train now?" and always offers a Start button. The first card depends
+on the user's situation; the first match wins:
+
+| Situation                                   | Card                                                  |
+| ------------------------------------------- | ----------------------------------------------------- |
+| An active plan                              | `TodayPlanCard`, one row per plan                     |
+| No routines (and no active plan)            | `StarterPicker`                                       |
+| Routines, no plan, something finished today | Done today, and the next routine with a quieter Start |
+| Routines, no plan                           | The next routine, **Start**                           |
+
+- **`StarterPicker`** asks for equipment and time, both preselected, so there are matches before
+  the first tap. `starterRoutines` (`src/lib/starter.ts`) ranks the library: close to the time,
+  beginner first, no sport-specific routines. The answers are stored under `starter` and prefill
+  the plan generator until it has answers of its own.
+- **Next routine without a plan** (`src/lib/nextRoutine.ts`): one saved since the last workout,
+  otherwise the one done longest ago.
+- **Plan rest day**: the row offers **Do it today** for the next planned workout. It counts for its
+  own plan day, so that day is then done. Not offered after any workout today.
+
+While a workout is in progress, the training bar is the way back to it, and no next routine is
+suggested.
+
+The user's routines and recent activity stay below the card once there are any.
+
+## Starting from the library
+
+Start is the main action on library cards and pages. `useStartLibraryRoutine` saves the routine to
+the user's list, or reuses their copy, and opens the workout. "Add routine" stays on the routine's
+own page.
+
+## After a workout
+
+When no plan is active, the summary asks **Repeat this every week?** The user picks the weekdays,
+with today's preselected. It creates a plan with that routine, and today's session counts when
+today is one of the days.
+
+## Creating a plan
+
+"New plan" opens the generator. Ready-made plans, the AI import and the manual editor are links
+below its form, under "Other ways to create a plan".
+
+## Empty screens
+
+Activity and Progress link back to the home while they are empty.

@@ -11,7 +11,7 @@ const navItems = [
   {
     to: '/routines',
     sections: ['/routines', '/library', '/workout'],
-    labelKey: 'nav.routines',
+    labelKey: 'nav.train',
     Icon: RoutinesIcon,
     iconOnly: false,
   },

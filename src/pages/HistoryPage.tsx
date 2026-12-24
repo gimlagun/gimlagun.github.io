@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { BackupReminder } from '@/components/history/BackupReminder'
 import { LoggedCard } from '@/components/history/LoggedCard'
 import { SaveError } from '@/components/history/SaveError'
@@ -17,7 +18,7 @@ import {
   type PerformedItem,
   type WorkoutSession,
 } from '@/lib/routines'
-import { compactButton, inputField, secondaryButton } from '@/lib/styles'
+import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight } from '@/lib/units'
 
 /** Whole months are shown until at least this many entries are on screen. */
@@ -245,6 +246,10 @@ export function HistoryPage() {
       {empty ? (
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
           <h2 className="text-lg font-semibold">{t('history.emptyTitle')}</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('history.emptyBody')}</p>
+          <Link to="/routines" className={`${primaryButton} mt-6`}>
+            {t('home.startWorkout')}
+          </Link>
         </section>
       ) : (
         <>

@@ -49,6 +49,16 @@ function cardNames(): string[] {
 }
 
 describe('ProgressPage', () => {
+  it('links home while empty and demotes the log link', () => {
+    saveSessions([])
+    renderPage()
+    expect(screen.getByRole('link', { name: 'Start a workout' })).toHaveAttribute(
+      'href',
+      '/routines',
+    )
+    expect(screen.getByRole('link', { name: 'Log a result' })).toHaveAttribute('href', '/log')
+  })
+
   beforeEach(() => {
     saveSessions([
       session('s1', '2026-01-01T00:00:00.000Z', [item()]),

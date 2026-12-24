@@ -32,7 +32,9 @@ A plan has no end date or week count: it is a weekly pattern that repeats every
 week until it is archived. Several plans can be active at once; the home card
 lists one row per active plan: today's workout with Start, or "Rest day" or "Done today" with
 the next session, plus the last planned workout when it was missed. Plans are stored under the `plans` key and are
-part of the JSON backup (version 3).
+part of the JSON backup (version 3). A rest day also offers the next planned workout with **Do it today**,
+which counts for its own plan day. When no plan is active, the workout summary can turn the routine
+into a weekly plan (**Repeat this every week?**), crediting today's session when today is one of the days.
 
 `generator` is set by the generate flow and by ready-made plans, so the plan
 detail page can offer **Refresh exercises**; `custom` tells the two apart. Backup validation
@@ -189,8 +191,8 @@ reuses the user's copy when one has the same `libraryId`.
 - `src/data/libraryPlans.ts` - ready-made plans built from library routines.
 - `src/components/PlanSourcePreview.tsx` - the shared review and save step.
 - `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx`,
-  `NewPlanPage.tsx`, `PlanGeneratorPage.tsx` - routes `/plans`, `/plans/:planId`,
-  `/plans/:planId/edit`, `/plans/new`, `/plans/new/manual`, `/plans/generate`, `/plans/import`.
+  `PlanGeneratorPage.tsx` - routes `/plans`, `/plans/:planId`,
+  `/plans/:planId/edit`, `/plans/new/manual`, `/plans/generate`, `/plans/import`.
 - `src/pages/LibraryPage.tsx`, `LibraryRoutinePage.tsx`, `LibraryPlanPage.tsx` - routes
   `/library`, `/library/:routineId`, `/plans/library/:libraryPlanId`.
 - `src/hooks/useToday.ts` - the date key that survives midnight.

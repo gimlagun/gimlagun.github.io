@@ -8,7 +8,7 @@ import { libraryPlans } from '@/data/libraryPlans'
 import { usePlans } from '@/hooks/usePlans'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton } from '@/lib/styles'
 
 export function PlansPage() {
   const { t, i18n } = useTranslation()
@@ -34,11 +34,8 @@ export function PlansPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('plans.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/plans/new" className={primaryButton}>
+          <Link to="/plans/generate" className={primaryButton}>
             {t('plans.new')}
-          </Link>
-          <Link to="/plans/import" className={secondaryButton}>
-            {t('plans.import')}
           </Link>
         </div>
       </header>
@@ -47,7 +44,7 @@ export function PlansPage() {
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
           <h2 className="text-lg font-semibold">{t('plans.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('plans.emptyBody')}</p>
-          <Link to="/plans/new" className={`${primaryButton} mt-6`}>
+          <Link to="/plans/generate" className={`${primaryButton} mt-6`}>
             {t('plans.new')}
           </Link>
         </section>

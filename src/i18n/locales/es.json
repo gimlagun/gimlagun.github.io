@@ -2,7 +2,7 @@
   "nav": {
     "label": "Principal",
     "skipToContent": "Saltar al contenido",
-    "routines": "Rutinas",
+    "train": "Entrenar",
     "plans": "Planes",
     "activity": "Actividad",
     "progress": "Progreso",
@@ -114,6 +114,33 @@
       "wall": "Pared"
     }
   },
+  "home": {
+    "title": "Entrenar",
+    "starterTitle": "¿Qué quieres entrenar hoy?",
+    "equipment": "Material",
+    "equipmentPresets": {
+      "none": "Sin material",
+      "home": "En casa",
+      "full-gym": "Gimnasio"
+    },
+    "equipmentHint": {
+      "none": "Solo tu cuerpo, una pared o unas escaleras.",
+      "home": "Mancuernas, una banda, una barra de dominadas o una comba.",
+      "full-gym": "Barra, máquinas y todo lo demás."
+    },
+    "time": "Tiempo",
+    "matches": "Para empezar",
+    "seeExercises": "Ver ejercicios",
+    "seeAll": "Ver las {{count}} rutinas",
+    "createOwn": "Crear la mía",
+    "planWeek": "Planificar mi semana",
+    "nextTitle": "Próximo entrenamiento",
+    "doneToday": "Hecho hoy: {{routine}}",
+    "lastDone": "Última vez: {{date}}",
+    "neverDone": "Aún sin hacer",
+    "startWorkout": "Empezar un entrenamiento",
+    "startRoutine": "Empezar {{routine}}"
+  },
   "routines": {
     "title": "Tus rutinas",
     "blocksHeading": "Bloques",
@@ -121,8 +148,6 @@
     "backToRoutines": "Volver a las rutinas",
     "new": "Nueva rutina",
     "library": "Biblioteca",
-    "emptyTitle": "Aún no hay rutinas",
-    "emptyBody": "Añade una de la biblioteca o crea la tuya.",
     "exercises": "Ejercicios",
     "sets": "Series",
     "perSide": "por lado",
@@ -297,7 +322,7 @@
     "hideRoutine": "Ocultar rutina completa",
     "fullRoutine": "Rutina completa",
     "loads": "Cargas de la sesión",
-    "loadsHint": "Se aplica a todas las series del ejercicio.",
+    "loadsHint": "Se aplica a todas las series del ejercicio. Si dudas, elige un peso que te deje 2-3 repeticiones en reserva.",
     "showLoads": "Mostrar cargas",
     "hideLoads": "Ocultar cargas",
     "showDetails": "Detalles",
@@ -352,7 +377,9 @@
     "notFound": "Rutina no encontrada",
     "inProgress": "Entrenamiento en curso",
     "readyFor": "Listo: {{name}}",
-    "loggedAway": "Series registradas mientras no estabas: {{n}}"
+    "loggedAway": "Series registradas mientras no estabas: {{n}}",
+    "repCount_one": "{{count}} repetición",
+    "repCount_other": "{{count}} repeticiones"
   },
   "data": {
     "title": "Datos y copia de seguridad",
@@ -452,6 +479,7 @@
   "history": {
     "title": "Actividad",
     "emptyTitle": "Aún no hay entrenamientos",
+    "emptyBody": "Termina un entrenamiento y aparecerá aquí.",
     "details": "Ver ejercicios",
     "editSet": "Editar serie",
     "rpe": "RPE",
@@ -761,15 +789,8 @@
   },
   "plans": {
     "title": "Planes de entrenamiento",
-    "import": "Crear con IA",
     "new": "Nuevo plan",
-    "suggested": "Recomendado",
-    "newTitle": "Nuevo plan",
     "newOptions": {
-      "generate": {
-        "title": "Generar",
-        "body": "Un plan equilibrado para tu objetivo, días y material."
-      },
       "readyMade": {
         "title": "Preparados",
         "body": "Divisiones semanales con rutinas de la biblioteca."
@@ -860,7 +881,13 @@
     "disclaimer": {
       "title": "Orientación general, no asesoramiento profesional",
       "body": "Los planes, incluidos los creados con IA, no sustituyen a un entrenador, médico o fisioterapeuta. Si tienes una lesión o un problema de salud, o vuelves tras un parón largo, consulta antes con un profesional sanitario. Para si algo te duele."
-    }
+    },
+    "doToday": "Hacerlo hoy",
+    "doTodayLabel": "Hacer {{routine}} hoy",
+    "otherWays": "Otras formas de crear un plan",
+    "repeatTitle": "¿Repetirlo cada semana?",
+    "repeatBody": "Elige los días y será tu plan.",
+    "repeatSave": "Hacerlo semanal"
   },
   "planImport": {
     "title": "Crear con IA",

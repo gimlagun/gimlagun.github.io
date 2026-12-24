@@ -120,7 +120,7 @@ describe('deleting a routine', () => {
 
     expect(confirm.mock.calls[0]?.[0]).toContain('1 plan keeps using it')
     expect(screen.queryByRole('link', { name: 'legs day' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'arms day' })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'arms day' }).length).toBeGreaterThan(0)
     expect(legs()?.planOnly).toBe(true)
     expect(legs()?.updatedAt).not.toBe(stamp)
   })

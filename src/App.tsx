@@ -41,9 +41,6 @@ const LibraryRoutinePage = lazy(() =>
 const LogPage = lazy(() =>
   import('@/pages/LogPage').then((module) => ({ default: module.LogPage })),
 )
-const NewPlanPage = lazy(() =>
-  import('@/pages/NewPlanPage').then((module) => ({ default: module.NewPlanPage })),
-)
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
 )
@@ -123,7 +120,6 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
           <Route path="/workout/:routineId" element={<WorkoutPage />} />
           <Route path="/plans" element={<PlansPage />} />
-          <Route path="/plans/new" element={<NewPlanPage />} />
           <Route path="/plans/new/manual" element={<PlanEditorPage />} />
           <Route path="/plans/generate" element={<PlanGeneratorPage />} />
           <Route path="/plans/import" element={<PlanImportPage />} />

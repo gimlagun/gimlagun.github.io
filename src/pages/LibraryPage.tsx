@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { FilterChips } from '@/components/FilterChips'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import {
@@ -11,7 +11,6 @@ import {
   type SportId,
 } from '@/data/exercises'
 import {
-  createRoutineFromDefault,
   defaultRoutineCategoryIds,
   defaultRoutineEstimatedMinutes,
   defaultRoutines,
@@ -24,6 +23,7 @@ import {
   type RoutineLevelId,
 } from '@/data/defaultRoutines'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import {
   createSearchText,
   matchesEquipment,
@@ -94,8 +94,8 @@ function facetCount(filters: LibraryFilters): number {
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
-  const { routines: savedRoutines, createRoutine } = useRoutines()
+  const { routines: savedRoutines } = useRoutines()
+  const startRoutine = useStartLibraryRoutine()
   const language = i18n.resolvedLanguage ?? i18n.language
   const moreFiltersId = useId()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -143,11 +143,6 @@ export function LibraryPage() {
 
   const secondaryFilterCount = facetCount(filters)
   const hasFilters = query.trim().length > 0 || secondaryFilterCount > 0
-
-  function addRoutine(routine: DefaultRoutine) {
-    const added = createRoutine(createRoutineFromDefault(routine, language))
-    navigate(`/routines/${added.id}`, { state: { added: true } })
-  }
 
   return (
     <div className="flex flex-col gap-8 pb-6">
@@ -336,26 +331,29 @@ export function LibraryPage() {
                         {new Set(routine.blocks.map((block) => block.kind)).size}
                       </p>
                       <div className="mt-auto flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => startRoutine(routine.id)}
+                          aria-label={t('home.startRoutine', {
+                            routine: localizedText(routine.name, language),
+                          })}
+                          className={primaryButton}
+                        >
+                          {t('routines.start')}
+                        </button>
                         {saved ? (
-                          <Link to={`/routines/${saved.id}`} className={primaryButton}>
+                          <Link to={`/routines/${saved.id}`} className={secondaryButton}>
                             {t('library.open')}
                           </Link>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => addRoutine(routine)}
-                            className={primaryButton}
+                          <Link
+                            to={`/library/${routine.id}`}
+                            state={detailsState}
+                            className={secondaryButton}
                           >
-                            {t('library.add')}
-                          </button>
+                            {t('library.details')}
+                          </Link>
                         )}
-                        <Link
-                          to={`/library/${routine.id}`}
-                          state={detailsState}
-                          className={secondaryButton}
-                        >
-                          {t('library.details')}
-                        </Link>
                       </div>
                     </article>
                   </li>

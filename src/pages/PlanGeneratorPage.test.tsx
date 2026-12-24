@@ -8,6 +8,7 @@ import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
+import { saveStarterAnswers } from '@/lib/starter'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
 
 function renderPage(path = '/') {
@@ -65,6 +66,44 @@ function generatedPlan(): TrainingPlan {
 }
 
 describe('PlanGeneratorPage', () => {
+  it('starts from the answers given on the home', () => {
+    saveStarterAnswers({ equipment: 'none', minutes: 20 })
+    renderPage()
+
+    expect(screen.getByRole('button', { name: '20 min' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'None' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('keeps the usual defaults without home answers', () => {
+    renderPage()
+
+    expect(screen.getByRole('button', { name: '45 min' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Full gym' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('links to the other ways to create a plan, but not when refreshing', () => {
+    const { unmount } = renderPage()
+
+    expect(screen.getByRole('heading', { name: 'Other ways to create a plan' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Ready-made/ })).toHaveAttribute(
+      'href',
+      '/plans#ready-made-plans',
+    )
+    expect(screen.getByRole('link', { name: /Create with AI/ })).toHaveAttribute(
+      'href',
+      '/plans/import',
+    )
+    expect(screen.getByRole('link', { name: /Build manually/ })).toHaveAttribute(
+      'href',
+      '/plans/new/manual',
+    )
+    unmount()
+
+    savePlans([generatedPlan()])
+    renderPage('/plans/generate?refresh=plan-refresh')
+    expect(screen.queryByText('Other ways to create a plan')).not.toBeInTheDocument()
+  })
+
   it('turns the questions into a preview and saves the plan and its routines', () => {
     renderPage()
     chooseGeneratedAnswers()

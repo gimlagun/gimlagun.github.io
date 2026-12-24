@@ -21,7 +21,7 @@ import {
 } from '@/lib/progression'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { loadSessions } from '@/lib/routines'
-import { inputField, primaryButton } from '@/lib/styles'
+import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
 
 function formatLoad(weightKg: number, unit: WeightUnit): string {
@@ -337,7 +337,7 @@ export function ProgressPage() {
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('progress.title')}</h1>
-        <Link to="/log" className={primaryButton}>
+        <Link to="/log" className={exercises.length === 0 ? secondaryButton : primaryButton}>
           {t('progress.logResult')}
         </Link>
       </header>
@@ -346,6 +346,9 @@ export function ProgressPage() {
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
           <h2 className="text-lg font-semibold">{t('progress.emptyTitle')}</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('progress.emptyBody')}</p>
+          <Link to="/routines" className={`${primaryButton} mt-6`}>
+            {t('home.startWorkout')}
+          </Link>
         </section>
       ) : (
         <div className="flex flex-col gap-4">

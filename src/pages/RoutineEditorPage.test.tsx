@@ -362,7 +362,7 @@ describe('editing a routine that plans use', () => {
     })
     click('Save as a new routine')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Your routines' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Train' })).toBeInTheDocument()
     const [first, , created] = loadRoutines()
     expect(first).toEqual(original)
     expect(created).toMatchObject({ name: 'Day 3', description: 'Shorter', libraryId: null })

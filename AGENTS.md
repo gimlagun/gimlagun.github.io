@@ -28,9 +28,10 @@ user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_G
   `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
   `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and
   `docs/plan-generator.md`.
-- Routes: `/` (routine list + recent activity), `/routines/new`,
-  `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`, `/plans/new` (choice of ways to
-  create), `/plans/new/manual`, `/plans/generate`, `/plans/import`, `/plans/:planId`,
+- The first-run path (pick, train, repeat, plan) is described in `docs/start-flow.md`.
+- Routes: `/` (landing page), `/routines` (home: next workout, the user's routines, recent
+  activity), `/routines/new`, `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
+  `/plans/generate` (the way to create a plan, with links to the others), `/plans/new/manual`, `/plans/import`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/library/:libraryPlanId`, `/library`, `/history`, `/progress`
   (per-exercise progress), `/about`, `/privacy` (privacy policy: keep it true when data handling
   changes), `/terms`, `/settings` (appearance & language), `/data` (backup & data management),

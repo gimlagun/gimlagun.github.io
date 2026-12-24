@@ -2,7 +2,7 @@
   "nav": {
     "label": "Nagusia",
     "skipToContent": "Joan edukira",
-    "routines": "Errutinak",
+    "train": "Entrenatu",
     "plans": "Planak",
     "activity": "Jarduera",
     "progress": "Aurrerapena",
@@ -114,6 +114,33 @@
       "wall": "Horma"
     }
   },
+  "home": {
+    "title": "Entrenatu",
+    "starterTitle": "Zer entrenatu nahi duzu gaur?",
+    "equipment": "Materiala",
+    "equipmentPresets": {
+      "none": "Materialik gabe",
+      "home": "Etxean",
+      "full-gym": "Gimnasioan"
+    },
+    "equipmentHint": {
+      "none": "Zure gorputza, horma bat edo eskailera batzuk bakarrik.",
+      "home": "Mankuernak, banda bat, dominada-barra bat edo soka bat.",
+      "full-gym": "Barra, makinak eta gainerako guztia."
+    },
+    "time": "Denbora",
+    "matches": "Hasteko egokiak",
+    "seeExercises": "Ikusi ariketak",
+    "seeAll": "Ikusi {{count}} errutinak",
+    "createOwn": "Sortu nirea",
+    "planWeek": "Planifikatu nire astea",
+    "nextTitle": "Hurrengo entrenamendua",
+    "doneToday": "Gaur eginda: {{routine}}",
+    "lastDone": "Azken aldia: {{date}}",
+    "neverDone": "Oraindik egin gabe",
+    "startWorkout": "Hasi entrenamendu bat",
+    "startRoutine": "Hasi {{routine}}"
+  },
   "routines": {
     "title": "Zure errutinak",
     "blocksHeading": "Blokeak",
@@ -121,8 +148,6 @@
     "backToRoutines": "Itzuli errutinetara",
     "new": "Errutina berria",
     "library": "Liburutegia",
-    "emptyTitle": "Oraindik ez dago errutinarik",
-    "emptyBody": "Gehitu bat liburutegitik edo sortu zeurea.",
     "exercises": "Ariketak",
     "sets": "Serieak",
     "perSide": "aldeko",
@@ -297,7 +322,7 @@
     "hideRoutine": "Ezkutatu errutina osoa",
     "fullRoutine": "Errutina osoa",
     "loads": "Saioaren kargak",
-    "loadsHint": "Ariketaren serie guztiei aplikatzen zaie.",
+    "loadsHint": "Ariketaren serie guztiei aplikatzen zaie. Zalantzarik baduzu, aukeratu 2-3 errepikapen erreserban uzten dizkizun pisua.",
     "showLoads": "Erakutsi kargak",
     "hideLoads": "Ezkutatu kargak",
     "showDetails": "Xehetasunak",
@@ -352,7 +377,9 @@
     "notFound": "Ez da errutina aurkitu",
     "inProgress": "Entrenamendua martxan",
     "readyFor": "Prest: {{name}}",
-    "loggedAway": "Kanpoan zinela erregistratutako serieak: {{n}}"
+    "loggedAway": "Kanpoan zinela erregistratutako serieak: {{n}}",
+    "repCount_one": "Errepikapen {{count}}",
+    "repCount_other": "{{count}} errepikapen"
   },
   "data": {
     "title": "Datuak eta segurtasun-kopia",
@@ -452,6 +479,7 @@
   "history": {
     "title": "Jarduera",
     "emptyTitle": "Oraindik ez dago entrenamendurik",
+    "emptyBody": "Amaitu entrenamendu bat eta hemen agertuko da.",
     "details": "Ikusi ariketak",
     "editSet": "Editatu seriea",
     "rpe": "RPE",
@@ -761,15 +789,8 @@
   },
   "plans": {
     "title": "Entrenamendu planak",
-    "import": "Sortu IArekin",
     "new": "Plan berria",
-    "suggested": "Gomendatua",
-    "newTitle": "Plan berria",
     "newOptions": {
-      "generate": {
-        "title": "Sortu",
-        "body": "Zure helburu, egun eta materialerako plan orekatua."
-      },
       "readyMade": {
         "title": "Prestatutakoak",
         "body": "Liburutegiko errutinekin osatutako asteko banaketak."
@@ -860,7 +881,13 @@
     "disclaimer": {
       "title": "Orientabide orokorra, ez aholkularitza profesionala",
       "body": "Planek, IArekin sortutakoek barne, ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesio edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu lehenik osasun-profesional bati. Gelditu zerbaitek min ematen badizu."
-    }
+    },
+    "doToday": "Egin gaur",
+    "doTodayLabel": "Egin {{routine}} gaur",
+    "otherWays": "Plana sortzeko beste modu batzuk",
+    "repeatTitle": "Astero errepikatu nahi duzu?",
+    "repeatBody": "Aukeratu egunak eta zure plana izango da.",
+    "repeatSave": "Egin astero"
   },
   "planImport": {
     "title": "Sortu IArekin",

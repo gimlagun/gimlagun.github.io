@@ -451,9 +451,11 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 
 ## Routes and UI
 
-- `/plans/new` is a choice between **Generate**, **Ready-made** (the Plans page's ready-made section),
-  **Import from AI** and **Build manually**. The manual editor is at `/plans/new/manual`, and
-  still at `/plans/:planId/edit` when editing.
+- "New plan" opens `/plans/generate`. Below its questions, **Other ways to create a plan** links to
+  **Ready-made** (the Plans page's ready-made section), **Create with AI** and **Build manually**
+  (`/plans/new/manual`, and `/plans/:planId/edit` when editing). Without saved answers of its own,
+  the form starts from the equipment and session length answered on the home
+  (`loadStarterAnswers`).
 - The Library page gets a **Plans** section above the routines, and a ready-made plan page at
   `/plans/library/:libraryPlanId` (`LibraryPlanPage`): rotation, weekday picker, preview and save.
 - The plan editor's day picker groups **My routines** and **Library**.
@@ -486,7 +488,6 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 - `src/lib/planGeneratorOptions.ts`: the last answers, behind storage.
 - `src/components/PlanSourcePreview.tsx`: shared preview and save, extracted from the import page.
 - `src/pages/PlanGeneratorPage.tsx`: route `/plans/generate`.
-- `src/pages/NewPlanPage.tsx`: the choice at `/plans/new`.
 
 ## Tests
 
@@ -540,7 +541,7 @@ preset):
    ready-made section of the Plans page and `/plans/library/:libraryPlanId`, each with the disclaimer.
 3. **Engine.** `planTemplates.ts`, `random.ts`, `planGenerator.ts` (step 0 included) and their
    tests, without limitations. Nothing visible to users.
-4. **Generate flow.** Add `/plans/generate`, the choice on `/plans/new`, the weekly volume summary,
+4. **Generate flow.** Add `/plans/generate`, the weekly volume summary,
    the disclaimer and saving.
 5. **Editing.** Swap, regenerate one day, and "go easy on" limitations with their hint.
 6. **Keeping it fresh.** The `generator` field on plans and Refresh exercises, stored last answers,

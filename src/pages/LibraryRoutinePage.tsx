@@ -7,6 +7,7 @@ import { RoutineStats } from '@/components/RoutineStats'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import { isRecord } from '@/lib/validators'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -16,6 +17,7 @@ export function LibraryRoutinePage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { routines, createRoutine } = useRoutines()
+  const startRoutine = useStartLibraryRoutine()
   const saved = routines.find((item) => item.libraryId === routineId)
   // The library passes its filters along, so going back returns to the same list.
   const librarySearch =
@@ -66,12 +68,15 @@ export function LibraryRoutinePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => startRoutine(routine.id)} className={primaryButton}>
+            {t('routines.start')}
+          </button>
           {saved ? (
-            <Link to={`/routines/${saved.id}`} className={primaryButton}>
+            <Link to={`/routines/${saved.id}`} className={secondaryButton}>
               {t('library.open')}
             </Link>
           ) : (
-            <button type="button" onClick={handleAdd} className={primaryButton}>
+            <button type="button" onClick={handleAdd} className={secondaryButton}>
               {t('library.add')}
             </button>
           )}

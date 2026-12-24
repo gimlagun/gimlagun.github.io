@@ -2,13 +2,16 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
+import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
 import { plansUsingRoutine } from '@/lib/plans'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { inputField, secondaryButton } from '@/lib/styles'
+import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
+import { StarterPicker } from '@/components/home/StarterPicker'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 import { TodayPlanCard } from '@/components/TodayPlanCard'
@@ -19,7 +22,8 @@ const SEARCH_THRESHOLD = 10
 export function RoutinesPage() {
   const { t } = useTranslation()
   const { routines, deleteRoutine } = useRoutines()
-  const { plans } = usePlans()
+  const { plans, activePlans } = usePlans()
+  const activeWorkout = useActiveWorkout()
   const [query, setQuery] = useState('')
   const showSearch = routines.length >= SEARCH_THRESHOLD
   const visibleRoutines = useMemo(
@@ -52,65 +56,12 @@ export function RoutinesPage() {
     }
   }
 
-  return (
-    <div className="flex flex-col gap-10 pb-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('routines.title')}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/library" className={primaryButton}>
-            {t('routines.library')}
-          </Link>
-          <Link to="/routines/new" className={secondaryButton}>
-            {t('routines.new')}
-          </Link>
-        </div>
-      </header>
+  // The training bar leads back to a workout in progress, so nothing else is suggested then.
+  const inProgress = activeWorkout !== null && activeWorkout.startedAt !== null
+  const firstRun = routines.length === 0 && activePlans.length === 0
 
-      <TodayPlanCard />
-
-      {routines.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">{t('routines.emptyTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('routines.emptyBody')}</p>
-          <Link to="/library" className={`${primaryButton} mt-6`}>
-            {t('routines.library')}
-          </Link>
-        </section>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {showSearch ? (
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('library.search')}
-              aria-label={t('library.search')}
-              className={inputField}
-            />
-          ) : null}
-          <p
-            role="status"
-            className={visibleRoutines.length === 0 ? 'text-sm text-ink-muted' : 'sr-only'}
-          >
-            {visibleRoutines.length === 0
-              ? t('routines.searchEmpty')
-              : query.trim()
-                ? t('library.results', { count: visibleRoutines.length })
-                : ''}
-          </p>
-          <ul ref={listRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {visibleRoutines.map((routine) => (
-              <li key={routine.id}>
-                <RoutineCard
-                  routine={routine}
-                  onDelete={() => handleDelete(routine.id, routine.name)}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
+  const recent =
+    sessions.length === 0 ? null : (
       <section aria-labelledby="recent-heading">
         <div className="flex items-center justify-between gap-3">
           <h2 id="recent-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
@@ -123,37 +74,102 @@ export function RoutinesPage() {
             {t('routines.viewAll')}
           </Link>
         </div>
-        {sessions.length === 0 ? (
-          <p className="mt-3 text-sm text-ink-muted">{t('routines.noSessions')}</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
-            {sessions.map((session) => (
-              <li
-                key={session.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
-              >
-                <div>
-                  <p className="font-medium">{session.routineName}</p>
-                  <p className="text-xs text-ink-muted">
-                    {formatDate(session.finishedAt, {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })}
-                  </p>
-                </div>
-                <div className="text-right text-sm text-ink-muted">
-                  <p className="font-mono tabular-nums">
-                    {formatDuration(session.durationSeconds)}
-                  </p>
-                  <p>
-                    <SessionSets session={session} />
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
+          {sessions.map((session) => (
+            <li
+              key={session.id}
+              className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
+            >
+              <div>
+                <p className="font-medium">{session.routineName}</p>
+                <p className="text-xs text-ink-muted">
+                  {formatDate(session.finishedAt, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
+                </p>
+              </div>
+              <div className="text-right text-sm text-ink-muted">
+                <p className="font-mono tabular-nums">{formatDuration(session.durationSeconds)}</p>
+                <p>
+                  <SessionSets session={session} />
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
+    )
+
+  if (firstRun) {
+    return (
+      <div className="flex flex-col gap-6 pb-6">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t('home.starterTitle')}
+        </h1>
+        <StarterPicker />
+        {recent}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-10 pb-6">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('home.title')}</h1>
+
+      {activePlans.length > 0 ? <TodayPlanCard /> : inProgress ? null : <NextWorkoutCard />}
+
+      <section aria-labelledby="routines-heading" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="routines-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
+            {t('routines.title')}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/library" className={secondaryButton}>
+              {t('routines.library')}
+            </Link>
+            <Link to="/routines/new" className={secondaryButton}>
+              {t('routines.new')}
+            </Link>
+          </div>
+        </div>
+        {routines.length > 0 ? (
+          <div className="flex flex-col gap-4">
+            {showSearch ? (
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('library.search')}
+                aria-label={t('library.search')}
+                className={inputField}
+              />
+            ) : null}
+            <p
+              role="status"
+              className={visibleRoutines.length === 0 ? 'text-sm text-ink-muted' : 'sr-only'}
+            >
+              {visibleRoutines.length === 0
+                ? t('routines.searchEmpty')
+                : query.trim()
+                  ? t('library.results', { count: visibleRoutines.length })
+                  : ''}
+            </p>
+            <ul ref={listRef} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {visibleRoutines.map((routine) => (
+                <li key={routine.id}>
+                  <RoutineCard
+                    routine={routine}
+                    onDelete={() => handleDelete(routine.id, routine.name)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
+
+      {recent}
     </div>
   )
 }

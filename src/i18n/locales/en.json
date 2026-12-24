@@ -2,7 +2,7 @@
   "nav": {
     "label": "Main",
     "skipToContent": "Skip to content",
-    "routines": "Routines",
+    "train": "Train",
     "plans": "Plans",
     "activity": "Activity",
     "progress": "Progress",
@@ -114,6 +114,33 @@
       "wall": "Wall"
     }
   },
+  "home": {
+    "title": "Train",
+    "starterTitle": "What do you want to train today?",
+    "equipment": "Equipment",
+    "equipmentPresets": {
+      "none": "No equipment",
+      "home": "At home",
+      "full-gym": "Gym"
+    },
+    "equipmentHint": {
+      "none": "Just your body, a wall or some stairs.",
+      "home": "Dumbbells, a band, a pull-up bar or a rope.",
+      "full-gym": "Barbell, machines and everything else."
+    },
+    "time": "Time",
+    "matches": "Good to start with",
+    "seeExercises": "See exercises",
+    "seeAll": "See all {{count}} routines",
+    "createOwn": "Create my own",
+    "planWeek": "Plan my week",
+    "nextTitle": "Next workout",
+    "doneToday": "Done today: {{routine}}",
+    "lastDone": "Last done: {{date}}",
+    "neverDone": "Not done yet",
+    "startWorkout": "Start a workout",
+    "startRoutine": "Start {{routine}}"
+  },
   "routines": {
     "title": "Your routines",
     "blocksHeading": "Blocks",
@@ -121,8 +148,6 @@
     "backToRoutines": "Back to routines",
     "new": "New routine",
     "library": "Library",
-    "emptyTitle": "No routines yet",
-    "emptyBody": "Add one from the library or create your own.",
     "exercises": "Exercises",
     "sets": "Sets",
     "perSide": "per side",
@@ -297,7 +322,7 @@
     "hideRoutine": "Hide full routine",
     "fullRoutine": "Full routine",
     "loads": "Session loads",
-    "loadsHint": "Applies to every set of the exercise.",
+    "loadsHint": "Applies to every set of the exercise. If you're not sure, pick a weight that leaves 2–3 reps in reserve.",
     "showLoads": "Show loads",
     "hideLoads": "Hide loads",
     "showDetails": "Details",
@@ -352,7 +377,9 @@
     "notFound": "Routine not found",
     "inProgress": "Workout in progress",
     "readyFor": "Ready: {{name}}",
-    "loggedAway": "Sets logged while you were away: {{n}}"
+    "loggedAway": "Sets logged while you were away: {{n}}",
+    "repCount_one": "{{count}} rep",
+    "repCount_other": "{{count}} reps"
   },
   "data": {
     "title": "Data & backup",
@@ -452,6 +479,7 @@
   "history": {
     "title": "Activity",
     "emptyTitle": "No workouts yet",
+    "emptyBody": "Finish a workout and it will show up here.",
     "details": "View exercises",
     "editSet": "Edit set",
     "rpe": "RPE",
@@ -761,15 +789,8 @@
   },
   "plans": {
     "title": "Training plans",
-    "import": "Create with AI",
     "new": "New plan",
-    "suggested": "Suggested",
-    "newTitle": "New plan",
     "newOptions": {
-      "generate": {
-        "title": "Generate",
-        "body": "A balanced plan for your goal, days and equipment."
-      },
       "readyMade": {
         "title": "Ready-made",
         "body": "Weekly splits built from library routines."
@@ -860,7 +881,13 @@
     "disclaimer": {
       "title": "General guidance, not professional advice",
       "body": "Plans, including AI-created ones, don't replace a coach, doctor or physiotherapist. With an injury, a health condition or after a long break, check with a health professional first. Stop if something hurts."
-    }
+    },
+    "doToday": "Do it today",
+    "doTodayLabel": "Do {{routine}} today",
+    "otherWays": "Other ways to create a plan",
+    "repeatTitle": "Repeat this every week?",
+    "repeatBody": "Pick the days and it becomes your plan.",
+    "repeatSave": "Make it weekly"
   },
   "planImport": {
     "title": "Create with AI",

@@ -5,7 +5,13 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
-import { planMissedSlot, planNextSlot, planTodaySlot, planWeekIndex } from '@/lib/planProgress'
+import {
+  localDateKey,
+  planMissedSlot,
+  planNextSlot,
+  planTodaySlot,
+  planWeekIndex,
+} from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
 import type { WorkoutSession } from '@/lib/routines'
 import { compactButton, primaryButton, secondaryButton } from '@/lib/styles'
@@ -46,6 +52,19 @@ export function PlanTodayRow({
   const missed = planMissedSlot(plan, sessions, today)
   const missedRoutine = missed ? getRoutine(missed.routineId) : undefined
 
+  const finishedToday = sessions.filter(
+    (session) => localDateKey(new Date(session.finishedAt)) === today,
+  )
+  const doneTodayByPlan = finishedToday.some((session) => session.plan?.planId === plan.id)
+  // Nobody who already trained today needs a push to train again.
+  const canDoToday =
+    !pending &&
+    weekIndex !== null &&
+    next !== null &&
+    nextRoutine !== undefined &&
+    finishedToday.length === 0 &&
+    slot?.state !== 'done'
+
   let detail: string
   if (weekIndex === null) {
     detail = t('plans.startsOn', {
@@ -57,6 +76,8 @@ export function PlanTodayRow({
     detail = routine
       ? t('plans.weekAndRoutine', { week: weekIndex, routine: routine.name })
       : t('plans.missingRoutine')
+  } else if (doneTodayByPlan) {
+    detail = t('plans.doneToday')
   } else {
     detail = t('plans.restToday')
   }
@@ -72,7 +93,17 @@ export function PlanTodayRow({
     <li className="flex flex-col gap-2 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          {onPlanPage ? null : <p className="truncate font-medium">{plan.name}</p>}
+          {onPlanPage ? null : (
+            <p className="truncate font-medium">
+              {canDoToday || (pending && routine) ? (
+                <Link to={`/plans/${plan.id}`} className="underline-offset-4 hover:underline">
+                  {plan.name}
+                </Link>
+              ) : (
+                plan.name
+              )}
+            </p>
+          )}
           <p className={onPlanPage ? 'text-sm' : 'text-xs text-ink-muted'}>{detail}</p>
         </div>
         {pending && routine && weekIndex !== null ? (
@@ -81,6 +112,14 @@ export function PlanTodayRow({
             className={primaryButton}
           >
             {t('routines.start')}
+          </Link>
+        ) : canDoToday && next && nextRoutine ? (
+          <Link
+            to={workoutPath(plan, next.routineId, next.weekIndex, next.weekday)}
+            aria-label={t('plans.doTodayLabel', { routine: nextRoutine.name })}
+            className={primaryButton}
+          >
+            {t('plans.doToday')}
           </Link>
         ) : onPlanPage ? null : (
           <Link to={`/plans/${plan.id}`} className={secondaryButton}>

@@ -56,7 +56,7 @@ describe('app shell', () => {
   it('leaves the focus alone on the first load but titles the page', async () => {
     await renderAt('/routines')
 
-    expect(document.title).toBe('Your routines - Gimlagun')
+    expect(document.title).toBe('What do you want to train today? - Gimlagun')
     expect(document.body).toHaveFocus()
   })
 
@@ -70,7 +70,7 @@ describe('app shell', () => {
     expect(document.title).toBe('Training plans - Gimlagun')
     expect(screen.getByRole('link', { name: 'Gimlagun' })).toBe(logo)
 
-    const back = await goTo('Routines', 'Your routines')
+    const back = await goTo('Train', 'What do you want to train today?')
     await waitFor(() => expect(back).toHaveFocus())
   })
 
@@ -84,7 +84,7 @@ describe('app shell', () => {
   it.each([
     ['/log', 'Progress'],
     ['/data', 'Settings'],
-    ['/library', 'Routines'],
+    ['/library', 'Train'],
   ])('marks the section of %s', async (path, name) => {
     await renderAt(path)
 
@@ -107,7 +107,7 @@ describe('app shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /delete everything/i }))
     fireEvent.click(screen.getByRole('link', { name: 'Back to settings' }))
     await screen.findByRole('heading', { level: 1, name: 'Settings' })
-    await goTo('Routines', 'Your routines')
+    await goTo('Train', 'What do you want to train today?')
 
     expect(screen.queryByText('Push day')).not.toBeInTheDocument()
     expect(loadRoutines()).toEqual([])
@@ -141,7 +141,7 @@ describe('app shell', () => {
     })
     fireEvent.click(await screen.findByRole('button', { name: 'Replace data' }))
 
-    await goTo('Routines', 'Your routines')
+    await goTo('Train', 'Train')
     expect(screen.getAllByText('Push day').length).toBeGreaterThan(0)
     await goTo('Plans', 'Training plans')
     expect(screen.getByText('Upper / Lower')).toBeInTheDocument()

@@ -12,6 +12,7 @@ import {
 } from '@/data/exercises'
 import {
   easeOnAreaIds,
+  equipmentForPreset,
   equipmentPresetIds,
   equipmentPresets,
   presetForEquipment,
@@ -36,6 +37,7 @@ import { compilePlanSource, type PlanSource } from '@/lib/planSource'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
+import { loadStarterAnswers } from '@/lib/starter'
 import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 const GOALS = [
@@ -54,6 +56,12 @@ const EXPERIENCES = [
 
 const SESSION_LENGTHS = [20, 30, 45, 60, 75] as const
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
+
+const OTHER_WAYS = [
+  { id: 'readyMade', to: '/plans#ready-made-plans' },
+  { id: 'import', to: '/plans/import' },
+  { id: 'manual', to: '/plans/new/manual' },
+] as const
 
 type Preview = {
   source: PlanSource
@@ -88,6 +96,8 @@ export function PlanGeneratorPage() {
   const refreshConfig = refreshPlan?.generator ?? null
   const [saved] = useState(loadGeneratorOptions)
   const initial = refreshConfig?.options ?? saved
+  // The home's answers fill in what the user has not said here yet.
+  const [starter] = useState(() => (initial ? null : loadStarterAnswers()))
 
   const sessions = useMemo(loadSessions, [])
   const performedCatalogIds = useMemo(
@@ -106,9 +116,12 @@ export function PlanGeneratorPage() {
   const [sport, setSport] = useState<SportId | null>(initial?.sport ?? null)
   const [experience, setExperience] = useState<ExperienceLevel>(initial?.experience ?? 'beginner')
   const [weekdays, setWeekdays] = useState<number[]>(initial?.weekdays ?? [1, 3, 5])
-  const [sessionMinutes, setSessionMinutes] = useState(initial?.sessionMinutes ?? 45)
+  const [sessionMinutes, setSessionMinutes] = useState(
+    initial?.sessionMinutes ?? starter?.minutes ?? 45,
+  )
   const [equipment, setEquipment] = useState<EquipmentId[]>(
-    initial?.equipment ?? equipmentPresets['full-gym'],
+    initial?.equipment ??
+      (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
   )
   const [easeOn, setEaseOn] = useState<EaseOnArea[]>(initial?.easeOn ?? [])
   const [generation, setGeneration] = useState(0)
@@ -565,6 +578,31 @@ export function PlanGeneratorPage() {
           {t('planGenerator.generate')}
         </button>
       </div>
+
+      {refreshPlan ? null : (
+        <section aria-labelledby="other-ways-heading" className="flex flex-col gap-3">
+          <h2 id="other-ways-heading" className="text-xl font-semibold tracking-tight">
+            {t('plans.otherWays')}
+          </h2>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {OTHER_WAYS.map((way) => (
+              <li key={way.id}>
+                <Link
+                  to={way.to}
+                  className="flex h-full flex-col gap-1 rounded-xl border border-line bg-surface-raised p-4 transition-colors hover:border-accent"
+                >
+                  <span className="font-semibold tracking-tight">
+                    {t(`plans.newOptions.${way.id}.title`)}
+                  </span>
+                  <span className="text-sm text-ink-muted">
+                    {t(`plans.newOptions.${way.id}.body`)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </form>
   )
 }
