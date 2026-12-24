@@ -34,6 +34,9 @@ jobs:
       # GitHub Pages has no SPA rewrites: serve index.html for unknown paths
       # so deep links like /history or /workout/:id survive a reload.
       - run: cp dist/index.html dist/404.html
+      # The fallback answers with status 404. The pages Google's consent screen links to
+      # need a 200, and Pages serves /privacy from privacy.html.
+      - run: cp dist/index.html dist/privacy.html && cp dist/index.html dist/terms.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
