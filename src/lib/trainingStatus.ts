@@ -1,7 +1,6 @@
 import { routineTotalSets } from './blocks'
-import { exerciseName } from './exerciseRef'
 import { formatDuration } from './format'
-import { blockRoundPhases, phaseAt } from './roundPhases'
+import { blockRoundPhases, phaseCall, phaseLabel } from './roundPhases'
 import type { ActiveWorkout, RoutineBlock } from './routines'
 import {
   applySessionLoads,
@@ -14,9 +13,13 @@ import { activityRemaining, activitySeconds, blockSeconds, currentBlock } from '
 
 export type Translate = (key: string, options?: Record<string, unknown>) => string
 
-/** What the training bar says: the line, the progress and the sets the clock logged away. */
+/**
+ * What the training bar says: a main line (the state and its time, or the exercise), a detail
+ * line under it (what comes next, which set), the progress and the sets logged away.
+ */
 export type TrainingStatus = {
-  text: string
+  main: string
+  detail: string | null
   paused: boolean
   doneSets: number
   totalSets: number
@@ -106,43 +109,46 @@ export function trainingStatus(
     awaySets: workout.loggedAway?.sets.length ?? 0,
   }
 
-  let text: string
+  let main: string
+  let detail: string | null = null
   if (paused) {
-    text = `${t('workout.paused')} · ${stepLabel}`
+    main = t('workout.paused')
+    detail = stepLabel
   } else if (activity?.kind === 'rest') {
-    text = `${t('workout.rest')} ${time} · ${t('workout.next')}: ${stepLabel}`
+    main = `${t('workout.rest')} ${time}`
+    detail = `${t('workout.next')}: ${stepLabel}`
   } else if (activity?.kind === 'ready') {
-    text = `${t('workout.getReady')} ${time} · ${stepLabel}`
+    main = `${t('workout.getReady')} ${time}`
+    detail = stepLabel
   } else if (activity?.kind === 'hold') {
     const held = steps.find((item) => item.key === activity.key && item.index === activity.index)
-    text = `${held?.label ?? stepLabel} · ${time}`
+    main = `${time} · ${held?.label ?? stepLabel}`
   } else if (activity?.kind === 'round') {
     const block = routine.blocks.find((item) => item.id === activity.blockId)
     const phases = block ? blockRoundPhases(block) : null
-    const position = phases ? phaseAt(phases, activitySeconds(workout, now)) : null
-    const phase = position ? phases?.[position.index] : null
-    const station = phase
-      ? [
-          exerciseName(phase.exercise.ref, language),
-          phase.side ? t(`workout.sides.${phase.side}`) : null,
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : stepLabel
-    text = `${station} · ${time}`
+    const call = phases ? phaseCall(phases, activitySeconds(workout, now)) : null
+    if (call?.kind === 'phase') {
+      const label = phaseLabel(call.phase, t, language)
+      main = `${formatDuration(Math.ceil(call.secondsLeft))} · ${call.working ? '' : `${t('workout.next')}: `}${label}`
+      detail = call.next ? `${t('workout.next')}: ${phaseLabel(call.next, t, language)}` : null
+    } else if (call?.kind === 'rest') {
+      main = `${t('workout.rest')} ${time}`
+    } else {
+      main = `${time} · ${stepLabel}`
+    }
   } else if (activity?.kind === 'block') {
     const block = routine.blocks.find((item) => item.id === activity.blockId)
-    text = block ? blockStatus(workout, block, now, t, steps) : stepLabel
+    main = block ? blockStatus(workout, block, now, t, steps) : stepLabel
   } else if (!step) {
-    text = stepLabel
+    main = stepLabel
   } else {
     const block = currentBlock(workout, now)
     // A block with its own clock waits for Start; a set of reps waits for the user's reps.
-    text =
+    main =
       block && (needsStart(block) || step.timerCapable)
         ? t('workout.readyFor', { name: step.label })
         : labelWithTotal(step, steps)
   }
 
-  return { text, ...base }
+  return { main, detail, ...base }
 }

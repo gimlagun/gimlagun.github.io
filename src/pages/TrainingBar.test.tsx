@@ -168,27 +168,39 @@ describe('where the training bar shows', () => {
 })
 
 describe('what the training bar says', () => {
-  const cases: [string, Routine, (workout: ActiveWorkout) => ActiveWorkout, number, string][] = [
+  // The main line says the state and its time (or the exercise); the detail line under it
+  // says what comes next, so a long name is never cut by the time.
+  const cases: [
+    string,
+    Routine,
+    (workout: ActiveWorkout) => ActiveWorkout,
+    number,
+    string,
+    string | null,
+  ][] = [
     [
       'a rest',
       alpha,
       activity({ kind: 'rest', seconds: 60 }),
       18,
-      'Rest 0:42 · Next: Alpha lift · Set 1',
+      'Rest 0:42',
+      'Next: Alpha lift · Set 1',
     ],
     [
       'a countdown into work',
       alpha,
       activity({ kind: 'ready', seconds: 10, asked: false }),
       2,
-      'Get ready 0:08 · Alpha lift · Set 1',
+      'Get ready 0:08',
+      'Alpha lift · Set 1',
     ],
     [
       'a hold',
       holds,
       activity({ kind: 'hold', key: 'hold-lift', index: 0, seconds: 20 }),
       5,
-      'Hold lift · Set 1 · 0:15',
+      '0:15 · Hold lift · Set 1',
+      null,
     ],
     [
       'an EMOM',
@@ -196,26 +208,92 @@ describe('what the training bar says', () => {
       activity({ kind: 'block', blockId: 'em', seconds: 480 }),
       185,
       'EMOM 4 / 8 · 0:55',
+      null,
     ],
-    ['an AMRAP', amrap, activity({ kind: 'block', blockId: 'am', seconds: 300 }), 50, 'AMRAP 4:10'],
+    [
+      'an AMRAP',
+      amrap,
+      activity({ kind: 'block', blockId: 'am', seconds: 300 }),
+      50,
+      'AMRAP 4:10',
+      null,
+    ],
     [
       'a round of a timed block',
       mixed,
       activity({ kind: 'round', blockId: 'circuit', roundIndex: 0, seconds: 30 }),
       12,
-      'Push-up · Round 1 · 0:18',
+      '0:18 · Push-up · Round 1',
+      null,
     ],
-    ['a set of reps', alpha, (workout) => workout, 0, 'Alpha lift · Set 1 / 3'],
-    ['a block that waits for Start', emom, (workout) => workout, 0, 'Ready: EMOM · Round 1'],
-    ['a pause', alpha, (workout) => pause(workout, T0 + 5000), 5, 'Paused · Alpha lift · Set 1'],
+    ['a set of reps', alpha, (workout) => workout, 0, 'Alpha lift · Set 1 / 3', null],
+    ['a block that waits for Start', emom, (workout) => workout, 0, 'Ready: EMOM · Round 1', null],
+    ['a pause', alpha, (workout) => pause(workout, T0 + 5000), 5, 'Paused', 'Alpha lift · Set 1'],
   ]
 
-  it.each(cases)('says it for %s', async (_name, routine, build, seconds, text) => {
+  it.each(cases)('says it for %s', async (_name, routine, build, seconds, main, detail) => {
     install(routine, build)
     vi.setSystemTime(T0 + seconds * 1000)
     await open('/history')
 
-    expect(inBar().getByRole('link')).toHaveTextContent(text)
+    expect(inBar().getByText(main)).toBeInTheDocument()
+    if (detail) {
+      expect(inBar().getByText(detail)).toBeInTheDocument()
+    }
+  })
+
+  // A circuit called out station by station: squat 20 s, 10 s to change, lunge 20 s, rest.
+  const stations = routineOf('stations', [
+    createCircuitBlock({
+      id: 'st',
+      exercises: [
+        createExercise({
+          id: 'sq',
+          ref: { source: 'custom', name: 'Squat', description: '' },
+          target: { metric: 'time', value: 20, weightKg: null },
+        }),
+        createExercise({
+          id: 'lu',
+          ref: { source: 'custom', name: 'Lunge', description: '' },
+          target: { metric: 'time', value: 20, weightKg: null },
+        }),
+      ],
+      rounds: 2,
+      roundDurationSeconds: 60,
+      restBetweenRoundsSeconds: 10,
+      restBetweenExercisesSeconds: 10,
+    }),
+  ])
+
+  it.each([
+    ['working the first station', 5, '0:15 · Squat', 'Next: Lunge'],
+    ['changing over to the second', 25, '0:05 · Next: Lunge', null],
+    ['working the last station', 40, '0:10 · Lunge', null],
+    ['resting after the last', 55, 'Rest 0:05', null],
+  ])('follows the call-outs of a circuit while %s', async (_name, seconds, main, detail) => {
+    saveRoutines([stations])
+    install(stations, activity({ kind: 'round', blockId: 'st', roundIndex: 0, seconds: 60 }))
+    vi.setSystemTime(T0 + seconds * 1000)
+    await open('/history')
+
+    expect(inBar().getByText(main)).toBeInTheDocument()
+    if (detail) {
+      expect(inBar().getByText(detail)).toBeInTheDocument()
+    }
+  })
+
+  it('shows the same station as the round countdown on the workout page', async () => {
+    saveRoutines([stations])
+    install(stations, activity({ kind: 'round', blockId: 'st', roundIndex: 0, seconds: 60 }))
+    vi.setSystemTime(T0 + 25_000)
+    await open('/workout/stations')
+
+    expect(
+      screen.getByText(
+        (_, node) => node?.tagName === 'P' && /^Next: Lunge ·/.test(node.textContent ?? ''),
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('0:05')).toBeInTheDocument()
   })
 
   it('counts the sets done', async () => {
@@ -245,7 +323,8 @@ describe('pausing from another screen', () => {
     fireEvent.click(inBar().getByRole('button', { name: 'Pause' }))
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
     expect(live()).toContain('Paused')
-    expect(inBar().getByRole('link')).toHaveTextContent('Paused · Alpha lift · Set 1')
+    expect(inBar().getByText('Paused')).toBeInTheDocument()
+    expect(inBar().getByText('Alpha lift · Set 1')).toBeInTheDocument()
 
     advance(15 * 60_000)
     expect(getActiveWorkout()?.activity?.kind).toBe('rest')

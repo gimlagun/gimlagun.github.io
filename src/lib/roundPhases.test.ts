@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { createCircuitBlock, createSetsBlock } from './blocks'
-import { blockRoundPhases, phaseAt } from './roundPhases'
+import { blockRoundPhases, phaseAt, phaseCall } from './roundPhases'
 import { createExercise, type Metric } from './routines'
 
 const exercise = (metric: Metric, value: number, perSide = false) =>
@@ -48,5 +48,26 @@ describe('phaseAt', () => {
     expect(phaseAt(phases, 45)).toEqual({ index: 0, working: false, changesAt: 50 })
     expect(phaseAt(phases, 80)).toEqual({ index: 2, working: true, changesAt: 110 })
     expect(phaseAt(phases, 160)).toEqual({ index: 3, working: false, changesAt: null })
+  })
+})
+
+describe('phaseCall', () => {
+  const phases = blockRoundPhases(circuit) ?? []
+
+  it('calls the work with its time left and what follows', () => {
+    const call = phaseCall(phases, 30)
+    expect(call).toMatchObject({ kind: 'phase', working: true, secondsLeft: 10 })
+    expect(call.kind === 'phase' && call.phase).toBe(phases[0])
+    expect(call.kind === 'phase' && call.next).toBe(phases[1])
+  })
+
+  it('calls the next exercise, and the time to it, while changing over', () => {
+    const call = phaseCall(phases, 45)
+    expect(call).toMatchObject({ kind: 'phase', working: false, secondsLeft: 5 })
+    expect(call.kind === 'phase' && call.phase).toBe(phases[1])
+  })
+
+  it('calls rest after the last one', () => {
+    expect(phaseCall(phases, 160)).toEqual({ kind: 'rest' })
   })
 })

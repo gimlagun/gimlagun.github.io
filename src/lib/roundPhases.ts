@@ -1,4 +1,5 @@
 import { exerciseSeconds } from './blocks'
+import { exerciseName } from './exerciseRef'
 import type { Exercise, RoutineBlock, Side } from './routines'
 
 /** One stretch of work inside a timed round, in seconds from the start of the round. */
@@ -76,4 +77,49 @@ export function phaseAt(phases: RoundPhase[], elapsedSeconds: number): PhasePosi
     working,
     changesAt: (working ? phases[index]?.endsAt : phases[index + 1]?.startsAt) ?? null,
   }
+}
+
+/** What a called-out round asks for at a moment: the work, the way to the next one, or rest. */
+export type PhaseCall =
+  | { kind: 'rest' }
+  | {
+      kind: 'phase'
+      phase: RoundPhase
+      /** Working on `phase`, or changing over to it. */
+      working: boolean
+      /** The phase after the one being worked, when there is one. */
+      next: RoundPhase | undefined
+      /** Seconds until the next change. */
+      secondsLeft: number
+    }
+
+/**
+ * The exercise to do right now inside a round, or the next one while changing over; rest after
+ * the last. The round countdown and the training bar both say it this way.
+ */
+export function phaseCall(phases: RoundPhase[], elapsedSeconds: number): PhaseCall {
+  const { index, working, changesAt } = phaseAt(phases, elapsedSeconds)
+  const phase = working ? phases[index] : phases[index + 1]
+
+  if (!phase || changesAt === null) {
+    return { kind: 'rest' }
+  }
+
+  return {
+    kind: 'phase',
+    phase,
+    working,
+    next: working ? phases[index + 1] : undefined,
+    secondsLeft: Math.max(0, changesAt - elapsedSeconds),
+  }
+}
+
+/** "Squat" or "Plank · Left": an exercise, with its side for a held phase. */
+export function phaseLabel(
+  { exercise, side }: RoundPhase,
+  t: (key: string) => string,
+  language: string,
+): string {
+  const name = exerciseName(exercise.ref, language)
+  return side ? `${name} · ${t(`workout.sides.${side}`)}` : name
 }
