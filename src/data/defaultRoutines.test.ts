@@ -203,6 +203,31 @@ describe('default routines library', () => {
     }
   })
 
+  it('gives every exercise with a load a starting weight', () => {
+    const loaded = new Set<EquipmentId>([
+      'barbell',
+      'dumbbell',
+      'kettlebell',
+      'machine',
+      'cable',
+      'medicine-ball',
+    ])
+    const missing = defaultRoutines.flatMap((routine) =>
+      routine.blocks
+        .flatMap((block) =>
+          block.kind === 'interval' ? [] : 'exercise' in block ? [block.exercise] : block.exercises,
+        )
+        .filter(
+          ({ catalogId, target }) =>
+            exerciseCatalogById.get(catalogId)?.equipment.some((id) => loaded.has(id)) &&
+            !target?.weightKg,
+        )
+        .map(({ catalogId }) => `${routine.id}: ${catalogId}`),
+    )
+
+    expect(missing).toEqual([])
+  })
+
   it('never changes the plates of a barbell inside a round', () => {
     for (const routine of defaultRoutines) {
       for (const block of routine.blocks) {

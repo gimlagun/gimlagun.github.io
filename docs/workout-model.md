@@ -136,6 +136,8 @@ instead of a tap per set:
 - A single set of reps stays untimed, as do the kinds with their own rules (ladder, for time).
 - Distance repeats are EMOMs ("500 m every 3:45"), and easy cardio is prescribed by time. Nobody
   should tap a screen while rowing or running.
+- Every exercise with a barbell, dumbbell, kettlebell, machine, cable or medicine ball has a starting
+  weight for the routine's lowest level: light enough to begin with, and changed before Start.
 - Exercises that share a round also share the load of the bar, so no plates change mid-series.
 
 Routines compiled from a plan source (the on-device generator and AI imports) follow the same

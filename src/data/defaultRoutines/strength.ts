@@ -15,17 +15,27 @@ export const strengthRoutines: DefaultRoutine[] = [
     },
     cue: 'learn',
     blocks: [
-      { kind: 'sets', exercise: ex('goblet-squat', { value: 10 }), sets: 3, restSeconds: 90 },
       {
         kind: 'sets',
-        exercise: ex('dumbbell-bench-press', { value: 10 }),
+        exercise: ex('goblet-squat', { value: 10, weightKg: 10 }),
         sets: 3,
         restSeconds: 90,
       },
-      { kind: 'sets', exercise: ex('lat-pulldown', { value: 10 }), sets: 3, restSeconds: 90 },
       {
         kind: 'sets',
-        exercise: ex('dumbbell-romanian-deadlift', { value: 10 }),
+        exercise: ex('dumbbell-bench-press', { value: 10, weightKg: 8 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('lat-pulldown', { value: 10, weightKg: 25 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('dumbbell-romanian-deadlift', { value: 10, weightKg: 10 }),
         sets: 3,
         restSeconds: 90,
       },
@@ -52,15 +62,30 @@ export const strengthRoutines: DefaultRoutine[] = [
     },
     cue: 'learn',
     blocks: [
-      { kind: 'sets', exercise: ex('leg-press', { value: 10 }), sets: 3, restSeconds: 90 },
-      { kind: 'sets', exercise: ex('seated-cable-row', { value: 10 }), sets: 3, restSeconds: 90 },
       {
         kind: 'sets',
-        exercise: ex('dumbbell-shoulder-press', { value: 10 }),
+        exercise: ex('leg-press', { value: 10, weightKg: 40 }),
         sets: 3,
         restSeconds: 90,
       },
-      { kind: 'sets', exercise: ex('reverse-lunge', { value: 8 }), sets: 2, restSeconds: 60 },
+      {
+        kind: 'sets',
+        exercise: ex('seated-cable-row', { value: 10, weightKg: 25 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('dumbbell-shoulder-press', { value: 10, weightKg: 6 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('reverse-lunge', { value: 8, weightKg: 6 }),
+        sets: 2,
+        restSeconds: 60,
+      },
       {
         kind: 'circuit',
         exercises: [ex('plank', { value: 30 }), ex('glute-bridge', { value: 12 })],

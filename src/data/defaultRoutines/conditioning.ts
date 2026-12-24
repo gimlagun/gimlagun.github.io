@@ -282,7 +282,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
           ex('rowing', { value: 1000 }),
           ex('farmer-carry', { value: 100, weightKg: 24 }),
           ex('walking-lunge', { value: 24 }),
-          ex('wall-ball', { value: 25 }),
+          ex('wall-ball', { value: 25, weightKg: 6 }),
           ex('burpee', { value: 15 }),
         ],
         rounds: 2,
