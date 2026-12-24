@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useMatch } from 'react-router-dom'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useDocumentVisible } from '@/hooks/useDocumentVisible'
+import { useTickLeader } from '@/hooks/useTickLeader'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import { subscribeNow } from '@/lib/nowClock'
@@ -10,21 +11,25 @@ import { syncWorkout } from '@/lib/workoutRun'
 
 /**
  * The one thing that moves a workout in progress: it advances the clock, plays the cues and
- * keeps the screen on. It renders nothing, and reads attendance from where the user is, so it
- * can sit anywhere above the routes.
+ * keeps the screen on, on every screen. It renders nothing, and reads attendance from where
+ * the user is, so it sits above the routes.
  */
 export function WorkoutTicker() {
   const workout = useActiveWorkout()
   const onWorkoutPage = useMatch('/workout/:routineId') !== null
   const visible = useDocumentVisible()
   const attended = onWorkoutPage && visible
-  const running = workout !== null
+  const started = workout !== null && workout.startedAt !== null
 
   // Once the workout has started, every screen keeps the display on, until a pause.
-  useWakeLock(workout !== null && workout.startedAt !== null && workout.pausedAt === null)
+  useWakeLock(started && workout.pausedAt === null)
+
+  // With several tabs open one ticks and beeps, and the others follow through storage. An
+  // attended tab takes over, so the screen the user looks at is never left silent.
+  const leader = useTickLeader(started, attended)
 
   useEffect(() => {
-    if (!running) {
+    if (!leader) {
       return
     }
 
@@ -39,7 +44,7 @@ export function WorkoutTicker() {
       syncWorkout(attended, now)
       playCountdown(getActiveWorkout(), now)
     })
-  }, [running, attended])
+  }, [leader, attended])
 
   return null
 }

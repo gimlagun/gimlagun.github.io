@@ -119,9 +119,6 @@
     "backToRoutines": "Volver a las rutinas",
     "new": "Nueva rutina",
     "library": "Biblioteca",
-    "inProgress": "Entrenamiento en curso",
-    "resume": "Reanudar",
-    "discardDraft": "Descartar",
     "emptyTitle": "Aún no hay rutinas",
     "emptyBody": "Añade una de la biblioteca o crea la tuya.",
     "exercises": "Ejercicios",
@@ -343,7 +340,10 @@
     "viewActivity": "Ver actividad",
     "emptyTitle": "Esta rutina no tiene ejercicios",
     "editRoutine": "Editar rutina",
-    "notFound": "Rutina no encontrada"
+    "notFound": "Rutina no encontrada",
+    "inProgress": "Entrenamiento en curso",
+    "readyFor": "Listo: {{name}}",
+    "loggedAway": "Series registradas mientras no estabas: {{n}}"
   },
   "data": {
     "title": "Datos y copia de seguridad",

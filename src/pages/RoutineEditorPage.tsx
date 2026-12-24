@@ -386,7 +386,7 @@ export function RoutineEditorPage() {
 
         <div
           data-bottom-bar
-          className="tall:sticky bottom-(--bottom-nav) z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+          className="tall:sticky bottom-[calc(var(--bottom-nav)+var(--training-bar))] z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
         >
           {error ? (
             <p role="alert" className="w-full text-sm font-medium text-danger">

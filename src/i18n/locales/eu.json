@@ -119,9 +119,6 @@
     "backToRoutines": "Itzuli errutinetara",
     "new": "Errutina berria",
     "library": "Liburutegia",
-    "inProgress": "Entrenamendua martxan",
-    "resume": "Berreskuratu",
-    "discardDraft": "Baztertu",
     "emptyTitle": "Oraindik ez dago errutinarik",
     "emptyBody": "Gehitu bat liburutegitik edo sortu zeurea.",
     "exercises": "Ariketak",
@@ -343,7 +340,10 @@
     "viewActivity": "Ikusi jarduera",
     "emptyTitle": "Errutina honek ez du ariketarik",
     "editRoutine": "Errutina editatu",
-    "notFound": "Ez da errutina aurkitu"
+    "notFound": "Ez da errutina aurkitu",
+    "inProgress": "Entrenamendua martxan",
+    "readyFor": "Prest: {{name}}",
+    "loggedAway": "Kanpoan zinela erregistratutako serieak: {{n}}"
   },
   "data": {
     "title": "Datuak eta segurtasun-kopia",

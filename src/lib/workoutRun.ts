@@ -1,8 +1,28 @@
 import { getActiveWorkout, setActiveWorkout } from './activeWorkout'
 import { restartNow } from './nowClock'
 import type { ActiveWorkout } from './routines'
-import { advance } from './workoutClock'
+import { advance, type ClockEvent } from './workoutClock'
 import { playClockEvents } from './workoutCues'
+
+type ClockListener = (workout: ActiveWorkout, events: ClockEvent[], now: number) => void
+const clockListeners = new Set<ClockListener>()
+
+/** Hears what the clock did, whoever made it do it. The announcer uses this away from the page. */
+export function subscribeClockEvents(listener: ClockListener): () => void {
+  clockListeners.add(listener)
+  return () => {
+    clockListeners.delete(listener)
+  }
+}
+
+function report(workout: ActiveWorkout, events: ClockEvent[], now: number) {
+  playClockEvents(workout, events, now)
+  if (events.length > 0) {
+    for (const listener of clockListeners) {
+      listener(workout, events, now)
+    }
+  }
+}
 
 /**
  * A laptop can sleep with its page visible and no event to say so: a gap this long since the
@@ -34,7 +54,7 @@ export function syncWorkout(attended: boolean, now: number = Date.now()): Active
   if (result.workout !== workout) {
     setActiveWorkout(result.workout)
   }
-  playClockEvents(result.workout, result.events, now)
+  report(result.workout, result.events, now)
   return result.workout
 }
 
@@ -58,7 +78,7 @@ export function runAction(
   if (result.workout !== synced) {
     setActiveWorkout(result.workout)
   }
-  playClockEvents(result.workout, result.events, now)
+  report(result.workout, result.events, now)
   restartNow()
   return result.workout
 }

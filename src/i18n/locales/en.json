@@ -119,9 +119,6 @@
     "backToRoutines": "Back to routines",
     "new": "New routine",
     "library": "Library",
-    "inProgress": "Workout in progress",
-    "resume": "Resume",
-    "discardDraft": "Discard",
     "emptyTitle": "No routines yet",
     "emptyBody": "Add one from the library or create your own.",
     "exercises": "Exercises",
@@ -343,7 +340,10 @@
     "viewActivity": "View activity",
     "emptyTitle": "This routine has no exercises",
     "editRoutine": "Edit routine",
-    "notFound": "Routine not found"
+    "notFound": "Routine not found",
+    "inProgress": "Workout in progress",
+    "readyFor": "Ready: {{name}}",
+    "loggedAway": "Sets logged while you were away: {{n}}"
   },
   "data": {
     "title": "Data & backup",

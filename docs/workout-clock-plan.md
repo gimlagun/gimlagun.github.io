@@ -1,6 +1,7 @@
 # Plan: one workout clock, Pause, training bar and Do later
 
-Status: proposal, nothing implemented. Written against `d6c89ce`. Once built, move what stays true to
+Status: steps 1-4 are built (engine, workout page on it, Pause, training bar and the ticker above
+the routes); step 5, Do later, is not. Written against `d6c89ce`. Once built, move what stays true to
 `docs/workout-model.md` and delete this file.
 
 ## Goals

@@ -1,12 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
-import { clearActiveWorkout } from '@/lib/activeWorkout'
 import { createSearchText, searchItems } from '@/lib/filter'
 import { loadSessions } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -32,16 +30,6 @@ export function RoutinesPage() {
   )
   const listRef = useRef<HTMLUListElement>(null)
   const [sessions] = useState(() => loadSessions().slice(0, 5))
-  const active = useActiveWorkout()
-  const draft =
-    active && active.startedAt !== null
-      ? {
-          routine: active.routine,
-          doneSets: Object.values(active.entries)
-            .flat()
-            .filter((entry) => entry.done).length,
-        }
-      : null
 
   function handleDelete(routineId: string, routineName: string) {
     const planCount = plans.filter((plan) =>
@@ -78,33 +66,6 @@ export function RoutinesPage() {
           </Link>
         </div>
       </header>
-
-      {draft ? (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-accent-soft px-4 py-3">
-          <div>
-            <p className="text-sm font-semibold">{t('routines.inProgress')}</p>
-            <p className="text-xs text-ink-muted">
-              {draft.routine.name} · {t('routines.sessionSetsDone', { done: draft.doneSets })}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm(t('workout.discardConfirm'))) {
-                  clearActiveWorkout()
-                }
-              }}
-              className="text-xs font-semibold text-ink-muted transition-colors hover:text-ink"
-            >
-              {t('routines.discardDraft')}
-            </button>
-            <Link to={`/workout/${draft.routine.id}`} className={primaryButton}>
-              {t('routines.resume')}
-            </Link>
-          </div>
-        </section>
-      ) : null}
 
       <TodayPlanCard />
 

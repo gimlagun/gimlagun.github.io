@@ -191,7 +191,10 @@ same number.
   it; `src/lib/workoutCues.ts` plays its cues; `src/lib/nowClock.ts` is the shared beat.
 - `src/lib/workout.ts` - initial entries, step queue, done-set count and session building from
   live entries.
-- `src/pages/WorkoutPage.tsx` - workout UI, with `WorkoutTicker` in `src/components/workout/`; `src/pages/RoutineEditorPage.tsx` and
+- `src/pages/WorkoutPage.tsx` - workout UI. `src/components/workout/` has `WorkoutTicker` and
+  `WorkoutAnnouncer` (mounted in `App`), `TrainingBar` (in `AppShell`) and `WorkoutBar`;
+  `src/lib/tickLeader.ts` (one ticking tab), `trainingStatus.ts` (the bar's line) and
+  `announcements.ts` (the live region). `src/pages/RoutineEditorPage.tsx` and
   `src/components/editor/` - editor UI; `src/lib/routineForm.ts` - its validation and summaries.
 
 ## Adding a block kind
@@ -321,11 +324,15 @@ One Pause freezes both clocks, for a call or a busy machine. It is the only Paus
 the timers, rounds, holds and set cards have a Start and a Reset or Restart, never their own Pause
 (a Stop on the Now card's hold cancels the hold).
 
-- The button sits in the same corner of `WorkoutBar` from the start of the workout, with an
-  accessible name; it is the same element as Resume, so focus stays on it.
-- Paused, `pausedAt` is set: nothing advances, the card and the bar say "Paused", the main action
-  becomes Resume, the rest controls and Done are hidden, and the wake lock is released. Resume
-  adds the length of the pause to `pausedMs` and to the activity's `startedAt`.
+- The icon button sits in the last row of `WorkoutBar`, at the right of the main action and
+  anchored to the bottom right corner, so it never moves while the rows above change. It has an
+  accessible name and appears from the start of the workout. The training bar has its own
+  Pause/Resume on the other screens.
+- Paused, `pausedAt` is set: nothing advances, the card and the bar say "Paused" with the frozen
+  time left of a rest, countdown or hold, the main action becomes Resume at full width (the corner
+  icon is hidden, so there is one Resume), the rest controls and Done are hidden, and the wake lock
+  is released. Focus follows from Pause to Resume and back. Resume adds the length of the pause to
+  `pausedMs` and to the activity's `startedAt`.
 - Sets can still be corrected or ticked in the full routine: that starts no rest and does not
   resume. Pressing Start on a card resumes and starts it.
 - Finishing while paused ends the duration at the moment of the pause.
@@ -352,13 +359,34 @@ clock resumes at its first undone round).
   `useActiveWorkout` (`useSyncExternalStore`). `clearActiveWorkout()` from `backup.ts` therefore
   reaches every screen. It writes only when the state changed, never on a tick.
 - `src/lib/workoutRun.ts` has the two ways to move a stored workout: `syncWorkout` (the ticker)
-  and `runAction` (a user action: first `advance` up to now, then the change, then `advance` again
-  for what the change made due, such as a skipped rest).
-- `WorkoutTicker` (`src/components/workout/`) is mounted once, by the workout page for now. It
-  calls `advance` on the shared tick, plays cues (only events under 2 s old, so catching up is
-  silent), the 3-2-1 ticks (`src/lib/workoutCues.ts`) and holds the wake lock. Attended is
-  decided from the route and `document.visibilityState`. When the page mounts or the document
-  becomes visible it catches up with `attended = false` first, then `true`.
+  and `runAction(change, now, attended)` (a user action: first `advance` up to now, then the
+  change, then `advance` again for what the change made due, such as a skipped rest). The workout
+  page acts attended; the training bar acts unattended. A gap of over 5 s since the last sync
+  (a laptop that slept with the page visible) is applied as unattended first, in both.
+- `WorkoutTicker` (`src/components/workout/`) is mounted once in `App`, above the landing and the
+  shell, so no navigation stops it. It calls `advance` on the shared tick, plays cues (only events
+  under 2 s old, so catching up is silent), the 3-2-1 ticks (`src/lib/workoutCues.ts`) and holds
+  the wake lock once the workout has started and is not paused, on every screen. Attended is the
+  workout page open in a visible document. When it mounts or the document becomes visible it
+  catches up with `attended = false` first, then `true`.
+- **Several tabs:** `useTickLeader` / `src/lib/tickLeader.ts` give the ticking to one tab with a
+  Web Lock; the others follow through the `storage` event, and their actions still work because
+  they read storage. A tab that becomes attended takes the lock (`steal`), so a hidden owner never
+  leaves a visible workout tab unattended or silent; the tab that lost queues up again. Without
+  Web Locks every tab ticks. Two attended windows at once: only the lock holder beeps.
+- Away from the workout page nothing is attended: the current block runs to its end, the next one
+  waits for the user, and the sets the clock logged are in `loggedAway`. The workout page offers
+  "Sets logged while you were away: n" with Undo (`undoLoggedAway`); the next logged set or Start
+  clears it. The same happens after a reload with the saved times in the past.
+- `TrainingBar` (`src/components/workout/`, in `AppShell`) shows on every shell screen except
+  `/workout/*` once the workout has started. Its line comes from `trainingStatus`: rest, get
+  ready, hold, round station, EMOM/AMRAP, a set waiting, "Ready: block" or Paused, plus sets done
+  and the away count. The text links to the workout; Pause/Resume sits beside it. It publishes its
+  height as `--training-bar`, which the page padding, `scroll-padding-bottom` and the routine
+  editor's save bar add to `--bottom-nav`. It does not show on the landing page.
+- One live region (`WorkoutAnnouncer`, from `src/lib/announcements.ts`) exists for the whole app.
+  It says events only (rest started or over, paused, block finished away from the page), never the
+  ticking number, and clears itself after a few seconds so the same news can be said again.
 - Displays (`BlockTimer`, `EmomTimer`, `RoundCountdown`, `SetCard`, the Now card and the bar) have
   no interval of their own: they read the workout and share one `useNow` hook over
   `src/lib/nowClock.ts`. An action of the user restarts that beat, so a countdown it started

@@ -26,7 +26,6 @@ import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { SetCard } from '@/components/workout/SetCard'
 import { WorkoutBar } from '@/components/workout/WorkoutBar'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
-import { WorkoutTicker } from '@/components/workout/WorkoutTicker'
 import { formatDuration, formatTimeSpan } from '@/lib/format'
 import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets } from '@/lib/history'
@@ -96,10 +95,12 @@ import {
   startTimedRound,
   startWorkout,
   toggleSet,
+  undoLoggedAway,
   type BlockSnapshot,
 } from '@/lib/workoutClock'
 import { FRESH_EVENT_MS } from '@/lib/workoutCues'
 import { runAction } from '@/lib/workoutRun'
+import { announce } from '@/lib/announcements'
 import {
   appendSession,
   loadSessions,
@@ -112,7 +113,13 @@ import {
   type SetEntry,
   type WorkoutSession,
 } from '@/lib/routines'
-import { compactPrimaryButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import {
+  compactButton,
+  compactPrimaryButton,
+  inputField,
+  primaryButton,
+  secondaryButton,
+} from '@/lib/styles'
 import { primeSounds, playCue } from '@/lib/sounds'
 import { formatWeight } from '@/lib/units'
 
@@ -374,18 +381,15 @@ function WorkoutScreen() {
   }
 
   return (
-    <>
-      <WorkoutTicker />
-      <WorkoutRun
-        workout={workout}
-        notes={sessionNotes}
-        onFinished={(next) => {
-          // Shown first, so the screen never sees a workout that is gone and no summary.
-          setFinished(next)
-          clearActiveWorkout()
-        }}
-      />
-    </>
+    <WorkoutRun
+      workout={workout}
+      notes={sessionNotes}
+      onFinished={(next) => {
+        // Shown first, so the screen never sees a workout that is gone and no summary.
+        setFinished(next)
+        clearActiveWorkout()
+      }}
+    />
   )
 }
 
@@ -786,6 +790,21 @@ function WorkoutRun({
     }
   }, [restKey, activity])
 
+  const restMessage =
+    restNews === null
+      ? null
+      : restNews === 'paused'
+        ? t('workout.paused')
+        : restNews === 'over'
+          ? currentStep
+            ? t('workout.restOver', { next: currentStep.label })
+            : t('workout.restOverDone')
+          : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })
+  useEffect(() => {
+    announce(restMessage)
+  }, [restMessage])
+  useEffect(() => () => announce(null), [])
+
   // Pause and Resume trade places in the bar: the focus follows, so it never lands on the page.
   const wasPausedRef = useRef(paused)
   const focusFollowsRef = useRef(false)
@@ -829,6 +848,13 @@ function WorkoutRun({
     focusFollowsRef.current = document.activeElement === actionRef.current
     act((current, at) => resume(current, at))
     setRestNews(null)
+  }
+
+  /** Takes back what the clock logged while nobody looked; the block waits for Start. */
+  function undoAway() {
+    ;(actionRef.current ?? headingRef.current)?.focus()
+    setLastDone(null)
+    act((current) => undoLoggedAway(current))
   }
 
   function startClock() {
@@ -1212,18 +1238,14 @@ function WorkoutRun({
       className="flex flex-col gap-8 pb-56 not-tall:gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10"
       style={barHeight ? { paddingBottom: barHeight + 16 } : undefined}
     >
-      <p role="status" className="sr-only">
-        {restNews === null
-          ? ''
-          : restNews === 'paused'
-            ? t('workout.paused')
-            : restNews === 'over'
-              ? currentStep
-                ? t('workout.restOver', { next: currentStep.label })
-                : t('workout.restOverDone')
-              : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })}
-      </p>
       <header className="flex flex-col gap-4 not-tall:gap-2 lg:col-span-2 lg:row-start-1">
+        <Link
+          to="/routines"
+          className="-my-2 inline-flex min-h-11 items-center gap-1 self-start rounded-lg text-sm font-medium text-accent underline-offset-4 hover:underline"
+        >
+          <span aria-hidden="true">←</span>
+          {t('workout.backToRoutines')}
+        </Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{routine.name}</h1>
@@ -1242,6 +1264,22 @@ function WorkoutRun({
             </div>
           </div>
         </div>
+
+        {workout.loggedAway ? (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft px-4 py-2">
+            <p className="text-sm font-medium">
+              {t('workout.loggedAway', { n: workout.loggedAway.sets.length })}
+            </p>
+            <button
+              type="button"
+              onClick={undoAway}
+              aria-label={`${t('workout.loggedAway', { n: workout.loggedAway.sets.length })} · ${t('workout.undoSet')}`}
+              className={compactButton}
+            >
+              {t('workout.undoSet')}
+            </button>
+          </div>
+        ) : null}
 
         {totalSets > 0 ? (
           <div>

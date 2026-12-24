@@ -954,7 +954,7 @@ describe('App', () => {
     }
   })
 
-  it('offers to resume an in-progress workout from home', async () => {
+  it('shows the workout in progress in the training bar, linking back to it', async () => {
     vi.useFakeTimers()
 
     try {
@@ -966,11 +966,10 @@ describe('App', () => {
 
       await renderAt('/routines')
 
-      expect(screen.getByText(/workout in progress/i)).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute(
-        'href',
-        '/workout/routine-1',
-      )
+      // The training bar replaces the old Resume card on the routine list.
+      const bar = screen.getByRole('region', { name: 'Workout in progress' })
+      expect(within(bar).getByRole('link')).toHaveAttribute('href', '/workout/routine-1')
+      expect(screen.queryByRole('link', { name: /^resume$/i })).not.toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }

@@ -17,8 +17,10 @@ the user's browser through `src/lib/storage.ts`.
   `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
   localStorage directly. `src/lib/blocks.ts` is the per-kind registry (factories, entry keys,
   occurrences), `src/lib/activeWorkout.ts` persists the in-progress workout and
-  `src/lib/workout.ts` is the pure workout engine. `docs/workout-model.md` describes the model and
-  has the checklist for adding a block kind. Training plans (`src/lib/plans.ts`,
+  `src/lib/workoutClock.ts` is the pure workout clock and `src/lib/workout.ts` the step queue. The
+  `WorkoutTicker` in `App` keeps a started workout going on every screen and `TrainingBar` in
+  `AppShell` shows it away from `/workout/*`. `docs/workout-model.md` describes the model and has
+  the checklist for adding a block kind. Training plans (`src/lib/plans.ts`,
   `planProgress.ts`, `planSource.ts`, `planPrompt.ts`, `planGenerator.ts`, `planDays.ts`,
   `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
   `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and

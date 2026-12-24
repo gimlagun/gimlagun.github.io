@@ -176,7 +176,7 @@ describe('a workout already in progress', () => {
     page.unmount()
 
     await open('/routines')
-    expect(screen.getByText('Workout in progress')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Workout in progress' })).toBeInTheDocument()
   })
 
   it('shows on the routine list from its copy, and goes when it is cleared anywhere', async () => {
@@ -186,10 +186,12 @@ describe('a workout already in progress', () => {
     saveRoutines([second])
 
     await open('/routines')
-    expect(screen.getByText(/Alpha · /)).toBeInTheDocument()
+    const bar = within(screen.getByRole('region', { name: 'Workout in progress' }))
+    expect(bar.getByRole('link')).toHaveAttribute('href', '/workout/a')
+    expect(bar.getByText(/Alpha lift/)).toBeInTheDocument()
 
     act(() => clearActiveWorkout())
-    expect(screen.queryByText('Workout in progress')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Workout in progress' })).not.toBeInTheDocument()
   })
 })
 

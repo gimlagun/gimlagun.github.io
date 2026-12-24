@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { TrainingBar } from '@/components/workout/TrainingBar'
 import { useThemeSync } from '@/hooks/useThemeSync'
 
 // `sections` are the paths that light up an item: sub-pages live outside its own path.
@@ -120,11 +121,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   useThemeSync()
   const { pathname } = useLocation()
-  // A running workout has its own bottom bar, so phones keep only the logo link there.
+  // The workout page has its own bottom bar, so phones keep only the logo link there, and
+  // the training bar, which shows the same workout, stays away.
   const inWorkout = isInSection(pathname, ['/workout'])
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface pb-(--bottom-nav) text-ink">
+    <div className="flex min-h-dvh flex-col bg-surface pb-[calc(var(--bottom-nav)+var(--training-bar))] text-ink">
       <a
         href="#content"
         onClick={(event) => {
@@ -202,6 +204,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {inWorkout ? null : <TrainingBar />}
     </div>
   )
 }
