@@ -22,6 +22,10 @@ export type SidedValue = number | { L: number; R: number }
 /** 0 points the toes forward (-x), positive values point them down. */
 export type FootPitch = number | 'follow'
 
+/** World pitch of the hand, like `FootPitch`: 0 points the fingers toward -x,
+ * -90 up and 180 toward +x. "follow" carries on from the forearm. */
+export type WristPitch = number | 'follow'
+
 export type ExerciseAnimationKey = {
   t: number
   hip?: Vec2
@@ -40,6 +44,9 @@ export type ExerciseAnimationKey = {
    * figure's left. Front view only: the arms are solved onto them with the
    * elbows bending outward, so the hands can stay put while the body moves. */
   frontHands?: LimbTargets | null
+  /** Ankle targets in the front plane, like `frontHands`. Front view only: the
+   * legs are solved onto them with the knees bending outward. */
+  frontFeet?: LimbTargets | null
   /** Sideways shift of the hips in meters, +toward the figure's left, for the
    * front view. */
   hipSide?: number
@@ -66,8 +73,9 @@ export type ExerciseAnimationKey = {
   elbowAngle?: SidedValue
   /** World pitch of the foot in degrees, or "follow" the shin. */
   foot?: FootPitch | { L: FootPitch; R: FootPitch }
-  /** World pitch of the wrist in degrees, or "follow" the forearm. */
-  wrist?: number | 'follow'
+  /** World pitch of the hand in degrees, or "follow" the forearm, which also
+   * bends the hand flat rather than letting it through the floor. */
+  wrist?: WristPitch | { L: WristPitch; R: WristPitch }
   bar?: Vec2 | null
   /** Ball position when it leaves the hands (wall ball throw). */
   ball?: Vec2 | null
@@ -89,7 +97,8 @@ export type ExerciseAnimation = {
   /** Keeps a kettlebell hanging straight down instead of in line with the
    * forearm, for a weight held still against the body (goblet squat). */
   loadUpright?: boolean
-  /** Only this hand holds the load (suitcase carry, one-arm rows). Both by default. */
+  /** Only this hand holds the load (suitcase carry, one-arm rows). Both by default.
+   * In the front view it also picks the hand a cable runs to (right by default). */
   loadSide?: 'L' | 'R'
   /** Equipment and held objects drawn with the figure, in side-view meters. */
   props?: ExerciseProp[]
@@ -112,6 +121,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'pullupBar',
   'parallelBars',
   'barEnd',
+  'chestPress',
   'anchoredBar',
   'cable',
   'wheel',
@@ -119,6 +129,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'calfRaise',
   'rower',
   'bike',
+  'airBike',
   'latPulldown',
   'rope',
   'band',
@@ -158,6 +169,9 @@ export type ExerciseProp =
   | { kind: 'wall'; at: Vec2 }
   /** Cable stack: a column with a pulley at `at` and the cable out to the hands. */
   | { kind: 'cable'; at: Vec2 }
+  /** Chest press machine: seat, backrest and weight stack, with a lever hanging
+   * from `pivot` to the handle in the hands. */
+  | { kind: 'chestPress'; pivot: Vec2 }
   /** Leg press machine: seat top at `at`, backrest behind the body, platform at the feet. */
   | { kind: 'legPress'; at: Vec2 }
   /** Leg extension machine: seat and backrest, side handles at the hands and a
@@ -170,8 +184,14 @@ export type ExerciseProp =
   | { kind: 'wheel' }
   /** Rowing machine: flywheel, foot stretcher, monorail and sliding seat. */
   | { kind: 'rower' }
-  /** Bike with the wheels on the floor, a seat under the hips and grips at the hands. */
+  /** Seated cable row station: a low seat under the hips and a slanted
+   * footplate against the soles, joined by a floor rail to the cable column. */
+  | { kind: 'rowStation' }
+  /** Road or spin bike: two wheels, cranks and pedals under the feet, a seat
+   * under the hips and grips at the hands. */
   | { kind: 'bike' }
+  /** Air bike: a fan wheel in front, cranks and pedals, and levers in the hands. */
+  | { kind: 'airBike' }
   /** Resistance band stretched between the hands. */
   | { kind: 'band' }
   /** Resistance band tied at `at`, pulled by both hands (band pulldown) or
@@ -224,6 +244,7 @@ export type Pose = {
   scapula: number
   hands: { L: Vec2; R: Vec2 } | null
   frontHands: { L: Vec2; R: Vec2 } | null
+  frontFeet: { L: Vec2; R: Vec2 } | null
   hipSide: number
   feet: { L: Vec2; R: Vec2 } | null
   armBend: number
@@ -237,7 +258,7 @@ export type Pose = {
   armAngle: { L: number; R: number }
   elbowAngle: { L: number; R: number }
   foot: { L: FootPitch; R: FootPitch }
-  wrist: number | 'follow'
+  wrist: { L: WristPitch; R: WristPitch }
   bar: Vec2 | null
   ball: Vec2 | null
 }
@@ -251,6 +272,7 @@ const DEFAULTS: Pose = {
   scapula: 0,
   hands: null,
   frontHands: null,
+  frontFeet: null,
   hipSide: 0,
   feet: null,
   armBend: 1,
@@ -264,7 +286,7 @@ const DEFAULTS: Pose = {
   armAngle: { L: 5, R: 5 },
   elbowAngle: { L: 10, R: 10 },
   foot: { L: 0, R: 0 },
-  wrist: 'follow',
+  wrist: { L: 'follow', R: 'follow' },
   bar: null,
   ball: null,
 }
@@ -283,7 +305,8 @@ function toSidedValue(value: SidedValue): { L: number; R: number } {
   return typeof value === 'number' ? { L: value, R: value } : value
 }
 
-function toSidedFoot(value: FootPitch | { L: FootPitch; R: FootPitch }) {
+/** Both sides' pitch of a foot or a hand. */
+function toSidedPitch(value: FootPitch | { L: FootPitch; R: FootPitch }) {
   return typeof value === 'object' ? value : { L: value, R: value }
 }
 
@@ -298,6 +321,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     scapula: raw.scapula ?? previous.scapula,
     hands: raw.hands === undefined ? previous.hands : toSides(raw.hands),
     frontHands: raw.frontHands === undefined ? previous.frontHands : toSides(raw.frontHands),
+    frontFeet: raw.frontFeet === undefined ? previous.frontFeet : toSides(raw.frontFeet),
     hipSide: raw.hipSide ?? previous.hipSide,
     feet: raw.feet === undefined ? previous.feet : toSides(raw.feet),
     armBend: raw.armBend ?? previous.armBend,
@@ -310,8 +334,8 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     legRoll: raw.legRoll ?? previous.legRoll,
     armAngle: raw.armAngle === undefined ? previous.armAngle : toSidedValue(raw.armAngle),
     elbowAngle: raw.elbowAngle === undefined ? previous.elbowAngle : toSidedValue(raw.elbowAngle),
-    foot: raw.foot === undefined ? previous.foot : toSidedFoot(raw.foot),
-    wrist: raw.wrist ?? previous.wrist,
+    foot: raw.foot === undefined ? previous.foot : toSidedPitch(raw.foot),
+    wrist: raw.wrist === undefined ? previous.wrist : toSidedPitch(raw.wrist),
     bar: raw.bar === undefined ? previous.bar : raw.bar,
     ball: raw.ball === undefined ? previous.ball : raw.ball,
   }
@@ -394,6 +418,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         scapula: lerpValue(k0.scapula, k1.scapula, u),
         hands: lerpValue(k0.hands, k1.hands, u),
         frontHands: lerpValue(k0.frontHands, k1.frontHands, u),
+        frontFeet: lerpValue(k0.frontFeet, k1.frontFeet, u),
         hipSide: lerpValue(k0.hipSide, k1.hipSide, u),
         feet: lerpValue(k0.feet, k1.feet, u),
         armBend: lerpValue(k0.armBend, k1.armBend, u),
@@ -425,6 +450,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     scapula: last.scapula,
     hands: last.hands,
     frontHands: last.frontHands,
+    frontFeet: last.frontFeet,
     hipSide: last.hipSide,
     feet: last.feet,
     armBend: last.armBend,
@@ -509,6 +535,18 @@ const HIP_HALF = 0.08
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180
 
+/** Height of the middle of a hand lying on the floor. */
+const HAND_FLOOR = 0.03
+
+/** The end of a hand that would reach through the floor: it bends at the wrist
+ * and lies flat, fingers toward -x unless the arm clearly points back. */
+function flatOnFloor(wrist: Vec2, tip: Vec2): Vec2 {
+  const drop = Math.min(Math.max(wrist[1] - HAND_FLOOR, 0), MANNEQUIN.hand)
+  const along = Math.sqrt(MANNEQUIN.hand ** 2 - drop ** 2)
+  const toward = tip[0] - wrist[0] > MANNEQUIN.hand / 3 ? 1 : -1
+  return [wrist[0] + toward * along, wrist[1] - drop]
+}
+
 /** Joint positions for a loop time, in the same side-view meters. */
 export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
   const pose = poseAt(animation, t)
@@ -560,12 +598,20 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const elbow = offset(shoulders[side], armAngle, MANNEQUIN.upperArm)
     const wrist = offset(elbow, armAngle + elbowAngle, MANNEQUIN.forearm)
 
-    const armWorld = armAngle + elbowAngle
-    const handWorld = pose.wrist === 'follow' ? armWorld : toRadians(pose.wrist)
-    const handTip: Vec2 = [
-      wrist[0] - MANNEQUIN.hand * Math.cos(handWorld),
-      wrist[1] - MANNEQUIN.hand * Math.sin(handWorld),
-    ]
+    const pitch = pose.wrist[side]
+    let handTip: Vec2
+    if (pitch === 'follow') {
+      handTip = offset(wrist, armAngle + elbowAngle, MANNEQUIN.hand)
+      // Seen from the side or front, the second axis is height.
+      if (animation.view !== 'top' && handTip[1] < HAND_FLOOR) {
+        handTip = flatOnFloor(wrist, handTip)
+      }
+    } else {
+      handTip = [
+        wrist[0] - MANNEQUIN.hand * Math.cos(toRadians(pitch)),
+        wrist[1] - MANNEQUIN.hand * Math.sin(toRadians(pitch)),
+      ]
+    }
 
     const foot = pose.feet ? pose.feet[side] : null
     const [thighAngle, kneeAngle] = foot
@@ -574,8 +620,8 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const knee = offset(pose.hip, thighAngle, MANNEQUIN.thigh)
     const ankle = offset(knee, thighAngle + kneeAngle, MANNEQUIN.shin)
 
-    const pitch = pose.foot[side]
-    const footWorld = pitch === 'follow' ? thighAngle + kneeAngle : toRadians(pitch)
+    const footPitch = pose.foot[side]
+    const footWorld = footPitch === 'follow' ? thighAngle + kneeAngle : toRadians(footPitch)
     const footTip: Vec2 = [
       ankle[0] - 0.16 * Math.cos(footWorld),
       ankle[1] - 0.16 * Math.sin(footWorld),
@@ -724,16 +770,20 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
       wrist[1] + (wrist[1] - elbow[1]) * handScale,
     ]
 
-    const thighAngle = angleOf(side.hip, limb.knee)
-    const kneeWorld = angleOf(limb.knee, limb.ankle)
-    const knee = projectFront(
-      [hip[0] + 0.11 * sx, hip[1]],
-      thighAngle,
-      pose.legAbduct[s],
-      MANNEQUIN.thigh,
-      sx,
-    )
-    const ankle = projectFront(knee, kneeWorld, pose.legAbduct[s], MANNEQUIN.shin, sx)
+    const hipJoint: Vec2 = [hip[0] + 0.11 * sx, hip[1]]
+    let knee: Vec2
+    let ankle: Vec2
+    const step = pose.frontFeet?.[s]
+    if (step) {
+      const [upper, bend] = solveTwoBone(hipJoint, step, MANNEQUIN.thigh, MANNEQUIN.shin, sx)
+      knee = offset(hipJoint, upper, MANNEQUIN.thigh)
+      ankle = offset(knee, upper + bend, MANNEQUIN.shin)
+    } else {
+      const thighAngle = angleOf(side.hip, limb.knee)
+      const kneeWorld = angleOf(limb.knee, limb.ankle)
+      knee = projectFront(hipJoint, thighAngle, pose.legAbduct[s], MANNEQUIN.thigh, sx)
+      ankle = projectFront(knee, kneeWorld, pose.legAbduct[s], MANNEQUIN.shin, sx)
+    }
 
     sides[s] = { armRoot, elbow, wrist, handTip, knee, ankle }
   }

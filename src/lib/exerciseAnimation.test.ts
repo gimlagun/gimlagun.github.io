@@ -809,3 +809,81 @@ describe('feet', () => {
     },
   )
 })
+
+describe('leg poses', () => {
+  const lowest = (id: string, joint: 'knee' | 'ankle', side: 'L' | 'R') =>
+    Math.min(
+      ...Array.from(
+        { length: 100 },
+        (_, i) => skeletonAt(animationFor(id), i / 100).sides[side][joint][1],
+      ),
+    )
+
+  it.each(['burpee', 'burpee-pull-up', 'devil-press', 'man-maker'])(
+    'keeps the knees off the floor while %s jumps back and in',
+    (id) => {
+      expect(lowest(id, 'knee', 'L')).toBeGreaterThan(0.12)
+    },
+  )
+
+  it('lands each foot when running', () => {
+    for (const side of ['L', 'R'] as const) {
+      expect(lowest('running', 'ankle', side)).toBeCloseTo(0.09, 2)
+    }
+  })
+
+  it('walks the inchworm on nearly straight legs', () => {
+    const inchworm = animationFor('inchworm')
+    for (let i = 0; i < 100; i += 1) {
+      const { hip, sides } = skeletonAt(inchworm, i / 100)
+      const reach = Math.hypot(hip[0] - sides.L.ankle[0], hip[1] - sides.L.ankle[1])
+      expect(reach / (MANNEQUIN.thigh + MANNEQUIN.shin)).toBeGreaterThan(0.93)
+    }
+  })
+
+  it('brings the soles together in the butterfly stretch', () => {
+    const { sides } = frontSkeletonAt(animationFor('butterfly-stretch'), 0)
+    expect(sides.L.ankle[0] - sides.R.ankle[0]).toBeLessThan(0.2)
+    expect(sides.L.knee[0] - sides.R.knee[0]).toBeGreaterThan(0.8)
+  })
+})
+
+describe('hands', () => {
+  const skeletonOf = (catalogId: string, t: number) => {
+    const animation = findExerciseAnimation(catalogId)
+    if (!animation) throw new Error(`no animation for ${catalogId}`)
+    return skeletonAt(animation, t)
+  }
+
+  it('carries a followed hand on from the forearm', () => {
+    const { elbow, wrist, handTip } = skeletonOf('arm-circles', 0).sides.L
+    const scale = MANNEQUIN.hand / MANNEQUIN.forearm
+    expect(handTip[0]).toBeCloseTo(wrist[0] + (wrist[0] - elbow[0]) * scale)
+    expect(handTip[1]).toBeCloseTo(wrist[1] + (wrist[1] - elbow[1]) * scale)
+  })
+
+  it.each(exerciseAnimations.filter((a) => a.view === undefined))(
+    'keeps the hands of $catalogId above the floor',
+    ({ catalogId }) => {
+      for (let step = 0; step <= 48; step += 1) {
+        const { sides } = skeletonOf(catalogId, step / 48)
+        expect(sides.L.handTip[1]).toBeGreaterThanOrEqual(0)
+        expect(sides.R.handTip[1]).toBeGreaterThanOrEqual(0)
+      }
+    },
+  )
+
+  it.each([
+    'glute-bridge',
+    'single-leg-glute-bridge',
+    'cobra-press-up',
+    'calf-stretch',
+    'wall-chest-stretch',
+  ])('keeps the hands of %s planted', (catalogId) => {
+    const start = skeletonOf(catalogId, 0).sides.L.wrist
+    for (let step = 1; step <= 48; step += 1) {
+      const { wrist } = skeletonOf(catalogId, step / 48).sides.L
+      expect(Math.hypot(wrist[0] - start[0], wrist[1] - start[1])).toBeLessThan(0.02)
+    }
+  })
+})

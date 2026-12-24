@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const seatedCableRow: ExerciseAnimation = {
   catalogId: 'seated-cable-row',
   frames: 48,
-  props: [{ kind: 'cable', at: [-1.0, 0.6] }, { kind: 'barEnd' }],
+  props: [{ kind: 'rowStation' }, { kind: 'cable', at: [-1.0, 0.6] }, { kind: 'barEnd' }],
   keys: [
     // Seated tall, knees soft, arms extended to the handle.
     {

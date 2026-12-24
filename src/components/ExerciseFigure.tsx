@@ -15,6 +15,12 @@ import {
   type Skeleton,
   type Vec2,
 } from '@/lib/exerciseAnimation'
+import {
+  AIR_BIKE_FAN,
+  AIR_BIKE_LEVER_PIVOT,
+  BIKE_CRANK,
+  BIKE_CRANK_RADIUS,
+} from '@/lib/exerciseAnimations/pedalling'
 
 const FRAMES_PER_SECOND = 24
 const PADDING = 0.12
@@ -97,6 +103,9 @@ function loadPoints(load: ExerciseAnimation['load'], side: SideSkeleton): Vec2[]
   ]
 }
 
+/** Where the rear column of the chest press stands. */
+const CHEST_PRESS_BACK = -0.48
+
 /** Extreme points of a prop, so the viewBox contains it. */
 function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
   switch (prop.kind) {
@@ -111,6 +120,12 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       return [prop.at]
     case 'cable':
       return [prop.at, [prop.at[0], 0]]
+    case 'chestPress':
+      return [
+        [CHEST_PRESS_BACK, 0],
+        [CHEST_PRESS_BACK, prop.pivot[1]],
+        [prop.pivot[0], prop.pivot[1]],
+      ]
     case 'stairs':
       return [
         [prop.at[0], prop.at[1]],
@@ -151,6 +166,10 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [0.72, 0],
         [skeleton.hip[0] + 0.13, skeleton.hip[1]],
       ]
+    case 'rowStation': {
+      const { sole } = rowStationLayout(skeleton)
+      return [...sole, [skeleton.hip[0] + 0.22, 0]]
+    }
     case 'latPulldown': {
       const knee = skeleton.sides.R.knee
       return [
@@ -170,11 +189,11 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       ]
     }
     case 'bike':
+    case 'airBike':
       return [
-        [-0.67, 0],
-        [0.67, 0],
-        [skeleton.hip[0] - 0.1, skeleton.hip[1]],
-        [skeleton.hip[0] + 0.1, skeleton.hip[1]],
+        [-0.9, 0],
+        [prop.kind === 'bike' ? 0.8 : 0.65, 0],
+        [skeleton.hip[0] + 0.12, skeleton.hip[1]],
       ]
     case 'band':
       return [skeleton.sides.L.wrist, skeleton.sides.R.wrist]
@@ -234,6 +253,11 @@ function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, 
     if (prop.kind === 'bench') {
       const [x, top] = prop.at
       points.push([x - (prop.length ?? 0.62), top], [x + 0.3, 0])
+    }
+  }
+  for (const prop of animation.props ?? []) {
+    if (prop.kind === 'cable') {
+      points.push(prop.at, [prop.at[0], 0])
     }
   }
   const bar = frontBarFor(animation)
@@ -499,8 +523,7 @@ function Wall({ at, viewBox }: { at: Vec2; viewBox: [number, number, number, num
 }
 
 /** Cable stack: a column with a pulley at `at`, and the cable out to the hands. */
-function Cable({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
-  const hand = skeleton.sides.R.wrist
+function Cable({ at, hand }: { at: Vec2; hand: Vec2 }) {
   return (
     <g data-part="cable">
       <line
@@ -871,7 +894,7 @@ function CalfRaiseMachine({ skeleton }: { skeleton: Skeleton }) {
         stroke={JOINT}
         strokeWidth={0.03}
       />
-      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} stroke="none" />
       <circle cx={plate[0]} cy={-plate[1]} r={CALF_PLATE_RADIUS} fill={JOINT} opacity={0.6} />
       <circle cx={plate[0]} cy={-plate[1]} r={0.025} fill="var(--accent-soft)" />
       <rect
@@ -954,6 +977,57 @@ function Ball({ at }: { at: Vec2 }) {
         fill="var(--accent-soft)"
         opacity={0.6}
       />
+    </g>
+  )
+}
+
+/** Selectorized chest press: a weight stack in the rear column, a seat and
+ * backrest fitted to the first frame, and a lever hanging from the top arm to
+ * the handle in the hands. Pressing lifts the top of the stack. */
+function ChestPressMachine({
+  pivot,
+  skeleton,
+  first,
+}: {
+  pivot: Vec2
+  skeleton: Skeleton
+  first: Skeleton
+}) {
+  const hand = skeleton.sides.R.wrist
+  const lift = Math.max(0, hand[0] - first.sides.R.wrist[0]) * 0.4
+  const seat = first.hip[1] - 0.1
+  const low: Vec2 = [first.hip[0] - 0.12, first.hip[1]]
+  const high: Vec2 = [first.shoulder[0] - 0.13, first.shoulder[1]]
+  return (
+    <g data-part="chest-press" stroke={JOINT} strokeLinecap="round">
+      <g opacity={0.5} strokeWidth={0.045} fill="none">
+        <path d={`M ${CHEST_PRESS_BACK} 0 V ${-pivot[1]} H ${pivot[0]}`} strokeLinejoin="round" />
+        <path d={`M ${CHEST_PRESS_BACK} -0.02 H ${first.hip[0] + 0.25}`} />
+        <path d={`M ${CHEST_PRESS_BACK} ${-high[1] + 0.1} L ${high[0]} ${-high[1] + 0.1}`} />
+      </g>
+      {/* The cable that lifts the stack, hanging from the top arm. */}
+      <path
+        d={`M ${CHEST_PRESS_BACK + 0.135} ${-pivot[1]} V ${-0.385 - lift}`}
+        strokeWidth={0.012}
+        opacity={0.55}
+      />
+      {[0, 1, 2, 3, 4, 5].map((plate) => (
+        <rect
+          key={plate}
+          x={CHEST_PRESS_BACK + 0.05}
+          y={-0.11 - plate * 0.065 - (plate > 2 ? lift : 0)}
+          width={0.17}
+          height={0.05}
+          rx={0.01}
+          fill={JOINT}
+          stroke="none"
+        />
+      ))}
+      <path d={`M ${first.hip[0]} ${-seat} V 0`} strokeWidth={0.04} />
+      <path d={`M ${low[0]} ${-seat} H ${first.hip[0] + 0.2}`} strokeWidth={0.07} />
+      <path d={`M ${low[0]} ${-low[1]} L ${high[0]} ${-high[1]}`} strokeWidth={0.07} />
+      <path d={`M ${pivot[0]} ${-pivot[1]} L ${hand[0]} ${-hand[1]}`} strokeWidth={0.035} />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} stroke="none" />
     </g>
   )
 }
@@ -1138,63 +1212,208 @@ function Wheel({ at }: { at: Vec2 }) {
   )
 }
 
-/** Bike with the wheels on the floor, a seat under the hips and grips at the
- * hands; works for both the road bike and the assault bike. */
-function Bike({ skeleton }: { skeleton: Skeleton }) {
-  const hip = skeleton.hip
-  const crank: Vec2 = [0.22, 0.26]
-  const front: Vec2 = [-0.45, 0.22]
-  const rear: Vec2 = [0.45, 0.22]
-  const head: Vec2 = [-0.32, 0.6]
-  const seat: Vec2 = [hip[0], hip[1] - 0.1]
-  const frame = { stroke: JOINT, strokeWidth: 0.025, opacity: 0.6 }
+const BIKE_FRAME = {
+  stroke: 'var(--ink)',
+  strokeWidth: 0.025,
+  opacity: 0.6,
+  strokeLinecap: 'round',
+} as const
+
+/** Straight frame tubes, each from one point to another. */
+function Tubes({ tubes }: { tubes: [Vec2, Vec2][] }) {
+  return tubes.map(([from, to], index) => (
+    <line key={index} x1={from[0]} y1={-from[1]} x2={to[0]} y2={-to[1]} {...BIKE_FRAME} />
+  ))
+}
+
+function BikeWheel({ at, radius }: { at: Vec2; radius: number }) {
+  return <circle cx={at[0]} cy={-at[1]} r={radius} fill="none" {...BIKE_FRAME} strokeWidth={0.03} />
+}
+
+/** Saddle just under the hips. */
+function Saddle({ at }: { at: Vec2 }) {
   return (
-    <g data-part="bike">
-      <circle
-        cx={front[0]}
-        cy={-front[1]}
-        r={0.22}
-        fill="none"
-        stroke={JOINT}
-        strokeWidth={0.03}
-        opacity={0.6}
-      />
-      <circle
-        cx={rear[0]}
-        cy={-rear[1]}
-        r={0.22}
-        fill="none"
-        stroke={JOINT}
-        strokeWidth={0.03}
-        opacity={0.6}
-      />
-      <line x1={front[0]} y1={-front[1]} x2={crank[0]} y2={-crank[1]} {...frame} />
-      <line x1={rear[0]} y1={-rear[1]} x2={crank[0]} y2={-crank[1]} {...frame} />
-      <line x1={rear[0]} y1={-rear[1]} x2={seat[0]} y2={-seat[1]} {...frame} />
-      <line x1={crank[0]} y1={-crank[1]} x2={seat[0]} y2={-seat[1]} {...frame} />
-      <line x1={crank[0]} y1={-crank[1]} x2={head[0]} y2={-head[1]} {...frame} />
-      <line x1={head[0]} y1={-head[1]} x2={front[0]} y2={-front[1]} {...frame} />
-      <line
-        x1={seat[0] - 0.1}
-        y1={-seat[1]}
-        x2={seat[0] + 0.1}
-        y2={-seat[1]}
-        stroke={JOINT}
-        strokeWidth={0.045}
-        strokeLinecap="round"
-      />
-      {[skeleton.sides.L.wrist, skeleton.sides.R.wrist].map((hand, index) => (
+    <line
+      x1={at[0] - 0.12}
+      y1={-at[1]}
+      x2={at[0] + 0.08}
+      y2={-at[1]}
+      stroke={JOINT}
+      strokeWidth={0.045}
+      strokeLinecap="round"
+    />
+  )
+}
+
+/** Both crank arms, with a pedal under the ball of each foot. */
+function Cranks({ skeleton }: { skeleton: Skeleton }) {
+  return (['L', 'R'] as const).map((side) => {
+    const { ankle, footTip } = skeleton.sides[side]
+    const length = Math.hypot(footTip[0] - ankle[0], footTip[1] - ankle[1]) || 1
+    const along: Vec2 = [(footTip[0] - ankle[0]) / length, (footTip[1] - ankle[1]) / length]
+    // The sole faces down: the ball of the foot is forward of and below the ankle.
+    const ball: Vec2 = [
+      ankle[0] + along[0] * 0.11 - along[1] * 0.09,
+      ankle[1] + along[1] * 0.11 + along[0] * 0.09,
+    ]
+    const angle = Math.atan2(ball[1] - BIKE_CRANK[1], ball[0] - BIKE_CRANK[0])
+    const pedal: Vec2 = [
+      BIKE_CRANK[0] + BIKE_CRANK_RADIUS * Math.cos(angle),
+      BIKE_CRANK[1] + BIKE_CRANK_RADIUS * Math.sin(angle),
+    ]
+    return (
+      <g key={side} data-part="crank">
+        <Tubes tubes={[[BIKE_CRANK, pedal]]} />
         <line
-          key={index}
-          x1={hand[0] - 0.05}
-          y1={-hand[1]}
-          x2={hand[0] + 0.05}
-          y2={-hand[1]}
+          x1={pedal[0] - 0.06}
+          y1={-pedal[1]}
+          x2={pedal[0] + 0.06}
+          y2={-pedal[1]}
           stroke={JOINT}
           strokeWidth={0.035}
           strokeLinecap="round"
         />
-      ))}
+      </g>
+    )
+  })
+}
+
+function Grips({ skeleton }: { skeleton: Skeleton }) {
+  return [skeleton.sides.L.wrist, skeleton.sides.R.wrist].map((hand, index) => (
+    <line
+      key={index}
+      x1={hand[0] - 0.05}
+      y1={-hand[1]}
+      x2={hand[0] + 0.05}
+      y2={-hand[1]}
+      stroke={JOINT}
+      strokeWidth={0.035}
+      strokeLinecap="round"
+    />
+  ))
+}
+
+/** Road or spin bike with the wheels on the floor. */
+function Bike({ skeleton }: { skeleton: Skeleton }) {
+  const front: Vec2 = [-0.55, 0.33]
+  const rear: Vec2 = [0.46, 0.33]
+  const headTop: Vec2 = [-0.36, 0.88]
+  const headBottom: Vec2 = [-0.4, 0.72]
+  const cluster: Vec2 = [0.22, 0.82]
+  const seat: Vec2 = [skeleton.hip[0], skeleton.hip[1] - 0.1]
+  return (
+    <g data-part="bike">
+      <BikeWheel at={front} radius={0.32} />
+      <BikeWheel at={rear} radius={0.32} />
+      <Tubes
+        tubes={[
+          [rear, BIKE_CRANK],
+          [rear, cluster],
+          [BIKE_CRANK, seat],
+          [cluster, headTop],
+          [BIKE_CRANK, headBottom],
+          [headTop, front],
+          [headTop, [-0.42, 0.98]],
+        ]}
+      />
+      <Saddle at={seat} />
+      <Cranks skeleton={skeleton} />
+      <Grips skeleton={skeleton} />
+    </g>
+  )
+}
+
+const FAN_RADIUS = 0.3
+const FAN_BLADES = 8
+
+/** Air bike: a fan in front that turns with the cranks, and two levers. */
+function AirBike({ skeleton, t }: { skeleton: Skeleton; t: number }) {
+  const seat: Vec2 = [skeleton.hip[0], skeleton.hip[1] - 0.1]
+  const rear: Vec2 = [0.46, 0.04]
+  const front: Vec2 = [-0.55, 0.04]
+  return (
+    <g data-part="air-bike">
+      <BikeWheel at={AIR_BIKE_FAN} radius={FAN_RADIUS} />
+      <Tubes
+        tubes={[
+          ...Array.from({ length: FAN_BLADES }, (_, blade): [Vec2, Vec2] => {
+            const angle = (t + blade / FAN_BLADES) * 2 * Math.PI
+            return [
+              AIR_BIKE_FAN,
+              [
+                AIR_BIKE_FAN[0] + FAN_RADIUS * Math.cos(angle),
+                AIR_BIKE_FAN[1] + FAN_RADIUS * Math.sin(angle),
+              ],
+            ]
+          }),
+          [
+            [front[0] - 0.2, front[1]],
+            [front[0] + 0.2, front[1]],
+          ],
+          [
+            [rear[0] - 0.15, rear[1]],
+            [rear[0] + 0.15, rear[1]],
+          ],
+          [front, AIR_BIKE_FAN],
+          [AIR_BIKE_FAN, BIKE_CRANK],
+          [BIKE_CRANK, rear],
+          [BIKE_CRANK, seat],
+          [AIR_BIKE_LEVER_PIVOT, skeleton.sides.L.wrist],
+          [AIR_BIKE_LEVER_PIVOT, skeleton.sides.R.wrist],
+        ]}
+      />
+      <Saddle at={seat} />
+      <Cranks skeleton={skeleton} />
+      <Grips skeleton={skeleton} />
+    </g>
+  )
+}
+
+/** Seat top and the two ends of the footplate of the seated cable row. */
+function rowStationLayout(skeleton: Skeleton): { seatTop: number; sole: [Vec2, Vec2] } {
+  const outline = footOutline(skeleton.sides.R)
+  // The toe and heel ends of the sole.
+  const toe = outline[2] ?? skeleton.sides.R.footTip
+  const heel = outline[3] ?? skeleton.sides.R.ankle
+  const length = Math.hypot(toe[0] - heel[0], toe[1] - heel[1]) || 1
+  const along: Vec2 = [(toe[0] - heel[0]) / length, (toe[1] - heel[1]) / length]
+  // Clear of the rounded edge the foot is stroked with.
+  const away: Vec2 = [along[1], -along[0]]
+  const side = away[0] > 0 ? -1 : 1
+  const at = (from: Vec2, reach: number): Vec2 => [
+    from[0] + along[0] * reach + away[0] * side * 0.035,
+    from[1] + along[1] * reach + away[1] * side * 0.035,
+  ]
+  return { seatTop: skeleton.hip[1] - 0.09, sole: [at(heel, -0.04), at(toe, 0.05)] }
+}
+
+/** Seated cable row: seat, footplate and the floor rail between them. */
+function RowStation({ skeleton }: { skeleton: Skeleton }) {
+  const { seatTop, sole } = rowStationLayout(skeleton)
+  const [low, high] = sole
+  const x = skeleton.hip[0]
+  const middle: Vec2 = [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2]
+  return (
+    <g data-part="row-station" stroke={JOINT}>
+      <line x1={-1} y1={-0.02} x2={x + 0.18} y2={-0.02} strokeWidth={0.035} opacity={0.5} />
+      <line x1={x} y1={-seatTop} x2={x} y2={0} strokeWidth={0.04} />
+      <line x1={middle[0]} y1={-middle[1]} x2={middle[0]} y2={0} strokeWidth={0.03} />
+      <line
+        x1={x - 0.16}
+        y1={-seatTop + 0.035}
+        x2={x + 0.18}
+        y2={-seatTop + 0.035}
+        strokeWidth={0.07}
+        strokeLinecap="round"
+      />
+      <line
+        x1={low[0]}
+        y1={-low[1]}
+        x2={high[0]}
+        y2={-high[1]}
+        strokeWidth={0.04}
+        strokeLinecap="round"
+      />
     </g>
   )
 }
@@ -1436,7 +1655,7 @@ function Prop({
     case 'wall':
       return <Wall at={prop.at} viewBox={viewBox} />
     case 'cable':
-      return <Cable at={prop.at} skeleton={skeleton} />
+      return <Cable at={prop.at} hand={skeleton.sides.R.wrist} />
     case 'legPress':
       return <LegPressMachine at={prop.at} skeleton={skeleton} />
     case 'legExtension':
@@ -1447,12 +1666,16 @@ function Prop({
       return <Wheel at={skeleton.sides.R.wrist} />
     case 'rower':
       return <Rower skeleton={skeleton} />
+    case 'rowStation':
+      return <RowStation skeleton={first} />
     case 'legRoller':
       return <LegRoller skeleton={skeleton} />
     case 'latPulldown':
       return <LatPulldownMachine at={prop.at} skeleton={skeleton} />
     case 'bike':
       return <Bike skeleton={skeleton} />
+    case 'airBike':
+      return <AirBike skeleton={skeleton} t={t} />
     case 'band':
       return <Band skeleton={skeleton} />
     case 'bandAnchor':
@@ -1471,6 +1694,8 @@ function Prop({
       return <Ball at={skeleton.ball ?? skeleton.sides.R.wrist} />
     case 'barEnd':
       return <BarEnd at={skeleton.sides.R.wrist} />
+    case 'chestPress':
+      return <ChestPressMachine pivot={prop.pivot} skeleton={skeleton} first={first} />
     case 'anchoredBar':
       return <AnchoredBar at={prop.at} gripEnd={prop.gripEnd} skeleton={skeleton} />
   }
@@ -1584,6 +1809,16 @@ function Side({
   )
 }
 
+/** A foot seen head on: a short block carrying on from the shin. A shin that
+ * points at the viewer has no direction to follow, so the foot sits below it. */
+function FrontFoot({ knee, ankle }: { knee: Vec2; ankle: Vec2 }) {
+  const length = Math.hypot(ankle[0] - knee[0], ankle[1] - knee[1])
+  const [x, y] =
+    length > 0.1 ? [(ankle[0] - knee[0]) / length, (ankle[1] - knee[1]) / length] : [0, -1]
+  const end: Vec2 = [ankle[0] + x * 0.045, ankle[1] + y * 0.045]
+  return <Limb from={ankle} to={end} fromWidth={0.07} toWidth={0.1} color={BODY} />
+}
+
 function FrontFigure({
   skeleton,
   load,
@@ -1602,8 +1837,10 @@ function FrontFigure({
   const drawLeg = (s: 'L' | 'R') => {
     const sx = s === 'L' ? 1 : -1
     const limb = skeleton.sides[s]
+    // Legs folded across the torso need an outline to stand out from it.
+    const outline = limbsInFront ? { stroke: 'var(--surface)', strokeWidth: 0.012 } : {}
     return (
-      <g>
+      <g {...outline}>
         <Limb
           from={[skeleton.hip[0] + 0.11 * sx, hipZ]}
           to={limb.knee}
@@ -1612,6 +1849,7 @@ function FrontFigure({
           color={BODY}
         />
         <Limb from={limb.knee} to={limb.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
+        <FrontFoot knee={limb.knee} ankle={limb.ankle} />
         <Joint at={limb.knee} radius={0.032} color={JOINT} />
       </g>
     )
@@ -1705,6 +1943,8 @@ export function ExerciseFigure({
 
   if (animation.view === 'front') {
     const bar = frontBarFor(animation)
+    const front = frontSkeletonAt(animation, t)
+    const cableHand = front.sides[animation.loadSide ?? 'R'].wrist
     return (
       <svg
         viewBox={viewBox.join(' ')}
@@ -1723,19 +1963,29 @@ export function ExerciseFigure({
         />
         <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
         {bar ? <FrontPullupBar grip={bar.grip} height={bar.height} /> : null}
-        {/* Besides that bar only benches are drawn face on; the other props are side-view shapes. */}
+        {/* Besides that bar only benches and cables are drawn face on; the other props are
+            side-view shapes. */}
         {animation.props?.map((prop, index) =>
           prop.kind === 'bench' ? (
             <Bench key={index} at={prop.at} angle={prop.angle} length={prop.length} />
           ) : null,
         )}
         <FrontFigure
-          skeleton={frontSkeletonAt(animation, t)}
+          skeleton={front}
           load={animation.load}
           loadSide={animation.loadSide}
           hand={hand}
           limbsInFront={animation.limbsInFront}
         />
+        {/* A cable reaches its hand from in front of the body. */}
+        {animation.props?.map((prop, index) =>
+          prop.kind === 'cable' ? (
+            <g key={index}>
+              <Cable at={prop.at} hand={cableHand} />
+              <BarEnd at={cableHand} />
+            </g>
+          ) : null,
+        )}
       </svg>
     )
   }

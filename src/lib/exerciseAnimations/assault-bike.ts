@@ -1,26 +1,28 @@
-import type { ExerciseAnimation } from '../exerciseAnimation'
+import type { ExerciseAnimation, Vec2 } from '../exerciseAnimation'
+import { AIR_BIKE_LEVER_PIVOT, pedalling } from './pedalling'
 
-// Seated, torso leaned forward as in cycling; the handles pump back and forth with the legs.
+const LEVER_LENGTH = 0.68
+
+/** Grip of a lever tilted back from upright by `degrees`. */
+function grip(degrees: number): Vec2 {
+  const tilt = (degrees * Math.PI) / 180
+  return [
+    AIR_BIKE_LEVER_PIVOT[0] + LEVER_LENGTH * Math.sin(tilt),
+    AIR_BIKE_LEVER_PIVOT[1] + LEVER_LENGTH * Math.cos(tilt),
+  ]
+}
+
+// Seated with the torso leaned forward; the levers pump back and forth with the legs.
 export const assaultBike: ExerciseAnimation = {
   catalogId: 'assault-bike',
   frames: 24,
-  props: [{ kind: 'bike' }],
-  keys: [
-    {
-      t: 0.0,
-      foot: { L: 27, R: 10 },
-      hip: [0.2, 0.55],
-      lean: [35, 5],
-      hands: { L: [-0.34, 0.66], R: [-0.24, 0.58] },
-      feet: { L: [0.22, 0.43], R: [0.22, 0.09] },
-    },
-    { t: 0.25, foot: { L: 0, R: 45 }, feet: { L: [0.05, 0.26], R: [0.39, 0.26] } },
-    {
-      t: 0.5,
-      foot: { L: 10, R: 27 },
-      hands: { L: [-0.24, 0.58], R: [-0.34, 0.66] },
-      feet: { L: [0.22, 0.09], R: [0.22, 0.43] },
-    },
-    { t: 0.75, foot: { L: 45, R: 0 }, feet: { L: [0.39, 0.26], R: [0.05, 0.26] } },
-  ],
+  props: [{ kind: 'airBike' }],
+  keys: pedalling({
+    frames: 24,
+    lean: [35, 5],
+    hands: (angle) => ({
+      L: grip(11 - 8 * Math.cos(angle)),
+      R: grip(11 + 8 * Math.cos(angle)),
+    }),
+  }),
 }

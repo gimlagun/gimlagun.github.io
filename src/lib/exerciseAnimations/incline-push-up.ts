@@ -12,6 +12,7 @@ export const inclinePushUp: ExerciseAnimation = {
       hands: [-0.45, 0.45],
       feet: [0.555, 0.19],
       foot: 70,
+      wrist: 0,
     },
     { t: 0.5, hip: [-0.181, 0.564], lean: [63, 0] },
     { t: 0.6, hip: [-0.181, 0.564], lean: [63, 0] },

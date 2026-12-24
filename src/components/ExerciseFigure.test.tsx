@@ -103,6 +103,7 @@ describe('ExerciseFigure', () => {
 
     const bike = render(<ExerciseFigure catalogId="cycling" label="Cycling" time={0.3} />)
     expect(bike.container.querySelector('[data-part="bike"]')).not.toBeNull()
+    expect(bike.container.querySelectorAll('[data-part="crank"]')).toHaveLength(2)
 
     const wheel = render(
       <ExerciseFigure catalogId="ab-wheel-rollout" label="Ab wheel rollout" time={0.3} />,

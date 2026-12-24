@@ -17,6 +17,8 @@ export const singleArmDumbbellRow: ExerciseAnimation = {
       hands: { L: [-0.3, 0.4], R: [-0.3, 0.5] },
       // The kneeling leg rests its laces on the bench.
       foot: { L: 0, R: 180 },
+      // The support hand lies flat on the bench.
+      wrist: { L: 'follow', R: 0 },
     },
     // Row the dumbbell to the hip, elbow close, support hand planted.
     { t: 0.45, hands: { L: [-0.06, 0.74], R: [-0.3, 0.5] } },
