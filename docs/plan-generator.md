@@ -396,8 +396,9 @@ maintain.
 The preview is where the generator earns trust. It reuses the import preview and adds:
 
 - **A week strip:** training and rest days, each with its routine name and estimated time.
-- **Weekly sets per muscle group:** summed with `muscleWork`, for example "Back 12 · Chest 9 ·
-  Legs 14". Shows balance at a glance.
+- **Weekly sets per muscle group:** for example "Quads 12 · Chest 9 · Triceps 7.5". Every set counts
+  for each muscle by its `MuscleLevel` in the catalog: one set at high or very high, half at medium,
+  nothing at low, for stretches or for cardio. Shows balance at a glance.
 - **Swap** on every exercise: `alternativeExercises`, filtered to the user's equipment, level cap
   and limitations. A swap is kept in the source before compiling.
 - **Regenerate this day** (new seed for one day template on every press, retried until its

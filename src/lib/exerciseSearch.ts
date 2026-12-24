@@ -1,4 +1,9 @@
-import { exerciseCatalog, type CatalogExercise, type ExerciseCategoryId } from '@/data/exercises'
+import {
+  exerciseCatalog,
+  muscleWork,
+  type CatalogExercise,
+  type ExerciseCategoryId,
+} from '@/data/exercises'
 import { createSearchText, matchesFacet, searchItems, type SearchText } from './filter'
 
 export type ExerciseSearchEntry = {
@@ -28,7 +33,7 @@ export function exerciseSearchIndex(
     search: createSearchText([
       ...Object.values(exercise.name),
       ...Object.values(exercise.description),
-      ...exercise.muscles.map((muscle) => translate(`catalog.muscles.${muscle}`)),
+      ...muscleWork(exercise).map(({ muscle }) => translate(`catalog.muscles.${muscle}`)),
       ...exercise.sports.map((sport) => translate(`catalog.sports.${sport}`)),
       ...exercise.equipment.map((equipment) => translate(`catalog.equipment.${equipment}`)),
     ]),

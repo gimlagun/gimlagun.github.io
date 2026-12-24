@@ -32,6 +32,7 @@ import {
   type GeneratorNote,
   type GeneratorOptions,
 } from '@/lib/planGenerator'
+import { formatNumber } from '@/lib/locale'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { compilePlanSource, type PlanSource } from '@/lib/planSource'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
@@ -319,7 +320,7 @@ export function PlanGeneratorPage() {
               key={muscle}
               className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted"
             >
-              {t(`catalog.muscles.${muscle}`)} · {sets}
+              {t(`catalog.muscles.${muscle}`)} · {formatNumber(sets)}
             </li>
           ))}
         </ul>

@@ -5,15 +5,14 @@ import {
   localizedText,
   muscleWork,
   type CatalogExercise,
-  type MuscleId,
 } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { ExerciseFigure } from './ExerciseFigure'
 
 const chip = 'rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted'
 
-/** Number of cells in a muscle bar. */
-const MUSCLE_BAR_SEGMENTS = 10
+/** Number of cells in a muscle bar, one per level. */
+const MUSCLE_BAR_SEGMENTS = 4
 
 function TextSection({ label, text }: { label: string; text: string }) {
   return (
@@ -24,9 +23,29 @@ function TextSection({ label, text }: { label: string; text: string }) {
   )
 }
 
-/** Game-style stat bars: one meter per worked muscle, primary first. */
-function MuscleBars({ muscles }: { muscles: MuscleId[] }) {
+/**
+ * One meter per trained muscle, primary first. Mobility work trains none, so
+ * its muscles are only named.
+ */
+function MuscleSection({ exercise }: { exercise: CatalogExercise }) {
   const { t } = useTranslation()
+  const work = muscleWork(exercise)
+  const trained = work.filter(({ level }) => level > 0)
+
+  if (trained.length === 0) {
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          {t('catalog.musclesInvolvedHeading')}
+        </span>
+        {work.map(({ muscle }) => (
+          <span key={muscle} className={chip}>
+            {t(`catalog.muscles.${muscle}`)}
+          </span>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -34,9 +53,9 @@ function MuscleBars({ muscles }: { muscles: MuscleId[] }) {
         {t('catalog.musclesHeading')}
       </span>
       <ul className="flex flex-col gap-1.5">
-        {muscleWork(muscles).map(({ muscle, level }) => {
+        {trained.map(({ muscle, level }) => {
           const label = t(`catalog.muscles.${muscle}`)
-          const filled = Math.round((level / 100) * MUSCLE_BAR_SEGMENTS)
+          const levelLabel = t(`catalog.muscleLevels.${level}`)
 
           return (
             <li key={muscle} className="flex items-center gap-2 text-xs">
@@ -45,8 +64,9 @@ function MuscleBars({ muscles }: { muscles: MuscleId[] }) {
                 role="meter"
                 aria-label={label}
                 aria-valuemin={0}
-                aria-valuemax={100}
+                aria-valuemax={MUSCLE_BAR_SEGMENTS}
                 aria-valuenow={level}
+                aria-valuetext={levelLabel}
                 className="flex h-2 min-w-0 flex-1 gap-0.5"
               >
                 {Array.from({ length: MUSCLE_BAR_SEGMENTS }, (_, index) => (
@@ -54,13 +74,16 @@ function MuscleBars({ muscles }: { muscles: MuscleId[] }) {
                     key={index}
                     aria-hidden="true"
                     className={`h-full flex-1 rounded-[2px] ${
-                      index < filled ? 'bg-accent' : 'bg-line'
+                      index < level ? 'bg-accent' : 'bg-line'
                     }`}
                   />
                 ))}
               </span>
-              <span className="w-6 shrink-0 text-right font-medium text-ink-muted tabular-nums">
-                {level}
+              <span
+                aria-hidden="true"
+                className="w-18 shrink-0 text-right font-medium whitespace-nowrap text-ink-muted"
+              >
+                {levelLabel}
               </span>
             </li>
           )
@@ -188,7 +211,7 @@ export function ExerciseDetails({
             </span>
           ))}
         </div>
-        <MuscleBars muscles={shown.muscles} />
+        <MuscleSection exercise={shown} />
         {shown.sports.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">

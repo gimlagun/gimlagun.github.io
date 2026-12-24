@@ -41,6 +41,13 @@
     "risks": "Arriskuak",
     "instructions": "Jarraibideak",
     "musclesHeading": "Muskuluak",
+    "musclesInvolvedHeading": "Inplikatutako muskuluak",
+    "muscleLevels": {
+      "1": "Txikia",
+      "2": "Ertaina",
+      "3": "Handia",
+      "4": "Oso handia"
+    },
     "sportsHeading": "Kirolak",
     "equipmentHeading": "Materiala",
     "alternativesHeading": "Alternatibak",

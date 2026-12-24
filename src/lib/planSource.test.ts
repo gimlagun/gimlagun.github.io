@@ -79,7 +79,7 @@ function fakeExercise(id: string, name: string): CatalogExercise {
     level: 1,
     name: { en: name, es: name, eu: name },
     description: { en: '', es: '', eu: '' },
-    muscles: ['lats'],
+    muscles: { lats: 4 },
     sports: ['running'],
   }
 }

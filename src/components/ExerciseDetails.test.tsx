@@ -43,7 +43,7 @@ describe('ExerciseDetails', () => {
     ).toHaveFocus()
   })
 
-  it('shows an emphasis bar for every worked muscle, primary first', () => {
+  it('shows how well it trains every muscle, primary first', () => {
     render(<ExerciseDetails exercise={catalogExercise('bench-press')} />)
 
     const meters = screen.getAllByRole('meter')
@@ -52,7 +52,19 @@ describe('ExerciseDetails', () => {
       'Triceps',
       'Front delts',
     ])
-    expect(meters.map((meter) => meter.getAttribute('aria-valuenow'))).toEqual(['100', '70', '50'])
+    expect(meters.map((meter) => meter.getAttribute('aria-valuetext'))).toEqual([
+      'Very high',
+      'Medium',
+      'Medium',
+    ])
+  })
+
+  it('names the muscles of a stretch without scoring them', () => {
+    render(<ExerciseDetails exercise={catalogExercise('neck-stretch')} />)
+
+    expect(screen.queryByRole('meter')).not.toBeInTheDocument()
+    expect(screen.getByText('Muscles involved')).toBeInTheDocument()
+    expect(screen.getByText('Neck')).toBeInTheDocument()
   })
 
   it('opens an alternative when the caller handles the selection', () => {

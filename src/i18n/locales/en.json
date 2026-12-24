@@ -41,6 +41,13 @@
     "risks": "Risks",
     "instructions": "Instructions",
     "musclesHeading": "Muscles",
+    "musclesInvolvedHeading": "Muscles involved",
+    "muscleLevels": {
+      "1": "Low",
+      "2": "Medium",
+      "3": "High",
+      "4": "Very high"
+    },
     "sportsHeading": "Sports",
     "equipmentHeading": "Equipment",
     "alternativesHeading": "Alternatives",

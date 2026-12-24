@@ -2,6 +2,7 @@ import {
   exerciseCatalog,
   exerciseCatalogById,
   localizedText,
+  muscleWork,
   type CatalogExercise,
   type EquipmentId,
   type MovementPatternId,
@@ -293,7 +294,7 @@ function scoreExercise(
   }
 
   if (slot.focus) {
-    score += entry.muscles.filter((muscle) => slot.focus?.includes(muscle)).length * 2
+    score += muscleWork(entry).filter(({ muscle }) => slot.focus?.includes(muscle)).length * 2
   }
 
   return score

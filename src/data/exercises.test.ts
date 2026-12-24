@@ -61,8 +61,9 @@ describe('exercise catalog', () => {
 
   it('tags every exercise with primary muscles, equipment and known sports', () => {
     for (const exercise of exerciseCatalog) {
-      expect(exercise.muscles.length).toBeGreaterThan(0)
-      for (const muscle of exercise.muscles) {
+      const muscles = muscleWork(exercise).map((entry) => entry.muscle)
+      expect(muscles.length).toBeGreaterThan(0)
+      for (const muscle of muscles) {
         expect(muscleIds).toContain(muscle)
       }
       expect(exercise.equipment.length).toBeGreaterThan(0)
@@ -106,7 +107,9 @@ describe('exercise catalog', () => {
     }
     const mismatches = exerciseCatalog
       .filter((exercise) => !['cardio', 'mobility', 'fullBody'].includes(exercise.category))
-      .filter((exercise) => groupOf[exercise.muscles[0] as MuscleId] !== exercise.category)
+      .filter(
+        (exercise) => groupOf[muscleWork(exercise)[0]?.muscle as MuscleId] !== exercise.category,
+      )
       .map((exercise) => exercise.id)
 
     expect(mismatches).toEqual([])
@@ -208,21 +211,34 @@ describe('exercise catalog', () => {
     expect(byId('pull-up')).toMatchObject({ pattern: 'v-pull' })
   })
 
-  it('ranks every worked muscle from primary to supporting', () => {
+  it('lists muscles from the highest level to the lowest', () => {
     for (const exercise of exerciseCatalog) {
-      const work = muscleWork(exercise.muscles)
-      expect(work.map((entry) => entry.muscle)).toEqual(exercise.muscles)
-      for (const entry of work) {
-        expect(entry.level).toBeGreaterThan(0)
-        expect(entry.level).toBeLessThanOrEqual(100)
-      }
-
-      const levels = work.map((entry) => entry.level)
-      expect(levels[0]).toBe(100)
-      expect([...levels].sort((a, b) => b - a)).toEqual(levels)
+      const levels = muscleWork(exercise).map((entry) => entry.level)
+      expect(
+        [...levels].sort((a, b) => b - a),
+        exercise.id,
+      ).toEqual(levels)
     }
+  })
 
-    expect(muscleWork(['chest'])).toEqual([{ muscle: 'chest', level: 100 }])
+  it('scores training, never mobility work', () => {
+    for (const exercise of exerciseCatalog) {
+      const levels = muscleWork(exercise).map((entry) => entry.level)
+      const isMobility = exercise.pattern === 'mobility'
+      expect(
+        levels.every((level) => (isMobility ? level === 0 : level > 0)),
+        exercise.id,
+      ).toBe(true)
+    }
+  })
+
+  it('keeps the top level for strength work', () => {
+    const cardio = exerciseCatalog.filter((exercise) => exercise.pattern === 'cardio')
+    for (const exercise of cardio) {
+      for (const { level } of muscleWork(exercise)) {
+        expect(level, exercise.id).toBeLessThan(4)
+      }
+    }
   })
 
   it('only relates existing exercises, without repeats or self references', () => {
