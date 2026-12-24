@@ -12,7 +12,8 @@ export const hollowBodyRock: ExerciseAnimation = {
       wrist: 180,
       thighAngle: 95,
       kneeAngle: 8,
-      foot: 'follow',
+      // Pointed, a little up from the line of the shins.
+      foot: 200,
     },
     { t: 0.5, hip: [0.04, 0.23], lean: [76, -14], hands: [-0.92, 0.42], thighAngle: 99 },
   ],

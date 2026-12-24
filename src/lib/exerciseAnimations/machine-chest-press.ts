@@ -12,6 +12,8 @@ export const machineChestPress: ExerciseAnimation = {
       lean: [-5, 0],
       feet: { L: [0.45, 0.09], R: [0.4, 0.09] },
       legBend: 1,
+      // Faces the other way from a standing figure, so flat toes point to +x.
+      foot: 180,
       hands: [0.22, 1.0],
       bar: [0.22, 1.0],
       armBend: -1,

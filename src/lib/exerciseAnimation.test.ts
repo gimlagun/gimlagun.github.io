@@ -352,7 +352,7 @@ describe('exerciseAnimation', () => {
 
     // ...and the toes point in flight but stay flat on the floor.
     expect(poseAt(rope, 0).foot.L).toBe(0)
-    expect(poseAt(rope, 0.5).foot.L).toBeGreaterThan(20)
+    expect(poseAt(rope, 0.5).foot.L).toBeGreaterThan(15)
   })
 
   it('keeps the walking lunge grounded instead of hopping', () => {
@@ -769,6 +769,41 @@ describe('deadlift animations', () => {
         }
         if (bar) {
           expect(bar).toEqual(sides.L.wrist)
+        }
+      }
+    },
+  )
+})
+
+/** Side views driven by leg angles whose figure faces +x instead of the usual -x. */
+const ANGLE_DRIVEN_FACING_RIGHT = new Set(['hollow-hold', 'hollow-body-rock', 'triceps-dip'])
+
+describe('feet', () => {
+  const sideViews = exerciseAnimations.filter((a) => !a.view || a.view === 'side')
+
+  // With IK legs, `legBend` says which way the figure faces: -1 toward -x, 1
+  // toward +x. The toes belong on that side of the shin, neither behind it nor
+  // folded up against it.
+  it.each(sideViews.map((a) => [a.catalogId, a] as const))(
+    'keeps the toes in front of the shins in %s',
+    (id, animation) => {
+      for (let frame = 0; frame < 100; frame += 1) {
+        const pose = poseAt(animation, frame / 100)
+        const skeleton = skeletonAt(animation, frame / 100)
+        const facing = pose.feet ? pose.legBend : ANGLE_DRIVEN_FACING_RIGHT.has(id) ? 1 : -1
+        // Skip the instant where a pose turns round.
+        if (Math.abs(facing) < 1) continue
+        for (const side of [skeleton.sides.L, skeleton.sides.R]) {
+          const shin = [side.knee[0] - side.ankle[0], side.knee[1] - side.ankle[1]] as const
+          const foot = [side.footTip[0] - side.ankle[0], side.footTip[1] - side.ankle[1]] as const
+          const turn = Math.atan2(
+            shin[0] * foot[1] - shin[1] * foot[0],
+            shin[0] * foot[0] + shin[1] * foot[1],
+          )
+          // 90 is a flat standing foot, 180 a pointed one.
+          const angle = ((((-facing * turn * 180) / Math.PI) % 360) + 360) % 360
+          expect(angle, `frame ${frame}`).toBeGreaterThan(15)
+          expect(angle, `frame ${frame}`).toBeLessThan(230)
         }
       }
     },

@@ -13,6 +13,7 @@ export const invertedRow: ExerciseAnimation = {
       feet: [1.1, 0.06],
       // Heels on the floor, toes up.
       foot: -90,
+      legBend: 1,
     },
     { t: 0.5, hip: [0.38, 0.5], lean: [72, 0] },
     { t: 0.6, hip: [0.38, 0.5], lean: [72, 0] },

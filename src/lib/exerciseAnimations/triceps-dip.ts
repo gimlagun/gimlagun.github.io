@@ -13,7 +13,8 @@ export const tricepsDip: ExerciseAnimation = {
       armBend: -1,
       thighAngle: -5,
       kneeAngle: -40,
-      foot: 'follow',
+      // Feet relaxed, hanging a little forward of the shins (toward +x).
+      foot: 110,
     },
     { t: 0.45, hip: [0, 0.79] },
     { t: 0.55, hip: [0, 0.79] },

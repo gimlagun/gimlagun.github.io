@@ -10,7 +10,8 @@ export const hip9090Switch: ExerciseAnimation = {
       lean: [8, 0],
       feet: { L: [-0.1, 0.09], R: [0.1, 0.09] },
       hands: [0.14, 0.3],
-      foot: 0,
+      // The sides of the feet rest on the floor, toes trailing.
+      foot: 170,
     },
     {
       t: 0.2,

@@ -12,7 +12,8 @@ export const hollowHold: ExerciseAnimation = {
       feet: null,
       thighAngle: 95,
       kneeAngle: 8,
-      foot: 'follow',
+      // Pointed, a little up from the line of the shins.
+      foot: 200,
     },
     { t: 0.45, hip: [0, 0.12], thighAngle: 100 },
     { t: 0.55, hip: [0, 0.12], thighAngle: 100 },

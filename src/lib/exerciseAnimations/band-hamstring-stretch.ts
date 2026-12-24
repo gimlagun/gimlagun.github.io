@@ -13,9 +13,21 @@ export const bandHamstringStretch: ExerciseAnimation = {
       hands: [-0.05, 0.43],
       feet: { L: [0.45, 0.6], R: [0.8, 0.12] },
       armBend: -1,
-      foot: 0,
+      // Lying face up: the knees bend upward and the toes point up.
+      legBend: 1,
+      foot: { L: -75, R: -90 },
     },
-    { t: 0.5, hands: [-0.14, 0.53], feet: { L: [0.2, 1.0], R: [0.8, 0.12] } },
-    { t: 0.6, hands: [-0.14, 0.53], feet: { L: [0.2, 1.0], R: [0.8, 0.12] } },
+    {
+      t: 0.5,
+      foot: { L: -15, R: -90 },
+      hands: [-0.14, 0.53],
+      feet: { L: [0.2, 1.0], R: [0.8, 0.12] },
+    },
+    {
+      t: 0.6,
+      foot: { L: -15, R: -90 },
+      hands: [-0.14, 0.53],
+      feet: { L: [0.2, 1.0], R: [0.8, 0.12] },
+    },
   ],
 }

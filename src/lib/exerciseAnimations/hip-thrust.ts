@@ -13,7 +13,8 @@ export const hipThrust: ExerciseAnimation = {
       feet: [0.42, 0.09],
       hands: [0, 0.32],
       bar: [0, 0.32],
-      foot: 0,
+      // Faces the other way from a standing figure, so flat toes point to +x.
+      foot: 180,
       legBend: 1,
     },
     // Top: hips fully extended, torso and thighs level, shins vertical.
