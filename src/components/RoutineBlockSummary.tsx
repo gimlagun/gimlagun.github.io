@@ -60,7 +60,14 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
 }
 
 /** One exercise line; expands into the full catalog details when available. */
-function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
+function ExerciseSummaryRow({
+  exercise,
+  hideValue,
+}: {
+  exercise: Exercise
+  /** In a ladder the scheme sets the reps, not the target of the exercise. */
+  hideValue: boolean
+}) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
@@ -74,11 +81,12 @@ function ExerciseSummaryRow({ exercise }: { exercise: Exercise }) {
 
   const target = (
     <span className="text-xs text-ink-muted">
-      {formatMetricValue(exercise.target.metric, exercise.target.value)}
-      {exercise.perSide ? ` · ${t('routines.perSide')}` : ''}
-      {exercise.target.weightKg !== null
-        ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
-        : ''}
+      {metaLine([
+        !hideValue && formatMetricValue(exercise.target.metric, exercise.target.value),
+        exercise.perSide && t('routines.perSide'),
+        exercise.target.weightKg !== null &&
+          `${formatWeight(exercise.target.weightKg, unit)} ${unit}`,
+      ])}
     </span>
   )
 
@@ -135,7 +143,11 @@ export function RoutineBlockSummary({ block }: { block: RoutineBlock }) {
       {exercises.length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1 text-sm">
           {exercises.map((exercise) => (
-            <ExerciseSummaryRow key={exercise.id} exercise={exercise} />
+            <ExerciseSummaryRow
+              key={exercise.id}
+              exercise={exercise}
+              hideValue={block.kind === 'ladder'}
+            />
           ))}
         </ul>
       ) : block.kind === 'interval' ? (

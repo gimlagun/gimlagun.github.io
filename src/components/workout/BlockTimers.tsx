@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDuration } from '@/lib/format'
 import type { StoredTimer } from '@/lib/routines'
-import { playCue, primeSounds } from '@/lib/sounds'
+import { playCountdownTick, playCue, primeSounds } from '@/lib/sounds'
 import { secondaryButton } from '@/lib/styles'
 
+/** Counts down from `seconds`, or up with a cue when it reaches them (a time cap). */
 export function BlockTimer({
   seconds = 0,
   countUp = false,
@@ -44,10 +45,12 @@ export function BlockTimer({
     const tick = () => {
       const next = Math.floor((Date.now() - startedAt) / 1000)
       setElapsed(next)
-      if (!countUp && !alertedRef.current && next >= seconds) {
+      if (seconds > 0 && !alertedRef.current && next >= seconds) {
         alertedRef.current = true
         playCue('done')
-        onCompleteRef.current?.()
+        if (!countUp) {
+          onCompleteRef.current?.()
+        }
       }
     }
     tick()
@@ -113,6 +116,7 @@ export function EmomTimer({
   roundsDone,
   startedAt,
   elapsedBase,
+  autoStart = false,
   onChange,
   onRoundComplete,
 }: {
@@ -121,6 +125,8 @@ export function EmomTimer({
   roundsDone: number
   startedAt: number | null
   elapsedBase: number
+  /** True when the block follows another one without a tap. */
+  autoStart?: boolean
   onChange: (timer: StoredTimer) => void
   onRoundComplete: (roundIndex: number) => void
 }) {
@@ -132,6 +138,12 @@ export function EmomTimer({
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
   const total = rounds * everySeconds
+
+  useEffect(() => {
+    if (autoStart && startedAt === null) {
+      onChangeRef.current({ startedAt: Date.now(), elapsed: 0 })
+    }
+  }, [autoStart, startedAt])
 
   useEffect(() => {
     if (startedAt === null) {
@@ -159,6 +171,12 @@ export function EmomTimer({
 
   const currentRound = Math.min(rounds, Math.floor(elapsed / everySeconds) + 1)
   const roundRemaining = elapsed >= total ? 0 : everySeconds - (elapsed % everySeconds)
+
+  useEffect(() => {
+    if (startedAt !== null) {
+      playCountdownTick(roundRemaining)
+    }
+  }, [startedAt, roundRemaining])
 
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">

@@ -384,6 +384,7 @@ export function isActiveWorkout(value: unknown): value is ActiveWorkout {
     (value.restEndsAt === null || typeof value.restEndsAt === 'number') &&
     (value.workEndsAt === null || typeof value.workEndsAt === 'number') &&
     (value.roundTimer === null || isRoundTimer(value.roundTimer)) &&
+    (value.armed === undefined || typeof value.armed === 'boolean') &&
     isBlockTimers(value.blockTimers) &&
     isSessionLoads(value.loads) &&
     (value.plan === null || isSessionPlanContext(value.plan))

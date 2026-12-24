@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import App from '@/App'
@@ -208,20 +208,92 @@ describe('timed sets', () => {
   })
 })
 
+function saveLibraryRoutine(id: string) {
+  const library = libraryRoutine(id)
+  if (!library) {
+    throw new Error('Missing library routine')
+  }
+  saveRoutines([
+    { ...first, ...createRoutineFromDefault(library, 'en'), id: 'library', libraryId: library.id },
+  ])
+}
+
+/** Jumps ahead in one go; ticking through whole sessions would take far too long. */
+function jump(seconds: number) {
+  vi.setSystemTime(Date.now() + seconds * 1000)
+  advance(250)
+}
+
+const now = () => within(screen.getByRole('region', { name: 'Now' }))
+
 describe('a library routine', () => {
+  it('calls out every station of a circuit', async () => {
+    saveLibraryRoutine('core-basics')
+    await open('/workout/library')
+    click('Now · Start')
+
+    // The bar looks past the round, which already names its own exercises.
+    expect(screen.getByText('Next: Dead bug · Round 2')).toBeInTheDocument()
+
+    // Dead bugs for 40 s, 10 s to change, then a plank with its own 30 s.
+    expect(now().getByText(/^Dead bug · 10$/)).toBeInTheDocument()
+    jump(42)
+    expect(now().getByText(/^Next: Plank · 30 s$/)).toBeInTheDocument()
+    jump(10)
+    expect(now().getByText(/^Plank · 30 s$/)).toBeInTheDocument()
+    jump(40)
+    expect(now().getByText(/^Side plank · L · 20 s$/)).toBeInTheDocument()
+    jump(20)
+    expect(now().getByText(/^Side plank · R · 20 s$/)).toBeInTheDocument()
+    expect(draftDone()).toBe(0)
+  })
+
+  it.each(['tabata-four', 'bodyweight-basics', 'rowing-500s', 'run-intervals', 'bike-intervals'])(
+    'runs %s from start to end with one tap',
+    async (id) => {
+      saveLibraryRoutine(id)
+      await open('/workout/library')
+      click('Now · Start')
+      for (let step = 0; step < 150 && !screen.queryByText('All sets done'); step += 1) {
+        jump(60)
+      }
+
+      expect(screen.getByText('All sets done')).toBeInTheDocument()
+      expect(screen.getByText('100%')).toBeInTheDocument()
+    },
+    // Whole sessions render many times, which takes a while on a busy machine.
+    20_000,
+  )
+
+  it('says what to set up while a block waits', async () => {
+    saveLibraryRoutine('full-body-a')
+    await open('/workout/library')
+
+    expect(now().getByText('Set up: Dumbbell. Press Start to begin.')).toBeInTheDocument()
+    click('Now · Start')
+    expect(now().queryByText(/^Set up/)).not.toBeInTheDocument()
+  })
+
+  it('takes one tap to finish a ladder, and gives it back after a slip', async () => {
+    saveLibraryRoutine('burpee-ladder')
+    await open('/workout/library')
+    start()
+    fireEvent.click(now().getByRole('button', { name: 'Start' }))
+    advance(600)
+    click('Finish block')
+    expect(draftDone()).toBe(20)
+
+    click('Block finished · Undo')
+    expect(draftDone()).toBe(0)
+    advance(600)
+    click('Finish block')
+    click('Finish workout')
+    expect(loadSessions()[0]?.items).toHaveLength(20)
+    expect(loadSessions()[0]?.items[0]?.actual.value).toBe(10)
+  })
+
   it('runs a whole block after one Start, also across a reload', async () => {
-    const library = libraryRoutine('full-body-a')
-    if (!library) {
-      throw new Error('Missing library routine')
-    }
-    saveRoutines([
-      {
-        ...first,
-        ...createRoutineFromDefault(library, 'en'),
-        id: 'library',
-        libraryId: library.id,
-      },
-    ])
+    saveLibraryRoutine('full-body-a')
 
     const page = await open('/workout/library')
     click('Now · Start')
@@ -253,15 +325,16 @@ describe('intervals', () => {
     ])
   }
 
-  it('run every timed round and rest after one Start per block', async () => {
+  it('run every timed round, rest and block after one Start', async () => {
     saveIntervals({ metric: 'time', value: 20 })
     await open('/workout/intervals')
     expect(screen.getByText('Squats · Round 1 / 3')).toBeInTheDocument()
 
     click('Now · Start')
+    advance(10_250)
     advance(20_000)
     expect(draftDone()).toBe(1)
-    expect(screen.getByRole('button', { name: 'Skip rest' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Rest' })).toBeInTheDocument()
 
     advance(10_250)
     advance(20_250)
@@ -270,12 +343,12 @@ describe('intervals', () => {
     advance(20_250)
     expect(draftDone()).toBe(3)
 
-    // The next block waits for its own Start.
+    // Nothing to set up for the next block, so it follows after a minute.
     expect(screen.getByText('Burpees · Round 1 / 3')).toBeInTheDocument()
-    advance(120_000)
-    expect(draftDone()).toBe(3)
-    click('Now · Start')
-    advance(20_000)
+    expect(screen.getByRole('region', { name: 'Get ready' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeInTheDocument()
+    advance(60_250)
+    advance(20_250)
     expect(draftDone()).toBe(4)
   })
 
@@ -283,6 +356,7 @@ describe('intervals', () => {
     saveIntervals({ metric: 'time', value: 20 })
     await open('/workout/intervals')
     click('Now · Start')
+    advance(10_000)
     advance(12_000)
     click('Done')
     expect(draftDone()).toBe(1)

@@ -41,13 +41,14 @@ export function primeSounds(): void {
   }
 }
 
-export type Cue = 'start' | 'done' | 'finish'
+export type Cue = 'start' | 'done' | 'finish' | 'tick'
 
 type Tone = { frequency: number; offset: number; duration: number }
 
 /**
  * Short motifs, meant to be told apart from across the room:
- * start rises and repeats, done falls once, finish climbs a triad.
+ * start rises and repeats, done falls once, finish climbs a triad, and tick counts
+ * down the last three seconds before a change.
  */
 const tones: Record<Cue, Tone[]> = {
   start: [
@@ -67,12 +68,14 @@ const tones: Record<Cue, Tone[]> = {
     { frequency: 659, offset: 0.18, duration: 0.16 },
     { frequency: 784, offset: 0.36, duration: 0.5 },
   ],
+  tick: [{ frequency: 587, offset: 0, duration: 0.08 }],
 }
 
 const vibrations: Record<Cue, number[]> = {
   start: [120, 80, 120, 80, 220, 350, 120, 80, 120, 80, 260],
   done: [220],
   finish: [90, 60, 90, 60, 90, 60, 320],
+  tick: [40],
 }
 
 function vibrate(pattern: number[]): void {
@@ -114,5 +117,12 @@ export function playCue(cue: Cue = 'done'): void {
     gain.connect(audio.destination)
     oscillator.start(start)
     oscillator.stop(start + tone.duration + 0.02)
+  }
+}
+
+/** Plays the tick when a countdown reaches 3, 2 or 1 seconds. Call it once per second. */
+export function playCountdownTick(secondsLeft: number): void {
+  if (secondsLeft >= 1 && secondsLeft <= 3) {
+    playCue('tick')
   }
 }

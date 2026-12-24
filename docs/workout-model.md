@@ -126,9 +126,34 @@ instead of a tap per set:
   rest, rounded up to 15 s (`setDurationSeconds` / `roundDurationSeconds`), and no separate rest.
   Users work at their own pace and rest for whatever time is left.
 - Holds in straight sets are already timed: the window is the hold and the rest stays.
-- Blocks with a single set stay untimed, as do the kinds with their own rules (ladder, for time).
+- A single set of reps stays untimed, as do the kinds with their own rules (ladder, for time).
+- Distance repeats are EMOMs ("500 m every 3:45"), and easy cardio is prescribed by time. Nobody
+  should tap a screen while rowing or running.
+- Exercises that share a round also share the load of the bar, so no plates change mid-series.
 
 A set's clock covers both sides of a per-side exercise.
+
+## Hands-free flow
+
+The rule: **no tap in the middle of a series; a tap between blocks only when there is something to
+prepare.**
+
+- **Stations.** `blockRoundPhases` in `src/lib/roundPhases.ts` splits a timed circuit round into its
+  exercises when `restBetweenExercisesSeconds` is above 0. The round clock calls out each one, with
+  its time and what comes next. At 0 (supersets, complexes) the round runs at the user's pace.
+  Timed per-side holds are split into left and right, also in straight sets. A clock too short for
+  the work is not split. Phases are derived from the round clock, so pausing and reloading work.
+- **Changing blocks.** `blockTransitionSeconds` in `src/lib/blocks.ts` returns the countdown to a
+  block that starts on its own, or `null` when it waits for Start. It waits for equipment that the
+  previous block did not use, for anything with a barbell, cable or machine, for warm-up sets, for
+  custom exercises, and for blocks without a clock. While it waits, the Now card names the
+  equipment to set up. `ActiveWorkout.armed` marks a countdown that leads into such a start.
+- **Lead-in.** Start gives 10 s to get into position before work under two minutes that is timed to
+  the second (holds, intervals).
+- **Ladder and for time** are one list: one Start, then one "Finish block" that logs everything left
+  as prescribed and can be undone. Single rounds can still be ticked in the full routine.
+- **AMRAP** rounds can be set after the clock runs out, until the next block begins.
+- **Cues.** The last three seconds before a change tick; the estimated end of a set of reps does not.
 
 ## Time estimate
 
@@ -147,7 +172,7 @@ so a routine fits the time a user picks it for:
   rungs.
 - For-time blocks with a cap plan for the whole cap.
 - Each block adds a 60 s changeover. It starts in the time left on the clock of the last timed set
-  or round, so only the remainder counts.
+  or round, so only the remainder counts. A block that starts on its own takes at least 10 s.
 
 `formatEstimate` shows the result rounded **up** to five-minute steps (`estimatedMinutes` in
 `src/lib/format.ts`), prefixed with "≈". The estimate is derived on the fly and never stored, and
@@ -160,6 +185,7 @@ same number.
 - `src/lib/exerciseRef.ts` - resolving an `ExerciseRef` to a catalog id, name or description.
 - `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,
   total entries). This is the registry every consumer goes through.
+- `src/lib/roundPhases.ts` - the exercises and sides a timed round calls out.
 - `src/lib/activeWorkout.ts` - persisting and resuming the in-progress workout.
 - `src/lib/workout.ts` - the pure engine: initial entries, step queue, done-set count and session
   building from live entries.
@@ -269,7 +295,8 @@ resume, finish or discard it first (`loadConflictingWorkout`). Until the workout
 day comes from the URL; afterwards it is the one kept in the draft.
 
 The first timed round of a block (`roundDurationSeconds`, `setDurationSeconds` or a time interval)
-waits for Start; the next ones follow on their own. A round can be paused (`RoundTimer.pausedMs`) and
+waits for Start unless the block follows on its own (see Hands-free flow); the next ones always
+follow. A round can be paused (`RoundTimer.pausedMs`) and
 restarted, and Done ends a time interval early. Distance intervals always wait for Done.
 Completing a set always restarts the rest, and undoing the latest set cancels it.
 

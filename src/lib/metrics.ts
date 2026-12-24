@@ -1,3 +1,4 @@
+import { formatTimeSpan } from './format'
 import { formatNumber } from './locale'
 import type { Metric } from './routines'
 
@@ -21,7 +22,8 @@ export function formatMetricValue(metric: Metric, value: number | null): string 
     case 'reps':
       return formatNumber(value)
     case 'time':
-      return `${formatNumber(value)} s`
+      // Nobody reads a long effort in seconds.
+      return value >= 120 ? formatTimeSpan(value) : `${formatNumber(value)} s`
     case 'distance':
       return `${formatNumber(value)} m`
     case 'calories':

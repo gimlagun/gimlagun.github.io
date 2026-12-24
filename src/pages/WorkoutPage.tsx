@@ -13,7 +13,7 @@ import {
   ExerciseSummaryList,
   LastPerformanceHint,
 } from '@/components/workout/ExerciseInfo'
-import { NowCard, type TimedRound } from '@/components/workout/NowCard'
+import { NowCard, type EndedAmrap, type TimedRound } from '@/components/workout/NowCard'
 import { RoundsList } from '@/components/workout/RoundsList'
 import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { SetCard } from '@/components/workout/SetCard'
@@ -26,9 +26,11 @@ import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
 import {
   blockEntryKeys,
+  blockEquipment,
   blockExercises,
   blockIsEmpty,
   blockTotalEntries,
+  blockTransitionSeconds,
   entryOccurrence,
   routineTotalSets,
 } from '@/lib/blocks'
@@ -47,6 +49,7 @@ import {
   planWeekIndex,
 } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
+import { blockRoundPhases } from '@/lib/roundPhases'
 import {
   applySessionLoads,
   buildSession,
@@ -69,6 +72,7 @@ import {
   type Exercise,
   type RoundTimer,
   type Routine,
+  type RoutineBlock,
   type SessionLoads,
   type SessionPlanContext,
   type SetEntry,
@@ -76,7 +80,7 @@ import {
   type WorkoutSession,
 } from '@/lib/routines'
 import { compactPrimaryButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
-import { playCue, primeSounds } from '@/lib/sounds'
+import { playCountdownTick, playCue, primeSounds } from '@/lib/sounds'
 import { formatWeight } from '@/lib/units'
 
 function ChevronIcon({ open }: { open: boolean }) {
@@ -157,6 +161,27 @@ function collectAssignableSlots(
 
 /** Taps on Done closer together than this are one tap. */
 const DOUBLE_TAP_MS = 500
+
+/** Time to put the device down and get into position before work timed to the second. */
+const LEAD_IN_SECONDS = 10
+
+/** Work shorter than this loses too much of itself to the way back from the screen. */
+const SHORT_WORK_SECONDS = 120
+
+function needsLeadIn(round: TimedRound): boolean {
+  const first = round.exercises[0]
+  const seconds = first
+    ? first.target.metric === 'time'
+      ? first.target.value
+      : null
+    : round.durationSeconds
+  return seconds !== null && seconds < SHORT_WORK_SECONDS
+}
+
+/** Blocks done as one list against the clock: one Start, and one tap when it is finished. */
+function isListBlock(block: RoutineBlock | undefined): boolean {
+  return block?.kind === 'ladder' || block?.kind === 'forTime'
+}
 
 /** Asks before ending a workout with work missing. True when it can be finished. */
 function confirmFinish(
@@ -305,9 +330,17 @@ function WorkoutScreen() {
   const [roundsRunning, setRoundsRunning] = useState(
     () => restEndsAt !== null || roundTimer !== null,
   )
+  // The running countdown leads into a block that starts on its own.
+  const [armed, setArmed] = useState(() => initial?.armed === true && restEndsAt !== null)
   const [blockTimers, setBlockTimers] = useState<Record<string, StoredTimer>>(
     () => initial?.blockTimers ?? {},
   )
+  // What a block finished in one tap looked like before, so a slip can be taken back.
+  const [blockUndo, setBlockUndo] = useState<{
+    blockId: string
+    entries: Record<string, SetEntry[]>
+    timer: StoredTimer | undefined
+  } | null>(null)
   const [session, setSession] = useState<WorkoutSession | null>(null)
   // Kept when the user goes back from the summary, so the note is not lost.
   const [sessionNotes, setSessionNotes] = useState('')
@@ -543,6 +576,7 @@ function WorkoutScreen() {
       restEndsAt,
       workEndsAt,
       roundTimer,
+      armed,
       blockTimers,
       loads,
       plan: planContext,
@@ -554,11 +588,19 @@ function WorkoutScreen() {
     restEndsAt,
     workEndsAt,
     roundTimer,
+    armed,
     blockTimers,
     loads,
     session,
     planContext,
   ])
+
+  // The last seconds are counted out loud, so nobody has to watch the rest.
+  useEffect(() => {
+    if (restEndsAt !== null) {
+      playCountdownTick(restRemaining)
+    }
+  }, [restEndsAt, restRemaining])
 
   /** The rest ran out or was skipped. */
   function endRest() {
@@ -622,6 +664,7 @@ function WorkoutScreen() {
       ),
     }))
 
+    setBlockUndo(null)
     if (willBeDone) {
       startClock()
       setFinishError(null)
@@ -638,6 +681,7 @@ function WorkoutScreen() {
       }
     } else {
       setRoundsRunning(false)
+      setArmed(false)
 
       // The running rest belongs to the latest set, so undoing that set cancels it.
       const latest = Math.max(
@@ -708,9 +752,112 @@ function WorkoutScreen() {
   function updateBlockTimer(blockId: string, timer: StoredTimer) {
     if (timer.startedAt !== null) {
       startClock()
+      setBlockUndo(null)
+      // Starting the block by hand, or at the end of its countdown, uses the countdown up.
+      if (armed) {
+        setArmed(false)
+        setRestEndsAt(null)
+        setRestNews(null)
+      }
     }
 
     setBlockTimers((previous) => ({ ...previous, [blockId]: timer }))
+  }
+
+  /** Leads into the block after `blockId` when it needs neither a tap nor equipment. */
+  function transitionAfter(blockId: string): number | null {
+    const block = routine?.blocks.find((item) => item.id === blockId)
+    const next = block && routine?.blocks[routine.blocks.indexOf(block) + 1]
+    if (!block || !next) {
+      return null
+    }
+
+    // A set left undone further up comes first, and it waits for the user.
+    const ownKeys = blockEntryKeys(block)
+    const nextStep = steps.find(
+      (step) => !ownKeys.includes(step.key) && !isStepDone(step, entries, blockTimers),
+    )
+    return nextStep && blockEntryKeys(next).includes(nextStep.key)
+      ? blockTransitionSeconds(block, next)
+      : null
+  }
+
+  function flowIntoNextBlock(blockId: string) {
+    const seconds = transitionAfter(blockId)
+    if (seconds !== null) {
+      setRoundsRunning(true)
+      setArmed(true)
+      beginRest(seconds)
+    }
+  }
+
+  function startTimedRound(round: TimedRound) {
+    primeSounds()
+    startClock()
+    setBlockUndo(null)
+    setRoundsRunning(true)
+    if (needsLeadIn(round)) {
+      setArmed(true)
+      beginRest(LEAD_IN_SECONDS)
+    } else {
+      setRoundTimer({
+        blockId: round.blockId,
+        roundIndex: round.roundIndex,
+        endsAt: Date.now() + round.durationSeconds * 1000,
+      })
+    }
+  }
+
+  /** Logs everything left in a ladder or for-time block, as prescribed. */
+  function finishListBlock(block: RoutineBlock) {
+    const tappedAt = Date.now()
+    if (tappedAt - lastDoneTapRef.current < DOUBLE_TAP_MS) {
+      return
+    }
+    lastDoneTapRef.current = tappedAt
+
+    primeSounds()
+    startClock()
+    setLastDone(null)
+    setFinishError(null)
+
+    const keys = blockEntryKeys(block)
+    const timer = blockTimers[block.id]
+    setBlockUndo({
+      blockId: block.id,
+      entries: Object.fromEntries(keys.map((key) => [key, entries[key] ?? []])),
+      timer,
+    })
+    setEntries((previous) => ({
+      ...previous,
+      ...Object.fromEntries(
+        keys.map((key) => [
+          key,
+          (previous[key] ?? []).map((entry) =>
+            entry.done ? entry : { ...entry, done: true, completedAt: tappedAt },
+          ),
+        ]),
+      ),
+    }))
+    if (timer) {
+      setBlockTimers((previous) => ({
+        ...previous,
+        [block.id]: { startedAt: null, elapsed: timerElapsedSeconds(timer) },
+      }))
+    }
+  }
+
+  function undoListBlock() {
+    if (!blockUndo) {
+      return
+    }
+
+    const { blockId, timer } = blockUndo
+    setEntries((previous) => ({ ...previous, ...blockUndo.entries }))
+    if (timer) {
+      setBlockTimers((previous) => ({ ...previous, [blockId]: timer }))
+    }
+    setBlockUndo(null)
   }
 
   function completeEmomRound(blockId: string, roundIndex: number) {
@@ -724,6 +871,10 @@ function WorkoutScreen() {
           : entry,
       ),
     }))
+
+    if (roundIndex + 1 >= (entries[blockId]?.length ?? 0)) {
+      flowIntoNextBlock(blockId)
+    }
   }
 
   function completeTimedRound(round: TimedRound) {
@@ -752,7 +903,9 @@ function WorkoutScreen() {
       return next
     })
 
-    if (round.roundIndex + 1 < round.totalRounds && round.restAfterSeconds > 0) {
+    if (round.roundIndex + 1 >= round.totalRounds) {
+      flowIntoNextBlock(round.blockId)
+    } else if (round.restAfterSeconds > 0) {
       beginRest(round.restAfterSeconds)
     }
   }
@@ -782,7 +935,16 @@ function WorkoutScreen() {
           ? timerElapsedSeconds(timer)
           : 0
 
-    toggleEntry(blockId, roundIndex, restSeconds, elapsed > 0 ? elapsed : null)
+    // Ending the last round early leads into the next block, like its countdown would.
+    const transition =
+      countdown && block?.kind === 'interval' && roundIndex + 1 >= block.rounds
+        ? transitionAfter(blockId)
+        : null
+    if (transition !== null) {
+      setArmed(true)
+    }
+
+    toggleEntry(blockId, roundIndex, transition ?? restSeconds, elapsed > 0 ? elapsed : null)
 
     if (timer) {
       updateBlockTimer(blockId, {
@@ -874,6 +1036,8 @@ function WorkoutScreen() {
     setWorkEndsAt(null)
     setRoundTimer(null)
     setRoundsRunning(false)
+    setArmed(false)
+    setBlockUndo(null)
     // Stop the block clocks, so going back does not credit time spent on the summary.
     setBlockTimers((previous) =>
       Object.fromEntries(
@@ -1084,11 +1248,6 @@ function WorkoutScreen() {
   }
 
   const progress = workoutProgress(routine, blockTimers, doneSets, totalSets)
-  const nextStep = currentStep
-    ? steps
-        .slice(steps.indexOf(currentStep) + 1)
-        .find((step) => !isStepDone(step, entries, blockTimers))
-    : undefined
   const allDone = doneSets >= totalSets && unrunAmraps(routine, entries, blockTimers) === 0
   const exercises = routine.blocks.flatMap((block) => blockExercises(block))
   const currentBlock = currentStep
@@ -1120,6 +1279,7 @@ function WorkoutScreen() {
           durationSeconds: block.roundDurationSeconds,
           restAfterSeconds: block.restBetweenRoundsSeconds,
           unitKey: 'workout.round',
+          phases: blockRoundPhases(block),
         }
       }
 
@@ -1136,6 +1296,7 @@ function WorkoutScreen() {
           durationSeconds: block.setDurationSeconds,
           restAfterSeconds: block.restSeconds,
           unitKey: 'workout.set',
+          phases: blockRoundPhases(block),
         }
       }
 
@@ -1153,12 +1314,27 @@ function WorkoutScreen() {
           durationSeconds: block.work.value,
           restAfterSeconds: block.restSeconds,
           unitKey: 'workout.round',
+          phases: null,
         }
       }
     }
 
     return null
   })()
+  // What comes after the work on screen: a timed round or a list block covers many steps.
+  const nextStep = currentStep
+    ? steps.slice(steps.indexOf(currentStep) + 1).find((step) => {
+        if (isStepDone(step, entries, blockTimers)) {
+          return false
+        }
+        if (currentBlock && isListBlock(currentBlock)) {
+          return !blockEntryKeys(currentBlock).includes(step.key)
+        }
+
+        const inRound = timedRound?.exercises.find((exercise) => exercise.id === step.key)
+        return !inRound || entryOccurrence(inRound, step.index) !== timedRound?.roundIndex
+      })
+    : undefined
   const currentExercise = exercises.find((exercise) => exercise.id === currentStep?.key)
   const loggedStep = steps.find(
     (step) => step.key === lastDone?.key && step.index === lastDone.index,
@@ -1186,16 +1362,76 @@ function WorkoutScreen() {
     startClock()
   }
 
-  const action = settingUp
-    ? { label: t('workout.startWorkout'), onClick: startFromBar }
-    : currentBlock?.kind === 'amrap'
-      ? { label: t('workout.completeRound'), onClick: () => addRound(currentBlock.id) }
-      : // A timed interval ends on its own; Done only cuts it short.
-        currentStep &&
-          (!timedRound || currentBlock?.kind === 'interval') &&
-          !currentStep.autoComplete
-        ? { label: t('workout.markDone'), onClick: () => completeStep(currentStep) }
-        : null
+  const currentTimer = currentBlock ? blockTimers[currentBlock.id] : undefined
+  const blockClockIdle = !currentTimer || (currentTimer.startedAt === null && !currentTimer.elapsed)
+  const roundIdle =
+    timedRound !== null &&
+    restEndsAt === null &&
+    !(roundsRunning && (armed || timedRound.roundIndex > 0)) &&
+    !(roundTimer?.blockId === timedRound.blockId && roundTimer.roundIndex === timedRound.roundIndex)
+  // The block does nothing until the user starts it, so there is time to set it up.
+  const waiting =
+    timedRound !== null
+      ? roundIdle
+      : restEndsAt === null &&
+        blockClockIdle &&
+        (currentBlock?.kind === 'emom' ||
+          currentBlock?.kind === 'amrap' ||
+          isListBlock(currentBlock))
+  const blockBegun = currentBlock
+    ? blockEntryKeys(currentBlock).some((key) => entries[key]?.some((entry) => entry.done))
+    : false
+  const equipment =
+    currentBlock && waiting && !blockBegun
+      ? blockEquipment(currentBlock).map((id) => t(`catalog.equipment.${id}`))
+      : []
+
+  const previousBlock = currentBlock
+    ? routine.blocks[routine.blocks.indexOf(currentBlock) - 1]
+    : routine.blocks.at(-1)
+  const endedAmrap: EndedAmrap | null =
+    previousBlock?.kind === 'amrap' &&
+    !blockBegun &&
+    timerElapsedSeconds(blockTimers[previousBlock.id] ?? { startedAt: null, elapsed: 0 }) >=
+      previousBlock.durationSeconds
+      ? { blockId: previousBlock.id, rounds: entries[previousBlock.id]?.length ?? 0 }
+      : null
+
+  const action = ((): { label: string; onClick: () => void } | null => {
+    if (settingUp) {
+      return { label: t('workout.startWorkout'), onClick: startFromBar }
+    }
+    if (!currentStep || !currentBlock) {
+      return null
+    }
+    if (currentBlock.kind === 'amrap') {
+      return { label: t('workout.completeRound'), onClick: () => addRound(currentBlock.id) }
+    }
+    if (timedRound && roundIdle) {
+      return { label: t('workout.startTimer'), onClick: () => startTimedRound(timedRound) }
+    }
+    if (waiting) {
+      return {
+        label: t('workout.startTimer'),
+        onClick: () => {
+          primeSounds()
+          lastDoneTapRef.current = Date.now()
+          updateBlockTimer(currentBlock.id, { startedAt: Date.now(), elapsed: 0 })
+        },
+      }
+    }
+    if (isListBlock(currentBlock)) {
+      return { label: t('workout.finishBlock'), onClick: () => finishListBlock(currentBlock) }
+    }
+    // A timed interval ends on its own; Done only cuts it short.
+    if (
+      currentStep.autoComplete ||
+      (timedRound && (currentBlock.kind !== 'interval' || restEndsAt !== null))
+    ) {
+      return null
+    }
+    return { label: t('workout.markDone'), onClick: () => completeStep(currentStep) }
+  })()
 
   return (
     <div
@@ -1274,15 +1510,22 @@ function WorkoutScreen() {
           restEndsAt={restEndsAt}
           roundTimer={roundTimer}
           roundsRunning={roundsRunning}
+          armed={armed}
+          equipment={equipment}
+          endedAmrap={endedAmrap}
           onStopWork={() => setWorkEndsAt(null)}
           onStartWork={startWorkTimer}
           onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
           onTimerChange={updateBlockTimer}
           onEmomRound={completeEmomRound}
           onUndoRound={undoRound}
+          onAddRound={addRound}
+          onRoundStart={startTimedRound}
           onRoundClockChange={(round, clock) => {
             startClock()
+            setBlockUndo(null)
             setRoundsRunning(true)
+            setArmed(false)
             setRoundTimer({ blockId: round.blockId, roundIndex: round.roundIndex, ...clock })
           }}
           onRoundComplete={(round) => {
@@ -1513,8 +1756,7 @@ function WorkoutScreen() {
                         <button
                           type="button"
                           onClick={() => addRound(block.id)}
-                          disabled={timeUp}
-                          className={`${primaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+                          className={primaryButton}
                         >
                           {t('workout.completeRound')}
                         </button>
@@ -1522,8 +1764,7 @@ function WorkoutScreen() {
                           <button
                             type="button"
                             onClick={() => undoRound(block.id)}
-                            disabled={timeUp}
-                            className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+                            className={secondaryButton}
                           >
                             {t('workout.undoRound')}
                           </button>
@@ -1616,12 +1857,16 @@ function WorkoutScreen() {
                       </span>
                     </div>
 
-                    <p className="mt-1 text-sm text-ink-muted">{block.scheme.join(' · ')}</p>
-
-                    <ExerciseSummaryList
-                      exercises={block.exercises}
-                      pastPerformance={pastPerformance}
-                    />
+                    {currentBlock?.id === block.id ? null : (
+                      <>
+                        <p className="mt-1 text-sm text-ink-muted">{block.scheme.join(' · ')}</p>
+                        <ExerciseSummaryList
+                          exercises={block.exercises}
+                          pastPerformance={pastPerformance}
+                          hideValue
+                        />
+                      </>
+                    )}
 
                     <RoundsList
                       rounds={block.scheme.length}
@@ -1654,23 +1899,25 @@ function WorkoutScreen() {
                       </span>
                     </div>
 
-                    {block.timeCapSeconds ? (
-                      <p className="mt-1 text-sm text-ink-muted">
-                        {t('workout.timeCap')}: {formatDuration(block.timeCapSeconds)}
-                      </p>
-                    ) : null}
-
-                    <BlockTimer
-                      countUp
-                      startedAt={blockTimers[block.id]?.startedAt ?? null}
-                      elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
-                      onChange={(timer) => updateBlockTimer(block.id, timer)}
-                    />
-
-                    <ExerciseSummaryList
-                      exercises={block.exercises}
-                      pastPerformance={pastPerformance}
-                    />
+                    {currentBlock?.id === block.id ? null : (
+                      <>
+                        {block.timeCapSeconds ? (
+                          <p className="mt-1 text-sm text-ink-muted">
+                            {t('workout.timeCap')}: {formatDuration(block.timeCapSeconds)}
+                          </p>
+                        ) : null}
+                        <BlockTimer
+                          countUp
+                          startedAt={blockTimers[block.id]?.startedAt ?? null}
+                          elapsedBase={blockTimers[block.id]?.elapsed ?? 0}
+                          onChange={(timer) => updateBlockTimer(block.id, timer)}
+                        />
+                        <ExerciseSummaryList
+                          exercises={block.exercises}
+                          pastPerformance={pastPerformance}
+                        />
+                      </>
+                    )}
 
                     <RoundsList
                       rounds={block.rounds}
@@ -1739,11 +1986,14 @@ function WorkoutScreen() {
         restRemaining={restRemaining}
         onAdjustRest={adjustRest}
         onSkipRest={endRest}
+        restLabel={armed ? t('workout.getReady') : t('workout.rest')}
+        skipLabel={armed ? t('workout.startNow') : t('workout.skipRest')}
         restNext={currentStep?.label}
         logged={logged}
         onRpe={(rpe) => lastDone && setEntryRpe(lastDone.key, lastDone.index, rpe)}
         onChangeLogged={(patch) => lastDone && updateEntry(lastDone.key, lastDone.index, patch)}
         onUndoLogged={() => lastDone && toggleEntry(lastDone.key, lastDone.index, 0)}
+        onUndoBlock={blockUndo ? undoListBlock : null}
         action={action}
         elapsedSeconds={elapsedSeconds}
         doneSets={doneSets}

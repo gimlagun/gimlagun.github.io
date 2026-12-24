@@ -17,6 +17,7 @@ import {
   type WorkoutSession,
 } from './routines'
 import { catalogExercise } from './exerciseRef'
+import type { EquipmentId } from '@/data/exercises'
 
 export type BlockKind = RoutineBlock['kind']
 
@@ -65,6 +66,9 @@ const ladderRungRestSeconds = 30
 
 /** Setting up each block: loading a bar, moving to a station, starting a timer. */
 export const blockChangeoverSeconds = 60
+
+/** Shortest pause before a block that starts on its own, enough to see what comes next. */
+const minBlockLeadInSeconds = 10
 
 /** Seconds of work a target asks for, assuming a pace when it is not timed. */
 export function targetSeconds(
@@ -386,7 +390,74 @@ function lastWindowSlack(block: RoutineBlock): number {
     return Math.max(0, block.roundDurationSeconds - work)
   }
 
+  if (block.kind === 'emom') {
+    return Math.max(0, block.everySeconds - exercisesSeconds(block.exercises))
+  }
+
   return 0
+}
+
+/** Time to change to the next block, starting in the time left on this one's clock. */
+function changeoverSeconds(block: RoutineBlock): number {
+  return Math.max(0, blockChangeoverSeconds - lastWindowSlack(block))
+}
+
+/** Equipment that has to be loaded, or that is a different station for every exercise. */
+const setUpEquipment: readonly EquipmentId[] = ['barbell', 'cable', 'machine']
+
+/** Catalog equipment of a block, without bodyweight. Custom exercises and intervals have none. */
+export function blockEquipment(block: RoutineBlock): EquipmentId[] {
+  const equipment = blockExercises(block).flatMap(
+    (exercise) => catalogExercise(exercise.ref)?.equipment ?? [],
+  )
+  return [...new Set(equipment)].filter((id) => id !== 'bodyweight')
+}
+
+/** Whether every round of the block starts and ends by the clock, with nothing to tap. */
+function runsOnTheClock(block: RoutineBlock): boolean {
+  switch (block.kind) {
+    case 'sets':
+      return block.setDurationSeconds !== null
+    case 'circuit':
+      return block.roundDurationSeconds !== null
+    case 'interval':
+      return block.work.metric === 'time'
+    case 'emom':
+      return true
+    default:
+      return false
+  }
+}
+
+/**
+ * Seconds until `next` starts on its own after `previous`, or null when it waits for a
+ * tap: there is equipment to fetch or load, a warm-up to do, or a block without a clock.
+ */
+export function blockTransitionSeconds(previous: RoutineBlock, next: RoutineBlock): number | null {
+  if (!runsOnTheClock(previous) || !runsOnTheClock(next)) {
+    return null
+  }
+
+  const leadIn = Math.max(minBlockLeadInSeconds, changeoverSeconds(previous))
+
+  if (next.kind === 'interval' || previous.kind === 'interval') {
+    // An interval does not say what it needs, so only another interval follows it unasked.
+    return next.kind === previous.kind ? leadIn : null
+  }
+
+  if (next.kind === 'sets' && next.warmup.length > 0) {
+    return null
+  }
+
+  if (blockExercises(next).some((exercise) => !catalogExercise(exercise.ref))) {
+    return null
+  }
+
+  const atHand = blockEquipment(previous)
+  const ready = blockEquipment(next).every(
+    (id) => atHand.includes(id) && !setUpEquipment.includes(id),
+  )
+  return ready ? leadIn : null
 }
 
 /**
@@ -394,13 +465,12 @@ function lastWindowSlack(block: RoutineBlock): number {
  * changeover per block, which starts in the time left on a timed block's clock.
  */
 export function routineEstimatedSeconds(routine: Pick<Routine, 'blocks'>): number {
-  return routine.blocks.reduce(
-    (sum, block) =>
-      sum +
-      blockEstimatedSeconds(block) +
-      Math.max(0, blockChangeoverSeconds - lastWindowSlack(block)),
-    0,
-  )
+  return routine.blocks.reduce((sum, block, index) => {
+    const next = routine.blocks[index + 1]
+    const leadIn = next ? blockTransitionSeconds(block, next) : null
+
+    return sum + blockEstimatedSeconds(block) + (leadIn ?? changeoverSeconds(block))
+  }, 0)
 }
 
 export function blockIsEmpty(block: RoutineBlock): boolean {

@@ -575,6 +575,8 @@ describe('App', () => {
       expect(screen.getByRole('heading', { name: '400 m repeats' })).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
+      expect(screen.getByRole('region', { name: 'Get ready' })).toBeInTheDocument()
+      act(() => vi.advanceTimersByTime(10_000))
       act(() => vi.advanceTimersByTime(1000))
       expect(screen.getByText('0:59')).toBeInTheDocument()
 
@@ -645,7 +647,7 @@ describe('App', () => {
     }
   })
 
-  it('locks AMRAP rounds when the clock runs out', async () => {
+  it('sets the AMRAP rounds after the clock runs out', async () => {
     vi.useFakeTimers()
 
     try {
@@ -656,10 +658,13 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(600_000))
 
       expect(screen.getByText(/time!/i)).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /complete round/i })).toBeDisabled()
+      expect(screen.getByText('How many rounds did you complete?')).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /^reset$/i }))
-      expect(screen.getByRole('button', { name: /complete round/i })).toBeEnabled()
+      fireEvent.click(screen.getByRole('button', { name: 'AMRAP · More' }))
+      fireEvent.click(screen.getByRole('button', { name: 'AMRAP · More' }))
+      fireEvent.click(screen.getByRole('button', { name: 'AMRAP · Less' }))
+      finishWorkout()
+      expect(loadSessions()[0]?.items).toHaveLength(1)
     } finally {
       vi.useRealTimers()
     }
@@ -1288,6 +1293,7 @@ describe('App', () => {
 
       const first = await renderAt('/workout/routine-3')
       fireEvent.click(screen.getByRole('button', { name: 'Now · Start' }))
+      act(() => vi.advanceTimersByTime(10_000))
       act(() => vi.advanceTimersByTime(5000))
       expect(screen.getByText('0:55')).toBeInTheDocument()
       first.unmount()

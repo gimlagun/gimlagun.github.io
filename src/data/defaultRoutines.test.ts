@@ -15,6 +15,7 @@ import {
 } from './defaultRoutines'
 import { routineCueIds, routineCues } from './defaultRoutines/cues'
 import { exerciseName } from '@/lib/exerciseRef'
+import { blockRoundPhases } from '@/lib/roundPhases'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
@@ -161,9 +162,11 @@ describe('default routines library', () => {
       for (const block of createRoutineFromDefault(routine, 'en').blocks) {
         if (block.kind === 'circuit') {
           expect(block.roundDurationSeconds, routine.id).toBeGreaterThan(0)
-          expect(block.restBetweenExercisesSeconds, routine.id).toBe(0)
           expect(block.restBetweenRoundsSeconds, routine.id).toBe(0)
-        } else if (block.kind === 'sets' && block.sets > 1) {
+        } else if (
+          block.kind === 'sets' &&
+          (block.sets > 1 || block.exercise.target.metric === 'time')
+        ) {
           expect(block.setDurationSeconds, routine.id).toBeGreaterThan(0)
           if (block.exercise.target.metric !== 'time') {
             expect(block.restSeconds, routine.id).toBe(0)
@@ -171,6 +174,48 @@ describe('default routines library', () => {
         } else if (block.kind === 'sets') {
           expect(block.setDurationSeconds, routine.id).toBeNull()
         }
+      }
+    }
+  })
+
+  it('never needs a tap in the middle of a series', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of createRoutineFromDefault(routine, 'en').blocks) {
+        // A distance interval waits for Done after every repeat; an EMOM starts them by the clock.
+        if (block.kind === 'interval') {
+          expect(block.work.metric, routine.id).toBe('time')
+        }
+      }
+    }
+  })
+
+  it('counts every hold that shares a round with other exercises', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of createRoutineFromDefault(routine, 'en').blocks) {
+        if (
+          block.kind === 'circuit' &&
+          (block.restBetweenExercisesSeconds > 0 ||
+            block.exercises.some((exercise) => exercise.target.metric === 'time'))
+        ) {
+          expect(blockRoundPhases(block), routine.id).not.toBeNull()
+        }
+      }
+    }
+  })
+
+  it('never changes the plates of a barbell inside a round', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of routine.blocks) {
+        if (block.kind === 'sets' || block.kind === 'interval') {
+          continue
+        }
+
+        const loads = block.exercises
+          .filter(({ catalogId }) =>
+            exerciseCatalogById.get(catalogId)?.equipment.includes('barbell'),
+          )
+          .map((exercise) => exercise.target?.weightKg)
+        expect(new Set(loads).size, routine.id).toBeLessThanOrEqual(1)
       }
     }
   })

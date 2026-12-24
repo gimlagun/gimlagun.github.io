@@ -124,11 +124,14 @@ export function WorkoutBar({
   restRemaining,
   onAdjustRest,
   onSkipRest,
+  restLabel,
+  skipLabel,
   restNext,
   logged,
   onRpe,
   onChangeLogged,
   onUndoLogged,
+  onUndoBlock,
   action,
   elapsedSeconds,
   doneSets,
@@ -141,12 +144,17 @@ export function WorkoutBar({
   restRemaining: number
   onAdjustRest: (deltaSeconds: number) => void
   onSkipRest: () => void
+  /** Rest between sets, or getting ready for a block. */
+  restLabel: string
+  skipLabel: string
   /** What comes after the rest, shown where the Now card is out of sight. */
   restNext: string | undefined
   logged: LoggedSet | null
   onRpe: (rpe: number) => void
   onChangeLogged: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
   onUndoLogged: () => void
+  /** Takes back a block that was just finished in one tap; null when there is none. */
+  onUndoBlock: (() => void) | null
   action: { label: string; onClick: () => void } | null
   elapsedSeconds: number
   doneSets: number
@@ -184,13 +192,13 @@ export function WorkoutBar({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] not-tall:flex-row not-tall:flex-wrap not-tall:items-center sm:px-6 lg:px-8 display:max-w-7xl display:flex-row display:flex-wrap display:items-center display:gap-6">
         {restEndsAt !== null ? (
           <section
-            aria-label={t('workout.rest')}
+            aria-label={restLabel}
             data-rest-controls
             className="flex flex-wrap items-center justify-between gap-2"
           >
             <div className="flex items-baseline gap-2">
               <p className="sr-only text-xs font-medium text-ink-muted sm:not-sr-only display:text-2xl">
-                {t('workout.rest')}
+                {restLabel}
               </p>
               <p className="font-mono text-2xl font-semibold tabular-nums sm:text-3xl display:text-[5rem] display:leading-none">
                 {formatDuration(restRemaining)}
@@ -209,7 +217,7 @@ export function WorkoutBar({
                 +15 s
               </button>
               <button type="button" onClick={onSkipRest} className={compactButton}>
-                {t('workout.skipRest')}
+                {skipLabel}
               </button>
             </div>
           </section>
@@ -232,6 +240,18 @@ export function WorkoutBar({
             onChange={onChangeLogged}
             onUndo={onUndoLogged}
           />
+        ) : onUndoBlock ? (
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold">{t('workout.blockFinished')}</p>
+            <button
+              type="button"
+              onClick={onUndoBlock}
+              aria-label={`${t('workout.blockFinished')} · ${t('workout.undoSet')}`}
+              className={compactButton}
+            >
+              {t('workout.undoSet')}
+            </button>
+          </div>
         ) : null}
         {action ? (
           <button

@@ -37,6 +37,10 @@ export type DefaultBlock =
       kind: 'circuit'
       exercises: DefaultExercise[]
       rounds: number
+      /**
+       * Time to change exercises. Above 0 the workout calls out every exercise by the
+       * clock, which holds need; at 0 (supersets, complexes) they flow at the user's pace.
+       */
       restBetweenExercisesSeconds: number
       restBetweenRoundsSeconds: number
     }

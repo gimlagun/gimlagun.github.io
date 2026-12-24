@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { playCue, primeSounds, readSoundEnabled, setSoundEnabled } from './sounds'
+import {
+  playCountdownTick,
+  playCue,
+  primeSounds,
+  readSoundEnabled,
+  setSoundEnabled,
+} from './sounds'
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'vibrate')
@@ -29,10 +35,20 @@ describe('sounds', () => {
     playCue('start')
     playCue('done')
     playCue('finish')
+    playCue('tick')
+
+    expect(vibrate).toHaveBeenCalledTimes(4)
+    const patterns = vibrate.mock.calls.map(([pattern]) => JSON.stringify(pattern))
+    expect(new Set(patterns).size).toBe(4)
+  })
+
+  it('ticks only in the last three seconds of a countdown', () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate })
+
+    ;[5, 4, 3, 2, 1, 0].forEach(playCountdownTick)
 
     expect(vibrate).toHaveBeenCalledTimes(3)
-    const patterns = vibrate.mock.calls.map(([pattern]) => JSON.stringify(pattern))
-    expect(new Set(patterns).size).toBe(3)
   })
 
   it('stays silent and still when cues are disabled', () => {

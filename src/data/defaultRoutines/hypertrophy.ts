@@ -236,7 +236,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
         kind: 'circuit',
         exercises: [
           ex('bench-press', { value: 8, weightKg: 50 }),
-          ex('barbell-row', { value: 8, weightKg: 40 }),
+          ex('single-arm-dumbbell-row', { value: 8, weightKg: 20 }),
         ],
         rounds: 4,
         restBetweenExercisesSeconds: 0,
@@ -284,7 +284,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('barbell-curl', { value: 10, weightKg: 25 }),
+          ex('barbell-curl', { value: 10, weightKg: 20 }),
           ex('skull-crusher', { value: 10, weightKg: 20 }),
         ],
         rounds: 3,
@@ -357,7 +357,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
           ex('single-leg-glute-bridge', { value: 12 }),
         ],
         rounds: 2,
-        restBetweenExercisesSeconds: 0,
+        restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 45,
       },
     ],
@@ -466,7 +466,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('barbell-curl', { value: 10, weightKg: 20 }),
+          ex('barbell-curl', { value: 10, weightKg: 15 }),
           ex('skull-crusher', { value: 10, weightKg: 15 }),
         ],
         rounds: 3,
@@ -512,7 +512,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('reverse-lunge', { value: 10, weightKg: 8 }),
+          ex('reverse-lunge', { value: 8, weightKg: 12 }),
           ex('standing-calf-raise', { value: 15, weightKg: 12 }),
         ],
         rounds: 3,

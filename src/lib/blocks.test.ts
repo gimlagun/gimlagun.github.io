@@ -4,6 +4,7 @@ import {
   blockEntryKeys,
   blockEntryLengths,
   blockEstimatedSeconds,
+  blockTransitionSeconds,
   blockExercises,
   blockIsEmpty,
   blockKindIds,
@@ -259,6 +260,52 @@ describe('time estimates', () => {
         createEmomBlock({ rounds: 10, everySeconds: 60 }),
       ],
     }
-    expect(routineEstimatedSeconds(routine)).toBe(1320) // 600 + 600 + 2 × 60
+    expect(routineEstimatedSeconds(routine)).toBe(1300) // 600 + 600 + 60 + 60 - 20 left in the last minute
+  })
+})
+
+describe('changing blocks', () => {
+  const lift = (catalogId: string, overrides = {}) =>
+    createSetsBlock({
+      exercise: createExercise({
+        ref: { source: 'catalog', catalogId, name: null },
+        target: { metric: 'reps', value: 10, weightKg: null },
+      }),
+      sets: 3,
+      restSeconds: 0,
+      setDurationSeconds: 60,
+      ...overrides,
+    })
+  const work = (seconds: number) =>
+    createIntervalBlock({ work: { metric: 'time', value: seconds }, rounds: 8, restSeconds: 10 })
+
+  it('goes on alone when there is nothing to fetch', () => {
+    // The last window leaves 20 s of the 60 s changeover.
+    expect(blockTransitionSeconds(lift('air-squat'), lift('push-up'))).toBe(40)
+    expect(blockTransitionSeconds(lift('goblet-squat'), lift('push-up'))).toBe(40)
+    expect(blockTransitionSeconds(lift('pull-up'), lift('hanging-leg-raise'))).toBe(40)
+    expect(blockTransitionSeconds(work(20), work(20))).toBe(60)
+  })
+
+  it('always leaves a moment to see what comes next', () => {
+    const long = lift('air-squat', { setDurationSeconds: 180 })
+    expect(blockTransitionSeconds(long, lift('push-up'))).toBe(10)
+  })
+
+  it('waits when equipment has to be fetched or loaded, or a warm-up done', () => {
+    expect(blockTransitionSeconds(lift('push-up'), lift('goblet-squat'))).toBeNull()
+    expect(blockTransitionSeconds(lift('back-squat'), lift('front-squat'))).toBeNull()
+    expect(blockTransitionSeconds(lift('leg-extension'), lift('leg-curl'))).toBeNull()
+    const warm = lift('push-up', { warmup: [{ value: 5, weightKg: null }] })
+    expect(blockTransitionSeconds(lift('air-squat'), warm)).toBeNull()
+  })
+
+  it('waits when it cannot know what the block needs, or a block has no clock', () => {
+    const custom = createSetsBlock({ setDurationSeconds: 60 })
+    expect(blockTransitionSeconds(lift('air-squat'), custom)).toBeNull()
+    expect(blockTransitionSeconds(lift('air-squat'), work(60))).toBeNull()
+    const untimed = lift('push-up', { setDurationSeconds: null })
+    expect(blockTransitionSeconds(lift('air-squat'), untimed)).toBeNull()
+    expect(blockTransitionSeconds(untimed, lift('air-squat'))).toBeNull()
   })
 })

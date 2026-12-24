@@ -99,29 +99,31 @@ function windowSeconds(seconds: number): number {
 /**
  * Library sets run on the clock, so nobody has to tap after every set. Work and
  * the rest after it share one window: whoever is faster rests longer. Holds are
- * already timed, so they keep their own countdown and rest. A single set has no
- * rest to share and stays untimed.
+ * already timed, so they keep their own countdown and rest. A single set of reps
+ * has no rest to share and stays untimed.
  */
 function onTheClock(block: SetsBlock): SetsBlock {
-  if (block.sets < 2) {
-    return block
-  }
-
   const work = exerciseSeconds(block.exercise)
   if (block.exercise.target.metric === 'time') {
     return { ...block, setDurationSeconds: work }
   }
 
+  if (block.sets < 2) {
+    return block
+  }
+
   return { ...block, setDurationSeconds: windowSeconds(work + block.restSeconds), restSeconds: 0 }
 }
 
-/** The same for a circuit: one window per round, with every rest inside it. */
+/**
+ * The same for a circuit: one window per round, with every rest inside it. The time to
+ * change exercises stays, because the workout uses it to call out each station.
+ */
 function roundsOnTheClock(block: CircuitBlock): CircuitBlock {
   const work = blockEstimatedSeconds({ ...block, rounds: 1 })
   return {
     ...block,
     roundDurationSeconds: windowSeconds(work + block.restBetweenRoundsSeconds),
-    restBetweenExercisesSeconds: 0,
     restBetweenRoundsSeconds: 0,
   }
 }

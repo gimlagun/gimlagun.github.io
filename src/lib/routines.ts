@@ -217,6 +217,8 @@ export type ActiveWorkout = {
   restEndsAt: number | null
   workEndsAt: number | null
   roundTimer: RoundTimer | null
+  /** The block after the running countdown starts on its own. */
+  armed?: boolean
   blockTimers: Record<string, StoredTimer>
   /** Loads adjusted for this session, so they survive a reload. */
   loads: SessionLoads

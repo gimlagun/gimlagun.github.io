@@ -97,8 +97,11 @@ export function LastPerformanceHint({ performance }: { performance: LastPerforma
 export function ExerciseSummaryList({
   exercises,
   pastPerformance,
+  hideValue = false,
 }: {
   exercises: Exercise[]
+  /** In a ladder the scheme sets the reps, not the target of the exercise. */
+  hideValue?: boolean
   pastPerformance: PerformanceSource[]
 }) {
   const unit = useWeightUnit()
@@ -115,11 +118,15 @@ export function ExerciseSummaryList({
           <div className="flex items-center justify-between gap-3">
             <span className="font-medium">{exerciseName(exercise.ref, language)}</span>
             <span className="text-xs text-ink-muted">
-              {formatMetricValue(exercise.target.metric, exercise.target.value)}
-              {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
-              {exercise.target.weightKg !== null
-                ? ` · ${formatWeight(exercise.target.weightKg, unit)} ${unit}`
-                : ''}
+              {[
+                hideValue ? null : formatMetricValue(exercise.target.metric, exercise.target.value),
+                exercise.perSide ? t('routines.perSide') : null,
+                exercise.target.weightKg === null
+                  ? null
+                  : `${formatWeight(exercise.target.weightKg, unit)} ${unit}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
           </div>
           <ExerciseDetails exercise={exercise} />
