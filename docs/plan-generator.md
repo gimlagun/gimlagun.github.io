@@ -242,7 +242,11 @@ swapping an exercise in the preview resizes it.
   reps or 20 s per side (10 reps or 30 s otherwise). A round is at most about 2:30, so the warm-up
   lasts about 5 minutes, or half that in short sessions.
 - **Finisher:** fitness and conditioning days end with a short AMRAP or interval block when the
-  time budget allows. Strength and muscle days don't get one.
+  time budget allows. Strength and muscle days don't get one. The AMRAP finisher follows the same
+  experience level cap as the slots (no burpees for beginners).
+- **Weekday mapping:** `mapRotation` treats the week as a loop: when Sunday and the next Monday
+  would get the same entry, the rotation starts after a gap in the week, or Sunday takes another
+  entry when all seven days are picked and the rotation has 3 or more.
 
 ### 6. Time fitting
 

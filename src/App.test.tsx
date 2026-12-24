@@ -1619,3 +1619,64 @@ describe('App', () => {
     expect(loadPlans()[0]?.days[0]?.routineId).toBe(loadRoutines()[0]?.id)
   })
 })
+
+describe('routines list and storage failures', () => {
+  function named(id: string, name: string): Routine {
+    return { ...pushDay, id, name }
+  }
+
+  it('moves focus to the neighbouring visible card when deleting while searching', async () => {
+    const filler = Array.from({ length: 8 }, (_, index) => named(`f${index}`, `Filler ${index}`))
+    saveRoutines([...filler, named('z1', 'Zeta one'), named('z2', 'Zeta two')])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await renderAt('/routines')
+
+    fireEvent.change(screen.getByRole('searchbox', { name: /search routines/i }), {
+      target: { value: 'zeta' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /more options · zeta one/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    confirm.mockRestore()
+
+    const remaining = screen.getByRole('heading', { name: 'Zeta two' }).closest('li')
+    expect(remaining).toHaveFocus()
+  })
+
+  it('shows one alert on every page when a routine cannot be stored', async () => {
+    saveRoutines([pushDay, circuitDay])
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    await renderAt('/routines')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    fireEvent.click(screen.getByRole('button', { name: /more options · circuit day/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await act(async () => {})
+    confirm.mockRestore()
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not save/i)
+    vi.restoreAllMocks()
+  })
+
+  it('does not say a routine was added when it could not be stored', async () => {
+    saveRoutines([pushDay])
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/library' }]}>
+        <App />
+      </MemoryRouter>,
+    )
+    await act(async () => {})
+    fireEvent.click(screen.getAllByRole('button', { name: /^add/i })[0] as HTMLElement)
+    await act(async () => {})
+
+    expect(screen.queryByText('Added to your routines.')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    vi.restoreAllMocks()
+  })
+})

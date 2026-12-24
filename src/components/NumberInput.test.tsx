@@ -7,8 +7,10 @@ function Harness({
   initial = null,
   min,
   max,
+  integer,
 }: {
   initial?: number | null
+  integer?: boolean
   min?: number
   max?: number
 }) {
@@ -16,7 +18,14 @@ function Harness({
 
   return (
     <>
-      <NumberInput aria-label="Amount" value={value} min={min} max={max} onValueChange={setValue} />
+      <NumberInput
+        aria-label="Amount"
+        value={value}
+        min={min}
+        max={max}
+        integer={integer}
+        onValueChange={setValue}
+      />
       <output data-testid="value">{value === null ? 'empty' : value}</output>
     </>
   )
@@ -85,5 +94,30 @@ describe('NumberInput', () => {
     rerender(<NumberInput aria-label="Amount" value={20} onValueChange={() => {}} />)
 
     expect(screen.getByLabelText('Amount')).toHaveValue('20')
+  })
+
+  it('treats a non-finite parse as empty', () => {
+    render(<Harness initial={5} />)
+    const input = screen.getByLabelText('Amount')
+
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '1e999' } })
+
+    expect(screen.getByTestId('value')).toHaveTextContent('empty')
+  })
+
+  it('rounds the reported value with integer but keeps the typed text', () => {
+    render(<Harness integer />)
+    const input = screen.getByLabelText('Amount')
+
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: '2,5' } })
+
+    expect(input).toHaveValue('2,5')
+    expect(screen.getByTestId('value')).toHaveTextContent('3')
+
+    fireEvent.blur(input)
+
+    expect(input).toHaveValue('3')
   })
 })

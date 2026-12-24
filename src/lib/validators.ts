@@ -1,6 +1,7 @@
 import { equipmentIds, sportIds } from '@/data/exercises'
 import { easeOnAreaIds, experienceLevelIds, generatorGoalIds } from '@/data/planTemplates'
 import { isBlockKind, type BlockKind } from './blocks'
+import { isDateKey } from './dateKey'
 import { isMetric } from './metrics'
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
@@ -23,6 +24,11 @@ import type {
  */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
+}
+
+/** A timestamp the screens format or sort: text that Date can read. */
+export function isTimestamp(value: unknown): value is string {
+  return typeof value === 'string' && !Number.isNaN(new Date(value).getTime())
 }
 
 export function isTarget(value: unknown): boolean {
@@ -150,8 +156,8 @@ export function isRoutine(value: unknown): value is Routine {
     (value.libraryId === undefined ||
       value.libraryId === null ||
       typeof value.libraryId === 'string') &&
-    typeof value.createdAt === 'string' &&
-    typeof value.updatedAt === 'string'
+    isTimestamp(value.createdAt) &&
+    isTimestamp(value.updatedAt)
   )
 }
 
@@ -172,7 +178,7 @@ function isPerformedItem(value: unknown): value is PerformedItem {
     (value.actual.weightKg === null || typeof value.actual.weightKg === 'number') &&
     (value.actual.rpe === null || typeof value.actual.rpe === 'number') &&
     (value.actual.durationSeconds === null || typeof value.actual.durationSeconds === 'number') &&
-    typeof value.completedAt === 'string'
+    isTimestamp(value.completedAt)
   )
 }
 
@@ -244,25 +250,22 @@ export function isTrainingPlan(value: unknown): value is TrainingPlan {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
-    typeof value.startDate === 'string' &&
+    isDateKey(value.startDate) &&
     isPlanDays(value.days) &&
     // Tolerated when missing: plans that were never archived or re-planned.
-    (value.archivedAt === undefined ||
-      value.archivedAt === null ||
-      typeof value.archivedAt === 'string') &&
+    (value.archivedAt === undefined || value.archivedAt === null || isDateKey(value.archivedAt)) &&
     (value.dayHistory === undefined ||
       (Array.isArray(value.dayHistory) &&
         value.dayHistory.every(
-          (change) =>
-            isRecord(change) && typeof change.until === 'string' && isPlanDays(change.days),
+          (change) => isRecord(change) && isDateKey(change.until) && isPlanDays(change.days),
         ))) &&
     (value.status === 'active' || value.status === 'archived') &&
     // Tolerated when missing: plans stored before the generator existed.
     (value.generator === undefined ||
       value.generator === null ||
       isPlanGeneratorConfig(value.generator)) &&
-    typeof value.createdAt === 'string' &&
-    typeof value.updatedAt === 'string'
+    isTimestamp(value.createdAt) &&
+    isTimestamp(value.updatedAt)
   )
 }
 
@@ -283,8 +286,8 @@ export function isLoggedResult(value: unknown): value is LoggedResult {
         typeof set.value === 'number' &&
         (set.weightKg === null || typeof set.weightKg === 'number'),
     ) &&
-    typeof value.performedAt === 'string' &&
-    typeof value.createdAt === 'string'
+    isTimestamp(value.performedAt) &&
+    isTimestamp(value.createdAt)
   )
 }
 
@@ -297,8 +300,8 @@ export function isWorkoutSession(value: unknown): value is WorkoutSession {
     typeof value.id === 'string' &&
     typeof value.routineId === 'string' &&
     typeof value.routineName === 'string' &&
-    typeof value.startedAt === 'string' &&
-    typeof value.finishedAt === 'string' &&
+    isTimestamp(value.startedAt) &&
+    isTimestamp(value.finishedAt) &&
     typeof value.durationSeconds === 'number' &&
     Array.isArray(value.prescription) &&
     value.prescription.every(isRoutineBlock) &&

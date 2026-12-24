@@ -73,6 +73,26 @@ describe('plan pages', { timeout: 20_000 }, () => {
     expect(loadPlans()[0]?.archivedAt).toBe('2026-01-08')
   })
 
+  it('never saves a start date that could not be read back', async () => {
+    await renderAt('/plans/plan-1/edit')
+
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '12026-01-05' } })
+    fireEvent.submit(screen.getByLabelText('Start date').closest('form') as HTMLFormElement)
+
+    expect(screen.getByText('Set a start date.')).toBeInTheDocument()
+    expect(loadPlans()).toEqual([plan])
+  })
+
+  it('never creates a plan with a start date that could not be read back', async () => {
+    await renderAt('/plans/library/barbell-5x5')
+
+    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '12026-01-05' } })
+    fireEvent.submit(screen.getByLabelText('Start date').closest('form') as HTMLFormElement)
+
+    expect(screen.getByLabelText('Start date')).toHaveAttribute('aria-invalid', 'true')
+    expect(loadPlans()).toEqual([plan])
+  })
+
   it('focuses the ready-made plans when linked to', async () => {
     await renderAt('/plans#ready-made-plans')
 

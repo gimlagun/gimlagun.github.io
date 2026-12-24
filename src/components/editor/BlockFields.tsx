@@ -4,6 +4,7 @@ import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { assertNever } from '@/lib/blocks'
+import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
 import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { metricOptions } from '@/lib/metrics'
 import { addExerciseId, intervalNameId, schemeId } from '@/lib/routineForm'
@@ -25,6 +26,7 @@ import { dangerButton, iconButton, inputField, secondaryButton } from '@/lib/sty
 import { toDisplayWeight, toKilograms } from '@/lib/units'
 import { useEditor, useFieldErrorProps } from './editorContext'
 import { FieldError, LinkButton, MoreOptions, NumberField, OptionalNumberField } from './fields'
+import { weightInputMax } from '@/lib/weightInput'
 
 function ExerciseFields({
   exercise,
@@ -133,6 +135,7 @@ function ExerciseFields({
           label={t(`metrics.${exercise.target.metric}`)}
           value={exercise.target.value}
           min={exercise.target.metric === 'reps' ? 1 : 0}
+          max={MAX_TARGET_VALUE}
           onChange={(value) => onChange({ ...exercise, target: { ...exercise.target, value } })}
         />
         <div className="flex flex-col gap-1.5">
@@ -144,6 +147,7 @@ function ExerciseFields({
           <NumberInput
             id={`${idPrefix}-weight`}
             min={0}
+            max={weightInputMax(unit)}
             value={toDisplayWeight(exercise.target.weightKg, unit)}
             onValueChange={(next) =>
               onChange({
@@ -223,6 +227,7 @@ function SetsBlockFields({
             id={`${block.id}-set-duration`}
             label={t('editor.setDuration')}
             value={block.setDurationSeconds}
+            max={MAX_SECONDS}
             onChange={(setDurationSeconds) => onChange({ ...block, setDurationSeconds })}
           />
           <div className="flex flex-col gap-2">
@@ -252,6 +257,7 @@ function SetsBlockFields({
                   label={t(`metrics.${block.exercise.target.metric}`)}
                   value={set.value}
                   min={0}
+                  max={MAX_TARGET_VALUE}
                   onChange={(value) =>
                     onChange({
                       ...block,
@@ -271,6 +277,7 @@ function SetsBlockFields({
                   <NumberInput
                     id={`${block.id}-warmup-${index}-weight`}
                     min={0}
+                    max={weightInputMax(unit)}
                     value={toDisplayWeight(set.weightKg, unit)}
                     onValueChange={(next) =>
                       onChange({
@@ -310,6 +317,7 @@ function SetsBlockFields({
           label={t('editor.sets')}
           value={block.sets}
           min={1}
+          max={MAX_SETS}
           onChange={(sets) => onChange({ ...block, sets })}
         />
         <NumberField
@@ -317,6 +325,7 @@ function SetsBlockFields({
           label={t('editor.rest')}
           value={block.restSeconds}
           min={0}
+          max={MAX_SECONDS}
           onChange={(restSeconds) => onChange({ ...block, restSeconds })}
         />
       </div>
@@ -402,6 +411,7 @@ function CircuitBlockFields({
           label={t('editor.rounds')}
           value={block.rounds}
           min={1}
+          max={MAX_SETS}
           onChange={(rounds) => onChange({ ...block, rounds })}
         />
         <NumberField
@@ -409,6 +419,7 @@ function CircuitBlockFields({
           label={t('editor.restBetweenExercises')}
           value={block.restBetweenExercisesSeconds}
           min={0}
+          max={MAX_SECONDS}
           onChange={(restBetweenExercisesSeconds) =>
             onChange({ ...block, restBetweenExercisesSeconds })
           }
@@ -418,6 +429,7 @@ function CircuitBlockFields({
           label={t('editor.restBetweenRounds')}
           value={block.restBetweenRoundsSeconds}
           min={0}
+          max={MAX_SECONDS}
           onChange={(restBetweenRoundsSeconds) => onChange({ ...block, restBetweenRoundsSeconds })}
         />
       </div>
@@ -427,6 +439,7 @@ function CircuitBlockFields({
           id={`${block.id}-round-duration`}
           label={t('editor.roundDuration')}
           value={block.roundDurationSeconds}
+          max={MAX_SECONDS}
           onChange={(roundDurationSeconds) => onChange({ ...block, roundDurationSeconds })}
         />
       </MoreOptions>
@@ -497,6 +510,7 @@ function IntervalBlockFields({
           label={t(`metrics.${block.work.metric}`)}
           value={block.work.value}
           min={1}
+          max={MAX_TARGET_VALUE}
           onChange={(value) => onChange({ ...block, work: { ...block.work, value } })}
         />
       </div>
@@ -507,6 +521,7 @@ function IntervalBlockFields({
           label={t('editor.rounds')}
           value={block.rounds}
           min={1}
+          max={MAX_SETS}
           onChange={(rounds) => onChange({ ...block, rounds })}
         />
         <NumberField
@@ -514,6 +529,7 @@ function IntervalBlockFields({
           label={t('editor.rest')}
           value={block.restSeconds}
           min={0}
+          max={MAX_SECONDS}
           onChange={(restSeconds) => onChange({ ...block, restSeconds })}
         />
       </div>
@@ -537,6 +553,7 @@ function AmrapBlockFields({
         label={t('editor.duration')}
         value={block.durationSeconds}
         min={30}
+        max={MAX_SECONDS}
         onChange={(durationSeconds) => onChange({ ...block, durationSeconds })}
       />
       <ExerciseListEditor
@@ -565,6 +582,7 @@ function EmomBlockFields({
           label={t('editor.rounds')}
           value={block.rounds}
           min={1}
+          max={MAX_SETS}
           onChange={(rounds) => onChange({ ...block, rounds })}
         />
         <NumberField
@@ -572,6 +590,7 @@ function EmomBlockFields({
           label={t('editor.everySeconds')}
           value={block.everySeconds}
           min={10}
+          max={MAX_SECONDS}
           onChange={(everySeconds) => onChange({ ...block, everySeconds })}
         />
       </div>
@@ -584,6 +603,15 @@ function EmomBlockFields({
   )
 }
 
+/** The numbers of a typed scheme such as "21, 15, 9", "21 15 9" or "21-15-9". */
+function parseScheme(text: string): number[] {
+  return (text.match(/\d+/g) ?? [])
+    .map(Number)
+    .filter(Number.isFinite)
+    .map((step) => Math.min(step, MAX_TARGET_VALUE))
+    .slice(0, MAX_SETS)
+}
+
 function LadderBlockFields({
   block,
   onChange,
@@ -594,6 +622,10 @@ function LadderBlockFields({
   const { t } = useTranslation()
   const fieldId = schemeId(block.id)
   const errorProps = useFieldErrorProps(fieldId)
+  const [draft, setDraft] = useState(block.scheme.join(', '))
+  const [editing, setEditing] = useState(false)
+  // Follow outside changes of the scheme, but never rewrite the text being typed.
+  const shown = editing ? draft : block.scheme.join(', ')
 
   return (
     <>
@@ -604,16 +636,17 @@ function LadderBlockFields({
         <input
           id={fieldId}
           {...errorProps}
-          value={block.scheme.join(', ')}
-          onChange={(event) =>
-            onChange({
-              ...block,
-              scheme: event.target.value
-                .split(/[^0-9]+/)
-                .filter(Boolean)
-                .map(Number),
-            })
-          }
+          value={shown}
+          onFocus={() => {
+            setDraft(block.scheme.join(', '))
+            setEditing(true)
+          }}
+          onBlur={() => setEditing(false)}
+          onChange={(event) => {
+            setDraft(event.target.value)
+            setEditing(true)
+            onChange({ ...block, scheme: parseScheme(event.target.value) })
+          }}
           placeholder="21, 15, 9"
           className={inputField}
         />
@@ -645,12 +678,14 @@ function ForTimeBlockFields({
           label={t('editor.rounds')}
           value={block.rounds}
           min={1}
+          max={MAX_SETS}
           onChange={(rounds) => onChange({ ...block, rounds })}
         />
         <OptionalNumberField
           id={`${block.id}-cap`}
           label={t('editor.timeCap')}
           value={block.timeCapSeconds}
+          max={MAX_SECONDS}
           onChange={(timeCapSeconds) => onChange({ ...block, timeCapSeconds })}
         />
       </div>

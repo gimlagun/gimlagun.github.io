@@ -487,6 +487,7 @@ function finisherBlock(
   const exercises = options_.flatMap(({ id, reps }) => {
     const entry = exerciseCatalogById.get(id)
     return entry &&
+      entry.level <= LEVEL_CAPS[options.experience] &&
       entry.equipment.every((item) => equipment.has(item)) &&
       !isExcluded(entry, options)
       ? [{ exercise: id, reps }]

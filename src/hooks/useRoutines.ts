@@ -3,6 +3,8 @@ import type { Routine, RoutineInput } from '@/lib/routines'
 
 export type RoutinesStore = {
   routines: Routine[]
+  /** The last write to storage failed, so the changes exist only in memory. */
+  saveFailed: boolean
   createRoutine: (input: RoutineInput) => Routine
   updateRoutine: (id: string, input: RoutineInput) => void
   deleteRoutine: (id: string) => void

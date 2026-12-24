@@ -836,11 +836,21 @@ export function toggleSet(
       ...workout,
       entries: patchEntries(workout.entries, key, (item, itemIndex) =>
         itemIndex === index
-          ? { ...item, done: false, completedAt: null, durationSeconds: null }
+          ? {
+              ...item,
+              done: false,
+              completedAt: null,
+              durationSeconds: null,
+              value: untickedValue(block, item),
+            }
           : item,
       ),
       activity: clearsRest ? null : workout.activity,
-      autoContinue: false,
+      // A running round or block clock goes on as it was.
+      autoContinue:
+        workout.activity?.kind === 'round' || workout.activity?.kind === 'block'
+          ? workout.autoContinue
+          : false,
     }
   }
 
@@ -869,7 +879,17 @@ export function toggleSet(
     loggedAway: null,
     entries: patchEntries(workout.entries, key, (item, itemIndex) =>
       itemIndex === index
-        ? { ...item, done: true, completedAt: now, durationSeconds: duration }
+        ? {
+            ...item,
+            done: true,
+            completedAt: now,
+            durationSeconds: duration,
+            // A time round cut short by its own countdown counts the seconds it ran.
+            value:
+              interval?.work.metric === 'time' && activity?.kind === 'round' && ownClock && duration
+                ? duration
+                : item.value,
+          }
         : item,
     ),
     // A stopwatch starts from zero for the next round.
@@ -904,21 +924,25 @@ function afterEarlyInterval(
   now: number,
 ): ActiveWorkout {
   const last = roundIndex + 1 >= block.rounds
-  const lead = last ? flowSeconds(workout, block, now) : null
-  if (lead !== null) {
-    return {
-      ...workout,
-      activity: { kind: 'ready', seconds: lead, asked: false, startedAt: now },
-    }
+  if (last) {
+    return flowIntoNext(workout, block, now)
   }
 
   if (block.restSeconds > 0 && hasWorkLeft(workout, now)) {
     return rest(workout, now, block.restSeconds)
   }
 
-  return !last && workout.autoContinue
-    ? startWork(workout, now)
-    : { ...workout, autoContinue: false }
+  return workout.autoContinue ? startWork(workout, now) : { ...workout, autoContinue: false }
+}
+
+/** The value of an entry once unticked: seconds its countdown logged go back to the target. */
+function untickedValue(block: RoutineBlock, entry: SetEntry): number | null {
+  const loggedByClock =
+    block.kind === 'interval' &&
+    block.work.metric === 'time' &&
+    entry.durationSeconds !== null &&
+    entry.value === entry.durationSeconds
+  return loggedByClock ? block.work.value : entry.value
 }
 
 /** Logs everything left in a ladder or for-time block, as prescribed, and stops its clock. */

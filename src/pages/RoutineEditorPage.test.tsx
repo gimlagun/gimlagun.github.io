@@ -4,7 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { clearActiveWorkout, setActiveWorkout } from '@/lib/activeWorkout'
-import { createCircuitBlock, createIntervalBlock, createSetsBlock } from '@/lib/blocks'
+import {
+  createCircuitBlock,
+  createIntervalBlock,
+  createLadderBlock,
+  createSetsBlock,
+} from '@/lib/blocks'
+import { MAX_SETS } from '@/lib/limits'
 import {
   createExercise,
   customExerciseRef,
@@ -32,8 +38,18 @@ const circuit = createCircuitBlock({
 })
 const intervals = createIntervalBlock({ id: 'intervals', name: 'Repeats' })
 
+const stamp = '2026-01-01T00:00:00.000Z'
+
 function store(id: string, blocks: RoutineBlock[]) {
-  return { id, name: id, description: '', blocks, libraryId: null, createdAt: '', updatedAt: '' }
+  return {
+    id,
+    name: id,
+    description: '',
+    blocks,
+    libraryId: null,
+    createdAt: stamp,
+    updatedAt: stamp,
+  }
 }
 
 function open(path: string) {
@@ -242,5 +258,55 @@ describe('a routine in progress', () => {
 
     open('/routines/One/edit')
     expect(screen.queryByText('Changes apply from your next workout')).toBeNull()
+  })
+})
+
+describe('routine editor numbers', () => {
+  function openBlock(id: string) {
+    if (toggle(id).getAttribute('aria-expanded') !== 'true') {
+      fireEvent.click(toggle(id))
+    }
+  }
+
+  function saveWith(sets: string) {
+    edit([squat])
+    openBlock('squat')
+    fireEvent.change(screen.getByLabelText('Sets'), { target: { value: sets } })
+    fireEvent.click(screen.getAllByRole('button', { name: /^save/i })[0] as HTMLElement)
+    return loadRoutines()
+  }
+
+  it('saves decimal sets as a whole number that survives a reload', () => {
+    const routines = saveWith('2,5')
+    expect(routines).toHaveLength(1)
+    expect(routines[0]?.blocks[0]).toMatchObject({ sets: 3 })
+  })
+
+  it('does not lose the routine when Sets is typed as 1e999', () => {
+    const routines = saveWith('1e999')
+    expect(routines).toHaveLength(1)
+    expect(routines[0]?.blocks[0]).toMatchObject({ sets: 1 })
+  })
+
+  it('caps sets at the limit', () => {
+    const routines = saveWith('1000000')
+    expect(routines[0]?.blocks[0]).toMatchObject({ sets: MAX_SETS })
+  })
+
+  it.each(['21,15,9', '21 15 9', '21-15-9'])('keeps typing the ladder steps %s', (typed) => {
+    edit([createLadderBlock({ id: 'lad', scheme: [21], exercises: [named('t', 'Thruster')] })])
+    openBlock('lad')
+    const input = screen.getByLabelText('Scheme') as HTMLInputElement
+    const separator = typed.replace(/[0-9]/g, '')[0] as string
+    let text = ''
+    fireEvent.focus(input)
+    for (const char of typed) {
+      text += char
+      fireEvent.change(input, { target: { value: text } })
+      expect(input.value).toBe(text)
+    }
+    expect(separator).toBeTruthy()
+    fireEvent.blur(input)
+    expect(input.value).toBe('21, 15, 9')
   })
 })

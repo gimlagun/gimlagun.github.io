@@ -25,6 +25,7 @@ import {
   createActiveWorkout,
   currentBlock,
   doLater,
+  editSet,
   endAmrap,
   finishListBlock,
   laterMove,
@@ -644,6 +645,80 @@ describe('timed interval ended early', () => {
     workout = toggleSet(workout, at(120), 'i', 1)
 
     expect(workout.activity).toMatchObject({ kind: 'ready', seconds: lead, asked: false })
+  })
+})
+
+describe('interval Done before the end of the last round', () => {
+  it('neither rests nor leads on into a block that needs Start', () => {
+    const interval = createIntervalBlock({
+      id: 'i',
+      rounds: 2,
+      work: { metric: 'distance', value: 400 },
+      restSeconds: 30,
+    })
+    const sets = createSetsBlock({ id: 's', exercise: ex('x'), sets: 2, restSeconds: 0 })
+    let workout = startBlock(started([interval, sets]), at(0), 'i')
+    workout = toggleSet(workout, at(60), 'i', 0)
+    workout = advance(workout, at(90), true).workout
+    workout = toggleSet(workout, at(150), 'i', 1)
+
+    expect(workout.activity).toBeNull()
+    expect(workout.autoContinue).toBe(false)
+    expect(advance(workout, at(400), true).workout.activity).toBeNull()
+  })
+})
+
+describe('timed interval value', () => {
+  const block = () =>
+    createIntervalBlock({
+      id: 'i',
+      rounds: 2,
+      work: { metric: 'time', value: 60 },
+      restSeconds: 10,
+    })
+  const round = (blockId = 'i') =>
+    startActivity(started([block()]), at(0), { kind: 'round', blockId, roundIndex: 0, seconds: 60 })
+
+  it('counts the seconds worked when Done ends the round early, and restores the target on untick', () => {
+    let workout = toggleSet(round(), at(26), 'i', 0)
+    expect(workout.entries.i?.[0]).toMatchObject({ done: true, durationSeconds: 26, value: 26 })
+
+    workout = toggleSet(workout, at(27), 'i', 0)
+    expect(workout.entries.i?.[0]).toMatchObject({ done: false, durationSeconds: null, value: 60 })
+
+    workout = toggleSet(workout, at(30), 'i', 0)
+    expect(workout.entries.i?.[0]).toMatchObject({ done: true, value: 60 })
+  })
+
+  it('keeps a value edited by hand when the clock did not end the round', () => {
+    let workout = toggleSet(started([block()]), at(5), 'i', 0)
+    workout = editSet(workout, 'i', 0, { value: 45 })
+    workout = toggleSet(workout, at(6), 'i', 0)
+    expect(workout.entries.i?.[0]?.value).toBe(45)
+  })
+})
+
+describe('unticking while a clock runs', () => {
+  it('keeps the next rounds starting on their own', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: ex('x'),
+      sets: 4,
+      restSeconds: 10,
+      setDurationSeconds: 30,
+    })
+    let workout = startActivity(started([block]), at(0), {
+      kind: 'round',
+      blockId: 's',
+      roundIndex: 0,
+      seconds: 30,
+    })
+    workout = advance(workout, at(45), true).workout
+    workout = toggleSet(workout, at(46), 'x', 0)
+    workout = toggleSet(workout, at(47), 'x', 0)
+    workout = advance(workout, at(85), true).workout
+
+    expect(workout.activity).toMatchObject({ kind: 'round', roundIndex: 2 })
   })
 })
 

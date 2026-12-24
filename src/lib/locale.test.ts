@@ -33,6 +33,15 @@ describe('locale formatting', () => {
     expect(formatDate(date, options)).toBe('02/01/2026')
   })
 
+  it('returns the raw text for an invalid date, in every language', async () => {
+    for (const language of ['en', 'eu']) {
+      await i18n.changeLanguage(language)
+      expect(formatDate('yesterday', { dateStyle: 'medium' })).toBe('yesterday')
+      expect(formatDate(new Date('x'), { dateStyle: 'medium', timeStyle: 'short' })).toBe('')
+    }
+    await i18n.changeLanguage('en')
+  })
+
   it('localizes displayed distances and weights', async () => {
     await i18n.changeLanguage('es')
     expect(formatDistance(5200)).toBe('5,2 km')

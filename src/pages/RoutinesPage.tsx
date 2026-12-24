@@ -43,7 +43,7 @@ export function RoutinesPage() {
 
     if (window.confirm(message)) {
       // The deleted card had focus: hand it to a neighbour instead of losing it.
-      const index = routines.findIndex((routine) => routine.id === routineId)
+      const index = visibleRoutines.findIndex((routine) => routine.id === routineId)
       const cards = listRef.current?.children
       const next = cards?.[index + 1] ?? cards?.[index - 1] ?? document.querySelector('h1')
       if (next instanceof HTMLElement) {

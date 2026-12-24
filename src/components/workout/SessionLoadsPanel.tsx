@@ -6,6 +6,7 @@ import { formatMetricValue } from '@/lib/metrics'
 import type { Exercise } from '@/lib/routines'
 import { compactButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
+import { weightInputMax } from '@/lib/weightInput'
 
 /** One weight field per exercise, applied to every set of this session. */
 export function SessionLoadsPanel({
@@ -88,6 +89,7 @@ export function SessionLoadsPanel({
               <label className="flex shrink-0 items-center gap-1">
                 <NumberInput
                   min={0}
+                  max={weightInputMax(unit)}
                   value={toDisplayWeight(exercise.target.weightKg, unit)}
                   onValueChange={(next) =>
                     onChange(exercise.id, next === null ? null : (toKilograms(next, unit) ?? 0))

@@ -4,9 +4,11 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatDuration, formatPace } from '@/lib/format'
 import type { LoadKind } from '@/lib/exerciseRef'
 import type { Metric, SetEntry } from '@/lib/routines'
+import { MAX_TARGET_VALUE } from '@/lib/limits'
 import { primeSounds } from '@/lib/sounds'
 import { compactButton } from '@/lib/styles'
 import { toDisplayWeight, toKilograms } from '@/lib/units'
+import { weightInputMax } from '@/lib/weightInput'
 
 export function SetCard({
   title,
@@ -89,6 +91,7 @@ export function SetCard({
           <NumberInput
             inputMode="numeric"
             min={0}
+            max={MAX_TARGET_VALUE}
             value={entry.value}
             onValueChange={(value) => onChange({ value })}
             aria-label={`${name} · ${contextLabel} · ${metricLabel}`}
@@ -100,6 +103,7 @@ export function SetCard({
             <span className="text-xs font-medium text-ink-muted">{weightLabel}</span>
             <NumberInput
               min={0}
+              max={weightInputMax(unit)}
               value={toDisplayWeight(entry.weightKg, unit)}
               onValueChange={(next) =>
                 onChange({

@@ -18,6 +18,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState<TrainingPlan[]>(loadPlans)
   // Same contract as RoutinesProvider: loading the app never rewrites storage.
   const saved = useRef(plans)
+  const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
     if (saved.current === plans) {
@@ -25,7 +26,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     }
 
     saved.current = plans
-    savePlans(plans)
+    setSaveFailed(!savePlans(plans))
   }, [plans])
 
   useEffect(() => subscribeDataReplaced(reloadPlans))
@@ -35,6 +36,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     // Already in storage: mark it as saved so the effect does not write it back.
     saved.current = stored
     setPlans(stored)
+    setSaveFailed(false)
   }
 
   function createPlan(input: TrainingPlanInput): TrainingPlan {
@@ -102,6 +104,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     <PlansContext.Provider
       value={{
         plans,
+        saveFailed,
         activePlans: plans.filter((plan) => plan.status === 'active'),
         createPlan,
         updatePlan,

@@ -123,6 +123,12 @@ imports and validates the answer. No API keys or backend.
    }
    ```
 
+   `startDate` must be a real calendar day (`isDateKey` in `src/lib/dateKey.ts`, leap days
+   included). Sets and rounds are capped at `MAX_SETS`, seconds at `MAX_SECONDS`, reps, meters and
+   calories at `MAX_TARGET_VALUE` and `weightKg` at `MAX_WEIGHT_KG` (`src/lib/limits.ts`); a larger
+   value is a normal field error. When an answer holds several JSON objects, the one with
+   `planSourceVersion` is used.
+
    Each exercise has `exercise` (catalog id or name), at most one of `reps`, `seconds`,
    `meters`, `calories`, and optional `weightKg`. A circuit may cap each round with
    `roundDurationSeconds`, and an `amrap` block has `durationSeconds` plus exercises. These are

@@ -42,7 +42,7 @@ export function NumberField({
   label: string
   value: number
   min?: number
-  max?: number
+  max: number
   onChange: (value: number) => void
 }) {
   return (
@@ -55,7 +55,8 @@ export function NumberField({
         inputMode="numeric"
         min={min}
         max={max}
-        value={Number.isNaN(value) ? null : value}
+        integer
+        value={Number.isFinite(value) ? value : null}
         onValueChange={(next) => onChange(next ?? min ?? 0)}
         className={inputField}
       />
@@ -68,11 +69,13 @@ export function OptionalNumberField({
   id,
   label,
   value,
+  max,
   onChange,
 }: {
   id: string
   label: string
   value: number | null
+  max: number
   onChange: (value: number | null) => void
 }) {
   return (
@@ -84,6 +87,8 @@ export function OptionalNumberField({
         id={id}
         inputMode="numeric"
         min={0}
+        max={max}
+        integer
         value={value}
         onValueChange={onChange}
         className={inputField}

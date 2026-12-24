@@ -8,10 +8,12 @@ type NumberInputProps = Omit<
   onValueChange: (value: number | null) => void
   min?: number
   max?: number
+  /** Rounds the reported value to a whole number. */
+  integer?: boolean
 }
 
 function toDraft(value: number | null): string {
-  return value === null || Number.isNaN(value) ? '' : String(value)
+  return value === null || !Number.isFinite(value) ? '' : String(value)
 }
 
 function clamp(value: number, min?: number, max?: number): number {
@@ -30,6 +32,7 @@ export function NumberInput({
   onValueChange,
   min,
   max,
+  integer = false,
   inputMode = 'decimal',
   onFocus,
   onBlur,
@@ -58,7 +61,9 @@ export function NumberInput({
         const raw = event.target.value
         setDraft(raw)
         const parsed = Number.parseFloat(raw.replace(',', '.'))
-        onValueChange(Number.isNaN(parsed) ? null : clamp(parsed, min, max))
+        onValueChange(
+          Number.isFinite(parsed) ? clamp(integer ? Math.round(parsed) : parsed, min, max) : null,
+        )
       }}
       onBlur={(event) => {
         editing.current = false

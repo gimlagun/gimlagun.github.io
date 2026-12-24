@@ -49,11 +49,12 @@ export function formatEstimate(totalSeconds: number): string {
 }
 
 export function formatDistance(meters: number): string {
-  if (meters >= 1000) {
-    return `${formatNumber(meters / 1000, { maximumFractionDigits: 1 })} km`
+  const rounded = Math.round(meters)
+  if (rounded >= 1000) {
+    return `${formatNumber(rounded / 1000, { maximumFractionDigits: 1 })} km`
   }
 
-  return `${formatNumber(Math.round(meters))} m`
+  return `${formatNumber(rounded)} m`
 }
 
 /** Pace per kilometre for a timed distance, e.g. "5:24 /km". */
@@ -62,5 +63,5 @@ export function formatPace(durationSeconds: number, meters: number): string | nu
     return null
   }
 
-  return `${formatDuration((durationSeconds / meters) * 1000)} /km`
+  return `${formatDuration(Math.round((durationSeconds / meters) * 1000))} /km`
 }

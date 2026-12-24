@@ -1,7 +1,80 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
 import { ExerciseCatalogPicker } from './ExerciseCatalogPicker'
+
+describe('ExerciseCatalogPicker measuring', () => {
+  const heights = new WeakMap<Element, number>()
+  const observed: Element[] = []
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(HTMLElement.prototype, 'clientHeight')
+    observed.length = 0
+  })
+
+  function mockLayout(height: number) {
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', {
+      configurable: true,
+      get() {
+        return heights.get(this) ?? (this instanceof HTMLUListElement ? height : 0)
+      },
+    })
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(node: Element) {
+          observed.push(node)
+        }
+        disconnect() {}
+        unobserve() {}
+      },
+    )
+  }
+
+  it('measures a list that mounts after the picker was closed', () => {
+    mockLayout(5000)
+    const { rerender } = render(
+      <ExerciseCatalogPicker open={false} onClose={vi.fn()} onSelect={vi.fn()} />,
+    )
+    rerender(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
+
+    // 5000 px shows far more rows than the 800 px fallback would.
+    const rows = screen.getAllByRole('listitem').filter((row) => row.hasAttribute('aria-posinset'))
+    expect(rows.length).toBeGreaterThan(Math.ceil(800 / 64) + 10)
+    expect(observed).toContain(screen.getByRole('list', { name: /exercise catalog/i }))
+  })
+
+  it('returns to the same row from the details and measures the replaced list', () => {
+    mockLayout(640)
+    render(<ExerciseCatalogPicker open onClose={vi.fn()} onSelect={vi.fn()} />)
+    const before = screen.getByRole('list', { name: /exercise catalog/i })
+    before.scrollTop = 3000
+    fireEvent.scroll(before)
+
+    // jsdom has no layout: focusing a row scrolls its list, as a browser does.
+    const focus = HTMLElement.prototype.focus
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement) {
+      focus.call(this)
+      const list = this.closest('ul')
+      if (list) {
+        list.scrollTop = 3000
+      }
+    })
+
+    const row = screen.getAllByRole('button', { name: /^view details of/i })[12] as HTMLElement
+    const name = row.getAttribute('aria-label') as string
+    fireEvent.click(row)
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+
+    const after = screen.getByRole('list', { name: /exercise catalog/i })
+    expect(after).not.toBe(before)
+    expect(observed).toContain(after)
+    expect(after.scrollTop).toBe(3000)
+    expect(screen.getByRole('button', { name })).toHaveFocus()
+  })
+})
 
 describe('ExerciseCatalogPicker', () => {
   // The search itself (name, muscle, sport, equipment, category faceting) is

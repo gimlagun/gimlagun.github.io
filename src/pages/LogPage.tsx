@@ -7,6 +7,7 @@ import { NumberInput } from '@/components/NumberInput'
 import { exerciseCatalog, localizedText, type CatalogExercise } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { catalogIdForName } from '@/lib/exerciseRef'
+import { MAX_TARGET_VALUE } from '@/lib/limits'
 import { formatDate } from '@/lib/locale'
 import {
   appendLoggedResult,
@@ -20,6 +21,7 @@ import { localDateKey } from '@/lib/planProgress'
 import { loadSessions, type Metric } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, toKilograms } from '@/lib/units'
+import { weightInputMax } from '@/lib/weightInput'
 
 type DraftSet = {
   value: number | null
@@ -283,6 +285,7 @@ export function LogPage() {
                   <NumberInput
                     id={`${idPrefix}-set-${index}`}
                     min={0}
+                    max={MAX_TARGET_VALUE}
                     value={set.value}
                     onValueChange={(value) => updateSet(index, { value })}
                     aria-label={`${t('log.set', { index: index + 1 })} · ${t(`metrics.${metric}`)}`}
@@ -301,6 +304,7 @@ export function LogPage() {
                     <NumberInput
                       id={`${idPrefix}-weight-${index}`}
                       min={0}
+                      max={weightInputMax(unit)}
                       value={set.weight}
                       onValueChange={(weight) => updateSet(index, { weight })}
                       aria-label={`${t('log.set', { index: index + 1 })} · ${t('log.weight', { unit })}`}

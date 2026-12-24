@@ -13,10 +13,10 @@ export function RoutineDetailPage() {
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const navigate = useNavigate()
-  const { getRoutine, deleteRoutine } = useRoutines()
+  const { getRoutine, deleteRoutine, saveFailed } = useRoutines()
   const { plans } = usePlans()
   const location = useLocation()
-  const justAdded = isRecord(location.state) && location.state.added === true
+  const justAdded = isRecord(location.state) && location.state.added === true && !saveFailed
 
   const routine = routineId ? getRoutine(routineId) : undefined
 

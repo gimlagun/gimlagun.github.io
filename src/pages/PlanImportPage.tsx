@@ -74,6 +74,7 @@ function NumberField({
         inputMode="numeric"
         min={min}
         max={max}
+        integer
         value={value}
         onValueChange={(next) => onChange(next ?? min)}
         className={inputField}

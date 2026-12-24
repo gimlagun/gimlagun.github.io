@@ -18,6 +18,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
   // Reads never write: unreadable entries stay in storage (and quarantine)
   // until the user actually changes something.
   const saved = useRef(routines)
+  const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
     if (saved.current === routines) {
@@ -25,7 +26,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
     }
 
     saved.current = routines
-    saveRoutines(routines)
+    setSaveFailed(!saveRoutines(routines))
   }, [routines])
 
   useEffect(() => subscribeDataReplaced(reloadRoutines))
@@ -35,6 +36,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
     // Already in storage: mark it as saved so the effect does not write it back.
     saved.current = stored
     setRoutines(stored)
+    setSaveFailed(false)
   }
 
   function createRoutine(input: RoutineInput): Routine {
@@ -69,7 +71,15 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
 
   return (
     <RoutinesContext.Provider
-      value={{ routines, createRoutine, updateRoutine, deleteRoutine, getRoutine, reloadRoutines }}
+      value={{
+        routines,
+        saveFailed,
+        createRoutine,
+        updateRoutine,
+        deleteRoutine,
+        getRoutine,
+        reloadRoutines,
+      }}
     >
       {children}
     </RoutinesContext.Provider>

@@ -4,9 +4,12 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import { AppErrorBoundary, PageErrorBoundary } from '@/components/AppErrorBoundary'
 import { AppShell } from '@/components/AppShell'
 import { PlansProvider } from '@/components/PlansProvider'
+import { SaveError } from '@/components/history/SaveError'
 import { RouteFocus } from '@/components/RouteFocus'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { usePlans } from '@/hooks/usePlans'
+import { useRoutines } from '@/hooks/useRoutines'
 import { SyncRunner } from '@/components/sync/SyncRunner'
 import { WorkoutAnnouncer } from '@/components/workout/WorkoutAnnouncer'
 import { WorkoutTicker } from '@/components/workout/WorkoutTicker'
@@ -94,6 +97,18 @@ function RouteFallback() {
   )
 }
 
+/** One alert at the top of every page while routines or plans could not be stored. */
+function StorageAlert() {
+  const routines = useRoutines()
+  const plans = usePlans()
+
+  return routines.saveFailed || plans.saveFailed ? (
+    <div className="mb-6">
+      <SaveError />
+    </div>
+  ) : null
+}
+
 function AppRoutes({ navigated }: { navigated: boolean }) {
   const { pathname } = useLocation()
 
@@ -154,6 +169,7 @@ export default function App() {
         <AppShell>
           <RoutinesProvider>
             <PlansProvider>
+              <StorageAlert />
               <AppRoutes navigated={navigated} />
             </PlansProvider>
           </RoutinesProvider>

@@ -222,6 +222,35 @@ describe('plan day', () => {
   })
 })
 
+describe('assigning a finished workout to a plan slot', () => {
+  it('labels each slot with the routine planned for its date, not the current pattern', async () => {
+    vi.setSystemTime(new Date(2026, 0, 8, 12)) // a Thursday
+    savePlans([
+      {
+        id: 'plan-1',
+        name: 'Plan',
+        description: '',
+        startDate: '2026-01-05',
+        // Wednesdays are now Beta, but the Wednesday that was missed was Alpha.
+        days: [{ weekday: 3, routineId: 'b' }],
+        dayHistory: [{ until: '2026-01-08', days: [{ weekday: 3, routineId: 'a' }] }],
+        status: 'active',
+        generator: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ])
+
+    await open('/workout/b')
+    start()
+    click('Done')
+    click('Finish workout')
+
+    expect(screen.getByRole('option', { name: /Wed · Alpha · Plan/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Beta/ })).not.toBeInTheDocument()
+  })
+})
+
 describe('timed sets', () => {
   it('wait for Start, then follow each other after the rest', async () => {
     await open('/workout/c')

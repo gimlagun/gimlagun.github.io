@@ -3,6 +3,8 @@ import type { TrainingPlan, TrainingPlanInput } from '@/lib/plans'
 
 export type PlansStore = {
   plans: TrainingPlan[]
+  /** The last write to storage failed, so the changes exist only in memory. */
+  saveFailed: boolean
   activePlans: TrainingPlan[]
   createPlan: (input: TrainingPlanInput) => TrainingPlan
   updatePlan: (id: string, input: TrainingPlanInput) => void

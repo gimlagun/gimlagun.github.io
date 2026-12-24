@@ -21,7 +21,14 @@ import {
   type Routine,
   type WorkoutSession,
 } from './routines'
-import { isLoggedResult, isRecord, isRoutine, isTrainingPlan, isWorkoutSession } from './validators'
+import {
+  isLoggedResult,
+  isRecord,
+  isRoutine,
+  isTimestamp,
+  isTrainingPlan,
+  isWorkoutSession,
+} from './validators'
 
 export type Backup = {
   app: 'gimlagun'
@@ -99,8 +106,7 @@ export function readBackup(value: unknown): Backup | null {
   return {
     app: 'gimlagun',
     version: typeof candidate.version === 'number' ? candidate.version : 1,
-    exportedAt:
-      typeof candidate.exportedAt === 'string' ? candidate.exportedAt : new Date().toISOString(),
+    exportedAt: isTimestamp(candidate.exportedAt) ? candidate.exportedAt : new Date().toISOString(),
     routines: candidate.routines,
     sessions: candidate.sessions,
     plans: candidate.plans,

@@ -147,6 +147,31 @@ describe('backup', () => {
     expect(parsed?.routines[0]?.name).toBe('Push day')
   })
 
+  it('refuses a backup with a date that cannot be read or does not exist', () => {
+    saveRoutines([routine])
+    savePlans([plan])
+    const backup = createBackup()
+    const refused = (edit: (copy: Backup) => void) => {
+      const copy = structuredClone(backup)
+      edit(copy)
+      return parseBackup(JSON.stringify(copy))
+    }
+
+    expect(parseBackup(JSON.stringify(backup))).not.toBeNull()
+    expect(refused((copy) => void (copy.routines[0]!.createdAt = 'yesterday'))).toBeNull()
+    expect(refused((copy) => void (copy.plans[0]!.startDate = '2026-13-01'))).toBeNull()
+    expect(refused((copy) => void (copy.plans[0]!.startDate = '2026-02-31'))).toBeNull()
+    expect(
+      refused((copy) => void copy.sessions.push({ ...planSession, finishedAt: 'yesterday' })),
+    ).toBeNull()
+    expect(
+      refused((copy) => void copy.loggedResults.push({ ...loggedResult, performedAt: 'x' })),
+    ).toBeNull()
+    expect(parseBackup(JSON.stringify({ ...backup, exportedAt: 'soon' }))?.exportedAt).not.toBe(
+      'soon',
+    )
+  })
+
   it('exports and restores plans', () => {
     savePlans([plan])
 

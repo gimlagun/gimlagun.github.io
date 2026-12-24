@@ -88,3 +88,14 @@ describe('formatPace', () => {
     expect(formatPace(600, 0)).toBeNull()
   })
 })
+
+describe('rounding at unit edges', () => {
+  it('rounds the distance before choosing the unit', () => {
+    expect(formatDistance(999.6)).toBe('1 km')
+    expect(formatDistance(999.4)).toBe('999 m')
+  })
+
+  it('rounds the pace to whole seconds before formatting', () => {
+    expect(formatPace(299.7, 1000)).toBe('5:00 /km')
+  })
+})

@@ -240,3 +240,11 @@ describe('plan edits never rewrite the past', () => {
     expect(week[0]?.state).toBe('before')
   })
 })
+
+describe('impossible date keys', () => {
+  it('are not read as a day', () => {
+    expect(daysBetween('2026-02-31', '2026-03-03')).toBe(0)
+    expect(isoWeekday('2026-13-01')).toBe(1)
+    expect(daysBetween('2028-02-28', '2028-03-01')).toBe(2)
+  })
+})

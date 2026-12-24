@@ -18,6 +18,10 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions):
 
 export function formatDate(value: Date | string, options: Intl.DateTimeFormatOptions): string {
   const date = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(date.getTime())) {
+    return typeof value === 'string' ? value : ''
+  }
+
   const language = currentLanguage()
   if (language === 'eu' && !hasBasqueLocaleData()) {
     return formatBasqueDate(date, options)

@@ -1,22 +1,15 @@
+import { isDateKey } from './dateKey'
 import type { PlanDay, PlanDayChange, TrainingPlan } from './plans'
 import type { SessionPlanContext, WorkoutSession } from './routines'
 
 const DAY_MS = 86_400_000
 
 function parseDateKey(dateKey: string): { year: number; month: number; day: number } | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey)
-  if (!match) {
+  if (!isDateKey(dateKey)) {
     return null
   }
 
-  const year = Number(match[1])
-  const month = Number(match[2])
-  const day = Number(match[3])
-
-  if (month < 1 || month > 12 || day < 1 || day > 31) {
-    return null
-  }
-
+  const [year, month, day] = dateKey.split('-').map(Number) as [number, number, number]
   return { year, month, day }
 }
 

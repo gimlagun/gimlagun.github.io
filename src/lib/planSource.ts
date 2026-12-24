@@ -15,6 +15,8 @@ import {
   createSetsBlock,
   routineEstimatedSeconds,
 } from './blocks'
+import { isDateKey } from './dateKey'
+import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { blockOnTheClock, stationChangeSeconds } from './blockClock'
 import type { CatalogExercise } from '@/data/exercises'
 import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutines'
@@ -183,8 +185,13 @@ function isPositiveInteger(value: unknown): value is number {
   return isPositiveNumber(value) && Number.isInteger(value)
 }
 
-function isDateKey(value: unknown): value is string {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+function isAtMost(value: unknown, max: number): value is number {
+  return typeof value === 'number' && value <= max
+}
+
+/** The largest value a metric field may hold: seconds have their own limit. */
+function maxFor(field: string): number {
+  return field === 'seconds' || field === 'workSeconds' ? MAX_SECONDS : MAX_TARGET_VALUE
 }
 
 function tryParseJson(text: string): unknown | null {
@@ -229,9 +236,14 @@ function balancedObjectAt(text: string, start: number): string | null {
   return null
 }
 
+function isPlanCandidate(value: unknown): boolean {
+  return isRecord(value) && value.planSourceVersion !== undefined
+}
+
 /**
- * Pulls a JSON object out of an AI answer: bare JSON, a fenced block, or the
- * first balanced object inside prose.
+ * Pulls a JSON object out of an AI answer: bare JSON, a fenced block, or a
+ * balanced object inside prose. An object that has `planSourceVersion` wins
+ * over an earlier example; without one, the first object is used.
  */
 export function extractJsonObject(text: string): unknown | null {
   const trimmed = text.trim()
@@ -240,11 +252,14 @@ export function extractJsonObject(text: string): unknown | null {
     return direct
   }
 
+  let first: unknown | null = null
+
   for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)) {
     const fenced = tryParseJson((match[1] ?? '').trim())
-    if (fenced !== null) {
+    if (isPlanCandidate(fenced)) {
       return fenced
     }
+    first ??= fenced
   }
 
   for (let start = trimmed.indexOf('{'); start !== -1; start = trimmed.indexOf('{', start + 1)) {
@@ -254,12 +269,13 @@ export function extractJsonObject(text: string): unknown | null {
     }
 
     const parsed = tryParseJson(candidate)
-    if (parsed !== null) {
+    if (isPlanCandidate(parsed)) {
       return parsed
     }
+    first ??= parsed
   }
 
-  return null
+  return first
 }
 
 export type PlanSourceLocation = {
@@ -321,13 +337,16 @@ function validateExercise(
   }
 
   for (const field of present) {
-    if (!isPositiveNumber(value[field])) {
+    if (!isPositiveNumber(value[field]) || value[field] > maxFor(field)) {
       errors.push({ code: 'invalidField', path: `${path}.${field}` })
       return null
     }
   }
 
-  if (value.weightKg !== undefined && !isNonNegativeNumber(value.weightKg)) {
+  if (
+    value.weightKg !== undefined &&
+    (!isNonNegativeNumber(value.weightKg) || value.weightKg > MAX_WEIGHT_KG)
+  ) {
     errors.push({ code: 'invalidField', path: `${path}.weightKg` })
     return null
   }
@@ -355,15 +374,21 @@ function validateBlock(
   const errorCount = errors.length
 
   if (value.kind === 'sets') {
-    if (!isPositiveInteger(value.sets)) {
+    if (!isPositiveInteger(value.sets) || !isAtMost(value.sets, MAX_SETS)) {
       errors.push({ code: 'invalidField', path: `${path}.sets` })
     }
 
-    if (value.restSeconds !== undefined && !isNonNegativeNumber(value.restSeconds)) {
+    if (
+      value.restSeconds !== undefined &&
+      (!isNonNegativeNumber(value.restSeconds) || value.restSeconds > MAX_SECONDS)
+    ) {
       errors.push({ code: 'invalidField', path: `${path}.restSeconds` })
     }
 
-    if (value.setDurationSeconds !== undefined && !isPositiveNumber(value.setDurationSeconds)) {
+    if (
+      value.setDurationSeconds !== undefined &&
+      (!isPositiveNumber(value.setDurationSeconds) || value.setDurationSeconds > MAX_SECONDS)
+    ) {
       errors.push({ code: 'invalidField', path: `${path}.setDurationSeconds` })
     }
 
@@ -382,17 +407,21 @@ function validateBlock(
   }
 
   if (value.kind === 'circuit') {
-    if (!isPositiveInteger(value.rounds)) {
+    if (!isPositiveInteger(value.rounds) || !isAtMost(value.rounds, MAX_SETS)) {
       errors.push({ code: 'invalidField', path: `${path}.rounds` })
     }
 
     for (const field of ['restBetweenExercisesSeconds', 'restBetweenRoundsSeconds'] as const) {
-      if (value[field] !== undefined && !isNonNegativeNumber(value[field])) {
+      const seconds = value[field]
+      if (seconds !== undefined && (!isNonNegativeNumber(seconds) || seconds > MAX_SECONDS)) {
         errors.push({ code: 'invalidField', path: `${path}.${field}` })
       }
     }
 
-    if (value.roundDurationSeconds !== undefined && !isPositiveNumber(value.roundDurationSeconds)) {
+    if (
+      value.roundDurationSeconds !== undefined &&
+      (!isPositiveNumber(value.roundDurationSeconds) || value.roundDurationSeconds > MAX_SECONDS)
+    ) {
       errors.push({ code: 'invalidField', path: `${path}.roundDurationSeconds` })
     }
 
@@ -428,7 +457,7 @@ function validateBlock(
   }
 
   if (value.kind === 'interval') {
-    if (!isPositiveInteger(value.rounds)) {
+    if (!isPositiveInteger(value.rounds) || !isAtMost(value.rounds, MAX_SETS)) {
       errors.push({ code: 'invalidField', path: `${path}.rounds` })
     }
 
@@ -442,12 +471,15 @@ function validateBlock(
       errors.push({ code: 'conflictingMetric', path, detail: present.join(', ') })
     }
     for (const field of present) {
-      if (!isPositiveNumber(value[field])) {
+      if (!isPositiveNumber(value[field]) || value[field] > maxFor(field)) {
         errors.push({ code: 'invalidField', path: `${path}.${field}` })
       }
     }
 
-    if (value.restSeconds !== undefined && !isNonNegativeNumber(value.restSeconds)) {
+    if (
+      value.restSeconds !== undefined &&
+      (!isNonNegativeNumber(value.restSeconds) || value.restSeconds > MAX_SECONDS)
+    ) {
       errors.push({ code: 'invalidField', path: `${path}.restSeconds` })
     }
 
@@ -466,7 +498,7 @@ function validateBlock(
   }
 
   if (value.kind === 'amrap') {
-    if (!isPositiveNumber(value.durationSeconds)) {
+    if (!isPositiveNumber(value.durationSeconds) || value.durationSeconds > MAX_SECONDS) {
       errors.push({ code: 'invalidField', path: `${path}.durationSeconds` })
     }
 

@@ -11,6 +11,7 @@ import { localizedText } from '@/data/exercises'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { isDateKey } from '@/lib/dateKey'
 import { isPlanDraft } from '@/lib/formDrafts'
 import { localDateKey } from '@/lib/planProgress'
 import type { TrainingPlanInput } from '@/lib/plans'
@@ -98,7 +99,7 @@ export function PlanEditorPage() {
       return
     }
 
-    if (!startDate) {
+    if (!isDateKey(startDate)) {
       setError(t('plans.editor.errorStart'))
       return
     }
@@ -204,6 +205,7 @@ export function PlanEditorPage() {
         <input
           id="plan-start"
           type="date"
+          max="9999-12-31"
           value={startDate}
           onChange={(event) => setStartDate(event.target.value)}
           className={inputField}

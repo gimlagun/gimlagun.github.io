@@ -146,7 +146,12 @@ function ChevronIcon({ open }: { open: boolean }) {
   )
 }
 
-type AssignableSlot = { plan: TrainingPlan; weekIndex: number; weekday: number }
+type AssignableSlot = {
+  plan: TrainingPlan
+  weekIndex: number
+  weekday: number
+  routineId: string
+}
 
 function planContextFromParams(
   params: URLSearchParams,
@@ -197,7 +202,7 @@ function collectAssignableSlots(
 
     for (const slot of planWeek(plan, sessions, today)) {
       if (slot.routineId !== null && (slot.state === 'missed' || slot.state === 'today')) {
-        slots.push({ plan, weekIndex, weekday: slot.weekday })
+        slots.push({ plan, weekIndex, weekday: slot.weekday, routineId: slot.routineId })
       }
     }
   }
@@ -415,7 +420,7 @@ function WorkoutSummary({
 }) {
   const { t } = useTranslation()
   const { getPlan } = usePlans()
-  const { getRoutine, updateRoutine } = useRoutines()
+  const { getRoutine, updateRoutine, saveFailed } = useRoutines()
   const today = useToday()
   const { session } = finished
   const [assignChoice, setAssignChoice] = useState('')
@@ -518,7 +523,7 @@ function WorkoutSummary({
         />
       </label>
 
-      {loadsSaved ? (
+      {loadsSaved && !saveFailed ? (
         <p role="status" className="text-sm font-medium">
           {t('workout.loadsSaved')}
         </p>
@@ -566,12 +571,7 @@ function WorkoutSummary({
             >
               <option value="">{t('plans.assignChoose')}</option>
               {assignSlots.map((slot) => {
-                const routineId = slot.plan.days.find(
-                  (day) => day.weekday === slot.weekday,
-                )?.routineId
-                const routineName = routineId
-                  ? (getRoutine(routineId)?.name ?? t('plans.missingRoutine'))
-                  : ''
+                const routineName = getRoutine(slot.routineId)?.name ?? t('plans.missingRoutine')
 
                 return (
                   <option

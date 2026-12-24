@@ -279,6 +279,20 @@ describe('generatePlan properties', () => {
     }
   })
 
+  it('keeps the experience level cap on the finisher', () => {
+    const { source } = generate({
+      goal: 'conditioning',
+      experience: 'beginner',
+      weekdays: [1],
+      sessionMinutes: 30,
+      equipment: [],
+    })
+
+    for (const id of sourceExerciseIds(source)) {
+      expect(exerciseCatalogById.get(id)?.level ?? 1, id).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('is deterministic per seed and varies with another seed', () => {
     const first = generate({ goal: 'strength', experience: 'intermediate' }, 7)
     const again = generate({ goal: 'strength', experience: 'intermediate' }, 7)

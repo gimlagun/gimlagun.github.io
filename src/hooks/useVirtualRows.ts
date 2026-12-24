@@ -1,11 +1,12 @@
-import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { virtualRange, type VirtualRange } from '@/lib/virtualList'
 
 /** Height used before the list has been measured (jsdom reports 0). */
 const FALLBACK_VIEWPORT_HEIGHT = 800
 
 type VirtualRows<T extends HTMLElement> = {
-  ref: RefObject<T | null>
+  /** Callback ref for the scrolling element; it may attach, detach or be replaced at any time. */
+  ref: (node: T | null) => void
   range: VirtualRange
   onScroll: () => void
 }
@@ -19,12 +20,11 @@ export function useVirtualRows<T extends HTMLElement>(
   rowHeight: number,
   options: { overscan?: number; resetKey?: string } = {},
 ): VirtualRows<T> {
-  const ref = useRef<T | null>(null)
+  const [node, ref] = useState<T | null>(null)
   const { overscan, resetKey } = options
   const [viewport, setViewport] = useState({ scrollTop: 0, height: 0 })
 
   const measure = useCallback(() => {
-    const node = ref.current
     if (!node) {
       return
     }
@@ -34,15 +34,15 @@ export function useVirtualRows<T extends HTMLElement>(
         ? previous
         : { scrollTop: node.scrollTop, height: node.clientHeight },
     )
-  }, [])
+  }, [node])
 
+  // Measure and observe every element that gets attached, including a replacement.
   useLayoutEffect(() => {
-    measure()
-
-    const node = ref.current
     if (!node) {
       return
     }
+
+    measure()
 
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     observer?.observe(node)
@@ -52,18 +52,20 @@ export function useVirtualRows<T extends HTMLElement>(
       observer?.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [measure])
+  }, [node, measure])
 
-  // A new result list starts at the top, not where the previous one was left.
+  // A new result list starts at the top, not where the previous one was left. An element that only
+  // replaced another keeps its position: the caller may have scrolled it back to a row.
+  const shownKey = useRef(resetKey)
   useLayoutEffect(() => {
-    const node = ref.current
-    if (!node) {
+    if (!node || shownKey.current === resetKey) {
       return
     }
 
+    shownKey.current = resetKey
     node.scrollTop = 0
     measure()
-  }, [resetKey, measure])
+  }, [resetKey, node, measure])
 
   return {
     ref,

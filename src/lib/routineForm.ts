@@ -1,6 +1,7 @@
 import { assertNever, blockExercises, type BlockKind } from './blocks'
 import { exerciseHasName, exerciseName } from './exerciseRef'
 import { formatTimeSpan } from './format'
+import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { formatMetricValue } from './metrics'
 import type { Exercise, RoutineBlock } from './routines'
 import { formatWeight, type WeightUnit } from './units'
@@ -117,6 +118,27 @@ export function blockPrescription(
   }
 }
 
+/** A finite number as a whole number within [min, max]; anything else becomes `fallback`. */
+function whole(value: number | null | undefined, min: number, max: number, fallback = min): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, Math.round(value)))
+    : fallback
+}
+
+/** Like `whole`, but an empty, zero or invalid value stays null (an optional field). */
+function wholeOrNull(value: number | null | undefined, max: number): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
+    ? whole(value, 1, max)
+    : null
+}
+
+/** A weight in kilograms within range; decimals are kept. */
+function weight(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(MAX_WEIGHT_KG, Math.max(0, value))
+    : null
+}
+
 function sanitizeExercise(exercise: Exercise): Exercise {
   const ref =
     exercise.ref.source === 'catalog'
@@ -133,10 +155,12 @@ function sanitizeExercise(exercise: Exercise): Exercise {
     perSide: exercise.perSide === true,
     target: {
       ...exercise.target,
-      value:
-        exercise.target.metric === 'reps'
-          ? Math.max(1, exercise.target.value || 1)
-          : Math.max(0, exercise.target.value || 0),
+      value: whole(
+        exercise.target.value,
+        exercise.target.metric === 'reps' ? 1 : 0,
+        MAX_TARGET_VALUE,
+      ),
+      weightKg: weight(exercise.target.weightKg),
     },
   }
 }
@@ -147,10 +171,13 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       exercise: sanitizeExercise(block.exercise),
-      sets: Math.max(1, block.sets || 1),
-      restSeconds: Math.max(0, block.restSeconds || 0),
-      setDurationSeconds:
-        block.setDurationSeconds && block.setDurationSeconds > 0 ? block.setDurationSeconds : null,
+      sets: whole(block.sets, 1, MAX_SETS),
+      restSeconds: whole(block.restSeconds, 0, MAX_SECONDS),
+      setDurationSeconds: wholeOrNull(block.setDurationSeconds, MAX_SECONDS),
+      warmup: block.warmup.slice(0, MAX_SETS).map((set) => ({
+        value: whole(set.value, 0, MAX_TARGET_VALUE),
+        weightKg: weight(set.weightKg),
+      })),
     }
   }
 
@@ -158,9 +185,9 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       name: block.name.trim(),
-      rounds: Math.max(1, block.rounds || 1),
-      work: { metric: block.work.metric, value: Math.max(1, block.work.value || 1) },
-      restSeconds: Math.max(0, block.restSeconds || 0),
+      rounds: whole(block.rounds, 1, MAX_SETS),
+      work: { metric: block.work.metric, value: whole(block.work.value, 1, MAX_TARGET_VALUE) },
+      restSeconds: whole(block.restSeconds, 0, MAX_SECONDS),
     }
   }
 
@@ -168,7 +195,7 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       exercises: block.exercises.map(sanitizeExercise),
-      durationSeconds: Math.max(30, block.durationSeconds || 30),
+      durationSeconds: whole(block.durationSeconds, 30, MAX_SECONDS),
     }
   }
 
@@ -176,8 +203,8 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       exercises: block.exercises.map(sanitizeExercise),
-      rounds: Math.max(1, block.rounds || 1),
-      everySeconds: Math.max(10, block.everySeconds || 10),
+      rounds: whole(block.rounds, 1, MAX_SETS),
+      everySeconds: whole(block.everySeconds, 10, MAX_SECONDS),
     }
   }
 
@@ -185,7 +212,7 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       exercises: block.exercises.map(sanitizeExercise),
-      scheme: block.scheme.map((value) => Math.max(1, value || 1)),
+      scheme: block.scheme.slice(0, MAX_SETS).map((step) => whole(step, 1, MAX_TARGET_VALUE)),
     }
   }
 
@@ -193,9 +220,8 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       exercises: block.exercises.map(sanitizeExercise),
-      rounds: Math.max(1, block.rounds || 1),
-      timeCapSeconds:
-        block.timeCapSeconds && block.timeCapSeconds > 0 ? block.timeCapSeconds : null,
+      rounds: whole(block.rounds, 1, MAX_SETS),
+      timeCapSeconds: wholeOrNull(block.timeCapSeconds, MAX_SECONDS),
     }
   }
 
@@ -203,13 +229,10 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
     return {
       ...block,
       exercises: block.exercises.map(sanitizeExercise),
-      rounds: Math.max(1, block.rounds || 1),
-      restBetweenExercisesSeconds: Math.max(0, block.restBetweenExercisesSeconds || 0),
-      restBetweenRoundsSeconds: Math.max(0, block.restBetweenRoundsSeconds || 0),
-      roundDurationSeconds:
-        block.roundDurationSeconds && block.roundDurationSeconds > 0
-          ? block.roundDurationSeconds
-          : null,
+      rounds: whole(block.rounds, 1, MAX_SETS),
+      restBetweenExercisesSeconds: whole(block.restBetweenExercisesSeconds, 0, MAX_SECONDS),
+      restBetweenRoundsSeconds: whole(block.restBetweenRoundsSeconds, 0, MAX_SECONDS),
+      roundDurationSeconds: wholeOrNull(block.roundDurationSeconds, MAX_SECONDS),
     }
   }
 

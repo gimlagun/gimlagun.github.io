@@ -4,6 +4,7 @@ import { exerciseCatalog, type CatalogExercise } from '@/data/exercises'
 import { exerciseCatalogId } from './exerciseRef'
 import {
   compilePlanSource,
+  extractJsonObject,
   locatePlanError,
   parsePlanSource,
   resolveCatalogExercise,
@@ -148,6 +149,50 @@ describe('parsePlanSource', () => {
     }
 
     expect(errorCodes(source)).toContain('conflictingMetric')
+  })
+})
+
+describe('plan source limits and dates', () => {
+  const withBlock = (block: Record<string, unknown>) => ({
+    ...validSource,
+    routines: [{ name: 'Upper A', blocks: [block] }],
+    days: [{ weekday: 1, routine: 'Upper A' }],
+  })
+
+  it('refuses impossible start dates and accepts leap days', () => {
+    expect(errorCodes({ ...validSource, startDate: '2026-13-01' })).toContain('invalidField')
+    expect(errorCodes({ ...validSource, startDate: '2026-02-31' })).toContain('invalidField')
+    expect(errorCodes({ ...validSource, startDate: '2028-02-29' })).toEqual([])
+  })
+
+  it('refuses values above the limits', () => {
+    const tooLarge = [
+      { kind: 'sets', exercise: 'push-up', sets: 5_000_000, reps: 10 },
+      { kind: 'sets', exercise: 'push-up', sets: 3, reps: 1_000_000 },
+      { kind: 'sets', exercise: 'plank', sets: 3, seconds: 90_000 },
+      { kind: 'sets', exercise: 'push-up', sets: 3, reps: 10, restSeconds: 90_000 },
+      { kind: 'sets', exercise: 'squat', sets: 3, reps: 10, weightKg: 5000 },
+      { kind: 'circuit', rounds: 101, exercises: [{ exercise: 'push-up', reps: 10 }] },
+      { kind: 'circuit', rounds: 3, exercises: [{ exercise: 'run', meters: 200_000 }] },
+      { kind: 'interval', rounds: 200, workSeconds: 30 },
+      { kind: 'interval', rounds: 5, workMeters: 200_000 },
+      { kind: 'amrap', durationSeconds: 90_000, exercises: [{ exercise: 'push-up', reps: 5 }] },
+    ]
+
+    for (const block of tooLarge) {
+      expect(errorCodes(withBlock(block)), JSON.stringify(block)).toContain('invalidField')
+    }
+    expect(
+      errorCodes(withBlock({ kind: 'sets', exercise: 'push-up', sets: 100, reps: 100_000 })),
+    ).toEqual([])
+  })
+
+  it('prefers the object with planSourceVersion over an earlier example', () => {
+    const json = JSON.stringify(validSource)
+    const answer = `Format example: {"a": 1}\n\`\`\`json\n{"b": 2}\n\`\`\`\nYour plan: ${json}`
+
+    expect(parsePlanSource(answer).ok).toBe(true)
+    expect(extractJsonObject('Only {"a": 1} here')).toEqual({ a: 1 })
   })
 })
 

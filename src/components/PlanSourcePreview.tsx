@@ -15,6 +15,7 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import { isDateKey } from '@/lib/dateKey'
 import type { PlanGeneratorConfig } from '@/lib/plans'
 import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
@@ -150,7 +151,7 @@ export function PlanSourcePreview({
       return
     }
 
-    if (!startDate) {
+    if (!isDateKey(startDate)) {
       setStartError(true)
       startRef.current?.focus()
       return
@@ -310,6 +311,7 @@ export function PlanSourcePreview({
           <input
             id="preview-plan-start"
             type="date"
+            max="9999-12-31"
             ref={startRef}
             value={startDate}
             onChange={(event) => {

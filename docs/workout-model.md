@@ -324,7 +324,10 @@ Starting an activity replaces the running one; a replaced block clock is saved i
 Time left, the EMOM round and the circuit station are derived, never stored. Ticking a set by hand
 while a round or block clock runs logs it without starting a rest, so it never stops that clock. A
 distance interval's stopwatch stops on Done and starts again when its rest ends, so a pace never
-includes the rest.
+includes the rest. Done after the last interval round never rests: it leads on like a clock-ended
+round (ready countdown, or waiting for Start). A time interval round ended early by Done logs the
+seconds it ran as `value` (and `durationSeconds`); unticking restores the prescribed value, and
+unticking while a round or block clock runs keeps `autoContinue`.
 
 ### Pause
 
