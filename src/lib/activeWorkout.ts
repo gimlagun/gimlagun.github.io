@@ -1,8 +1,8 @@
-import { blockEntryLengths } from './blocks'
+import { blockEntryLengths, blockExercises } from './blocks'
 import { readValidated } from './persistence'
 import { readRaw, removeStored, writeJson } from './storage'
 import { isActiveWorkout } from './validators'
-import type { ActiveWorkout, Routine, SessionPlanContext } from './routines'
+import type { ActiveWorkout, Routine, SessionLoads, SessionPlanContext } from './routines'
 import { createActiveWorkout } from './workoutClock'
 
 const ACTIVE_WORKOUT_KEY = 'active-workout'
@@ -103,16 +103,34 @@ export function getConflictingWorkout(routineId: string): ActiveWorkout | null {
   return stored && stored.startedAt !== null && stored.routine.id !== routineId ? stored : null
 }
 
+/** Loads picked in a draft, except where the edited routine now asks for another weight. */
+function keptLoads(draft: ActiveWorkout, saved: Routine): SessionLoads {
+  const weights = (routine: Routine) =>
+    new Map(
+      routine.blocks
+        .flatMap(blockExercises)
+        .map((exercise) => [exercise.id, exercise.target.weightKg]),
+    )
+  const before = weights(draft.routine)
+  const after = weights(saved)
+
+  return Object.fromEntries(
+    Object.entries(draft.loads).filter(([id]) => before.get(id) === after.get(id)),
+  )
+}
+
 /**
  * The workout to show when `/workout/:routineId` opens, stored as the current one. Before Start
  * the draft follows the saved routine and the plan day in the link; from Start on only its own
  * copy counts, so editing or deleting the routine leaves the workout alone. Null when there is
- * nothing to run: no workout and no saved routine.
+ * nothing to run: no workout and no saved routine. `startLoads` are the weights a new draft
+ * opens with (`startingLoads`).
  */
 export function openWorkout(
   routineId: string,
   saved: Routine | undefined,
   plan: SessionPlanContext | null,
+  startLoads: SessionLoads = {},
 ): ActiveWorkout | null {
   const stored = getActiveWorkout()
 
@@ -134,7 +152,10 @@ export function openWorkout(
 
   const draft = createActiveWorkout(saved, {
     plan,
-    loads: stored?.routine.id === routineId ? stored.loads : {},
+    loads: {
+      ...startLoads,
+      ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),
+    },
   })
   setActiveWorkout(draft)
   return draft

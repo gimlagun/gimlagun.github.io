@@ -226,7 +226,7 @@ advanced users do one set more on main lifts.
 
 Time-based exercises (planks, holds, carries) keep their catalog metric and scale its default
 value instead of using reps. `perSide` exercises keep their flag. `weightKg` is never set: the
-workout prefills the last weight used, and the first session sets the starting point.
+workout opens with the last weight used (`startingLoads`), and the first session sets it.
 
 Prescriptions are written as work + rest, like the plan source. Compiling puts them on the clock
 (`buildSourceBlock` in `src/lib/planSource.ts`, rules in `src/lib/blockClock.ts`): one window per

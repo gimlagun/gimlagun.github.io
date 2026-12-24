@@ -29,8 +29,8 @@ import { SetCard } from '@/components/workout/SetCard'
 import { WorkoutBar } from '@/components/workout/WorkoutBar'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { formatDuration, formatTimeSpan } from '@/lib/format'
-import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
-import { lastPerformedSets } from '@/lib/history'
+import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
 import {
@@ -58,6 +58,7 @@ import {
   planWeekIndex,
 } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
+import { startingLoads } from '@/lib/startingLoads'
 import { blockRoundPhases } from '@/lib/roundPhases'
 import {
   applySessionLoads,
@@ -186,6 +187,17 @@ function planContextFromParams(
   }
 
   return planSlotContext(plan, weekIndex, weekday)
+}
+
+/** Everything the user has done: finished workouts and results logged by hand. */
+function loadPastPerformance(): PerformanceSource[] {
+  return [
+    ...loadSessions(),
+    ...loadLoggedResults().map((result) => ({
+      finishedAt: result.performedAt,
+      items: loggedResultItems(result),
+    })),
+  ]
 }
 
 /** Current week's open slots, used to credit an untagged session to a plan. */
@@ -329,7 +341,8 @@ function WorkoutGate() {
 
 /** The workout page: opens the workout of this routine, then shows it or its summary. */
 function WorkoutScreen() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const [searchParams] = useSearchParams()
   const { getRoutine } = useRoutines()
@@ -356,8 +369,9 @@ function WorkoutScreen() {
       routineId,
       saved,
       saved ? planContextFromParams(searchParams, saved, getPlan) : null,
+      saved ? startingLoads(saved, loadPastPerformance(), language) : {},
     )
-  }, [routineId, saved, searchParams, getPlan, finished])
+  }, [routineId, saved, searchParams, getPlan, finished, language])
 
   function backToWorkout() {
     if (!finished) {
@@ -680,13 +694,7 @@ function WorkoutRun({
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
   const [pastSessions] = useState(() => loadSessions())
-  const [pastPerformance] = useState(() => [
-    ...pastSessions,
-    ...loadLoggedResults().map((result) => ({
-      finishedAt: result.performedAt,
-      items: loggedResultItems(result),
-    })),
-  ])
+  const [pastPerformance] = useState(loadPastPerformance)
   const [showRoutine, setShowRoutine] = useState(false)
   // null follows the default (shown before the workout starts); ?adjust also shows it later.
   const [loadsOpen, setLoadsOpen] = useState<boolean | null>(
@@ -709,7 +717,8 @@ function WorkoutRun({
     const unique = new Map<string, Exercise>()
     for (const block of routine.blocks) {
       for (const exercise of blockExercises(block)) {
-        if (!unique.has(exercise.id)) {
+        const takesWeight = exerciseTakesWeight(exercise.ref, exercise.target.weightKg)
+        if (takesWeight && !unique.has(exercise.id)) {
           unique.set(exercise.id, exercise)
         }
       }
@@ -1230,7 +1239,9 @@ function WorkoutRun({
           entry: loggedEntry,
           metric: loggedStep.metric,
           loadKind: loggedExercise ? exerciseLoadKind(loggedExercise.ref) : ('external' as const),
-          showWeight: loggedExercise !== undefined,
+          showWeight:
+            loggedExercise !== undefined &&
+            exerciseTakesWeight(loggedExercise.ref, loggedEntry.weightKg),
         }
       : null
   // While the loads are being set up the current set is out of sight below them, so the
@@ -1516,6 +1527,7 @@ function WorkoutRun({
                               entry={entry}
                               contextLabel={title}
                               loadKind={exerciseLoadKind(block.exercise.ref)}
+                              showWeight={exerciseTakesWeight(block.exercise.ref, entry.weightKg)}
                               hold={holdOf(block.exercise.id, index)}
                               onStartHold={() => startSetHold(block.exercise.id, index)}
                               onResetHold={cancelHold}

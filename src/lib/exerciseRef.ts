@@ -74,6 +74,26 @@ export function exerciseHasName(ref: ExerciseRef, language: string): boolean {
 /** How the load of an exercise reads, so the weight field can label itself. */
 export type LoadKind = 'external' | 'bodyweight'
 
+/** Equipment whose resistance is not a number of kilos. */
+const unweightedEquipment = new Set<EquipmentId>([
+  'resistance-band',
+  'ab-wheel',
+  'jump-rope',
+  'bike',
+  'rower',
+])
+
+/**
+ * Whether to ask for a weight. Bands, rowers and the like have none, but one that is already
+ * there, such as in an imported plan, stays editable.
+ */
+export function exerciseTakesWeight(ref: ExerciseRef, weightKg: number | null = null): boolean {
+  return (
+    weightKg !== null ||
+    !catalogExercise(ref)?.equipment.some((equipment) => unweightedEquipment.has(equipment))
+  )
+}
+
 /** Equipment that means the exercise moves your own body, so kg is added load. */
 const bodyweightEquipment = new Set<EquipmentId>([
   'bodyweight',

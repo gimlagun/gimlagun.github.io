@@ -113,6 +113,8 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
   the rest ends; pace is derived for display (`formatPace`), never stored.
 - **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
   exercises label the weight field as added weight. It is never stored on the prescription.
+  `exerciseTakesWeight` hides the field for bands, ab wheels, jump ropes, bikes and rowers, unless
+  the exercise already has a weight.
 - **Ladder and for-time times**: `buildSession` stores `blockTimes[blockId]` (rounded seconds of the
   block's own clock) only for a ladder or for-time block with every entry done and a clock that
   ran; the field is omitted when there is none, and older sessions and backups lack it. Ticking
@@ -482,8 +484,10 @@ Changing a load also patches the live entries of that exercise that are not done
 sets keep the weight they were done with. Loads live in the active workout.
 
 The loads panel is a setup step: it shows until the workout starts, and afterwards individual sets
-are adjusted in their cards. It shows last time's heaviest weight per exercise, applied only on
-request. After finishing, weights that differ from what the workout prescribed can be saved
+are adjusted in their cards. A new draft opens with the weights of the last time each block was done
+(`startingLoads`, the heaviest set), unless the routine was edited since and has a weight. An
+exercise without any borrows one from another routine, but only from sets of at least as many reps.
+Any other last weight is shown and applied only on request. After finishing, weights that differ from what the workout prescribed can be saved
 (`changedLoads`). They patch the weights of the **current** saved routine by exercise id, so edits
 made to the routine since Start are kept; the action is hidden when the routine is gone or has none
 of those exercises. `/workout/:routineId?adjust=1` (the Adjust loads action on a routine card) can

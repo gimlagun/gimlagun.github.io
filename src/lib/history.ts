@@ -12,7 +12,7 @@ type ExerciseIdentity = Pick<Exercise, 'ref'>
 export type PerformanceSource = Pick<WorkoutSession, 'finishedAt' | 'items'>
 
 /** Catalog id wins when both sides have one, so renamed exercises keep their history. */
-function matchesExercise(
+export function matchesExercise(
   item: PerformedItem,
   exercise: ExerciseIdentity,
   language: string,

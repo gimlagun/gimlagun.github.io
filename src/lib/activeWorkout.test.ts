@@ -123,6 +123,14 @@ describe('openWorkout', () => {
     expect(openWorkout('b', routine('b'), null)?.loads).toEqual({})
   })
 
+  it('opens a new draft with the given loads, under the ones already picked', () => {
+    expect(openWorkout('a', routine('a'), null, { 'a-ex': 30 })?.loads).toEqual({ 'a-ex': 30 })
+
+    setActiveWorkout({ ...opened('a'), loads: { 'a-ex': 40 } })
+    const edited = routine('a', '2026-02-01T00:00:00.000Z')
+    expect(openWorkout('a', edited, null, { 'a-ex': 30 })?.loads).toEqual({ 'a-ex': 40 })
+  })
+
   it('resumes a started workout from its own copy, even if the routine changed or is gone', () => {
     const started = startWorkout(opened('a'), 5)
     setActiveWorkout(started)

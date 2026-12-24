@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { entrySide, exerciseSides } from '@/lib/blocks'
-import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import type { Exercise, SetEntry } from '@/lib/routines'
 import { SetCard } from './SetCard'
 
@@ -66,6 +66,7 @@ export function RoundsList({
                         entry={entry}
                         contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
                         loadKind={exerciseLoadKind(exercise.ref)}
+                        showWeight={exerciseTakesWeight(exercise.ref, entry.weightKg)}
                         hold={holdOf(exercise.id, entryIndex)}
                         onStartHold={() => onStartHold(exercise.id, entryIndex)}
                         onResetHold={onResetHold}

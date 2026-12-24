@@ -15,6 +15,7 @@ import {
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { loadPlans, savePlans } from '@/lib/plans'
 import {
+  catalogExerciseRef,
   loadRoutines,
   loadSessions,
   saveRoutines,
@@ -248,6 +249,49 @@ describe('assigning a finished workout to a plan slot', () => {
 
     expect(screen.getByRole('option', { name: /Wed · Alpha · Plan/ })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Beta/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('starting weights', () => {
+  const weights = () => screen.queryAllByLabelText(/ · Session loads · /)
+
+  it('opens with the weight used last time', async () => {
+    const page = await open('/workout/a')
+    fireEvent.change(weights()[0] as HTMLElement, { target: { value: '72.5' } })
+    start()
+    click('Done')
+    click('Finish workout')
+    page.unmount()
+
+    await open('/workout/a')
+    expect(weights()[0]).toHaveValue('72.5')
+    expect(screen.queryByRole('button', { name: /^Use last time/ })).toBeNull()
+    expect(loadRoutines()[0]?.blocks).toEqual(first.blocks)
+    // The session keeps the weight it was set up with as its prescription.
+    expect(loadSessions()[0]?.items[0]?.target.weightKg).toBe(72.5)
+  })
+
+  it('asks for no weight where there is none', async () => {
+    const exercise = (id: string, catalogId: string) => ({
+      id,
+      ref: catalogExerciseRef(catalogId),
+      perSide: false,
+      target: { metric: 'reps' as const, value: 10, weightKg: null },
+    })
+    saveRoutines([
+      {
+        ...first,
+        blocks: [
+          createForTimeBlock({
+            exercises: [exercise('band', 'pallof-press'), exercise('squat', 'goblet-squat')],
+          }),
+        ],
+      },
+    ])
+    await open('/workout/a')
+
+    expect(weights()).toHaveLength(1)
+    expect(weights()[0]).toHaveAccessibleName(/^Goblet squat/)
   })
 })
 

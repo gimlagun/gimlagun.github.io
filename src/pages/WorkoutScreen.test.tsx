@@ -157,7 +157,7 @@ describe('an AMRAP block', () => {
 })
 
 describe('loads', () => {
-  it('shows last time, applies it on request and can save it to the routine', async () => {
+  it('opens with last time, brings it back on request and can save it to the routine', async () => {
     const entries = initialEntries(strength)
     entries.squat = (entries.squat ?? []).map((set) => ({ ...set, done: true, weightKg: 80 }))
     appendSession(
@@ -174,7 +174,9 @@ describe('loads', () => {
     )
     await open('/workout/strength')
 
-    expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('60')
+    expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('80')
+    expect(screen.queryByRole('button', { name: 'Use last time · Squat' })).toBeNull()
+    fireEvent.change(screen.getByLabelText(/^Squat · Session loads/), { target: { value: '70' } })
     click('Use last time · Squat')
     expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('80')
 

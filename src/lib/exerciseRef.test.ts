@@ -4,6 +4,7 @@ import {
   exerciseCatalogId,
   exerciseDescription,
   exerciseLoadKind,
+  exerciseTakesWeight,
   exerciseName,
 } from './exerciseRef'
 import { catalogExerciseRef, customExerciseRef } from './routines'
@@ -36,5 +37,14 @@ describe('exercise refs', () => {
     expect(exerciseLoadKind(catalogExerciseRef('bench-press'))).toBe('external')
     expect(exerciseLoadKind(catalogExerciseRef('push-up'))).toBe('bodyweight')
     expect(exerciseLoadKind(customExerciseRef('Custom move'))).toBe('external')
+  })
+
+  it('asks for no weight on bands, rowers and the like, unless there is one', () => {
+    for (const id of ['rowing', 'assault-bike', 'jump-rope', 'ab-wheel-rollout', 'pallof-press']) {
+      expect(exerciseTakesWeight(catalogExerciseRef(id)), id).toBe(false)
+    }
+    expect(exerciseTakesWeight(catalogExerciseRef('pallof-press'), 10)).toBe(true)
+    expect(exerciseTakesWeight(catalogExerciseRef('push-up'))).toBe(true)
+    expect(exerciseTakesWeight(customExerciseRef('Custom move'))).toBe(true)
   })
 })

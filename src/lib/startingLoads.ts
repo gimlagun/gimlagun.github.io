@@ -1,0 +1,55 @@
+import { blockExercises } from './blocks'
+import { matchesExercise, type PerformanceSource } from './history'
+import type { PerformedItem, Routine, SessionLoads } from './routines'
+
+function heaviest(items: readonly PerformedItem[]): number | null {
+  const weights = items.flatMap(({ actual }) => (actual.weightKg === null ? [] : [actual.weightKg]))
+  return weights.length > 0 ? Math.max(...weights) : null
+}
+
+/**
+ * The weights a workout opens with: what the user lifted the last time they did this block,
+ * unless the routine was edited since and says otherwise. An exercise with no weight of its own
+ * may borrow one from elsewhere, but only from sets of at least as many reps, so a heavy triple
+ * never becomes the weight for a set of ten.
+ */
+export function startingLoads(
+  routine: Routine,
+  sources: readonly PerformanceSource[],
+  language: string,
+): SessionLoads {
+  const latestFirst = [...sources].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
+  const loads: SessionLoads = {}
+
+  for (const block of routine.blocks) {
+    for (const exercise of blockExercises(block)) {
+      const { metric, value, weightKg } = exercise.target
+      const last = (accepts: (item: PerformedItem) => boolean) => {
+        for (const { finishedAt, items } of latestFirst) {
+          const weight = heaviest(
+            items.filter((item) => matchesExercise(item, exercise, language) && accepts(item)),
+          )
+          if (weight !== null) {
+            return { finishedAt, weight }
+          }
+        }
+        return null
+      }
+
+      const here = last((item) => item.blockId === block.id)
+      if (here && (weightKg === null || here.finishedAt > routine.updatedAt)) {
+        loads[exercise.id] = here.weight
+      } else if (weightKg === null) {
+        const elsewhere = last(
+          (item) =>
+            item.target.metric === metric && (item.actual.value ?? 0) >= (value ?? Infinity),
+        )
+        if (elsewhere) {
+          loads[exercise.id] = elsewhere.weight
+        }
+      }
+    }
+  }
+
+  return loads
+}

@@ -6,7 +6,7 @@ import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
 import { ExerciseDetails, ExerciseSummaryList } from '@/components/workout/ExerciseInfo'
 import { RoundCountdown } from '@/components/workout/RoundCountdown'
 import { SetFields } from '@/components/workout/SetFields'
-import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import type { PerformanceSource } from '@/lib/history'
@@ -266,7 +266,10 @@ export function NowCard({
           metric={currentStep.metric}
           entry={editable}
           loadKind={currentExercise ? exerciseLoadKind(currentExercise.ref) : undefined}
-          showWeight={currentBlock?.kind !== 'interval'}
+          showWeight={
+            currentBlock?.kind !== 'interval' &&
+            (!currentExercise || exerciseTakesWeight(currentExercise.ref, editable.weightKg))
+          }
           large
           onChange={(patch) => onChange(currentStep, patch)}
         />

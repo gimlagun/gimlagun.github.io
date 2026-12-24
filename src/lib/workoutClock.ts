@@ -133,7 +133,7 @@ function orderedBlocks(workout: ActiveWorkout): RoutineBlock[] {
  * saved session all read this, never `workout.routine` directly.
  */
 export function sessionRoutine(workout: ActiveWorkout): Routine {
-  return { ...applySessionLoads(workout.routine, workout.loads), blocks: orderedBlocks(workout) }
+  return applySessionLoads({ ...workout.routine, blocks: orderedBlocks(workout) }, workout.loads)
 }
 
 function findBlock(workout: ActiveWorkout, blockId: string): RoutineBlock | undefined {

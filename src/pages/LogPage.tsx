@@ -6,7 +6,7 @@ import { SaveError } from '@/components/history/SaveError'
 import { NumberInput } from '@/components/NumberInput'
 import { exerciseCatalog, localizedText, type CatalogExercise } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { catalogIdForName } from '@/lib/exerciseRef'
+import { catalogIdForName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { MAX_TARGET_VALUE } from '@/lib/limits'
 import { formatDate } from '@/lib/locale'
 import {
@@ -18,7 +18,7 @@ import {
 } from '@/lib/loggedResults'
 import { formatMetricValue, metricOptions } from '@/lib/metrics'
 import { localDateKey } from '@/lib/planProgress'
-import { loadSessions, type Metric } from '@/lib/routines'
+import { catalogExerciseRef, loadSessions, type Metric } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, toKilograms } from '@/lib/units'
 import { weightInputMax } from '@/lib/weightInput'
@@ -104,6 +104,10 @@ export function LogPage() {
   ]
 
   const orderedResults = [...results].sort((a, b) => b.performedAt.localeCompare(a.performedAt))
+  // A typed catalog name joins that exercise's history.
+  const chosenId = catalogId ?? catalogIdForName(exerciseName)
+  const asksWeight =
+    metric === 'reps' && (chosenId === null || exerciseTakesWeight(catalogExerciseRef(chosenId)))
   const canSave = exerciseName.trim().length > 0 && draftSets.some((set) => set.value !== null)
 
   function updateSet(index: number, patch: Partial<DraftSet>) {
@@ -142,8 +146,7 @@ export function LogPage() {
         : [
             {
               value: set.value,
-              weightKg:
-                metric === 'reps' && set.weight !== null ? toKilograms(set.weight, unit) : null,
+              weightKg: asksWeight && set.weight !== null ? toKilograms(set.weight, unit) : null,
             },
           ],
     )
@@ -151,8 +154,7 @@ export function LogPage() {
     const stored = appendLoggedResult(
       createLoggedResult({
         exerciseName: exerciseName.trim(),
-        // A typed catalog name joins that exercise's history.
-        catalogId: catalogId ?? catalogIdForName(exerciseName),
+        catalogId: chosenId,
         metric,
         sets,
         performedAt: performedAtFromDate(dateKey),
@@ -293,7 +295,7 @@ export function LogPage() {
                   />
                 </div>
 
-                {metric === 'reps' ? (
+                {asksWeight ? (
                   <div className="flex w-24 flex-col gap-1 sm:w-28">
                     <label
                       htmlFor={`${idPrefix}-weight-${index}`}

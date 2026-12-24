@@ -5,7 +5,7 @@ import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { assertNever } from '@/lib/blocks'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
-import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { metricOptions } from '@/lib/metrics'
 import { addExerciseId, intervalNameId, schemeId } from '@/lib/routineForm'
 import {
@@ -100,6 +100,9 @@ function ExerciseFields({
                 ...exercise.target,
                 metric: catalogExercise.metric,
                 value: catalogExercise.defaultValue,
+                weightKg: exerciseTakesWeight(catalogExerciseRef(catalogExercise.id))
+                  ? exercise.target.weightKg
+                  : null,
               },
               perSide: catalogExercise.perSide ?? false,
             })
@@ -138,29 +141,31 @@ function ExerciseFields({
           max={MAX_TARGET_VALUE}
           onChange={(value) => onChange({ ...exercise, target: { ...exercise.target, value } })}
         />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
-            {exerciseLoadKind(exercise.ref) === 'bodyweight'
-              ? t('editor.addedWeight', { unit })
-              : t('editor.weight', { unit })}
-          </label>
-          <NumberInput
-            id={`${idPrefix}-weight`}
-            min={0}
-            max={weightInputMax(unit)}
-            value={toDisplayWeight(exercise.target.weightKg, unit)}
-            onValueChange={(next) =>
-              onChange({
-                ...exercise,
-                target: {
-                  ...exercise.target,
-                  weightKg: next === null ? null : toKilograms(next, unit),
-                },
-              })
-            }
-            className={inputField}
-          />
-        </div>
+        {exerciseTakesWeight(exercise.ref, exercise.target.weightKg) ? (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
+              {exerciseLoadKind(exercise.ref) === 'bodyweight'
+                ? t('editor.addedWeight', { unit })
+                : t('editor.weight', { unit })}
+            </label>
+            <NumberInput
+              id={`${idPrefix}-weight`}
+              min={0}
+              max={weightInputMax(unit)}
+              value={toDisplayWeight(exercise.target.weightKg, unit)}
+              onValueChange={(next) =>
+                onChange({
+                  ...exercise,
+                  target: {
+                    ...exercise.target,
+                    weightKg: next === null ? null : toKilograms(next, unit),
+                  },
+                })
+              }
+              className={inputField}
+            />
+          </div>
+        ) : null}
       </div>
 
       {children}
