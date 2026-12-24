@@ -124,6 +124,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'calfRaise',
   'rower',
   'bike',
+  'airBike',
   'latPulldown',
   'rope',
   'band',
@@ -181,8 +182,11 @@ export type ExerciseProp =
   /** Seated cable row station: a low seat under the hips and a slanted
    * footplate against the soles, joined by a floor rail to the cable column. */
   | { kind: 'rowStation' }
-  /** Bike with the wheels on the floor, a seat under the hips and grips at the hands. */
+  /** Road or spin bike: two wheels, cranks and pedals under the feet, a seat
+   * under the hips and grips at the hands. */
   | { kind: 'bike' }
+  /** Air bike: a fan wheel in front, cranks and pedals, and levers in the hands. */
+  | { kind: 'airBike' }
   /** Resistance band stretched between the hands. */
   | { kind: 'band' }
   /** Resistance band tied at `at`, pulled by both hands (band pulldown) or
