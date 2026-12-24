@@ -9,10 +9,13 @@ import { EditorContext } from '@/components/editor/editorContext'
 import { FieldError } from '@/components/editor/fields'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useFormDraft } from '@/hooks/useFormDraft'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { blockSpecs, createSetsBlock, routineEstimatedSeconds, type BlockKind } from '@/lib/blocks'
 import { isRoutineDraft } from '@/lib/formDrafts'
 import { formatEstimate } from '@/lib/format'
+import { normalizeExerciseQuery, numberedName } from '@/lib/planSource'
+import { plansUsingRoutine } from '@/lib/plans'
 import {
   blockLegendKeys,
   blockPanelId,
@@ -23,7 +26,7 @@ import {
   sanitizeBlock,
   type EditorError,
 } from '@/lib/routineForm'
-import type { Exercise, RoutineBlock } from '@/lib/routines'
+import type { Exercise, RoutineBlock, RoutineInput } from '@/lib/routines'
 import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 const UNDO_ID = 'editor-undo'
@@ -78,9 +81,11 @@ export function RoutineEditorPage() {
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const navigate = useNavigate()
-  const { getRoutine, createRoutine, updateRoutine } = useRoutines()
+  const { routines, getRoutine, createRoutine, updateRoutine } = useRoutines()
 
   const existing = routineId ? getRoutine(routineId) : undefined
+  const { activePlans } = usePlans()
+  const planCount = existing ? plansUsingRoutine(activePlans, existing.id).length : 0
   // A workout that has started runs on its own copy of the routine.
   const active = useActiveWorkout()
   const inProgress = active?.startedAt != null && active.routine.id === routineId
@@ -252,9 +257,8 @@ export function RoutineEditorPage() {
     pendingFocus.current = { id: removal.focusId, align: 'center' }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
+  /** The form as a routine, or null after pointing at what is wrong. */
+  function validInput(): RoutineInput | null {
     const invalid = routineFormError({ name, blocks }, language)
     if (invalid) {
       setError(invalid)
@@ -262,13 +266,27 @@ export function RoutineEditorPage() {
         setOpenId(invalid.blockId)
       }
       pendingFocus.current = { id: invalid.fieldId, align: 'center' }
-      return
+      return null
     }
 
-    const input = {
+    return {
       name: name.trim(),
       description: description.trim(),
       blocks: blocks.map(sanitizeBlock),
+    }
+  }
+
+  function leaveSaved() {
+    draft.clear()
+    navigate('/routines')
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const input = validInput()
+    if (!input) {
+      return
     }
 
     if (existing) {
@@ -277,8 +295,24 @@ export function RoutineEditorPage() {
       createRoutine(input)
     }
 
-    draft.clear()
-    navigate('/routines')
+    leaveSaved()
+  }
+
+  /** Leaves the original, and the plans that use it, as they are. */
+  function saveAsNew() {
+    const input = validInput()
+    if (!input || !existing) {
+      return
+    }
+
+    const taken = new Set(
+      [...routines, existing].map((routine) => normalizeExerciseQuery(routine.name)),
+    )
+    createRoutine({
+      ...input,
+      name: numberedName(input.name, (value) => taken.has(normalizeExerciseQuery(value))),
+    })
+    leaveSaved()
   }
 
   const invalidIndex = blocks.findIndex((block) => block.id === error?.blockId)
@@ -302,6 +336,12 @@ export function RoutineEditorPage() {
             className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm"
           >
             {t('editor.inProgressNotice')}
+          </p>
+        ) : null}
+
+        {planCount > 0 ? (
+          <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+            {t('editor.usedInPlans', { count: planCount })}
           </p>
         ) : null}
 
@@ -434,6 +474,12 @@ export function RoutineEditorPage() {
           >
             {t('common.cancel')}
           </Link>
+          {/* Last, so that the bar takes two rows and not three on a narrow phone. */}
+          {planCount > 0 ? (
+            <button type="button" onClick={saveAsNew} className={secondaryButton}>
+              {t('editor.saveAsNew')}
+            </button>
+          ) : null}
         </div>
       </form>
     </EditorContext.Provider>

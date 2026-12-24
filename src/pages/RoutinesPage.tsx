@@ -7,6 +7,7 @@ import { useSessions } from '@/hooks/useSessions'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
+import { plansUsingRoutine } from '@/lib/plans'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
@@ -32,9 +33,7 @@ export function RoutinesPage() {
   const sessions = useSessions().slice(0, 5)
 
   function handleDelete(routineId: string, routineName: string) {
-    const planCount = plans.filter((plan) =>
-      plan.days.some((day) => day.routineId === routineId),
-    ).length
+    const planCount = plansUsingRoutine(plans, routineId).length
     const message =
       planCount > 0
         ? t('routines.deleteConfirmPlans', { name: routineName, count: planCount })
@@ -49,7 +48,7 @@ export function RoutinesPage() {
         next.tabIndex = -1
         next.focus({ preventScroll: true })
       }
-      deleteRoutine(routineId)
+      deleteRoutine(routineId, { keepForPlans: planCount > 0 })
     }
   }
 

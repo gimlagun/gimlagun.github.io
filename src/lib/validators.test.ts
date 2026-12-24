@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { WorkoutSession } from './routines'
-import { isWorkoutSession } from './validators'
+import { isRoutine, isWorkoutSession } from './validators'
 
 const base: WorkoutSession = {
   id: 's',
@@ -26,6 +26,26 @@ describe('isWorkoutSession block times', () => {
   it('rejects anything else', () => {
     for (const blockTimes of [null, [], 5, { a: -1 }, { a: '1' }, { a: Infinity }, { a: NaN }]) {
       expect(isWorkoutSession({ ...base, blockTimes })).toBe(false)
+    }
+  })
+})
+
+describe('isRoutine planOnly', () => {
+  const routine = {
+    id: 'r',
+    name: 'R',
+    description: '',
+    blocks: [],
+    libraryId: null,
+    createdAt: '2026-01-01T10:00:00.000Z',
+    updatedAt: '2026-01-01T10:00:00.000Z',
+  }
+
+  it('is missing or true, nothing else', () => {
+    expect(isRoutine(routine)).toBe(true)
+    expect(isRoutine({ ...routine, planOnly: true })).toBe(true)
+    for (const planOnly of [false, null, 1, 'true']) {
+      expect(isRoutine({ ...routine, planOnly })).toBe(false)
     }
   })
 })

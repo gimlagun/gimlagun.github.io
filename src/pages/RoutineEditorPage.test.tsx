@@ -11,6 +11,7 @@ import {
   createSetsBlock,
 } from '@/lib/blocks'
 import { MAX_SETS } from '@/lib/limits'
+import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import {
   createExercise,
   customExerciseRef,
@@ -308,5 +309,80 @@ describe('routine editor numbers', () => {
     expect(separator).toBeTruthy()
     fireEvent.blur(input)
     expect(input.value).toBe('21, 15, 9')
+  })
+})
+
+describe('editing a routine that plans use', () => {
+  const plan = (id: string, status: TrainingPlan['status'] = 'active'): TrainingPlan => ({
+    id,
+    name: id,
+    description: '',
+    startDate: '2026-01-05',
+    days: [{ weekday: 1, routineId: 'Day' }],
+    status,
+    generator: null,
+    createdAt: stamp,
+    updatedAt: stamp,
+  })
+  const rename = (name: string) =>
+    fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: name } })
+  const saveAsNew = () => screen.queryByRole('button', { name: 'Save as a new routine' })
+
+  it('says nothing without an active plan', () => {
+    savePlans([plan('old', 'archived')])
+    edit([squat])
+    expect(screen.queryByText(/active plan/)).toBeNull()
+    expect(saveAsNew()).toBeNull()
+  })
+
+  it('says how many active plans change, and a normal save changes the routine', () => {
+    savePlans([plan('one'), plan('two'), plan('old', 'archived')])
+    edit([squat])
+    expect(screen.getByText(/^2 active plans use this routine/)).toBeInTheDocument()
+
+    rename('Renamed')
+    // Enter in a field presses the first submit button of the form.
+    const form = screen.getByLabelText('Routine name').closest('form')
+    expect(form?.querySelector('[type="submit"], button:not([type])')).toBe(button('Save routine'))
+    expect(saveAsNew()).toHaveAttribute('type', 'button')
+    click('Save routine')
+
+    expect(loadRoutines().map(({ id, name }) => [id, name])).toEqual([['Day', 'Renamed']])
+  })
+
+  it('saves as a new routine with a free name, leaving the original and the plan alone', () => {
+    const original = { ...store('Day', [squat]), libraryId: 'full-body-a' }
+    saveRoutines([original, store('Day 2', [squat])])
+    savePlans([plan('one')])
+    const view = open('/routines/Day/edit')
+    expect(screen.getByText(/^1 active plan uses this routine/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Description (optional)'), {
+      target: { value: 'Shorter' },
+    })
+    click('Save as a new routine')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Your routines' })).toBeInTheDocument()
+    const [first, , created] = loadRoutines()
+    expect(first).toEqual(original)
+    expect(created).toMatchObject({ name: 'Day 3', description: 'Shorter', libraryId: null })
+    expect(loadPlans()).toEqual([plan('one')])
+    view.unmount()
+
+    open('/routines/Day/edit')
+    expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull()
+  })
+
+  it('keeps a name that is free and validates like a normal save', () => {
+    savePlans([plan('one')])
+    edit([squat])
+    rename(' ')
+    click('Save as a new routine')
+    expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
+    expect(loadRoutines()).toHaveLength(1)
+
+    rename('Short day')
+    click('Save as a new routine')
+    expect(loadRoutines().map((routine) => routine.name)).toEqual(['Day', 'Short day'])
   })
 })

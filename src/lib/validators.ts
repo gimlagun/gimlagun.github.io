@@ -156,6 +156,7 @@ export function isRoutine(value: unknown): value is Routine {
     (value.libraryId === undefined ||
       value.libraryId === null ||
       typeof value.libraryId === 'string') &&
+    (value.planOnly === undefined || value.planOnly === true) &&
     isTimestamp(value.createdAt) &&
     isTimestamp(value.updatedAt)
   )

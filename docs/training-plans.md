@@ -41,6 +41,20 @@ accepts the field.
 The plan and routine editors keep unsaved changes in `src/lib/formDrafts.ts` (key `form-drafts`,
 one draft per form) and offer to restore them on the next visit. Drafts are not part of the backup.
 
+## Deleting and editing routines in use
+
+A plan day links to the live routine; plans never keep a copy of it.
+
+- **Deleting** a routine that any plan uses, archived ones included, sets `planOnly` on it instead
+  of removing it. `useRoutines().routines` leaves those out, so lists, pickers and name matching
+  ignore them; `getRoutine` still finds them, so the plan works as before. The routine page can put
+  it back in the user's list. Backup and sync include them.
+- A `planOnly` routine is removed for good when the user edits or deletes the last plan whose
+  `days` use it (`PlansProvider`). Never on load, reload or sync: a plan that is missing there may
+  only be unreadable. Archiving keeps it.
+- **Editing** a routine that active plans use shows a notice, since the plans change too, and
+  offers to save the changes as a new routine instead.
+
 ## Library routines
 
 A routine copied from the library keeps `libraryId`, the library routine it came

@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { saveRoutines, type Routine } from '@/lib/routines'
 import { DataPage } from './DataPage'
 
 const backup = vi.hoisted(() => ({ canShare: true, result: 'shared' as string }))
@@ -60,5 +61,23 @@ describe('DataPage share button', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share backup' }))
 
     expect(await screen.findByText(/could not be shared/)).toBeInTheDocument()
+  })
+})
+
+describe('DataPage counts', () => {
+  it('leaves out the routines kept only for a plan', () => {
+    const routine: Routine = {
+      id: 'a',
+      name: 'A',
+      description: '',
+      blocks: [],
+      libraryId: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    saveRoutines([routine, { ...routine, id: 'b', planOnly: true }])
+    renderPage()
+
+    expect(screen.getByText(/^Routines: 1 ·/)).toBeInTheDocument()
   })
 })

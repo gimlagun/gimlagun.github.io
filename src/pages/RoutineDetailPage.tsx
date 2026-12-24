@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
@@ -5,6 +6,7 @@ import { RoutineStats } from '@/components/RoutineStats'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
+import { plansUsingRoutine } from '@/lib/plans'
 import { isRecord } from '@/lib/validators'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -13,10 +15,20 @@ export function RoutineDetailPage() {
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
   const navigate = useNavigate()
-  const { getRoutine, deleteRoutine, saveFailed } = useRoutines()
+  const { getRoutine, deleteRoutine, restoreRoutine, saveFailed } = useRoutines()
   const { plans } = usePlans()
   const location = useLocation()
-  const justAdded = isRecord(location.state) && location.state.added === true && !saveFailed
+  const [restored, setRestored] = useState(false)
+  const addedRef = useRef<HTMLParagraphElement>(null)
+  const justAdded =
+    (restored || (isRecord(location.state) && location.state.added === true)) && !saveFailed
+
+  // The pressed button is gone: its result takes the focus.
+  useEffect(() => {
+    if (restored) {
+      addedRef.current?.focus()
+    }
+  }, [restored])
 
   const routine = routineId ? getRoutine(routineId) : undefined
 
@@ -36,9 +48,7 @@ export function RoutineDetailPage() {
       return
     }
 
-    const planCount = plans.filter((plan) =>
-      plan.days.some((day) => day.routineId === routine.id),
-    ).length
+    const planCount = plansUsingRoutine(plans, routine.id).length
     const message =
       planCount > 0
         ? t('routines.deleteConfirmPlans', { name: routine.name, count: planCount })
@@ -48,7 +58,7 @@ export function RoutineDetailPage() {
       return
     }
 
-    deleteRoutine(routine.id)
+    deleteRoutine(routine.id, { keepForPlans: planCount > 0 })
     navigate('/routines')
   }
 
@@ -58,10 +68,17 @@ export function RoutineDetailPage() {
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       {justAdded ? (
         <p
+          ref={addedRef}
           role="status"
+          tabIndex={-1}
           className="rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium"
         >
           {t('routines.added')}
+        </p>
+      ) : null}
+      {routine.planOnly ? (
+        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+          {t('routines.planOnlyNotice')}
         </p>
       ) : null}
       <header className="flex flex-col gap-4">
@@ -88,9 +105,28 @@ export function RoutineDetailPage() {
           >
             {t('routines.exportGarmin')}
           </button>
-          <button type="button" onClick={handleDelete} className={`${dangerButton} ml-auto`}>
-            {t('routines.delete')}
-          </button>
+          {routine.planOnly ? (
+            <button
+              key="restore"
+              type="button"
+              onClick={() => {
+                restoreRoutine(routine.id)
+                setRestored(true)
+              }}
+              className={secondaryButton}
+            >
+              {t('routines.addToMine')}
+            </button>
+          ) : (
+            <button
+              key="delete"
+              type="button"
+              onClick={handleDelete}
+              className={`${dangerButton} ml-auto`}
+            >
+              {t('routines.delete')}
+            </button>
+          )}
         </div>
 
         <p className="text-xs text-ink-muted">{t('routines.exportGarminHint')}</p>

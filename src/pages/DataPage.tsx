@@ -22,7 +22,7 @@ import { formatDate } from '@/lib/locale'
 import { loadLoggedResults } from '@/lib/loggedResults'
 import { clearQuarantine, downloadQuarantinedData, readQuarantine } from '@/lib/persistence'
 import { loadPlans } from '@/lib/plans'
-import { loadRoutines, loadSessions } from '@/lib/routines'
+import { listedRoutines, loadRoutines, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 type Status = {
@@ -70,7 +70,7 @@ function ImportReview({
   const workoutInProgress = useActiveWorkout()?.startedAt != null
   const synced = useSync().status !== 'off'
   const rows = [
-    ['routines', current.routines.length, backup.routines.length],
+    ['routines', listedRoutines(current.routines).length, listedRoutines(backup.routines).length],
     ['plans', current.plans.length, backup.plans.length],
     ['sessions', current.sessions.length, backup.sessions.length],
     ['results', current.loggedResults.length, backup.loggedResults.length],
@@ -148,7 +148,7 @@ export function DataPage() {
   const { reloadRoutines } = useRoutines()
   const { reloadPlans } = usePlans()
   const [counts, setCounts] = useState(() => ({
-    routines: loadRoutines().length,
+    routines: listedRoutines(loadRoutines()).length,
     sessions: loadSessions().length,
     plans: loadPlans().length,
     results: loadLoggedResults().length,
@@ -165,7 +165,7 @@ export function DataPage() {
     reloadRoutines()
     reloadPlans()
     setCounts({
-      routines: loadRoutines().length,
+      routines: listedRoutines(loadRoutines()).length,
       sessions: loadSessions().length,
       plans: loadPlans().length,
       results: loadLoggedResults().length,

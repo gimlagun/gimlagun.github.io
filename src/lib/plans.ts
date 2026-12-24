@@ -59,6 +59,11 @@ export function savePlans(plans: TrainingPlan[]): boolean {
   return writeJson(PLANS_KEY, plans)
 }
 
+/** The plans with a day that uses the routine. */
+export function plansUsingRoutine(plans: TrainingPlan[], routineId: string): TrainingPlan[] {
+  return plans.filter((plan) => plan.days.some((day) => day.routineId === routineId))
+}
+
 export function clearPlans(): void {
   removeStored(PLANS_KEY)
 }

@@ -59,9 +59,11 @@ describe('PlansProvider and storage', () => {
       return null
     }
     render(
-      <PlansProvider>
-        <Probe />
-      </PlansProvider>,
+      <RoutinesProvider>
+        <PlansProvider>
+          <Probe />
+        </PlansProvider>
+      </RoutinesProvider>,
     )
     expect(seen.ctx?.saveFailed).toBe(false)
 

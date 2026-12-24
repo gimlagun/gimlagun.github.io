@@ -121,6 +121,8 @@ export type Routine = {
    * renames, so the app can reuse the user's copy instead of matching names.
    */
   libraryId: string | null
+  /** The user deleted it, but a plan still uses it: kept out of every list until none does. */
+  planOnly?: true
   createdAt: string
   updatedAt: string
 }
@@ -280,6 +282,11 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
 
 export function loadRoutines(): Routine[] {
   return readValidatedList(ROUTINES_KEY, isRoutine)
+}
+
+/** The routines the user sees as theirs, without those kept only for a plan. */
+export function listedRoutines(routines: Routine[]): Routine[] {
+  return routines.filter((routine) => !routine.planOnly)
 }
 
 export function saveRoutines(routines: Routine[]): boolean {

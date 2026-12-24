@@ -24,7 +24,7 @@ export function PlanEditorPage() {
   const { planId } = useParams()
   const navigate = useNavigate()
   const { getPlan, createPlan, updatePlan } = usePlans()
-  const { routines, createRoutine } = useRoutines()
+  const { routines, getRoutine, createRoutine } = useRoutines()
   const language = i18n.resolvedLanguage ?? i18n.language
   const availableLibrary = defaultRoutines.filter(
     (routine) => !routines.some((userRoutine) => userRoutine.libraryId === routine.id),
@@ -32,6 +32,13 @@ export function PlanEditorPage() {
 
   const existing = planId ? getPlan(planId) : undefined
   const editing = planId !== undefined
+  // The plan keeps offering its own routines, also those deleted from the user's list.
+  const keptIds = new Set(existing?.days.map((day) => day.routineId))
+  const keptRoutines = [...keptIds].flatMap((id) => {
+    const routine = id ? getRoutine(id) : undefined
+    return routine?.planOnly ? [routine] : []
+  })
+  const selectableRoutines = [...routines, ...keptRoutines]
 
   const [name, setName] = useState(existing?.name ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
@@ -65,7 +72,7 @@ export function PlanEditorPage() {
   function currentChoice(choice: string): string {
     const libraryId = choice.startsWith('library:') ? choice.slice('library:'.length) : null
     if (libraryId === null) {
-      return routines.some((routine) => routine.id === choice) ? choice : ''
+      return selectableRoutines.some((routine) => routine.id === choice) ? choice : ''
     }
 
     return routines.find((routine) => routine.libraryId === libraryId)?.id ?? choice
@@ -216,7 +223,7 @@ export function PlanEditorPage() {
         <h2 className="text-xl font-semibold tracking-tight">{t('plans.editor.daysHeading')}</h2>
         <p className="text-sm text-ink-muted">{t('plans.editor.daysHint')}</p>
 
-        {routines.length === 0 ? (
+        {selectableRoutines.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-ink-muted">
             {t('plans.editor.noRoutines')}
           </p>
@@ -240,9 +247,9 @@ export function PlanEditorPage() {
                 className={`${inputField} w-full sm:w-64`}
               >
                 <option value="">{t('planWeek.rest')}</option>
-                {routines.length > 0 ? (
+                {selectableRoutines.length > 0 ? (
                   <optgroup label={t('plans.editor.myRoutines')}>
-                    {routines.map((routine) => (
+                    {selectableRoutines.map((routine) => (
                       <option key={routine.id} value={routine.id}>
                         {routine.name}
                       </option>
