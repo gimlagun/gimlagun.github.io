@@ -120,6 +120,37 @@ export function entryOccurrence(exercise: Pick<Exercise, 'perSide'>, index: numb
   return Math.floor(index / exerciseSides(exercise))
 }
 
+/**
+ * Rest after logging the entry at `index` of `key`: an exercise id, or the block id for an
+ * interval. Zero where the next entry follows at once (the first side, a timed round).
+ */
+export function entryRestSeconds(block: RoutineBlock, key: string, index: number): number {
+  switch (block.kind) {
+    case 'sets':
+      return block.setDurationSeconds !== null || entrySide(block.exercise, index) === 'left'
+        ? 0
+        : block.restSeconds
+    case 'circuit': {
+      const exerciseIndex = block.exercises.findIndex((exercise) => exercise.id === key)
+      const exercise = block.exercises[exerciseIndex]
+      if (!exercise || block.roundDurationSeconds !== null) {
+        return 0
+      }
+      if (exerciseSides(exercise) === 2 && index % 2 === 0) {
+        return 0
+      }
+
+      return exerciseIndex === block.exercises.length - 1
+        ? block.restBetweenRoundsSeconds
+        : block.restBetweenExercisesSeconds
+    }
+    case 'interval':
+      return block.restSeconds
+    default:
+      return 0
+  }
+}
+
 /** Work units one occurrence of a block covers: one per exercise and side. */
 export function blockSideUnits(block: RoutineBlock): number {
   return blockExercises(block).reduce((sum, exercise) => sum + exerciseSides(exercise), 0)

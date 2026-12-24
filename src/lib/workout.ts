@@ -4,6 +4,7 @@ import {
   blockOccurrences,
   blockSideUnits,
   entryOccurrence,
+  entryRestSeconds,
   entrySide,
   exerciseSides,
 } from './blocks'
@@ -163,8 +164,7 @@ export function buildSteps(
             metric: block.exercise.target.metric,
             targetValue: block.exercise.target.value,
             weightKg: block.exercise.target.weightKg,
-            restAfterSeconds:
-              block.setDurationSeconds !== null || side === 'left' ? 0 : block.restSeconds,
+            restAfterSeconds: entryRestSeconds(block, block.exercise.id, index),
             timerCapable: block.exercise.target.metric === 'time',
             side,
           })
@@ -172,7 +172,7 @@ export function buildSteps(
         break
       case 'circuit':
         for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
-          block.exercises.forEach((exercise, exerciseIndex) => {
+          block.exercises.forEach((exercise) => {
             const sides = exerciseSides(exercise)
 
             for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
@@ -188,12 +188,11 @@ export function buildSteps(
                 metric: exercise.target.metric,
                 targetValue: exercise.target.value,
                 weightKg: exercise.target.weightKg,
-                restAfterSeconds:
-                  block.roundDurationSeconds !== null || sideIndex < sides - 1
-                    ? 0
-                    : exerciseIndex === block.exercises.length - 1
-                      ? block.restBetweenRoundsSeconds
-                      : block.restBetweenExercisesSeconds,
+                restAfterSeconds: entryRestSeconds(
+                  block,
+                  exercise.id,
+                  roundIndex * sides + sideIndex,
+                ),
                 timerCapable: exercise.target.metric === 'time',
                 side: entrySide(exercise, sideIndex),
               })
