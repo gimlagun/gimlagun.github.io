@@ -9,13 +9,20 @@ export const inchworm: ExerciseAnimation = {
     // instead of dropping faster than the torso folds.
     { t: 0.06, hip: [0.03, 0.86], lean: [30, 20], hands: [-0.1, 0.75] },
     { t: 0.12, hip: [0.06, 0.8], lean: [60, 40], hands: [-0.3, 0.34] },
-    { t: 0.24, hip: [0, 0.62], lean: [75, 15], hands: [-0.5, 0.16] },
-    { t: 0.34, hip: [-0.28, 0.52], lean: [80, 0], hands: [-0.75, 0.06] },
-    { t: 0.44, hip: [-0.68, 0.5], lean: [78, 0], hands: [-1.13, 0.06] },
-    { t: 0.52, hip: [-0.68, 0.5], lean: [78, 0], hands: [-1.13, 0.06] },
-    { t: 0.62, hip: [-0.28, 0.52], lean: [80, 0], hands: [-0.75, 0.06] },
-    { t: 0.72, hip: [0, 0.62], lean: [75, 15], hands: [-0.5, 0.16] },
-    { t: 0.84, hip: [0.06, 0.8], lean: [60, 40], hands: [-0.3, 0.34] },
+    { t: 0.24, hip: [0, 0.62], lean: [75, 15], hands: [-0.5, 0.16], feet: [-0.03, 0.14], foot: 35 },
+    {
+      t: 0.34,
+      hip: [-0.48, 0.48],
+      lean: [76, 0],
+      hands: [-0.92, 0.06],
+      feet: [-0.105, 0.19],
+      foot: 70,
+    },
+    { t: 0.44, hip: [-0.889, 0.451], lean: [71.6, 0], hands: [-1.325, 0.06] },
+    { t: 0.52, hip: [-0.889, 0.451], lean: [71.6, 0], hands: [-1.325, 0.06] },
+    { t: 0.62, hip: [-0.48, 0.48], lean: [76, 0], hands: [-0.92, 0.06] },
+    { t: 0.72, hip: [0, 0.62], lean: [75, 15], hands: [-0.5, 0.16], feet: [-0.03, 0.14], foot: 35 },
+    { t: 0.84, hip: [0.06, 0.8], lean: [60, 40], hands: [-0.3, 0.34], feet: [0, 0.09], foot: 0 },
     // The hands swing up with the torso as it stands instead of staying low
     // while the shoulders rise out of reach.
     { t: 0.92, hip: [0.03, 0.86], lean: [30, 20], hands: [-0.05, 0.78] },

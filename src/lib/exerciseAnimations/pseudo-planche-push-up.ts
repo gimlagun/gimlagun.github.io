@@ -6,16 +6,16 @@ export const pseudoPlanchePushUp: ExerciseAnimation = {
   keys: [
     {
       t: 0,
-      hip: [-0.15, 0.42],
-      lean: [75, 0],
+      hip: [-0.151, 0.415],
+      lean: [74.3, 0],
       // Shoulders leaned well past the hands, the planche position.
       hands: [-0.35, 0.06],
-      feet: [0.55, 0.06],
-      foot: 160,
+      feet: [0.644, 0.19],
+      foot: 70,
       wrist: 0,
       scapula: 0.02,
     },
-    { t: 0.5, hip: [-0.18, 0.28], lean: [82, 0], scapula: 0.05 },
-    { t: 0.6, hip: [-0.18, 0.28], lean: [82, 0], scapula: 0.05 },
+    { t: 0.5, hip: [-0.176, 0.289], lean: [83.1, 0], scapula: 0.05 },
+    { t: 0.6, hip: [-0.176, 0.289], lean: [83.1, 0], scapula: 0.05 },
   ],
 }

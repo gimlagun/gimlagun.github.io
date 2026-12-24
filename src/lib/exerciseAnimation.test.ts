@@ -394,7 +394,8 @@ describe('exerciseAnimation', () => {
       const leg = Math.hypot(limb.ankle[0] - plank.hip[0], limb.ankle[1] - plank.hip[1])
       expect(arm).toBeCloseTo(armReach, 2)
       expect(leg).toBeGreaterThan(legReach * 0.9)
-      expect(limb.ankle[1]).toBeCloseTo(0.09, 3)
+      // Up on the toes, heels raised.
+      expect(limb.ankle[1]).toBeCloseTo(0.19, 3)
     }
   })
 
@@ -462,6 +463,29 @@ describe('exerciseAnimation', () => {
     const side = skeletonAt(animationFor('quad-stretch'), 0).sides
     expect(side.L.footTip[1]).toBeCloseTo(side.L.ankle[1])
     expect(side.R.footTip[1]).not.toBeCloseTo(side.R.ankle[1])
+  })
+
+  it.each([
+    ['push-up', 0],
+    ['diamond-push-up', 0],
+    ['archer-push-up', 0],
+    ['pseudo-planche-push-up', 0],
+    ['scapular-push-up', 0],
+    ['incline-push-up', 0],
+    ['plank', 0],
+    ['inchworm', 0.48],
+    ['burpee', 0.38],
+    ['burpee-pull-up', 0.58],
+    ['devil-press', 0.3],
+    ['man-maker', 0.24],
+  ])('holds %s up on tucked toes with straight legs', (catalogId, t) => {
+    const skeleton = skeletonAt(animationFor(catalogId), t)
+    for (const side of [skeleton.sides.L, skeleton.sides.R]) {
+      expect(side.footTip[1]).toBeCloseTo(0.04, 1)
+      expect(side.ankle[1]).toBeGreaterThan(side.footTip[1] + 0.1)
+      const reach = Math.hypot(side.ankle[0] - skeleton.hip[0], side.ankle[1] - skeleton.hip[1])
+      expect(reach).toBeGreaterThan((MANNEQUIN.thigh + MANNEQUIN.shin) * 0.97)
+    }
   })
 
   it('has no animation for ids outside the catalog', () => {
