@@ -809,3 +809,41 @@ describe('feet', () => {
     },
   )
 })
+
+describe('leg poses', () => {
+  const lowest = (id: string, joint: 'knee' | 'ankle', side: 'L' | 'R') =>
+    Math.min(
+      ...Array.from(
+        { length: 100 },
+        (_, i) => skeletonAt(animationFor(id), i / 100).sides[side][joint][1],
+      ),
+    )
+
+  it.each(['burpee', 'burpee-pull-up', 'devil-press', 'man-maker'])(
+    'keeps the knees off the floor while %s jumps back and in',
+    (id) => {
+      expect(lowest(id, 'knee', 'L')).toBeGreaterThan(0.12)
+    },
+  )
+
+  it('lands each foot when running', () => {
+    for (const side of ['L', 'R'] as const) {
+      expect(lowest('running', 'ankle', side)).toBeCloseTo(0.09, 2)
+    }
+  })
+
+  it('walks the inchworm on nearly straight legs', () => {
+    const inchworm = animationFor('inchworm')
+    for (let i = 0; i < 100; i += 1) {
+      const { hip, sides } = skeletonAt(inchworm, i / 100)
+      const reach = Math.hypot(hip[0] - sides.L.ankle[0], hip[1] - sides.L.ankle[1])
+      expect(reach / (MANNEQUIN.thigh + MANNEQUIN.shin)).toBeGreaterThan(0.93)
+    }
+  })
+
+  it('brings the soles together in the butterfly stretch', () => {
+    const { sides } = frontSkeletonAt(animationFor('butterfly-stretch'), 0)
+    expect(sides.L.ankle[0] - sides.R.ankle[0]).toBeLessThan(0.2)
+    expect(sides.L.knee[0] - sides.R.knee[0]).toBeGreaterThan(0.8)
+  })
+})

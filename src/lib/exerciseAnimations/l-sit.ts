@@ -12,7 +12,8 @@ export const lSit: ExerciseAnimation = {
       hands: [0.02, 0.9],
       thighAngle: -88,
       kneeAngle: 2,
-      foot: 'follow',
+      // Toes pointed, in line with the legs.
+      foot: -10,
     },
     { t: 0.5, thighAngle: -90 },
     { t: 0.6, thighAngle: -90 },

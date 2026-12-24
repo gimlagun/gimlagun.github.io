@@ -40,6 +40,9 @@ export type ExerciseAnimationKey = {
    * figure's left. Front view only: the arms are solved onto them with the
    * elbows bending outward, so the hands can stay put while the body moves. */
   frontHands?: LimbTargets | null
+  /** Ankle targets in the front plane, like `frontHands`. Front view only: the
+   * legs are solved onto them with the knees bending outward. */
+  frontFeet?: LimbTargets | null
   /** Sideways shift of the hips in meters, +toward the figure's left, for the
    * front view. */
   hipSide?: number
@@ -224,6 +227,7 @@ export type Pose = {
   scapula: number
   hands: { L: Vec2; R: Vec2 } | null
   frontHands: { L: Vec2; R: Vec2 } | null
+  frontFeet: { L: Vec2; R: Vec2 } | null
   hipSide: number
   feet: { L: Vec2; R: Vec2 } | null
   armBend: number
@@ -251,6 +255,7 @@ const DEFAULTS: Pose = {
   scapula: 0,
   hands: null,
   frontHands: null,
+  frontFeet: null,
   hipSide: 0,
   feet: null,
   armBend: 1,
@@ -298,6 +303,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     scapula: raw.scapula ?? previous.scapula,
     hands: raw.hands === undefined ? previous.hands : toSides(raw.hands),
     frontHands: raw.frontHands === undefined ? previous.frontHands : toSides(raw.frontHands),
+    frontFeet: raw.frontFeet === undefined ? previous.frontFeet : toSides(raw.frontFeet),
     hipSide: raw.hipSide ?? previous.hipSide,
     feet: raw.feet === undefined ? previous.feet : toSides(raw.feet),
     armBend: raw.armBend ?? previous.armBend,
@@ -394,6 +400,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         scapula: lerpValue(k0.scapula, k1.scapula, u),
         hands: lerpValue(k0.hands, k1.hands, u),
         frontHands: lerpValue(k0.frontHands, k1.frontHands, u),
+        frontFeet: lerpValue(k0.frontFeet, k1.frontFeet, u),
         hipSide: lerpValue(k0.hipSide, k1.hipSide, u),
         feet: lerpValue(k0.feet, k1.feet, u),
         armBend: lerpValue(k0.armBend, k1.armBend, u),
@@ -425,6 +432,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     scapula: last.scapula,
     hands: last.hands,
     frontHands: last.frontHands,
+    frontFeet: last.frontFeet,
     hipSide: last.hipSide,
     feet: last.feet,
     armBend: last.armBend,
@@ -724,16 +732,20 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
       wrist[1] + (wrist[1] - elbow[1]) * handScale,
     ]
 
-    const thighAngle = angleOf(side.hip, limb.knee)
-    const kneeWorld = angleOf(limb.knee, limb.ankle)
-    const knee = projectFront(
-      [hip[0] + 0.11 * sx, hip[1]],
-      thighAngle,
-      pose.legAbduct[s],
-      MANNEQUIN.thigh,
-      sx,
-    )
-    const ankle = projectFront(knee, kneeWorld, pose.legAbduct[s], MANNEQUIN.shin, sx)
+    const hipJoint: Vec2 = [hip[0] + 0.11 * sx, hip[1]]
+    let knee: Vec2
+    let ankle: Vec2
+    const step = pose.frontFeet?.[s]
+    if (step) {
+      const [upper, bend] = solveTwoBone(hipJoint, step, MANNEQUIN.thigh, MANNEQUIN.shin, sx)
+      knee = offset(hipJoint, upper, MANNEQUIN.thigh)
+      ankle = offset(knee, upper + bend, MANNEQUIN.shin)
+    } else {
+      const thighAngle = angleOf(side.hip, limb.knee)
+      const kneeWorld = angleOf(limb.knee, limb.ankle)
+      knee = projectFront(hipJoint, thighAngle, pose.legAbduct[s], MANNEQUIN.thigh, sx)
+      ankle = projectFront(knee, kneeWorld, pose.legAbduct[s], MANNEQUIN.shin, sx)
+    }
 
     sides[s] = { armRoot, elbow, wrist, handTip, knee, ankle }
   }

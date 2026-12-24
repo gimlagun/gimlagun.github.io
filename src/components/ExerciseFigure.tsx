@@ -1584,6 +1584,16 @@ function Side({
   )
 }
 
+/** A foot seen head on: a short block carrying on from the shin. A shin that
+ * points at the viewer has no direction to follow, so the foot sits below it. */
+function FrontFoot({ knee, ankle }: { knee: Vec2; ankle: Vec2 }) {
+  const length = Math.hypot(ankle[0] - knee[0], ankle[1] - knee[1])
+  const [x, y] =
+    length > 0.1 ? [(ankle[0] - knee[0]) / length, (ankle[1] - knee[1]) / length] : [0, -1]
+  const end: Vec2 = [ankle[0] + x * 0.045, ankle[1] + y * 0.045]
+  return <Limb from={ankle} to={end} fromWidth={0.07} toWidth={0.1} color={BODY} />
+}
+
 function FrontFigure({
   skeleton,
   load,
@@ -1602,8 +1612,10 @@ function FrontFigure({
   const drawLeg = (s: 'L' | 'R') => {
     const sx = s === 'L' ? 1 : -1
     const limb = skeleton.sides[s]
+    // Legs folded across the torso need an outline to stand out from it.
+    const outline = limbsInFront ? { stroke: 'var(--surface)', strokeWidth: 0.012 } : {}
     return (
-      <g>
+      <g {...outline}>
         <Limb
           from={[skeleton.hip[0] + 0.11 * sx, hipZ]}
           to={limb.knee}
@@ -1612,6 +1624,7 @@ function FrontFigure({
           color={BODY}
         />
         <Limb from={limb.knee} to={limb.ankle} fromWidth={0.1} toWidth={0.055} color={BODY} />
+        <FrontFoot knee={limb.knee} ankle={limb.ankle} />
         <Joint at={limb.knee} radius={0.032} color={JOINT} />
       </g>
     )

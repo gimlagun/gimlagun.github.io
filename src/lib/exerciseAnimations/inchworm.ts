@@ -5,26 +5,70 @@ export const inchworm: ExerciseAnimation = {
   frames: 96,
   keys: [
     { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0.02, 0.86] },
-    // Hinge with the arms hanging: the hands stay under the shoulders
-    // instead of dropping faster than the torso folds.
-    { t: 0.06, hip: [0.03, 0.86], lean: [30, 20], hands: [-0.1, 0.75] },
-    { t: 0.12, hip: [0.06, 0.8], lean: [60, 40], hands: [-0.3, 0.34] },
-    { t: 0.24, hip: [0, 0.62], lean: [75, 15], hands: [-0.5, 0.16], feet: [-0.03, 0.14], foot: 35 },
+    // Fold at the hips with the legs nearly straight and put the hands down.
+    { t: 0.06, hip: [0.05, 0.9], lean: [40, 25], hands: [-0.2, 0.7] },
+    { t: 0.16, hip: [0.06, 0.88], lean: [125, 20], hands: [-0.35, 0.06] },
+    // Walk out: the hips stay high and come down along an arc as the heels rise.
     {
-      t: 0.34,
-      hip: [-0.48, 0.48],
-      lean: [76, 0],
-      hands: [-0.92, 0.06],
+      t: 0.21,
+      hip: [-0.28, 0.87],
+      lean: [120, 22],
+      hands: [-0.63, 0.06],
+      feet: [-0.02, 0.115],
+      foot: 18,
+    },
+    {
+      t: 0.26,
+      hip: [-0.52, 0.82],
+      lean: [115, 25],
+      hands: [-0.9, 0.06],
+      feet: [-0.04, 0.14],
+      foot: 35,
+    },
+    {
+      t: 0.35,
+      hip: [-0.77, 0.65],
+      lean: [90, 20],
+      hands: [-1.2, 0.06],
+      feet: [-0.09, 0.17],
+      foot: 60,
+    },
+    {
+      t: 0.44,
+      hip: [-0.889, 0.451],
+      lean: [71.6, 0],
+      hands: [-1.325, 0.06],
       feet: [-0.105, 0.19],
       foot: 70,
     },
-    { t: 0.44, hip: [-0.889, 0.451], lean: [71.6, 0], hands: [-1.325, 0.06] },
-    { t: 0.52, hip: [-0.889, 0.451], lean: [71.6, 0], hands: [-1.325, 0.06] },
-    { t: 0.62, hip: [-0.48, 0.48], lean: [76, 0], hands: [-0.92, 0.06] },
-    { t: 0.72, hip: [0, 0.62], lean: [75, 15], hands: [-0.5, 0.16], feet: [-0.03, 0.14], foot: 35 },
-    { t: 0.84, hip: [0.06, 0.8], lean: [60, 40], hands: [-0.3, 0.34], feet: [0, 0.09], foot: 0 },
-    // The hands swing up with the torso as it stands instead of staying low
-    // while the shoulders rise out of reach.
-    { t: 0.92, hip: [0.03, 0.86], lean: [30, 20], hands: [-0.05, 0.78] },
+    { t: 0.52 },
+    // And walk back.
+    {
+      t: 0.61,
+      hip: [-0.77, 0.65],
+      lean: [90, 20],
+      hands: [-1.2, 0.06],
+      feet: [-0.09, 0.17],
+      foot: 60,
+    },
+    {
+      t: 0.7,
+      hip: [-0.52, 0.82],
+      lean: [115, 25],
+      hands: [-0.9, 0.06],
+      feet: [-0.04, 0.14],
+      foot: 35,
+    },
+    {
+      t: 0.75,
+      hip: [-0.28, 0.87],
+      lean: [120, 22],
+      hands: [-0.63, 0.06],
+      feet: [-0.02, 0.115],
+      foot: 18,
+    },
+    { t: 0.8, hip: [0.06, 0.88], lean: [125, 20], hands: [-0.35, 0.06], feet: [0, 0.09], foot: 0 },
+    // The hands swing up with the torso as it stands.
+    { t: 0.9, hip: [0.05, 0.9], lean: [40, 25], hands: [-0.2, 0.78] },
   ],
 }
