@@ -1042,7 +1042,9 @@
       "conditioning-circuit": "Circuito de fuerza",
       "conditioning-intervals": "Intervalos",
       "easy-cardio": "Cardio suave",
-      "sport": "Fuerza para el deporte"
+      "sport": "Fuerza para el deporte",
+      "sport-a": "Fuerza para el deporte A",
+      "sport-b": "Fuerza para el deporte B"
     },
     "routineDescriptions": {
       "fullBody": "Un ejercicio principal por patrón y un bloque corto de core.",
@@ -1069,6 +1071,7 @@
       "conditioning": "Intenta superar las rondas de la semana pasada.",
       "easyCardio": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
+      "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: descansa del todo y para cuando pierdas velocidad.",
       "sport": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez."
     },
     "intervalName": "Intervalos",

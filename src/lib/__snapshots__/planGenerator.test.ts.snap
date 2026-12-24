@@ -44,7 +44,7 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
         {
           "exercises": [
             {
-              "exercise": "sit-to-stand",
+              "exercise": "band-squat",
               "reps": 12,
             },
             {
@@ -273,7 +273,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "rounds": 2,
         },
         {
-          "exercise": "box-jump",
+          "exercise": "kettlebell-front-squat",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
@@ -287,7 +287,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "lunge-to-press",
+          "exercise": "lateral-lunge",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -540,35 +540,42 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "kettlebell-front-squat",
+          "exercise": "broad-jump",
           "kind": "sets",
-          "reps": 6,
-          "restSeconds": 120,
-          "sets": 3,
-        },
-        {
-          "exercise": "dumbbell-bench-press",
-          "kind": "sets",
-          "reps": 6,
-          "restSeconds": 120,
-          "sets": 3,
-        },
-        {
-          "exercise": "pendlay-row",
-          "kind": "sets",
-          "reps": 6,
-          "restSeconds": 120,
-          "sets": 3,
-        },
-        {
-          "exercise": "single-leg-romanian-deadlift",
-          "kind": "sets",
-          "reps": 8,
+          "reps": 5,
           "restSeconds": 90,
           "sets": 3,
         },
+        {
+          "exercise": "back-squat",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "floor-press",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "t-bar-row",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 120,
+          "sets": 3,
+        },
+        {
+          "exercise": "single-leg-glute-bridge",
+          "kind": "sets",
+          "reps": 8,
+          "restSeconds": 90,
+          "sets": 2,
+        },
       ],
-      "description": "Full-body strength with one sport-specific accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: rest fully and stop when you slow down. When you complete every set, add 2.5 kg (or a rep) next time.",
       "name": "Sport strength",
     },
     {
@@ -576,16 +583,16 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
         {
           "exercises": [
             {
-              "exercise": "childs-pose",
-              "seconds": 30,
-            },
-            {
               "exercise": "shoulder-dislocate",
               "reps": 10,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "hip-90-90-switch",
+              "reps": 5,
+            },
+            {
+              "exercise": "childs-pose",
+              "seconds": 30,
             },
           ],
           "kind": "circuit",
@@ -593,24 +600,24 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "bench-thoracic-extension",
+          "exercise": "wall-angel",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 45,
           "sets": 2,
         },
         {
-          "exercise": "calf-stretch",
+          "exercise": "cobra-press-up",
           "kind": "sets",
+          "reps": 12,
           "restSeconds": 45,
-          "seconds": 30,
           "sets": 2,
         },
         {
-          "exercise": "pigeon-stretch",
+          "exercise": "ankle-rock",
           "kind": "sets",
+          "reps": 12,
           "restSeconds": 45,
-          "seconds": 45,
           "sets": 2,
         },
       ],

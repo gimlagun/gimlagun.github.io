@@ -65,7 +65,17 @@ export type DayTemplate = {
   fullBody?: boolean
   /** Strength work is done as one circuit instead of straight sets. */
   style?: 'circuit'
+  /** Opens with a power block after the warm-up, when an exercise fits. */
+  power?: boolean
 }
+
+const sportSlots: Slot[] = [
+  { patterns: ['squat'], role: 'main' },
+  { patterns: ['h-push'], role: 'main' },
+  { patterns: ['h-pull'], role: 'main' },
+  { patterns: ['hinge'], role: 'secondary' },
+  { patterns: ['core'], role: 'accessory' },
+]
 
 export const dayTemplates: Record<string, DayTemplate> = {
   'full-body-a': {
@@ -249,13 +259,15 @@ export const dayTemplates: Record<string, DayTemplate> = {
   sport: {
     key: 'sport',
     fullBody: true,
-    slots: [
-      { patterns: ['squat'], role: 'main' },
-      { patterns: ['h-push'], role: 'main' },
-      { patterns: ['h-pull'], role: 'main' },
-      { patterns: ['hinge'], role: 'secondary' },
-      { patterns: ['core'], role: 'accessory' },
-    ],
+    power: true,
+    slots: sportSlots,
+    finisher: null,
+  },
+  // Sport days beyond the two that carry power, or right next to one.
+  'sport-b': {
+    key: 'sport-b',
+    fullBody: true,
+    slots: sportSlots,
     finisher: null,
   },
 }
@@ -337,13 +349,25 @@ export const skillLiftIds = [
   'one-arm-inverted-row',
   'archer-pull-up',
   'overhead-squat',
+]
+
+/**
+ * What a power block draws from: a few fast reps while fresh, with a full rest. Never a slot
+ * exercise, where the sets and reps would turn them into tired jumping.
+ */
+export const powerIds = [
+  'box-jump',
+  'squat-jump',
   'broad-jump',
   'hop-and-hold',
   'fast-sit-to-stand',
 ]
 
-/** Explosive work that conditioning circuits keep, but strength and muscle plans skip. */
-export const jumpIds = ['box-jump', 'jump-lunge', 'wall-ball', 'squat-jump']
+/** Sets of a power block, the same for every level: power comes from fast reps, not from volume. */
+export const powerPrescription = { sets: 3, reps: 5, repsPerSide: 3, restSeconds: 90 }
+
+/** Explosive work that is safe enough when tired for conditioning circuits; other goals skip it. */
+export const jumpIds = ['jump-lunge', 'wall-ball', 'squat-jump']
 
 /** Cardio that can be held at one easy pace for a long time, unlike sprints or jump rope. */
 export const steadyCardioIds = [

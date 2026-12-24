@@ -27,6 +27,8 @@ import {
   heavyLiftIds,
   jumpIds,
   limitationRules,
+  powerIds,
+  powerPrescription,
   prescriptionFor,
   skillLiftIds,
   splitFor,
@@ -305,20 +307,26 @@ function preferHeavyLifts(
   return heavy.length > 0 ? heavy : candidates
 }
 
+/** Explosive work that has no place in a slot: only conditioning circuits keep the simpler jumps. */
+function isMisplacedJump(entry: CatalogExercise, options: GeneratorOptions): boolean {
+  return options.goal === 'conditioning'
+    ? powerIds.includes(entry.id) && !jumpIds.includes(entry.id)
+    : powerIds.includes(entry.id) || jumpIds.includes(entry.id)
+}
+
 /** Whether a slot of this plan should not draw the exercise, unless the user starred it. */
 function isSkipped(entry: CatalogExercise, options: GeneratorOptions, context: GeneratorContext) {
   if (context.favoriteKeys.includes(entry.id)) {
     return false
   }
 
-  const buildsOnLoad = options.goal === 'strength' || options.goal === 'muscle'
-  return skillLiftIds.includes(entry.id) || (buildsOnLoad && jumpIds.includes(entry.id))
+  return skillLiftIds.includes(entry.id) || isMisplacedJump(entry, options)
 }
 
 /**
  * Skill lifts and jumps do not suit straight sets, so slots leave them out. When only used ones
- * are left, an unused skipped exercise within the level cap beats repeating (except on the heavy
- * main lifts of strength and muscle plans, which stay heavy).
+ * are left, an unused skill lift within the level cap beats repeating (except on the heavy main
+ * lifts of strength and muscle plans, which stay heavy). A misplaced jump never does.
  */
 function preferStraightSetLifts(
   candidates: CatalogExercise[],
@@ -329,7 +337,7 @@ function preferStraightSetLifts(
 ): CatalogExercise[] {
   const kept = candidates.filter((entry) => !isSkipped(entry, options, context))
   if (kept.length === 0) {
-    return candidates
+    return candidates.filter((entry) => !isMisplacedJump(entry, options))
   }
 
   const buildsOnLoad = options.goal === 'strength' || options.goal === 'muscle'
@@ -339,7 +347,11 @@ function preferStraightSetLifts(
 
   const cap = LEVEL_CAPS[options.experience]
   const fresh = candidates.filter(
-    (entry) => isSkipped(entry, options, context) && !used.has(entry.id) && entry.level <= cap,
+    (entry) =>
+      isSkipped(entry, options, context) &&
+      !isMisplacedJump(entry, options) &&
+      !used.has(entry.id) &&
+      entry.level <= cap,
   )
   return fresh.length > 0 ? fresh : kept
 }
@@ -473,6 +485,39 @@ function setsBlock(
     restSeconds: prescription.restSeconds,
     exercise: entry.id,
     ...targetFor(entry, prescription.reps),
+  }
+}
+
+/** One explosive exercise in a few fast reps, the hardest the answers allow. */
+function powerBlock(
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+): PlanSourceBlock | null {
+  const fitting = powerIds.flatMap((id) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry && exerciseFitsOptions(entry, options) ? [entry] : []
+  })
+  const slot: Slot = { patterns: [], role: 'main' }
+  const scored = fitting.map((entry) => ({
+    entry,
+    score: scoreExercise(entry, slot, options, context),
+  }))
+  const best = Math.max(...scored.map(({ score }) => score))
+  const entry = rng.pick(scored.filter(({ score }) => score === best).map((item) => item.entry))
+  if (!entry) {
+    return null
+  }
+
+  used.add(entry.id)
+  const { sets, reps, repsPerSide, restSeconds } = powerPrescription
+  return {
+    kind: 'sets',
+    sets,
+    restSeconds,
+    exercise: entry.id,
+    reps: entry.perSide ? repsPerSide : reps,
   }
 }
 
@@ -677,7 +722,7 @@ function steadyBlock(
 }
 
 type BuiltEntry = {
-  kind: 'warmup' | 'slot' | 'finisher' | 'steady'
+  kind: 'warmup' | 'power' | 'slot' | 'finisher' | 'steady'
   role?: SlotRole
   block: PlanSourceBlock
 }
@@ -746,13 +791,45 @@ function reduceSets(entries: BuiltEntry[], role: SlotRole, minSets: number): boo
   return changed
 }
 
+/**
+ * Makes room for the power block without gutting the strength work: accessories go, then secondary
+ * slots keep two sets and main lifts three. Null when the day has no power block or that is not
+ * enough.
+ */
+function fitAroundPower(
+  entries: readonly BuiltEntry[],
+  budgetSeconds: number,
+): BuiltEntry[] | null {
+  if (!entries.some((entry) => entry.kind === 'power')) {
+    return null
+  }
+
+  // Trimming changes the blocks, and the caller may still need the originals.
+  const current = entries.map((entry) => ({ ...entry, block: { ...entry.block } }))
+  while (estimateEntries(current) > budgetSeconds) {
+    const lastAccessory = current.findLastIndex((entry) => entry.role === 'accessory')
+    if (lastAccessory >= 0) {
+      current.splice(lastAccessory, 1)
+    } else if (!reduceSets(current, 'secondary', 2) && !reduceSets(current, 'main', 3)) {
+      return null
+    }
+  }
+
+  return current
+}
+
 /** Trims a day until its estimate fits the session budget, in the documented order. */
 function fitDay(
   entries: BuiltEntry[],
   budgetSeconds: number,
   notes: GeneratorNote[],
 ): BuiltEntry[] {
-  const current = [...entries]
+  const withPower = fitAroundPower(entries, budgetSeconds)
+  if (withPower) {
+    return withPower
+  }
+
+  const current = entries.filter((entry) => entry.kind !== 'power')
 
   while (estimateEntries(current) > budgetSeconds) {
     // On an interval-only day the finisher is the session, so it stays.
@@ -821,6 +898,7 @@ function routineDescription(
   options: GeneratorOptions,
   context: GeneratorContext,
   exerciseIds: readonly string[],
+  hasPower: boolean,
 ): string {
   const base = context.t(`planGenerator.routineDescriptions.${descriptionKey(templateKey)}`)
   const progression = context.t(
@@ -830,7 +908,9 @@ function routineDescription(
     ? context.t('planGenerator.progression.assisted')
     : ''
 
-  return `${base} ${progression} ${assisted}`.trim()
+  const power = hasPower ? context.t('planGenerator.progression.power') : ''
+
+  return [base, power, progression, assisted].filter(Boolean).join(' ')
 }
 
 function buildDay(
@@ -858,6 +938,12 @@ function buildDay(
   // The warm-up belongs to the routine too: slots never repeat its exercises.
   for (const exercise of warmup.kind === 'circuit' ? warmup.exercises : []) {
     used.add(exercise.exercise)
+  }
+
+  // Picked before the slots, so they never repeat it.
+  const power = template.power ? powerBlock(options, context, rng, used) : null
+  if (power) {
+    entries.push({ kind: 'power', block: power })
   }
 
   if (template.style === 'circuit') {
@@ -912,9 +998,41 @@ function buildDay(
 
   return {
     name,
-    description: routineDescription(templateKey, options, context, exerciseIds),
+    description: routineDescription(
+      templateKey,
+      options,
+      context,
+      exerciseIds,
+      fitted.some((entry) => entry.kind === 'power'),
+    ),
     blocks: fitted.map((entry) => entry.block),
   }
+}
+
+/**
+ * Power needs fresh legs: at most two of the sport days keep it, as far apart as the week allows
+ * and never back to back (Sunday and Monday are). The others become B days, without it.
+ */
+function spreadPowerDays(
+  days: { weekday: number; item: string }[],
+): { weekday: number; item: string }[] {
+  const weekdays = days.filter(({ item }) => item === 'sport').map(({ weekday }) => weekday)
+  let kept = weekdays.slice(0, 1)
+  let widest = 1
+
+  weekdays.forEach((first, index) => {
+    for (const second of weekdays.slice(index + 1)) {
+      const gap = Math.min(second - first, 7 - (second - first))
+      if (gap > widest) {
+        widest = gap
+        kept = [first, second]
+      }
+    }
+  })
+
+  return days.map((day) =>
+    day.item === 'sport' && !kept.includes(day.weekday) ? { ...day, item: 'sport-b' } : day,
+  )
 }
 
 /**
@@ -949,7 +1067,8 @@ export function generatePlan(
 
   const rng = createRng(context.seed)
   const templates = chooseTemplates(options, notes)
-  const mapped = mapRotation(templates, options.weekdays)
+  const mapped = spreadPowerDays(mapRotation(templates, options.weekdays))
+  const weekTemplates = mapped.map(({ item }) => item)
   const used = new Set<string>()
   const routines: PlanSourceRoutine[] = []
   const routineByTemplate = new Map<string, PlanSourceRoutine>()
@@ -957,7 +1076,7 @@ export function generatePlan(
   const days = mapped.map(({ weekday, item }) => {
     let routine = routineByTemplate.get(item)
     if (!routine) {
-      routine = buildDay(item, options, context, rng, used, notes, templates)
+      routine = buildDay(item, options, context, rng, used, notes, weekTemplates)
       routineByTemplate.set(item, routine)
       routines.push(routine)
     }

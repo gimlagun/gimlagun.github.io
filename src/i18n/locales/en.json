@@ -1042,7 +1042,9 @@
       "conditioning-circuit": "Strength circuit",
       "conditioning-intervals": "Intervals",
       "easy-cardio": "Easy cardio",
-      "sport": "Sport strength"
+      "sport": "Sport strength",
+      "sport-a": "Sport strength A",
+      "sport-b": "Sport strength B"
     },
     "routineDescriptions": {
       "fullBody": "One main lift per pattern and a short core block.",
@@ -1069,6 +1071,7 @@
       "conditioning": "Try to beat last week's rounds.",
       "easyCardio": "Keep a pace where you could still talk. When it feels easy, add 5 minutes.",
       "assisted": "On the assisted machine the weight is help: lower it instead of adding weight.",
+      "power": "Start with the jumps or fast stand-ups while fresh: rest fully and stop when you slow down.",
       "sport": "When you complete every set, add 2.5 kg (or a rep) next time."
     },
     "intervalName": "Intervals",

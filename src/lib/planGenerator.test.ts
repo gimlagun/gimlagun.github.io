@@ -12,6 +12,7 @@ import {
   finisherStations,
   heavyLiftIds,
   jumpIds,
+  powerIds,
   limitationRules,
   prescriptions,
   skillLiftIds,
@@ -458,6 +459,122 @@ describe('generatePlan properties', () => {
           `${dayCount}d/${seed}`,
         ).toEqual([])
       }
+    }
+  })
+
+  it('keeps jumps out of the slots, and box jumps out of the circuits', () => {
+    for (const goal of goals) {
+      const banned =
+        goal === 'conditioning'
+          ? powerIds.filter((id) => !jumpIds.includes(id))
+          : [...powerIds, ...jumpIds]
+      for (const experience of experiences) {
+        for (const equipment of [[], [...equipmentIds]] as EquipmentId[][]) {
+          for (const weekdays of [
+            [1, 3, 5],
+            [1, 2, 3, 4, 5, 6],
+          ]) {
+            for (let seed = 1; seed <= 5; seed += 1) {
+              const { source } = generate(
+                { goal, experience, equipment, weekdays, sessionMinutes: 60 },
+                seed,
+              )
+              const blocks = source.routines.flatMap((routine) =>
+                // The power block of a sport day comes right after the warm-up.
+                goal === 'sport' ? [routine.blocks[0], ...routine.blocks.slice(2)] : routine.blocks,
+              )
+              const ids = blocks.flatMap((block) =>
+                block ? blockExerciseIds({ name: '', blocks: [block] }) : [],
+              )
+              expect(
+                ids.filter((id) => banned.includes(id)),
+                `${goal}/${experience}/${seed}`,
+              ).toEqual([])
+            }
+          }
+        }
+      }
+    }
+  })
+
+  it('opens at most two sport days with power, never back to back', () => {
+    const weeks: [number[], number[]][] = [
+      [[3], [3]],
+      [
+        [1, 3, 5],
+        [1, 3],
+      ],
+      [[1, 2], [1]],
+      [[1, 7], [1]],
+      [
+        [1, 2, 3, 4, 5, 6],
+        [1, 5],
+      ],
+    ]
+    for (const [weekdays, expected] of weeks) {
+      const { source } = generate({
+        goal: 'sport',
+        sport: 'basketball',
+        experience: 'intermediate',
+        weekdays,
+        sessionMinutes: 60,
+      })
+      const powerDays = source.days.flatMap((day) => {
+        const routine = source.routines.find(({ name }) => 'routine' in day && name === day.routine)
+        const block = routine?.blocks[1]
+        return block?.kind === 'sets' && powerIds.includes(block.exercise) ? [day.weekday] : []
+      })
+      expect(powerDays, weekdays.join()).toEqual(expected)
+      for (const { name, blocks } of source.routines) {
+        const patterns = blockExerciseIds({ name, blocks: blocks.slice(1) }).map(
+          (id) => exerciseCatalogById.get(id)?.pattern,
+        )
+        if (name.startsWith('Sport')) {
+          expect(patterns, name).toContain('squat')
+        }
+      }
+    }
+  })
+
+  it('keeps power and strength in the default 45 minutes, and only strength in 30', () => {
+    for (const experience of experiences) {
+      const day = (sessionMinutes: number) =>
+        generate({ goal: 'sport', sport: 'basketball', experience, sessionMinutes }).source
+          .routines[0]?.blocks ?? []
+      const sets = day(45).flatMap((block) => (block.kind === 'sets' ? [block] : []))
+
+      expect(powerIds, experience).toContain(sets[0]?.exercise)
+      const strength = sets.slice(1, 5).map((block) => block.sets)
+      expect(strength, experience).toHaveLength(4)
+      expect(Math.min(...strength), experience).toBeGreaterThanOrEqual(2)
+
+      const ids = blockExerciseIds({ name: '', blocks: day(30) })
+      expect(
+        ids.filter((id) => powerIds.includes(id)),
+        experience,
+      ).toEqual([])
+    }
+  })
+
+  it('gives beginners and sore knees power without jumps', () => {
+    for (const overrides of [
+      { experience: 'beginner' },
+      { experience: 'advanced', easeOn: ['knees'] },
+    ] as Partial<GeneratorOptions>[]) {
+      const { source } = generate({
+        goal: 'sport',
+        sport: 'hiking',
+        sessionMinutes: 60,
+        ...overrides,
+      })
+      const routine = source.routines[0]
+      expect(routine?.blocks[1]).toMatchObject({
+        exercise: 'fast-sit-to-stand',
+        sets: 3,
+        reps: 5,
+        restSeconds: 90,
+      })
+      expect(routine?.description).toContain(translate('planGenerator.progression.power'))
     }
   })
 

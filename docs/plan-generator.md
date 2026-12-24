@@ -161,7 +161,9 @@ Goal overrides:
 - **Conditioning:** alternates strength circuits with interval days. A full-body circuit is the
   strength day. From four days on, the fourth is an easy cardio day.
 - **Sport:** two full-body strength days, each with one sport-specific accessory, plus a mobility
-  day once there are three or more training days.
+  day once there are three or more training days. At most two sport days, as far apart as the week
+  allows and never back to back, open with a power block (`spreadPowerDays`). The other sport days
+  become B days (`sport-b`), without it.
 
 If the session length is too short for a split (under 30 minutes for anything but full body),
 fall back to full body and add a `split-simplified` note.
@@ -218,12 +220,13 @@ a heavy lift or an exercise at the user's top level (no plain glute bridge for a
 When the equipment, the level or the "go easy on" areas leave none, the slot uses the normal
 candidates.
 
-Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, broad jump, ...):
-they suit a few quality reps, not straight sets of 8-12. Strength and muscle plans skip `jumpIds`
-too (box jump, jump lunge, wall ball); conditioning circuits keep jumps. A starred exercise is never
+Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
+they suit a few quality reps, not straight sets of 8-12. Slots also skip
+`powerIds` (box, squat and broad jump, hop and hold, fast sit-to-stand) and `jumpIds` (jump lunge,
+wall ball, squat jump); only conditioning circuits keep `jumpIds`. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
-skipped one within the level cap is preferred over repeating, except on the heavy main lifts of
-strength and muscle plans, which stay heavy.
+skill lift within the level cap is preferred over repeating, except on the heavy main lifts of
+strength and muscle plans, which stay heavy. A skipped jump is not: the slot repeats instead.
 
 If no candidate is left, relax the constraints in order: one level lower or higher, then the
 slot's other patterns, then drop the slot and add a `slot-dropped` note.
@@ -272,6 +275,9 @@ swapping an exercise in the preview resizes it.
   or one in sessions of 30 minutes or less. Per-side exercises count twice, so they are capped at 5
   reps or 20 s per side (10 reps or 30 s otherwise). A round is at most about 2:30, so the warm-up
   lasts about 5 minutes, or half that in short sessions.
+- **Power:** up to two days of a sport plan open with one exercise from `powerIds` after the warm-up:
+  3 x 5 (3 per side) with 90 s of rest, at any level. It takes the hardest one that fits, so
+  beginners and sore knees get the fast sit-to-stand, and nothing when there is no bench.
 - **Finisher:** conditioning circuit days end with a short AMRAP, interval days with an interval
   block, when the time budget allows. The AMRAP has two stations drawn by the seed from
   `finisherStations`: a cardio one (burpee, jumping jack, high knees, ...) and a strength one
@@ -301,6 +307,10 @@ remove, in order:
 5. a secondary slot,
 6. one set from each main lift, never going below 2 sets.
 
+A day with a power block first tries to keep it (`fitAroundPower`): accessories go, then secondary
+slots drop to 2 sets and main lifts to 3. If that is not enough, as in 30-minute sessions, the
+block goes and the day is trimmed as above.
+
 If the routine still doesn't fit, keep the minimum version and add a `over-budget` note. The
 compile step already warns about long sessions.
 
@@ -319,7 +329,8 @@ to know when to increase them:
 - Conditioning: "Try to beat last week's rounds".
 - Easy cardio days: "Keep a pace where you could still talk. When it feels easy, add 5 minutes".
 
-A routine with an `assisted` exercise also says to lower the help instead of adding weight.
+A routine with a power block also says to do it fresh and stop when speed drops, and one with an
+`assisted` exercise says to lower the help instead of adding weight.
 
 ## Library routines in plans
 

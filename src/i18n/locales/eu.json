@@ -1042,7 +1042,9 @@
       "conditioning-circuit": "Indar zirkuitua",
       "conditioning-intervals": "Intervaloak",
       "easy-cardio": "Kardio arina",
-      "sport": "Kirol indarra"
+      "sport": "Kirol indarra",
+      "sport-a": "Kirol indarra A",
+      "sport-b": "Kirol indarra B"
     },
     "routineDescriptions": {
       "fullBody": "Eredu bakoitzeko ariketa nagusi bat eta core bloke labur bat.",
@@ -1069,6 +1071,7 @@
       "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
       "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
+      "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu atseden osoa eta gelditu abiadura galtzean.",
       "sport": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
     },
     "intervalName": "Intervaloak",
