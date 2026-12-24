@@ -559,6 +559,64 @@ describe('for time', () => {
   })
 })
 
+describe('the clock of a list block when its last entry is ticked', () => {
+  const ladder = () => createLadderBlock({ id: 'l', exercises: [ex('la')], scheme: [3, 2, 1] })
+
+  it('stops with the time it had, and no rest', () => {
+    let workout = startBlock(started([ladder()]), at(0), 'l')
+    workout = toggleSet(workout, at(10), 'la', 0)
+    workout = toggleSet(workout, at(20), 'la', 1)
+    expect(workout.activity).toMatchObject({ kind: 'block', blockId: 'l' })
+
+    workout = toggleSet(workout, at(30), 'la', 2)
+    expect(workout.activity).toBeNull()
+    expect(workout.autoContinue).toBe(false)
+    expect(blockSeconds(workout, 'l', at(90))).toBe(30)
+  })
+
+  it('stays stopped after an untick and Start continues from the banked time', () => {
+    let workout = startBlock(started([ladder()]), at(0), 'l')
+    for (const index of [0, 1, 2]) {
+      workout = toggleSet(workout, at(10 + index), 'la', index)
+    }
+    workout = toggleSet(workout, at(40), 'la', 2)
+    expect(workout.activity).toBeNull()
+    expect(blockSeconds(workout, 'l', at(60))).toBe(12)
+
+    workout = startBlock(workout, at(60), 'l')
+    expect(blockSeconds(workout, 'l', at(70))).toBe(22)
+  })
+
+  it('leaves a for-time block without a running clock alone', () => {
+    const block = createForTimeBlock({ id: 'f', exercises: [ex('fx')], rounds: 2 })
+    let workout = started([block])
+    workout = toggleSet(workout, at(5), 'fx', 0)
+    workout = toggleSet(workout, at(6), 'fx', 1)
+    expect(workout.blockElapsed.f).toBeUndefined()
+  })
+
+  it('excludes pauses from the time', () => {
+    let workout = startBlock(started([ladder()]), at(0), 'l')
+    workout = pause(workout, at(10))
+    workout = resume(workout, at(70))
+    for (const index of [0, 1, 2]) {
+      workout = toggleSet(workout, at(80), 'la', index)
+    }
+    expect(blockSeconds(workout, 'l', at(200))).toBe(20)
+  })
+
+  it('gives the later time after Finish block, Undo and Finish again', () => {
+    let workout = startBlock(started([ladder()]), at(0), 'l')
+    const snapshot = snapshotBlock(workout, at(30), 'l')
+    workout = finishListBlock(workout, at(30), 'l')
+    expect(blockSeconds(workout, 'l', at(50))).toBe(30)
+
+    workout = restoreBlock(workout, at(50), snapshot!)
+    workout = finishListBlock(workout, at(80), 'l')
+    expect(blockSeconds(workout, 'l', at(200))).toBe(60)
+  })
+})
+
 describe('distance interval', () => {
   const block = () =>
     createIntervalBlock({
@@ -695,6 +753,23 @@ describe('timed interval value', () => {
     workout = editSet(workout, 'i', 0, { value: 45 })
     workout = toggleSet(workout, at(6), 'i', 0)
     expect(workout.entries.i?.[0]?.value).toBe(45)
+  })
+})
+
+describe('ticking a for-time list by hand', () => {
+  it('runs on until the last tick, which starts no rest and waits for Start', () => {
+    const list = createForTimeBlock({ id: 'f', exercises: [ex('fa'), ex('fb')], rounds: 1 })
+    const next = createSetsBlock({ id: 's', exercise: ex('x'), sets: 2, restSeconds: 60 })
+    let workout = startBlock(started([list, next]), at(0), 'f')
+
+    workout = toggleSet(workout, at(40), 'fa', 0)
+    expect(workout.activity).toMatchObject({ kind: 'block', blockId: 'f' })
+
+    workout = toggleSet(workout, at(95), 'fb', 0)
+    expect(workout.activity).toBeNull()
+    expect(workout.autoContinue).toBe(false)
+    expect(workout.blockElapsed.f).toBe(95)
+    expect(advance(workout, at(400), true).workout.activity).toBeNull()
   })
 })
 
@@ -1241,6 +1316,7 @@ describe('doing a block later', () => {
     expect(workout.routine.blocks.map((block) => block.id)).toEqual(['a', 'b'])
 
     const session = buildSession({
+      blockSeconds: () => 0,
       routine,
       entries: workout.entries,
       startedAt: T,

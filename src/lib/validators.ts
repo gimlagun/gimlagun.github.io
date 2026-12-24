@@ -308,7 +308,18 @@ export function isWorkoutSession(value: unknown): value is WorkoutSession {
     Array.isArray(value.items) &&
     value.items.every(isPerformedItem) &&
     typeof value.notes === 'string' &&
-    (value.plan === null || isSessionPlanContext(value.plan))
+    (value.plan === null || isSessionPlanContext(value.plan)) &&
+    (value.blockTimes === undefined || isBlockTimes(value.blockTimes))
+  )
+}
+
+function isBlockTimes(value: unknown): value is Record<string, number> {
+  return (
+    isRecord(value) &&
+    !Array.isArray(value) &&
+    Object.values(value).every(
+      (seconds) => typeof seconds === 'number' && seconds >= 0 && Number.isFinite(seconds),
+    )
   )
 }
 

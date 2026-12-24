@@ -162,6 +162,7 @@ describe('loads', () => {
     entries.squat = (entries.squat ?? []).map((set) => ({ ...set, done: true, weightKg: 80 }))
     appendSession(
       buildSession({
+        blockSeconds: () => 0,
         routine: strength,
         entries,
         startedAt: Date.now(),

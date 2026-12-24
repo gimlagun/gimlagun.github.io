@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { sessionTotalSets } from '@/lib/blocks'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
@@ -76,6 +77,8 @@ export const SessionCard = memo(function SessionCard({
           </p>
         </div>
       </div>
+
+      <BlockTimesList session={session} className="mt-3 flex flex-col gap-1 text-sm" />
 
       {session.notes ? (
         <p className="mt-3 border-t border-line pt-3 text-sm text-ink-muted">{session.notes}</p>

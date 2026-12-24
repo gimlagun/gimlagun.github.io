@@ -196,6 +196,24 @@ describe('backup', () => {
     expect(parsed?.sessions[0]?.plan).toEqual(planSession.plan)
   })
 
+  it('round-trips the block times of a session', () => {
+    const timedSession = { ...planSession, blockTimes: { 'block-1': 754 } }
+    saveSessions([timedSession, { ...planSession, id: 'session-2' }])
+
+    const parsed = parseBackup(JSON.stringify(createBackup()))
+
+    expect(parsed?.sessions[0]?.blockTimes).toEqual({ 'block-1': 754 })
+    expect(parsed?.sessions[1]?.blockTimes).toBeUndefined()
+    expect(
+      parseBackup(
+        JSON.stringify({
+          ...createBackup(),
+          sessions: [{ ...timedSession, blockTimes: { a: -1 } }],
+        }),
+      ),
+    ).toBeNull()
+  })
+
   it('exports and restores logged results', () => {
     saveLoggedResults([loggedResult])
 

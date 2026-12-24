@@ -898,6 +898,16 @@ export function toggleSet(
       : workout.blockElapsed,
   }
 
+  // The last tick of a ladder or for-time block ends its own running clock: that is its time.
+  if (
+    (block.kind === 'ladder' || block.kind === 'forTime') &&
+    activity?.kind === 'block' &&
+    activity.blockId === block.id &&
+    blockIsDone(logged, block, now)
+  ) {
+    return { ...stopActivity(logged, now), autoContinue: false }
+  }
+
   if (paused) {
     return logged
   }

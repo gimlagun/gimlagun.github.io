@@ -11,7 +11,14 @@ import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import type { PerformanceSource } from '@/lib/history'
 import type { RoundPhase } from '@/lib/roundPhases'
-import type { ActiveWorkout, Exercise, RoutineBlock, SetEntry } from '@/lib/routines'
+import { lastBlockTime } from '@/lib/blockTimes'
+import type {
+  ActiveWorkout,
+  Exercise,
+  RoutineBlock,
+  SetEntry,
+  WorkoutSession,
+} from '@/lib/routines'
 import { compactButton, iconButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 import type { WorkoutStep } from '@/lib/workout'
@@ -58,6 +65,7 @@ export function NowCard({
   currentBlock,
   currentExercise,
   pastPerformance,
+  pastSessions,
   timedRound,
   equipment,
   endedAmrap,
@@ -75,6 +83,8 @@ export function NowCard({
   currentBlock: RoutineBlock | undefined
   currentExercise: Exercise | undefined
   pastPerformance: PerformanceSource[]
+  /** Finished sessions, read once when the workout opened. */
+  pastSessions: WorkoutSession[]
   timedRound: TimedRound | null
   /** Names of what to set up while the block waits for Start; empty otherwise. */
   equipment: string[]
@@ -104,6 +114,7 @@ export function NowCard({
   // Done as one list against the clock, so it has no current set.
   const listBlock =
     currentBlock?.kind === 'ladder' || currentBlock?.kind === 'forTime' ? currentBlock : null
+  const lastTime = listBlock ? lastBlockTime(pastSessions, workout.routine.id, listBlock) : null
   const editable =
     currentStep &&
     !timedRound &&
@@ -305,6 +316,12 @@ export function NowCard({
             onStart={() => actions.startBlock(listBlock.id)}
             onReset={() => actions.resetBlock(listBlock.id)}
           />
+          {lastTime !== null ? (
+            <p className="text-sm text-ink-muted display:text-2xl">
+              {t('workout.lastTime')}{' '}
+              <span className="font-mono tabular-nums">{formatDuration(lastTime)}</span>
+            </p>
+          ) : null}
           <p className="text-lg font-semibold tabular-nums display:text-[4rem]">
             {listBlock.kind === 'ladder'
               ? listBlock.scheme.join(' · ')

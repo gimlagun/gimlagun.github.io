@@ -286,6 +286,7 @@ describe('buildSession', () => {
       ],
     }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -323,6 +324,7 @@ describe('buildSession', () => {
       ],
     }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -342,6 +344,7 @@ describe('buildSession', () => {
     const block = createIntervalBlock({ name: '400 m repeats', rounds: 2 })
     const entries = { [block.id]: [entry({ value: 65, done: true }), entry()] }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -369,6 +372,7 @@ describe('buildSession', () => {
     const block = createEmomBlock({ exercises, rounds: 2 })
     const entries = { [block.id]: [entry({ done: true }), entry()] }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -390,6 +394,7 @@ describe('buildSession', () => {
     const block = createEmomBlock({ exercises, rounds: 2 })
     const entries = { [block.id]: [entry({ done: true }), entry()] }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -413,6 +418,7 @@ describe('buildSession', () => {
       [exercise?.id ?? '']: [entry(), entry({ value: 15, done: true })],
     }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -438,6 +444,7 @@ describe('buildSession', () => {
       [forTime.exercises[0]?.id ?? '']: [entry(), entry({ done: true })],
     }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([circuit, forTime]),
       entries,
       startedAt,
@@ -461,6 +468,7 @@ describe('buildSession', () => {
     const block = createAmrapBlock({ exercises })
     const entries = { [block.id]: [entry({ done: true }), entry({ done: true })] }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -480,6 +488,7 @@ describe('buildSession', () => {
       [block.exercise.id]: [entry({ done: true, rpe: 8, durationSeconds: 324 })],
     }
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries,
       startedAt,
@@ -494,10 +503,68 @@ describe('buildSession', () => {
   })
 })
 
+describe('buildSession block times', () => {
+  const startedAt = Date.parse('2026-01-01T10:00:00.000Z')
+  const finishedAt = Date.parse('2026-01-01T10:30:00.000Z')
+
+  function build(
+    blocks: RoutineBlock[],
+    entries: Record<string, SetEntry[]>,
+    seconds: Record<string, number>,
+  ) {
+    return buildSession({
+      blockSeconds: (id) => seconds[id] ?? 0,
+      routine: routineWith(blocks),
+      entries,
+      startedAt,
+      finishedAt,
+      durationSeconds: 1800,
+      plan: null,
+      language: 'en',
+    })
+  }
+
+  it('stores the rounded time of a finished for-time block and ladder', () => {
+    const forTime = createForTimeBlock({ rounds: 2 })
+    const ladder = createLadderBlock({ scheme: [2, 1] })
+    const entries = initialEntries(routineWith([forTime, ladder]))
+    for (const list of Object.values(entries)) {
+      list.forEach((item) => {
+        item.done = true
+      })
+    }
+
+    const session = build([forTime, ladder], entries, { [forTime.id]: 754.6, [ladder.id]: 90 })
+
+    expect(session.blockTimes).toEqual({ [forTime.id]: 755, [ladder.id]: 90 })
+  })
+
+  it('stores nothing for unfinished blocks or blocks that never ran', () => {
+    const unfinished = createForTimeBlock({ rounds: 2 })
+    const neverRan = createLadderBlock({ scheme: [2, 1] })
+    const entries = initialEntries(routineWith([unfinished, neverRan]))
+    const first = entries[unfinished.exercises[0]?.id ?? '']?.[0]
+    if (first) {
+      first.done = true
+    }
+    for (const exercise of neverRan.exercises) {
+      entries[exercise.id]?.forEach((item) => {
+        item.done = true
+      })
+    }
+
+    const session = build([unfinished, neverRan], entries, { [unfinished.id]: 300 })
+
+    expect(session.blockTimes).toBeUndefined()
+    expect('blockTimes' in session).toBe(false)
+  })
+})
+
 describe('buildSession duration', () => {
   it('is the training time it is given, not the span between start and finish', () => {
     const block = createSetsBlock({ sets: 1 })
     const session = buildSession({
+      blockSeconds: () => 0,
       routine: routineWith([block]),
       entries: { [block.exercise.id]: [entry({ done: true, completedAt: 5 })] },
       startedAt: 0,

@@ -1267,3 +1267,50 @@ describe('do later', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('block times', () => {
+  const timedRoutine: Routine = {
+    ...first,
+    id: 'x',
+    name: 'Chipper',
+    blocks: [createForTimeBlock({ id: 'ft', rounds: 2 })],
+  }
+
+  async function runForTime(seconds: number) {
+    const page = await open('/workout/x')
+    start()
+    fireEvent.click(now().getByRole('button', { name: 'Start' }))
+    jump(seconds)
+    click('Finish block')
+    click('Finish workout')
+    return page
+  }
+
+  it('shows the time of a for-time block on the summary, then as last time', async () => {
+    saveRoutines([timedRoutine])
+
+    const page = await runForTime(65)
+    const time = loadSessions()[0]?.blockTimes?.ft
+    expect(time).toBeGreaterThanOrEqual(65)
+    expect(time).toBeLessThan(75)
+    const line = screen.getByText('For time', { selector: 'li span' }).closest('li')
+    expect(line).toHaveTextContent(/^For time · 1:[0-1]\d$/)
+    expect(screen.queryByText(/Last time/)).not.toBeInTheDocument()
+    page.unmount()
+    clearActiveWorkout()
+
+    await open('/workout/x')
+    expect(now().getByText(/^Last time/, { selector: 'p' })).toHaveTextContent(
+      /^Last time 1:[0-1]\d$/,
+    )
+    start()
+    fireEvent.click(now().getByRole('button', { name: 'Start' }))
+    jump(50)
+    click('Finish block')
+    click('Finish workout')
+
+    expect(loadSessions()).toHaveLength(2)
+    const summaryLine = screen.getByText('For time', { selector: 'li span' }).closest('li')
+    expect(summaryLine).toHaveTextContent(/^For time · 0:5\d · Last time 1:[0-1]\d$/)
+  })
+})

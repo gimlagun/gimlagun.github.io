@@ -191,6 +191,8 @@ export type WorkoutSession = {
   plan: SessionPlanContext | null
   /** Free-text note about the session, written by the user afterwards. */
   notes: string
+  /** Whole seconds each finished ladder or for-time block took, by block id. Absent when none. */
+  blockTimes?: Record<string, number>
 }
 
 /** Weight picked per exercise id for this session, applied over the routine target. */

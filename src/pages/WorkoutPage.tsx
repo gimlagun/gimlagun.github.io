@@ -10,6 +10,7 @@ import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { SessionSets } from '@/components/SessionSets'
 import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
+import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import {
   ExerciseDetails,
   ExerciseSummaryList,
@@ -289,6 +290,7 @@ function WorkoutGate() {
     durationSeconds: sessionSeconds(conflict, now),
     plan: conflict.plan,
     language: i18n.resolvedLanguage ?? i18n.language,
+    blockSeconds: seconds,
   })
 
   function finishRunning() {
@@ -425,6 +427,8 @@ function WorkoutSummary({
   const { session } = finished
   const [assignChoice, setAssignChoice] = useState('')
   const [loadsSaved, setLoadsSaved] = useState(false)
+  // Read once: the session just saved is left out, so "last time" is an earlier one.
+  const [earlierSessions] = useState(() => loadSessions().filter((item) => item.id !== session.id))
 
   // Weights that differ from what the routine prescribed, for exercises it still has.
   const newLoads = useMemo(() => {
@@ -511,6 +515,12 @@ function WorkoutSummary({
           </dd>
         </div>
       </dl>
+
+      <BlockTimesList
+        session={session}
+        earlier={earlierSessions}
+        className="flex w-full max-w-sm flex-col gap-1 text-left text-sm"
+      />
 
       <label className="flex w-full max-w-md flex-col gap-1 text-left">
         <span className="text-sm font-medium">{t('workout.sessionNotes')}</span>
@@ -657,8 +667,9 @@ function WorkoutRun({
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
+  const [pastSessions] = useState(() => loadSessions())
   const [pastPerformance] = useState(() => [
-    ...loadSessions(),
+    ...pastSessions,
     ...loadLoggedResults().map((result) => ({
       finishedAt: result.performedAt,
       items: loggedResultItems(result),
@@ -1055,6 +1066,7 @@ function WorkoutRun({
         durationSeconds: sessionSeconds(current, finishedAt),
         plan: current.plan,
         language,
+        blockSeconds: (id) => blockSeconds(current, id, finishedAt),
       }),
       notes,
     }
@@ -1374,6 +1386,7 @@ function WorkoutRun({
           currentBlock={currentBlock}
           currentExercise={currentExercise}
           pastPerformance={pastPerformance}
+          pastSessions={pastSessions}
           timedRound={timedRound}
           equipment={equipment}
           endedAmrap={endedAmrap}

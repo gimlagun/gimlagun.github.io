@@ -113,6 +113,13 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
   the rest ends; pace is derived for display (`formatPace`), never stored.
 - **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
   exercises label the weight field as added weight. It is never stored on the prescription.
+- **Ladder and for-time times**: `buildSession` stores `blockTimes[blockId]` (rounded seconds of the
+  block's own clock) only for a ladder or for-time block with every entry done and a clock that
+  ran; the field is omitted when there is none, and older sessions and backups lack it. Ticking
+  the last entry by hand while the block's clock runs stops (banks) the clock, without rest.
+  `src/lib/blockTimes.ts` lists a session's times and finds `lastBlockTime` (latest session of the
+  routine with the same kind, rounds or scheme, and exercises; weights and time cap are ignored),
+  shown on the Now card, the workout summary and the history card.
 - `WorkoutSession.notes` is the one free-text note per session, written after the workout and
   editable in history. Item-level notes are not modeled.
 
@@ -252,6 +259,7 @@ export type WorkoutSession = {
   items: PerformedItem[] // what actually happened
   plan: SessionPlanContext | null // plan slot this workout fulfilled, frozen
   notes: string // one free-text note, written after the workout
+  blockTimes?: Record<string, number> // whole seconds per finished ladder / for-time block id
 }
 ```
 

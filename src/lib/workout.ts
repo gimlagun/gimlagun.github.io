@@ -427,9 +427,12 @@ export function buildSession({
   durationSeconds,
   plan,
   language,
+  blockSeconds,
 }: {
   routine: Routine
   entries: Record<string, SetEntry[]>
+  /** Seconds each block's own clock has run, read at the moment the workout finishes. */
+  blockSeconds: BlockClock
   startedAt: number
   finishedAt: number
   /** Training time: the session clock, without pauses. */
@@ -439,8 +442,18 @@ export function buildSession({
   language: string
 }): WorkoutSession {
   const items: PerformedItem[] = []
+  const blockTimes: Record<string, number> = {}
 
   for (const block of routine.blocks) {
+    if (block.kind === 'ladder' || block.kind === 'forTime') {
+      const keys = blockEntryKeys(block)
+      const finished = keys.every((key) => (entries[key] ?? []).every((entry) => entry.done))
+      const seconds = Math.round(blockSeconds(block.id))
+      if (finished && seconds > 0) {
+        blockTimes[block.id] = seconds
+      }
+    }
+
     if (block.kind === 'interval') {
       ;(entries[block.id] ?? []).forEach((entry, index) => {
         if (!entry.done) {
@@ -575,5 +588,6 @@ export function buildSession({
     items,
     plan,
     notes: '',
+    ...(Object.keys(blockTimes).length > 0 ? { blockTimes } : {}),
   }
 }
