@@ -137,6 +137,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'rope',
   'band',
   'bandAnchor',
+  'elliptical',
 ])
 
 /** The load held by one side's hand, if any. */
@@ -172,8 +173,8 @@ export type ExerciseProp =
   | { kind: 'wall'; at: Vec2 }
   /** Cable stack: a column with a pulley at `at` and the cable out to the hands. */
   | { kind: 'cable'; at: Vec2 }
-  /** Chest press machine: seat, backrest and weight stack, with a lever hanging
-   * from `pivot` to the handle in the hands. */
+  /** Chest or shoulder press machine: seat, backrest and weight stack, with a
+   * lever from `pivot` to the handle in the hands. */
   | { kind: 'chestPress'; pivot: Vec2 }
   /** Leg press machine: seat top at `at`, backrest behind the body, platform at the feet. */
   | { kind: 'legPress'; at: Vec2 }
@@ -237,6 +238,18 @@ export type ExerciseProp =
   | { kind: 'latPulldown'; at: Vec2 }
   /** Leg curl roller behind the ankles, on a lever pivoting at the knee. */
   | { kind: 'legRoller' }
+  /** Elliptical trainer: a flywheel, a pedal under each foot and moving handles. */
+  | { kind: 'elliptical' }
+  /** Row machine: a seat, a chest pad fitted to the first frame and a lever to
+   * the handle. */
+  | { kind: 'rowMachine' }
+  /** Assisted pull-up machine: the counterweighted pad under the knees. */
+  | { kind: 'kneePad' }
+  /** Low padded bar that holds the ankles down (Nordic curl). */
+  | { kind: 'anklePad' }
+  /** Front view only: hip abduction or adduction machine with its seat at
+   * `seat` and the pads on the outside or the inside of the knees. */
+  | { kind: 'hipMachine'; seat: number; pads: 'outside' | 'inside' }
 
 /** Skeleton segment lengths in meters, shared by every figure. */
 export const MANNEQUIN = {

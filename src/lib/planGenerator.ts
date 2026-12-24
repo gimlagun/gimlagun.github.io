@@ -240,12 +240,21 @@ function chooseTemplates(options: GeneratorOptions, notes: GeneratorNote[]): str
   return split
 }
 
+/** Whether an exercise really trains what the slot is for, beyond stabilizing. */
+function matchesFocus(entry: CatalogExercise, slot: Slot): boolean {
+  return (
+    !slot.focus ||
+    muscleWork(entry).some(({ muscle, level }) => level >= 2 && slot.focus?.includes(muscle))
+  )
+}
+
 function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number): CatalogExercise[] {
   const equipment = availableEquipment(options.equipment)
 
   return exerciseCatalog.filter(
     (entry) =>
       slot.patterns.includes(entry.pattern) &&
+      matchesFocus(entry, slot) &&
       entry.equipment.every((item) => equipment.has(item)) &&
       entry.level <= levelCap &&
       !isExcluded(entry, options) &&
@@ -317,6 +326,7 @@ function pickExercise(
     const relaxed = exerciseCatalog.filter(
       (entry) =>
         slot.patterns.includes(entry.pattern) &&
+        matchesFocus(entry, slot) &&
         entry.equipment.every((item) => equipment.has(item)) &&
         entry.level >= Math.max(1, cap - 1) &&
         entry.level <= Math.min(3, cap + 1) &&
@@ -481,18 +491,25 @@ function finisherBlock(
   }
 
   const equipment = availableEquipment(options.equipment)
-  const options_: { id: string; reps: number }[] = [
-    { id: 'burpee', reps: 5 },
-    { id: 'air-squat', reps: 10 },
+  // Each station takes the first exercise that fits the level and the limitations.
+  const stations: { id: string; reps: number }[][] = [
+    [
+      { id: 'burpee', reps: 5 },
+      { id: 'jumping-jack', reps: 20 },
+    ],
+    [{ id: 'air-squat', reps: 10 }],
   ]
-  const exercises = options_.flatMap(({ id, reps }) => {
-    const entry = exerciseCatalogById.get(id)
-    return entry &&
-      entry.level <= LEVEL_CAPS[options.experience] &&
-      entry.equipment.every((item) => equipment.has(item)) &&
-      !isExcluded(entry, options)
-      ? [{ exercise: id, reps }]
-      : []
+  const exercises = stations.flatMap((station) => {
+    const fit = station.find(({ id }) => {
+      const entry = exerciseCatalogById.get(id)
+      return (
+        entry &&
+        entry.level <= LEVEL_CAPS[options.experience] &&
+        entry.equipment.every((item) => equipment.has(item)) &&
+        !isExcluded(entry, options)
+      )
+    })
+    return fit ? [{ exercise: fit.id, reps: fit.reps }] : []
   })
 
   return exercises.length > 0 ? { kind: 'amrap', durationSeconds: 120, exercises } : null

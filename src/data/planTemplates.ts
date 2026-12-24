@@ -22,7 +22,8 @@ export const equipmentPresetIds = ['none', 'home', 'full-gym'] as const
 export const equipmentPresets: Record<EquipmentPresetId, EquipmentId[]> = {
   none: ['bodyweight', 'wall', 'stairs'],
   home: ['bodyweight', 'wall', 'stairs', 'dumbbell', 'resistance-band', 'pull-up-bar', 'jump-rope'],
-  'full-gym': [...equipmentIds],
+  // Most gyms have no pool; whoever has one can tick it.
+  'full-gym': equipmentIds.filter((id) => id !== 'pool'),
 }
 
 export function equipmentForPreset(id: EquipmentPresetId): EquipmentId[] {
@@ -192,7 +193,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
  * their main slots on these: a few reps of a wall ball or a box jump build neither.
  */
 export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
-  squat: ['back-squat', 'front-squat', 'goblet-squat', 'leg-press', 'hack-squat'],
+  squat: [
+    'back-squat',
+    'front-squat',
+    'goblet-squat',
+    'leg-press',
+    'hack-squat',
+    'kettlebell-front-squat',
+  ],
   hinge: [
     'deadlift',
     'sumo-deadlift',
@@ -217,6 +225,7 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'landmine-press',
     'dumbbell-shoulder-press',
     'half-kneeling-dumbbell-press',
+    'machine-shoulder-press',
   ],
   'h-pull': [
     'barbell-row',
@@ -224,6 +233,8 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'chest-supported-row',
     'single-arm-dumbbell-row',
     'seated-cable-row',
+    'seated-machine-row',
+    'kettlebell-row',
   ],
   'v-pull': ['pull-up', 'chin-up', 'lat-pulldown'],
 }
@@ -417,6 +428,9 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'bike-sprints',
       'pistol-squat',
       'shrimp-squat',
+      'jumping-jack',
+      'high-knees',
+      'nordic-curl',
     ],
     patternCaps: { lunge: 1 },
   },
@@ -465,6 +479,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'front-squat',
       'plank-shoulder-tap',
       'crab-walk',
+      'mountain-climber',
     ],
   },
 }

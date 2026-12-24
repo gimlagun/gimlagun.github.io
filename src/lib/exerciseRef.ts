@@ -81,6 +81,8 @@ const unweightedEquipment = new Set<EquipmentId>([
   'jump-rope',
   'bike',
   'rower',
+  'elliptical',
+  'pool',
 ])
 
 /**

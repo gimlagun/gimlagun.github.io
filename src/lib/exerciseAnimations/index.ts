@@ -218,6 +218,21 @@ import { kettlebellPress } from './kettlebell-press'
 import { frontRackCarry } from './front-rack-carry'
 import { halfKneelingLift } from './half-kneeling-lift'
 import { medicineBallRotationalThrow } from './medicine-ball-rotational-throw'
+import { walking } from './walking'
+import { swimming } from './swimming'
+import { elliptical } from './elliptical'
+import { mountainClimber } from './mountain-climber'
+import { jumpingJack } from './jumping-jack'
+import { highKnees } from './high-knees'
+import { machineShoulderPress } from './machine-shoulder-press'
+import { seatedMachineRow } from './seated-machine-row'
+import { assistedPullUpMachine } from './assisted-pull-up-machine'
+import { hipAbductionMachine } from './hip-abduction-machine'
+import { hipAdductionMachine } from './hip-adduction-machine'
+import { bandSquat } from './band-squat'
+import { kettlebellFrontSquat } from './kettlebell-front-squat'
+import { kettlebellRow } from './kettlebell-row'
+import { nordicCurl } from './nordic-curl'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -433,4 +448,19 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   frontRackCarry,
   halfKneelingLift,
   medicineBallRotationalThrow,
+  walking,
+  swimming,
+  elliptical,
+  mountainClimber,
+  jumpingJack,
+  highKnees,
+  machineShoulderPress,
+  seatedMachineRow,
+  assistedPullUpMachine,
+  hipAbductionMachine,
+  hipAdductionMachine,
+  bandSquat,
+  kettlebellFrontSquat,
+  kettlebellRow,
+  nordicCurl,
 ]

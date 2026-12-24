@@ -117,6 +117,8 @@
       "box": "Box",
       "bike": "Bike",
       "rower": "Rowing machine",
+      "elliptical": "Elliptical trainer",
+      "pool": "Pool",
       "stairs": "Stairs",
       "wall": "Wall"
     }

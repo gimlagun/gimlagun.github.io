@@ -67,7 +67,7 @@ Equipment presets:
 
 - **None:** `bodyweight`, `wall`, `stairs`.
 - **Home:** None plus `dumbbell`, `resistance-band`, `pull-up-bar`, `jump-rope`.
-- **Full gym:** every `equipmentIds` entry.
+- **Full gym:** every `equipmentIds` entry except `pool`.
 
 ```ts
 export type GeneratorGoal = 'strength' | 'muscle' | 'fitness' | 'conditioning' | 'sport'
@@ -209,7 +209,8 @@ Scoring (higher is better, then a seeded pick among the top scores):
   boost, so the plan feels familiar.
 - For a sport goal, exercises tagged with that sport get a boost.
 - Exercises that already appear in the week are excluded, unless there's nothing else left.
-- For `focus` slots, the overlap with `muscles` counts.
+- For `focus` slots, only exercises that train a focus muscle at level 2 or more qualify, and the
+  overlap with `muscles` counts.
 
 ### 4. Prescriptions
 
@@ -243,7 +244,7 @@ swapping an exercise in the preview resizes it.
   lasts about 5 minutes, or half that in short sessions.
 - **Finisher:** fitness and conditioning days end with a short AMRAP or interval block when the
   time budget allows. Strength and muscle days don't get one. The AMRAP finisher follows the same
-  experience level cap as the slots (no burpees for beginners).
+  experience level cap as the slots (jumping jacks instead of burpees for beginners).
 - **Weekday mapping:** `mapRotation` treats the week as a loop: when Sunday and the next Monday
   would get the same entry, the rotation starts after a gap in the week, or Sunday takes another
   entry when all seven days are picked and the rotation has 3 or more.

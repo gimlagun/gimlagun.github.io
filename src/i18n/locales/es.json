@@ -117,6 +117,8 @@
       "box": "Cajón",
       "bike": "Bicicleta",
       "rower": "Remo ergómetro",
+      "elliptical": "Bicicleta elíptica",
+      "pool": "Piscina",
       "stairs": "Escaleras",
       "wall": "Pared"
     }

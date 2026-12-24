@@ -174,7 +174,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "dumbbell-pullover",
+          "exercise": "skull-crusher",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 45,
@@ -220,7 +220,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "upright-row",
+          "exercise": "incline-dumbbell-curl",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 45,
@@ -343,7 +343,7 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 3,
         },
         {
-          "exercise": "dumbbell-pullover",
+          "exercise": "skull-crusher",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 60,
@@ -389,7 +389,7 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 3,
         },
         {
-          "exercise": "upright-row",
+          "exercise": "incline-dumbbell-curl",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 60,
@@ -642,7 +642,7 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 3,
         },
         {
-          "exercise": "dumbbell-pullover",
+          "exercise": "skull-crusher",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -688,7 +688,7 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 3,
         },
         {
-          "exercise": "upright-row",
+          "exercise": "incline-dumbbell-curl",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,

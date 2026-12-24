@@ -194,6 +194,23 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [x + LEG_ROLLER_RADIUS, y + LEG_ROLLER_RADIUS],
       ]
     }
+    case 'elliptical':
+      return [
+        [-0.85, 0],
+        [0.6, 0],
+      ]
+    case 'rowMachine':
+      return [
+        [ROW_MACHINE_COLUMN, 0],
+        [ROW_MACHINE_COLUMN, 1.25],
+        [skeleton.hip[0] + 0.2, 0],
+      ]
+    case 'kneePad':
+      return [[skeleton.sides.L.knee[0] + 0.55, 0]]
+    case 'anklePad':
+      return [[skeleton.sides.L.ankle[0] + 0.2, 0]]
+    case 'hipMachine':
+      return []
     case 'bike':
     case 'airBike':
       return [
@@ -1008,7 +1025,8 @@ function ChestPressMachine({
   first: Skeleton
 }) {
   const hand = skeleton.sides.R.wrist
-  const lift = Math.max(0, hand[0] - first.sides.R.wrist[0]) * 0.4
+  const start = first.sides.R.wrist
+  const lift = Math.hypot(hand[0] - start[0], hand[1] - start[1]) * 0.4
   const seat = first.hip[1] - 0.1
   const low: Vec2 = [first.hip[0] - 0.12, first.hip[1]]
   const high: Vec2 = [first.shoulder[0] - 0.13, first.shoulder[1]]
@@ -1214,6 +1232,193 @@ function LegRoller({ skeleton }: { skeleton: Skeleton }) {
       <circle cx={x} cy={-y} r={0.018} fill="var(--accent-soft)" opacity={0.8} />
     </g>
   )
+}
+
+/** Elliptical trainer: flywheel in front, a pedal bar under each foot and a
+ * handle on each side swinging on a pivot at the column. */
+function Elliptical({ skeleton }: { skeleton: Skeleton }) {
+  const wheel: Vec2 = [-0.6, 0.3]
+  const pivot: Vec2 = [-0.5, 0.72]
+  return (
+    <g data-part="elliptical">
+      <BikeWheel at={wheel} radius={0.24} />
+      <Tubes
+        tubes={[
+          [
+            [-0.8, 0.03],
+            [0.5, 0.03],
+          ],
+          [wheel, pivot],
+          [pivot, [-0.52, 1.12]],
+        ]}
+      />
+      {(['R', 'L'] as const).map((name) => {
+        const { ankle, wrist } = skeleton.sides[name]
+        const pedal: Vec2 = [ankle[0] - 0.05, ankle[1] - 0.115]
+        return (
+          <g key={name} opacity={name === 'R' ? 0.45 : 1}>
+            <Tubes
+              tubes={[
+                [wheel, pedal],
+                [pivot, wrist],
+              ]}
+            />
+            <line
+              x1={pedal[0] - 0.15}
+              y1={-pedal[1]}
+              x2={pedal[0] + 0.13}
+              y2={-pedal[1]}
+              stroke={JOINT}
+              strokeWidth={0.04}
+              strokeLinecap="round"
+            />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+/** Where the weight column of the row machine stands. */
+const ROW_MACHINE_COLUMN = -0.75
+
+/** Row machine: seat and chest pad on a floor frame, and a lever hanging from
+ * the column's arm to the handle. */
+function RowMachine({ skeleton, first }: { skeleton: Skeleton; first: Skeleton }) {
+  const hand = skeleton.sides.R.wrist
+  const seat = first.hip[1] - 0.1
+  const x = first.hip[0]
+  // Clear of the front of the ribcage.
+  const chest: Vec2 = [first.shoulder[0] - 0.14, first.shoulder[1] - 0.06]
+  const pivot: Vec2 = [-0.45, 1.25]
+  return (
+    <g data-part="row-machine" stroke={JOINT} strokeLinecap="round" fill="none">
+      <g opacity={0.5} strokeWidth={0.045}>
+        <path d={`M ${ROW_MACHINE_COLUMN} 0 V ${-pivot[1]} H ${pivot[0]}`} strokeLinejoin="round" />
+        <path d={`M ${ROW_MACHINE_COLUMN} -0.02 H ${x + 0.15}`} />
+        <path d={`M ${chest[0]} ${-chest[1] + 0.13} V -0.02`} strokeWidth={0.03} />
+      </g>
+      <path d={`M ${x} ${-seat} V 0`} strokeWidth={0.04} />
+      <path d={`M ${x - 0.14} ${-seat} H ${x + 0.16}`} strokeWidth={0.07} />
+      <path d={`M ${chest[0]} ${-chest[1]} V ${-chest[1] + 0.2}`} strokeWidth={0.07} />
+      <path d={`M ${pivot[0]} ${-pivot[1]} L ${hand[0]} ${-hand[1]}`} strokeWidth={0.03} />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} stroke="none" />
+    </g>
+  )
+}
+
+/** Counterweighted pad under the knees, on an arm sliding on a rear column. */
+function KneePad({
+  skeleton,
+  viewBox,
+}: {
+  skeleton: Skeleton
+  viewBox: [number, number, number, number]
+}) {
+  const { knee } = skeleton.sides.L
+  const y = knee[1] - 0.085
+  const column = viewBox[0] + viewBox[2] - 0.02
+  return (
+    <g data-part="knee-pad" stroke={JOINT} strokeLinecap="round">
+      <line
+        x1={knee[0]}
+        y1={-y + 0.03}
+        x2={column}
+        y2={-y + 0.03}
+        strokeWidth={0.03}
+        opacity={0.5}
+      />
+      <line x1={knee[0] - 0.08} y1={-y} x2={knee[0] + 0.26} y2={-y} strokeWidth={0.06} />
+    </g>
+  )
+}
+
+/** Padded bar over the ankles, on a short post behind them. */
+function AnklePad({ skeleton }: { skeleton: Skeleton }) {
+  const { ankle } = skeleton.sides.L
+  const at: Vec2 = [ankle[0] - 0.03, ankle[1] + 0.09]
+  return (
+    <g data-part="ankle-pad">
+      <path
+        d={`M ${at[0]} ${-at[1]} H ${at[0] + 0.2} V 0`}
+        fill="none"
+        stroke={JOINT}
+        strokeWidth={0.03}
+        strokeLinejoin="round"
+        opacity={0.6}
+      />
+      <circle cx={at[0]} cy={-at[1]} r={0.055} fill={JOINT} />
+      <circle cx={at[0]} cy={-at[1]} r={0.018} fill="var(--accent-soft)" opacity={0.8} />
+    </g>
+  )
+}
+
+/** Hip abduction or adduction machine seen face on: backrest, seat and side
+ * handles. Its pads are drawn over the knees by `HipMachinePads`. */
+function HipMachine({ seat, skeleton }: { seat: number; skeleton: FrontSkeleton }) {
+  const { shoulder, sides } = skeleton
+  return (
+    <g data-part="hip-machine">
+      <line x1={0} y1={-seat} x2={0} y2={0} stroke={JOINT} strokeWidth={0.06} opacity={0.5} />
+      <line
+        x1={-0.3}
+        y1={-0.02}
+        x2={0.3}
+        y2={-0.02}
+        stroke={JOINT}
+        strokeWidth={0.045}
+        strokeLinecap="round"
+      />
+      <rect
+        x={-0.2}
+        y={-shoulder[1] - 0.06}
+        width={0.4}
+        height={shoulder[1] - seat}
+        rx={0.06}
+        fill={JOINT}
+        opacity={0.35}
+      />
+      <rect x={-0.26} y={-seat} width={0.52} height={0.07} rx={0.03} fill={JOINT} />
+      {[sides.L, sides.R].map(({ wrist }, index) => (
+        <line
+          key={index}
+          x1={wrist[0]}
+          y1={-wrist[1]}
+          x2={wrist[0] > 0 ? 0.24 : -0.24}
+          y2={-seat + 0.035}
+          stroke={JOINT}
+          strokeWidth={0.03}
+          strokeLinecap="round"
+        />
+      ))}
+    </g>
+  )
+}
+
+/** The pads the knees push against, on the outside or the inside. */
+function HipMachinePads({
+  pads,
+  skeleton,
+}: {
+  pads: 'outside' | 'inside'
+  skeleton: FrontSkeleton
+}) {
+  return (['L', 'R'] as const).map((side) => {
+    const [x, y] = skeleton.sides[side].knee
+    const out = (side === 'L' ? 1 : -1) * (pads === 'outside' ? 1 : -1)
+    return (
+      <rect
+        key={side}
+        data-part="hip-machine-pad"
+        x={x + out * 0.085 - 0.03}
+        y={-y - 0.09}
+        width={0.06}
+        height={0.18}
+        rx={0.025}
+        fill={JOINT}
+      />
+    )
+  })
 }
 
 /** Ab wheel seen edge-on, gripped by the hands. */
@@ -1820,6 +2025,17 @@ function Prop({
       return <LegRoller skeleton={skeleton} />
     case 'latPulldown':
       return <LatPulldownMachine at={prop.at} skeleton={skeleton} />
+    case 'elliptical':
+      return <Elliptical skeleton={skeleton} />
+    case 'rowMachine':
+      return <RowMachine skeleton={skeleton} first={first} />
+    case 'kneePad':
+      return <KneePad skeleton={skeleton} viewBox={viewBox} />
+    case 'anklePad':
+      return <AnklePad skeleton={first} />
+    case 'hipMachine':
+      // Drawn face on, by the front view.
+      return null
     case 'bike':
       return <Bike skeleton={skeleton} />
     case 'airBike':
@@ -2144,9 +2360,11 @@ export function ExerciseFigure({
         {animation.props?.map((prop, index) =>
           prop.kind === 'pecDeck' ? (
             <PecDeckMachine key={index} seat={prop.seat} skeleton={front} />
+          ) : prop.kind === 'hipMachine' ? (
+            <HipMachine key={index} seat={prop.seat} skeleton={front} />
           ) : null,
         )}
-        {/* Besides that bar only benches, bands, cables, walls and the pec deck are drawn face on; the other props are
+        {/* Besides that bar only benches, bands, cables, walls, the pec deck and the hip machine are drawn face on; the other props are
             side-view shapes. */}
         {animation.props?.map((prop, index) =>
           prop.kind === 'bench' ? (
@@ -2199,6 +2417,8 @@ export function ExerciseFigure({
         {animation.props?.map((prop, index) =>
           prop.kind === 'pecDeck' && prop.chestPad ? (
             <PecDeckChestPad key={index} seat={prop.seat} skeleton={front} />
+          ) : prop.kind === 'hipMachine' ? (
+            <HipMachinePads key={index} pads={prop.pads} skeleton={front} />
           ) : null,
         )}
         {/* A cable reaches its hand from in front of the body. */}

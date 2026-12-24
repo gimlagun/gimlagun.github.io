@@ -279,6 +279,36 @@ describe('generatePlan properties', () => {
     }
   })
 
+  it('gives beginners jumping jacks instead of burpees in the finisher, unless knees hurt', () => {
+    const ids = (overrides: Partial<GeneratorOptions>) =>
+      sourceExerciseIds(generate({ goal: 'conditioning', weekdays: [1, 3], ...overrides }).source)
+
+    expect(ids({ experience: 'beginner' })).toContain('jumping-jack')
+    expect(ids({ experience: 'beginner' })).not.toContain('burpee')
+    expect(ids({ experience: 'intermediate' })).toContain('burpee')
+    expect(ids({ experience: 'intermediate' })).not.toContain('jumping-jack')
+    expect(ids({ experience: 'beginner', easeOn: ['knees'] })).not.toContain('jumping-jack')
+  })
+
+  it('never fills an arm slot with leg isolation', () => {
+    const legs = exerciseCatalog
+      .filter((entry) => entry.pattern === 'isolation' && entry.category === 'legs')
+      .map((entry) => entry.id)
+    expect(legs).toContain('nordic-curl')
+
+    for (const experience of experienceLevelIds) {
+      for (const equipment of [[], [...equipmentIds]] as EquipmentId[][]) {
+        for (let seed = 1; seed <= 10; seed += 1) {
+          const { source } = generate(
+            { goal: 'muscle', experience, weekdays: [1, 2, 4, 5], equipment },
+            seed,
+          )
+          expect(sourceExerciseIds(source).filter((id) => legs.includes(id))).toEqual([])
+        }
+      }
+    }
+  })
+
   it('keeps the experience level cap on the finisher', () => {
     const { source } = generate({
       goal: 'conditioning',
