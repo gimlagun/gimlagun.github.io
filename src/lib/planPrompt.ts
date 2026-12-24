@@ -159,20 +159,26 @@ Output rules
 - weightKg and restSeconds are optional numbers. Only set weightKg when the athlete gave a reference load; otherwise omit it.
 
 Block semantics
-- "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work. setDurationSeconds is optional: when set, each set is capped at that time, which is how a single exercise is made to last an exact time.
-- "circuit": exercises repeated for N rounds. restBetweenExercisesSeconds defaults to 0 and restBetweenRoundsSeconds to 60. roundDurationSeconds is optional: when set, each round is capped at that time, which is how a block is made to last an exact time.
-- "interval": cardio only, with no exercise list. "name" is the activity (for example "Running"). It is N rounds of workSeconds or workMeters, with restSeconds between rounds (default 0).
+- "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work. The app runs the sets on a clock, with the work and its rest in one window per set. setDurationSeconds is optional and replaces that clock: each set is capped at that time, which is how a single exercise is made to last an exact time. When you set it, restSeconds is added after each set.
+- "circuit": exercises repeated for N rounds. restBetweenRoundsSeconds defaults to 60. restBetweenExercisesSeconds defaults to 10 when the round has an exercise in seconds, so the app can call out each exercise, and to 0 otherwise. The app runs the rounds on a clock too. roundDurationSeconds is optional and replaces it: each round is capped at that time, which is how a block is made to last an exact time. It must cover the work of the whole round plus the time between exercises.
+- "interval": cardio only, with no exercise list. "name" is the activity (for example "Running"). It is N rounds of workSeconds or workMeters, with restSeconds between rounds (default 0). Use workSeconds: with workMeters the athlete has to tap after every repeat, so use it only when the notes ask for distances.
 - "amrap": as many rounds as possible of the listed exercises in durationSeconds. Use it for AMRAP finishers.
 - If the notes ask for no rest, set every rest field to 0.
 
 Timing
-- Estimate work as 3 seconds per rep or calorie, 0.3 seconds per meter (5:00 min/km) and the given seconds for time targets. Add rest.
+- Estimate work as 4 seconds per rep or calorie, 0.36 seconds per meter (6:00 min/km) and the given seconds for time targets; double it for exercises done on each side. Add rest, and about 60 seconds to change between blocks.
 - sets: sets x work + (sets - 1) x restSeconds; the work is setDurationSeconds when set.
 - circuit: rounds x round time + (rounds - 1) x restBetweenRoundsSeconds; the round time is roundDurationSeconds when set, otherwise the exercises plus rest between them.
 - interval: rounds x work + (rounds - 1) x restSeconds. amrap: durationSeconds.
 - Keep the warmup, every block and the finisher within the target session length, leaving a few minutes for transitions. Finishing early is fine.
 - When the notes fix a block duration, make the block add up to it and never exceed it.
 - Always give a target when the catalog default is longer than the block (for example a 5000 m run or a 60 s plank inside a 6-minute block).
+
+Hands-free flow
+- The athlete should not have to touch the phone in the middle of a series, only between blocks that need equipment set up.
+- Put blocks that use the same equipment next to each other when the training allows it.
+- Never change the load of a barbell inside a circuit or amrap.
+- Prescribe easy cardio in seconds, not meters or calories.
 
 Plan rules
 - A plan is one weekly schedule that repeats until the athlete archives it; there is no per-week variation. Describe progression in the plan or routine descriptions.

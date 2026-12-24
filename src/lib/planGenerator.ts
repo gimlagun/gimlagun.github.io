@@ -34,7 +34,7 @@ import {
   type SlotRole,
 } from '@/data/planTemplates'
 import { mapRotation } from '@/lib/planDays'
-import { numberedName } from '@/lib/planSource'
+import { buildSourceBlock, numberedName } from '@/lib/planSource'
 import type {
   PlanSource,
   PlanSourceBlock,
@@ -48,13 +48,7 @@ import {
   type Exercise,
   type RoutineBlock,
 } from '@/lib/routines'
-import {
-  createAmrapBlock,
-  createCircuitBlock,
-  createIntervalBlock,
-  createSetsBlock,
-  routineEstimatedSeconds,
-} from '@/lib/blocks'
+import { routineEstimatedSeconds } from '@/lib/blocks'
 import { createRng, type Rng } from '@/lib/random'
 
 export { easeOnAreaIds, experienceLevelIds, generatorGoalIds }
@@ -370,13 +364,14 @@ function setsBlock(
   }
 }
 
+/** Per-side exercises count twice, so they get half the work to keep rounds near 2:30. */
 function warmupExercise(entry: CatalogExercise): PlanSourceExercise | null {
   if (entry.metric === 'time') {
-    return { exercise: entry.id, seconds: Math.min(entry.defaultValue, 30) }
+    return { exercise: entry.id, seconds: Math.min(entry.defaultValue, entry.perSide ? 20 : 30) }
   }
 
   if (entry.metric === 'reps') {
-    return { exercise: entry.id, reps: Math.min(entry.defaultValue, 10) }
+    return { exercise: entry.id, reps: Math.min(entry.defaultValue, entry.perSide ? 5 : 10) }
   }
 
   return { exercise: entry.id }
@@ -412,8 +407,7 @@ function warmupBlock(
 
   return {
     kind: 'circuit',
-    rounds: 2,
-    roundDurationSeconds: options.sessionMinutes <= 30 ? 90 : 150,
+    rounds: options.sessionMinutes <= 30 ? 1 : 2,
     restBetweenRoundsSeconds: 0,
     exercises: exercises.length > 0 ? exercises : [{ exercise: 'cat-cow', reps: 10 }],
   }
@@ -449,7 +443,6 @@ function conditioningCircuit(
   return {
     kind: 'circuit',
     rounds: options.experience === 'beginner' ? 3 : 4,
-    restBetweenExercisesSeconds: 0,
     restBetweenRoundsSeconds: 60,
     exercises: exercises.length > 0 ? exercises : [{ exercise: 'air-squat', reps: 15 }],
   }
@@ -518,38 +511,7 @@ function toExercise(source: PlanSourceExercise): Exercise {
 }
 
 function toRoutineBlock(block: PlanSourceBlock): RoutineBlock {
-  switch (block.kind) {
-    case 'sets':
-      return createSetsBlock({
-        exercise: toExercise(block),
-        sets: block.sets,
-        restSeconds: block.restSeconds ?? 90,
-        setDurationSeconds: block.setDurationSeconds ?? null,
-      })
-    case 'circuit':
-      return createCircuitBlock({
-        exercises: block.exercises.map(toExercise),
-        rounds: block.rounds,
-        restBetweenExercisesSeconds: block.restBetweenExercisesSeconds ?? 0,
-        restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 0,
-        roundDurationSeconds: block.roundDurationSeconds ?? null,
-      })
-    case 'amrap':
-      return createAmrapBlock({
-        exercises: block.exercises.map(toExercise),
-        durationSeconds: block.durationSeconds,
-      })
-    case 'interval':
-      return createIntervalBlock({
-        name: block.name ?? '',
-        rounds: block.rounds,
-        work:
-          block.workMeters !== undefined
-            ? { metric: 'distance', value: block.workMeters }
-            : { metric: 'time', value: block.workSeconds ?? 60 },
-        restSeconds: block.restSeconds ?? 0,
-      })
-  }
+  return buildSourceBlock(block, toExercise)
 }
 
 function estimateEntries(entries: readonly BuiltEntry[]): number {

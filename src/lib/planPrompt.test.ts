@@ -103,10 +103,26 @@ describe('buildPlanBrief', () => {
     expect(brief).toContain('"kind": "amrap"')
     expect(brief).toContain('restSeconds is the rest between sets; it defaults to 90')
     expect(brief).toContain('set every rest field to 0')
-    expect(brief).toContain('3 seconds per rep or calorie')
+    expect(brief).toContain('4 seconds per rep or calorie')
     expect(brief).toContain('no per-week variation')
     expect(brief).toContain('Routine names must be unique')
     expect(brief).toContain('one block per requested part')
+  })
+
+  it('asks for a hands-free flow', () => {
+    const brief = buildPlanBrief({
+      goal: 'Conditioning',
+      daysPerWeek: 3,
+      sessionMinutes: 45,
+      equipment: ['barbell', 'bench'],
+      experience: 'intermediate',
+      notes: '',
+      outputLanguage: 'en',
+    })
+
+    expect(brief).toContain('Hands-free flow')
+    expect(brief).toContain('one window per set')
+    expect(brief).toContain('tap after every repeat')
   })
 
   it('ships an example that the importer accepts and that fits any equipment', () => {

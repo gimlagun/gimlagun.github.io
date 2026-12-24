@@ -5,6 +5,7 @@ import {
   type Exercise,
   type Metric,
   type Routine,
+  type RoutineBlock,
   type RoutineInput,
 } from './routines'
 import {
@@ -14,6 +15,7 @@ import {
   createSetsBlock,
   routineEstimatedSeconds,
 } from './blocks'
+import { blockOnTheClock, stationChangeSeconds } from './blockClock'
 import type { CatalogExercise } from '@/data/exercises'
 import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutines'
 import type { TrainingPlanInput } from './plans'
@@ -837,6 +839,55 @@ export function numberedName(name: string, isTaken: (name: string) => boolean): 
   return candidate
 }
 
+/**
+ * One source block as a routine block, on the clock like the library routines. The source
+ * lists work + rest; the window is sized here, so a swapped exercise resizes it.
+ */
+export function buildSourceBlock(
+  block: PlanSourceBlock,
+  buildExercise: (source: PlanSourceExercise) => Exercise,
+): RoutineBlock {
+  switch (block.kind) {
+    case 'sets':
+      return blockOnTheClock(
+        createSetsBlock({
+          exercise: buildExercise(block),
+          sets: block.sets,
+          restSeconds: block.restSeconds ?? 90,
+          setDurationSeconds: block.setDurationSeconds ?? null,
+        }),
+      )
+    case 'circuit': {
+      const exercises = block.exercises.map(buildExercise)
+      return blockOnTheClock(
+        createCircuitBlock({
+          exercises,
+          rounds: block.rounds,
+          restBetweenExercisesSeconds:
+            block.restBetweenExercisesSeconds ?? stationChangeSeconds(exercises),
+          restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 60,
+          roundDurationSeconds: block.roundDurationSeconds ?? null,
+        }),
+      )
+    }
+    case 'amrap':
+      return createAmrapBlock({
+        exercises: block.exercises.map(buildExercise),
+        durationSeconds: block.durationSeconds,
+      })
+    case 'interval':
+      return createIntervalBlock({
+        name: block.name?.trim() ?? '',
+        rounds: block.rounds,
+        work:
+          block.workMeters !== undefined
+            ? { metric: 'distance', value: block.workMeters }
+            : { metric: 'time', value: block.workSeconds ?? 60 },
+        restSeconds: block.restSeconds ?? 0,
+      })
+  }
+}
+
 export function compilePlanSource(
   source: PlanSource,
   options: CompilePlanSourceOptions,
@@ -910,44 +961,6 @@ export function compilePlanSource(
     })
   }
 
-  function buildBlock(block: PlanSourceBlock): RoutineInput['blocks'][number] {
-    if (block.kind === 'sets') {
-      return createSetsBlock({
-        exercise: buildExercise(block),
-        sets: block.sets,
-        restSeconds: block.restSeconds ?? 90,
-        setDurationSeconds: block.setDurationSeconds ?? null,
-      })
-    }
-
-    if (block.kind === 'circuit') {
-      return createCircuitBlock({
-        exercises: block.exercises.map(buildExercise),
-        rounds: block.rounds,
-        restBetweenExercisesSeconds: block.restBetweenExercisesSeconds ?? 0,
-        restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 60,
-        roundDurationSeconds: block.roundDurationSeconds ?? null,
-      })
-    }
-
-    if (block.kind === 'amrap') {
-      return createAmrapBlock({
-        exercises: block.exercises.map(buildExercise),
-        durationSeconds: block.durationSeconds,
-      })
-    }
-
-    return createIntervalBlock({
-      name: block.name?.trim() ?? '',
-      rounds: block.rounds,
-      work:
-        block.workMeters !== undefined
-          ? { metric: 'distance', value: block.workMeters }
-          : { metric: 'time', value: block.workSeconds ?? 60 },
-      restSeconds: block.restSeconds ?? 0,
-    })
-  }
-
   for (const sourceRoutine of source.routines) {
     if (reuseByName && existingNames.has(normalizeExerciseQuery(sourceRoutine.name))) {
       continue
@@ -956,7 +969,7 @@ export function compilePlanSource(
     const routine: RoutineInput = {
       name: renamed.get(sourceRoutine.name) ?? sourceRoutine.name,
       description: sourceRoutine.description?.trim() ?? '',
-      blocks: sourceRoutine.blocks.map(buildBlock),
+      blocks: sourceRoutine.blocks.map((block) => buildSourceBlock(block, buildExercise)),
     }
     routines.push(routine)
 

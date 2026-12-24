@@ -8,7 +8,13 @@ import {
   type EquipmentId,
 } from '@/data/exercises'
 import { equipmentPresets, limitationRules, type GeneratorGoal } from '@/data/planTemplates'
-import { blockExercises, blockOccurrences, routineEstimatedSeconds } from '@/lib/blocks'
+import { blockRoundPhases } from '@/lib/roundPhases'
+import {
+  blockEstimatedSeconds,
+  blockExercises,
+  blockOccurrences,
+  routineEstimatedSeconds,
+} from '@/lib/blocks'
 import { catalogExercise, exerciseCatalogId } from '@/lib/exerciseRef'
 import {
   compilePlanSource,
@@ -146,6 +152,51 @@ describe('generatePlan properties', () => {
     equipmentPresets.home,
     equipmentPresets['full-gym'],
   ]
+
+  it('compiles every block on the clock, so nobody taps after a set', () => {
+    for (const goal of goals) {
+      for (const experience of experiences) {
+        for (const sessionMinutes of [20, 30, 45, 60]) {
+          for (const equipment of equipmentSets) {
+            const { source } = generate({
+              goal,
+              experience,
+              sessionMinutes,
+              equipment,
+              weekdays: [1, 2, 4, 5],
+            })
+            const label = `${goal}/${experience}/${sessionMinutes}min/${equipment.length}`
+
+            for (const routine of compiledRoutines(source)) {
+              for (const block of routine.blocks) {
+                if (block.kind === 'sets') {
+                  if (block.sets > 1 || block.exercise.target.metric === 'time') {
+                    expect(block.setDurationSeconds, label).toBeGreaterThan(0)
+                  }
+                } else if (block.kind === 'circuit') {
+                  const work = blockEstimatedSeconds({
+                    ...block,
+                    rounds: 1,
+                    restBetweenRoundsSeconds: 0,
+                    roundDurationSeconds: null,
+                  })
+                  expect(block.roundDurationSeconds, label).toBeGreaterThanOrEqual(work)
+                  if (
+                    block.exercises.length > 1 &&
+                    block.exercises.some((exercise) => exercise.target.metric === 'time')
+                  ) {
+                    expect(blockRoundPhases(block), label).not.toBeNull()
+                  }
+                } else if (block.kind === 'interval') {
+                  expect(block.work.metric, label).toBe('time')
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  })
 
   it('always builds a valid plan that fits the answers', () => {
     for (const goal of goals) {

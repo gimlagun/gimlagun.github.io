@@ -106,7 +106,8 @@ imports and validates the answer. No API keys or backend.
    (`id | name | default target`, grouped by category, filtered by equipment, bodyweight always
    included) - never the full catalog content. The prompt spells out block semantics, rest
    defaults, time estimation, plan repetition and the output language, which applies to plan and
-   routine names, descriptions and free-text exercise names.
+   routine names, descriptions and free-text exercise names. It also asks for a hands-free flow:
+   timed intervals, and blocks that share equipment placed together.
 2. **Answer** - the AI returns a **plan source** (`src/lib/planSource.ts`), a small versioned
    format independent of the internal block model:
 
@@ -137,7 +138,9 @@ imports and validates the answer. No API keys or backend.
    as free text.
 5. **Compile** - `compilePlanSource` builds real blocks through the factories in `blocks.ts`,
    reuses existing routines by name (AI imports only; see `reuseByName`), estimates session time and warns about long sessions, empty
-   routines or a plan without rest days. Saving creates the routines first and the plan last.
+   routines or a plan without rest days. Sets and circuits without an explicit duration are put on
+   the clock like library routines (`src/lib/blockClock.ts`), and a circuit with a hold gets 10 s to
+   change exercises unless the source says otherwise. Saving creates the routines first and the plan last.
 
 The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
 without breaking old prompts.

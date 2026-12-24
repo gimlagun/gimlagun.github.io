@@ -223,19 +223,27 @@ Time-based exercises (planks, holds, carries) keep their catalog metric and scal
 value instead of using reps. `perSide` exercises keep their flag. `weightKg` is never set: the
 workout prefills the last weight used, and the first session sets the starting point.
 
+Prescriptions are written as work + rest, like the plan source. Compiling puts them on the clock
+(`buildSourceBlock` in `src/lib/planSource.ts`, rules in `src/lib/blockClock.ts`): one window per
+set or round holding work and rest, as for library routines. The window is sized at compile time, so
+swapping an exercise in the preview resizes it.
+
 ### 5. Warm-up and finisher
 
 - **Warm-up:** the first block is a circuit of three mobility exercises chosen to match the day's
   patterns (hips and ankles for lower days, thoracic spine and shoulders for upper days). The
-  mapping from pattern to mobility ids is in `planTemplates.ts`. It lasts about 5 minutes, or 3
-  minutes for sessions of 30 minutes or less.
+  mapping from pattern to mobility ids is in `planTemplates.ts`. It has no fixed window: two rounds,
+  or one in sessions of 30 minutes or less. Per-side exercises count twice, so they are capped at 5
+  reps or 20 s per side (10 reps or 30 s otherwise). A round is at most about 2:30, so the warm-up
+  lasts about 5 minutes, or half that in short sessions.
 - **Finisher:** fitness and conditioning days end with a short AMRAP or interval block when the
   time budget allows. Strength and muscle days don't get one.
 
 ### 6. Time fitting
 
 The budget is the session length minus a transition allowance (10%, at least 2 minutes). Build each
-routine at full size, estimate it with `routineEstimatedSeconds`, and while it is over the budget
+routine at full size, estimate it with `routineEstimatedSeconds` over the blocks as compiled (on the
+clock, through the same `buildSourceBlock`), and while it is over the budget
 remove, in order:
 
 1. the finisher,
@@ -457,7 +465,8 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 - `src/lib/planDays.ts`: maps a rotation onto picked weekdays (step 2), shared by ready-made plans
   and the generator, plus the default weekday patterns.
 - `src/lib/planSource.ts`: `library` days, `unknownLibraryRoutine`, materialization in the
-  compiler.
+  compiler, `buildSourceBlock`.
+- `src/lib/blockClock.ts`: `blockOnTheClock` and `stationChangeSeconds`, shared with the library.
 - `src/lib/planPrompt.ts`: the library index in the brief.
 - `src/pages/LibraryPlanPage.tsx`: route `/plans/library/:libraryPlanId`.
 - `src/data/planTemplates.ts`: splits, day templates, prescriptions, warm-up mapping, limitation
@@ -505,6 +514,9 @@ preset):
 - Across the week, pull sets are at least equal to push sets.
 - Excluded exercises never appear for the selected "go easy on" areas, and every id in the
   limitation lists exists in the catalog.
+- Every compiled block is on the clock: sets with several sets or a hold are timed, circuits have a
+  window not shorter than their work, circuits with a hold can be called out by exercise, and
+  intervals are timed.
 - One snapshot per goal of a representative plan, so table changes are visible in review.
 - Page tests: the questions produce a preview, a swap changes the exercise, and saving creates a
   plan and its routines.

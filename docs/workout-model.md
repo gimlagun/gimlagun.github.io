@@ -131,6 +131,10 @@ instead of a tap per set:
   should tap a screen while rowing or running.
 - Exercises that share a round also share the load of the bar, so no plates change mid-series.
 
+Routines compiled from a plan source (the on-device generator and AI imports) follow the same
+rules: `compilePlanSource` applies `blockOnTheClock` from `src/lib/blockClock.ts`, unless the source
+sets its own window. Circuits with a hold get a 10 s change between exercises by default.
+
 A set's clock covers both sides of a per-side exercise.
 
 ## Hands-free flow
@@ -181,6 +185,8 @@ same number.
 
 ## Code map
 
+- `src/lib/blockClock.ts` - `blockOnTheClock`: work + rest folded into one window per set or round,
+  for library and compiled plan routines.
 - `src/lib/routines.ts` - types, id/exercise factories and storage for routines and sessions.
 - `src/lib/exerciseRef.ts` - resolving an `ExerciseRef` to a catalog id, name or description.
 - `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,

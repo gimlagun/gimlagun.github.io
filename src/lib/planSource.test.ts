@@ -341,6 +341,73 @@ describe('compilePlanSource', () => {
     ])
   })
 
+  it('puts sets and circuits on the clock and respects explicit values', () => {
+    const compiled = compile({
+      ...validSource,
+      routines: [
+        {
+          name: 'Clocked',
+          blocks: [
+            { kind: 'sets', exercise: 'bench-press', sets: 3, reps: 8, restSeconds: 90 },
+            { kind: 'sets', exercise: 'bench-press', sets: 3, reps: 8, setDurationSeconds: 40 },
+            {
+              kind: 'circuit',
+              rounds: 2,
+              restBetweenExercisesSeconds: 0,
+              exercises: [
+                { exercise: 'push-up', reps: 10 },
+                { exercise: 'plank', seconds: 30 },
+              ],
+            },
+            {
+              kind: 'circuit',
+              rounds: 2,
+              exercises: [
+                { exercise: 'push-up', reps: 10 },
+                { exercise: 'plank', seconds: 30 },
+              ],
+            },
+          ],
+        },
+      ],
+      days: [{ weekday: 1, routine: 'Clocked' }],
+    })
+
+    const [folded, explicit, noStation, station] = at(compiled.routines, 0).blocks
+    if (folded?.kind !== 'sets' || explicit?.kind !== 'sets') throw new Error('expected sets')
+    expect(folded.setDurationSeconds).toBeGreaterThan(0)
+    expect(folded.restSeconds).toBe(0)
+    expect(explicit.setDurationSeconds).toBe(40)
+    expect(explicit.restSeconds).toBe(90)
+
+    if (noStation?.kind !== 'circuit' || station?.kind !== 'circuit') {
+      throw new Error('expected circuits')
+    }
+    expect(noStation.restBetweenExercisesSeconds).toBe(0)
+    expect(noStation.roundDurationSeconds).toBeGreaterThan(0)
+    expect(station.restBetweenExercisesSeconds).toBe(10)
+  })
+
+  it('resizes the window when an exercise is swapped for a per-side one', () => {
+    const windowOf = (exercise: string) => {
+      const block = at(
+        at(
+          compile({
+            ...validSource,
+            routines: [{ name: 'Swap', blocks: [{ kind: 'sets', exercise, sets: 3, reps: 10 }] }],
+            days: [{ weekday: 1, routine: 'Swap' }],
+          }).routines,
+          0,
+        ).blocks,
+        0,
+      )
+      if (block.kind !== 'sets') throw new Error('expected a sets block')
+      return block.setDurationSeconds ?? 0
+    }
+
+    expect(windowOf('bulgarian-split-squat')).toBeGreaterThan(windowOf('back-squat'))
+  })
+
   it('rejects an amrap without a duration or exercises', () => {
     const source = {
       ...validSource,
