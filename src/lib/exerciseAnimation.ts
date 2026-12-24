@@ -209,6 +209,8 @@ export type ExerciseProp =
    * looped under the near foot (band-assisted pull-up) or round the near ankle. Below
    * head height it is tied to a post. In the front view only the left hand holds it. */
   | { kind: 'bandAnchor'; at: Vec2; to: 'hands' | 'foot' | 'ankle' }
+  /** Front view only: a loop band around both legs, just above the knees. */
+  | { kind: 'legBand' }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
    * head end up by that many degrees (0 for a flat bench) and `length` caps how
    * far the pad reaches toward the head. */

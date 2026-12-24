@@ -203,6 +203,21 @@ import { halfKneelingDumbbellPress } from './half-kneeling-dumbbell-press'
 import { negativePullUp } from './negative-pull-up'
 import { handstandPushUp } from './handstand-push-up'
 import { curtsyLunge } from './curtsy-lunge'
+import { birdDog } from './bird-dog'
+import { superman } from './superman'
+import { plankShoulderTap } from './plank-shoulder-tap'
+import { crabWalk } from './crab-walk'
+import { singleLegBalance } from './single-leg-balance'
+import { stepDown } from './step-down'
+import { sitToStand } from './sit-to-stand'
+import { lateralBandWalk } from './lateral-band-walk'
+import { kettlebellHalo } from './kettlebell-halo'
+import { kettlebellWindmill } from './kettlebell-windmill'
+import { kettlebellClean } from './kettlebell-clean'
+import { kettlebellPress } from './kettlebell-press'
+import { frontRackCarry } from './front-rack-carry'
+import { halfKneelingLift } from './half-kneeling-lift'
+import { medicineBallRotationalThrow } from './medicine-ball-rotational-throw'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -403,4 +418,19 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   negativePullUp,
   handstandPushUp,
   curtsyLunge,
+  birdDog,
+  superman,
+  plankShoulderTap,
+  crabWalk,
+  singleLegBalance,
+  stepDown,
+  sitToStand,
+  lateralBandWalk,
+  kettlebellHalo,
+  kettlebellWindmill,
+  kettlebellClean,
+  kettlebellPress,
+  frontRackCarry,
+  halfKneelingLift,
+  medicineBallRotationalThrow,
 ]

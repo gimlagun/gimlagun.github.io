@@ -56,8 +56,8 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
               "reps": 12,
             },
             {
-              "exercise": "hollow-body-rock",
-              "reps": 12,
+              "exercise": "copenhagen-plank",
+              "seconds": 40,
             },
           ],
           "kind": "circuit",
@@ -167,10 +167,10 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "pike-push-up",
+          "exercise": "handstand-hold",
           "kind": "sets",
-          "reps": 10,
           "restSeconds": 60,
+          "seconds": 30,
           "sets": 3,
         },
         {
@@ -259,7 +259,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "rack-pull",
+          "exercise": "hip-thrust",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -336,10 +336,10 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 4,
         },
         {
-          "exercise": "pike-push-up",
+          "exercise": "handstand-hold",
           "kind": "sets",
-          "reps": 10,
           "restSeconds": 75,
+          "seconds": 30,
           "sets": 3,
         },
         {
@@ -428,7 +428,7 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 4,
         },
         {
-          "exercise": "rack-pull",
+          "exercise": "hip-thrust",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
@@ -519,7 +519,7 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "sets": 3,
         },
         {
-          "exercise": "hip-thrust",
+          "exercise": "sumo-deadlift",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
@@ -558,21 +558,21 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "downward-dog",
+          "exercise": "butterfly-stretch",
           "kind": "sets",
           "restSeconds": 45,
           "seconds": 45,
           "sets": 2,
         },
         {
-          "exercise": "cobra-press-up",
+          "exercise": "wall-slide",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 45,
           "sets": 2,
         },
         {
-          "exercise": "cross-body-shoulder-stretch",
+          "exercise": "wrist-stretch",
           "kind": "sets",
           "restSeconds": 45,
           "seconds": 30,
@@ -635,10 +635,10 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 4,
         },
         {
-          "exercise": "pike-push-up",
+          "exercise": "handstand-hold",
           "kind": "sets",
-          "reps": 6,
           "restSeconds": 120,
+          "seconds": 30,
           "sets": 3,
         },
         {
@@ -727,7 +727,7 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 4,
         },
         {
-          "exercise": "rack-pull",
+          "exercise": "hip-thrust",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,

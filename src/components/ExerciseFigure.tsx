@@ -205,6 +205,8 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       return [skeleton.sides.L.wrist, skeleton.sides.R.wrist]
     case 'bandAnchor':
       return [prop.at]
+    case 'legBand':
+      return []
     case 'bench': {
       const angle = ((prop.angle ?? 0) * Math.PI) / 180
       const cos = Math.cos(angle)
@@ -1825,6 +1827,9 @@ function Prop({
     case 'band':
       // Drawn over the near hand instead.
       return null
+    case 'legBand':
+      // Drawn over the legs, by the front view.
+      return null
     case 'bandAnchor':
       return <BandAnchor at={prop.at} to={prop.to} viewBox={viewBox} />
     case 'bench':
@@ -2062,7 +2067,9 @@ function FrontFigure({
           ))
         : load === 'dumbbell'
           ? sides.map((s) => <DumbbellEnd key={s} at={skeleton.sides[s].wrist} />)
-          : null}
+          : load === 'kettlebell'
+            ? sides.map((s) => <Kettlebell key={s} at={skeleton.sides[s].wrist} angle={0} />)
+            : null}
     </>
   )
 }
@@ -2179,6 +2186,16 @@ export function ExerciseFigure({
             </g>
           ) : null,
         )}
+        {animation.props?.some((prop) => prop.kind === 'legBand') ? (
+          <line
+            data-part="band"
+            x1={front.sides.L.knee[0] + 0.04}
+            y1={-front.sides.L.knee[1] - 0.06}
+            x2={front.sides.R.knee[0] - 0.04}
+            y2={-front.sides.R.knee[1] - 0.06}
+            {...BAND}
+          />
+        ) : null}
         {animation.props?.map((prop, index) =>
           prop.kind === 'pecDeck' && prop.chestPad ? (
             <PecDeckChestPad key={index} seat={prop.seat} skeleton={front} />

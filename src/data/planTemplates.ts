@@ -421,7 +421,14 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
     patternCaps: { lunge: 1 },
   },
   'lower-back': {
-    excludeIds: ['deadlift', 'sumo-deadlift', 'rack-pull', 'snatch', 'clean'],
+    excludeIds: [
+      'deadlift',
+      'sumo-deadlift',
+      'rack-pull',
+      'snatch',
+      'clean',
+      'kettlebell-windmill',
+    ],
     patternAllowIds: {
       hinge: ['glute-bridge', 'single-leg-glute-bridge', 'hip-thrust', 'back-extension'],
     },
@@ -438,6 +445,9 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'pike-push-up',
       'pike-hold',
       'upright-row',
+      'crab-walk',
+      'kettlebell-halo',
+      'kettlebell-windmill',
     ],
     patternCaps: { 'v-push': 1 },
   },
@@ -453,6 +463,8 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'handstand-hold',
       'pike-push-up',
       'front-squat',
+      'plank-shoulder-tap',
+      'crab-walk',
     ],
   },
 }
