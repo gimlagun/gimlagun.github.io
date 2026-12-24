@@ -104,6 +104,7 @@ describe('exercise catalog', () => {
       adductors: 'legs',
       'hip-flexors': 'legs',
       calves: 'legs',
+      ankles: 'legs',
     }
     const mismatches = exerciseCatalog
       .filter((exercise) => !['cardio', 'mobility', 'fullBody'].includes(exercise.category))

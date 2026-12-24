@@ -25,16 +25,16 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
         {
           "exercises": [
             {
-              "exercise": "ankle-rock",
+              "exercise": "band-ankle-mobility",
               "reps": 5,
             },
             {
-              "exercise": "deep-squat-hold",
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+            {
+              "exercise": "childs-pose",
               "seconds": 30,
-            },
-            {
-              "exercise": "leg-swings",
-              "reps": 5,
             },
           ],
           "kind": "circuit",
@@ -44,19 +44,19 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
         {
           "exercises": [
             {
-              "exercise": "wall-ball",
+              "exercise": "sit-to-stand",
               "reps": 12,
             },
             {
-              "exercise": "decline-bench-press",
+              "exercise": "push-up",
               "reps": 12,
             },
             {
-              "exercise": "t-bar-row",
+              "exercise": "chest-supported-row",
               "reps": 12,
             },
             {
-              "exercise": "copenhagen-plank",
+              "exercise": "l-sit",
               "seconds": 40,
             },
           ],
@@ -68,12 +68,12 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
           "durationSeconds": 120,
           "exercises": [
             {
-              "exercise": "burpee",
-              "reps": 5,
+              "exercise": "jump-rope",
+              "seconds": 30,
             },
             {
-              "exercise": "air-squat",
-              "reps": 10,
+              "exercise": "bear-crawl",
+              "seconds": 30,
             },
           ],
           "kind": "amrap",
@@ -87,7 +87,7 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
         {
           "exercises": [
             {
-              "exercise": "cat-cow",
+              "exercise": "shoulder-dislocate",
               "reps": 10,
             },
             {
@@ -95,8 +95,8 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
               "reps": 5,
             },
             {
-              "exercise": "shoulder-dislocate",
-              "reps": 10,
+              "exercise": "childs-pose",
+              "seconds": 30,
             },
           ],
           "kind": "circuit",
@@ -111,7 +111,7 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
           "workSeconds": 30,
         },
         {
-          "exercise": "elliptical",
+          "exercise": "running",
           "kind": "sets",
           "restSeconds": 0,
           "seconds": 1500,
@@ -150,16 +150,16 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
         {
           "exercises": [
             {
-              "exercise": "arm-circles",
+              "exercise": "wall-angel",
               "reps": 10,
             },
             {
-              "exercise": "wall-slide",
-              "reps": 10,
+              "exercise": "thoracic-rotation",
+              "reps": 5,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "wrist-stretch",
+              "seconds": 30,
             },
           ],
           "kind": "circuit",
@@ -167,21 +167,28 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "rounds": 2,
         },
         {
-          "exercise": "floor-press",
+          "exercise": "decline-push-up",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
           "sets": 3,
         },
         {
-          "exercise": "handstand-hold",
+          "exercise": "dumbbell-shoulder-press",
           "kind": "sets",
+          "reps": 10,
           "restSeconds": 60,
-          "seconds": 30,
           "sets": 3,
         },
         {
-          "exercise": "skull-crusher",
+          "exercise": "dumbbell-kickback",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 45,
+          "sets": 2,
+        },
+        {
+          "exercise": "upright-row",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 45,
@@ -196,16 +203,16 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
         {
           "exercises": [
             {
-              "exercise": "shoulder-dislocate",
+              "exercise": "wall-angel",
               "reps": 10,
             },
             {
-              "exercise": "wall-slide",
-              "reps": 10,
+              "exercise": "childs-pose",
+              "seconds": 30,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "cross-body-shoulder-stretch",
+              "seconds": 20,
             },
           ],
           "kind": "circuit",
@@ -213,21 +220,28 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "rounds": 2,
         },
         {
-          "exercise": "chin-up",
+          "exercise": "pull-up",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
           "sets": 3,
         },
         {
-          "exercise": "barbell-row",
+          "exercise": "pendlay-row",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
           "sets": 3,
         },
         {
-          "exercise": "incline-dumbbell-curl",
+          "exercise": "cable-curl",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 45,
+          "sets": 2,
+        },
+        {
+          "exercise": "band-pull-apart",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 45,
@@ -242,15 +256,15 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
         {
           "exercises": [
             {
-              "exercise": "ankle-rock",
-              "reps": 5,
-            },
-            {
               "exercise": "deep-squat-hold",
               "seconds": 30,
             },
             {
-              "exercise": "leg-swings",
+              "exercise": "world-greatest-stretch",
+              "seconds": 20,
+            },
+            {
+              "exercise": "ankle-rock",
               "reps": 5,
             },
           ],
@@ -259,31 +273,38 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "rounds": 2,
         },
         {
-          "exercise": "front-squat",
+          "exercise": "box-jump",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
           "sets": 3,
         },
         {
-          "exercise": "hip-thrust",
+          "exercise": "deadlift",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
           "sets": 3,
         },
         {
-          "exercise": "jump-lunge",
+          "exercise": "lunge-to-press",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
           "sets": 3,
         },
         {
-          "exercise": "l-sit",
+          "exercise": "plank-shoulder-tap",
           "kind": "sets",
+          "reps": 12,
           "restSeconds": 45,
-          "seconds": 20,
+          "sets": 2,
+        },
+        {
+          "exercise": "standing-calf-raise",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 45,
           "sets": 2,
         },
       ],
@@ -319,16 +340,16 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
         {
           "exercises": [
             {
-              "exercise": "arm-circles",
+              "exercise": "wall-angel",
               "reps": 10,
             },
             {
-              "exercise": "wall-slide",
-              "reps": 10,
+              "exercise": "thoracic-rotation",
+              "reps": 5,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "wrist-stretch",
+              "seconds": 30,
             },
           ],
           "kind": "circuit",
@@ -336,21 +357,28 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "rounds": 2,
         },
         {
-          "exercise": "decline-bench-press",
+          "exercise": "incline-dumbbell-press",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
           "sets": 4,
         },
         {
-          "exercise": "handstand-hold",
+          "exercise": "dumbbell-shoulder-press",
           "kind": "sets",
+          "reps": 10,
           "restSeconds": 75,
-          "seconds": 30,
           "sets": 3,
         },
         {
-          "exercise": "skull-crusher",
+          "exercise": "dumbbell-kickback",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "upright-row",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 60,
@@ -365,16 +393,16 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
         {
           "exercises": [
             {
-              "exercise": "shoulder-dislocate",
+              "exercise": "wall-angel",
               "reps": 10,
             },
             {
-              "exercise": "wall-slide",
-              "reps": 10,
+              "exercise": "childs-pose",
+              "seconds": 30,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "cross-body-shoulder-stretch",
+              "seconds": 20,
             },
           ],
           "kind": "circuit",
@@ -382,21 +410,28 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "rounds": 2,
         },
         {
-          "exercise": "chin-up",
+          "exercise": "pull-up",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
           "sets": 4,
         },
         {
-          "exercise": "barbell-row",
+          "exercise": "pendlay-row",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
           "sets": 3,
         },
         {
-          "exercise": "incline-dumbbell-curl",
+          "exercise": "cable-curl",
+          "kind": "sets",
+          "reps": 12,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "band-pull-apart",
           "kind": "sets",
           "reps": 12,
           "restSeconds": 60,
@@ -411,15 +446,15 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
         {
           "exercises": [
             {
-              "exercise": "ankle-rock",
-              "reps": 5,
-            },
-            {
               "exercise": "deep-squat-hold",
               "seconds": 30,
             },
             {
-              "exercise": "leg-swings",
+              "exercise": "world-greatest-stretch",
+              "seconds": 20,
+            },
+            {
+              "exercise": "ankle-rock",
               "reps": 5,
             },
           ],
@@ -428,31 +463,31 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "rounds": 2,
         },
         {
-          "exercise": "back-squat",
+          "exercise": "kettlebell-front-squat",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
           "sets": 4,
         },
         {
-          "exercise": "hip-thrust",
+          "exercise": "deadlift",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
           "sets": 3,
         },
         {
-          "exercise": "jump-lunge",
+          "exercise": "lunge-to-press",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
           "sets": 3,
         },
         {
-          "exercise": "l-sit",
+          "exercise": "plank-shoulder-tap",
           "kind": "sets",
+          "reps": 12,
           "restSeconds": 60,
-          "seconds": 20,
           "sets": 3,
         },
       ],
@@ -488,16 +523,16 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
         {
           "exercises": [
             {
-              "exercise": "ankle-rock",
+              "exercise": "band-ankle-mobility",
               "reps": 5,
             },
             {
-              "exercise": "deep-squat-hold",
+              "exercise": "cat-cow",
+              "reps": 10,
+            },
+            {
+              "exercise": "childs-pose",
               "seconds": 30,
-            },
-            {
-              "exercise": "leg-swings",
-              "reps": 5,
             },
           ],
           "kind": "circuit",
@@ -505,39 +540,32 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "wall-ball",
+          "exercise": "kettlebell-front-squat",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
           "sets": 3,
         },
         {
-          "exercise": "decline-bench-press",
+          "exercise": "dumbbell-bench-press",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
           "sets": 3,
         },
         {
-          "exercise": "t-bar-row",
+          "exercise": "pendlay-row",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
           "sets": 3,
         },
         {
-          "exercise": "sumo-deadlift",
+          "exercise": "single-leg-romanian-deadlift",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
           "sets": 3,
-        },
-        {
-          "exercise": "hollow-hold",
-          "kind": "sets",
-          "restSeconds": 45,
-          "seconds": 45,
-          "sets": 2,
         },
       ],
       "description": "Full-body strength with one sport-specific accessory. When you complete every set, add 2.5 kg (or a rep) next time.",
@@ -548,15 +576,15 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
         {
           "exercises": [
             {
-              "exercise": "cat-cow",
-              "reps": 10,
-            },
-            {
-              "exercise": "hip-90-90-switch",
-              "reps": 5,
+              "exercise": "childs-pose",
+              "seconds": 30,
             },
             {
               "exercise": "shoulder-dislocate",
+              "reps": 10,
+            },
+            {
+              "exercise": "cat-cow",
               "reps": 10,
             },
           ],
@@ -565,17 +593,10 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "butterfly-stretch",
+          "exercise": "band-hamstring-stretch",
           "kind": "sets",
           "restSeconds": 45,
-          "seconds": 45,
-          "sets": 2,
-        },
-        {
-          "exercise": "wall-slide",
-          "kind": "sets",
-          "reps": 12,
-          "restSeconds": 45,
+          "seconds": 30,
           "sets": 2,
         },
         {
@@ -583,6 +604,13 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "kind": "sets",
           "restSeconds": 45,
           "seconds": 30,
+          "sets": 2,
+        },
+        {
+          "exercise": "pigeon-stretch",
+          "kind": "sets",
+          "restSeconds": 45,
+          "seconds": 45,
           "sets": 2,
         },
       ],
@@ -618,16 +646,16 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
         {
           "exercises": [
             {
-              "exercise": "arm-circles",
+              "exercise": "wall-angel",
               "reps": 10,
             },
             {
-              "exercise": "wall-slide",
-              "reps": 10,
+              "exercise": "thoracic-rotation",
+              "reps": 5,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "wrist-stretch",
+              "seconds": 30,
             },
           ],
           "kind": "circuit",
@@ -635,21 +663,28 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "rounds": 2,
         },
         {
-          "exercise": "decline-bench-press",
+          "exercise": "incline-dumbbell-press",
           "kind": "sets",
           "reps": 5,
           "restSeconds": 150,
           "sets": 4,
         },
         {
-          "exercise": "handstand-hold",
+          "exercise": "dumbbell-shoulder-press",
           "kind": "sets",
+          "reps": 6,
           "restSeconds": 120,
-          "seconds": 30,
           "sets": 3,
         },
         {
-          "exercise": "skull-crusher",
+          "exercise": "dumbbell-kickback",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "upright-row",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -664,16 +699,16 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
         {
           "exercises": [
             {
-              "exercise": "shoulder-dislocate",
+              "exercise": "wall-angel",
               "reps": 10,
             },
             {
-              "exercise": "wall-slide",
-              "reps": 10,
+              "exercise": "childs-pose",
+              "seconds": 30,
             },
             {
-              "exercise": "cat-cow",
-              "reps": 10,
+              "exercise": "cross-body-shoulder-stretch",
+              "seconds": 20,
             },
           ],
           "kind": "circuit",
@@ -681,21 +716,28 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "rounds": 2,
         },
         {
-          "exercise": "chin-up",
+          "exercise": "pull-up",
           "kind": "sets",
           "reps": 5,
           "restSeconds": 150,
           "sets": 4,
         },
         {
-          "exercise": "barbell-row",
+          "exercise": "pendlay-row",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
           "sets": 3,
         },
         {
-          "exercise": "incline-dumbbell-curl",
+          "exercise": "cable-curl",
+          "kind": "sets",
+          "reps": 10,
+          "restSeconds": 60,
+          "sets": 3,
+        },
+        {
+          "exercise": "band-pull-apart",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -710,15 +752,15 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
         {
           "exercises": [
             {
-              "exercise": "ankle-rock",
-              "reps": 5,
-            },
-            {
               "exercise": "deep-squat-hold",
               "seconds": 30,
             },
             {
-              "exercise": "leg-swings",
+              "exercise": "world-greatest-stretch",
+              "seconds": 20,
+            },
+            {
+              "exercise": "ankle-rock",
               "reps": 5,
             },
           ],
@@ -727,31 +769,24 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "rounds": 2,
         },
         {
-          "exercise": "back-squat",
+          "exercise": "kettlebell-front-squat",
           "kind": "sets",
           "reps": 5,
           "restSeconds": 150,
           "sets": 4,
         },
         {
-          "exercise": "hip-thrust",
+          "exercise": "deadlift",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
           "sets": 3,
         },
         {
-          "exercise": "jump-lunge",
+          "exercise": "lunge-to-press",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
-          "sets": 3,
-        },
-        {
-          "exercise": "l-sit",
-          "kind": "sets",
-          "restSeconds": 60,
-          "seconds": 20,
           "sets": 3,
         },
       ],

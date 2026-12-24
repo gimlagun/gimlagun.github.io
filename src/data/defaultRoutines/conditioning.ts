@@ -474,4 +474,45 @@ export const conditioningRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'easy-intervals',
+    category: 'conditioning',
+    levels: ['beginner'],
+    sports: [],
+    equipment: ['jump-rope', 'bodyweight'],
+    name: {
+      en: 'Easy intervals',
+      es: 'Intervalos suaves',
+      eu: 'Tarte arinak',
+    },
+    description: {
+      en: 'Short efforts with plenty of rest: jump rope, shadow boxing and jumping jacks, six rounds each.',
+      es: 'Esfuerzos cortos con mucho descanso: comba, boxeo de sombra y jumping jacks, seis rondas de cada uno.',
+      eu: 'Ahalegin laburrak atseden luzearekin: sokasaltoa, itzal-boxeoa eta jumping jack-ak, sei erronda bakoitza.',
+    },
+    cue: 'intervals',
+    blocks: [
+      {
+        kind: 'interval',
+        name: { en: 'Jump rope', es: 'Comba', eu: 'Sokasaltoa' },
+        rounds: 6,
+        work: { metric: 'time', value: 20 },
+        restSeconds: 40,
+      },
+      {
+        kind: 'interval',
+        name: { en: 'Shadow boxing', es: 'Boxeo de sombra', eu: 'Itzal-boxeoa' },
+        rounds: 6,
+        work: { metric: 'time', value: 30 },
+        restSeconds: 30,
+      },
+      {
+        kind: 'interval',
+        name: { en: 'Jumping jacks', es: 'Jumping jacks', eu: 'Jumping jack-ak' },
+        rounds: 6,
+        work: { metric: 'time', value: 20 },
+        restSeconds: 40,
+      },
+    ],
+  },
 ]

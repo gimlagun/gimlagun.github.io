@@ -230,7 +230,7 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       const sin = Math.sin(angle)
       const [x, y] = prop.at
       const corners: Vec2[] = []
-      for (const dx of [-0.62, 0.3]) {
+      for (const dx of [-(prop.length ?? 0.62), 0.3]) {
         for (const dy of [0, -0.1]) {
           corners.push([x + dx * cos + dy * sin, y - dx * sin + dy * cos])
         }
@@ -248,6 +248,11 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [prop.at[0] + half, prop.at[1] + prop.height],
       ]
     }
+    case 'table':
+      return [
+        [prop.at[0], 0],
+        [prop.at[0] + (prop.width ?? 0.9), prop.at[1]],
+      ]
     case 'rope':
       return [
         [skeleton.sides.R.wrist[0] - 0.55, 0],
@@ -683,6 +688,18 @@ function PreacherBench({ skeleton }: { skeleton: Skeleton }) {
 }
 
 /** Plyometric box standing on the floor, with a lit top edge. */
+function Table({ at, width = 0.9 }: { at: Vec2; width?: number }) {
+  const [x, top] = at
+  return (
+    <g data-part="table">
+      {[x + 0.05, x + width - 0.05].map((legX) => (
+        <line key={legX} x1={legX} y1={-top} x2={legX} y2={0} stroke={JOINT} strokeWidth={0.04} />
+      ))}
+      <rect x={x} y={-top} width={width} height={0.05} rx={0.02} fill={JOINT} opacity={0.9} />
+    </g>
+  )
+}
+
 function Box({ at, height, width = 0.5 }: { at: Vec2; height: number; width?: number }) {
   const x0 = at[0] - width / 2
   return (
@@ -2056,6 +2073,8 @@ function Prop({
       return <Stairs at={prop.at} t={t} />
     case 'box':
       return <Box at={prop.at} height={prop.height} width={prop.width} />
+    case 'table':
+      return <Table at={prop.at} width={prop.width} />
     case 'rope':
       return <Rope skeleton={skeleton} t={t} />
     case 'ball':

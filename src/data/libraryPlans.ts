@@ -69,6 +69,23 @@ export const libraryPlans: LibraryPlan[] = [
     },
   },
   {
+    id: 'home-dumbbells',
+    goals: ['muscle', 'fitness'],
+    levels: ['intermediate'],
+    dayCounts: [4],
+    rotation: ['home-upper', 'home-lower'],
+    name: {
+      en: 'Home dumbbells',
+      es: 'Mancuernas en casa',
+      eu: 'Mankuernak etxean',
+    },
+    description: {
+      en: 'Two upper-body and two lower-body days with a pair of dumbbells and no bench or rack. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de tren superior y dos de tren inferior con un par de mancuernas, sin banco ni rack. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Goiko gorputzeko bi egun eta beheko gorputzeko bi, mankuerna-pare batekin eta bankurik edo euskarririk gabe. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
     id: 'upper-lower-strength',
     goals: ['strength'],
     levels: ['intermediate'],
@@ -124,16 +141,16 @@ export const libraryPlans: LibraryPlan[] = [
     goals: ['fitness'],
     levels: ['beginner'],
     dayCounts: [2, 3],
-    rotation: ['bodyweight-basics', 'low-impact-conditioning'],
+    rotation: ['bodyweight-basics', 'bodyweight-basics-b'],
     name: {
       en: 'Bodyweight start',
       es: 'Empieza con tu peso',
       eu: 'Hasi gorputz-pisuarekin',
     },
     description: {
-      en: 'Start with your own body: a first full-body session and a conditioning day without jumps. When every set feels easy, pick a harder variation.',
-      es: 'Empieza con tu propio cuerpo: una primera sesión de cuerpo completo y un día de acondicionamiento sin saltos. Cuando todo te resulte fácil, elige una variante más difícil.',
-      eu: 'Hasi zeure gorputzarekin: gorputz osoko lehen saioa eta jauzirik gabeko prestakuntza fisikoko egun bat. Dena erraz gertatzean, aukeratu aldaera zailago bat.',
+      en: 'Start with your own body: two full-body sessions that need no equipment. When every set feels easy, pick a harder variation.',
+      es: 'Empieza con tu propio cuerpo: dos sesiones de cuerpo completo que no necesitan material. Cuando todo te resulte fácil, elige una variante más difícil.',
+      eu: 'Hasi zeure gorputzarekin: materialik behar ez duten gorputz osoko bi saio. Dena erraz gertatzean, aukeratu aldaera zailago bat.',
     },
   },
   {

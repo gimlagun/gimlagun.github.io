@@ -233,6 +233,28 @@ import { bandSquat } from './band-squat'
 import { kettlebellFrontSquat } from './kettlebell-front-squat'
 import { kettlebellRow } from './kettlebell-row'
 import { nordicCurl } from './nordic-curl'
+import { tableRow } from './table-row'
+import { towelFloorPulldown } from './towel-floor-pulldown'
+import { reverseSnowAngel } from './reverse-snow-angel'
+import { squatJump } from './squat-jump'
+import { cossackSquat } from './cossack-squat'
+import { slidingLegCurl } from './sliding-leg-curl'
+import { hamstringWalkout } from './hamstring-walkout'
+import { singleLegCalfRaise } from './single-leg-calf-raise'
+import { tibialisRaise } from './tibialis-raise'
+import { hinduPushUp } from './hindu-push-up'
+import { bodyweightTricepsExtension } from './bodyweight-triceps-extension'
+import { dumbbellFrontSquat } from './dumbbell-front-squat'
+import { dumbbellSumoSquat } from './dumbbell-sumo-squat'
+import { singleArmFloorPress } from './single-arm-floor-press'
+import { staggeredDumbbellRomanianDeadlift } from './staggered-dumbbell-romanian-deadlift'
+import { pendlayRow } from './pendlay-row'
+import { renegadeRow } from './renegade-row'
+import { neutralGripPulldown } from './neutral-grip-pulldown'
+import { pushPress } from './push-press'
+import { skaterJump } from './skater-jump'
+import { shadowBoxing } from './shadow-boxing'
+import { inclineWalk } from './incline-walk'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -463,4 +485,26 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   kettlebellFrontSquat,
   kettlebellRow,
   nordicCurl,
+  tableRow,
+  towelFloorPulldown,
+  reverseSnowAngel,
+  squatJump,
+  cossackSquat,
+  slidingLegCurl,
+  hamstringWalkout,
+  singleLegCalfRaise,
+  tibialisRaise,
+  hinduPushUp,
+  bodyweightTricepsExtension,
+  dumbbellFrontSquat,
+  dumbbellSumoSquat,
+  singleArmFloorPress,
+  staggeredDumbbellRomanianDeadlift,
+  pendlayRow,
+  renegadeRow,
+  neutralGripPulldown,
+  pushPress,
+  skaterJump,
+  shadowBoxing,
+  inclineWalk,
 ]

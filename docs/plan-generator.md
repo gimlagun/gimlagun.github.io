@@ -141,15 +141,20 @@ reruns the generator with `useLibrary: false`.
 A split is a list of day templates. The table is keyed by goal and the number of training days,
 with an experience override where it matters:
 
-| Days | Beginner                              | Intermediate / advanced            |
-| ---- | ------------------------------------- | ---------------------------------- |
-| 1    | Full body                             | Full body                          |
-| 2    | Full body A/B                         | Full body A/B                      |
-| 3    | Full body A/B/A                       | Push / pull / legs                 |
-| 4    | Upper / lower x2                      | Upper / lower x2                   |
-| 5    | Upper / lower + full body             | Push / pull / legs + upper / lower |
-| 6    | Upper / lower x3                      | Push / pull / legs x2              |
-| 7    | Six training days plus a mobility day | Same                               |
+| Days | Beginner                                  | Intermediate / advanced                |
+| ---- | ----------------------------------------- | -------------------------------------- |
+| 1    | Full body                                 | Full body                              |
+| 2    | Full body A/B                             | Full body A/B                          |
+| 3    | Full body A/B/C                           | Push / pull / legs                     |
+| 4    | Upper A / lower A / upper B / lower B     | Upper A / lower A / upper B / lower B  |
+| 5    | Upper / lower A and B + full body         | Push / pull / legs + upper B / lower B |
+| 6    | Upper / lower A and B, then upper / lower | Push / pull / legs A and B             |
+| 7    | Six training days plus a mobility day     | Same                                   |
+
+The B days turn the emphasis around: upper B opens with a vertical press and a row (secondary:
+horizontal press, vertical pull), lower B and legs B open with a hinge (secondary: squat, lunge),
+push B with a vertical press, pull B with a row. A day that has a B twin in the week is named "A"
+(`Upper A`); otherwise it keeps its plain name.
 
 Goal overrides:
 
@@ -172,7 +177,12 @@ and B.
 
 ```ts
 type SlotRole = 'main' | 'secondary' | 'accessory'
-type Slot = { patterns: MovementPatternId[]; role: SlotRole; focus?: MuscleId[] }
+type Slot = {
+  patterns: MovementPatternId[]
+  role: SlotRole
+  focus?: MuscleId[]
+  optional?: boolean
+}
 type DayTemplate = { key: string; slots: Slot[]; finisher: FinisherKind | null }
 ```
 
@@ -182,8 +192,16 @@ Example templates:
   (accessory).
 - Full body B: hinge (main), v-push (main), v-pull (secondary), lunge (secondary), core
   (accessory).
-- Upper: h-push, v-pull (main), v-push, h-pull (secondary), isolation for arms (accessory).
-- Lower: squat or hinge (main), lunge (secondary), hinge or squat (secondary), core (accessory).
+- Upper: h-push, v-pull (main), v-push, h-pull (secondary), isolation for arms (accessory), then
+  optional side delts.
+- Lower: squat (main), hinge and lunge (secondary), core (accessory), then optional calves.
+- Push, pull and legs add optional side delts, rear delts and calves. The B days add rear delts
+  (upper B, pull B) or hamstring curls (lower B, legs B). Full body B and C end with an optional
+  carry.
+
+**Optional slots** (`optional: true`) are bonuses placed last, so time fitting removes them first.
+When no exercise fits (no machine for hamstrings, no weights for a carry), the slot disappears
+without a `slot-dropped` or `slot-level` note, and it never relaxes the level.
 
 Candidates for a slot are catalog entries that:
 
@@ -195,16 +213,27 @@ Candidates for a slot are catalog entries that:
 
 For strength and muscle plans, `main` slots only take the lifts in `heavyLiftIds`
 (`planTemplates.ts`), which can keep getting heavier: no wall balls, box jumps or skill moves. A
-heavy lift may come back on another day before a light one takes its place. When the equipment, the
-level or the "go easy on" areas leave no heavy lift, the slot uses the normal candidates.
+heavy lift may come back on another day before a light one takes its place. `secondary` slots take
+a heavy lift or an exercise at the user's top level (no plain glute bridge for an intermediate).
+When the equipment, the level or the "go easy on" areas leave none, the slot uses the normal
+candidates.
+
+Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
+they suit a few quality reps, not straight sets of 8-12. Strength and muscle plans skip `jumpIds`
+too (box jump, jump lunge, wall ball); conditioning circuits keep jumps. A starred exercise is never
+skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
+skipped one within the level cap is preferred over repeating, except on the heavy main lifts of
+strength and muscle plans, which stay heavy.
 
 If no candidate is left, relax the constraints in order: one level lower or higher, then the
 slot's other patterns, then drop the slot and add a `slot-dropped` note.
 
 Scoring (higher is better, then a seeded pick among the top scores):
 
-- Level: the exact cap scores highest, one below scores a bit lower. Advanced users still get
-  level 2 compounds as main lifts.
+- Level: for main slots the exact cap scores highest and one below a bit lower. For secondary and
+  accessory slots the cap and one level below score the same, and two below scores a bit lower, so
+  an intermediate also gets level 1 work and an advanced user level 2. Isolation exercises score
+  the same at any level up to the cap: they get harder with load, not skill.
 - Favorites (`favoriteKeys`) and exercises already in the history (`performedCatalogIds`) get a
   boost, so the plan feels familiar.
 - For a sport goal, exercises tagged with that sport get a boost.
@@ -236,20 +265,23 @@ swapping an exercise in the preview resizes it.
 
 ### 5. Warm-up and finisher
 
-- **Warm-up:** the first block is a circuit of three mobility exercises chosen to match the day's
-  patterns (hips and ankles for lower days, thoracic spine and shoulders for upper days). The
-  mapping from pattern to mobility ids is in `planTemplates.ts`. It has no fixed window: two rounds,
+- **Warm-up:** the first block is a circuit of three mobility exercises, one drawn by the seed for
+  each of the day's first patterns (hips and ankles for lower days, thoracic spine and shoulders
+  for upper days). The options per pattern are in `warmupByPattern` (`planTemplates.ts`) and are
+  filtered by equipment and "go easy on" areas. It has no fixed window: two rounds,
   or one in sessions of 30 minutes or less. Per-side exercises count twice, so they are capped at 5
   reps or 20 s per side (10 reps or 30 s otherwise). A round is at most about 2:30, so the warm-up
   lasts about 5 minutes, or half that in short sessions.
-- **Finisher:** fitness and conditioning days end with a short AMRAP or interval block when the
-  time budget allows. Strength and muscle days don't get one. The AMRAP finisher follows the same
-  experience level cap as the slots (jumping jacks instead of burpees for beginners).
+- **Finisher:** conditioning circuit days end with a short AMRAP, interval days with an interval
+  block, when the time budget allows. The AMRAP has two stations drawn by the seed from
+  `finisherStations`: a cardio one (burpee, jumping jack, high knees, ...) and a strength one
+  (air squat, push-up, kettlebell swing, ...). They respect the experience level cap, the equipment
+  and the "go easy on" areas, and never repeat an exercise of the day.
 - **Easy cardio:** interval days end with one steady effort, and the easy cardio day is only that
   after the warm-up. It fills the budget left after time fitting in 5-minute steps, up to the day's
   `steady` limit (20 minutes for beginners and 30 for the rest after intervals, 40 and 60 on the easy
   day). The exercise comes from `steadyCardioIds`: running is not offered to beginners, and "go easy
-  on" areas can exclude some or prefer others (`preferSteadyIds`: elliptical and pool for knees).
+  on" areas can exclude some or prefer others (`preferSteadyIds`: elliptical and pool for knees). The incline walk is steady cardio too.
   Swaps stay inside the same list (`swapFitsOptions`).
 - **Weekday mapping:** `mapRotation` treats the week as a loop: when Sunday and the next Monday
   would get the same entry, the rotation starts after a gap in the week, or Sunday takes another
@@ -354,18 +386,19 @@ export type LibraryPlan = {
 Equipment, sports and the longest session are derived from the routines, never written by hand,
 so they can't drift from the library. The first set, from routines that exist today:
 
-| Plan                      | Goals             | Levels                 | Days | Rotation                                       |
-| ------------------------- | ----------------- | ---------------------- | ---- | ---------------------------------------------- |
-| Beginner full body        | Strength, fitness | Beginner               | 2-3  | `full-body-a`, `full-body-b`                   |
-| Barbell 5x5               | Strength          | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`             |
-| Big three                 | Strength          | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`       |
-| Upper / lower strength    | Strength          | Intermediate           | 4    | `upper-strength`, `lower-strength`             |
-| Upper / lower hypertrophy | Muscle            | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`       |
-| Push / pull / legs        | Muscle            | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`              |
-| Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `low-impact-conditioning` |
-| Machine start             | Muscle, fitness   | Beginner               | 2-3  | `machines-a`, `machines-b`                     |
-| Move more                 | Conditioning      | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`       |
-| One kettlebell            | Fitness           | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics`    |
+| Plan                      | Goals             | Levels                 | Days | Rotation                                    |
+| ------------------------- | ----------------- | ---------------------- | ---- | ------------------------------------------- |
+| Beginner full body        | Strength, fitness | Beginner               | 2-3  | `full-body-a`, `full-body-b`                |
+| Barbell 5x5               | Strength          | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`          |
+| Big three                 | Strength          | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`    |
+| Upper / lower strength    | Strength          | Intermediate           | 4    | `upper-strength`, `lower-strength`          |
+| Upper / lower hypertrophy | Muscle            | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`    |
+| Push / pull / legs        | Muscle            | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`           |
+| Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-basics-b`  |
+| Machine start             | Muscle, fitness   | Beginner               | 2-3  | `machines-a`, `machines-b`                  |
+| Move more                 | Conditioning      | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`    |
+| One kettlebell            | Fitness           | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics` |
+| Home dumbbells            | Muscle, fitness   | Intermediate           | 4    | `home-upper`, `home-lower`                  |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
@@ -378,10 +411,10 @@ through `compilePlanSource`, like the generator.
 The library is gym-heavy and mostly intermediate, which limits step 0. These additions would let a
 ready-made plan cover most users, leaving the generator for unusual cases:
 
-- **Home dumbbell split:** an upper/lower pair with only dumbbells and a bench. Today a home user
-  gets `dumbbell-full-body` and single sessions, not a split.
-- **Bodyweight full body B,** to pair with `bodyweight-basics` for an A/B rotation with no
-  equipment.
+- **Filled:** the home dumbbell split (`home-upper` and `home-lower`, no bench or rack, the
+  `home-dumbbells` plan) and a bodyweight full body B (`bodyweight-basics-b`, now paired with
+  `bodyweight-basics`). `easy-intervals`, `shoulders-and-calves-care` and the front-rack carry in
+  `carries-and-core` widen the beginner and add-on options.
 - **Beginner upper/lower,** for four-day beginners.
 - **An advanced split,** since advanced users only have single routines today.
 - **Sport plans:** pairs that use the existing sport tags (climbing, running, rowing).
@@ -393,11 +426,13 @@ routines. That report is the list of library routines to write next.
 
 Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern or level caps:
 
-- **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1, no pistol or shrimp squats.
+- **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1 (this also holds back the Cossack squat), no pistol or shrimp
+  squats, no squat or skater jumps, no incline walk (walking stays).
 - **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
-  extensions, no loaded carries above level 1, no rowing machine.
-- **Shoulders:** no overhead barbell pressing, no dips, no swimming, `v-push` capped at level 1.
-- **Wrists:** no floor push-up variations or handstand work, no front squats, prefer dumbbell and
+  extensions, no loaded carries above level 1, no rowing machine, no Pendlay row, and the hamstring walkout is allowed as a hinge.
+- **Shoulders:** no overhead barbell pressing, no dips, no swimming, no push press or Hindu push-ups, `v-push` capped at level 1.
+- **Wrists:** no floor push-up variations (Hindu included) or handstand work, no renegade rows or
+  bodyweight triceps extensions, no front squats, prefer dumbbell and
   machine presses.
 
 A test checks that every id in these lists exists in the catalog. A dedicated catalog tag

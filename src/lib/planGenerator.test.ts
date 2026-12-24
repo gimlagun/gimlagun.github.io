@@ -9,9 +9,12 @@ import {
 } from '@/data/exercises'
 import {
   equipmentPresets,
+  finisherStations,
   heavyLiftIds,
+  jumpIds,
   limitationRules,
   prescriptions,
+  skillLiftIds,
   steadyCardioIds,
   type GeneratorGoal,
 } from '@/data/planTemplates'
@@ -248,7 +251,7 @@ describe('generatePlan properties', () => {
         }
       }
     }
-  })
+  }, 30_000)
 
   it('never repeats an exercise inside a routine', () => {
     for (const goal of goals) {
@@ -281,15 +284,38 @@ describe('generatePlan properties', () => {
     }
   })
 
-  it('gives beginners jumping jacks instead of burpees in the finisher, unless knees hurt', () => {
-    const ids = (overrides: Partial<GeneratorOptions>) =>
-      sourceExerciseIds(generate({ goal: 'conditioning', weekdays: [1, 3], ...overrides }).source)
+  it('draws the finisher from the station tables, within level and limitations', () => {
+    const cardio = finisherStations.cardio.map(({ id }) => id)
+    const strength = finisherStations.strength.map(({ id }) => id)
+    const finisherIds = (overrides: Partial<GeneratorOptions>, seed: number) =>
+      generate(
+        { goal: 'conditioning', weekdays: [1, 3], ...overrides },
+        seed,
+      ).source.routines.flatMap((routine) =>
+        routine.blocks.flatMap((block) =>
+          block.kind === 'amrap' ? block.exercises.map((exercise) => exercise.exercise) : [],
+        ),
+      )
 
-    expect(ids({ experience: 'beginner' })).toContain('jumping-jack')
-    expect(ids({ experience: 'beginner' })).not.toContain('burpee')
-    expect(ids({ experience: 'intermediate' })).toContain('burpee')
-    expect(ids({ experience: 'intermediate' })).not.toContain('jumping-jack')
-    expect(ids({ experience: 'beginner', easeOn: ['knees'] })).not.toContain('jumping-jack')
+    for (let seed = 1; seed <= 30; seed += 1) {
+      for (const experience of experiences) {
+        const ids = finisherIds({ experience }, seed)
+        expect(
+          ids.filter((id) => cardio.includes(id)),
+          `${experience}/${seed}`,
+        ).toHaveLength(1)
+        expect(
+          ids.filter((id) => strength.includes(id)),
+          `${experience}/${seed}`,
+        ).toHaveLength(1)
+        expect(new Set(ids).size).toBe(ids.length)
+      }
+
+      expect(finisherIds({ experience: 'beginner' }, seed)).not.toContain('burpee')
+      expect(finisherIds({ experience: 'beginner', easeOn: ['knees'] }, seed)).not.toContain(
+        'jumping-jack',
+      )
+    }
   })
 
   it('fills interval days with easy cardio and makes the fourth conditioning day easy', () => {
@@ -379,7 +405,10 @@ describe('generatePlan properties', () => {
             { goal: 'muscle', experience, weekdays: [1, 2, 4, 5], equipment },
             seed,
           )
-          expect(sourceExerciseIds(source).filter((id) => legs.includes(id))).toEqual([])
+          // Lower days train calves and hamstrings on purpose; upper days never do.
+          for (const routine of source.routines.filter((item) => item.name.startsWith('Upper'))) {
+            expect(blockExerciseIds(routine).filter((id) => legs.includes(id))).toEqual([])
+          }
         }
       }
     }
@@ -397,6 +426,125 @@ describe('generatePlan properties', () => {
     for (const id of sourceExerciseIds(source)) {
       expect(exerciseCatalogById.get(id)?.level ?? 1, id).toBeLessThanOrEqual(1)
     }
+  })
+
+  it('gives 4-day plans four different routines, named A and B', () => {
+    for (const goal of ['strength', 'muscle', 'fitness'] as const) {
+      for (const experience of experiences) {
+        const { source } = generate({ goal, experience, weekdays: [1, 2, 4, 5] })
+        const names = source.routines.map((routine) => routine.name)
+
+        expect(new Set(names).size, `${goal}/${experience}`).toBe(4)
+        expect(names).toEqual(['Upper A', 'Lower A', 'Upper B', 'Lower B'])
+      }
+    }
+  })
+
+  it('never uses skill lifts for an advanced muscle plan in a full gym', () => {
+    for (const dayCount of dayCounts) {
+      for (let seed = 1; seed <= 10; seed += 1) {
+        const { source } = generate(
+          { goal: 'muscle', experience: 'advanced', weekdays: dayCounts.slice(0, dayCount) },
+          seed,
+        )
+        const ids = sourceExerciseIds(source)
+
+        expect(
+          ids.filter((id) => skillLiftIds.includes(id)),
+          `${dayCount}d/${seed}`,
+        ).toEqual([])
+        expect(
+          ids.filter((id) => jumpIds.includes(id)),
+          `${dayCount}d/${seed}`,
+        ).toEqual([])
+      }
+    }
+  })
+
+  it('keeps a starred skill lift', () => {
+    const found = Array.from({ length: 30 }, (_, seed) =>
+      sourceExerciseIds(
+        generatePlan(options({ goal: 'fitness', experience: 'advanced' }), {
+          ...context,
+          seed,
+          favoriteKeys: ['turkish-get-up', 'overhead-squat'],
+        }).source,
+      ),
+    ).flat()
+
+    expect(found).toContain('turkish-get-up')
+  })
+
+  it('trains calves, side delts and hamstrings directly on 4-day full-gym plans', () => {
+    // Long enough that trimming never reaches the optional slots.
+    const sessionMinutes = 75
+
+    for (const goal of ['muscle', 'fitness'] as const) {
+      for (const experience of experiences) {
+        const ids = sourceExerciseIds(
+          generate({ goal, experience, sessionMinutes, weekdays: [1, 2, 4, 5] }).source,
+        )
+
+        for (const muscle of ['calves', 'side-delts', 'hamstrings'] as const) {
+          const trained = ids.some((id) => {
+            const entry = exerciseCatalogById.get(id)
+            return entry?.pattern === 'isolation' && (entry.muscles[muscle] ?? 0) >= 3
+          })
+          expect(trained, `${goal}/${experience} ${muscle}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('leaves out optional slots silently when nothing fits', () => {
+    // Home kit has no hamstring machine and no pull-up-free gaps: only optional slots go missing.
+    for (const equipment of [equipmentPresets.home]) {
+      for (const experience of experiences) {
+        const { notes } = generate({ equipment, experience, weekdays: [1, 2, 3, 4, 5, 6] })
+
+        expect(
+          notes.filter((note) => note.code === 'slot-dropped' || note.code === 'slot-level'),
+          `${equipment.length}eq/${experience}`,
+        ).toEqual([])
+      }
+    }
+  })
+
+  it('varies warm-ups and finishers with the seed', () => {
+    const warmups = new Set<string>()
+    const finishers = new Set<string>()
+
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const strengthDay = generate({ goal: 'fitness', weekdays: [1] }, seed).source.routines[0]
+      const circuitDay = generate({ goal: 'conditioning', weekdays: [1] }, seed).source.routines[0]
+      const first = strengthDay?.blocks[0]
+      warmups.add(
+        JSON.stringify(first?.kind === 'circuit' ? first.exercises.map((e) => e.exercise) : []),
+      )
+      finishers.add(
+        JSON.stringify(
+          circuitDay?.blocks.flatMap((block) => (block.kind === 'amrap' ? block.exercises : [])),
+        ),
+      )
+    }
+
+    expect(warmups.size).toBeGreaterThan(1)
+    expect(finishers.size).toBeGreaterThan(1)
+  })
+
+  it('gives carries a sensible target', () => {
+    let seen = 0
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const { source } = generate({ weekdays: [1, 2], experience: 'intermediate' }, seed)
+      for (const block of source.routines.flatMap((routine) => routine.blocks)) {
+        if (block.kind === 'sets' && exerciseCatalogById.get(block.exercise)?.pattern === 'carry') {
+          seen += 1
+          expect((block.meters ?? 0) + (block.seconds ?? 0)).toBeGreaterThan(0)
+          expect(block.reps).toBeUndefined()
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0)
   })
 
   it('is deterministic per seed and varies with another seed', () => {

@@ -22,14 +22,17 @@ import {
   defaultWarmupIds,
   easeOnAreaIds,
   experienceLevelIds,
+  finisherStations,
   generatorGoalIds,
   heavyLiftIds,
+  jumpIds,
   limitationRules,
   prescriptionFor,
+  skillLiftIds,
   splitFor,
   steadyCardioForExperienced,
   steadyCardioIds,
-  warmupIdsForPatterns,
+  warmupByPattern,
   type DayTemplate,
   type EaseOnArea,
   type ExperienceLevel,
@@ -279,19 +282,83 @@ function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number):
   )
 }
 
-/** Main lifts of a strength or muscle plan are heavy ones, unless the answers leave none. */
+/**
+ * Strength and muscle plans build on heavy lifts: main slots on heavy ones only, secondary slots on
+ * heavy ones or the hardest level the user can do. Falls back to all when the answers leave none.
+ */
 function preferHeavyLifts(
   candidates: CatalogExercise[],
   slot: Slot,
   options: GeneratorOptions,
 ): CatalogExercise[] {
   const buildsOnLoad = options.goal === 'strength' || options.goal === 'muscle'
-  if (!buildsOnLoad || slot.role !== 'main') {
+  if (!buildsOnLoad || slot.role === 'accessory') {
     return candidates
   }
 
-  const heavy = candidates.filter((entry) => heavyLiftIds[entry.pattern]?.includes(entry.id))
+  const cap = LEVEL_CAPS[options.experience]
+  const heavy = candidates.filter(
+    (entry) =>
+      heavyLiftIds[entry.pattern]?.includes(entry.id) ||
+      (slot.role === 'secondary' && entry.level === cap),
+  )
   return heavy.length > 0 ? heavy : candidates
+}
+
+/** Whether a slot of this plan should not draw the exercise, unless the user starred it. */
+function isSkipped(entry: CatalogExercise, options: GeneratorOptions, context: GeneratorContext) {
+  if (context.favoriteKeys.includes(entry.id)) {
+    return false
+  }
+
+  const buildsOnLoad = options.goal === 'strength' || options.goal === 'muscle'
+  return skillLiftIds.includes(entry.id) || (buildsOnLoad && jumpIds.includes(entry.id))
+}
+
+/**
+ * Skill lifts and jumps do not suit straight sets, so slots leave them out. When only used ones
+ * are left, an unused skipped exercise within the level cap beats repeating (except on the heavy
+ * main lifts of strength and muscle plans, which stay heavy).
+ */
+function preferStraightSetLifts(
+  candidates: CatalogExercise[],
+  slot: Slot,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  used: ReadonlySet<string>,
+): CatalogExercise[] {
+  const kept = candidates.filter((entry) => !isSkipped(entry, options, context))
+  if (kept.length === 0) {
+    return candidates
+  }
+
+  const buildsOnLoad = options.goal === 'strength' || options.goal === 'muscle'
+  if (kept.some((entry) => !used.has(entry.id)) || (buildsOnLoad && slot.role === 'main')) {
+    return kept
+  }
+
+  const cap = LEVEL_CAPS[options.experience]
+  const fresh = candidates.filter(
+    (entry) => isSkipped(entry, options, context) && !used.has(entry.id) && entry.level <= cap,
+  )
+  return fresh.length > 0 ? fresh : kept
+}
+
+/**
+ * Main lifts aim at the user's level and the other slots also take one level below it. Isolation
+ * gets harder with load, not skill, so any level up to the user's is as good.
+ */
+function levelScore(entry: CatalogExercise, slot: Slot, gap: number): number {
+  if (gap < 0) {
+    return gap === -1 ? 2 : 1
+  }
+  if (gap === 0 || entry.pattern === 'isolation') {
+    return 6
+  }
+  if (slot.role === 'main') {
+    return gap === 1 ? 4 : 1
+  }
+  return gap === 1 ? 6 : 4
 }
 
 function scoreExercise(
@@ -302,7 +369,7 @@ function scoreExercise(
 ): number {
   const cap = LEVEL_CAPS[options.experience]
   const gap = cap - entry.level
-  let score = gap === 0 ? 6 : gap === 1 ? 4 : gap === -1 ? 2 : 1
+  let score = levelScore(entry, slot, gap)
 
   if (context.favoriteKeys.includes(entry.id)) {
     score += 3
@@ -332,9 +399,13 @@ function pickExercise(
   notes: GeneratorNote[],
 ): CatalogExercise | null {
   const cap = LEVEL_CAPS[options.experience]
-  let candidates = preferHeavyLifts(candidatesFor(slot, options, cap), slot, options)
+  let candidates = preferHeavyLifts(
+    preferStraightSetLifts(candidatesFor(slot, options, cap), slot, options, context, used),
+    slot,
+    options,
+  )
 
-  if (candidates.length === 0) {
+  if (candidates.length === 0 && !slot.optional) {
     // One level lower or higher, then give up on the slot.
     const equipment = availableEquipment(options.equipment)
     const relaxed = exerciseCatalog.filter(
@@ -352,7 +423,7 @@ function pickExercise(
     )
 
     if (relaxed.length > 0) {
-      candidates = relaxed
+      candidates = preferStraightSetLifts(relaxed, slot, options, context, used)
       notes.push({ code: 'slot-level', detail: slot.patterns[0] })
     }
   }
@@ -421,22 +492,36 @@ function warmupExercise(entry: CatalogExercise): PlanSourceExercise | null {
 function warmupBlock(
   patterns: readonly MovementPatternId[],
   options: GeneratorOptions,
+  rng: Rng,
 ): PlanSourceBlock {
   const equipment = availableEquipment(options.equipment)
   const ids: string[] = []
-
-  for (const id of [...warmupIdsForPatterns(patterns), ...defaultWarmupIds]) {
+  const usable = (id: string) => {
     const entry = exerciseCatalogById.get(id)
-    if (
-      entry &&
+    return (
+      entry !== undefined &&
       !ids.includes(id) &&
       entry.equipment.every((item) => equipment.has(item)) &&
       !isExcluded(entry, options)
-    ) {
+    )
+  }
+
+  // One mobility move per each of the day's first patterns, the seed choosing among its options.
+  const leading = [...new Set(patterns)].slice(0, 3)
+  for (let index = 0; index < 3 && leading.length > 0; index += 1) {
+    const pattern = leading[index % leading.length] as MovementPatternId
+    const id = rng.pick((warmupByPattern[pattern] ?? []).filter(usable))
+    if (id) {
       ids.push(id)
     }
+  }
+
+  for (const id of defaultWarmupIds) {
     if (ids.length >= 3) {
       break
+    }
+    if (usable(id)) {
+      ids.push(id)
     }
   }
 
@@ -493,6 +578,8 @@ function finisherBlock(
   kind: NonNullable<DayTemplate['finisher']>,
   options: GeneratorOptions,
   context: GeneratorContext,
+  rng: Rng,
+  dayIds: ReadonlySet<string>,
 ): PlanSourceBlock | null {
   if (kind === 'interval') {
     return {
@@ -505,25 +592,29 @@ function finisherBlock(
   }
 
   const equipment = availableEquipment(options.equipment)
-  // Each station takes the first exercise that fits the level and the limitations.
-  const stations: { id: string; reps: number }[][] = [
-    [
-      { id: 'burpee', reps: 5 },
-      { id: 'jumping-jack', reps: 20 },
-    ],
-    [{ id: 'air-squat', reps: 10 }],
-  ]
-  const exercises = stations.flatMap((station) => {
-    const fit = station.find(({ id }) => {
+  const taken = new Set(dayIds)
+  // A cardio station and a strength one, each drawn from what fits the level and the limitations.
+  const exercises = [finisherStations.cardio, finisherStations.strength].flatMap((table) => {
+    const fitting = table.filter(({ id }) => {
       const entry = exerciseCatalogById.get(id)
       return (
         entry &&
+        !taken.has(id) &&
         entry.level <= LEVEL_CAPS[options.experience] &&
         entry.equipment.every((item) => equipment.has(item)) &&
         !isExcluded(entry, options)
       )
     })
-    return fit ? [{ exercise: fit.id, reps: fit.reps }] : []
+    const station = rng.pick(fitting)
+    if (!station) {
+      return []
+    }
+    taken.add(station.id)
+    return [
+      station.seconds !== undefined
+        ? { exercise: station.id, seconds: station.seconds }
+        : { exercise: station.id, reps: station.reps },
+    ]
   })
 
   return exercises.length > 0 ? { kind: 'amrap', durationSeconds: 120, exercises } : null
@@ -589,6 +680,15 @@ type BuiltEntry = {
   kind: 'warmup' | 'slot' | 'finisher' | 'steady'
   role?: SlotRole
   block: PlanSourceBlock
+}
+
+function blockExerciseIds(block: PlanSourceBlock): string[] {
+  if (block.kind === 'interval') {
+    return []
+  }
+  return block.kind === 'sets'
+    ? [block.exercise]
+    : block.exercises.map((exercise) => exercise.exercise)
 }
 
 function toExercise(source: PlanSourceExercise): Exercise {
@@ -699,8 +799,13 @@ function fitDay(
 
 function descriptionKey(templateKey: string): string {
   if (templateKey.startsWith('full-body')) return 'fullBody'
-  if (templateKey.startsWith('upper')) return 'upper'
-  if (templateKey.startsWith('lower')) return 'lower'
+  if (templateKey === 'upper-b') return 'upperB'
+  if (templateKey === 'lower-b') return 'lowerB'
+  if (templateKey === 'push-b') return 'pushB'
+  if (templateKey === 'pull-b') return 'pullB'
+  if (templateKey === 'legs-b') return 'legsB'
+  if (templateKey === 'upper') return 'upper'
+  if (templateKey === 'lower') return 'lower'
   if (templateKey === 'push') return 'push'
   if (templateKey === 'pull') return 'pull'
   if (templateKey === 'legs') return 'legs'
@@ -735,15 +840,19 @@ function buildDay(
   rng: Rng,
   used: Set<string>,
   notes: GeneratorNote[],
+  weekTemplates: readonly string[],
 ): PlanSourceRoutine {
   const template = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
-  const name = context.t(`planGenerator.routines.${templateKey}`)
+  // A day that has a B twin in the week is named "A".
+  const hasTwin = weekTemplates.includes(`${templateKey}-b`)
+  const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)
   const entries: BuiltEntry[] = []
   const patterns = template.slots.flatMap((slot) => slot.patterns)
 
   const warmup = warmupBlock(
     patterns.length > 0 ? patterns : [templateKey === 'easy-cardio' ? 'cardio' : 'mobility'],
     options,
+    rng,
   )
   entries.push({ kind: 'warmup', block: warmup })
   // The warm-up belongs to the routine too: slots never repeat its exercises.
@@ -761,7 +870,9 @@ function buildDay(
     for (const slot of template.slots) {
       const entry = pickExercise(slot, options, context, rng, used, notes)
       if (!entry) {
-        notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })
+        if (!slot.optional) {
+          notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })
+        }
         continue
       }
 
@@ -771,7 +882,13 @@ function buildDay(
   }
 
   if (template.finisher) {
-    const finisher = finisherBlock(template.finisher, options, context)
+    const finisher = finisherBlock(
+      template.finisher,
+      options,
+      context,
+      rng,
+      new Set(entries.flatMap(({ block }) => blockExerciseIds(block))),
+    )
     if (finisher) {
       entries.push({ kind: 'finisher', block: finisher })
     }
@@ -791,14 +908,7 @@ function buildDay(
     }
   }
 
-  const exerciseIds = fitted.flatMap(({ block }) => {
-    if (block.kind === 'interval') {
-      return []
-    }
-    return block.kind === 'sets'
-      ? [block.exercise]
-      : block.exercises.map((exercise) => exercise.exercise)
-  })
+  const exerciseIds = fitted.flatMap(({ block }) => blockExerciseIds(block))
 
   return {
     name,
@@ -847,7 +957,7 @@ export function generatePlan(
   const days = mapped.map(({ weekday, item }) => {
     let routine = routineByTemplate.get(item)
     if (!routine) {
-      routine = buildDay(item, options, context, rng, used, notes)
+      routine = buildDay(item, options, context, rng, used, notes, templates)
       routineByTemplate.set(item, routine)
       routines.push(routine)
     }

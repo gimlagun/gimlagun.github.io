@@ -49,6 +49,8 @@ export type Slot = {
   role: SlotRole
   /** Muscles the slot is meant to train, when it is an accessory. */
   focus?: MuscleId[]
+  /** When no exercise fits, the slot disappears without a note: it is a bonus, not a gap. */
+  optional?: boolean
 }
 
 export type FinisherKind = 'amrap' | 'interval'
@@ -87,6 +89,7 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['v-pull'], role: 'main' },
       { patterns: ['lunge'], role: 'secondary' },
       { patterns: ['core'], role: 'accessory' },
+      { patterns: ['carry'], role: 'accessory', optional: true },
     ],
     finisher: null,
   },
@@ -99,6 +102,7 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['h-pull'], role: 'main' },
       { patterns: ['hinge'], role: 'secondary' },
       { patterns: ['core'], role: 'accessory' },
+      { patterns: ['carry'], role: 'accessory', optional: true },
     ],
     finisher: null,
   },
@@ -110,6 +114,7 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['v-push'], role: 'secondary' },
       { patterns: ['h-pull'], role: 'secondary' },
       { patterns: ['isolation'], role: 'accessory', focus: ['biceps', 'triceps'] },
+      { patterns: ['isolation'], role: 'accessory', focus: ['side-delts'], optional: true },
     ],
     finisher: null,
   },
@@ -120,6 +125,7 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['hinge'], role: 'secondary' },
       { patterns: ['lunge'], role: 'secondary' },
       { patterns: ['core'], role: 'accessory' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['calves'], optional: true },
     ],
     finisher: null,
   },
@@ -129,6 +135,7 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['h-push'], role: 'main' },
       { patterns: ['v-push'], role: 'secondary' },
       { patterns: ['isolation'], role: 'accessory', focus: ['triceps'] },
+      { patterns: ['isolation'], role: 'accessory', focus: ['side-delts'], optional: true },
     ],
     finisher: null,
   },
@@ -138,6 +145,7 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['v-pull'], role: 'main' },
       { patterns: ['h-pull'], role: 'secondary' },
       { patterns: ['isolation'], role: 'accessory', focus: ['biceps'] },
+      { patterns: ['isolation'], role: 'accessory', focus: ['rear-delts'], optional: true },
     ],
     finisher: null,
   },
@@ -148,6 +156,61 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['hinge'], role: 'secondary' },
       { patterns: ['lunge'], role: 'secondary' },
       { patterns: ['core'], role: 'accessory' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['calves'], optional: true },
+    ],
+    finisher: null,
+  },
+  'upper-b': {
+    key: 'upper-b',
+    slots: [
+      { patterns: ['v-push'], role: 'main' },
+      { patterns: ['h-pull'], role: 'main' },
+      { patterns: ['h-push'], role: 'secondary' },
+      { patterns: ['v-pull'], role: 'secondary' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['biceps', 'triceps'] },
+      { patterns: ['isolation'], role: 'accessory', focus: ['rear-delts'], optional: true },
+    ],
+    finisher: null,
+  },
+  'lower-b': {
+    key: 'lower-b',
+    slots: [
+      { patterns: ['hinge'], role: 'main' },
+      { patterns: ['squat'], role: 'secondary' },
+      { patterns: ['lunge'], role: 'secondary' },
+      { patterns: ['core'], role: 'accessory' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['hamstrings'], optional: true },
+    ],
+    finisher: null,
+  },
+  'push-b': {
+    key: 'push-b',
+    slots: [
+      { patterns: ['v-push'], role: 'main' },
+      { patterns: ['h-push'], role: 'secondary' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['triceps'] },
+      { patterns: ['isolation'], role: 'accessory', focus: ['side-delts'], optional: true },
+    ],
+    finisher: null,
+  },
+  'pull-b': {
+    key: 'pull-b',
+    slots: [
+      { patterns: ['h-pull'], role: 'main' },
+      { patterns: ['v-pull'], role: 'secondary' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['biceps'] },
+      { patterns: ['isolation'], role: 'accessory', focus: ['rear-delts'], optional: true },
+    ],
+    finisher: null,
+  },
+  'legs-b': {
+    key: 'legs-b',
+    slots: [
+      { patterns: ['hinge'], role: 'main' },
+      { patterns: ['squat'], role: 'secondary' },
+      { patterns: ['lunge'], role: 'secondary' },
+      { patterns: ['core'], role: 'accessory' },
+      { patterns: ['isolation'], role: 'accessory', focus: ['hamstrings'], optional: true },
     ],
     finisher: null,
   },
@@ -209,6 +272,8 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'leg-press',
     'hack-squat',
     'kettlebell-front-squat',
+    'dumbbell-front-squat',
+    'dumbbell-sumo-squat',
   ],
   hinge: [
     'deadlift',
@@ -217,6 +282,7 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'hip-thrust',
     'dumbbell-romanian-deadlift',
     'kettlebell-deadlift',
+    'staggered-dumbbell-romanian-deadlift',
   ],
   lunge: ['bulgarian-split-squat', 'reverse-lunge'],
   'h-push': [
@@ -228,6 +294,7 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'incline-dumbbell-press',
     'dumbbell-floor-press',
     'machine-chest-press',
+    'single-arm-floor-press',
   ],
   'v-push': [
     'overhead-press',
@@ -235,6 +302,7 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'dumbbell-shoulder-press',
     'half-kneeling-dumbbell-press',
     'machine-shoulder-press',
+    'push-press',
   ],
   'h-pull': [
     'barbell-row',
@@ -244,12 +312,46 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
     'seated-cable-row',
     'seated-machine-row',
     'kettlebell-row',
+    'pendlay-row',
   ],
-  'v-pull': ['pull-up', 'chin-up', 'lat-pulldown'],
+  'v-pull': ['pull-up', 'chin-up', 'lat-pulldown', 'neutral-grip-pulldown'],
 }
 
+/**
+ * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12. Slots skip
+ * them unless nothing else is left; a starred exercise is never skipped.
+ */
+export const skillLiftIds = [
+  'snatch',
+  'clean',
+  'kettlebell-clean-and-jerk',
+  'dumbbell-snatch',
+  'dumbbell-clean',
+  'clean-and-press',
+  'muscle-up',
+  'handstand-push-up',
+  'handstand-hold',
+  'front-lever',
+  'turkish-get-up',
+  'kettlebell-windmill',
+  'one-arm-inverted-row',
+  'archer-pull-up',
+  'overhead-squat',
+]
+
+/** Explosive work that conditioning circuits keep, but strength and muscle plans skip. */
+export const jumpIds = ['box-jump', 'jump-lunge', 'wall-ball', 'squat-jump']
+
 /** Cardio that can be held at one easy pace for a long time, unlike sprints or jump rope. */
-export const steadyCardioIds = ['walking', 'elliptical', 'cycling', 'rowing', 'swimming', 'running']
+export const steadyCardioIds = [
+  'walking',
+  'elliptical',
+  'cycling',
+  'rowing',
+  'swimming',
+  'running',
+  'incline-walk',
+]
 
 /** Too hard to keep easy for someone who is starting. */
 export const steadyCardioForExperienced = ['running']
@@ -265,20 +367,20 @@ const standardSplits: Record<number, SplitRow> = {
     experienced: ['push', 'pull', 'legs'],
   },
   4: {
-    beginner: ['upper', 'lower', 'upper', 'lower'],
-    experienced: ['upper', 'lower', 'upper', 'lower'],
+    beginner: ['upper', 'lower', 'upper-b', 'lower-b'],
+    experienced: ['upper', 'lower', 'upper-b', 'lower-b'],
   },
   5: {
-    beginner: ['upper', 'lower', 'upper', 'lower', 'full-body-a'],
-    experienced: ['push', 'pull', 'legs', 'upper', 'lower'],
+    beginner: ['upper', 'lower', 'upper-b', 'lower-b', 'full-body-a'],
+    experienced: ['push', 'pull', 'legs', 'upper-b', 'lower-b'],
   },
   6: {
-    beginner: ['upper', 'lower', 'upper', 'lower', 'upper', 'lower'],
-    experienced: ['push', 'pull', 'legs', 'push', 'pull', 'legs'],
+    beginner: ['upper', 'lower', 'upper-b', 'lower-b', 'upper', 'lower'],
+    experienced: ['push', 'pull', 'legs', 'push-b', 'pull-b', 'legs-b'],
   },
   7: {
-    beginner: ['upper', 'lower', 'upper', 'lower', 'upper', 'lower', 'mobility'],
-    experienced: ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'mobility'],
+    beginner: ['upper', 'lower', 'upper-b', 'lower-b', 'upper', 'lower', 'mobility'],
+    experienced: ['push', 'pull', 'legs', 'push-b', 'pull-b', 'legs-b', 'mobility'],
   },
 }
 
@@ -374,53 +476,126 @@ export function prescriptionFor(
 }
 
 /**
- * Warm-up mobility per movement pattern. The first three matching ids make
- * the warm-up circuit, so lower days open the hips and ankles and upper days
- * the shoulders and spine.
+ * Warm-up mobility options per movement pattern. A day's warm-up draws one per each of its first
+ * patterns (the seed decides which), so lower days open the hips and ankles and upper days the
+ * shoulders and spine.
  */
 export const warmupByPattern: Partial<Record<MovementPatternId, string[]>> = {
-  squat: ['ankle-rock', 'deep-squat-hold', 'leg-swings'],
-  lunge: ['hip-90-90-switch', 'hip-flexor-stretch', 'ankle-rock'],
-  hinge: ['cat-cow', 'glute-bridge', 'hamstring-stretch'],
-  'h-push': ['arm-circles', 'wall-slide', 'cat-cow'],
-  'v-push': ['wall-slide', 'shoulder-dislocate', 'thoracic-rotation'],
-  'h-pull': ['cat-cow', 'band-pull-apart', 'thoracic-rotation'],
-  'v-pull': ['shoulder-dislocate', 'wall-slide', 'cat-cow'],
-  core: ['cat-cow', 'thoracic-rotation', 'hip-circles'],
-  carry: ['inchworm', 'cat-cow', 'arm-circles'],
-  isolation: ['arm-circles', 'wall-slide', 'cross-body-shoulder-stretch'],
-  cardio: ['leg-swings', 'arm-circles', 'hip-circles'],
-  mobility: ['cat-cow', 'hip-90-90-switch', 'shoulder-dislocate'],
+  squat: [
+    'ankle-rock',
+    'deep-squat-hold',
+    'leg-swings',
+    'band-ankle-mobility',
+    'calf-stretch',
+    'world-greatest-stretch',
+  ],
+  lunge: [
+    'hip-90-90-switch',
+    'hip-flexor-stretch',
+    'couch-stretch',
+    'ankle-rock',
+    'world-greatest-stretch',
+    'pigeon-stretch',
+  ],
+  hinge: [
+    'cat-cow',
+    'glute-bridge',
+    'hamstring-stretch',
+    'world-greatest-stretch',
+    'inchworm',
+    'childs-pose',
+  ],
+  'h-push': [
+    'arm-circles',
+    'wall-slide',
+    'cat-cow',
+    'wall-angel',
+    'wall-chest-stretch',
+    'thoracic-rotation',
+  ],
+  'v-push': [
+    'wall-slide',
+    'shoulder-dislocate',
+    'thoracic-rotation',
+    'wall-angel',
+    'bench-thoracic-extension',
+    'cross-body-shoulder-stretch',
+  ],
+  'h-pull': [
+    'cat-cow',
+    'band-pull-apart',
+    'thoracic-rotation',
+    'bench-thoracic-extension',
+    'cobra-press-up',
+    'childs-pose',
+  ],
+  'v-pull': [
+    'shoulder-dislocate',
+    'wall-slide',
+    'cat-cow',
+    'wall-angel',
+    'childs-pose',
+    'bench-thoracic-extension',
+  ],
+  core: [
+    'cat-cow',
+    'thoracic-rotation',
+    'hip-circles',
+    'cobra-press-up',
+    'childs-pose',
+    'inchworm',
+  ],
+  carry: ['inchworm', 'cat-cow', 'arm-circles', 'world-greatest-stretch', 'hip-circles'],
+  isolation: [
+    'arm-circles',
+    'wall-slide',
+    'cross-body-shoulder-stretch',
+    'wall-angel',
+    'shoulder-dislocate',
+    'wrist-stretch',
+  ],
+  cardio: [
+    'leg-swings',
+    'arm-circles',
+    'hip-circles',
+    'inchworm',
+    'world-greatest-stretch',
+    'calf-stretch',
+  ],
+  mobility: [
+    'cat-cow',
+    'hip-90-90-switch',
+    'shoulder-dislocate',
+    'pigeon-stretch',
+    'world-greatest-stretch',
+    'childs-pose',
+  ],
 }
 
 /** Fallback warm-up, used when no pattern matches. */
 export const defaultWarmupIds = ['arm-circles', 'cat-cow', 'leg-swings']
 
-/** The three mobility ids for a day's patterns. */
-export function warmupIdsForPatterns(patterns: readonly MovementPatternId[]): string[] {
-  const ids: string[] = []
+export type FinisherStation = { id: string; reps?: number; seconds?: number }
 
-  for (const pattern of patterns) {
-    for (const id of warmupByPattern[pattern] ?? []) {
-      if (!ids.includes(id)) {
-        ids.push(id)
-      }
-    }
-    if (ids.length >= 3) {
-      return ids.slice(0, 3)
-    }
-  }
-
-  for (const id of defaultWarmupIds) {
-    if (!ids.includes(id)) {
-      ids.push(id)
-    }
-    if (ids.length >= 3) {
-      break
-    }
-  }
-
-  return ids.slice(0, 3)
+/** Finisher stations: one cardio effort and one strength effort, drawn by the seed. */
+export const finisherStations: { cardio: FinisherStation[]; strength: FinisherStation[] } = {
+  cardio: [
+    { id: 'burpee', reps: 5 },
+    { id: 'jumping-jack', reps: 20 },
+    { id: 'high-knees', seconds: 30 },
+    { id: 'mountain-climber', seconds: 30 },
+    { id: 'jump-rope', seconds: 30 },
+    { id: 'medicine-ball-slam', reps: 10 },
+    { id: 'skater-jump', reps: 20 },
+    { id: 'shadow-boxing', seconds: 30 },
+  ],
+  strength: [
+    { id: 'air-squat', reps: 10 },
+    { id: 'push-up', reps: 8 },
+    { id: 'kettlebell-swing', reps: 10 },
+    { id: 'walking-lunge', reps: 10 },
+    { id: 'bear-crawl', seconds: 30 },
+  ],
 }
 
 /** What "go easy on" avoids: explicit ids plus caps or allowlists per pattern. */
@@ -453,6 +628,9 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'high-knees',
       'nordic-curl',
       'running',
+      'squat-jump',
+      'skater-jump',
+      'incline-walk',
     ],
     patternCaps: { lunge: 1 },
     preferSteadyIds: ['elliptical', 'swimming'],
@@ -466,9 +644,16 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'clean',
       'kettlebell-windmill',
       'rowing',
+      'pendlay-row',
     ],
     patternAllowIds: {
-      hinge: ['glute-bridge', 'single-leg-glute-bridge', 'hip-thrust', 'back-extension'],
+      hinge: [
+        'glute-bridge',
+        'single-leg-glute-bridge',
+        'hip-thrust',
+        'back-extension',
+        'hamstring-walkout',
+      ],
     },
     patternCaps: { carry: 1 },
   },
@@ -487,6 +672,8 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'kettlebell-halo',
       'kettlebell-windmill',
       'swimming',
+      'push-press',
+      'hindu-push-up',
     ],
     patternCaps: { 'v-push': 1 },
   },
@@ -505,6 +692,9 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'plank-shoulder-tap',
       'crab-walk',
       'mountain-climber',
+      'hindu-push-up',
+      'renegade-row',
+      'bodyweight-triceps-extension',
     ],
   },
 }

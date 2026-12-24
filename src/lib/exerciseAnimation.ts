@@ -221,6 +221,9 @@ export type ExerciseProp =
   | { kind: 'preacherBench' }
   /** Staircase rising toward -x from `at` on the floor. */
   | { kind: 'stairs'; at: Vec2 }
+  /** Sturdy table seen from the side: its top surface at height `at[1]`, from
+   * the near edge at `at[0]` toward +x for `width` meters (0.9 by default). */
+  | { kind: 'table'; at: Vec2; width?: number }
   /** Plyometric box standing on the floor, centered at `at`. */
   | { kind: 'box'; at: Vec2; height: number; width?: number }
   /** Jump rope looping from the hands under the feet. */
