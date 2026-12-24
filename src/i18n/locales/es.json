@@ -307,6 +307,8 @@
     "getReady": "Prepárate",
     "startNow": "Empezar ya",
     "setUp": "Prepara: {{items}}. Pulsa Iniciar para empezar.",
+    "doLater": "Hacer después",
+    "laterMoved": "Movido al final",
     "wholeList": "Haz toda la lista y pulsa Terminar bloque una sola vez.",
     "amrapRounds": "¿Cuántas rondas has completado?",
     "amrap": "AMRAP",

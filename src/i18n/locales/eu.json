@@ -307,6 +307,8 @@
     "getReady": "Prestatu",
     "startNow": "Hasi orain",
     "setUp": "Prestatu: {{items}}. Sakatu Hasi hasteko.",
+    "doLater": "Egin geroago",
+    "laterMoved": "Amaierara eramanda",
     "wholeList": "Egin zerrenda osoa eta sakatu Amaitu blokea behin bakarrik.",
     "amrapRounds": "Zenbat erronda osatu dituzu?",
     "amrap": "AMRAP",

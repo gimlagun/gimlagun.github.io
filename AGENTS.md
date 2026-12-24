@@ -19,7 +19,9 @@ the user's browser through `src/lib/storage.ts`.
   occurrences), `src/lib/activeWorkout.ts` persists the in-progress workout and
   `src/lib/workoutClock.ts` is the pure workout clock and `src/lib/workout.ts` the step queue. The
   `WorkoutTicker` in `App` keeps a started workout going on every screen and `TrainingBar` in
-  `AppShell` shows it away from `/workout/*`. `docs/workout-model.md` describes the model and has
+  `AppShell` shows it away from `/workout/*`. Read a running workout through `sessionRoutine`
+  (loads applied, blocks in session order after Do later), never `workout.routine`.
+  `docs/workout-model.md` describes the model and has
   the checklist for adding a block kind. Training plans (`src/lib/plans.ts`,
   `planProgress.ts`, `planSource.ts`, `planPrompt.ts`, `planGenerator.ts`, `planDays.ts`,
   `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in

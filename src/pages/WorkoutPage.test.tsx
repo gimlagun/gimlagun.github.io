@@ -1064,3 +1064,177 @@ describe('pause', () => {
     expect(screen.queryAllByRole('button', { name: /pause/i })).toHaveLength(1)
   })
 })
+
+describe('do later', () => {
+  // Two blocks of three sets: Alpha first, then Beta.
+  const both: Routine = { ...setsRoutine('t', 'Both'), blocks: [...first.blocks, ...second.blocks] }
+  const doLater = () => screen.queryByRole('button', { name: 'Do later' })
+  const heading = () =>
+    document.querySelector('section[aria-labelledby="focus-heading"] p[tabindex="-1"]')
+
+  function order(): string[] {
+    return getActiveWorkout()?.blockOrder ?? []
+  }
+
+  beforeEach(() => {
+    saveRoutines([first, second, timed, holds, both])
+  })
+
+  it('is not offered when the routine has one block', async () => {
+    await open('/workout/a')
+    start()
+
+    expect(doLater()).not.toBeInTheDocument()
+  })
+
+  it('moves a block with some sets done to the end, then finishes it: items follow the session order', async () => {
+    await open('/workout/t')
+    start()
+    click('Done')
+    expect(getActiveWorkout()?.activity?.kind).toBe('rest')
+
+    fireEvent.click(doLater() as HTMLElement)
+
+    expect(order()).toEqual(['b-block', 'a-block'])
+    expect(heading()).toHaveTextContent('Beta lift · Set 1')
+    expect(heading()).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('Moved to the end')
+    expect(screen.getByText(/Moved to the end ·/)).toBeInTheDocument()
+    // The rest that led to the block is gone; the done set stays done.
+    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(draftDone()).toBe(1)
+    // The full routine lists Beta first.
+    const names = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)
+    expect(names.indexOf('Beta lift')).toBeLessThan(names.indexOf('Alpha lift'))
+
+    advance(600)
+    for (let set = 0; set < 3; set += 1) {
+      click('Done')
+      advance(61_000)
+    }
+    expect(heading()).toHaveTextContent('Alpha lift · Set 2')
+    expect(screen.queryByText(/Moved to the end ·/)).not.toBeInTheDocument()
+
+    click('Done')
+    advance(61_000)
+    click('Done')
+    advance(61_000)
+    click('Finish workout')
+
+    const session = loadSessions()[0]
+    expect(session?.items.map((item) => item.blockId)).toEqual([
+      'b-block',
+      'b-block',
+      'b-block',
+      'a-block',
+      'a-block',
+      'a-block',
+    ])
+    // The saved routine keeps its own order.
+    expect(
+      loadRoutines()
+        .find((item) => item.id === 't')
+        ?.blocks.map((block) => block.id),
+    ).toEqual(['a-block', 'b-block'])
+  })
+
+  it('takes it back with Undo, keeping the sets done meanwhile', async () => {
+    await open('/workout/t')
+    start()
+    fireEvent.click(doLater() as HTMLElement)
+    expect(order()).toEqual(['b-block', 'a-block'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+
+    expect(order()).toEqual(['a-block', 'b-block'])
+    expect(heading()).toHaveTextContent('Alpha lift · Set 1')
+    expect(screen.queryByText(/Moved to the end ·/)).not.toBeInTheDocument()
+  })
+
+  it('offers no Undo any more once a set is logged', async () => {
+    await open('/workout/t')
+    start()
+    fireEvent.click(doLater() as HTMLElement)
+    expect(screen.getByText(/Moved to the end ·/)).toBeInTheDocument()
+
+    click('Done')
+    expect(screen.queryByText(/Moved to the end ·/)).not.toBeInTheDocument()
+    expect(order()).toEqual(['b-block', 'a-block'])
+  })
+
+  it('cycles when every block is moved in turn', async () => {
+    await open('/workout/t')
+    start()
+
+    fireEvent.click(doLater() as HTMLElement)
+    expect(heading()).toHaveTextContent('Beta lift · Set 1')
+    fireEvent.click(doLater() as HTMLElement)
+    expect(heading()).toHaveTextContent('Alpha lift · Set 1')
+    expect(order()).toEqual(['a-block', 'b-block'])
+  })
+
+  it('is not offered while a block clock runs', async () => {
+    const lift = first.blocks[0]?.kind === 'sets' ? first.blocks[0].exercise : undefined
+    const clocked: Routine = {
+      ...both,
+      id: 'k',
+      blocks: [
+        createEmomBlock({
+          id: 'k-emom',
+          rounds: 4,
+          everySeconds: 60,
+          exercises: lift ? [lift] : [],
+        }),
+        ...second.blocks,
+      ],
+    }
+    saveRoutines([clocked])
+    await open('/workout/k')
+    start()
+    expect(doLater()).toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^(Now · )?Start$/ })[0] as HTMLElement)
+    expect(getActiveWorkout()?.activity?.kind).toBe('block')
+    expect(doLater()).not.toBeInTheDocument()
+  })
+
+  it('survives a reload and does not touch the saved routine', async () => {
+    const page = await open('/workout/t')
+    start()
+    fireEvent.click(doLater() as HTMLElement)
+    page.unmount()
+
+    await open('/workout/t')
+    expect(heading()).toHaveTextContent('Beta lift · Set 1')
+    expect(order()).toEqual(['b-block', 'a-block'])
+    expect(loadRoutines().find((item) => item.id === 't')?.blocks[0]?.id).toBe('a-block')
+  })
+
+  it('can be used while paused, and the pause stays', async () => {
+    await open('/workout/t')
+    start()
+    click('Done')
+    click('Pause')
+    fireEvent.click(doLater() as HTMLElement)
+
+    expect(getActiveWorkout()?.pausedAt).not.toBeNull()
+    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(order()).toEqual(['b-block', 'a-block'])
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+    expect(getActiveWorkout()?.pausedAt).toBeNull()
+  })
+
+  it('shows on the training bar the exercise that now comes first', async () => {
+    const page = await open('/workout/t')
+    start()
+    fireEvent.click(doLater() as HTMLElement)
+    page.unmount()
+
+    await open('/history')
+    expect(
+      within(screen.getByRole('region', { name: 'Workout in progress' })).getByText(
+        'Beta lift · Set 1 / 3',
+      ),
+    ).toBeInTheDocument()
+  })
+})

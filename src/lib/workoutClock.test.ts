@@ -10,6 +10,7 @@ import {
   createLadderBlock,
   createSetsBlock,
 } from './blocks'
+import { buildSession } from './workout'
 import { catalogExerciseRef, createExercise, type Exercise, type Routine } from './routines'
 import type { ActiveWorkout, RoutineBlock } from './routines'
 import {
@@ -19,16 +20,20 @@ import {
   adjustRest,
   advance,
   blockSeconds,
+  canDoLater,
   cancelActivity,
   createActiveWorkout,
   currentBlock,
+  doLater,
   endAmrap,
   finishListBlock,
+  laterMove,
   pause,
   removeRound,
   resetBlock,
   restoreBlock,
   resume,
+  sessionRoutine,
   sessionSeconds,
   skipRest,
   snapshotBlock,
@@ -37,6 +42,7 @@ import {
   startHold,
   startTimedRound,
   toggleSet,
+  undoDoLater,
   undoLoggedAway,
   type ClockEvent,
 } from './workoutClock'
@@ -968,5 +974,206 @@ describe('time reading', () => {
     expect(activityRemaining(workout, at(25))).toBe(15)
     expect(activityRemaining(workout, at(100))).toBe(0)
     expect(activityRemaining(started([timedCircuit()]), at(5))).toBeNull()
+  })
+})
+
+describe('doing a block later', () => {
+  const setsOf = (id: string, sets = 3) =>
+    createSetsBlock({ id, exercise: ex(`${id}x`), sets, restSeconds: 60 })
+  const names = (workout: ActiveWorkout) => workout.blockOrder.join(',')
+  const current = (workout: ActiveWorkout, seconds = 0) => currentBlock(workout, at(seconds))?.id
+
+  function finish(workout: ActiveWorkout, id: string, seconds = 0): ActiveWorkout {
+    let next = workout
+    for (let index = 0; index < 3; index += 1) {
+      next = toggleSet(next, at(seconds), `${id}x`, index)
+    }
+    return { ...next, activity: null }
+  }
+
+  it('moves the current block to the end and cancels the rest that led to it', () => {
+    let workout = started([setsOf('a'), setsOf('b')])
+    workout = toggleSet(workout, at(0), 'ax', 0)
+    expect(workout.activity?.kind).toBe('rest')
+
+    const later = doLater(workout, at(5))
+
+    expect(names(later)).toBe('b,a')
+    expect(current(later, 5)).toBe('b')
+    expect(later.activity).toBeNull()
+    expect(later.autoContinue).toBe(false)
+    expect(done(later, 'ax')).toBe(1)
+  })
+
+  it('cancels a countdown into the block too', () => {
+    const workout = startActivity(started([setsOf('a'), setsOf('b')]), at(0), {
+      kind: 'ready',
+      seconds: 10,
+      asked: false,
+    })
+
+    expect(doLater(workout, at(2)).activity).toBeNull()
+  })
+
+  it('is not offered when no other block is unfinished', () => {
+    expect(canDoLater(started([setsOf('a')]), at(0))).toBe(false)
+    expect(doLater(started([setsOf('a')]), at(0))).toEqual(started([setsOf('a')]))
+
+    const second = finish(started([setsOf('a'), setsOf('b')]), 'b')
+    expect(current(second)).toBe('a')
+    expect(canDoLater(second, at(0))).toBe(false)
+    expect(laterMove(second, at(0))).toBeNull()
+  })
+
+  it('is not offered while a round, a hold or a block clock runs', () => {
+    const base = started([timedCircuit(), setsOf('b'), emom()])
+    const round = startTimedRound(base, at(0))
+    expect(round.activity?.kind).toBe('round')
+    expect(canDoLater(round, at(1))).toBe(false)
+
+    const hold = startHold(
+      started([
+        createSetsBlock({
+          id: 'h',
+          exercise: ex('hx', { target: { metric: 'time', value: 20, weightKg: null } }),
+        }),
+        setsOf('b'),
+      ]),
+      at(0),
+      'hx',
+      0,
+    )
+    expect(hold.activity?.kind).toBe('hold')
+    expect(canDoLater(hold, at(1))).toBe(false)
+
+    const clock = startBlock(started([emom(), setsOf('b')]), at(0), 'e')
+    expect(canDoLater(clock, at(1))).toBe(false)
+    expect(canDoLater(pause(clock, at(2)), at(3))).toBe(false)
+
+    expect(canDoLater(cancelActivity(clock, at(4)), at(5))).toBe(true)
+  })
+
+  it('moves twice, and cycles through every remaining block without getting stuck', () => {
+    let workout = started([setsOf('a'), setsOf('b'), setsOf('c')])
+    const seen: string[] = []
+
+    for (let index = 0; index < 6; index += 1) {
+      seen.push(current(workout) ?? '-')
+      expect(canDoLater(workout, at(0))).toBe(true)
+      workout = doLater(workout, at(0))
+    }
+
+    expect(seen).toEqual(['a', 'b', 'c', 'a', 'b', 'c'])
+    expect(names(workout)).toBe('a,b,c')
+    expect(names(doLater(doLater(workout, at(0)), at(0)))).toBe('c,a,b')
+  })
+
+  it('leaves a block with some sets done to be finished later', () => {
+    let workout = started([setsOf('a'), setsOf('b')])
+    workout = toggleSet(workout, at(0), 'ax', 0)
+    workout = doLater(workout, at(1))
+    workout = finish(workout, 'b', 2)
+
+    expect(current(workout, 3)).toBe('a')
+    expect(done(workout, 'ax')).toBe(1)
+    workout = toggleSet(workout, at(3), 'ax', 1)
+    workout = toggleSet(workout, at(4), 'ax', 2)
+    expect(current(workout, 5)).toBeUndefined()
+  })
+
+  it('keeps what a stopped block clock ran', () => {
+    let workout = started([emom(), setsOf('b')])
+    workout = startBlock(workout, at(0), 'e')
+    workout = cancelActivity(workout, at(30))
+    workout = doLater(workout, at(31))
+
+    expect(names(workout)).toBe('b,e')
+    expect(blockSeconds(workout, 'e', at(40))).toBe(30)
+  })
+
+  it('judges the start of a block by the block that now comes before it', () => {
+    // After a bodyweight circuit a barbell one waits for set-up; another bodyweight one starts.
+    const squat = createExercise({ id: 'bx', ref: catalogExerciseRef('back-squat') })
+    const first = timedCircuit({ id: 'a', rounds: 1 })
+    const barbell = timedCircuit({ id: 'b', exercises: [squat], rounds: 1 })
+    const third = timedCircuit({ id: 'c', exercises: [ex('cx')], rounds: 1 })
+    expect(blockTransitionSeconds(first, barbell)).toBeNull()
+    expect(blockTransitionSeconds(first, third)).not.toBeNull()
+
+    const run = (workout: ActiveWorkout) => {
+      const begun = startTimedRound(workout, at(0))
+      return advance(begun, at(31), true).workout
+    }
+
+    expect(run(started([first, barbell, third])).activity).toBeNull()
+
+    const moved = doLater(started([first, barbell, third], ['b', 'a', 'c']), at(0))
+    expect(names(moved)).toBe('a,c,b')
+    expect(run(moved).activity).toMatchObject({ kind: 'ready', asked: false })
+  })
+
+  it('takes finishing a list block back where the block now is', () => {
+    const list = createForTimeBlock({ id: 'l', exercises: [ex('lx')], rounds: 2 })
+    const workout = doLater(started([setsOf('a'), list]), at(0))
+    expect(names(workout)).toBe('l,a')
+
+    const snapshot = snapshotBlock(workout, at(1), 'l')
+    const finished = finishListBlock(workout, at(2), 'l')
+    expect(current(finished, 3)).toBe('a')
+
+    const restored = restoreBlock(finished, at(4), snapshot!)
+    expect(current(restored, 4)).toBe('l')
+    expect(names(restored)).toBe('l,a')
+  })
+
+  it('takes it back to the old position without undoing work done since', () => {
+    let workout = started([setsOf('a'), setsOf('b'), setsOf('c')])
+    const move = laterMove(workout, at(0))
+    expect(move).toEqual({ blockId: 'a', index: 0 })
+    workout = doLater(workout, at(0))
+    workout = toggleSet(workout, at(1), 'bx', 0)
+
+    const undone = undoDoLater(workout, move!)
+    expect(names(undone)).toBe('a,b,c')
+    expect(done(undone, 'bx')).toBe(1)
+    expect(current(undone, 2)).toBe('a')
+    expect(undoDoLater(undone, { blockId: 'gone', index: 0 })).toBe(undone)
+  })
+
+  it('works while paused, and the pause goes on', () => {
+    let workout = startActivity(started([setsOf('a'), setsOf('b')]), at(0), {
+      kind: 'rest',
+      seconds: 60,
+    })
+    workout = pause(workout, at(10))
+    const later = doLater(workout, at(20))
+
+    expect(names(later)).toBe('b,a')
+    expect(later.pausedAt).toBe(at(10))
+    expect(later.activity).toBeNull()
+    expect(sessionSeconds(resume(later, at(100)), at(100))).toBe(10)
+  })
+
+  it('makes the session, its items and its blocks follow the new order', () => {
+    let workout = started([setsOf('a', 1), setsOf('b', 1)])
+    workout = doLater(workout, at(0))
+    workout = toggleSet(workout, at(1), 'bx', 0)
+    workout = toggleSet(workout, at(2), 'ax', 0)
+
+    const routine = sessionRoutine(workout)
+    expect(routine.blocks.map((block) => block.id)).toEqual(['b', 'a'])
+    // The saved copy is untouched.
+    expect(workout.routine.blocks.map((block) => block.id)).toEqual(['a', 'b'])
+
+    const session = buildSession({
+      routine,
+      entries: workout.entries,
+      startedAt: T,
+      finishedAt: at(3),
+      durationSeconds: 3,
+      plan: null,
+      language: 'en',
+    })
+    expect(session.items.map((item) => item.blockId)).toEqual(['b', 'a'])
   })
 })

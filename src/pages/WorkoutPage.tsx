@@ -75,10 +75,13 @@ import {
   addRound,
   adjustRest,
   blockSeconds,
+  canDoLater,
   cancelActivity,
+  doLater,
   editSet,
   endAmrap,
   finishListBlock,
+  laterMove,
   pause,
   rateSet,
   removeRound,
@@ -86,6 +89,7 @@ import {
   restartRound,
   restoreBlock,
   resume,
+  sessionRoutine,
   sessionSeconds,
   setLoad,
   skipRest,
@@ -95,8 +99,10 @@ import {
   startTimedRound,
   startWorkout,
   toggleSet,
+  undoDoLater,
   undoLoggedAway,
   type BlockSnapshot,
+  type LaterMove,
 } from '@/lib/workoutClock'
 import { FRESH_EVENT_MS } from '@/lib/workoutCues'
 import { runAction } from '@/lib/workoutRun'
@@ -267,7 +273,7 @@ function WorkoutGate() {
   // Not advanced or stored: the user may still discard it. What is due is counted all the same.
   const now = Date.now()
   const running = conflict.routine
-  const loaded = applySessionLoads(running, conflict.loads)
+  const loaded = sessionRoutine(conflict)
   const seconds = (blockId: string) => blockSeconds(conflict, blockId, now)
   const doneSets = countDoneSets(loaded, conflict.entries)
   const record = buildSession({
@@ -621,8 +627,10 @@ function WorkoutRun({
 
   const { entries, activity, startedAt } = workout
   const routine = useMemo(
-    () => applySessionLoads(workout.routine, workout.loads),
-    [workout.routine, workout.loads],
+    () => sessionRoutine(workout),
+    // The routine as the session runs it: loads applied, blocks in session order.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [workout.routine, workout.loads, workout.blockOrder],
   )
   const blockClock = (blockId: string) => blockSeconds(workout, blockId, now)
   const resting = isResting(workout)
@@ -644,6 +652,8 @@ function WorkoutRun({
 
   // What a block finished in one tap looked like before, so a slip can be taken back.
   const [blockUndo, setBlockUndo] = useState<BlockSnapshot | null>(null)
+  // A block just moved to the end, until the next logged set or Start: it can be taken back.
+  const [moved, setMoved] = useState<LaterMove | null>(null)
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
@@ -790,8 +800,9 @@ function WorkoutRun({
     }
   }, [restKey, activity])
 
-  const restMessage =
-    restNews === null
+  const restMessage = moved
+    ? t('workout.laterMoved')
+    : restNews === null
       ? null
       : restNews === 'paused'
         ? t('workout.paused')
@@ -802,7 +813,14 @@ function WorkoutRun({
           : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })
   useEffect(() => {
     announce(restMessage)
-  }, [restMessage])
+  }, [restMessage, moved])
+
+  // The new current exercise is where the user looks next, so the focus goes to its heading.
+  useEffect(() => {
+    if (moved) {
+      headingRef.current?.focus()
+    }
+  }, [moved])
   useEffect(() => () => announce(null), [])
 
   // Pause and Resume trade places in the bar: the focus follows, so it never lands on the page.
@@ -858,6 +876,7 @@ function WorkoutRun({
   }
 
   function startClock() {
+    setMoved(null)
     act((current, at) => startWorkout(current, at))
   }
 
@@ -869,6 +888,7 @@ function WorkoutRun({
     setBlockUndo(null)
     if (done) {
       setFinishError(null)
+      setMoved(null)
       setLastDone({ key, index })
     } else {
       // The rest belonged to the set that was taken back: nothing to announce as over.
@@ -901,6 +921,7 @@ function WorkoutRun({
 
   function startTimedRoundNow() {
     primeSounds()
+    setMoved(null)
     setBlockUndo(null)
     act((current, at) => startTimedRound(current, at))
   }
@@ -912,6 +933,7 @@ function WorkoutRun({
     }
 
     primeSounds()
+    setMoved(null)
     setLastDone(null)
     setFinishError(null)
 
@@ -946,12 +968,42 @@ function WorkoutRun({
     primeSounds()
     lastDoneTapRef.current = Date.now()
     setBlockUndo(null)
+    setMoved(null)
     act((current, at) => startBlock(current, at, blockId))
   }
 
   function startSetHold(key: string, index: number) {
     primeSounds()
+    setMoved(null)
     act((current, at) => startHold(current, at, key, index))
+  }
+
+  /** Leaves the current block for the end of the session; whatever led into it is cancelled. */
+  function doLaterNow() {
+    const wasResting = isResting(workout)
+    let move: LaterMove | null = null
+    act((current, at) => {
+      move = laterMove(current, at)
+      return doLater(current, at)
+    })
+
+    if (move) {
+      // The cancelled rest is not news: the move is what screen readers hear.
+      restCancelledRef.current = wasResting
+      setLastDone(null)
+      setMoved(move)
+    }
+  }
+
+  function undoLater() {
+    const move = moved
+    if (!move) {
+      return
+    }
+
+    setMoved(null)
+    act((current) => undoDoLater(current, move))
+    headingRef.current?.focus()
   }
 
   function cancelHold() {
@@ -968,9 +1020,13 @@ function WorkoutRun({
     startRound: () => startTimedRoundNow(),
     restartRound: (round) => {
       primeSounds()
+      setMoved(null)
       act((current, at) => restartRound(current, at, round.blockId, round.roundIndex))
     },
-    addRound: (blockId) => act((current, at) => addRound(current, at, blockId)),
+    addRound: (blockId) => {
+      setMoved(null)
+      act((current, at) => addRound(current, at, blockId))
+    },
     undoRound: (blockId) => act((current) => removeRound(current, blockId)),
     endAmrap: (blockId) => act((current) => endAmrap(current, blockId)),
   }
@@ -989,7 +1045,7 @@ function WorkoutRun({
     }
 
     const finishedAt = Date.now()
-    const loaded = applySessionLoads(current.routine, current.loads)
+    const loaded = sessionRoutine(current)
     const record = {
       ...buildSession({
         routine: loaded,
@@ -1321,6 +1377,9 @@ function WorkoutRun({
           timedRound={timedRound}
           equipment={equipment}
           endedAmrap={endedAmrap}
+          onDoLater={canDoLater(workout, now) ? doLaterNow : null}
+          moved={moved !== null}
+          onUndoMoved={undoLater}
           onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
           actions={nowActions}
         />

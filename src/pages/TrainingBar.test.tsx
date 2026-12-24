@@ -267,7 +267,7 @@ describe('what the training bar says', () => {
 
   it.each([
     ['working the first station', 5, '0:15 · Squat', 'Next: Lunge'],
-    ['changing over to the second', 25, '0:05 · Next: Lunge', null],
+    ['changing over to the second', 25, 'Get ready 0:05', 'Next: Lunge'],
     ['working the last station', 40, '0:10 · Lunge', null],
     ['resting after the last', 55, 'Rest 0:05', null],
   ])('follows the call-outs of a circuit while %s', async (_name, seconds, main, detail) => {

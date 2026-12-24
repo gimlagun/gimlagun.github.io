@@ -61,6 +61,9 @@ export function NowCard({
   timedRound,
   equipment,
   endedAmrap,
+  onDoLater,
+  moved,
+  onUndoMoved,
   onChange,
   actions,
 }: {
@@ -76,6 +79,11 @@ export function NowCard({
   /** Names of what to set up while the block waits for Start; empty otherwise. */
   equipment: string[]
   endedAmrap: EndedAmrap | null
+  /** Leaves this block for the end of the session; null when that is not offered. */
+  onDoLater: (() => void) | null
+  /** A block was just moved to the end, and that can still be taken back. */
+  moved: boolean
+  onUndoMoved: () => void
   onChange: (step: WorkoutStep, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
   actions: NowActions
 }) {
@@ -195,9 +203,35 @@ export function NowCard({
         </p>
       ) : null}
 
-      {equipment.length > 0 ? (
-        <p className="text-sm font-medium display:text-2xl">
-          {t('workout.setUp', { items: equipment.join(', ') })}
+      {equipment.length > 0 || onDoLater ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          {equipment.length > 0 ? (
+            <p className="min-w-0 flex-1 text-sm font-medium display:text-2xl">
+              {t('workout.setUp', { items: equipment.join(', ') })}
+            </p>
+          ) : null}
+          {onDoLater ? (
+            <button
+              type="button"
+              onClick={onDoLater}
+              className={`${compactButton} ml-auto shrink-0 text-ink-muted`}
+            >
+              {t('workout.doLater')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {moved ? (
+        <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted display:text-2xl">
+          {t('workout.laterMoved')} ·
+          <button
+            type="button"
+            onClick={onUndoMoved}
+            className="inline-flex min-h-11 items-center rounded-lg px-1 font-medium text-accent underline underline-offset-4"
+          >
+            {t('workout.undoSet')}
+          </button>
         </p>
       ) : null}
 

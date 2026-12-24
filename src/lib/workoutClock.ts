@@ -127,6 +127,15 @@ function orderedBlocks(workout: ActiveWorkout): RoutineBlock[] {
   })
 }
 
+/**
+ * The routine as this session runs it: the session loads applied and the blocks in session
+ * order, which Do later may have changed. Steps, the full routine, the training bar and the
+ * saved session all read this, never `workout.routine` directly.
+ */
+export function sessionRoutine(workout: ActiveWorkout): Routine {
+  return { ...applySessionLoads(workout.routine, workout.loads), blocks: orderedBlocks(workout) }
+}
+
 function findBlock(workout: ActiveWorkout, blockId: string): RoutineBlock | undefined {
   return workout.routine.blocks.find((block) => block.id === blockId)
 }
@@ -1075,6 +1084,65 @@ export function undoLoggedAway(workout: ActiveWorkout): ActiveWorkout {
     loggedAway: null,
     blockElapsed,
   }
+}
+
+// --- Do later -------------------------------------------------------------------------------
+
+/** Where a block was before Do later, so the move can be taken back. */
+export type LaterMove = { blockId: string; index: number }
+
+/**
+ * Whether the current block may be left for the end of the session: another block still has
+ * work, and nothing of this one is running. A round, a hold or a block clock goes on until it
+ * ends or is stopped, so the block cannot be taken from under it.
+ */
+export function canDoLater(workout: ActiveWorkout, now: number): boolean {
+  const block = currentBlock(workout, now)
+  const kind = workout.activity?.kind
+  if (!block || kind === 'round' || kind === 'hold' || kind === 'block') {
+    return false
+  }
+
+  return orderedBlocks(workout).some((item) => item !== block && !blockIsDone(workout, item, now))
+}
+
+/** The move Do later would make now, or null when it is not offered. */
+export function laterMove(workout: ActiveWorkout, now: number): LaterMove | null {
+  const block = canDoLater(workout, now) ? currentBlock(workout, now) : undefined
+  return block ? { blockId: block.id, index: workout.blockOrder.indexOf(block.id) } : null
+}
+
+/**
+ * Moves the current block to the end of the session and cancels the rest or countdown that was
+ * leading to it. Sets already done stay done, a stopped block clock keeps what it ran, and the
+ * block that comes now waits for the user. The saved routine is not touched.
+ */
+export function doLater(workout: ActiveWorkout, now: number): ActiveWorkout {
+  const move = laterMove(workout, now)
+  if (!move) {
+    return workout
+  }
+
+  const stopped = stopActivity(workout, now)
+  return {
+    ...stopped,
+    blockOrder: [...stopped.blockOrder.filter((id) => id !== move.blockId), move.blockId],
+    autoContinue: false,
+  }
+}
+
+/**
+ * Takes Do later back: the block returns to where it was, and whatever was done since stays
+ * done. The cancelled rest does not come back.
+ */
+export function undoDoLater(workout: ActiveWorkout, move: LaterMove): ActiveWorkout {
+  if (!workout.blockOrder.includes(move.blockId)) {
+    return workout
+  }
+
+  const order = workout.blockOrder.filter((id) => id !== move.blockId)
+  order.splice(Math.min(move.index, order.length), 0, move.blockId)
+  return { ...workout, blockOrder: order, autoContinue: false }
 }
 
 /** Starts a timed round over, from its full length. */

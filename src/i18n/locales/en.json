@@ -307,6 +307,8 @@
     "getReady": "Get ready",
     "startNow": "Start now",
     "setUp": "Set up: {{items}}. Press Start to begin.",
+    "doLater": "Do later",
+    "laterMoved": "Moved to the end",
     "wholeList": "Do the whole list, then press Finish block once.",
     "amrapRounds": "How many rounds did you complete?",
     "amrap": "AMRAP",

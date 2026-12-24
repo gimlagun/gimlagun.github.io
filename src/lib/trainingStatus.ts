@@ -2,14 +2,14 @@ import { routineTotalSets } from './blocks'
 import { formatDuration } from './format'
 import { blockRoundPhases, phaseCall, phaseLabel } from './roundPhases'
 import type { ActiveWorkout, RoutineBlock } from './routines'
+import { buildSteps, countDoneSets, isStepDone, type WorkoutStep } from './workout'
 import {
-  applySessionLoads,
-  buildSteps,
-  countDoneSets,
-  isStepDone,
-  type WorkoutStep,
-} from './workout'
-import { activityRemaining, activitySeconds, blockSeconds, currentBlock } from './workoutClock'
+  activityRemaining,
+  activitySeconds,
+  blockSeconds,
+  currentBlock,
+  sessionRoutine,
+} from './workoutClock'
 
 export type Translate = (key: string, options?: Record<string, unknown>) => string
 
@@ -28,7 +28,7 @@ export type TrainingStatus = {
 
 /** The steps of the workout as it stands, which the status reads; build them once per change. */
 export function trainingSteps(workout: ActiveWorkout, t: Translate, language: string) {
-  const routine = applySessionLoads(workout.routine, workout.loads)
+  const routine = sessionRoutine(workout)
   return { routine, steps: buildSteps(routine, t, language) }
 }
 
@@ -127,10 +127,13 @@ export function trainingStatus(
     const block = routine.blocks.find((item) => item.id === activity.blockId)
     const phases = block ? blockRoundPhases(block) : null
     const call = phases ? phaseCall(phases, activitySeconds(workout, now)) : null
-    if (call?.kind === 'phase') {
-      const label = phaseLabel(call.phase, t, language)
-      main = `${formatDuration(Math.ceil(call.secondsLeft))} · ${call.working ? '' : `${t('workout.next')}: `}${label}`
+    if (call?.kind === 'phase' && call.working) {
+      main = `${formatDuration(Math.ceil(call.secondsLeft))} · ${phaseLabel(call.phase, t, language)}`
       detail = call.next ? `${t('workout.next')}: ${phaseLabel(call.next, t, language)}` : null
+    } else if (call?.kind === 'phase') {
+      // Changing over: the time to the next station, which keeps its own line to be read whole.
+      main = `${t('workout.getReady')} ${formatDuration(Math.ceil(call.secondsLeft))}`
+      detail = `${t('workout.next')}: ${phaseLabel(call.phase, t, language)}`
     } else if (call?.kind === 'rest') {
       main = `${t('workout.rest')} ${time}`
     } else {

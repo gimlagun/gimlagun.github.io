@@ -26,9 +26,9 @@ export function TrainingBar() {
 
   const { routine, steps } = useMemo(
     () => (workout ? trainingSteps(workout, translate, language) : { routine: null, steps: [] }),
-    // The steps follow the routine copy and its loads, not the clock.
+    // The steps follow the routine copy, its loads and the session order, not the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [workout?.routine, workout?.loads, translate, language],
+    [workout?.routine, workout?.loads, workout?.blockOrder, translate, language],
   )
 
   useLayoutEffect(() => {
@@ -82,16 +82,22 @@ export function TrainingBar() {
           to={`/workout/${workout.routine.id}`}
           className="flex min-w-0 flex-1 flex-col rounded-lg py-0.5"
         >
-          <span className="truncate text-sm font-semibold display:text-xl">{status.main}</span>
-          <span className="flex items-baseline gap-2 text-xs text-ink-muted tabular-nums display:text-base">
-            {status.detail ? <span className="min-w-0 truncate">{status.detail}</span> : null}
+          <span className="flex items-baseline gap-2">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold display:text-xl">
+              {status.main}
+            </span>
             <span
               aria-label={t('workout.progress', { done: status.doneSets, total: status.totalSets })}
-              className="ml-auto shrink-0"
+              className="shrink-0 text-xs text-ink-muted tabular-nums display:text-base"
             >
               {status.doneSets}/{status.totalSets}
             </span>
           </span>
+          {status.detail ? (
+            <span className="truncate text-xs text-ink-muted display:text-base">
+              {status.detail}
+            </span>
+          ) : null}
           {status.awaySets > 0 ? (
             <span className="truncate text-xs font-medium text-accent display:text-base">
               {t('workout.loggedAway', { n: status.awaySets })}

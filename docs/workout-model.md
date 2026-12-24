@@ -185,8 +185,10 @@ same number.
 - `src/lib/exerciseRef.ts` - resolving an `ExerciseRef` to a catalog id, name or description.
 - `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,
   total entries). This is the registry every consumer goes through.
-- `src/lib/roundPhases.ts` - the exercises and sides a timed round calls out.
-- `src/lib/workoutClock.ts` - the pure clock: `advance` and every action on the workout.
+- `src/lib/roundPhases.ts` - the exercises and sides a timed round calls out (`phaseCall` is what
+  the round countdown and the training bar both say).
+- `src/lib/workoutClock.ts` - the pure clock: `advance`, every action on the workout (Pause, Do
+  later and the rest) and `sessionRoutine`, the routine in session order with the loads applied.
 - `src/lib/activeWorkout.ts` - the store of the in-progress workout; `src/lib/workoutRun.ts` moves
   it; `src/lib/workoutCues.ts` plays its cues; `src/lib/nowClock.ts` is the shared beat.
 - `src/lib/workout.ts` - initial entries, step queue, done-set count and session building from
@@ -379,10 +381,12 @@ clock resumes at its first undone round).
   "Sets logged while you were away: n" with Undo (`undoLoggedAway`); the next logged set or Start
   clears it. The same happens after a reload with the saved times in the past.
 - `TrainingBar` (`src/components/workout/`, in `AppShell`) shows on every shell screen except
-  `/workout/*` once the workout has started. Its line comes from `trainingStatus`: rest, get
-  ready, hold, round station, EMOM/AMRAP, a set waiting, "Ready: block" or Paused, plus sets done
-  and the away count. The text links to the workout; Pause/Resume sits beside it. It publishes its
-  height as `--training-bar`, which the page padding, `scroll-padding-bottom` and the routine
+  `/workout/*` once the workout has started. Its text comes from `trainingStatus`, in two lines: a
+  main one (state and time, or the exercise: "Rest 1:28", "0:15 · Plank", a called-out circuit
+  station, or "Get ready 0:07" while changing over, EMOM/AMRAP, "Ready: block", Paused) and a detail
+  line ("Next: Squat · Set 2", the next station), with sets done and the away count, so a long
+  name stays visible at 320 px. The text links to the workout; Pause/Resume sits beside it. It
+  publishes its height as `--training-bar`, which the page padding, `scroll-padding-bottom` and the routine
   editor's save bar add to `--bottom-nav`. It does not show on the landing page.
 - One live region (`WorkoutAnnouncer`, from `src/lib/announcements.ts`) exists for the whole app.
   It says events only (rest started or over, paused, block finished away from the page), never the
@@ -393,6 +397,32 @@ clock resumes at its first undone round).
   changes on the second exactly.
 - Start in a set card starts the same hold as the Now card; the hold logs its set wherever it was
   started and survives leaving the page or a reload.
+
+### Do later
+
+A busy machine does not block the session: the current block can be left for the end. `blockOrder`
+is the session order; `workout.routine` keeps the order it was opened with, and the saved routine
+is never touched.
+
+- `doLater` (`src/lib/workoutClock.ts`) moves the current block to the end of `blockOrder`, cancels
+  the rest or countdown that led into it, and sets `autoContinue` to false, so the block that comes
+  now waits for the user. Sets already done stay done and a stopped block clock keeps what it ran
+  (`blockElapsed`). It also works while paused, and the pause goes on.
+- `canDoLater` / `laterMove`: offered only when another block is unfinished, and never while a
+  round, a hold or a block clock is the running activity (even paused). `undoDoLater(workout,
+move)` puts the block back at its old index; work done since stays done, and the cancelled rest
+  does not come back.
+- Everything that reads the order follows it. `sessionRoutine(workout)` returns the routine with the
+  session loads applied and the blocks in session order; the steps, the full routine, the next and
+  previous block, the AMRAP just ended, the training bar and the saved session (its items and
+  frozen prescription) all read that, never `workout.routine`. In the engine `currentBlock` and
+  `flowSeconds` use the order, so a block starts on its own only if `blockTransitionSeconds` allows
+  it after the block that now comes before it. Doing every remaining block later in turn cycles
+  and never gets stuck.
+- The button sits on the Now card, in the row of the "Set up: ..." line, in a muted compact style
+  and away from the main action in `WorkoutBar`. "Moved to the end · Undo" follows until the next
+  logged set or Start (page state: a reload drops the offer, not the order). The move is announced
+  through the live region and focus goes to the new current exercise heading.
 
 ### Opening and the copy of the routine
 
@@ -427,7 +457,7 @@ without the time spent there.
 Before starting (and any time later) the workout screen lists every exercise with a weight field,
 so a load is set once instead of per set. `SessionLoads` (`src/lib/routines.ts`) maps an exercise id
 to the picked weight in kilograms, `null` included. `applySessionLoads` in `src/lib/workout.ts`
-returns the routine with those weights applied, and the workout screen uses that routine for
+returns the routine with those weights applied, and the workout screen uses that routine (`sessionRoutine`) for
 entries, steps, summaries and the saved session, so one adjusted prescription flows everywhere.
 Changing a load also patches the live entries of that exercise that are not done yet; completed
 sets keep the weight they were done with. Loads live in the active workout.
@@ -439,3 +469,11 @@ request. After finishing, weights that differ from what the workout prescribed c
 made to the routine since Start are kept; the action is hidden when the routine is gone or has none
 of those exercises. `/workout/:routineId?adjust=1` (the Adjust loads action on a routine card) can
 still open the panel once the workout is under way.
+
+## Not covered
+
+- Swapping a busy machine for an equivalent exercise, or moving one station out of a circuit: Do
+  later moves the whole block.
+- Pausing or finishing a forgotten workout automatically.
+- Notifications while the app is closed (they need a server). A browser may silence or freeze a
+  locked phone: cues are not guaranteed there, the state is.
