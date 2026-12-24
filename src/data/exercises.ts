@@ -7501,12 +7501,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Lateral band walk',
       es: 'Paso lateral con banda',
-      eu: 'Alboko urratsak bandarekin',
+      eu: 'Alboko urratsak minibandarekin',
     },
     description: {
       en: 'Side steps in a shallow squat with a loop band above the knees.',
       es: 'Pasos laterales en media sentadilla con una banda por encima de las rodillas.',
-      eu: 'Alboko urratsak squat erdian, banda belaunen gainean jarrita.',
+      eu: 'Alboko urratsak squat erdian, minibanda belaunen gainean jarrita.',
     },
     benefits: {
       en: 'Wakes up the side of the hips, which keeps the knees in line when you run, land or squat.',
@@ -7516,12 +7516,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'If the band pulls the knees in, it is too strong; use a lighter one.',
       es: 'Si la banda te lleva las rodillas hacia dentro, es demasiado fuerte; usa una más ligera.',
-      eu: 'Bandak belaunak barrura eramaten badizkizu, gogorregia da; erabili arinago bat.',
+      eu: 'Minibandak belaunak barrura eramaten badizkizu, gogorregia da; erabili arinago bat.',
     },
     instructions: {
       en: 'Place the band just above the knees and sit into a shallow squat. Step to one side, follow with the other foot without letting the band go slack, and keep the toes forward and the hips level.',
       es: 'Coloca la banda justo por encima de las rodillas y baja a media sentadilla. Da un paso lateral, acerca el otro pie sin que la banda pierda tensión y mantén las puntas al frente y la cadera nivelada.',
-      eu: 'Jarri banda belaunen gainean eta jaitsi squat erdira. Eman urrats bat albora, hurbildu beste oina bandak tentsioa galdu gabe, eta mantendu oin-puntak aurrera eta aldakak parean.',
+      eu: 'Jarri minibanda belaunen gainean eta jaitsi squat erdira. Eman urrats bat albora, hurbildu beste oina minibandak tentsioa galdu gabe, eta mantendu oin-puntak aurrera eta aldakak parean.',
     },
     muscles: ['glutes', 'quads'],
     sports: ['running', 'football', 'basketball', 'skiing'],
