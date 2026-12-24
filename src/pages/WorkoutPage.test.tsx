@@ -263,10 +263,15 @@ function saveLibraryRoutine(id: string) {
   ])
 }
 
-/** Jumps ahead in one go; ticking through whole sessions would take far too long. */
+/**
+ * Jumps ahead without ticking every 250 ms, which would take far too long. A gap of more than
+ * a few seconds between two ticks looks like a sleeping laptop, so the jump goes in short steps.
+ */
 function jump(seconds: number) {
-  vi.setSystemTime(Date.now() + seconds * 1000)
-  advance(250)
+  for (let left = seconds; left > 0; left -= 4) {
+    vi.setSystemTime(Date.now() + Math.min(left, 4) * 1000)
+    advance(250)
+  }
 }
 
 const now = () => within(screen.getByRole('region', { name: 'Now' }))
@@ -820,7 +825,7 @@ describe('the routine copy', () => {
 
 describe('pause', () => {
   const pauseButtons = () => screen.queryAllByRole('button', { name: /^pause$/i })
-  const resumeIcon = () => screen.getAllByRole('button', { name: 'Resume' })[1] as HTMLElement
+  const resumeButton = () => screen.getByRole('button', { name: 'Resume' })
   const elapsedShown = (text: string) => screen.getAllByText(text).length > 0
 
   it('is not offered before the workout starts, and then sits in the bar', async () => {
@@ -842,7 +847,7 @@ describe('pause', () => {
     expect(screen.getByText('0:30')).toBeInTheDocument()
     expect(draftDone()).toBe(0)
 
-    fireEvent.click(resumeIcon())
+    fireEvent.click(resumeButton())
     advance(29_000)
     expect(draftDone()).toBe(0)
     advance(1000)
@@ -858,7 +863,7 @@ describe('pause', () => {
 
     click('Pause')
     advance(15 * 60_000)
-    fireEvent.click(resumeIcon())
+    fireEvent.click(resumeButton())
     expect(screen.getByText('0:40')).toBeInTheDocument()
 
     click('Finish workout')
@@ -878,23 +883,33 @@ describe('pause', () => {
     expect(screen.queryByRole('button', { name: 'Skip rest' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '+15 s' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Resume' })).toHaveLength(2)
-    expect(screen.getAllByRole('button', { name: 'Resume' })[0]).toHaveTextContent('Resume')
+    expect(screen.getAllByRole('button', { name: 'Resume' })).toHaveLength(1)
+    expect(resumeButton()).toHaveTextContent('Resume')
+    expect(screen.queryByRole('button', { name: 'Pause' })).not.toBeInTheDocument()
   })
 
-  it('keeps the focus on the same button when Pause becomes Resume', async () => {
+  it('shows the frozen time left of a rest while paused', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    advance(20_000)
+    click('Pause')
+    advance(60_000)
+
+    expect(screen.getByText(/^Paused · Rest 0:40 ·$/)).toBeInTheDocument()
+  })
+
+  it('moves the focus from Pause to Resume and back', async () => {
     await open('/workout/a')
     start()
 
-    const button = screen.getByRole('button', { name: 'Pause' })
-    button.focus()
-    fireEvent.click(button)
-    expect(button).toHaveAccessibleName('Resume')
-    expect(button).toHaveFocus()
+    const pauseButton = screen.getByRole('button', { name: 'Pause' })
+    pauseButton.focus()
+    fireEvent.click(pauseButton)
+    expect(resumeButton()).toHaveFocus()
 
-    fireEvent.click(button)
-    expect(button).toHaveAccessibleName('Pause')
-    expect(button).toHaveFocus()
+    fireEvent.click(resumeButton())
+    expect(screen.getByRole('button', { name: 'Pause' })).toHaveFocus()
   })
 
   it('does not strand the focus when the main Resume button turns into something else', async () => {
@@ -903,7 +918,7 @@ describe('pause', () => {
     click('Done')
     click('Pause')
 
-    const main = screen.getAllByRole('button', { name: 'Resume' })[0] as HTMLElement
+    const main = resumeButton()
     main.focus()
     fireEvent.click(main)
 
@@ -968,7 +983,7 @@ describe('pause', () => {
     click('Back to workout')
 
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
-    expect(screen.getAllByRole('button', { name: 'Resume' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Resume' })).toHaveLength(1)
   })
 
   it('releases the screen while paused and takes it again on Resume', async () => {
@@ -978,6 +993,9 @@ describe('pause', () => {
 
     try {
       await open('/workout/a')
+      await act(async () => {})
+      expect(request).not.toHaveBeenCalled()
+
       start()
       await act(async () => {})
       expect(request).toHaveBeenCalledTimes(1)
@@ -986,7 +1004,7 @@ describe('pause', () => {
       await act(async () => {})
       expect(release).toHaveBeenCalledTimes(1)
 
-      fireEvent.click(resumeIcon())
+      fireEvent.click(resumeButton())
       await act(async () => {})
       expect(request).toHaveBeenCalledTimes(2)
     } finally {

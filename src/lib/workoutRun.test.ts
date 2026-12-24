@@ -35,6 +35,44 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('a gap since the last look', () => {
+  it('is unattended: a laptop that slept with the page visible logs away, not on screen', () => {
+    store([circuit])
+    runAction((workout, now) => startTimedRound(workout, now), at(0))
+    syncWorkout(true, at(1))
+
+    syncWorkout(true, at(35))
+    expect(getActiveWorkout()?.loggedAway?.sets).toEqual([{ key: 'ca', index: 0 }])
+  })
+
+  it('does not count a short pause between ticks', () => {
+    store([circuit])
+    runAction((workout, now) => startTimedRound(workout, now), at(0))
+    syncWorkout(true, at(28))
+
+    syncWorkout(true, at(31))
+    expect(getActiveWorkout()?.entries.ca?.[0]?.done).toBe(true)
+    expect(getActiveWorkout()?.loggedAway).toBeNull()
+  })
+
+  it("applies to a tap too: what came due long before it was nobody's to see", () => {
+    store([circuit])
+    runAction((workout, now) => startTimedRound(workout, now), at(0))
+
+    runAction((workout) => workout, at(35))
+    expect(getActiveWorkout()?.loggedAway?.sets).toEqual([{ key: 'ca', index: 0 }])
+  })
+
+  it('is unattended for a tap away from the workout page, even right after a tick', () => {
+    store([circuit])
+    runAction((workout, now) => startTimedRound(workout, now), at(0))
+    syncWorkout(false, at(29))
+
+    runAction((workout) => workout, at(31), false)
+    expect(getActiveWorkout()?.loggedAway?.sets).toEqual([{ key: 'ca', index: 0 }])
+  })
+})
+
 describe('syncWorkout', () => {
   it('stores what came due, and writes nothing when nothing did', () => {
     store([circuit])

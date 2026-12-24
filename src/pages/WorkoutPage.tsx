@@ -624,6 +624,19 @@ function WorkoutRun({
   const resting = isResting(workout)
   const paused = workout.pausedAt !== null
   const restRemaining = resting ? Math.ceil(activityRemaining(workout, now) ?? 0) : 0
+  // What a pause froze: the time left of a rest, a countdown or a hold.
+  const frozenLabel =
+    activity?.kind === 'rest'
+      ? t('workout.rest')
+      : activity?.kind === 'ready'
+        ? t('workout.getReady')
+        : activity?.kind === 'hold'
+          ? t('workout.remaining')
+          : null
+  const pausedLeft =
+    paused && frozenLabel
+      ? { label: frozenLabel, seconds: Math.ceil(activityRemaining(workout, now) ?? 0) }
+      : null
 
   // What a block finished in one tap looked like before, so a slip can be taken back.
   const [blockUndo, setBlockUndo] = useState<BlockSnapshot | null>(null)
@@ -773,12 +786,14 @@ function WorkoutRun({
     }
   }, [restKey, activity])
 
-  // Resuming from the main button may take that button away: the focus goes to Pause instead.
+  // Pause and Resume trade places in the bar: the focus follows, so it never lands on the page.
   const wasPausedRef = useRef(paused)
+  const focusFollowsRef = useRef(false)
   useEffect(() => {
-    if (wasPausedRef.current && !paused && document.activeElement === document.body) {
-      pauseRef.current?.focus()
+    if (wasPausedRef.current !== paused && focusFollowsRef.current) {
+      ;(paused ? actionRef : pauseRef).current?.focus()
     }
+    focusFollowsRef.current = false
     wasPausedRef.current = paused
   }, [paused])
 
@@ -802,6 +817,7 @@ function WorkoutRun({
 
   /** An interruption that is not training: both clocks stop until Resume. */
   function pauseWorkout() {
+    focusFollowsRef.current = document.activeElement === pauseRef.current
     act((current, at) => pause(current, at))
     setRestNews('paused')
   }
@@ -810,6 +826,7 @@ function WorkoutRun({
     // A double tap must not do what the button turns into.
     lastDoneTapRef.current = Date.now()
     primeSounds()
+    focusFollowsRef.current = document.activeElement === actionRef.current
     act((current, at) => resume(current, at))
     setRestNews(null)
   }
@@ -1708,7 +1725,7 @@ function WorkoutRun({
         pauseRef={pauseRef}
         paused={paused}
         onPause={startedAt === null ? null : pauseWorkout}
-        onResume={resumeWorkout}
+        pausedLeft={pausedLeft}
         onHeight={updateBarHeight}
         resting={resting}
         restRemaining={restRemaining}

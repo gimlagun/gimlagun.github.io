@@ -20,8 +20,8 @@ export function WorkoutTicker() {
   const attended = onWorkoutPage && visible
   const running = workout !== null
 
-  // A paused workout lets the screen go dark.
-  useWakeLock(running && workout.pausedAt === null)
+  // Once the workout has started, every screen keeps the display on, until a pause.
+  useWakeLock(workout !== null && workout.startedAt !== null && workout.pausedAt === null)
 
   useEffect(() => {
     if (!running) {
