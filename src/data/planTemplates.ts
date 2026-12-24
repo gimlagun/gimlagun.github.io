@@ -187,6 +187,47 @@ export const dayTemplates: Record<string, DayTemplate> = {
   },
 }
 
+/**
+ * Lifts that can get heavier for years, per movement pattern. Strength and muscle plans build
+ * their main slots on these: a few reps of a wall ball or a box jump build neither.
+ */
+export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
+  squat: ['back-squat', 'front-squat', 'goblet-squat', 'leg-press', 'hack-squat'],
+  hinge: [
+    'deadlift',
+    'sumo-deadlift',
+    'romanian-deadlift',
+    'hip-thrust',
+    'dumbbell-romanian-deadlift',
+    'kettlebell-deadlift',
+  ],
+  lunge: ['bulgarian-split-squat', 'reverse-lunge'],
+  'h-push': [
+    'bench-press',
+    'incline-bench-press',
+    'decline-bench-press',
+    'floor-press',
+    'dumbbell-bench-press',
+    'incline-dumbbell-press',
+    'dumbbell-floor-press',
+    'machine-chest-press',
+  ],
+  'v-push': [
+    'overhead-press',
+    'landmine-press',
+    'dumbbell-shoulder-press',
+    'half-kneeling-dumbbell-press',
+  ],
+  'h-pull': [
+    'barbell-row',
+    't-bar-row',
+    'chest-supported-row',
+    'single-arm-dumbbell-row',
+    'seated-cable-row',
+  ],
+  'v-pull': ['pull-up', 'chin-up', 'lat-pulldown'],
+}
+
 type SplitRow = { beginner: string[]; experienced: string[] }
 
 /** Standard rotation per training-day count, with a beginner override. */

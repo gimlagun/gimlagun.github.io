@@ -193,6 +193,11 @@ Candidates for a slot are catalog entries that:
 - are not excluded by the user's "go easy on" areas,
 - for `main` and `secondary` slots, are not `isolation`, `mobility` or `cardio`.
 
+For strength and muscle plans, `main` slots only take the lifts in `heavyLiftIds`
+(`planTemplates.ts`), which can keep getting heavier: no wall balls, box jumps or skill moves. A
+heavy lift may come back on another day before a light one takes its place. When the equipment, the
+level or the "go easy on" areas leave no heavy lift, the slot uses the normal candidates.
+
 If no candidate is left, relax the constraints in order: one level lower or higher, then the
 slot's other patterns, then drop the slot and add a `slot-dropped` note.
 
@@ -517,6 +522,7 @@ preset):
 - Every compiled block is on the clock: sets with several sets or a hold are timed, circuits have a
   window not shorter than their work, circuits with a hold can be called out by exercise, and
   intervals are timed.
+- With a full gym, every main lift of a strength or muscle plan is in `heavyLiftIds`.
 - One snapshot per goal of a representative plan, so table changes are visible in review.
 - Page tests: the questions produce a preview, a swap changes the exercise, and saving creates a
   plan and its routines.

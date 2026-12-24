@@ -7,7 +7,13 @@ import {
   exerciseCatalogById,
   type EquipmentId,
 } from '@/data/exercises'
-import { equipmentPresets, limitationRules, type GeneratorGoal } from '@/data/planTemplates'
+import {
+  equipmentPresets,
+  heavyLiftIds,
+  limitationRules,
+  prescriptions,
+  type GeneratorGoal,
+} from '@/data/planTemplates'
 import { blockRoundPhases } from '@/lib/roundPhases'
 import {
   blockEstimatedSeconds,
@@ -290,6 +296,58 @@ describe('generatePlan properties', () => {
 
       for (const id of sourceExerciseIds(source)) {
         expect(isBlocked(id, [area]), `${area}: ${id}`).toBe(false)
+      }
+    }
+  })
+
+  it.each(['strength', 'muscle'] as const)(
+    'builds the main lifts of a %s plan on heavy exercises',
+    (goal) => {
+      const heavy = new Set(Object.values(heavyLiftIds).flat())
+      const mainReps = prescriptions[goal].main.reps
+
+      for (const experience of experiences) {
+        for (const dayCount of dayCounts) {
+          for (const seed of [1, 2, 3, 4, 5]) {
+            const { source } = generate(
+              { goal, experience, weekdays: dayCounts.slice(0, dayCount) },
+              seed,
+            )
+            const mains = source.routines.flatMap((routine) =>
+              routine.blocks.flatMap((block) =>
+                block.kind === 'sets' && block.reps === mainReps ? [block.exercise] : [],
+              ),
+            )
+
+            expect(mains.length, `${experience}/${dayCount}d`).toBeGreaterThan(0)
+            expect(
+              mains.filter((id) => !heavy.has(id)),
+              `${experience}/${dayCount}d/seed ${seed}`,
+            ).toEqual([])
+          }
+        }
+      }
+    },
+  )
+
+  it.each(['strength', 'muscle'] as const)('still fills a %s plan without equipment', (goal) => {
+    const { source } = generate({
+      goal,
+      experience: 'intermediate',
+      sessionMinutes: 60,
+      equipment: equipmentPresets.none,
+      weekdays: [1, 4],
+    })
+
+    for (const routine of source.routines) {
+      expect(routine.blocks.length, routine.name).toBeGreaterThan(3)
+    }
+  })
+
+  it('files every heavy lift under its own movement pattern', () => {
+    for (const [pattern, ids] of Object.entries(heavyLiftIds)) {
+      for (const id of ids) {
+        expect(exerciseCatalogById.get(id)?.pattern, id).toBe(pattern)
       }
     }
   })

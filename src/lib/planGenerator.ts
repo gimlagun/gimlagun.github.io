@@ -22,6 +22,7 @@ import {
   easeOnAreaIds,
   experienceLevelIds,
   generatorGoalIds,
+  heavyLiftIds,
   limitationRules,
   prescriptionFor,
   splitFor,
@@ -254,6 +255,21 @@ function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number):
   )
 }
 
+/** Main lifts of a strength or muscle plan are heavy ones, unless the answers leave none. */
+function preferHeavyLifts(
+  candidates: CatalogExercise[],
+  slot: Slot,
+  options: GeneratorOptions,
+): CatalogExercise[] {
+  const buildsOnLoad = options.goal === 'strength' || options.goal === 'muscle'
+  if (!buildsOnLoad || slot.role !== 'main') {
+    return candidates
+  }
+
+  const heavy = candidates.filter((entry) => heavyLiftIds[entry.pattern]?.includes(entry.id))
+  return heavy.length > 0 ? heavy : candidates
+}
+
 function scoreExercise(
   entry: CatalogExercise,
   slot: Slot,
@@ -292,7 +308,7 @@ function pickExercise(
   notes: GeneratorNote[],
 ): CatalogExercise | null {
   const cap = LEVEL_CAPS[options.experience]
-  let candidates = candidatesFor(slot, options, cap)
+  let candidates = preferHeavyLifts(candidatesFor(slot, options, cap), slot, options)
 
   if (candidates.length === 0) {
     // One level lower or higher, then give up on the slot.

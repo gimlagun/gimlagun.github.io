@@ -329,7 +329,7 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "rounds": 2,
         },
         {
-          "exercise": "floor-press",
+          "exercise": "decline-bench-press",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
@@ -421,7 +421,7 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "rounds": 2,
         },
         {
-          "exercise": "front-squat",
+          "exercise": "back-squat",
           "kind": "sets",
           "reps": 8,
           "restSeconds": 90,
@@ -628,7 +628,7 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "rounds": 2,
         },
         {
-          "exercise": "floor-press",
+          "exercise": "decline-bench-press",
           "kind": "sets",
           "reps": 5,
           "restSeconds": 150,
@@ -720,7 +720,7 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "rounds": 2,
         },
         {
-          "exercise": "front-squat",
+          "exercise": "back-squat",
           "kind": "sets",
           "reps": 5,
           "restSeconds": 150,
