@@ -173,6 +173,9 @@ export type ExerciseProp =
   | { kind: 'wheel' }
   /** Rowing machine: flywheel, foot stretcher, monorail and sliding seat. */
   | { kind: 'rower' }
+  /** Seated cable row station: a low seat under the hips and a slanted
+   * footplate against the soles, joined by a floor rail to the cable column. */
+  | { kind: 'rowStation' }
   /** Bike with the wheels on the floor, a seat under the hips and grips at the hands. */
   | { kind: 'bike' }
   /** Resistance band stretched between the hands. */

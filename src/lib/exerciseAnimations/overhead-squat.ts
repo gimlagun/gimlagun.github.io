@@ -10,8 +10,8 @@ export const overheadSquat: ExerciseAnimation = {
       hip: [0, 0.92],
       lean: [0, 0],
       feet: [0, 0.09],
-      hands: [0.05, 2.0],
-      bar: [0.05, 2.0],
+      hands: [0.05, 1.9],
+      bar: [0.05, 1.9],
     },
     // Deep squat with the arms still vertical: torso stays upright.
     { t: 0.45, hip: [0.2, 0.42], lean: [20, 10], hands: [0.02, 1.4], bar: [0.02, 1.4] },

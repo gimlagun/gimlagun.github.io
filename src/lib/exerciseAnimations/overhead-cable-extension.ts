@@ -8,7 +8,7 @@ export const overheadCableExtension: ExerciseAnimation = {
     // Facing away from the low pulley, hands behind the head, elbows up
     {
       t: 0.0,
-      hip: [0, 0.92],
+      hip: [0, 0.89],
       lean: [8, 0],
       feet: { L: [-0.2, 0.09], R: [0.15, 0.09] },
       hands: [0.1, 1.6],

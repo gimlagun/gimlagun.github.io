@@ -26,7 +26,7 @@ export type WalkCycleOptions = {
  */
 export function walkCycle(options: WalkCycleOptions = {}): ExerciseAnimationKey[] {
   const { lean, hands, hipRise = 0 } = options
-  const low = HIP_HEIGHT - 0.03 + hipRise
+  const low = HIP_HEIGHT - 0.06 + hipRise
   const high = HIP_HEIGHT + 0.01 + hipRise
   const foot = (x: number, y = FLOOR): Vec2 => [x, y]
   return [

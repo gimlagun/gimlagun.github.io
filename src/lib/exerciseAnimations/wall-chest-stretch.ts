@@ -16,14 +16,14 @@ export const wallChestStretch: ExerciseAnimation = {
     // Step forward and turn the chest away to open it.
     {
       t: 0.5,
-      hip: [0.1, 0.92],
+      hip: [0.1, 0.9],
       lean: [3, 3],
       twist: 25,
       feet: { L: [0.3, 0.09], R: [-0.05, 0.09] },
     },
     {
       t: 0.8,
-      hip: [0.1, 0.92],
+      hip: [0.1, 0.9],
       lean: [3, 3],
       twist: 25,
       feet: { L: [0.3, 0.09], R: [-0.05, 0.09] },

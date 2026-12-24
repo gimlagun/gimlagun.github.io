@@ -31,7 +31,7 @@ export const burpeePullUp: ExerciseAnimation = {
     { t: 0.71, hip: [0, 0.55], lean: [84, 0], feet: [0.45, 0.26], foot: 55 },
     // Feet in, jump up and grab the bar.
     { t: 0.76, hip: [0.06, 0.45], lean: [72, 8], feet: [0.12, 0.09], foot: 0 },
-    { t: 0.88, hip: [0, 1.05], lean: [0, 0], hands: [0, 2.05], feet: [0, 0.2] },
+    { t: 0.88, hip: [0, 1.05], lean: [0, 0], hands: [0, 2.05], feet: [0, 0.23] },
     { t: 0.95, hip: [0, 1.05], hands: [0, 2.05], thighAngle: 5, kneeAngle: 15 },
   ],
 }

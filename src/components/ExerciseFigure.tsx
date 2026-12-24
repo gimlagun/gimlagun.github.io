@@ -151,6 +151,10 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
         [0.72, 0],
         [skeleton.hip[0] + 0.13, skeleton.hip[1]],
       ]
+    case 'rowStation': {
+      const { sole } = rowStationLayout(skeleton)
+      return [...sole, [skeleton.hip[0] + 0.22, 0]]
+    }
     case 'latPulldown': {
       const knee = skeleton.sides.R.knee
       return [
@@ -1199,6 +1203,55 @@ function Bike({ skeleton }: { skeleton: Skeleton }) {
   )
 }
 
+/** Seat top and the two ends of the footplate of the seated cable row. */
+function rowStationLayout(skeleton: Skeleton): { seatTop: number; sole: [Vec2, Vec2] } {
+  const outline = footOutline(skeleton.sides.R)
+  // The toe and heel ends of the sole.
+  const toe = outline[2] ?? skeleton.sides.R.footTip
+  const heel = outline[3] ?? skeleton.sides.R.ankle
+  const length = Math.hypot(toe[0] - heel[0], toe[1] - heel[1]) || 1
+  const along: Vec2 = [(toe[0] - heel[0]) / length, (toe[1] - heel[1]) / length]
+  // Clear of the rounded edge the foot is stroked with.
+  const away: Vec2 = [along[1], -along[0]]
+  const side = away[0] > 0 ? -1 : 1
+  const at = (from: Vec2, reach: number): Vec2 => [
+    from[0] + along[0] * reach + away[0] * side * 0.035,
+    from[1] + along[1] * reach + away[1] * side * 0.035,
+  ]
+  return { seatTop: skeleton.hip[1] - 0.09, sole: [at(heel, -0.04), at(toe, 0.05)] }
+}
+
+/** Seated cable row: seat, footplate and the floor rail between them. */
+function RowStation({ skeleton }: { skeleton: Skeleton }) {
+  const { seatTop, sole } = rowStationLayout(skeleton)
+  const [low, high] = sole
+  const x = skeleton.hip[0]
+  const middle: Vec2 = [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2]
+  return (
+    <g data-part="row-station" stroke={JOINT}>
+      <line x1={-1} y1={-0.02} x2={x + 0.18} y2={-0.02} strokeWidth={0.035} opacity={0.5} />
+      <line x1={x} y1={-seatTop} x2={x} y2={0} strokeWidth={0.04} />
+      <line x1={middle[0]} y1={-middle[1]} x2={middle[0]} y2={0} strokeWidth={0.03} />
+      <line
+        x1={x - 0.16}
+        y1={-seatTop + 0.035}
+        x2={x + 0.18}
+        y2={-seatTop + 0.035}
+        strokeWidth={0.07}
+        strokeLinecap="round"
+      />
+      <line
+        x1={low[0]}
+        y1={-low[1]}
+        x2={high[0]}
+        y2={-high[1]}
+        strokeWidth={0.04}
+        strokeLinecap="round"
+      />
+    </g>
+  )
+}
+
 /** Height of the rowing machine's monorail above the floor. */
 const MONORAIL_HEIGHT = 0.3
 
@@ -1447,6 +1500,8 @@ function Prop({
       return <Wheel at={skeleton.sides.R.wrist} />
     case 'rower':
       return <Rower skeleton={skeleton} />
+    case 'rowStation':
+      return <RowStation skeleton={first} />
     case 'legRoller':
       return <LegRoller skeleton={skeleton} />
     case 'latPulldown':

@@ -21,13 +21,13 @@ export const bandHamstringStretch: ExerciseAnimation = {
       t: 0.5,
       foot: { L: -15, R: -90 },
       hands: [-0.14, 0.53],
-      feet: { L: [0.2, 1.0], R: [0.8, 0.12] },
+      feet: { L: [0.18, 0.95], R: [0.8, 0.12] },
     },
     {
       t: 0.6,
       foot: { L: -15, R: -90 },
       hands: [-0.14, 0.53],
-      feet: { L: [0.2, 1.0], R: [0.8, 0.12] },
+      feet: { L: [0.18, 0.95], R: [0.8, 0.12] },
     },
   ],
 }

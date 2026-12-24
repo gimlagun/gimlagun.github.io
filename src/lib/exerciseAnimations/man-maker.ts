@@ -21,7 +21,7 @@ export const manMaker: ExerciseAnimation = {
     { t: 0.56, hip: [0, 0.55], lean: [84, 0], feet: [0.45, 0.26], foot: 55 },
     // Jump the feet in, clean to the shoulders.
     { t: 0.6, hip: [0.06, 0.45], lean: [72, 8], feet: [0.12, 0.09], foot: 0 },
-    { t: 0.68, hip: [0, 0.95], lean: [0, 0], hands: [-0.18, 1.32] },
+    { t: 0.68, hip: [0, 0.92], lean: [0, 0], hands: [-0.18, 1.32] },
     // Thruster: squat and press overhead.
     { t: 0.76, hip: [0.1, 0.5], lean: [12, 6], hands: [-0.18, 1.1] },
     { t: 0.88, hip: [0, 0.92], lean: [-4, 0], hands: [-0.02, 1.86] },

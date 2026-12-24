@@ -4,10 +4,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 const { ExerciseFigure } = await import("@/components/ExerciseFigure")
 const { findExerciseAnimation } = await import("@/lib/exerciseAnimation")
 
-const out = process.env.OUT ?? '/tmp/claude-1001/s/515970949698/scratchpad/png'
+const out = process.env.OUT ?? join(tmpdir(), 'gimlagun-animations')
 execFileSync('mkdir', ['-p', out])
 const { exerciseAnimations } = await import('@/lib/exerciseAnimations')
 // Unregistered modules: pass a file path (src/lib/exerciseAnimations/foo.ts) instead of an id.

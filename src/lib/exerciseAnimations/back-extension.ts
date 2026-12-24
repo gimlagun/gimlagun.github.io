@@ -11,7 +11,7 @@ export const backExtension: ExerciseAnimation = {
       t: 0.0,
       hip: [0, 0.85],
       lean: [50, 0],
-      feet: [0.66, 0.3],
+      feet: [0.62, 0.31],
       foot: 'follow',
       hands: [-0.25, 1.1],
     },
