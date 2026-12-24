@@ -36,8 +36,15 @@ export type ActivitySpec =
   // `cued` counts the phase cues already given, so each is announced once.
   | { kind: 'round'; blockId: string; roundIndex: number; seconds: number; cued?: number }
   // AMRAP and EMOM have a length; distance intervals, ladder and for time count up (null).
-  // `capCued` marks the for-time cap as announced.
-  | { kind: 'block'; blockId: string; seconds: number | null; capCued?: boolean }
+  // `capCued` marks the for-time cap as announced. `reported` counts the EMOM rounds already
+  // called, so the clock drives them and never goes back to one that was unticked.
+  | {
+      kind: 'block'
+      blockId: string
+      seconds: number | null
+      capCued?: boolean
+      reported?: number
+    }
 
 export type Activity = { startedAt: number } & ActivitySpec
 
@@ -280,6 +287,11 @@ function flowSeconds(workout: ClockWorkout, block: RoutineBlock, now: number): n
     return null
   }
 
+  // Work left in the block that just ended (an unticked EMOM round) comes first.
+  if (!blockIsDone(workout, block, now)) {
+    return null
+  }
+
   const first = order.find((item) => item !== block && !blockIsDone(workout, item, now))
   return first === next ? blockTransitionSeconds(block, next) : null
 }
@@ -392,6 +404,9 @@ function startWork(workout: ClockWorkout, at: number): ClockWorkout {
       blockId: block.id,
       seconds: block.kind === 'emom' ? block.rounds * block.everySeconds : null,
       startedAt: at - banked * 1000,
+      ...(block.kind === 'emom'
+        ? { reported: Math.min(block.rounds, Math.floor(banked / block.everySeconds)) }
+        : {}),
     }
     return {
       ...workout,
@@ -499,8 +514,8 @@ function nextDue(workout: ClockWorkout): Due | null {
   if (activity.kind === 'block') {
     const block = findBlock(workout, activity.blockId)
     if (block?.kind === 'emom') {
-      const roundIndex = (workout.entries[block.id] ?? []).findIndex((entry) => !entry.done)
-      if (roundIndex !== -1) {
+      const roundIndex = activity.reported ?? 0
+      if (roundIndex < block.rounds) {
         return {
           at: activity.startedAt + (roundIndex + 1) * block.everySeconds * 1000,
           step: 'emom',
@@ -538,8 +553,9 @@ function applyDue(
 
   if (due.step === 'emom' && activity.kind === 'block') {
     events.push({ type: 'emom-round', blockId: activity.blockId, roundIndex: due.roundIndex, at })
+    // The round is reported either way; only one nobody ticked is logged.
     return logEntries(
-      workout,
+      { ...workout, activity: { ...activity, reported: due.roundIndex + 1 } },
       activity.blockId,
       [{ key: activity.blockId, index: due.roundIndex }],
       at,
@@ -698,6 +714,10 @@ export function startActivity(
     const banked = started.blockElapsed[spec.blockId] ?? 0
     const block = findBlock(started, spec.blockId)
     const cap = block?.kind === 'forTime' ? block.timeCapSeconds : null
+    const reported =
+      block?.kind === 'emom'
+        ? { reported: Math.min(block.rounds, Math.floor(banked / block.everySeconds)) }
+        : {}
     return {
       ...started,
       ...common,
@@ -705,6 +725,7 @@ export function startActivity(
         ...spec,
         startedAt: now - banked * 1000,
         ...(cap ? { capCued: spec.capCued ?? banked >= cap } : {}),
+        ...reported,
       },
       blockElapsed: withoutElapsed(started.blockElapsed, spec.blockId),
       autoContinue: true,
@@ -1053,8 +1074,8 @@ export function endAmrap(workout: ClockWorkout, blockId: string): ClockWorkout {
 }
 
 /**
- * Takes back the sets the clock logged while nobody was looking. The block waits for Start,
- * with an EMOM clock started over.
+ * Takes back the sets the clock logged while nobody was looking. The block waits for Start;
+ * an EMOM clock resumes at its first undone round.
  */
 export function undoLoggedAway(workout: ClockWorkout): ClockWorkout {
   const away = workout.loggedAway
@@ -1071,13 +1092,22 @@ export function undoLoggedAway(workout: ClockWorkout): ClockWorkout {
     )
   }
 
-  const emom = findBlock(workout, away.blockId)?.kind === 'emom'
+  const block = findBlock(workout, away.blockId)
+  let blockElapsed = workout.blockElapsed
+  if (block?.kind === 'emom') {
+    const first = (entries[block.id] ?? []).findIndex((entry) => !entry.done)
+    blockElapsed =
+      first > 0
+        ? { ...blockElapsed, [block.id]: first * block.everySeconds }
+        : withoutElapsed(blockElapsed, block.id)
+  }
+
   return {
     ...workout,
     entries,
     activity: null,
     autoContinue: false,
     loggedAway: null,
-    blockElapsed: emom ? withoutElapsed(workout.blockElapsed, away.blockId) : workout.blockElapsed,
+    blockElapsed,
   }
 }

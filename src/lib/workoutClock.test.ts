@@ -431,6 +431,44 @@ describe('EMOM', () => {
     expect(end.workout.blockElapsed.e).toBe(180)
   })
 
+  it('never logs a round again after the user unticked it while the clock runs', () => {
+    let workout = startBlock(started([emom()]), at(0), 'e')
+    workout = advance(workout, at(130), true).workout
+    workout = toggleSet(workout, at(135), 'e', 0)
+    expect(done(workout, 'e')).toBe(1)
+
+    const result = advance(workout, at(140), true)
+
+    expect(result.events).toEqual([])
+    expect(done(result.workout, 'e')).toBe(1)
+    expect(result.workout.entries.e?.[0]?.done).toBe(false)
+    // The next round is still due on time.
+    expect(advance(workout, at(181), true).workout.entries.e?.[2]?.completedAt).toBe(at(180))
+  })
+
+  it('reports a round that was ticked early without logging it twice', () => {
+    let workout = toggleSet(started([emom()]), at(0), 'e', 1)
+    workout = startBlock(workout, at(1), 'e')
+    const result = advance(workout, at(130), true)
+
+    expect(result.events.map((event) => event.type)).toEqual(['emom-round', 'emom-round'])
+    expect(result.workout.entries.e?.[1]?.completedAt).toBe(at(0))
+  })
+
+  it('does not lead on, or repeat get ready, while its own round is undone', () => {
+    const first = emom({ id: 'e1', exercises: [ex('ea')], rounds: 2 })
+    const second = emom({ id: 'e2', exercises: [ex('eb')], rounds: 1 })
+    let workout = startBlock(started([first, second]), at(0), 'e1')
+    workout = advance(workout, at(70), true).workout
+    workout = toggleSet(workout, at(75), 'e1', 0)
+
+    const end = advance(workout, at(500), true).workout
+
+    expect(end.activity).toBeNull()
+    expect(currentBlock(end, at(500))?.id).toBe('e1')
+    expect(advance(end, at(900), true).workout).toBe(end)
+  })
+
   it('goes on to the next block when attended', () => {
     const first = emom({ id: 'e1', exercises: [ex('ea')], rounds: 1 })
     const second = emom({ id: 'e2', exercises: [ex('eb')], rounds: 1 })
@@ -868,6 +906,25 @@ describe('sets logged away', () => {
     expect(undone.loggedAway).toBeNull()
     expect(undone.blockElapsed.e).toBeUndefined()
     expect(advance(undone, at(500), true).events).toEqual([])
+  })
+
+  it('resumes an EMOM at its first undone round when earlier ones were done attended', () => {
+    const workout = startBlock(started([emom({ rounds: 4 })]), at(0), 'e')
+    const attended = advance(workout, at(70), true).workout
+    const away = advance(attended, at(190), false).workout
+    expect(away.loggedAway?.sets).toEqual([
+      { key: 'e', index: 1 },
+      { key: 'e', index: 2 },
+    ])
+
+    const undone = undoLoggedAway(away)
+    expect(undone.blockElapsed.e).toBe(60)
+
+    const resumed = startBlock(undone, at(300), 'e')
+    expect(resumed.activity).toMatchObject({ kind: 'block', startedAt: at(240), reported: 1 })
+    expect(advance(resumed, at(361), true).events).toEqual([
+      { type: 'emom-round', blockId: 'e', roundIndex: 1, at: at(360) },
+    ])
   })
 
   it('collects nothing while attended', () => {
