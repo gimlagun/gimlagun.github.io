@@ -593,14 +593,14 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "band-hamstring-stretch",
+          "exercise": "bench-thoracic-extension",
           "kind": "sets",
+          "reps": 12,
           "restSeconds": 45,
-          "seconds": 30,
           "sets": 2,
         },
         {
-          "exercise": "wrist-stretch",
+          "exercise": "calf-stretch",
           "kind": "sets",
           "restSeconds": 45,
           "seconds": 30,

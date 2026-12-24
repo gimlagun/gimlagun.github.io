@@ -218,7 +218,7 @@ a heavy lift or an exercise at the user's top level (no plain glute bridge for a
 When the equipment, the level or the "go easy on" areas leave none, the slot uses the normal
 candidates.
 
-Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
+Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, broad jump, ...):
 they suit a few quality reps, not straight sets of 8-12. Strength and muscle plans skip `jumpIds`
 too (box jump, jump lunge, wall ball); conditioning circuits keep jumps. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
@@ -427,7 +427,7 @@ routines. That report is the list of library routines to write next.
 Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern or level caps:
 
 - **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1 (this also holds back the Cossack squat), no pistol or shrimp
-  squats, no squat or skater jumps, no incline walk (walking stays).
+  squats, no squat, skater or broad jumps, no hop and hold, no incline walk (walking stays).
 - **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
   extensions, no loaded carries above level 1, no rowing machine, no Pendlay row, and the hamstring walkout is allowed as a hinge.
 - **Shoulders:** no overhead barbell pressing, no dips, no swimming, no push press or Hindu push-ups, `v-push` capped at level 1.

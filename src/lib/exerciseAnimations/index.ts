@@ -255,6 +255,11 @@ import { pushPress } from './push-press'
 import { skaterJump } from './skater-jump'
 import { shadowBoxing } from './shadow-boxing'
 import { inclineWalk } from './incline-walk'
+import { tandemStance } from './tandem-stance'
+import { singleLegReach } from './single-leg-reach'
+import { hopAndHold } from './hop-and-hold'
+import { broadJump } from './broad-jump'
+import { fastSitToStand } from './fast-sit-to-stand'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -507,4 +512,9 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   skaterJump,
   shadowBoxing,
   inclineWalk,
+  tandemStance,
+  singleLegReach,
+  hopAndHold,
+  broadJump,
+  fastSitToStand,
 ]

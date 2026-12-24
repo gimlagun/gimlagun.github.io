@@ -508,4 +508,70 @@ export const functionalRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'balance-basics',
+    category: 'functional',
+    levels: ['beginner'],
+    sports: ['hiking'],
+    equipment: ['bodyweight'],
+    name: {
+      en: 'Balance basics',
+      es: 'Equilibrio básico',
+      eu: 'Orekaren oinarriak',
+    },
+    description: {
+      en: 'Three calm rounds of balance next to a wall or chair: heel to toe, on one leg, reaching with the foot, and bird dogs.',
+      es: 'Tres rondas tranquilas de equilibrio junto a una pared o una silla: en tándem, a una pierna, con alcance del pie y bird dog.',
+      eu: 'Hiru erronda lasai oreka lantzeko, horma edo aulki baten ondoan: tandemean, hanka baten gainean, oina luzatuz eta bird dog-a.',
+    },
+    cue: 'control',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('tandem-stance', { value: 30 }),
+          ex('single-leg-balance', { value: 20 }),
+          ex('single-leg-reach', { value: 5 }),
+          ex('bird-dog', { value: 6 }),
+        ],
+        rounds: 3,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
+  {
+    id: 'power-basics',
+    category: 'functional',
+    levels: ['beginner'],
+    sports: [],
+    equipment: ['bench', 'bodyweight', 'medicine-ball', 'wall'],
+    name: {
+      en: 'Power basics',
+      es: 'Potencia básica',
+      eu: 'Potentziaren oinarriak',
+    },
+    description: {
+      en: 'A first power session: a few fast reps and plenty of rest, with quick stand-ups, small jumps and light ball throws. Warm up first.',
+      es: 'Una primera sesión de potencia: pocas repeticiones rápidas y mucho descanso, con levantadas rápidas, saltos pequeños y lanzamientos de balón ligero. Calienta antes.',
+      eu: 'Potentziako lehen saioa: errepikapen gutxi eta azkarrak, atseden luzearekin, zutitze bizkorrak, jauzi txikiak eta baloi arinaren jaurtiketak. Berotu aurretik.',
+    },
+    cue: 'technique',
+    blocks: [
+      { kind: 'sets', exercise: ex('fast-sit-to-stand', { value: 5 }), sets: 3, restSeconds: 60 },
+      { kind: 'sets', exercise: ex('squat-jump', { value: 4 }), sets: 3, restSeconds: 75 },
+      {
+        kind: 'sets',
+        exercise: ex('medicine-ball-slam', { value: 6, weightKg: 4 }),
+        sets: 3,
+        restSeconds: 60,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('medicine-ball-rotational-throw', { value: 5, weightKg: 3 }),
+        sets: 3,
+        restSeconds: 60,
+      },
+    ],
+  },
 ]

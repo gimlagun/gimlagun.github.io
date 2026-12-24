@@ -337,6 +337,9 @@ export const skillLiftIds = [
   'one-arm-inverted-row',
   'archer-pull-up',
   'overhead-squat',
+  'broad-jump',
+  'hop-and-hold',
+  'fast-sit-to-stand',
 ]
 
 /** Explosive work that conditioning circuits keep, but strength and muscle plans skip. */
@@ -630,6 +633,8 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'running',
       'squat-jump',
       'skater-jump',
+      'broad-jump',
+      'hop-and-hold',
       'incline-walk',
     ],
     patternCaps: { lunge: 1 },
