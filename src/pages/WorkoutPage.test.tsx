@@ -1,13 +1,20 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import App from '@/App'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
-import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
 import { createIntervalBlock } from '@/lib/blocks'
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { savePlans } from '@/lib/plans'
-import { loadSessions, saveRoutines, type IntervalWork, type Routine } from '@/lib/routines'
+import {
+  loadRoutines,
+  loadSessions,
+  saveRoutines,
+  type IntervalWork,
+  type Routine,
+} from '@/lib/routines'
 
 await import('@/pages/WorkoutPage')
 
@@ -42,6 +49,27 @@ const first = setsRoutine('a', 'Alpha')
 const second = setsRoutine('b', 'Beta')
 const timed = setsRoutine('c', 'Timed', 40)
 
+/** Two sets of a 20 s hold with a 30 s rest between them. */
+const holds: Routine = {
+  ...setsRoutine('h', 'Holds'),
+  blocks: [
+    {
+      id: 'h-block',
+      kind: 'sets',
+      warmup: [],
+      exercise: {
+        id: 'h-exercise',
+        ref: { source: 'custom', name: 'Hold lift', description: '' },
+        perSide: false,
+        target: { metric: 'time', value: 20, weightKg: null },
+      },
+      sets: 2,
+      restSeconds: 30,
+      setDurationSeconds: null,
+    },
+  ],
+}
+
 async function open(path: string) {
   const result = render(
     <MemoryRouter initialEntries={[path]}>
@@ -61,7 +89,7 @@ function advance(ms: number) {
 }
 
 function draftDone(): number {
-  return Object.values(loadActiveWorkoutDraft()?.entries ?? {})
+  return Object.values(getActiveWorkout()?.entries ?? {})
     .flat()
     .filter((entry) => entry.done).length
 }
@@ -71,7 +99,7 @@ let confirm: MockInstance<typeof window.confirm>
 beforeEach(() => {
   vi.useFakeTimers()
   confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-  saveRoutines([first, second, timed])
+  saveRoutines([first, second, timed, holds])
 })
 
 afterEach(() => {
@@ -98,7 +126,7 @@ describe('a workout already in progress', () => {
     await runAlphaThenOpen('/workout/b')
 
     expect(screen.getByRole('heading', { name: 'Alpha is in progress' })).toBeInTheDocument()
-    expect(loadActiveWorkoutDraft()?.routineId).toBe('a')
+    expect(getActiveWorkout()?.routine.id).toBe('a')
 
     fireEvent.click(screen.getByRole('link', { name: 'Resume Alpha' }))
     await act(async () => {})
@@ -109,7 +137,7 @@ describe('a workout already in progress', () => {
     await runAlphaThenOpen('/workout/c')
     advance(130_000)
 
-    expect(loadActiveWorkoutDraft()?.routineId).toBe('a')
+    expect(getActiveWorkout()?.routine.id).toBe('a')
     expect(draftDone()).toBe(1)
   })
 
@@ -144,6 +172,19 @@ describe('a workout already in progress', () => {
     await open('/routines')
     expect(screen.getByText('Workout in progress')).toBeInTheDocument()
   })
+
+  it('shows on the routine list from its copy, and goes when it is cleared anywhere', async () => {
+    const page = await open('/workout/a')
+    click('Start workout')
+    page.unmount()
+    saveRoutines([second])
+
+    await open('/routines')
+    expect(screen.getByText(/Alpha · /)).toBeInTheDocument()
+
+    act(() => clearActiveWorkout())
+    expect(screen.queryByText('Workout in progress')).not.toBeInTheDocument()
+  })
 })
 
 describe('plan day', () => {
@@ -165,11 +206,11 @@ describe('plan day', () => {
     ])
 
     const page = await open('/workout/a')
-    expect(loadActiveWorkoutDraft()?.plan).toBeNull()
+    expect(getActiveWorkout()?.plan).toBeNull()
     page.unmount()
 
     await open(`/workout/a?plan=plan-1&week=1&weekday=${weekday}`)
-    expect(loadActiveWorkoutDraft()?.plan).toMatchObject({ planId: 'plan-1', weekday })
+    expect(getActiveWorkout()?.plan).toMatchObject({ planId: 'plan-1', weekday })
   })
 })
 
@@ -177,7 +218,7 @@ describe('timed sets', () => {
   it('wait for Start, then follow each other after the rest', async () => {
     await open('/workout/c')
     advance(130_000)
-    expect(loadActiveWorkoutDraft()?.startedAt).toBeNull()
+    expect(getActiveWorkout()?.startedAt).toBeNull()
     expect(draftDone()).toBe(0)
 
     click('Now · Start')
@@ -189,12 +230,10 @@ describe('timed sets', () => {
     expect(draftDone()).toBe(2)
   })
 
-  it('can be paused, kept across a reload and restarted', async () => {
+  it('keep their time across a reload, and can be restarted', async () => {
     const page = await open('/workout/c')
     click('Now · Start')
     advance(10_000)
-    click('Now · Pause')
-    advance(100_000)
     expect(screen.getByText('0:30')).toBeInTheDocument()
     page.unmount()
 
@@ -360,7 +399,7 @@ describe('intervals', () => {
     advance(12_000)
     click('Done')
     expect(draftDone()).toBe(1)
-    expect(loadActiveWorkoutDraft()?.entries.i1?.[0]?.durationSeconds).toBe(12)
+    expect(getActiveWorkout()?.entries.i1?.[0]?.durationSeconds).toBe(12)
 
     advance(10_250)
     advance(20_250)
@@ -376,7 +415,7 @@ describe('intervals', () => {
 
     click('Done')
     expect(draftDone()).toBe(1)
-    expect(loadActiveWorkoutDraft()?.entries.i1?.[0]?.durationSeconds).toBe(300)
+    expect(getActiveWorkout()?.entries.i1?.[0]?.durationSeconds).toBe(300)
   })
 })
 
@@ -476,5 +515,299 @@ describe('routine list', () => {
       scrollTo.mockRestore()
       window.matchMedia = matchMedia
     }
+  })
+})
+
+describe('a hold', () => {
+  const holdStart = (set: number) => new RegExp(`hold lift.*set ${set}.*start`, 'i')
+
+  it('started from its set card logs the set and rests, wherever it is shown', async () => {
+    await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    advance(19_000)
+    expect(draftDone()).toBe(0)
+    // One hold, shown on the Now card and on its own card.
+    expect(screen.getAllByText('0:01')).toHaveLength(2)
+
+    advance(1000)
+    expect(draftDone()).toBe(1)
+    expect(screen.getByRole('region', { name: 'Rest' })).toBeInTheDocument()
+  })
+
+  it('goes on across a reload', async () => {
+    const page = await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    advance(8000)
+    page.unmount()
+
+    await open('/workout/h')
+    expect(screen.getAllByText('0:12')).toHaveLength(2)
+    advance(12_000)
+    expect(draftDone()).toBe(1)
+  })
+
+  it('never runs on top of a rest: starting one ends the rest', async () => {
+    await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    advance(20_000)
+    expect(screen.getByRole('region', { name: 'Rest' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: holdStart(2) }))
+    expect(screen.queryByRole('region', { name: 'Rest' })).not.toBeInTheDocument()
+    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold', index: 1 })
+  })
+
+  it('can be reset from its card', async () => {
+    await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    advance(5000)
+    click(/hold lift.*set 1.*reset/i)
+
+    expect(getActiveWorkout()?.activity).toBeNull()
+    advance(60_000)
+    expect(draftDone()).toBe(0)
+  })
+})
+
+describe('a distance interval', () => {
+  it('times each round on its own: the rest never counts toward the next pace', async () => {
+    saveRoutines([
+      {
+        ...first,
+        id: 'run',
+        blocks: [
+          createIntervalBlock({
+            id: 'run-block',
+            name: 'Run',
+            rounds: 3,
+            work: { metric: 'distance', value: 400 },
+            restSeconds: 10,
+          }),
+        ],
+      },
+    ])
+    await open('/workout/run')
+    click('Start')
+    advance(300_000)
+    click('Done')
+    advance(10_000)
+    advance(200_000)
+    click('Done')
+
+    const entries = getActiveWorkout()?.entries['run-block']
+    expect(entries?.map((item) => item.durationSeconds)).toEqual([300, 200, null])
+  })
+})
+
+describe('the clock keeps its time', () => {
+  it('while the page is closed: a reload finds what came due, and the next block waits', async () => {
+    saveRoutines([
+      {
+        ...first,
+        id: 'intervals',
+        blocks: [
+          createIntervalBlock({
+            id: 'i1',
+            name: 'Squats',
+            rounds: 2,
+            work: { metric: 'time', value: 20 },
+            restSeconds: 10,
+          }),
+          createIntervalBlock({
+            id: 'i2',
+            name: 'Burpees',
+            rounds: 2,
+            work: { metric: 'time', value: 20 },
+            restSeconds: 10,
+          }),
+        ],
+      },
+    ])
+    const page = await open('/workout/intervals')
+    click('Now · Start')
+    advance(10_000)
+    page.unmount()
+
+    // Away for four minutes: the first block ended, and so did the countdown into the second.
+    vi.setSystemTime(Date.now() + 240_000)
+    await open('/workout/intervals')
+
+    expect(draftDone()).toBe(2)
+    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(screen.getByText('Burpees · Round 1 / 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Now · Start' })).toBeInTheDocument()
+  })
+
+  it('goes on from a saved rest that ended in the past', async () => {
+    const page = await open('/workout/a')
+    start()
+    click('Done')
+    page.unmount()
+
+    vi.setSystemTime(Date.now() + 300_000)
+    await open('/workout/a')
+
+    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Rest' })).not.toBeInTheDocument()
+    expect(screen.getByText('Alpha lift · Set 2')).toBeInTheDocument()
+  })
+
+  it('does not write to storage on a tick, only when something changes', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    const setItem = vi.spyOn(window.localStorage, 'setItem')
+
+    advance(30_000)
+    advance(25_000)
+    expect(setItem).not.toHaveBeenCalled()
+
+    // The rest ends at 60 s: that one is a change.
+    advance(5000)
+    expect(setItem).toHaveBeenCalledTimes(1)
+    setItem.mockRestore()
+  })
+
+  it('runs once under StrictMode, which mounts every effect twice', async () => {
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/workout/c']}>
+          <App />
+        </MemoryRouter>
+      </StrictMode>,
+    )
+    await act(async () => {})
+    click('Now · Start')
+    advance(40_000)
+
+    expect(draftDone()).toBe(1)
+    expect(getActiveWorkout()?.loggedAway).toBeNull()
+    expect(screen.getAllByRole('region', { name: 'Rest' })).toHaveLength(1)
+  })
+})
+
+describe('cues', () => {
+  let vibrate: ReturnType<typeof vi.fn>
+
+  beforeEach(() => {
+    vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'vibrate')
+  })
+
+  const ticks = () => vibrate.mock.calls.filter(([pattern]) => pattern[0] === 40).length
+
+  it('count out the last three seconds of a rest, once each', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    advance(56_000)
+    expect(ticks()).toBe(0)
+
+    advance(4000)
+    expect(ticks()).toBe(3)
+  })
+
+  it('stay silent for what ended while the page was closed', async () => {
+    const page = await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 1.*start/i }))
+    page.unmount()
+
+    vi.setSystemTime(Date.now() + 100_000)
+    await open('/workout/h')
+    advance(1000)
+
+    expect(draftDone()).toBe(1)
+    expect(vibrate).not.toHaveBeenCalled()
+  })
+
+  it('sound the end of a hold that just ended', async () => {
+    await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 1.*start/i }))
+    advance(20_000)
+
+    expect(vibrate).toHaveBeenCalledWith([220])
+  })
+})
+
+describe('the routine copy', () => {
+  async function startAlpha() {
+    const page = await open('/workout/a')
+    start()
+    click('Done')
+    page.unmount()
+  }
+
+  it('follows the saved routine until Start', async () => {
+    const page = await open('/workout/a')
+    page.unmount()
+    saveRoutines([{ ...first, name: 'Alpha 2', updatedAt: '2026-03-01T00:00:00.000Z' }])
+
+    await open('/workout/a')
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha 2' })).toBeInTheDocument()
+  })
+
+  it('is all that counts after Start: editing the routine leaves the workout alone', async () => {
+    await startAlpha()
+    const [alpha] = [first]
+    saveRoutines([
+      {
+        ...alpha,
+        name: 'Alpha edited',
+        updatedAt: '2026-03-01T00:00:00.000Z',
+        blocks: alpha.blocks.map((block) =>
+          block.kind === 'sets' ? { ...block, sets: 5 } : block,
+        ),
+      },
+    ])
+
+    await open('/workout/a')
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
+    expect(screen.getByText('1 / 3 sets')).toBeInTheDocument()
+  })
+
+  it('also works when the routine was deleted, and cannot save loads to it', async () => {
+    await startAlpha()
+    saveRoutines([second])
+
+    await open('/workout/a')
+    expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
+
+    advance(600)
+    fireEvent.change(screen.getByLabelText('Now · Weight (kg)'), { target: { value: '70' } })
+    click('Done')
+    click('Finish workout')
+    expect(loadSessions()).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Save new loads to the routine' })).toBeNull()
+  })
+
+  it('patches only the weights of the current routine when the loads are saved', async () => {
+    await startAlpha()
+    saveRoutines([
+      {
+        ...first,
+        name: 'Alpha edited',
+        updatedAt: '2026-03-01T00:00:00.000Z',
+        blocks: first.blocks.map((block) =>
+          block.kind === 'sets' ? { ...block, sets: 5, restSeconds: 45 } : block,
+        ),
+      },
+    ])
+
+    await open('/workout/a')
+    advance(600)
+    fireEvent.change(screen.getByLabelText('Now · Weight (kg)'), { target: { value: '72.5' } })
+    click('Done')
+    click('Finish workout')
+    click('Save new loads to the routine')
+
+    const saved = loadRoutines().find((routine) => routine.id === 'a')
+    const block = saved?.blocks[0]
+    expect(saved?.name).toBe('Alpha edited')
+    expect(block?.kind === 'sets' ? [block.sets, block.restSeconds] : null).toEqual([5, 45])
+    expect(block?.kind === 'sets' ? block.exercise.target.weightKg : null).toBe(72.5)
   })
 })

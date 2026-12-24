@@ -1,50 +1,141 @@
 import { blockEntryLengths } from './blocks'
 import { readValidated } from './persistence'
-import { removeStored, writeJson } from './storage'
+import { readRaw, removeStored, writeJson } from './storage'
 import { isActiveWorkout } from './validators'
-import type { ActiveWorkout, Routine } from './routines'
+import type { ActiveWorkout, Routine, SessionPlanContext } from './routines'
+import { createActiveWorkout } from './workoutClock'
 
 const ACTIVE_WORKOUT_KEY = 'active-workout'
 
-export function loadActiveWorkout(routine: Routine): ActiveWorkout | null {
-  const stored = loadActiveWorkoutDraft()
-  if (!stored || stored.routineId !== routine.id) {
-    return null
-  }
+type Snapshot = { raw: string | null; value: ActiveWorkout | null }
 
-  const matchesRoutine = routine.blocks.every((block) => {
+/** What the last read of storage found, so an unchanged value keeps its identity. */
+let snapshot: Snapshot | null = null
+/** A write storage refused: the workout still lives here until storage changes under it. */
+let unsaved: { value: ActiveWorkout | null; rawBefore: string | null } | null = null
+const listeners = new Set<() => void>()
+
+/** A stored workout whose entries do not fit its own routine copy cannot be resumed. */
+function entriesFit(workout: ActiveWorkout): boolean {
+  return workout.routine.blocks.every((block) => {
     if (block.kind === 'amrap') {
-      return Array.isArray(stored.entries?.[block.id])
+      return Array.isArray(workout.entries[block.id])
     }
 
     return Object.entries(blockEntryLengths(block)).every(([key, length]) => {
-      const entries = stored.entries?.[key]
+      const entries = workout.entries[key]
       return Array.isArray(entries) && entries.length === length
     })
   })
-
-  return matchesRoutine ? stored : null
 }
 
-/** Raw in-progress workout, without validating it against a routine. */
-export function loadActiveWorkoutDraft(): ActiveWorkout | null {
-  return readValidated(ACTIVE_WORKOUT_KEY, (value) => (isActiveWorkout(value) ? value : null), null)
+function decode(value: unknown): ActiveWorkout | null {
+  return isActiveWorkout(value) && entriesFit(value) ? value : null
+}
+
+function notify() {
+  for (const listener of listeners) {
+    listener()
+  }
 }
 
 /**
- * The running workout of another routine, or null. There is one draft slot, so a
- * workout that has started must be resumed, finished or discarded before a
- * different routine may use it. Unstarted drafts can be replaced freely.
+ * The workout in progress, or null. The same object comes back until storage changes, so it can
+ * be read with `useSyncExternalStore`.
  */
-export function loadConflictingWorkout(routineId: string): ActiveWorkout | null {
-  const stored = loadActiveWorkoutDraft()
-  return stored && stored.startedAt !== null && stored.routineId !== routineId ? stored : null
+export function getActiveWorkout(): ActiveWorkout | null {
+  const raw = readRaw(ACTIVE_WORKOUT_KEY)
+
+  if (unsaved) {
+    if (raw === unsaved.rawBefore) {
+      return unsaved.value
+    }
+    unsaved = null
+  }
+
+  if (snapshot?.raw === raw) {
+    return snapshot.value
+  }
+
+  const value = raw === null ? null : readValidated(ACTIVE_WORKOUT_KEY, decode, null)
+  snapshot = { raw, value }
+  return value
 }
 
-export function saveActiveWorkout(workout: ActiveWorkout): boolean {
-  return writeJson(ACTIVE_WORKOUT_KEY, workout)
+/** Stores the workout and tells every screen. False when the browser refused to keep it. */
+export function setActiveWorkout(workout: ActiveWorkout): boolean {
+  const rawBefore = readRaw(ACTIVE_WORKOUT_KEY)
+  const stored = writeJson(ACTIVE_WORKOUT_KEY, workout)
+  unsaved = stored ? null : { value: workout, rawBefore }
+  if (stored) {
+    snapshot = { raw: readRaw(ACTIVE_WORKOUT_KEY), value: workout }
+  }
+  notify()
+  return stored
 }
 
 export function clearActiveWorkout(): void {
+  unsaved = null
   removeStored(ACTIVE_WORKOUT_KEY)
+  snapshot = { raw: null, value: null }
+  notify()
+}
+
+export function subscribeActiveWorkout(listener: () => void): () => void {
+  listeners.add(listener)
+  // Another tab, a restored backup or a test may change storage without telling this module.
+  const onStorage = () => notify()
+  window.addEventListener('storage', onStorage)
+
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+/**
+ * The running workout of another routine, or null. There is one slot, so a workout that has
+ * started must be resumed, finished or discarded before a different routine may use it.
+ * Unstarted drafts can be replaced freely.
+ */
+export function getConflictingWorkout(routineId: string): ActiveWorkout | null {
+  const stored = getActiveWorkout()
+  return stored && stored.startedAt !== null && stored.routine.id !== routineId ? stored : null
+}
+
+/**
+ * The workout to show when `/workout/:routineId` opens, stored as the current one. Before Start
+ * the draft follows the saved routine and the plan day in the link; from Start on only its own
+ * copy counts, so editing or deleting the routine leaves the workout alone. Null when there is
+ * nothing to run: no workout and no saved routine.
+ */
+export function openWorkout(
+  routineId: string,
+  saved: Routine | undefined,
+  plan: SessionPlanContext | null,
+): ActiveWorkout | null {
+  const stored = getActiveWorkout()
+
+  if (stored?.routine.id === routineId && stored.startedAt !== null) {
+    return stored
+  }
+
+  if (!saved) {
+    return null
+  }
+
+  if (
+    stored?.routine.id === routineId &&
+    stored.routine.updatedAt === saved.updatedAt &&
+    JSON.stringify(stored.plan) === JSON.stringify(plan)
+  ) {
+    return stored
+  }
+
+  const draft = createActiveWorkout(saved, {
+    plan,
+    loads: stored?.routine.id === routineId ? stored.loads : {},
+  })
+  setActiveWorkout(draft)
+  return draft
 }

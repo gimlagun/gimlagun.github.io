@@ -1,14 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNow } from '@/hooks/useNow'
 import { exerciseName } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import { phaseAt, type RoundPhase } from '@/lib/roundPhases'
-import { playCountdownTick, playCue, primeSounds } from '@/lib/sounds'
+import type { ActiveWorkout } from '@/lib/routines'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
-
-/** Clock of one timed round: idle (null), running until `endsAt`, or paused with `pausedMs` left. */
-export type RoundClock = { endsAt: number; pausedMs?: number }
+import { activityRemaining } from '@/lib/workoutClock'
 
 /** The exercise to do right now inside a round, or the next one while changing over. */
 function PhaseCall({ phases, elapsedSeconds }: { phases: RoundPhase[]; elapsedSeconds: number }) {
@@ -55,111 +53,33 @@ function PhaseCall({ phases, elapsedSeconds }: { phases: RoundPhase[]; elapsedSe
   )
 }
 
+/** The clock of one timed round: idle until Start, then the workout's activity. */
 export function RoundCountdown({
+  workout,
+  blockId,
+  roundIndex,
   seconds,
   phases,
-  clock,
-  autoStart,
   onStart,
-  onClockChange,
-  onComplete,
+  onRestart,
 }: {
+  workout: ActiveWorkout
+  blockId: string
+  roundIndex: number
   seconds: number
   /** Exercises called out by the clock; null when the round runs at the user's pace. */
   phases: RoundPhase[] | null
-  clock: RoundClock | null
-  /** True when the round follows one that already ran, so it needs no tap to begin. */
-  autoStart: boolean
-  /** The user started an idle round. */
   onStart: () => void
-  onClockChange: (clock: RoundClock) => void
-  onComplete: () => void
+  onRestart: () => void
 }) {
   const { t } = useTranslation()
-  const [now, setNow] = useState(() => Date.now())
-  const onClockChangeRef = useRef(onClockChange)
-  const onCompleteRef = useRef(onComplete)
-  onClockChangeRef.current = onClockChange
-  onCompleteRef.current = onComplete
+  const now = useNow()
+  const activity = workout.activity
+  const active =
+    activity?.kind === 'round' && activity.blockId === blockId && activity.roundIndex === roundIndex
 
-  const idle = clock === null
-  const pausedMs = clock?.pausedMs
-  const endsAt = clock !== null && pausedMs === undefined ? clock.endsAt : null
-
-  useEffect(() => {
-    if (idle && autoStart) {
-      onClockChangeRef.current({ endsAt: Date.now() + seconds * 1000 })
-    }
-  }, [idle, autoStart, seconds])
-
-  useEffect(() => {
-    if (endsAt === null) {
-      return
-    }
-
-    let done = false
-
-    const tick = () => {
-      if (done) {
-        return
-      }
-
-      const current = Date.now()
-      setNow(current)
-
-      if (current >= endsAt) {
-        done = true
-        playCue('done')
-        onCompleteRef.current()
-      }
-    }
-
-    tick()
-    const interval = window.setInterval(tick, 250)
-    return () => window.clearInterval(interval)
-  }, [endsAt])
-
-  const remainingMs = pausedMs ?? (endsAt === null ? seconds * 1000 : Math.max(0, endsAt - now))
-  const elapsedSeconds = Math.max(0, seconds - remainingMs / 1000)
-  const position = phases && phaseAt(phases, elapsedSeconds)
-  const timedWork =
-    position?.working === true && phases?.[position.index]?.exercise.target.metric === 'time'
-
-  // A new exercise or side begins, or a hold is over. Reps end when the user is done, so no cue.
-  const positionId = position ? `${position.index}:${position.working}` : null
-  const previousPositionRef = useRef(positionId)
-  const running = endsAt !== null
-  useEffect(() => {
-    if (!running || positionId === previousPositionRef.current) {
-      return
-    }
-
-    previousPositionRef.current = positionId
-    if (position?.working) {
-      playCue('start')
-    } else if (position && phases?.[position.index]?.exercise.target.metric === 'time') {
-      playCue('done')
-    }
-  }, [running, positionId, position, phases])
-
-  // Count down to the next change, except to the estimated end of a set of reps.
-  const untilChange =
-    position && (!position.working || timedWork) && position.changesAt !== null
-      ? Math.ceil(position.changesAt - elapsedSeconds)
-      : null
-  const secondsLeft =
-    untilChange ?? (position?.working ? null : Math.ceil(Math.max(0, remainingMs) / 1000))
-  useEffect(() => {
-    if (running && secondsLeft !== null) {
-      playCountdownTick(secondsLeft)
-    }
-  }, [running, secondsLeft])
-
-  function run(remainingMs: number) {
-    primeSounds()
-    setNow(Date.now())
-    onClockChange({ endsAt: Date.now() + remainingMs })
-  }
+  const remaining = active ? (activityRemaining(workout, now) ?? seconds) : seconds
+  const elapsedSeconds = Math.max(0, seconds - remaining)
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-accent/40 bg-accent-soft px-3 py-2">
@@ -173,31 +93,21 @@ export function RoundCountdown({
           }
         >
           {phases ? `${t('workout.round')}: ` : ''}
-          {formatDuration(Math.ceil(remainingMs / 1000))}
+          {formatDuration(Math.ceil(remaining))}
         </p>
         <div className="flex items-center gap-2">
-          {endsAt === null ? (
-            <button
-              type="button"
-              onClick={() => (idle ? onStart() : run(remainingMs))}
-              aria-label={`${t('workout.now')} · ${t('workout.startTimer')}`}
-              className={compactPrimaryButton}
-            >
-              {t('workout.startTimer')}
+          {active ? (
+            <button type="button" onClick={onRestart} className={compactButton}>
+              {t('workout.restartRound')}
             </button>
           ) : (
             <button
               type="button"
-              onClick={() => onClockChange({ endsAt, pausedMs: Math.max(0, endsAt - Date.now()) })}
-              aria-label={`${t('workout.now')} · ${t('workout.pauseTimer')}`}
-              className={compactButton}
+              onClick={onStart}
+              aria-label={`${t('workout.now')} · ${t('workout.startTimer')}`}
+              className={compactPrimaryButton}
             >
-              {t('workout.pauseTimer')}
-            </button>
-          )}
-          {idle ? null : (
-            <button type="button" onClick={() => run(seconds * 1000)} className={compactButton}>
-              {t('workout.restartRound')}
+              {t('workout.startTimer')}
             </button>
           )}
         </div>

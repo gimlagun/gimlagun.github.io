@@ -11,7 +11,7 @@ import {
   createSetsBlock,
 } from './blocks'
 import { catalogExerciseRef, createExercise, type Exercise, type Routine } from './routines'
-import type { RoutineBlock } from './routines'
+import type { ActiveWorkout, RoutineBlock } from './routines'
 import {
   activityRemaining,
   activitySeconds,
@@ -20,7 +20,7 @@ import {
   advance,
   blockSeconds,
   cancelActivity,
-  createClockWorkout,
+  createActiveWorkout,
   currentBlock,
   endAmrap,
   finishListBlock,
@@ -39,7 +39,6 @@ import {
   toggleSet,
   undoLoggedAway,
   type ClockEvent,
-  type ClockWorkout,
 } from './workoutClock'
 
 const T = 1_000_000
@@ -49,7 +48,7 @@ function ex(id: string, overrides: Partial<Exercise> = {}): Exercise {
   return createExercise({ id, ref: catalogExerciseRef('push-up'), ...overrides })
 }
 
-function started(blocks: RoutineBlock[], order?: string[]): ClockWorkout {
+function started(blocks: RoutineBlock[], order?: string[]): ActiveWorkout {
   const routine: Routine = {
     id: 'r',
     name: 'Test',
@@ -59,18 +58,18 @@ function started(blocks: RoutineBlock[], order?: string[]): ClockWorkout {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
-  const workout = createClockWorkout(routine)
+  const workout = createActiveWorkout(routine)
   return { ...workout, startedAt: T, blockOrder: order ?? workout.blockOrder }
 }
 
 /** Ticks every `step` seconds from `from` to `to`, as a page with a ticker would. */
 function tick(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   from: number,
   to: number,
   step: number,
   attended: boolean,
-): { workout: ClockWorkout; events: ClockEvent[] } {
+): { workout: ActiveWorkout; events: ClockEvent[] } {
   let current = workout
   const events: ClockEvent[] = []
   for (let second = from; second <= to; second += step) {
@@ -81,7 +80,7 @@ function tick(
   return { workout: current, events }
 }
 
-function done(workout: ClockWorkout, key: string): number {
+function done(workout: ActiveWorkout, key: string): number {
   return (workout.entries[key] ?? []).filter((entry) => entry.done).length
 }
 
@@ -766,7 +765,7 @@ describe('pause', () => {
     const workout = started([timedCircuit()])
     expect(resume(workout, at(5))).toBe(workout)
 
-    const notStarted = createClockWorkout(workout.routine)
+    const notStarted = createActiveWorkout(workout.routine)
     expect(pause(notStarted, at(5))).toBe(notStarted)
   })
 
@@ -959,7 +958,7 @@ describe('time reading', () => {
     const workout = started([timedCircuit()])
 
     expect(sessionSeconds(workout, at(90))).toBe(90)
-    expect(sessionSeconds(createClockWorkout(workout.routine), at(90))).toBe(0)
+    expect(sessionSeconds(createActiveWorkout(workout.routine), at(90))).toBe(0)
   })
 
   it('measures an activity while it runs', () => {

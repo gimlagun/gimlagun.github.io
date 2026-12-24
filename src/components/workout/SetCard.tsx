@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatDuration, formatPace } from '@/lib/format'
 import type { LoadKind } from '@/lib/exerciseRef'
 import type { Metric, SetEntry } from '@/lib/routines'
-import { playCue, primeSounds } from '@/lib/sounds'
+import { primeSounds } from '@/lib/sounds'
 import { compactButton } from '@/lib/styles'
 import { toDisplayWeight, toKilograms } from '@/lib/units'
 
@@ -17,8 +16,11 @@ export function SetCard({
   contextLabel,
   showWeight = true,
   loadKind = 'external',
+  hold = null,
   onToggle,
   onChange,
+  onStartHold,
+  onResetHold,
 }: {
   title: string
   name: string
@@ -27,8 +29,13 @@ export function SetCard({
   contextLabel: string
   showWeight?: boolean
   loadKind?: LoadKind
+  /** The running hold of this very set, with the whole seconds it has left. */
+  hold?: { remaining: number } | null
   onToggle: () => void
   onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  /** Starts the shared hold; it logs the set when it ends. */
+  onStartHold?: () => void
+  onResetHold?: () => void
 }) {
   const { t } = useTranslation()
   const unit = useWeightUnit()
@@ -43,45 +50,8 @@ export function SetCard({
       : null
   const timed = metric === 'time'
   const target = timed && entry.value !== null && entry.value > 0 ? entry.value : null
-  const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null)
-  const [timerElapsed, setTimerElapsed] = useState(0)
-  const completedRef = useRef(false)
-  const onToggleRef = useRef(onToggle)
-  onToggleRef.current = onToggle
-  const entryDoneRef = useRef(entry.done)
-  entryDoneRef.current = entry.done
-
-  useEffect(() => {
-    if (timerStartedAt === null || target === null) {
-      return
-    }
-
-    const tick = () => {
-      const next = Math.floor((Date.now() - timerStartedAt) / 1000)
-      setTimerElapsed(next)
-
-      if (next >= target && !completedRef.current) {
-        completedRef.current = true
-        setTimerStartedAt(null)
-        playCue('done')
-        if (!entryDoneRef.current) {
-          onToggleRef.current()
-        }
-      }
-    }
-    tick()
-    const interval = window.setInterval(tick, 250)
-    return () => window.clearInterval(interval)
-  }, [timerStartedAt, target])
-
-  function resetTimer() {
-    setTimerStartedAt(null)
-    setTimerElapsed(0)
-    completedRef.current = false
-  }
-
   const remaining =
-    target === null ? null : entry.done ? target : Math.max(0, target - timerElapsed)
+    target === null ? null : entry.done ? target : hold !== null ? hold.remaining : target
 
   return (
     <div
@@ -154,46 +124,34 @@ export function SetCard({
           {entry.done ? (
             <button
               type="button"
-              onClick={() => {
-                resetTimer()
-                onToggle()
-              }}
+              onClick={onToggle}
               aria-label={`${name} · ${contextLabel} · ${t('workout.undoSet')}`}
               className={compactButton}
             >
               {t('workout.undoSet')}
             </button>
+          ) : hold ? (
+            <button
+              type="button"
+              onClick={onResetHold}
+              aria-label={`${name} · ${contextLabel} · ${t('workout.resetTimer')}`}
+              className={compactButton}
+            >
+              {t('workout.resetTimer')}
+            </button>
           ) : (
-            <>
-              <button
-                type="button"
-                disabled={target === null}
-                onClick={() => {
-                  if (timerStartedAt === null) {
-                    primeSounds()
-                    setTimerStartedAt(Date.now() - timerElapsed * 1000)
-                  } else {
-                    setTimerStartedAt(null)
-                  }
-                }}
-                aria-label={`${name} · ${contextLabel} · ${
-                  timerStartedAt === null ? t('workout.startTimer') : t('workout.pauseTimer')
-                }`}
-                className={compactButton}
-              >
-                {timerStartedAt === null ? t('workout.startTimer') : t('workout.pauseTimer')}
-              </button>
-              {timerElapsed > 0 ? (
-                <button
-                  type="button"
-                  onClick={resetTimer}
-                  aria-label={`${name} · ${contextLabel} · ${t('workout.resetTimer')}`}
-                  className={compactButton}
-                >
-                  {t('workout.resetTimer')}
-                </button>
-              ) : null}
-            </>
+            <button
+              type="button"
+              disabled={target === null}
+              onClick={() => {
+                primeSounds()
+                onStartHold?.()
+              }}
+              aria-label={`${name} · ${contextLabel} · ${t('workout.startTimer')}`}
+              className={compactButton}
+            >
+              {t('workout.startTimer')}
+            </button>
           )}
         </div>
       ) : null}

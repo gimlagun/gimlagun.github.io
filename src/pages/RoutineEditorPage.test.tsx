@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { clearActiveWorkout, setActiveWorkout } from '@/lib/activeWorkout'
 import { createCircuitBlock, createIntervalBlock, createSetsBlock } from '@/lib/blocks'
 import {
   createExercise,
@@ -11,6 +12,7 @@ import {
   saveRoutines,
   type RoutineBlock,
 } from '@/lib/routines'
+import { startWorkout, createActiveWorkout } from '@/lib/workoutClock'
 import { RoutineEditorPage } from './RoutineEditorPage'
 import { RoutinesPage } from './RoutinesPage'
 
@@ -214,5 +216,31 @@ describe('deleting a routine', () => {
 
     expect(screen.queryByRole('heading', { name: 'One' })).toBeNull()
     expect(screen.getByRole('heading', { name: 'Two' }).closest('li')).toHaveFocus()
+  })
+})
+
+describe('a routine in progress', () => {
+  afterEach(() => clearActiveWorkout())
+
+  it('says that changes apply from the next workout, and only for that routine', () => {
+    const routine = store('One', [squat])
+    saveRoutines([routine, store('Two', [circuit])])
+    setActiveWorkout(startWorkout(createActiveWorkout(routine), 1000))
+
+    const page = open('/routines/One/edit')
+    expect(screen.getByText('Changes apply from your next workout')).toBeInTheDocument()
+    page.unmount()
+
+    open('/routines/Two/edit')
+    expect(screen.queryByText('Changes apply from your next workout')).toBeNull()
+  })
+
+  it('stays quiet while the workout has not started', () => {
+    const routine = store('One', [squat])
+    saveRoutines([routine])
+    setActiveWorkout(createActiveWorkout(routine))
+
+    open('/routines/One/edit')
+    expect(screen.queryByText('Changes apply from your next workout')).toBeNull()
   })
 })

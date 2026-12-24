@@ -5,15 +5,14 @@ import { isMetric } from './metrics'
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
 import type {
+  Activity,
   ActiveWorkout,
   PerformedItem,
-  RoundTimer,
   Routine,
   RoutineBlock,
   SessionLoads,
   SessionPlanContext,
   SetEntry,
-  StoredTimer,
   WorkoutSession,
 } from './routines'
 
@@ -326,30 +325,6 @@ function isSetEntry(value: unknown): value is SetEntry {
   )
 }
 
-function isStoredTimer(value: unknown): value is StoredTimer {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  return (
-    (value.startedAt === null || typeof value.startedAt === 'number') &&
-    typeof value.elapsed === 'number'
-  )
-}
-
-function isRoundTimer(value: unknown): value is RoundTimer {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  return (
-    typeof value.blockId === 'string' &&
-    typeof value.roundIndex === 'number' &&
-    typeof value.endsAt === 'number' &&
-    (value.pausedMs === undefined || typeof value.pausedMs === 'number')
-  )
-}
-
 function isSessionLoads(value: unknown): value is SessionLoads {
   return (
     isRecord(value) &&
@@ -368,24 +343,75 @@ function isEntriesRecord(value: unknown): value is Record<string, SetEntry[]> {
   )
 }
 
-function isBlockTimers(value: unknown): value is Record<string, StoredTimer> {
-  return isRecord(value) && Object.values(value).every(isStoredTimer)
-}
-
-export function isActiveWorkout(value: unknown): value is ActiveWorkout {
-  if (!isRecord(value)) {
+function isActivity(value: unknown): value is Activity {
+  if (!isRecord(value) || typeof value.startedAt !== 'number') {
     return false
   }
 
+  switch (value.kind) {
+    case 'rest':
+      return typeof value.seconds === 'number'
+    case 'ready':
+      return typeof value.seconds === 'number' && typeof value.asked === 'boolean'
+    case 'hold':
+      return (
+        typeof value.key === 'string' &&
+        typeof value.index === 'number' &&
+        typeof value.seconds === 'number'
+      )
+    case 'round':
+      return (
+        typeof value.blockId === 'string' &&
+        typeof value.roundIndex === 'number' &&
+        typeof value.seconds === 'number' &&
+        (value.cued === undefined || typeof value.cued === 'number')
+      )
+    case 'block':
+      return (
+        typeof value.blockId === 'string' &&
+        (value.seconds === null || typeof value.seconds === 'number') &&
+        (value.capCued === undefined || typeof value.capCued === 'boolean') &&
+        (value.reported === undefined || typeof value.reported === 'number')
+      )
+    default:
+      return false
+  }
+}
+
+function isLoggedAway(value: unknown): value is NonNullable<ActiveWorkout['loggedAway']> {
   return (
-    typeof value.routineId === 'string' &&
+    isRecord(value) &&
+    typeof value.blockId === 'string' &&
+    Array.isArray(value.sets) &&
+    value.sets.every(
+      (set) => isRecord(set) && typeof set.key === 'string' && typeof set.index === 'number',
+    )
+  )
+}
+
+function isBlockElapsed(value: unknown): value is Record<string, number> {
+  return isRecord(value) && Object.values(value).every((seconds) => typeof seconds === 'number')
+}
+
+export function isActiveWorkout(value: unknown): value is ActiveWorkout {
+  if (!isRecord(value) || !isRoutine(value.routine)) {
+    return false
+  }
+
+  const ids = value.routine.blocks.map((block) => block.id)
+
+  return (
+    Array.isArray(value.blockOrder) &&
+    value.blockOrder.length === ids.length &&
+    value.blockOrder.every((id) => typeof id === 'string' && ids.includes(id)) &&
     (value.startedAt === null || typeof value.startedAt === 'number') &&
+    (value.pausedAt === null || typeof value.pausedAt === 'number') &&
+    typeof value.pausedMs === 'number' &&
+    (value.activity === null || isActivity(value.activity)) &&
+    typeof value.autoContinue === 'boolean' &&
+    isBlockElapsed(value.blockElapsed) &&
+    (value.loggedAway === null || isLoggedAway(value.loggedAway)) &&
     isEntriesRecord(value.entries) &&
-    (value.restEndsAt === null || typeof value.restEndsAt === 'number') &&
-    (value.workEndsAt === null || typeof value.workEndsAt === 'number') &&
-    (value.roundTimer === null || isRoundTimer(value.roundTimer)) &&
-    (value.armed === undefined || typeof value.armed === 'boolean') &&
-    isBlockTimers(value.blockTimers) &&
     isSessionLoads(value.loads) &&
     (value.plan === null || isSessionPlanContext(value.plan))
   )

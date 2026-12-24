@@ -163,6 +163,7 @@
   "editor": {
     "newTitle": "Nueva rutina",
     "editTitle": "Editar rutina",
+    "inProgressNotice": "Los cambios se aplicarán en el próximo entrenamiento",
     "routineName": "Nombre de la rutina",
     "routineNamePlaceholder": "Día de empuje",
     "description": "Descripción (opcional)",

@@ -109,8 +109,8 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
   quick chips (6 easy, 8 solid, 10 max); the exact value can be corrected in history. Tapping the
   selected chip clears it.
 - **Cardio time** is `durationSeconds: number | null` on `SetEntry` and `Actual`. Completing a
-  distance interval round stores the round timer's elapsed seconds and resets the timer; pace is
-  derived for display (`formatPace`), never stored.
+  distance interval round stores the seconds its stopwatch ran, and the stopwatch starts again when
+  the rest ends; pace is derived for display (`formatPace`), never stored.
 - **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
   exercises label the weight field as added weight. It is never stored on the prescription.
 - `WorkoutSession.notes` is the one free-text note per session, written after the workout and
@@ -142,12 +142,12 @@ prepare.**
   exercises when `restBetweenExercisesSeconds` is above 0. The round clock calls out each one, with
   its time and what comes next. At 0 (supersets, complexes) the round runs at the user's pace.
   Timed per-side holds are split into left and right, also in straight sets. A clock too short for
-  the work is not split. Phases are derived from the round clock, so pausing and reloading work.
+  the work is not split. Phases are derived from the round clock, so reloading works.
 - **Changing blocks.** `blockTransitionSeconds` in `src/lib/blocks.ts` returns the countdown to a
   block that starts on its own, or `null` when it waits for Start. It waits for equipment that the
   previous block did not use, for anything with a barbell, cable or machine, for warm-up sets, for
   custom exercises, and for blocks without a clock. While it waits, the Now card names the
-  equipment to set up. `ActiveWorkout.armed` marks a countdown that leads into such a start.
+  equipment to set up. A `ready` activity is the countdown that leads into a block.
 - **Lead-in.** Start gives 10 s to get into position before work under two minutes that is timed to
   the second (holds, intervals).
 - **Ladder and for time** are one list: one Start, then one "Finish block" that logs everything left
@@ -186,10 +186,12 @@ same number.
 - `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,
   total entries). This is the registry every consumer goes through.
 - `src/lib/roundPhases.ts` - the exercises and sides a timed round calls out.
-- `src/lib/activeWorkout.ts` - persisting and resuming the in-progress workout.
-- `src/lib/workout.ts` - the pure engine: initial entries, step queue, done-set count and session
-  building from live entries.
-- `src/pages/WorkoutPage.tsx` - workout UI; `src/pages/RoutineEditorPage.tsx` and
+- `src/lib/workoutClock.ts` - the pure clock: `advance` and every action on the workout.
+- `src/lib/activeWorkout.ts` - the store of the in-progress workout; `src/lib/workoutRun.ts` moves
+  it; `src/lib/workoutCues.ts` plays its cues; `src/lib/nowClock.ts` is the shared beat.
+- `src/lib/workout.ts` - initial entries, step queue, done-set count and session building from
+  live entries.
+- `src/pages/WorkoutPage.tsx` - workout UI, with `WorkoutTicker` in `src/components/workout/`; `src/pages/RoutineEditorPage.tsx` and
   `src/components/editor/` - editor UI; `src/lib/routineForm.ts` - its validation and summaries.
 
 ## Adding a block kind
@@ -272,41 +274,109 @@ needs no fake workout session. Logged results are included in the backup on `/da
 
 ## Active workout
 
+The workout in progress is one value, `ActiveWorkout` (`src/lib/routines.ts`), stored under one key
+and read by every screen:
+
 ```ts
 export type ActiveWorkout = {
-  routineId: string
+  routine: Routine // copy taken when the workout opens; from Start on only the copy counts
+  blockOrder: string[] // block ids in session order
   startedAt: number | null // null until the workout starts
+  pausedAt: number | null
+  pausedMs: number // total of the pauses already over
+  activity: Activity | null // the one thing happening now
+  autoContinue: boolean // the current block was started, so its next round needs no tap
+  blockElapsed: Record<string, number> // seconds run by block clocks that are not running
+  loggedAway: { blockId: string; sets: { key: string; index: number }[] } | null
   entries: Record<string, SetEntry[]> // keyed per block kind, see the table above
-  restEndsAt: number | null
-  workEndsAt: number | null
-  roundTimer: RoundTimer | null
-  blockTimers: Record<string, StoredTimer>
   loads: SessionLoads // weight picked per exercise id, applied over the routine target
-  plan: SessionPlanContext | null // kept with the draft across reloads
+  plan: SessionPlanContext | null // kept with the workout across reloads
 }
 ```
 
-`loadActiveWorkout(routine)` only returns a draft whose entry keys and lengths still match the
-routine, so editing a routine invalidates an incompatible draft.
+### Two clocks
 
-There is one draft slot. An unstarted draft (`startedAt === null`) may be replaced by any other
-routine, but a started one never is: opening another routine shows `WorkoutConflict`, which asks to
-resume, finish or discard it first (`loadConflictingWorkout`). Until the workout starts, the plan
-day comes from the URL; afterwards it is the one kept in the draft.
+- The **session clock** measures training time: `(pausedAt ?? now) - startedAt - pausedMs`. It
+  stays `null` until the user presses Start or logs the first work, so configuring loads never
+  counts. `buildSession` receives that duration; it does not work it out from timestamps.
+- The **activity clock** is whatever happens now, and only one activity runs at a time:
+
+| Activity | What it is                                                                     | When it ends                                           |
+| -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `rest`   | Rest after a set or round                                                      | The next timed round starts, or the user is waited for |
+| `ready`  | Countdown into work (`asked` when the user pressed Start)                      | The work starts; between blocks only if attended       |
+| `hold`   | A timed set started from its set card or the Now card                          | The set is logged and its rest starts                  |
+| `round`  | A timed circuit round, timed set or time interval                              | It is logged, then rest, next round or next block      |
+| `block`  | AMRAP and EMOM countdown, or a stopwatch (distance interval, ladder, for time) | EMOM logs its rounds; AMRAP is marked as run           |
+
+Starting an activity replaces the running one; a replaced block clock is saved in `blockElapsed`.
+Time left, the EMOM round and the circuit station are derived, never stored. Ticking a set by hand
+while a round or block clock runs logs it without starting a rest, so it never stops that clock. A
+distance interval's stopwatch stops on Done and starts again when its rest ends, so a pace never
+includes the rest.
+
+### The engine
+
+`src/lib/workoutClock.ts` is pure: time is an argument and nothing reads `Date.now()`.
+`advance(workout, now, attended)` applies everything due up to `now`, each transition at the time
+it was due, so a phone that slept through three rounds ends up where one that stayed awake does. It
+returns the workout and the cues as events. _Attended_ means the workout page is mounted and the
+document visible: a block that ends then leads into the next, and otherwise waits for Start. EMOM
+rounds are driven by the clock (`reported` on the block activity counts them), so an unticked round
+is never logged again; an EMOM with a round left undone does not lead on. Sets the clock logs
+while unattended are collected in `loggedAway`, and `undoLoggedAway` takes them back (an EMOM
+clock resumes at its first undone round).
+
+`blockTransitionSeconds` still decides whether a block needs a tap.
+
+### Store, ticker and displays
+
+- `src/lib/activeWorkout.ts` is the store over `storage.ts`: `getActiveWorkout`,
+  `setActiveWorkout`, `clearActiveWorkout`, `subscribeActiveWorkout`, read in React with
+  `useActiveWorkout` (`useSyncExternalStore`). `clearActiveWorkout()` from `backup.ts` therefore
+  reaches every screen. It writes only when the state changed, never on a tick.
+- `src/lib/workoutRun.ts` has the two ways to move a stored workout: `syncWorkout` (the ticker)
+  and `runAction` (a user action: first `advance` up to now, then the change, then `advance` again
+  for what the change made due, such as a skipped rest).
+- `WorkoutTicker` (`src/components/workout/`) is mounted once, by the workout page for now. It
+  calls `advance` on the shared tick, plays cues (only events under 2 s old, so catching up is
+  silent), the 3-2-1 ticks (`src/lib/workoutCues.ts`) and holds the wake lock. Attended is
+  decided from the route and `document.visibilityState`. When the page mounts or the document
+  becomes visible it catches up with `attended = false` first, then `true`.
+- Displays (`BlockTimer`, `EmomTimer`, `RoundCountdown`, `SetCard`, the Now card and the bar) have
+  no interval of their own: they read the workout and share one `useNow` hook over
+  `src/lib/nowClock.ts`. An action of the user restarts that beat, so a countdown it started
+  changes on the second exactly.
+- Start in a set card starts the same hold as the Now card; the hold logs its set wherever it was
+  started and survives leaving the page or a reload.
+
+### Opening and the copy of the routine
+
+`openWorkout` (`src/lib/activeWorkout.ts`) runs when `/workout/:routineId` opens. Before Start the
+draft follows the saved routine and the plan day in the link. From Start on only the copy counts:
+editing or deleting the routine leaves the workout alone, and `/workout/:routineId` works from the
+copy even when the routine was deleted. The editor says "Changes apply from your next workout"
+when its routine is in progress.
+
+There is one slot. An unstarted draft may be replaced by any other routine, but a started one
+never is: opening another routine shows `WorkoutConflict`, which asks to resume, finish or discard
+it first (`getConflictingWorkout`).
+
+### Flow rules
 
 The first timed round of a block (`roundDurationSeconds`, `setDurationSeconds` or a time interval)
 waits for Start unless the block follows on its own (see Hands-free flow); the next ones always
-follow. A round can be paused (`RoundTimer.pausedMs`) and
-restarted, and Done ends a time interval early. Distance intervals always wait for Done.
-Completing a set always restarts the rest, and undoing the latest set cancels it.
+follow. Distance intervals always wait for Done. Completing a set always restarts the rest, and
+undoing the latest set cancels it.
 
-An AMRAP is one step of the guided flow. It is over when its stored clock reaches the duration
-(by running out or with "End AMRAP"); `isStepDone` in `src/lib/workout.ts` covers both kinds of
-step. The Now card holds the current block's timer and fields, and the full routine leaves that
-block's timer out, so each clock is mounted once.
+An AMRAP is one step of the guided flow. It is over when its clock reaches the duration (by
+running out or with "End AMRAP"); `isStepDone` in `src/lib/workout.ts` covers both kinds of step.
+The Now card holds the current block's timer and fields, and the full routine leaves that block's
+timer out, so each clock is shown once.
 
-Finishing asks first when sets or an AMRAP are missing and never saves an empty session. "Back to workout" on
-the summary removes the saved session and restores the draft.
+Finishing asks first when sets or an AMRAP are missing and never saves an empty session. The
+summary counts as a pause: "Back to workout" removes the saved session and restores the workout
+without the time spent there.
 
 ## Session loads
 
@@ -316,12 +386,12 @@ to the picked weight in kilograms, `null` included. `applySessionLoads` in `src/
 returns the routine with those weights applied, and the workout screen uses that routine for
 entries, steps, summaries and the saved session, so one adjusted prescription flows everywhere.
 Changing a load also patches the live entries of that exercise that are not done yet; completed
-sets keep the weight they were done with. Loads live in the active workout draft.
+sets keep the weight they were done with. Loads live in the active workout.
 
-The workout clock (`startedAt`) stays `null` until the user presses start or logs the first work,
-so configuring loads never counts as workout time. The loads panel is a setup step: it shows until
-the workout starts, and afterwards individual sets are adjusted in their cards.
-It shows last time's heaviest weight per exercise, applied only on request. After finishing, weights
-that differ from the routine can be saved to it (`changedLoads`).
-`/workout/:routineId?adjust=1` (the Adjust loads action on a routine card) can still open it once
-the workout is under way.
+The loads panel is a setup step: it shows until the workout starts, and afterwards individual sets
+are adjusted in their cards. It shows last time's heaviest weight per exercise, applied only on
+request. After finishing, weights that differ from what the workout prescribed can be saved
+(`changedLoads`). They patch the weights of the **current** saved routine by exercise id, so edits
+made to the routine since Start are kept; the action is hidden when the routine is gone or has none
+of those exercises. `/workout/:routineId?adjust=1` (the Adjust loads action on a routine card) can
+still open the panel once the workout is under way.

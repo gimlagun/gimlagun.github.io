@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
 import {
   applyBackup,
   createBackup,
@@ -49,11 +49,6 @@ function StatusMessage({ status }: { status: Status }) {
   )
 }
 
-function workoutInProgress(): boolean {
-  const draft = loadActiveWorkoutDraft()
-  return draft !== null && draft.startedAt !== null
-}
-
 /** What the chosen file holds next to what it would replace. */
 function ImportReview({
   backup,
@@ -67,6 +62,7 @@ function ImportReview({
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const current = createBackup()
+  const workoutInProgress = useActiveWorkout()?.startedAt != null
   const rows = [
     ['routines', current.routines.length, backup.routines.length],
     ['plans', current.plans.length, backup.plans.length],
@@ -120,7 +116,7 @@ function ImportReview({
           ))}
         </tbody>
       </table>
-      {workoutInProgress() ? (
+      {workoutInProgress ? (
         <p className="mt-3 text-sm font-medium text-danger">{t('data.importLosesWorkout')}</p>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-3">

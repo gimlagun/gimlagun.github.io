@@ -1,19 +1,21 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNow } from '@/hooks/useNow'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
 import { ExerciseDetails, ExerciseSummaryList } from '@/components/workout/ExerciseInfo'
-import { RoundCountdown, type RoundClock } from '@/components/workout/RoundCountdown'
+import { RoundCountdown } from '@/components/workout/RoundCountdown'
 import { SetFields } from '@/components/workout/SetFields'
 import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import type { PerformanceSource } from '@/lib/history'
 import type { RoundPhase } from '@/lib/roundPhases'
-import type { Exercise, RoundTimer, RoutineBlock, SetEntry, StoredTimer } from '@/lib/routines'
+import type { ActiveWorkout, Exercise, RoutineBlock, SetEntry } from '@/lib/routines'
 import { compactButton, iconButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 import type { WorkoutStep } from '@/lib/workout'
+import { activityRemaining } from '@/lib/workoutClock'
 
 /** A round that runs on its own countdown: a timed circuit round, set or interval. */
 export type TimedRound = {
@@ -34,68 +36,59 @@ export type TimedRound = {
 /** The AMRAP that just ended, whose rounds can be set now that the hands are free. */
 export type EndedAmrap = { blockId: string; rounds: number }
 
+/** What the Now card can ask of the workout; each one is an action of the user. */
+export type NowActions = {
+  startHold: (step: WorkoutStep) => void
+  cancelHold: () => void
+  startBlock: (blockId: string) => void
+  resetBlock: (blockId: string) => void
+  startRound: (round: TimedRound) => void
+  restartRound: (round: TimedRound) => void
+  addRound: (blockId: string) => void
+  undoRound: (blockId: string) => void
+  endAmrap: (blockId: string) => void
+}
+
 /** The current step and everything needed to do it, apart from the main action. */
 export function NowCard({
   headingRef,
+  workout,
   currentStep,
   currentBlock,
   currentExercise,
-  entries,
-  timer,
   pastPerformance,
   timedRound,
-  workEndsAt,
-  workRemaining,
-  restEndsAt,
-  roundTimer,
-  roundsRunning,
-  armed,
   equipment,
   endedAmrap,
   onChange,
-  onStopWork,
-  onStartWork,
-  onTimerChange,
-  onEmomRound,
-  onUndoRound,
-  onAddRound,
-  onRoundStart,
-  onRoundClockChange,
-  onRoundComplete,
+  actions,
 }: {
   headingRef: Ref<HTMLParagraphElement>
+  workout: ActiveWorkout
   currentStep: WorkoutStep | undefined
   currentBlock: RoutineBlock | undefined
   currentExercise: Exercise | undefined
-  entries: Record<string, SetEntry[]>
-  /** Stored clock of the current block. */
-  timer: StoredTimer | undefined
   pastPerformance: PerformanceSource[]
   timedRound: TimedRound | null
-  workEndsAt: number | null
-  workRemaining: number
-  restEndsAt: number | null
-  roundTimer: RoundTimer | null
-  roundsRunning: boolean
-  /** The block starts on its own once the running countdown ends. */
-  armed: boolean
   /** Names of what to set up while the block waits for Start; empty otherwise. */
   equipment: string[]
   endedAmrap: EndedAmrap | null
   onChange: (step: WorkoutStep, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
-  onStopWork: () => void
-  onStartWork: (step: WorkoutStep) => void
-  onTimerChange: (blockId: string, timer: StoredTimer) => void
-  onEmomRound: (blockId: string, roundIndex: number) => void
-  onUndoRound: (blockId: string) => void
-  onAddRound: (blockId: string) => void
-  onRoundStart: (round: TimedRound) => void
-  onRoundClockChange: (round: TimedRound, clock: RoundClock) => void
-  onRoundComplete: (round: TimedRound) => void
+  actions: NowActions
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
+  const now = useNow()
+  const { entries, activity } = workout
+  const waiting = activity?.kind === 'rest' || activity?.kind === 'ready'
+  const hold =
+    activity?.kind === 'hold' &&
+    currentStep !== undefined &&
+    activity.key === currentStep.key &&
+    activity.index === currentStep.index
+      ? Math.ceil(activityRemaining(workout, now) ?? 0)
+      : null
   const amrapRounds = currentBlock?.kind === 'amrap' ? (entries[currentBlock.id]?.length ?? 0) : 0
   // Done as one list against the clock, so it has no current set.
   const listBlock =
@@ -131,7 +124,7 @@ export function NowCard({
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => onUndoRound(endedAmrap.blockId)}
+              onClick={() => actions.undoRound(endedAmrap.blockId)}
               disabled={endedAmrap.rounds === 0}
               aria-label={`${t('workout.amrap')} · ${t('workout.less')}`}
               className={iconButton}
@@ -143,7 +136,7 @@ export function NowCard({
             </output>
             <button
               type="button"
-              onClick={() => onAddRound(endedAmrap.blockId)}
+              onClick={() => actions.addRound(endedAmrap.blockId)}
               aria-label={`${t('workout.amrap')} · ${t('workout.more')}`}
               className={iconButton}
             >
@@ -165,17 +158,21 @@ export function NowCard({
               ? t(`workout.${listBlock.kind}`)
               : (currentStep?.label ?? t('workout.allDone'))}
         </p>
-        {workEndsAt !== null ? (
+        {hold !== null ? (
           <div className="flex items-center gap-2">
             <span className="font-mono text-2xl font-semibold tabular-nums display:text-[4rem]">
-              {formatDuration(workRemaining)}
+              {formatDuration(hold)}
             </span>
-            <button type="button" onClick={onStopWork} className={compactButton}>
+            <button type="button" onClick={actions.cancelHold} className={compactButton}>
               {t('workout.stopTimer')}
             </button>
           </div>
         ) : currentStep?.timerCapable && !timedRound && !listBlock ? (
-          <button type="button" onClick={() => onStartWork(currentStep)} className={compactButton}>
+          <button
+            type="button"
+            onClick={() => actions.startHold(currentStep)}
+            className={compactButton}
+          >
             {t('workout.startTimer')}{' '}
             {formatDuration(
               entries[currentStep.key]?.[currentStep.index]?.value ?? currentStep.targetValue,
@@ -184,7 +181,7 @@ export function NowCard({
         ) : null}
       </div>
 
-      {armed && restEndsAt !== null ? (
+      {activity?.kind === 'ready' ? (
         <p className="text-lg font-semibold text-accent display:text-[4rem] display:leading-tight">
           {t('workout.getReady')}
         </p>
@@ -222,22 +219,16 @@ export function NowCard({
         />
       ) : null}
 
-      {timedRound && restEndsAt === null ? (
+      {timedRound && !waiting ? (
         <RoundCountdown
           key={`${timedRound.blockId}-${timedRound.roundIndex}`}
+          workout={workout}
+          blockId={timedRound.blockId}
+          roundIndex={timedRound.roundIndex}
           seconds={timedRound.durationSeconds}
           phases={timedRound.phases}
-          clock={
-            roundTimer &&
-            roundTimer.blockId === timedRound.blockId &&
-            roundTimer.roundIndex === timedRound.roundIndex
-              ? roundTimer
-              : null
-          }
-          autoStart={roundsRunning && (armed || timedRound.roundIndex > 0)}
-          onStart={() => onRoundStart(timedRound)}
-          onClockChange={(clock) => onRoundClockChange(timedRound, clock)}
-          onComplete={() => onRoundComplete(timedRound)}
+          onStart={() => actions.startRound(timedRound)}
+          onRestart={() => actions.restartRound(timedRound)}
         />
       ) : null}
 
@@ -252,10 +243,11 @@ export function NowCard({
       {currentBlock?.kind === 'interval' && !timedRound ? (
         <BlockTimer
           key={currentBlock.id}
+          workout={workout}
+          blockId={currentBlock.id}
           countUp
-          startedAt={timer?.startedAt ?? null}
-          elapsedBase={timer?.elapsed ?? 0}
-          onChange={(next) => onTimerChange(currentBlock.id, next)}
+          onStart={() => actions.startBlock(currentBlock.id)}
+          onReset={() => actions.resetBlock(currentBlock.id)}
         />
       ) : null}
 
@@ -264,11 +256,12 @@ export function NowCard({
           <p className="text-sm text-ink-muted display:text-2xl">{t('workout.wholeList')}</p>
           <BlockTimer
             key={listBlock.id}
+            workout={workout}
+            blockId={listBlock.id}
             countUp
             seconds={listBlock.kind === 'forTime' ? (listBlock.timeCapSeconds ?? 0) : 0}
-            startedAt={timer?.startedAt ?? null}
-            elapsedBase={timer?.elapsed ?? 0}
-            onChange={(next) => onTimerChange(listBlock.id, next)}
+            onStart={() => actions.startBlock(listBlock.id)}
+            onReset={() => actions.resetBlock(listBlock.id)}
           />
           <p className="text-lg font-semibold tabular-nums display:text-[4rem]">
             {listBlock.kind === 'ladder'
@@ -294,16 +287,11 @@ export function NowCard({
         <>
           <BlockTimer
             key={currentBlock.id}
+            workout={workout}
+            blockId={currentBlock.id}
             seconds={currentBlock.durationSeconds}
-            startedAt={timer?.startedAt ?? null}
-            elapsedBase={timer?.elapsed ?? 0}
-            onChange={(next) => onTimerChange(currentBlock.id, next)}
-            onComplete={() =>
-              onTimerChange(currentBlock.id, {
-                startedAt: null,
-                elapsed: currentBlock.durationSeconds,
-              })
-            }
+            onStart={() => actions.startBlock(currentBlock.id)}
+            onReset={() => actions.resetBlock(currentBlock.id)}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-lg font-semibold tabular-nums display:text-[4rem]">
@@ -313,19 +301,14 @@ export function NowCard({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => onUndoRound(currentBlock.id)}
+                  onClick={() => actions.undoRound(currentBlock.id)}
                   className={compactButton}
                 >
                   {t('workout.undoRound')}
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    onTimerChange(currentBlock.id, {
-                      startedAt: null,
-                      elapsed: currentBlock.durationSeconds,
-                    })
-                  }
+                  onClick={() => actions.endAmrap(currentBlock.id)}
                   className={compactButton}
                 >
                   {t('workout.endAmrap')}
@@ -339,14 +322,12 @@ export function NowCard({
       {currentBlock?.kind === 'emom' ? (
         <EmomTimer
           key={currentBlock.id}
+          workout={workout}
+          blockId={currentBlock.id}
           everySeconds={currentBlock.everySeconds}
           rounds={currentBlock.rounds}
-          roundsDone={(entries[currentBlock.id] ?? []).filter((entry) => entry.done).length}
-          autoStart={roundsRunning && armed && restEndsAt === null}
-          startedAt={timer?.startedAt ?? null}
-          elapsedBase={timer?.elapsed ?? 0}
-          onChange={(next) => onTimerChange(currentBlock.id, next)}
-          onRoundComplete={(roundIndex) => onEmomRound(currentBlock.id, roundIndex)}
+          onStart={() => actions.startBlock(currentBlock.id)}
+          onReset={() => actions.resetBlock(currentBlock.id)}
         />
       ) : null}
 

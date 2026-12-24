@@ -163,6 +163,7 @@
   "editor": {
     "newTitle": "New routine",
     "editTitle": "Edit routine",
+    "inProgressNotice": "Changes apply from your next workout",
     "routineName": "Routine name",
     "routineNamePlaceholder": "Push day",
     "description": "Description (optional)",

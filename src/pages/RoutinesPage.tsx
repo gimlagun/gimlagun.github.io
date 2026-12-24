@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
-import { clearActiveWorkout, loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { clearActiveWorkout } from '@/lib/activeWorkout'
 import { createSearchText, searchItems } from '@/lib/filter'
 import { loadSessions } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -31,23 +32,16 @@ export function RoutinesPage() {
   )
   const listRef = useRef<HTMLUListElement>(null)
   const [sessions] = useState(() => loadSessions().slice(0, 5))
-  const [draft, setDraft] = useState(() => {
-    const stored = loadActiveWorkoutDraft()
-    if (!stored) {
-      return null
-    }
-
-    const routine = routines.find((item) => item.id === stored.routineId)
-    const doneSets = Object.values(stored.entries)
-      .flat()
-      .filter((entry) => entry.done).length
-
-    if (!routine || stored.startedAt === null) {
-      return null
-    }
-
-    return { routine, doneSets }
-  })
+  const active = useActiveWorkout()
+  const draft =
+    active && active.startedAt !== null
+      ? {
+          routine: active.routine,
+          doneSets: Object.values(active.entries)
+            .flat()
+            .filter((entry) => entry.done).length,
+        }
+      : null
 
   function handleDelete(routineId: string, routineName: string) {
     const planCount = plans.filter((plan) =>
@@ -99,7 +93,6 @@ export function RoutinesPage() {
               onClick={() => {
                 if (window.confirm(t('workout.discardConfirm'))) {
                   clearActiveWorkout()
-                  setDraft(null)
                 }
               }}
               className="text-xs font-semibold text-ink-muted transition-colors hover:text-ink"

@@ -120,7 +120,7 @@ function LastSetRow({
 export function WorkoutBar({
   actionRef,
   onHeight,
-  restEndsAt,
+  resting,
   restRemaining,
   onAdjustRest,
   onSkipRest,
@@ -140,7 +140,8 @@ export function WorkoutBar({
 }: {
   actionRef: Ref<HTMLButtonElement>
   onHeight: (height: number) => void
-  restEndsAt: number | null
+  /** A rest or a countdown is running. */
+  resting: boolean
   restRemaining: number
   onAdjustRest: (deltaSeconds: number) => void
   onSkipRest: () => void
@@ -190,7 +191,7 @@ export function WorkoutBar({
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur"
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] not-tall:flex-row not-tall:flex-wrap not-tall:items-center sm:px-6 lg:px-8 display:max-w-7xl display:flex-row display:flex-wrap display:items-center display:gap-6">
-        {restEndsAt !== null ? (
+        {resting ? (
           <section
             aria-label={restLabel}
             data-rest-controls
@@ -235,7 +236,7 @@ export function WorkoutBar({
           <LastSetRow
             key={logged.id}
             logged={logged}
-            resting={restEndsAt !== null}
+            resting={resting}
             onRpe={onRpe}
             onChange={onChangeLogged}
             onUndo={onUndoLogged}

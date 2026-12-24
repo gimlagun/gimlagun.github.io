@@ -8,15 +8,20 @@ export function RoundsList({
   rounds,
   exercises,
   entries,
-  restAfterExercise,
+  holdOf,
   onToggle,
   onUpdate,
+  onStartHold,
+  onResetHold,
 }: {
   rounds: number
   exercises: Exercise[]
   entries: Record<string, SetEntry[]>
-  restAfterExercise: (exerciseIndex: number, roundIndex: number) => number
-  onToggle: (exercise: Exercise, entryIndex: number, restSeconds: number) => void
+  /** The running hold of a set, if it is the one on the clock. */
+  holdOf: (key: string, index: number) => { remaining: number } | null
+  onToggle: (exercise: Exercise, entryIndex: number) => void
+  onStartHold: (key: string, index: number) => void
+  onResetHold: () => void
   onUpdate: (
     exerciseId: string,
     entryIndex: number,
@@ -36,7 +41,7 @@ export function RoundsList({
             </p>
 
             <ul className="mt-2 flex flex-col gap-2">
-              {exercises.map((exercise, exerciseIndex) => {
+              {exercises.map((exercise) => {
                 const sides = exerciseSides(exercise)
                 const name = exerciseName(exercise.ref, language)
 
@@ -61,15 +66,10 @@ export function RoundsList({
                         entry={entry}
                         contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
                         loadKind={exerciseLoadKind(exercise.ref)}
-                        onToggle={() =>
-                          onToggle(
-                            exercise,
-                            entryIndex,
-                            sideIndex === sides - 1
-                              ? restAfterExercise(exerciseIndex, roundIndex)
-                              : 0,
-                          )
-                        }
+                        hold={holdOf(exercise.id, entryIndex)}
+                        onStartHold={() => onStartHold(exercise.id, entryIndex)}
+                        onResetHold={onResetHold}
+                        onToggle={() => onToggle(exercise, entryIndex)}
                         onChange={(patch) => onUpdate(exercise.id, entryIndex, patch)}
                       />
                     </li>

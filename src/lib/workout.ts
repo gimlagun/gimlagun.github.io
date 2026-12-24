@@ -19,7 +19,6 @@ import {
   type SessionPlanContext,
   type SetEntry,
   type Side,
-  type StoredTimer,
   type WorkoutSession,
 } from './routines'
 
@@ -52,11 +51,6 @@ export function applySessionLoads(routine: Routine, loads: SessionLoads): Routin
       return { ...block, exercises: block.exercises.map(withLoad) }
     }),
   }
-}
-
-/** Seconds a stored timer has run: the saved base plus time since it started. */
-export function timerElapsedSeconds(timer: StoredTimer, now = Date.now()): number {
-  return timer.startedAt === null ? timer.elapsed : Math.floor((now - timer.startedAt) / 1000)
 }
 
 export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
@@ -303,14 +297,17 @@ export function buildSteps(
   return steps
 }
 
+/** Seconds a block's own clock has run, whether it is running or stopped. */
+export type BlockClock = (blockId: string) => number
+
 /** An AMRAP is over once its clock has run its whole duration, or the user ended it. */
 export function isStepDone(
   step: WorkoutStep,
   entries: Record<string, SetEntry[]>,
-  blockTimers: Record<string, StoredTimer>,
+  blockSeconds: BlockClock,
 ): boolean {
   if (step.amrap) {
-    return (blockTimers[step.key]?.elapsed ?? 0) >= step.targetValue
+    return blockSeconds(step.key) >= step.targetValue
   }
 
   return entries[step.key]?.[step.index]?.done === true
@@ -320,26 +317,26 @@ export function isStepDone(
 export function unrunAmraps(
   routine: Routine,
   entries: Record<string, SetEntry[]>,
-  blockTimers: Record<string, StoredTimer>,
+  blockSeconds: BlockClock,
 ): number {
   return routine.blocks.filter(
     (block) =>
       block.kind === 'amrap' &&
       (entries[block.id]?.length ?? 0) === 0 &&
-      (blockTimers[block.id]?.elapsed ?? 0) < block.durationSeconds,
+      blockSeconds(block.id) < block.durationSeconds,
   ).length
 }
 
 /** Share of the workout done, in percent. Each AMRAP counts as one unit, over when its clock is. */
 export function workoutProgress(
   routine: Routine,
-  blockTimers: Record<string, StoredTimer>,
+  blockSeconds: BlockClock,
   doneSets: number,
   totalSets: number,
 ): number {
   const amraps = routine.blocks.filter((block) => block.kind === 'amrap')
   const amrapsDone = amraps.filter(
-    (block) => (blockTimers[block.id]?.elapsed ?? 0) >= block.durationSeconds,
+    (block) => blockSeconds(block.id) >= block.durationSeconds,
   ).length
   const total = totalSets + amraps.length
   const done = doneSets + amrapsDone
@@ -426,17 +423,20 @@ export function buildSession({
   routine,
   entries,
   startedAt,
+  finishedAt,
+  durationSeconds,
   plan,
   language,
-  finishedAt = Date.now(),
 }: {
   routine: Routine
   entries: Record<string, SetEntry[]>
   startedAt: number
+  finishedAt: number
+  /** Training time: the session clock, without pauses. */
+  durationSeconds: number
   plan: SessionPlanContext | null
   /** Language the exercise names are resolved in for the frozen snapshot. */
   language: string
-  finishedAt?: number
 }): WorkoutSession {
   const items: PerformedItem[] = []
 
@@ -570,7 +570,7 @@ export function buildSession({
     routineName: routine.name,
     startedAt: new Date(startedAt).toISOString(),
     finishedAt: new Date(finishedAt).toISOString(),
-    durationSeconds: Math.round((finishedAt - startedAt) / 1000),
+    durationSeconds,
     prescription: routine.blocks,
     items,
     plan,

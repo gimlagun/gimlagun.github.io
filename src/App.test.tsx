@@ -5,7 +5,7 @@ import App from './App'
 import i18n from './i18n'
 import { setWeightUnit } from '@/lib/units'
 import { readSoundEnabled } from '@/lib/sounds'
-import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { getActiveWorkout } from '@/lib/activeWorkout'
 import { readQuarantine } from '@/lib/persistence'
 import { localDateKey, isoWeekday } from '@/lib/planProgress'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
@@ -865,9 +865,9 @@ describe('App', () => {
     for (const input of screen.getAllByLabelText(/bench press · set \d · weight/i)) {
       expect(input).toHaveValue('50')
     }
-    expect(loadActiveWorkoutDraft()?.loads).toEqual({ 'exercise-1': 50 })
+    expect(getActiveWorkout()?.loads).toEqual({ 'exercise-1': 50 })
     // Setting loads up does not start the workout clock.
-    expect(loadActiveWorkoutDraft()?.startedAt).toBeNull()
+    expect(getActiveWorkout()?.startedAt).toBeNull()
     expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
   })
 
@@ -885,7 +885,7 @@ describe('App', () => {
       act(() => vi.advanceTimersByTime(5_000))
 
       expect(screen.getAllByText('0:05').length).toBeGreaterThan(0)
-      expect(loadActiveWorkoutDraft()?.startedAt).not.toBeNull()
+      expect(getActiveWorkout()?.startedAt).not.toBeNull()
     } finally {
       vi.useRealTimers()
     }
@@ -1162,7 +1162,8 @@ describe('App', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /start 0:45/i }))
       act(() => vi.advanceTimersByTime(1000))
-      expect(screen.getByText('0:44')).toBeInTheDocument()
+      // The hold is one: the Now card and the set card in the routine both show it.
+      expect(screen.getAllByText('0:44')).toHaveLength(2)
 
       fireEvent.click(screen.getByRole('button', { name: /^done$/i }))
       expect(screen.getByRole('button', { name: /plank.*set 1.*undo/i })).toBeInTheDocument()
@@ -1199,14 +1200,14 @@ describe('App', () => {
       const first = await renderAt('/workout/routine-9')
       fireEvent.click(screen.getByRole('button', { name: /start 0:45/i }))
       act(() => vi.advanceTimersByTime(1000))
-      expect(screen.getByText('0:44')).toBeInTheDocument()
+      expect(screen.getAllByText('0:44')).toHaveLength(2)
       first.unmount()
 
       await renderAt('/workout/routine-9')
-      expect(screen.getByText('0:44')).toBeInTheDocument()
+      expect(screen.getAllByText('0:44')).toHaveLength(2)
 
       act(() => vi.advanceTimersByTime(1000))
-      expect(screen.getByText('0:43')).toBeInTheDocument()
+      expect(screen.getAllByText('0:43')).toHaveLength(2)
     } finally {
       vi.useRealTimers()
     }
@@ -1557,7 +1558,7 @@ describe('App', () => {
 
     await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=1&weekday=${weekday}`)
 
-    expect(loadActiveWorkoutDraft()?.plan).toMatchObject({
+    expect(getActiveWorkout()?.plan).toMatchObject({
       planId: 'plan-1',
       weekIndex: 1,
       weekday,
@@ -1577,7 +1578,7 @@ describe('App', () => {
 
     await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=2&weekday=${weekday}`)
 
-    expect(loadActiveWorkoutDraft()?.plan).toMatchObject({
+    expect(getActiveWorkout()?.plan).toMatchObject({
       planId: 'plan-1',
       weekIndex: 2,
       weekday,

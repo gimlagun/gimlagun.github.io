@@ -193,36 +193,55 @@ export type WorkoutSession = {
   notes: string
 }
 
-export type StoredTimer = {
-  startedAt: number | null
-  elapsed: number
-}
-
-export type RoundTimer = {
-  blockId: string
-  roundIndex: number
-  endsAt: number
-  /** Milliseconds left while paused; `endsAt` only counts when this is missing. */
-  pausedMs?: number
-}
-
 /** Weight picked per exercise id for this session, applied over the routine target. */
 export type SessionLoads = Record<string, number | null>
 
+export type ActivitySpec =
+  | { kind: 'rest'; seconds: number }
+  // Countdown into work. `asked`: the user pressed Start; otherwise one block follows another.
+  | { kind: 'ready'; seconds: number; asked: boolean }
+  | { kind: 'hold'; key: string; index: number; seconds: number }
+  // `cued` counts the phase cues already given, so each is announced once.
+  | { kind: 'round'; blockId: string; roundIndex: number; seconds: number; cued?: number }
+  // AMRAP and EMOM have a length; distance intervals, ladder and for time count up (null).
+  // `capCued` marks the for-time cap as announced. `reported` counts the EMOM rounds already
+  // called, so the clock drives them and never goes back to one that was unticked.
+  | {
+      kind: 'block'
+      blockId: string
+      seconds: number | null
+      capCued?: boolean
+      reported?: number
+    }
+
+/** The one thing happening now: a rest, a countdown, a hold, a round or a block's own clock. */
+export type Activity = { startedAt: number } & ActivitySpec
+
+/**
+ * The workout in progress. Times are epoch milliseconds, durations seconds. Time left, the
+ * EMOM round and the circuit station are derived from it, never stored.
+ */
 export type ActiveWorkout = {
-  routineId: string
+  /** Copy taken when the workout starts; from then on only the copy counts. */
+  routine: Routine
+  /** Block ids in session order. */
+  blockOrder: string[]
   /** Null until the workout starts, so setting up loads never counts as workout time. */
   startedAt: number | null
+  pausedAt: number | null
+  /** Total of the pauses already over. */
+  pausedMs: number
+  activity: Activity | null
+  /** The current block was started, so its next round needs no tap. */
+  autoContinue: boolean
+  /** Seconds run by block clocks that are not running; an ended AMRAP holds its duration. */
+  blockElapsed: Record<string, number>
+  /** Sets the clock logged while nobody was looking, until the next action by the user. */
+  loggedAway: { blockId: string; sets: { key: string; index: number }[] } | null
   entries: Record<string, SetEntry[]>
-  restEndsAt: number | null
-  workEndsAt: number | null
-  roundTimer: RoundTimer | null
-  /** The block after the running countdown starts on its own. */
-  armed?: boolean
-  blockTimers: Record<string, StoredTimer>
   /** Loads adjusted for this session, so they survive a reload. */
   loads: SessionLoads
-  /** Kept with the draft so resuming a plan workout never loses the slot. */
+  /** Kept with the workout so resuming a plan workout never loses the slot. */
   plan: SessionPlanContext | null
 }
 

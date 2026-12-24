@@ -7,6 +7,7 @@ import { BlockCard } from '@/components/editor/BlockCard'
 import { BlockOutline } from '@/components/editor/BlockOutline'
 import { EditorContext } from '@/components/editor/editorContext'
 import { FieldError } from '@/components/editor/fields'
+import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { useRoutines } from '@/hooks/useRoutines'
 import { blockSpecs, createSetsBlock, routineEstimatedSeconds, type BlockKind } from '@/lib/blocks'
@@ -80,6 +81,9 @@ export function RoutineEditorPage() {
   const { getRoutine, createRoutine, updateRoutine } = useRoutines()
 
   const existing = routineId ? getRoutine(routineId) : undefined
+  // A workout that has started runs on its own copy of the routine.
+  const active = useActiveWorkout()
+  const inProgress = active?.startedAt != null && active.routine.id === routineId
 
   const [name, setName] = useState(existing?.name ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
@@ -291,6 +295,15 @@ export function RoutineEditorPage() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {existing ? t('editor.editTitle') : t('editor.newTitle')}
         </h1>
+
+        {inProgress ? (
+          <p
+            role="status"
+            className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm"
+          >
+            {t('editor.inProgressNotice')}
+          </p>
+        ) : null}
 
         <DraftNotice
           offered={draft.offer !== null}

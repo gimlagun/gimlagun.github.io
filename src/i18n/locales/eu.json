@@ -163,6 +163,7 @@
   "editor": {
     "newTitle": "Errutina berria",
     "editTitle": "Errutina editatu",
+    "inProgressNotice": "Aldaketak hurrengo entrenamenduan aplikatuko dira",
     "routineName": "Errutinaren izena",
     "routineNamePlaceholder": "Bultza egiteko eguna",
     "description": "Deskribapena (aukerakoa)",

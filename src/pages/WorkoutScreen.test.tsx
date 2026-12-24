@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import App from '@/App'
-import { loadActiveWorkoutDraft } from '@/lib/activeWorkout'
+import { getActiveWorkout } from '@/lib/activeWorkout'
 import {
   appendSession,
   loadRoutines,
@@ -62,7 +62,7 @@ async function open(path: string) {
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms))
-const entry = (index: number) => loadActiveWorkoutDraft()?.entries.squat?.[index]
+const entry = (index: number) => getActiveWorkout()?.entries.squat?.[index]
 const now = () => within(screen.getByRole('region', { name: 'Now' }))
 
 let confirm: MockInstance<typeof window.confirm>
@@ -165,6 +165,8 @@ describe('loads', () => {
         routine: strength,
         entries,
         startedAt: Date.now(),
+        finishedAt: Date.now(),
+        durationSeconds: 0,
         plan: null,
         language: 'en',
       }),

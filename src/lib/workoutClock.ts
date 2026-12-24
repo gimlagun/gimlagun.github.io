@@ -7,8 +7,17 @@ import {
   routineTotalSets,
 } from './blocks'
 import { blockRoundPhases } from './roundPhases'
-import type { Routine, RoutineBlock, SessionLoads, SessionPlanContext, SetEntry } from './routines'
-import { applySessionLoads, countDoneSets, initialEntries } from './workout'
+import type {
+  Activity,
+  ActiveWorkout,
+  ActivitySpec,
+  Routine,
+  RoutineBlock,
+  SessionLoads,
+  SessionPlanContext,
+  SetEntry,
+} from './routines'
+import { applySessionLoads, countDoneSets, initialEntries, unrunAmraps } from './workout'
 
 /**
  * The workout clock: every transition of a workout in progress as pure functions over its
@@ -28,48 +37,6 @@ const SHORT_WORK_SECONDS = 120
 /** Bounds the catch-up loop, so a corrupt state cannot hang the tab. */
 const MAX_TRANSITIONS = 10_000
 
-export type ActivitySpec =
-  | { kind: 'rest'; seconds: number }
-  // Countdown into work. `asked`: the user pressed Start; otherwise one block follows another.
-  | { kind: 'ready'; seconds: number; asked: boolean }
-  | { kind: 'hold'; key: string; index: number; seconds: number }
-  // `cued` counts the phase cues already given, so each is announced once.
-  | { kind: 'round'; blockId: string; roundIndex: number; seconds: number; cued?: number }
-  // AMRAP and EMOM have a length; distance intervals, ladder and for time count up (null).
-  // `capCued` marks the for-time cap as announced. `reported` counts the EMOM rounds already
-  // called, so the clock drives them and never goes back to one that was unticked.
-  | {
-      kind: 'block'
-      blockId: string
-      seconds: number | null
-      capCued?: boolean
-      reported?: number
-    }
-
-export type Activity = { startedAt: number } & ActivitySpec
-
-/** What step 2 will make `ActiveWorkout`. Times are epoch milliseconds, durations seconds. */
-export type ClockWorkout = {
-  /** Copy taken when the workout starts. */
-  routine: Routine
-  /** Block ids in session order. */
-  blockOrder: string[]
-  startedAt: number | null
-  pausedAt: number | null
-  /** Total of the pauses already over. */
-  pausedMs: number
-  activity: Activity | null
-  /** The current block was started, so its next round needs no tap. */
-  autoContinue: boolean
-  /** Seconds run by block clocks that are not running; an ended AMRAP holds its duration. */
-  blockElapsed: Record<string, number>
-  /** Sets the clock logged while nobody was looking, until the next action by the user. */
-  loggedAway: { blockId: string; sets: { key: string; index: number }[] } | null
-  entries: Record<string, SetEntry[]>
-  loads: SessionLoads
-  plan: SessionPlanContext | null
-}
-
 /** Something that happened at `at` (epoch ms, the time it was due, not the time of the tick). */
 export type ClockEvent = { at: number } & (
   | { type: 'rest-over' }
@@ -83,12 +50,12 @@ export type ClockEvent = { at: number } & (
   | { type: 'phase'; blockId: string; cue: 'start' | 'done' }
 )
 
-export type AdvanceResult = { workout: ClockWorkout; events: ClockEvent[] }
+export type AdvanceResult = { workout: ActiveWorkout; events: ClockEvent[] }
 
-export function createClockWorkout(
+export function createActiveWorkout(
   routine: Routine,
   { plan = null, loads = {} }: { plan?: SessionPlanContext | null; loads?: SessionLoads } = {},
-): ClockWorkout {
+): ActiveWorkout {
   return {
     routine,
     blockOrder: routine.blocks.map((block) => block.id),
@@ -108,12 +75,12 @@ export function createClockWorkout(
 // --- Reading time ---------------------------------------------------------------------------
 
 /** The moment the clocks read: frozen at the pause while paused. */
-function clockNow(workout: ClockWorkout, now: number): number {
+function clockNow(workout: ActiveWorkout, now: number): number {
   return workout.pausedAt ?? now
 }
 
 /** Seconds of training so far, without the pauses. */
-export function sessionSeconds(workout: ClockWorkout, now: number): number {
+export function sessionSeconds(workout: ActiveWorkout, now: number): number {
   if (workout.startedAt === null) {
     return 0
   }
@@ -125,13 +92,13 @@ export function sessionSeconds(workout: ClockWorkout, now: number): number {
 }
 
 /** Seconds the current activity has run (0 without one). */
-export function activitySeconds(workout: ClockWorkout, now: number): number {
+export function activitySeconds(workout: ActiveWorkout, now: number): number {
   const activity = workout.activity
   return activity ? Math.max(0, (clockNow(workout, now) - activity.startedAt) / 1000) : 0
 }
 
 /** Seconds left of a counting-down activity; null when there is none or it counts up. */
-export function activityRemaining(workout: ClockWorkout, now: number): number | null {
+export function activityRemaining(workout: ActiveWorkout, now: number): number | null {
   const activity = workout.activity
   if (!activity || activity.seconds === null) {
     return null
@@ -141,7 +108,7 @@ export function activityRemaining(workout: ClockWorkout, now: number): number | 
 }
 
 /** Seconds a block's own clock has run, whether it is running or stopped. */
-export function blockSeconds(workout: ClockWorkout, blockId: string, now: number): number {
+export function blockSeconds(workout: ActiveWorkout, blockId: string, now: number): number {
   const activity = workout.activity
   if (activity?.kind === 'block' && activity.blockId === blockId) {
     const elapsed = activitySeconds(workout, now)
@@ -153,22 +120,22 @@ export function blockSeconds(workout: ClockWorkout, blockId: string, now: number
 
 // --- Reading the routine --------------------------------------------------------------------
 
-function orderedBlocks(workout: ClockWorkout): RoutineBlock[] {
+function orderedBlocks(workout: ActiveWorkout): RoutineBlock[] {
   return workout.blockOrder.flatMap((id) => {
     const block = workout.routine.blocks.find((item) => item.id === id)
     return block ? [block] : []
   })
 }
 
-function findBlock(workout: ClockWorkout, blockId: string): RoutineBlock | undefined {
+function findBlock(workout: ActiveWorkout, blockId: string): RoutineBlock | undefined {
   return workout.routine.blocks.find((block) => block.id === blockId)
 }
 
-function blockOfKey(workout: ClockWorkout, key: string): RoutineBlock | undefined {
+function blockOfKey(workout: ActiveWorkout, key: string): RoutineBlock | undefined {
   return workout.routine.blocks.find((block) => blockEntryKeys(block).includes(key))
 }
 
-function blockIsDone(workout: ClockWorkout, block: RoutineBlock, now: number): boolean {
+function blockIsDone(workout: ActiveWorkout, block: RoutineBlock, now: number): boolean {
   if (block.kind === 'amrap') {
     return blockSeconds(workout, block.id, now) >= block.durationSeconds
   }
@@ -179,7 +146,7 @@ function blockIsDone(workout: ClockWorkout, block: RoutineBlock, now: number): b
 }
 
 /** The first block in session order with work left: what the user is on now. */
-export function currentBlock(workout: ClockWorkout, now: number): RoutineBlock | undefined {
+export function currentBlock(workout: ActiveWorkout, now: number): RoutineBlock | undefined {
   return orderedBlocks(workout).find((block) => !blockIsDone(workout, block, now))
 }
 
@@ -211,7 +178,7 @@ function roundSpec(block: RoutineBlock): RoundSpec | null {
 }
 
 /** The first round with something left to log, or null when the block is done. */
-function nextRoundIndex(workout: ClockWorkout, block: RoutineBlock): number | null {
+function nextRoundIndex(workout: ActiveWorkout, block: RoutineBlock): number | null {
   if (block.kind === 'interval') {
     const index = (workout.entries[block.id] ?? []).findIndex((entry) => !entry.done)
     return index === -1 ? null : index
@@ -232,7 +199,7 @@ function nextRoundIndex(workout: ClockWorkout, block: RoutineBlock): number | nu
 
 /** Entries a round covers: every side of every exercise, or the interval's own entry. */
 function roundEntries(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   block: RoutineBlock,
   roundIndex: number,
 ): { key: string; index: number }[] {
@@ -247,21 +214,11 @@ function roundEntries(
   )
 }
 
-/** AMRAP blocks nobody has run: no round logged and time still on the clock. */
-function unrunAmraps(workout: ClockWorkout, now: number): number {
-  return workout.routine.blocks.filter(
-    (block) =>
-      block.kind === 'amrap' &&
-      (workout.entries[block.id]?.length ?? 0) === 0 &&
-      blockSeconds(workout, block.id, now) < block.durationSeconds,
-  ).length
-}
-
 /** Whether anything is left to do, so a rest is worth taking. */
-function hasWorkLeft(workout: ClockWorkout, now: number): boolean {
+function hasWorkLeft(workout: ActiveWorkout, now: number): boolean {
   return (
     countDoneSets(workout.routine, workout.entries) < routineTotalSets(workout.routine) ||
-    unrunAmraps(workout, now) > 0
+    unrunAmraps(workout.routine, workout.entries, (id) => blockSeconds(workout, id, now)) > 0
   )
 }
 
@@ -280,7 +237,7 @@ function needsLeadIn(block: RoutineBlock, spec: RoundSpec): boolean {
  * Seconds of lead-in into the block after `block`, or null when it waits for the user. A set
  * left undone further up comes first, so then nothing leads anywhere.
  */
-function flowSeconds(workout: ClockWorkout, block: RoutineBlock, now: number): number | null {
+function flowSeconds(workout: ActiveWorkout, block: RoutineBlock, now: number): number | null {
   const order = orderedBlocks(workout)
   const next = order[order.indexOf(block) + 1]
   if (!next) {
@@ -299,7 +256,7 @@ function flowSeconds(workout: ClockWorkout, block: RoutineBlock, now: number): n
 // --- Changing the state ---------------------------------------------------------------------
 
 /** Stops the running activity, keeping what a block clock has run. */
-function stopActivity(workout: ClockWorkout, now: number): ClockWorkout {
+function stopActivity(workout: ActiveWorkout, now: number): ActiveWorkout {
   const activity = workout.activity
   if (!activity) {
     return workout
@@ -336,12 +293,12 @@ function patchEntries(
  * the user can take them back.
  */
 function logEntries(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   blockId: string,
   targets: { key: string; index: number }[],
   at: number,
   attended: boolean,
-): ClockWorkout {
+): ActiveWorkout {
   let entries = workout.entries
   const logged: { key: string; index: number }[] = []
 
@@ -371,14 +328,14 @@ function logEntries(
   return { ...workout, entries, loggedAway }
 }
 
-function rest(workout: ClockWorkout, at: number, seconds: number): ClockWorkout {
+function rest(workout: ActiveWorkout, at: number, seconds: number): ActiveWorkout {
   return { ...workout, activity: { kind: 'rest', seconds, startedAt: at } }
 }
 
 /** The work that follows on its own in the current block: a round, or a stopwatch or EMOM clock. */
-function startWork(workout: ClockWorkout, at: number): ClockWorkout {
+function startWork(workout: ActiveWorkout, at: number): ActiveWorkout {
   const block = currentBlock(workout, at)
-  const stopped: ClockWorkout = { ...workout, activity: null, autoContinue: false }
+  const stopped: ActiveWorkout = { ...workout, activity: null, autoContinue: false }
   if (!block) {
     return stopped
   }
@@ -420,7 +377,7 @@ function startWork(workout: ClockWorkout, at: number): ClockWorkout {
 }
 
 /** What follows a block that just ended: a countdown into the next one, or waiting for the user. */
-function flowIntoNext(workout: ClockWorkout, block: RoutineBlock, at: number): ClockWorkout {
+function flowIntoNext(workout: ActiveWorkout, block: RoutineBlock, at: number): ActiveWorkout {
   const seconds = flowSeconds(workout, block, at)
   if (seconds === null) {
     return { ...workout, activity: null, autoContinue: false }
@@ -434,12 +391,12 @@ function flowIntoNext(workout: ClockWorkout, block: RoutineBlock, at: number): C
 
 /** What follows the round that ended at `at`: the next round, a rest or the next block. */
 function afterRound(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   block: RoutineBlock,
   spec: RoundSpec,
   roundIndex: number,
   at: number,
-): ClockWorkout {
+): ActiveWorkout {
   if (roundIndex + 1 >= spec.rounds) {
     return flowIntoNext(workout, block, at)
   }
@@ -484,7 +441,7 @@ type Due =
   | { at: number; step: 'emom'; roundIndex: number }
 
 /** The next thing due in the running activity, whatever the time. */
-function nextDue(workout: ClockWorkout): Due | null {
+function nextDue(workout: ActiveWorkout): Due | null {
   const activity = workout.activity
   if (!activity) {
     return null
@@ -530,11 +487,11 @@ function nextDue(workout: ClockWorkout): Due | null {
 
 /** Applies the transition due at `due.at`. Every call changes the state, so catching up ends. */
 function applyDue(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   due: Due,
   attended: boolean,
   events: ClockEvent[],
-): ClockWorkout {
+): ActiveWorkout {
   const activity = workout.activity
   const at = due.at
   if (!activity) {
@@ -621,7 +578,7 @@ function applyDue(
     case 'block': {
       events.push({ type: 'block-over', blockId: activity.blockId, at })
       const block = findBlock(workout, activity.blockId)
-      const ended: ClockWorkout = {
+      const ended: ActiveWorkout = {
         ...workout,
         activity: null,
         blockElapsed: { ...workout.blockElapsed, [activity.blockId]: activity.seconds ?? 0 },
@@ -633,12 +590,12 @@ function applyDue(
 
 /** Rest after a set was logged at `at`, when anything is left to do. */
 function restAfterSet(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   block: RoutineBlock,
   key: string,
   index: number,
   at: number,
-): ClockWorkout {
+): ActiveWorkout {
   const seconds = entryRestSeconds(block, key, index)
   return seconds > 0 && hasWorkLeft(workout, at)
     ? rest(workout, at, seconds)
@@ -650,7 +607,7 @@ function restAfterSet(
  * the workout page is open and visible: a block that ends then leads into the next one, and
  * otherwise waits for the user. Calling it twice with the same time changes nothing.
  */
-export function advance(workout: ClockWorkout, now: number, attended: boolean): AdvanceResult {
+export function advance(workout: ActiveWorkout, now: number, attended: boolean): AdvanceResult {
   const events: ClockEvent[] = []
   let current = workout
 
@@ -671,18 +628,18 @@ export function advance(workout: ClockWorkout, now: number, attended: boolean): 
 // --- Actions of the user --------------------------------------------------------------------
 
 /** Starts the session clock; pressing Start or logging the first work does it. */
-export function startWorkout(workout: ClockWorkout, now: number): ClockWorkout {
+export function startWorkout(workout: ActiveWorkout, now: number): ActiveWorkout {
   return workout.startedAt === null ? { ...workout, startedAt: now } : workout
 }
 
-export function pause(workout: ClockWorkout, now: number): ClockWorkout {
+export function pause(workout: ActiveWorkout, now: number): ActiveWorkout {
   return workout.startedAt === null || workout.pausedAt !== null
     ? workout
     : { ...workout, pausedAt: now }
 }
 
 /** Ends the pause: the length of it is taken out of both clocks. */
-export function resume(workout: ClockWorkout, now: number): ClockWorkout {
+export function resume(workout: ActiveWorkout, now: number): ActiveWorkout {
   if (workout.pausedAt === null) {
     return workout
   }
@@ -703,10 +660,10 @@ export function resume(workout: ClockWorkout, now: number): ClockWorkout {
  * where it stopped. The offer to undo sets logged away is over.
  */
 export function startActivity(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   now: number,
   spec: ActivitySpec,
-): ClockWorkout {
+): ActiveWorkout {
   const started = stopActivity(startWorkout(resume(workout, now), now), now)
   const common = { loggedAway: null }
 
@@ -742,12 +699,16 @@ export function startActivity(
 }
 
 /** Stops the running activity. A block clock keeps what it has run. */
-export function cancelActivity(workout: ClockWorkout, now: number): ClockWorkout {
+export function cancelActivity(workout: ActiveWorkout, now: number): ActiveWorkout {
   return stopActivity(workout, now)
 }
 
 /** Moves the end of a rest or countdown. Past now it ends at once: then `advance` plays it. */
-export function adjustRest(workout: ClockWorkout, now: number, deltaSeconds: number): ClockWorkout {
+export function adjustRest(
+  workout: ActiveWorkout,
+  now: number,
+  deltaSeconds: number,
+): ActiveWorkout {
   const activity = workout.activity
   if (!activity || (activity.kind !== 'rest' && activity.kind !== 'ready')) {
     return workout
@@ -763,7 +724,7 @@ export function adjustRest(workout: ClockWorkout, now: number, deltaSeconds: num
 }
 
 /** Ends a rest or countdown now; follow with `advance` to carry on from it. */
-export function skipRest(workout: ClockWorkout, now: number): ClockWorkout {
+export function skipRest(workout: ActiveWorkout, now: number): ActiveWorkout {
   return adjustRest(workout, now, -Infinity)
 }
 
@@ -771,7 +732,7 @@ export function skipRest(workout: ClockWorkout, now: number): ClockWorkout {
  * Start on a timed round of the current block: a short one leads in with a countdown first,
  * after which the work starts even if nobody is looking.
  */
-export function startTimedRound(workout: ClockWorkout, now: number): ClockWorkout {
+export function startTimedRound(workout: ActiveWorkout, now: number): ActiveWorkout {
   const block = currentBlock(workout, now)
   const spec = block ? roundSpec(block) : null
   const roundIndex = block ? nextRoundIndex(workout, block) : null
@@ -789,7 +750,7 @@ export function startTimedRound(workout: ClockWorkout, now: number): ClockWorkou
 }
 
 /** Starts the clock of a block: AMRAP and EMOM count down, the others count up. */
-export function startBlock(workout: ClockWorkout, now: number, blockId: string): ClockWorkout {
+export function startBlock(workout: ActiveWorkout, now: number, blockId: string): ActiveWorkout {
   const block = findBlock(workout, blockId)
   if (!block) {
     return workout
@@ -805,7 +766,7 @@ export function startBlock(workout: ClockWorkout, now: number, blockId: string):
 }
 
 /** Forgets what a block's clock has run (Reset). */
-export function resetBlock(workout: ClockWorkout, blockId: string): ClockWorkout {
+export function resetBlock(workout: ActiveWorkout, blockId: string): ActiveWorkout {
   const running = workout.activity?.kind === 'block' && workout.activity.blockId === blockId
   return {
     ...workout,
@@ -816,11 +777,11 @@ export function resetBlock(workout: ClockWorkout, blockId: string): ClockWorkout
 
 /** Starts the hold of a timed set. It logs the set when it ends, wherever it was started. */
 export function startHold(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   now: number,
   key: string,
   index: number,
-): ClockWorkout {
+): ActiveWorkout {
   const entry = workout.entries[key]?.[index]
   const block = blockOfKey(workout, key)
   const target = block && blockExercises(block).find((exercise) => exercise.id === key)?.target
@@ -839,12 +800,12 @@ export function startHold(
  * way the clock would have.
  */
 export function toggleSet(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   now: number,
   key: string,
   index: number,
   durationSeconds: number | null = null,
-): ClockWorkout {
+): ActiveWorkout {
   const entry = workout.entries[key]?.[index]
   const block = blockOfKey(workout, key)
   if (!entry || !block) {
@@ -893,7 +854,7 @@ export function toggleSet(
     duration = elapsed > 0 ? elapsed : null
   }
 
-  const logged: ClockWorkout = {
+  const logged: ActiveWorkout = {
     ...workout,
     startedAt: workout.startedAt ?? now,
     loggedAway: null,
@@ -928,11 +889,11 @@ export function toggleSet(
 
 /** An interval round ended by hand while its own clock ran: on to the rest or next block. */
 function afterEarlyInterval(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   block: Extract<RoutineBlock, { kind: 'interval' }>,
   roundIndex: number,
   now: number,
-): ClockWorkout {
+): ActiveWorkout {
   const last = roundIndex + 1 >= block.rounds
   const lead = last ? flowSeconds(workout, block, now) : null
   if (lead !== null) {
@@ -952,7 +913,11 @@ function afterEarlyInterval(
 }
 
 /** Logs everything left in a ladder or for-time block, as prescribed, and stops its clock. */
-export function finishListBlock(workout: ClockWorkout, now: number, blockId: string): ClockWorkout {
+export function finishListBlock(
+  workout: ActiveWorkout,
+  now: number,
+  blockId: string,
+): ActiveWorkout {
   const block = findBlock(workout, blockId)
   if (!block) {
     return workout
@@ -984,7 +949,7 @@ export type BlockSnapshot = {
 }
 
 export function snapshotBlock(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   now: number,
   blockId: string,
 ): BlockSnapshot | null {
@@ -1005,11 +970,11 @@ export function snapshotBlock(
 
 /** Takes finishing a block back; a clock that was running goes on from where it was. */
 export function restoreBlock(
-  workout: ClockWorkout,
+  workout: ActiveWorkout,
   now: number,
   snapshot: BlockSnapshot,
-): ClockWorkout {
-  const restored: ClockWorkout = {
+): ActiveWorkout {
+  const restored: ActiveWorkout = {
     ...workout,
     entries: { ...workout.entries, ...snapshot.entries },
   }
@@ -1029,7 +994,7 @@ export function restoreBlock(
 }
 
 /** One more round in an AMRAP. */
-export function addRound(workout: ClockWorkout, now: number, blockId: string): ClockWorkout {
+export function addRound(workout: ActiveWorkout, now: number, blockId: string): ActiveWorkout {
   return {
     ...startWorkout(workout, now),
     loggedAway: null,
@@ -1051,7 +1016,7 @@ export function addRound(workout: ClockWorkout, now: number, blockId: string): C
   }
 }
 
-export function removeRound(workout: ClockWorkout, blockId: string): ClockWorkout {
+export function removeRound(workout: ActiveWorkout, blockId: string): ActiveWorkout {
   return {
     ...workout,
     entries: { ...workout.entries, [blockId]: (workout.entries[blockId] ?? []).slice(0, -1) },
@@ -1059,7 +1024,7 @@ export function removeRound(workout: ClockWorkout, blockId: string): ClockWorkou
 }
 
 /** Ends an AMRAP before its time is up. */
-export function endAmrap(workout: ClockWorkout, blockId: string): ClockWorkout {
+export function endAmrap(workout: ActiveWorkout, blockId: string): ActiveWorkout {
   const block = findBlock(workout, blockId)
   if (block?.kind !== 'amrap') {
     return workout
@@ -1077,7 +1042,7 @@ export function endAmrap(workout: ClockWorkout, blockId: string): ClockWorkout {
  * Takes back the sets the clock logged while nobody was looking. The block waits for Start;
  * an EMOM clock resumes at its first undone round.
  */
-export function undoLoggedAway(workout: ClockWorkout): ClockWorkout {
+export function undoLoggedAway(workout: ActiveWorkout): ActiveWorkout {
   const away = workout.loggedAway
   if (!away) {
     return workout
@@ -1109,5 +1074,67 @@ export function undoLoggedAway(workout: ClockWorkout): ClockWorkout {
     autoContinue: false,
     loggedAway: null,
     blockElapsed,
+  }
+}
+
+/** Starts a timed round over, from its full length. */
+export function restartRound(
+  workout: ActiveWorkout,
+  now: number,
+  blockId: string,
+  roundIndex: number,
+): ActiveWorkout {
+  const block = findBlock(workout, blockId)
+  const spec = block ? roundSpec(block) : null
+  return block && spec
+    ? startActivity(workout, now, { kind: 'round', blockId, roundIndex, seconds: spec.seconds })
+    : workout
+}
+
+/** Corrects what a set says: reps, time, distance or weight. */
+export function editSet(
+  workout: ActiveWorkout,
+  key: string,
+  index: number,
+  patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
+): ActiveWorkout {
+  return {
+    ...workout,
+    entries: patchEntries(workout.entries, key, (entry, entryIndex) =>
+      entryIndex === index ? { ...entry, ...patch } : entry,
+    ),
+  }
+}
+
+/** Effort chips: rating a set with the value it already has clears it. */
+export function rateSet(
+  workout: ActiveWorkout,
+  key: string,
+  index: number,
+  rpe: number,
+): ActiveWorkout {
+  return {
+    ...workout,
+    entries: patchEntries(workout.entries, key, (entry, entryIndex) =>
+      entryIndex === index ? { ...entry, rpe: entry.rpe === rpe ? null : rpe } : entry,
+    ),
+  }
+}
+
+/** Applies one load to an exercise for the session: the target plus every set not done yet. */
+export function setLoad(
+  workout: ActiveWorkout,
+  exerciseId: string,
+  weightKg: number | null,
+): ActiveWorkout {
+  const list = workout.entries[exerciseId]
+  return {
+    ...workout,
+    loads: { ...workout.loads, [exerciseId]: weightKg },
+    entries: list
+      ? patchEntries(workout.entries, exerciseId, (entry) =>
+          entry.done ? entry : { ...entry, weightKg },
+        )
+      : workout.entries,
   }
 }

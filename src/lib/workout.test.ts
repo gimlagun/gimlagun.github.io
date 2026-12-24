@@ -24,8 +24,10 @@ import {
   buildSteps,
   countDoneSets,
   initialEntries,
+  isStepDone,
   stepCue,
-  timerElapsedSeconds,
+  unrunAmraps,
+  workoutProgress,
 } from './workout'
 
 const t = (key: string) => key
@@ -270,8 +272,9 @@ describe('countDoneSets', () => {
 describe('buildSession', () => {
   const startedAt = Date.parse('2026-01-01T10:00:00.000Z')
   const finishedAt = Date.parse('2026-01-01T10:30:00.000Z')
+  const durationSeconds = 1800
 
-  it('keeps only completed sets and derives the duration', () => {
+  it('keeps only completed sets and takes the duration it is given', () => {
     const block = createSetsBlock({
       sets: 2,
       exercise: createExercise({ ref: catalogExerciseRef('bench-press') }),
@@ -289,6 +292,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.durationSeconds).toBe(1800)
@@ -325,6 +329,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items.map((item) => [item.setIndex, item.side])).toEqual([
@@ -343,6 +348,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items).toHaveLength(1)
@@ -369,6 +375,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items.map((item) => item.exerciseName)).toEqual(['A', 'B'])
@@ -389,6 +396,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items.map((item) => [item.exerciseName, item.side])).toEqual([
@@ -411,6 +419,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items).toHaveLength(1)
@@ -435,6 +444,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items.map((item) => [item.blockId, item.roundIndex])).toEqual([
@@ -457,6 +467,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items).toHaveLength(4)
@@ -475,6 +486,7 @@ describe('buildSession', () => {
       plan: null,
       language: 'en',
       finishedAt,
+      durationSeconds,
     })
 
     expect(session.items[0]?.actual).toMatchObject({ rpe: 8, durationSeconds: 324 })
@@ -482,10 +494,41 @@ describe('buildSession', () => {
   })
 })
 
-describe('timerElapsedSeconds', () => {
-  it('reads a paused timer from its base and a running one from the clock', () => {
-    expect(timerElapsedSeconds({ startedAt: null, elapsed: 42 })).toBe(42)
-    expect(timerElapsedSeconds({ startedAt: 1000, elapsed: 0 }, 6000)).toBe(5)
+describe('buildSession duration', () => {
+  it('is the training time it is given, not the span between start and finish', () => {
+    const block = createSetsBlock({ sets: 1 })
+    const session = buildSession({
+      routine: routineWith([block]),
+      entries: { [block.exercise.id]: [entry({ done: true, completedAt: 5 })] },
+      startedAt: 0,
+      finishedAt: 3_600_000,
+      durationSeconds: 1500,
+      plan: null,
+      language: 'en',
+    })
+
+    expect(session.durationSeconds).toBe(1500)
+    expect(session.finishedAt).toBe(new Date(3_600_000).toISOString())
+  })
+})
+
+describe('AMRAP clocks', () => {
+  const amrap = createAmrapBlock({ durationSeconds: 300 })
+  const routine = routineWith([amrap])
+  const step = buildSteps(routine, t, 'en')[0]
+
+  it('read the seconds a block has run through one function', () => {
+    if (!step) {
+      throw new Error('No step')
+    }
+
+    expect(isStepDone(step, {}, () => 299)).toBe(false)
+    expect(isStepDone(step, {}, () => 300)).toBe(true)
+    expect(unrunAmraps(routine, { [amrap.id]: [] }, () => 10)).toBe(1)
+    expect(unrunAmraps(routine, { [amrap.id]: [] }, () => 300)).toBe(0)
+    expect(unrunAmraps(routine, { [amrap.id]: [entry()] }, () => 10)).toBe(0)
+    expect(workoutProgress(routine, () => 300, 0, 0)).toBe(100)
+    expect(workoutProgress(routine, () => 0, 0, 0)).toBe(0)
   })
 })
 
