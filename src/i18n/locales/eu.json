@@ -473,7 +473,8 @@
     "backupReminder": "Zure azken entrenamenduak nabigatzaile honetan bakarrik daude.",
     "backupAction": "Egin kopia",
     "dismiss": "Baztertu",
-    "backupReminderSync": "Zure azken entrenamenduak nabigatzaile honetan bakarrik daude. Egin kopia bat edo aktibatu Google Drive sinkronizazioa."
+    "backupReminderSync": "Zure azken entrenamenduak nabigatzaile honetan bakarrik daude. Egin kopia bat edo aktibatu Google Drive sinkronizazioa.",
+    "backupReminderUnsynced": "Zure azken entrenamenduak oraindik ez daude sinkronizatuta."
   },
   "log": {
     "title": "Erregistratu emaitza bat",
@@ -1056,8 +1057,9 @@
     "upToDate": "Dena sinkronizatuta dago.",
     "pending": "Gailu honetako aldaketak sinkronizatzeko zain daude.",
     "needsAccess": "Googlek zure baimena behar du berriro. Sakatu Sinkronizatu orain.",
-    "noticeAccess": "Sakatu Sinkronizatu orain datuak eguneratuta edukitzeko.",
-    "noticeError": "Sinkronizazioa ez da amaitu.",
+    "postponed": "Sinkronizazioa errutinetara itzultzean amaituko da.",
+    "error": "Sinkronizazioa ez da amaitu.",
+    "errorDetails": "Sinkronizazioa ez da amaitu. Ikusi xehetasunak",
     "errors": {
       "cancelled": "Ez da Googlerako sarbidea eman. Saiatu berriro nahi duzunean.",
       "network": "Ezin izan da Googlerekin konektatu. Egiaztatu konexioa eta sakatu Sinkronizatu orain.",

@@ -72,6 +72,18 @@ short-lived. The token is kept **in memory only**, so after a reload or once it 
 `needs-access` until the user taps "Sync now". Never open the popup without a tap. The script is
 loaded only once the user opens the connect panel, or at start when already connected.
 
+That is the normal state after every launch, so it is never shown as a problem. The user can tap in
+these places besides the card on `/data`; no other screen asks:
+
+- `SyncCloud`, in the header on phones, only while sync is on. Soft when nothing on this device is
+  waiting, colorful when changes are `pending`, red after a failure (a tap then opens `/data`, which
+  explains it). A tap may come from a screen that is not a safe path, so its sync can end `idle` but
+  postponed (step 3 above). Only a new `lastSyncedAt` means it finished.
+- The first card of Settings. From the `sm` breakpoint up the header has no room for the cloud, so the
+  Settings icon carries a dot instead, for pending changes and failures.
+- `BackupReminder` in Activity, after several workouts that are not synced. It opens `/data`, where
+  the sync can finish.
+
 ## Setup
 
 1. Create a project in the Google Cloud console and enable the Google Drive API.

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { SyncCloud } from '@/components/sync/SyncCloud'
 import { TrainingBar } from '@/components/workout/TrainingBar'
+import { useSyncAttention } from '@/hooks/useSync'
 import { useThemeSync } from '@/hooks/useThemeSync'
 
 // `sections` are the paths that light up an item: sub-pages live outside its own path.
@@ -121,6 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   useThemeSync()
   const { pathname } = useLocation()
+  const syncAttention = useSyncAttention()
   // The workout page has its own bottom bar, so phones keep only the logo link there, and
   // the training bar, which shows the same workout, stays away.
   const inWorkout = isInSection(pathname, ['/workout'])
@@ -147,6 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
             <span className="sr-only min-[360px]:not-sr-only">Gimlagun</span>
           </NavLink>
+          <SyncCloud />
           <nav
             aria-label={t('nav.label')}
             data-bottom-nav={inWorkout ? undefined : true}
@@ -158,16 +162,28 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             {navItems.map(({ to, sections, labelKey, Icon, iconOnly }) => {
               const active = isInSection(pathname, sections)
+              const attention = to === '/settings' ? syncAttention : null
 
               return (
                 <Link
                   key={to}
                   to={to}
-                  aria-label={t(labelKey)}
+                  aria-label={attention ? `${t(labelKey)}. ${t(`sync.${attention}`)}` : t(labelKey)}
                   aria-current={pathname === to ? 'page' : active ? 'true' : undefined}
                   className={navLinkClass(active)}
                 >
-                  <Icon />
+                  <span className="relative">
+                    <Icon />
+                    {/* Phones have the cloud in the header instead. */}
+                    {attention ? (
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -top-1 -right-1 hidden size-2.5 rounded-full border-2 border-surface sm:block ${
+                          attention === 'error' ? 'bg-danger' : 'bg-accent'
+                        }`}
+                      />
+                    ) : null}
+                  </span>
                   <span className={`max-w-full truncate ${iconOnly ? 'sm:hidden' : ''}`}>
                     {t(labelKey)}
                   </span>

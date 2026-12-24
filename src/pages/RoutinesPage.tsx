@@ -8,7 +8,6 @@ import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
-import { SyncNotice } from '@/components/sync/SyncNotice'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 import { TodayPlanCard } from '@/components/TodayPlanCard'
@@ -67,8 +66,6 @@ export function RoutinesPage() {
           </Link>
         </div>
       </header>
-
-      <SyncNotice />
 
       <TodayPlanCard />
 

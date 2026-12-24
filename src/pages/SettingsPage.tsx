@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
-import { useSync } from '@/hooks/useSync'
+import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { forceUpdate } from '@/lib/appUpdate'
 import { buildTime } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/locale'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
+import { syncNow } from '@/lib/sync'
 import { readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
 
@@ -16,7 +17,9 @@ const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
 
 export function SettingsPage() {
   const { t } = useTranslation()
-  const { available } = useSync()
+  const { available, status: syncStatus, error: syncError } = useSync()
+  const syncMessage = useSyncMessage()
+  const syncOn = syncStatus !== 'off'
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference)
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
@@ -56,11 +59,28 @@ export function SettingsPage() {
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          {t(available ? 'settings.dataBodySync' : 'settings.dataBody')}
+          {syncOn
+            ? t('sync.connectedBody')
+            : t(available ? 'settings.dataBodySync' : 'settings.dataBody')}
         </p>
-        <Link to="/data" className={`${secondaryButton} mt-4`}>
-          {t('settings.dataAction')}
-        </Link>
+        {syncOn ? (
+          <p
+            role="status"
+            className={`mt-3 text-sm font-medium ${syncError ? 'text-danger' : 'text-ink-muted'}`}
+          >
+            {syncMessage}
+          </p>
+        ) : null}
+        <div className="mt-4 flex flex-wrap gap-3">
+          {syncOn ? (
+            <button type="button" onClick={() => void syncNow()} className={primaryButton}>
+              {t('sync.syncNow')}
+            </button>
+          ) : null}
+          <Link to="/data" className={secondaryButton}>
+            {t('settings.dataAction')}
+          </Link>
+        </div>
       </section>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">

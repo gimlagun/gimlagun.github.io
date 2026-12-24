@@ -473,7 +473,8 @@
     "backupReminder": "Tus últimos entrenos solo existen en este navegador.",
     "backupAction": "Hacer copia",
     "dismiss": "Descartar",
-    "backupReminderSync": "Tus últimos entrenos solo existen en este navegador. Haz una copia o activa la sincronización con Google Drive."
+    "backupReminderSync": "Tus últimos entrenos solo existen en este navegador. Haz una copia o activa la sincronización con Google Drive.",
+    "backupReminderUnsynced": "Tus últimos entrenos aún no están sincronizados."
   },
   "log": {
     "title": "Registrar un resultado",
@@ -1056,8 +1057,9 @@
     "upToDate": "Todo está sincronizado.",
     "pending": "Hay cambios en este dispositivo pendientes de sincronizar.",
     "needsAccess": "Google necesita tu permiso otra vez. Pulsa Sincronizar ahora.",
-    "noticeAccess": "Pulsa Sincronizar ahora para mantener tus datos al día.",
-    "noticeError": "La sincronización no terminó.",
+    "postponed": "La sincronización terminará cuando vuelvas a tus rutinas.",
+    "error": "La sincronización no terminó.",
+    "errorDetails": "La sincronización no terminó. Ver detalles",
     "errors": {
       "cancelled": "No se dio acceso a Google. Inténtalo de nuevo cuando quieras.",
       "network": "No se pudo contactar con Google. Revisa tu conexión y pulsa Sincronizar ahora.",

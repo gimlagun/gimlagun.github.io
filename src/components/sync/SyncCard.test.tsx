@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SyncCard } from './SyncCard'
-import { SyncNotice } from './SyncNotice'
 import { createSyncMock } from './syncTestMock'
 
 const mock = vi.hoisted(() => ({ current: null as ReturnType<typeof createSyncMock> | null }))
@@ -124,23 +123,5 @@ describe('SyncCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete cloud copy' }))
 
     expect(await screen.findByText(/could not be deleted/)).toBeInTheDocument()
-  })
-})
-
-describe('SyncNotice', () => {
-  it.each(['off', 'idle', 'syncing'] as const)('shows nothing while %s', (status) => {
-    sync().setState({ status })
-    const { container } = render(<SyncNotice />)
-
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it.each(['needs-access', 'error'] as const)('offers Sync now when %s', (status) => {
-    sync().setState({ status })
-    render(<SyncNotice />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Sync now' }))
-
-    expect(sync().syncNow).toHaveBeenCalled()
   })
 })

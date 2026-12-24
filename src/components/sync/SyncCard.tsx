@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { useSync } from '@/hooks/useSync'
+import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { formatDate } from '@/lib/locale'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 import { connectSync, deleteCloudCopy, disconnectSync, prepareConnect, syncNow } from '@/lib/sync'
@@ -9,6 +9,7 @@ import { connectSync, deleteCloudCopy, disconnectSync, prepareConnect, syncNow }
 export function SyncCard() {
   const { t } = useTranslation()
   const sync = useSync()
+  const message = useSyncMessage()
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const connectRef = useRef<HTMLButtonElement>(null)
@@ -21,17 +22,6 @@ export function SyncCard() {
   const connected = sync.status !== 'off'
   const showPanel = open && !connected
   const busy = sync.status === 'syncing'
-
-  let message: string | null = null
-  if (sync.error) {
-    message = t(`sync.errors.${sync.error}`)
-  } else if (sync.status === 'needs-access') {
-    message = t('sync.needsAccess')
-  } else if (sync.status === 'syncing') {
-    message = t('sync.syncing')
-  } else if (connected) {
-    message = sync.pending ? t('sync.pending') : t('sync.upToDate')
-  }
 
   /** The pressed button goes away, so focus moves to what replaced it. */
   function togglePanel(next: boolean) {

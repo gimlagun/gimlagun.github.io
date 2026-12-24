@@ -473,7 +473,8 @@
     "backupReminder": "Your recent workouts exist only in this browser.",
     "backupAction": "Back up",
     "dismiss": "Dismiss",
-    "backupReminderSync": "Your recent workouts exist only in this browser. Back them up or turn on Google Drive sync."
+    "backupReminderSync": "Your recent workouts exist only in this browser. Back them up or turn on Google Drive sync.",
+    "backupReminderUnsynced": "Your recent workouts aren't synced yet."
   },
   "log": {
     "title": "Log a result",
@@ -1056,8 +1057,9 @@
     "upToDate": "Everything is synced.",
     "pending": "Changes on this device are waiting to sync.",
     "needsAccess": "Google needs your permission again. Tap Sync now.",
-    "noticeAccess": "Tap Sync now to keep your data in sync.",
-    "noticeError": "Sync did not finish.",
+    "postponed": "Sync will finish when you go back to your routines.",
+    "error": "Sync did not finish.",
+    "errorDetails": "Sync did not finish. See details",
     "errors": {
       "cancelled": "Google access was not granted. Try again when you are ready.",
       "network": "Could not reach Google. Check your connection and tap Sync now.",
