@@ -9,7 +9,9 @@ export const hipFlexorStretch: ExerciseAnimation = {
       t: 0.0,
       hip: [0.2, 0.47],
       lean: [0, 0],
-      feet: { L: [-0.3, 0.09], R: [0.63, 0.09] },
+      feet: { L: [-0.3, 0.09], R: [0.63, 0.06] },
+      // The back foot rests on its laces.
+      foot: { L: 0, R: 180 },
       hands: [-0.07, 0.57],
       wrist: 0,
     },

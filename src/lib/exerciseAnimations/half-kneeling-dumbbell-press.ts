@@ -5,12 +5,13 @@ export const halfKneelingDumbbellPress: ExerciseAnimation = {
   frames: 60,
   load: 'dumbbell-end',
   keys: [
-    // Half-kneeling: back thigh vertical, front foot flat, dumbbells at the shoulders.
+    // Half-kneeling: back thigh vertical, front foot flat, back toes tucked, dumbbells at the shoulders.
     {
       t: 0.0,
       hip: [0.2, 0.47],
       lean: [0, 0],
-      feet: { L: [-0.3, 0.09], R: [0.63, 0.09] },
+      feet: { L: [-0.3, 0.09], R: [0.61, 0.19] },
+      foot: { L: 0, R: 70 },
       hands: [0.04, 0.91],
     },
     // Press straight overhead with the ribs down.

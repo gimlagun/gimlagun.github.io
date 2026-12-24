@@ -10,7 +10,9 @@ export const cableCrunch: ExerciseAnimation = {
       t: 0.0,
       hip: [0.2, 0.55],
       lean: [0, 0],
-      feet: { L: [0.62, 0.09], R: [0.62, 0.09] },
+      feet: [0.62, 0.06],
+      // Shins and laces rest on the floor.
+      foot: 180,
       hands: [-0.05, 1.45],
     },
     // Crunch: round the spine down toward the knees

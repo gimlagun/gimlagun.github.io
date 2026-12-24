@@ -15,12 +15,13 @@ export const worldGreatestStretch: ExerciseAnimation = {
       hands: [-0.1, 0.87],
     },
     { t: 0.13, hip: [0, 0.85], lean: [5, 0], feet: { L: [-0.3, 0.09], R: [0, 0.09] } },
-    { t: 0.18, hip: [0, 0.82], feet: { L: [-0.3, 0.09], R: [0.16, 0.18] } },
+    { t: 0.18, foot: { L: 0, R: 40 }, hip: [0, 0.82], feet: { L: [-0.3, 0.09], R: [0.16, 0.2] } },
     {
       t: 0.23,
+      foot: { L: 0, R: 70 },
       hip: [0, 0.75],
       lean: [10, 0],
-      feet: { L: [-0.3, 0.09], R: [0.3, 0.09] },
+      feet: { L: [-0.3, 0.09], R: [0.3, 0.19] },
       hands: [-0.4, 0.9],
     },
     // Lunge down and fold the torso over the front leg so both hands reach
@@ -40,12 +41,19 @@ export const worldGreatestStretch: ExerciseAnimation = {
     { t: 0.76, hip: [0, 0.75], lean: [10, 0], twist: 0, hands: [-0.35, 0.9] },
     {
       t: 0.82,
+      foot: { L: 0, R: 40 },
       hip: [0, 0.82],
       lean: [5, 0],
-      feet: { L: [-0.3, 0.09], R: [0.16, 0.18] },
+      feet: { L: [-0.3, 0.09], R: [0.16, 0.2] },
       hands: [-0.15, 0.88],
     },
-    { t: 0.88, hip: [0, 0.85], feet: { L: [-0.3, 0.09], R: [0, 0.09] }, hands: [-0.1, 0.87] },
+    {
+      t: 0.88,
+      foot: { L: 0, R: 0 },
+      hip: [0, 0.85],
+      feet: { L: [-0.3, 0.09], R: [0, 0.09] },
+      hands: [-0.1, 0.87],
+    },
     { t: 0.94, hip: [0, 0.89], lean: [3, 0], feet: { L: [-0.16, 0.18], R: [0, 0.09] } },
   ],
 }

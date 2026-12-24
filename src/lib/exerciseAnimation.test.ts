@@ -363,13 +363,28 @@ describe('exerciseAnimation', () => {
       const skeleton = skeletonAt(lunge, frame / lunge.frames)
       // A hop would lift the hip above standing height...
       expect(skeleton.hip[1]).toBeLessThanOrEqual(standing + 1e-9)
-      // ...and take both feet off the floor, but one foot always stays planted.
-      const ankles = [skeleton.sides.L.ankle[1], skeleton.sides.R.ankle[1]]
-      expect(Math.min(...ankles)).toBeCloseTo(0.09, 3)
-      highestSwing = Math.max(highestSwing, Math.max(...ankles))
+      // ...and take both feet off the floor, but one sole always touches it,
+      // flat or rolling off the toes.
+      const soles = [skeleton.sides.L, skeleton.sides.R].map((side) =>
+        Math.min(...footOutline(side).map((point) => point[1])),
+      )
+      expect(Math.abs(Math.min(...soles))).toBeLessThan(0.02)
+      highestSwing = Math.max(highestSwing, skeleton.sides.L.ankle[1], skeleton.sides.R.ankle[1])
     }
     // The other foot still leaves the floor to step through.
     expect(highestSwing).toBeGreaterThan(0.15)
+  })
+
+  it.each([
+    ['split-squat', 0.5],
+    ['reverse-lunge', 0.5],
+    ['walking-lunge', 0.24],
+    ['jump-lunge', 0],
+    ['half-kneeling-dumbbell-press', 0],
+  ])('puts the back foot of %s on its toes', (id, t) => {
+    const back = skeletonAt(animationFor(id), t).sides.R
+    expect(back.footTip[1]).toBeCloseTo(0.04, 1)
+    expect(back.ankle[1] - back.footTip[1]).toBeGreaterThan(0.1)
   })
 
   it('walks the inchworm out to a plank without sinking a knee through the floor', () => {

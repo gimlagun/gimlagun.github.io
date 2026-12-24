@@ -8,7 +8,9 @@ export const splitSquat: ExerciseAnimation = {
       t: 0,
       hip: [0, 0.85],
       lean: [0, 0],
-      feet: { L: [-0.3, 0.09], R: [0.3, 0.09] },
+      feet: { L: [-0.3, 0.09], R: [0.3, 0.19] },
+      // The back foot stays up on its toes.
+      foot: { L: 0, R: 70 },
       hands: [0.05, 0.95],
     },
     // Both feet stay planted while the hips drop straight down between them.

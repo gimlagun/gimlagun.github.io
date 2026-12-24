@@ -7,6 +7,7 @@ export const turkishGetUp: ExerciseAnimation = {
   keys: [
     {
       t: 0.0,
+      foot: { L: -90, R: 0 },
       hip: [0, 0.16],
       lean: [95, 0],
       legBend: 1,
@@ -22,6 +23,7 @@ export const turkishGetUp: ExerciseAnimation = {
     },
     {
       t: 0.24,
+      foot: { L: -60, R: 0 },
       hip: [-0.04, 0.32],
       lean: [60, 8],
       hands: { L: [-0.3, 0.06], R: [-0.45, 1.04] },
@@ -29,10 +31,11 @@ export const turkishGetUp: ExerciseAnimation = {
     },
     {
       t: 0.36,
+      foot: { L: 70, R: 0 },
       hip: [0, 0.42],
       lean: [35, 8],
       hands: { L: [-0.2, 0.35], R: [-0.29, 1.29] },
-      feet: { L: [0.42, 0.06], R: [0.32, 0.09] },
+      feet: { L: [0.45, 0.19], R: [0.32, 0.09] },
     },
     {
       t: 0.42,
@@ -40,7 +43,7 @@ export const turkishGetUp: ExerciseAnimation = {
       lean: [23.5, 6],
       legBend: 1,
       hands: { L: [-0.225, 0.45], R: [-0.17, 1.395] },
-      feet: { L: [0.46, 0.06], R: [0.22, 0.09] },
+      feet: { L: [0.46, 0.19], R: [0.22, 0.09] },
     },
     {
       t: 0.421,
@@ -52,10 +55,11 @@ export const turkishGetUp: ExerciseAnimation = {
       hip: [0.05, 0.55],
       lean: [12, 4],
       hands: { L: [-0.25, 0.55], R: [-0.05, 1.5] },
-      feet: { L: [0.5, 0.06], R: [0.12, 0.09] },
+      feet: { L: [0.5, 0.19], R: [0.12, 0.09] },
     },
     {
       t: 0.6,
+      foot: { L: 0, R: 0 },
       hip: [0, 0.92],
       lean: [0, 0],
       hands: { L: [0.05, 0.86], R: [-0.02, 1.9] },
@@ -70,11 +74,12 @@ export const turkishGetUp: ExerciseAnimation = {
     },
     {
       t: 0.78,
+      foot: { L: 70, R: 0 },
       legBend: -1,
       hip: [0.05, 0.55],
       lean: [12, 4],
       hands: { L: [-0.25, 0.55], R: [-0.05, 1.5] },
-      feet: { L: [0.5, 0.06], R: [0.12, 0.09] },
+      feet: { L: [0.5, 0.19], R: [0.12, 0.09] },
     },
     {
       t: 0.82,
@@ -82,7 +87,7 @@ export const turkishGetUp: ExerciseAnimation = {
       lean: [36, 8],
       legBend: -1,
       hands: { L: [-0.275, 0.305], R: [-0.25, 1.27] },
-      feet: { L: [0.61, 0.06], R: [0.25, 0.09] },
+      feet: { L: [0.61, 0.19], R: [0.25, 0.09] },
     },
     {
       t: 0.821,
@@ -90,6 +95,7 @@ export const turkishGetUp: ExerciseAnimation = {
     },
     {
       t: 0.88,
+      foot: { L: -60, R: 0 },
       legBend: 1,
       hip: [-0.04, 0.32],
       lean: [60, 8],
@@ -98,6 +104,7 @@ export const turkishGetUp: ExerciseAnimation = {
     },
     {
       t: 0.96,
+      foot: { L: -90, R: 0 },
       hip: [0, 0.16],
       lean: [95, 0],
       hands: { L: [-0.05, 0.07], R: [-0.46, 0.6] },

@@ -6,7 +6,14 @@ export const rowingIntervals: ExerciseAnimation = {
   props: [{ kind: 'rower' }],
   keys: [
     // Catch: knees folded, body forward, arms long over the shins.
-    { t: 0.0, hip: [0.12, 0.43], lean: [30, 0], feet: [-0.3, 0.25], hands: [-0.55, 0.62] },
+    {
+      t: 0.0,
+      hip: [0.12, 0.43],
+      lean: [30, 0],
+      feet: [-0.3, 0.25],
+      foot: -55,
+      hands: [-0.55, 0.62],
+    },
     // The drive starts with the legs while the arms stay long.
     { t: 0.14, hip: [0.3, 0.43], lean: [28, 0], hands: [-0.44, 0.64] },
     { t: 0.24, hip: [0.47, 0.43], lean: [22, 0], hands: [-0.28, 0.68] },

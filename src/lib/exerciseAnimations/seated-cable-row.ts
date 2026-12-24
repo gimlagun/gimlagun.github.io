@@ -11,6 +11,7 @@ export const seatedCableRow: ExerciseAnimation = {
       hip: [0.3, 0.25],
       lean: [6, 0],
       feet: [-0.5, 0.15],
+      foot: -70,
       legBend: -1,
       hands: [-0.28, 0.62],
     },
