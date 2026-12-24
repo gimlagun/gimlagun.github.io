@@ -12,6 +12,7 @@ import {
   heavyLiftIds,
   limitationRules,
   prescriptions,
+  steadyCardioIds,
   type GeneratorGoal,
 } from '@/data/planTemplates'
 import { blockRoundPhases } from '@/lib/roundPhases'
@@ -33,6 +34,7 @@ import {
   generatorGoalIds,
   experienceLevelIds,
   sessionBudgetSeconds,
+  swapFitsOptions,
   type GeneratorContext,
   type GeneratorOptions,
 } from './planGenerator'
@@ -288,6 +290,80 @@ describe('generatePlan properties', () => {
     expect(ids({ experience: 'intermediate' })).toContain('burpee')
     expect(ids({ experience: 'intermediate' })).not.toContain('jumping-jack')
     expect(ids({ experience: 'beginner', easeOn: ['knees'] })).not.toContain('jumping-jack')
+  })
+
+  it('fills interval days with easy cardio and makes the fourth conditioning day easy', () => {
+    for (const experience of experiences) {
+      for (const sessionMinutes of sessionLengths) {
+        for (const equipment of equipmentSets) {
+          const { source } = generate({
+            goal: 'conditioning',
+            experience,
+            sessionMinutes,
+            equipment,
+            weekdays: [1, 2, 4, 5],
+          })
+          const steadyOf = (name: string) =>
+            source.routines
+              .find((routine) => routine.name === name)
+              ?.blocks.flatMap((block) =>
+                block.kind === 'sets' && steadyCardioIds.includes(block.exercise)
+                  ? [block.seconds ?? 0]
+                  : [],
+              )
+          const label = `${experience}/${sessionMinutes}min/${equipment.length}eq`
+
+          expect(steadyOf('Intervals'), label).toHaveLength(1)
+          expect(steadyOf('Easy cardio'), label).toHaveLength(1)
+          expect(steadyOf('Easy cardio')?.[0], label).toBeGreaterThanOrEqual(10 * 60)
+        }
+      }
+    }
+  })
+
+  it('keeps easy cardio off sore knees, and running away from beginners', () => {
+    const steadyIds = (overrides: Partial<GeneratorOptions>) =>
+      Array.from({ length: 20 }, (_, seed) =>
+        sourceExerciseIds(
+          generate({ goal: 'conditioning', weekdays: [1, 2, 4, 5], ...overrides }, seed).source,
+        ).filter((id) => steadyCardioIds.includes(id)),
+      ).flat()
+
+    const knees = steadyIds({ experience: 'intermediate', easeOn: ['knees'] })
+    expect(new Set(knees)).toEqual(new Set(['elliptical', 'swimming']))
+    expect(steadyIds({ experience: 'beginner' })).not.toContain('running')
+    expect(
+      steadyIds({ experience: 'advanced', easeOn: ['knees'], equipment: [] }).every(
+        (id) => id === 'walking',
+      ),
+    ).toBe(true)
+  })
+
+  it('swaps easy cardio only for other easy cardio', () => {
+    const entry = (id: string) => {
+      const found = exerciseCatalogById.get(id)
+      if (!found) throw new Error(id)
+      return found
+    }
+    const answers = options({ experience: 'advanced' })
+
+    expect(swapFitsOptions(entry('elliptical'), entry('cycling'), answers)).toBe(true)
+    expect(swapFitsOptions(entry('elliptical'), entry('bike-sprints'), answers)).toBe(false)
+    expect(swapFitsOptions(entry('back-squat'), entry('front-squat'), answers)).toBe(true)
+  })
+
+  it('explains the assisted machine exactly when a routine uses it', () => {
+    const note = translate('planGenerator.progression.assisted')
+    let seen = 0
+    for (let seed = 1; seed <= 40; seed += 1) {
+      for (const routine of generate({ equipment: ['machine'], goal: 'fitness' }, seed).source
+        .routines) {
+        const uses = blockExerciseIds(routine).includes('assisted-pull-up-machine')
+        seen += uses ? 1 : 0
+        expect(routine.description?.includes(note)).toBe(uses)
+      }
+    }
+    expect(seen).toBeGreaterThan(0)
   })
 
   it('never fills an arm slot with leg isolation', () => {

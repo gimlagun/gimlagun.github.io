@@ -57,7 +57,7 @@ export type PlanSourcePreviewProps = {
   /** Offers an alternative exercise under each block when set. */
   onSwapExercise?: (location: PlanSourceExerciseLocation, alternativeId: string) => void
   /** Narrows the swap alternatives, for example to the user's equipment and level. */
-  swapFilter?: (alternative: CatalogExercise) => boolean
+  swapFilter?: (alternative: CatalogExercise, current: CatalogExercise) => boolean
   /** Replaces the default navigation to the saved plan. */
   onSaved?: (planId: string) => void
   /** Generator answers stored on the plan, so it can be refreshed later. */
@@ -230,7 +230,7 @@ export function PlanSourcePreview({
         }
 
         const alternatives = alternativeExercises(entry).filter((alternative) =>
-          swapFilter ? swapFilter(alternative) : true,
+          swapFilter ? swapFilter(alternative, entry) : true,
         )
         if (alternatives.length === 0) {
           return

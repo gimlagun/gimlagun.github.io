@@ -57,6 +57,8 @@ export type DayTemplate = {
   key: string
   slots: Slot[]
   finisher: FinisherKind | null
+  /** Longest steady cardio, in seconds, that closes the day when the session has room for it. */
+  steady?: { beginner: number; experienced: number }
   /** A full-body day, used when a split is too long for the session. */
   fullBody?: boolean
   /** Strength work is done as one circuit instead of straight sets. */
@@ -173,6 +175,13 @@ export const dayTemplates: Record<string, DayTemplate> = {
     key: 'conditioning-intervals',
     slots: [],
     finisher: 'interval',
+    steady: { beginner: 20 * 60, experienced: 30 * 60 },
+  },
+  'easy-cardio': {
+    key: 'easy-cardio',
+    slots: [],
+    finisher: null,
+    steady: { beginner: 40 * 60, experienced: 60 * 60 },
   },
   sport: {
     key: 'sport',
@@ -239,6 +248,12 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
   'v-pull': ['pull-up', 'chin-up', 'lat-pulldown'],
 }
 
+/** Cardio that can be held at one easy pace for a long time, unlike sprints or jump rope. */
+export const steadyCardioIds = ['walking', 'elliptical', 'cycling', 'rowing', 'swimming', 'running']
+
+/** Too hard to keep easy for someone who is starting. */
+export const steadyCardioForExperienced = ['running']
+
 type SplitRow = { beginner: string[]; experienced: string[] }
 
 /** Standard rotation per training-day count, with a beginner override. */
@@ -267,10 +282,14 @@ const standardSplits: Record<number, SplitRow> = {
   },
 }
 
+/** Circuits and intervals take turns; from four days on, the fourth one is easy. */
 function conditioningSplit(dayCount: number): string[] {
-  return Array.from({ length: dayCount }, (_, index) =>
-    index % 2 === 1 ? 'conditioning-intervals' : 'conditioning-circuit',
-  )
+  return Array.from({ length: dayCount }, (_, index) => {
+    if (index === 3) {
+      return 'easy-cardio'
+    }
+    return index % 2 === 1 ? 'conditioning-intervals' : 'conditioning-circuit'
+  })
 }
 
 function sportSplit(dayCount: number): string[] {
@@ -411,6 +430,8 @@ export type LimitationRule = {
   patternCaps?: Partial<Record<MovementPatternId, number>>
   /** When set, only these ids are allowed for the pattern. */
   patternAllowIds?: Partial<Record<MovementPatternId, string[]>>
+  /** Steady cardio to choose first when the user can do any of it. */
+  preferSteadyIds?: string[]
 }
 
 export const limitationRules: Record<EaseOnArea, LimitationRule> = {
@@ -431,8 +452,10 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'jumping-jack',
       'high-knees',
       'nordic-curl',
+      'running',
     ],
     patternCaps: { lunge: 1 },
+    preferSteadyIds: ['elliptical', 'swimming'],
   },
   'lower-back': {
     excludeIds: [
@@ -442,6 +465,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'snatch',
       'clean',
       'kettlebell-windmill',
+      'rowing',
     ],
     patternAllowIds: {
       hinge: ['glute-bridge', 'single-leg-glute-bridge', 'hip-thrust', 'back-extension'],
@@ -462,6 +486,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'crab-walk',
       'kettlebell-halo',
       'kettlebell-windmill',
+      'swimming',
     ],
     patternCaps: { 'v-push': 1 },
   },

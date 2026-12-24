@@ -9,6 +9,7 @@ export const routineCueIds = [
   'metcon',
   'intervals',
   'steady',
+  'aerobic',
   'easy',
 ] as const
 
@@ -55,6 +56,11 @@ export const routineCues: Record<RoutineCueId, LocalizedText> = {
     en: 'Work at a pace where you could still talk. When it feels easy, add a round.',
     es: 'Trabaja a un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade una ronda.',
     eu: 'Egin lan oraindik hitz egiteko moduko erritmoan. Erraza egiten zaizunean, gehitu erronda bat.',
+  },
+  aerobic: {
+    en: 'Keep a pace where you could still talk. When it feels easy, add 5 minutes.',
+    es: 'Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.',
+    eu: 'Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.',
   },
   easy: {
     en: 'Move slowly, keep breathing and stop before it hurts.',

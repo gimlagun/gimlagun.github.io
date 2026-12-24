@@ -389,4 +389,48 @@ export const functionalRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'kettlebell-full-body',
+    category: 'functional',
+    levels: ['intermediate'],
+    sports: [],
+    equipment: ['kettlebell'],
+    name: {
+      en: 'Kettlebell full body',
+      es: 'Cuerpo completo con kettlebell',
+      eu: 'Gorputz osoa kettlebellarekin',
+    },
+    description: {
+      en: 'The whole body with one 16 kg kettlebell: front squats, rows and presses in straight sets, then an EMOM of swings.',
+      es: 'Todo el cuerpo con una kettlebell de 16 kg: sentadilla frontal, remo y press en series, y un EMOM de swings.',
+      eu: 'Gorputz osoa 16 kg-ko kettlebell batekin: aurreko squata, arrauna eta press-a serieetan, eta kulunken EMOMa.',
+    },
+    cue: 'control',
+    blocks: [
+      {
+        kind: 'sets',
+        exercise: ex('kettlebell-front-squat', { value: 10, weightKg: 16 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('kettlebell-row', { value: 10, weightKg: 16 }),
+        sets: 3,
+        restSeconds: 60,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('kettlebell-press', { value: 6, weightKg: 16 }),
+        sets: 3,
+        restSeconds: 75,
+      },
+      {
+        kind: 'emom',
+        exercises: [ex('kettlebell-swing', { value: 12, weightKg: 16 })],
+        rounds: 8,
+        everySeconds: 60,
+      },
+    ],
+  },
 ]

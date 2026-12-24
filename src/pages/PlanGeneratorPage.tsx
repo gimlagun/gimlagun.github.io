@@ -25,9 +25,9 @@ import { usePlans } from '@/hooks/usePlans'
 import { useToday } from '@/hooks/useToday'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import {
-  exerciseFitsOptions,
   generatePlan,
   regenerateDay,
+  swapFitsOptions,
   type GeneratorContext,
   type GeneratorNote,
   type GeneratorOptions,
@@ -394,7 +394,9 @@ export function PlanGeneratorPage() {
           }
           onSwapExercise={isLibraryPlan ? undefined : swapExercise}
           swapFilter={
-            preview ? (alternative) => exerciseFitsOptions(alternative, preview.options) : undefined
+            preview
+              ? (alternative, current) => swapFitsOptions(current, alternative, preview.options)
+              : undefined
           }
         />
       </div>

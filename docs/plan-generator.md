@@ -153,8 +153,8 @@ with an experience override where it matters:
 
 Goal overrides:
 
-- **Conditioning:** alternates strength circuits with interval or AMRAP days. A full-body circuit
-  is the strength day.
+- **Conditioning:** alternates strength circuits with interval days. A full-body circuit is the
+  strength day. From four days on, the fourth is an easy cardio day.
 - **Sport:** two full-body strength days, each with one sport-specific accessory, plus a mobility
   day once there are three or more training days.
 
@@ -245,6 +245,12 @@ swapping an exercise in the preview resizes it.
 - **Finisher:** fitness and conditioning days end with a short AMRAP or interval block when the
   time budget allows. Strength and muscle days don't get one. The AMRAP finisher follows the same
   experience level cap as the slots (jumping jacks instead of burpees for beginners).
+- **Easy cardio:** interval days end with one steady effort, and the easy cardio day is only that
+  after the warm-up. It fills the budget left after time fitting in 5-minute steps, up to the day's
+  `steady` limit (20 minutes for beginners and 30 for the rest after intervals, 40 and 60 on the easy
+  day). The exercise comes from `steadyCardioIds`: running is not offered to beginners, and "go easy
+  on" areas can exclude some or prefer others (`preferSteadyIds`: elliptical and pool for knees).
+  Swaps stay inside the same list (`swapFitsOptions`).
 - **Weekday mapping:** `mapRotation` treats the week as a loop: when Sunday and the next Monday
   would get the same entry, the rotation starts after a gap in the week, or Sunday takes another
   entry when all seven days are picked and the rotation has 3 or more.
@@ -279,6 +285,9 @@ to know when to increase them:
 - Strength and muscle: "When you complete every set, add 2.5 kg (or a rep) next time".
 - Fitness: "Add a rep per set each week, up to 15, then pick a harder variation".
 - Conditioning: "Try to beat last week's rounds".
+- Easy cardio days: "Keep a pace where you could still talk. When it feels easy, add 5 minutes".
+
+A routine with an `assisted` exercise also says to lower the help instead of adding weight.
 
 ## Library routines in plans
 
@@ -354,6 +363,9 @@ so they can't drift from the library. The first set, from routines that exist to
 | Upper / lower hypertrophy | Muscle            | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`       |
 | Push / pull / legs        | Muscle            | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`              |
 | Bodyweight start          | Fitness           | Beginner               | 2-3  | `bodyweight-basics`, `low-impact-conditioning` |
+| Machine start             | Muscle, fitness   | Beginner               | 2-3  | `machines-a`, `machines-b`                     |
+| Move more                 | Conditioning      | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`       |
+| One kettlebell            | Fitness           | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics`    |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
@@ -381,10 +393,10 @@ routines. That report is the list of library routines to write next.
 
 Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern or level caps:
 
-- **Knees:** no jumps or plyometrics, `lunge` capped at level 1, no pistol or shrimp squats.
+- **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1, no pistol or shrimp squats.
 - **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
-  extensions, no loaded carries above level 1.
-- **Shoulders:** no overhead barbell pressing, no dips, `v-push` capped at level 1.
+  extensions, no loaded carries above level 1, no rowing machine.
+- **Shoulders:** no overhead barbell pressing, no dips, no swimming, `v-push` capped at level 1.
 - **Wrists:** no floor push-up variations or handstand work, no front squats, prefer dumbbell and
   machine presses.
 

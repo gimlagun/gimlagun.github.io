@@ -136,6 +136,57 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Hasi zeure gorputzarekin: gorputz osoko lehen saioa eta jauzirik gabeko prestakuntza fisikoko egun bat. Dena erraz gertatzean, aukeratu aldaera zailago bat.',
     },
   },
+  {
+    id: 'machine-start',
+    goals: ['muscle', 'fitness'],
+    levels: ['beginner'],
+    dayCounts: [2, 3],
+    rotation: ['machines-a', 'machines-b'],
+    name: {
+      en: 'Machine start',
+      es: 'Empieza con máquinas',
+      eu: 'Hasi makinekin',
+    },
+    description: {
+      en: 'Two whole-body days on gym machines, easy to learn and to load. When you complete every set, add a little weight next time, or take some help away on the assisted pull-up.',
+      es: 'Dos días de cuerpo completo en máquinas, fáciles de aprender y de cargar. Cuando completes todas las series, sube un poco el peso, o quita algo de ayuda en la dominada asistida.',
+      eu: 'Gorputz osoko bi egun makinetan, ikasteko eta kargatzeko errazak. Serie guztiak osatzean, igo pixka bat pisua, edo kendu laguntza pixka bat dominada lagunduan.',
+    },
+  },
+  {
+    id: 'move-more',
+    goals: ['conditioning'],
+    levels: ['beginner'],
+    dayCounts: [2, 3, 4],
+    rotation: ['low-impact-conditioning', 'easy-cardio'],
+    name: {
+      en: 'Move more',
+      es: 'Muévete más',
+      eu: 'Mugitu gehiago',
+    },
+    description: {
+      en: 'A circuit without jumps and a brisk walk, taking turns through the week. When it feels easy, add a round or 5 more minutes.',
+      es: 'Un circuito sin saltos y una caminata a paso vivo que se alternan durante la semana. Cuando te resulte fácil, añade una ronda o 5 minutos más.',
+      eu: 'Jauzirik gabeko zirkuitua eta ibilaldi bizkorra, astean zehar txandakatuta. Erraza egiten zaizunean, gehitu erronda bat edo 5 minutu.',
+    },
+  },
+  {
+    id: 'one-kettlebell',
+    goals: ['fitness'],
+    levels: ['intermediate'],
+    dayCounts: [2, 3],
+    rotation: ['kettlebell-full-body', 'kettlebell-basics'],
+    name: {
+      en: 'One kettlebell',
+      es: 'Una kettlebell',
+      eu: 'Kettlebell bakarra',
+    },
+    description: {
+      en: 'Two full-body days that need a single kettlebell. When every set feels easy, add a rep or move to a heavier bell.',
+      es: 'Dos días de cuerpo completo con una sola kettlebell. Cuando todas las series te resulten fáciles, añade una repetición o usa una más pesada.',
+      eu: 'Gorputz osoko bi egun kettlebell bakar batekin. Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat edo erabili astunago bat.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

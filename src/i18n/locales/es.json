@@ -1031,6 +1031,7 @@
       "mobility": "Movilidad",
       "conditioning-circuit": "Circuito de fuerza",
       "conditioning-intervals": "Intervalos",
+      "easy-cardio": "Cardio suave",
       "sport": "Fuerza para el deporte"
     },
     "routineDescriptions": {
@@ -1042,7 +1043,8 @@
       "legs": "Sentadilla, bisagra y zancada, más core.",
       "mobility": "Movimientos suaves para caderas, columna y hombros.",
       "conditioningCircuit": "Un circuito de fuerza, con un AMRAP final si hay tiempo.",
-      "conditioningIntervals": "Esfuerzos cortos e intensos con descanso.",
+      "conditioningIntervals": "Esfuerzos cortos e intensos con descanso y, si hay tiempo, cardio suave.",
+      "easyCardio": "Cardio suave a ritmo constante, para crear base aeróbica y recuperar.",
       "sport": "Fuerza de cuerpo completo con un accesorio específico de tu deporte."
     },
     "progression": {
@@ -1050,6 +1052,8 @@
       "muscle": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",
       "fitness": "Añade una repetición por serie cada semana, hasta 15, y luego elige una variante más difícil.",
       "conditioning": "Intenta superar las rondas de la semana pasada.",
+      "easyCardio": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.",
+      "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
       "sport": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez."
     },
     "intervalName": "Intervalos",

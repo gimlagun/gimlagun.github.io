@@ -27,6 +27,8 @@ import {
   limitationRules,
   prescriptionFor,
   splitFor,
+  steadyCardioForExperienced,
+  steadyCardioIds,
   warmupIdsForPatterns,
   type DayTemplate,
   type EaseOnArea,
@@ -127,6 +129,18 @@ export function exerciseFitsOptions(entry: CatalogExercise, options: GeneratorOp
     entry.equipment.every((item) => equipment.has(item)) &&
     entry.level <= LEVEL_CAPS[options.experience] &&
     !isExcluded(entry, options)
+  )
+}
+
+/** Whether a swap keeps the answers and the job: long easy cardio never becomes a sprint. */
+export function swapFitsOptions(
+  current: CatalogExercise,
+  alternative: CatalogExercise,
+  options: GeneratorOptions,
+): boolean {
+  return (
+    exerciseFitsOptions(alternative, options) &&
+    (!steadyCardioIds.includes(current.id) || steadyCardioIds.includes(alternative.id))
   )
 }
 
@@ -515,8 +529,64 @@ function finisherBlock(
   return exercises.length > 0 ? { kind: 'amrap', durationSeconds: 120, exercises } : null
 }
 
+const STEADY_STEP_SECONDS = 5 * 60
+
+/** Steady cardio the answers allow, narrowed to what "go easy on" prefers when possible. */
+function pickSteadyCardio(
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: ReadonlySet<string>,
+): CatalogExercise | null {
+  const fitting = steadyCardioIds.flatMap((id) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry &&
+      exerciseFitsOptions(entry, options) &&
+      (options.experience !== 'beginner' || !steadyCardioForExperienced.includes(id))
+      ? [entry]
+      : []
+  })
+  const preferredIds = options.easeOn.flatMap((area) => limitationRules[area].preferSteadyIds ?? [])
+  const preferred = fitting.filter((entry) => preferredIds.includes(entry.id))
+  const candidates = preferred.length > 0 ? preferred : fitting
+  const unused = candidates.filter((entry) => !used.has(entry.id))
+  const pool = unused.length > 0 ? unused : candidates
+
+  const scored = pool.map((entry) => ({
+    entry,
+    score:
+      (context.favoriteKeys.includes(entry.id) ? 3 : 0) +
+      (context.performedCatalogIds.includes(entry.id) ? 2 : 0),
+  }))
+  const best = Math.max(...scored.map(({ score }) => score))
+  return rng.pick(scored.filter(({ score }) => score === best).map(({ entry }) => entry)) ?? null
+}
+
+/** One steady effort in five-minute steps, as long as the session and the day allow. */
+function steadyBlock(
+  entry: CatalogExercise,
+  entries: readonly BuiltEntry[],
+  budgetSeconds: number,
+  maxSeconds: number,
+): PlanSourceBlock | null {
+  for (let seconds = maxSeconds; seconds > 0; seconds -= STEADY_STEP_SECONDS) {
+    const block: PlanSourceBlock = {
+      kind: 'sets',
+      sets: 1,
+      restSeconds: 0,
+      exercise: entry.id,
+      seconds,
+    }
+    if (estimateEntries([...entries, { kind: 'steady', block }]) <= budgetSeconds) {
+      return block
+    }
+  }
+
+  return null
+}
+
 type BuiltEntry = {
-  kind: 'warmup' | 'slot' | 'finisher'
+  kind: 'warmup' | 'slot' | 'finisher' | 'steady'
   role?: SlotRole
   block: PlanSourceBlock
 }
@@ -636,6 +706,7 @@ function descriptionKey(templateKey: string): string {
   if (templateKey === 'legs') return 'legs'
   if (templateKey === 'mobility') return 'mobility'
   if (templateKey === 'conditioning-circuit') return 'conditioningCircuit'
+  if (templateKey === 'easy-cardio') return 'easyCardio'
   if (templateKey === 'conditioning-intervals') return 'conditioningIntervals'
   return 'sport'
 }
@@ -644,11 +715,17 @@ function routineDescription(
   templateKey: string,
   options: GeneratorOptions,
   context: GeneratorContext,
+  exerciseIds: readonly string[],
 ): string {
   const base = context.t(`planGenerator.routineDescriptions.${descriptionKey(templateKey)}`)
-  const progression = context.t(`planGenerator.progression.${options.goal}`)
+  const progression = context.t(
+    `planGenerator.progression.${templateKey === 'easy-cardio' ? 'easyCardio' : options.goal}`,
+  )
+  const assisted = exerciseIds.some((id) => exerciseCatalogById.get(id)?.assisted)
+    ? context.t('planGenerator.progression.assisted')
+    : ''
 
-  return `${base} ${progression}`.trim()
+  return `${base} ${progression} ${assisted}`.trim()
 }
 
 function buildDay(
@@ -664,7 +741,10 @@ function buildDay(
   const entries: BuiltEntry[] = []
   const patterns = template.slots.flatMap((slot) => slot.patterns)
 
-  const warmup = warmupBlock(patterns.length > 0 ? patterns : ['mobility'], options)
+  const warmup = warmupBlock(
+    patterns.length > 0 ? patterns : [templateKey === 'easy-cardio' ? 'cardio' : 'mobility'],
+    options,
+  )
   entries.push({ kind: 'warmup', block: warmup })
   // The warm-up belongs to the routine too: slots never repeat its exercises.
   for (const exercise of warmup.kind === 'circuit' ? warmup.exercises : []) {
@@ -697,11 +777,32 @@ function buildDay(
     }
   }
 
-  const fitted = fitDay(entries, sessionBudgetSeconds(options.sessionMinutes), notes)
+  const budgetSeconds = sessionBudgetSeconds(options.sessionMinutes)
+  const fitted = fitDay(entries, budgetSeconds, notes)
+
+  if (template.steady) {
+    const maxSeconds =
+      template.steady[options.experience === 'beginner' ? 'beginner' : 'experienced']
+    const entry = pickSteadyCardio(options, context, rng, used)
+    const steady = entry ? steadyBlock(entry, fitted, budgetSeconds, maxSeconds) : null
+    if (entry && steady) {
+      used.add(entry.id)
+      fitted.push({ kind: 'steady', block: steady })
+    }
+  }
+
+  const exerciseIds = fitted.flatMap(({ block }) => {
+    if (block.kind === 'interval') {
+      return []
+    }
+    return block.kind === 'sets'
+      ? [block.exercise]
+      : block.exercises.map((exercise) => exercise.exercise)
+  })
 
   return {
     name,
-    description: routineDescription(templateKey, options, context),
+    description: routineDescription(templateKey, options, context, exerciseIds),
     blocks: fitted.map((entry) => entry.block),
   }
 }

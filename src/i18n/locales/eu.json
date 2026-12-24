@@ -1031,6 +1031,7 @@
       "mobility": "Mugikortasuna",
       "conditioning-circuit": "Indar zirkuitua",
       "conditioning-intervals": "Intervaloak",
+      "easy-cardio": "Kardio arina",
       "sport": "Kirol indarra"
     },
     "routineDescriptions": {
@@ -1042,7 +1043,8 @@
       "legs": "Squata, aldaka-tolestura eta luzaketa, eta corea.",
       "mobility": "Mugimendu errazak aldaketarako, bizkarrezurrerako eta sorbaldetarako.",
       "conditioningCircuit": "Indar zirkuitua, denborak uzten badu AMRAP batekin amaituta.",
-      "conditioningIntervals": "Ahalegin labur eta gogorrak atsedenarekin.",
+      "conditioningIntervals": "Ahalegin labur eta gogorrak atsedenarekin eta, denborak uzten badu, kardio arina.",
+      "easyCardio": "Kardio arina erritmo egonkorrean, oinarri aerobikoa sortzeko eta errekuperatzeko.",
       "sport": "Gorputz osoko indarra, zure kirolerako eranskin zehatz batekin."
     },
     "progression": {
@@ -1050,6 +1052,8 @@
       "muscle": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
       "fitness": "Gehitu errepikapen bat serie bakoitzean astero, 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
+      "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
+      "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
       "sport": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
     },
     "intervalName": "Intervaloak",

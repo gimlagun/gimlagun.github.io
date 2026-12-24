@@ -1031,6 +1031,7 @@
       "mobility": "Mobility",
       "conditioning-circuit": "Strength circuit",
       "conditioning-intervals": "Intervals",
+      "easy-cardio": "Easy cardio",
       "sport": "Sport strength"
     },
     "routineDescriptions": {
@@ -1042,7 +1043,8 @@
       "legs": "Squat, hinge and lunge, plus core.",
       "mobility": "Easy movements for the hips, spine and shoulders.",
       "conditioningCircuit": "A strength circuit, with an AMRAP to finish when time allows.",
-      "conditioningIntervals": "Short hard efforts with rest.",
+      "conditioningIntervals": "Short hard efforts with rest, then easy cardio while time allows.",
+      "easyCardio": "Easy cardio at one steady pace, to build your aerobic base and recover.",
       "sport": "Full-body strength with one sport-specific accessory."
     },
     "progression": {
@@ -1050,6 +1052,8 @@
       "muscle": "When you complete every set, add 2.5 kg (or a rep) next time.",
       "fitness": "Add a rep per set each week, up to 15, then pick a harder variation.",
       "conditioning": "Try to beat last week's rounds.",
+      "easyCardio": "Keep a pace where you could still talk. When it feels easy, add 5 minutes.",
+      "assisted": "On the assisted machine the weight is help: lower it instead of adding weight.",
       "sport": "When you complete every set, add 2.5 kg (or a rep) next time."
     },
     "intervalName": "Intervals",
