@@ -84,12 +84,24 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
           <Link
             to="/about"
             className="underline-offset-4 transition-colors hover:text-ink hover:underline"
           >
             {t('nav.about')}
+          </Link>
+          <Link
+            to="/privacy"
+            className="underline-offset-4 transition-colors hover:text-ink hover:underline"
+          >
+            {t('nav.privacy')}
+          </Link>
+          <Link
+            to="/terms"
+            className="underline-offset-4 transition-colors hover:text-ink hover:underline"
+          >
+            {t('nav.terms')}
           </Link>
         </div>
       </footer>

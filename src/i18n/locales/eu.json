@@ -8,7 +8,9 @@
     "progress": "Aurrerapena",
     "about": "Honi buruz",
     "feedback": "Iritzia",
-    "settings": "Ezarpenak"
+    "settings": "Ezarpenak",
+    "privacy": "Pribatutasuna",
+    "terms": "Baldintzak"
   },
   "common": {
     "language": "Hizkuntza",
@@ -569,6 +571,89 @@
     },
     "backup": "Kudeatu datuak eta kopia"
   },
+  "privacy": {
+    "title": "Pribatutasun-politika",
+    "updated": "Azken eguneraketa: {{date}}",
+    "intro": "Gimlagunek ez du konturik, iragarkirik, analitikarik, ezta zure entrenamendu-datuak jasotzen dituen zerbitzaririk ere.",
+    "introSync": "Gimlagunek ez du konturik, iragarkirik, analitikarik, ezta zure entrenamendu-datuak jasotzen dituen zerbitzaririk ere. Google Drive sinkronizazioa aktibatzen baduzu, kopia bat zure Drive-n gordetzen da, eta ez beste inon.",
+    "sections": {
+      "device": {
+        "title": "Zer gordetzen den zure gailuan",
+        "p1": "Errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak, oharrak eta ariketa gogokoenak nabigatzaile honetan gordetzen dira, ezarpenekin, zirriborroekin eta martxan dagoen entrenamenduarekin batera.",
+        "p2": "Horretarako, Gimlagunek nabigatzailearen biltegiratze lokala erabiltzen du, eta cache bat aplikazioa konexiorik gabe irekitzeko. Ez du cookie propiorik sortzen, eta ez du zure jarraipenik egiten."
+      },
+      "google": {
+        "title": "Google Drive sinkronizazioa",
+        "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin eta ariketa gogokoenekin. Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
+        "p2": "Gimlagunek karpeta ezkutu hori bakarrik atzitu dezake. Ezin ditu zure Drive-ko beste fitxategiak ikusi, eta ez dizu izenik edo helbide elektronikorik eskatzen. Googlek ematen duen aldi baterako sarbide-gakoa memorian bakarrik egoten da, eta ez da inoiz gordetzen.",
+        "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo IA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
+        "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne."
+      },
+      "hosting": {
+        "title": "Ostatatzea",
+        "p1": "Aplikazioa GitHub Pages zerbitzutik ematen da. Zure nabigatzaileak deskargatzen edo eguneratzen duenean, GitHubek datu teknikoak jasotzen ditu, hala nola zure IP helbidea, eta segurtasunagatik erregistra ditzake. Zure entrenamendu-datuak ez doaz eskaera horietan."
+      },
+      "sharing": {
+        "title": "Zuk partekatzea erabakitzen duzunean",
+        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak ditu. Zuk erabakitzen duzu nora doan.",
+        "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, materialarekin eta oharrekin. IA zerbitzu batean itsasten baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da.",
+        "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik."
+      },
+      "delete": {
+        "title": "Zure datuak ezabatzea",
+        "p1": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik. Ezarpenak eta aplikazioak gordetako beste guztia ere kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, baina zure Google Drive-ko kopia mantentzen du. Kopia hori ezabatzeko, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia, deskonektatu aurretik. Gimlaguni sarbidea ken diezaiokezu zure Google kontuan ere. Ezarpenak eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p2": "Aplikazioa desinstalatzean edo nabigatzailez aldatzean zure datuak ez dira lekuz aldatzen. Gorde nahi badituzu, esportatu kopia bat lehenago."
+      },
+      "contact": {
+        "title": "Aldaketak eta galderak",
+        "p1": "Politika hau aldatzen bada, bertsio berria orri honetan agertuko da, data berriarekin.",
+        "p2": "Galderarik baduzu, ireki issue bat GitHub-en. Issueak publikoak dira; beraz, ez sartu datu pertsonalik."
+      }
+    },
+    "links": {
+      "googlePolicy": "Google API Services User Data Policy",
+      "googlePrivacy": "Googleren pribatutasun-politika",
+      "googleConnections": "Zure Google kontura konektatutako aplikazioak",
+      "githubPrivacy": "GitHuben pribatutasun-adierazpena",
+      "issues": "Gimlagunen issueak GitHub-en"
+    }
+  },
+  "terms": {
+    "title": "Zerbitzu-baldintzak",
+    "intro": "Baldintza hauek Gimlagun erabiltzean aplikatzen dira. Ados ez bazaude, ez erabili aplikazioa.",
+    "sections": {
+      "service": {
+        "title": "Zerbitzua",
+        "body": "Gimlagun entrenamenduak planifikatzeko eta erregistratzeko doako aplikazioa da. Ez du konturik behar. Aldatu, aldi batez funtzionatzeari utzi edo itxi daiteke."
+      },
+      "health": {
+        "title": "Zure osasuna",
+        "body": "Gimlagunek ez du aholku medikorik ematen. Errutinak, planak eta iradokitako kargak informazio orokorra dira, eta ez dute entrenatzaile, mediku edo fisioterapeuta bat ordezkatzen. Lesio edo osasun-arazo bat baduzu, edo etenaldi luze baten ondoren bazatoz, galdetu lehenago osasun-profesional bati. Entrenatu zure mugen barruan, eta gelditu zerbaitek min ematen badizu."
+      },
+      "data": {
+        "title": "Zure datuak",
+        "body": "Zure errutinak eta entrenamendu-historiala zureak dira. Zure nabigatzailean gordetzen dira; beraz, segurtasun-kopiak egitea zure ardura da. Ezin ditugu galdutako edo ezabatutako datuak berreskuratu."
+      },
+      "thirdParties": {
+        "title": "Beste zerbitzuak",
+        "body": "Iritziak GitHub bidez bidaltzen dira, eta planen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin sortutako edozein plan jarraitu aurretik.",
+        "bodySync": "Google Drive sinkronizazioa aukerakoa da, eta zure Google kontua erabiltzen du. Iritziak GitHub bidez bidaltzen dira, eta planen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin sortutako edozein plan jarraitu aurretik."
+      },
+      "use": {
+        "title": "Erabilera onargarria",
+        "body": "Erabili Gimlagun legearen arabera, eta ez saiatu aplikazioa kaltetzen edo besteentzat eteten."
+      },
+      "liability": {
+        "title": "Bermea eta erantzukizuna",
+        "body": "Gimlagun dagoen bezala eskaintzen da, akatsik gabekoa edo beti erabilgarri egongo den bermerik gabe. Legeak onartzen duen neurrian, aplikazioaren atzean gaudenok ez dugu erantzukizunik haren erabilerak eragindako lesio, datu-galera edo bestelako kalteengatik. Honek ez du mugatzen legeak mugatzen uzten ez duen eskubiderik edo erantzukizunik."
+      },
+      "changes": {
+        "title": "Aldaketak eta galderak",
+        "body": "Baldintza hauek aldatzen badira, bertsio berria orri honetan agertuko da, data berriarekin. Galderarik baduzu, ireki issue bat GitHub-en. Issueak publikoak dira; beraz, ez sartu datu pertsonalik."
+      }
+    }
+  },
   "feedback": {
     "title": "Iritzia",
     "kind": "Mota",
@@ -602,7 +687,7 @@
       },
       "workout": {
         "title": "Entrenamendu gidatuak",
-        "body": "Atsedenak, pisuaren eta errepikapenen erregistroa, eta jarraitu utzi zenuen tokian."
+        "body": "Erloju batek eta soinu-abisuek serieetan eta atsedenetan gidatzen zaituzte. Erregistratu pisua eta errepikapenak, eta jarraitu utzi zenuen tokian."
       },
       "plans": {
         "title": "Asteko planak",
@@ -614,7 +699,7 @@
       },
       "library": {
         "title": "Prest dauden errutinak",
-        "body": "Dozenaka errutina eta plan, mailaren, kirolaren, materialaren edo denboraren arabera."
+        "body": "Dozenaka errutina, mailaren, kirolaren, materialaren edo denboraren arabera, eta prest dauden asteko planak."
       },
       "progress": {
         "title": "Aurrerapena begi bistakoa",

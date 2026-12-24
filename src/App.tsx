@@ -59,6 +59,9 @@ const PlanImportPage = lazy(() =>
 const PlansPage = lazy(() =>
   import('@/pages/PlansPage').then((module) => ({ default: module.PlansPage })),
 )
+const PrivacyPage = lazy(() =>
+  import('@/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })),
+)
 const ProgressPage = lazy(() =>
   import('@/pages/ProgressPage').then((module) => ({ default: module.ProgressPage })),
 )
@@ -70,6 +73,9 @@ const RoutineEditorPage = lazy(() =>
 )
 const SettingsPage = lazy(() =>
   import('@/pages/SettingsPage').then((module) => ({ default: module.SettingsPage })),
+)
+const TermsPage = lazy(() =>
+  import('@/pages/TermsPage').then((module) => ({ default: module.TermsPage })),
 )
 const WorkoutPage = lazy(() =>
   import('@/pages/WorkoutPage').then((module) => ({ default: module.WorkoutPage })),
@@ -115,6 +121,8 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/log" element={<LogPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/data" element={<DataPage />} />
           <Route path="/feedback" element={<FeedbackPage />} />

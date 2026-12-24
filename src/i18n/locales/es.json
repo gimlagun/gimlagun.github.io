@@ -8,7 +8,9 @@
     "progress": "Progreso",
     "about": "Acerca de",
     "feedback": "Comentarios",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "privacy": "Privacidad",
+    "terms": "Condiciones"
   },
   "common": {
     "language": "Idioma",
@@ -569,6 +571,89 @@
     },
     "backup": "Gestionar datos y copia"
   },
+  "privacy": {
+    "title": "Política de privacidad",
+    "updated": "Última actualización: {{date}}",
+    "intro": "Gimlagun no tiene cuentas, anuncios, analíticas ni ningún servidor que reciba tus datos de entrenamiento.",
+    "introSync": "Gimlagun no tiene cuentas, anuncios, analíticas ni ningún servidor que reciba tus datos de entrenamiento. Si activas la sincronización con Google Drive, se guarda una copia en tu propio Drive y en ningún otro sitio.",
+    "sections": {
+      "device": {
+        "title": "Qué se guarda en tu dispositivo",
+        "p1": "Tus rutinas, planes, historial de entrenos, resultados registrados, notas y ejercicios favoritos se guardan en este navegador, junto con tus ajustes, borradores y el entreno en curso.",
+        "p2": "Para ello, Gimlagun usa el almacenamiento local del navegador y una caché que permite abrir la app sin conexión. No crea cookies propias ni te rastrea."
+      },
+      "google": {
+        "title": "Sincronización con Google Drive",
+        "p1": "La sincronización es opcional y está desactivada hasta que la conectas. Al hacerlo, tu navegador guarda un archivo con tus rutinas, planes, historial de entrenos, resultados registrados y ejercicios favoritos en una carpeta oculta de tu propio Google Drive. Solo se usa para mantener sincronizados tus dispositivos.",
+        "p2": "Gimlagun solo puede acceder a esa carpeta oculta. No puede ver el resto de tus archivos de Drive ni te pide el nombre o el correo. La clave de acceso temporal que emite Google se mantiene en memoria y nunca se guarda.",
+        "p3": "Los datos viajan directamente entre tu navegador y Google. Quienes están detrás de Gimlagun no pueden verlos, y no se venden ni se usan para anuncios o para entrenar IA. El script de Google se carga al configurar la sincronización y cada vez que abres la app con ella activada, por lo que Google recibe datos como tu dirección IP y puede usar sus propias cookies.",
+        "p4": "El uso y la transferencia que hace Gimlagun de la información recibida de las API de Google cumplen la Política de Datos de Usuario de los Servicios de las API de Google, incluidos los requisitos de uso limitado."
+      },
+      "hosting": {
+        "title": "Alojamiento",
+        "p1": "La app se sirve desde GitHub Pages. Cuando tu navegador la descarga o la actualiza, GitHub recibe datos técnicos como tu dirección IP y puede registrarlos por seguridad. Tus datos de entrenamiento no forman parte de esas peticiones."
+      },
+      "sharing": {
+        "title": "Cuando decides compartir",
+        "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento. Tú decides adónde va.",
+        "p2": "Planes creados con IA: Gimlagun escribe un prompt con tu objetivo, material y notas. Solo se envía si lo pegas en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio.",
+        "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud."
+      },
+      "delete": {
+        "title": "Eliminar tus datos",
+        "p1": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo. Para quitar también los ajustes y cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
+        "p1Sync": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, pero conserva la copia de tu Google Drive. Para eliminar esa copia, usa Eliminar copia en la nube en Sincronización con Google Drive antes de desconectar. También puedes retirar el acceso de Gimlagun en tu cuenta de Google. Para quitar los ajustes y cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
+        "p2": "Tus datos no se trasladan al desinstalar la app o cambiar de navegador. Si quieres conservarlos, exporta antes una copia."
+      },
+      "contact": {
+        "title": "Cambios y preguntas",
+        "p1": "Si esta política cambia, la nueva versión aparecerá en esta página con una nueva fecha.",
+        "p2": "Si tienes preguntas, abre un issue en GitHub. Los issues son públicos, así que no incluyas datos personales."
+      }
+    },
+    "links": {
+      "googlePolicy": "Política de Datos de Usuario de los Servicios de las API de Google",
+      "googlePrivacy": "Política de privacidad de Google",
+      "googleConnections": "Apps conectadas a tu cuenta de Google",
+      "githubPrivacy": "Declaración de privacidad de GitHub",
+      "issues": "Issues de Gimlagun en GitHub"
+    }
+  },
+  "terms": {
+    "title": "Condiciones del servicio",
+    "intro": "Estas condiciones se aplican al usar Gimlagun. Si no estás de acuerdo con ellas, no uses la app.",
+    "sections": {
+      "service": {
+        "title": "El servicio",
+        "body": "Gimlagun es una app gratuita para planificar y registrar entrenamientos. No necesita cuenta. Puede cambiar, dejar de funcionar temporalmente o cerrarse."
+      },
+      "health": {
+        "title": "Tu salud",
+        "body": "Gimlagun no da consejo médico. Sus rutinas, planes y cargas sugeridas son información general y no sustituyen a un entrenador, médico o fisioterapeuta. Si tienes una lesión o un problema de salud, o vuelves tras un parón largo, consulta antes con un profesional sanitario. Entrena dentro de tus límites y para si algo te duele."
+      },
+      "data": {
+        "title": "Tus datos",
+        "body": "Tus rutinas y tu historial de entrenos son tuyos. Se guardan en tu navegador, así que eres responsable de hacer copias de seguridad. No podemos recuperar datos perdidos o borrados."
+      },
+      "thirdParties": {
+        "title": "Otros servicios",
+        "body": "Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo.",
+        "bodySync": "La sincronización con Google Drive es opcional y usa tu propia cuenta de Google. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo."
+      },
+      "use": {
+        "title": "Uso aceptable",
+        "body": "Usa Gimlagun de forma legal y no intentes dañarla ni interrumpir su funcionamiento para otras personas."
+      },
+      "liability": {
+        "title": "Garantía y responsabilidad",
+        "body": "Gimlagun se ofrece tal cual, sin garantía de que no tenga errores o esté siempre disponible. En la medida en que lo permita la ley, quienes están detrás de la app no responden de lesiones, pérdidas de datos u otros daños derivados de su uso. Nada de esto limita derechos o responsabilidades que la ley no permita limitar."
+      },
+      "changes": {
+        "title": "Cambios y preguntas",
+        "body": "Si estas condiciones cambian, la nueva versión aparecerá en esta página con una nueva fecha. Si tienes preguntas, abre un issue en GitHub. Los issues son públicos, así que no incluyas datos personales."
+      }
+    }
+  },
   "feedback": {
     "title": "Comentarios",
     "kind": "Tipo",
@@ -602,7 +687,7 @@
       },
       "workout": {
         "title": "Entrenamientos guiados",
-        "body": "Descansos, registro de peso y repeticiones, y retoma donde lo dejaste."
+        "body": "Un reloj y avisos sonoros te guían entre series y descansos. Registra peso y repeticiones, y retoma donde lo dejaste."
       },
       "plans": {
         "title": "Planes semanales",
@@ -614,7 +699,7 @@
       },
       "library": {
         "title": "Biblioteca lista para usar",
-        "body": "Decenas de rutinas y planes, por nivel, deporte, material o tiempo."
+        "body": "Decenas de rutinas por nivel, deporte, material o tiempo, y planes semanales ya preparados."
       },
       "progress": {
         "title": "Progreso visible",

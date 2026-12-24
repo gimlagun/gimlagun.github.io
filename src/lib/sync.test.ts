@@ -621,7 +621,16 @@ describe('isSyncSafePath', () => {
     ]) {
       expect(isSyncSafePath(path), path).toBe(true)
     }
-    for (const path of ['/library', '/library/x', '/settings', '/data', '/about', '/feedback/']) {
+    for (const path of [
+      '/library',
+      '/library/x',
+      '/settings',
+      '/data',
+      '/about',
+      '/privacy',
+      '/terms',
+      '/feedback/',
+    ]) {
       expect(isSyncSafePath(path), path).toBe(true)
     }
     for (const path of [

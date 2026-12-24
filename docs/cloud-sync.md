@@ -76,8 +76,8 @@ loaded only once the user opens the connect panel, or at start when already conn
 
 1. Create a project in the Google Cloud console and enable the Google Drive API.
 2. Configure the OAuth consent screen: external, scope `.../auth/drive.appdata`, homepage
-   `https://gimlagun.github.io`, privacy link `https://gimlagun.github.io/about`. Publish it, or add
-   test users.
+   `https://gimlagun.github.io`, privacy link `https://gimlagun.github.io/privacy`, terms link
+   `https://gimlagun.github.io/terms`. Publish it, or add test users.
 3. Create an OAuth client ID of type "Web application" with the JavaScript origins
    `https://gimlagun.github.io` and `http://localhost:5173`.
 4. Local: `VITE_GOOGLE_CLIENT_ID=...` in `.env.local`. Production: the repository **variable**

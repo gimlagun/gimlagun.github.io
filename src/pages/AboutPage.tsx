@@ -31,9 +31,17 @@ export function AboutPage() {
         })}
       </ul>
 
-      <Link to="/data" className={`${secondaryButton} self-start`}>
-        {t('about.backup')}
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link to="/data" className={secondaryButton}>
+          {t('about.backup')}
+        </Link>
+        <Link to="/privacy" className={secondaryButton}>
+          {t('privacy.title')}
+        </Link>
+        <Link to="/terms" className={secondaryButton}>
+          {t('terms.title')}
+        </Link>
+      </div>
     </div>
   )
 }

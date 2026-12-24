@@ -164,9 +164,17 @@ export function isSyncSafePath(pathname: string): boolean {
     case 0:
       return true
     case 1:
-      return ['routines', 'plans', 'library', 'settings', 'data', 'about', 'feedback'].includes(
-        first,
-      )
+      return [
+        'routines',
+        'plans',
+        'library',
+        'settings',
+        'data',
+        'about',
+        'privacy',
+        'terms',
+        'feedback',
+      ].includes(first)
     case 2:
       return (
         (first === 'routines' && second !== 'new') ||

@@ -32,8 +32,9 @@ user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_G
   `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`, `/plans/new` (choice of ways to
   create), `/plans/new/manual`, `/plans/generate`, `/plans/import`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/library/:libraryPlanId`, `/library`, `/history`, `/progress`
-  (per-exercise progress), `/about`, `/settings` (appearance & language), `/data` (backup & data
-  management), `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
+  (per-exercise progress), `/about`, `/privacy` (privacy policy: keep it true when data handling
+  changes), `/terms`, `/settings` (appearance & language), `/data` (backup & data management),
+  `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it unless
   Drive sync is on. Screens that keep a copy of stored data must refresh it on
   `subscribeDataReplaced` (`src/lib/dataEvents.ts`) so a sync never gets overwritten; read sessions
