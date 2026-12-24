@@ -1,23 +1,24 @@
 import type { ExerciseAnimation } from '../exerciseAnimation'
 
+// Seen from above, lying face down with the head to the left: the elbows sweep
+// out and down to the ribs. From the side they would hide behind the head.
 export const proneRow: ExerciseAnimation = {
   catalogId: 'prone-row',
-  frames: 48,
+  frames: 72,
+  view: 'top',
   keys: [
+    // Arms reaching overhead.
     {
-      t: 0,
-      hip: [0, 0.18],
-      // Lying face down, arms reaching overhead along the floor.
-      lean: [95, 0],
-      hands: [-0.97, 0.06],
-      feet: [0.8, 0.09],
+      t: 0.0,
+      hip: [0, 0.8],
+      lean: [90, 0],
+      armAngle: { L: 260, R: -80 },
+      elbowAngle: 0,
+      thighAngle: 90,
       foot: 180,
-      wrist: 0,
-      // Elbows travel up and back, not down through the floor.
-      armBend: -1,
     },
-    // Pull the elbows to the ribs and squeeze the shoulder blades.
-    { t: 0.5, hip: [0, 0.2], lean: [92, 0], hands: [-0.55, 0.07] },
-    { t: 0.6, hip: [0, 0.2], lean: [92, 0], hands: [-0.55, 0.07] },
+    // Elbows to the ribs, forearms still pointing ahead. Squeeze, then reach back out.
+    { t: 0.4, armAngle: { L: 130, R: 50 }, elbowAngle: { L: 130, R: -130 } },
+    { t: 0.6 },
   ],
 }

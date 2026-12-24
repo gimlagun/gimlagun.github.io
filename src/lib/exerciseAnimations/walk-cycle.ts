@@ -2,7 +2,7 @@ import type { ExerciseAnimationKey, LimbTargets, Vec2 } from '../exerciseAnimati
 
 /** Standing hip height for a walking figure, in meters. */
 const HIP_HEIGHT = 0.92
-/** Forward reach of the leading foot and trailing foot at heel strike. */
+/** Reach of the leading and trailing foot at heel strike. Forward is -x. */
 const STRIDE = 0.3
 const FLOOR = 0.09
 /** Height of the swing foot as it passes under the body. */
@@ -11,7 +11,8 @@ const SWING_LIFT = 0.24
 export type WalkCycleOptions = {
   /** Lower-spine and chest lean in degrees. */
   lean?: ExerciseAnimationKey['lean']
-  /** What the hands hold while walking, fixed relative to the world. */
+  /** Hand targets at standing height. They rise and sink with the hips, so the
+   * arms hold still while walking. */
   hands?: LimbTargets | null
   /** Extra hip height, for loads that change the stance (overhead carry). */
   hipRise?: number
@@ -29,20 +30,34 @@ export function walkCycle(options: WalkCycleOptions = {}): ExerciseAnimationKey[
   const low = HIP_HEIGHT - 0.06 + hipRise
   const high = HIP_HEIGHT + 0.01 + hipRise
   const foot = (x: number, y = FLOOR): Vec2 => [x, y]
+  const carried = (hip: number) => {
+    if (hands === undefined || hands === null) {
+      return hands === undefined ? {} : { hands }
+    }
+    const lift = ([x, y]: Vec2): Vec2 => [x, y + hip - HIP_HEIGHT - hipRise]
+    return {
+      hands: Array.isArray(hands) ? lift(hands) : { L: lift(hands.L), R: lift(hands.R) },
+    }
+  }
   return [
     // Left foot leads, right foot trails: both on the floor.
     {
       t: 0.0,
       hip: [0, low],
       ...(lean === undefined ? {} : { lean }),
-      ...(hands === undefined ? {} : { hands }),
-      feet: { L: foot(STRIDE), R: foot(-STRIDE) },
+      ...carried(low),
+      feet: { L: foot(-STRIDE), R: foot(STRIDE) },
     },
     // The right foot swings through under the body.
-    { t: 0.25, hip: [0, high], feet: { L: foot(0), R: foot(0.02, SWING_LIFT) } },
+    {
+      t: 0.25,
+      hip: [0, high],
+      ...carried(high),
+      feet: { L: foot(0), R: foot(-0.02, SWING_LIFT) },
+    },
     // Right foot leads, left foot trails.
-    { t: 0.5, hip: [0, low], feet: { L: foot(-STRIDE), R: foot(STRIDE) } },
+    { t: 0.5, hip: [0, low], ...carried(low), feet: { L: foot(STRIDE), R: foot(-STRIDE) } },
     // The left foot swings through.
-    { t: 0.75, hip: [0, high], feet: { L: foot(0.02, SWING_LIFT), R: foot(0) } },
+    { t: 0.75, hip: [0, high], ...carried(high), feet: { L: foot(-0.02, SWING_LIFT), R: foot(0) } },
   ]
 }

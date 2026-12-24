@@ -5,8 +5,9 @@ export const frontRaise: ExerciseAnimation = {
   frames: 48,
   load: 'dumbbell-end',
   keys: [
-    { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0, 0.84] },
-    { t: 0.45, hands: [-0.53, 1.38] },
-    { t: 0.55, hands: [-0.53, 1.38] },
+    // Angles rather than hand targets, so the straight arms swing on an arc.
+    { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], armAngle: -4, elbowAngle: 0 },
+    { t: 0.45, armAngle: -92 },
+    { t: 0.55, armAngle: -92 },
   ],
 }

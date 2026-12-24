@@ -3,7 +3,10 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const bandAnkleMobility: ExerciseAnimation = {
   catalogId: 'band-ankle-mobility',
   frames: 72,
-  props: [{ kind: 'wall', at: [-0.45, 0] }],
+  props: [
+    { kind: 'wall', at: [-0.45, 0] },
+    { kind: 'bandAnchor', at: [0.75, 0.12], to: 'ankle' },
+  ],
   keys: [
     {
       t: 0.0,

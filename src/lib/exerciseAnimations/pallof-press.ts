@@ -3,7 +3,8 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const pallofPress: ExerciseAnimation = {
   catalogId: 'pallof-press',
   frames: 72,
-  props: [{ kind: 'band' }],
+  // The anchor is really off to the side; it is drawn behind so the band can be seen.
+  props: [{ kind: 'bandAnchor', at: [0.5, 1.22], to: 'hands' }],
   keys: [
     {
       // Hands held at the chest, elbows down.

@@ -3,6 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const skullCrusher: ExerciseAnimation = {
   catalogId: 'skull-crusher',
   frames: 48,
+  barInHands: true,
   props: [{ kind: 'bench', at: [0.12, 0.45] }],
   keys: [
     {
@@ -12,11 +13,11 @@ export const skullCrusher: ExerciseAnimation = {
       feet: { L: [0.5, 0.09], R: [0.42, 0.09] },
       foot: 180,
       legBend: 1,
-      hands: [-0.3, 1.1],
-      bar: [-0.3, 1.1],
-      armBend: -1,
+      // Upper arms stay just past vertical; only the elbows move.
+      armAngle: -170,
+      elbowAngle: 0,
     },
-    { t: 0.45, hands: [-0.58, 0.84], bar: [-0.58, 0.84] },
-    { t: 0.55, hands: [-0.58, 0.84], bar: [-0.58, 0.84] },
+    { t: 0.45, elbowAngle: 100 },
+    { t: 0.55, elbowAngle: 100 },
   ],
 }

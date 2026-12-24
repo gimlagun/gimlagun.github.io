@@ -6,7 +6,7 @@ export const pecDeck: ExerciseAnimation = {
   view: 'front',
   limbsInFront: true,
   hand: 'fist',
-  props: [{ kind: 'bench', at: [0, 0.45], length: 0.3 }],
+  props: [{ kind: 'pecDeck', seat: 0.45 }],
   keys: [
     {
       // Seated, arms open wide at chest height with soft elbows. With the arms

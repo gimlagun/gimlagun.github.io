@@ -6,5 +6,5 @@ export const suitcaseCarry: ExerciseAnimation = {
   frames: 36,
   load: 'kettlebell',
   loadSide: 'L',
-  keys: walkCycle({ lean: [2, 0], hands: { L: [0, 0.84], R: [0, 0.86] } }),
+  keys: walkCycle({ lean: [2, 0], hands: { L: [-0.016, 0.84], R: [0, 0.86] } }),
 }

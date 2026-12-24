@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const bandHamstringStretch: ExerciseAnimation = {
   catalogId: 'band-hamstring-stretch',
   frames: 120,
-  band: true,
+  band: 'near',
   keys: [
     {
       // Lying on the back, one leg up with the band round the foot.

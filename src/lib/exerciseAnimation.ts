@@ -39,6 +39,8 @@ export type ExerciseAnimationKey = {
   /** Shoulder blade travel: meters the shoulder joints sit in front of the top
    * of the ribcage. Positive is protraction, negative retraction. */
   scapula?: number
+  /** Front view only: meters the shoulders rise toward the ears. */
+  shrug?: number
   hands?: LimbTargets | null
   /** Hand targets in the front plane, [lateral, up] with +lateral toward the
    * figure's left. Front view only: the arms are solved onto them with the
@@ -105,8 +107,8 @@ export type ExerciseAnimation = {
   /** A bar that stays in the hands, for arms driven by angle. */
   barInHands?: boolean
   /** Resistance band running from the feet to the hands, or to the shoulders
-   * for a band laid across the upper back. */
-  band?: boolean | 'shoulders'
+   * for a band laid across the upper back, or on the near side only. */
+  band?: boolean | 'shoulders' | 'near'
   /** Overrides the hand shape. By default the hands are fists while they
    * hold a load, a bar, a band or a handle, and open otherwise. */
   hand?: HandShape
@@ -122,6 +124,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'parallelBars',
   'barEnd',
   'chestPress',
+  'pecDeck',
   'anchoredBar',
   'cable',
   'wheel',
@@ -187,6 +190,14 @@ export type ExerciseProp =
   /** Seated cable row station: a low seat under the hips and a slanted
    * footplate against the soles, joined by a floor rail to the cable column. */
   | { kind: 'rowStation' }
+  /** Front view only: pec deck with a backrest, a seat at `seat` and two
+   * overhead levers whose handles follow the hands. */
+  | {
+      kind: 'pecDeck'
+      seat: number
+      /** A pad in front of the chest, for the rear delt fly facing the machine. */
+      chestPad?: boolean
+    }
   /** Road or spin bike: two wheels, cranks and pedals under the feet, a seat
    * under the hips and grips at the hands. */
   | { kind: 'bike' }
@@ -195,8 +206,9 @@ export type ExerciseProp =
   /** Resistance band stretched between the hands. */
   | { kind: 'band' }
   /** Resistance band tied at `at`, pulled by both hands (band pulldown) or
-   * looped under the near foot (band-assisted pull-up). */
-  | { kind: 'bandAnchor'; at: Vec2; to: 'hands' | 'foot' }
+   * looped under the near foot (band-assisted pull-up) or round the near ankle. Below
+   * head height it is tied to a post. In the front view only the left hand holds it. */
+  | { kind: 'bandAnchor'; at: Vec2; to: 'hands' | 'foot' | 'ankle' }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
    * head end up by that many degrees (0 for a flat bench) and `length` caps how
    * far the pad reaches toward the head. */
@@ -242,6 +254,7 @@ export type Pose = {
   lean: Vec2
   twist: number
   scapula: number
+  shrug: number
   hands: { L: Vec2; R: Vec2 } | null
   frontHands: { L: Vec2; R: Vec2 } | null
   frontFeet: { L: Vec2; R: Vec2 } | null
@@ -270,6 +283,7 @@ const DEFAULTS: Pose = {
   lean: [0, 0],
   twist: 0,
   scapula: 0,
+  shrug: 0,
   hands: null,
   frontHands: null,
   frontFeet: null,
@@ -319,6 +333,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     lean,
     twist: raw.twist ?? previous.twist,
     scapula: raw.scapula ?? previous.scapula,
+    shrug: raw.shrug ?? previous.shrug,
     hands: raw.hands === undefined ? previous.hands : toSides(raw.hands),
     frontHands: raw.frontHands === undefined ? previous.frontHands : toSides(raw.frontHands),
     frontFeet: raw.frontFeet === undefined ? previous.frontFeet : toSides(raw.frontFeet),
@@ -416,6 +431,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
         lean: lerpValue(k0.lean, k1.lean, u),
         twist: lerpValue(k0.twist, k1.twist, u),
         scapula: lerpValue(k0.scapula, k1.scapula, u),
+        shrug: lerpValue(k0.shrug, k1.shrug, u),
         hands: lerpValue(k0.hands, k1.hands, u),
         frontHands: lerpValue(k0.frontHands, k1.frontHands, u),
         frontFeet: lerpValue(k0.frontFeet, k1.frontFeet, u),
@@ -448,6 +464,7 @@ export function poseAt(animation: ExerciseAnimation, t: number): Pose {
     lean: last.lean,
     twist: last.twist,
     scapula: last.scapula,
+    shrug: last.shrug,
     hands: last.hands,
     frontHands: last.frontHands,
     frontFeet: last.frontFeet,
@@ -743,7 +760,7 @@ export function frontSkeletonAt(animation: ExerciseAnimation, t: number): FrontS
 
     const armRoot: Vec2 = [
       shoulder[0] + across[0] * 0.2 * facing * sx,
-      shoulder[1] + across[1] * 0.2 * facing * sx,
+      shoulder[1] + across[1] * 0.2 * facing * sx + pose.shrug,
     ]
     let elbow: Vec2
     let wrist: Vec2
