@@ -538,6 +538,11 @@
     "dataTitle": "Datos y copia de seguridad",
     "dataBody": "Tus datos se guardan solo en este navegador.",
     "dataAction": "Gestionar datos",
+    "updateTitle": "Versión de la app",
+    "updateBody": "Descarga la última versión y recarga. Tus datos se conservan.",
+    "updateAction": "Actualizar app",
+    "updating": "Actualizando…",
+    "updateFailed": "No se ha podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     "buildTime": "Compilado el {{date}}"
   },
   "about": {

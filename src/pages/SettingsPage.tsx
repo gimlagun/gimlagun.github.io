@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
+import { forceUpdate } from '@/lib/appUpdate'
 import { buildTime } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/locale'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -18,6 +19,16 @@ export function SettingsPage() {
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
   const { canInstall, promptInstall } = useInstallPrompt()
+  const [updateState, setUpdateState] = useState<'idle' | 'updating' | 'failed'>('idle')
+
+  async function handleUpdate() {
+    setUpdateState('updating')
+    try {
+      await forceUpdate()
+    } catch {
+      setUpdateState('failed')
+    }
+  }
 
   function handleThemeChange(next: ThemePreference) {
     setTheme(next)
@@ -121,6 +132,22 @@ export function SettingsPage() {
           </button>
         </section>
       ) : null}
+
+      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">{t('settings.updateTitle')}</h2>
+        <p className="mt-1 text-sm text-ink-muted">{t('settings.updateBody')}</p>
+        <button
+          type="button"
+          onClick={() => void handleUpdate()}
+          disabled={updateState === 'updating'}
+          className={`${secondaryButton} mt-4`}
+        >
+          {t(updateState === 'updating' ? 'settings.updating' : 'settings.updateAction')}
+        </button>
+        <p role="status" className="mt-2 text-sm text-ink-muted empty:hidden">
+          {updateState === 'failed' ? t('settings.updateFailed') : ''}
+        </p>
+      </section>
 
       {buildTime ? (
         <footer className="text-xs text-ink-muted">
