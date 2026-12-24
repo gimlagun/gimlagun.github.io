@@ -1,5 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { applyBackup, createBackup, deleteAllData, parseBackup, type Backup } from './backup'
+import {
+  applyBackup,
+  canShareBackup,
+  createBackup,
+  deleteAllData,
+  parseBackup,
+  shareBackup,
+  storeBackup,
+  type Backup,
+} from './backup'
+import { loadBackupStatus } from './backupStatus'
+import { loadSyncState, saveSyncState } from './syncState'
+import { emptyMeta } from './syncMerge'
 import { loadLoggedResults, saveLoggedResults, type LoggedResult } from './loggedResults'
 import { loadPlans, savePlans, type TrainingPlan } from './plans'
 import {
@@ -273,5 +285,77 @@ describe('a backup that does not fit', () => {
 
     expect(window.localStorage.getItem('gimlagun:plans')).toBe('["kept"]')
     expect(window.localStorage.getItem('gimlagun:sessions')).toBeNull()
+  })
+})
+
+describe('storeBackup', () => {
+  it('stores the data but leaves the workout in progress alone', () => {
+    window.localStorage.setItem('gimlagun:activeWorkout', '"running"')
+
+    expect(storeBackup({ ...createBackup(), routines: [routine] })).toBe(true)
+    expect(loadRoutines()).toEqual([routine])
+    expect(window.localStorage.getItem('gimlagun:activeWorkout')).toBe('"running"')
+  })
+})
+
+describe('deleteAllData and sync', () => {
+  it('forgets the sync state', () => {
+    saveSyncState({
+      connected: true,
+      meta: emptyMeta(),
+      remote: null,
+      dirty: false,
+      lastSyncedAt: null,
+    })
+
+    deleteAllData()
+
+    expect(loadSyncState()).toBeNull()
+  })
+})
+
+describe('sharing a backup', () => {
+  const setShare = (share: unknown, canShare: unknown) => {
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true })
+  }
+
+  afterEach(() => {
+    setShare(undefined, undefined)
+  })
+
+  it('shares a JSON file and records the backup', async () => {
+    const share = vi.fn().mockResolvedValue(undefined)
+    setShare(share, () => true)
+
+    expect(canShareBackup()).toBe(true)
+    expect(await shareBackup(createBackup())).toBe('shared')
+
+    const files = (share.mock.calls[0]?.[0] as { files: File[] }).files
+    expect(files[0]?.type).toBe('application/json')
+    expect(files[0]?.name).toMatch(/^gimlagun-backup-.*\.json$/)
+    expect(loadBackupStatus().lastBackupAt).not.toBeNull()
+  })
+
+  it('falls back to a text file when JSON is refused', async () => {
+    const share = vi.fn().mockResolvedValue(undefined)
+    setShare(share, ({ files }: { files: File[] }) => files[0]?.type === 'text/plain')
+
+    expect(await shareBackup(createBackup())).toBe('shared')
+    const file = (share.mock.calls[0]?.[0] as { files: File[] }).files[0]
+    expect(file?.name).toMatch(/\.json\.txt$/)
+  })
+
+  it('reports a dismissed sheet as cancelled and a refusal as failed, recording nothing', async () => {
+    setShare(vi.fn().mockRejectedValue(new DOMException('no', 'AbortError')), () => true)
+    expect(await shareBackup(createBackup())).toBe('cancelled')
+
+    setShare(vi.fn().mockRejectedValue(new Error('boom')), () => true)
+    expect(await shareBackup(createBackup())).toBe('failed')
+
+    setShare(vi.fn(), () => false)
+    expect(canShareBackup()).toBe(false)
+    expect(await shareBackup(createBackup())).toBe('failed')
+    expect(loadBackupStatus().lastBackupAt).toBeNull()
   })
 })

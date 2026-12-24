@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
 import { planMissedSlot, planNextSlot, planTodaySlot, planWeekIndex } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
-import { loadSessions, type WorkoutSession } from '@/lib/routines'
+import type { WorkoutSession } from '@/lib/routines'
 import { compactButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 function workoutPath(
@@ -116,7 +116,7 @@ export function PlanTodayRow({
 export function TodayPlanCard() {
   const { t } = useTranslation()
   const { activePlans } = usePlans()
-  const [sessions] = useState(loadSessions)
+  const sessions = useSessions()
   const today = useToday()
 
   if (activePlans.length === 0) {

@@ -391,7 +391,12 @@
     "downloadCurrent": "Descargar datos actuales",
     "replaceData": "Reemplazar datos",
     "lastBackup": "Última copia: {{date}}",
-    "neverBackedUp": "Todavía no hay copia."
+    "neverBackedUp": "Todavía no hay copia.",
+    "introSync": "Todo se guarda en este navegador. También puedes guardar una copia en tu propio Google Drive y exportar una copia antes de borrar los datos del sitio o cambiar de dispositivo.",
+    "shareAction": "Compartir copia",
+    "shareFailed": "No se pudo compartir la copia. Prueba con Descargar copia.",
+    "importSynced": "La sincronización con Google Drive está activa: reemplazar los datos aquí también los reemplazará en tus otros dispositivos sincronizados.",
+    "dangerSynced": "La copia de tu Google Drive se conserva y la sincronización se desactiva en este dispositivo. Si quieres borrarla también, usa Eliminar copia en la nube en Sincronización con Google Drive."
   },
   "library": {
     "title": "Biblioteca",
@@ -465,7 +470,8 @@
     "backupTitle": "Copia de seguridad",
     "backupReminder": "Tus últimos entrenos solo existen en este navegador.",
     "backupAction": "Hacer copia",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "backupReminderSync": "Tus últimos entrenos solo existen en este navegador. Haz una copia o activa la sincronización con Google Drive."
   },
   "log": {
     "title": "Registrar un resultado",
@@ -543,7 +549,8 @@
     "updateAction": "Actualizar app",
     "updating": "Actualizando…",
     "updateFailed": "No se ha podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
-    "buildTime": "Compilado el {{date}}"
+    "buildTime": "Compilado el {{date}}",
+    "dataBodySync": "Tus datos se guardan en este navegador. Opcionalmente puedes sincronizarlos con tu Google Drive."
   },
   "about": {
     "title": "Sobre Gimlagun",
@@ -551,7 +558,9 @@
     "points": {
       "privacy": {
         "title": "Tus datos se quedan en tu dispositivo",
-        "body": "Sin cuenta ni servidor. Exporta una copia para no perderlos."
+        "body": "Sin cuenta ni servidor. Exporta una copia para no perderlos.",
+        "titleSync": "Tus datos son tuyos",
+        "bodySync": "Sin cuenta ni servidor de Gimlagun. Tus datos están en este navegador. Si activas la sincronización con Google Drive, también se guardan en una carpeta oculta de tu propio Drive que solo Gimlagun puede leer. Google puede tratarlos según tu cuenta de Google, pero Gimlagun no recibe nada. Para eliminarlos, usa Eliminar copia en la nube en Datos y copia de seguridad, o quita Gimlagun en el acceso de terceros de tu cuenta de Google."
       },
       "offline": {
         "title": "Funciona sin conexión",
@@ -613,7 +622,8 @@
       }
     },
     "finalTitle": "¿Listo para tu próximo entrenamiento?",
-    "finalCta": "Empezar a entrenar"
+    "finalCta": "Empezar a entrenar",
+    "ctaHintSync": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo, con sincronización opcional con tu propio Google Drive."
   },
   "notFound": {
     "title": "Pantalla no encontrada",
@@ -936,6 +946,38 @@
       "isolation": "aislamiento",
       "cardio": "cardio",
       "mobility": "movilidad"
+    }
+  },
+  "sync": {
+    "title": "Sincronización con Google Drive",
+    "offBody": "Opcional. Guarda una copia de tus datos en tu propio Google Drive y úsalos en otros dispositivos.",
+    "connect": "Conectar Google Drive",
+    "panelTitle": "Antes de conectar",
+    "panelWhat": "Qué se guarda: tus rutinas, planes, historial de entrenos, resultados registrados y ejercicios favoritos. Los ajustes y un entreno en curso se quedan en cada dispositivo.",
+    "panelWhere": "Dónde: una carpeta oculta de tu propio Google Drive. Solo Gimlagun puede leerla y Gimlagun no tiene ningún servidor que la reciba.",
+    "panelMerge": "La primera sincronización combina este dispositivo con lo que ya haya en la nube. No se borra nada.",
+    "continue": "Continuar con Google",
+    "connectedBody": "Tus datos se mantienen sincronizados con una carpeta oculta de tu Google Drive.",
+    "lastSync": "Última sincronización: {{date}}",
+    "neverSynced": "Aún sin sincronizar.",
+    "syncNow": "Sincronizar ahora",
+    "disconnect": "Desconectar",
+    "disconnectNote": "Al desconectar se conserva la copia en tu Google Drive y los datos de este dispositivo.",
+    "deleteCloud": "Eliminar copia en la nube",
+    "deleteConfirm": "¿Eliminar la copia de tu Google Drive y desconectar? Los datos de este dispositivo se conservan. Los demás dispositivos que sigan conectados volverán a subirla.",
+    "deleted": "Copia en la nube eliminada y sincronización desactivada.",
+    "deleteFailed": "No se pudo eliminar la copia en la nube. Pulsa Sincronizar ahora e inténtalo de nuevo.",
+    "syncing": "Sincronizando…",
+    "upToDate": "Todo está sincronizado.",
+    "pending": "Hay cambios en este dispositivo pendientes de sincronizar.",
+    "needsAccess": "Google necesita tu permiso otra vez. Pulsa Sincronizar ahora.",
+    "noticeAccess": "Pulsa Sincronizar ahora para mantener tus datos al día.",
+    "noticeError": "La sincronización no terminó.",
+    "errors": {
+      "cancelled": "No se dio acceso a Google. Inténtalo de nuevo cuando quieras.",
+      "network": "No se pudo contactar con Google. Revisa tu conexión y pulsa Sincronizar ahora.",
+      "unreadable": "No se pudo leer la copia en la nube, probablemente porque es de una versión más nueva. Actualiza la app o elimina la copia en la nube y sincroniza de nuevo.",
+      "storage": "Este dispositivo no tiene espacio para guardar los datos sincronizados. Libera espacio y pulsa Sincronizar ahora."
     }
   }
 }

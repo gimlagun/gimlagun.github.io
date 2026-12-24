@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { PlansContext } from '@/hooks/usePlans'
 import {
   dayHistoryAfterEdit,
@@ -26,6 +27,8 @@ export function PlansProvider({ children }: { children: ReactNode }) {
     saved.current = plans
     savePlans(plans)
   }, [plans])
+
+  useEffect(() => subscribeDataReplaced(reloadPlans))
 
   function reloadPlans(): void {
     const stored = loadPlans()

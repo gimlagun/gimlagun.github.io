@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useSync } from '@/hooks/useSync'
 import { secondaryButton } from '@/lib/styles'
 
 const pointKeys = ['privacy', 'offline'] as const
 
 export function AboutPage() {
   const { t } = useTranslation()
+  const { available } = useSync()
 
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
@@ -15,12 +17,18 @@ export function AboutPage() {
       </header>
 
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {pointKeys.map((key) => (
-          <li key={key} className="rounded-2xl border border-line bg-surface-raised p-5">
-            <h2 className="font-semibold">{t(`about.points.${key}.title`)}</h2>
-            <p className="mt-1.5 text-sm text-ink-muted">{t(`about.points.${key}.body`)}</p>
-          </li>
-        ))}
+        {pointKeys.map((key) => {
+          const suffix = key === 'privacy' && available ? 'Sync' : ''
+
+          return (
+            <li key={key} className="rounded-2xl border border-line bg-surface-raised p-5">
+              <h2 className="font-semibold">{t(`about.points.${key}.title${suffix}`)}</h2>
+              <p className="mt-1.5 text-sm text-ink-muted">
+                {t(`about.points.${key}.body${suffix}`)}
+              </p>
+            </li>
+          )
+        })}
       </ul>
 
       <Link to="/data" className={`${secondaryButton} self-start`}>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { readJson, removeStored, writeJson } from './storage'
+import { readJson, removeStored, subscribeStorageWrites, writeJson } from './storage'
 
 afterEach(() => {
   window.localStorage.clear()
@@ -38,5 +38,36 @@ describe('storage', () => {
     removeStored('temp')
 
     expect(readJson('temp', false)).toBe(false)
+  })
+})
+
+describe('subscribeStorageWrites', () => {
+  it('reports the key of a successful write or removal, until unsubscribed', () => {
+    const listener = vi.fn()
+    const unsubscribe = subscribeStorageWrites(listener)
+
+    writeJson('plans', [])
+    removeStored('plans')
+    expect(listener.mock.calls).toEqual([['plans'], ['plans']])
+
+    unsubscribe()
+    writeJson('plans', [])
+    expect(listener).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays silent when the write fails', () => {
+    const listener = vi.fn()
+    const unsubscribe = subscribeStorageWrites(listener)
+    const setItem = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+
+    try {
+      writeJson('plans', [])
+      expect(listener).not.toHaveBeenCalled()
+    } finally {
+      setItem.mockRestore()
+      unsubscribe()
+    }
   })
 })

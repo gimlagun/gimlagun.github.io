@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { RoutinesContext } from '@/hooks/useRoutines'
 import {
   createId,
@@ -26,6 +27,8 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
     saved.current = routines
     saveRoutines(routines)
   }, [routines])
+
+  useEffect(() => subscribeDataReplaced(reloadRoutines))
 
   function reloadRoutines(): void {
     const stored = loadRoutines()

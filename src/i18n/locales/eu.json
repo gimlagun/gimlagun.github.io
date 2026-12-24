@@ -391,7 +391,12 @@
     "downloadCurrent": "Deskargatu uneko datuak",
     "replaceData": "Ordeztu datuak",
     "lastBackup": "Azken babeskopia: {{date}}",
-    "neverBackedUp": "Oraindik ez dago babeskopiarik."
+    "neverBackedUp": "Oraindik ez dago babeskopiarik.",
+    "introSync": "Dena nabigatzaile honetan gordetzen da. Zure Google Drive-n ere gorde dezakezu kopia bat, eta esportatu kopia bat gunearen datuak ezabatu edo gailuz aldatu aurretik.",
+    "shareAction": "Partekatu kopia",
+    "shareFailed": "Ezin izan da kopia partekatu. Saiatu Deskargatu kopia erabiliz.",
+    "importSynced": "Google Drive sinkronizazioa aktibo dago: hemengo datuak ordezkatzean, sinkronizatutako beste gailuetakoak ere ordezkatuko dira.",
+    "dangerSynced": "Zure Google Drive-ko kopia mantentzen da, eta gailu honetan sinkronizazioa desaktibatzen da. Hura ere ezabatu nahi baduzu, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia."
   },
   "library": {
     "title": "Liburutegia",
@@ -465,7 +470,8 @@
     "backupTitle": "Babeskopia",
     "backupReminder": "Zure azken entrenamenduak nabigatzaile honetan bakarrik daude.",
     "backupAction": "Egin kopia",
-    "dismiss": "Baztertu"
+    "dismiss": "Baztertu",
+    "backupReminderSync": "Zure azken entrenamenduak nabigatzaile honetan bakarrik daude. Egin kopia bat edo aktibatu Google Drive sinkronizazioa."
   },
   "log": {
     "title": "Erregistratu emaitza bat",
@@ -543,7 +549,8 @@
     "updateAction": "Eguneratu aplikazioa",
     "updating": "Eguneratzen…",
     "updateFailed": "Ezin izan da zerbitzariarekin konektatu. Egiaztatu konexioa eta saiatu berriro.",
-    "buildTime": "{{date}} eraikia"
+    "buildTime": "{{date}} eraikia",
+    "dataBodySync": "Zure datuak nabigatzaile honetan gordetzen dira. Nahi baduzu, zure Google Drive-rekin sinkroniza ditzakezu."
   },
   "about": {
     "title": "Gimlagun-i buruz",
@@ -551,7 +558,9 @@
     "points": {
       "privacy": {
         "title": "Zure datuak gailuan bertan geratzen dira",
-        "body": "Ez konturik, ez zerbitzaririk. Esportatu kopia bat ez galtzeko."
+        "body": "Ez konturik, ez zerbitzaririk. Esportatu kopia bat ez galtzeko.",
+        "titleSync": "Zure datuak zureak dira",
+        "bodySync": "Ez konturik, ez Gimlagunen zerbitzaririk. Zure datuak nabigatzaile honetan daude. Google Drive sinkronizazioa aktibatzen baduzu, zure Drive-ko karpeta ezkutu batean ere gordetzen dira, eta Gimlagunek bakarrik irakur dezake. Googlek zure kontuaren arabera tratatu ditzake, baina Gimlagunek ez du ezer jasotzen. Ezabatzeko, erabili Datuak eta segurtasun-kopia ataleko Ezabatu hodeiko kopia, edo kendu Gimlagun zure Google kontuko hirugarrenen sarbideetatik."
       },
       "offline": {
         "title": "Konexiorik gabe funtzionatzen du",
@@ -613,7 +622,8 @@
       }
     },
     "finalTitle": "Prest zure hurrengo entrenamendurako?",
-    "finalCta": "Hasi entrenatzen"
+    "finalCta": "Hasi entrenatzen",
+    "ctaHintSync": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira, zure Google Drive-rekin aukerako sinkronizazioarekin."
   },
   "notFound": {
     "title": "Ez da pantaila aurkitu",
@@ -936,6 +946,38 @@
       "isolation": "isolamendua",
       "cardio": "kardio",
       "mobility": "mugikortasuna"
+    }
+  },
+  "sync": {
+    "title": "Google Drive sinkronizazioa",
+    "offBody": "Aukerakoa. Gorde zure datuen kopia bat zure Google Drive-n eta erabili beste gailuetan.",
+    "connect": "Konektatu Google Drive",
+    "panelTitle": "Konektatu aurretik",
+    "panelWhat": "Zer gordetzen da: errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak eta ariketa gogokoenak. Ezarpenak eta martxan dagoen entrenamendua gailu bakoitzean geratzen dira.",
+    "panelWhere": "Non: zure Google Drive-ko karpeta ezkutu batean. Gimlagunek bakarrik irakur dezake, eta Gimlagunek ez du hori jasotzen duen zerbitzaririk.",
+    "panelMerge": "Lehen sinkronizazioak gailu hau eta hodeian dagoena batzen ditu. Ez da ezer ezabatzen.",
+    "continue": "Jarraitu Googlerekin",
+    "connectedBody": "Zure datuak zure Google Drive-ko karpeta ezkutu batekin sinkronizatuta daude.",
+    "lastSync": "Azken sinkronizazioa: {{date}}",
+    "neverSynced": "Oraindik ez da sinkronizatu.",
+    "syncNow": "Sinkronizatu orain",
+    "disconnect": "Deskonektatu",
+    "disconnectNote": "Deskonektatzean, zure Google Drive-ko kopia eta gailu honetako datuak mantentzen dira.",
+    "deleteCloud": "Ezabatu hodeiko kopia",
+    "deleteConfirm": "Zure Google Drive-ko kopia ezabatu eta deskonektatu? Gailu honetako datuak mantentzen dira. Konektatuta jarraitzen duten beste gailuek berriro igoko dute.",
+    "deleted": "Hodeiko kopia ezabatu da eta sinkronizazioa desaktibatu da.",
+    "deleteFailed": "Ezin izan da hodeiko kopia ezabatu. Sakatu Sinkronizatu orain eta saiatu berriro.",
+    "syncing": "Sinkronizatzen…",
+    "upToDate": "Dena sinkronizatuta dago.",
+    "pending": "Gailu honetako aldaketak sinkronizatzeko zain daude.",
+    "needsAccess": "Googlek zure baimena behar du berriro. Sakatu Sinkronizatu orain.",
+    "noticeAccess": "Sakatu Sinkronizatu orain datuak eguneratuta edukitzeko.",
+    "noticeError": "Sinkronizazioa ez da amaitu.",
+    "errors": {
+      "cancelled": "Ez da Googlerako sarbidea eman. Saiatu berriro nahi duzunean.",
+      "network": "Ezin izan da Googlerekin konektatu. Egiaztatu konexioa eta sakatu Sinkronizatu orain.",
+      "unreadable": "Ezin izan da hodeiko kopia irakurri, ziur aski bertsio berriago batekoa delako. Eguneratu aplikazioa, edo ezabatu hodeiko kopia eta sinkronizatu berriro.",
+      "storage": "Gailu honetan ez dago lekurik sinkronizatutako datuak gordetzeko. Egin tokia eta sakatu Sinkronizatu orain."
     }
   }
 }

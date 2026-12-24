@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { TrendChart } from '@/components/history/TrendChart'
@@ -19,6 +19,7 @@ import {
   type ExerciseProgress,
   type SessionExerciseProgress,
 } from '@/lib/progression'
+import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { loadSessions } from '@/lib/routines'
 import { inputField, primaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
@@ -248,10 +249,20 @@ function ExerciseCard({
 export function ProgressPage() {
   const { t } = useTranslation()
   const unit = useWeightUnit()
-  const [sessions] = useState(() => loadSessions())
-  const [loggedResults] = useState(() => loadLoggedResults())
+  const [sessions, setSessions] = useState(() => loadSessions())
+  const [loggedResults, setLoggedResults] = useState(() => loadLoggedResults())
   const [favorites, setFavorites] = useState(() => loadFavoriteExerciseKeys())
   const [period, setPeriod] = useState<Period>('all')
+
+  useEffect(
+    () =>
+      subscribeDataReplaced(() => {
+        setSessions(loadSessions())
+        setLoggedResults(loadLoggedResults())
+        setFavorites(loadFavoriteExerciseKeys())
+      }),
+    [],
+  )
   const since = periodStart(period)
   const loggedIds = useMemo(
     () => new Set(loggedResults.map((result) => result.id)),

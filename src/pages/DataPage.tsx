@@ -2,17 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
+import { SyncCard } from '@/components/sync/SyncCard'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useSync } from '@/hooks/useSync'
 import {
   applyBackup,
+  canShareBackup,
   createBackup,
   deleteAllData,
   downloadBackup,
   parseBackup,
+  shareBackup,
   type Backup,
 } from '@/lib/backup'
 import { loadBackupStatus } from '@/lib/backupStatus'
+import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { formatDate } from '@/lib/locale'
 import { loadLoggedResults } from '@/lib/loggedResults'
 import { clearQuarantine, downloadQuarantinedData, readQuarantine } from '@/lib/persistence'
@@ -63,6 +68,7 @@ function ImportReview({
   const ref = useRef<HTMLDivElement>(null)
   const current = createBackup()
   const workoutInProgress = useActiveWorkout()?.startedAt != null
+  const synced = useSync().status !== 'off'
   const rows = [
     ['routines', current.routines.length, backup.routines.length],
     ['plans', current.plans.length, backup.plans.length],
@@ -119,6 +125,9 @@ function ImportReview({
       {workoutInProgress ? (
         <p className="mt-3 text-sm font-medium text-danger">{t('data.importLosesWorkout')}</p>
       ) : null}
+      {synced ? (
+        <p className="mt-3 text-sm font-medium text-danger">{t('data.importSynced')}</p>
+      ) : null}
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" onClick={() => downloadBackup(current)} className={secondaryButton}>
           {t('data.downloadCurrent')}
@@ -144,6 +153,8 @@ export function DataPage() {
     plans: loadPlans().length,
     results: loadLoggedResults().length,
   }))
+  const { available, status: syncStatus } = useSync()
+  const [shareFailed, setShareFailed] = useState(false)
   const [status, setStatus] = useState<Status | null>(null)
   const [quarantine, setQuarantine] = useState(() => readQuarantine())
   const [pending, setPending] = useState<Backup | null>(null)
@@ -160,6 +171,15 @@ export function DataPage() {
       results: loadLoggedResults().length,
     })
     setQuarantine(readQuarantine())
+    setLastBackupAt(loadBackupStatus().lastBackupAt)
+  }
+
+  useEffect(() => subscribeDataReplaced(refreshData))
+
+  async function handleShare() {
+    setShareFailed(false)
+    const result = await shareBackup(createBackup())
+    setShareFailed(result === 'failed')
     setLastBackupAt(loadBackupStatus().lastBackupAt)
   }
 
@@ -224,7 +244,7 @@ export function DataPage() {
           {t('data.backToSettings')}
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('data.title')}</h1>
-        <p className="mt-3 text-ink-muted">{t('data.intro')}</p>
+        <p className="mt-3 text-ink-muted">{t(available ? 'data.introSync' : 'data.intro')}</p>
       </header>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
@@ -244,9 +264,21 @@ export function DataPage() {
               })
             : t('data.neverBackedUp')}
         </p>
-        <button type="button" onClick={handleExport} className={`${primaryButton} mt-4`}>
-          {t('data.exportAction')}
-        </button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" onClick={handleExport} className={primaryButton}>
+            {t('data.exportAction')}
+          </button>
+          {canShareBackup() ? (
+            <button type="button" onClick={() => void handleShare()} className={secondaryButton}>
+              {t('data.shareAction')}
+            </button>
+          ) : null}
+        </div>
+        {shareFailed ? (
+          <p role="status" className="mt-3 text-sm font-medium text-danger">
+            {t('data.shareFailed')}
+          </p>
+        ) : null}
       </section>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
@@ -256,7 +288,7 @@ export function DataPage() {
           {t('data.importAction')}
           <input
             type="file"
-            accept="application/json,.json"
+            accept="application/json,.json,.txt,text/plain"
             className="sr-only"
             onChange={(event) => {
               void handleImport(event.target.files?.[0])
@@ -273,6 +305,8 @@ export function DataPage() {
         ) : null}
         {status?.where === 'import' ? <StatusMessage status={status} /> : null}
       </section>
+
+      <SyncCard />
 
       {status?.where === 'quarantine' ? <StatusMessage status={status} /> : null}
 
@@ -316,6 +350,9 @@ export function DataPage() {
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('data.dangerTitle')}</h2>
         <p className="mt-1 text-sm text-ink-muted">{t('data.dangerBody')}</p>
+        {syncStatus !== 'off' ? (
+          <p className="mt-2 text-sm text-ink-muted">{t('data.dangerSynced')}</p>
+        ) : null}
         <button
           type="button"
           onClick={handleDeleteAll}

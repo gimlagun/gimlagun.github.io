@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useSessions } from '@/hooks/useSessions'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
-import { loadSessions } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { SyncNotice } from '@/components/sync/SyncNotice'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 import { TodayPlanCard } from '@/components/TodayPlanCard'
@@ -29,7 +30,7 @@ export function RoutinesPage() {
     [routines, showSearch, query],
   )
   const listRef = useRef<HTMLUListElement>(null)
-  const [sessions] = useState(() => loadSessions().slice(0, 5))
+  const sessions = useSessions().slice(0, 5)
 
   function handleDelete(routineId: string, routineName: string) {
     const planCount = plans.filter((plan) =>
@@ -66,6 +67,8 @@ export function RoutinesPage() {
           </Link>
         </div>
       </header>
+
+      <SyncNotice />
 
       <TodayPlanCard />
 

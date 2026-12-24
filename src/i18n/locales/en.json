@@ -391,7 +391,12 @@
     "downloadCurrent": "Download current data",
     "replaceData": "Replace data",
     "lastBackup": "Last backup: {{date}}",
-    "neverBackedUp": "No backup yet."
+    "neverBackedUp": "No backup yet.",
+    "introSync": "Everything is stored in this browser. You can also keep a copy in your own Google Drive, and export a backup before clearing site data or changing device.",
+    "shareAction": "Share backup",
+    "shareFailed": "The backup could not be shared. Try Download backup instead.",
+    "importSynced": "Google Drive sync is on: replacing the data here will also replace it on your other synced devices.",
+    "dangerSynced": "The copy in your Google Drive stays, and sync is turned off on this device. Delete the cloud copy under Google Drive sync if you want it gone too."
   },
   "library": {
     "title": "Library",
@@ -465,7 +470,8 @@
     "backupTitle": "Backup",
     "backupReminder": "Your recent workouts exist only in this browser.",
     "backupAction": "Back up",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "backupReminderSync": "Your recent workouts exist only in this browser. Back them up or turn on Google Drive sync."
   },
   "log": {
     "title": "Log a result",
@@ -543,7 +549,8 @@
     "updateAction": "Update app",
     "updating": "Updating…",
     "updateFailed": "Couldn't reach the server. Check your connection and try again.",
-    "buildTime": "Built {{date}}"
+    "buildTime": "Built {{date}}",
+    "dataBodySync": "Your data is stored in this browser. You can optionally sync it with your Google Drive."
   },
   "about": {
     "title": "About Gimlagun",
@@ -551,7 +558,9 @@
     "points": {
       "privacy": {
         "title": "Your data stays on your device",
-        "body": "No account, no server. Export a backup to keep it safe."
+        "body": "No account, no server. Export a backup to keep it safe.",
+        "titleSync": "Your data stays yours",
+        "bodySync": "No account and no Gimlagun server. Your data lives in this browser. If you turn on Google Drive sync, it is also saved in a hidden folder of your own Drive that only Gimlagun can read. Google may process it under your Google account, but Gimlagun receives nothing. To remove it, use Delete cloud copy under Data & backup, or remove Gimlagun in your Google account's third-party access settings."
       },
       "offline": {
         "title": "Works offline",
@@ -613,7 +622,8 @@
       }
     },
     "finalTitle": "Ready for your next session?",
-    "finalCta": "Start training"
+    "finalCta": "Start training",
+    "ctaHintSync": "No account needed. Works offline. Your data stays on your device, with optional sync to your own Google Drive."
   },
   "notFound": {
     "title": "Screen not found",
@@ -936,6 +946,38 @@
       "isolation": "isolation",
       "cardio": "cardio",
       "mobility": "mobility"
+    }
+  },
+  "sync": {
+    "title": "Google Drive sync",
+    "offBody": "Optional. Keep a copy of your data in your own Google Drive and use it on other devices.",
+    "connect": "Connect Google Drive",
+    "panelTitle": "Before you connect",
+    "panelWhat": "What is stored: your routines, plans, workout history, logged results and favorite exercises. Settings and a workout in progress stay on each device.",
+    "panelWhere": "Where: a hidden folder in your own Google Drive. Only Gimlagun can read it, and Gimlagun has no server that receives it.",
+    "panelMerge": "The first sync combines this device with what is already in the cloud. Nothing is deleted.",
+    "continue": "Continue with Google",
+    "connectedBody": "Your data is kept in sync with a hidden folder in your Google Drive.",
+    "lastSync": "Last sync: {{date}}",
+    "neverSynced": "Not synced yet.",
+    "syncNow": "Sync now",
+    "disconnect": "Disconnect",
+    "disconnectNote": "Disconnecting keeps the copy in your Google Drive and the data on this device.",
+    "deleteCloud": "Delete cloud copy",
+    "deleteConfirm": "Delete the copy in your Google Drive and disconnect? The data on this device is kept. Other devices that are still connected will upload it again.",
+    "deleted": "Cloud copy deleted and sync turned off.",
+    "deleteFailed": "The cloud copy could not be deleted. Tap Sync now, then try again.",
+    "syncing": "Syncing…",
+    "upToDate": "Everything is synced.",
+    "pending": "Changes on this device are waiting to sync.",
+    "needsAccess": "Google needs your permission again. Tap Sync now.",
+    "noticeAccess": "Tap Sync now to keep your data in sync.",
+    "noticeError": "Sync did not finish.",
+    "errors": {
+      "cancelled": "Google access was not granted. Try again when you are ready.",
+      "network": "Could not reach Google. Check your connection and tap Sync now.",
+      "unreadable": "The cloud copy could not be read, probably because it comes from a newer version. Update the app, or delete the cloud copy and sync again.",
+      "storage": "This device has no room to store the synced data. Free up space and tap Sync now."
     }
   }
 }

@@ -5,6 +5,7 @@ import { LoggedCard } from '@/components/history/LoggedCard'
 import { SaveError } from '@/components/history/SaveError'
 import { SessionCard } from '@/components/history/SessionCard'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { formatDistance, formatDuration } from '@/lib/format'
 import { summarizeSessions } from '@/lib/history'
 import { formatDate, formatNumber } from '@/lib/locale'
@@ -72,7 +73,7 @@ export function HistoryPage() {
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const [sessions, setSessions] = useState(() => loadSessions())
-  const [results] = useState(() => loadLoggedResults())
+  const [results, setResults] = useState(() => loadLoggedResults())
   const [routineFilter, setRoutineFilter] = useState('all')
   const [minimumMonths, setMinimumMonths] = useState(0)
   const [jumpTo, setJumpTo] = useState<string | null>(null)
@@ -153,6 +154,17 @@ export function HistoryPage() {
     setRestored(removed.id)
     setRemoved(null)
   }
+
+  useEffect(
+    () =>
+      subscribeDataReplaced(() => {
+        const stored = loadSessions()
+        current.current = stored
+        setSessions(stored)
+        setResults(loadLoggedResults())
+      }),
+    [],
+  )
 
   useEffect(() => {
     if (removed) {

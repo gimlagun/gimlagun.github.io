@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
+import { useSync } from '@/hooks/useSync'
 import { forceUpdate } from '@/lib/appUpdate'
 import { buildTime } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/locale'
@@ -15,6 +16,7 @@ const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
 
 export function SettingsPage() {
   const { t } = useTranslation()
+  const { available } = useSync()
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference)
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
@@ -53,7 +55,9 @@ export function SettingsPage() {
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('settings.dataBody')}</p>
+        <p className="mt-1 text-sm text-ink-muted">
+          {t(available ? 'settings.dataBodySync' : 'settings.dataBody')}
+        </p>
         <Link to="/data" className={`${secondaryButton} mt-4`}>
           {t('settings.dataAction')}
         </Link>

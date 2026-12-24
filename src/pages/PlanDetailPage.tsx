@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
@@ -6,10 +5,10 @@ import { PlanSchedule } from '@/components/PlanSchedule'
 import { PlanWeekStrip } from '@/components/PlanWeekStrip'
 import { PlanTodayRow } from '@/components/TodayPlanCard'
 import { usePlans } from '@/hooks/usePlans'
+import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
 import { formatDateKey } from '@/lib/locale'
 import { planAdherence, planEndDay, planWeekIndex } from '@/lib/planProgress'
-import { loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -26,7 +25,7 @@ export function PlanDetailPage() {
   const { planId } = useParams()
   const navigate = useNavigate()
   const { getPlan, deletePlan, archivePlan, restorePlan } = usePlans()
-  const [sessions] = useState(loadSessions)
+  const sessions = useSessions()
   const today = useToday()
 
   const plan = planId ? getPlan(planId) : undefined

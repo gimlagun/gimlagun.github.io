@@ -7,6 +7,7 @@ import { PlansProvider } from '@/components/PlansProvider'
 import { RouteFocus } from '@/components/RouteFocus'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { SyncRunner } from '@/components/sync/SyncRunner'
 import { WorkoutAnnouncer } from '@/components/workout/WorkoutAnnouncer'
 import { WorkoutTicker } from '@/components/workout/WorkoutTicker'
 import { LandingPage } from '@/pages/LandingPage'
@@ -137,6 +138,7 @@ export default function App() {
       <ScrollToTop />
       {/* Above both branches, so no navigation stops the clock or the announcements. */}
       <WorkoutTicker />
+      <SyncRunner />
       <WorkoutAnnouncer />
       {isLanding ? (
         <AppRoutes navigated={navigated} />

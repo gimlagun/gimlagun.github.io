@@ -44,7 +44,10 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
 - **Log results from outside** - record exercises you did away from the app; they feed progress
   charts and last-performance hints like a finished workout.
 - **Backup & restore** - export everything as JSON and import it on another device or after
-  clearing browser data.
+  clearing browser data. Where the browser allows it, share the backup file from the share sheet.
+- **Google Drive sync (optional)** - keep a copy in a hidden folder of your own Drive and merge
+  changes across devices. No Gimlagun server is involved. It is off unless the build has a Google
+  client ID; see [docs/cloud-sync.md](docs/cloud-sync.md) for setup.
 - **Every screen** - responsive shell for phones, tablets and wall displays, installable via the
   web manifest.
 - **Settings** - light / dark / system theme override and language selection, remembered on the
@@ -93,7 +96,9 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
   for unknown paths and React Router takes over.
 
 Data lives in `localStorage`, which is scoped to the origin: each deployed URL starts empty, and
-the backup export/import on `/data` moves routines and history between origins or devices.
+the backup export/import on `/data` moves routines and history between origins or devices, and
+the optional Google Drive sync does it automatically. Its setup (a Google client ID passed as the
+`GOOGLE_CLIENT_ID` repository variable) is in [docs/cloud-sync.md](docs/cloud-sync.md).
 
 ## Structure
 
@@ -149,13 +154,15 @@ language. The switcher lives in the header next to the main navigation.
 
 ## Local-first data
 
-The first iterations are frontend only: no backend, no auth, no database. Anything the app needs to
+The app is frontend only: no backend, no database and no Gimlagun accounts. Anything the app needs to
 remember is stored in the user's browser through `src/lib/storage.ts`.
 
 - `readJson`, `writeJson` and `removeStored` are namespaced under `gimlagun:` and never throw when
   storage is unavailable (private mode, embedded webviews) or full.
 - `useStoredState` is a `useState` that survives reloads:
   `const [draft, setDraft] = useStoredState('draft', initialValue)`.
-- Data stays on the device: clearing site data deletes it and it does not sync across devices.
+- Data stays on the device: clearing site data deletes it. It only leaves the device through a
+  backup file or the optional Google Drive sync, which talks to Google directly from the browser
+  (`docs/cloud-sync.md`). Without sync, nothing syncs across devices.
 - When data outgrows localStorage (roughly 5 MB) or needs structured queries, swap the
   implementation behind `src/lib/storage.ts` for IndexedDB. Callers keep the same module.

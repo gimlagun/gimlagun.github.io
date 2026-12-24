@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { useSync } from '@/hooks/useSync'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -8,6 +9,7 @@ const featureKeys = ['formats', 'workout', 'plans', 'catalog', 'library', 'progr
 
 export function LandingPage() {
   const { t } = useTranslation()
+  const { available } = useSync()
   useThemeSync()
 
   return (
@@ -40,7 +42,9 @@ export function LandingPage() {
                 {t('landing.secondaryCta')}
               </Link>
             </div>
-            <p className="mt-4 text-sm text-ink-muted">{t('landing.ctaHint')}</p>
+            <p className="mt-4 text-sm text-ink-muted">
+              {t(available ? 'landing.ctaHintSync' : 'landing.ctaHint')}
+            </p>
           </div>
         </section>
 

@@ -1,6 +1,7 @@
 import { clearActiveWorkout } from './activeWorkout'
 import { readAllRaw, restoreAllRaw } from './storage'
 import { clearBackupStatus, recordBackup } from './backupStatus'
+import { clearSyncState } from './syncState'
 import { loadFavoriteExerciseKeys, saveFavoriteExerciseKeys } from './favorites'
 import { clearFormDrafts } from './formDrafts'
 import {
@@ -34,10 +35,12 @@ export type Backup = {
   favorites?: string[]
 }
 
+export const BACKUP_VERSION = 5
+
 export function createBackup(): Backup {
   return {
     app: 'gimlagun',
-    version: 5,
+    version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     routines: loadRoutines(),
     sessions: loadSessions(),
@@ -65,18 +68,20 @@ export function downloadBackup(backup: Backup): void {
 }
 
 export function parseBackup(raw: string): Backup | null {
-  let parsed: unknown
   try {
-    parsed = JSON.parse(raw)
+    return readBackup(JSON.parse(raw))
   } catch {
     return null
   }
+}
 
-  if (!isRecord(parsed)) {
+/** Validates an already parsed value as a backup. */
+export function readBackup(value: unknown): Backup | null {
+  if (!isRecord(value)) {
     return null
   }
 
-  const candidate = parsed as Record<string, unknown>
+  const candidate = value as Record<string, unknown>
   if (
     candidate.app !== 'gimlagun' ||
     !Array.isArray(candidate.routines) ||
@@ -106,8 +111,11 @@ export function parseBackup(raw: string): Backup | null {
   }
 }
 
-/** Replaces the data with the backup's. Returns false, changing nothing, when it does not fit. */
-export function applyBackup(backup: Backup): boolean {
+/**
+ * Stores the backup's data, leaving the active workout and drafts alone. Returns false, changing
+ * nothing, when it does not fit.
+ */
+export function storeBackup(backup: Backup): boolean {
   const previous = readAllRaw()
   const stored =
     saveRoutines(backup.routines) &&
@@ -118,6 +126,14 @@ export function applyBackup(backup: Backup): boolean {
 
   if (!stored) {
     restoreAllRaw(previous)
+  }
+
+  return stored
+}
+
+/** Replaces the data with the backup's. Returns false, changing nothing, when it does not fit. */
+export function applyBackup(backup: Backup): boolean {
+  if (!storeBackup(backup)) {
     return false
   }
 
@@ -126,7 +142,61 @@ export function applyBackup(backup: Backup): boolean {
   return true
 }
 
+function backupFile(backup: Backup, asText: boolean): File {
+  const json = JSON.stringify(backup, null, 2)
+  return asText
+    ? new File([json], `${backupFilename()}.txt`, { type: 'text/plain' })
+    : new File([json], backupFilename(), { type: 'application/json' })
+}
+
+function shareableFile(backup: Backup): File | null {
+  if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare) {
+    return null
+  }
+
+  for (const asText of [false, true]) {
+    const file = backupFile(backup, asText)
+    if (navigator.canShare({ files: [file] })) {
+      return file
+    }
+  }
+
+  return null
+}
+
+/** Whether this browser can hand a backup file to the share sheet. */
+export function canShareBackup(): boolean {
+  const probe: Backup = {
+    app: 'gimlagun',
+    version: BACKUP_VERSION,
+    exportedAt: '',
+    routines: [],
+    sessions: [],
+    plans: [],
+    loggedResults: [],
+  }
+  return shareableFile(probe) !== null
+}
+
+/** Chrome refuses application/json files, so a text copy is the fallback. */
+export async function shareBackup(backup: Backup): Promise<'shared' | 'cancelled' | 'failed'> {
+  const file = shareableFile(backup)
+  if (!file) {
+    return 'failed'
+  }
+
+  try {
+    await navigator.share({ files: [file], title: file.name })
+  } catch (error) {
+    return error instanceof DOMException && error.name === 'AbortError' ? 'cancelled' : 'failed'
+  }
+
+  recordBackup()
+  return 'shared'
+}
+
 export function deleteAllData(): void {
+  clearSyncState()
   clearRoutines()
   clearSessions()
   clearPlans()

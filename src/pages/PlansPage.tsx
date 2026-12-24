@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { PlanCard } from '@/components/PlanCard'
@@ -6,15 +6,15 @@ import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { localizedText } from '@/data/exercises'
 import { libraryPlans } from '@/data/libraryPlans'
 import { usePlans } from '@/hooks/usePlans'
+import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
-import { loadSessions } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 
 export function PlansPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { plans } = usePlans()
-  const [sessions] = useState(loadSessions)
+  const sessions = useSessions()
   const today = useToday()
   const { hash } = useLocation()
   const readyMadeRef = useRef<HTMLHeadingElement>(null)

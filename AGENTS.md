@@ -8,8 +8,9 @@ Gimlagun is a routine tracker for the gym and other sports, built as a responsiv
 app for phones, tablets and displays. It is a static React app: no backend, no SSR. Keep it that way
 unless a feature clearly needs a server.
 
-For now the product is frontend only: no backend calls, auth or database. App data is persisted in
-the user's browser through `src/lib/storage.ts`.
+The product is frontend only: no Gimlagun backend, accounts or database. App data is persisted in
+the user's browser through `src/lib/storage.ts`. The one network feature is optional sync with the
+user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_GOOGLE_CLIENT_ID`.
 
 ## Data and routes
 
@@ -33,7 +34,11 @@ the user's browser through `src/lib/storage.ts`.
   `/plans/:planId/edit`, `/plans/library/:libraryPlanId`, `/library`, `/history`, `/progress`
   (per-exercise progress), `/about`, `/settings` (appearance & language), `/data` (backup & data
   management), `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
-- Data lives on the device: routines and finished sessions. Clearing site data deletes it.
+- Data lives on the device: routines and finished sessions. Clearing site data deletes it unless
+  Drive sync is on. Screens that keep a copy of stored data must refresh it on
+  `subscribeDataReplaced` (`src/lib/dataEvents.ts`) so a sync never gets overwritten; read sessions
+  with `useSessions`. Sync UI is in `src/components/sync/`. Copy that says data exists only on the
+  device needs a variant for when `useSync().available`.
 - The exercise catalog is in `src/data/exercises.ts`: entries carry a category, description,
   default metric and value. Category labels are translated under `catalog.categories`; exercise
   names and descriptions are localized in the data file (`LocalizedText`), not in the locale
@@ -123,7 +128,7 @@ src/
 - Keep the codebase clean: the app is pre-release, so do not add backward-compatibility shims or
   data migrations. Change stored data shapes and APIs directly.
 - Do not add a backend, auth or a database unless explicitly requested: the app is static and
-  local-first.
+  local-first. Never store tokens or secrets (the sync access token stays in memory).
 - Do not edit `package-lock.json` by hand; change `package.json` and run `npm install`.
 - Do not commit `dist/`, `coverage/` or `node_modules/`.
 - Keep dependencies lean. Prefer platform APIs and existing packages over a new UI kit.

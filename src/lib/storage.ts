@@ -4,6 +4,22 @@ function storageKey(key: string): string {
   return `${NAMESPACE}:${key}`
 }
 
+const writeListeners = new Set<(key: string) => void>()
+
+/** Calls `listener` with the un-prefixed key after every successful write or removal. */
+export function subscribeStorageWrites(listener: (key: string) => void): () => void {
+  writeListeners.add(listener)
+  return () => {
+    writeListeners.delete(listener)
+  }
+}
+
+function notifyWrite(key: string): void {
+  for (const listener of [...writeListeners]) {
+    listener(key)
+  }
+}
+
 function getStorage(): Storage | null {
   if (typeof window === 'undefined') {
     return null
@@ -47,11 +63,13 @@ export function writeJson<T>(key: string, value: T): boolean {
 
   try {
     storage.setItem(storageKey(key), JSON.stringify(value))
-    return true
   } catch {
     // Quota exceeded or storage disabled: keep the app usable without persistence.
     return false
   }
+
+  notifyWrite(key)
+  return true
 }
 
 /** Raw string value of a key, before any parsing. Used to preserve unreadable data. */
@@ -121,5 +139,8 @@ export function removeStored(key: string): void {
     storage.removeItem(storageKey(key))
   } catch {
     // Nothing to clean up when storage is unavailable.
+    return
   }
+
+  notifyWrite(key)
 }
