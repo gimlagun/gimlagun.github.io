@@ -92,7 +92,8 @@ export type ExerciseAnimation = {
   /** Keeps a kettlebell hanging straight down instead of in line with the
    * forearm, for a weight held still against the body (goblet squat). */
   loadUpright?: boolean
-  /** Only this hand holds the load (suitcase carry, one-arm rows). Both by default. */
+  /** Only this hand holds the load (suitcase carry, one-arm rows). Both by default.
+   * In the front view it also picks the hand a cable runs to (right by default). */
   loadSide?: 'L' | 'R'
   /** Equipment and held objects drawn with the figure, in side-view meters. */
   props?: ExerciseProp[]
@@ -115,6 +116,7 @@ const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
   'pullupBar',
   'parallelBars',
   'barEnd',
+  'chestPress',
   'anchoredBar',
   'cable',
   'wheel',
@@ -161,6 +163,9 @@ export type ExerciseProp =
   | { kind: 'wall'; at: Vec2 }
   /** Cable stack: a column with a pulley at `at` and the cable out to the hands. */
   | { kind: 'cable'; at: Vec2 }
+  /** Chest press machine: seat, backrest and weight stack, with a lever hanging
+   * from `pivot` to the handle in the hands. */
+  | { kind: 'chestPress'; pivot: Vec2 }
   /** Leg press machine: seat top at `at`, backrest behind the body, platform at the feet. */
   | { kind: 'legPress'; at: Vec2 }
   /** Leg extension machine: seat and backrest, side handles at the hands and a

@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 export const machineChestPress: ExerciseAnimation = {
   catalogId: 'machine-chest-press',
   frames: 60,
-  props: [{ kind: 'bench', at: [0.05, 0.45], angle: 80 }],
+  props: [{ kind: 'chestPress', pivot: [0.42, 1.6] }, { kind: 'barEnd' }],
   keys: [
     {
       // Seated against the backrest, handles at chest height.
@@ -15,11 +15,10 @@ export const machineChestPress: ExerciseAnimation = {
       // Faces the other way from a standing figure, so flat toes point to +x.
       foot: 180,
       hands: [0.22, 1.0],
-      bar: [0.22, 1.0],
       armBend: -1,
     },
     // Pressed straight forward.
-    { t: 0.45, hands: [0.62, 1.0], bar: [0.62, 1.0] },
-    { t: 0.55, hands: [0.62, 1.0], bar: [0.62, 1.0] },
+    { t: 0.45, hands: [0.62, 1.0] },
+    { t: 0.55, hands: [0.62, 1.0] },
   ],
 }

@@ -4,7 +4,9 @@ export const cableLateralRaise: ExerciseAnimation = {
   catalogId: 'cable-lateral-raise',
   frames: 48,
   view: 'front',
-  load: 'dumbbell-end',
+  // One arm at a time, the low pulley on the other side of the body.
+  loadSide: 'L',
+  props: [{ kind: 'cable', at: [-0.6, 0.12] }],
   keys: [
     {
       t: 0.0,

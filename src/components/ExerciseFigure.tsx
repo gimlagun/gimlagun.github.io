@@ -97,6 +97,9 @@ function loadPoints(load: ExerciseAnimation['load'], side: SideSkeleton): Vec2[]
   ]
 }
 
+/** Where the rear column of the chest press stands. */
+const CHEST_PRESS_BACK = -0.48
+
 /** Extreme points of a prop, so the viewBox contains it. */
 function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
   switch (prop.kind) {
@@ -111,6 +114,12 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
       return [prop.at]
     case 'cable':
       return [prop.at, [prop.at[0], 0]]
+    case 'chestPress':
+      return [
+        [CHEST_PRESS_BACK, 0],
+        [CHEST_PRESS_BACK, prop.pivot[1]],
+        [prop.pivot[0], prop.pivot[1]],
+      ]
     case 'stairs':
       return [
         [prop.at[0], prop.at[1]],
@@ -238,6 +247,11 @@ function frontBoundsFor(animation: ExerciseAnimation): [number, number, number, 
     if (prop.kind === 'bench') {
       const [x, top] = prop.at
       points.push([x - (prop.length ?? 0.62), top], [x + 0.3, 0])
+    }
+  }
+  for (const prop of animation.props ?? []) {
+    if (prop.kind === 'cable') {
+      points.push(prop.at, [prop.at[0], 0])
     }
   }
   const bar = frontBarFor(animation)
@@ -503,8 +517,7 @@ function Wall({ at, viewBox }: { at: Vec2; viewBox: [number, number, number, num
 }
 
 /** Cable stack: a column with a pulley at `at`, and the cable out to the hands. */
-function Cable({ at, skeleton }: { at: Vec2; skeleton: Skeleton }) {
-  const hand = skeleton.sides.R.wrist
+function Cable({ at, hand }: { at: Vec2; hand: Vec2 }) {
   return (
     <g data-part="cable">
       <line
@@ -875,7 +888,7 @@ function CalfRaiseMachine({ skeleton }: { skeleton: Skeleton }) {
         stroke={JOINT}
         strokeWidth={0.03}
       />
-      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} stroke="none" />
       <circle cx={plate[0]} cy={-plate[1]} r={CALF_PLATE_RADIUS} fill={JOINT} opacity={0.6} />
       <circle cx={plate[0]} cy={-plate[1]} r={0.025} fill="var(--accent-soft)" />
       <rect
@@ -958,6 +971,57 @@ function Ball({ at }: { at: Vec2 }) {
         fill="var(--accent-soft)"
         opacity={0.6}
       />
+    </g>
+  )
+}
+
+/** Selectorized chest press: a weight stack in the rear column, a seat and
+ * backrest fitted to the first frame, and a lever hanging from the top arm to
+ * the handle in the hands. Pressing lifts the top of the stack. */
+function ChestPressMachine({
+  pivot,
+  skeleton,
+  first,
+}: {
+  pivot: Vec2
+  skeleton: Skeleton
+  first: Skeleton
+}) {
+  const hand = skeleton.sides.R.wrist
+  const lift = Math.max(0, hand[0] - first.sides.R.wrist[0]) * 0.4
+  const seat = first.hip[1] - 0.1
+  const low: Vec2 = [first.hip[0] - 0.12, first.hip[1]]
+  const high: Vec2 = [first.shoulder[0] - 0.13, first.shoulder[1]]
+  return (
+    <g data-part="chest-press" stroke={JOINT} strokeLinecap="round">
+      <g opacity={0.5} strokeWidth={0.045} fill="none">
+        <path d={`M ${CHEST_PRESS_BACK} 0 V ${-pivot[1]} H ${pivot[0]}`} strokeLinejoin="round" />
+        <path d={`M ${CHEST_PRESS_BACK} -0.02 H ${first.hip[0] + 0.25}`} />
+        <path d={`M ${CHEST_PRESS_BACK} ${-high[1] + 0.1} L ${high[0]} ${-high[1] + 0.1}`} />
+      </g>
+      {/* The cable that lifts the stack, hanging from the top arm. */}
+      <path
+        d={`M ${CHEST_PRESS_BACK + 0.135} ${-pivot[1]} V ${-0.385 - lift}`}
+        strokeWidth={0.012}
+        opacity={0.55}
+      />
+      {[0, 1, 2, 3, 4, 5].map((plate) => (
+        <rect
+          key={plate}
+          x={CHEST_PRESS_BACK + 0.05}
+          y={-0.11 - plate * 0.065 - (plate > 2 ? lift : 0)}
+          width={0.17}
+          height={0.05}
+          rx={0.01}
+          fill={JOINT}
+          stroke="none"
+        />
+      ))}
+      <path d={`M ${first.hip[0]} ${-seat} V 0`} strokeWidth={0.04} />
+      <path d={`M ${low[0]} ${-seat} H ${first.hip[0] + 0.2}`} strokeWidth={0.07} />
+      <path d={`M ${low[0]} ${-low[1]} L ${high[0]} ${-high[1]}`} strokeWidth={0.07} />
+      <path d={`M ${pivot[0]} ${-pivot[1]} L ${hand[0]} ${-hand[1]}`} strokeWidth={0.035} />
+      <circle cx={pivot[0]} cy={-pivot[1]} r={0.035} fill={JOINT} stroke="none" />
     </g>
   )
 }
@@ -1489,7 +1553,7 @@ function Prop({
     case 'wall':
       return <Wall at={prop.at} viewBox={viewBox} />
     case 'cable':
-      return <Cable at={prop.at} skeleton={skeleton} />
+      return <Cable at={prop.at} hand={skeleton.sides.R.wrist} />
     case 'legPress':
       return <LegPressMachine at={prop.at} skeleton={skeleton} />
     case 'legExtension':
@@ -1526,6 +1590,8 @@ function Prop({
       return <Ball at={skeleton.ball ?? skeleton.sides.R.wrist} />
     case 'barEnd':
       return <BarEnd at={skeleton.sides.R.wrist} />
+    case 'chestPress':
+      return <ChestPressMachine pivot={prop.pivot} skeleton={skeleton} first={first} />
     case 'anchoredBar':
       return <AnchoredBar at={prop.at} gripEnd={prop.gripEnd} skeleton={skeleton} />
   }
@@ -1773,6 +1839,8 @@ export function ExerciseFigure({
 
   if (animation.view === 'front') {
     const bar = frontBarFor(animation)
+    const front = frontSkeletonAt(animation, t)
+    const cableHand = front.sides[animation.loadSide ?? 'R'].wrist
     return (
       <svg
         viewBox={viewBox.join(' ')}
@@ -1791,19 +1859,29 @@ export function ExerciseFigure({
         />
         <ellipse cx={0} cy={0} rx={0.45} ry={0.05} fill={JOINT} opacity={0.08} />
         {bar ? <FrontPullupBar grip={bar.grip} height={bar.height} /> : null}
-        {/* Besides that bar only benches are drawn face on; the other props are side-view shapes. */}
+        {/* Besides that bar only benches and cables are drawn face on; the other props are
+            side-view shapes. */}
         {animation.props?.map((prop, index) =>
           prop.kind === 'bench' ? (
             <Bench key={index} at={prop.at} angle={prop.angle} length={prop.length} />
           ) : null,
         )}
         <FrontFigure
-          skeleton={frontSkeletonAt(animation, t)}
+          skeleton={front}
           load={animation.load}
           loadSide={animation.loadSide}
           hand={hand}
           limbsInFront={animation.limbsInFront}
         />
+        {/* A cable reaches its hand from in front of the body. */}
+        {animation.props?.map((prop, index) =>
+          prop.kind === 'cable' ? (
+            <g key={index}>
+              <Cable at={prop.at} hand={cableHand} />
+              <BarEnd at={cableHand} />
+            </g>
+          ) : null,
+        )}
       </svg>
     )
   }
