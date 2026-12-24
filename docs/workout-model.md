@@ -88,6 +88,10 @@ Some exercises are unilateral (Bulgarian split squat, side plank, single-arm row
 applies to each side and each side is its own unit of work. An exercise marks this with
 `perSide: true`; the catalog can suggest it when picking an exercise.
 
+A catalog exercise with `assisted: true` (the assisted pull-up machine) logs help as `weightKg`: the
+field is labelled Assistance, less is better in progress and starting weights, and it adds no volume
+or estimated 1RM.
+
 - Entry count per exercise is `occurrences × 2`, stored under the same key, ordered
   **left, right, left, right**. `entrySide` and `entryOccurrence` in `src/lib/blocks.ts` map an
   index back to its side and set/round, so the engine and UI never do the arithmetic themselves.

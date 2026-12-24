@@ -1,11 +1,8 @@
 import { blockExercises } from './blocks'
+import { catalogExercise } from './exerciseRef'
 import { matchesExercise, type PerformanceSource } from './history'
+import { bestWeight } from './progression'
 import type { PerformedItem, Routine, SessionLoads } from './routines'
-
-function heaviest(items: readonly PerformedItem[]): number | null {
-  const weights = items.flatMap(({ actual }) => (actual.weightKg === null ? [] : [actual.weightKg]))
-  return weights.length > 0 ? Math.max(...weights) : null
-}
 
 /**
  * The weights a workout opens with: what the user lifted the last time they did this block,
@@ -24,11 +21,13 @@ export function startingLoads(
   for (const block of routine.blocks) {
     for (const exercise of blockExercises(block)) {
       const { metric, value, weightKg } = exercise.target
+      const assisted = catalogExercise(exercise.ref)?.assisted ?? false
       const last = (accepts: (item: PerformedItem) => boolean) => {
         for (const { finishedAt, items } of latestFirst) {
-          const weight = heaviest(
-            items.filter((item) => matchesExercise(item, exercise, language) && accepts(item)),
-          )
+          const weights = items
+            .filter((item) => matchesExercise(item, exercise, language) && accepts(item))
+            .flatMap(({ actual }) => (actual.weightKg === null ? [] : [actual.weightKg]))
+          const weight = bestWeight(weights, assisted)
           if (weight !== null) {
             return { finishedAt, weight }
           }

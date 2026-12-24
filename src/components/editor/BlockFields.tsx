@@ -5,7 +5,12 @@ import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { assertNever } from '@/lib/blocks'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
-import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
+import {
+  exerciseLoadKind,
+  loadLabelKeys,
+  exerciseName,
+  exerciseTakesWeight,
+} from '@/lib/exerciseRef'
 import { metricOptions } from '@/lib/metrics'
 import { addExerciseId, intervalNameId, schemeId } from '@/lib/routineForm'
 import {
@@ -144,9 +149,7 @@ function ExerciseFields({
         {exerciseTakesWeight(exercise.ref, exercise.target.weightKg) ? (
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${idPrefix}-weight`} className="text-sm font-medium">
-              {exerciseLoadKind(exercise.ref) === 'bodyweight'
-                ? t('editor.addedWeight', { unit })
-                : t('editor.weight', { unit })}
+              {t(loadLabelKeys[exerciseLoadKind(exercise.ref)], { unit })}
             </label>
             <NumberInput
               id={`${idPrefix}-weight`}

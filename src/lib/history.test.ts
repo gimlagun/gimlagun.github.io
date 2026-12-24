@@ -130,3 +130,15 @@ describe('summarizeSessions', () => {
     })
   })
 })
+
+it('leaves the help of an assisted machine out of the volume', () => {
+  const stats = summarizeSessions([
+    session({
+      id: 'assisted',
+      finishedAt: '2026-01-01T00:00:00.000Z',
+      items: [item('Assisted pull-up machine', 8, 35, 'reps', 'assisted-pull-up-machine')],
+    }),
+  ])
+
+  expect(stats.volumeKg).toBe(0)
+})

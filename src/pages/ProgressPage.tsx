@@ -31,15 +31,19 @@ function formatLoad(weightKg: number, unit: WeightUnit): string {
 
 function bestLabel(
   metric: ExerciseProgress['metric'],
-  bestValue: number | null,
-  bestOneRepMaxKg: number | null,
+  assisted: boolean,
+  best: Pick<ExerciseProgress, 'bestValue' | 'bestWeightKg' | 'bestOneRepMaxKg'>,
   unit: WeightUnit,
 ): string {
-  if (bestOneRepMaxKg !== null) {
-    return `≈ ${formatLoad(bestOneRepMaxKg, unit)}`
+  if (assisted && best.bestWeightKg !== null) {
+    return formatLoad(best.bestWeightKg, unit)
   }
 
-  return formatMetricValue(metric, bestValue)
+  if (best.bestOneRepMaxKg !== null) {
+    return `≈ ${formatLoad(best.bestOneRepMaxKg, unit)}`
+  }
+
+  return formatMetricValue(metric, best.bestValue)
 }
 
 function StarIcon({ filled }: { filled: boolean }) {
@@ -75,12 +79,14 @@ function periodStart(period: Period): string {
 function SessionRow({
   session,
   metric,
+  assisted,
   unit,
   loggedByHand,
 }: {
   loggedByHand: boolean
   session: SessionExerciseProgress
   metric: ExerciseProgress['metric']
+  assisted: boolean
   unit: WeightUnit
 }) {
   const { t } = useTranslation()
@@ -101,9 +107,7 @@ function SessionRow({
         </span>
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
           <span>{t('progress.setCount', { count: session.setCount })}</span>
-          <span className="font-semibold">
-            {bestLabel(metric, session.bestValue, session.bestOneRepMaxKg, unit)}
-          </span>
+          <span className="font-semibold">{bestLabel(metric, assisted, session, unit)}</span>
           {session.volumeKg > 0 ? (
             <span className="text-xs text-ink-muted">{formatLoad(session.volumeKg, unit)}</span>
           ) : null}
@@ -146,15 +150,18 @@ function ExerciseCard({
 }) {
   const { t } = useTranslation()
   const weighted = exercise.bestOneRepMaxKg !== null
+  const assisted = exercise.assisted && exercise.bestWeightKg !== null
   // Sessions come newest first; the trend reads left to right in time order. A
-  // weighted exercise plots estimated maxes only, never mixed with rep counts.
+  // weighted exercise plots estimated maxes only, and an assisted one the least help, never
+  // mixed with rep counts.
   const trend = exercise.sessions
     .filter((session) => session.finishedAt >= since)
+    .filter((session) => !assisted || session.bestWeightKg !== null)
     .map((session) => ({
       at: session.finishedAt,
       value: weighted ? (session.bestOneRepMaxKg ?? 0) : session.trend,
     }))
-    .filter((point) => point.value > 0)
+    .filter((point) => assisted || point.value > 0)
     .reverse()
 
   return (
@@ -172,12 +179,14 @@ function ExerciseCard({
           <dl className="flex flex-wrap justify-end gap-x-6 gap-y-2 text-right">
             <div>
               <dt className="text-xs font-medium text-ink-muted">
-                {exercise.bestOneRepMaxKg !== null
-                  ? t('progress.estimatedOneRepMax')
-                  : t('progress.best')}
+                {assisted
+                  ? t('progress.leastAssistance')
+                  : weighted
+                    ? t('progress.estimatedOneRepMax')
+                    : t('progress.best')}
               </dt>
               <dd className="font-semibold tabular-nums">
-                {bestLabel(exercise.metric, exercise.bestValue, exercise.bestOneRepMaxKg, unit)}
+                {bestLabel(exercise.metric, assisted, exercise, unit)}
               </dd>
             </div>
             {exercise.volumeKg > 0 ? (
@@ -212,13 +221,17 @@ function ExerciseCard({
           <TrendChart
             name={exercise.name}
             metricLabel={
-              weighted
-                ? `${t('progress.estimatedOneRepMax')} (${unit})`
-                : t(`metrics.${exercise.metric}`)
+              assisted
+                ? t('workout.assistanceLabel', { unit })
+                : weighted
+                  ? `${t('progress.estimatedOneRepMax')} (${unit})`
+                  : t(`metrics.${exercise.metric}`)
             }
             points={trend}
             format={(value) =>
-              weighted ? formatLoad(value, unit) : formatMetricValue(exercise.metric, value)
+              weighted || assisted
+                ? formatLoad(value, unit)
+                : formatMetricValue(exercise.metric, value)
             }
           />
         </div>
@@ -236,6 +249,7 @@ function ExerciseCard({
               key={session.sessionId}
               session={session}
               metric={exercise.metric}
+              assisted={assisted}
               unit={unit}
               loggedByHand={loggedIds.has(session.sessionId)}
             />

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import type { LoadKind } from '@/lib/exerciseRef'
+import { loadLabelKeys, type LoadKind } from '@/lib/exerciseRef'
 import { MAX_TARGET_VALUE } from '@/lib/limits'
 import type { Metric, SetEntry } from '@/lib/routines'
 import { iconButton } from '@/lib/styles'
@@ -94,10 +94,7 @@ export function SetFields({
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const metricLabel = t(`metrics.${metric}`)
-  const weightLabel =
-    loadKind === 'bodyweight'
-      ? t('workout.addedWeightLabel', { unit })
-      : t('workout.weightLabel', { unit })
+  const weightLabel = t(loadLabelKeys[loadKind], { unit })
 
   return (
     <div className="flex flex-wrap items-end gap-x-4 gap-y-2">

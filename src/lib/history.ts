@@ -1,4 +1,5 @@
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
+import { exerciseKey, isAssistedKey } from './progression'
 import type { Exercise, PerformedItem, WorkoutSession } from './routines'
 
 export type LastPerformance = {
@@ -61,7 +62,11 @@ export function summarizeSessions(sessions: WorkoutSession[]): HistoryStats {
           continue
         }
 
-        if (item.target.metric === 'reps' && item.actual.weightKg !== null) {
+        if (
+          item.target.metric === 'reps' &&
+          item.actual.weightKg !== null &&
+          !isAssistedKey(exerciseKey(item))
+        ) {
           stats.volumeKg += item.actual.value * item.actual.weightKg
         }
 

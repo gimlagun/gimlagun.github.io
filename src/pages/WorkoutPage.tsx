@@ -30,6 +30,7 @@ import { WorkoutBar } from '@/components/workout/WorkoutBar'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { formatDuration, formatTimeSpan } from '@/lib/format'
 import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { bestWeight } from '@/lib/progression'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
@@ -734,8 +735,9 @@ function WorkoutRun({
       const weights = (lastPerformedSets(pastPerformance, exercise, language)?.sets ?? []).flatMap(
         (set) => (set.actual.weightKg === null ? [] : [set.actual.weightKg]),
       )
-      if (weights.length > 0) {
-        result[exercise.id] = Math.max(...weights)
+      const best = bestWeight(weights, exerciseLoadKind(exercise.ref) === 'assistance')
+      if (best !== null) {
+        result[exercise.id] = best
       }
     }
     return result

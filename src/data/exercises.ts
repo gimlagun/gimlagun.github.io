@@ -134,6 +134,8 @@ export type CatalogExercise = {
   paceSecondsPerMeter?: number
   /** The target is per side (unilateral exercise); the workout logs each side. */
   perSide?: boolean
+  /** The weight is help, not load: more of it makes the exercise easier. */
+  assisted?: boolean
   /** What you need to do it; `bodyweight` when nothing else is required. */
   equipment: EquipmentId[]
   /** The primary movement pattern, exactly one per exercise. */
@@ -8098,6 +8100,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'back',
     metric: 'reps',
     defaultValue: 8,
+    assisted: true,
     equipment: ['machine'],
     pattern: 'v-pull',
     level: 1,

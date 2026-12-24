@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { exerciseLoadKind, exerciseName } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName, loadLabelKeys } from '@/lib/exerciseRef'
 import { formatMetricValue } from '@/lib/metrics'
 import type { Exercise } from '@/lib/routines'
 import { compactButton } from '@/lib/styles'
@@ -53,10 +53,7 @@ export function SessionLoadsPanel({
       <ul id="session-loads" className={`mt-3 flex-col gap-2 ${open ? 'flex' : 'hidden'}`}>
         {exercises.map((exercise) => {
           const name = exerciseName(exercise.ref, language)
-          const weightLabel =
-            exerciseLoadKind(exercise.ref) === 'bodyweight'
-              ? t('workout.addedWeightLabel', { unit })
-              : t('workout.weightLabel', { unit })
+          const weightLabel = t(loadLabelKeys[exerciseLoadKind(exercise.ref)], { unit })
 
           return (
             <li

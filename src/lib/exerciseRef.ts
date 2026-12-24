@@ -72,7 +72,7 @@ export function exerciseHasName(ref: ExerciseRef, language: string): boolean {
 }
 
 /** How the load of an exercise reads, so the weight field can label itself. */
-export type LoadKind = 'external' | 'bodyweight'
+export type LoadKind = 'external' | 'bodyweight' | 'assistance'
 
 /** Equipment whose resistance is not a number of kilos. */
 const unweightedEquipment = new Set<EquipmentId>([
@@ -107,10 +107,21 @@ const bodyweightEquipment = new Set<EquipmentId>([
   'stairs',
 ])
 
+/** Label of the weight field in a workout, per load kind. */
+export const loadLabelKeys = {
+  external: 'workout.weightLabel',
+  bodyweight: 'workout.addedWeightLabel',
+  assistance: 'workout.assistanceLabel',
+} as const satisfies Record<LoadKind, string>
+
 export function exerciseLoadKind(ref: ExerciseRef): LoadKind {
   const catalog = catalogExercise(ref)
   if (!catalog || catalog.equipment.length === 0) {
     return 'external'
+  }
+
+  if (catalog.assisted) {
+    return 'assistance'
   }
 
   return catalog.equipment.every((equipment) => bodyweightEquipment.has(equipment))

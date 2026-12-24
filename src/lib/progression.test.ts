@@ -252,3 +252,30 @@ describe('orderProgressByFavorites', () => {
     expect(ordered.map((exercise) => exercise.key)).toEqual(['pull-up', 'deadlift', 'push-up'])
   })
 })
+
+describe('assisted exercises', () => {
+  const assistedSet = (value: number, weightKg: number) =>
+    item({
+      catalogId: 'assisted-pull-up-machine',
+      exerciseName: 'Assisted pull-up machine',
+      actual: { value, weightKg, rpe: null, durationSeconds: null },
+    })
+
+  it('counts the least help as the best, with no volume or estimated 1RM', () => {
+    const progress = only(
+      buildExerciseProgress([
+        session('a', '2026-01-01T00:00:00.000Z', [assistedSet(8, 40), assistedSet(8, 35)]),
+        session('b', '2026-01-08T00:00:00.000Z', [assistedSet(6, 30), assistedSet(0, 10)]),
+      ]),
+    )
+
+    expect(progress).toMatchObject({
+      assisted: true,
+      bestWeightKg: 30,
+      bestOneRepMaxKg: null,
+      volumeKg: 0,
+    })
+    expect(progress.sessions.map((entry) => entry.trend)).toEqual([30, 35])
+    expect(isTrackableProgress(progress)).toBe(true)
+  })
+})

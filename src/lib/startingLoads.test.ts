@@ -84,3 +84,14 @@ describe('startingLoads', () => {
     expect(loads(null, done(LATER, 'other', 3, 100))).toEqual({})
   })
 })
+
+it('opens an assisted exercise with the least help of the last time', () => {
+  const routine = squatRoutine(null)
+  const [block] = routine.blocks
+  if (block?.kind !== 'sets') throw new Error('expected sets')
+  block.exercise.ref = catalogExerciseRef('assisted-pull-up-machine')
+  const past = done(AFTER, 'block', 8, 35, 30)
+  for (const performed of past.items) performed.catalogId = 'assisted-pull-up-machine'
+
+  expect(startingLoads(routine, [past], 'en')).toEqual({ squat: 30 })
+})
