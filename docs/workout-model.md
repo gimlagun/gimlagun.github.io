@@ -142,7 +142,7 @@ prepare.**
   exercises when `restBetweenExercisesSeconds` is above 0. The round clock calls out each one, with
   its time and what comes next. At 0 (supersets, complexes) the round runs at the user's pace.
   Timed per-side holds are split into left and right, also in straight sets. A clock too short for
-  the work is not split. Phases are derived from the round clock, so reloading works.
+  the work is not split. Phases are derived from the round clock, so pausing and reloading work.
 - **Changing blocks.** `blockTransitionSeconds` in `src/lib/blocks.ts` returns the countdown to a
   block that starts on its own, or `null` when it waits for Start. It waits for equipment that the
   previous block did not use, for anything with a barbell, cable or machine, for warm-up sets, for
@@ -314,6 +314,22 @@ Time left, the EMOM round and the circuit station are derived, never stored. Tic
 while a round or block clock runs logs it without starting a rest, so it never stops that clock. A
 distance interval's stopwatch stops on Done and starts again when its rest ends, so a pace never
 includes the rest.
+
+### Pause
+
+One Pause freezes both clocks, for a call or a busy machine. It is the only Pause in the workout:
+the timers, rounds, holds and set cards have a Start and a Reset or Restart, never their own Pause
+(a Stop on the Now card's hold cancels the hold).
+
+- The button sits in the same corner of `WorkoutBar` from the start of the workout, with an
+  accessible name; it is the same element as Resume, so focus stays on it.
+- Paused, `pausedAt` is set: nothing advances, the card and the bar say "Paused", the main action
+  becomes Resume, the rest controls and Done are hidden, and the wake lock is released. Resume
+  adds the length of the pause to `pausedMs` and to the activity's `startedAt`.
+- Sets can still be corrected or ticked in the full routine: that starts no rest and does not
+  resume. Pressing Start on a card resumes and starts it.
+- Finishing while paused ends the duration at the moment of the pause.
+- There is no automatic pause when the screen locks: that is normal during a rest.
 
 ### The engine
 

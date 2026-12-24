@@ -622,6 +622,7 @@ function WorkoutRun({
   )
   const blockClock = (blockId: string) => blockSeconds(workout, blockId, now)
   const resting = isResting(workout)
+  const paused = workout.pausedAt !== null
   const restRemaining = resting ? Math.ceil(activityRemaining(workout, now) ?? 0) : 0
 
   // What a block finished in one tap looked like before, so a slip can be taken back.
@@ -642,11 +643,12 @@ function WorkoutRun({
     searchParams.get('adjust') === '1' ? true : null,
   )
   // What screen readers hear about the rest; the ticking number stays silent.
-  const [restNews, setRestNews] = useState<{ seconds: number } | 'over' | null>(null)
+  const [restNews, setRestNews] = useState<{ seconds: number } | 'over' | 'paused' | null>(null)
   const [barHeight, setBarHeight] = useState(0)
   const updateBarHeight = useCallback((height: number) => setBarHeight(height), [])
   const actionRef = useRef<HTMLButtonElement>(null)
   const headingRef = useRef<HTMLParagraphElement>(null)
+  const pauseRef = useRef<HTMLButtonElement>(null)
   const focusWasInRestRef = useRef(false)
   const lastDoneTapRef = useRef(0)
 
@@ -771,6 +773,15 @@ function WorkoutRun({
     }
   }, [restKey, activity])
 
+  // Resuming from the main button may take that button away: the focus goes to Pause instead.
+  const wasPausedRef = useRef(paused)
+  useEffect(() => {
+    if (wasPausedRef.current && !paused && document.activeElement === document.body) {
+      pauseRef.current?.focus()
+    }
+    wasPausedRef.current = paused
+  }, [paused])
+
   const emptyRoutine = routine.blocks.length === 0 || routine.blocks.every(blockIsEmpty)
 
   /** Lets the workout go a step further as the user asks for it. */
@@ -787,6 +798,20 @@ function WorkoutRun({
 
     lastDoneTapRef.current = tappedAt
     return true
+  }
+
+  /** An interruption that is not training: both clocks stop until Resume. */
+  function pauseWorkout() {
+    act((current, at) => pause(current, at))
+    setRestNews('paused')
+  }
+
+  function resumeWorkout() {
+    // A double tap must not do what the button turns into.
+    lastDoneTapRef.current = Date.now()
+    primeSounds()
+    act((current, at) => resume(current, at))
+    setRestNews(null)
   }
 
   function startClock() {
@@ -1134,6 +1159,9 @@ function WorkoutRun({
       : null
 
   const action = ((): { label: string; onClick: () => void } | null => {
+    if (paused) {
+      return { label: t('workout.resumeWorkout'), onClick: resumeWorkout }
+    }
     if (settingUp) {
       return { label: t('workout.startWorkout'), onClick: startFromBar }
     }
@@ -1170,11 +1198,13 @@ function WorkoutRun({
       <p role="status" className="sr-only">
         {restNews === null
           ? ''
-          : restNews === 'over'
-            ? currentStep
-              ? t('workout.restOver', { next: currentStep.label })
-              : t('workout.restOverDone')
-            : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })}
+          : restNews === 'paused'
+            ? t('workout.paused')
+            : restNews === 'over'
+              ? currentStep
+                ? t('workout.restOver', { next: currentStep.label })
+                : t('workout.restOverDone')
+              : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })}
       </p>
       <header className="flex flex-col gap-4 not-tall:gap-2 lg:col-span-2 lg:row-start-1">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1228,6 +1258,7 @@ function WorkoutRun({
         <NowCard
           headingRef={headingRef}
           workout={workout}
+          paused={paused}
           currentStep={currentStep}
           currentBlock={currentBlock}
           currentExercise={currentExercise}
@@ -1674,6 +1705,10 @@ function WorkoutRun({
 
       <WorkoutBar
         actionRef={actionRef}
+        pauseRef={pauseRef}
+        paused={paused}
+        onPause={startedAt === null ? null : pauseWorkout}
+        onResume={resumeWorkout}
         onHeight={updateBarHeight}
         resting={resting}
         restRemaining={restRemaining}

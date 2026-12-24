@@ -53,6 +53,7 @@ export type NowActions = {
 export function NowCard({
   headingRef,
   workout,
+  paused,
   currentStep,
   currentBlock,
   currentExercise,
@@ -65,6 +66,8 @@ export function NowCard({
 }: {
   headingRef: Ref<HTMLParagraphElement>
   workout: ActiveWorkout
+  /** The clocks are stopped. */
+  paused: boolean
   currentStep: WorkoutStep | undefined
   currentBlock: RoutineBlock | undefined
   currentExercise: Exercise | undefined
@@ -118,6 +121,11 @@ export function NowCard({
       >
         {t('workout.now')}
       </p>
+      {paused ? (
+        <p className="text-lg font-semibold text-accent display:text-[4rem] display:leading-tight">
+          {t('workout.paused')}
+        </p>
+      ) : null}
       {endedAmrap ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3">
           <p className="text-sm font-medium display:text-2xl">{t('workout.amrapRounds')}</p>

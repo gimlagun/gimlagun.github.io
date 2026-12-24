@@ -6,7 +6,7 @@ import type { LoadKind } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { formatMetricValue } from '@/lib/metrics'
 import type { Metric, SetEntry } from '@/lib/routines'
-import { compactButton, compactPrimaryButton, primaryButton } from '@/lib/styles'
+import { compactButton, compactPrimaryButton, iconButton, primaryButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 
 /** Quick effort rating after a set: three levels stored on the RPE scale. */
@@ -116,9 +116,26 @@ function LastSetRow({
   )
 }
 
+function PauseIcon({ paused }: { paused: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="size-5 display:size-10"
+    >
+      {paused ? <path d="M8 5.5v13l11-6.5z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
+    </svg>
+  )
+}
+
 /** The bar fixed to the bottom: the running rest, the last set and the main action. */
 export function WorkoutBar({
   actionRef,
+  pauseRef,
+  paused,
+  onPause,
+  onResume,
   onHeight,
   resting,
   restRemaining,
@@ -139,6 +156,11 @@ export function WorkoutBar({
   nextLabel,
 }: {
   actionRef: Ref<HTMLButtonElement>
+  /** Pause and Resume are one button, so focus stays on it. Null before the workout starts. */
+  pauseRef: Ref<HTMLButtonElement>
+  paused: boolean
+  onPause: (() => void) | null
+  onResume: () => void
   onHeight: (height: number) => void
   /** A rest or a countdown is running. */
   resting: boolean
@@ -190,78 +212,96 @@ export function WorkoutBar({
       ref={barRef}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface-raised/95 backdrop-blur"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] not-tall:flex-row not-tall:flex-wrap not-tall:items-center sm:px-6 lg:px-8 display:max-w-7xl display:flex-row display:flex-wrap display:items-center display:gap-6">
-        {resting ? (
-          <section
-            aria-label={restLabel}
-            data-rest-controls
-            className="flex flex-wrap items-center justify-between gap-2"
-          >
-            <div className="flex items-baseline gap-2">
-              <p className="sr-only text-xs font-medium text-ink-muted sm:not-sr-only display:text-2xl">
-                {restLabel}
-              </p>
-              <p className="font-mono text-2xl font-semibold tabular-nums sm:text-3xl display:text-[5rem] display:leading-none">
-                {formatDuration(restRemaining)}
-              </p>
-            </div>
-            {restNext ? (
-              <p className="hidden max-w-52 truncate text-sm font-medium not-tall:block">
-                {t('workout.next')}: {restNext}
-              </p>
-            ) : null}
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => onAdjustRest(-15)} className={compactButton}>
-                −15 s
-              </button>
-              <button type="button" onClick={() => onAdjustRest(15)} className={compactButton}>
-                +15 s
-              </button>
-              <button type="button" onClick={onSkipRest} className={compactButton}>
-                {skipLabel}
-              </button>
-            </div>
-          </section>
-        ) : (
-          <div className="flex items-center justify-between gap-3 text-xs text-ink-muted display:text-xl">
-            <span className="shrink-0 font-mono text-sm whitespace-nowrap tabular-nums display:text-2xl">
-              {formatDuration(elapsedSeconds)} · {doneSets}/{totalSets}
-            </span>
-            <span className="min-w-0 truncate text-right">
-              {nextLabel ? `${t('workout.next')}: ${nextLabel}` : t('workout.lastStep')}
-            </span>
-          </div>
-        )}
-        {logged ? (
-          <LastSetRow
-            key={logged.id}
-            logged={logged}
-            resting={resting}
-            onRpe={onRpe}
-            onChange={onChangeLogged}
-            onUndo={onUndoLogged}
-          />
-        ) : onUndoBlock ? (
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold">{t('workout.blockFinished')}</p>
-            <button
-              type="button"
-              onClick={onUndoBlock}
-              aria-label={`${t('workout.blockFinished')} · ${t('workout.undoSet')}`}
-              className={compactButton}
+      <div className="mx-auto flex w-full max-w-6xl items-start gap-2 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8 display:max-w-7xl display:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 not-tall:flex-row not-tall:flex-wrap not-tall:items-center display:flex-row display:flex-wrap display:items-center display:gap-6">
+          {resting && !paused ? (
+            <section
+              aria-label={restLabel}
+              data-rest-controls
+              className="flex min-h-11 flex-wrap items-center justify-between gap-2"
             >
-              {t('workout.undoSet')}
+              <div className="flex items-baseline gap-2">
+                <p className="sr-only text-xs font-medium text-ink-muted sm:not-sr-only display:text-2xl">
+                  {restLabel}
+                </p>
+                <p className="font-mono text-2xl font-semibold tabular-nums sm:text-3xl display:text-[5rem] display:leading-none">
+                  {formatDuration(restRemaining)}
+                </p>
+              </div>
+              {restNext ? (
+                <p className="hidden max-w-52 truncate text-sm font-medium not-tall:block">
+                  {t('workout.next')}: {restNext}
+                </p>
+              ) : null}
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={() => onAdjustRest(-15)} className={compactButton}>
+                  −15 s
+                </button>
+                <button type="button" onClick={() => onAdjustRest(15)} className={compactButton}>
+                  +15 s
+                </button>
+                <button type="button" onClick={onSkipRest} className={compactButton}>
+                  {skipLabel}
+                </button>
+              </div>
+            </section>
+          ) : (
+            <div className="flex min-h-11 items-center justify-between gap-3 text-xs text-ink-muted display:text-xl">
+              <span className="shrink-0 font-mono text-sm whitespace-nowrap tabular-nums display:text-2xl">
+                {paused ? (
+                  <span className="font-sans font-semibold text-accent">
+                    {t('workout.paused')} ·{' '}
+                  </span>
+                ) : null}
+                {formatDuration(elapsedSeconds)} · {doneSets}/{totalSets}
+              </span>
+              <span className="min-w-0 truncate text-right">
+                {nextLabel ? `${t('workout.next')}: ${nextLabel}` : t('workout.lastStep')}
+              </span>
+            </div>
+          )}
+          {logged ? (
+            <LastSetRow
+              key={logged.id}
+              logged={logged}
+              resting={resting && !paused}
+              onRpe={onRpe}
+              onChange={onChangeLogged}
+              onUndo={onUndoLogged}
+            />
+          ) : onUndoBlock ? (
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold">{t('workout.blockFinished')}</p>
+              <button
+                type="button"
+                onClick={onUndoBlock}
+                aria-label={`${t('workout.blockFinished')} · ${t('workout.undoSet')}`}
+                className={compactButton}
+              >
+                {t('workout.undoSet')}
+              </button>
+            </div>
+          ) : null}
+          {action ? (
+            <button
+              ref={actionRef}
+              type="button"
+              onClick={action.onClick}
+              className={`${primaryButton} min-h-14 w-full text-lg not-tall:ml-auto not-tall:w-auto not-tall:px-8 display:ml-auto display:w-auto display:px-20 display:min-h-24 display:text-3xl`}
+            >
+              {action.label}
             </button>
-          </div>
-        ) : null}
-        {action ? (
+          ) : null}
+        </div>
+        {onPause ? (
           <button
-            ref={actionRef}
+            ref={pauseRef}
             type="button"
-            onClick={action.onClick}
-            className={`${primaryButton} min-h-14 w-full text-lg not-tall:ml-auto not-tall:w-auto not-tall:px-8 display:ml-auto display:w-auto display:px-20 display:min-h-24 display:text-3xl`}
+            onClick={paused ? onResume : onPause}
+            aria-label={paused ? t('workout.resumeWorkout') : t('workout.pause')}
+            className={`${iconButton} shrink-0 display:size-20`}
           >
-            {action.label}
+            <PauseIcon paused={paused} />
           </button>
         ) : null}
       </div>

@@ -5,7 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import App from '@/App'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
-import { createIntervalBlock } from '@/lib/blocks'
+import {
+  createAmrapBlock,
+  createEmomBlock,
+  createForTimeBlock,
+  createIntervalBlock,
+  createLadderBlock,
+} from '@/lib/blocks'
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { savePlans } from '@/lib/plans'
 import {
@@ -809,5 +815,232 @@ describe('the routine copy', () => {
     expect(saved?.name).toBe('Alpha edited')
     expect(block?.kind === 'sets' ? [block.sets, block.restSeconds] : null).toEqual([5, 45])
     expect(block?.kind === 'sets' ? block.exercise.target.weightKg : null).toBe(72.5)
+  })
+})
+
+describe('pause', () => {
+  const pauseButtons = () => screen.queryAllByRole('button', { name: /^pause$/i })
+  const resumeIcon = () => screen.getAllByRole('button', { name: 'Resume' })[1] as HTMLElement
+  const elapsedShown = (text: string) => screen.getAllByText(text).length > 0
+
+  it('is not offered before the workout starts, and then sits in the bar', async () => {
+    await open('/workout/a')
+    expect(pauseButtons()).toHaveLength(0)
+
+    start()
+    expect(pauseButtons()).toHaveLength(1)
+  })
+
+  it('stops a timed set: same time left after fifteen minutes, nothing logged', async () => {
+    await open('/workout/c')
+    click('Now · Start')
+    advance(10_000)
+    expect(screen.getByText('0:30')).toBeInTheDocument()
+
+    click('Pause')
+    advance(15 * 60_000)
+    expect(screen.getByText('0:30')).toBeInTheDocument()
+    expect(draftDone()).toBe(0)
+
+    fireEvent.click(resumeIcon())
+    advance(29_000)
+    expect(draftDone()).toBe(0)
+    advance(1000)
+    expect(draftDone()).toBe(1)
+  })
+
+  it('stops a rest, and the call does not count as training', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    advance(20_000)
+    expect(screen.getByText('0:40')).toBeInTheDocument()
+
+    click('Pause')
+    advance(15 * 60_000)
+    fireEvent.click(resumeIcon())
+    expect(screen.getByText('0:40')).toBeInTheDocument()
+
+    click('Finish workout')
+    expect(loadSessions()[0]?.durationSeconds).toBe(20)
+  })
+
+  it('says it is paused, hides the rest controls and Done, and turns the main action into Resume', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    expect(screen.getByRole('button', { name: 'Skip rest' })).toBeInTheDocument()
+
+    click('Pause')
+    expect(screen.getByRole('status')).toHaveTextContent('Paused')
+    expect(within(screen.getByRole('region', { name: 'Now' })).getByText('Paused')).toBeVisible()
+    expect(screen.getByText(/^Paused ·/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Skip rest' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '+15 s' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Resume' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Resume' })[0]).toHaveTextContent('Resume')
+  })
+
+  it('keeps the focus on the same button when Pause becomes Resume', async () => {
+    await open('/workout/a')
+    start()
+
+    const button = screen.getByRole('button', { name: 'Pause' })
+    button.focus()
+    fireEvent.click(button)
+    expect(button).toHaveAccessibleName('Resume')
+    expect(button).toHaveFocus()
+
+    fireEvent.click(button)
+    expect(button).toHaveAccessibleName('Pause')
+    expect(button).toHaveFocus()
+  })
+
+  it('does not strand the focus when the main Resume button turns into something else', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    click('Pause')
+
+    const main = screen.getAllByRole('button', { name: 'Resume' })[0] as HTMLElement
+    main.focus()
+    fireEvent.click(main)
+
+    expect(document.body).not.toHaveFocus()
+    expect(document.activeElement).toBeInstanceOf(HTMLButtonElement)
+  })
+
+  it('lets a set be ticked in the full routine without resting or resuming', async () => {
+    await open('/workout/a')
+    start()
+    click('Pause')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /alpha lift.*set 1/i }))
+    expect(draftDone()).toBe(1)
+    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(getActiveWorkout()?.pausedAt).not.toBeNull()
+  })
+
+  it('is ended by pressing Start on a card', async () => {
+    await open('/workout/h')
+    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 1.*start/i }))
+    advance(5000)
+    click('Pause')
+    expect(getActiveWorkout()?.pausedAt).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 2.*start/i }))
+    expect(getActiveWorkout()?.pausedAt).toBeNull()
+    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold', index: 1 })
+  })
+
+  it('ends the training time at the pause when the workout is finished while paused', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    advance(100_000)
+    click('Pause')
+    advance(900_000)
+
+    click('Finish workout')
+    expect(loadSessions()[0]?.durationSeconds).toBe(100)
+  })
+
+  it('does not credit the time spent on the summary when going back to the workout', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    advance(60_000)
+    click('Finish workout')
+    advance(300_000)
+    click('Back to workout')
+
+    expect(getActiveWorkout()?.pausedAt).toBeNull()
+    expect(elapsedShown('1:00')).toBe(true)
+  })
+
+  it('stays paused after going back, if it was paused when finished', async () => {
+    await open('/workout/a')
+    start()
+    click('Done')
+    click('Pause')
+    click('Finish workout')
+    click('Back to workout')
+
+    expect(getActiveWorkout()?.pausedAt).not.toBeNull()
+    expect(screen.getAllByRole('button', { name: 'Resume' })).toHaveLength(2)
+  })
+
+  it('releases the screen while paused and takes it again on Resume', async () => {
+    const release = vi.fn(async () => {})
+    const request = vi.fn(async () => ({ release, addEventListener: vi.fn() }))
+    Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true })
+
+    try {
+      await open('/workout/a')
+      start()
+      await act(async () => {})
+      expect(request).toHaveBeenCalledTimes(1)
+
+      click('Pause')
+      await act(async () => {})
+      expect(release).toHaveBeenCalledTimes(1)
+
+      fireEvent.click(resumeIcon())
+      await act(async () => {})
+      expect(request).toHaveBeenCalledTimes(2)
+    } finally {
+      Reflect.deleteProperty(navigator, 'wakeLock')
+    }
+  })
+
+  const blocks = {
+    'a time circuit': () => saveRoutines([{ ...first, id: 'x', blocks: timed.blocks }]),
+    'an AMRAP': () =>
+      saveRoutines([
+        { ...first, id: 'x', blocks: [createAmrapBlock({ id: 'am', durationSeconds: 300 })] },
+      ]),
+    'an EMOM': () =>
+      saveRoutines([{ ...first, id: 'x', blocks: [createEmomBlock({ id: 'em', rounds: 3 })] }]),
+    'a for time': () =>
+      saveRoutines([{ ...first, id: 'x', blocks: [createForTimeBlock({ id: 'ft' })] }]),
+    'a ladder': () =>
+      saveRoutines([{ ...first, id: 'x', blocks: [createLadderBlock({ id: 'la' })] }]),
+    'time intervals': () =>
+      saveRoutines([
+        {
+          ...first,
+          id: 'x',
+          blocks: [
+            createIntervalBlock({ id: 'ti', rounds: 2, work: { metric: 'time', value: 20 } }),
+          ],
+        },
+      ]),
+    'distance intervals': () =>
+      saveRoutines([
+        {
+          ...first,
+          id: 'x',
+          blocks: [
+            createIntervalBlock({ id: 'di', rounds: 2, work: { metric: 'distance', value: 400 } }),
+          ],
+        },
+      ]),
+    'holds in the full routine': () => saveRoutines([{ ...holds, id: 'x' }]),
+  }
+
+  it.each(Object.keys(blocks))('is the only Pause button, also with %s', async (name) => {
+    blocks[name as keyof typeof blocks]()
+    await open('/workout/x')
+    start()
+    const begin = screen
+      .queryAllByRole('button', { name: /^(Now · )?Start$/ })
+      .concat(screen.queryAllByRole('button', { name: /start 0:/i }))[0]
+    if (begin) {
+      fireEvent.click(begin)
+    }
+
+    expect(pauseButtons()).toHaveLength(1)
+    expect(screen.queryAllByRole('button', { name: /pause/i })).toHaveLength(1)
   })
 })
