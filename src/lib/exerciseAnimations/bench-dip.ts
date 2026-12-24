@@ -16,6 +16,8 @@ export const benchDip: ExerciseAnimation = {
       foot: -120,
       legBend: 1,
       armBend: 1,
+      // Fingers over the front edge of the bench.
+      wrist: 180,
     },
     // Elbows bend back to about 90 degrees as the hips drop.
     { t: 0.5, hip: [0.02, 0.38] },

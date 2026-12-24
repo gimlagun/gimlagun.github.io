@@ -22,6 +22,10 @@ export type SidedValue = number | { L: number; R: number }
 /** 0 points the toes forward (-x), positive values point them down. */
 export type FootPitch = number | 'follow'
 
+/** World pitch of the hand, like `FootPitch`: 0 points the fingers toward -x,
+ * -90 up and 180 toward +x. "follow" carries on from the forearm. */
+export type WristPitch = number | 'follow'
+
 export type ExerciseAnimationKey = {
   t: number
   hip?: Vec2
@@ -69,8 +73,9 @@ export type ExerciseAnimationKey = {
   elbowAngle?: SidedValue
   /** World pitch of the foot in degrees, or "follow" the shin. */
   foot?: FootPitch | { L: FootPitch; R: FootPitch }
-  /** World pitch of the wrist in degrees, or "follow" the forearm. */
-  wrist?: number | 'follow'
+  /** World pitch of the hand in degrees, or "follow" the forearm, which also
+   * bends the hand flat rather than letting it through the floor. */
+  wrist?: WristPitch | { L: WristPitch; R: WristPitch }
   bar?: Vec2 | null
   /** Ball position when it leaves the hands (wall ball throw). */
   ball?: Vec2 | null
@@ -253,7 +258,7 @@ export type Pose = {
   armAngle: { L: number; R: number }
   elbowAngle: { L: number; R: number }
   foot: { L: FootPitch; R: FootPitch }
-  wrist: number | 'follow'
+  wrist: { L: WristPitch; R: WristPitch }
   bar: Vec2 | null
   ball: Vec2 | null
 }
@@ -281,7 +286,7 @@ const DEFAULTS: Pose = {
   armAngle: { L: 5, R: 5 },
   elbowAngle: { L: 10, R: 10 },
   foot: { L: 0, R: 0 },
-  wrist: 'follow',
+  wrist: { L: 'follow', R: 'follow' },
   bar: null,
   ball: null,
 }
@@ -300,7 +305,8 @@ function toSidedValue(value: SidedValue): { L: number; R: number } {
   return typeof value === 'number' ? { L: value, R: value } : value
 }
 
-function toSidedFoot(value: FootPitch | { L: FootPitch; R: FootPitch }) {
+/** Both sides' pitch of a foot or a hand. */
+function toSidedPitch(value: FootPitch | { L: FootPitch; R: FootPitch }) {
   return typeof value === 'object' ? value : { L: value, R: value }
 }
 
@@ -328,8 +334,8 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     legRoll: raw.legRoll ?? previous.legRoll,
     armAngle: raw.armAngle === undefined ? previous.armAngle : toSidedValue(raw.armAngle),
     elbowAngle: raw.elbowAngle === undefined ? previous.elbowAngle : toSidedValue(raw.elbowAngle),
-    foot: raw.foot === undefined ? previous.foot : toSidedFoot(raw.foot),
-    wrist: raw.wrist ?? previous.wrist,
+    foot: raw.foot === undefined ? previous.foot : toSidedPitch(raw.foot),
+    wrist: raw.wrist === undefined ? previous.wrist : toSidedPitch(raw.wrist),
     bar: raw.bar === undefined ? previous.bar : raw.bar,
     ball: raw.ball === undefined ? previous.ball : raw.ball,
   }
@@ -529,6 +535,18 @@ const HIP_HALF = 0.08
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180
 
+/** Height of the middle of a hand lying on the floor. */
+const HAND_FLOOR = 0.03
+
+/** The end of a hand that would reach through the floor: it bends at the wrist
+ * and lies flat, fingers toward -x unless the arm clearly points back. */
+function flatOnFloor(wrist: Vec2, tip: Vec2): Vec2 {
+  const drop = Math.min(Math.max(wrist[1] - HAND_FLOOR, 0), MANNEQUIN.hand)
+  const along = Math.sqrt(MANNEQUIN.hand ** 2 - drop ** 2)
+  const toward = tip[0] - wrist[0] > MANNEQUIN.hand / 3 ? 1 : -1
+  return [wrist[0] + toward * along, wrist[1] - drop]
+}
+
 /** Joint positions for a loop time, in the same side-view meters. */
 export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
   const pose = poseAt(animation, t)
@@ -580,12 +598,20 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const elbow = offset(shoulders[side], armAngle, MANNEQUIN.upperArm)
     const wrist = offset(elbow, armAngle + elbowAngle, MANNEQUIN.forearm)
 
-    const armWorld = armAngle + elbowAngle
-    const handWorld = pose.wrist === 'follow' ? armWorld : toRadians(pose.wrist)
-    const handTip: Vec2 = [
-      wrist[0] - MANNEQUIN.hand * Math.cos(handWorld),
-      wrist[1] - MANNEQUIN.hand * Math.sin(handWorld),
-    ]
+    const pitch = pose.wrist[side]
+    let handTip: Vec2
+    if (pitch === 'follow') {
+      handTip = offset(wrist, armAngle + elbowAngle, MANNEQUIN.hand)
+      // Seen from the side or front, the second axis is height.
+      if (animation.view !== 'top' && handTip[1] < HAND_FLOOR) {
+        handTip = flatOnFloor(wrist, handTip)
+      }
+    } else {
+      handTip = [
+        wrist[0] - MANNEQUIN.hand * Math.cos(toRadians(pitch)),
+        wrist[1] - MANNEQUIN.hand * Math.sin(toRadians(pitch)),
+      ]
+    }
 
     const foot = pose.feet ? pose.feet[side] : null
     const [thighAngle, kneeAngle] = foot
@@ -594,8 +620,8 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     const knee = offset(pose.hip, thighAngle, MANNEQUIN.thigh)
     const ankle = offset(knee, thighAngle + kneeAngle, MANNEQUIN.shin)
 
-    const pitch = pose.foot[side]
-    const footWorld = pitch === 'follow' ? thighAngle + kneeAngle : toRadians(pitch)
+    const footPitch = pose.foot[side]
+    const footWorld = footPitch === 'follow' ? thighAngle + kneeAngle : toRadians(footPitch)
     const footTip: Vec2 = [
       ankle[0] - 0.16 * Math.cos(footWorld),
       ankle[1] - 0.16 * Math.sin(footWorld),

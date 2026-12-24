@@ -12,6 +12,7 @@ export const wallAngel: ExerciseAnimation = {
       feet: [0.06, 0.09],
       hands: [0.28, 1.4],
       armBend: -1,
+      wrist: -90,
     },
     { t: 0.3, hands: [0.28, 1.8] },
     { t: 0.5, hands: [0.28, 1.8] },

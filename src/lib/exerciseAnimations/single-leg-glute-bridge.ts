@@ -10,14 +10,15 @@ export const singleLegGluteBridge: ExerciseAnimation = {
       // Lying on the back with one foot planted and the free leg extended
       // along the floor.
       lean: [95, 0],
-      hands: [0.07, 0.05],
+      hands: [0.04, 0.05],
       feet: { L: [0.18, 0.09], R: [0.72, 0.09] },
       foot: 180,
       wrist: 180,
       legBend: 1,
     },
-    // The hips lift while the upper back and head stay on the floor.
-    { t: 0.5, hip: [0, 0.4], lean: [165, -63], hands: [0.18, 0.05] },
-    { t: 0.6, hip: [0, 0.4], lean: [165, -63], hands: [0.18, 0.05] },
+    // The hips lift, and the free leg with them, while the upper back, head
+    // and arms stay put.
+    { t: 0.5, hip: [-0.17, 0.4], lean: [165, -63], feet: { L: [0.18, 0.09], R: [0.6, 0.25] } },
+    { t: 0.6, hip: [-0.17, 0.4], lean: [165, -63], feet: { L: [0.18, 0.09], R: [0.6, 0.25] } },
   ],
 }

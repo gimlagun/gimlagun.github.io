@@ -847,3 +847,43 @@ describe('leg poses', () => {
     expect(sides.L.knee[0] - sides.R.knee[0]).toBeGreaterThan(0.8)
   })
 })
+
+describe('hands', () => {
+  const skeletonOf = (catalogId: string, t: number) => {
+    const animation = findExerciseAnimation(catalogId)
+    if (!animation) throw new Error(`no animation for ${catalogId}`)
+    return skeletonAt(animation, t)
+  }
+
+  it('carries a followed hand on from the forearm', () => {
+    const { elbow, wrist, handTip } = skeletonOf('arm-circles', 0).sides.L
+    const scale = MANNEQUIN.hand / MANNEQUIN.forearm
+    expect(handTip[0]).toBeCloseTo(wrist[0] + (wrist[0] - elbow[0]) * scale)
+    expect(handTip[1]).toBeCloseTo(wrist[1] + (wrist[1] - elbow[1]) * scale)
+  })
+
+  it.each(exerciseAnimations.filter((a) => a.view === undefined))(
+    'keeps the hands of $catalogId above the floor',
+    ({ catalogId }) => {
+      for (let step = 0; step <= 48; step += 1) {
+        const { sides } = skeletonOf(catalogId, step / 48)
+        expect(sides.L.handTip[1]).toBeGreaterThanOrEqual(0)
+        expect(sides.R.handTip[1]).toBeGreaterThanOrEqual(0)
+      }
+    },
+  )
+
+  it.each([
+    'glute-bridge',
+    'single-leg-glute-bridge',
+    'cobra-press-up',
+    'calf-stretch',
+    'wall-chest-stretch',
+  ])('keeps the hands of %s planted', (catalogId) => {
+    const start = skeletonOf(catalogId, 0).sides.L.wrist
+    for (let step = 1; step <= 48; step += 1) {
+      const { wrist } = skeletonOf(catalogId, step / 48).sides.L
+      expect(Math.hypot(wrist[0] - start[0], wrist[1] - start[1])).toBeLessThan(0.02)
+    }
+  })
+})
