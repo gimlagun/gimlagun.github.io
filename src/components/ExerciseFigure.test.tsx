@@ -13,9 +13,21 @@ describe('ExerciseFigure', () => {
 
   it('draws the kettlebell for loaded exercises', () => {
     const { container } = render(
-      <ExerciseFigure catalogId="turkish-get-up" label="Turkish get-up" time={0.3} />,
+      <ExerciseFigure catalogId="kettlebell-swing" label="Kettlebell swing" time={0.3} />,
     )
     expect(container.querySelector('[data-part="kettlebell"]')).not.toBeNull()
+  })
+
+  it('shows the character only for the exercises that have a scene', () => {
+    const twist = render(
+      <ExerciseFigure catalogId="russian-twist" label="Russian twist" time={0.25} />,
+    )
+    const figure = twist.getByRole('img', { name: 'Russian twist' })
+    expect(figure).toHaveAttribute('data-figure', 'character')
+    expect(figure.querySelector('[data-part="ball"]')).not.toBeNull()
+
+    const squat = render(<ExerciseFigure catalogId="back-squat" label="Back squat" time={0.25} />)
+    expect(squat.getByRole('img', { name: 'Back squat' })).not.toHaveAttribute('data-figure')
   })
 
   it('turns the kettlebell to follow the forearm', () => {

@@ -33,6 +33,17 @@
   --accent-ink: oklch(99% 0 0);
   --accent-soft: oklch(94% 0.04 275);
   --danger: oklch(52% 0.19 25);
+  /* The character of the exercise animations. Far limbs are mixed toward `far`. */
+  --figure-skin: #c68658;
+  --figure-hair: #2a1a1f;
+  --figure-shirt: #4f46e5;
+  --figure-shirt-front: #a5b4fc;
+  --figure-sleeve: #3f37c9;
+  --figure-shorts: #1e1b4b;
+  --figure-shoe: #f59e0b;
+  --figure-gear: #4b5563;
+  --figure-far: #c9cbe0;
+  --figure-ground: #e4e5f1;
 }
 
 .dark {
@@ -47,6 +58,15 @@
   --accent-ink: oklch(15% 0.02 275);
   --accent-soft: oklch(30% 0.06 275);
   --danger: oklch(72% 0.16 25);
+  --figure-hair: #5b3a35;
+  --figure-shirt: #6d6af0;
+  --figure-shirt-front: #c7d2fe;
+  --figure-sleeve: #5a55e0;
+  --figure-shorts: #e5e7f5;
+  --figure-shoe: #fbbf24;
+  --figure-gear: #9ca3af;
+  --figure-far: #2b2c44;
+  --figure-ground: #262838;
 }
 
 @layer base {

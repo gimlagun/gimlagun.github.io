@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useLoopTime } from '@/hooks/useLoopTime'
+import { findCharacterScene } from '@/lib/character/scenes'
 import {
   findExerciseAnimation,
   footOutline,
@@ -21,30 +23,9 @@ import {
   BIKE_CRANK,
   BIKE_CRANK_RADIUS,
 } from '@/lib/exerciseAnimations/pedalling'
+import { CharacterFigure } from './CharacterFigure'
 
-const FRAMES_PER_SECOND = 24
 const PADDING = 0.12
-
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-
-  return reduced
-}
-
-function loopTime(animation: ExerciseAnimation, elapsedMs: number): number {
-  const duration = (animation.frames / FRAMES_PER_SECOND) * 1000
-  const frame = Math.floor(((elapsedMs % duration) / duration) * animation.frames)
-  return frame / animation.frames
-}
 
 function boundsFor(animation: ExerciseAnimation): [number, number, number, number] {
   if (animation.view === 'front') {
@@ -2329,46 +2310,47 @@ function FrontFigure({
   )
 }
 
-export function ExerciseFigure({
-  catalogId,
-  label,
-  time,
-  className = 'h-40 w-full',
-}: {
+type FigureProps = {
   catalogId: string
   /** Accessible name, usually the exercise name. */
   label: string
   /** Static loop time in [0, 1]. When omitted the figure animates. */
   time?: number
   className?: string
-}) {
-  const animation = findExerciseAnimation(catalogId)
-  const reduced = usePrefersReducedMotion()
-  const [clock, setClock] = useState(0)
+}
 
-  useEffect(() => {
-    if (!animation || time !== undefined || reduced) {
-      return
-    }
-
-    let raf = 0
-    const start = performance.now()
-    const tick = (now: number) => {
-      setClock(loopTime(animation, now - start))
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [animation, time, reduced])
-
-  const viewBox = useMemo(() => (animation ? boundsFor(animation) : null), [animation])
-  const first = useMemo(() => (animation ? skeletonAt(animation, 0) : null), [animation])
-
-  if (!animation || !viewBox) {
+/** The moving picture of a catalog exercise, or nothing when it has none. The exercises listed in
+ * `characterScenes` show the character and all the others the mannequin. */
+export function ExerciseFigure({ className = 'h-40 w-full', ...props }: FigureProps) {
+  const animation = findExerciseAnimation(props.catalogId)
+  if (!animation) {
     return null
   }
 
-  const t = time ?? (reduced ? 0 : clock)
+  const scene = findCharacterScene(props.catalogId)
+  return scene ? (
+    <CharacterFigure
+      key={props.catalogId}
+      {...props}
+      scene={scene}
+      animation={animation}
+      className={className}
+    />
+  ) : (
+    <MannequinFigure key={props.catalogId} {...props} animation={animation} className={className} />
+  )
+}
+
+function MannequinFigure({
+  animation,
+  label,
+  time,
+  className,
+}: FigureProps & { animation: ExerciseAnimation }) {
+  const t = useLoopTime(animation.frames, time)
+  const viewBox = useMemo(() => boundsFor(animation), [animation])
+  const first = useMemo(() => skeletonAt(animation, 0), [animation])
+
   const hand = handShape(animation)
 
   if (animation.view === 'front') {
@@ -2498,14 +2480,7 @@ export function ExerciseFigure({
         </>
       )}
       {animation.props?.map((prop, index) => (
-        <Prop
-          key={index}
-          prop={prop}
-          skeleton={skeleton}
-          first={first ?? skeleton}
-          viewBox={viewBox}
-          t={t}
-        />
+        <Prop key={index} prop={prop} skeleton={skeleton} first={first} viewBox={viewBox} t={t} />
       ))}
       <Side
         skeleton={skeleton}
