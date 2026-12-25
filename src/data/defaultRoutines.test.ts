@@ -15,8 +15,9 @@ import {
 } from './defaultRoutines'
 import { routineCueIds, routineCues } from './defaultRoutines/cues'
 import { blockChangeoverSeconds, blockEstimatedSeconds } from '@/lib/blocks'
-import { exerciseName } from '@/lib/exerciseRef'
+import { exerciseName, exerciseTakesWarmup } from '@/lib/exerciseRef'
 import { blockRoundPhases } from '@/lib/roundPhases'
+import { catalogExerciseRef } from '@/lib/routines'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
@@ -293,6 +294,17 @@ describe('default routines library', () => {
 
     const block = createRoutineFromDefault(pushDay, 'en').blocks[0]
     expect(block?.kind === 'sets' ? block.warmup.length : 0).toBeGreaterThan(0)
+  })
+
+  it('gives warm-up sets only to exercises that take them', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of routine.blocks) {
+        if (block.kind === 'sets' && block.warmup?.length) {
+          const { catalogId } = block.exercise
+          expect(exerciseTakesWarmup(catalogExerciseRef(catalogId)), catalogId).toBe(true)
+        }
+      }
+    }
   })
 
   it('prescribes every target outside ladders instead of using catalog defaults', () => {

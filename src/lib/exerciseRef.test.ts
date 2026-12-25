@@ -4,6 +4,7 @@ import {
   exerciseCatalogId,
   exerciseDescription,
   exerciseLoadKind,
+  exerciseTakesWarmup,
   exerciseTakesWeight,
   exerciseName,
 } from './exerciseRef'
@@ -46,5 +47,16 @@ describe('exercise refs', () => {
     expect(exerciseTakesWeight(catalogExerciseRef('pallof-press'), 10)).toBe(true)
     expect(exerciseTakesWeight(catalogExerciseRef('push-up'))).toBe(true)
     expect(exerciseTakesWeight(customExerciseRef('Custom move'))).toBe(true)
+  })
+
+  it('takes warm-up sets only where there is a load to ramp up to', () => {
+    for (const id of ['back-squat', 'leg-press', 'lat-pulldown', 'barbell-curl', 'pull-up']) {
+      expect(exerciseTakesWarmup(catalogExerciseRef(id)), id).toBe(true)
+    }
+    for (const id of ['push-up', 'plank', 'running', 'cat-cow', 'band-row', 'devil-press']) {
+      expect(exerciseTakesWarmup(catalogExerciseRef(id)), id).toBe(false)
+    }
+    expect(exerciseTakesWarmup(catalogExerciseRef('wrist-curl'))).toBe(false)
+    expect(exerciseTakesWarmup(customExerciseRef('Custom move'))).toBe(true)
   })
 })

@@ -3,6 +3,7 @@ import {
   localizedText,
   type CatalogExercise,
   type EquipmentId,
+  type MovementPatternId,
 } from '@/data/exercises'
 import type { ExerciseRef } from './routines'
 
@@ -93,6 +94,35 @@ export function exerciseTakesWeight(ref: ExerciseRef, weightKg: number | null = 
   return (
     weightKg !== null ||
     !catalogExercise(ref)?.equipment.some((equipment) => unweightedEquipment.has(equipment))
+  )
+}
+
+/** Equipment whose load goes up in steps, so lighter sets can lead to the working weight. */
+const rampableEquipment = new Set<EquipmentId>([
+  'barbell',
+  'dumbbell',
+  'kettlebell',
+  'cable',
+  'machine',
+])
+
+/** Work that is not limited by the load, even when it uses one. */
+const patternsWithoutWarmup = new Set<MovementPatternId>(['core', 'cardio', 'mobility'])
+
+/**
+ * Whether warm-up sets make sense: the exercise is loaded enough to ramp up to its working weight.
+ * Free text may be anything, so it always allows them.
+ */
+export function exerciseTakesWarmup(ref: ExerciseRef): boolean {
+  const catalog = catalogExercise(ref)
+  if (!catalog) {
+    return true
+  }
+
+  return (
+    catalog.warmupSets ??
+    (!patternsWithoutWarmup.has(catalog.pattern) &&
+      catalog.equipment.some((equipment) => rampableEquipment.has(equipment)))
   )
 }
 

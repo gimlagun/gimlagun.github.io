@@ -9,6 +9,7 @@ import {
   exerciseLoadKind,
   loadLabelKeys,
   exerciseName,
+  exerciseTakesWarmup,
   exerciseTakesWeight,
 } from '@/lib/exerciseRef'
 import { metricOptions } from '@/lib/metrics'
@@ -222,13 +223,20 @@ function SetsBlockFields({
 }) {
   const { t } = useTranslation()
   const unit = useWeightUnit()
+  const takesWarmup = exerciseTakesWarmup(block.exercise.ref)
 
   return (
     <ExerciseFields
       exercise={block.exercise}
       idPrefix={`${block.id}-exercise`}
-      onChange={(exercise) => onChange({ ...block, exercise })}
-      optionsInUse={Boolean(block.setDurationSeconds) || block.warmup.length > 0}
+      onChange={(exercise) =>
+        onChange({
+          ...block,
+          exercise,
+          warmup: exerciseTakesWarmup(exercise.ref) ? block.warmup : [],
+        })
+      }
+      optionsInUse={Boolean(block.setDurationSeconds) || (takesWarmup && block.warmup.length > 0)}
       options={
         <>
           <OptionalNumberField
@@ -238,84 +246,86 @@ function SetsBlockFields({
             max={MAX_SECONDS}
             onChange={(setDurationSeconds) => onChange({ ...block, setDurationSeconds })}
           />
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-medium">{t('editor.warmup')}</span>
-              <LinkButton
-                onClick={() =>
-                  onChange({
-                    ...block,
-                    warmup: [
-                      ...block.warmup,
-                      { value: block.exercise.target.value, weightKg: null },
-                    ],
-                  })
-                }
-              >
-                {t('editor.addWarmup')}
-              </LinkButton>
-            </div>
-            {block.warmup.map((set, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2"
-              >
-                <NumberField
-                  id={`${block.id}-warmup-${index}-value`}
-                  label={t(`metrics.${block.exercise.target.metric}`)}
-                  value={set.value}
-                  min={0}
-                  max={MAX_TARGET_VALUE}
-                  onChange={(value) =>
+          {takesWarmup ? (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-medium">{t('editor.warmup')}</span>
+                <LinkButton
+                  onClick={() =>
                     onChange({
                       ...block,
-                      warmup: block.warmup.map((item, itemIndex) =>
-                        itemIndex === index ? { ...item, value } : item,
-                      ),
+                      warmup: [
+                        ...block.warmup,
+                        { value: block.exercise.target.value, weightKg: null },
+                      ],
                     })
                   }
-                />
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor={`${block.id}-warmup-${index}-weight`}
-                    className="text-sm font-medium"
-                  >
-                    {t('editor.weight', { unit })}
-                  </label>
-                  <NumberInput
-                    id={`${block.id}-warmup-${index}-weight`}
+                >
+                  {t('editor.addWarmup')}
+                </LinkButton>
+              </div>
+              {block.warmup.map((set, index) => (
+                <div
+                  key={index}
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2"
+                >
+                  <NumberField
+                    id={`${block.id}-warmup-${index}-value`}
+                    label={t(`metrics.${block.exercise.target.metric}`)}
+                    value={set.value}
                     min={0}
-                    max={weightInputMax(unit)}
-                    value={toDisplayWeight(set.weightKg, unit)}
-                    onValueChange={(next) =>
+                    max={MAX_TARGET_VALUE}
+                    onChange={(value) =>
                       onChange({
                         ...block,
                         warmup: block.warmup.map((item, itemIndex) =>
-                          itemIndex === index
-                            ? {
-                                ...item,
-                                weightKg: next === null ? null : toKilograms(next, unit),
-                              }
-                            : item,
+                          itemIndex === index ? { ...item, value } : item,
                         ),
                       })
                     }
-                    className={inputField}
                   />
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor={`${block.id}-warmup-${index}-weight`}
+                      className="text-sm font-medium"
+                    >
+                      {t('editor.weight', { unit })}
+                    </label>
+                    <NumberInput
+                      id={`${block.id}-warmup-${index}-weight`}
+                      min={0}
+                      max={weightInputMax(unit)}
+                      value={toDisplayWeight(set.weightKg, unit)}
+                      onValueChange={(next) =>
+                        onChange({
+                          ...block,
+                          warmup: block.warmup.map((item, itemIndex) =>
+                            itemIndex === index
+                              ? {
+                                  ...item,
+                                  weightKg: next === null ? null : toKilograms(next, unit),
+                                }
+                              : item,
+                          ),
+                        })
+                      }
+                      className={inputField}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({ ...block, warmup: block.warmup.filter((_, i) => i !== index) })
+                    }
+                    aria-label={t('editor.removeWarmup')}
+                    className={iconButton}
+                  >
+                    ×
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChange({ ...block, warmup: block.warmup.filter((_, i) => i !== index) })
-                  }
-                  aria-label={t('editor.removeWarmup')}
-                  className={iconButton}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : null}
         </>
       }
     >
