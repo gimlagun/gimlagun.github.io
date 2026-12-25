@@ -14,6 +14,7 @@ import {
   type DefaultRoutine,
 } from './defaultRoutines'
 import { routineCueIds, routineCues } from './defaultRoutines/cues'
+import { blockChangeoverSeconds, blockEstimatedSeconds } from '@/lib/blocks'
 import { exerciseName } from '@/lib/exerciseRef'
 import { blockRoundPhases } from '@/lib/roundPhases'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
@@ -36,10 +37,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has eighty-five routines with unique ids', () => {
+  it('has eighty-seven routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(85)
+    expect(ids).toHaveLength(87)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -262,6 +263,25 @@ describe('default routines library', () => {
     })
     // 6 × 4 × 3 exercises + both sides of the lunge + 3 × 10 s to change + 90 s of rest.
     expect(blocksOf('dumbbell-complex')[0]).toMatchObject({ roundDurationSeconds: 240 })
+  })
+
+  it.each(['functional-upper', 'functional-lower'])('keeps %s to its time format', (id) => {
+    const routine = libraryRoutine(id)
+    const blocks = routine ? createRoutineFromDefault(routine, 'en').blocks : []
+    const main = blocks.slice(1, -1)
+
+    expect(blocks.map((block) => block.kind)).toEqual([
+      'circuit',
+      ...Array<string>(6).fill('sets'),
+      'amrap',
+    ])
+    expect(blocks.slice(0, 1).map(blockEstimatedSeconds)).toEqual([600])
+    for (const block of main) {
+      // A hold ends with its work, so the minute to change exercises belongs to its six minutes.
+      const isHold = block.kind === 'sets' && block.exercise.target.metric === 'time'
+      expect(blockEstimatedSeconds(block) + (isHold ? blockChangeoverSeconds : 0)).toBe(360)
+    }
+    expect(blocks.slice(-1).map(blockEstimatedSeconds)).toEqual([120])
   })
 
   it('keeps warm-up sets on the main lifts', () => {
