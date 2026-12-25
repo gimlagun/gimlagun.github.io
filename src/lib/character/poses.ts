@@ -25,6 +25,7 @@ import {
 import { equip } from './equipment'
 import type { LiftHints, View } from './equipment/types'
 import { dumbbell } from './equipment/weights'
+import { dense, ease } from './keys'
 import { perform, type Key, type Movement } from './perform'
 import { animationOf, type CharacterScene } from './scene'
 
@@ -252,6 +253,46 @@ export function squat(options: Squat): Stand {
   return { hip, pelvis: low, chest, ...feet(both), knees: kneesOver(hip, low, both) }
 }
 
+/** The keys of a squat: down, a short stop, up and a moment tall. The chest leans from
+ * `tall` to `lean`. `hands` may follow how far down the figure is, from 0 to 1; its elbows lean along
+ * with the chest. */
+export function squats({
+  on = stance({ width: 0.36, toesOut: 14 }),
+  height = 0.42,
+  tall = 0,
+  lean = 28,
+  pelvis = 0.7,
+  over,
+  tempo = [
+    [0.02, 0],
+    [0.44, 1],
+    [0.54, 1],
+    [0.94, 0],
+  ],
+  hands,
+}: Omit<Squat, 'on' | 'pelvis'> & {
+  on?: Both<Spot>
+  tall?: number
+  /** Lean of the pelvis as a share of that of the chest. */
+  pelvis?: number
+  /** Stops for `ease` of how far down the figure is. */
+  tempo?: [number, number][]
+  hands: (depth: number, lean: number) => Hands
+}): Key[] {
+  const at = (chest: number, hip?: number) =>
+    squat({ on, height: hip, lean: chest, pelvis: chest * pelvis, over })
+  const top = at(tall).hip[2]
+  return dense(36, (t) => {
+    const down = ease(tempo, t)
+    const now = tall + (lean - tall) * down
+    return {
+      ...at(now, top + (height - top) * down),
+      face: { pitch: now * 0.4 },
+      ...leaning(hands(down, now), now),
+    }
+  })
+}
+
 /** Upright on the knee of one side, with the other foot flat in front. */
 export function halfKneeling({ front = 'L' as Side, lean = 0, width = 0.22 } = {}): Stand {
   const both = sides((side, k) => {
@@ -393,7 +434,18 @@ const dangling = (z: number): Stand => ({
 })
 
 // ---------------------------------------------------------------- Hands
-// Measured from the chest, so that they go along with it: for movements with `handsOnChest`.
+// Measured from the chest, so that they go along with it: for movements with `handsOnChest`. Their
+// elbows are for an upright chest: `leaning` keeps them in place in front of a chest that leans.
+
+export function leaning({ hands, elbows }: Hands, lean: number): Hands {
+  const { f, u } = frameOf({ pitch: lean })
+  const along = ([x, y, z]: V3): V3 => add(add([0, y, 0], f, -x), u, z)
+  if (!elbows) return { hands }
+  return {
+    hands,
+    elbows: Array.isArray(elbows) ? along(elbows) : { L: along(elbows.L), R: along(elbows.R) },
+  }
+}
 
 /** Straight down from the shoulders, whatever the lean, `out` from the middle: 0.265 leaves room for
  * dumbbells. */
@@ -408,9 +460,9 @@ export const onHips: Hands = {
   elbows: sides((side) => [0.7, side, 0]),
 }
 
-/** Together in front of the chest. Declare `touching` for the two hands. */
-export const clasped = (forward = 0.3, up = -0.12): Hands => ({
-  hands: sides((side) => [forward, side * -0.075, up]),
+/** Together in front of the chest, wrists this far from the middle: less for a longer reach. Declare `touching` for the two hands. */
+export const clasped = (forward = 0.3, up = -0.12, out = 0.075): Hands => ({
+  hands: sides((side) => [forward, side * -out, up]),
   elbows: sides((side) => [0, side * 0.7, -1]),
 })
 
@@ -424,6 +476,16 @@ export const onBar = (
   hands: sides((side) => [forward, (-side * width) / 2, up]),
   elbows: sides((side) => [elbows[0], side * elbows[1], elbows[2]]),
 })
+
+/** Arms swung from the shoulders by an angle from the chest: 0 hangs down, 90 is straight ahead, 180
+ * overhead and below 0 behind. `reach` is from shoulder to wrist: 0.53 is straight. */
+export function swung(angle: number, { reach = 0.52, out = 0.2 } = {}): Hands {
+  const [forward, down] = [Math.sin(angle * RAD), Math.cos(angle * RAD)]
+  return {
+    hands: sides((side) => [reach * forward, -side * out, -reach * down]),
+    elbows: sides((side) => [down, side * 0.4, -forward]),
+  }
+}
 
 /** Dumbbells at the shoulders, palms facing each other, elbows under them. */
 export const atShoulders: Hands = onBar(0.185, -0.05, 0.47, [-0.25, 0.6, -1])
