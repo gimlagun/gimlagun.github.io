@@ -1,4 +1,4 @@
-import { alternativeExercises } from '@/data/exercises'
+import { alternativeExercises, type CatalogExercise, type EquipmentId } from '@/data/exercises'
 import { blockExercises } from './blocks'
 import { catalogExercise } from './exerciseRef'
 import { swapFitsOptions, type GeneratorOptions } from './planGenerator'
@@ -11,14 +11,27 @@ export function planExerciseKey(routine: Pick<Routine, 'id'>, exercise: Exercise
   return `${routine.id}:${exercise.id}`
 }
 
+/** What an exercise is lifted against. Cables count as machines; supports only when alone. */
+function equipmentKinds({ equipment }: CatalogExercise): EquipmentId[] {
+  const main = equipment.filter((id) => id !== 'bench' && id !== 'wall' && id !== 'box')
+  return (main.length > 0 ? main : equipment).map((id) => (id === 'cable' ? 'machine' : id))
+}
+
+function sameEquipment(a: CatalogExercise, b: CatalogExercise): boolean {
+  const kinds = equipmentKinds(b)
+  return equipmentKinds(a).some((kind) => kinds.includes(kind))
+}
+
 /**
  * Close alternatives for the catalog exercises of a plan's routines, one list of swaps per routine
  * (in the order given). An alternative must fit the plan's answers, be measured the same way (so
- * the reps or seconds stay) and be used neither in the plan nor by another swap. Custom exercises, intervals and exercises
- * without a candidate stay.
+ * the reps or seconds stay) and be used neither in the plan nor by another swap. Alternatives with
+ * the same kind of equipment go first: others are only used when there is none. Custom exercises,
+ * intervals and exercises without a candidate stay.
  *
  * Each exercise chooses from the seed and its own key, and choices are reserved for every exercise
- * before the kept ones (by `planExerciseKey`) are dropped: keeping one never changes what the others got.
+ * before the kept ones (by `planExerciseKey`) are dropped: keeping one never changes what the
+ * others got.
  */
 export function refreshSwaps(
   routines: readonly Pick<Routine, 'id' | 'blocks'>[],
@@ -54,8 +67,11 @@ export function refreshSwaps(
             alternative.metric === exercise.target.metric &&
             swapFitsOptions(entry, alternative, options),
         )
+        const similar = candidates.filter((alternative) => sameEquipment(entry, alternative))
         const key = planExerciseKey(routine, exercise)
-        const chosen = createRng(hashString(`${seed}:${key}`)).pick(candidates)
+        const chosen = createRng(hashString(`${seed}:${key}`)).pick(
+          similar.length > 0 ? similar : candidates,
+        )
         if (!chosen) {
           return []
         }

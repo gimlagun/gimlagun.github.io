@@ -117,4 +117,22 @@ describe('refreshSwaps', () => {
     expect(kept).toEqual([])
     expect(copy).toHaveLength(1)
   })
+
+  it('stays with the same kind of equipment when it can, and changes it when it cannot', () => {
+    const week = [routineOf(['leg-press', 'seated-machine-row', 'machine-chest-press'])]
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const [legs, row, chest] = refreshSwaps(week, options, seed, [])[0] ?? []
+      expect(legs?.exerciseId).toBe('hack-squat')
+      expect(row?.exerciseId).toBe('seated-cable-row')
+      expect(chest).toBeDefined()
+    }
+  })
+
+  it('looks past the equipment when the answers rule the similar ones out', () => {
+    const week = [routineOf(['leg-press'])]
+    const home = { ...options, equipment: options.equipment.filter((id) => id !== 'machine') }
+    const [swap] = refreshSwaps(week, home, 1, [])[0] ?? []
+    expect(swap).toBeDefined()
+    expect(swap?.exerciseId).not.toBe('hack-squat')
+  })
 })

@@ -553,7 +553,8 @@ The plan detail page then offers **Refresh exercises** (`/plans/:planId/refresh`
 same plan, fresh exercises. It starts from the plan's own routines, so days, order, sets, reps and
 rests stay, and `refreshSwaps` (`src/lib/planRefresh.ts`) swaps each catalog exercise for a close
 alternative (`alternativeExercises`) that fits the stored answers (`swapFitsOptions`), has the same metric and is used
-neither in the plan nor by another swap. Custom exercises, intervals and exercises without a
+neither in the plan nor by another swap. Alternatives with the same kind of
+equipment (cables count as machines) go first; others are used when there is none. Custom exercises, intervals and exercises without a
 candidate stay. Each choice comes from the seed, the routine and the Exercise id, and choices are reserved for
 every exercise before the kept ones are dropped, so keeping one never changes the others.
 
