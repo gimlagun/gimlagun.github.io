@@ -862,6 +862,15 @@
     "backToPlans": "Itzuli planetara",
     "edit": "Editatu plana",
     "refreshExercises": "Berritu ariketak",
+    "refresh": {
+      "intro": "Zure egunak, serieak eta errepikapenak mantentzen dira; ariketak aldatzen dira. Gordetzean {{plan}} artxibatzen da eta bertsio berria hasten da.",
+      "again": "Probatu beste ariketa batzuk",
+      "newWeek": "Sortu aste berri bat",
+      "was": "lehen: {{exercise}}",
+      "keep": "Mantendu {{exercise}}",
+      "nothing": "Beste ariketarik ez dator bat zure erantzunekin, beraz ez da ezer aldatzen.",
+      "unavailable": "Plan honen errutinak ezin dira berritu: bat falta da edo bik izen bera dute. Izena alda diezaiekezu, edo aste berri bat sortu."
+    },
     "swapped": "{{from}} kenduta, {{to}} jarri da. {{routine}} errutina erabiltzen duzun leku guztietan aldatu da.",
     "moveTo": "Eraman hona…",
     "moved": "{{routine}} egun honetara pasatu da, astero: {{day}}.",
@@ -1018,7 +1027,7 @@
     "regenerateAll": "Sortu astea berriro",
     "regenerateDay": "Sortu egun hau berriro",
     "buildCustom": "Sortu plan pertsonalizatu bat",
-    "refreshing": "{{plan}} berritzen. Gordetzean aurreko plana artxibatzen da eta errutina berriak sortzen dira: ariketetan, serieetan eta errepikapenetan egindako aldaketak ez dira gordetzen.",
+    "refreshing": "{{plan}} aste berri batekin berritzen. Gordetzean aurreko plana artxibatzen da eta errutina berriak sortzen dira: ariketetan, serieetan eta errepikapenetan egindako aldaketak ez dira gordetzen.",
     "libraryDay": "Ireki liburutegiko errutina",
     "volumeTitle": "Asteko serieak muskulu bakoitzeko",
     "planNames": {

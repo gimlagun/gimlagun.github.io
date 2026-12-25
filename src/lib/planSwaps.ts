@@ -61,6 +61,12 @@ export function withoutPlanSwaps(swaps: PlanSwaps, keys: readonly string[]): Pla
   return Object.fromEntries(Object.entries(swaps).filter(([key]) => !keys.includes(key)))
 }
 
+/** A copy of a copy counts on: "Day 2" gives "Day 3", not "Day 2 2", when there is a "Day". */
+function copyNameOf(name: string, isTaken: (name: string) => boolean): string {
+  const original = name.replace(/ \d+$/, '')
+  return numberedName(isTaken(original) ? original : name, isTaken)
+}
+
 /**
  * The compiled plan with the swaps applied to the routines of their days. A ready-made day that
  * reuses the user's own copy leaves that copy alone: it gets a new routine under a numbered name.
@@ -119,7 +125,7 @@ export function applyPlanSwaps(
 
     let copyName = copies.get(key)
     if (!copyName) {
-      copyName = numberedName(existing.name, (value) => taken.has(normalizeExerciseQuery(value)))
+      copyName = copyNameOf(existing.name, (value) => taken.has(normalizeExerciseQuery(value)))
       taken.add(normalizeExerciseQuery(copyName))
       copies.set(key, copyName)
       routines.push({

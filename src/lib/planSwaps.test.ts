@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
-import { blockExercises } from './blocks'
+import { blockExercises, createSetsBlock } from './blocks'
 import { addPlanEdit, applyPlanSwaps, undoPlanEdit } from './planSwaps'
 import { compilePlanSource, type PlanSource } from './planSource'
+import { catalogExerciseRef, createExercise, type Routine } from './routines'
 
 const source: PlanSource = {
   planSourceVersion: 1,
@@ -50,5 +51,34 @@ describe('plan edits', () => {
     expect(
       blockExercises(routine?.blocks[0] ?? compiled.routines[0]!.blocks[0]!)[0]?.target.value,
     ).toBe(15)
+  })
+
+  it('numbers a copy of a copy from the original name', () => {
+    const own = (name: string): Routine => ({
+      id: name,
+      name,
+      description: '',
+      blocks: [
+        createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef('push-up') }) }),
+      ],
+      libraryId: null,
+      createdAt: '2030-01-01T00:00:00.000Z',
+      updatedAt: '2030-01-01T00:00:00.000Z',
+    })
+    const copyOf = (name: string, routines: Routine[]) => {
+      const week: PlanSource = { ...source, days: [{ weekday: 1, routine: name }], routines: [] }
+      const compiled = compilePlanSource(week, {
+        catalog: exerciseCatalog,
+        existingRoutines: routines,
+        today: '2030-01-01',
+        language: 'en',
+      })
+      const swaps = addPlanEdit({}, `routine:${name}`, { blockIndex: 0, sets: 5 })
+      return applyPlanSwaps(compiled, week, swaps, routines).routines[0]?.name
+    }
+
+    expect(copyOf('Day 2', [own('Day'), own('Day 2')])).toBe('Day 3')
+    // Nothing says this one is a copy.
+    expect(copyOf('Block 2', [own('Block 2')])).toBe('Block 2 2')
   })
 })

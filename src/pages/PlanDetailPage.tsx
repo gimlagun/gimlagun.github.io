@@ -116,7 +116,7 @@ export function PlanDetailPage() {
           {t('plans.edit')}
         </Link>
         {plan.generator ? (
-          <Link to={`/plans/generate?refresh=${plan.id}`} className={secondaryButton}>
+          <Link to={`/plans/${plan.id}/refresh`} className={secondaryButton}>
             {t('plans.refreshExercises')}
           </Link>
         ) : null}

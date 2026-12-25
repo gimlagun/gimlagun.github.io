@@ -862,6 +862,15 @@
     "backToPlans": "Back to plans",
     "edit": "Edit plan",
     "refreshExercises": "Refresh exercises",
+    "refresh": {
+      "intro": "Your days, sets and reps stay; the exercises change. Saving archives {{plan}} and starts the new version.",
+      "again": "Try other exercises",
+      "newWeek": "Build a new week instead",
+      "was": "was {{exercise}}",
+      "keep": "Keep {{exercise}}",
+      "nothing": "No other exercise fits your answers, so nothing changes.",
+      "unavailable": "This plan's routines can't be refreshed: one is missing, or two have the same name. You can rename them, or build a new week."
+    },
     "swapped": "{{to}} replaces {{from}}. This changes {{routine}} wherever you use it.",
     "moveTo": "Move to…",
     "moved": "{{routine}} now trains on {{day}}, every week.",
@@ -1018,7 +1027,7 @@
     "regenerateAll": "Regenerate week",
     "regenerateDay": "Regenerate this day",
     "buildCustom": "Build a custom plan instead",
-    "refreshing": "Refreshing {{plan}}. Saving archives the old plan and creates new routines: your changes to exercises, sets and reps are not kept.",
+    "refreshing": "Refreshing {{plan}} with a new week. Saving archives the old plan and creates new routines: your changes to exercises, sets and reps are not kept.",
     "libraryDay": "Open the library routine",
     "volumeTitle": "Weekly sets per muscle",
     "planNames": {

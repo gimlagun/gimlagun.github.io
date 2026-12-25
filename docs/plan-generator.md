@@ -549,14 +549,31 @@ don't repeat the disclaimer, since routines are shared and edited on their own.
 set when the plan was generated. The app is pre-release, so the type changes directly. Backup validation in
 `src/lib/backup.ts` has to accept the new field.
 
-The plan detail page then offers **Refresh exercises**: the generator opens with the stored
-answers, the plan's name and a new seed already applied to the preview. The training days are the
-plan's current ones (the stored days when it has none), so a plan the user moved to other weekdays
-keeps them, in the preview and in the questions. A `custom` plan is generated
-again and never matched to a ready-made one. Ready-made plans store the answers derived
-from the library plan, so they refresh the same way (and can fall back to a generated plan from
-the preview). Saving archives the old plan. History stays intact, because sessions keep a copy of
-the plan name.
+The plan detail page then offers **Refresh exercises** (`/plans/:planId/refresh`, `PlanRefreshPage`):
+same plan, fresh exercises. It starts from the plan's own routines, so days, order, sets, reps and
+rests stay, and `refreshSwaps` (`src/lib/planRefresh.ts`) swaps each catalog exercise for a close
+alternative (`alternativeExercises`) that fits the stored answers (`swapFitsOptions`), has the same metric and is used
+neither in the plan nor by another swap. Custom exercises, intervals and exercises without a
+candidate stay. Each choice comes from the seed, the routine and the Exercise id, and choices are reserved for
+every exercise before the kept ones are dropped, so keeping one never changes the others.
+
+The page shows the shared `PlanSourcePreview` over a source whose days only name the plan's
+routines: an unchanged routine is reused, an edited one is saved as a numbered copy, and the old
+routines are never modified. The refresh swaps come first in a day's edits, then the user's own
+(`onEdit` only touches those). Each replaced row shows what it was and **Keep** (the original
+returns with its sets, reps, weight and warm-up); **Try other exercises** uses the next seed and
+keeps the kept ones and the user's edits. The preview looks routines up by name, so
+`ownRoutines` puts the plan's routines (also `planOnly` ones) first. When a routine is missing or
+two share a name, the page only offers the way below. Training days are the plan's current ones.
+Saving creates the plan with `generator.seed` set to the seed shown (first one: old seed + 1),
+archives the old plan and clears the draft (`refresh:<planId>`). History stays intact, because
+sessions keep a copy of the plan name.
+
+**Build a new week instead** opens the generator with the stored answers and a new seed
+(`/plans/generate?refresh=<planId>`): the plan's name and answers carry over, its routines do not.
+A `custom` plan is generated again and never matched to a ready-made one; ready-made plans store
+the answers derived from the library plan and can fall back to a generated plan from the preview.
+Saving archives the old plan.
 
 The last generator options are also stored on their own (a `planGeneratorOptions` key behind
 `src/lib/storage.ts`), so the questions start from the previous answers.

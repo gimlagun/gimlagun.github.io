@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
+import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import {
   equipmentIds,
@@ -35,7 +36,6 @@ import {
   type GeneratorNote,
   type GeneratorOptions,
 } from '@/lib/planGenerator'
-import { formatNumber } from '@/lib/locale'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { compilePlanSource, type PlanSource } from '@/lib/planSource'
 import {
@@ -422,28 +422,6 @@ export function PlanGeneratorPage() {
     )
   }
 
-  function volumeFor(): ReactNode {
-    if (volume.length === 0) {
-      return null
-    }
-
-    return (
-      <section className="flex flex-col gap-2">
-        <h3 className="text-sm font-semibold">{t('planGenerator.volumeTitle')}</h3>
-        <ul className="flex flex-wrap gap-1.5">
-          {volume.map(({ muscle, sets }) => (
-            <li
-              key={muscle}
-              className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted"
-            >
-              {t(`catalog.muscles.${muscle}`)} · {formatNumber(sets)}
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
-
   if (preview) {
     return (
       <div className="flex max-w-3xl flex-col gap-6 pb-6">
@@ -485,7 +463,7 @@ export function PlanGeneratorPage() {
           }}
           targetMinutes={preview.options.sessionMinutes}
           notes={notesFor(preview.notes)}
-          volume={volumeFor()}
+          volume={<WeeklyVolume volume={volume} />}
           toolbar={
             isLibraryPlan ? (
               <button type="button" onClick={buildCustom} className={secondaryButton}>

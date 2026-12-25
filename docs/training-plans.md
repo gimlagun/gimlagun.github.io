@@ -37,7 +37,9 @@ which counts for its own plan day. When no plan is active, the workout summary c
 into a weekly plan (**Repeat this every week?**), crediting today's session when today is one of the days.
 
 `generator` is set by the generate flow and by ready-made plans, so the plan
-detail page can offer **Refresh exercises**; `custom` tells the two apart. Backup validation
+detail page can offer **Refresh exercises** (`/plans/:planId/refresh`: the plan's own routines with
+close alternative exercises, see `docs/plan-generator.md`); `custom` tells the two apart. The
+refresh reuses a routine kept only for the plan (`planOnly`) unchanged and leaves it as before. Backup validation
 accepts the field.
 
 The plan and routine editors, the plan generator's preview and the ready-made plan page keep

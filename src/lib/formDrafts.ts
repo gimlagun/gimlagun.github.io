@@ -41,6 +41,15 @@ export type LibraryPlanDraft = {
   startDate: string | null
 }
 
+/** The unsaved refresh of a plan: its seed, the exercises kept, the user's edits, name and start. */
+export type RefreshDraft = {
+  seed: number
+  kept: string[]
+  edits: PlanSwaps
+  name: string | null
+  startDate: string | null
+}
+
 function loadDrafts(): Record<string, unknown> {
   const stored = readJson<unknown>(FORM_DRAFTS_KEY, {})
   return isRecord(stored) ? stored : {}
@@ -182,6 +191,19 @@ export function isLibraryPlanDraft(value: unknown): value is LibraryPlanDraft {
     value.weekdays.length > 0 &&
     value.weekdays.every((day) => isCount(day) && day >= 1 && day <= 7) &&
     isPlanSwaps(value.swaps) &&
+    isNullableString(value.name) &&
+    isNullableDate(value.startDate)
+  )
+}
+
+export function isRefreshDraft(value: unknown): value is RefreshDraft {
+  return (
+    isRecord(value) &&
+    typeof value.seed === 'number' &&
+    Number.isInteger(value.seed) &&
+    Array.isArray(value.kept) &&
+    value.kept.every((id) => typeof id === 'string') &&
+    isPlanSwaps(value.edits) &&
     isNullableString(value.name) &&
     isNullableDate(value.startDate)
   )

@@ -54,6 +54,9 @@ const PlanEditorPage = lazy(() =>
 const PlanGeneratorPage = lazy(() =>
   import('@/pages/PlanGeneratorPage').then((module) => ({ default: module.PlanGeneratorPage })),
 )
+const PlanRefreshPage = lazy(() =>
+  import('@/pages/PlanRefreshPage').then((module) => ({ default: module.PlanRefreshPage })),
+)
 const PlanImportPage = lazy(() =>
   import('@/pages/PlanImportPage').then((module) => ({ default: module.PlanImportPage })),
 )
@@ -128,6 +131,7 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/plans/library/:libraryPlanId" element={<LibraryPlanPage />} />
           <Route path="/plans/:planId" element={<PlanDetailPage />} />
           <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
+          <Route path="/plans/:planId/refresh" element={<PlanRefreshPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
           <Route path="/history" element={<HistoryPage />} />

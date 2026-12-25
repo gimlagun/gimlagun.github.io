@@ -862,6 +862,15 @@
     "backToPlans": "Volver a los planes",
     "edit": "Editar plan",
     "refreshExercises": "Refrescar ejercicios",
+    "refresh": {
+      "intro": "Tus días, series y repeticiones se mantienen; cambian los ejercicios. Al guardar se archiva {{plan}} y empieza la versión nueva.",
+      "again": "Probar otros ejercicios",
+      "newWeek": "Crear una semana nueva",
+      "was": "antes: {{exercise}}",
+      "keep": "Mantener {{exercise}}",
+      "nothing": "Ningún otro ejercicio encaja con tus respuestas, así que no cambia nada.",
+      "unavailable": "No se pueden refrescar las rutinas de este plan: falta una o dos tienen el mismo nombre. Puedes cambiarles el nombre o crear una semana nueva."
+    },
     "swapped": "{{to}} sustituye a {{from}}. Esto cambia {{routine}} en todos los sitios donde la usas.",
     "moveTo": "Mover a…",
     "moved": "{{routine}} pasa a este día cada semana: {{day}}.",
@@ -1018,7 +1027,7 @@
     "regenerateAll": "Regenerar semana",
     "regenerateDay": "Regenerar este día",
     "buildCustom": "Crear un plan personalizado",
-    "refreshing": "Actualizando {{plan}}. Al guardar se archiva el plan anterior y se crean rutinas nuevas: no se conservan tus cambios en ejercicios, series y repeticiones.",
+    "refreshing": "Actualizando {{plan}} con una semana nueva. Al guardar se archiva el plan anterior y se crean rutinas nuevas: no se conservan tus cambios en ejercicios, series y repeticiones.",
     "libraryDay": "Abrir la rutina de biblioteca",
     "volumeTitle": "Series semanales por músculo",
     "planNames": {

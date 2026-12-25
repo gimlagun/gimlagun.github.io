@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
@@ -77,6 +77,9 @@ function SwapIcon() {
     </svg>
   )
 }
+
+/** A note under an exercise the refresh replaced: what it was, and a way to keep it. */
+export type ExerciseNote = { was: string; onKeep: () => void }
 
 /** A change from an exercise row; the block and the exercise are told by the callers. */
 export type RowEdit = { sets: number } | { value: number } | { remove: true }
@@ -180,6 +183,7 @@ function ExerciseSummaryRow({
   onSwap,
   onEdit,
   canRemove,
+  note,
 }: {
   exercise: Exercise
   /** In a ladder the scheme sets the reps, not the target of the exercise. */
@@ -188,6 +192,7 @@ function ExerciseSummaryRow({
   onSwap?: () => void
   onEdit?: (edit: RowEdit) => void
   canRemove: boolean
+  note: ExerciseNote | null
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -199,6 +204,34 @@ function ExerciseSummaryRow({
   const name = exerciseName(exercise.ref, language)
   const description = exerciseDescription(exercise.ref, language)
   const hasDetails = Boolean(catalog || description || onEdit)
+  const rowRef = useRef<HTMLLIElement>(null)
+  const [keeping, setKeeping] = useState(false)
+
+  // The note goes away with its Keep button: focus moves to the row instead of the page.
+  useEffect(() => {
+    if (keeping && !note) {
+      rowRef.current?.focus({ preventScroll: true })
+      setKeeping(false)
+    }
+  }, [keeping, note])
+
+  const noteLine = note ? (
+    <div className="flex flex-wrap items-center gap-x-3">
+      <span className="min-w-0 text-xs break-words text-ink-muted">
+        {t('plans.refresh.was', { exercise: note.was })}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          setKeeping(true)
+          note.onKeep()
+        }}
+        className="inline-flex min-h-11 items-center text-left text-xs font-medium text-accent underline-offset-4 hover:underline"
+      >
+        {t('plans.refresh.keep', { exercise: note.was })}
+      </button>
+    </div>
+  ) : null
 
   const target = (
     <span className="text-xs text-ink-muted">
@@ -226,18 +259,21 @@ function ExerciseSummaryRow({
 
   if (!hasDetails) {
     return (
-      <li className="flex items-center justify-between gap-3">
-        <span className="font-medium">{name}</span>
-        <span className="flex items-center gap-2">
-          {target}
-          {swap}
-        </span>
+      <li ref={rowRef} tabIndex={-1} className="focus:outline-none">
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-medium">{name}</span>
+          <span className="flex items-center gap-2">
+            {target}
+            {swap}
+          </span>
+        </div>
+        {noteLine}
       </li>
     )
   }
 
   return (
-    <li>
+    <li ref={rowRef} tabIndex={-1} className="focus:outline-none">
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -261,6 +297,7 @@ function ExerciseSummaryRow({
         </button>
         {swap}
       </div>
+      {noteLine}
       {open ? (
         <div
           id={panelId}
@@ -317,6 +354,7 @@ export function RoutineBlockSummary({
   onSwap,
   onEdit,
   canRemove = false,
+  noteFor,
 }: {
   block: RoutineBlock
   /** Offers Swap on every exercise, by its index in the block. */
@@ -325,6 +363,8 @@ export function RoutineBlockSummary({
   onEdit?: (exerciseIndex: number, edit: RowEdit) => void
   /** Whether the routine can lose an exercise. */
   canRemove?: boolean
+  /** A note under an exercise, such as what a refresh replaced. */
+  noteFor?: (exercise: Exercise) => ExerciseNote | null
 }) {
   const { t } = useTranslation()
   const exercises = blockExercises(block)
@@ -349,6 +389,7 @@ export function RoutineBlockSummary({
               onSwap={onSwap ? () => onSwap(index) : undefined}
               onEdit={onEdit ? (edit) => onEdit(index, edit) : undefined}
               canRemove={canRemove}
+              note={noteFor?.(exercise) ?? null}
             />
           ))}
         </ul>

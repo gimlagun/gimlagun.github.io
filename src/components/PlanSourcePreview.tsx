@@ -12,7 +12,11 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Chevron } from '@/components/Chevron'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
-import { RoutineBlockSummary, type RowEdit } from '@/components/RoutineBlockSummary'
+import {
+  RoutineBlockSummary,
+  type ExerciseNote,
+  type RowEdit,
+} from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
 import { exerciseCatalog, localizedText } from '@/data/exercises'
@@ -35,7 +39,7 @@ import {
 } from '@/lib/planSource'
 import { applyPlanSwaps, NO_PLAN_SWAPS, planSwapKey, type PlanSwaps } from '@/lib/planSwaps'
 import { exerciseName } from '@/lib/exerciseRef'
-import type { Exercise, RoutineBlock } from '@/lib/routines'
+import type { Exercise, Routine, RoutineBlock } from '@/lib/routines'
 import { compactButton, inputField, primaryButton } from '@/lib/styles'
 import type { BlockEdit } from '@/lib/swapExercise'
 
@@ -76,6 +80,13 @@ export type PlanSourcePreviewProps = {
   onStartDateChange?: (date: string) => void
   /** Title of the step, when the page numbers its steps. */
   heading?: string
+  /**
+   * Routines the source's days name that `useRoutines().routines` may leave out (kept only for a
+   * plan). They come first in every lookup by name.
+   */
+  ownRoutines?: readonly Routine[]
+  /** A note under an exercise row, such as what a refresh replaced. */
+  exerciseNote?: (exercise: Exercise, key: string) => ExerciseNote | null
 }
 
 /**
@@ -104,13 +115,21 @@ export function PlanSourcePreview({
   startDate: chosenStartDate = null,
   onStartDateChange,
   heading,
+  ownRoutines,
+  exerciseNote,
 }: PlanSourcePreviewProps) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const today = useToday()
-  const { routines, createRoutine } = useRoutines()
+  const { routines: userRoutines, createRoutine } = useRoutines()
   const { createPlan } = usePlans()
   const language = i18n.resolvedLanguage ?? i18n.language
+
+  // Own routines first: a lookup by name finds the plan's routine before a user's namesake.
+  const routines = useMemo(
+    () => (ownRoutines ? [...ownRoutines, ...userRoutines] : userRoutines),
+    [ownRoutines, userRoutines],
+  )
 
   const [planName, setPlanName] = useState(name ?? source.name)
   const [startDate, setStartDate] = useState(chosenStartDate ?? source.startDate ?? today)
@@ -202,8 +221,9 @@ export function PlanSourcePreview({
     }
 
     const created = compiled.routines.map((routine) => createRoutine(routine))
+    // A Map keeps the last entry of a name: the plan's own routines go after the user's.
     const byName = new Map(
-      [...routines, ...created].map((routine) => [
+      [...userRoutines, ...(ownRoutines ?? []), ...created].map((routine) => [
         normalizeExerciseQuery(routine.name),
         routine.id,
       ]),
@@ -471,6 +491,11 @@ export function PlanSourcePreview({
                             <RoutineBlockSummary
                               block={block}
                               canRemove={routineExerciseCount(routine) > 1}
+                              noteFor={
+                                exerciseNote && swapKey
+                                  ? (exercise) => exerciseNote(exercise, swapKey)
+                                  : undefined
+                              }
                               onSwap={
                                 onEdit && swapKey
                                   ? (exerciseIndex) => {
