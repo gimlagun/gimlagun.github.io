@@ -1,6 +1,6 @@
 // Machines: a light frame, pads that touch the body and parts that move with the hands and feet.
 // Each function reads only the body, so authored scenes can use them too. Side machines suit a
-// figure that faces -x (the chest press follows the chest), front machines one that faces -y.
+// figure that faces -x (the chest press one that faces +x), front machines one that faces -y.
 // Straight handles and cable bars that the animation draws itself (`barEnd`) are left to it.
 import { AIR_BIKE_FAN, AIR_BIKE_LEVER_PIVOT, BIKE_CRANK } from '@/lib/exerciseAnimations/pedalling'
 import { add, lerp, sub, unit, type Body, type Gear, type Side, type V3 } from '../body'
@@ -86,17 +86,16 @@ const floorBar = (from: number, to: number, y = 0): Gear =>
   tube([from, y, 0.03], [to, y, 0.03], 0.03)
 
 export function chestPress(body: Body, [x, z]: readonly [number, number]): Gear[] {
-  const { hip, neck, legs } = body
-  // The knees say which way the sitter faces. The column stands behind the back.
-  const facing = Math.sign(legs.L.mid[0] - hip[0]) || -1
-  const front: V3 = [facing, 0, 0]
-  const column = hip[0] - facing * 0.5
+  const { hip, neck } = body
+  // As the mannequin draws it: the sitter faces +x, with the column behind.
+  const column = -0.48
+  const front: V3 = [1, 0, 0]
   return [
     tube([column, 0, 0], [column, 0, Math.max(z, neck[2])], 0.03),
     tube([column, 0, z], [x, 0, z], 0.026),
-    floorBar(column, hip[0] + facing * 0.2),
+    floorBar(column, hip[0] + 0.2),
     tube([hip[0], 0, 0], [hip[0], 0, hip[2] - 0.16], 0.028),
-    seatPad(body, facing * 0.13, facing * 0.2),
+    seatPad(body, 0.13, 0.2),
     backPad(body, 0.1, 0.95, front),
     tube(add(lerp(hip, neck, 0.6), front, -0.17), [column, 0, hip[2] + 0.25]),
     tube([x, -0.3, z], [x, 0.3, z], 0.018),
