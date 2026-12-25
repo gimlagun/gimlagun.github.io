@@ -320,6 +320,40 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Hanken indarra etxean eta ibilaldi bizkorrak txandaka, eskian edo snowboardean hasten direnentzat. Materialik eta jauzirik gabe. Serie guztiak erraz egiten dituzunean, gehitu errepikapenak edo eutsi gehiago horman.',
     },
   },
+  {
+    id: 'surf-training',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2, 3],
+    rotation: ['surf-strength', 'surf-endurance'],
+    name: {
+      en: 'Surf training',
+      es: 'Entrenamiento para surf',
+      eu: 'Surferako entrenamendua',
+    },
+    description: {
+      en: 'Paddling strength and endurance taking turns, for surfers. Put the sessions on days without waves, and drop to one day in weeks with a lot of surfing. When you complete every set, add a rep or a little weight.',
+      es: 'Fuerza y resistencia de remada que se alternan, para surfistas. Pon las sesiones en los días sin olas y baja a un día en las semanas con mucho surf. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Arraun egiteko indarra eta erresistentzia txandaka, surflarientzat. Jarri saioak olarik gabeko egunetan, eta jaitsi egun batera surf asko egiten duzun asteetan. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'first-waves',
+    goals: ['sport'],
+    levels: ['beginner'],
+    dayCounts: [3, 4],
+    rotation: ['surf-strength-home', 'easy-cardio'],
+    name: {
+      en: 'Get ready for the waves',
+      es: 'Prepárate para las olas',
+      eu: 'Prestatu olatuetarako',
+    },
+    description: {
+      en: 'Strength at home and easy cardio taking turns, for new surfers. No equipment. When every set feels easy, add reps. It does not replace being able to swim comfortably.',
+      es: 'Fuerza en casa y cardio suave que se alternan, para quien empieza a surfear. Sin material. Cuando todas las series te resulten fáciles, añade repeticiones. No sustituye saber nadar con soltura.',
+      eu: 'Etxeko indarra eta kardio arina txandaka, surfean hasten direnentzat. Materialik gabe. Serie guztiak erraz egiten dituzunean, gehitu errepikapenak. Ez du ordezkatzen eroso igeri egiten jakitea.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

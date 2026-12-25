@@ -687,4 +687,53 @@ export const strengthRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'surf-strength',
+    category: 'strength',
+    levels: ['intermediate'],
+    sports: ['surfing'],
+    equipment: ['bodyweight', 'dumbbell', 'resistance-band'],
+    name: { en: 'Surf strength', es: 'Fuerza para surfear', eu: 'Surferako indarra' },
+    description: {
+      en: 'Strength for paddling and popping up with a band and dumbbells: pop-ups while you are fresh, then band pulldowns, goblet squats, push-ups and lateral lunges, shoulder care, and core to finish.',
+      es: 'Fuerza para remar y levantarte en la tabla con banda y mancuernas: puestas en pie con energía al principio, y después jalón con banda, sentadilla goblet, flexiones y zancada lateral, cuidado de hombros y core para terminar.',
+      eu: 'Arraun egiteko eta taulan zutitzeko indarra bandarekin eta mankuernekin: surfeko zutitzeak indarberri zaudela, eta ondoren tiraketa bandarekin, goblet squata, flexioak eta alboko aurrerapausoak, sorbaldak zaintzeko lana eta core-a amaitzeko.',
+    },
+    cue: 'learn',
+    blocks: [
+      { kind: 'sets', exercise: ex('surf-pop-up', { value: 5 }), sets: 3, restSeconds: 60 },
+      { kind: 'sets', exercise: ex('band-lat-pulldown', { value: 10 }), sets: 3, restSeconds: 60 },
+      {
+        kind: 'sets',
+        exercise: ex('goblet-squat', { value: 8, weightKg: 16 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      { kind: 'sets', exercise: ex('push-up', { value: 10 }), sets: 3, restSeconds: 60 },
+      {
+        kind: 'sets',
+        exercise: ex('lateral-lunge', { value: 8, weightKg: 8 }),
+        sets: 2,
+        restSeconds: 60,
+      },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('external-rotation', { value: 12 }),
+          ex('y-t-w-raise', { value: 8, weightKg: 2 }),
+          ex('superman', { value: 10 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+      {
+        kind: 'circuit',
+        exercises: [ex('bicycle-crunch', { value: 16 }), ex('side-plank', { value: 30 })],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
 ]

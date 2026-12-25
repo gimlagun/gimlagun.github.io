@@ -683,4 +683,49 @@ export const conditioningRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'surf-endurance',
+    category: 'conditioning',
+    levels: ['intermediate', 'advanced'],
+    sports: ['surfing'],
+    equipment: ['bodyweight'],
+    name: {
+      en: 'Surf endurance',
+      es: 'Resistencia para surfear',
+      eu: 'Surferako erresistentzia',
+    },
+    description: {
+      en: 'Stamina for a long session in the water, with no equipment: paddle pulls with pop-ups, skater jumps with Cossack squats, and back, core and cardio to finish.',
+      es: 'Aguante para una sesión larga en el agua, sin material: tirones de remada con puestas en pie, saltos de patinador con sentadilla cosaca, y espalda, core y cardio para terminar.',
+      eu: 'Uretan saio luze bati eusteko erresistentzia, materialik gabe: arraun-tiraketak surfeko zutitzeekin, patinatzaile-jauziak squat kosakoarekin, eta bizkarra, core-a eta kardioa amaitzeko.',
+    },
+    cue: 'control',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [ex('towel-floor-pulldown', { value: 12 }), ex('surf-pop-up', { value: 5 })],
+        rounds: 4,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 75,
+      },
+      {
+        kind: 'circuit',
+        exercises: [ex('skater-jump', { value: 16 }), ex('cossack-squat', { value: 6 })],
+        rounds: 4,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 75,
+      },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('reverse-snow-angel', { value: 12 }),
+          ex('mountain-climber', { value: 20 }),
+          ex('side-plank', { value: 30 }),
+        ],
+        rounds: 3,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
 ]

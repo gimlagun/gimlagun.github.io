@@ -99,6 +99,7 @@
       "football": "Futbola",
       "tennis": "Tenisa",
       "skiing": "Eskia",
+      "surfing": "Surfa",
       "martial-arts": "Arte martzialak",
       "yoga": "Yoga"
     },
@@ -1073,7 +1074,8 @@
       "easyCardio": "Kardio arina erritmo egonkorrean, oinarri aerobikoa sortzeko eta errekuperatzeko.",
       "sport": "Gorputz osoko indarra, zure kirolerako eranskin zehatz batekin.",
       "running": "Indarra korrikalarientzat: squata, aldaka-tolestura eta hanka bakarreko lana, eta bikiak eta tibialak.",
-      "skiing": "Eskirako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta alboko mugimenduak eta hanken lan isometrikoa."
+      "skiing": "Eskirako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta alboko mugimenduak eta hanken lan isometrikoa.",
+      "surfing": "Surferako indarra: tiraketa bertikala, squata eta aldaka-tolestura, eta surfeko zutitzeak, sorbaldak zaintzeko lana eta core-a."
     },
     "progression": {
       "strength": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",

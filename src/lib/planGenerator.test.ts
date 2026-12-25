@@ -995,6 +995,98 @@ describe('generatePlan properties', () => {
     ).not.toContain('ski-strength')
   })
 
+  it('trains the paddle, the pop-up and the shoulders on every strength day of a surf plan', () => {
+    const shoulderCare = [
+      'external-rotation',
+      'internal-rotation',
+      'y-t-w-raise',
+      'face-pull',
+      'band-pull-apart',
+      'reverse-snow-angel',
+    ]
+
+    for (const experience of experiences) {
+      for (const sessionMinutes of [30, 45, 60]) {
+        for (const equipment of equipmentSets) {
+          for (const easeOn of [[], ['knees']] as const) {
+            const label = `${experience}/${sessionMinutes}min/${equipment.length}eq/${easeOn}`
+            const { source, notes } = generate({
+              goal: 'sport',
+              sport: 'surfing',
+              experience,
+              sessionMinutes,
+              equipment,
+              easeOn: [...easeOn],
+              weekdays: [1, 2, 4, 5],
+            })
+            expect(
+              notes.map(({ code }) => code),
+              label,
+            ).not.toContain('over-budget')
+
+            for (const routine of source.routines.filter(({ name }) => name.startsWith('Sport'))) {
+              const ids = blockExerciseIds({ name: '', blocks: routine.blocks.slice(1) })
+              expect(
+                ids.some((id) => exerciseCatalogById.get(id)?.pattern === 'v-pull'),
+                label,
+              ).toBe(true)
+              expect(ids.filter((id) => shoulderCare.includes(id)).length, label).toBe(1)
+              expect(ids.filter((id) => id === 'surf-pop-up').length, label).toBe(
+                easeOn.length === 0 ? 1 : 0,
+              )
+              expect(new Set(ids).size, label).toBe(ids.length)
+              expect(routine.description, label).toContain('Strength for surfing')
+            }
+          }
+        }
+      }
+    }
+  })
+
+  it('keeps the surf pop-up to surfers', () => {
+    for (const goal of goals) {
+      for (const sport of goal === 'sport' ? ['cycling', 'skiing', 'climbing'] : [null]) {
+        const ids = new Set(
+          Array.from({ length: 20 }, (_, seed) =>
+            sourceExerciseIds(
+              generate(
+                { goal, sport: sport as GeneratorOptions['sport'], sessionMinutes: 60 },
+                seed,
+              ).source,
+            ),
+          ).flat(),
+        )
+        expect(ids, `${goal}/${sport}`).not.toContain('surf-pop-up')
+      }
+    }
+  })
+
+  it('gives surfers ready-made plans', () => {
+    const libraryDays = (overrides: Partial<GeneratorOptions>) =>
+      generate({ goal: 'sport', sport: 'surfing', ...overrides }, 42, true).source.days.map(
+        (day) => ('library' in day ? day.library : 'generated'),
+      )
+
+    expect(libraryDays({ experience: 'beginner', equipment: equipmentPresets.none })).toEqual([
+      'surf-strength-home',
+      'easy-cardio',
+      'surf-strength-home',
+    ])
+    expect(
+      libraryDays({
+        experience: 'intermediate',
+        equipment: equipmentPresets.home,
+      }),
+    ).toEqual(['surf-strength', 'surf-endurance', 'surf-strength'])
+    expect(
+      libraryDays({
+        experience: 'intermediate',
+        equipment: equipmentPresets.home,
+        easeOn: ['knees'],
+      }),
+    ).not.toContain('surf-strength')
+  })
+
   it('reports which combinations fall through to generated routines', () => {
     const report = goals.map((goal) => {
       let matched = 0

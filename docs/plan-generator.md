@@ -167,7 +167,8 @@ Goal overrides:
   become B days (`sport-b`), without it. A sport can bring its own slots (`slotsBySport`), and then
   needs its own text in `planGenerator.routineDescriptions`: running days swap the press for
   single-leg work and add calves and shins, skiing days add single-leg and sideways work and a wall
-  sit or tuck hold, with upper body last.
+  sit or tuck hold, with upper body last, and surfing days add a vertical pull, a pop-up, one
+  shoulder-care exercise and obliques work, with the press last.
 
 If the session length is too short for a split (under 30 minutes for anything but full body),
 fall back to full body and add a `split-simplified` note.
@@ -225,8 +226,9 @@ When the equipment, the level or the "go easy on" areas leave none, the slot use
 candidates.
 
 Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
-they suit a few quality reps, not straight sets of 8-12. The ski tuck hold is there too, so it never
-stands in for a squat; a slot that names its exercises (`onlyIds`) ignores the list. Slots also skip
+they suit a few quality reps, not straight sets of 8-12. The ski tuck hold and the surf
+pop-up are there too, so they never stand in for a squat or a push-up; a slot that names its
+exercises (`onlyIds`) ignores the list. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass) and `jumpIds` (jump lunge,
 wall ball, squat jump); only conditioning circuits keep `jumpIds`. A starred exercise is never
@@ -429,6 +431,8 @@ so they can't drift from the library. The first set, from routines that exist to
 | Run and strength          | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`              |
 | Ski preseason             | Sport (skiing)            | Intermediate           | 2-3  | `ski-strength`, `ski-leg-endurance`                          |
 | Get ready for the snow    | Sport (skiing)            | Beginner               | 3-4  | `ski-strength-home`, `easy-cardio`                           |
+| Surf training             | Sport (surfing)           | Intermediate           | 2-3  | `surf-strength`, `surf-endurance`                            |
+| Get ready for the waves   | Sport (surfing)           | Beginner               | 3-4  | `surf-strength-home`, `easy-cardio`                          |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
@@ -447,7 +451,8 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `carries-and-core` widen the beginner and add-on options. Four-day beginners have
   `beginner-upper-lower`, a single band covers `band-anywhere`, runners have
   `start-running`, `run-and-strength` and `runner-strength`, skiers have `first-ski-preseason` and
-  `ski-preseason`, and advanced lifters have the four-day `heavy-and-volume` split.
+  `ski-preseason`, surfers have `first-waves` and `surf-training`, and
+  advanced lifters have the four-day `heavy-and-volume` split.
 - **Sport plans:** pairs that use the existing sport tags (climbing, rowing).
 
 The generator's property tests report which option combinations fall through to generated
@@ -459,13 +464,13 @@ Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern 
 
 - **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1 (this also holds back the Cossack squat), no pistol or shrimp
   squats, no squat, skater, broad, drop or pogo jumps, no hop and hold, no sprints, shuttles or skips, no
-  line hops or jump turns, no reverse Nordic, no incline walk (walking stays).
+  line hops or jump turns, no reverse Nordic, no surf pop-up, no incline walk (walking stays).
 - **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
   extensions, no loaded carries above level 1, no rowing machine, no Pendlay row, and the hamstring walkout is allowed as a hinge.
 - **Shoulders:** no overhead barbell pressing, no dips, no swimming, no push press, Hindu or plyometric push-ups, no
   dead hang or reverse plank, `v-push` capped at level 1.
 - **Wrists:** no floor push-up variations (Hindu and plyometric included), reverse plank, sun
-  salutation or handstand work, no renegade rows or bodyweight triceps extensions, no front squats, prefer dumbbell and
+  salutation, surf pop-up or handstand work, no renegade rows or bodyweight triceps extensions, no front squats, prefer dumbbell and
   machine presses.
 
 A test checks that every id in these lists exists in the catalog. A dedicated catalog tag

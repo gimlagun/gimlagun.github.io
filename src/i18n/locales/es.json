@@ -99,6 +99,7 @@
       "football": "Fútbol",
       "tennis": "Tenis",
       "skiing": "Esquí",
+      "surfing": "Surf",
       "martial-arts": "Artes marciales",
       "yoga": "Yoga"
     },
@@ -1073,7 +1074,8 @@
       "easyCardio": "Cardio suave a ritmo constante, para crear base aeróbica y recuperar.",
       "sport": "Fuerza de cuerpo completo con un accesorio específico de tu deporte.",
       "running": "Fuerza para corredores: sentadilla, bisagra y trabajo a una pierna, más gemelos y tibiales.",
-      "skiing": "Fuerza para esquiar: sentadilla, bisagra y trabajo a una pierna, más movimientos laterales e isométricos de pierna."
+      "skiing": "Fuerza para esquiar: sentadilla, bisagra y trabajo a una pierna, más movimientos laterales e isométricos de pierna.",
+      "surfing": "Fuerza para surfear: tirón vertical, sentadilla y bisagra, más puestas en pie, cuidado de hombros y core."
     },
     "progression": {
       "strength": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",

@@ -52,6 +52,7 @@ export const sportIds = [
   'football',
   'tennis',
   'skiing',
+  'surfing',
   'martial-arts',
   'yoga',
 ] as const
@@ -434,6 +435,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
   // Conditioning
   ['thruster', 'wall-ball', 'medicine-ball-slam'],
   ['burpee', 'burpee-pull-up', 'devil-press', 'man-maker'],
+  ['surf-pop-up', 'burpee'],
   [
     'jumping-jack',
     'high-knees',
@@ -585,7 +587,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eskuak sorbalden azpian eta gorputza burutik orpoetara lerro berean. Jaitsi bularra zoruaren ondoan ukondoak 45 gradu inguruan, eta igo berriz.',
     },
     muscles: { chest: 3, triceps: 2, 'front-delts': 2, abs: 1 },
-    sports: ['martial-arts', 'basketball'],
+    sports: ['martial-arts', 'basketball', 'surfing'],
   },
   {
     id: 'cable-fly',
@@ -681,7 +683,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zintzilikatu eskapulak pixka bat aktibatuta, eraman bularra barrara ukondoek gidatuta, eta jaitsi erabat kontrolarekin.',
     },
     muscles: { lats: 4, 'upper-back': 3, biceps: 2, forearms: 2 },
-    sports: ['climbing', 'swimming', 'rowing'],
+    sports: ['climbing', 'swimming', 'rowing', 'surfing'],
   },
   {
     id: 'chin-up',
@@ -713,7 +715,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Heldu esku-ahurrak zuri begira eta tira kokotsa barratik pasa arte, kulunka egin gabe.',
     },
     muscles: { lats: 4, biceps: 3, 'upper-back': 2, forearms: 2 },
-    sports: ['climbing', 'rowing'],
+    sports: ['climbing', 'rowing', 'surfing'],
   },
   {
     id: 'lat-pulldown',
@@ -745,7 +747,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Egokitu izterretako euskarria, heldu sorbaldak baino zabalago, eraman barra goiko bularrera ukondoek gidatuta, eta itzuli poliki.',
     },
     muscles: { lats: 4, 'upper-back': 2, biceps: 2 },
-    sports: ['swimming', 'climbing'],
+    sports: ['swimming', 'climbing', 'surfing'],
   },
   {
     id: 'barbell-row',
@@ -1018,7 +1020,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Atzeko oina banku batean eta aurrekoa nahikoa aurreratuta. Jaitsi bertikalean, aurreko izterra ia paralelo egon arte, eta igo orpotik bultzatuz.',
     },
     muscles: { quads: 4, glutes: 4 },
-    sports: ['running', 'basketball', 'tennis', 'skiing'],
+    sports: ['running', 'basketball', 'tennis', 'skiing', 'surfing'],
   },
   {
     id: 'overhead-press',
@@ -1222,7 +1224,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri polea aurpegiaren altueran, eraman soka kopetara eskuak zabalduz eta eskapulak estutuz.',
     },
     muscles: { 'rear-delts': 3, 'rotator-cuff': 2, 'upper-back': 2 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
   {
     id: 'barbell-curl',
@@ -1535,7 +1537,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan alde batera ukondoa sorbaldaren azpian, altxatu aldakak gorputza burutik oinetara lerro zuzenean egon arte eta eutsi aldakak erori gabe.',
     },
     muscles: { obliques: 3, abs: 1 },
-    sports: ['running', 'tennis', 'martial-arts', 'skiing'],
+    sports: ['running', 'tennis', 'martial-arts', 'skiing', 'surfing'],
   },
   {
     id: 'hanging-leg-raise',
@@ -1733,7 +1735,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bultzatu lehenik hankekin, makurtu tronkoa atzera eta eraman heldulekua saihetsetara; itzuli besoak, tronkoa, hankak.',
     },
     muscles: { 'upper-back': 2, lats: 2, quads: 2, glutes: 1, biceps: 1 },
-    sports: ['rowing', 'swimming'],
+    sports: ['rowing', 'swimming', 'surfing'],
   },
   {
     id: 'cycling',
@@ -1903,7 +1905,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Aurrerapauso batetik, jarri atzeko belauniko, landatu aurkako eskua, biratu beso librea sabaira eta aldatu aldea.',
     },
     muscles: { 'hip-flexors': 0, hamstrings: 0, glutes: 0, 'upper-back': 0 },
-    sports: ['running', 'cycling', 'hiking'],
+    sports: ['running', 'cycling', 'hiking', 'surfing'],
   },
   {
     id: 'hip-flexor-stretch',
@@ -1940,7 +1942,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Belauniko, hanka bat aurrera, estutu atzeko gluteoa eta eraman aldakak pixka bat aurrera.',
     },
     muscles: { 'hip-flexors': 0, quads: 0 },
-    sports: ['running', 'cycling', 'hiking'],
+    sports: ['running', 'cycling', 'hiking', 'surfing'],
   },
   {
     id: 'cat-cow',
@@ -2009,7 +2011,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Liburu irekian edo lau hanketan, biratu saihetsetatik, ez aldakatik.',
     },
     muscles: { 'upper-back': 0, obliques: 0 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
   {
     id: 'hamstring-stretch',
@@ -2082,7 +2084,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Heldu makila edo goma zabal, pasa buru gainetik eta atzera besoak zuzen, eta itzuli.',
     },
     muscles: { 'rotator-cuff': 0, 'front-delts': 0, 'side-delts': 0 },
-    sports: ['swimming', 'climbing', 'tennis'],
+    sports: ['swimming', 'climbing', 'tennis', 'surfing'],
   },
   {
     id: 'inchworm',
@@ -2184,7 +2186,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eserita belaun biak 90 gradutan, altxatu eta aldatu aldea eskuekin egin gabe ahal bada.',
     },
     muscles: { glutes: 0, 'hip-flexors': 0, adductors: 0 },
-    sports: ['tennis', 'basketball', 'martial-arts'],
+    sports: ['tennis', 'basketball', 'martial-arts', 'surfing'],
   },
   {
     id: 'deep-squat-hold',
@@ -2220,7 +2222,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik oinak aldakak baino pixka bat zabalago, jaitsi eroso duzun arte eta eutsi arnasten.',
     },
     muscles: { adductors: 0, glutes: 0, ankles: 0, quads: 0 },
-    sports: ['basketball', 'skiing', 'hiking'],
+    sports: ['basketball', 'skiing', 'hiking', 'surfing'],
   },
   {
     id: 'pigeon-stretch',
@@ -2285,7 +2287,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz behera, eskuak sorbalden azpian; bultzatu leunki eta altxatu bularra, aldakak behera mantenduta; bota arnasa igotzean eta gelditu gerrialdean koska sentitu aurretik.',
     },
     muscles: { 'upper-back': 0, chest: 0, abs: 0, 'hip-flexors': 0 },
-    sports: ['swimming', 'cycling', 'yoga'],
+    sports: ['swimming', 'cycling', 'yoga', 'surfing'],
   },
   {
     id: 'wall-slide',
@@ -2317,7 +2319,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik bizkarra eta besoak horman, irristatu besoak gora eta behera ukipena galdu gabe.',
     },
     muscles: { 'rotator-cuff': 0, 'upper-back': 0, 'front-delts': 0 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
   {
     id: 'childs-pose',
@@ -2780,7 +2782,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Kukurtu, jarri eskuak lurrean, jauzi egin edo ibili ohol-posiziora, aukeran flexio bat egin, itzuli oinak eta zutitu edo jauzi egin.',
     },
     muscles: { chest: 2, quads: 2, glutes: 1, abs: 1 },
-    sports: ['running', 'martial-arts', 'basketball'],
+    sports: ['running', 'martial-arts', 'basketball', 'surfing'],
   },
   {
     id: 'kettlebell-swing',
@@ -2982,7 +2984,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzanda pisua bularrean: biratu ukondora, bultzatu eskura, altxatu aldakak, eraman hanka erdi-belauniko, zutitu eta itzuli urrats bakoitza.',
     },
     muscles: { abs: 2, obliques: 2, glutes: 2, 'rotator-cuff': 2 },
-    sports: ['martial-arts', 'swimming', 'climbing'],
+    sports: ['martial-arts', 'swimming', 'climbing', 'surfing'],
   },
   {
     id: 'incline-push-up',
@@ -3142,7 +3144,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zintzilikatu barraren azpian, orpoak lurrean eta gorputza zuzen, eraman bularra barrara eskapulak elkartuz, eta jaitsi poliki.',
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
-    sports: ['rowing', 'climbing'],
+    sports: ['rowing', 'climbing', 'surfing'],
   },
   {
     id: 'muscle-up',
@@ -3342,7 +3344,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Oinak sorbalda-zabaleran, eraman aldakak atzera eta behera bularra gora duzula, belaunak oinen gainean, eta zutitu.',
     },
     muscles: { quads: 2, glutes: 2, hamstrings: 1 },
-    sports: ['running', 'skiing'],
+    sports: ['running', 'skiing', 'surfing'],
   },
   {
     id: 'pistol-squat',
@@ -3475,7 +3477,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Heldu banda sorbalden altueran besoak zuzen, zabaldu eskapulak estutuz eta itzuli poliki.',
     },
     muscles: { 'rear-delts': 2, 'upper-back': 2, 'rotator-cuff': 1 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
   {
     id: 'external-rotation',
@@ -3508,7 +3510,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ainguratu banda ukondoaren altueran, mantendu ukondoa saihetsei itsatsita, biratu besaurrea kanpora eta itzuli poliki.',
     },
     muscles: { 'rotator-cuff': 4, 'rear-delts': 1, 'upper-back': 1 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
   {
     id: 'y-t-w-raise',
@@ -3540,7 +3542,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz behera, erpuruak gora, altxatu besoak Y forman, gero T besoak zabalik, eta gero W ukondoak tolestuta, sorbaldak belarrietatik urrun mantenduta.',
     },
     muscles: { 'rear-delts': 2, 'upper-back': 2, 'rotator-cuff': 2 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
   {
     id: 'bottoms-up-carry',
@@ -3740,7 +3742,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ainguraketari alboz, heldu banda bularrean bi eskuekin, bultzatu aurrera tronkoa biratzen utzi gabe, eta itzuli poliki.',
     },
     muscles: { obliques: 2, abs: 2 },
-    sports: ['running', 'tennis', 'basketball', 'skiing'],
+    sports: ['running', 'tennis', 'basketball', 'skiing', 'surfing'],
   },
   {
     id: 'bear-crawl',
@@ -3911,7 +3913,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik hanka baten, mankuerna aurkako eskuan, egin bisagra tronkoa ia horizontal egon arte, aldakak zuzen, eta itzuli.',
     },
     muscles: { hamstrings: 3, glutes: 3, abs: 1 },
-    sports: ['running', 'skiing', 'basketball'],
+    sports: ['running', 'skiing', 'basketball', 'surfing'],
   },
   {
     id: 'step-up',
@@ -3980,7 +3982,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eutsi mankuerna bertikalean kokotsaren azpian bi eskuekin, ukondoak behera. Oinak sorbaldak baino pixka bat zabalago, jaitsi aldaken artean bularra altu eta belaunak oinen gainean, eta igo oin osoarekin bultzatuz.',
     },
     muscles: { quads: 3, glutes: 3, adductors: 2, abs: 1 },
-    sports: ['running', 'skiing', 'basketball'],
+    sports: ['running', 'skiing', 'basketball', 'surfing'],
   },
   {
     id: 'decline-bench-press',
@@ -4376,7 +4378,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eseri belaunak pixka bat tolestuta eta tira heldulekua zilborrera ukondoak gertu. Itzultzean, utzi sorbaldak aurrera egiten bizkarra biribildu gabe.',
     },
     muscles: { 'upper-back': 4, lats: 3, biceps: 2, 'rear-delts': 2 },
-    sports: ['rowing', 'swimming'],
+    sports: ['rowing', 'swimming', 'surfing'],
   },
   {
     id: 'straight-arm-pulldown',
@@ -4412,7 +4414,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri polea altuaren pare bat urratsera, aldaka pixka bat tolestuta eta ukondo bigunak. Eraman barra izterretara, sentitu latak eta itzuli poliki.',
     },
     muscles: { lats: 3, 'upper-back': 1, triceps: 1 },
-    sports: ['climbing', 'swimming'],
+    sports: ['climbing', 'swimming', 'surfing'],
   },
   {
     id: 'single-arm-dumbbell-row',
@@ -4449,7 +4451,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri belaun bat eta esku bat bankuan, eta beste oina lurrean. Tira pisua aldakara, ukondoa gorputzari itsatsita, eta jaitsi latak luzatzen duen arte.',
     },
     muscles: { lats: 4, 'upper-back': 3, biceps: 2, 'rear-delts': 2 },
-    sports: ['climbing', 'rowing'],
+    sports: ['climbing', 'rowing', 'surfing'],
   },
   {
     id: 'rack-pull',
@@ -4521,7 +4523,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Finkatu aldakak babesean, gurutzatu besoak bularrean eta makurtu. Igo torsoa hankekin lerro berean egon arte, estutu une batez eta jaitsi.',
     },
     muscles: { 'lower-back': 3, glutes: 3, hamstrings: 3 },
-    sports: ['running', 'hiking'],
+    sports: ['running', 'hiking', 'surfing'],
   },
   {
     id: 'dumbbell-shrug',
@@ -4593,7 +4595,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Finkatu banda bularraren alturan, heldu bi muturrak eta egin atzera tentsatu arte. Eraman ukondoak atzera, batu omoplatoak eta itzuli poliki.',
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
-    sports: ['rowing', 'tennis'],
+    sports: ['rowing', 'tennis', 'surfing'],
   },
   {
     id: 'chest-supported-row',
@@ -4955,7 +4957,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik oinak zabal, eman urrats bat aldera eta eseri aldaka horretan, beste hanka luzatzen den bitartean. Itzuli erdira eta aldatu.',
     },
     muscles: { adductors: 3, quads: 3, glutes: 3 },
-    sports: ['martial-arts', 'tennis', 'skiing'],
+    sports: ['martial-arts', 'tennis', 'skiing', 'surfing'],
   },
   {
     id: 'arnold-press',
@@ -5644,7 +5646,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eseri belaunak tolestuta, makurtu pixka bat atzera eta heldu baloia bularrean. Biratu saihetsak aldera, ukitu baloia aldakaren ondoan, eta biratu bestera.',
     },
     muscles: { obliques: 3, abs: 2 },
-    sports: ['martial-arts', 'tennis', 'skiing'],
+    sports: ['martial-arts', 'tennis', 'skiing', 'surfing'],
   },
   {
     id: 'hanging-windshield-wiper',
@@ -5754,7 +5756,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik polea altuari alboz begira, heldu heldulekua bi eskuekin eta tira diagonalean gorputzaren aurrean kontrako aldakara, torsoa biratuz. Desegin bidea itzultzean.',
     },
     muscles: { obliques: 3, abs: 2 },
-    sports: ['tennis', 'martial-arts', 'skiing'],
+    sports: ['tennis', 'martial-arts', 'skiing', 'surfing'],
   },
   {
     id: 'reverse-crunch',
@@ -6115,7 +6117,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri aurrebesoa horman ukondoa sorbaldaren alturan, aurreratu beste oina eta biratu bularra kontrako aldera. Eutsi 20-30 segundo eta arnastu.',
     },
     muscles: { chest: 0, 'front-delts': 0 },
-    sports: ['swimming', 'tennis'],
+    sports: ['swimming', 'tennis', 'surfing'],
   },
   {
     id: 'band-hamstring-stretch',
@@ -6225,7 +6227,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eseri bizkar erdia bankuaren ertzean eta eskuak buruaren atzean. Luzatu goiko bizkarra bankuaren gainean, arnastu eta itzuli.',
     },
     muscles: { 'upper-back': 0, chest: 0 },
-    sports: ['rowing', 'cycling'],
+    sports: ['rowing', 'cycling', 'surfing'],
   },
   {
     id: 'band-ankle-mobility',
@@ -6792,7 +6794,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Pasa banda barraren gainetik eta oin edo belaun baten azpitik, zintzilikatu sorbaldak aktibo, eraman bularra barrara eta jaitsi kontrolarekin.',
     },
     muscles: { lats: 3, 'upper-back': 2, biceps: 2, forearms: 1 },
-    sports: ['climbing', 'swimming'],
+    sports: ['climbing', 'swimming', 'surfing'],
   },
   {
     id: 'band-lat-pulldown',
@@ -6828,7 +6830,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lotu banda goian, belauniko nahikoa atzera tentsioa izateko, eraman muturrak goiko bularrera ukondoek gidatuta eta itzuli poliki.',
     },
     muscles: { lats: 3, 'upper-back': 2, biceps: 2 },
-    sports: ['swimming', 'climbing'],
+    sports: ['swimming', 'climbing', 'surfing'],
   },
   {
     id: 'archer-pull-up',
@@ -7178,7 +7180,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz behera besoak aurrera luzatuta. Eraman ukondoak saihetsetarantz, altxatu eskuak apur bat eskapulak estutuz eta luzatu berriz poliki.',
     },
     muscles: { 'upper-back': 2, 'rear-delts': 2, biceps: 1, 'rotator-cuff': 1 },
-    sports: ['swimming', 'rowing', 'hiking'],
+    sports: ['swimming', 'rowing', 'hiking', 'surfing'],
   },
   {
     id: 'split-squat',
@@ -7211,7 +7213,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik oin bat aurrera eta bestea atzera, biak zapalduta. Jaitsi bertikalean aurreko izterra ia paralelo egon arte eta atzeko belauna zoruaren ondoan, eta bultzatu aurreko orpotik.',
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
-    sports: ['running', 'tennis', 'skiing'],
+    sports: ['running', 'tennis', 'skiing', 'surfing'],
   },
   {
     id: 'curtsy-lunge',
@@ -7383,7 +7385,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahuspez besoak aurrera luzatuta. Begiratu zorura, estutu gluteoak eta altxatu besoak, bularra eta hankak zentimetro batzuk. Egin etenaldi bat eta jaitsi poliki.',
     },
     muscles: { 'lower-back': 2, glutes: 1, 'upper-back': 1 },
-    sports: ['swimming', 'climbing', 'rowing'],
+    sports: ['swimming', 'climbing', 'rowing', 'surfing'],
   },
   {
     id: 'plank-shoulder-tap',
@@ -7420,7 +7422,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hasi ohola altuan, oinak aldakak baino zabalago. Mugitu ahalik eta gutxien, eraman esku bat aurkako sorbaldara, jarri berriz zoruan eta aldatu.',
     },
     muscles: { abs: 2, obliques: 2, 'front-delts': 1 },
-    sports: ['climbing', 'swimming', 'martial-arts'],
+    sports: ['climbing', 'swimming', 'martial-arts', 'surfing'],
   },
   {
     id: 'crab-walk',
@@ -7493,7 +7495,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri eskuak aldaketan, banatu pisua euskarri-oinean eta igo beste belauna aldakaren altueraraino. Eutsi geldi eta hartu arnasa; itxi begiak edo erabili gainazal bigun bat zailagoa izan dadin.',
     },
     muscles: { ankles: 0, glutes: 0, calves: 0 },
-    sports: ['running', 'hiking', 'skiing', 'football'],
+    sports: ['running', 'hiking', 'skiing', 'football', 'surfing'],
   },
   {
     id: 'step-down',
@@ -7825,7 +7827,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri polea baxuari alboz begira, hurbilen duen belauna zoruan. Heldu heldulekua bi eskuekin aldakaren ondoan, eraman diagonalean bularraren aurretik aurkako sorbaldaren gainera eta itzuli poliki.',
     },
     muscles: { obliques: 3, abs: 2, 'front-delts': 1, glutes: 1 },
-    sports: ['tennis', 'martial-arts', 'swimming'],
+    sports: ['tennis', 'martial-arts', 'swimming', 'surfing'],
   },
   {
     id: 'medicine-ball-rotational-throw',
@@ -7862,7 +7864,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri hormatik metro batera, baloia atzeko aldakaren ondoan. Bultzatu atzeko oinarekin, biratu aldakak eta gero bularra, eta askatu baloia gerriaren altueran. Hartu, prestatu berriro eta errepikatu.',
     },
     muscles: { obliques: 3, abs: 2, glutes: 1, 'front-delts': 1 },
-    sports: ['tennis', 'martial-arts', 'basketball', 'skiing'],
+    sports: ['tennis', 'martial-arts', 'basketball', 'skiing', 'surfing'],
   },
   {
     id: 'walking',
@@ -7936,7 +7938,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Mantendu gorputza luze eta horizontal, luzatu besoa besokada bakoitzean eta eraman ura aldakarantz. Bota airea ur azpian, biratu burua arnasa hartzeko eta mugitu hankak aldakatik.',
     },
     muscles: { lats: 2, 'upper-back': 2, 'front-delts': 2, triceps: 1, abs: 1 },
-    sports: ['swimming'],
+    sports: ['swimming', 'surfing'],
   },
   {
     id: 'elliptical',
@@ -8189,7 +8191,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Aukeratzen duzun pisua laguntza da: zenbat eta pisu gehiago, orduan eta errazago. Belaunikatu euskarrian besoak luzatuta, eraman ukondoak behera kokotsak barra gainditu arte eta jaitsi poliki.',
     },
     muscles: { lats: 3, 'upper-back': 2, biceps: 2, forearms: 1 },
-    sports: ['climbing', 'swimming'],
+    sports: ['climbing', 'swimming', 'surfing'],
   },
   {
     id: 'hip-abduction-machine',
@@ -8474,7 +8476,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahuspez, besoak buruaren gainetik luzatuta eta eskuoihal bat esku bakoitzaren azpian. Eraman ukondoak saihetsetara, gorputza aurrera irrista dadin, eta luzatu besoak berriro poliki.',
     },
     muscles: { lats: 2, 'upper-back': 2, biceps: 1 },
-    sports: ['swimming', 'climbing', 'rowing'],
+    sports: ['swimming', 'climbing', 'rowing', 'surfing'],
   },
   {
     id: 'reverse-snow-angel',
@@ -8510,7 +8512,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahuspez, besoak burutik gora eta erpuruak gorantz. Altxatu bularra pixka bat eta eraman besoak arku zabal batean aldaketaraino, eskapulak elkartuz; itzuli poliki.',
     },
     muscles: { 'upper-back': 2, 'rear-delts': 2, 'lower-back': 1, 'rotator-cuff': 1 },
-    sports: ['swimming', 'climbing', 'rowing'],
+    sports: ['swimming', 'climbing', 'rowing', 'surfing'],
   },
   {
     id: 'squat-jump',
@@ -8542,7 +8544,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik, oinak sorbalden zabaleran, jaitsi izterrak lurrarekiko paralelo egon arte. Bultzatu oinekin eta egin jauzi besoei eraginez; lurreratu leun oin osoarekin eta lotu hurrengo errepikapena.',
     },
     muscles: { quads: 2, glutes: 2, calves: 2 },
-    sports: ['basketball', 'football', 'skiing'],
+    sports: ['basketball', 'football', 'skiing', 'surfing'],
   },
   {
     id: 'cossack-squat',
@@ -8575,7 +8577,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik, oinak oso zabal eta behatz-puntak pixka bat kanporantz. Eraman pisua alde batera eta jaitsi hanka horren gainera, bestea luzatuta eta haren behatz-puntak gorantz; bultzatu erdira itzultzeko eta aldatu.',
     },
     muscles: { quads: 3, glutes: 3, adductors: 3 },
-    sports: ['martial-arts', 'football', 'skiing'],
+    sports: ['martial-arts', 'football', 'skiing', 'surfing'],
   },
   {
     id: 'sliding-leg-curl',
@@ -9095,7 +9097,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik hanka baten gainean, egin jauzi albora eta lurreratu beste hankan, hanka librea atzetik pasatuz eta besoei eraginez. Lurreratu leun, belauna tolestuta, eta lotu hurrengo jauzia.',
     },
     muscles: { glutes: 2, quads: 2, calves: 1, adductors: 1 },
-    sports: ['skiing', 'football', 'basketball'],
+    sports: ['skiing', 'football', 'basketball', 'surfing'],
   },
   {
     id: 'shadow-boxing',
@@ -9266,7 +9268,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hanka baten gainean, tolestu belauna eta egin jauzi labur bat aurrera. Lurreratu leunki oin beraren gainean, belauna tolestuta eta behatzekin lerrokatuta, eutsi hiru segundoz, itzuli oinez eta errepikatu.',
     },
     muscles: { calves: 2, quads: 2, glutes: 2, ankles: 1 },
-    sports: ['basketball', 'football', 'running', 'skiing'],
+    sports: ['basketball', 'football', 'running', 'skiing', 'surfing'],
   },
   {
     id: 'broad-jump',
@@ -9630,7 +9632,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hasi flexio-jarreran, gorputza lerro zuzenean. Jaitsi kontrolpean eta bultzatu lurra ahalik eta azkarren, eskuak altxa daitezen. Lurreratu ukondoak bigun, prestatu berriro eta errepikatu.',
     },
     muscles: { chest: 3, triceps: 3, 'front-delts': 2, abs: 1 },
-    sports: ['martial-arts', 'basketball', 'swimming'],
+    sports: ['martial-arts', 'basketball', 'swimming', 'surfing'],
   },
   {
     id: 'medicine-ball-chest-pass',
@@ -9767,7 +9769,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ainguratu banda ukondoaren altueran, lanean ari den besoaren aldean. Ukondoa 90 gradutan eta saihetsei itsatsita, eraman eskua sabelera enborra biratu gabe eta itzuli poliki.',
     },
     muscles: { 'rotator-cuff': 4, chest: 1, lats: 1 },
-    sports: ['swimming', 'tennis', 'climbing', 'martial-arts'],
+    sports: ['swimming', 'tennis', 'climbing', 'martial-arts', 'surfing'],
   },
   {
     id: 'clamshell',
@@ -10175,7 +10177,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Tolestu belaunak eta eraman besoak atzera. Egin jauzi, biratu gorputz osoa bira laurden bat edo bira erdi bat, eta lurreratu bi oinekin, belaunak tolestuta eta oin-punten gainean. Eutsi segundo batez eta egin jauzi beste aldera itzultzeko.',
     },
     muscles: { quads: 2, glutes: 2, calves: 2, obliques: 1 },
-    sports: ['skiing', 'basketball', 'football'],
+    sports: ['skiing', 'basketball', 'football', 'surfing'],
   },
   {
     id: 'reverse-nordic',
@@ -10212,6 +10214,38 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     muscles: { quads: 4, 'hip-flexors': 1, abs: 1 },
     sports: ['skiing', 'football', 'cycling', 'running'],
+  },
+  {
+    id: 'surf-pop-up',
+    category: 'fullBody',
+    metric: 'reps',
+    defaultValue: 6,
+    equipment: ['bodyweight'],
+    pattern: 'h-push',
+    level: 1,
+    name: { en: 'Surf pop-up', es: 'Puesta en pie de surf', eu: 'Surfeko zutitzea' },
+    description: {
+      en: 'From lying face down, push up and bring the feet under you into a surf stance.',
+      es: 'Desde tumbado boca abajo, empuja el suelo y lleva los pies debajo del cuerpo hasta la postura de surf.',
+      eu: 'Ahoz behera etzanda, bultzatu lurra eta ekarri oinak gorputzaren azpira, surfeko jarreraraino.',
+    },
+    benefits: {
+      en: 'Practices getting to your feet on the board, with a fast push and a stable landing.',
+      es: 'Practica cómo ponerte en pie en la tabla, con un empuje rápido y una llegada estable.',
+      eu: 'Taula gainean zutitzea lantzen du, bultzada azkarrarekin eta lurreratze egonkorrarekin.',
+    },
+    risks: {
+      en: 'Loads the wrists and lands on bent knees; stop when the landing gets heavy or loses balance.',
+      es: 'Carga las muñecas y se llega con las rodillas flexionadas; para cuando la llegada sea pesada o pierdas el equilibrio.',
+      eu: 'Eskumuturrak kargatzen ditu eta belaunak tolestuta lurreratzen da; gelditu lurreratzea astuna denean edo oreka galtzean.',
+    },
+    instructions: {
+      en: 'Lie face down with the hands beside the lower ribs. Push up fast, bring both feet under you and land side-on with the knees bent, the chest low and the eyes forward. To make it easier, step one foot at a time.',
+      es: 'Túmbate boca abajo con las manos junto a las costillas bajas. Empuja rápido, lleva los dos pies debajo del cuerpo y quédate de lado con las rodillas flexionadas, el pecho bajo y la mirada al frente. Para hacerlo más fácil, lleva los pies de uno en uno.',
+      eu: 'Etzan ahoz behera eskuak beheko saihetsen ondoan. Bultzatu azkar, ekarri bi oinak gorputzaren azpira eta geratu alboz, belaunak tolestuta, bularra behean eta begirada aurrera. Errazteko, ekarri oinak banan-banan.',
+    },
+    muscles: { chest: 2, triceps: 2, 'front-delts': 2, quads: 1, glutes: 1, abs: 1 },
+    sports: ['surfing'],
   },
 ]
 
