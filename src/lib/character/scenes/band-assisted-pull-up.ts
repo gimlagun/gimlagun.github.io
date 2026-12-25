@@ -42,7 +42,7 @@ function band({ legs }: Body): Gear[] {
   const down = unit(sub(sole, legs.L.end))
   const under = add(sole, down, 0.012)
   const strand = (out: number): Gear[] => {
-    const top: V3 = [-0.02, -0.21 + out * 0.4, BAR]
+    const top: V3 = [-0.02, -0.18 + out * 0.4, BAR]
     const foot = add(under, across, out)
     return [0, 1, 2, 3, 4, 5].map((i) => ({
       kind: 'band',
@@ -65,8 +65,8 @@ function band({ legs }: Body): Gear[] {
     // Where it goes over the bar.
     {
       kind: 'rod',
-      a: [0, -0.24, BAR],
-      b: [0, -0.18, BAR],
+      a: [0, -0.21, BAR],
+      b: [0, -0.15, BAR],
       r: 0.03,
       name: 'band',
       back: -0.3,

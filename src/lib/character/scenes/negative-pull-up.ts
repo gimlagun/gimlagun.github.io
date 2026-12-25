@@ -1,10 +1,10 @@
-import type { V3 } from '../body'
+import { RAD, TOES, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { plyoBox } from '../equipment/furniture'
 import { gripped, hangFrom, onPullUpBar, pullUp } from '../hanging'
 import { dense, ease } from '../keys'
 import type { Key, Movement } from '../perform'
-import { flat, sides, spot } from '../poses'
+import { onToes, sides, spot } from '../poses'
 
 const WIDTH = 0.62
 const BOX = 0.36
@@ -20,10 +20,12 @@ const hang = (up: number, knee: number, thigh = 0, point = 35) =>
     legs: { thigh, knee, point },
   })
 
-/** Hanging with both feet flat on the box. */
-const standing = (up: number) => {
+/** Hanging with both feet on the box, flat or with the heels up. */
+const standing = (up: number, heel = 0) => {
   const pose = hang(up, 60)
-  const on = sides((_, k) => flat(spot(k, -0.12, { z: BOX, out: 0.09, toesOut: 3 })))
+  // The toes of a shoe only bend on the floor: here the tips stay on the box.
+  const z = BOX + TOES * Math.sin(heel * RAD)
+  const on = sides((_, k) => onToes(spot(k, -0.12, { z, out: 0.09, toesOut: 3 }), heel))
   const knees: V3 = [-1, 0, 0]
   return {
     ...pose,
@@ -54,11 +56,12 @@ const movement: Movement = {
     { t: 0.795, ...hang(0, 104, 50, 8) },
     { t: 0.835, ...standing(0) },
     { t: 0.86, ...standing(0) },
-    // A jump takes the body back to the top.
-    { t: 0.885, ...standing(0.1) },
-    { t: 0.915, ...hang(0.45, 26, 8, 22) },
-    { t: 0.945, ...hang(0.8, 40, 5) },
-    { t: 0.975, ...hang(0.98, 65, 4) },
+    // A jump takes the body back to the top: the legs push until they are straight and the arms pull.
+    { t: 0.88, ...standing(0.1) },
+    { t: 0.89, ...standing(0.24, 18) },
+    { t: 0.904, ...standing(0.44, 44) },
+    { t: 0.925, ...hang(0.78, 14, 3) },
+    { t: 0.955, ...hang(1, 60, 4) },
   ] satisfies Key[],
 }
 
@@ -72,8 +75,8 @@ export const checks: SceneChecks = {
   ...gripped,
   planted: [
     ...gripped.planted,
-    { point: 'footL', on: 'box', from: 0.835, to: 0.885 },
-    { point: 'footR', on: 'box', from: 0.835, to: 0.885 },
+    { point: 'footL', on: 'box', from: 0.835, to: 0.88 },
+    { point: 'footR', on: 'box', from: 0.835, to: 0.88 },
   ],
   quick: 20,
 }

@@ -1,9 +1,9 @@
 import type { SceneChecks } from '../checks/types'
 import { add, frameOf, unit, type V3 } from '../body'
-import type { Key, Movement } from '../perform'
-import { authored } from '../scene'
+import { BAR, barOf } from '../hanging'
+import { perform, type Key, type Movement } from '../perform'
+import type { CharacterScene } from '../scene'
 
-const BAR = 2.05
 /** Half of the spine: from the hips to the waist and from the waist to the neck. */
 const SPINE = 0.23
 
@@ -57,10 +57,17 @@ const movement: Movement = {
     pose(0.84, ...chest),
     pose(0.91, ...pulled),
   ],
-  gear: () => [{ kind: 'rod', a: [0, -0.6, BAR], b: [0, 0.6, BAR], r: 0.018, name: 'bar' }],
 }
 
-export const scene = authored(movement, { camera: { yaw: 34, pitch: 6 }, still: 0.54 })
+const camera = { yaw: 34, pitch: 6 }
+export const scene: CharacterScene = {
+  camera,
+  still: 0.54,
+  body: (t) => {
+    const body = perform(movement, t)
+    return { ...body, gear: barOf(body, camera, 0.6) }
+  },
+}
 
 export const checks: SceneChecks = {
   planted: [],

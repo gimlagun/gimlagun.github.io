@@ -124,7 +124,7 @@ export function barOf(body: Body, camera: Camera, half: number, holds = true): G
   const upper = ({ root, mid }: Body['arms'][Side]) => mean(root, mid)
   // The head, the chest and the shoulders are behind the bar.
   const torso = mean(body.waist, body.neck)
-  const before = Math.min(torso, mean(body.head), mean(body.neck), upper(L), upper(R)) - 0.004
+  const before = Math.min(torso, mean(body.head), mean(body.neck), upper(L), upper(R)) - 0.007
   if (!holds) return [piece(-half, half, before)]
   // A forearm is in front of it with the elbow forward, and behind it with the elbow back.
   const near = fore(L) < fore(R) ? L : R

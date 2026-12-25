@@ -13,10 +13,10 @@ const CHEST = -28
 const PELVIS = -48
 /** Between the legs and the line of the pelvis. */
 const FOLD = 74
-/** How far the pelvis turns to each side, how much farther the legs go from there, and how far the
- * shoulders give way to the other side. */
-const TURN = 40
-const FARTHER = 18
+/** How far the pelvis turns to each side, how much farther the legs go from there, until they are
+ * nearly level, and how far the shoulders give way to the other side. */
+const TURN = 48
+const FARTHER = 32
 const SWAY = 0.035
 const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.002
 
