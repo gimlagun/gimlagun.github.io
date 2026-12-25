@@ -141,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t('nav.skipToContent')}
       </a>
       {/* No backdrop filter on phones: it would anchor the fixed navigation to the header. */}
-      <header className="top-0 z-10 border-b border-line bg-surface sm:bg-surface/80 sm:backdrop-blur tall:sticky">
+      <header className="staged:hidden top-0 z-10 border-b border-line bg-surface sm:bg-surface/80 sm:backdrop-blur tall:sticky">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 lg:px-8 display:max-w-7xl">
           <NavLink
             to="/routines"
@@ -197,12 +197,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         id="content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:px-8 display:max-w-7xl outline-none"
+        className="staged:max-w-none staged:p-0 mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-10 lg:px-8 display:max-w-7xl outline-none"
       >
         {children}
       </main>
 
-      <footer className="border-t border-line">
+      <footer className="staged:hidden border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link

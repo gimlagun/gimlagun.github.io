@@ -112,6 +112,7 @@ const blockValidators: Record<BlockKind, BlockValidator> = {
     (value.roundDurationSeconds === null || typeof value.roundDurationSeconds === 'number'),
   interval: (value) =>
     typeof value.name === 'string' &&
+    (value.catalogId === undefined || typeof value.catalogId === 'string') &&
     typeof value.rounds === 'number' &&
     isRecord(value.work) &&
     (value.work.metric === 'time' || value.work.metric === 'distance') &&

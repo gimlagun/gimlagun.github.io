@@ -47,6 +47,8 @@ export type DefaultBlock =
   | {
       kind: 'interval'
       name: LocalizedText
+      /** Catalog exercise shown while it is done. */
+      catalogId: string
       rounds: number
       work: IntervalWork
       restSeconds: number

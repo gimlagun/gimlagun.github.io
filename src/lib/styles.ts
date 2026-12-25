@@ -10,6 +10,11 @@ export const compactButton =
 export const compactPrimaryButton =
   'inline-flex min-h-10 items-center justify-center rounded-lg bg-accent px-3 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90'
 
+/** Compact buttons of the workout screen, which grow on a wall display to be hit in passing. */
+export const stageButton = `${compactButton} roomy:min-h-12 roomy:px-5 roomy:text-base display:min-h-16 display:px-6 display:text-xl`
+
+export const stagePrimaryButton = `${compactPrimaryButton} roomy:min-h-12 roomy:px-5 roomy:text-base display:min-h-16 display:px-6 display:text-xl`
+
 export const dangerButton =
   'inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-danger transition-colors hover:bg-surface'
 

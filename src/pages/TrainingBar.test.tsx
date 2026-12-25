@@ -288,11 +288,8 @@ describe('what the training bar says', () => {
     vi.setSystemTime(T0 + 25_000)
     await open('/workout/stations')
 
-    expect(
-      screen.getByText(
-        (_, node) => node?.tagName === 'P' && /^Next: Lunge ·/.test(node.textContent ?? ''),
-      ),
-    ).toBeInTheDocument()
+    const now = screen.getByRole('region', { name: 'Now' })
+    expect(now).toHaveTextContent(/^Next\s*Lunge/)
     expect(screen.getByText('0:05')).toBeInTheDocument()
   })
 

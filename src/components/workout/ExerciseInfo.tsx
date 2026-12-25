@@ -2,7 +2,6 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExerciseFigure } from '@/components/ExerciseFigure'
 import { exerciseCatalogById, localizedText } from '@/data/exercises'
-import { useBreakpoint } from '@/hooks/useBreakpoint'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogId, exerciseDescription, exerciseName } from '@/lib/exerciseRef'
 import { lastPerformedSets, type LastPerformance, type PerformanceSource } from '@/lib/history'
@@ -13,13 +12,9 @@ import { formatWeight } from '@/lib/units'
 export function ExerciseDetails({ exercise }: { exercise: Exercise }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const [expanded, setExpanded] = useState(false)
+  // Closed at every size: the workout screen already shows the figure of the exercise under way.
+  const [shown, setShown] = useState(false)
   const id = useId()
-  const breakpoint = useBreakpoint()
-  // Small screens hide details by default because there is no room; expanding
-  // shows them. Larger screens show them by default.
-  const hasRoomForDetails = breakpoint !== 'mobile'
-  const shown = expanded || hasRoomForDetails
 
   const catalogId = exerciseCatalogId(exercise.ref)
   const name = exerciseName(exercise.ref, language)
@@ -51,17 +46,15 @@ export function ExerciseDetails({ exercise }: { exercise: Exercise }) {
           </div>
         ) : null}
       </div>
-      {hasRoomForDetails ? null : (
-        <button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          aria-controls={id}
-          className="-mb-2 inline-flex min-h-11 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline"
-        >
-          {expanded ? t('workout.hideDetails') : t('workout.showDetails')}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setShown((value) => !value)}
+        aria-expanded={shown}
+        aria-controls={id}
+        className="-mb-2 inline-flex min-h-11 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline"
+      >
+        {shown ? t('workout.hideDetails') : t('workout.showDetails')}
+      </button>
     </div>
   )
 }
