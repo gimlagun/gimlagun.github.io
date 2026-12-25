@@ -49,6 +49,16 @@ describe('exercise refs', () => {
     expect(exerciseTakesWeight(customExerciseRef('Custom move'))).toBe(true)
   })
 
+  it('asks for no weight on stretches, unloaded cardio and core drills', () => {
+    for (const id of ['cat-cow', 'wall-angel', 'running', 'jumping-jack', 'dead-bug', 'bird-dog']) {
+      expect(exerciseTakesWeight(catalogExerciseRef(id)), id).toBe(false)
+    }
+    for (const id of ['devil-press', 'medicine-ball-slam', 'plank', 'pull-up', 'air-squat']) {
+      expect(exerciseTakesWeight(catalogExerciseRef(id)), id).toBe(true)
+    }
+    expect(exerciseTakesWeight(catalogExerciseRef('dead-bug'), 4)).toBe(true)
+  })
+
   it('takes warm-up sets only where there is a load to ramp up to', () => {
     for (const id of ['back-squat', 'leg-press', 'lat-pulldown', 'barbell-curl', 'pull-up']) {
       expect(exerciseTakesWarmup(catalogExerciseRef(id)), id).toBe(true)

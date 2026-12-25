@@ -142,6 +142,11 @@ export type CatalogExercise = {
   /** The primary movement pattern, exactly one per exercise. */
   pattern: MovementPatternId
   /**
+   * False for a drill nobody loads, so no weight is asked for. Only needed where the rule in
+   * `exerciseTakesWeight` (equipment, plus unloaded mobility and cardio) would ask for one.
+   */
+  takesWeight?: false
+  /**
    * Whether lighter warm-up sets before the working sets make sense. Only set where the rule in
    * `exerciseTakesWarmup` (free weights, cables and machines) gets it wrong.
    */
@@ -1593,6 +1598,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: { en: 'Dead bug', es: 'Bicho muerto', eu: 'Dead bug-a' },
     description: {
@@ -3766,6 +3772,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 30,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: { en: 'Bear crawl', es: 'Gateo del oso', eu: 'Hartz-ibiltzea' },
     description: {
@@ -7342,6 +7349,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Bird dog',
@@ -7378,6 +7386,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Superman',
@@ -7415,6 +7424,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Plank shoulder tap',
@@ -7451,6 +7461,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 30,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Crab walk',
@@ -10038,6 +10049,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 20,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: { en: 'Bicycle crunch', es: 'Abdominal bicicleta', eu: 'Bizikleta-abdominala' },
     description: {

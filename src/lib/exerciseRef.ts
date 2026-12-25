@@ -86,14 +86,23 @@ const unweightedEquipment = new Set<EquipmentId>([
   'pool',
 ])
 
+/** Work done without a load, unless the exercise itself uses one (devil press). */
+const unweightedPatterns = new Set<MovementPatternId>(['cardio', 'mobility'])
+
 /**
- * Whether to ask for a weight. Bands, rowers and the like have none, but one that is already
- * there, such as in an imported plan, stays editable.
+ * Whether to ask for a weight. Bands, rowers, stretches, running and the like have none, but one
+ * that is already there, such as in an imported plan, stays editable.
  */
 export function exerciseTakesWeight(ref: ExerciseRef, weightKg: number | null = null): boolean {
+  const catalog = catalogExercise(ref)
+  if (weightKg !== null || !catalog) {
+    return true
+  }
+
   return (
-    weightKg !== null ||
-    !catalogExercise(ref)?.equipment.some((equipment) => unweightedEquipment.has(equipment))
+    catalog.takesWeight !== false &&
+    !catalog.equipment.some((equipment) => unweightedEquipment.has(equipment)) &&
+    !(unweightedPatterns.has(catalog.pattern) && exerciseLoadKind(ref) === 'bodyweight')
   )
 }
 

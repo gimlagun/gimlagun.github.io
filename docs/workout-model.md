@@ -121,8 +121,9 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
   the rest ends; pace is derived for display (`formatPace`), never stored.
 - **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
   exercises label the weight field as added weight. It is never stored on the prescription.
-  `exerciseTakesWeight` hides the field for bands, ab wheels, jump ropes, bikes and rowers, unless
-  the exercise already has a weight.
+  `exerciseTakesWeight` hides the field for bands, ab wheels, jump ropes, bikes and rowers, for
+  mobility and cardio done without a load, and for catalog entries with `takesWeight: false` (dead
+  bug), unless the exercise already has a weight.
 - **Ladder and for-time times**: `buildSession` stores `blockTimes[blockId]` (rounded seconds of the
   block's own clock) only for a ladder or for-time block with every entry done and a clock that
   ran; the field is omitted when there is none, and older sessions and backups lack it. Ticking
