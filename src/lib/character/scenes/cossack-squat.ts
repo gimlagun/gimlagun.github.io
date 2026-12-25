@@ -1,7 +1,8 @@
 import type { SceneChecks } from '../checks/types'
 import { add, dot, lerp, unit, type Side, type V3 } from '../body'
 import { dense, ease } from '../keys'
-import type { Movement } from '../perform'
+import type { Key } from '../perform'
+import { bothSides } from '../poses'
 import { authored } from '../scene'
 
 // Facing the viewer: down over the left leg, through the middle, down over the right one. The other
@@ -24,48 +25,36 @@ function foot(side: Side, up: number): { ankle: V3; toes: V3; instep: V3 } {
   return { ankle: add(add(heel, toes, 0.06), instep, 0.075), toes, instep }
 }
 
-const movement: Movement = {
-  handsOnChest: true,
-  keys: dense(48, (t) => {
-    const depth = ease(
-      [
-        [0, 0],
-        [0.2, 1],
-        [0.27, 1],
-        [0.47, 0],
-        [0.5, 0],
-        [0.7, 1],
-        [0.77, 1],
-        [0.97, 0],
-      ],
-      t,
-    )
-    const bent: Side = t < 0.5 ? 'L' : 'R'
-    const out = bent === 'L' ? 1 : -1
-    const left = foot('L', bent === 'L' ? 0 : depth)
-    const right = foot('R', bent === 'R' ? 0 : depth)
-    const straight = bent === 'L' ? right : left
-    const [y, z] = [0.14 * depth, TOP - 0.42 * depth]
-    // As far to the side as the straight leg allows.
-    const [, ankleY, ankleZ] = straight.ankle
-    const across = Math.sqrt(LEG ** 2 - (z - ankleZ) ** 2 - (y - ankleY) ** 2)
-    return {
-      hip: [straight.ankle[0] + out * (across + HIP_JOINT), y, z],
-      pelvis: { yaw: 90, pitch: 30 * depth },
-      chest: { yaw: 90, pitch: 2 + 34 * depth },
-      face: { yaw: 90, pitch: 14 * depth },
-      hands: {
-        L: [0.3, 0.075, 0.06 * depth - 0.09],
-        R: [0.3, -0.075, 0.06 * depth - 0.09],
-      },
-      elbows: { L: [0.7, 0, -1], R: [-0.7, 0, -1] },
-      feet: { L: left.ankle, R: right.ankle },
-      toes: { L: left.toes, R: right.toes },
-      instep: { L: left.instep, R: right.instep },
-      knees: { L: [0.5, -1, 0.2 * depth], R: [-0.5, -1, 0.2 * depth] },
-    }
-  }),
+/** Over the left leg. */
+const over = (t: number): Omit<Key, 't'> => {
+  const depth = ease(
+    [
+      [0, 0],
+      [0.2, 1],
+      [0.27, 1],
+      [0.47, 0],
+    ],
+    t,
+  )
+  const [left, right] = [foot('L', 0), foot('R', depth)]
+  const [y, z] = [0.14 * depth, TOP - 0.42 * depth]
+  // As far to the side as the straight leg allows.
+  const [ankleX, ankleY, ankleZ] = right.ankle
+  const across = Math.sqrt(LEG ** 2 - (z - ankleZ) ** 2 - (y - ankleY) ** 2)
+  return {
+    hip: [ankleX + across + HIP_JOINT, y, z],
+    pelvis: { yaw: 90, pitch: 30 * depth },
+    chest: { yaw: 90, pitch: 2 + 34 * depth },
+    face: { yaw: 90, pitch: 14 * depth },
+    hands: { L: [0.3, 0.075, 0.06 * depth - 0.09], R: [0.3, -0.075, 0.06 * depth - 0.09] },
+    elbows: { L: [0.7, 0, -1], R: [-0.7, 0, -1] },
+    feet: { L: left.ankle, R: right.ankle },
+    toes: { L: left.toes, R: right.toes },
+    instep: { L: left.instep, R: right.instep },
+    knees: { L: [0.5, -1, 0.2 * depth], R: [-0.5, -1, 0.2 * depth] },
+  }
 }
+const movement = bothSides({ handsOnChest: true, keys: dense(24, over, 0.5) }, 90)
 
 export const scene = authored(movement, { camera: { yaw: 12, pitch: 9 }, still: 0.235 })
 

@@ -1,6 +1,7 @@
 import type { SceneChecks } from '../checks/types'
 import type { V3 } from '../body'
-import type { Key, Movement } from '../perform'
+import type { Key } from '../perform'
+import { bothSides, feet, rolling, spot } from '../poses'
 import { authored } from '../scene'
 
 // Ten frames in the air, about as high as that time allows. The feet leave and land where the lunges
@@ -23,45 +24,27 @@ const arm = (forward: number, side: 1 | -1): V3 => [
   side * (0.25 - 0.03 * forward),
   -0.4 + 0.1 * forward + 0.02 * forward ** 2,
 ]
-const key = (
-  t: number,
-  hip: number,
-  [left, right]: [Foot, Foot],
-  /** How far the left arm is forward. */
-  swing: number,
-): Key => ({
+/** `swing` is how far the left arm is forward. */
+const key = (t: number, hip: number, left: Foot, right: Foot, swing: number): Key => ({
   t,
   hip: [0, 0, hip],
   pelvis: { pitch: 3 },
   chest: { pitch: 6, twist: -8 * swing },
   hands: { L: arm(swing, 1), R: arm(-swing, -1) },
   elbows: { L: [1, -0.4, -0.2], R: [1, 0.4, -0.2] },
-  feet: { L: [left[0], -0.1, left[1]], R: [right[0], 0.1, right[1]] },
-  toes: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
-  heels: { L: left[2], R: right[2] },
+  ...feet({
+    L: rolling(spot('L', left[0], { z: left[1] }), left[2]),
+    R: rolling(spot('R', right[0], { z: right[1] }), right[2]),
+  }),
   knees: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
 })
+const up = jump.map(({ t, hip, front, back, swing }) => key(t, hip, front, back, swing))
 // The landing is the take-off backwards, with the legs changed over.
-const half = (from: number, flip: boolean): Key[] => {
-  const feet = (front: Foot, back: Foot, other: boolean): [Foot, Foot] =>
-    flip === other ? [front, back] : [back, front]
-  const arms = (swing: number) => (flip ? -swing : swing)
-  const up = jump.map(({ t, hip, front, back, swing }) =>
-    key(from + t, hip, feet(front, back, false), arms(swing)),
-  )
-  const down = jump
-    .slice(1, -1)
-    .reverse()
-    .map(({ t, hip, front, back, swing }) =>
-      key(from + 0.5 - t, hip, feet(front, back, true), arms(-swing)),
-    )
-  return [...up, ...down]
-}
-const movement: Movement = {
-  handsOnChest: true,
-  onBall: ['L', 'R'],
-  keys: [...half(0, false), ...half(0.5, true)],
-}
+const down = jump
+  .slice(1, -1)
+  .reverse()
+  .map(({ t, hip, front, back, swing }) => key(0.5 - t, hip, back, front, -swing))
+const movement = bothSides({ handsOnChest: true, onBall: ['L', 'R'], keys: [...up, ...down] })
 
 export const scene = authored(movement, { camera: { yaw: 32, pitch: 9 }, still: 0.01 })
 

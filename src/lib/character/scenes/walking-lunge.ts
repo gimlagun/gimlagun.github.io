@@ -1,6 +1,7 @@
 import type { SceneChecks } from '../checks/types'
 import type { V3 } from '../body'
-import type { Key, Movement } from '../perform'
+import type { Key } from '../perform'
+import { bothSides, feet, rolling, spot } from '../poses'
 import { authored } from '../scene'
 
 // The picture stands still while both feet are down and moves along with the hips during each step:
@@ -25,30 +26,21 @@ const arm = (forward: number, side: 1 | -1): V3 => [
   side * (0.25 - 0.03 * forward),
   -0.51 + 0.08 * forward + 0.07 * forward ** 2,
 ]
-const foot = ([x, z]: Foot, y: number): V3 => [x, y, z]
-const key = (moment: Moment, leading: 'L' | 'R'): Key => {
-  const { t, hip, front, back, swing } = moment
-  const ahead = leading === 'L'
-  const [left, right] = ahead ? [front, back] : [back, front]
-  const reach = ahead ? swing : -swing
-  return {
-    t: ahead ? t : t + 0.5,
-    hip: [hip[0], 0, hip[1]],
-    pelvis: { pitch: 3 },
-    chest: { pitch: 6, twist: -7 * reach },
-    hands: { L: arm(reach, 1), R: arm(-reach, -1) },
-    elbows: { L: [1, -0.5, -0.2], R: [1, 0.5, -0.2] },
-    feet: { L: foot(left, -0.1), R: foot(right, 0.1) },
-    toes: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
-    heels: { L: left[2], R: right[2] },
-    knees: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
-  }
-}
-const movement: Movement = {
-  handsOnChest: true,
-  onBall: ['L', 'R'],
-  keys: [...step.map((moment) => key(moment, 'L')), ...step.map((moment) => key(moment, 'R'))],
-}
+/** The left foot is the one in front. */
+const key = ({ t, hip, front, back, swing }: Moment): Key => ({
+  t,
+  hip: [hip[0], 0, hip[1]],
+  pelvis: { pitch: 3 },
+  chest: { pitch: 6, twist: -7 * swing },
+  hands: { L: arm(swing, 1), R: arm(-swing, -1) },
+  elbows: { L: [1, -0.5, -0.2], R: [1, 0.5, -0.2] },
+  ...feet({
+    L: rolling(spot('L', front[0], { z: front[1] }), front[2]),
+    R: rolling(spot('R', back[0], { z: back[1] }), back[2]),
+  }),
+  knees: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
+})
+const movement = bothSides({ handsOnChest: true, onBall: ['L', 'R'], keys: step.map(key) })
 
 export const scene = authored(movement, { camera: { yaw: 32, pitch: 9 }, still: 0.01 })
 

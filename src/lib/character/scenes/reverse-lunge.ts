@@ -1,7 +1,6 @@
 import type { SceneChecks } from '../checks/types'
-import { lerp } from '../body'
-import { dumbbell } from '../equipment/weights'
 import type { Key, Movement } from '../perform'
+import { atSides, dumbbells, feet, rolling, spot } from '../poses'
 import { authored } from '../scene'
 
 // The left foot, nearest to the viewer, stays. The right one steps back onto its ball. The mannequin
@@ -12,12 +11,8 @@ const pose = (t: number, x: number, z: number, lean: number, foot: Foot): Key =>
   hip: [x, 0, z],
   pelvis: { pitch: lean / 2 },
   chest: { pitch: lean },
-  // Straight down from the shoulders, whatever the lean.
-  hands: { L: [0.009 * lean, 0.265, -0.52], R: [0.009 * lean, -0.265, -0.52] },
-  elbows: { L: [1, -0.4, 0], R: [1, 0.4, 0] },
-  feet: { L: [-0.47, -0.1, 0], R: [foot.x, 0.1, foot.z ?? 0] },
-  toes: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
-  heels: { L: 0, R: foot.heel },
+  ...atSides(lean),
+  ...feet({ L: rolling(spot('L', -0.47)), R: rolling(spot('R', foot.x, foot), foot.heel) }),
   knees: { L: [-1, -0.08, 0], R: [-1, 0.08, -0.1] },
 })
 const movement: Movement = {
@@ -36,13 +31,7 @@ const movement: Movement = {
     pose(0.76, -0.31, 0.875, 2, { x: -0.1, z: 0.07, heel: 38 }),
     pose(0.88, -0.37, 0.905, 0, { x: -0.47, heel: 0 }),
   ],
-  gear: ({ arms }) =>
-    (['L', 'R'] as const).flatMap((k) =>
-      dumbbell(lerp(arms[k].end, arms[k].tip, 0.5), [1, 0, 0], true).map((item) => ({
-        ...item,
-        name: `dumbbell${k}`,
-      })),
-    ),
+  gear: dumbbells(),
 }
 
 export const scene = authored(movement, { camera: { yaw: 32, pitch: 9 }, still: 0.44 })

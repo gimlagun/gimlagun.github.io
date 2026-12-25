@@ -1,7 +1,7 @@
 import type { SceneChecks } from '../checks/types'
-import { lerp, type V3 } from '../body'
-import { dumbbell } from '../equipment/weights'
-import type { Key, Movement } from '../perform'
+import type { V3 } from '../body'
+import type { Key } from '../perform'
+import { bothSides, dumbbells, feet, rolling, spot } from '../poses'
 import { authored } from '../scene'
 
 // The right foot steps back, then the left one. The press starts when both feet are down again.
@@ -37,41 +37,29 @@ const hand = (press: number, side: 1 | -1): V3 => [
   side * (0.235 - 0.03 * press + 0.16 * press * (1 - press)),
   -0.05 + 0.575 * press,
 ]
-const key = (moment: Moment, stepping: 'L' | 'R'): Key => {
-  const { t, hip = [-0.37, 0.905], lean = 0, foot: [x, z, heel] = HOME, press = 0 } = moment
-  const right = stepping === 'R'
-  return {
-    t: right ? t : t + 0.5,
-    hip: [hip[0], 0, hip[1]],
-    pelvis: { pitch: lean / 2 },
-    chest: { pitch: lean },
-    hands: { L: hand(press, 1), R: hand(press, -1) },
-    elbows: {
-      L: [-0.25 + 0.25 * press, -0.6 - 0.6 * press, -1 + 0.4 * press],
-      R: [-0.25 + 0.25 * press, 0.6 + 0.6 * press, -1 + 0.4 * press],
-    },
-    feet: {
-      L: right ? [HOME[0], -0.1, 0] : [x, -0.1, z],
-      R: right ? [x, 0.1, z] : [HOME[0], 0.1, 0],
-    },
-    toes: { L: [-1, -0.08, 0], R: [-1, 0.08, 0] },
-    heels: right ? { L: 0, R: heel } : { L: heel, R: 0 },
-    knees: { L: [-1, -0.08, -0.05], R: [-1, 0.08, -0.05] },
-  }
-}
-const movement: Movement = {
+const key = ({ t, hip = [-0.37, 0.905], lean = 0, foot = HOME, press = 0 }: Moment): Key => ({
+  t,
+  hip: [hip[0], 0, hip[1]],
+  pelvis: { pitch: lean / 2 },
+  chest: { pitch: lean },
+  hands: { L: hand(press, 1), R: hand(press, -1) },
+  elbows: {
+    L: [-0.25 + 0.25 * press, -0.6 - 0.6 * press, -1 + 0.4 * press],
+    R: [-0.25 + 0.25 * press, 0.6 + 0.6 * press, -1 + 0.4 * press],
+  },
+  ...feet({
+    L: rolling(spot('L', HOME[0])),
+    R: rolling(spot('R', foot[0], { z: foot[1] }), foot[2]),
+  }),
+  knees: { L: [-1, -0.08, -0.05], R: [-1, 0.08, -0.05] },
+})
+const movement = bothSides({
   handsOnChest: true,
   grips: true,
   onBall: ['L', 'R'],
-  keys: [...rep.map((moment) => key(moment, 'R')), ...rep.map((moment) => key(moment, 'L'))],
-  gear: ({ arms }) =>
-    (['L', 'R'] as const).flatMap((k) =>
-      dumbbell(lerp(arms[k].end, arms[k].tip, 0.5), [1, 0, 0], true).map((item) => ({
-        ...item,
-        name: `dumbbell${k}`,
-      })),
-    ),
-}
+  keys: rep.map(key),
+  gear: dumbbells(),
+})
 
 export const scene = authored(movement, { camera: { yaw: 36, pitch: 8 }, still: 0.175 })
 

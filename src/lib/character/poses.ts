@@ -1,0 +1,477 @@
+// Shared pieces of authored movements: feet, starting poses, hands, and the second half of a loop.
+// Poses face -x with their left side nearest to the viewer. Lying on the back or on a side, the head
+// is to the left. `turned` makes a pose face another way.
+import { MANNEQUIN, skeletonAt } from '@/lib/exerciseAnimation'
+import {
+  add,
+  cross,
+  dot,
+  footOnBall,
+  frameOf,
+  HIP,
+  lerp,
+  RAD,
+  SHOULDER,
+  SOLE,
+  spin,
+  sub,
+  unit,
+  type Body,
+  type Gear,
+  type Side,
+  type Turn,
+  type V3,
+} from './body'
+import { equip } from './equipment'
+import type { LiftHints, View } from './equipment/types'
+import { dumbbell } from './equipment/weights'
+import { perform, type Key, type Movement } from './perform'
+import { animationOf, type CharacterScene } from './scene'
+
+type Both<T> = Record<Side, T>
+type Hands = Pick<Key, 'hands' | 'elbows'>
+/** A key without its time. Poses that do not hold on to anything leave the hands out too. */
+export type Pose = Omit<Key, 't'>
+type Stand = Omit<Pose, 'hands'>
+
+/** The leg and arm lengths that still leave a trace of a bend. */
+const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.006
+const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.003
+const SPINE = 2 * MANNEQUIN.torsoSegment
+/** Wrist over a flat palm, and ankle over laces that lie on the floor. */
+const WRIST = 0.045
+const LACES = 0.06
+
+const sides = <T>(make: (side: 1 | -1, k: Side) => T): Both<T> => ({
+  L: make(-1, 'L'),
+  R: make(1, 'R'),
+})
+
+// ---------------------------------------------------------------- Mirror and turn
+
+/** The same key after a change of all its places, directions and turns. */
+function changed(
+  key: Key,
+  { handsOnChest }: Pick<Movement, 'handsOnChest'>,
+  place: (p: V3) => V3,
+  turn: (turn: Turn) => Turn,
+  flip: boolean,
+): Key {
+  const pair = <T>({ L, R }: Both<T>, make: (value: T) => T): Both<T> =>
+    flip ? { L: make(R), R: make(L) } : { L: make(L), R: make(R) }
+  const way = (value: V3 | Both<V3>) => (Array.isArray(value) ? place(value) : pair(value, place))
+  const onChest = ([f, l, u]: V3): V3 => [f, flip ? -l : l, u]
+  const { face, elbows, instep, heels, tuck, ball } = key
+  return {
+    ...key,
+    hip: place(key.hip),
+    pelvis: turn(key.pelvis),
+    chest: turn(key.chest),
+    hands: pair(key.hands, handsOnChest ? onChest : place),
+    feet: pair(key.feet, place),
+    toes: pair(key.toes, place),
+    knees: way(key.knees),
+    ...(face && { face: turn(face) }),
+    ...(elbows && { elbows: way(elbows) }),
+    ...(instep && { instep: way(instep) }),
+    ...(heels && { heels: pair({ L: heels.L ?? 0, R: heels.R ?? 0 }, (heel) => heel) }),
+    ...(tuck && { tuck: pair(tuck, (value) => value) }),
+    ...(Array.isArray(ball) && { ball: place(ball) }),
+  }
+}
+
+/** A key with left and right changed over, for a figure whose `yaw` is about `facing`. */
+export function mirrored(key: Key, movement: Pick<Movement, 'handsOnChest'>, facing = 0): Key {
+  const { l } = frameOf({ yaw: facing })
+  const turn = ({ yaw = 0, pitch = 0, roll = 0, twist = 0 }: Turn): Turn => ({
+    yaw: 2 * facing - yaw,
+    pitch,
+    roll: -roll,
+    twist: -twist,
+  })
+  return changed(key, movement, (p) => add(p, l, -2 * dot(p, l)), turn, true)
+}
+
+/** Completes a movement whose keys only cover the first half of the loop, for one side: the second
+ * half is the same to the other side. `facing` is the yaw that the figure turns about. */
+export const bothSides = (movement: Movement, facing = 0): Movement => ({
+  ...movement,
+  keys: [
+    ...movement.keys,
+    ...movement.keys.map((key) => ({ ...mirrored(key, movement, facing), t: key.t + 0.5 })),
+  ],
+})
+
+/** A pose that faces `yaw` instead of -x: 90 faces the viewer. It turns about the origin. */
+export function turned<K extends Pose>(
+  pose: K,
+  yaw: number,
+  movement: Pick<Movement, 'handsOnChest'> = {},
+): K {
+  const place = ([x, y, z]: V3): V3 => {
+    const [c, s] = [Math.cos(yaw * RAD), Math.sin(yaw * RAD)]
+    return [x * c - y * s, x * s + y * c, z]
+  }
+  const turn = (old: Turn) => ({ ...old, yaw: (old.yaw ?? 0) + yaw })
+  return {
+    ...pose,
+    ...changed({ t: 0, ...pose }, movement, place, turn, false),
+    ...('t' in pose && { t: pose.t }),
+  } as K
+}
+
+// ---------------------------------------------------------------- Feet
+
+/** Where a foot belongs: the place of its ball on the floor (or in the air, or on a box at that
+ * height) and the way it points, in degrees like `yaw`: 0 is -x, 90 is toward the viewer. */
+export type Spot = { ball: V3; toward: number }
+/** A foot in one position. `feet` puts two of them in a key. */
+export type Foot = { at: V3; toes: V3; instep: V3; heel: number; ankle: V3 }
+
+/** A place for one foot of a figure that faces -x: its ball at `x`, `out` from the middle and at the
+ * height `z`. */
+export function spot(k: Side, x: number, { z = 0, out = 0.1, toesOut = 4.6 } = {}): Spot {
+  const side = k === 'L' ? -1 : 1
+  return { ball: [x, side * out, z], toward: -side * toesOut }
+}
+
+const pointing = (toward: number) => frameOf({ yaw: toward }).f
+
+/** On the ball, with the heel this many degrees up. 0 is flat, below 0 lifts the toes. */
+export function onToes({ ball, toward }: Spot, heel: number): Foot {
+  const { ankle, d, up } = footOnBall(ball, pointing(toward), heel)
+  return { at: ankle, toes: d, instep: up, heel, ankle }
+}
+
+/** The whole sole down. In the air it stays level. */
+export const flat = (spot: Spot): Foot => onToes(spot, 0)
+
+/** The heel stays where it is when the foot is flat on `spot`, and the toes come up by `up` degrees.
+ * They may turn `toward` another side meanwhile. */
+export function onHeel(spot: Spot, up: number, toward = spot.toward): Foot {
+  const heel: V3 = add(flat(spot).ankle, pointing(spot.toward), -0.06)
+  const [d, top] = spin(pointing(toward), [0, 0, 1], up * RAD)
+  const ankle = add(add([heel[0], heel[1], spot.ball[2] + SOLE], d, 0.06), top, 0.075)
+  return { at: ankle, toes: d, instep: top, heel: 0, ankle }
+}
+
+/** The top of the foot on the floor and the sole up, as in kneeling. */
+export function onLaces({ ball, toward }: Spot): Foot {
+  const d = pointing(toward)
+  const ankle = add(add(ball, d, -0.1), [0, 0, 1], LACES)
+  return { at: ankle, toes: d, instep: [0, 0, -1], heel: 0, ankle }
+}
+
+/** Like `onToes`, for a foot named in `onBall` of the movement: its ball stays in place exactly while
+ * the heel moves between keys. */
+export const rolling = (spot: Spot, heel = 0): Foot => ({
+  ...onToes(spot, heel),
+  at: spot.ball,
+  toes: pointing(spot.toward),
+  instep: [0, 0, 1],
+})
+
+/** Two feet, as a key wants them. */
+export const feet = ({ L, R }: Both<Foot>) => ({
+  feet: { L: L.at, R: R.at },
+  toes: { L: L.toes, R: R.toes },
+  instep: { L: L.instep, R: R.instep },
+  heels: { L: L.heel, R: R.heel },
+})
+
+/** Places for two feet. `width` is between the ankles, `stagger` how far the left one is in front, `x`
+ * the middle between the ankles and `toesOut` in degrees. */
+export function stance({ width = 0.22, stagger = 0, toesOut = 5, x = 0 } = {}): Both<Spot> {
+  return sides((side) => {
+    const toward = -side * toesOut
+    const ankle: V3 = [x + (side * stagger) / 2, (side * width) / 2, 0]
+    return { ball: add(ankle, pointing(toward), 0.1), toward }
+  })
+}
+
+/** `knees` for a key: each knee over the line of its foot, as near as the leg can bring it. */
+export function kneesOver(hip: V3, pelvis: Turn, { L, R }: Both<Foot>): Both<V3> {
+  const { l } = frameOf(pelvis)
+  const knee = (foot: Foot, out: 1 | -1): V3 => {
+    const root = add(hip, l, HIP * out)
+    const ahead = unit([foot.toes[0], foot.toes[1], 0])
+    const along = unit(sub(foot.ankle, root))
+    const { thigh, shin } = MANNEQUIN
+    const d = Math.min(Math.hypot(...sub(foot.ankle, root)), thigh + shin - 0.001)
+    const x = (thigh ** 2 - shin ** 2 + d * d) / (2 * d)
+    const bent = Math.sqrt(thigh ** 2 - x * x)
+    // The knee is on a circle about the line from hip to ankle. Where does it cross the foot's plane?
+    const beside: V3 = [-ahead[1], ahead[0], 0]
+    const off = dot(sub(add(root, along, x), foot.ankle), beside)
+    const across = unit(add(beside, along, -dot(beside, along)))
+    const front = unit(cross(across, along))
+    const share = Math.max(-0.7, Math.min(0.7, -off / (bent * dot(across, beside))))
+    const forward = Math.sign(dot(front, ahead)) * Math.sqrt(1 - share * share)
+    return add(add([0, 0, 0], across, share), front, forward)
+  }
+  return { L: knee(L, 1), R: knee(R, -1) }
+}
+
+// ---------------------------------------------------------------- Starting poses
+// Hands that lie on the floor need `fingers` in the movement, and hands on a bar `grips`.
+
+/** From the hips to the neck, for a pelvis and a chest at these leans. */
+function spine(pelvis: Turn, chest: Turn): V3 {
+  const [low, high] = [frameOf(pelvis).u, frameOf(chest).u]
+  const lower = unit(add(low, unit(add(low, high))))
+  return add(add([0, 0, 0], lower, SPINE / 2), high, SPINE / 2)
+}
+
+export type Squat = {
+  /** Flat feet from `stance`, or feet in any other position. */
+  on: Both<Spot | Foot>
+  /** Of the hips. As high as the legs reach when left out; about 0.42 has the thighs level. */
+  height?: number
+  /** Of the chest, in degrees. */
+  lean?: number
+  /** Of the pelvis. A flat back in a hinge leans as much as the chest; a squat a little less. */
+  pelvis?: number
+  /** The point that stays over the middle of the feet, from the neck: forward and up along the chest.
+   * With a barbell that is the bar. */
+  over?: readonly [forward: number, up: number]
+}
+/** Standing, squatting or hinging. The hips go back as far as it takes to stay in balance. */
+export function squat(options: Squat): Stand {
+  const { on, height = Infinity, lean = 0, pelvis = lean * 0.7, over = [0.045, 0] } = options
+  const both = sides((_, k) => {
+    const foot = on[k]
+    return 'at' in foot ? foot : flat(foot)
+  })
+  const [low, chest] = [{ pitch: pelvis }, { pitch: lean }]
+  const { f, u } = frameOf(chest)
+  const load = add(add(spine(low, chest), f, over[0]), u, over[1])
+  const x = lerp(both.L.ankle, both.R.ankle, 0.5)[0] - 0.05 - load[0]
+  const reach = ({ ankle }: Foot, side: 1 | -1) =>
+    ankle[2] + Math.sqrt(LEG ** 2 - (ankle[0] - x) ** 2 - (ankle[1] - side * HIP) ** 2)
+  const hip: V3 = [x, 0, Math.min(height, reach(both.L, -1), reach(both.R, 1))]
+  return { hip, pelvis: low, chest, ...feet(both), knees: kneesOver(hip, low, both) }
+}
+
+/** Upright on the knee of one side, with the other foot flat in front. */
+export function halfKneeling({ front = 'L' as Side, lean = 0, width = 0.22 } = {}): Stand {
+  const both = sides((side, k) => {
+    const y = (side * width) / 2
+    return k === front
+      ? flat({ ball: [-0.5, y, 0], toward: 0 })
+      : onToes({ ball: [0.46, side * HIP, 0], toward: 0 }, 68)
+  })
+  const hip: V3 = [0, 0, 0.468]
+  return {
+    hip,
+    pelvis: { pitch: lean },
+    chest: { pitch: lean },
+    ...feet(both),
+    knees: sides((_, k) => (k === front ? [-1, 0, 0.3] : [-1, 0, -1])),
+  }
+}
+
+/** On hands and knees, with the hands under the shoulders and the back level. */
+export function allFours({ width = 0.36 } = {}): Pose {
+  const hip: V3 = [0, 0, 0.468]
+  const chest = { pitch: 77 }
+  const neck = add(hip, spine(chest, chest))
+  return {
+    hip,
+    pelvis: chest,
+    chest,
+    face: { pitch: 60 },
+    ...feet(sides((side) => onLaces({ ball: [0.53, side * HIP, 0], toward: 180 }))),
+    knees: [-1, 0, -1],
+    hands: sides((side) => [neck[0], (side * width) / 2, WRIST]),
+    elbows: sides((side) => [1, side * 0.4, 0]),
+  }
+}
+
+/** Straight from the shoulders to the balls of the feet, face down. The feet and the hands stay where
+ * they are for every `shoulders`, the height of the neck over the hands: that makes a push-up. `hands`
+ * and `toes` are the heights of what they stand on. */
+export function plank({
+  forearms = false,
+  hands = 0,
+  toes = 0,
+  width = 0.4,
+  shoulders = Infinity,
+} = {}): Pose {
+  const aside = width / 2 - SHOULDER
+  const full = forearms ? 0.325 : WRIST + Math.sqrt(ARM ** 2 - aside ** 2)
+  const both = sides((side) => onToes({ ball: [0.8, side * HIP, toes], toward: 0 }, 72))
+  const [ax, , az] = both.L.ankle
+  const long = SPINE + LEG
+  const slope = (up: number) => Math.asin((hands + Math.min(up, full) - az) / long)
+  const [top, now] = [slope(full), slope(shoulders)]
+  const body = { pitch: 90 - now / RAD }
+  const wrist = ax - long * Math.cos(top) - (forearms ? MANNEQUIN.forearm : 0)
+  return {
+    hip: [ax - LEG * Math.cos(now), 0, az + LEG * Math.sin(now)],
+    pelvis: body,
+    chest: body,
+    face: { pitch: body.pitch - 12 },
+    ...feet(both),
+    knees: [-0.3, 0, -1],
+    hands: sides((side) => [wrist, (side * width) / 2, hands + WRIST]),
+    elbows: sides((side) => (forearms ? [0.3, 0, -1] : [1, side * 0.6, 0])),
+  }
+}
+
+/** On the back, head to the left. With `bent` knees the feet stand flat, this far from the hips. */
+export function onBack({ bent = 0, width = 0.2 } = {}): Stand {
+  const lying = { yaw: 180, pitch: -90 }
+  // Lying this way the left side is the far one.
+  const both = sides((side): Foot => {
+    const y = (side * width) / 2
+    if (bent) return flat({ ball: [bent + 0.1, y, 0], toward: 180 })
+    const ankle: V3 = [LEG, y, 0.075]
+    return { at: ankle, toes: [0.25, 0, 1], instep: [-1, 0, 0.25], heel: 0, ankle }
+  })
+  return {
+    hip: [0, 0, 0.11],
+    pelvis: lying,
+    chest: lying,
+    ...feet({ L: both.R, R: both.L }),
+    knees: [bent ? 0.2 : 0, 0, 1],
+  }
+}
+
+/** On the right side, facing the viewer, head to the left, legs straight and together. The lower arm
+ * is folded under the head and the other hand rests on the floor in front of the chest. */
+export function onSide(): Pose {
+  const both = sides((_, k): Foot => {
+    const ankle: V3 = [LEG, 0, k === 'L' ? 0.16 : 0.055]
+    return { at: ankle, toes: [0.3, -1, 0], instep: [-1, -0.3, 0], heel: 0, ankle }
+  })
+  return {
+    hip: [0, 0, 0.18],
+    pelvis: { pitch: 90, twist: 90 },
+    chest: { pitch: 76, twist: 90 },
+    ...feet(both),
+    knees: [0, -1, 0],
+    hands: { L: [-0.35, -0.355, 0.05], R: [-0.7, -0.02, 0.13] },
+    elbows: { L: [0.21, -1, 0.31], R: [-0.7, -1, -0.12] },
+  }
+}
+
+/** On a seat whose top is at `height`, with the feet flat under the knees. */
+export function seated({ height = 0.45, lean = 0, width = 0.24, toesOut = 5 } = {}): Stand {
+  const hip: V3 = [0, 0, height + 0.115]
+  const both = stance({ width, toesOut, x: -0.38 })
+  const low = { pitch: lean }
+  const foot = { L: flat(both.L), R: flat(both.R) }
+  return { hip, pelvis: low, chest: low, ...feet(foot), knees: kneesOver(hip, low, foot) }
+}
+
+/** Under a bar at `bar`, arms straight, or with the neck `pulled` this far up from there. */
+export function hanging({ bar = 2.05, width = 0.46, pulled = 0 } = {}): Pose {
+  const neck = bar - Math.sqrt(ARM ** 2 - (width / 2 - SHOULDER) ** 2) + pulled
+  return { ...dangling(neck - SPINE), hands: sides((side) => [0, (side * width) / 2, bar]) }
+}
+
+/** On straight arms between two bars at `bars`, or with the neck `lowered` this far. */
+export function supported({ bars = 1, width = 0.48, lowered = 0 } = {}): Pose {
+  const neck = bars + Math.sqrt(ARM ** 2 - (width / 2 - SHOULDER) ** 2) - lowered
+  return {
+    ...dangling(neck - SPINE),
+    hands: sides((side) => [0, (side * width) / 2, bars]),
+    elbows: sides((side) => [1, side * 0.3, 0]),
+  }
+}
+const dangling = (z: number): Stand => ({
+  hip: [0, 0, z],
+  pelvis: {},
+  chest: {},
+  ...feet(
+    sides((side): Foot => {
+      const ankle: V3 = [0.06, side * 0.08, z - 0.815]
+      return { at: ankle, toes: [-1, 0, -0.7], instep: [-0.7, 0, 1], heel: 0, ankle }
+    }),
+  ),
+  knees: [-1, 0, 0],
+})
+
+// ---------------------------------------------------------------- Hands
+// Measured from the chest, so that they go along with it: for movements with `handsOnChest`.
+
+/** Straight down from the shoulders, whatever the lean, `out` from the middle: 0.265 leaves room for
+ * dumbbells. */
+export const atSides = (lean = 0, out = 0.265): Hands => ({
+  hands: sides((side) => [0.009 * lean, -side * out, -0.52]),
+  elbows: sides((side) => [1, side * 0.4, 0]),
+})
+
+/** On the hips, elbows out. */
+export const onHips: Hands = {
+  hands: sides((side) => [0.01, side * -0.2, -0.34]),
+  elbows: sides((side) => [0.7, side, 0]),
+}
+
+/** Together in front of the chest. Declare `touching` for the two hands. */
+export const clasped = (forward = 0.3, up = -0.12): Hands => ({
+  hands: sides((side) => [forward, side * -0.075, up]),
+  elbows: sides((side) => [0, side * 0.7, -1]),
+})
+
+/** Closed around a bar that lies `forward` and `up` from the neck. `elbows` is where they point. */
+export const onBar = (
+  forward: number,
+  up: number,
+  width: number,
+  elbows: V3 = [0.2, 0.5, -1],
+): Hands => ({
+  hands: sides((side) => [forward, (-side * width) / 2, up]),
+  elbows: sides((side) => [elbows[0], side * elbows[1], elbows[2]]),
+})
+
+/** Dumbbells at the shoulders, palms facing each other, elbows under them. */
+export const atShoulders: Hands = onBar(0.185, -0.05, 0.47, [-0.25, 0.6, -1])
+
+// ---------------------------------------------------------------- Equipment
+
+/** For `gear` of a movement: a dumbbell in each hand, called `dumbbellL` and `dumbbellR`. It points
+ * along `axis`. */
+export const dumbbells =
+  (axis: V3 = [1, 0, 0]) =>
+  ({ arms }: Pick<Body, 'arms'>): Gear[] =>
+    (['L', 'R'] as const).flatMap((k) =>
+      dumbbell(lerp(arms[k].end, arms[k].tip, 0.5), axis, axis[1] === 0).map((item) => ({
+        ...item,
+        name: `dumbbell${k}`,
+      })),
+    )
+
+/** An authored movement with the equipment that the exercise's mannequin has, drawn and named as in a
+ * conversion. For figures that face -x, or the viewer with `view: 'front'`. A barbell lies in the
+ * hands, or at `bar`, forward and up from the neck along the chest. */
+export function equipped(
+  catalogId: string,
+  movement: Movement,
+  {
+    hints = {},
+    bar,
+    view = 'side',
+    ...rest
+  }: Omit<CharacterScene, 'body' | 'source'> & {
+    hints?: LiftHints
+    bar?: readonly [forward: number, up: number]
+    view?: View
+  },
+): CharacterScene {
+  const animation = animationOf(catalogId)
+  const barAt = ({ arms: { L, R }, neck, chest }: Body): V3 =>
+    bar
+      ? add(add(neck, chest.f, bar[0]), chest.u, bar[1])
+      : lerp(lerp(L.end, L.tip, 0.5), lerp(R.end, R.tip, 0.5), 0.5)
+  return {
+    ...rest,
+    body: (t) => {
+      const body = perform(movement, t)
+      const skeleton = skeletonAt(animation, t)
+      const [x, , z] = barAt(body)
+      if (skeleton.bar) skeleton.bar = [x, z]
+      return { ...body, ...equip({ animation, t, hints, skeleton, body }, view) }
+    },
+  }
+}

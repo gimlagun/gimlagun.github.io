@@ -2,9 +2,13 @@
 import { add, lerp, RAD, sub, unit, type Body, type Gear, type V3 } from './body'
 import type { Key } from './perform'
 
-/** Many keys from a function of time: straight limbs then travel on arcs, not on chords. */
-export const dense = (count: number, make: (t: number) => Omit<Key, 't'>): Key[] =>
-  Array.from({ length: count }, (_, i) => ({ t: i / count, ...make(i / count) }))
+/** Many keys from a function of time: straight limbs then travel on arcs, not on chords. They cover the
+ * loop up to `until`: 0.5 for the first half of `bothSides`. */
+export const dense = (count: number, make: (t: number) => Omit<Key, 't'>, until = 1): Key[] =>
+  Array.from({ length: count }, (_, i) => {
+    const t = (i / count) * until
+    return { t, ...make(t) }
+  })
 
 /** A value that eases between stops of [time, value] and loops back to the first. */
 export function ease(stops: [number, number][], t: number): number {

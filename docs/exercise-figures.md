@@ -61,12 +61,32 @@ npx vitest run src/lib/character -t <id>                # the tests of one exerc
   and `heels` how many degrees the heel is up. Check it with the point `ballL` or `ballR`.
 - An elbow close to the body turns outward by itself until the upper arm is clear of the ribs. A
   straight arm has no elbow to turn: move the hand out.
-- `keys.ts` has shared pieces: `prone` for lying face down and `cableTo` for a cable whose short
-  handle both hands hold.
+- `cableTo` in `keys.ts` is a cable whose short handle both hands hold.
 - An arm that crosses the body needs `elbows` that point up and out, or it cuts through the ribs.
 - Bones have a fixed length: a target out of reach is not reached. The checks tell.
 - Between keys the movement flows on and only stops where it turns round or two keys hold a pose. For
   straight arms on an arc, use many keys (`dense`).
+
+## Pieces for authored movements
+
+`poses.ts` has what most movements share. Look there before working out a foot or a pose, and add to it
+what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` faces the viewer.
+
+- Second side: write the first half of the loop and wrap the movement in `bothSides(movement, facing)`.
+  `dense(count, make, 0.5)` makes half a loop.
+- Feet: `spot('L', x, { z, out, toesOut })` or `stance({ width, stagger, toesOut })` say where the ball
+  of a foot goes, on the floor, on a box or in the air. `flat`, `onToes(spot, heel)`,
+  `onHeel(spot, up)` and `onLaces` make a foot of it and `...feet({ L, R })` puts two in a key. For a
+  foot whose heel moves while its ball stays, use `rolling(spot, heel)` and name it in `onBall`.
+- `squat({ on, height, lean, pelvis, over })` stands, squats and hinges: it finds the hips that keep
+  `over`, such as the bar, above the middle of the feet, and the knees that follow the toes. Use it
+  inside `dense`: between two far keys the balance is lost.
+- Other poses: `halfKneeling`, `allFours`, `plank`, `onBack`, `onSide`, `seated`, `hanging`,
+  `supported`, and `prone` in `keys.ts`. Hands on the floor need `fingers` in the movement.
+- Hands, with `handsOnChest`: `atSides(lean)`, `onHips`, `clasped()`, `atShoulders` and
+  `onBar(forward, up, width)`.
+- Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
+  `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
 
 ## Hints for converted side views
 
@@ -124,7 +144,8 @@ of walls. Gear in authored scenes needs a `name` for the checks.
 ## Files
 
 - `body.ts`: the body, its painted sizes and vector helpers. `scene.ts`: what scene files are made of.
-- `lift.ts`: mannequin animation to body. `perform.ts`: authored movement to body.
+- `lift.ts`: mannequin animation to body. `perform.ts`: authored movement to body, with the helpers in
+  `keys.ts` and `poses.ts`.
 - `draw.ts`: body to flat SVG paths, back to front. `scenes.ts`: collects the scene files.
 - `checks/`: used by the tests and by `tools/figures/`, never by the app.
 - Colors are the `--figure-*` tokens in `src/index.css`, for light and dark.
