@@ -60,13 +60,6 @@ export const checks: SceneChecks = {
       todo: true,
     },
     {
-      rule: 'through',
-      parts: ['upperL-torso', 'upperR-torso'],
-      upTo: 4,
-      why: 'The arms sink into the ribs in the support.',
-      todo: true,
-    },
-    {
       rule: 'jump',
       parts: ['elbowL', 'elbowR'],
       upTo: 15,

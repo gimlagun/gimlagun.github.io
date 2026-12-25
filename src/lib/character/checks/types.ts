@@ -4,10 +4,10 @@ import type { Side } from '../body'
 /** A stretch of the loop. It may run over the end: from 0.9 to 0.1. The whole loop when left out. */
 type During = { from?: number; to?: number }
 
-/** `foot` is the whole sole, `toe` and `heel` its ends, `ankle` what stays still when a foot pivots,
- * `hand` the wrist. */
+/** `foot` is the whole sole, `toe` and `heel` its ends, `ball` the ball of the foot, `ankle` what stays
+ * still when a foot turns round it, `hand` the wrist. */
 export type Point =
-  | `${'hand' | 'elbow' | 'foot' | 'toe' | 'heel' | 'ankle' | 'knee'}${Side}`
+  | `${'hand' | 'elbow' | 'foot' | 'toe' | 'heel' | 'ball' | 'ankle' | 'knee'}${Side}`
   | 'hip'
   | 'back'
   | 'head'

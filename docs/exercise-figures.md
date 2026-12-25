@@ -55,9 +55,24 @@ npx vitest run src/lib/character -t <id>                # the tests of one exerc
   0.085 high, a wrist on the floor about 0.045.
 - `knees` and `elbows` are directions the joint points to. `toes` is where the foot points, `instep`
   where its top faces. Set `instep` when the foot is not flat.
+- The toes of a shoe bend up at the ball of the foot by themselves when they would go into the floor.
+  For a foot that turns or lifts its heel while the ball stays planted, name its side in `onBall`:
+  `feet` is then where the ball touches the floor (z = 0), `toes` the way it points along the floor
+  and `heels` how many degrees the heel is up. Check it with the point `ballL` or `ballR`.
+- An elbow close to the body turns outward by itself until the upper arm is clear of the ribs. A
+  straight arm has no elbow to turn: move the hand out.
 - Bones have a fixed length: a target out of reach is not reached. The checks tell.
 - Between keys the movement flows on and only stops where it turns round or two keys hold a pose. For
   straight arms on an arc, use many keys (`dense`).
+
+## Hints for converted side views
+
+- `handsOut`, `feetOut`, `kneesOut`: how far a hand, a foot or a bent knee is from the middle, in
+  metres. `kneesOut` follows `feetOut` when left out.
+- `toesOut`: degrees that the toes of a standing figure turn out.
+- `toesAt`: height of a step under the balls of the feet, for calf raises over its edge.
+- A foot that stands on its toes all loop long, such as in a plank, comes down to the ball by itself.
+- Hints for one kind of equipment are in its file in `equipment/`.
 
 ## Camera
 
@@ -71,7 +86,8 @@ where the working limb and the equipment are not hidden, and keep the face visib
 `checks` says what the scene promises, and `checks/types.ts` explains every field:
 
 - `planted`: points that stay put, on the floor or `on` equipment or a body part, with `from` and `to`
-  for part of the loop. Use `ankle` for a foot that pivots.
+  for part of the loop. Use `ball` for a foot that turns on
+  its ball and `ankle` for one that turns round its ankle.
 - `holds`: which hand holds what: `ball`, `bell` or the name of the equipment.
 - `touching`: contacts that belong to the exercise, with how many cm deep they may go.
 - `quick`: the largest step of a joint in cm per frame, for explosive exercises. The usual limit is 12.

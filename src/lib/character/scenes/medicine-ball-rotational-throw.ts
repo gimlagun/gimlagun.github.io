@@ -72,26 +72,12 @@ export const checks: SceneChecks = {
   ],
   quick: 14,
   accepted: [
-    {
-      rule: 'floor',
-      parts: ['shoeL'],
-      upTo: 4,
-      why: 'The heel lifts round the ankle, so the toe sinks.',
-      todo: true,
-    },
     { rule: 'jump', parts: ['ball'], upTo: 11, why: 'The ball bounces off the wall.' },
     {
       rule: 'through',
       parts: ['handR-ball'],
       upTo: 5,
       why: 'The ball lands in the hand one frame before the catch.',
-    },
-    {
-      rule: 'through',
-      parts: ['upperL-torso'],
-      upTo: 5,
-      why: 'The arm sinks into the ribs while the ball goes back to the hip.',
-      todo: true,
     },
     {
       rule: 'jump',

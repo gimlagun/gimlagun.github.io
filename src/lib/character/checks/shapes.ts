@@ -2,6 +2,7 @@
 import {
   add,
   BALL,
+  ballOfFoot,
   cross,
   dot,
   lerp,
@@ -66,6 +67,8 @@ export function partsOf(body: Body): Parts {
       PAINT.thigh[1],
     )
     const s = leg.shoe
+    const [heel, toe] = [middle([s[0], s[1], s[5], s[6]]), middle([s[2], s[3], s[7], s[8]])]
+    const knuckle = lerp(ballOfFoot(s), middle([s[4], s[9]]), 0.35)
     return {
       upper: [
         capsule(root, PAINT.sleeve[0], cuff, PAINT.sleeve[1]),
@@ -80,9 +83,9 @@ export function partsOf(body: Body): Parts {
         capsule(leg.mid, PAINT.thigh[1], calf, PAINT.calf),
         capsule(calf, PAINT.calf, leg.end, PAINT.ankle),
       ],
-      shoe: [
-        capsule(middle([s[0], s[1], s[5], s[6]]), 0.045, middle([s[2], s[3], s[7], s[8]]), 0.035),
-      ],
+      shoe: s[10]
+        ? [capsule(heel, 0.045, knuckle, 0.04), capsule(knuckle, 0.04, toe, 0.035)]
+        : [capsule(heel, 0.045, toe, 0.035)],
     }
   }
   const [l, r] = [limbs('L'), limbs('R')]
@@ -251,6 +254,10 @@ export function contactOf(body: Body, parts: Parts, point: Point): { at: V3; sol
       const heel = middle([shoe[1], shoe[6]])
       const toe = middle([shoe[2], shoe[7]])
       if (point.startsWith('heel')) return { at: heel, solids: [capsule(heel, r, heel, r)] }
+      if (point.startsWith('ball')) {
+        const at = ballOfFoot(shoe)
+        return { at, solids: [capsule(at, r, at, r)] }
+      }
       if (point.startsWith('ankle')) {
         return { at: legs[side].end, solids: shoe.map((p) => capsule(p, r, p, r)) }
       }

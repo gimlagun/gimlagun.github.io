@@ -9,7 +9,10 @@ import {
 } from '@/lib/exerciseAnimation'
 import {
   add,
+  armInRibs,
   bend,
+  bendToes,
+  clearOfRibs,
   cross,
   dot,
   HIP,
@@ -17,8 +20,10 @@ import {
   RAD,
   shoeOf,
   SHOULDER,
+  SOLE,
   spin,
   sub,
+  TOES,
   unit,
   type Body,
   type Frame,
@@ -28,8 +33,28 @@ import {
 import { equip } from './equipment'
 import type { LiftHints } from './equipment/types'
 
+/** Where the legs of a side view stand, which a flat picture cannot tell. For feet on the floor. */
+export type StanceHints = {
+  /** How far each foot is from the middle, in metres. About as wide as the hips when left out. */
+  feetOut?: number
+  /** How far each knee opens from the middle when it is bent. Over the feet when left out. */
+  kneesOut?: number
+  /** Degrees that the toes turn out. */
+  toesOut?: number
+  /** Height of the step under the balls of the feet, for heels that move over its edge. */
+  toesAt?: number
+}
+
+/** From the ankle to the tip of the foot. */
+const FOOT = 0.16
+/** From the ankle down to the sole. */
+const SOLE_DEPTH = 0.075
+
 /** Frames on each side that an elbow looks at to choose its direction. */
 const SWING = 7
+
+/** The farthest that a hand moves out to keep a straight arm out of the ribs. */
+const HAND_ASIDE = 0.035
 
 const planar = (p: readonly [number, number]): V3 => [p[0], 0, p[1]]
 
@@ -93,15 +118,75 @@ function outline(foot: SideSkeleton, sole: number): Flat[] {
   ]
   return [
     at(ankle, -0.03, 0),
-    at(ankle, -0.04, 0.075),
-    at(footTip, 0, 0.075),
+    at(ankle, -0.04, SOLE_DEPTH),
+    at(footTip, 0, SOLE_DEPTH),
     at(footTip, 0, 0.041),
     ankle,
   ]
 }
 
+/** How the sole of a foot lies: the side of its front, and how far it points down. */
+function footPitch({ ankle, footTip }: SideSkeleton, deep: number) {
+  const front = -Math.sign(deep)
+  return { front, down: Math.atan2(ankle[1] - footTip[1], front * (footTip[0] - ankle[0])) }
+}
+/** How far below the ankle the sole is, `from` it, when the foot points down by `angle`. */
+const soleDrop = (angle: number, from: number) =>
+  from * Math.sin(angle) + SOLE_DEPTH * Math.cos(angle)
+
+const toeCache = new WeakMap<ExerciseAnimation, Map<number, Record<Side, boolean>>>()
+/** The feet that stand on their toes all loop long, such as in a plank. `step` is the height of what
+ * is under them. Feet that come and go stay as they are: quick ones would jerk. */
+function toeStands(animation: ExerciseAnimation, step: number): Record<Side, boolean> {
+  const known = toeCache.get(animation) ?? new Map<number, Record<Side, boolean>>()
+  toeCache.set(animation, known)
+  const found = known.get(step)
+  if (found) return found
+  const count = animation.frames
+  const poses = Array.from({ length: count }, (_, i) => skeletonAt(animation, i / count).sides)
+  const side = (k: Side) =>
+    poses.every((sides) => {
+      const deep = soleSides(animation)[k] || footTurn(sides[k])
+      const { down } = footPitch(sides[k], deep)
+      const tip = sides[k].ankle[1] - soleDrop(down, FOOT) - step
+      return Math.cos(down) > -0.2 && Math.abs(tip) < 0.05
+    })
+  const stands = { L: side('L'), R: side('R') }
+  known.set(step, stands)
+  return stands
+}
+
+/** On paper a foot with its heel up stands on the tip of its toes. Here it comes down to the ball: the
+ * heel turns up as far as that helps, and the ankle sinks for the rest. */
+function ontoBall(foot: SideSkeleton, deep: number, ground: number) {
+  const [ax, az] = foot.ankle
+  const { front, down } = footPitch(foot, deep)
+  const long = FOOT - TOES
+  const drop = soleDrop(down, long)
+  const gap = az - drop - ground - SOLE
+  if (down <= 0 || gap <= 0) return { foot, sunk: 0 }
+  const lowest = Math.atan2(long, SOLE_DEPTH)
+  const wanted = (drop + gap) / Math.hypot(long, SOLE_DEPTH)
+  const turned = Math.asin(Math.min(1, wanted)) - (Math.PI / 2 - lowest)
+  const angle = Math.max(down, Math.min(lowest, turned))
+  // An upright shin would have to stretch, so it gives less than a lying one.
+  const upright = Math.min(1, Math.abs(foot.knee[1] - az) / MANNEQUIN.shin)
+  const most = 0.05 - 0.03 * upright
+  const sunk = Math.max(0, Math.min(most, gap - (soleDrop(angle, long) - drop)))
+  const ankle: SideSkeleton['ankle'] = [ax, az - sunk]
+  const footTip: SideSkeleton['footTip'] = [
+    ax + front * FOOT * Math.cos(angle),
+    ankle[1] - FOOT * Math.sin(angle),
+  ]
+  return { foot: { ...foot, ankle, footTip }, sunk }
+}
+
 /** The body of a side-view animation at loop time `t`. */
-export function lift(animation: ExerciseAnimation, t: number, hints: LiftHints = {}): Body {
+export function lift(
+  animation: ExerciseAnimation,
+  t: number,
+  hints: LiftHints & StanceHints = {},
+): Body {
   const s = skeletonAt(animation, t)
   const at = (p: readonly [number, number], y = 0): V3 => [p[0], y, p[1]]
   const frame = (from: readonly [number, number], to: readonly [number, number]): Frame => {
@@ -141,24 +226,59 @@ export function lift(animation: ExerciseAnimation, t: number, hints: LiftHints =
       [0, Math.sign(y), 0],
       0.08 + 1.2 * (1 - agree),
     )
-    return {
-      root,
-      mid: bend(root, end, MANNEQUIN.upperArm, MANNEQUIN.forearm, pole).mid,
-      end,
-      tip: at(side.handTip, out ? end[1] : wide * 1.06),
+    const reach = (end: V3) => {
+      const { mid } = bend(root, end, MANNEQUIN.upperArm, MANNEQUIN.forearm, pole)
+      return clearOfRibs({ root, mid, end }, at(s.shoulder), chest, k)
     }
+    let limb = reach(end)
+    // A straight arm along the body has no elbow to turn: the hand moves out a little instead.
+    const left = out ? 0 : armInRibs(root, limb.mid, at(s.shoulder), chest)
+    const aside = y * Math.min(HAND_ASIDE, 4 * left)
+    if (aside) limb = reach(add(end, [0, aside, 0]))
+    return { ...limb, tip: at(side.handTip, out ? end[1] : wide * 1.06 + aside) }
   }
   const leg = (k: Side) => {
     const y = k === 'L' ? -1 : 1
-    const side = s.sides[k]
-    return {
-      root: at(s.hip, y * HIP),
-      mid: at(side.knee, y * (HIP + 0.03)),
-      end: at(side.ankle, y * (HIP + 0.02)),
-      shoe: [-0.036, 0.036].flatMap((w) =>
-        outline(side, soleSides(animation)[k]).map((p) => at(p, y * (HIP + 0.02) + w)),
-      ),
+    const { feetOut, kneesOut = feetOut, toesOut = 0, toesAt = 0 } = hints
+    const flat = s.sides[k]
+    const ground = flat.ankle[1] > toesAt ? toesAt : 0
+    const sole = soleSides(animation)[k]
+    const { foot, sunk } = toeStands(animation, toesAt)[k]
+      ? ontoBall(flat, sole || footTurn(flat), ground)
+      : { foot: flat, sunk: 0 }
+    const root = at(s.hip, y * HIP)
+    const out = y * (feetOut ?? HIP + 0.02)
+    const end = at(foot.ankle, out)
+    const knee = at(flat.knee, y * (HIP + 0.03))
+    let mid = knee
+    if (sunk) {
+      // The leg follows the ankle down and keeps its bones and the way its knee points.
+      const old = at(flat.ankle, out)
+      const [thigh, shin] = [Math.hypot(...sub(knee, root)), Math.hypot(...sub(old, knee))]
+      const give = Math.max(1, Math.hypot(...sub(end, root)) / ((thigh + shin) * 0.9995))
+      const line = unit(sub(old, root))
+      const off = sub(knee, root)
+      mid = bend(root, end, thigh * give, shin * give, add(off, line, -dot(off, line))).mid
     }
+    if (kneesOut !== undefined) {
+      // A foot farther out needs a longer leg than the flat picture has: both bones give a little.
+      const { thigh, shin } = MANNEQUIN
+      const give = Math.max(1, Math.hypot(...sub(end, root)) / ((thigh + shin) * 0.998))
+      const pole = sub(at(flat.knee, y * kneesOut), root)
+      mid = bend(root, end, thigh * give, shin * give, pole).mid
+    }
+    const turn = -y * toesOut * RAD
+    const shoe = [-0.036, 0.036].flatMap((w) =>
+      outline(foot, sole).map(([px, z]): V3 => {
+        const x = px - end[0]
+        return [
+          end[0] + x * Math.cos(turn) - w * Math.sin(turn),
+          end[1] + x * Math.sin(turn) + w * Math.cos(turn),
+          z,
+        ]
+      }),
+    )
+    return { root, mid, end, shoe: bendToes(shoe, ground) }
   }
   const body: Body = {
     hip: at(s.hip),

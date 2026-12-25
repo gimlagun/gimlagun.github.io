@@ -115,12 +115,6 @@ export const checks: SceneChecks = {
   accepted: [
     { rule: 'jump', parts: ['kneeL'], upTo: 8, why: 'The first step starts at once.', todo: true },
     {
-      rule: 'floor',
-      parts: ['shoeR'],
-      upTo: 4,
-      why: 'A tucked foot bends at the toes; the drawn shoe is stiff.',
-    },
-    {
       rule: 'through',
       parts: ['foreL-shinL', 'foreL-thighL', 'handL-thighL', 'upperL-shinL', 'upperL-thighL'],
       upTo: 12,

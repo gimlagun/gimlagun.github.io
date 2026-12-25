@@ -4,7 +4,10 @@ import {
   add,
   BALL,
   bend,
+  bendToes,
+  clearOfRibs,
   dot,
+  footOnBall,
   frameOf,
   HIP,
   lerp,
@@ -32,6 +35,8 @@ export type Key = {
   knees: V3 | Record<Side, V3>
   /** Which way the top of the feet faces. Up by default. */
   instep?: V3 | Record<Side, V3>
+  /** Degrees that the heel is up, for the feet in `onBall`. */
+  heels?: Partial<Record<Side, number>>
   /** Where the face looks, when it does not follow the chest. */
   face?: Turn
   elbows?: V3 | Record<Side, V3>
@@ -45,6 +50,9 @@ export type Movement = {
   handsOnChest?: boolean
   /** Feet measured from the hips instead of placed in space. */
   feetOnHip?: boolean
+  /** Feet that stand on the ball: `feet` is where the ball of the foot touches the floor and `toes`
+   * where it points along the floor. It stays there while the foot turns and `heels` lifts the heel. */
+  onBall?: Side[]
   elbows?: V3 | 'out'
   holdsBall?: boolean
   /** This arm stays locked straight up with a kettlebell, wherever the shoulder goes. */
@@ -89,8 +97,8 @@ function curve(values: number[], times: number[], t: number): number {
 
 /** The body of an authored movement at loop time `t`. */
 export function perform(movement: Movement, t: number): Body {
-  const { keys, handsOnChest, feetOnHip, elbows, holdsBall, overhead, fingers, grips, gear } =
-    movement
+  const { keys, handsOnChest, feetOnHip, onBall, elbows } = movement
+  const { holdsBall, overhead, fingers, grips, gear } = movement
   const times = keys.map((key) => key.t)
   const one = (get: (key: Key) => number) => curve(keys.map(get), times, t)
   const point = (get: (key: Key) => V3): V3 => [
@@ -133,35 +141,40 @@ export function perform(movement: Movement, t: number): Body {
         ? out
         : (elbows ?? down)
     if (overhead === k) hand = add(root, [0, 0, 1], 0.537)
-    const limb = bend(root, hand, MANNEQUIN.upperArm, MANNEQUIN.forearm, pole)
+    const bent = bend(root, hand, MANNEQUIN.upperArm, MANNEQUIN.forearm, pole)
+    const limb = clearOfRibs({ root, ...bent }, neck, chest, k)
     let along = unit(sub(limb.end, limb.mid))
     if (fingers && overhead !== k) {
       const lifted = Math.max(0, Math.min(1, (limb.end[2] - 0.05) / 0.12))
       along = unit(lerp(unit(fingers), along, lifted))
     }
-    return { root, ...limb, tip: add(limb.end, along, grips ? 0.03 : 0.09) }
+    return { ...limb, tip: add(limb.end, along, grips ? 0.03 : 0.09) }
   }
   const leg = (k: Side) => {
     const root = add(hip, pelvis.l, HIP * (k === 'L' ? 1 : -1))
+    const place = point((key) => key.feet[k])
+    const toward = point((key) => key.toes[k])
+    const stand = onBall?.includes(k)
+      ? footOnBall(
+          place,
+          toward,
+          one((key) => key.heels?.[k] ?? 0),
+        )
+      : undefined
     const limb = bend(
       root,
-      feetOnHip
-        ? add(
-            hip,
-            point((key) => key.feet[k]),
-          )
-        : point((key) => key.feet[k]),
+      stand?.ankle ?? (feetOnHip ? add(hip, place) : place),
       MANNEQUIN.thigh,
       MANNEQUIN.shin,
       point((key) => sided(key.knees, k) as V3),
     )
-    const toward = point((key) => key.toes[k])
     // The sole stays square to the shin's plane when the foot is off the floor.
-    const top = keys[0]?.instep
-      ? point((key) => sided(key.instep, k) ?? [0, 0, 1])
-      : ([0, 0, 1] as V3)
-    const up = unit(add(top, unit(toward), -dot(top, unit(toward))))
-    return { root, ...limb, shoe: shoeOf(limb.end, toward, up) }
+    const top =
+      stand?.up ??
+      (keys[0]?.instep ? point((key) => sided(key.instep, k) ?? [0, 0, 1]) : ([0, 0, 1] as V3))
+    const d = unit(stand?.d ?? toward)
+    const up = unit(add(top, d, -dot(top, d)))
+    return { root, ...limb, shoe: bendToes(shoeOf(limb.end, d, up)) }
   }
   const arms = { L: arm('L'), R: arm('R') }
   const legs = { L: leg('L'), R: leg('R') }

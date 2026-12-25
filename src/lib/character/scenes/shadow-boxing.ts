@@ -47,13 +47,6 @@ export const checks: SceneChecks = {
       todo: true,
     },
     {
-      rule: 'through',
-      parts: ['upperR-torso'],
-      upTo: 8,
-      why: 'The guarding arm sinks into the ribs during the jab.',
-      todo: true,
-    },
-    {
       rule: 'jump',
       parts: ['elbowL', 'elbowR'],
       upTo: 11,

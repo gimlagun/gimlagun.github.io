@@ -3,7 +3,7 @@ import { findExerciseAnimation, type ExerciseAnimation } from '@/lib/exerciseAni
 import type { Body } from './body'
 import type { Camera } from './draw'
 import type { LiftHints } from './equipment/types'
-import { lift, liftFront } from './lift'
+import { lift, liftFront, type StanceHints } from './lift'
 import { perform, type Movement } from './perform'
 
 export type CharacterScene = {
@@ -29,7 +29,7 @@ export const authored = (movement: Movement, view: View): CharacterScene => ({
 /** The mannequin's own side or front animation, given depth. */
 export function converted(
   animation: ExerciseAnimation,
-  { hints, ...view }: View & { hints?: LiftHints },
+  { hints, ...view }: View & { hints?: LiftHints & StanceHints },
 ): CharacterScene {
   const toBody = animation.view === 'front' ? liftFront : lift
   return { ...view, source: animation, body: (t) => toBody(animation, t, hints) }

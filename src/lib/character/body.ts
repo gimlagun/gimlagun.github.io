@@ -28,7 +28,8 @@ export type Body = {
   chest: Frame
   face: Frame
   arms: Record<Side, Limb & { tip: V3 }>
-  /** `shoe` has the points of `shoeOf`, in that order. */
+  /** `shoe` has the ten points of `shoeOf`, in that order, and two at the ball of a foot whose toes
+   * bend. */
   legs: Record<Side, Limb & { shoe: V3[] }>
   ball?: V3
   bell?: V3
@@ -122,6 +123,63 @@ export function bend(root: V3, end: V3, a: number, b: number, pole: V3): { mid: 
   return { mid: add(add(root, along, x), side, h), end: add(root, along, d) }
 }
 
+/** Half width and half depth of the shirt, by how far below the neck. */
+const RIBS = [
+  [0.035, ...PAINT.shoulders],
+  [0.127, ...PAINT.ribs],
+  [0.345, ...PAINT.belly],
+] as const
+/** Cloth and flesh that give way before an elbow is moved. */
+const GIVE = 0.02
+
+/** How deep a ball lies in the ribs, below 0 when it is clear of them. */
+function intoRibs(p: V3, r: number, neck: V3, { f, l, u }: Frame): number {
+  const from = sub(p, neck)
+  const below = -dot(from, u)
+  const after = RIBS.findIndex(([at]) => at > below)
+  const high = RIBS[Math.max(0, after < 0 ? RIBS.length - 1 : after - 1)] as (typeof RIBS)[number]
+  const low = RIBS[after < 0 ? RIBS.length - 1 : after] as (typeof RIBS)[number]
+  const u01 = high === low ? 0 : (below - high[0]) / (low[0] - high[0])
+  const [wide, deep] = [high[1] + (low[1] - high[1]) * u01, high[2] + (low[2] - high[2]) * u01]
+  const out = Math.max(0, Math.abs(dot(from, l)) - (wide - deep))
+  const past = Math.max(0, RIBS[0][0] - below, below - RIBS[2][0])
+  return deep + PAINT.shirtEdge / 2 + r - Math.hypot(dot(from, f), out, past)
+}
+
+/** How much too deep the upper arm lies in the ribs, 0 when it is clear of them. */
+export const armInRibs = (root: V3, elbow: V3, neck: V3, chest: Frame) =>
+  Math.max(
+    0,
+    ...[PAINT.cuff, 0.7, 0.85, 1].map((share) => {
+      const r = PAINT.upper[0] + (PAINT.upper[1] - PAINT.upper[0]) * share
+      return intoRibs(lerp(root, elbow, share), r, neck, chest) - GIVE
+    }),
+  )
+
+/** Turns an elbow round the line from shoulder to wrist, away from the body, just as far as it takes
+ * to bring the upper arm out of the ribs. */
+export function clearOfRibs(limb: Limb, neck: V3, chest: Frame, side: Side): Limb {
+  const { root, mid, end } = limb
+  if (!armInRibs(root, mid, neck, chest)) return limb
+  const along = unit(sub(end, root))
+  const arm = sub(mid, root)
+  const centre = add(root, along, dot(arm, along))
+  const off = sub(mid, centre)
+  const outward: V3 = add([0, 0, 0], chest.l, side === 'L' ? 1 : -1)
+  const target = unit(add(outward, along, -dot(outward, along)))
+  const way = unit(off)
+  const most = Math.acos(Math.max(-1, Math.min(1, dot(way, target))))
+  const across = unit(add(target, way, -dot(target, way)))
+  const at = (angle: number) => add(centre, spin(way, across, angle)[0], Math.hypot(...off))
+  let [from, to] = [0, most]
+  for (let i = 0; i < 10; i += 1) {
+    const half = (from + to) / 2
+    if (armInRibs(root, at(half), neck, chest)) from = half
+    else to = half
+  }
+  return { root, mid: at(to), end }
+}
+
 /** The eight corners of a slab, four on each of its large faces. */
 export function slabCorners({ a, b, across, wide, thick }: Extract<Gear, { kind: 'slab' }>): V3[] {
   const side = unit(across)
@@ -149,4 +207,52 @@ export function shoeOf(ankle: V3, toward: V3, up: V3 = [0, 0, 1]): V3[] {
       ] as const
     ).map(([k, z]) => add(add(add(ankle, d, k), up, z), across, w)),
   )
+}
+
+/** Where the ball of the foot is, back from the tip of the sole. */
+export const TOES = 0.07
+const MOST_TOES = 95 * RAD
+
+/** The sole under the ball of the foot, where the toes bend. */
+export function ballOfFoot(shoe: V3[]): V3 {
+  if (shoe[10]) return lerp(shoe[10], shoe[11] as V3, 0.5)
+  const tip = lerp(shoe[2] as V3, shoe[7] as V3, 0.5)
+  return add(tip, unit(sub(lerp(shoe[1] as V3, shoe[6] as V3, 0.5), tip)), TOES)
+}
+
+/** Bends the toes of a shoe up from the ball of the foot, just enough to keep them out of the floor,
+ * or of a step whose top is at `ground`. */
+export function bendToes(shoe: V3[], ground = 0): V3[] {
+  const tip = lerp(shoe[2] as V3, shoe[7] as V3, 0.5)
+  const heel = lerp(shoe[1] as V3, shoe[6] as V3, 0.5)
+  if (tip[2] >= ground) return shoe
+  const d = unit(sub(tip, heel))
+  const above = sub(lerp(shoe[3] as V3, shoe[8] as V3, 0.5), tip)
+  const up = unit(add(above, d, -dot(above, d)))
+  const ball = ballOfFoot(shoe)
+  const turnTo = (goal: number) => {
+    const reach = Math.hypot(d[2], up[2])
+    const [start, sine] = [Math.atan2(d[2], up[2]), goal / reach]
+    return (sine >= 1 ? Math.PI / 2 : Math.asin(Math.max(-1, sine))) - start
+  }
+  const angle = Math.max(0, Math.min(MOST_TOES, turnTo((ground - ball[2]) / TOES)))
+  const [forward, top] = spin(d, up, angle)
+  const turned = (p: V3): V3 => {
+    const from = sub(p, ball)
+    const [x, z] = [dot(from, d), dot(from, up)]
+    return add(add(add(ball, sub(from, add(add([0, 0, 0], d, x), up, z))), forward, x), top, z)
+  }
+  const bent = shoe.map((p, i) => ([2, 3, 7, 8].includes(i) ? turned(p) : p))
+  const side = sub(shoe[7] as V3, tip)
+  return [...bent, add(ball, side, -1), add(ball, side)]
+}
+
+/** Height of the sole of a flat foot: the painted edge of the shoe fills the rest. */
+export const SOLE = 0.01
+/** Ankle, direction and top of a foot that stands on its ball at `ball`, with the heel turned up by
+ * `heel` degrees. */
+export function footOnBall(ball: V3, toward: V3, heel: number): { ankle: V3; d: V3; up: V3 } {
+  const [up, d] = spin([0, 0, 1], unit([toward[0], toward[1], 0]), heel * RAD)
+  const stand: V3 = [ball[0], ball[1], ball[2] + SOLE]
+  return { ankle: add(add(stand, d, TOES - 0.17), up, 0.075), d, up }
 }

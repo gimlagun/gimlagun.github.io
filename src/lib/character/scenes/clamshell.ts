@@ -54,12 +54,5 @@ export const checks: SceneChecks = {
       why: 'The lower arm runs through the floor instead of under the head.',
       todo: true,
     },
-    {
-      rule: 'through',
-      parts: ['upperL-torso'],
-      upTo: 5,
-      why: 'The top arm sinks into the ribs.',
-      todo: true,
-    },
   ],
 }
