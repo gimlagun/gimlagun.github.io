@@ -20,6 +20,21 @@ export function ease(stops: [number, number][], t: number): number {
   return v0 + (v1 - v0) * u * u * (3 - 2 * u)
 }
 
+/** One repetition, from 0 at the top to 1 at the bottom: down with control, a stop, up a little faster
+ * and a moment at the top. `stop` is when the stop begins and ends. */
+export const repetition = (t: number, [from, to]: readonly [number, number] = [0.47, 0.55]) =>
+  ease(
+    [
+      [0.03, 0],
+      [from, 1],
+      [to, 1],
+      [0.94, 0],
+    ],
+    t,
+  )
+/** The `stop` of a press that rests on the floor for a moment. */
+export const REST_ON_FLOOR = [0.43, 0.57] as const
+
 /** Lying face down, head to the left, with the chest a little up. */
 export const PRONE_NECK: V3 = [-0.4, 0, 0.17]
 export const prone = {

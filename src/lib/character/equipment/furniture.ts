@@ -6,7 +6,7 @@ import {
   type ExerciseProp,
   type Vec2,
 } from '@/lib/exerciseAnimation'
-import type { Gear, V3 } from '../body'
+import { add, frameOf, RAD, type Gear, type V3 } from '../body'
 import type { Area, Figure } from './types'
 
 export type FurnitureHints = {
@@ -119,6 +119,51 @@ function flatBench(prop: Bench, { hints }: Figure): Gear[] {
     r: 0.022,
   }))
   return [...gear, { kind: 'box', min: [x0, -half, top - 0.07], max: [x1, half, top] }]
+}
+
+/** A leg of a bench. It ends below the pad, or its top would show in front of it. */
+export const benchPost = (x: number, pad: number): Gear => ({
+  kind: 'rod',
+  a: [x, 0, 0],
+  b: [x, 0, pad - 0.02],
+  r: 0.022,
+  name: 'bench',
+})
+/** A level pad. It covers what is beyond it. */
+const level = (from: number, to: number, top: number): Gear => ({
+  kind: 'box',
+  min: [from, -0.14, top - 0.07],
+  max: [to, 0.14, top],
+  back: BEHIND,
+  hides: true,
+  name: 'bench',
+})
+/** A bench for authored scenes, under the head, the back and the hips. */
+export const levelBench = (from = -0.8, to = 0.2, top = 0.45): Gear[] => [
+  benchPost(from + 0.12, top - 0.07),
+  benchPost(to - 0.1, top - 0.07),
+  level(from, to, top),
+]
+
+/** A pad under a back at any tilt, from above the head to below the hips. */
+export function tiltedPad(hip: V3, incline: number, from = 0.79, to = -0.02): Gear {
+  const { f, u } = frameOf({ yaw: 180, pitch: incline - 90 })
+  const at = (up: number) => add(add(hip, f, -0.145), u, up)
+  const pad = { kind: 'slab', across: [0, 1, 0], wide: 0.28, thick: 0.07, name: 'bench' } as const
+  return { ...pad, across: [0, 1, 0], a: at(from), b: at(to), back: 0.12 }
+}
+/** A bench with its head end up and a level seat. */
+export function inclineBench(hip: V3, incline: number): Gear[] {
+  const seat = hip[2] - 0.1
+  const x = -0.55
+  const under = hip[2] + (hip[0] - x) * Math.tan(incline * RAD) - 0.22
+  return [
+    { kind: 'rod', a: [x, 0, 0.02], b: [hip[0] + 0.12, 0, 0.02], r: 0.022, name: 'bench' },
+    benchPost(x, under),
+    benchPost(hip[0] + 0.12, seat - 0.07),
+    level(hip[0] - 0.05, hip[0] + 0.24, seat),
+    tiltedPad(hip, incline),
+  ]
 }
 
 /**
