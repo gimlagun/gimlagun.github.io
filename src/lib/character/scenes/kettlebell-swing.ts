@@ -16,8 +16,10 @@ const swing = (lean: number, arms: number): Pose => {
   const height = 0.085 + Math.sqrt(leg ** 2 - (shoulders - 0.46 * u[0]) ** 2)
   const stand = squat({ on, height, lean, pelvis: lean, over: [(shoulders + 0.05) / -f[0], 0] })
   const neck = add(stand.hip, u, 0.46)
-  // Straight down is 0 and forward 90. The narrow grip bends the arms a little, clear of the ribs.
-  const [x, z] = [-0.498 * Math.sin(arms * RAD), -0.498 * Math.cos(arms * RAD)]
+  // Straight down is 0 and forward 90. The arms are long in front of the chest. Lower down the narrow
+  // grip bends them a little, clear of the ribs.
+  const reach = 0.5 + 0.024 * Math.min(1, Math.max(0, (arms - 25) / 50))
+  const [x, z] = [-reach * Math.sin(arms * RAD), -reach * Math.cos(arms * RAD)]
   const hand = (y: number): V3 => [neck[0] + x, y, neck[2] + z]
   return {
     ...stand,
