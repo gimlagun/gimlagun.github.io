@@ -6,8 +6,10 @@ import { authored } from '../scene'
 const four = {
   hip: [0.2, 0, 0.47],
   pelvis: { pitch: 88 },
-  feet: { L: [0.64, -0.1, 0.07], R: [0.64, 0.1, 0.07] },
-  toes: { L: [1, 0, -0.25], R: [1, 0, -0.25] },
+  feet: { L: [0.64, -0.1, 0.065], R: [0.64, 0.1, 0.065] },
+  toes: { L: [1, 0, 0], R: [1, 0, 0] },
+  // The laces lie on the floor.
+  instep: [0, 0, -1],
   knees: [-1, 0, -0.6],
 } satisfies Partial<Key>
 const planted: V3 = [-0.27, 0.17, 0.04]
@@ -44,17 +46,10 @@ export const checks: SceneChecks = {
   holds: [],
   accepted: [
     {
-      rule: 'floor',
-      parts: ['shoeL', 'shoeR'],
-      upTo: 6,
-      why: 'The toes point into the floor.',
-      todo: true,
-    },
-    {
       rule: 'bend',
       parts: ['spine'],
       upTo: 11,
-      why: 'The full reach to the ceiling, checked with the user: the shoulder blades add to the turn.',
+      why: 'The full reach to the ceiling: the shoulder blades add to the turn of the spine.',
     },
   ],
 }
