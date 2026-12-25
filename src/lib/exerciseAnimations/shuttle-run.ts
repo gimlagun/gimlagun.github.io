@@ -2,7 +2,7 @@ import type { ExerciseAnimation, ExerciseAnimationKey } from '../exerciseAnimati
 import { sprint } from './sprint'
 
 const STRIDE_FRAMES = 14
-const STRIDES = 3
+const STRIDES = 5
 const RUN = STRIDE_FRAMES * STRIDES
 const FRAMES = RUN + 30
 

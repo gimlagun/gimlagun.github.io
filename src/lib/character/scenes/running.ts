@@ -8,16 +8,4 @@ export const scene: CharacterScene = {
   still: 0.42,
 }
 
-export const checks: SceneChecks = {
-  planted: [],
-  holds: [],
-  quick: 26,
-  accepted: [
-    {
-      rule: 'jump',
-      parts: ['toeL', 'toeR'],
-      upTo: 23,
-      why: 'The bent toes spring straight when the foot leaves the floor, and the foot turns round fast behind the body.',
-    },
-  ],
-}
+export const checks: SceneChecks = { planted: [], holds: [], quick: 26 }

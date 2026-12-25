@@ -11,10 +11,12 @@ const gait: Gait = {
   steps: [
     {
       ...step,
-      to: 0.34,
+      to: 0.31,
       ahead: 0.08,
       land: 16,
       middle: 12,
+      push: 48,
+      knee: { most: 114, at: 0.42 },
       thigh: { most: 86, at: 0.62 },
     },
   ],

@@ -119,16 +119,17 @@ export const RUN: Gait = {
   steps: [
     {
       from: 0,
-      to: 0.35,
+      to: 0.34,
       ahead: 0.16,
       land: -6,
       middle: 0,
-      push: 52,
+      push: 46,
       settled: 0.05,
       rises: 0.15,
-      knee: { most: 90, at: 0.42 },
-      thigh: { most: 38, at: 0.66 },
-      ankle: 4,
+      // Folded until the foot is past the standing leg, or the toes scrape the floor.
+      knee: { most: 104, at: 0.48 },
+      thigh: { most: 42, at: 0.68 },
+      ankle: -2,
     },
   ],
   highest: 0.425,
@@ -490,10 +491,11 @@ export function onStairs(gait: Gait, tread: number, rise: number): (t: number) =
     const leg = (k: Side) => {
       const since = turnOf(k === 'L' ? t : t + 0.5)
       const { shoe, ...limb } = now.legs[k]
-      // The toes bend on the step instead of on the floor.
+      // The toes bend on the step instead of on the floor, also just after they push off.
       return {
         ...limb,
-        shoe: since <= step.to ? bendToes(shoe, climbing.floor - climbing.sinks * since) : shoe,
+        shoe:
+          since <= step.to + 0.05 ? bendToes(shoe, climbing.floor - climbing.sinks * since) : shoe,
       }
     }
     const gear = Array.from({ length: 7 }, (_, i): Gear[] => {

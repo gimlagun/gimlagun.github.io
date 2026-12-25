@@ -46,10 +46,10 @@ const pushed: Pose = {
 // Both feet in the air, on their way between the hands.
 const tucking: Pose = {
   ...pushed,
-  hip: [0.06, 0.03, 0.505],
-  pelvis: { pitch: 88, yaw: 10 },
-  chest: { pitch: 86, yaw: 5 },
-  feet: { L: [0.58, -0.02, 0.26], R: [0.36, 0.0, 0.25] },
+  hip: [0.08, 0.03, 0.575],
+  pelvis: { pitch: 100, yaw: 10 },
+  chest: { pitch: 98, yaw: 5 },
+  feet: { L: [0.54, -0.02, 0.2], R: [0.3, 0.0, 0.17] },
   toes: { L: [-0.6, -0.3, -0.8], R: [-0.8, -0.1, -0.6] },
   instep: { L: [-0.8, 0, 0.6], R: [-0.6, 0, 0.8] },
   knees: { L: [-1, -0.3, -0.2], R: [-1, 0.1, 0] },
