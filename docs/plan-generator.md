@@ -130,7 +130,8 @@ Before building anything, `generatePlan` looks for a [ready-made plan](#ready-ma
 - for a sport goal, at least one routine is tagged with that sport,
 - no exercise in it is excluded by the "go easy on" areas.
 
-Among the matches, the highest favorite and history overlap wins, then a seeded pick. The days are
+Among the matches, plans that use weights win over band plans, and those over bodyweight ones, so gear the
+user has is not left idle. Then the highest favorite and history overlap wins, then a seeded pick. The days are
 mapped with step 2, the source gets `library` days instead of routines, and the result carries a
 `library-plan` note naming the plan. Library routines are never trimmed or rewritten: if one
 doesn't fit, the plan doesn't match. The preview offers **Build a custom plan instead**, which
@@ -400,22 +401,23 @@ export type LibraryPlan = {
 Equipment, sports and the longest session are derived from the routines, never written by hand,
 so they can't drift from the library. The first set, from routines that exist today:
 
-| Plan                      | Goals                     | Levels                 | Days | Rotation                                    |
-| ------------------------- | ------------------------- | ---------------------- | ---- | ------------------------------------------- |
-| Beginner full body        | Strength, fitness         | Beginner               | 2-3  | `full-body-a`, `full-body-b`                |
-| Barbell 5x5               | Strength                  | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`          |
-| Big three                 | Strength                  | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`    |
-| Upper / lower strength    | Strength                  | Intermediate           | 4    | `upper-strength`, `lower-strength`          |
-| Upper / lower hypertrophy | Muscle                    | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`    |
-| Push / pull / legs        | Muscle                    | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`           |
-| Bodyweight start          | Fitness                   | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-basics-b`  |
-| Machine start             | Muscle, fitness           | Beginner               | 2-3  | `machines-a`, `machines-b`                  |
-| Move more                 | Conditioning              | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`    |
-| One kettlebell            | Fitness                   | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics` |
-| Home dumbbells            | Muscle, fitness           | Intermediate           | 4    | `home-upper`, `home-lower`                  |
-| Beginner upper / lower    | Strength, muscle, fitness | Beginner               | 4    | `beginner-upper`, `beginner-lower`          |
-| One band, anywhere        | Fitness                   | Beginner, intermediate | 2-3  | `band-full-body-a`, `band-full-body-b`      |
-| Strength for runners      | Sport (running)           | Intermediate           | 2    | `runner-strength-a`, `runner-strength-b`    |
+| Plan                      | Goals                     | Levels                 | Days | Rotation                                                     |
+| ------------------------- | ------------------------- | ---------------------- | ---- | ------------------------------------------------------------ |
+| Beginner full body        | Strength, fitness         | Beginner               | 2-3  | `full-body-a`, `full-body-b`                                 |
+| Barbell 5x5               | Strength                  | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`                           |
+| Big three                 | Strength                  | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`                     |
+| Upper / lower strength    | Strength                  | Intermediate           | 4    | `upper-strength`, `lower-strength`                           |
+| Upper / lower hypertrophy | Muscle                    | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`                     |
+| Push / pull / legs        | Muscle                    | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`                            |
+| Bodyweight start          | Fitness                   | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-basics-b`                   |
+| Machine start             | Muscle, fitness           | Beginner               | 2-3  | `machines-a`, `machines-b`                                   |
+| Move more                 | Conditioning              | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`                     |
+| One kettlebell            | Fitness                   | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics`                  |
+| Home dumbbells            | Muscle, fitness           | Intermediate           | 4    | `home-upper`, `home-lower`                                   |
+| Beginner upper / lower    | Strength, muscle, fitness | Beginner               | 4    | `beginner-upper`, `beginner-lower`                           |
+| One band, anywhere        | Fitness                   | Beginner, intermediate | 2-3  | `band-full-body-a`, `band-full-body-b`                       |
+| Strength for runners      | Sport (running)           | Intermediate           | 2    | `runner-strength-a`, `runner-strength-b`                     |
+| Heavy and volume          | Strength, muscle          | Advanced               | 4    | `upper-heavy`, `lower-heavy`, `upper-volume`, `lower-volume` |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
@@ -432,8 +434,8 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `home-dumbbells` plan) and a bodyweight full body B (`bodyweight-basics-b`, now paired with
   `bodyweight-basics`). `easy-intervals`, `shoulders-and-calves-care` and the front-rack carry in
   `carries-and-core` widen the beginner and add-on options. Four-day beginners have
-  `beginner-upper-lower`, a single band covers `band-anywhere`, and runners have `runner-strength`.
-- **An advanced split,** since advanced users only have single routines today.
+  `beginner-upper-lower`, a single band covers `band-anywhere`, runners have `runner-strength` and
+  advanced lifters have the four-day `heavy-and-volume` split.
 - **Sport plans:** pairs that use the existing sport tags (climbing, rowing).
 
 The generator's property tests report which option combinations fall through to generated

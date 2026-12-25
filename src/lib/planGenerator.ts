@@ -218,15 +218,36 @@ function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boole
   )
 }
 
-/** Step 0: a ready-made plan that fits every answer, best loved first. */
+const loadedEquipment: readonly EquipmentId[] = [
+  'barbell',
+  'dumbbell',
+  'kettlebell',
+  'cable',
+  'machine',
+]
+
+/** How much a plan uses the user's gear: weights over bands over bodyweight. */
+function equipmentUse(plan: LibraryPlan): number {
+  const equipment = libraryPlanEquipment(plan)
+  if (equipment.some((item) => loadedEquipment.includes(item))) {
+    return 2
+  }
+
+  return equipment.includes('resistance-band') ? 1 : 0
+}
+
+/** Step 0: a ready-made plan that fits every answer, using the user's gear, best loved first. */
 function matchLibraryPlan(
   options: GeneratorOptions,
   context: GeneratorContext,
 ): LibraryPlan | null {
-  const matches = libraryPlans.filter((plan) => libraryPlanMatches(plan, options))
-  if (matches.length === 0) {
+  const fitting = libraryPlans.filter((plan) => libraryPlanMatches(plan, options))
+  if (fitting.length === 0) {
     return null
   }
+
+  const bestUse = Math.max(...fitting.map(equipmentUse))
+  const matches = fitting.filter((plan) => equipmentUse(plan) === bestUse)
 
   const favorites = new Set(context.favoriteKeys)
   const performed = new Set(context.performedCatalogIds)

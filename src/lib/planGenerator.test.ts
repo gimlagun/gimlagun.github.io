@@ -817,6 +817,30 @@ describe('generatePlan properties', () => {
     expect(short.notes.map((note) => note.code)).not.toContain('library-plan')
   })
 
+  it('prefers the ready-made plan that uses the equipment the user has', () => {
+    const libraryIds = (equipment: EquipmentId[], experience: 'beginner' | 'intermediate') =>
+      new Set(
+        Array.from({ length: 20 }, (_, seed) =>
+          generate({ goal: 'fitness', experience, equipment }, seed, true),
+        ).flatMap(({ source }) =>
+          source.days.map((day) => ('library' in day ? day.library : 'generated')),
+        ),
+      )
+
+    expect(libraryIds([...equipmentIds], 'intermediate')).toEqual(
+      new Set(['kettlebell-full-body', 'kettlebell-basics']),
+    )
+    expect(libraryIds([...equipmentIds], 'beginner')).toEqual(
+      new Set(['full-body-a', 'full-body-b', 'machines-a', 'machines-b']),
+    )
+    expect(libraryIds(['resistance-band'], 'beginner')).toEqual(
+      new Set(['band-full-body-a', 'band-full-body-b']),
+    )
+    expect(libraryIds(['bodyweight'], 'beginner')).toEqual(
+      new Set(['bodyweight-basics', 'bodyweight-basics-b']),
+    )
+  })
+
   it('reports which combinations fall through to generated routines', () => {
     const report = goals.map((goal) => {
       let matched = 0

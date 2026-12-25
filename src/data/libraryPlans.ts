@@ -251,6 +251,19 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Zure korrika-saioekin batera egiteko bi indar-egun, saio gogorrenetatik urrun. Serie guztiak osatzean, igo pixka bat pisua.',
     },
   },
+  {
+    id: 'heavy-and-volume',
+    goals: ['strength', 'muscle'],
+    levels: ['advanced'],
+    dayCounts: [4],
+    rotation: ['upper-heavy', 'lower-heavy', 'upper-volume', 'lower-volume'],
+    name: { en: 'Heavy and volume', es: 'Pesado y volumen', eu: 'Astuna eta bolumena' },
+    description: {
+      en: 'Four days for experienced lifters: a heavy upper and lower day, then the same split with more reps. When you complete every set, add 2.5 kg on the heavy days and a rep on the others.',
+      es: 'Cuatro días para avanzados: un día pesado de tren superior y otro de inferior, y después lo mismo con más repeticiones. Cuando completes todas las series, sube 2,5 kg en los días pesados y una repetición en los otros.',
+      eu: 'Lau egun aurreratuentzat: goiko eta beheko gorputzeko egun astun bana, eta ondoren gauza bera errepikapen gehiagorekin. Serie guztiak osatzean, igo 2,5 kg egun astunetan eta errepikapen bat besteetan.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {
