@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const chestSupportedRow: ExerciseAnimation = {
   catalogId: 'chest-supported-row',
-  frames: 48,
+  frames: 60,
   load: 'dumbbell-end',
   props: [{ kind: 'bench', at: [0.17, 0.94], angle: 45, length: 0.2 }],
   keys: [

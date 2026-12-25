@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const invertedRow: ExerciseAnimation = {
   catalogId: 'inverted-row',
-  frames: 48,
+  frames: 60,
   props: [{ kind: 'pullupBar' }],
   keys: [
     {

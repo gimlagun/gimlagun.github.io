@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const bandRow: ExerciseAnimation = {
   catalogId: 'band-row',
-  frames: 48,
+  frames: 60,
   props: [{ kind: 'bandAnchor', at: [-1, 1.25], to: 'hands' }],
   keys: [
     // Standing, arms extended forward holding a band anchored in front.

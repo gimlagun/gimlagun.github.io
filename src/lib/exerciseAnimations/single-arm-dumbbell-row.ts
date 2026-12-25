@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const singleArmDumbbellRow: ExerciseAnimation = {
   catalogId: 'single-arm-dumbbell-row',
-  frames: 48,
+  frames: 60,
   load: 'dumbbell-end',
   loadSide: 'L',
   props: [{ kind: 'bench', at: [0.24, 0.45] }],

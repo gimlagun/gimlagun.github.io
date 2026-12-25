@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const pendlayRow: ExerciseAnimation = {
   catalogId: 'pendlay-row',
-  frames: 48,
+  frames: 60,
   keys: [
     // Torso near parallel to the floor, the bar resting dead on the floor.
     {

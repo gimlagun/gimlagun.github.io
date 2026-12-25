@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const uprightRow: ExerciseAnimation = {
   catalogId: 'upright-row',
-  frames: 48,
+  frames: 60,
   keys: [
     {
       t: 0.0,
