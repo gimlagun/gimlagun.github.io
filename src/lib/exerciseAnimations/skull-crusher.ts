@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const skullCrusher: ExerciseAnimation = {
   catalogId: 'skull-crusher',
-  frames: 48,
+  frames: 60,
   barInHands: true,
   props: [{ kind: 'bench', at: [0.12, 0.45] }],
   keys: [
