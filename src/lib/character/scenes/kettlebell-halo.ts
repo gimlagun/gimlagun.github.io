@@ -2,21 +2,25 @@ import type { SceneChecks } from '../checks/types'
 import { add, cross, lerp, RAD, unit, type Gear, type V3 } from '../body'
 import { dense, ease } from '../keys'
 import { along, layers, palm, standing, type Reach } from '../overhead'
-import { perform } from '../perform'
-import { bothSides } from '../poses'
+import { perform, type Movement } from '../perform'
 import type { CharacterScene } from '../scene'
 
-// Both hands on the sides of the handle, the bell up in front of the chest. Once round the head to the
-// left, close to the neck and with the bell hanging down behind it, then once to the right.
+// Both hands on the sides of the handle, the bell up in front of the chest. Round the head to the left,
+// with the bell hanging down behind the neck. The other way is for the second half of the set.
 const camera = { yaw: 84, pitch: 10 }
 
 /** How far round: 0 in front, 90 by the left ear, 180 behind the neck, where it slows down a little. */
 const round = (t: number) => {
-  const [whole, back]: [[number, number], [number, number]] = [
-    [0.47, 360],
-    [0.25, 180],
+  // The stops at 0 and 1 keep it from turning back at the seam.
+  const start: [number, number][] = [
+    [0, 0],
+    [0.06, 0],
   ]
-  return (ease([[0.03, 0], whole], t) + ease([[0.03, 0], back, whole], t)) / 2
+  const end: [number, number][] = [
+    [0.94, 360],
+    [1, 360],
+  ]
+  return (ease([...start, ...end], t) + ease([...start, [0.5, 180], ...end], t)) / 2
 }
 type Path = [number, Reach][]
 /** The grip on the way to the left and behind: 0 in front, 1 behind the neck. It rises to let the right
@@ -71,17 +75,17 @@ const hands = (angle: number) => {
     elbows: { L: elbow(1), R: elbow(-1) },
   }
 }
-const movement = bothSides({
+const movement: Movement = {
   handsOnChest: true,
   grips: true,
-  keys: dense(48, (t) => ({ ...standing([0, 0, 0.2], { share: 0.1 }), ...hands(round(t)) }), 0.5),
-})
+  keys: dense(48, (t) => ({ ...standing([0, 0, 0.2], { share: 0.1 }), ...hands(round(t)) })),
+}
 
 /** From the grip to the middle of the bell: up in front, back beside the ears and down behind. */
 function bellWay(t: number): V3 {
-  const [angle, turn] = t < 0.5 ? [round(t), 1] : [round(t - 0.5), -1]
+  const angle = round(t)
   const [c, s] = [Math.cos(angle * RAD), Math.sin(angle * RAD)]
-  return unit([0.75 * s * s + 0.45 * Math.max(0, -c) ** 2, -turn * 0.6 * s, c])
+  return unit([0.75 * s * s + 0.45 * Math.max(0, -c) ** 2, -0.6 * s, c])
 }
 
 export const scene: CharacterScene = {

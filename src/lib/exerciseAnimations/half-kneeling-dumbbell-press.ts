@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const halfKneelingDumbbellPress: ExerciseAnimation = {
   catalogId: 'half-kneeling-dumbbell-press',
-  frames: 216,
+  frames: 72,
   load: 'dumbbell-end',
   keys: [
     // Half-kneeling: back thigh vertical, front foot flat, back toes tucked, dumbbells at the shoulders.
