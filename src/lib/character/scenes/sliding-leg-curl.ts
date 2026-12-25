@@ -2,13 +2,12 @@ import { lerp, type Gear, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { onHeel } from '../poses'
+import { bridge, headDown, lyingSides, onHeel } from '../poses'
 import { authored } from '../scene'
-import { bridge, headDown, lyingSides, onFloor } from './glute-bridge'
 
 // The heels slide on towels, slowly out until the legs are nearly straight and back in to the hips.
 const TOWEL = 0.015
-const [IN, OUT] = [0.2, 0.81]
+const [IN, OUT] = [0.2, 0.78]
 const movement: Movement = {
   fingers: [1, 0, 0],
   keys: dense(36, (t) => {
@@ -25,7 +24,7 @@ const movement: Movement = {
     const on = lyingSides((side) =>
       onHeel({ ball: [x + 0.1, side * 0.11, TOWEL], toward: 180 }, 26),
     )
-    return bridge(on, 1, { arch: 10 * out ** 2 }).pose
+    return bridge(on, 1, { arch: 9 * out ** 2 }).pose
   }),
   gear: ({ legs }) =>
     [legs.L, legs.R].map(({ shoe }): Gear => {
@@ -45,4 +44,7 @@ const movement: Movement = {
 export const scene = headDown(authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.55 }))
 
 // The feet slide with their towels: that is the exercise.
-export const checks: SceneChecks = { planted: onFloor, holds: [] }
+export const checks: SceneChecks = {
+  planted: [{ point: 'handL' }, { point: 'handR' }, { point: 'head' }],
+  holds: [],
+}

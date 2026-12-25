@@ -2,13 +2,12 @@ import { add, RAD, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import type { Foot } from '../poses'
+import { bridge, BRIDGE_FEET, headDown, lyingFoot, type Foot } from '../poses'
 import { authored } from '../scene'
-import { BENT, bridge, flatFoot, headDown, onFloor } from './glute-bridge'
 
 // The near leg works. The other one stays straight and comes up with the body, in line with it at the top.
 const FREE = 0.115
-const planted = flatFoot(BENT, -0.1)
+const planted = lyingFoot(BRIDGE_FEET, -0.1)
 const free = (hip: V3, slope: number): Foot => {
   const along: V3 = [Math.cos(slope), 0, Math.sin(slope)]
   const front: V3 = [-Math.sin(slope), 0, Math.cos(slope)]
@@ -37,6 +36,6 @@ const movement: Movement = {
 export const scene = headDown(authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.4 }))
 
 export const checks: SceneChecks = {
-  planted: [...onFloor, { point: 'footR' }],
+  planted: [{ point: 'handL' }, { point: 'handR' }, { point: 'head' }, { point: 'footR' }],
   holds: [],
 }

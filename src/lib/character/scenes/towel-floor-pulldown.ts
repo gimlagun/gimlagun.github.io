@@ -2,18 +2,17 @@ import { add, type Gear, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
+import { faceDown, sides } from '../poses'
 import { authored } from '../scene'
-import { kneelingSides } from './nordic-curl'
-import { faceDown } from './superman'
 
 // The hands stay on their towels and the whole body slides ahead, until they are beside the chest and the
 // elbows at the ribs. Then the arms push it back out, slowly.
 const TOWEL = 0.015
 const HAND_X = -0.72
 /** From the wrists back to the shoulders, with straight arms and pulled in. */
-const [FAR, NEAR] = [0.507, 0.08]
-const hands = kneelingSides((side): V3 => [HAND_X, side * 0.32, TOWEL + 0.04])
-const lying = faceDown(0.12)
+const [FAR, NEAR] = [0.511, 0.03]
+const hands = sides((side): V3 => [HAND_X, side * 0.3, TOWEL + 0.04])
+const lying = faceDown()
 const NECK_X = -0.46
 const movement: Movement = {
   fingers: [-1, 0, 0],
@@ -35,7 +34,7 @@ const movement: Movement = {
       hip: slid(lying.hip),
       feet: { L: slid(lying.feet.L), R: slid(lying.feet.R) },
       hands,
-      elbows: kneelingSides((side) => [0.2 + 0.8 * pulled, side, 0]),
+      elbows: sides((side) => [0.2 + 0.8 * pulled, side * (1 - 0.7 * pulled), 0]),
     }
   }),
   gear: () =>

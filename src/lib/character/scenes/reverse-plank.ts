@@ -2,15 +2,15 @@ import { add, RAD, SHOULDER, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { feet, onHeel, type Pose } from '../poses'
+import { feet, lyingSides, onHeel, SPINE, type Pose } from '../poses'
 import { authored } from '../scene'
-import { lyingSides, SPINE } from './glute-bridge'
 
 // The arms stay straight and the heels where they are: from sitting to one line from shoulders to heels.
 const [LEG, WRIST, WIDE] = [0.828, 0.045, 0.21]
 const ARM = Math.sqrt(0.5385 ** 2 - (WIDE - SHOULDER) ** 2)
 const on = lyingSides((side) => onHeel({ ball: [0.1, side * 0.09, 0], toward: 180 }, 62))
-const ankle = on.L.ankle
+/** Between the two ankles. */
+const ankle: V3 = [on.L.ankle[0], 0, on.L.ankle[2]]
 /** The slope of the body in line, with the shoulders right over the hands. */
 const TOP = Math.asin((WRIST + ARM - ankle[2]) / (LEG + SPINE))
 const HAND_X = ankle[0] - (LEG + SPINE) * Math.cos(TOP)

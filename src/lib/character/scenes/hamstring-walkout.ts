@@ -2,16 +2,21 @@ import type { Side } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { onHeel, type Foot } from '../poses'
+import { bridge, BRIDGE_FEET, headDown, onHeel, type Foot } from '../poses'
 import { authored } from '../scene'
-import { BENT, bridge, flatFoot, headDown, onFloor } from './glute-bridge'
 
 // Three small steps out with each foot, three back, and the hips stay up.
-const FAR = 0.81
+const FAR = 0.78
 const STEPS = 3
 /** The first step out, the first one back, and how long each takes. */
 const [START, BACK, LONG] = [0.04, 0.53, 0.065]
 
+/** A foot `share` of the way out: flat in the bridge, on its heel at the end. */
+const onItsWay = (share: number, y: number, up = 0) =>
+  onHeel(
+    { ball: [BRIDGE_FEET + (FAR - BRIDGE_FEET) * share + 0.1, y, up], toward: 180 },
+    26 * share,
+  )
 const footOf = (k: Side, t: number): Foot => {
   const y = k === 'L' ? 0.11 : -0.11
   // The left foot goes first, out and back.
@@ -28,8 +33,7 @@ const footOf = (k: Side, t: number): Foot => {
     }
   }
   const share = gone / STEPS
-  const x = BENT + (FAR - BENT) * share
-  return onHeel({ ball: [x + 0.1, y, 0.035 * up], toward: 180 }, 26 * share)
+  return onItsWay(share, y, 0.035 * up)
 }
 const movement: Movement = {
   fingers: [1, 0, 0],
@@ -44,8 +48,7 @@ const movement: Movement = {
       t,
     )
     const on = { L: footOf('L', t), R: footOf('R', t) }
-    const middle = flatFoot(BENT + (FAR - BENT) * out, 0)
-    return bridge(on, 1, { arch: 10 * out ** 2, ankle: middle.ankle }).pose
+    return bridge(on, 1, { arch: 8 * out ** 2, ankle: onItsWay(out, 0).ankle }).pose
   }),
 }
 
@@ -64,6 +67,12 @@ const standing = (k: Side) => {
   }))
 }
 export const checks: SceneChecks = {
-  planted: [...onFloor, ...standing('L'), ...standing('R')],
+  planted: [
+    { point: 'handL' },
+    { point: 'handR' },
+    { point: 'head' },
+    ...standing('L'),
+    ...standing('R'),
+  ],
   holds: [],
 }

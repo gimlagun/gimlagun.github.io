@@ -9,13 +9,13 @@ import { authored } from '../scene'
 const base = allFours()
 const [NECK_X, NECK_Z] = [base.hands.R[0], 0.468 + 0.46 * Math.cos(77 * RAD)]
 const [THIGH, SHIN] = [0.4, 0.43]
-/** An ankle with the laces on the floor. */
-const LACES = 0.04
+/** The height of an ankle with the laces on the floor. */
+const LACES = base.feet.L[2]
 
-/** The arm swings up ahead of the shoulder, hardly bent on the way. */
+/** The arm swings up ahead of the shoulder. */
 const arm = (out: number): V3 => {
   const angle = 94 * out * RAD
-  const reach = 0.526 + 0.011 * out - 0.015 * Math.sin(Math.PI * out)
+  const reach = 0.526 + 0.011 * out
   const y = 0.18 + (SHOULDER + 0.02 - 0.18) * out
   return [NECK_X - reach * Math.sin(angle), y, NECK_Z - reach * Math.cos(angle)]
 }
@@ -48,15 +48,14 @@ const movement: Movement = {
         t,
       )
       const { foot, toes, instep } = leg(out)
-      const instepR = (base.instep as { R: V3 }).R
       return {
         ...base,
         face: { pitch: 68 },
         hands: { L: base.hands.L, R: arm(out) },
         elbows: { L: [1, -0.4, 0], R: unit(lerp([1, 0.4, 0], [0, 1, -0.6], out)) },
-        feet: { L: foot, R: [base.feet.R[0], HIP, LACES] },
+        feet: { L: foot, R: base.feet.R },
         toes: { L: toes, R: base.toes.R },
-        instep: { L: instep, R: instepR },
+        instep: { L: instep, R: [0, 0, -1] },
         knees: [-0.6, 0, -1],
       }
     },

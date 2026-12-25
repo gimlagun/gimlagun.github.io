@@ -2,9 +2,8 @@ import { HIP, RAD, SHOULDER, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { bothSides, type Pose } from '../poses'
+import { bothSides, LYING, type Pose } from '../poses'
 import { authored } from '../scene'
-import { lying } from './glute-bridge'
 
 // The back stays down. First the far arm and the near leg go out to just above the floor, then the other
 // two. The left side is the far one.
@@ -26,8 +25,8 @@ const foot = (side: 1 | -1, out: number): V3 => {
 }
 const pose = (out: number): Pose => ({
   hip: [0, 0, Z],
-  pelvis: lying,
-  chest: lying,
+  pelvis: LYING,
+  chest: LYING,
   face: { yaw: 180, pitch: -80 },
   hands: { L: arm(1, out), R: arm(-1, 0) },
   elbows: { L: [1, 0.5, 0], R: [1, -0.5, 0] },

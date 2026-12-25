@@ -10,6 +10,7 @@ import {
   frameOf,
   HIP,
   lerp,
+  PAINT,
   RAD,
   SHOULDER,
   SOLE,
@@ -23,6 +24,7 @@ import {
   type V3,
 } from './body'
 import { equip } from './equipment'
+import { MAT } from './equipment/furniture'
 import type { LiftHints, View } from './equipment/types'
 import { dumbbell } from './equipment/weights'
 import { dense, ease } from './keys'
@@ -38,12 +40,14 @@ type Stand = Omit<Pose, 'hands'>
 /** The leg and arm lengths that still leave a trace of a bend. */
 const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.002
 const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.003
-const SPINE = 2 * MANNEQUIN.torsoSegment
+/** From the hips to the neck. */
+export const SPINE = 2 * MANNEQUIN.torsoSegment
 /** Wrist over a flat palm, and ankle over laces that lie on the floor. */
 const WRIST = 0.045
-const LACES = 0.06
+const LACES = 0.04
 
-const sides = <T>(make: (side: 1 | -1, k: Side) => T): Both<T> => ({
+/** One value per side, for figures that face -x: `side` is -1 for the left, nearest to the viewer. */
+export const sides = <T>(make: (side: 1 | -1, k: Side) => T): Both<T> => ({
   L: make(-1, 'L'),
   R: make(1, 'R'),
 })
@@ -376,6 +380,85 @@ export function onBack({ bent = 0, width = 0.2 } = {}): Stand {
   }
 }
 
+/** One value per side for a figure on its back, head to the left: its left side is the far one. */
+export const lyingSides = <T>(make: (side: 1 | -1) => T): Both<T> => ({ L: make(1), R: make(-1) })
+/** The turn of a figure on its back, head to the left. */
+export const LYING: Turn = { yaw: 180, pitch: -90 }
+/** A flat foot of a figure on its back, with the ankle at `x`. */
+export const lyingFoot = (x: number, y: number) => flat({ ball: [x + 0.1, y, 0], toward: 180 })
+
+/** Where the neck lies in a bridge. */
+const BRIDGE_NECK = -0.46
+/** For `lyingFoot`: the shins are upright at the top of a bridge. */
+export const BRIDGE_FEET = 0.288
+
+/** On the back with the shoulders, the head and the arms on the floor. At `lift` 1 shoulders, hips and
+ * knees are in one line for feet at `ankle`; `arch` has the hips that many degrees higher. `slope` is
+ * that of the back, in radians. Wrap the scene in `headDown`. */
+export function bridge(on: Both<Foot>, lift: number, { arch = 0, ankle = on.R.ankle } = {}) {
+  const neck: V3 = [BRIDGE_NECK, 0, 0.115 - 0.025 * lift]
+  const line = SPINE + MANNEQUIN.thigh
+  const [x, z] = [ankle[0] - neck[0], ankle[2] - neck[2]]
+  const far = Math.hypot(x, z)
+  const share = (line ** 2 - MANNEQUIN.shin ** 2 + far ** 2) / (2 * far * line)
+  const slope = (Math.atan2(z, x) + Math.acos(Math.min(1, share))) * lift + arch * RAD
+  const turn = { yaw: 180, pitch: -90 - slope / RAD }
+  const hip = add(neck, [Math.cos(slope), 0, Math.sin(slope)], SPINE)
+  const pose: Pose = {
+    hip,
+    pelvis: turn,
+    chest: turn,
+    face: { yaw: 180, pitch: -82 },
+    ...feet(on),
+    knees: [0.4, 0, 1],
+    hands: lyingSides((side) => [BRIDGE_NECK + 0.5, side * 0.27, WRIST]),
+    elbows: lyingSides((side) => [0, side, 0.1]),
+  }
+  return { pose, slope, hip }
+}
+
+/** Face down in one line, arms ahead. `lift` floats the arms, the chest and the legs off the floor. */
+export function faceDown(lift = 0): Pose {
+  const hip: V3 = [0, 0, 0.115]
+  const [pelvis, chest] = [{ pitch: 89 - 2 * lift }, { pitch: 87 - 11 * lift }]
+  const [low, high] = [frameOf(pelvis).u, frameOf(chest).u]
+  const neck = add(add(hip, low, SPINE / 2), high, SPINE / 2)
+  const legs = (-5.2 + 12.2 * lift) * RAD
+  const along: V3 = [Math.cos(legs), 0, Math.sin(legs)]
+  const top: V3 = [Math.sin(legs), 0, -Math.cos(legs)]
+  const arms = (-9 + 18 * lift) * RAD
+  const reach: V3 = [-Math.cos(arms), 0, Math.sin(arms)]
+  return {
+    hip,
+    pelvis,
+    chest,
+    // At the floor.
+    face: { pitch: 86 - 4 * lift },
+    ...feet(
+      sides((side): Foot => {
+        const ankle = add([hip[0], side * 0.1, hip[2]], along, LEG)
+        return { at: ankle, toes: along, instep: top, heel: 0, ankle }
+      }),
+    ),
+    knees: [0, 0, -1],
+    hands: sides((side) => add([neck[0], side * (SHOULDER + 0.07), neck[2]], reach, ARM)),
+    elbows: sides((side) => [0, side, 0.2]),
+  }
+}
+
+/** On the knees on a `mat`, in one line from there to the head, leaning forward by `lean` degrees. */
+export function kneeling(lean = 0): Stand {
+  const turn = { pitch: lean }
+  return {
+    hip: add([0, 0, MAT + PAINT.thigh[1]], frameOf(turn).u, MANNEQUIN.thigh),
+    pelvis: turn,
+    chest: turn,
+    // The shins and the laces lie on the mat.
+    ...feet(sides((side) => onLaces({ ball: [0.53, side * HIP, MAT], toward: 180 }))),
+    knees: [-1, 0, -1],
+  }
+}
+
 /** On the right side, facing the viewer, head to the left, legs straight and together. The lower arm
  * is folded under the head and the other hand rests on the floor in front of the chest. */
 export function onSide(): Pose {
@@ -487,6 +570,20 @@ export function swung(angle: number, { reach = 0.52, out = 0.2 } = {}): Hands {
 
 /** Dumbbells at the shoulders, palms facing each other, elbows under them. */
 export const atShoulders: Hands = onBar(0.185, -0.05, 0.47, [-0.25, 0.6, -1])
+
+// ---------------------------------------------------------------- Head
+
+/** Puts the head where the neck bends to, away from the line of the chest. */
+export const withHead = (scene: CharacterScene, place: (body: Body) => V3): CharacterScene => ({
+  ...scene,
+  body: (t) => {
+    const body = scene.body(t)
+    return { ...body, head: place(body) }
+  },
+})
+/** For a `bridge`: the head stays on the floor while the chest comes up. */
+export const headDown = (scene: CharacterScene) =>
+  withHead(scene, ({ neck }) => [neck[0] - 0.205, 0, 0.118])
 
 // ---------------------------------------------------------------- Equipment
 

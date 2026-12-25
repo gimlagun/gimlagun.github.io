@@ -1,17 +1,19 @@
-import { add, frameOf, RAD, type V3 } from '../body'
+import { MANNEQUIN } from '@/lib/exerciseAnimation'
+import { add, bend, dot, frameOf, RAD, sub, unit, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { equipped, feet, type Pose } from '../poses'
-import { flatFoot, lyingSides, SPINE, withHead } from './glute-bridge'
+import { equipped, feet, lyingFoot, lyingSides, SPINE, withHead, type Pose } from '../poses'
 
 // The upper back turns over the edge of a bench that stands across the body. At the top the body is
 // level from shoulders to knees over upright shins; at the bottom the hips are just above the floor.
 const BENCH = { from: -0.61, to: -0.31, top: 0.4 }
 /** Of the back on the edge, down from the neck, and from there to the spine. */
 const [DOWN, DEEP] = [0.15, 0.118]
-const LOW = 68
-const on = lyingSides((side) => flatFoot(0.4, side * 0.13))
+const LOW = 60
+const on = lyingSides((side) => lyingFoot(0.4, side * 0.13))
+const KNEES: V3 = [0.4, 0, 1]
+const { thigh, shin } = MANNEQUIN
 
 const torso = (sit: number) => {
   const turn = { yaw: 180, pitch: -90 + sit }
@@ -21,8 +23,11 @@ const torso = (sit: number) => {
 }
 const thrust = (low: number): Pose => {
   const { turn, f, u, hip } = torso(LOW * low)
-  // In the fold of the hips: it closes at the bottom and leaves the bar higher on the belly.
-  const bar = add(add(hip, f, 0.14 + 0.03 * low), u, 0.02 + 0.14 * low)
+  // In the fold of the hips, as far from the line of the belly as from that of the thighs.
+  const { mid } = bend(hip, [on.R.ankle[0], 0, on.R.ankle[2]], thigh, shin, KNEES)
+  const fold = Math.acos(dot(u, unit(sub(mid, hip))))
+  const deep = 0.14 - 0.025 * low
+  const bar = add(add(hip, f, deep), u, deep / Math.tan(fold / 2))
   const hand = (side: number): V3 => [bar[0], side * 0.33, bar[2]]
   return {
     hip,
@@ -30,7 +35,7 @@ const thrust = (low: number): Pose => {
     chest: turn,
     face: { yaw: 180, pitch: -58 + 40 * low },
     ...feet(on),
-    knees: [0.4, 0, 1],
+    knees: KNEES,
     hands: lyingSides(hand),
     elbows: lyingSides((side) => [0, side, 0.3]),
   }
@@ -85,7 +90,7 @@ export const checks: SceneChecks = {
   ],
   // At the bottom the bar lies in the fold between the belly and the thighs.
   touching: [
-    { parts: ['thighL', 'barbell'], upTo: 5 },
-    { parts: ['thighR', 'barbell'], upTo: 5 },
+    { parts: ['thighL', 'barbell'], upTo: 3.5 },
+    { parts: ['thighR', 'barbell'], upTo: 3.5 },
   ],
 }

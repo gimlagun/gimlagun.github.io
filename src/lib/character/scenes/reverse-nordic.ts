@@ -1,9 +1,10 @@
 import { add, frameOf } from '../body'
 import type { SceneChecks } from '../checks/types'
+import { mat } from '../equipment/furniture'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
+import { kneeling, SPINE } from '../poses'
 import { authored } from '../scene'
-import { kneeling, mat, onMat, SPINE } from './nordic-curl'
 
 // One line from the knees to the head, back until the hips are just above the heels.
 const FAR = 57
@@ -38,4 +39,12 @@ const movement: Movement = {
 
 export const scene = authored(movement, { camera: { yaw: 30, pitch: 10 }, still: 0.56 })
 
-export const checks: SceneChecks = { planted: onMat, holds: [] }
+export const checks: SceneChecks = {
+  planted: [
+    { point: 'kneeL', on: 'mat' },
+    { point: 'kneeR', on: 'mat' },
+    { point: 'ankleL', on: 'mat' },
+    { point: 'ankleR', on: 'mat' },
+  ],
+  holds: [],
+}
