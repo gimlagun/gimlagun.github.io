@@ -8456,9 +8456,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lurreko tiraketa eskuoihalarekin',
     },
     description: {
-      en: 'Lie face down on a slippery floor with a towel under your hands and drag your body forward.',
-      es: 'Boca abajo sobre un suelo liso, con una toalla bajo las manos, arrastra el cuerpo hacia delante.',
-      eu: 'Ahuspez zoru irristakor batean, eskuak eskuoihal baten gainean, eraman gorputza aurrera besoekin tiraka.',
+      en: 'Lie face down on a smooth floor with a towel under your body and pull yourself forward with your arms.',
+      es: 'Boca abajo sobre un suelo liso, con una toalla bajo el cuerpo, tira de ti hacia delante con los brazos.',
+      eu: 'Ahuspez zoru leun batean, gorputza eskuoihal baten gainean, eraman gorputza aurrera besoekin tiraka.',
     },
     benefits: {
       en: 'Mimics a pulldown without a machine, so the lats work against the friction of your own body.',
@@ -8471,9 +8471,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zoru leuna eta ondo irristatzen den eskuoihala behar dira; alfonbran edo zoru latzean sorbaldak behartzen ditu.',
     },
     instructions: {
-      en: 'Lie face down with the arms stretched overhead and a towel under each hand. Pull the elbows down to the ribs so the body slides forward, then reach the arms back out slowly.',
-      es: 'Túmbate boca abajo con los brazos estirados por encima de la cabeza y una toalla bajo cada mano. Lleva los codos a las costillas para que el cuerpo se deslice hacia delante y vuelve a estirar los brazos despacio.',
-      eu: 'Etzan ahuspez, besoak buruaren gainetik luzatuta eta eskuoihal bat esku bakoitzaren azpian. Eraman ukondoak saihetsetara, gorputza aurrera irrista dadin, eta luzatu besoak berriro poliki.',
+      en: 'Lie face down on a folded towel that reaches from the chest to the knees, with the knees bent and the feet in the air. Stretch the arms overhead with the palms on the bare floor, wider than the shoulders. Pull the elbows down to the ribs so the body slides forward until the shoulders reach the hands, then push back slowly.',
+      es: 'Túmbate boca abajo sobre una toalla doblada que vaya del pecho a las rodillas, con las rodillas flexionadas y los pies en el aire. Estira los brazos por encima de la cabeza con las palmas en el suelo, más abiertas que los hombros. Lleva los codos a las costillas para que el cuerpo se deslice hacia delante hasta que los hombros lleguen a las manos y empuja hacia atrás despacio.',
+      eu: 'Etzan ahuspez bularretik belaunetara iristen den eskuoihal tolestu baten gainean, belaunak tolestuta eta oinak airean. Luzatu besoak buruaren gainetik, esku-ahurrak lurrean, sorbaldak baino zabalago. Eraman ukondoak saihetsetara, gorputza aurrera irrista dadin sorbaldak eskuen parera iritsi arte, eta bultzatu atzera poliki.',
     },
     muscles: { lats: 2, 'upper-back': 2, biceps: 1 },
     sports: ['swimming', 'climbing', 'rowing', 'surfing'],
