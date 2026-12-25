@@ -326,7 +326,8 @@ export function draw(body: Body, camera: Camera): Shape[] {
   const torsoDepth = mean(to(body.waist), to(body.neck))
   put(
     'seat',
-    to(body.hip).depth,
+    // Always under the shirt, or its hem would jump whenever the two change places.
+    Math.max(to(body.hip).depth, torsoDepth + 0.0005),
     colors.shorts,
     polygon(hull([...belly, ...seat].map(to))),
     PAINT.shortsEdge,
