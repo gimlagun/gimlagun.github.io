@@ -507,6 +507,12 @@ afterwards. Generated routines are always created: when the user already has one
 the new one gets a numbered name ("Full body A 2"). Library days still reuse the copy with the same
 `libraryId`.
 
+**Drafts.** Leaving the preview without saving keeps the user's changes (`generate`, or
+`generate:<planId>` when refreshing) through `useFormDraft`. A draft is only stored when the same
+answers would not give the preview back: swaps, regenerated days, a typed name or a chosen start
+date. The next visit offers it in both steps; restoring also puts back the answers. "Change answers"
+and saving discard it, and a stored start date in the past becomes today.
+
 ## Disclaimer
 
 Every plan surface shows `PlanDisclaimer` (`src/components/PlanDisclaimer.tsx`, copy under

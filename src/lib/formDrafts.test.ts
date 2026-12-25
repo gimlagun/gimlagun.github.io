@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { applyBackup, createBackup, deleteAllData } from './backup'
 import { createLadderBlock } from './blocks'
 import {
+  isGeneratedPlanDraft,
+  isLibraryPlanDraft,
   isPlanDraft,
   isRoutineDraft,
   loadFormDraft,
@@ -44,5 +46,55 @@ describe('form drafts', () => {
     saveFormDraft('plan:new', plan)
     deleteAllData()
     expect(loadFormDraft('plan:new', isPlanDraft)).toBeNull()
+  })
+})
+
+describe('plan preview drafts', () => {
+  const base = {
+    options: {
+      goal: 'fitness',
+      sport: null,
+      experience: 'beginner',
+      weekdays: [1, 3],
+      sessionMinutes: 45,
+      equipment: [],
+      easeOn: [],
+    },
+    seed: 1,
+    notes: [{ code: 'over-budget' }],
+    swaps: { 'routine:A': [{ blockIndex: 0, exerciseIndex: 0, exerciseId: 'x' }] },
+    generation: 0,
+    dayVariation: 0,
+    edited: true,
+    name: null,
+    startDate: '2030-01-01',
+    source: {
+      planSourceVersion: 1,
+      name: 'Plan',
+      days: [{ weekday: 1, routine: 'A' }],
+      routines: [
+        {
+          name: 'A',
+          blocks: [{ kind: 'sets', exercises: [{ exercise: 'push-up', sets: 3, reps: 10 }] }],
+        },
+      ],
+    },
+  }
+
+  it('rejects damaged generated plan drafts', () => {
+    expect(isGeneratedPlanDraft({ ...base, swaps: { a: [{ blockIndex: -1 }] } })).toBe(false)
+    expect(isGeneratedPlanDraft({ ...base, startDate: 'soon' })).toBe(false)
+    expect(isGeneratedPlanDraft({ ...base, options: { ...base.options, weekdays: [] } })).toBe(
+      false,
+    )
+    expect(isGeneratedPlanDraft({ ...base, source: { name: 'x' } })).toBe(false)
+  })
+
+  it('rejects damaged library plan drafts', () => {
+    const draft = { weekdays: [1, 3], swaps: {}, name: null, startDate: null }
+    expect(isLibraryPlanDraft(draft)).toBe(true)
+    expect(isLibraryPlanDraft({ ...draft, weekdays: [8] })).toBe(false)
+    expect(isLibraryPlanDraft({ ...draft, weekdays: [] })).toBe(false)
+    expect(isLibraryPlanDraft({ ...draft, swaps: { a: 1 } })).toBe(false)
   })
 })

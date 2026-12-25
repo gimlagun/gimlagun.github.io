@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { DraftNotice } from '@/components/DraftNotice'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import {
   libraryPlanById,
@@ -11,7 +12,11 @@ import {
 } from '@/data/libraryPlans'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
+import { useFormDraft } from '@/hooks/useFormDraft'
+import { useToday } from '@/hooks/useToday'
+import { isDateKey } from '@/lib/dateKey'
 import { formatEstimate } from '@/lib/format'
+import { isLibraryPlanDraft } from '@/lib/formDrafts'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { defaultWeekdays, mapRotation } from '@/lib/planDays'
 import type { PlanSource } from '@/lib/planSource'
@@ -25,6 +30,7 @@ export function LibraryPlanPage() {
   const { t, i18n } = useTranslation()
   const { libraryPlanId } = useParams()
   const language = i18n.resolvedLanguage ?? i18n.language
+  const navigate = useNavigate()
 
   const [swaps, setSwaps] = useState<PlanSwaps>({})
 
@@ -32,6 +38,21 @@ export function LibraryPlanPage() {
   const [weekdays, setWeekdays] = useState<number[]>(() =>
     defaultWeekdays(Math.min(...(plan?.dayCounts ?? [3]))),
   )
+
+  const [planName, setPlanName] = useState<string | null>(null)
+  const [startDate, setStartDate] = useState<string | null>(null)
+  const today = useToday()
+  const draft = useFormDraft({
+    key: `library-plan:${libraryPlanId ?? ''}`,
+    value: {
+      weekdays,
+      swaps,
+      name: planName,
+      // A half-typed date must not cost the rest of the draft.
+      startDate: isDateKey(startDate) ? startDate : null,
+    },
+    isDraft: isLibraryPlanDraft,
+  })
 
   if (!plan) {
     return (
@@ -67,6 +88,19 @@ export function LibraryPlanPage() {
     sessionMinutes: longestMinutes,
     equipment,
     easeOn: [],
+  }
+
+  function restoreDraft() {
+    const offer = draft.offer
+    if (!offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+      return
+    }
+
+    setWeekdays(offer.weekdays)
+    setSwaps(offer.swaps)
+    setPlanName(offer.name)
+    setStartDate(offer.startDate !== null && offer.startDate < today ? null : offer.startDate)
+    draft.dismissOffer()
   }
 
   function toggleWeekday(weekday: number) {
@@ -112,6 +146,13 @@ export function LibraryPlanPage() {
           </Link>
         </div>
       </header>
+
+      <DraftNotice
+        offered={draft.offer !== null}
+        saveFailed={draft.saveFailed}
+        onRestore={restoreDraft}
+        onDiscard={draft.dismissOffer}
+      />
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('plans.planRotation')}</h2>
@@ -165,6 +206,14 @@ export function LibraryPlanPage() {
         targetMinutes={longestMinutes}
         generator={{ options: generatorOptions, seed: hashString(plan.id), custom: false }}
         reuseByName={false}
+        name={planName}
+        onNameChange={setPlanName}
+        startDate={startDate}
+        onStartDateChange={setStartDate}
+        onSaved={(planId) => {
+          draft.clear()
+          navigate(`/plans/${planId}`)
+        }}
         swaps={swaps}
         onSwap={(key, change) =>
           setSwaps((previous) => ({ ...previous, [key]: [...(previous[key] ?? []), change] }))

@@ -80,4 +80,42 @@ describe('LibraryPlanPage', () => {
     expect(added[0]?.libraryId).toBeNull()
     expect(added[0]?.name).toMatch(/ 2$/)
   })
+  it('restores days, swap and name of a ready-made plan after leaving', () => {
+    const first = renderPage('beginner-full-body')
+    fireEvent.click(screen.getByRole('button', { name: 'Tue' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
+    const alternative = swapExerciseNumber()
+    fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'My version' } })
+    first.unmount()
+
+    renderPage('beginner-full-body')
+    expect(screen.getByRole('button', { name: 'Tue' })).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }))
+
+    expect(screen.getByRole('button', { name: 'Tue' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByLabelText('Plan name')).toHaveValue('My version')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+
+    expect(loadPlans()[0]?.name).toBe('My version')
+    expect(loadPlans()[0]?.days).toHaveLength(3)
+    const ids = loadRoutines().flatMap((routine) =>
+      routine.blocks.flatMap(blockExercises).map((exercise) => exerciseCatalogId(exercise.ref)),
+    )
+    expect(ids).toContain(alternative)
+    expect(window.localStorage.getItem('gimlagun:form-drafts')).toBeNull()
+  })
+
+  it('stores nothing for an untouched or unknown plan, and ignores a damaged draft', () => {
+    renderPage('beginner-full-body').unmount()
+    renderPage('no-such-plan').unmount()
+    expect(window.localStorage.getItem('gimlagun:form-drafts')).toBeNull()
+
+    window.localStorage.setItem(
+      'gimlagun:form-drafts',
+      JSON.stringify({ 'library-plan:beginner-full-body': { weekdays: [], swaps: {} } }),
+    )
+    renderPage('beginner-full-body')
+    expect(screen.queryByText('You have unsaved changes from last time.')).not.toBeInTheDocument()
+  })
 })

@@ -1,5 +1,9 @@
 import { readJson, removeStored, writeJson } from './storage'
-import { isRecord, isRoutineBlock } from './validators'
+import { isDateKey } from './dateKey'
+import type { GeneratorNote, GeneratorOptions } from './planGenerator'
+import { parsePlanSource, type PlanSource } from './planSource'
+import type { PlanSwaps } from './planSwaps'
+import { isPlanGeneratorConfig, isRecord, isRoutineBlock } from './validators'
 import { createExercise, type RoutineBlock } from './routines'
 
 const FORM_DRAFTS_KEY = 'form-drafts'
@@ -13,6 +17,28 @@ export type PlanDraft = {
   description: string
   startDate: string
   dayRoutines: Record<number, string>
+}
+
+/** The unsaved preview of the plan generator: the plan, its answers and the user's changes. */
+export type GeneratedPlanDraft = {
+  source: PlanSource
+  notes: GeneratorNote[]
+  options: GeneratorOptions
+  seed: number
+  swaps: PlanSwaps
+  generation: number
+  dayVariation: number
+  edited: boolean
+  name: string | null
+  startDate: string | null
+}
+
+/** The unsaved changes to a ready-made plan: its days, swaps, name and start date. */
+export type LibraryPlanDraft = {
+  weekdays: number[]
+  swaps: PlanSwaps
+  name: string | null
+  startDate: string | null
 }
 
 function loadDrafts(): Record<string, unknown> {
@@ -82,5 +108,71 @@ export function isPlanDraft(value: unknown): value is PlanDraft {
     typeof value.startDate === 'string' &&
     isRecord(value.dayRoutines) &&
     Object.values(value.dayRoutines).every((choice) => typeof choice === 'string')
+  )
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
+
+function isPlanSwaps(value: unknown): value is PlanSwaps {
+  return (
+    isRecord(value) &&
+    Object.values(value).every(
+      (list) =>
+        Array.isArray(list) &&
+        list.every(
+          (swap) =>
+            isRecord(swap) &&
+            isCount(swap.blockIndex) &&
+            isCount(swap.exerciseIndex) &&
+            typeof swap.exerciseId === 'string',
+        ),
+    )
+  )
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string'
+}
+
+function isNullableDate(value: unknown): value is string | null {
+  return value === null || isDateKey(value)
+}
+
+function isGeneratorNote(value: unknown): value is GeneratorNote {
+  return (
+    isRecord(value) &&
+    typeof value.code === 'string' &&
+    (value.detail === undefined || typeof value.detail === 'string')
+  )
+}
+
+export function isGeneratedPlanDraft(value: unknown): value is GeneratedPlanDraft {
+  return (
+    isRecord(value) &&
+    isRecord(value.source) &&
+    parsePlanSource(JSON.stringify(value.source)).ok &&
+    Array.isArray(value.notes) &&
+    value.notes.every(isGeneratorNote) &&
+    isPlanGeneratorConfig({ options: value.options, seed: value.seed }) &&
+    isPlanSwaps(value.swaps) &&
+    isCount(value.generation) &&
+    isCount(value.dayVariation) &&
+    typeof value.edited === 'boolean' &&
+    isNullableString(value.name) &&
+    isNullableDate(value.startDate)
+  )
+}
+
+export function isLibraryPlanDraft(value: unknown): value is LibraryPlanDraft {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.weekdays) &&
+    value.weekdays.length > 0 &&
+    value.weekdays.every((day) => isCount(day) && day >= 1 && day <= 7) &&
+    isPlanSwaps(value.swaps) &&
+    isNullableString(value.name) &&
+    isNullableDate(value.startDate)
   )
 }

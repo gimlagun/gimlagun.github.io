@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { DraftNotice } from '@/components/DraftNotice'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import {
@@ -21,9 +22,12 @@ import {
   type ExperienceLevel,
   type GeneratorGoal,
 } from '@/data/planTemplates'
+import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useToday } from '@/hooks/useToday'
+import { isDateKey } from '@/lib/dateKey'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
+import { isGeneratedPlanDraft, type GeneratedPlanDraft } from '@/lib/formDrafts'
 import {
   generatePlan,
   regenerateDay,
@@ -149,6 +153,7 @@ export function PlanGeneratorPage() {
   const headingRef = useRef<HTMLHeadingElement>(null)
   // Survives a new preview: regenerating or changing an answer keeps the user's name.
   const [planName, setPlanName] = useState<string | null>(refreshPlan?.name ?? null)
+  const [startDate, setStartDate] = useState<string | null>(null)
   const [preview, setPreview] = useState<Preview | null>(() => {
     if (!refreshConfig || !refreshOptions) {
       return null
@@ -177,6 +182,68 @@ export function PlanGeneratorPage() {
     equipment,
     easeOn,
   }
+
+  // The preview is only worth keeping when the same answers would not give it back.
+  const nameTyped =
+    planName !== null && planName !== (refreshPlan?.name ?? preview?.source.name ?? null)
+  const draft = useFormDraft<GeneratedPlanDraft | null>({
+    key: refreshPlan ? `generate:${refreshPlan.id}` : 'generate',
+    value:
+      preview && (edited || generation > 0 || nameTyped || startDate !== null)
+        ? {
+            source: preview.source,
+            notes: preview.notes,
+            options: preview.options,
+            seed: preview.seed,
+            swaps,
+            generation,
+            dayVariation,
+            edited,
+            name: planName,
+            // A half-typed date must not cost the rest of the draft.
+            startDate: isDateKey(startDate) ? startDate : null,
+          }
+        : null,
+    isDraft: isGeneratedPlanDraft,
+  })
+
+  function restoreDraft() {
+    const offer = draft.offer
+    if (!offer || (draft.dirty && !window.confirm(t('editor.unsavedConfirm')))) {
+      return
+    }
+
+    setGoal(offer.options.goal)
+    setSport(offer.options.sport)
+    setExperience(offer.options.experience)
+    setWeekdays(offer.options.weekdays)
+    setSessionMinutes(offer.options.sessionMinutes)
+    setEquipment(offer.options.equipment)
+    setEaseOn(offer.options.easeOn)
+    setSwaps(offer.swaps)
+    setGeneration(offer.generation)
+    setDayVariation(offer.dayVariation)
+    setPlanName(offer.name)
+    setStartDate(offer.startDate !== null && offer.startDate < today ? null : offer.startDate)
+    setPreview({
+      source: offer.source,
+      notes: offer.notes,
+      options: offer.options,
+      seed: offer.seed,
+    })
+    // Leaving again keeps what was put back.
+    setEdited(true)
+    draft.dismissOffer()
+  }
+
+  const draftNotice = (
+    <DraftNotice
+      offered={draft.offer !== null}
+      saveFailed={draft.saveFailed}
+      onRestore={restoreDraft}
+      onDiscard={draft.dismissOffer}
+    />
+  )
 
   function seedFor(value: GeneratorOptions, variation: number): number {
     return hashString(JSON.stringify(value)) + variation * 7919
@@ -280,6 +347,9 @@ export function PlanGeneratorPage() {
     }
 
     setPreview(null)
+    setEdited(false)
+    setSwaps({})
+    setGeneration(0)
   }
 
   const isLibraryPlan = preview?.notes.some((note) => note.code === 'library-plan') ?? false
@@ -380,6 +450,8 @@ export function PlanGeneratorPage() {
           </button>
         </header>
 
+        {draftNotice}
+
         {refreshPlan ? (
           <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm text-ink-muted">
             {t('planGenerator.refreshing', { plan: refreshPlan.name })}
@@ -392,14 +464,15 @@ export function PlanGeneratorPage() {
           reuseByName={false}
           name={planName}
           onNameChange={setPlanName}
-          onSaved={
-            refreshPlan
-              ? (planId) => {
-                  archivePlan(refreshPlan.id)
-                  navigate(`/plans/${planId}`)
-                }
-              : undefined
-          }
+          startDate={startDate}
+          onStartDateChange={setStartDate}
+          onSaved={(planId) => {
+            draft.clear()
+            if (refreshPlan) {
+              archivePlan(refreshPlan.id)
+            }
+            navigate(`/plans/${planId}`)
+          }}
           targetMinutes={preview.options.sessionMinutes}
           notes={notesFor(preview.notes)}
           volume={volumeFor()}
@@ -451,6 +524,8 @@ export function PlanGeneratorPage() {
           {t('planGenerator.title')}
         </h1>
       </header>
+
+      {draftNotice}
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-xl font-semibold tracking-tight">{t('planGenerator.goal')}</legend>

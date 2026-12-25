@@ -59,6 +59,9 @@ export type PlanSourcePreviewProps = {
   /** The name the user chose, when the page keeps it across new sources. */
   name?: string | null
   onNameChange?: (name: string) => void
+  /** The start date the user chose, when the page keeps it across new sources. */
+  startDate?: string | null
+  onStartDateChange?: (date: string) => void
   /** Title of the step, when the page numbers its steps. */
   heading?: string
 }
@@ -85,6 +88,8 @@ export function PlanSourcePreview({
   reuseByName = true,
   name = null,
   onNameChange,
+  startDate: chosenStartDate = null,
+  onStartDateChange,
   heading,
 }: PlanSourcePreviewProps) {
   const { t, i18n } = useTranslation()
@@ -95,7 +100,7 @@ export function PlanSourcePreview({
   const language = i18n.resolvedLanguage ?? i18n.language
 
   const [planName, setPlanName] = useState(name ?? source.name)
-  const [startDate, setStartDate] = useState(source.startDate ?? today)
+  const [startDate, setStartDate] = useState(chosenStartDate ?? source.startDate ?? today)
   const [startError, setStartError] = useState(false)
   const [openDay, setOpenDay] = useState<number | null>(null)
   const dayPanelId = useId()
@@ -113,8 +118,8 @@ export function PlanSourcePreview({
   }, [name, source.name])
 
   useEffect(() => {
-    setStartDate(source.startDate ?? today)
-  }, [source.startDate, today])
+    setStartDate(chosenStartDate ?? source.startDate ?? today)
+  }, [chosenStartDate, source.startDate, today])
 
   const base = useMemo(
     () =>
@@ -245,6 +250,7 @@ export function PlanSourcePreview({
             value={startDate}
             onChange={(event) => {
               setStartDate(event.target.value)
+              onStartDateChange?.(event.target.value)
               setStartError(false)
             }}
             aria-invalid={startError}

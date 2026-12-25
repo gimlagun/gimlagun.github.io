@@ -204,7 +204,7 @@ function isStringArrayOf(value: unknown, allowed: readonly string[]): boolean {
   )
 }
 
-function isPlanGeneratorConfig(value: unknown): boolean {
+export function isPlanGeneratorConfig(value: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.options) || typeof value.seed !== 'number') {
     return false
   }

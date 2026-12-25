@@ -40,8 +40,9 @@ into a weekly plan (**Repeat this every week?**), crediting today's session when
 detail page can offer **Refresh exercises**; `custom` tells the two apart. Backup validation
 accepts the field.
 
-The plan and routine editors keep unsaved changes in `src/lib/formDrafts.ts` (key `form-drafts`,
-one draft per form) and offer to restore them on the next visit. Drafts are not part of the backup.
+The plan and routine editors, the plan generator's preview and the ready-made plan page keep
+unsaved changes in `src/lib/formDrafts.ts` (key `form-drafts`, one draft per form) and offer to
+restore them on the next visit. Drafts are not part of the backup.
 
 ## Deleting and editing routines in use
 
