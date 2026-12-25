@@ -1081,6 +1081,11 @@ export function endAmrap(workout: ActiveWorkout, blockId: string): ActiveWorkout
   }
 }
 
+/** The user has seen the sets logged unattended, and they stay as they are. */
+export function keepLoggedAway(workout: ActiveWorkout): ActiveWorkout {
+  return workout.loggedAway ? { ...workout, loggedAway: null } : workout
+}
+
 /**
  * Takes back the sets the clock logged while nobody was looking. The block waits for Start;
  * an EMOM clock resumes at its first undone round.

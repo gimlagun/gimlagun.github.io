@@ -377,6 +377,22 @@ describe('leaving the workout page', () => {
     expect(screen.queryByText(/Sets logged while you were away/)).not.toBeInTheDocument()
   })
 
+  it('leaves the sets logged when the notice is closed', async () => {
+    await startRound()
+    fireEvent.click(screen.getByRole('link', { name: 'Back to routines' }))
+    advance(371_000)
+    fireEvent.click(inBar().getByRole('link'))
+    await act(async () => {})
+
+    const close = screen.getByRole('button', { name: 'Sets logged while you were away: 2 · Close' })
+    close.focus()
+    fireEvent.click(close)
+    expect(screen.queryByText(/Sets logged while you were away/)).not.toBeInTheDocument()
+    expect(getActiveWorkout()?.loggedAway).toBeNull()
+    expect(done('ca')).toHaveLength(2)
+    expect(document.body).not.toHaveFocus()
+  })
+
   it('does the same through a reload, with the saved times in the past', async () => {
     const page = await startRound()
     page.unmount()

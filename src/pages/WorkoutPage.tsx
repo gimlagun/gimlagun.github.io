@@ -95,6 +95,7 @@ import {
   startWorkout,
   toggleSet,
   undoDoLater,
+  keepLoggedAway,
   undoLoggedAway,
   type BlockSnapshot,
   type LaterMove,
@@ -870,6 +871,14 @@ function WorkoutRun({
     act((current) => undoLoggedAway(current))
   }
 
+  function dismissAway() {
+    // Closed from the keyboard, its button must not take the focus with it.
+    if (document.activeElement?.closest('[data-away-notice]')) {
+      ;(actionRef.current ?? headingRef.current)?.focus()
+    }
+    act((current) => keepLoggedAway(current))
+  }
+
   function startClock() {
     setMoved(null)
     act((current, at) => startWorkout(current, at))
@@ -1331,6 +1340,7 @@ function WorkoutRun({
         onToggleRoutine={() => setPanel(showRoutine ? null : 'routine')}
         awaySets={workout.loggedAway?.sets.length ?? 0}
         onUndoAway={undoAway}
+        onDismissAway={dismissAway}
       />
 
       <div

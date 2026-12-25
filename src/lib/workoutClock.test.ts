@@ -46,6 +46,7 @@ import {
   startTimedRound,
   toggleSet,
   undoDoLater,
+  keepLoggedAway,
   undoLoggedAway,
   type ClockEvent,
 } from './workoutClock'
@@ -1063,6 +1064,15 @@ describe('sets logged away', () => {
     expect(undone.loggedAway).toBeNull()
     expect(undone.blockElapsed.e).toBeUndefined()
     expect(advance(undone, at(500), true).events).toEqual([])
+  })
+
+  it('keeps what was logged unattended once the user has seen it', () => {
+    const workout = startBlock(started([emom()]), at(0), 'e')
+    const away = advance(workout, at(130), false).workout
+
+    const kept = keepLoggedAway(away)
+    expect(kept).toEqual({ ...away, loggedAway: null })
+    expect(keepLoggedAway(kept)).toBe(kept)
   })
 
   it('resumes an EMOM at its first undone round when earlier ones were done attended', () => {

@@ -449,8 +449,8 @@ clock resumes at its first undone round).
   Web Locks every tab ticks. Two attended windows at once: only the lock holder beeps.
 - Away from the workout page nothing is attended: the current block runs to its end, the next one
   waits for the user, and the sets the clock logged are in `loggedAway`. The workout page offers
-  "Sets logged while you were away: n" with Undo (`undoLoggedAway`); the next logged set or Start
-  clears it. The same happens after a reload with the saved times in the past.
+  "Sets logged while you were away: n" with Undo (`undoLoggedAway`). Seen and right, it is swept to
+  either side or closed (`AwayNotice`, `keepLoggedAway`); the next logged set or Start clears it too. The same happens after a reload with the saved times in the past.
 - While a page is still loading, the clocks on screen wait (`useHoldClocks` in `src/hooks/useNow.ts`):
   every tick makes React restart the unfinished page, so on a slow device a long one would never
   appear. The workout itself goes on. No clock runs at all without something to show.
