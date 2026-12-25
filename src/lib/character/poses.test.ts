@@ -43,8 +43,8 @@ const held = (pose: Pose, movement: Partial<Movement> = {}): Movement => ({
 const onFloor = (pose: Pose) => held(pose, { fingers: [-1, 0, 0] })
 const onChest = (pose: Omit<Pose, 'hands'>, hands: Pick<Key, 'hands' | 'elbows'>) =>
   held({ ...pose, ...hands }, { handsOnChest: true })
-const findings = (movement: Movement, checks: Partial<SceneChecks> = {}) =>
-  checkScene({ ...view, body: (t) => perform(movement, t) }, 1, {
+const findings = (movement: Movement, checks: Partial<SceneChecks> = {}, frames = 1) =>
+  checkScene({ ...view, body: (t) => perform(movement, t) }, frames, {
     planted: [],
     holds: [],
     ...checks,
@@ -108,7 +108,7 @@ describe('poses', () => {
       keys: squats({ height: 0.42, hands: () => atShoulders }),
     }
     const planted = [{ point: 'footL' as const }, { point: 'footR' as const }]
-    expect(findings(movement, { planted })).toEqual([])
+    expect(findings(movement, { planted }, 60)).toEqual([])
     const heights = [0, 0.49, 0.99].map((t) => perform(movement, t).hip[2])
     expect(heights[1]).toBeCloseTo(0.42)
     expect(Math.min(heights[0] as number, heights[2] as number)).toBeGreaterThan(0.88)
