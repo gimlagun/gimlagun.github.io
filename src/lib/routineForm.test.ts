@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createLadderBlock, createSetsBlock } from './blocks'
 import { MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
-import { createExercise, customExerciseRef } from './routines'
+import { catalogExerciseRef, createExercise, customExerciseRef } from './routines'
 import { sanitizeBlock } from './routineForm'
 
 const exercise = createExercise({ id: 'e', ref: customExerciseRef('Squat') })
@@ -23,6 +23,17 @@ describe('sanitizeBlock', () => {
       weightKg: null,
     })
     expect(clean.kind === 'sets' && clean.warmup).toEqual([{ value: 3, weightKg: null }])
+  })
+
+  it('drops warm-up sets from an exercise that does not take them', () => {
+    const warmup = [{ value: 5, weightKg: null }]
+    const clean = (id: string) =>
+      sanitizeBlock(
+        createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef(id) }), warmup }),
+      )
+
+    expect(clean('plank')).toMatchObject({ warmup: [] })
+    expect(clean('back-squat')).toMatchObject({ warmup })
   })
 
   it('caps sets, targets and weights', () => {

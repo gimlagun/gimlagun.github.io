@@ -151,7 +151,8 @@
     "lastDone": "Last done: {{date}}",
     "neverDone": "Not done yet",
     "startWorkout": "Start a workout",
-    "startRoutine": "Start {{routine}}"
+    "startRoutine": "Start {{routine}}",
+    "suggestionsTitle": "Fancy something else?"
   },
   "routines": {
     "title": "Your routines",

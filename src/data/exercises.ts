@@ -142,6 +142,16 @@ export type CatalogExercise = {
   /** The primary movement pattern, exactly one per exercise. */
   pattern: MovementPatternId
   /**
+   * False for a drill nobody loads, so no weight is asked for. Only needed where the rule in
+   * `exerciseTakesWeight` (equipment, plus unloaded mobility and cardio) would ask for one.
+   */
+  takesWeight?: false
+  /**
+   * Whether lighter warm-up sets before the working sets make sense. Only set where the rule in
+   * `exerciseTakesWarmup` (free weights, cables and machines) gets it wrong.
+   */
+  warmupSets?: boolean
+  /**
    * How much skill and load it asks for: 1 beginner (low skill or load),
    * 2 intermediate (compound lifts, pull-ups) or 3 advanced (high skill or
    * risk).
@@ -628,6 +638,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 8,
     equipment: ['parallel-bars'],
     pattern: 'h-push',
+    warmupSets: true,
     level: 2,
     name: { en: 'Chest dip', es: 'Fondos en paralelas', eu: 'Bularreko dip-a' },
     description: {
@@ -660,6 +671,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 8,
     equipment: ['pull-up-bar'],
     pattern: 'v-pull',
+    warmupSets: true,
     level: 2,
     name: { en: 'Pull-up', es: 'Dominada', eu: 'Dominada' },
     description: {
@@ -692,6 +704,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 8,
     equipment: ['pull-up-bar'],
     pattern: 'v-pull',
+    warmupSets: true,
     level: 2,
     name: { en: 'Chin-up', es: 'Dominada supina', eu: 'Dominada supinua' },
     description: {
@@ -956,6 +969,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['bodyweight'],
     pattern: 'lunge',
+    warmupSets: true,
     level: 1,
     name: {
       en: 'Walking lunge',
@@ -993,6 +1007,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['bench'],
     pattern: 'lunge',
+    warmupSets: true,
     level: 2,
     name: {
       en: 'Bulgarian split squat',
@@ -1201,6 +1216,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 15,
     equipment: ['cable'],
     pattern: 'h-pull',
+    warmupSets: false,
     level: 1,
     name: { en: 'Face pull', es: 'Tirón a la cara', eu: 'Aurpegirako tiraketa' },
     description: {
@@ -1582,6 +1598,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: { en: 'Dead bug', es: 'Bicho muerto', eu: 'Dead bug-a' },
     description: {
@@ -2961,6 +2978,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 5,
     equipment: ['kettlebell'],
     pattern: 'core',
+    warmupSets: true,
     level: 3,
     name: { en: 'Turkish get-up', es: 'Levantamiento turco', eu: 'Turkiar jaikiera' },
     description: {
@@ -3089,6 +3107,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['parallel-bars'],
     pattern: 'h-push',
+    warmupSets: true,
     level: 2,
     name: { en: 'Triceps dip', es: 'Fondos de tríceps', eu: 'Trizeps dip-a' },
     description: {
@@ -3519,6 +3538,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['dumbbell'],
     pattern: 'isolation',
+    warmupSets: false,
     level: 1,
     name: { en: 'Y-T-W raise', es: 'Elevaciones Y-T-W', eu: 'Y-T-W jasotzeak' },
     description: {
@@ -3553,6 +3573,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     paceSecondsPerMeter: 1,
     equipment: ['kettlebell'],
     pattern: 'carry',
+    warmupSets: false,
     level: 2,
     name: {
       en: 'Bottoms-up carry',
@@ -3751,6 +3772,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 30,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: { en: 'Bear crawl', es: 'Gateo del oso', eu: 'Hartz-ibiltzea' },
     description: {
@@ -3923,6 +3945,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['box'],
     pattern: 'lunge',
+    warmupSets: true,
     level: 1,
     name: {
       en: 'Step-up',
@@ -5148,6 +5171,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['dumbbell'],
     pattern: 'isolation',
+    warmupSets: false,
     level: 1,
     name: {
       en: 'Cuban press',
@@ -5475,6 +5499,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 15,
     equipment: ['dumbbell', 'bench'],
     pattern: 'isolation',
+    warmupSets: false,
     level: 1,
     name: {
       en: 'Wrist curl',
@@ -5583,6 +5608,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 15,
     equipment: ['cable'],
     pattern: 'core',
+    warmupSets: true,
     level: 1,
     name: {
       en: 'Cable crunch',
@@ -7190,6 +7216,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['bodyweight'],
     pattern: 'lunge',
+    warmupSets: true,
     level: 1,
     name: { en: 'Split squat', es: 'Sentadilla dividida', eu: 'Squat zatitua' },
     description: {
@@ -7322,6 +7349,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Bird dog',
@@ -7358,6 +7386,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 12,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Superman',
@@ -7395,6 +7424,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 10,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Plank shoulder tap',
@@ -7431,6 +7461,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 30,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: {
       en: 'Crab walk',
@@ -7615,6 +7646,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 6,
     equipment: ['kettlebell'],
     pattern: 'isolation',
+    warmupSets: false,
     level: 1,
     name: {
       en: 'Kettlebell halo',
@@ -7652,6 +7684,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 5,
     equipment: ['kettlebell'],
     pattern: 'core',
+    warmupSets: true,
     level: 3,
     name: {
       en: 'Kettlebell windmill',
@@ -8974,6 +9007,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     perSide: true,
     equipment: ['dumbbell'],
     pattern: 'h-pull',
+    warmupSets: false,
     level: 2,
     name: { en: 'Renegade row', es: 'Remo renegado', eu: 'Arrauna oholan' },
     description: {
@@ -9709,6 +9743,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 15,
     equipment: ['dumbbell', 'bench'],
     pattern: 'isolation',
+    warmupSets: false,
     level: 1,
     name: {
       en: 'Reverse wrist curl',
@@ -10014,6 +10049,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 20,
     equipment: ['bodyweight'],
     pattern: 'core',
+    takesWeight: false,
     level: 1,
     name: { en: 'Bicycle crunch', es: 'Abdominal bicicleta', eu: 'Bizikleta-abdominala' },
     description: {

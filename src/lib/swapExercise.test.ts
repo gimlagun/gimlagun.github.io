@@ -34,6 +34,16 @@ describe('swapExercise', () => {
     })
   })
 
+  it('drops the warm-up sets when the new exercise does not take them', () => {
+    const block = createSetsBlock({
+      exercise: reps('bench-press', 60),
+      warmup: [{ value: 5, weightKg: 40 }],
+    })
+    const swap = { blockIndex: 0, exerciseIndex: 0, exerciseId: 'push-up' }
+
+    expect(swapExercise([block], swap)[0]).toMatchObject({ warmup: [] })
+  })
+
   it('uses the new exercise’s own target when it is measured differently, and back', () => {
     const block = blockOnTheClock(
       createSetsBlock({ exercise: reps('back-squat'), sets: 3, restSeconds: 90 }),

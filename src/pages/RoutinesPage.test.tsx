@@ -179,6 +179,48 @@ describe('home with routines', () => {
   })
 })
 
+describe('home suggestions', () => {
+  const heading = () => screen.queryByRole('heading', { name: 'Fancy something else?' })
+
+  it('offers other routines on a day with a planned one, and starts one', async () => {
+    saveRoutines([routine('push')])
+    savePlans([plan([{ weekday: 4, routineId: 'push' }])])
+    renderHome()
+
+    const starts = screen.getAllByRole('link', { name: 'Start' })
+    expect(starts[0]).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/workout\/push\?plan=plan-1/),
+    )
+    expect(heading()).toBeInTheDocument()
+    const suggested = screen.getAllByRole('button', { name: /^Start / })
+    expect(suggested).toHaveLength(3)
+
+    fireEvent.click(suggested[0] as HTMLElement)
+
+    await waitFor(() => expect(address()).toMatch(/^\/workout\/[^?]+$/))
+    expect(loadRoutines()).toHaveLength(2)
+  })
+
+  it('offers them on a rest day too', () => {
+    saveRoutines([routine('push')])
+    savePlans([plan([{ weekday: 1, routineId: 'push' }])])
+    renderHome()
+
+    expect(heading()).toBeInTheDocument()
+  })
+
+  it('leaves them out while a workout is in progress', () => {
+    const saved = routine('push')
+    saveRoutines([saved])
+    savePlans([plan([{ weekday: 4, routineId: 'push' }])])
+    setActiveWorkout({ ...createActiveWorkout(saved), startedAt: NOW.getTime() })
+    renderHome()
+
+    expect(heading()).not.toBeInTheDocument()
+  })
+})
+
 describe('home with a plan on a rest day', () => {
   it('links Do it today to the next planned workout', () => {
     saveRoutines([routine('push')])

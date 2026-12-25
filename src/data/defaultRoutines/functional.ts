@@ -845,4 +845,146 @@ export const functionalRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  // Upper and lower body share a format: a 10-minute warm-up, six blocks of six minutes and a
+  // two-minute AMRAP. Four windows of 1:30 or three of 2:00 fill a block; holds count the
+  // minute to change exercises.
+  {
+    id: 'functional-upper',
+    category: 'functional',
+    levels: ['intermediate'],
+    sports: [],
+    equipment: [
+      'bodyweight',
+      'resistance-band',
+      'wall',
+      'dumbbell',
+      'pull-up-bar',
+      'bench',
+      'medicine-ball',
+    ],
+    name: {
+      en: 'Functional upper body',
+      es: 'Tren superior funcional',
+      eu: 'Goiko gorputz funtzionala',
+    },
+    description: {
+      en: 'Ten minutes of shoulder and mid-back mobility, six exercises of six minutes each (presses, pulls and anti-rotation core), and a two-minute AMRAP to finish.',
+      es: 'Diez minutos de movilidad de hombros y espalda media, seis ejercicios de seis minutos cada uno (empujes, tirones y core antirrotación) y un AMRAP final de dos minutos.',
+      eu: 'Hamar minutu sorbalden eta bizkar erdialdearen mugikortasunerako, sei minutuko sei ariketa (bultzadak, tiraketak eta biraketaren aurkako corea) eta bi minutuko AMRAPa amaitzeko.',
+    },
+    cue: 'learn',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('arm-circles', { value: 10 }),
+          ex('cat-cow', { value: 8 }),
+          ex('thoracic-rotation', { value: 6 }),
+          ex('shoulder-dislocate', { value: 10 }),
+          ex('wall-slide', { value: 10 }),
+          ex('scapular-push-up', { value: 10 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 0,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('half-kneeling-dumbbell-press', { value: 10, weightKg: 8 }),
+        sets: 4,
+        restSeconds: 45,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('band-assisted-pull-up', { value: 10 }),
+        sets: 4,
+        restSeconds: 45,
+      },
+      { kind: 'sets', exercise: ex('push-up', { value: 10 }), sets: 4, restSeconds: 45 },
+      {
+        kind: 'sets',
+        exercise: ex('single-arm-dumbbell-row', { value: 10, weightKg: 14 }),
+        sets: 3,
+        restSeconds: 40,
+      },
+      { kind: 'sets', exercise: ex('pallof-press', { value: 10 }), sets: 3, restSeconds: 40 },
+      { kind: 'sets', exercise: ex('side-plank', { value: 30 }), sets: 3, restSeconds: 60 },
+      {
+        kind: 'amrap',
+        exercises: [
+          ex('medicine-ball-slam', { value: 10, weightKg: 6 }),
+          ex('plank-shoulder-tap', { value: 5 }),
+        ],
+        durationSeconds: 120,
+      },
+    ],
+  },
+  {
+    id: 'functional-lower',
+    category: 'functional',
+    levels: ['intermediate'],
+    sports: [],
+    equipment: ['bodyweight', 'wall', 'dumbbell', 'box', 'bench', 'kettlebell'],
+    name: {
+      en: 'Functional lower body',
+      es: 'Tren inferior funcional',
+      eu: 'Beheko gorputz funtzionala',
+    },
+    description: {
+      en: 'Ten minutes of hip and ankle mobility, six exercises of six minutes each (squat, single-leg work, adductors and calves), and a two-minute AMRAP to finish.',
+      es: 'Diez minutos de movilidad de cadera y tobillo, seis ejercicios de seis minutos cada uno (sentadilla, trabajo a una pierna, aductores y gemelos) y un AMRAP final de dos minutos.',
+      eu: 'Hamar minutu aldaken eta orkatilen mugikortasunerako, sei minutuko sei ariketa (squata, hanka bakarreko lana, aduktoreak eta bikiak) eta bi minutuko AMRAPa amaitzeko.',
+    },
+    cue: 'learn',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('leg-swings', { value: 6 }),
+          ex('ankle-rock', { value: 5 }),
+          ex('hip-90-90-switch', { value: 5 }),
+          ex('world-greatest-stretch', { value: 20 }),
+          ex('glute-bridge', { value: 10 }),
+          ex('deep-squat-hold', { value: 30 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 0,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('goblet-squat', { value: 10, weightKg: 14 }),
+        sets: 4,
+        restSeconds: 45,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('single-leg-romanian-deadlift', { value: 10, weightKg: 8 }),
+        sets: 3,
+        restSeconds: 40,
+      },
+      { kind: 'sets', exercise: ex('step-up', { value: 10 }), sets: 3, restSeconds: 40 },
+      {
+        kind: 'sets',
+        exercise: ex('lateral-lunge', { value: 10, weightKg: 8 }),
+        sets: 3,
+        restSeconds: 40,
+      },
+      { kind: 'sets', exercise: ex('copenhagen-plank', { value: 20 }), sets: 3, restSeconds: 90 },
+      {
+        kind: 'sets',
+        exercise: ex('single-leg-calf-raise', { value: 10 }),
+        sets: 3,
+        restSeconds: 40,
+      },
+      {
+        kind: 'amrap',
+        exercises: [
+          ex('kettlebell-swing', { value: 10, weightKg: 16 }),
+          ex('air-squat', { value: 10 }),
+        ],
+        durationSeconds: 120,
+      },
+    ],
+  },
 ]

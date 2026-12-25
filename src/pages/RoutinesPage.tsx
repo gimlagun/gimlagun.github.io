@@ -12,6 +12,7 @@ import { plansUsingRoutine } from '@/lib/plans'
 import { inputField, secondaryButton } from '@/lib/styles'
 import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
 import { StarterPicker } from '@/components/home/StarterPicker'
+import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 import { TodayPlanCard } from '@/components/TodayPlanCard'
@@ -118,6 +119,8 @@ export function RoutinesPage() {
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('home.title')}</h1>
 
       {activePlans.length > 0 ? <TodayPlanCard /> : inProgress ? null : <NextWorkoutCard />}
+
+      {inProgress ? null : <SuggestedRoutines />}
 
       <section aria-labelledby="routines-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

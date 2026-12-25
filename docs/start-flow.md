@@ -25,7 +25,13 @@ on the user's situation; the first match wins:
 - **Plan rest day**: the row offers **Do it today** for the next planned workout. It counts for its
   own plan day, so that day is then done. Not offered after any workout today.
 
-While a workout is in progress, the training bar is the way back to it, and no next routine is
+- **Fancy something else?** (`SuggestedRoutines`, `src/lib/suggestions.ts`): below the card, with or
+  without a plan and whatever is planned today, three library routines the user does not have yet.
+  They fit the active plan's answers (or the generator's last ones, or the first-run ones):
+  equipment and areas to go easy on always, then sport, goal, level and time. They change every
+  day. Start is quieter than the planned one, and the workout does not count for the plan.
+
+While a workout is in progress, the training bar is the way back to it, and nothing else is
 suggested.
 
 The user's routines and recent activity stay below the card once there are any.

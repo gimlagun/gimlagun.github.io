@@ -108,7 +108,11 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
 
 - **Warm-up sets** are a hint, not work: `SetsBlock.warmup` lists `{ value, weightKg }` ramp-up
   sets that the workout shows above the working sets. They never become entries, so they don't
-  count toward sets, volume or records; they only add to the time estimate.
+  count toward sets, volume or records; they only add to the time estimate. Only exercises with a
+  load to ramp up to allow them (`exerciseTakesWarmup`): free weights, cables and machines, except
+  core, cardio and mobility work. `warmupSets` on a catalog entry overrides the rule (weighted
+  pull-ups and dips allow them, wrist curls don't). Free-text exercises always allow them. The
+  editor hides the field for the rest, and swapping or saving drops the sets.
 - **Effort** is `rpe: number | null` (1-10) on `SetEntry` and `Actual`. The rest bar offers three
   quick chips (6 easy, 8 solid, 10 max); the exact value can be corrected in history. Tapping the
   selected chip clears it.
@@ -117,8 +121,9 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
   the rest ends; pace is derived for display (`formatPace`), never stored.
 - **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
   exercises label the weight field as added weight. It is never stored on the prescription.
-  `exerciseTakesWeight` hides the field for bands, ab wheels, jump ropes, bikes and rowers, unless
-  the exercise already has a weight.
+  `exerciseTakesWeight` hides the field for bands, ab wheels, jump ropes, bikes and rowers, for
+  mobility and cardio done without a load, and for catalog entries with `takesWeight: false` (dead
+  bug), unless the exercise already has a weight.
 - **Ladder and for-time times**: `buildSession` stores `blockTimes[blockId]` (rounded seconds of the
   block's own clock) only for a ladder or for-time block with every entry done and a clock that
   ran; the field is omitted when there is none, and older sessions and backups lack it. Ticking

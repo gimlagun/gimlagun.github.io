@@ -7,7 +7,7 @@ import {
   routineExerciseCount,
 } from './blocks'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from './limits'
-import { exerciseTakesWeight } from './exerciseRef'
+import { exerciseTakesWarmup } from './exerciseRef'
 import { catalogExerciseRef, type CircuitBlock, type Exercise, type RoutineBlock } from './routines'
 
 /** One exercise replaced by another, by position: compiled blocks get new ids every time. */
@@ -46,7 +46,7 @@ function swapInBlock(block: RoutineBlock, exerciseIndex: number, entry: CatalogE
       ...block,
       exercise: swappedExercise(block.exercise, entry),
       // Ramp-up weights belong to the old lift.
-      warmup: exerciseTakesWeight(catalogExerciseRef(entry.id))
+      warmup: exerciseTakesWarmup(catalogExerciseRef(entry.id))
         ? block.warmup.map((set) => ({ ...set, weightKg: null }))
         : [],
     }
