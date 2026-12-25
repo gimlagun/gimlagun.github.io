@@ -35,6 +35,9 @@ const colors = {
 
 export type Shape = { id: string; d: string; fill: string; stroke?: number }
 type Box = Extract<Gear, { kind: 'box' }>
+/** How much nearer than the hips a far thigh must be to cover them, in metres. */
+const IN_FRONT = 0.2
+
 type P = { x: number; y: number; depth: number }
 
 const n = (value: number) => Math.round(value * 1000) / 1000
@@ -325,10 +328,11 @@ export function draw(body: Body, camera: Camera): Shape[] {
   const belly = ring(middle, body.pelvis, ...PAINT.belly)
   const seat = ring(body.hip, body.pelvis, ...PAINT.seat)
   const torsoDepth = mean(to(body.waist), to(body.neck))
+  // Always under the shirt, or its hem would jump whenever the two change places.
+  const seatDepth = Math.max(to(body.hip).depth, torsoDepth + 0.0005)
   put(
     'seat',
-    // Always under the shirt, or its hem would jump whenever the two change places.
-    Math.max(to(body.hip).depth, torsoDepth + 0.0005),
+    seatDepth,
     colors.shorts,
     polygon(hull([...belly, ...seat].map(to))),
     PAINT.shortsEdge,
@@ -399,7 +403,11 @@ export function draw(body: Body, camera: Camera): Shape[] {
     const [hip, knee, ankle] = [to(leg.root), to(leg.mid), to(leg.end)]
     const hem = to(lerp(leg.root, leg.mid, PAINT.hem))
     const calf = to(lerp(leg.mid, leg.end, PAINT.calfAt))
-    const thighDepth = mean(hip, knee)
+    // The far leg is paler than the waist of the shorts. It stays under it unless it clearly points at
+    // the viewer, or its top would come and go during a movement.
+    const own = mean(hip, knee)
+    const thighDepth =
+      legGap > 0 && own > seatDepth - IN_FRONT ? Math.max(own, seatDepth + 0.001) : own
     const shinDepth = mean(knee, ankle)
     put(
       `thigh${k}`,
