@@ -2,9 +2,11 @@ import type { SceneChecks } from '../checks/types'
 import type { Key, Movement } from '../perform'
 import { authored } from '../scene'
 
-const stance = { R: [-0.36, 0.02, 0.085], L: [0.36, 0, 0.085] } satisfies Key['feet']
+const stance = { R: [-0.36, 0.02, 0.085], L: [0.39, -0.1, 0] } satisfies Key['feet']
 const movement: Movement = {
   holdsBall: true,
+  // The back foot pushes off its ball.
+  onBall: ['L'],
   keys: [
     {
       t: 0,
@@ -32,9 +34,10 @@ const movement: Movement = {
       pelvis: { yaw: 14, pitch: 6 },
       chest: { yaw: 0, pitch: 10 },
       hands: { L: [-0.66, -0.12, 1.2], R: [-0.66, 0.1, 1.2] },
-      feet: { ...stance, L: [0.36, 0, 0.12] },
-      toes: { R: [-1, -0.8, 0], L: [-1, -0.3, -0.5] },
+      feet: stance,
+      toes: { R: [-1, -0.8, 0], L: [-1, -0.3, 0] },
       knees: [-1, -0.6, 0.1],
+      heels: { L: 40 },
       ball: 'hands',
     },
     {
@@ -43,9 +46,10 @@ const movement: Movement = {
       pelvis: { yaw: 14, pitch: 6 },
       chest: { yaw: -6, pitch: 12 },
       hands: { L: [-0.62, -0.14, 1.12], R: [-0.62, 0.12, 1.12] },
-      feet: { ...stance, L: [0.36, 0, 0.12] },
-      toes: { R: [-1, -0.8, 0], L: [-1, -0.3, -0.5] },
+      feet: stance,
+      toes: { R: [-1, -0.8, 0], L: [-1, -0.3, 0] },
       knees: [-1, -0.6, 0.1],
+      heels: { L: 40 },
       ball: [-1.28, 0, 1.1],
     },
     {
@@ -57,7 +61,19 @@ const movement: Movement = {
       feet: stance,
       toes: { R: [-1, -0.8, 0], L: [-0.8, -0.6, 0] },
       knees: [-0.8, -0.8, 0.1],
+      heels: { L: 15 },
       ball: 'hands',
+    },
+    // Back to the hip, round the front of the body.
+    {
+      t: 0.84,
+      hip: [0.04, 0, 0.79],
+      pelvis: { yaw: 75, pitch: 10 },
+      chest: { yaw: 90, pitch: 14 },
+      hands: { L: [0.08, -0.5, 0.95], R: [-0.06, -0.5, 0.95] },
+      feet: stance,
+      toes: { R: [-0.7, -1, 0], L: [-0.3, -1, 0] },
+      knees: [-0.4, -1, 0.1],
     },
   ],
 }
@@ -65,7 +81,7 @@ const movement: Movement = {
 export const scene = authored(movement, { camera: { yaw: 8, pitch: 6 }, still: 0.34, wall: -1.42 })
 
 export const checks: SceneChecks = {
-  planted: [{ point: 'ankleR' }, { point: 'ankleL', from: 0.68, to: 0.2 }],
+  planted: [{ point: 'ankleR' }, { point: 'ballL' }],
   holds: [
     { hand: 'L', what: 'ball', from: 0.67, to: 0.35 },
     { hand: 'R', what: 'ball', from: 0.67, to: 0.35 },
@@ -78,20 +94,6 @@ export const checks: SceneChecks = {
       parts: ['handR-ball'],
       upTo: 5,
       why: 'The ball lands in the hand one frame before the catch.',
-    },
-    {
-      rule: 'jump',
-      parts: ['elbowR'],
-      upTo: 10,
-      why: 'The elbow swings round as the ball goes back to the hip.',
-      todo: true,
-    },
-    {
-      rule: 'through',
-      parts: ['torso-ball'],
-      upTo: 8,
-      why: 'The ball cuts through the belly on its way back to the hip.',
-      todo: true,
     },
   ],
 }

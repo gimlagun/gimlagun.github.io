@@ -6,6 +6,7 @@ import { authored } from '../scene'
 
 // On the right side, facing the viewer: the heels stay together.
 const movement: Movement = {
+  fingers: [-1, -0.3, 0],
   keys: dense(18, (t) => {
     const open =
       ease(
@@ -17,10 +18,12 @@ const movement: Movement = {
         t,
       ) * RAD
     return {
-      hip: [0.1, 0, 0.14],
+      hip: [0.1, 0, 0.18],
       pelvis: { pitch: 90, twist: 90 },
-      chest: { pitch: 90, twist: 90 },
-      hands: { L: [-0.22, -0.36, 0.06], R: [-0.78, -0.22, 0.05] },
+      // The ribs rise a little, with the lower arm folded under the head.
+      chest: { pitch: 76, twist: 90 },
+      hands: { L: [-0.25, -0.355, 0.05], R: [-0.6, -0.02, 0.13] },
+      elbows: { L: [0.21, -1, 0.31], R: [-0.7, -1, -0.12] },
       feet: { L: [0.66, -0.02, 0.15], R: [0.66, -0.02, 0.05] },
       toes: { L: [0.35, -1, 0], R: [0.35, -1, 0] },
       knees: { L: [0, -Math.cos(open), Math.sin(open)], R: [0, -1, 0] },
@@ -39,20 +42,4 @@ export const checks: SceneChecks = {
     { point: 'ankleL', on: 'shoeR' },
   ],
   holds: [],
-  accepted: [
-    {
-      rule: 'floor',
-      parts: ['thighR', 'torso'],
-      upTo: 6,
-      why: 'The figure lies too low for its width.',
-      todo: true,
-    },
-    {
-      rule: 'floor',
-      parts: ['foreR', 'upperR'],
-      upTo: 11,
-      why: 'The lower arm runs through the floor instead of under the head.',
-      todo: true,
-    },
-  ],
 }

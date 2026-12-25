@@ -25,13 +25,4 @@ export const scene = authored(movement, { camera: { yaw: 22, pitch: 38 }, still:
 export const checks: SceneChecks = {
   planted: [{ point: 'hip' }, { point: 'kneeL' }, { point: 'kneeR' }],
   holds: [],
-  accepted: [
-    {
-      rule: 'floor',
-      parts: ['shinL', 'shinR', 'thighL', 'thighR'],
-      upTo: 3,
-      why: 'The legs bend slightly and the knees sink.',
-      todo: true,
-    },
-  ],
 }

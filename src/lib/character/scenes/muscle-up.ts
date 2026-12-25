@@ -1,70 +1,71 @@
 import type { SceneChecks } from '../checks/types'
-import type { V3 } from '../body'
+import { add, frameOf, unit, type V3 } from '../body'
 import type { Key, Movement } from '../perform'
 import { authored } from '../scene'
 
 const BAR = 2.05
-const swing = (
+/** Half of the spine: from the hips to the waist and from the waist to the neck. */
+const SPINE = 0.23
+
+/** The neck is given from the bar, so that chest, belly and thighs pass it at their own depth. */
+const pose = (
   t: number,
-  hip: [number, number],
+  neck: [number, number],
   pelvis: number,
   chest: number,
-  elbows: V3,
+  elbow: V3,
   foot: [number, number],
-): Key => ({
-  t,
-  hip: [hip[0], 0, hip[1]],
-  pelvis: { pitch: pelvis },
-  chest: { pitch: chest },
-  hands: { L: [0, -0.23, BAR], R: [0, 0.23, BAR] },
-  elbows,
-  feet: { L: [foot[0], -0.08, foot[1]], R: [foot[0], 0.08, foot[1]] },
-  toes: { L: [-1, 0, -0.7], R: [-1, 0, -0.7] },
-  knees: [-1, 0, 0],
-})
+): Key => {
+  const [low, high] = [frameOf({ pitch: pelvis }).u, frameOf({ pitch: chest }).u]
+  const waist = add([neck[0], 0, BAR + neck[1]], high, -SPINE)
+  return {
+    t,
+    hip: add(waist, unit(add(low, unit(add(low, high)))), -SPINE),
+    pelvis: { pitch: pelvis },
+    chest: { pitch: chest },
+    face: { pitch: chest * 0.4 },
+    hands: { L: [0, -0.23, BAR], R: [0, 0.23, BAR] },
+    elbows: { L: [elbow[0], -elbow[1], elbow[2]], R: elbow },
+    feet: { L: [foot[0], -0.08, foot[1]], R: [foot[0], 0.08, foot[1]] },
+    toes: { L: [-1, 0, -0.7], R: [-1, 0, -0.7] },
+    knees: [-1, 0, 0],
+  }
+}
+type Step = Parameters<typeof pose> extends [number, ...infer Rest] ? Rest : never
+const hang: Step = [[0.04, -0.53], 0, 0, [0.4, 0.4, -1], [0.08, -0.81]]
+const pulled: Step = [[0.17, -0.27], -6, -12, [0.5, 0.5, -1], [-0.1, -0.79]]
+const chest: Step = [[0.2, -0.06], 0, -2, [0.6, 0.8, -0.8], [-0.08, -0.79]]
+// Over the bar: the chest leans across while the elbows swing out and up.
+const over: Step = [[0.13, 0.08], 20, 30, [0.8, 1, 0.1], [-0.05, -0.79]]
+const dip: Step = [[0.05, 0.2], 26, 38, [1, 0.6, 0.3], [0, -0.79]]
+const support: Step = [[0.035, 0.53], 8, 12, [1, 0.3, 0], [0.08, -0.81]]
 const movement: Movement = {
   feetOnHip: true,
   grips: true,
+  // Fast up, slowly down the same way.
   keys: [
-    swing(0, [0.03, 1.07], 0, 0, [0.5, 0, -1], [0.1, -0.8]),
-    swing(0.26, [0.2, 1.5], -8, -16, [0.6, 0, -1], [-0.12, -0.78]),
-    swing(0.42, [0.26, 1.78], 22, 44, [1, 0, 0.5], [-0.1, -0.76]),
-    swing(0.58, [0.05, 2.12], 2, 4, [1, 0, 0], [0.08, -0.81]),
-    swing(0.7, [0.05, 2.12], 2, 4, [1, 0, 0], [0.08, -0.81]),
-    swing(0.84, [0.24, 1.62], 6, 14, [0.8, 0, -0.4], [-0.05, -0.78]),
+    pose(0, ...hang),
+    pose(0.06, ...hang),
+    pose(0.16, ...pulled),
+    pose(0.24, ...chest),
+    pose(0.31, ...over),
+    pose(0.37, ...dip),
+    pose(0.5, ...support),
+    pose(0.58, ...support),
+    pose(0.7, ...dip),
+    pose(0.77, ...over),
+    pose(0.84, ...chest),
+    pose(0.91, ...pulled),
   ],
   gear: () => [{ kind: 'rod', a: [0, -0.6, BAR], b: [0, 0.6, BAR], r: 0.018, name: 'bar' }],
 }
 
-export const scene = authored(movement, { camera: { yaw: 34, pitch: 6 }, still: 0.64 })
+export const scene = authored(movement, { camera: { yaw: 34, pitch: 6 }, still: 0.54 })
 
 export const checks: SceneChecks = {
   planted: [],
   holds: [
     { hand: 'L', what: 'bar' },
     { hand: 'R', what: 'bar' },
-  ],
-  accepted: [
-    {
-      rule: 'bend',
-      parts: ['elbowL', 'elbowR'],
-      upTo: 12,
-      why: 'The elbow folds too far as the chest passes the bar.',
-      todo: true,
-    },
-    {
-      rule: 'through',
-      parts: ['head-bar', 'thighL-bar', 'thighR-bar', 'torso-bar'],
-      upTo: 8,
-      why: 'The bar cuts through the body: chest, thighs in the support, head on the way down.',
-      todo: true,
-    },
-    {
-      rule: 'jump',
-      parts: ['elbowL', 'elbowR'],
-      upTo: 15,
-      why: 'The elbows swing round on the way down.',
-      todo: true,
-    },
   ],
 }

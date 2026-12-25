@@ -207,7 +207,7 @@ function pointing({ root, mid, end }: Limb): { way: V3; out: number } {
   return { way: unit(off), out: Math.hypot(...off) }
 }
 
-function bendFaults({ body }: Moment): Fault[] {
+export function bendFaults({ body }: Pick<Moment, 'body'>): Fault[] {
   const faults: Fault[] = []
   const report = (part: string, what: string, amount: number) =>
     faults.push({ rule: 'bend', part, what, amount, unit: '°' })

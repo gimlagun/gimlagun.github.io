@@ -61,6 +61,9 @@ npx vitest run src/lib/character -t <id>                # the tests of one exerc
   and `heels` how many degrees the heel is up. Check it with the point `ballL` or `ballR`.
 - An elbow close to the body turns outward by itself until the upper arm is clear of the ribs. A
   straight arm has no elbow to turn: move the hand out.
+- `keys.ts` has shared pieces: `prone` for lying face down and `cableTo` for a cable whose short
+  handle both hands hold.
+- An arm that crosses the body needs `elbows` that point up and out, or it cuts through the ribs.
 - Bones have a fixed length: a target out of reach is not reached. The checks tell.
 - Between keys the movement flows on and only stops where it turns round or two keys hold a pose. For
   straight arms on an arc, use many keys (`dense`).

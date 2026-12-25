@@ -1,5 +1,5 @@
 // Helpers to write the keys of authored movements.
-import { RAD, type V3 } from './body'
+import { add, lerp, RAD, sub, unit, type Body, type Gear, type V3 } from './body'
 import type { Key } from './perform'
 
 /** Many keys from a function of time: straight limbs then travel on arcs, not on chords. */
@@ -22,7 +22,8 @@ export const prone = {
   hip: [0.05, 0, 0.11],
   pelvis: { pitch: 90 },
   chest: { pitch: 80 },
-  feet: { L: [0.87, -0.12, 0.07], R: [0.87, 0.12, 0.07] },
+  // Just out of reach, so the legs lie straight.
+  feet: { L: [0.9, -0.12, 0.07], R: [0.9, 0.12, 0.07] },
   toes: { L: [1, 0, 0], R: [1, 0, 0] },
   knees: [0, 0, -1],
   instep: [0, 0, -1],
@@ -33,4 +34,20 @@ export const wings = (degrees: number, reach: number, z = 0.17): Key['hands'] =>
   const x = PRONE_NECK[0] - reach * Math.cos(degrees * RAD)
   const y = 0.168 + reach * Math.sin(degrees * RAD)
   return { L: [x, -y, z], R: [x, y, z] }
+}
+
+/** A cable from `pulley` to a short handle that both hands hold. */
+export function cableTo(pulley: V3, { L, R }: Body['arms']): Gear[] {
+  const [l, r] = [lerp(L.end, L.tip, 0.6), lerp(R.end, R.tip, 0.6)]
+  const [middle, way] = [lerp(l, r, 0.5), unit(sub(r, l))]
+  return [
+    { kind: 'rod', a: pulley, b: middle, r: 0.007, name: 'cable' },
+    {
+      kind: 'rod',
+      a: add(middle, way, -0.09),
+      b: add(middle, way, 0.09),
+      r: 0.014,
+      name: 'handle',
+    },
+  ]
 }

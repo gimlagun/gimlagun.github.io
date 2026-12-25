@@ -1,5 +1,5 @@
 import type { SceneChecks } from '../checks/types'
-import { cross, sub, unit } from '../body'
+import { add, sub, unit } from '../body'
 import { dumbbell } from '../equipment/weights'
 import { dense, ease, prone, wings } from '../keys'
 import type { Movement } from '../perform'
@@ -33,8 +33,10 @@ const movement: Movement = {
   gear: ({ arms }) =>
     (['L', 'R'] as const).flatMap((k) => {
       const { mid, end } = arms[k]
-      const across = unit(cross(sub(end, mid), [0, 0, 1]))
-      return dumbbell(end, across).map((item) => ({ ...item, name: `dumbbell${k}` }))
+      // Thumbs up: the handle stands square to the forearm.
+      const along = unit(sub(end, mid))
+      const thumb = unit(add([0, 0, 1], along, -along[2]))
+      return dumbbell(end, thumb).map((item) => ({ ...item, name: `dumbbell${k}` }))
     }),
 }
 
@@ -45,14 +47,5 @@ export const checks: SceneChecks = {
   holds: [
     { hand: 'L', what: 'dumbbellL' },
     { hand: 'R', what: 'dumbbellR' },
-  ],
-  accepted: [
-    {
-      rule: 'floor',
-      parts: ['shinL', 'shinR', 'thighL', 'thighR'],
-      upTo: 3,
-      why: 'The legs bend slightly and the knees sink.',
-      todo: true,
-    },
   ],
 }
