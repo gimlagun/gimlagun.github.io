@@ -36,7 +36,7 @@ export type Pose = Omit<Key, 't'>
 type Stand = Omit<Pose, 'hands'>
 
 /** The leg and arm lengths that still leave a trace of a bend. */
-const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.006
+const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.002
 const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.003
 const SPINE = 2 * MANNEQUIN.torsoSegment
 /** Wrist over a flat palm, and ankle over laces that lie on the floor. */

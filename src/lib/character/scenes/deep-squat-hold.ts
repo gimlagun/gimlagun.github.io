@@ -11,6 +11,7 @@ export const scene = authored(
       on: stance({ width: 0.32, toesOut: 24 }),
       height: 0.3,
       lean: 28,
+      over: [0, 0],
       tempo: [
         [0.02, 0],
         [0.25, 1],

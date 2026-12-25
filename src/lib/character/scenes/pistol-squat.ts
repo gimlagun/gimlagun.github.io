@@ -1,11 +1,12 @@
 import type { SceneChecks } from '../checks/types'
+import { MANNEQUIN } from '@/lib/exerciseAnimation'
 import { add, HIP, RAD, type V3 } from '../body'
 import { flat, spot, squats, swung } from '../poses'
 import { authored } from '../scene'
 
 // On the left leg, nearest to the viewer, under the middle of the body. The other one stays straight
 // and swings forward from the hip, and the arms reach out against the weight of the hips.
-const LEG = 0.815
+const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.001
 const FOOT = spot('L', -0.1, { out: 0.03, toesOut: 4 })
 const { ankle: STAND } = flat(FOOT)
 
@@ -14,6 +15,7 @@ const keys = squats({
   height: 0.35,
   lean: 40,
   pelvis: 0.6,
+  over: [0, 0],
   hands: (down) => swung(8 + 112 * down, { out: 0.2 - 0.03 * down }),
 }).map((key) => {
   const [x, , z] = key.hip

@@ -27,15 +27,32 @@ function strand({ arms, legs }: Pick<Body, 'arms' | 'legs'>, k: Side): V3[] {
   const edge = add(sole, [0, out * 0.075, 0.01])
   const hand = lerp(arms[k].end, arms[k].tip, 0.35)
   const up = [0.15, 0.3, 0.45, 0.6, 0.75].map((share) => beside(lerp(edge, hand, share)))
-  return [sole, edge, ...up, hand]
+  return [sole, ...taut([edge, ...up, hand], out)]
+}
+/** Pulled tight: straight from the foot to where the leg pushes it out most, and on to the hand. */
+function taut(line: V3[], out: number): V3[] {
+  const at = (i: number) => line[i] as V3
+  return line.map(([x, y, z], i) => {
+    let wide = out * y
+    for (let a = 0; a < i; a += 1) {
+      for (let b = i + 1; b < line.length; b += 1) {
+        wide = Math.max(wide, out * lerp(at(a), at(b), (z - at(a)[2]) / (at(b)[2] - at(a)[2]))[1])
+      }
+    }
+    return [x, out * wide, z]
+  })
 }
 const band = (body: Pick<Body, 'arms' | 'legs'>): Gear[] => {
   const [left, right] = [strand(body, 'L'), strand(body, 'R')]
   const line = [...left.reverse(), ...right]
+  // The left strand passes on the near side of the leg and the arm, the right one beyond them, and what
+  // lies on the floor is under the shoes.
+  const backOf = (i: number) => (i < left.length - 2 ? -0.3 : 0.3)
   return line.slice(1).map((b, i) => ({
     kind: 'band',
     points: [line[i] as V3, b],
     r: 0.011,
+    back: backOf(i),
     name: 'band',
   }))
 }

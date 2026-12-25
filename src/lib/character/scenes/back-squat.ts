@@ -1,8 +1,8 @@
 import type { SceneChecks } from '../checks/types'
 import { equipped, onBar, squats } from '../poses'
 
-// The bar rests on the upper back, held just outside the shoulders, and stays over the middle of the
-// feet.
+// The bar rests on the upper back, held just outside the shoulders, and stays close to the middle of the
+// feet. At the top the body is one straight line that leans just enough for that.
 const BAR = [-0.105, -0.01] as const
 export const scene = equipped(
   'back-squat',
@@ -10,10 +10,10 @@ export const scene = equipped(
     handsOnChest: true,
     grips: true,
     keys: squats({
-      height: 0.42,
-      tall: 12,
+      height: 0.4,
+      tall: 6,
       lean: 36,
-      over: BAR,
+      over: [-0.08, -0.01],
       hands: () => onBar(-0.095, -0.03, 0.62, [0.5, 0.35, -1]),
     }),
   },

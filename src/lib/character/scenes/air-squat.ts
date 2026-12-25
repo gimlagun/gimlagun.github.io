@@ -6,7 +6,10 @@ import { authored } from '../scene'
 export const scene = authored(
   {
     handsOnChest: true,
-    keys: squats({ hands: (down) => clasped(0.27 + 0.05 * down, -0.14 + 0.08 * down) }),
+    keys: squats({
+      over: [0, 0],
+      hands: (down) => clasped(0.27 + 0.05 * down, -0.14 + 0.08 * down),
+    }),
   },
   { camera: { yaw: 35, pitch: 9 }, still: 0.5 },
 )
