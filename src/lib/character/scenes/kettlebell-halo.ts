@@ -11,16 +11,14 @@ const camera = { yaw: 84, pitch: 10 }
 
 /** How far round: 0 in front, 90 by the left ear, 180 behind the neck, where it slows down a little. */
 const round = (t: number) => {
-  // The stops at 0 and 1 keep it from turning back at the seam.
-  const start: [number, number][] = [
-    [0, 0],
+  const [rest, back, whole]: [[number, number], [number, number], [number, number]] = [
     [0.06, 0],
-  ]
-  const end: [number, number][] = [
+    [0.5, 180],
     [0.94, 360],
-    [1, 360],
   ]
-  return (ease([...start, ...end], t) + ease([...start, [0.5, 180], ...end], t)) / 2
+  // Held in front at both ends, or `ease` would turn back at the seam.
+  const now = Math.min(0.94, Math.max(0.06, t))
+  return (ease([rest, whole], now) + ease([rest, back, whole], now)) / 2
 }
 type Path = [number, Reach][]
 /** The grip on the way to the left and behind: 0 in front, 1 behind the neck. It rises to let the right
