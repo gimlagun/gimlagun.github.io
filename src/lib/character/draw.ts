@@ -290,9 +290,9 @@ function settle(
   ]
 }
 
-/** The limbs by the names of their shapes, as points. */
-function placesOf({ arms, legs }: Body): Record<string, V3[]> {
-  const places: Record<string, V3[]> = {}
+/** The limbs and the hips by the names of their shapes, as points. */
+function placesOf({ arms, legs, hip, waist }: Body): Record<string, V3[]> {
+  const places: Record<string, V3[]> = { seat: [hip, waist] }
   for (const k of ['L', 'R'] as Side[]) {
     const [leg, arm] = [legs[k], arms[k]]
     places[`thigh${k}`] = places[`short${k}`] = [leg.root, leg.mid]
