@@ -100,3 +100,27 @@ describe('equipment shapes', () => {
     expect(y).toBeLessThan(-2.5)
   })
 })
+
+describe('a box that hides', () => {
+  const scene = characterScenes.get('step-up')
+  if (!scene) throw new Error('missing scene')
+  const order = (t: number) => draw(scene.body(t), scene.camera).map(({ id }) => id)
+
+  it('covers the feet on the floor beyond it', () => {
+    const ids = order(0)
+    expect(ids.indexOf('shoeL')).toBeLessThan(ids.indexOf('gear0'))
+    expect(ids.indexOf('shoeR')).toBeLessThan(ids.indexOf('gear0'))
+  })
+
+  it('is under the foot on it while it covers the other leg', () => {
+    const ids = order(0.75)
+    expect(ids.indexOf('shoeL')).toBeGreaterThan(ids.indexOf('gear0top'))
+    expect(ids.indexOf('shinR')).toBeLessThan(ids.indexOf('gear0'))
+  })
+
+  it('is under both feet at the top', () => {
+    const ids = order(0.4)
+    expect(ids.indexOf('shoeL')).toBeGreaterThan(ids.indexOf('gear0top'))
+    expect(ids.indexOf('shoeR')).toBeGreaterThan(ids.indexOf('gear0top'))
+  })
+})

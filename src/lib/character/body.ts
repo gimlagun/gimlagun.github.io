@@ -56,6 +56,8 @@ export type Gear = Solid & {
   tone?: 'light' | 'ground'
   /** Metres farther from the viewer than its middle, when it covers what it should not. */
   back?: number
+  /** For a box: it hides what is beyond it and not what is on it, for each part of the body. */
+  hides?: boolean
 }
 
 /** From the spine to a shoulder and to a hip joint. */
