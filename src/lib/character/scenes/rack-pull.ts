@@ -45,6 +45,28 @@ const rack = [-0.44, 0.44].flatMap((y): Gear[] => {
   ]
 })
 
+const lifted = equipped(
+  'rack-pull',
+  {
+    grips: true,
+    keys: dense(36, (t) =>
+      pull(
+        ease(
+          [
+            [0, LOW],
+            [0.06, LOW],
+            [0.42, 0],
+            [0.55, 0],
+            [0.94, LOW],
+          ],
+          t,
+        ),
+      ),
+    ),
+  },
+  { camera: { yaw: 35, pitch: 8 }, still: 0.1 },
+)
+
 const front = barInFront(lifted)
 export const scene: CharacterScene = {
   ...front,
