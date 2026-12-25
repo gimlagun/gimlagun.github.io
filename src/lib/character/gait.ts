@@ -51,6 +51,8 @@ export type Gait = {
   /** The hips are highest at this time, and half a loop later, and this much higher than their middle. */
   highest: number
   bounce: number
+  /** Makes the top of the bounce short and high, for a real hop. */
+  hop: number
   /** Most of the leg's length that a standing leg uses. It decides how high the hips are. */
   reach: number
   /** Extra height, below 0 for more bend in the knees. */
@@ -92,6 +94,7 @@ export const WALK: Gait = {
   ],
   highest: 0.31,
   bounce: 0.015,
+  hop: 0,
   reach: 0.993,
   raise: 0,
   lean: 3,
@@ -271,11 +274,12 @@ const armAt = ({ at: most, shoulder, elbow, out }: ArmSwing, phase: number, side
 
 /** The pose of a gait at any time of its loop: the left foot lands at 0 and the right one at 0.5. */
 export function strider(gait: Gait, carrying?: Carrying): (phase: number) => Pose {
-  const { steps, bounce, highest, reach, raise } = gait
+  const { steps, bounce, hop, highest, reach, raise } = gait
   const pelvisYaw = (phase: number) => -gait.pelvisTurns * wave(phase)
   /** The left hip joint is this far in front of the middle. */
   const hipAhead = (phase: number) => -HIP * Math.sin(pelvisYaw(phase) * RAD)
-  const bob = (phase: number) => bounce * wave(2 * (phase - highest))
+  const bob = (phase: number) =>
+    bounce * wave(2 * (phase - highest)) + hop * wave(4 * (phase - highest))
   // As high as the standing leg allows at its longest.
   const most = reach * (THIGH + SHIN)
   const height =
