@@ -185,6 +185,24 @@ function defaultRoutineCatalogIds(routine: DefaultRoutine): string[] {
   })
 }
 
+function respectsLimitations(routine: DefaultRoutine, options: GeneratorOptions): boolean {
+  return defaultRoutineCatalogIds(routine).every((id) => {
+    const entry = exerciseCatalogById.get(id)
+    return !entry || !isExcluded(entry, options)
+  })
+}
+
+/** Whether a library routine is doable with the equipment and the areas to go easy on. */
+export function libraryRoutineFitsOptions(
+  routine: DefaultRoutine,
+  options: GeneratorOptions,
+): boolean {
+  const equipment = availableEquipment(options.equipment)
+  return (
+    routine.equipment.every((item) => equipment.has(item)) && respectsLimitations(routine, options)
+  )
+}
+
 function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boolean {
   const equipment = availableEquipment(options.equipment)
 
@@ -212,12 +230,7 @@ function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boole
     return false
   }
 
-  return libraryPlanRoutines(plan).every((routine) =>
-    defaultRoutineCatalogIds(routine).every((id) => {
-      const entry = exerciseCatalogById.get(id)
-      return !entry || !isExcluded(entry, options)
-    }),
-  )
+  return libraryPlanRoutines(plan).every((routine) => respectsLimitations(routine, options))
 }
 
 const loadedEquipment: readonly EquipmentId[] = [

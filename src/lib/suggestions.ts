@@ -1,0 +1,107 @@
+import {
+  defaultRoutineEstimatedMinutes,
+  defaultRoutines,
+  type DefaultRoutine,
+  type DefaultRoutineCategoryId,
+} from '@/data/defaultRoutines'
+import { equipmentForPreset } from '@/data/planTemplates'
+import {
+  libraryRoutineFitsOptions,
+  type GeneratorGoal,
+  type GeneratorOptions,
+} from './planGenerator'
+import { loadGeneratorOptions } from './planGeneratorOptions'
+import type { TrainingPlan } from './plans'
+import { createRng, hashString } from './random'
+import { defaultStarterAnswers, loadStarterAnswers } from './starter'
+
+/** The suggestions of a day are drawn from this many best matches, so they change daily. */
+const POOL_SIZE = 9
+
+/** Null when any kind of training serves the goal. */
+const categoryByGoal: Record<GeneratorGoal, DefaultRoutineCategoryId | null> = {
+  strength: 'strength',
+  muscle: 'hypertrophy',
+  fitness: null,
+  conditioning: 'conditioning',
+  sport: 'functional',
+}
+
+/** What the user told the app: the active plan's answers, the generator's last ones or the home's. */
+export function suggestionPreferences(activePlans: readonly TrainingPlan[]): GeneratorOptions {
+  const planOptions = activePlans.find((plan) => plan.generator)?.generator?.options
+  const known = planOptions ?? loadGeneratorOptions()
+  if (known) {
+    return known
+  }
+
+  const { equipment, minutes } = loadStarterAnswers() ?? defaultStarterAnswers
+  return {
+    goal: 'fitness',
+    sport: null,
+    experience: 'beginner',
+    weekdays: [],
+    sessionMinutes: minutes,
+    equipment: equipmentForPreset(equipment),
+    easeOn: [],
+  }
+}
+
+/** Lower is better: the user's sport, goal, level and usual session length. */
+function mismatch(routine: DefaultRoutine, options: GeneratorOptions): number {
+  const time = Math.abs(defaultRoutineEstimatedMinutes(routine) - options.sessionMinutes) / 10
+  const level = routine.levels.includes(options.experience) ? 0 : 3
+  const category = categoryByGoal[options.goal]
+  const goal = category === null || routine.category === category ? 0 : 2
+  const sport =
+    routine.sports.length === 0
+      ? 0
+      : options.sport !== null && routine.sports.includes(options.sport)
+        ? -3
+        : 2
+
+  return time + level + goal + sport
+}
+
+/**
+ * Library routines the user may fancy today, whatever the plan says. They are doable with the
+ * user's equipment and limitations, stay the same all day and mix categories when they can.
+ */
+export function suggestedRoutines({
+  options,
+  excludeIds,
+  today,
+  count = 3,
+}: {
+  options: GeneratorOptions
+  /** Library ids the user already has, in the routine list or in a plan. */
+  excludeIds: ReadonlySet<string>
+  /** Local date key. */
+  today: string
+  count?: number
+}): DefaultRoutine[] {
+  const pool = defaultRoutines
+    .filter(
+      (routine) =>
+        !excludeIds.has(routine.id) &&
+        (options.experience === 'advanced' || routine.levels.some((id) => id !== 'advanced')) &&
+        libraryRoutineFitsOptions(routine, options),
+    )
+    .map((routine) => ({ routine, score: mismatch(routine, options) }))
+    .sort((a, b) => a.score - b.score)
+    .slice(0, POOL_SIZE)
+    .map(({ routine }) => ({
+      routine,
+      order: createRng(hashString(`${routine.id}:${today}`)).next(),
+    }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ routine }) => routine)
+
+  const isFirstOfCategory = (routine: DefaultRoutine) =>
+    pool.find((item) => item.category === routine.category) === routine
+
+  return [
+    ...pool.filter(isFirstOfCategory),
+    ...pool.filter((routine) => !isFirstOfCategory(routine)),
+  ].slice(0, count)
+}
