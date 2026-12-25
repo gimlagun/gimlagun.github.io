@@ -396,13 +396,13 @@ function effectiveKeys(animation: ExerciseAnimation): NormalizedKey[] {
   return keys
 }
 
-const keyCache = new Map<string, NormalizedKey[]>()
+const keyCache = new WeakMap<ExerciseAnimation, NormalizedKey[]>()
 
 function keysFor(animation: ExerciseAnimation): NormalizedKey[] {
-  let keys = keyCache.get(animation.catalogId)
+  let keys = keyCache.get(animation)
   if (!keys) {
     keys = effectiveKeys(animation)
-    keyCache.set(animation.catalogId, keys)
+    keyCache.set(animation, keys)
   }
   return keys
 }

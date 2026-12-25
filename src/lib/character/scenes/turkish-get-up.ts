@@ -1,7 +1,10 @@
-// Turkish get-up. The figure faces +x, so its right side is nearest to the viewer. The left hand
-// holds the weight; the right hand and then the right knee carry the body. Down is up in reverse.
+import type { SceneChecks } from '../checks/types'
 import type { Turn, V3 } from '../body'
 import type { Key, Movement } from '../perform'
+import { authored } from '../scene'
+
+// Turkish get-up. The figure faces +x, so its right side is nearest to the viewer. The left hand
+// holds the weight; the right hand and then the right knee carry the body. Down is up in reverse.
 
 /** Where the support hand and the front foot stay planted. */
 const HAND: V3 = [-0.16, -0.42, 0.045]
@@ -173,9 +176,29 @@ const key = (s: Step, t: number): Key => ({
   instep: { L: UP, R: s.top },
   knees: { L: s.front, R: s.knee },
 })
-export const turkishGetUp: Movement = {
+const movement: Movement = {
   overhead: 'L',
   fingers: [-0.3, -1, 0],
   // Lying still from 0.98 to 0.02, standing from 0.48 to 0.52.
   keys: [...steps.map((s) => key(s, s.t)), ...steps.map((s) => key(s, 1 - s.t)).reverse()],
+}
+
+export const scene = authored(movement, { camera: { yaw: -26, pitch: 12 }, still: 0.395 })
+
+export const checks: SceneChecks = {
+  planted: [
+    { point: 'footL' },
+    { point: 'handR', from: 0.685, to: 0.315 },
+    { point: 'kneeR', from: 0.32, to: 0.395 },
+    { point: 'kneeR', from: 0.605, to: 0.68 },
+  ],
+  holds: [{ hand: 'L', what: 'bell' }],
+  accepted: [
+    {
+      rule: 'floor',
+      parts: ['shoeR'],
+      upTo: 4,
+      why: 'A tucked foot bends at the toes and the heel gives; the drawn shoe is stiff.',
+    },
+  ],
 }

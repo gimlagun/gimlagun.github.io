@@ -1,0 +1,36 @@
+// Helpers to write the keys of authored movements.
+import { RAD, type V3 } from './body'
+import type { Key } from './perform'
+
+/** Many keys from a function of time: straight limbs then travel on arcs, not on chords. */
+export const dense = (count: number, make: (t: number) => Omit<Key, 't'>): Key[] =>
+  Array.from({ length: count }, (_, i) => ({ t: i / count, ...make(i / count) }))
+
+/** A value that eases between stops of [time, value] and loops back to the first. */
+export function ease(stops: [number, number][], t: number): number {
+  const loop = [...stops, [1 + (stops[0]?.[0] ?? 0), stops[0]?.[1] ?? 0] as [number, number]]
+  const next = loop.findIndex(([time]) => time > t)
+  const [t1, v1] = loop[next] as [number, number]
+  const [t0, v0] = loop[Math.max(0, next - 1)] as [number, number]
+  const u = t1 === t0 ? 0 : (t - t0) / (t1 - t0)
+  return v0 + (v1 - v0) * u * u * (3 - 2 * u)
+}
+
+/** Lying face down, head to the left, with the chest a little up. */
+export const PRONE_NECK: V3 = [-0.4, 0, 0.17]
+export const prone = {
+  hip: [0.05, 0, 0.11],
+  pelvis: { pitch: 90 },
+  chest: { pitch: 80 },
+  feet: { L: [0.87, -0.12, 0.07], R: [0.87, 0.12, 0.07] },
+  toes: { L: [1, 0, 0], R: [1, 0, 0] },
+  knees: [0, 0, -1],
+  instep: [0, 0, -1],
+} satisfies Partial<Key>
+
+/** Both hands of `prone`, mirrored: 0 degrees is overhead, 90 out to the side, 180 by the hips. */
+export const wings = (degrees: number, reach: number, z = 0.17): Key['hands'] => {
+  const x = PRONE_NECK[0] - reach * Math.cos(degrees * RAD)
+  const y = 0.168 + reach * Math.sin(degrees * RAD)
+  return { L: [x, -y, z], R: [x, y, z] }
+}

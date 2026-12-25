@@ -2341,7 +2341,8 @@ export function ExerciseFigure({ className = 'h-40 w-full', ...props }: FigurePr
   )
 }
 
-function MannequinFigure({
+/** The flat figure of an exercise, also for those that show the character. */
+export function MannequinFigure({
   animation,
   label,
   time,

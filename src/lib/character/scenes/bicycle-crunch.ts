@@ -1,4 +1,6 @@
+import type { SceneChecks } from '../checks/types'
 import type { Key, Movement } from '../perform'
+import { authored } from '../scene'
 
 // On the back, head to the left: one shoulder turns toward the opposite knee.
 const crunch = (t: number, side: 1 | -1): Key => {
@@ -21,9 +23,13 @@ const crunch = (t: number, side: 1 | -1): Key => {
     knees: [-1, 0, 1],
   }
 }
-export const bicycleCrunch: Movement = {
+const movement: Movement = {
   handsOnChest: true,
   grips: true,
   elbows: 'out',
   keys: [crunch(0, -1), crunch(0.12, -1), crunch(0.5, 1), crunch(0.62, 1)],
 }
+
+export const scene = authored(movement, { camera: { yaw: 26, pitch: 24 }, still: 0.06 })
+
+export const checks: SceneChecks = { planted: [{ point: 'hip' }], holds: [] }

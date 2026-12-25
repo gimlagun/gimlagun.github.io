@@ -1,9 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { findExerciseAnimation, type ExerciseAnimation } from '@/lib/exerciseAnimation'
+import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { exerciseAnimations } from '@/lib/exerciseAnimations'
+import { checkExercise, sceneChecks } from './checks/catalog'
+import { describeFinding, unusedReasons, type SceneChecks } from './checks/check'
+import { lostInConversion, usesEquipment } from './checks/lost'
 import { draw } from './draw'
-import { characterScenes, converted, sceneBox, type CharacterScene } from './scenes'
+import { animationOf, converted, type CharacterScene } from './scene'
+import { characterScenes, findCharacterScene, sceneBox } from './scenes'
 
 const STEPS = 24
 const times = Array.from({ length: STEPS }, (_, step) => step / STEPS)
@@ -14,27 +18,20 @@ const brokenPaths = (scene: CharacterScene, at: number[]) =>
     draw(scene.body(t), scene.camera).filter(({ d }) => /NaN|Infinity|undefined/.test(d)),
   )
 
-/** What the conversion would leave out of the picture. */
-function lostInConversion({ view, load, band, props = [] }: ExerciseAnimation): string[] {
-  const lost: string[] = []
-  if (view === 'top') lost.push('top view')
-  if (band) lost.push('band')
-  if (load && load !== 'kettlebell' && (view === 'front' || load !== 'dumbbell-end')) {
-    lost.push(load)
-  }
-  for (const prop of props) {
-    const drawn =
-      view !== 'front' &&
-      (prop.kind === 'pullupBar' || prop.kind === 'cable' || (prop.kind === 'bench' && !prop.angle))
-    if (!drawn) lost.push(prop.kind)
-  }
-  return lost
-}
-
 describe('character scenes', () => {
-  it.each(scenes)('%s has a mannequin animation, which sets its length', (catalogId) => {
-    expect(findExerciseAnimation(catalogId)).toBeDefined()
+  it('finds a scene by the name of its file', () => {
+    expect(findCharacterScene('russian-twist')).toBeDefined()
+    expect(findCharacterScene('not-an-exercise')).toBeUndefined()
   })
+
+  it.each(scenes)(
+    '%s exports a scene and its checks, for an exercise with a mannequin',
+    (id, scene) => {
+      expect(scene).toBeDefined()
+      expect(sceneChecks.get(id)).toBeDefined()
+      expect(findExerciseAnimation(id)).toBeDefined()
+    },
+  )
 
   it.each(scenes)('%s draws whole paths in a picture with a size, all loop long', (_, scene) => {
     expect(brokenPaths(scene, [...times, scene.still, 1])).toEqual([])
@@ -43,17 +40,19 @@ describe('character scenes', () => {
     expect(Math.min(width, height)).toBeGreaterThan(0.5)
   })
 
-  it.each(scenes)('%s loops without a jump', (_, scene) => {
-    const start = scene.body(0)
-    const end = scene.body(0.9999)
-    for (const joint of ['hip', 'neck', 'head'] as const) {
-      const gap = Math.hypot(...start[joint].map((value, i) => value - (end[joint][i] ?? 0)))
-      expect(gap).toBeLessThan(0.02)
+  it.each(scenes)('%s keeps its equipment', (id, { source, body, wall }) => {
+    if (source) {
+      expect(lostInConversion(source)).toEqual([])
+    } else if (usesEquipment(animationOf(id))) {
+      const { gear, ball, bell } = body(0)
+      expect(Boolean(gear?.length || ball || bell || wall !== undefined)).toBe(true)
     }
   })
 
-  it.each(scenes)('%s keeps its equipment', (_, { source }) => {
-    expect(source ? lostInConversion(source) : []).toEqual([])
+  it.each(scenes)('%s has no faults that it does not explain', (id) => {
+    const findings = checkExercise(id)
+    expect(findings.filter(({ accepted }) => !accepted).map(describeFinding)).toEqual([])
+    expect(unusedReasons(findings, sceneChecks.get(id) as SceneChecks)).toEqual([])
   })
 
   it('can convert every side and front animation of the catalog', () => {

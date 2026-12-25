@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useLoopTime } from '@/hooks/useLoopTime'
 import { draw, projector, type Shape } from '@/lib/character/draw'
-import { sceneBox, type CharacterScene } from '@/lib/character/scenes'
+import type { CharacterScene } from '@/lib/character/scene'
+import { sceneBox } from '@/lib/character/scenes'
 import type { ExerciseAnimation } from '@/lib/exerciseAnimation'
 
 /** Works out every frame of a loop once, the first time it is shown. */

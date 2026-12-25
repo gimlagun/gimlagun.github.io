@@ -28,6 +28,7 @@ export type Body = {
   chest: Frame
   face: Frame
   arms: Record<Side, Limb & { tip: V3 }>
+  /** `shoe` has the points of `shoeOf`, in that order. */
   legs: Record<Side, Limb & { shoe: V3[] }>
   ball?: V3
   bell?: V3
@@ -35,16 +36,60 @@ export type Body = {
 }
 
 /** Equipment as simple solids. */
-export type Gear =
+export type Solid =
+  /** A round bar with round ends. With `a` equal to `b` it is a ball. */
   | { kind: 'rod'; a: V3; b: V3; r: number }
-  | { kind: 'disc'; at: V3; axis: V3; r: number; thick: number }
+  /** A plate, round about `axis`. `upright` draws its face across the picture whatever the axis. */
+  | { kind: 'disc'; at: V3; axis: V3; r: number; thick: number; upright?: boolean }
+  /** A box square to the floor. */
   | { kind: 'box'; min: V3; max: V3 }
+  /** A pad or board at any tilt: the middle runs from `a` to `b`, the width lies along `across`. */
+  | { kind: 'slab'; a: V3; b: V3; across: V3; wide: number; thick: number }
+  /** A band, cable or rope through these points. */
+  | { kind: 'band'; points: V3[]; r: number }
+
+export type Gear = Solid & {
+  /** What the checks call it. Pieces of one thing share a name. */
+  name?: string
+  /** `light` for a second part of the same machine, `ground` for walls. */
+  tone?: 'light' | 'ground'
+  /** Metres farther from the viewer than its middle, when it covers what it should not. */
+  back?: number
+}
 
 /** From the spine to a shoulder and to a hip joint. */
 export const SHOULDER = 0.168
 export const HIP = 0.09
 export const BALL = 0.115
 export const RAD = Math.PI / 180
+
+/** Sizes that `draw` paints, in metres. Pairs are the start and the end of a part, or its half
+ * width and half depth. The checks measure with the same ones. */
+export const PAINT = {
+  head: 0.112,
+  shoulders: [0.172, 0.085],
+  ribs: [0.15, 0.1],
+  belly: [0.13, 0.088],
+  seat: [0.135, 0.095],
+  shirtEdge: 0.04,
+  shortsEdge: 0.05,
+  short: [0.1, 0.086],
+  /** Where the shorts end along the thigh, and the sleeve along the upper arm. */
+  hem: 0.62,
+  cuff: 0.55,
+  thigh: [0.075, 0.058],
+  calf: 0.062,
+  calfAt: 0.3,
+  ankle: 0.037,
+  shoeEdge: 0.025,
+  sleeve: [0.068, 0.06],
+  upper: [0.05, 0.042],
+  fore: [0.043, 0.03],
+  hand: [0.037, 0.03],
+  /** How much of the way from wrist to fingertip the hand is drawn. */
+  handAt: 0.6,
+  bell: 0.085,
+} as const
 
 /** Angles in degrees: yaw turns left about the vertical, pitch leans forward, twist turns the part
  * about its own spine axis, whatever its lean. */
@@ -77,6 +122,19 @@ export function bend(root: V3, end: V3, a: number, b: number, pole: V3): { mid: 
   return { mid: add(add(root, along, x), side, h), end: add(root, along, d) }
 }
 
+/** The eight corners of a slab, four on each of its large faces. */
+export function slabCorners({ a, b, across, wide, thick }: Extract<Gear, { kind: 'slab' }>): V3[] {
+  const side = unit(across)
+  const normal = unit(cross(sub(b, a), side))
+  return [-1, 1].flatMap((k) =>
+    [a, b].flatMap((p) =>
+      [-1, 1].map((w) => add(add(p, side, (w * wide) / 2), normal, (k * thick) / 2)),
+    ),
+  )
+}
+
+/** Outline of a shoe, five points for each of its sides: heel, heel at the sole, toe at the sole, toe,
+ * instep. */
 export function shoeOf(ankle: V3, toward: V3, up: V3 = [0, 0, 1]): V3[] {
   const d = unit(toward)
   const across = unit(cross(up, d))

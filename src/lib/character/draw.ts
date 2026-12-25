@@ -1,5 +1,19 @@
 // Draws a Body as flat vector paths, back to front. No gradients, filters or clipping.
-import { add, BALL, dot, lerp, unit, type Body, type Frame, type Side, type V3 } from './body'
+import {
+  add,
+  BALL,
+  cross,
+  dot,
+  lerp,
+  PAINT,
+  slabCorners,
+  unit,
+  type Body,
+  type Frame,
+  type Gear,
+  type Side,
+  type V3,
+} from './body'
 
 export type Camera = { yaw: number; pitch: number }
 
@@ -14,6 +28,7 @@ const colors = {
   shoe: 'var(--figure-shoe)',
   gear: 'var(--figure-gear)',
   far: 'var(--figure-far)',
+  ground: 'var(--figure-ground)',
 } as const
 
 export type Shape = { id: string; d: string; fill: string; stroke?: number }
@@ -83,12 +98,10 @@ function ring(centre: V3, { l, f }: Frame, wide: number, deep: number, count = 1
   })
 }
 
-const HEAD = 0.112
-
 /** The visible part of the face: a cap of the head's ball around the direction `axis`. */
 function facePath(centre: V3, axis: V3, up: V3, cam: ReturnType<typeof projector>): string {
   const cut = 0.12
-  const r = HEAD * 1.005
+  const r = PAINT.head * 1.005
   const side = unit([
     axis[1] * up[2] - axis[2] * up[1],
     axis[2] * up[0] - axis[0] * up[2],
@@ -134,6 +147,89 @@ function facePath(centre: V3, axis: V3, up: V3, cam: ReturnType<typeof projector
   return polygon(arc)
 }
 
+const toneOf = ({ tone }: Gear) =>
+  tone === 'ground'
+    ? colors.ground
+    : tone === 'light'
+      ? mix(colors.gear, 'white', 0.3)
+      : colors.gear
+
+type GearShape = { part: string; depth: number; fill: string; d: string; stroke?: number }
+
+/** One piece of equipment: its outline, and its lighter face if it has one. */
+function gearShapes(item: Gear, cam: ReturnType<typeof projector>): GearShape[] {
+  const { to } = cam
+  const fill = toneOf(item)
+  const mean = (points: P[]) => points.reduce((sum, p) => sum + p.depth, 0) / points.length
+  switch (item.kind) {
+    case 'rod': {
+      const [a, b] = [to(item.a), to(item.b)]
+      const depth = mean([a, b]) + (item.back ?? 0)
+      return [{ part: '', depth, fill, d: capsule(a, item.r, b, item.r) }]
+    }
+    case 'band': {
+      const points = item.points.map(to)
+      const depth = mean(points) + (item.back ?? 0)
+      const d = points
+        .slice(1)
+        .map((p, i) => capsule(points[i] as P, item.r, p, item.r))
+        .join('')
+      return [{ part: '', depth, fill, d }]
+    }
+    case 'disc': {
+      const { axis } = item
+      const flat = item.upright || Math.hypot(axis[0], axis[1]) < 1e-6
+      const side: V3 = flat ? [1, 0, 0] : unit(cross(axis, [0, 0, 1]))
+      const frame: Frame = { f: item.upright ? [0, 0, 1] : cross(side, axis), l: side, u: axis }
+      const face = (k: number) =>
+        ring(add(item.at, axis, (k * item.thick) / 2), frame, item.r, item.r, 20)
+      const depth = to(item.at).depth + (item.back ?? 0)
+      const front = cam.facing(axis) > 0 ? 1 : -1
+      const hub = face(front).map((p) =>
+        to(lerp(add(item.at, axis, (front * item.thick) / 2), p, 0.45)),
+      )
+      return [
+        { part: '', depth, fill, d: polygon(hull([...face(-1), ...face(1)].map(to))) },
+        { part: 'hub', depth: depth - 0.001, fill: mix(fill, 'white', 0.3), d: polygon(hub) },
+      ]
+    }
+    case 'box': {
+      const { min, max } = item
+      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k): V3 => [
+        k & 1 ? max[0] : min[0],
+        k & 2 ? max[1] : min[1],
+        k & 4 ? max[2] : min[2],
+      ])
+      return block(corners, to(lerp(min, max, 0.5)).depth + (item.back ?? 0.1), fill, cam)
+    }
+    case 'slab': {
+      const depth = to(lerp(item.a, item.b, 0.5)).depth + (item.back ?? 0.1)
+      const corners = slabCorners(item)
+      const seen = to(corners[0] as V3).depth < to(corners[4] as V3).depth
+      return block(seen ? corners.reverse() : corners, depth, fill, cam)
+    }
+  }
+}
+
+/** Eight corners, the last four on the face that is drawn lighter. */
+function block(
+  corners: V3[],
+  depth: number,
+  fill: string,
+  { to }: ReturnType<typeof projector>,
+): GearShape[] {
+  return [
+    { part: '', depth, fill, d: polygon(hull(corners.map(to))), stroke: 0.02 },
+    {
+      part: 'top',
+      depth: depth - 0.001,
+      fill: mix(fill, 'white', 0.22),
+      d: polygon(hull(corners.slice(4).map(to))),
+      stroke: 0.01,
+    },
+  ]
+}
+
 export function draw(body: Body, camera: Camera): Shape[] {
   const cam = projector(camera)
   const { to } = cam
@@ -148,19 +244,25 @@ export function draw(body: Body, camera: Camera): Shape[] {
 
   // Torso: a shirt that is lighter in front, and the waist of the shorts.
   const upper = add(body.neck, body.chest.u, -0.035)
-  const shoulders = ring(upper, body.chest, 0.172, 0.085)
-  const ribs = ring(lerp(body.waist, body.neck, 0.45), body.chest, 0.15, 0.1)
+  const shoulders = ring(upper, body.chest, ...PAINT.shoulders)
+  const ribs = ring(lerp(body.waist, body.neck, 0.45), body.chest, ...PAINT.ribs)
   const middle = lerp(body.waist, body.hip, 0.5)
-  const belly = ring(middle, body.pelvis, 0.13, 0.088)
-  const seat = ring(body.hip, body.pelvis, 0.135, 0.095)
+  const belly = ring(middle, body.pelvis, ...PAINT.belly)
+  const seat = ring(body.hip, body.pelvis, ...PAINT.seat)
   const torsoDepth = mean(to(body.waist), to(body.neck))
-  put('seat', to(body.hip).depth, colors.shorts, polygon(hull([...belly, ...seat].map(to))), 0.05)
+  put(
+    'seat',
+    to(body.hip).depth,
+    colors.shorts,
+    polygon(hull([...belly, ...seat].map(to))),
+    PAINT.shortsEdge,
+  )
   put(
     'shirt',
     torsoDepth,
     colors.shirt,
     polygon(hull([...shoulders, ...ribs].map(to))) + polygon(hull([...ribs, ...belly].map(to))),
-    0.04,
+    PAINT.shirtEdge,
   )
   const strip = (frame: Frame, centre: V3, wide: number, deep: number) =>
     Array.from({ length: 11 }, (_, i) => {
@@ -196,7 +298,7 @@ export function draw(body: Body, camera: Camera): Shape[] {
     colors.hair,
     capsule(bun, 0.047, bun, 0.047),
   )
-  put('hair', h.depth, colors.hair, capsule(h, HEAD, h, HEAD))
+  put('hair', h.depth, colors.hair, capsule(h, PAINT.head, h, PAINT.head))
   put('face', h.depth - 0.001, colors.skin, facePath(body.head, unit(add(f, u, -0.42)), u, cam))
   put(
     'nose',
@@ -215,54 +317,60 @@ export function draw(body: Body, camera: Camera): Shape[] {
     const legGap = far('legs', k)
     const armGap = far('arms', k)
     const [hip, knee, ankle] = [to(leg.root), to(leg.mid), to(leg.end)]
-    const hem = to(lerp(leg.root, leg.mid, 0.62))
-    const calf = to(lerp(leg.mid, leg.end, 0.3))
+    const hem = to(lerp(leg.root, leg.mid, PAINT.hem))
+    const calf = to(lerp(leg.mid, leg.end, PAINT.calfAt))
     const thighDepth = mean(hip, knee)
     const shinDepth = mean(knee, ankle)
     put(
       `thigh${k}`,
       thighDepth + 0.0005,
       shade(colors.skin, legGap),
-      capsule(hip, 0.075, knee, 0.058),
+      capsule(hip, PAINT.thigh[0], knee, PAINT.thigh[1]),
     )
-    put(`short${k}`, thighDepth, shade(colors.shorts, legGap), capsule(hip, 0.1, hem, 0.086))
+    put(
+      `short${k}`,
+      thighDepth,
+      shade(colors.shorts, legGap),
+      capsule(hip, PAINT.short[0], hem, PAINT.short[1]),
+    )
     put(
       `shin${k}`,
       shinDepth,
       shade(colors.skin, legGap),
-      capsule(knee, 0.058, calf, 0.062) + capsule(calf, 0.062, ankle, 0.037),
+      capsule(knee, PAINT.thigh[1], calf, PAINT.calf) +
+        capsule(calf, PAINT.calf, ankle, PAINT.ankle),
     )
     put(
       `shoe${k}`,
       shinDepth - 0.0005,
       shade(colors.shoe, legGap),
       polygon(hull(leg.shoe.map(to))),
-      0.025,
+      PAINT.shoeEdge,
     )
 
     const arm = body.arms[k]
     const [shoulder, elbow, wrist, tip] = [to(arm.root), to(arm.mid), to(arm.end), to(arm.tip)]
-    const cuff = to(lerp(arm.root, arm.mid, 0.55))
+    const cuff = to(lerp(arm.root, arm.mid, PAINT.cuff))
     const upperDepth = mean(shoulder, elbow)
     const lowerDepth = mean(elbow, wrist)
     put(
       `upper${k}`,
       upperDepth + 0.0005,
       shade(colors.skin, armGap),
-      capsule(shoulder, 0.05, elbow, 0.042),
+      capsule(shoulder, PAINT.upper[0], elbow, PAINT.upper[1]),
     )
     put(
       `sleeve${k}`,
       upperDepth,
       shade(colors.sleeve, armGap),
-      capsule(shoulder, 0.068, cuff, 0.06),
+      capsule(shoulder, PAINT.sleeve[0], cuff, PAINT.sleeve[1]),
     )
     put(
       `fore${k}`,
       lowerDepth,
       shade(colors.skin, armGap),
-      capsule(elbow, 0.043, wrist, 0.03) +
-        capsule(wrist, 0.037, { ...lerpP(wrist, tip, 0.6) }, 0.03),
+      capsule(elbow, PAINT.fore[0], wrist, PAINT.fore[1]) +
+        capsule(wrist, PAINT.hand[0], lerpP(wrist, tip, PAINT.handAt), PAINT.hand[1]),
     )
   }
   if (body.ball) {
@@ -278,42 +386,12 @@ export function draw(body: Body, camera: Camera): Shape[] {
       'bell',
       b.depth - 0.01,
       colors.gear,
-      capsule(b, 0.085, b, 0.085) + capsule(hand, 0.03, b, 0.05),
+      capsule(b, PAINT.bell, b, PAINT.bell) + capsule(hand, 0.03, b, 0.05),
     )
   }
   body.gear?.forEach((item, i) => {
-    const id = `gear${i}`
-    if (item.kind === 'rod') {
-      const [a, b] = [to(item.a), to(item.b)]
-      put(id, mean(a, b), colors.gear, capsule(a, item.r, b, item.r))
-    } else if (item.kind === 'disc') {
-      const side: V3 = [1, 0, 0]
-      const frame: Frame = { f: [0, 0, 1], l: side, u: item.axis }
-      const face = (k: number) =>
-        ring(add(item.at, item.axis, (k * item.thick) / 2), frame, item.r, item.r, 20)
-      const c = to(item.at)
-      put(id, c.depth, colors.gear, polygon(hull([...face(-1), ...face(1)].map(to))))
-      const front = cam.facing(item.axis) > 0 ? 1 : -1
-      const hub = face(front).map((p) =>
-        to(lerp(add(item.at, item.axis, (front * item.thick) / 2), p, 0.45)),
-      )
-      put(`${id}hub`, c.depth - 0.001, mix(colors.gear, 'white', 0.3), polygon(hub))
-    } else {
-      const { min, max } = item
-      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k): V3 => [
-        k & 1 ? max[0] : min[0],
-        k & 2 ? max[1] : min[1],
-        k & 4 ? max[2] : min[2],
-      ])
-      const depth = to(lerp(min, max, 0.5)).depth + 0.1
-      put(id, depth, colors.gear, polygon(hull(corners.map(to))), 0.02)
-      put(
-        `${id}top`,
-        depth - 0.001,
-        mix(colors.gear, 'white', 0.22),
-        polygon(hull(corners.slice(4).map(to))),
-        0.01,
-      )
+    for (const { part, depth, fill, d, stroke } of gearShapes(item, cam)) {
+      put(`gear${i}${part}`, depth, fill, d, stroke)
     }
   })
   return items

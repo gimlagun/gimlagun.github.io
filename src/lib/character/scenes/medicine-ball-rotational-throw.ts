@@ -1,7 +1,9 @@
+import type { SceneChecks } from '../checks/types'
 import type { Key, Movement } from '../perform'
+import { authored } from '../scene'
 
 const stance = { R: [-0.36, 0.02, 0.085], L: [0.36, 0, 0.085] } satisfies Key['feet']
-export const rotationalThrow: Movement = {
+const movement: Movement = {
   holdsBall: true,
   keys: [
     {
@@ -56,6 +58,54 @@ export const rotationalThrow: Movement = {
       toes: { R: [-1, -0.8, 0], L: [-0.8, -0.6, 0] },
       knees: [-0.8, -0.8, 0.1],
       ball: 'hands',
+    },
+  ],
+}
+
+export const scene = authored(movement, { camera: { yaw: 8, pitch: 6 }, still: 0.34, wall: -1.42 })
+
+export const checks: SceneChecks = {
+  planted: [{ point: 'ankleR' }, { point: 'ankleL', from: 0.68, to: 0.2 }],
+  holds: [
+    { hand: 'L', what: 'ball', from: 0.67, to: 0.35 },
+    { hand: 'R', what: 'ball', from: 0.67, to: 0.35 },
+  ],
+  quick: 14,
+  accepted: [
+    {
+      rule: 'floor',
+      parts: ['shoeL'],
+      upTo: 4,
+      why: 'The heel lifts round the ankle, so the toe sinks.',
+      todo: true,
+    },
+    { rule: 'jump', parts: ['ball'], upTo: 11, why: 'The ball bounces off the wall.' },
+    {
+      rule: 'through',
+      parts: ['handR-ball'],
+      upTo: 5,
+      why: 'The ball lands in the hand one frame before the catch.',
+    },
+    {
+      rule: 'through',
+      parts: ['upperL-torso'],
+      upTo: 5,
+      why: 'The arm sinks into the ribs while the ball goes back to the hip.',
+      todo: true,
+    },
+    {
+      rule: 'jump',
+      parts: ['elbowR'],
+      upTo: 10,
+      why: 'The elbow swings round as the ball goes back to the hip.',
+      todo: true,
+    },
+    {
+      rule: 'through',
+      parts: ['torso-ball'],
+      upTo: 8,
+      why: 'The ball cuts through the belly on its way back to the hip.',
+      todo: true,
     },
   ],
 }
