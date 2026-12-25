@@ -2,7 +2,7 @@
  * The exercises shown with the character instead of the mannequin: one file each in `scenes/`, named
  * after the exercise. See `docs/exercise-figures.md`.
  */
-import { boxCorners, slabCorners, type Body, type Gear, type V3 } from './body'
+import { boxCorners, bunOf, PAINT, slabCorners, type Body, type Gear, type V3 } from './body'
 import { projector } from './draw'
 import type { CharacterScene } from './scene'
 
@@ -57,7 +57,10 @@ export function sceneBox({ body, camera, wall }: CharacterScene): [number, numbe
   const xs = wall === undefined ? [] : [wall - 0.05]
   const ys = [0.12]
   for (let step = 0; step < 24; step += 1) {
-    for (const p of extent(body(step / 24)).map(to)) {
+    const now = body(step / 24)
+    // The bun sticks out of the head's margin when the figure leans forward.
+    ys.push(to(bunOf(now)).y - PAINT.bun - 0.02)
+    for (const p of extent(now).map(to)) {
       xs.push(p.x - 0.16, p.x + 0.16)
       ys.push(p.y - 0.16, p.y + 0.1)
     }

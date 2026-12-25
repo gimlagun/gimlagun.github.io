@@ -4,7 +4,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // through a Y, a T and a W. From the side the T and the W can't be told apart.
 export const yTWRaise: ExerciseAnimation = {
   catalogId: 'y-t-w-raise',
-  frames: 144,
+  frames: 192,
   view: 'top',
   load: 'dumbbell-end',
   keys: [

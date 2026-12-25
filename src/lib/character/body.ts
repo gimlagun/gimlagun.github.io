@@ -70,6 +70,7 @@ export const RAD = Math.PI / 180
  * width and half depth. The checks measure with the same ones. */
 export const PAINT = {
   head: 0.112,
+  bun: 0.047,
   shoulders: [0.172, 0.085],
   ribs: [0.15, 0.1],
   belly: [0.13, 0.088],
@@ -266,3 +267,6 @@ export function footOnBall(ball: V3, toward: V3, heel: number): { ankle: V3; d: 
   const stand: V3 = [ball[0], ball[1], ball[2] + SOLE]
   return { ankle: add(add(stand, d, TOES - 0.17), up, 0.075), d, up }
 }
+
+/** Middle of the hair bun, at the back of the head. */
+export const bunOf = ({ head, face }: Body): V3 => add(add(head, face.f, -0.092), face.u, 0.085)

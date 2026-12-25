@@ -3,6 +3,7 @@ import {
   add,
   BALL,
   boxCorners,
+  bunOf,
   cross,
   dot,
   lerp,
@@ -364,14 +365,14 @@ export function draw(body: Body, camera: Camera): Shape[] {
   // Head: hair ball, face, nose and a bun that marks the back.
   const h = to(body.head)
   const { f, u } = body.face
-  const bun = to(add(add(body.head, f, -0.092), u, 0.085))
+  const bun = to(bunOf(body))
   const nose = to(add(add(body.head, f, 0.114), u, -0.012))
   put('neck', to(body.neck).depth + 0.02, colors.skin, capsule(to(body.neck), 0.05, h, 0.045))
   put(
     'bun',
     h.depth + (bun.depth > h.depth ? 0.002 : -0.002),
     colors.hair,
-    capsule(bun, 0.047, bun, 0.047),
+    capsule(bun, PAINT.bun, bun, PAINT.bun),
   )
   put('hair', h.depth, colors.hair, capsule(h, PAINT.head, h, PAINT.head))
   put('face', h.depth - 0.001, colors.skin, facePath(body.head, unit(add(f, u, -0.42)), u, cam))
