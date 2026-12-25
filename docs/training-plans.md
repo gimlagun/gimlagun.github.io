@@ -56,6 +56,11 @@ A plan day links to the live routine; plans never keep a copy of it.
   only be unreadable. Archiving keeps it.
 - **Editing** a routine that active plans use shows a notice, since the plans change too, and
   offers to save the changes as a new routine instead.
+- A plan day's Edit link opens the editor with `?plan=<id>&weekday=<n>`. When that day uses the
+  routine, Save and Cancel return to the plan, and on an active plan "Save a copy for this day"
+  replaces the generic save-as-new: it points only that weekday at the numbered copy.
+- Active plan days also offer Swap on each exercise (`swapExercise`), which edits the shared routine
+  in place, with an Undo that only applies while the routine still holds what the swap wrote.
 
 ## Library routines
 

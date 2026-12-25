@@ -1,8 +1,9 @@
-import { useId, useState } from 'react'
+import { Fragment, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
-import { routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import { exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
 import { formatDateKey } from '@/lib/locale'
 import {
@@ -13,9 +14,11 @@ import {
   type PlanSlotState,
 } from '@/lib/planProgress'
 import type { TrainingPlan } from '@/lib/plans'
-import type { WorkoutSession } from '@/lib/routines'
+import type { RoutineBlock, WorkoutSession } from '@/lib/routines'
+import { swapExercise } from '@/lib/swapExercise'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { Chevron } from './Chevron'
+import { ExerciseSwapPicker } from './ExerciseSwapPicker'
 import { RoutineBlockSummary } from './RoutineBlockSummary'
 import { RoutineStats } from './RoutineStats'
 
@@ -37,12 +40,70 @@ function PlanDayRow({
   /** Where this week's slot stands, shown on phones in place of the week strip. */
   state: PlanSlotState['state'] | null
 }) {
-  const { t } = useTranslation()
-  const { getRoutine } = useRoutines()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const { getRoutine, updateRoutine } = useRoutines()
   const [open, setOpen] = useState(false)
+  const [swapping, setSwapping] = useState<{ blockIndex: number; exerciseIndex: number } | null>(
+    null,
+  )
+  const [swapped, setSwapped] = useState<{
+    message: string
+    blockIndex: number
+    previous: RoutineBlock[]
+    written: RoutineBlock[]
+  } | null>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
   const routineId = plan.days.find((day) => day.weekday === weekday)?.routineId ?? null
   const routine = routineId ? getRoutine(routineId) : undefined
+  const swapTarget =
+    routine && swapping
+      ? (() => {
+          const block = routine.blocks[swapping.blockIndex]
+          return block ? (blockExercises(block)[swapping.exerciseIndex] ?? null) : null
+        })()
+      : null
+  // The message only stands while the routine still holds what the swap wrote.
+  const undoable =
+    routine && swapped && JSON.stringify(routine.blocks) === JSON.stringify(swapped.written)
+      ? swapped
+      : null
+
+  function swap(exerciseId: string) {
+    if (!routine || !swapping || !swapTarget) {
+      return
+    }
+
+    const blocks = swapExercise(routine.blocks, { ...swapping, exerciseId })
+    updateRoutine(routine.id, { name: routine.name, description: routine.description, blocks })
+    const newBlock = blocks[swapping.blockIndex]
+    const swappedTo = newBlock ? blockExercises(newBlock)[swapping.exerciseIndex] : undefined
+    setSwapped({
+      message: t('plans.swapped', {
+        from: exerciseName(swapTarget.ref, language),
+        to: swappedTo ? exerciseName(swappedTo.ref, language) : '',
+        routine: routine.name,
+      }),
+      blockIndex: swapping.blockIndex,
+      previous: routine.blocks,
+      written: blocks,
+    })
+  }
+
+  function undoSwap() {
+    if (!routine || !undoable) {
+      return
+    }
+
+    updateRoutine(routine.id, {
+      name: routine.name,
+      description: routine.description,
+      blocks: undoable.previous,
+    })
+    setSwapped(null)
+    panelRef.current?.focus({ preventScroll: true })
+  }
 
   return (
     <li className={isToday ? 'bg-accent-soft/40' : undefined}>
@@ -85,13 +146,45 @@ function PlanDayRow({
       </button>
 
       {open ? (
-        <div id={panelId} className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-4">
+        <div
+          id={panelId}
+          ref={panelRef}
+          tabIndex={-1}
+          className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-4 focus:outline-none"
+        >
           {routine ? (
             <>
               <RoutineStats routine={routine} />
-              {routine.blocks.map((block) => (
-                <RoutineBlockSummary key={block.id} block={block} />
+              {routine.blocks.map((block, blockIndex) => (
+                <Fragment key={block.id}>
+                  <RoutineBlockSummary
+                    block={block}
+                    onSwap={
+                      plan.status === 'active'
+                        ? (exerciseIndex) => setSwapping({ blockIndex, exerciseIndex })
+                        : undefined
+                    }
+                  />
+                  {/* Next to what changed, so it is on screen in a long day. */}
+                  {undoable?.blockIndex === blockIndex ? (
+                    <div
+                      role="status"
+                      className="flex items-center justify-between gap-3 text-sm text-ink-muted"
+                    >
+                      <span>{undoable.message}</span>
+                      <button type="button" onClick={undoSwap} className={compactButton}>
+                        {t('editor.undo')}
+                      </button>
+                    </div>
+                  ) : null}
+                </Fragment>
               ))}
+              <ExerciseSwapPicker
+                exercise={swapTarget}
+                options={plan.generator?.options ?? null}
+                onClose={() => setSwapping(null)}
+                onSelect={swap}
+              />
               <div className="flex flex-wrap gap-2">
                 {plan.status === 'active' ? (
                   <Link
@@ -108,7 +201,10 @@ function PlanDayRow({
                 <Link to={`/routines/${routine.id}`} className={compactButton}>
                   {t('plans.openRoutine')}
                 </Link>
-                <Link to={`/routines/${routine.id}/edit`} className={compactButton}>
+                <Link
+                  to={`/routines/${routine.id}/edit?plan=${plan.id}&weekday=${weekday}`}
+                  className={compactButton}
+                >
                   {t('routines.edit')}
                 </Link>
               </div>

@@ -472,15 +472,24 @@ The preview is where the generator earns trust. It reuses the import preview and
 - **Weekly sets per muscle group:** for example "Quads 12 · Chest 9 · Triceps 7.5". Every set counts
   for each muscle by its `MuscleLevel` in the catalog: one set at high or very high, half at medium,
   nothing at low, for stretches or for cardio. Shows balance at a glance.
-- **Swap** on every exercise: `alternativeExercises`, filtered to the user's equipment, level cap
-  and limitations. A swap is kept in the source before compiling.
+- **Swap** on every exercise, for generated and ready-made days alike. It opens
+  `ExerciseSwapPicker`: the closest `alternativeExercises` that fit the user's equipment, level cap
+  and limitations first, then the rest of the catalog. A swap is not an edit of the source: swaps
+  (`PlanSwaps`, `src/lib/planSwaps.ts`) are kept per source day (`routine:<name>` or
+  `library:<id>`) and applied to the compiled plan by `applyPlanSwaps`, because library routines
+  hold blocks a source can't express. Everything the preview shows and saves, including the weekly
+  sets, comes from the swapped plan. A day that reuses the user's own copy of a library routine
+  never changes it: the swap creates a new routine under a numbered name, without `libraryId`.
 - **Regenerate this day** (new seed for one day template on every press, retried until its
   exercises change) and **Regenerate week** (new seed). Both stay custom: a ready-made plan never
-  comes back after choosing **Build a custom plan instead**. Regenerating replaces swaps, and
-  **Change answers** asks first when there are any. The plan name the user typed is kept.
+  comes back after choosing **Build a custom plan instead**. Regenerating a day drops the swaps of
+  its routine (kept while another day still trains it), the week drops all of them, and **Change
+  answers** and **Build a custom plan instead** ask first when there are any. The plan name the
+  user typed is kept.
 - **Library days** show the library routine's name and a link to its library page. They have no
-  swap or regenerate, because library routines aren't rewritten. The user can edit the copy in the
-  routine editor after saving, or choose **Build a custom plan instead**.
+  regenerate, because library routines aren't rewritten, but they can be swapped. The user can
+  also edit the copy in the routine editor after saving, or choose **Build a custom plan instead**.
+- Moving between the questions and the preview scrolls to the top and focuses the title.
 - **Notes** from `generatePlan`, shown as short explanations.
 - The `PlanDisclaimer`, above the save button (see [Disclaimer](#disclaimer)).
 
@@ -514,7 +523,9 @@ set when the plan was generated. The app is pre-release, so the type changes dir
 `src/lib/backup.ts` has to accept the new field.
 
 The plan detail page then offers **Refresh exercises**: the generator opens with the stored
-answers, the plan's name and a new seed already applied to the preview. A `custom` plan is generated
+answers, the plan's name and a new seed already applied to the preview. The training days are the
+plan's current ones (the stored days when it has none), so a plan the user moved to other weekdays
+keeps them, in the preview and in the questions. A `custom` plan is generated
 again and never matched to a ready-made one. Ready-made plans store the answers derived
 from the library plan, so they refresh the same way (and can fall back to a generated plan from
 the preview). Saving archives the old plan. History stays intact, because sessions keep a copy of

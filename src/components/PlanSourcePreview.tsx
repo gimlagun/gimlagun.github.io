@@ -5,19 +5,15 @@ import { Chevron } from '@/components/Chevron'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
-import {
-  alternativeExercises,
-  exerciseCatalog,
-  localizedText,
-  type CatalogExercise,
-} from '@/data/exercises'
+import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
+import { exerciseCatalog, localizedText } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { isDateKey } from '@/lib/dateKey'
+import type { GeneratorOptions } from '@/lib/planGenerator'
 import type { PlanGeneratorConfig } from '@/lib/plans'
-import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
 import {
   compilePlanSource,
@@ -28,18 +24,12 @@ import {
   type PlanSource,
   type PlanSourceDay,
 } from '@/lib/planSource'
-import type { RoutineInput } from '@/lib/routines'
+import { applyPlanSwaps, NO_PLAN_SWAPS, planSwapKey, type PlanSwaps } from '@/lib/planSwaps'
+import type { Exercise } from '@/lib/routines'
 import { inputField, primaryButton } from '@/lib/styles'
+import type { ExerciseSwap } from '@/lib/swapExercise'
 
 const NO_OVERRIDES: Record<string, ExerciseOverride> = {}
-
-/** Where one exercise sits in a plan source, for a swap. */
-export type PlanSourceExerciseLocation = {
-  routineIndex: number
-  blockIndex: number
-  /** Index inside the block's exercise list; 0 for a sets block. */
-  exerciseIndex: number
-}
 
 export type PlanSourcePreviewProps = {
   source: PlanSource
@@ -54,10 +44,12 @@ export type PlanSourcePreviewProps = {
   toolbar?: ReactNode
   /** Per-day controls inside the expanded day, such as regenerate or a library link. */
   renderDayAction?: (weekday: number, day: PlanSourceDay) => ReactNode
-  /** Offers an alternative exercise under each block when set. */
-  onSwapExercise?: (location: PlanSourceExerciseLocation, alternativeId: string) => void
-  /** Narrows the swap alternatives, for example to the user's equipment and level. */
-  swapFilter?: (alternative: CatalogExercise, current: CatalogExercise) => boolean
+  /** Swaps already made, by source day (see `planSwapKey`). The page owns them. */
+  swaps?: PlanSwaps
+  /** Offers Swap on every exercise when set. */
+  onSwap?: (key: string, swap: ExerciseSwap) => void
+  /** The plan's answers, to offer only exercises that fit them. */
+  swapOptions?: GeneratorOptions | null
   /** Replaces the default navigation to the saved plan. */
   onSaved?: (planId: string) => void
   /** Generator answers stored on the plan, so it can be refreshed later. */
@@ -85,8 +77,9 @@ export function PlanSourcePreview({
   volume,
   toolbar,
   renderDayAction,
-  onSwapExercise,
-  swapFilter,
+  swaps = NO_PLAN_SWAPS,
+  onSwap,
+  swapOptions = null,
   onSaved,
   generator = null,
   reuseByName = true,
@@ -108,6 +101,12 @@ export function PlanSourcePreview({
   const dayPanelId = useId()
   const startRef = useRef<HTMLInputElement>(null)
   const overrides = exerciseOverrides ?? NO_OVERRIDES
+  const [swapping, setSwapping] = useState<{
+    key: string
+    blockIndex: number
+    exerciseIndex: number
+    exercise: Exercise
+  } | null>(null)
 
   useEffect(() => {
     setPlanName(name ?? source.name)
@@ -117,7 +116,7 @@ export function PlanSourcePreview({
     setStartDate(source.startDate ?? today)
   }, [source.startDate, today])
 
-  const compiled = useMemo(
+  const base = useMemo(
     () =>
       compilePlanSource(source, {
         catalog: exerciseCatalog,
@@ -131,12 +130,18 @@ export function PlanSourcePreview({
     [source, routines, today, targetMinutes, overrides, language, reuseByName],
   )
 
+  // Swaps are laid over the compiled plan: ready-made days hold blocks a source cannot express.
+  const compiled = useMemo(
+    () => applyPlanSwaps(base, source, swaps, routines),
+    [base, source, swaps, routines],
+  )
+
   const exerciseRows = useMemo(
     () =>
-      compiled.exercises
+      base.exercises
         .map((row) => ({ ...row, base: resolveCatalogExercise(exerciseCatalog, row.query) }))
         .filter((row) => row.base.kind !== 'matched'),
-    [compiled],
+    [base],
   )
 
   const unresolvedCount = exerciseRows.filter((row) => overrides[row.query] === undefined).length
@@ -198,82 +203,6 @@ export function PlanSourcePreview({
     return (
       compiled.routines.find((routine) => normalizeExerciseQuery(routine.name) === normalized) ??
       routines.find((routine) => normalizeExerciseQuery(routine.name) === normalized)
-    )
-  }
-
-  function swapsFor(sourceDay: PlanSourceDay | undefined, routine: RoutineInput): ReactNode {
-    if (!onSwapExercise || !sourceDay || !('routine' in sourceDay) || !sourceDay.routine) {
-      return null
-    }
-
-    // The compiled routine may have a numbered name, so look it up by the source day.
-    const sourceName = normalizeExerciseQuery(sourceDay.routine)
-    const routineIndex = source.routines.findIndex(
-      (entry) => normalizeExerciseQuery(entry.name) === sourceName,
-    )
-    const sourceRoutine = source.routines[routineIndex]
-    if (!sourceRoutine) {
-      return null
-    }
-
-    const rows: ReactNode[] = []
-    sourceRoutine.blocks.forEach((_, blockIndex) => {
-      const block = routine.blocks[blockIndex]
-      if (!block) {
-        return
-      }
-
-      blockExercises(block).forEach((exercise, exerciseIndex) => {
-        const entry = catalogExercise(exercise.ref)
-        if (!entry) {
-          return
-        }
-
-        const alternatives = alternativeExercises(entry).filter((alternative) =>
-          swapFilter ? swapFilter(alternative, entry) : true,
-        )
-        if (alternatives.length === 0) {
-          return
-        }
-
-        const name = exerciseName(exercise.ref, language)
-        rows.push(
-          <div
-            key={`${blockIndex}-${exerciseIndex}`}
-            className="flex flex-wrap items-center justify-between gap-2"
-          >
-            <span className="text-sm">{name}</span>
-            <select
-              aria-label={t('planImport.swapExercise', { exercise: name })}
-              value=""
-              onChange={(event) => {
-                if (event.target.value) {
-                  onSwapExercise({ routineIndex, blockIndex, exerciseIndex }, event.target.value)
-                }
-              }}
-              className={`${inputField} w-full sm:w-56`}
-            >
-              <option value="">{t('planImport.keepExercise')}</option>
-              {alternatives.map((alternative) => (
-                <option key={alternative.id} value={alternative.id}>
-                  {localizedText(alternative.name, language)}
-                </option>
-              ))}
-            </select>
-          </div>,
-        )
-      })
-    })
-
-    if (rows.length === 0) {
-      return null
-    }
-
-    return (
-      <div className="flex flex-col gap-2 border-t border-line pt-3">
-        <p className="text-xs font-medium text-ink-muted">{t('planImport.swapHint')}</p>
-        {rows}
-      </div>
     )
   }
 
@@ -341,6 +270,7 @@ export function PlanSourcePreview({
             const day = compiled.days.find((entry) => entry.weekday === weekday)
             const routineName = day?.routineName ?? null
             const sourceDay = source.days.find((entry) => entry.weekday === weekday)
+            const swapKey = sourceDay ? planSwapKey(sourceDay) : null
             const routine = routineName ? routineFor(routineName) : undefined
             const created = routineName
               ? compiled.routines.some(
@@ -409,10 +339,27 @@ export function PlanSourcePreview({
                             </span>
                           ) : null}
                         </div>
-                        {routine.blocks.map((block) => (
-                          <RoutineBlockSummary key={block.id} block={block} />
+                        {routine.blocks.map((block, blockIndex) => (
+                          <RoutineBlockSummary
+                            key={block.id}
+                            block={block}
+                            onSwap={
+                              onSwap && swapKey
+                                ? (exerciseIndex) => {
+                                    const exercise = blockExercises(block)[exerciseIndex]
+                                    if (exercise) {
+                                      setSwapping({
+                                        key: swapKey,
+                                        blockIndex,
+                                        exerciseIndex,
+                                        exercise,
+                                      })
+                                    }
+                                  }
+                                : undefined
+                            }
+                          />
                         ))}
-                        {swapsFor(sourceDay, routine)}
                       </>
                     ) : (
                       <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
@@ -485,6 +432,21 @@ export function PlanSourcePreview({
       ) : null}
 
       <PlanDisclaimer />
+
+      <ExerciseSwapPicker
+        exercise={swapping?.exercise ?? null}
+        options={swapOptions}
+        onClose={() => setSwapping(null)}
+        onSelect={(exerciseId) => {
+          if (swapping) {
+            onSwap?.(swapping.key, {
+              blockIndex: swapping.blockIndex,
+              exerciseIndex: swapping.exerciseIndex,
+              exerciseId,
+            })
+          }
+        }}
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <button

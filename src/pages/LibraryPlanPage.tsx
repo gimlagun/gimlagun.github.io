@@ -15,6 +15,7 @@ import { formatEstimate } from '@/lib/format'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { defaultWeekdays, mapRotation } from '@/lib/planDays'
 import type { PlanSource } from '@/lib/planSource'
+import type { PlanSwaps } from '@/lib/planSwaps'
 import { hashString } from '@/lib/random'
 import { choiceChip, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -24,6 +25,8 @@ export function LibraryPlanPage() {
   const { t, i18n } = useTranslation()
   const { libraryPlanId } = useParams()
   const language = i18n.resolvedLanguage ?? i18n.language
+
+  const [swaps, setSwaps] = useState<PlanSwaps>({})
 
   const plan = libraryPlanId ? libraryPlanById(libraryPlanId) : undefined
   const [weekdays, setWeekdays] = useState<number[]>(() =>
@@ -162,6 +165,11 @@ export function LibraryPlanPage() {
         targetMinutes={longestMinutes}
         generator={{ options: generatorOptions, seed: hashString(plan.id), custom: false }}
         reuseByName={false}
+        swaps={swaps}
+        onSwap={(key, change) =>
+          setSwaps((previous) => ({ ...previous, [key]: [...(previous[key] ?? []), change] }))
+        }
+        swapOptions={generatorOptions}
         renderDayAction={(_, day) =>
           'library' in day ? (
             <p className="text-xs text-ink-muted">

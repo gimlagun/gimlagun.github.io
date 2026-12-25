@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { equipmentIds } from '@/data/exercises'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
@@ -9,6 +9,7 @@ import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
 import { saveStarterAnswers } from '@/lib/starter'
+import { swapExerciseNumber } from '@/test/swapHelpers'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
 
 function renderPage(path = '/') {
@@ -144,19 +145,49 @@ describe('PlanGeneratorPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Mon/ }))
 
-    const swaps = screen.getAllByLabelText(/^Swap /) as HTMLSelectElement[]
-    const swap = swaps[0]
-    expect(swap).toBeDefined()
-    if (!swap) {
-      return
-    }
-
-    const alternative = swap.options[1]?.value
-    expect(alternative).toBeTruthy()
-    fireEvent.change(swap, { target: { value: alternative } })
+    const alternative = swapExerciseNumber()
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     expect(catalogIdsInRoutines()).toContain(alternative)
+  })
+
+  it('refreshes with the days the plan trains now', () => {
+    const plan = generatedPlan()
+    savePlans([
+      {
+        ...plan,
+        days: [
+          { weekday: 2, routineId: 'a' },
+          { weekday: 4, routineId: 'b' },
+        ],
+      },
+    ])
+    renderPage('/plans/generate?refresh=plan-refresh')
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+
+    const refreshed = loadPlans().find((entry) => entry.id !== 'plan-refresh')
+    expect(refreshed?.days.map((day) => day.weekday)).toEqual([2, 4])
+    expect(refreshed?.generator?.options.weekdays).toEqual([2, 4])
+  })
+
+  it('scrolls to the top when moving between the questions and the preview', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    renderPage()
+    expect(scrollTo).not.toHaveBeenCalled()
+
+    chooseGeneratedAnswers()
+    fireEvent.click(screen.getByRole('button', { name: 'Generate plan' }))
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    expect(screen.getByRole('heading', { level: 1, name: 'Your plan' })).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Mon/ }))
+    swapExerciseNumber()
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Change answers' }))
+    expect(scrollTo).toHaveBeenCalledTimes(2)
   })
 })

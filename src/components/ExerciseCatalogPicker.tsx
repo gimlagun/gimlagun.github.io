@@ -52,12 +52,24 @@ export function ExerciseCatalogPicker({
   onClose,
   onSelect,
   onSelectCustom,
+  title,
+  suggested,
+  excludeId,
+  fits,
 }: {
   open: boolean
   onClose: () => void
   onSelect: (exercise: CatalogExercise) => void
   /** Uses the search text as a free-text exercise when nothing matches. */
   onSelectCustom?: (name: string) => void
+  /** Replaces the dialog title. */
+  title?: string
+  /** Shown first, and marked, until the user searches or picks a category. */
+  suggested?: readonly CatalogExercise[]
+  /** Leaves out one exercise, such as the one being replaced. */
+  excludeId?: string
+  /** Offers a switch, on by default, that hides the exercises that do not fit. */
+  fits?: (exercise: CatalogExercise) => boolean
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -77,6 +89,7 @@ export function ExerciseCatalogPicker({
   const focusedDetail = useRef(false)
   const [query, setQuery] = useState('')
   const [categories, setCategories] = useState<ExerciseCategoryId[]>([])
+  const [onlyFitting, setOnlyFitting] = useState(true)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [focusOnReturn, setFocusOnReturn] = useState<string | null>(null)
   const [dragOffset, setDragOffset] = useState(0)
@@ -89,6 +102,7 @@ export function ExerciseCatalogPicker({
 
     setQuery('')
     setCategories([])
+    setOnlyFitting(true)
     setDetailId(null)
     setFocusOnReturn(null)
     focusedDetail.current = false
@@ -208,10 +222,20 @@ export function ExerciseCatalogPicker({
   }, [detailId])
 
   const searchIndex = useMemo(() => exerciseSearchIndex(language, t), [language, t])
-  const results = useMemo(
-    () => searchExercises(searchIndex, query, categories),
-    [searchIndex, query, categories],
+  const suggestedIds = useMemo(
+    () => new Set(suggested?.map((exercise) => exercise.id)),
+    [suggested],
   )
+  const results = useMemo(() => {
+    const found = searchExercises(searchIndex, query, categories).filter(
+      (exercise) => exercise.id !== excludeId && (!fits || !onlyFitting || fits(exercise)),
+    )
+    if (!suggested?.length || query.trim() || categories.length > 0) {
+      return found
+    }
+
+    return [...suggested, ...found.filter((exercise) => !suggestedIds.has(exercise.id))]
+  }, [searchIndex, query, categories, excludeId, fits, onlyFitting, suggested, suggestedIds])
 
   // Only the rows around the viewport are mounted, however big the catalog is.
   const {
@@ -219,7 +243,7 @@ export function ExerciseCatalogPicker({
     range,
     onScroll,
   } = useVirtualRows<HTMLUListElement>(results.length, EXERCISE_ROW_HEIGHT, {
-    resetKey: `${query}\u0000${categories.join(',')}`,
+    resetKey: `${query}\u0000${categories.join(',')}\u0000${onlyFitting}`,
   })
 
   const detailExercise = detailId ? exerciseCatalogById.get(detailId) : undefined
@@ -367,7 +391,9 @@ export function ExerciseCatalogPicker({
               </button>
             ) : null}
             <h2 id={titleId} className="truncate text-lg font-semibold">
-              {detailExercise ? localizedText(detailExercise.name, language) : t('catalog.title')}
+              {detailExercise
+                ? localizedText(detailExercise.name, language)
+                : (title ?? t('catalog.title'))}
             </h2>
           </div>
           <button
@@ -439,6 +465,12 @@ export function ExerciseCatalogPicker({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  // The picker opens inside forms: Enter must not save them.
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                  }
+                }}
                 placeholder={t('catalog.search')}
                 aria-label={t('catalog.search')}
                 className={inputField}
@@ -454,6 +486,17 @@ export function ExerciseCatalogPicker({
                 onToggle={(id) => setCategories((previous) => toggleSelection(previous, id))}
                 onClear={() => setCategories([])}
               />
+              {fits ? (
+                <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    checked={onlyFitting}
+                    onChange={(event) => setOnlyFitting(event.target.checked)}
+                    className="size-4 accent-accent"
+                  />
+                  {t('catalog.onlyFitting')}
+                </label>
+              ) : null}
             </div>
 
             <ul
@@ -504,7 +547,9 @@ export function ExerciseCatalogPicker({
                               {localizedText(exercise.name, language)}
                             </span>
                             <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
-                              {t(`catalog.categories.${exercise.category}`)}
+                              {suggestedIds.has(exercise.id)
+                                ? t('catalog.suggested')
+                                : t(`catalog.categories.${exercise.category}`)}
                             </span>
                           </span>
                           <span className="truncate text-xs text-ink-muted">

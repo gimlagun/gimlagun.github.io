@@ -7,6 +7,7 @@ import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadPlans } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
+import { swapExerciseNumber } from '@/test/swapHelpers'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
 
 function open(path = '/plans/generate') {
@@ -31,8 +32,8 @@ function mondayExercises(): string {
   const item = button.closest('li')
   return item
     ? within(item)
-        .getAllByRole('combobox')
-        .map((select) => select.ariaLabel)
+        .getAllByRole('button', { name: /^Swap / })
+        .map((swap) => swap.getAttribute('aria-label'))
         .join()
     : ''
 }
@@ -112,9 +113,7 @@ describe('PlanGeneratorPage regenerating', () => {
     click('Generate plan')
     click('Build a custom plan instead')
     mondayExercises()
-    const swap = screen.getAllByLabelText(/^Swap /)[0] as HTMLSelectElement
-    const alternative = swap.options[1]?.value ?? ''
-    fireEvent.change(swap, { target: { value: alternative } })
+    const alternative = swapExerciseNumber()
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     click('Change answers')

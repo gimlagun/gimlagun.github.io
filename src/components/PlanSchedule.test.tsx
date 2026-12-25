@@ -1,0 +1,91 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { PlansProvider } from '@/components/PlansProvider'
+import { blockExercises, createSetsBlock } from '@/lib/blocks'
+import { exerciseName } from '@/lib/exerciseRef'
+import type { TrainingPlan } from '@/lib/plans'
+import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
+import { PlanSchedule } from './PlanSchedule'
+
+const stamp = '2026-01-01T00:00:00.000Z'
+
+const legs = () => ({
+  id: 'legs',
+  name: 'Legs',
+  description: '',
+  blocks: [
+    createSetsBlock({
+      id: 'legs-block',
+      exercise: createExercise({ id: 'legs-ex', ref: catalogExerciseRef('goblet-squat') }),
+    }),
+  ],
+  libraryId: null,
+  createdAt: stamp,
+  updatedAt: stamp,
+})
+
+const plan = (status: TrainingPlan['status']): TrainingPlan => ({
+  id: 'base',
+  name: 'Base',
+  description: '',
+  startDate: '2026-01-05',
+  days: [{ weekday: 1, routineId: 'legs' }],
+  status,
+  generator: null,
+  createdAt: stamp,
+  updatedAt: stamp,
+})
+
+function show(status: TrainingPlan['status']) {
+  saveRoutines([legs()])
+  render(
+    <MemoryRouter>
+      <RoutinesProvider>
+        <PlansProvider>
+          <PlanSchedule plan={plan(status)} sessions={[]} today="2026-01-07" />
+        </PlansProvider>
+      </RoutinesProvider>
+    </MemoryRouter>,
+  )
+  fireEvent.click(screen.getByRole('button', { name: /Monday/ }))
+}
+
+const stored = () => {
+  const block = loadRoutines()[0]?.blocks[0]
+  const exercise = block ? blockExercises(block)[0] : undefined
+  return exercise ? exerciseName(exercise.ref, 'en') : ''
+}
+
+describe('PlanSchedule swap', () => {
+  it('links edit back to the plan day', () => {
+    show('active')
+    expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe(
+      '/routines/legs/edit?plan=base&weekday=1',
+    )
+  })
+
+  it('swaps an exercise in the stored routine and undoes it', () => {
+    show('active')
+    expect(stored()).toBe('Goblet squat')
+    fireEvent.click(screen.getByRole('button', { name: /^Swap/ }))
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(
+      within(dialog).getAllByRole('button', { name: /^Back squat/ })[0] as HTMLElement,
+    )
+
+    expect(stored()).toBe('Back squat')
+    const status = screen.getByRole('status')
+    expect(status.textContent).toContain('Back squat replaces Goblet squat')
+
+    fireEvent.click(within(status).getByRole('button', { name: 'Undo' }))
+    expect(stored()).toBe('Goblet squat')
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('offers no swap on an archived plan', () => {
+    show('archived')
+    expect(screen.queryByRole('button', { name: /^Swap/ })).toBeNull()
+  })
+})

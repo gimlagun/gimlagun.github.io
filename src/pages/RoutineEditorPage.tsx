@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import { AddBlock } from '@/components/editor/AddBlock'
 import { BlockCard } from '@/components/editor/BlockCard'
@@ -84,7 +84,18 @@ export function RoutineEditorPage() {
   const { routines, getRoutine, createRoutine, updateRoutine } = useRoutines()
 
   const existing = routineId ? getRoutine(routineId) : undefined
-  const { activePlans } = usePlans()
+  const { activePlans, getPlan, updatePlan } = usePlans()
+  const [searchParams] = useSearchParams()
+  // Opened from a plan's day: saving and cancelling go back to that plan.
+  const originPlan = getPlan(searchParams.get('plan') ?? '')
+  const originWeekday = Number(searchParams.get('weekday'))
+  const origin =
+    existing &&
+    originPlan &&
+    originPlan.days.some((day) => day.weekday === originWeekday && day.routineId === existing.id)
+      ? originPlan
+      : null
+  const backPath = origin ? `/plans/${origin.id}` : '/routines'
   const planCount = existing ? plansUsingRoutine(activePlans, existing.id).length : 0
   // A workout that has started runs on its own copy of the routine.
   const active = useActiveWorkout()
@@ -278,7 +289,7 @@ export function RoutineEditorPage() {
 
   function leaveSaved() {
     draft.clear()
-    navigate('/routines')
+    navigate(backPath)
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -299,7 +310,7 @@ export function RoutineEditorPage() {
   }
 
   /** Leaves the original, and the plans that use it, as they are. */
-  function saveAsNew() {
+  function saveAsNew(forDay = false) {
     const input = validInput()
     if (!input || !existing) {
       return
@@ -308,10 +319,20 @@ export function RoutineEditorPage() {
     const taken = new Set(
       [...routines, existing].map((routine) => normalizeExerciseQuery(routine.name)),
     )
-    createRoutine({
+    const copy = createRoutine({
       ...input,
       name: numberedName(input.name, (value) => taken.has(normalizeExerciseQuery(value))),
     })
+    if (forDay && origin) {
+      updatePlan(origin.id, {
+        name: origin.name,
+        description: origin.description,
+        startDate: origin.startDate,
+        days: origin.days.map((day) =>
+          day.weekday === originWeekday ? { ...day, routineId: copy.id } : day,
+        ),
+      })
+    }
     leaveSaved()
   }
 
@@ -458,7 +479,7 @@ export function RoutineEditorPage() {
             {t('editor.save')}
           </button>
           <Link
-            to="/routines"
+            to={backPath}
             onClick={(event) => {
               if (!dirty) {
                 return
@@ -476,8 +497,12 @@ export function RoutineEditorPage() {
           </Link>
           {/* Last, so that the bar takes two rows and not three on a narrow phone. */}
           {planCount > 0 ? (
-            <button type="button" onClick={saveAsNew} className={secondaryButton}>
-              {t('editor.saveAsNew')}
+            <button
+              type="button"
+              onClick={() => saveAsNew(origin?.status === 'active')}
+              className={secondaryButton}
+            >
+              {origin?.status === 'active' ? t('editor.saveForDay') : t('editor.saveAsNew')}
             </button>
           ) : null}
         </div>

@@ -1,0 +1,106 @@
+import {
+  numberedName,
+  normalizeExerciseQuery,
+  type CompiledPlanSource,
+  type PlanSource,
+} from './planSource'
+import type { Routine, RoutineInput } from './routines'
+import { swapExercise, type ExerciseSwap } from './swapExercise'
+
+/** Exercise swaps of a preview, by source day: `routine:<name>` or `library:<id>`, in order. */
+export type PlanSwaps = Record<string, ExerciseSwap[]>
+
+export const NO_PLAN_SWAPS: PlanSwaps = {}
+
+/** The swap key of a source day; null for a rest day. */
+export function planSwapKey(day: PlanSource['days'][number]): string | null {
+  if ('library' in day) {
+    return `library:${day.library}`
+  }
+
+  return day.routine === null ? null : `routine:${day.routine}`
+}
+
+/** True when any swap is recorded. */
+export function hasPlanSwaps(swaps: PlanSwaps): boolean {
+  return Object.values(swaps).some((list) => list.length > 0)
+}
+
+/** Swaps without the entries of the given keys. */
+export function withoutPlanSwaps(swaps: PlanSwaps, keys: readonly string[]): PlanSwaps {
+  return Object.fromEntries(Object.entries(swaps).filter(([key]) => !keys.includes(key)))
+}
+
+/**
+ * The compiled plan with the swaps applied to the routines of their days. A ready-made day that
+ * reuses the user's own copy leaves that copy alone: it gets a new routine under a numbered name.
+ */
+export function applyPlanSwaps(
+  compiled: CompiledPlanSource,
+  source: PlanSource,
+  swaps: PlanSwaps,
+  existingRoutines: readonly Routine[],
+): CompiledPlanSource {
+  if (!hasPlanSwaps(swaps)) {
+    return compiled
+  }
+
+  const routines: RoutineInput[] = [...compiled.routines]
+  const days = compiled.days.map((day) => ({ ...day }))
+  const taken = new Set(
+    [...existingRoutines, ...routines].map((routine) => normalizeExerciseQuery(routine.name)),
+  )
+  const indexOf = (name: string) =>
+    routines.findIndex(
+      (routine) => normalizeExerciseQuery(routine.name) === normalizeExerciseQuery(name),
+    )
+  const copies = new Map<string, string>()
+  const applied = new Set<string>()
+
+  for (const sourceDay of source.days) {
+    const key = planSwapKey(sourceDay)
+    const list = key ? swaps[key] : undefined
+    const day = days.find((entry) => entry.weekday === sourceDay.weekday)
+    if (!key || !list || list.length === 0 || !day?.routineName) {
+      continue
+    }
+
+    const apply = (blocks: RoutineInput['blocks']) =>
+      list.reduce((current, swap) => swapExercise(current, swap), blocks)
+
+    const index = indexOf(day.routineName)
+    if (index >= 0) {
+      const routine = routines[index]
+      // Days sharing a routine share the swap; apply it once.
+      if (routine && !applied.has(key)) {
+        routines[index] = { ...routine, blocks: apply(routine.blocks) }
+        applied.add(key)
+      }
+      continue
+    }
+
+    const existing = existingRoutines.find(
+      (routine) =>
+        normalizeExerciseQuery(routine.name) === normalizeExerciseQuery(day.routineName ?? ''),
+    )
+    if (!existing) {
+      continue
+    }
+
+    let copyName = copies.get(key)
+    if (!copyName) {
+      copyName = numberedName(existing.name, (value) => taken.has(normalizeExerciseQuery(value)))
+      taken.add(normalizeExerciseQuery(copyName))
+      copies.set(key, copyName)
+      routines.push({
+        name: copyName,
+        description: existing.description,
+        blocks: apply(existing.blocks),
+        libraryId: null,
+      })
+    }
+    day.routineName = copyName
+  }
+
+  return { ...compiled, routines, days }
+}

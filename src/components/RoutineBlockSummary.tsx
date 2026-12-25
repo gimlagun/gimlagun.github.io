@@ -59,14 +59,34 @@ function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
   }
 }
 
+/** Two opposite arrows: the same width in every language, unlike the word. */
+function SwapIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+    >
+      <path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4" />
+    </svg>
+  )
+}
+
 /** One exercise line; expands into the full catalog details when available. */
 function ExerciseSummaryRow({
   exercise,
   hideValue,
+  onSwap,
 }: {
   exercise: Exercise
   /** In a ladder the scheme sets the reps, not the target of the exercise. */
   hideValue: boolean
+  onSwap?: () => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -90,30 +110,56 @@ function ExerciseSummaryRow({
     </span>
   )
 
+  const swapLabel = t('planImport.swapExercise', { exercise: name })
+  const swap = onSwap ? (
+    <button
+      type="button"
+      onClick={onSwap}
+      aria-label={swapLabel}
+      title={swapLabel}
+      className="-my-1 -mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-accent"
+    >
+      <SwapIcon />
+    </button>
+  ) : null
+
   if (!hasDetails) {
     return (
       <li className="flex items-center justify-between gap-3">
         <span className="font-medium">{name}</span>
-        {target}
+        <span className="flex items-center gap-2">
+          {target}
+          {swap}
+        </span>
       </li>
     )
   }
 
   return (
     <li>
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="flex w-full items-center justify-between gap-3 text-left"
-      >
-        <span className="font-medium">{name}</span>
-        <span className="flex items-center gap-2">
-          {target}
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
+        >
+          {/* Next to Swap there is no room for both on one line on a phone. */}
+          <span
+            className={
+              swap
+                ? 'flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3'
+                : 'flex min-w-0 flex-1 items-center justify-between gap-3'
+            }
+          >
+            <span className="font-medium">{name}</span>
+            {target}
+          </span>
           <Chevron open={open} />
-        </span>
-      </button>
+        </button>
+        {swap}
+      </div>
       {open ? (
         <div id={panelId} className="mt-2 rounded-xl border border-line bg-surface p-3">
           {catalog ? (
@@ -127,7 +173,14 @@ function ExerciseSummaryRow({
   )
 }
 
-export function RoutineBlockSummary({ block }: { block: RoutineBlock }) {
+export function RoutineBlockSummary({
+  block,
+  onSwap,
+}: {
+  block: RoutineBlock
+  /** Offers Swap on every exercise, by its index in the block. */
+  onSwap?: (exerciseIndex: number) => void
+}) {
   const { t } = useTranslation()
   const exercises = blockExercises(block)
 
@@ -142,11 +195,12 @@ export function RoutineBlockSummary({ block }: { block: RoutineBlock }) {
 
       {exercises.length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1 text-sm">
-          {exercises.map((exercise) => (
+          {exercises.map((exercise, index) => (
             <ExerciseSummaryRow
               key={exercise.id}
               exercise={exercise}
               hideValue={block.kind === 'ladder'}
+              onSwap={onSwap ? () => onSwap(index) : undefined}
             />
           ))}
         </ul>

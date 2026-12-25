@@ -1,8 +1,8 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
-import { PlanSourcePreview, type PlanSourceExerciseLocation } from '@/components/PlanSourcePreview'
+import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import {
   equipmentIds,
   exerciseCatalog,
@@ -27,7 +27,6 @@ import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import {
   generatePlan,
   regenerateDay,
-  swapFitsOptions,
   type GeneratorContext,
   type GeneratorNote,
   type GeneratorOptions,
@@ -35,10 +34,12 @@ import {
 import { formatNumber } from '@/lib/locale'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { compilePlanSource, type PlanSource } from '@/lib/planSource'
+import { applyPlanSwaps, withoutPlanSwaps, type PlanSwaps } from '@/lib/planSwaps'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
 import { loadStarterAnswers } from '@/lib/starter'
+import type { ExerciseSwap } from '@/lib/swapExercise'
 import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 const GOALS = [
@@ -95,8 +96,22 @@ export function PlanGeneratorPage() {
   const refreshPlanId = searchParams.get('refresh')
   const refreshPlan = refreshPlanId ? getPlan(refreshPlanId) : undefined
   const refreshConfig = refreshPlan?.generator ?? null
+  // The user may have moved the training days since the plan was generated.
+  const [refreshOptions] = useState((): GeneratorOptions | null => {
+    if (!refreshPlan || !refreshConfig) {
+      return null
+    }
+
+    const current = [
+      ...new Set(refreshPlan.days.filter((day) => day.routineId).map((day) => day.weekday)),
+    ].sort((a, b) => a - b)
+    return {
+      ...refreshConfig.options,
+      weekdays: current.length > 0 ? current : refreshConfig.options.weekdays,
+    }
+  })
   const [saved] = useState(loadGeneratorOptions)
-  const initial = refreshConfig?.options ?? saved
+  const initial = refreshOptions ?? saved
   // The home's answers fill in what the user has not said here yet.
   const [starter] = useState(() => (initial ? null : loadStarterAnswers()))
 
@@ -130,15 +145,17 @@ export function PlanGeneratorPage() {
   const [dayVariation, setDayVariation] = useState(0)
   // Swaps and regenerated days, which only live in the preview.
   const [edited, setEdited] = useState(false)
+  const [swaps, setSwaps] = useState<PlanSwaps>({})
+  const headingRef = useRef<HTMLHeadingElement>(null)
   // Survives a new preview: regenerating or changing an answer keeps the user's name.
   const [planName, setPlanName] = useState<string | null>(refreshPlan?.name ?? null)
   const [preview, setPreview] = useState<Preview | null>(() => {
-    if (!refreshConfig) {
+    if (!refreshConfig || !refreshOptions) {
       return null
     }
 
     const seed = refreshConfig.seed + 7919
-    const result = generatePlan(refreshConfig.options, {
+    const result = generatePlan(refreshOptions, {
       seed,
       t: (key, params) => String(i18n.t(key, params as never)),
       language,
@@ -148,7 +165,7 @@ export function PlanGeneratorPage() {
       useLibrary: refreshConfig.custom !== true,
     })
 
-    return { ...result, options: refreshConfig.options, seed }
+    return { ...result, options: refreshOptions, seed }
   })
 
   const options: GeneratorOptions = {
@@ -182,6 +199,7 @@ export function PlanGeneratorPage() {
     const result = generatePlan(value, contextFor(seed, useLibrary))
     setPreview({ ...result, options: value, seed })
     setEdited(false)
+    setSwaps({})
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -204,6 +222,14 @@ export function PlanGeneratorPage() {
     show(preview.options, next, false)
   }
 
+  function buildCustom() {
+    if (edited && !window.confirm(t('planGenerator.changeAnswersConfirm'))) {
+      return
+    }
+
+    regenerateAll()
+  }
+
   function regenerateOneDay(weekday: number) {
     if (!preview) {
       return
@@ -212,15 +238,40 @@ export function PlanGeneratorPage() {
     const next = dayVariation + 1
     setDayVariation(next)
     setEdited(true)
-    setPreview({
-      ...preview,
-      source: regenerateDay(
-        preview.source,
-        weekday,
-        preview.options,
-        contextFor(preview.seed + next * 104729, false),
-      ),
-    })
+    const source = regenerateDay(
+      preview.source,
+      weekday,
+      preview.options,
+      contextFor(preview.seed + next * 104729, false),
+    )
+    setPreview({ ...preview, source })
+
+    if (source === preview.source) {
+      return
+    }
+
+    // The new routine starts clean, even under the same name; the old one keeps its swaps
+    // while another day still trains it.
+    const nameOn = (from: PlanSource, day: number) => {
+      const entry = from.days.find((candidate) => candidate.weekday === day)
+      return entry && 'routine' in entry ? entry.routine : null
+    }
+    const oldName = nameOn(preview.source, weekday)
+    const newName = nameOn(source, weekday)
+    const stillUsed = preview.source.days.some(
+      (day) => day.weekday !== weekday && 'routine' in day && day.routine === oldName,
+    )
+    setSwaps((previous) =>
+      withoutPlanSwaps(previous, [
+        ...(oldName && !stillUsed ? [`routine:${oldName}`] : []),
+        ...(newName ? [`routine:${newName}`] : []),
+      ]),
+    )
+  }
+
+  function swap(key: string, change: ExerciseSwap) {
+    setEdited(true)
+    setSwaps((previous) => ({ ...previous, [key]: [...(previous[key] ?? []), change] }))
   }
 
   function changeAnswers() {
@@ -229,34 +280,6 @@ export function PlanGeneratorPage() {
     }
 
     setPreview(null)
-  }
-
-  function swapExercise(location: PlanSourceExerciseLocation, alternativeId: string) {
-    setEdited(true)
-    setPreview((previous) => {
-      if (!previous) {
-        return previous
-      }
-
-      const source = structuredClone(previous.source)
-      const block = source.routines[location.routineIndex]?.blocks[location.blockIndex]
-      if (!block) {
-        return previous
-      }
-
-      if (block.kind === 'sets') {
-        block.exercise = alternativeId
-      } else if (block.kind === 'circuit' || block.kind === 'amrap') {
-        const exercise = block.exercises[location.exerciseIndex]
-        if (exercise) {
-          exercise.exercise = alternativeId
-        }
-      } else {
-        return previous
-      }
-
-      return { ...previous, source }
-    })
   }
 
   const isLibraryPlan = preview?.notes.some((note) => note.code === 'library-plan') ?? false
@@ -273,8 +296,21 @@ export function PlanGeneratorPage() {
       language,
     })
 
-    return weeklyMuscleVolume(compiled.routines)
-  }, [preview, today, language])
+    return weeklyMuscleVolume(applyPlanSwaps(compiled, preview.source, swaps, []).routines)
+  }, [preview, swaps, today, language])
+
+  const hasPreview = preview !== null
+  const wasPreview = useRef(hasPreview)
+  useEffect(() => {
+    // Moving between the questions and the preview starts at the top of the new step.
+    if (wasPreview.current === hasPreview) {
+      return
+    }
+
+    wasPreview.current = hasPreview
+    window.scrollTo(0, 0)
+    headingRef.current?.focus({ preventScroll: true })
+  }, [hasPreview])
 
   function noteParams(note: GeneratorNote): Record<string, unknown> {
     if (note.code === 'library-plan') {
@@ -332,7 +368,11 @@ export function PlanGeneratorPage() {
     return (
       <div className="flex max-w-3xl flex-col gap-6 pb-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+          >
             {t('planGenerator.previewTitle')}
           </h1>
           <button type="button" onClick={changeAnswers} className={secondaryButton}>
@@ -365,7 +405,7 @@ export function PlanGeneratorPage() {
           volume={volumeFor()}
           toolbar={
             isLibraryPlan ? (
-              <button type="button" onClick={regenerateAll} className={secondaryButton}>
+              <button type="button" onClick={buildCustom} className={secondaryButton}>
                 {t('planGenerator.buildCustom')}
               </button>
             ) : (
@@ -392,12 +432,9 @@ export function PlanGeneratorPage() {
               </button>
             )
           }
-          onSwapExercise={isLibraryPlan ? undefined : swapExercise}
-          swapFilter={
-            preview
-              ? (alternative, current) => swapFitsOptions(current, alternative, preview.options)
-              : undefined
-          }
+          swaps={swaps}
+          onSwap={swap}
+          swapOptions={preview.options}
         />
       </div>
     )
@@ -406,7 +443,11 @@ export function PlanGeneratorPage() {
   return (
     <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+        >
           {t('planGenerator.title')}
         </h1>
       </header>
