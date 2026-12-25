@@ -42,36 +42,36 @@ const movement: Movement = {
   onBall: ['L', 'R'],
   keys: [
     pose(0, [-0.02, 0.9], 0, FLOOR, FLOOR),
-    pose(0.03, [-0.015, 0.899], 1, [-0.125, 0.05, 12], FLOOR, 0.1),
-    pose(0.07, [0, 0.9], 3, [-0.18, 0.3, 25], FLOOR, 0.4),
-    pose(0.125, [-0.02, 0.9], 8, [-0.4, 0.5, 5], FLOOR, 0.8),
-    pose(0.18, [-0.08, 0.89], 16, ON_LEFT, FLOOR, 1),
+    pose(0.024, [-0.015, 0.899], 1, [-0.125, 0.05, 12], FLOOR, 0.1),
+    pose(0.056, [0, 0.9], 3, [-0.18, 0.3, 25], FLOOR, 0.4),
+    pose(0.1, [-0.02, 0.9], 8, [-0.4, 0.5, 5], FLOOR, 0.8),
+    pose(0.144, [-0.08, 0.89], 16, ON_LEFT, FLOOR, 1),
     // Over the working foot, then up.
-    pose(0.26, [-0.21, 0.885], 26, ON_LEFT, [-0.12, 0, 26], 0.8),
-    pose(0.33, [-0.34, 1.02], 22, ON_LEFT, [-0.13, 0.2, 40], 0.4),
-    pose(0.4, [-0.42, 1.2], 11, ON_LEFT, [-0.27, 0.46, 25], 0.1),
-    pose(0.47, [-0.45, 1.295], 2, ON_LEFT, ON_LEFT),
-    pose(0.53, [-0.45, 1.295], 2, ON_LEFT, ON_LEFT),
+    pose(0.208, [-0.21, 0.885], 26, ON_LEFT, [-0.12, 0, 26], 0.8),
+    pose(0.264, [-0.34, 1.02], 22, ON_LEFT, [-0.13, 0.2, 40], 0.4),
+    pose(0.32, [-0.42, 1.2], 11, ON_LEFT, [-0.27, 0.46, 25], 0.1),
+    pose(0.376, [-0.45, 1.295], 2, ON_LEFT, ON_LEFT),
+    pose(0.424, [-0.45, 1.295], 2, ON_LEFT, ON_LEFT),
     // Down again, slowly, with the weight on the box until the right foot stands.
-    pose(0.6, [-0.42, 1.19], 12, ON_LEFT, [-0.28, 0.46, 20], 0.1),
+    pose(0.544, [-0.42, 1.19], 12, ON_LEFT, [-0.28, 0.46, 20], 0.1),
     pose(0.68, [-0.33, 1.02], 22, ON_LEFT, [-0.12, 0.2, 35], 0.4),
-    pose(0.75, [-0.2, 0.89], 24, ON_LEFT, [-0.12, 0, 22], 0.8),
-    pose(0.81, [-0.08, 0.89], 14, ON_LEFT, FLOOR, 0.9),
-    pose(0.865, [-0.03, 0.9], 6, [-0.4, 0.49, 5], FLOOR, 0.6),
-    pose(0.92, [-0.01, 0.9], 2, [-0.18, 0.28, 22], FLOOR, 0.3),
-    pose(0.965, [-0.015, 0.899], 1, [-0.125, 0.05, 10], FLOOR, 0.1),
+    pose(0.8, [-0.2, 0.89], 24, ON_LEFT, [-0.12, 0, 22], 0.8),
+    pose(0.848, [-0.08, 0.89], 14, ON_LEFT, FLOOR, 0.9),
+    pose(0.892, [-0.03, 0.9], 6, [-0.4, 0.49, 5], FLOOR, 0.6),
+    pose(0.936, [-0.01, 0.9], 2, [-0.18, 0.28, 22], FLOOR, 0.3),
+    pose(0.972, [-0.015, 0.899], 1, [-0.125, 0.05, 10], FLOOR, 0.1),
   ],
   gear: () => [{ ...plyoBox(-0.55, 0.5, TOP), name: 'box' }],
 }
 
-export const scene = authored(movement, { camera: { yaw: 30, pitch: 9 }, still: 0.31 })
+export const scene = authored(movement, { camera: { yaw: 30, pitch: 9 }, still: 0.248 })
 
 export const checks: SceneChecks = {
   planted: [
-    { point: 'footL', on: 'box', from: 0.18, to: 0.81 },
-    { point: 'footR', on: 'box', from: 0.47, to: 0.53 },
-    { point: 'ballR', from: 0.75, to: 0.26 },
-    { point: 'footR', from: 0.81, to: 0.18 },
+    { point: 'footL', on: 'box', from: 0.144, to: 0.848 },
+    { point: 'footR', on: 'box', from: 0.376, to: 0.424 },
+    { point: 'ballR', from: 0.8, to: 0.208 },
+    { point: 'footR', from: 0.848, to: 0.144 },
     { point: 'footL', from: 0, to: 0 },
   ],
   holds: [],
