@@ -35,12 +35,12 @@ export const scene = authored(
       )
       return {
         ...standing([0, 0, 0.5], { share: 0.2 }),
-        ...folding(folded, { tilt: 4, apart: [0.133, 0.062] }),
+        ...folding(folded, { tilt: 4, apart: [0.14 + (0.015 * folded) / 128, 0.08] }),
       }
     }),
     gear: dumbbell,
   },
-  { camera: { yaw: 34, pitch: 8 }, still: 0.02 },
+  { camera: { yaw: 40, pitch: 8 }, still: 0.02 },
 )
 
 export const checks: SceneChecks = {

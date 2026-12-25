@@ -9,7 +9,7 @@ import { authored } from '../scene'
 // head and the forearms carry it forward and up over it, while the elbows stay beside the ears.
 const PULLEY: V3 = [0.86, 0, 2]
 const LEAN = 24
-const camera = { yaw: 34, pitch: 8 }
+const camera = { yaw: 46, pitch: 8 }
 const { inHand } = layers(camera)
 
 const cable = (body: Pick<Body, 'arms'>): Gear[] => {
@@ -68,7 +68,7 @@ export const scene = authored(
         face: { pitch: 8 },
         ...folding(folded, {
           tilt: 10,
-          apart: [0.15, 0.115 - (0.045 * folded) / 122],
+          apart: [0.165, 0.115 - (0.02 * folded) / 122],
           lean: LEAN,
         }),
       }

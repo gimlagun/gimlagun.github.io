@@ -36,6 +36,7 @@ something, leave that exercise out and report what it needs.
 ```sh
 npx vite-node tools/figures/check.ts <ids>              # findings
 npx vite-node tools/figures/pictures.ts <folder> <ids>  # one PNG per exercise, and the findings
+npx vite-node tools/figures/order.ts <ids>              # parts that jump in front of each other
 npx vite-node tools/figures/page.ts <file.html> <ids>   # moving figures in one page, for people
 npx vite-node tools/figures/coverage.ts                 # done, convertible and blocked
 npx vitest run src/lib/character -t <id>                # the tests of one exercise

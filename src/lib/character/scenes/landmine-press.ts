@@ -9,6 +9,8 @@ import type { CharacterScene } from '../scene'
 // arc, forward and up. The chest leans into it.
 const ANCHOR: V3 = [-1.535, 0, 0.03]
 const BAR = 1.87
+// The hips stay where they are, so that the press does not push the body back.
+const stand = squat({ on: stance({ stagger: -0.42, width: 0.24 }), lean: 8, pelvis: 5.6 })
 const camera = { yaw: 36, pitch: 8 }
 const pressed = equipped(
   'landmine-press',
@@ -24,10 +26,11 @@ const pressed = equipped(
         ],
         t,
       )
-      const lean = 8 + 5 * up
-      const angle = (43.2 + 12.2 * up) * RAD
+      const lean = 8 + 3 * up
+      const angle = (43.2 + 12.7 * up) * RAD
       return {
-        ...squat({ on: stance({ stagger: -0.42, width: 0.24 }), lean, pelvis: lean * 0.7 }),
+        ...stand,
+        chest: { pitch: lean },
         face: { pitch: 0 },
         hands: {
           L: [ANCHOR[0] + BAR * Math.cos(angle), -0.165, ANCHOR[2] + BAR * Math.sin(angle)],
