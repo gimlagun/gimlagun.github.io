@@ -197,6 +197,11 @@ describe('mirror and turn', () => {
     near(about(from.arms.L.mid), to.arms.L.mid)
     near(about(from.legs.R.mid), to.legs.R.mid)
   })
+
+  it('leaves a turned pose without a time, for `dense` to give it one', () => {
+    expect('t' in turned(plank(), 90)).toBe(false)
+    expect(turned({ ...plank(), t: 0.3 }, 90).t).toBe(0.3)
+  })
 })
 
 describe('equipment in the hands', () => {
