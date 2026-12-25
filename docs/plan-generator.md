@@ -164,7 +164,8 @@ Goal overrides:
 - **Sport:** two full-body strength days, each with one sport-specific accessory, plus a mobility
   day once there are three or more training days. At most two sport days, as far apart as the week
   allows and never back to back, open with a power block (`spreadPowerDays`). The other sport days
-  become B days (`sport-b`), without it.
+  become B days (`sport-b`), without it. A sport can bring its own slots (`slotsBySport`): running days
+  swap the press for single-leg work and add calves and shins.
 
 If the session length is too short for a split (under 30 minutes for anything but full body),
 fall back to full body and add a `split-simplified` note.
@@ -302,7 +303,7 @@ swapping an exercise in the preview resizes it.
 The budget is the session length minus a transition allowance (10%, at least 2 minutes). Build each
 routine at full size, estimate it with `routineEstimatedSeconds` over the blocks as compiled (on the
 clock, through the same `buildSourceBlock`), and while it is over the budget
-remove, in order:
+remove, in order (accessories marked `keep`, like a runner's calf work, only go at the very end):
 
 1. the finisher,
 2. the last accessory slot,
@@ -418,6 +419,8 @@ so they can't drift from the library. The first set, from routines that exist to
 | One band, anywhere        | Fitness                   | Beginner, intermediate | 2-3  | `band-full-body-a`, `band-full-body-b`                       |
 | Strength for runners      | Sport (running)           | Intermediate           | 2    | `runner-strength-a`, `runner-strength-b`                     |
 | Heavy and volume          | Strength, muscle          | Advanced               | 4    | `upper-heavy`, `lower-heavy`, `upper-volume`, `lower-volume` |
+| Start running             | Sport (running)           | Beginner               | 3-4  | `walk-run`, `runner-strength-home`                           |
+| Run and strength          | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`              |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
@@ -434,7 +437,8 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `home-dumbbells` plan) and a bodyweight full body B (`bodyweight-basics-b`, now paired with
   `bodyweight-basics`). `easy-intervals`, `shoulders-and-calves-care` and the front-rack carry in
   `carries-and-core` widen the beginner and add-on options. Four-day beginners have
-  `beginner-upper-lower`, a single band covers `band-anywhere`, runners have `runner-strength` and
+  `beginner-upper-lower`, a single band covers `band-anywhere`, runners have
+  `start-running`, `run-and-strength` and `runner-strength`, and
   advanced lifters have the four-day `heavy-and-volume` split.
 - **Sport plans:** pairs that use the existing sport tags (climbing, rowing).
 

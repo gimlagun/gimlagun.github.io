@@ -264,6 +264,32 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Lau egun aurreratuentzat: goiko eta beheko gorputzeko egun astun bana, eta ondoren gauza bera errepikapen gehiagorekin. Serie guztiak osatzean, igo 2,5 kg egun astunetan eta errepikapen bat besteetan.',
     },
   },
+  {
+    id: 'start-running',
+    goals: ['sport'],
+    levels: ['beginner'],
+    dayCounts: [3, 4],
+    rotation: ['walk-run', 'runner-strength-home'],
+    name: { en: 'Start running', es: 'Empieza a correr', eu: 'Hasi korrika' },
+    description: {
+      en: 'Walk-and-run sessions taking turns with strength at home, no equipment needed. When the running feels easy, add a round or run a little longer each time.',
+      es: 'Sesiones de caminar y correr que se alternan con fuerza en casa, sin material. Cuando correr te resulte fácil, añade una ronda o alarga un poco cada carrera.',
+      eu: 'Ibiltzeko eta korrika egiteko saioak, etxeko indar-lanarekin txandakatuta eta materialik gabe. Korrika erraza egiten zaizunean, gehitu erronda bat edo luzatu pixka bat tarte bakoitza.',
+    },
+  },
+  {
+    id: 'run-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [3],
+    rotation: ['tempo-run', 'runner-strength-home', 'easy-run'],
+    name: { en: 'Run and strength', es: 'Carrera y fuerza', eu: 'Korrika eta indarra' },
+    description: {
+      en: 'A balanced running week: one harder run, one strength day and one easy run. When the easy run feels easy, add 5 minutes to it.',
+      es: 'Una semana de carrera equilibrada: una carrera más exigente, un día de fuerza y un rodaje suave. Cuando el rodaje te resulte fácil, añádele 5 minutos.',
+      eu: 'Korrikako aste orekatua: saio gogorrago bat, indar-egun bat eta korrika lasaiko beste bat. Saio lasaia erraz egiten duzunean, gehitu 5 minutu.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

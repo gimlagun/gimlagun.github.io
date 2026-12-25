@@ -7,6 +7,7 @@ import {
   libraryPlanEquipment,
   libraryPlanLongestMinutes,
   libraryPlanRoutines,
+  libraryPlanSports,
 } from '@/data/libraryPlans'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
@@ -57,7 +58,7 @@ export function LibraryPlanPage() {
 
   const generatorOptions: GeneratorOptions = {
     goal: plan.goals[0] ?? 'fitness',
-    sport: null,
+    sport: plan.goals[0] === 'sport' ? (libraryPlanSports(plan)[0] ?? null) : null,
     experience: plan.levels[0] ?? 'beginner',
     weekdays,
     sessionMinutes: longestMinutes,

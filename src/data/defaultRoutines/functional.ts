@@ -711,4 +711,46 @@ export const functionalRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'runner-strength-home',
+    category: 'functional',
+    levels: ['beginner', 'intermediate'],
+    sports: ['running'],
+    equipment: ['bodyweight', 'wall'],
+    name: {
+      en: 'Runner strength at home',
+      es: 'Fuerza para correr en casa',
+      eu: 'Korrikarako indarra etxean',
+    },
+    description: {
+      en: 'Strength for runners with no equipment: split squats, single-leg bridges, calf and shin raises, clamshells and core.',
+      es: 'Fuerza para corredores sin material: sentadilla dividida, puentes a una pierna, elevaciones de gemelos y tibiales, almejas y core.',
+      eu: 'Korrikalarientzako indarra materialik gabe: squat zatitua, hanka bakarreko zubiak, bikien eta tibialen igoerak, txirlak eta core-a.',
+    },
+    cue: 'control',
+    blocks: [
+      { kind: 'sets', exercise: ex('split-squat', { value: 8 }), sets: 3, restSeconds: 45 },
+      {
+        kind: 'sets',
+        exercise: ex('single-leg-glute-bridge', { value: 10 }),
+        sets: 2,
+        restSeconds: 45,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('single-leg-calf-raise', { value: 10 }),
+        sets: 3,
+        restSeconds: 45,
+      },
+      { kind: 'sets', exercise: ex('tibialis-raise', { value: 15 }), sets: 2, restSeconds: 45 },
+      { kind: 'sets', exercise: ex('clamshell', { value: 12 }), sets: 2, restSeconds: 30 },
+      {
+        kind: 'circuit',
+        exercises: [ex('dead-bug', { value: 10 }), ex('side-plank', { value: 20 })],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
 ]

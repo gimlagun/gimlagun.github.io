@@ -1062,7 +1062,8 @@
       "conditioningCircuit": "Un circuito de fuerza, con un AMRAP final si hay tiempo.",
       "conditioningIntervals": "Esfuerzos cortos e intensos con descanso y, si hay tiempo, cardio suave.",
       "easyCardio": "Cardio suave a ritmo constante, para crear base aeróbica y recuperar.",
-      "sport": "Fuerza de cuerpo completo con un accesorio específico de tu deporte."
+      "sport": "Fuerza de cuerpo completo con un accesorio específico de tu deporte.",
+      "running": "Fuerza para corredores: sentadilla, bisagra y trabajo a una pierna, más gemelos y tibiales."
     },
     "progression": {
       "strength": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",

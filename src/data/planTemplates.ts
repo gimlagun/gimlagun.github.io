@@ -1,4 +1,10 @@
-import { equipmentIds, type EquipmentId, type MovementPatternId, type MuscleId } from './exercises'
+import {
+  equipmentIds,
+  type EquipmentId,
+  type MovementPatternId,
+  type MuscleId,
+  type SportId,
+} from './exercises'
 
 /** What the generated plan is for. */
 export const generatorGoalIds = ['strength', 'muscle', 'fitness', 'conditioning', 'sport'] as const
@@ -51,6 +57,8 @@ export type Slot = {
   focus?: MuscleId[]
   /** When no exercise fits, the slot disappears without a note: it is a bonus, not a gap. */
   optional?: boolean
+  /** The reason for the day: the last accessory to go when the session is short. */
+  keep?: boolean
 }
 
 export type FinisherKind = 'amrap' | 'interval'
@@ -76,6 +84,22 @@ const sportSlots: Slot[] = [
   { patterns: ['hinge'], role: 'secondary' },
   { patterns: ['core'], role: 'accessory' },
 ]
+
+/**
+ * Slots of the sport days for sports with needs of their own; the others use `sportSlots`.
+ * Runners get single-leg, calf and shin work instead of a heavy press.
+ */
+export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
+  running: [
+    { patterns: ['squat'], role: 'main' },
+    { patterns: ['hinge'], role: 'secondary' },
+    { patterns: ['lunge'], role: 'secondary' },
+    { patterns: ['isolation'], role: 'accessory', focus: ['calves'], optional: true, keep: true },
+    { patterns: ['isolation'], role: 'accessory', focus: ['ankles'], optional: true, keep: true },
+    { patterns: ['h-pull'], role: 'accessory' },
+    { patterns: ['core'], role: 'accessory' },
+  ],
+}
 
 export const dayTemplates: Record<string, DayTemplate> = {
   'full-body-a': {

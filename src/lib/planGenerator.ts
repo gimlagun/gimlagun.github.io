@@ -31,6 +31,7 @@ import {
   powerPrescription,
   prescriptionFor,
   skillLiftIds,
+  slotsBySport,
   splitFor,
   steadyCardioForExperienced,
   steadyCardioIds,
@@ -751,6 +752,7 @@ function steadyBlock(
 type BuiltEntry = {
   kind: 'warmup' | 'power' | 'slot' | 'finisher' | 'steady'
   role?: SlotRole
+  keep?: boolean
   block: PlanSourceBlock
 }
 
@@ -834,7 +836,9 @@ function fitAroundPower(
   // Trimming changes the blocks, and the caller may still need the originals.
   const current = entries.map((entry) => ({ ...entry, block: { ...entry.block } }))
   while (estimateEntries(current) > budgetSeconds) {
-    const lastAccessory = current.findLastIndex((entry) => entry.role === 'accessory')
+    const lastAccessory = current.findLastIndex(
+      (entry) => entry.role === 'accessory' && !entry.keep,
+    )
     if (lastAccessory >= 0) {
       current.splice(lastAccessory, 1)
     } else if (!reduceSets(current, 'secondary', 2) && !reduceSets(current, 'main', 3)) {
@@ -867,7 +871,7 @@ function fitDay(
     }
 
     const lastAccessory = current.findLastIndex(
-      (entry) => entry.kind === 'slot' && entry.role === 'accessory',
+      (entry) => entry.kind === 'slot' && entry.role === 'accessory' && !entry.keep,
     )
     if (lastAccessory >= 0) {
       current.splice(lastAccessory, 1)
@@ -891,6 +895,12 @@ function fitDay(
     }
 
     if (reduceSets(current, 'main', 2)) {
+      continue
+    }
+
+    const lastKept = current.findLastIndex((entry) => entry.keep)
+    if (lastKept >= 0) {
+      current.splice(lastKept, 1)
       continue
     }
 
@@ -927,7 +937,10 @@ function routineDescription(
   exerciseIds: readonly string[],
   hasPower: boolean,
 ): string {
-  const base = context.t(`planGenerator.routineDescriptions.${descriptionKey(templateKey)}`)
+  const key = descriptionKey(templateKey)
+  const base = context.t(
+    `planGenerator.routineDescriptions.${key === 'sport' && options.sport === 'running' ? 'running' : key}`,
+  )
   const progression = context.t(
     `planGenerator.progression.${templateKey === 'easy-cardio' ? 'easyCardio' : options.goal}`,
   )
@@ -940,6 +953,11 @@ function routineDescription(
   return [base, power, progression, assisted].filter(Boolean).join(' ')
 }
 
+/** The slots a sport day swaps in for the chosen sport, when it has its own. */
+function sportDaySlots(options: GeneratorOptions): Slot[] | undefined {
+  return options.goal === 'sport' && options.sport ? slotsBySport[options.sport] : undefined
+}
+
 function buildDay(
   templateKey: string,
   options: GeneratorOptions,
@@ -949,7 +967,9 @@ function buildDay(
   notes: GeneratorNote[],
   weekTemplates: readonly string[],
 ): PlanSourceRoutine {
-  const template = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
+  const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
+  const sportSlots = descriptionKey(templateKey) === 'sport' ? sportDaySlots(options) : undefined
+  const template = sportSlots ? { ...base, slots: sportSlots } : base
   // A day that has a B twin in the week is named "A".
   const hasTwin = weekTemplates.includes(`${templateKey}-b`)
   const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)
@@ -990,7 +1010,12 @@ function buildDay(
       }
 
       used.add(entry.id)
-      entries.push({ kind: 'slot', role: slot.role, block: setsBlock(entry, slot.role, options) })
+      entries.push({
+        kind: 'slot',
+        role: slot.role,
+        keep: slot.keep,
+        block: setsBlock(entry, slot.role, options),
+      })
     }
   }
 
