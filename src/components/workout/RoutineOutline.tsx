@@ -1,37 +1,327 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
-import {
-  ExerciseDetails,
-  ExerciseSummaryList,
-  LastPerformanceHint,
-} from '@/components/workout/ExerciseInfo'
-import { RoundsList } from '@/components/workout/RoundsList'
-import { SetCard } from '@/components/workout/SetCard'
+import { ExerciseFigure } from '@/components/ExerciseFigure'
+import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
+import { SetFields } from '@/components/workout/SetFields'
 import { useNow } from '@/hooks/useNow'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { blockEntryKeys, blockTotalEntries, entryOccurrence } from '@/lib/blocks'
-import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
-import { formatDuration } from '@/lib/format'
+import { blockEntryKeys, blockExercises, blockOccurrences, entryOccurrence } from '@/lib/blocks'
+import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { formatDuration, formatPace } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
-import type { ActiveWorkout, Routine, RoutineBlock, SetEntry } from '@/lib/routines'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { blockPrescription } from '@/lib/routineForm'
+import type { ActiveWorkout, Metric, Routine, RoutineBlock, SetEntry } from '@/lib/routines'
+import { iconButton, stageButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
-import { activityRemaining, blockSeconds } from '@/lib/workoutClock'
+import { blockIsDone, nowMove } from '@/lib/workoutClock'
+import { blockItems, targetText, type StageItem } from '@/lib/workoutStage'
 
 /** What the full routine can ask of the workout; each one is an action of the user. */
 export type OutlineActions = {
-  startHold: (key: string, index: number) => void
-  cancelHold: () => void
   toggle: (key: string, index: number) => void
   update: (key: string, index: number, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
-  startBlock: (blockId: string) => void
-  resetBlock: (blockId: string) => void
   addRound: (blockId: string) => void
   undoRound: (blockId: string) => void
+  /** Makes a block the current one and goes back to the figure. */
+  doNow: (blockId: string) => void
 }
 
-/** Every block of the session with its sets, to look ahead, correct a set or do one out of turn. */
+/** The middle of the movement says more than its start, which is standing for most of them. */
+const STILL_TIME = 0.5
+
+const icon = {
+  'aria-hidden': true,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const
+
+function Thumbnail({ item, moving }: { item: StageItem; moving: boolean }) {
+  return (
+    <span aria-hidden="true" className="flex size-11 shrink-0 roomy:size-16 display:size-20">
+      {item.catalogId ? (
+        <ExerciseFigure
+          catalogId={item.catalogId}
+          label={item.name}
+          time={moving ? undefined : STILL_TIME}
+          className="size-full"
+        />
+      ) : null}
+    </span>
+  )
+}
+
+/** Whole sets or rounds done, both sides and every exercise included, as the figure counts them. */
+function doneOccurrences(block: RoutineBlock, entries: ActiveWorkout['entries']): number {
+  if (block.kind === 'amrap') {
+    return entries[block.id]?.length ?? 0
+  }
+
+  const exercises = new Map(blockExercises(block).map((exercise) => [exercise.id, exercise]))
+  const pending = new Set(
+    blockEntryKeys(block).flatMap((key) => {
+      const exercise = exercises.get(key)
+      return (entries[key] ?? []).flatMap((entry, index) =>
+        entry.done ? [] : [exercise ? entryOccurrence(exercise, index) : index],
+      )
+    }),
+  )
+  return blockOccurrences(block) - pending.size
+}
+
+/** One set in one line: what it says, a tick, and its fields only when they are asked for. */
+function SetLine({
+  item,
+  metric,
+  entry,
+  label,
+  title,
+  editing,
+  onEdit,
+  onToggle,
+  onChange,
+}: {
+  item: StageItem
+  metric: Metric
+  entry: SetEntry
+  /** "Set 1 · L": tells the set apart for screen readers. */
+  label: string
+  /** What the line shows, which leaves out what its group already says. */
+  title: string
+  editing: boolean
+  onEdit: () => void
+  onToggle: () => void
+  onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+}) {
+  const { t } = useTranslation()
+  const unit = useWeightUnit()
+  const { exercise, name } = item
+  const work =
+    entry.value === null
+      ? '–'
+      : metric === 'reps' && entry.weightKg === null
+        ? t('workout.repCount', { count: entry.value })
+        : formatMetricValue(metric, entry.value)
+  const time =
+    entry.durationSeconds === null
+      ? null
+      : metric === 'distance'
+        ? formatPace(entry.durationSeconds, entry.value ?? 0)
+        : formatDuration(entry.durationSeconds)
+  const result = [
+    entry.weightKg === null ? work : `${work} × ${formatWeight(entry.weightKg, unit)} ${unit}`,
+    time,
+    entry.rpe === null ? null : t('workout.rpe', { value: entry.rpe }),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <li>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-expanded={editing}
+          aria-label={`${name} · ${label} · ${result} · ${t('workout.editLogged')}`}
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-left text-sm transition-colors hover:bg-surface-raised roomy:text-lg display:min-h-16 display:text-2xl"
+        >
+          <span className="min-w-0 flex-1 truncate text-ink-muted">{title}</span>
+          <span
+            className={`shrink-0 tabular-nums ${entry.done ? 'font-semibold' : 'text-ink-muted'}`}
+          >
+            {result}
+          </span>
+          <svg {...icon} className="size-4 shrink-0 text-ink-muted display:size-7">
+            <path d="M4 20h4L19 9l-4-4L4 16z" />
+          </svg>
+        </button>
+        <label className="flex size-11 shrink-0 items-center justify-center display:size-16">
+          <input
+            type="checkbox"
+            checked={entry.done}
+            onChange={onToggle}
+            aria-label={`${name} · ${label}`}
+            className="size-6 accent-accent display:size-9"
+          />
+        </label>
+      </div>
+      {editing ? (
+        <div className="pt-1 pb-3">
+          <SetFields
+            context={`${name} · ${label}`}
+            metric={metric}
+            entry={entry}
+            loadKind={exercise ? exerciseLoadKind(exercise.ref) : undefined}
+            showWeight={exercise !== null && exerciseTakesWeight(exercise.ref, entry.weightKg)}
+            onChange={onChange}
+          />
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+/** What opens under a block: its sets to tick or correct, and the way to do it now. */
+function BlockSets({
+  block,
+  items,
+  workout,
+  done,
+  pastPerformance,
+  onDoNow,
+  actions,
+}: {
+  block: RoutineBlock
+  items: StageItem[]
+  workout: ActiveWorkout
+  done: boolean
+  pastPerformance: PerformanceSource[]
+  /** Null for the block under way and for finished ones. */
+  onDoNow: (() => void) | null
+  actions: OutlineActions
+}) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const unit = useWeightUnit()
+  const [editing, setEditing] = useState<string | null>(null)
+  const grouped = items.length > 1
+  const rounds = block.kind === 'amrap' ? (workout.entries[block.id]?.length ?? 0) : 0
+
+  function line(item: StageItem, index: number) {
+    const entry = workout.entries[item.id]?.[index]
+    if (!entry) {
+      return null
+    }
+
+    const id = `${item.id}:${index}`
+    const number = item.exercise ? entryOccurrence(item.exercise, index) + 1 : index + 1
+    const occurrence = `${t(block.kind === 'sets' ? 'workout.set' : 'workout.round')} ${number}`
+    const side = entry.side ? t(`workout.sides.${entry.side}`) : null
+
+    return (
+      <SetLine
+        key={id}
+        item={item}
+        metric={
+          item.exercise?.target.metric ?? (block.kind === 'interval' ? block.work.metric : 'reps')
+        }
+        entry={entry}
+        label={[occurrence, side].filter(Boolean).join(' · ')}
+        title={[grouped ? item.name : occurrence, side].filter(Boolean).join(' · ')}
+        editing={editing === id}
+        onEdit={() => setEditing(editing === id ? null : id)}
+        onToggle={() => actions.toggle(item.id, index)}
+        onChange={(patch) => actions.update(item.id, index, patch)}
+      />
+    )
+  }
+
+  // An AMRAP only counts rounds, and the clock logs those of an EMOM.
+  const listed = block.kind !== 'amrap' && block.kind !== 'emom'
+  const note = 'text-sm text-ink-muted roomy:text-base display:text-xl'
+
+  return (
+    <div className="flex flex-col gap-2 pb-3 pl-2">
+      {onDoNow ? (
+        <button type="button" onClick={onDoNow} className={`${stageButton} self-start`}>
+          {t('workout.doNow')}
+        </button>
+      ) : null}
+
+      {block.kind === 'sets' && block.warmup.length > 0 && !done ? (
+        <p className={note}>
+          <span className="font-medium">{t('workout.warmup')}:</span>{' '}
+          {block.warmup
+            .map((set) =>
+              [
+                formatMetricValue(block.exercise.target.metric, set.value),
+                set.weightKg === null ? null : `${formatWeight(set.weightKg, unit)} ${unit}`,
+              ]
+                .filter(Boolean)
+                .join(' × '),
+            )
+            .join(' · ')}
+        </p>
+      ) : null}
+
+      {items.map((item) =>
+        item.exercise ? (
+          <LastPerformanceHint
+            key={item.id}
+            name={grouped ? item.name : null}
+            performance={lastPerformedSets(pastPerformance, item.exercise, language)}
+          />
+        ) : null,
+      )}
+
+      {block.kind === 'amrap' && (done || rounds > 0) ? (
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-medium roomy:text-lg display:text-2xl">
+            {t('workout.roundsDone')}
+          </span>
+          <button
+            type="button"
+            onClick={() => actions.undoRound(block.id)}
+            disabled={rounds === 0}
+            aria-label={`${t('workout.amrap')} · ${t('workout.less')}`}
+            className={iconButton}
+          >
+            −
+          </button>
+          <output className="min-w-6 text-center text-lg font-semibold tabular-nums">
+            {rounds}
+          </output>
+          <button
+            type="button"
+            onClick={() => actions.addRound(block.id)}
+            aria-label={`${t('workout.amrap')} · ${t('workout.more')}`}
+            className={iconButton}
+          >
+            +
+          </button>
+        </div>
+      ) : null}
+
+      {!listed ? null : grouped ? (
+        <ol className="flex flex-col gap-2">
+          {Array.from({ length: blockOccurrences(block) }, (_, round) => (
+            <li key={round}>
+              <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase display:text-lg">
+                {t('workout.round')} {round + 1}
+              </p>
+              <ul>
+                {items.flatMap((item) =>
+                  (workout.entries[item.id] ?? []).map((_entry, index) =>
+                    item.exercise && entryOccurrence(item.exercise, index) === round
+                      ? line(item, index)
+                      : null,
+                  ),
+                )}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ul>
+          {items.flatMap((item) =>
+            (workout.entries[item.id] ?? []).map((_entry, index) => line(item, index)),
+          )}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The map of the workout: what is done, where the user is and what is left, one row per block.
+ * The figure and the clock lead the set under way, so here a row only opens to do a block now or
+ * to correct a set.
+ */
 export function RoutineOutline({
   workout,
   routine,
@@ -50,395 +340,112 @@ export function RoutineOutline({
   const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
   const now = useNow()
-  const { entries, activity } = workout
-  const showBlockCount = routine.blocks.length > 1
-
-  /** The running hold of a set, when it is the one on the clock. */
-  function holdOf(key: string, index: number): { remaining: number } | null {
-    return activity?.kind === 'hold' && activity.key === key && activity.index === index
-      ? { remaining: Math.ceil(activityRemaining(workout, now) ?? 0) }
-      : null
-  }
+  const [open, setOpen] = useState<string | null>(null)
 
   return (
-    <ol className="flex flex-col gap-4 px-4 py-3 display:px-8">
+    <ol className="flex flex-col gap-1 px-2 py-2 display:gap-2 display:px-6">
       {routine.blocks.map((block) => {
-        const blockTotal = blockTotalEntries(block)
-        const blockDone = blockEntryKeys(block).reduce(
-          (sum, key) => sum + (entries[key]?.filter((entry) => entry.done).length ?? 0),
-          0,
-        )
-
-        if (block.kind === 'sets') {
-          return (
-            <li key={block.id}>
-              <section
-                aria-labelledby={`block-${block.id}`}
-                className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                    {exerciseName(block.exercise.ref, language)}
-                  </h2>
-                  <span className="text-sm text-ink-muted tabular-nums">
-                    {blockDone} / {blockTotal}
-                  </span>
-                </div>
-
-                <ExerciseDetails exercise={block.exercise} />
-                <LastPerformanceHint
-                  performance={lastPerformedSets(pastPerformance, block.exercise, language)}
-                />
-
-                {block.warmup.length > 0 ? (
-                  <p className="mt-2 text-sm text-ink-muted">
-                    <span className="font-medium">{t('workout.warmup')}:</span>{' '}
-                    {block.warmup.map((set, index) => (
-                      <span key={index}>
-                        {index > 0 ? ' · ' : ''}
-                        {formatMetricValue(block.exercise.target.metric, set.value)}
-                        {set.weightKg !== null
-                          ? ` × ${formatWeight(set.weightKg, unit)} ${unit}`
-                          : ''}
-                      </span>
-                    ))}
-                  </p>
-                ) : null}
-
-                <ul className="mt-3 flex flex-col gap-2">
-                  {(entries[block.exercise.id] ?? []).map((entry, index) => {
-                    const setNumber = entryOccurrence(block.exercise, index) + 1
-                    const title = `${t('workout.set')} ${setNumber}${
-                      entry.side ? ` · ${t(`workout.sides.${entry.side}`)}` : ''
-                    }`
-
-                    return (
-                      <li key={index} data-step={`${block.exercise.id}:${index}`}>
-                        <SetCard
-                          title={title}
-                          name={exerciseName(block.exercise.ref, language)}
-                          metric={block.exercise.target.metric}
-                          entry={entry}
-                          contextLabel={title}
-                          loadKind={exerciseLoadKind(block.exercise.ref)}
-                          showWeight={exerciseTakesWeight(block.exercise.ref, entry.weightKg)}
-                          hold={holdOf(block.exercise.id, index)}
-                          onStartHold={() => actions.startHold(block.exercise.id, index)}
-                          onResetHold={actions.cancelHold}
-                          onToggle={() => actions.toggle(block.exercise.id, index)}
-                          onChange={(patch) => actions.update(block.exercise.id, index, patch)}
-                        />
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-            </li>
-          )
-        }
-
-        if (block.kind === 'interval') {
-          return (
-            <li key={block.id}>
-              <section
-                aria-labelledby={`block-${block.id}`}
-                className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                    {block.name}
-                  </h2>
-                  <span className="text-sm text-ink-muted tabular-nums">
-                    {blockDone} / {blockTotal}
-                  </span>
-                </div>
-
-                {currentBlock?.id === block.id || block.work.metric === 'time' ? null : (
-                  <BlockTimer
-                    workout={workout}
-                    blockId={block.id}
-                    countUp
-                    onStart={() => actions.startBlock(block.id)}
-                    onReset={() => actions.resetBlock(block.id)}
-                  />
-                )}
-
-                <ul className="mt-3 flex flex-col gap-2">
-                  {(entries[block.id] ?? []).map((entry, roundIndex) => (
-                    <li key={roundIndex} data-step={`${block.id}:${roundIndex}`}>
-                      <SetCard
-                        title={`${t('workout.round')} ${roundIndex + 1}`}
-                        name={block.name}
-                        metric={block.work.metric}
-                        entry={entry}
-                        contextLabel={`${t('workout.round')} ${roundIndex + 1}`}
-                        showWeight={false}
-                        hold={holdOf(block.id, roundIndex)}
-                        onStartHold={() => actions.startHold(block.id, roundIndex)}
-                        onResetHold={actions.cancelHold}
-                        onToggle={() => actions.toggle(block.id, roundIndex)}
-                        onChange={(patch) => actions.update(block.id, roundIndex, patch)}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </li>
-          )
-        }
-
-        if (block.kind === 'amrap') {
-          const rounds = entries[block.id] ?? []
-          const timeUp = blockSeconds(workout, block.id, now) >= block.durationSeconds
-
-          const current = currentBlock?.id === block.id
-
-          return (
-            <li key={block.id} data-step={`${block.id}:0`}>
-              <section
-                aria-labelledby={`block-${block.id}`}
-                className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                    {t('workout.amrap')}
-                  </h2>
-                  <span
-                    className={`text-sm tabular-nums ${timeUp ? 'font-semibold text-accent' : 'text-ink-muted'}`}
-                  >
-                    {timeUp ? t('workout.timeUp') : null}{' '}
-                    {current ? null : `${t('workout.roundsDone')}: ${rounds.length}`}
-                  </span>
-                </div>
-
-                {current ? null : (
-                  <BlockTimer
-                    workout={workout}
-                    blockId={block.id}
-                    seconds={block.durationSeconds}
-                    onStart={() => actions.startBlock(block.id)}
-                    onReset={() => actions.resetBlock(block.id)}
-                  />
-                )}
-
-                <ExerciseSummaryList
-                  exercises={block.exercises}
-                  pastPerformance={pastPerformance}
-                />
-
-                {current ? null : (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => actions.addRound(block.id)}
-                      className={primaryButton}
-                    >
-                      {t('workout.completeRound')}
-                    </button>
-                    {rounds.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => actions.undoRound(block.id)}
-                        className={secondaryButton}
-                      >
-                        {t('workout.undoRound')}
-                      </button>
-                    ) : null}
-                  </div>
-                )}
-              </section>
-            </li>
-          )
-        }
-
-        if (block.kind === 'emom') {
-          const rounds = entries[block.id] ?? []
-          const roundsDone = rounds.filter((entry) => entry.done).length
-
-          return (
-            <li key={block.id}>
-              <section
-                aria-labelledby={`block-${block.id}`}
-                className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                    {t('workout.emom')}
-                  </h2>
-                  <span className="text-sm text-ink-muted tabular-nums">
-                    {roundsDone} / {block.rounds}
-                  </span>
-                </div>
-
-                <p className="mt-1 text-sm text-ink-muted">
-                  {formatDuration(block.everySeconds)} × {block.rounds}
-                </p>
-
-                {currentBlock?.id === block.id ? null : (
-                  <EmomTimer
-                    workout={workout}
-                    blockId={block.id}
-                    everySeconds={block.everySeconds}
-                    rounds={block.rounds}
-                    onStart={() => actions.startBlock(block.id)}
-                    onReset={() => actions.resetBlock(block.id)}
-                  />
-                )}
-
-                <ExerciseSummaryList
-                  exercises={block.exercises}
-                  pastPerformance={pastPerformance}
-                />
-
-                <ul className="mt-3 flex flex-col gap-1">
-                  {rounds.map((entry, roundIndex) => (
-                    <li
-                      key={roundIndex}
-                      data-step={`${block.id}:${roundIndex}`}
-                      className={`flex min-h-10 items-center justify-between gap-3 rounded-lg border px-3 py-1.5 text-sm ${
-                        entry.done ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
-                      }`}
-                    >
-                      <span className="font-medium">
-                        {t('workout.round')} {roundIndex + 1}
-                      </span>
-                      {entry.done ? (
-                        <span aria-hidden="true" className="text-accent">
-                          ✓
-                        </span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </li>
-          )
-        }
-
-        if (block.kind === 'ladder') {
-          return (
-            <li key={block.id}>
-              <section
-                aria-labelledby={`block-${block.id}`}
-                className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                    {t('workout.ladder')}
-                  </h2>
-                  <span className="text-sm text-ink-muted tabular-nums">
-                    {blockDone} / {blockTotal}
-                  </span>
-                </div>
-
-                {currentBlock?.id === block.id ? null : (
-                  <>
-                    <p className="mt-1 text-sm text-ink-muted">{block.scheme.join(' · ')}</p>
-                    <ExerciseSummaryList
-                      exercises={block.exercises}
-                      pastPerformance={pastPerformance}
-                      hideValue
-                    />
-                  </>
-                )}
-
-                <RoundsList
-                  rounds={block.scheme.length}
-                  exercises={block.exercises}
-                  entries={entries}
-                  holdOf={holdOf}
-                  onStartHold={actions.startHold}
-                  onResetHold={actions.cancelHold}
-                  onToggle={(exercise, roundIndex) => actions.toggle(exercise.id, roundIndex)}
-                  onUpdate={actions.update}
-                />
-              </section>
-            </li>
-          )
-        }
-
-        if (block.kind === 'forTime') {
-          return (
-            <li key={block.id}>
-              <section
-                aria-labelledby={`block-${block.id}`}
-                className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-              >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                    {t('workout.forTime')}
-                  </h2>
-                  <span className="text-sm text-ink-muted tabular-nums">
-                    {blockDone} / {blockTotal}
-                  </span>
-                </div>
-
-                {currentBlock?.id === block.id ? null : (
-                  <>
-                    {block.timeCapSeconds ? (
-                      <p className="mt-1 text-sm text-ink-muted">
-                        {t('workout.timeCap')}: {formatDuration(block.timeCapSeconds)}
-                      </p>
-                    ) : null}
-                    <BlockTimer
-                      workout={workout}
-                      blockId={block.id}
-                      countUp
-                      onStart={() => actions.startBlock(block.id)}
-                      onReset={() => actions.resetBlock(block.id)}
-                    />
-                    <ExerciseSummaryList
-                      exercises={block.exercises}
-                      pastPerformance={pastPerformance}
-                    />
-                  </>
-                )}
-
-                <RoundsList
-                  rounds={block.rounds}
-                  exercises={block.exercises}
-                  entries={entries}
-                  holdOf={holdOf}
-                  onStartHold={actions.startHold}
-                  onResetHold={actions.cancelHold}
-                  onToggle={(exercise, roundIndex) => actions.toggle(exercise.id, roundIndex)}
-                  onUpdate={actions.update}
-                />
-              </section>
-            </li>
-          )
-        }
+        const items = blockItems(block, language)
+        const [single] = block.kind === 'sets' || block.kind === 'interval' ? items : []
+        const current = currentBlock?.id === block.id
+        const done = blockIsDone(workout, block, now)
+        const expanded = open === block.id
+        const count = doneOccurrences(block, workout.entries)
+        const total = blockOccurrences(block)
+        const prescription = [
+          blockPrescription(block, unit, t),
+          single?.exercise?.perSide ? t('routines.perSide') : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        const small = 'text-sm text-ink-muted tabular-nums roomy:text-base display:text-xl'
+        const strong = 'leading-tight font-semibold roomy:text-xl display:text-3xl'
 
         return (
-          <li key={block.id}>
-            <section
-              aria-labelledby={`block-${block.id}`}
-              className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 id={`block-${block.id}`} className="text-lg font-semibold">
-                  {t('workout.circuit')}
-                </h2>
-                {showBlockCount ? (
-                  <span className="text-sm text-ink-muted tabular-nums">
-                    {blockDone} / {blockTotal}
+          <li
+            key={block.id}
+            data-current={current || undefined}
+            className={`rounded-xl border px-2 ${
+              current ? 'border-accent bg-accent-soft' : 'border-transparent'
+            }`}
+          >
+            <h2>
+              <button
+                type="button"
+                onClick={() => setOpen(expanded ? null : block.id)}
+                aria-expanded={expanded}
+                aria-current={current ? 'step' : undefined}
+                className="flex min-h-14 w-full items-center gap-2 py-1 text-left display:min-h-24 display:gap-4"
+              >
+                <span className={`min-w-0 flex-1 ${done ? 'opacity-55' : ''}`}>
+                  {single ? (
+                    <span className="flex items-center gap-3">
+                      <Thumbnail item={single} moving={expanded} />
+                      <span className="min-w-0">
+                        <span className={`block ${strong}`}>{single.name}</span>
+                        <span className={`block ${small}`}>{prescription}</span>
+                      </span>
+                    </span>
+                  ) : (
+                    <>
+                      <span className="flex flex-wrap items-baseline gap-x-2 pt-1">
+                        <span className={strong}>{t(`workout.${block.kind}`)}</span>
+                        <span className={small}>{prescription}</span>
+                      </span>
+                      {items.map((item) => (
+                        <span key={item.id} className="flex items-center gap-3">
+                          <Thumbnail item={item} moving={expanded} />
+                          <span className="min-w-0 text-sm leading-tight roomy:text-lg display:text-2xl">
+                            {item.name}{' '}
+                            {item.exercise ? (
+                              <span className="text-ink-muted tabular-nums">
+                                {targetText(item.exercise, t, unit, {
+                                  hideValue: block.kind === 'ladder',
+                                  short: true,
+                                })}
+                              </span>
+                            ) : null}
+                          </span>
+                        </span>
+                      ))}
+                    </>
+                  )}
+                </span>
+                {done ? (
+                  <svg
+                    {...icon}
+                    strokeWidth={3}
+                    className="size-6 shrink-0 text-accent display:size-10"
+                  >
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                ) : null}
+                {done ? (
+                  <span className="sr-only">{t('workout.markDone')}</span>
+                ) : count > 0 || current ? (
+                  <span className="shrink-0 text-base font-semibold text-accent tabular-nums roomy:text-xl display:text-3xl">
+                    {block.kind === 'amrap' ? count : `${count} / ${total}`}
                   </span>
                 ) : null}
-              </div>
-
-              <ExerciseSummaryList exercises={block.exercises} pastPerformance={pastPerformance} />
-
-              <RoundsList
-                rounds={block.rounds}
-                exercises={block.exercises}
-                entries={entries}
-                holdOf={holdOf}
-                onStartHold={actions.startHold}
-                onResetHold={actions.cancelHold}
-                onToggle={(exercise, roundIndex) => actions.toggle(exercise.id, roundIndex)}
-                onUpdate={actions.update}
+                <svg
+                  {...icon}
+                  className={`size-5 shrink-0 text-ink-muted transition-transform display:size-8 ${expanded ? 'rotate-180' : ''}`}
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </h2>
+            {expanded ? (
+              <BlockSets
+                block={block}
+                items={items}
+                workout={workout}
+                done={done}
+                pastPerformance={pastPerformance}
+                onDoNow={nowMove(workout, now, block.id) ? () => actions.doNow(block.id) : null}
+                actions={actions}
               />
-            </section>
+            ) : null}
           </li>
         )
       })}

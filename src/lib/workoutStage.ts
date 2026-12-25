@@ -119,17 +119,24 @@ function exerciseItem(exercise: Exercise, language: string): StageItem {
   }
 }
 
+/** Everything a block asks for, with what is needed to show it. */
+export function blockItems(block: RoutineBlock, language: string): StageItem[] {
+  return block.kind === 'interval'
+    ? [
+        {
+          id: block.id,
+          name: block.name,
+          catalogId: block.catalogId ?? catalogIdForName(block.name),
+          exercise: null,
+        },
+      ]
+    : blockExercises(block).map((exercise) => exerciseItem(exercise, language))
+}
+
 /** The exercises a step is about, before its clock says anything more precise. */
 function itemsOf(block: RoutineBlock, step: WorkoutStep, language: string): StageItem[] {
   if (block.kind === 'interval') {
-    return [
-      {
-        id: block.id,
-        name: block.name,
-        catalogId: block.catalogId ?? catalogIdForName(block.name),
-        exercise: null,
-      },
-    ]
+    return blockItems(block, language)
   }
 
   const exercises = blockExercises(block)

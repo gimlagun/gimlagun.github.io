@@ -74,7 +74,9 @@ import {
   editSet,
   endAmrap,
   finishListBlock,
+  doNow,
   laterMove,
+  nowMove,
   pause,
   rateSet,
   removeRound,
@@ -115,6 +117,7 @@ import {
 import {
   compactPrimaryButton,
   dangerButton,
+  stageButton,
   inputField,
   primaryButton,
   secondaryButton,
@@ -619,9 +622,6 @@ function WorkoutSummary({
   )
 }
 
-/** Air around the current set when the full routine scrolls to it. */
-const SCROLL_MARGIN = 12
-
 function WorkoutRun({
   workout,
   notes,
@@ -650,8 +650,11 @@ function WorkoutRun({
 
   // What a block finished in one tap looked like before, so a slip can be taken back.
   const [blockUndo, setBlockUndo] = useState<BlockSnapshot | null>(null)
-  // A block just moved to the end, until the next logged set or Start: it can be taken back.
-  const [moved, setMoved] = useState<LaterMove | null>(null)
+  // A block just moved, until the next logged set or Start: it can be taken back.
+  const [moved, setMoved] = useState<{ move: LaterMove; to: 'later' | 'now' } | null>(null)
+  const movedText = moved
+    ? t(moved.to === 'later' ? 'workout.laterMoved' : 'workout.nowMoved')
+    : null
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
@@ -701,7 +704,6 @@ function WorkoutRun({
     return result
   }, [loadExercises, pastPerformance, language])
   const currentStep = steps.find((step) => !isStepDone(step, entries, blockClock))
-  const currentStepId = currentStep ? `${currentStep.key}:${currentStep.index}` : null
   const progressRef = useRef<StepProgress | null>(null)
   const routineListRef = useRef<HTMLDivElement>(null)
   const loadsButtonRef = useRef<HTMLButtonElement>(null)
@@ -732,34 +734,24 @@ function WorkoutRun({
     }
   }, [currentStep, doneSets, resting, entries])
 
+  // The map opens where the user is, with what is done above it and what is left below.
+  const currentBlockId = currentStep ? blockOfStep(routine, currentStep)?.id : undefined
   useEffect(() => {
-    if (!currentStepId) {
-      return
-    }
-
-    // Keep the current step in view in the routine list as the workout advances.
     // Only the list scrolls: scrollIntoView would also move the page.
     const list = routineListRef.current
-    const step = list?.querySelector(`[data-step="${currentStepId}"]`)
-    if (!list || !step) {
+    const row = showRoutine ? list?.querySelector('[data-current]') : null
+    if (!list || !row) {
       return
     }
 
-    // Below the buttons that stay at the top, from the name of the exercise when it fits.
-    const actions = list.querySelector('[data-routine-actions]')
-    const covered =
-      actions && getComputedStyle(actions).position === 'sticky' ? actions.clientHeight : 0
-    const block = step.closest('ol > li') ?? step
-    const room = list.clientHeight - covered - SCROLL_MARGIN * 2
-    const fits = step.getBoundingClientRect().bottom - block.getBoundingClientRect().top <= room
-    const offset =
-      (fits ? block : step).getBoundingClientRect().top - list.getBoundingClientRect().top
+    const rowRect = row.getBoundingClientRect()
+    const offset = rowRect.top - list.getBoundingClientRect().top
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     list.scrollTo({
-      top: list.scrollTop + offset - covered - SCROLL_MARGIN,
+      top: list.scrollTop + offset - Math.max(0, (list.clientHeight - rowRect.height) / 2),
       behavior: reducedMotion ? 'auto' : 'smooth',
     })
-  }, [currentStepId, showRoutine])
+  }, [currentBlockId, showRoutine])
 
   // Focus that was inside the rest controls must not vanish with them.
   useEffect(() => {
@@ -803,8 +795,8 @@ function WorkoutRun({
     }
   }, [restKey, activity])
 
-  const restMessage = moved
-    ? t('workout.laterMoved')
+  const restMessage = movedText
+    ? movedText
     : restNews === null
       ? null
       : restNews === 'paused'
@@ -994,30 +986,43 @@ function WorkoutRun({
   }
 
   /** Leaves the current block for the end of the session; whatever led into it is cancelled. */
-  function doLaterNow() {
+  /** Moves a block and says so. The cancelled rest is no news: the move is. */
+  function moveBlock(
+    to: 'later' | 'now',
+    find: (current: ActiveWorkout, at: number) => LaterMove | null,
+    apply: (current: ActiveWorkout, at: number) => ActiveWorkout,
+  ) {
     const wasResting = isResting(workout)
     let move: LaterMove | null = null
     act((current, at) => {
-      move = laterMove(current, at)
-      return doLater(current, at)
+      move = find(current, at)
+      return apply(current, at)
     })
 
     if (move) {
-      // The cancelled rest is not news: the move is what screen readers hear.
       restCancelledRef.current = wasResting
       setLastDone(null)
-      setMoved(move)
+      setMoved({ move, to })
     }
   }
 
-  function undoLater() {
-    const move = moved
-    if (!move) {
+  function doBlockNow(blockId: string) {
+    moveBlock(
+      'now',
+      (current, at) => nowMove(current, at, blockId),
+      (current, at) => doNow(current, at, blockId),
+    )
+    // Its figure and its Start are on the stage.
+    setPanel(null)
+  }
+
+  function undoMove() {
+    if (!moved) {
       return
     }
 
     setMoved(null)
-    act((current) => undoDoLater(current, move))
+    act((current) => undoDoLater(current, moved.move))
     headingRef.current?.focus()
   }
 
@@ -1033,14 +1038,11 @@ function WorkoutRun({
   }
 
   const outlineActions: OutlineActions = {
-    startHold: startSetHold,
-    cancelHold,
     toggle: toggleEntry,
     update: updateEntry,
-    startBlock: startBlockClock,
-    resetBlock: (blockId) => act((current) => resetBlock(current, blockId)),
     addRound: addRoundTo,
     undoRound: (blockId) => act((current) => removeRound(current, blockId)),
+    doNow: doBlockNow,
   }
 
   function finishWorkout() {
@@ -1278,11 +1280,14 @@ function WorkoutRun({
   if (currentBlock && !timedRound && blockClock(currentBlock.id) > 0) {
     tools.push({
       label: t('workout.resetTimer'),
-      onClick: () => outlineActions.resetBlock(currentBlock.id),
+      onClick: () => act((current) => resetBlock(current, currentBlock.id)),
     })
   }
   if (canDoLater(workout, now)) {
-    tools.push({ label: t('workout.doLater'), onClick: doLaterNow })
+    tools.push({
+      label: t('workout.doLater'),
+      onClick: () => moveBlock('later', laterMove, doLater),
+    })
   }
 
   // The button that opens the loads leaves with them, so the focus moves along.
@@ -1359,9 +1364,9 @@ function WorkoutRun({
               }
               lastTime={listTime}
               tools={tools}
-              moved={moved !== null}
+              moved={movedText}
               pastPerformance={pastPerformance}
-              onUndoMoved={undoLater}
+              onUndoMoved={undoMove}
               onAdjustRest={adjustRestBy}
               onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
             />
@@ -1382,36 +1387,38 @@ function WorkoutRun({
             ref={routineListRef}
             className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${showRoutine ? '' : 'hidden'}`}
           >
-            <div
-              data-routine-actions
-              className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-2 border-b border-line bg-surface px-4 py-1 compact:wide:static display:px-8 display:py-3"
-            >
-              {/* Once everything is done it is the main button instead. */}
-              {currentStep || paused ? (
-                <button type="button" onClick={finishWorkout} className={compactPrimaryButton}>
-                  {t('workout.finish')}
-                </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm(t('workout.discardConfirm'))) {
-                    clearActiveWorkout()
-                    navigate('/routines')
-                  }
-                }}
-                className={dangerButton}
-              >
-                {t('workout.discard')}
-              </button>
-            </div>
-            <RoutineOutline
-              workout={workout}
-              routine={routine}
-              currentBlock={currentBlock}
-              pastPerformance={pastPerformance}
-              actions={outlineActions}
-            />
+            {showRoutine ? (
+              <>
+                <RoutineOutline
+                  workout={workout}
+                  routine={routine}
+                  currentBlock={currentBlock}
+                  pastPerformance={pastPerformance}
+                  actions={outlineActions}
+                />
+                {/* The end of the list is the end of the workout, also when it comes early. */}
+                <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2 pb-4">
+                  {/* Once everything is done it is the main button instead. */}
+                  {currentStep || paused ? (
+                    <button type="button" onClick={finishWorkout} className={stageButton}>
+                      {t('workout.finish')}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(t('workout.discardConfirm'))) {
+                        clearActiveWorkout()
+                        navigate('/routines')
+                      }
+                    }}
+                    className={dangerButton}
+                  >
+                    {t('workout.discard')}
+                  </button>
+                </div>
+              </>
+            ) : null}
           </div>
 
           <WorkoutBar

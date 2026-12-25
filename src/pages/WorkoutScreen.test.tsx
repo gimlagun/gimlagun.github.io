@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { pressFinish } from '@/test/routineMap'
 import App from '@/App'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import {
@@ -142,7 +143,7 @@ describe('an AMRAP block', () => {
 
     expect(now().getByText(/AMRAP/)).toBeInTheDocument()
     expect(progress()).toBe('50')
-    click('Finish workout')
+    pressFinish()
     expect(confirm).toHaveBeenCalledWith('The AMRAP has not been run. Finish anyway?')
   })
 
@@ -192,7 +193,7 @@ describe('loads', () => {
     start()
     click('Done')
     advance(600)
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()).toHaveLength(2)
     click('Save new loads to the routine')
 

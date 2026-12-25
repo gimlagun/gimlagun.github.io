@@ -186,6 +186,18 @@ Above them it keeps at least a third of the height, and almost half when it is a
 React: which figures, which round and which clock. Interval blocks only have a name, so `catalogId`
 on the block says which figure to show; without it, a name that matches the catalog does.
 
+### The full routine
+
+A map, not a second workout screen: the figure, the clock and the main button already lead the set
+under way. It answers what is done, where the user is and what is left, with one row per block
+(`RoutineOutline`): figure, target and whole sets or rounds done. The current block is highlighted
+and in view when it opens; finished ones are dimmed.
+
+One row opens at a time, for the two things the screen cannot do: **Do now**, when a machine is
+free, and correcting any set, one line each with its tick and, on request, its fields. There are no
+clocks or Start buttons here: Do now takes the block to the figure, which has them. An AMRAP only
+has its rounds, and the clock logs those of an EMOM. Finish workout and Discard are at the end.
+
 ## Hands-free flow
 
 The rule: **no tap in the middle of a series; a tap between blocks only when there is something to
@@ -368,7 +380,7 @@ export type ActiveWorkout = {
 | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `rest`   | Rest after a set or round                                                      | The next timed round starts, or the user is waited for |
 | `ready`  | Countdown into work (`asked` when the user pressed Start)                      | The work starts; between blocks only if attended       |
-| `hold`   | A timed set started with Start or from its set card                            | The set is logged and its rest starts                  |
+| `hold`   | A timed set started with Start                                                 | The set is logged and its rest starts                  |
 | `round`  | A timed circuit round, timed set or time interval                              | It is logged, then rest, next round or next block      |
 | `block`  | AMRAP and EMOM countdown, or a stopwatch (distance interval, ladder, for time) | EMOM logs its rounds; AMRAP is marked as run           |
 
@@ -384,7 +396,7 @@ unticking while a round or block clock runs keeps `autoContinue`.
 ### Pause
 
 One Pause freezes both clocks, for a call or a busy machine. It is the only Pause in the workout:
-the timers, rounds, holds and set cards have a Start and a Reset or Restart, never their own Pause
+the timers, rounds and holds have a Start and a Reset or Restart, never their own Pause
 (Stop cancels a running hold).
 
 - The button sits in the last row of `WorkoutBar`, at the right of the main action, and takes the
@@ -395,7 +407,7 @@ the timers, rounds, holds and set cards have a Start and a Reset or Restart, nev
   is released. Focus follows from Pause to Resume and back. Resume adds the length of the pause to
   `pausedMs` and to the activity's `startedAt`.
 - Sets can still be corrected or ticked in the full routine: that starts no rest and does not
-  resume. Pressing Start on a card resumes and starts it.
+  resume.
 - Finishing while paused ends the duration at the moment of the pause.
 - There is no automatic pause when the screen locks: that is normal during a rest.
 
@@ -453,14 +465,13 @@ clock resumes at its first undone round).
 - One live region (`WorkoutAnnouncer`, from `src/lib/announcements.ts`) exists for the whole app.
   It says events only (rest started or over, paused, block finished away from the page), never the
   ticking number, and clears itself after a few seconds so the same news can be said again.
-- Displays (`BlockTimer`, `EmomTimer`, `SetCard` and the workout screen) have
+- Displays (the workout screen and its panels) have
   no interval of their own: they read the workout and share one `useNow` hook over
   `src/lib/nowClock.ts`. An action of the user restarts that beat, so a countdown it started
   changes on the second exactly.
-- Start in a set card starts the same hold as the main button; the hold logs its set wherever it was
-  started and survives leaving the page or a reload.
+- A hold logs its set and survives leaving the page or a reload.
 
-### Do later
+### Do later and Do now
 
 A busy machine does not block the session: the current block can be left for the end. `blockOrder`
 is the session order; `workout.routine` keeps the order it was opened with, and the saved routine
@@ -474,6 +485,9 @@ is never touched.
   round, a hold or a block clock is the running activity (even paused). `undoDoLater(workout,
 move)` puts the block back at its old index; work done since stays done, and the cancelled rest
   does not come back.
+- `doNow` / `nowMove` bring a block picked in the full routine to just before the current one, which
+  goes on afterwards. It was picked on purpose, so it is offered at any time and also stops a round,
+  a hold or a block clock. `undoDoLater` takes it back too, but not what was stopped.
 - Everything that reads the order follows it. `sessionRoutine(workout)` returns the routine with the
   session loads applied and the blocks in session order; the steps, the full routine, the next and
   previous block, the AMRAP just ended, the training bar and the saved session (its items and
@@ -481,7 +495,8 @@ move)` puts the block back at its old index; work done since stays done, and the
   `flowSeconds` use the order, so a block starts on its own only if `blockTransitionSeconds` allows
   it after the block that now comes before it. Doing every remaining block later in turn cycles
   and never gets stuck.
-- The button is one of the small ones of `NowPanel`, away from the main action in `WorkoutBar`. "Moved to the end · Undo" follows until the next
+- The button is one of the small ones of `NowPanel`, away from the main action in `WorkoutBar`. "Moved to the end · Undo" (or "Moved up")
+  follows until the next
   logged set or Start (page state: a reload drops the offer, not the order). The move is announced
   through the live region and focus goes to the new current exercise heading.
 

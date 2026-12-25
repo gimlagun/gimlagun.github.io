@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { closeRoutine, openRoutine, pressFinish, tickSet } from '@/test/routineMap'
 import App from '@/App'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
@@ -275,7 +276,7 @@ describe('assigning a finished workout to a plan slot', () => {
     await open('/workout/b')
     start()
     click('Done')
-    click('Finish workout')
+    pressFinish()
 
     expect(screen.getByRole('option', { name: /Wed · Alpha · Plan/ })).toBeInTheDocument()
     expect(screen.queryByRole('option', { name: /Beta/ })).not.toBeInTheDocument()
@@ -291,7 +292,7 @@ describe('starting weights', () => {
     fireEvent.change(weights()[0] as HTMLElement, { target: { value: '72.5' } })
     start()
     click('Done')
-    click('Finish workout')
+    pressFinish()
     page.unmount()
 
     await open('/workout/a')
@@ -335,7 +336,7 @@ describe('repeating a finished workout every week', () => {
     await open('/workout/a')
     start()
     click('Done')
-    click('Finish workout')
+    pressFinish()
   }
 
   it('creates a plan and counts the session when today is one of the days', async () => {
@@ -375,7 +376,7 @@ describe('repeating a finished workout every week', () => {
     )
 
     click('Back to workout')
-    click('Finish workout')
+    pressFinish()
     expect(screen.queryByRole('button', { name: 'Make it weekly' })).not.toBeInTheDocument()
   })
 
@@ -520,7 +521,7 @@ describe('a library routine', () => {
     expect(draftDone()).toBe(0)
     advance(600)
     click('Finish block')
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()[0]?.items).toHaveLength(20)
     expect(loadSessions()[0]?.items[0]?.actual.value).toBe(10)
   })
@@ -650,10 +651,10 @@ describe('rest', () => {
     skipRest()
     click('Done')
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /alpha lift.*set 1/i }))
+    tickSet(/alpha lift.*set 1/i)
     expect(screen.getByRole('button', { name: 'Skip rest' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /alpha lift.*set 2/i }))
+    tickSet(/alpha lift.*set 2/i)
     expect(screen.queryByRole('button', { name: 'Skip rest' })).not.toBeInTheDocument()
   })
 })
@@ -661,7 +662,7 @@ describe('rest', () => {
 describe('finishing', () => {
   it('never saves a workout with nothing done', async () => {
     await open('/workout/a')
-    click('Finish workout')
+    pressFinish()
 
     expect(screen.getByRole('alert')).toHaveTextContent(/log at least one set/i)
     expect(loadSessions()).toHaveLength(0)
@@ -672,7 +673,7 @@ describe('finishing', () => {
     await open('/workout/a')
     start()
     click('Done')
-    click('Finish workout')
+    pressFinish()
 
     expect(confirm).toHaveBeenCalledWith('2 of 3 sets are not done. Finish anyway?')
     expect(loadSessions()).toHaveLength(0)
@@ -683,7 +684,7 @@ describe('finishing', () => {
     await open('/workout/a')
     start()
     click('Done')
-    click('Finish workout')
+    pressFinish()
     fireEvent.change(screen.getByLabelText(/how did it go/i), { target: { value: 'Good' } })
 
     click('Back to workout')
@@ -692,7 +693,7 @@ describe('finishing', () => {
 
     skipRest()
     click('Done')
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()).toHaveLength(1)
     expect(loadSessions()[0]?.items).toHaveLength(2)
     expect(loadSessions()[0]?.notes).toBe('Good')
@@ -706,7 +707,7 @@ describe('finishing', () => {
     const setItem = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError')
     })
-    click('Finish workout')
+    pressFinish()
     setItem.mockRestore()
 
     expect(screen.getByRole('alert')).toHaveTextContent(/could not be saved/i)
@@ -722,6 +723,7 @@ describe('routine list', () => {
 
     try {
       await open('/workout/a')
+      openRoutine()
       expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }))
     } finally {
       scrollTo.mockRestore()
@@ -731,15 +733,12 @@ describe('routine list', () => {
 })
 
 describe('a hold', () => {
-  const holdStart = (set: number) => new RegExp(`hold lift.*set ${set}.*start`, 'i')
-
-  it('started from its set card logs the set and rests, wherever it is shown', async () => {
+  it('logs the set when it ends, and rests', async () => {
     await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    press('Start')
     advance(19_000)
     expect(draftDone()).toBe(0)
-    // One hold, shown on the screen and on its own card.
-    expect(screen.getAllByText('0:01')).toHaveLength(2)
+    expect(screen.getByText('0:01')).toBeInTheDocument()
 
     advance(1000)
     expect(draftDone()).toBe(1)
@@ -748,32 +747,21 @@ describe('a hold', () => {
 
   it('goes on across a reload', async () => {
     const page = await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    press('Start')
     advance(8000)
     page.unmount()
 
     await open('/workout/h')
-    expect(screen.getAllByText('0:12')).toHaveLength(2)
+    expect(screen.getByText('0:12')).toBeInTheDocument()
     advance(12_000)
     expect(draftDone()).toBe(1)
   })
 
-  it('never runs on top of a rest: starting one ends the rest', async () => {
+  it('can be stopped without logging it', async () => {
     await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
-    advance(20_000)
-    expect(screen.getByRole('region', { name: 'Rest' })).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: holdStart(2) }))
-    expect(screen.queryByRole('region', { name: 'Rest' })).not.toBeInTheDocument()
-    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold', index: 1 })
-  })
-
-  it('can be reset from its card', async () => {
-    await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: holdStart(1) }))
+    press('Start')
     advance(5000)
-    click(/hold lift.*set 1.*reset/i)
+    click('Stop')
 
     expect(getActiveWorkout()?.activity).toBeNull()
     advance(60_000)
@@ -925,7 +913,7 @@ describe('cues', () => {
 
   it('stay silent for what ended while the page was closed', async () => {
     const page = await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 1.*start/i }))
+    press('Start')
     page.unmount()
 
     vi.setSystemTime(Date.now() + 100_000)
@@ -938,7 +926,7 @@ describe('cues', () => {
 
   it('sound the end of a hold that just ended', async () => {
     await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 1.*start/i }))
+    press('Start')
     advance(20_000)
 
     expect(vibrate).toHaveBeenCalledWith([220])
@@ -991,7 +979,7 @@ describe('the routine copy', () => {
     skipRest()
     fireEvent.change(screen.getByLabelText('Now · Weight (kg)'), { target: { value: '70' } })
     click('Done')
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Save new loads to the routine' })).toBeNull()
   })
@@ -1013,7 +1001,7 @@ describe('the routine copy', () => {
     skipRest()
     fireEvent.change(screen.getByLabelText('Now · Weight (kg)'), { target: { value: '72.5' } })
     click('Done')
-    click('Finish workout')
+    pressFinish()
     click('Save new loads to the routine')
 
     const saved = loadRoutines().find((routine) => routine.id === 'a')
@@ -1067,7 +1055,7 @@ describe('pause', () => {
     fireEvent.click(resumeButton())
     expect(screen.getByText('0:40')).toBeInTheDocument()
 
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()[0]?.durationSeconds).toBe(20)
   })
 
@@ -1132,22 +1120,10 @@ describe('pause', () => {
     start()
     click('Pause')
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /alpha lift.*set 1/i }))
+    tickSet(/alpha lift.*set 1/i)
     expect(draftDone()).toBe(1)
     expect(getActiveWorkout()?.activity).toBeNull()
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
-  })
-
-  it('is ended by pressing Start on a card', async () => {
-    await open('/workout/h')
-    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 1.*start/i }))
-    advance(5000)
-    click('Pause')
-    expect(getActiveWorkout()?.pausedAt).not.toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: /hold lift.*set 2.*start/i }))
-    expect(getActiveWorkout()?.pausedAt).toBeNull()
-    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold', index: 1 })
   })
 
   it('ends the training time at the pause when the workout is finished while paused', async () => {
@@ -1158,7 +1134,7 @@ describe('pause', () => {
     click('Pause')
     advance(900_000)
 
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()[0]?.durationSeconds).toBe(100)
   })
 
@@ -1167,7 +1143,7 @@ describe('pause', () => {
     start()
     click('Done')
     advance(60_000)
-    click('Finish workout')
+    pressFinish()
     advance(300_000)
     click('Back to workout')
 
@@ -1180,7 +1156,7 @@ describe('pause', () => {
     start()
     click('Done')
     click('Pause')
-    click('Finish workout')
+    pressFinish()
     click('Back to workout')
 
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
@@ -1301,8 +1277,13 @@ describe('do later', () => {
     expect(getActiveWorkout()?.activity).toBeNull()
     expect(draftDone()).toBe(1)
     // The full routine lists Beta first.
+    openRoutine()
     const names = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)
-    expect(names.indexOf('Beta lift')).toBeLessThan(names.indexOf('Alpha lift'))
+    expect(names).toEqual([
+      expect.stringContaining('Beta lift'),
+      expect.stringContaining('Alpha lift'),
+    ])
+    closeRoutine()
 
     advance(600)
     for (let set = 0; set < 3; set += 1) {
@@ -1319,7 +1300,7 @@ describe('do later', () => {
     click('Done')
     advance(61_000)
     advance(600)
-    click('Finish workout')
+    pressFinish()
 
     const session = loadSessions()[0]
     expect(session?.items.map((item) => item.blockId)).toEqual([
@@ -1360,6 +1341,32 @@ describe('do later', () => {
     click('Done')
     expect(screen.queryByText(/Moved to the end ·/)).not.toBeInTheDocument()
     expect(order()).toEqual(['b-block', 'a-block'])
+  })
+
+  it('does another block now from the full routine, and takes it back', async () => {
+    await open('/workout/t')
+    start()
+    click('Done')
+    openRoutine()
+    // Neither for the block under way nor without opening the row.
+    expect(screen.queryByRole('button', { name: 'Do now' })).not.toBeInTheDocument()
+    click(/^Alpha lift/)
+    expect(screen.queryByRole('button', { name: 'Do now' })).not.toBeInTheDocument()
+
+    click(/^Beta lift/)
+    click('Do now')
+
+    expect(order()).toEqual(['b-block', 'a-block'])
+    expect(screen.getByRole('button', { name: 'Show full routine' })).toBeInTheDocument()
+    expect(heading()).toHaveTextContent('Beta lift · Set 1')
+    expect(heading()).toHaveFocus()
+    expect(screen.getByRole('status')).toHaveTextContent('Moved up')
+    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(draftDone()).toBe(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(order()).toEqual(['a-block', 'b-block'])
+    expect(heading()).toHaveTextContent('Alpha lift · Set 2')
   })
 
   it('cycles when every block is moved in turn', async () => {
@@ -1452,7 +1459,7 @@ describe('block times', () => {
     begin()
     jump(seconds)
     click('Finish block')
-    click('Finish workout')
+    pressFinish()
     return page
   }
 
@@ -1476,7 +1483,7 @@ describe('block times', () => {
     begin()
     jump(50)
     click('Finish block')
-    click('Finish workout')
+    pressFinish()
 
     expect(loadSessions()).toHaveLength(2)
     const summaryLine = screen.getByText('For time', { selector: 'li span' }).closest('li')

@@ -1,6 +1,6 @@
 import { useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LastPerformanceHint } from '@/components/workout/ExerciseInfo'
+import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
 import { SetFields } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogById, localizedText } from '@/data/exercises'
@@ -170,8 +170,8 @@ export function NowPanel({
   /** Seconds a ladder or for-time block took the last time. */
   lastTime: number | null
   tools: Tool[]
-  /** A block was just moved to the end, and that can still be taken back. */
-  moved: boolean
+  /** Says that a block was just moved, which can still be taken back; null when none was. */
+  moved: string | null
   pastPerformance: PerformanceSource[]
   onUndoMoved: () => void
   onAdjustRest: (deltaSeconds: number) => void
@@ -399,7 +399,7 @@ export function NowPanel({
 
         {moved ? (
           <p className={`flex flex-wrap items-center gap-x-2 ${note}`}>
-            {t('workout.laterMoved')} ·
+            {moved} ·
             <button
               type="button"
               onClick={onUndoMoved}
