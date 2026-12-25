@@ -14,8 +14,10 @@ import {
   type DefaultRoutine,
 } from './defaultRoutines'
 import { routineCueIds, routineCues } from './defaultRoutines/cues'
-import { exerciseName } from '@/lib/exerciseRef'
+import { blockChangeoverSeconds, blockEstimatedSeconds } from '@/lib/blocks'
+import { exerciseName, exerciseTakesWarmup } from '@/lib/exerciseRef'
 import { blockRoundPhases } from '@/lib/roundPhases'
+import { catalogExerciseRef } from '@/lib/routines'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
@@ -36,10 +38,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has eighty-five routines with unique ids', () => {
+  it('has eighty-seven routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(85)
+    expect(ids).toHaveLength(87)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -264,6 +266,25 @@ describe('default routines library', () => {
     expect(blocksOf('dumbbell-complex')[0]).toMatchObject({ roundDurationSeconds: 240 })
   })
 
+  it.each(['functional-upper', 'functional-lower'])('keeps %s to its time format', (id) => {
+    const routine = libraryRoutine(id)
+    const blocks = routine ? createRoutineFromDefault(routine, 'en').blocks : []
+    const main = blocks.slice(1, -1)
+
+    expect(blocks.map((block) => block.kind)).toEqual([
+      'circuit',
+      ...Array<string>(6).fill('sets'),
+      'amrap',
+    ])
+    expect(blocks.slice(0, 1).map(blockEstimatedSeconds)).toEqual([600])
+    for (const block of main) {
+      // A hold ends with its work, so the minute to change exercises belongs to its six minutes.
+      const isHold = block.kind === 'sets' && block.exercise.target.metric === 'time'
+      expect(blockEstimatedSeconds(block) + (isHold ? blockChangeoverSeconds : 0)).toBe(360)
+    }
+    expect(blocks.slice(-1).map(blockEstimatedSeconds)).toEqual([120])
+  })
+
   it('keeps warm-up sets on the main lifts', () => {
     const pushDay = defaultRoutines.find((routine) => routine.id === 'push-day')
     expect(pushDay).toBeDefined()
@@ -273,6 +294,17 @@ describe('default routines library', () => {
 
     const block = createRoutineFromDefault(pushDay, 'en').blocks[0]
     expect(block?.kind === 'sets' ? block.warmup.length : 0).toBeGreaterThan(0)
+  })
+
+  it('gives warm-up sets only to exercises that take them', () => {
+    for (const routine of defaultRoutines) {
+      for (const block of routine.blocks) {
+        if (block.kind === 'sets' && block.warmup?.length) {
+          const { catalogId } = block.exercise
+          expect(exerciseTakesWarmup(catalogExerciseRef(catalogId)), catalogId).toBe(true)
+        }
+      }
+    }
   })
 
   it('prescribes every target outside ladders instead of using catalog defaults', () => {

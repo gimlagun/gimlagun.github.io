@@ -13,6 +13,7 @@ import {
 import { MAX_SETS } from '@/lib/limits'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import {
+  catalogExerciseRef,
   createExercise,
   customExerciseRef,
   loadRoutines,
@@ -90,6 +91,22 @@ afterEach(() => {
 })
 
 describe('routine editor blocks', () => {
+  it('offers warm-up sets only for exercises that take them', () => {
+    const block = (id: string) =>
+      createSetsBlock({ id, exercise: createExercise({ ref: catalogExerciseRef(id) }) })
+    edit([block('back-squat'), block('plank')])
+
+    fireEvent.click(toggle('back-squat'))
+    click('More options')
+    expect(screen.getByText('Add warm-up set')).toBeInTheDocument()
+
+    fireEvent.click(toggle('plank'))
+    expect(screen.getByLabelText('Exercise name')).toHaveValue('Plank')
+    click('More options')
+    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
+    expect(screen.queryByText('Add warm-up set')).toBeNull()
+  })
+
   it('starts collapsed, opens one block at a time and does not make a draft', () => {
     const view = edit()
     expect(toggle('squat')).toHaveTextContent('Exercise 1 · 5 × 3 · 60 kgSquat')

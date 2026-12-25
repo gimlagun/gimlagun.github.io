@@ -1,5 +1,5 @@
 import { assertNever, blockExercises, type BlockKind } from './blocks'
-import { exerciseHasName, exerciseName } from './exerciseRef'
+import { exerciseHasName, exerciseName, exerciseTakesWarmup } from './exerciseRef'
 import { formatTimeSpan } from './format'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { formatMetricValue } from './metrics'
@@ -174,10 +174,12 @@ export function sanitizeBlock(block: RoutineBlock): RoutineBlock {
       sets: whole(block.sets, 1, MAX_SETS),
       restSeconds: whole(block.restSeconds, 0, MAX_SECONDS),
       setDurationSeconds: wholeOrNull(block.setDurationSeconds, MAX_SECONDS),
-      warmup: block.warmup.slice(0, MAX_SETS).map((set) => ({
-        value: whole(set.value, 0, MAX_TARGET_VALUE),
-        weightKg: weight(set.weightKg),
-      })),
+      warmup: exerciseTakesWarmup(block.exercise.ref)
+        ? block.warmup.slice(0, MAX_SETS).map((set) => ({
+            value: whole(set.value, 0, MAX_TARGET_VALUE),
+            weightKg: weight(set.weightKg),
+          }))
+        : [],
     }
   }
 

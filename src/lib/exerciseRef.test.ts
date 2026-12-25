@@ -4,6 +4,7 @@ import {
   exerciseCatalogId,
   exerciseDescription,
   exerciseLoadKind,
+  exerciseTakesWarmup,
   exerciseTakesWeight,
   exerciseName,
 } from './exerciseRef'
@@ -46,5 +47,26 @@ describe('exercise refs', () => {
     expect(exerciseTakesWeight(catalogExerciseRef('pallof-press'), 10)).toBe(true)
     expect(exerciseTakesWeight(catalogExerciseRef('push-up'))).toBe(true)
     expect(exerciseTakesWeight(customExerciseRef('Custom move'))).toBe(true)
+  })
+
+  it('asks for no weight on stretches, unloaded cardio and core drills', () => {
+    for (const id of ['cat-cow', 'wall-angel', 'running', 'jumping-jack', 'dead-bug', 'bird-dog']) {
+      expect(exerciseTakesWeight(catalogExerciseRef(id)), id).toBe(false)
+    }
+    for (const id of ['devil-press', 'medicine-ball-slam', 'plank', 'pull-up', 'air-squat']) {
+      expect(exerciseTakesWeight(catalogExerciseRef(id)), id).toBe(true)
+    }
+    expect(exerciseTakesWeight(catalogExerciseRef('dead-bug'), 4)).toBe(true)
+  })
+
+  it('takes warm-up sets only where there is a load to ramp up to', () => {
+    for (const id of ['back-squat', 'leg-press', 'lat-pulldown', 'barbell-curl', 'pull-up']) {
+      expect(exerciseTakesWarmup(catalogExerciseRef(id)), id).toBe(true)
+    }
+    for (const id of ['push-up', 'plank', 'running', 'cat-cow', 'band-row', 'devil-press']) {
+      expect(exerciseTakesWarmup(catalogExerciseRef(id)), id).toBe(false)
+    }
+    expect(exerciseTakesWarmup(catalogExerciseRef('wrist-curl'))).toBe(false)
+    expect(exerciseTakesWarmup(customExerciseRef('Custom move'))).toBe(true)
   })
 })

@@ -151,7 +151,8 @@
     "lastDone": "Azken aldia: {{date}}",
     "neverDone": "Oraindik egin gabe",
     "startWorkout": "Hasi entrenamendu bat",
-    "startRoutine": "Hasi {{routine}}"
+    "startRoutine": "Hasi {{routine}}",
+    "suggestionsTitle": "Beste zerbait egin nahi?"
   },
   "routines": {
     "title": "Zure errutinak",
