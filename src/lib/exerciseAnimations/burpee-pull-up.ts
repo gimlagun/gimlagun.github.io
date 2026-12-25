@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const burpeePullUp: ExerciseAnimation = {
   catalogId: 'burpee-pull-up',
-  frames: 96,
+  frames: 156,
   props: [{ kind: 'pullupBar' }],
   keys: [
     // Hang from the bar after the jump.

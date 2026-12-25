@@ -367,18 +367,22 @@ export function draw(body: Body, camera: Camera): Shape[] {
   const { f, u } = body.face
   const bun = to(bunOf(body))
   const nose = to(add(add(body.head, f, 0.114), u, -0.012))
-  put('neck', to(body.neck).depth + 0.02, colors.skin, capsule(to(body.neck), 0.05, h, 0.045))
+  // The neck is always over the collar and the head over the neck, or they would jump whenever the chest
+  // leans forward or back.
+  const neckDepth = Math.min(to(body.neck).depth + 0.02, torsoDepth - 0.0012)
+  const headDepth = Math.min(h.depth, neckDepth - 0.0021)
+  put('neck', neckDepth, colors.skin, capsule(to(body.neck), 0.05, h, 0.045))
   put(
     'bun',
-    h.depth + (bun.depth > h.depth ? 0.002 : -0.002),
+    headDepth + (bun.depth > h.depth ? 0.002 : -0.002),
     colors.hair,
     capsule(bun, PAINT.bun, bun, PAINT.bun),
   )
-  put('hair', h.depth, colors.hair, capsule(h, PAINT.head, h, PAINT.head))
-  put('face', h.depth - 0.001, colors.skin, facePath(body.head, unit(add(f, u, -0.42)), u, cam))
+  put('hair', headDepth, colors.hair, capsule(h, PAINT.head, h, PAINT.head))
+  put('face', headDepth - 0.001, colors.skin, facePath(body.head, unit(add(f, u, -0.42)), u, cam))
   put(
     'nose',
-    h.depth + (nose.depth > h.depth ? 0.001 : -0.0015),
+    headDepth + (nose.depth > h.depth ? 0.001 : -0.0015),
     colors.skin,
     capsule(nose, 0.02, nose, 0.02),
   )

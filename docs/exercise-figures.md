@@ -104,6 +104,9 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - Rows: `rows.ts` has their tempo (`rowed`), flat bent-over trunks (`bentOver`), long arms (`hangs`), elbows
   behind the back (`elbowsBack`), the body under a low bar (`underBar`) and `inFists`, which keeps handles
   and band ends just behind the hand that holds them.
+- On a pull-up bar, in `hanging.ts`: `hangFrom` is the pose under the bar, `pullUp` the way up and
+  `onPullUpBar` the scene, with closed hands and `barOf`, the bar in pieces that hands, neck and feet pass
+  in the right order. `gripped` has its checks. `burpee.ts` has the floor part of a burpee.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.
