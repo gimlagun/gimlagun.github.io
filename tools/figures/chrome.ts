@@ -6,6 +6,15 @@ import { join } from 'node:path'
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
+/** Chrome sometimes never answers. Better an error than a run that never ends. */
+const within = <T>(what: string, answer: Promise<T>, seconds = 30): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, fail) => {
+    timer = setTimeout(() => fail(new Error(`Chrome did not finish: ${what}`)), seconds * 1000)
+  })
+  return Promise.race([answer, late]).finally(() => clearTimeout(timer))
+}
+
 type Reply = { id?: number; method?: string; result?: unknown; error?: { message: string } }
 
 /** Saves a picture of the whole of each page. */
@@ -57,10 +66,11 @@ export async function photograph(shots: { page: string; png: string }[], folder:
     const send = async <Result>(method: string, params: object = {}): Promise<Result> => {
       last += 1
       const id = last
-      const reply = await new Promise<Reply>((done) => {
+      const answer = new Promise<Reply>((done) => {
         waiting.set(id, done)
         socket.send(JSON.stringify({ id, method, params }))
       })
+      const reply = await within(method, answer)
       if (reply.error) throw new Error(`${method}: ${reply.error.message}`)
       return reply.result as Result
     }
@@ -68,7 +78,7 @@ export async function photograph(shots: { page: string; png: string }[], folder:
     for (const { page, png } of shots) {
       const load = new Promise<void>((done) => (loaded = done))
       await send('Page.navigate', { url: `file://${page}` })
-      await load
+      await within(`loading ${page}`, load)
       const { cssContentSize } = await send<{ cssContentSize: { width: number; height: number } }>(
         'Page.getLayoutMetrics',
       )

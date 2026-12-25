@@ -87,6 +87,16 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   `equipped`; `between(a, b, share)` blends two gaits.
 - Other poses: `halfKneeling`, `allFours`, `plank`, `onBack`, `onSide`, `seated`, `hanging`,
   `supported`, and `prone` in `keys.ts`. Hands on the floor need `fingers` in the movement.
+- On the back, head to the left: `LYING`, `lyingSides` (the left side is the far one) and `lyingFoot`.
+- `bridge(feet, lift, { arch })` lifts the hips from the floor; its scene goes in `headDown`, which keeps
+  the head down. `withHead` puts the head anywhere else than on the line of the chest.
+- `faceDown(lift)` lies with the arms ahead; `lift` floats arms, chest and legs.
+- `kneeling(lean)` is upright on both knees, on the `mat` of `equipment/furniture.ts`.
+- `sides` makes a value for each side of a figure that faces -x.
+- On a bench: `lying({ incline })` or `lyingOnFloor()` is the pose, `pressing(body, { low, wide })` the hands
+  of a press and `repetition` (in `keys.ts`) its tempo. `onBench(scene, bench)` paints the bench and puts the
+  weights in the fists; `BENCH_CAMERA` and `INCLINE_CAMERA` suit them.
+- `besideArm(rod, arm, camera)` paints a handle or a cable just behind a forearm, or in front of it.
 - Hands, with `handsOnChest`: `atSides(lean)`, `onHips`, `clasped()`, `atShoulders` and
   `onBar(forward, up, width)` and `swung(angle)`. `leaning(hands, lean)` keeps the elbows in place in
   front of a chest that leans; `squats` does it by itself.
@@ -128,6 +138,7 @@ where the working limb and the equipment are not hidden, and keep the face visib
 - `holds`: which hand holds what: `ball`, `bell` or the name of the equipment.
 - `touching`: contacts that belong to the exercise, with how many cm deep they may go.
 - `quick`: the largest step of a joint in cm per frame, for explosive exercises. The usual limit is 12.
+- `checks/lying.ts` has the contacts of a figure on its back: `onItsBench`, `onTheFloor` and `holding`.
 - `accepted`: known findings with their reason. Mark a real fault that waits for a fix with `todo`.
 
 The tests fail on a finding without a reason and on a reason without a finding. Never raise the
@@ -140,7 +151,8 @@ The app does not load `checks`; keep them plain data.
 `machines`. An empty entry such as `rower: {}` means not drawn. To draw it, give it a `side` or a
 `front` function that returns `gear`, `ball` or `bell`; the exercises that use it are then
 convertible. `lacks` names a variant that is still missing. Hints that only one area needs go in
-that area's file.
+that area's file. Authored scenes take their bench from `levelBench`, `inclineBench`, `tiltedPad` and
+`benchPost` in `furniture.ts`.
 
 Shapes: `rod` (a ball when both ends are the same), `disc`, `box`, `slab` (a pad at any tilt) and
 `band` (through many points). Pieces are sorted by the depth of their middle: split what passes

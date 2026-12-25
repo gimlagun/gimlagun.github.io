@@ -290,9 +290,9 @@ function settle(
   ]
 }
 
-/** The limbs by the names of their shapes, as points. */
-function placesOf({ arms, legs }: Body): Record<string, V3[]> {
-  const places: Record<string, V3[]> = {}
+/** The limbs and the hips by the names of their shapes, as points. */
+function placesOf({ arms, legs, hip, waist }: Body): Record<string, V3[]> {
+  const places: Record<string, V3[]> = { seat: [hip, waist] }
   for (const k of ['L', 'R'] as Side[]) {
     const [leg, arm] = [legs[k], arms[k]]
     places[`thigh${k}`] = places[`short${k}`] = [leg.root, leg.mid]
@@ -326,7 +326,8 @@ export function draw(body: Body, camera: Camera): Shape[] {
   const torsoDepth = mean(to(body.waist), to(body.neck))
   put(
     'seat',
-    to(body.hip).depth,
+    // Always under the shirt, or its hem would jump whenever the two change places.
+    Math.max(to(body.hip).depth, torsoDepth + 0.0005),
     colors.shorts,
     polygon(hull([...belly, ...seat].map(to))),
     PAINT.shortsEdge,

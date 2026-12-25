@@ -10,6 +10,7 @@ import {
   frameOf,
   HIP,
   lerp,
+  PAINT,
   RAD,
   SHOULDER,
   SOLE,
@@ -22,7 +23,9 @@ import {
   type Turn,
   type V3,
 } from './body'
+import { projector, type Camera } from './draw'
 import { equip } from './equipment'
+import { MAT } from './equipment/furniture'
 import type { LiftHints, View } from './equipment/types'
 import { dumbbell } from './equipment/weights'
 import { dense, ease } from './keys'
@@ -38,12 +41,14 @@ type Stand = Omit<Pose, 'hands'>
 /** The leg and arm lengths that still leave a trace of a bend. */
 const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.002
 const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.003
-const SPINE = 2 * MANNEQUIN.torsoSegment
+/** From the hips to the neck. */
+export const SPINE = 2 * MANNEQUIN.torsoSegment
 /** Wrist over a flat palm, and ankle over laces that lie on the floor. */
 const WRIST = 0.045
-const LACES = 0.06
+const LACES = 0.04
 
-const sides = <T>(make: (side: 1 | -1, k: Side) => T): Both<T> => ({
+/** One value per side, for figures that face -x: `side` is -1 for the left, nearest to the viewer. */
+export const sides = <T>(make: (side: 1 | -1, k: Side) => T): Both<T> => ({
   L: make(-1, 'L'),
   R: make(1, 'R'),
 })
@@ -376,6 +381,144 @@ export function onBack({ bent = 0, width = 0.2 } = {}): Stand {
   }
 }
 
+/** One value per side for a figure on its back, head to the left: its left side is the far one. */
+export const lyingSides = <T>(make: (side: 1 | -1) => T): Both<T> => ({ L: make(1), R: make(-1) })
+/** The turn of a figure on its back, head to the left. */
+export const LYING: Turn = { yaw: 180, pitch: -90 }
+/** A flat foot of a figure on its back, with the ankle at `x`. */
+export const lyingFoot = (x: number, y: number) => flat({ ball: [x + 0.1, y, 0], toward: 180 })
+
+/** Where the neck lies in a bridge. */
+const BRIDGE_NECK = -0.46
+/** For `lyingFoot`: the shins are upright at the top of a bridge. */
+export const BRIDGE_FEET = 0.288
+
+/** On the back with the shoulders, the head and the arms on the floor. At `lift` 1 shoulders, hips and
+ * knees are in one line for feet at `ankle`; `arch` has the hips that many degrees higher. `slope` is
+ * that of the back, in radians. Wrap the scene in `headDown`. */
+export function bridge(on: Both<Foot>, lift: number, { arch = 0, ankle = on.R.ankle } = {}) {
+  const neck: V3 = [BRIDGE_NECK, 0, 0.115 - 0.025 * lift]
+  const line = SPINE + MANNEQUIN.thigh
+  const [x, z] = [ankle[0] - neck[0], ankle[2] - neck[2]]
+  const far = Math.hypot(x, z)
+  const share = (line ** 2 - MANNEQUIN.shin ** 2 + far ** 2) / (2 * far * line)
+  const slope = (Math.atan2(z, x) + Math.acos(Math.min(1, share))) * lift + arch * RAD
+  const turn = { yaw: 180, pitch: -90 - slope / RAD }
+  const hip = add(neck, [Math.cos(slope), 0, Math.sin(slope)], SPINE)
+  const pose: Pose = {
+    hip,
+    pelvis: turn,
+    chest: turn,
+    face: { yaw: 180, pitch: -82 },
+    ...feet(on),
+    knees: [0.4, 0, 1],
+    hands: lyingSides((side) => [BRIDGE_NECK + 0.5, side * 0.27, WRIST]),
+    elbows: lyingSides((side) => [0, side, 0.1]),
+  }
+  return { pose, slope, hip }
+}
+
+/** Face down in one line, arms ahead. `lift` floats the arms, the chest and the legs off the floor. */
+export function faceDown(lift = 0): Pose {
+  const hip: V3 = [0, 0, 0.115]
+  const [pelvis, chest] = [{ pitch: 89 - 2 * lift }, { pitch: 87 - 11 * lift }]
+  const [low, high] = [frameOf(pelvis).u, frameOf(chest).u]
+  const neck = add(add(hip, low, SPINE / 2), high, SPINE / 2)
+  const legs = (-5.2 + 12.2 * lift) * RAD
+  const along: V3 = [Math.cos(legs), 0, Math.sin(legs)]
+  const top: V3 = [Math.sin(legs), 0, -Math.cos(legs)]
+  const arms = (-9 + 18 * lift) * RAD
+  const reach: V3 = [-Math.cos(arms), 0, Math.sin(arms)]
+  return {
+    hip,
+    pelvis,
+    chest,
+    // At the floor.
+    face: { pitch: 86 - 4 * lift },
+    ...feet(
+      sides((side): Foot => {
+        const ankle = add([hip[0], side * 0.1, hip[2]], along, LEG)
+        return { at: ankle, toes: along, instep: top, heel: 0, ankle }
+      }),
+    ),
+    knees: [0, 0, -1],
+    hands: sides((side) => add([neck[0], side * (SHOULDER + 0.07), neck[2]], reach, ARM)),
+    elbows: sides((side) => [0, side, 0.2]),
+  }
+}
+
+/** On the knees on a `mat`, in one line from there to the head, leaning forward by `lean` degrees. */
+export function kneeling(lean = 0): Stand {
+  const turn = { pitch: lean }
+  return {
+    hip: add([0, 0, MAT + PAINT.thigh[1]], frameOf(turn).u, MANNEQUIN.thigh),
+    pelvis: turn,
+    chest: turn,
+    // The shins and the laces lie on the mat.
+    ...feet(sides((side) => onLaces({ ball: [0.53, side * HIP, MAT], toward: 180 }))),
+    knees: [-1, 0, -1],
+  }
+}
+
+/** On the back on a bench, head to the left and feet flat on the floor beside it. `incline` is how many
+ * degrees the head end is up, and `tuck` how far the chin is down. */
+export function lying({
+  hip = [0, 0, 0.55] as V3,
+  incline = 0,
+  ankles = 0.42,
+  width = 0.42,
+  tuck = 8,
+} = {}) {
+  const back: Turn = { yaw: 180, pitch: incline - 90 }
+  const foot = lyingSides((side) =>
+    flat({ ball: [ankles + 0.1, (side * width) / 2, 0], toward: 180 + side * 8 }),
+  )
+  return {
+    hip,
+    pelvis: back,
+    chest: back,
+    face: { yaw: 180, pitch: incline - 90 + tuck },
+    ...feet(foot),
+    knees: kneesOver(hip, back, foot),
+  } satisfies Stand
+}
+
+/** `lying` on the floor, with the knees up. */
+export const lyingOnFloor = () => lying({ hip: [0, 0, 0.115], ankles: 0.4, width: 0.3, tuck: 15 })
+
+/** As straight as an arm goes in a press. */
+const REACH = (MANNEQUIN.upperArm + MANNEQUIN.forearm) * 0.999
+/** From the wrist to the middle of the bar in the fist. */
+const FIST = 0.045
+
+type Press = {
+  /** Where the bar or the dumbbells stop, from the neck: off the spine and toward the feet. */
+  low: readonly [off: number, down: number]
+  /** From the middle to each wrist, at the bottom and at the top. */
+  wide: readonly [low: number, top: number]
+  /** Where the elbows point: toward the feet, out and up. */
+  elbows?: V3
+}
+
+/** Hands of a press by how far down it is: 0 is on straight arms over the shoulders. */
+export function pressing(
+  { hip, chest }: Pick<Pose, 'hip' | 'chest'>,
+  { low, wide, elbows = [1, 1, -1] }: Press,
+) {
+  const { f, u } = frameOf(chest)
+  const neck = add(hip, u, SPINE)
+  const bottom = add(add(neck, f, low[0]), u, -low[1])
+  const top = Math.sqrt(REACH ** 2 - (wide[1] - SHOULDER) ** 2)
+  return (down: number): Pick<Pose, 'hands' | 'elbows'> => ({
+    hands: lyingSides((side) => [
+      neck[0] + (bottom[0] - neck[0]) * down,
+      side * (wide[1] + (wide[0] - wide[1]) * down),
+      neck[2] + top + (bottom[2] - FIST - neck[2] - top) * down,
+    ]),
+    elbows: lyingSides((side) => [elbows[0], side * elbows[1], elbows[2]]),
+  })
+}
+
 /** On the right side, facing the viewer, head to the left, legs straight and together. The lower arm
  * is folded under the head and the other hand rests on the floor in front of the chest. */
 export function onSide(): Pose {
@@ -488,6 +631,20 @@ export function swung(angle: number, { reach = 0.52, out = 0.2 } = {}): Hands {
 /** Dumbbells at the shoulders, palms facing each other, elbows under them. */
 export const atShoulders: Hands = onBar(0.185, -0.05, 0.47, [-0.25, 0.6, -1])
 
+// ---------------------------------------------------------------- Head
+
+/** Puts the head where the neck bends to, away from the line of the chest. */
+export const withHead = (scene: CharacterScene, place: (body: Body) => V3): CharacterScene => ({
+  ...scene,
+  body: (t) => {
+    const body = scene.body(t)
+    return { ...body, head: place(body) }
+  },
+})
+/** For a `bridge`: the head stays on the floor while the chest comes up. */
+export const headDown = (scene: CharacterScene) =>
+  withHead(scene, ({ neck }) => [neck[0] - 0.205, 0, 0.118])
+
 // ---------------------------------------------------------------- Equipment
 
 /** For `gear` of a movement: a dumbbell in each hand, called `dumbbellL` and `dumbbellR`. It points
@@ -501,6 +658,56 @@ export const dumbbells =
         name: `dumbbell${k}`,
       })),
     )
+
+/** Shows the chest, both arms and the face of a figure on a level bench or on the floor. */
+export const BENCH_CAMERA: Camera = { yaw: 48, pitch: 16 }
+/** From lower down, or the bench would not look tilted. */
+export const INCLINE_CAMERA: Camera = { yaw: 36, pitch: 13 }
+
+type Rod = Extract<Gear, { kind: 'rod' }>
+/** A straight piece painted just behind the forearm and hand of `arm`, or just in front of them with
+ * `over`. By its own middle it would change places with them during the loop. */
+export function besideArm(
+  item: Rod,
+  { mid, end }: Body['arms'][Side],
+  camera: Camera,
+  over = false,
+): Rod {
+  const { to } = projector(camera)
+  const arm = (to(mid).depth + to(end).depth) / 2
+  const own = (to(item.a).depth + to(item.b).depth) / 2
+  return { ...item, back: arm - own + (over ? -0.01 : 0.01) }
+}
+
+/** The scene on another bench than the mannequin's, with its barbell or dumbbells in the fists: over
+ * the body and behind the fingers. `grip` is from the middle to a hand on the bar. */
+export function onBench(scene: CharacterScene, bench: Gear[], grip = 0.3): CharacterScene {
+  const { camera } = scene
+  const inFists = (item: Gear, arms: Body['arms']): Gear[] => {
+    if (item.kind !== 'rod') return [item]
+    if (item.name === 'dumbbellL') return [besideArm(item, arms.L, camera)]
+    if (item.name === 'dumbbellR') return [besideArm(item, arms.R, camera)]
+    if (item.name !== 'barbell' || item.b[1] - item.a[1] < 1) return [item]
+    const at = (y: number): V3 => [item.a[0], y, item.a[2]]
+    const inner = grip - 0.05
+    const between = { ...item, a: at(-inner), b: at(inner) }
+    const { back = 0 } = besideArm(between, arms.R, camera)
+    return [
+      besideArm({ ...item, b: at(-inner) }, arms.R, camera),
+      // In front of the body, but never of the near arm.
+      { ...between, back: Math.max(-0.12, back) },
+      besideArm({ ...item, a: at(inner) }, arms.L, camera),
+    ]
+  }
+  return {
+    ...scene,
+    body: (t) => {
+      const body = scene.body(t)
+      const held = body.gear?.filter(({ name }) => name !== 'bench') ?? []
+      return { ...body, gear: [...bench, ...held.flatMap((item) => inFists(item, body.arms))] }
+    },
+  }
+}
 
 /** An authored movement with the equipment that the exercise's mannequin has, drawn and named as in a
  * conversion. For figures that face -x, or the viewer with `view: 'front'`. A barbell lies in the
