@@ -3,33 +3,101 @@
 `ExerciseFigure` shows a catalog exercise with one of two figures:
 
 - **Mannequin** (`src/lib/exerciseAnimations/`, drawn in `ExerciseFigure.tsx`): flat side, front or
-  top view in the accent color. Every animated exercise has one, and most show it.
+  top view in the accent color. Every animated exercise has one.
 - **Character** (`src/lib/character/`, drawn in `CharacterFigure.tsx`): a colored person with joints
-  in 3D and a fixed camera per exercise. It suits movements that turn, which are hard to read flat.
+  in 3D and a fixed camera per exercise.
 
-An exercise shows the character when it is listed in `characterScenes` (`scenes.ts`). Removing the
-entry brings the mannequin back. The mannequin animation always stays: it sets the length of the
-loop and decides whether the exercise has a figure at all.
+An exercise shows the character when `src/lib/character/scenes/<exercise-id>.ts` exists. Deleting the
+file brings the mannequin back. The mannequin animation always stays: it sets the length of the loop
+and decides whether the exercise has a figure at all.
 
 ## Moving an exercise to the character
 
-1. Add an entry to `characterScenes` with a camera and a `still` time (the pose shown when motion is
-   reduced). The body comes from one of two places:
-   - `convertedById` gives depth to the mannequin animation. `LiftHints` holds what a side view
-     cannot tell, such as how far apart the dumbbells are.
-   - `authored` plays a `Movement` from `movements/`, with the pelvis and the chest turning
-     separately. Use it for movements that turn.
-2. Run `npx vitest run src/lib/character`.
-3. Look at the whole loop in the app, in light and dark: hands on the equipment, feet on the floor,
-   no limb through the body.
+1. Read the exercise's description and instructions in `src/data/exercises.ts`. The picture must show
+   what they say, even where the mannequin does not.
+2. Run the picture tool. Without a scene file it shows the automatic conversion and what it loses.
+3. Write the scene file. It exports `scene` and `checks`, and nothing else is edited.
+   - `converted(animationOf(id), { camera, still, hints })` gives depth to the mannequin animation. Use
+     it when the body moves in one plane. `hints` hold what a flat view cannot tell. To change a
+     few keys, pass a copy of the animation (see `burpee.ts`).
+   - `authored(movement, { camera, still })` plays keys written in the same file. Use it when the
+     exercise turns, when the mannequin is a top view, when the limbs leave the plane, or when the
+     conversion cannot be fixed with hints. `keys.ts` has helpers for keys made from a function.
+4. Run the checks and look at the pictures: the whole loop, from its own camera and side-on. Hands on
+   the equipment, feet on the floor, no limb through the body. Fix, and repeat both.
 
-The conversion only draws barbells, `dumbbell-end` and kettlebell loads, pull-up bars, cables and flat
-benches, and in front views only the kettlebell. Anything else would vanish, so the test rejects it.
-Top views cannot be converted: author those.
+`still` is the loop time shown when motion is reduced: the most telling pose.
+
+Scene agents edit only their own scene files. If the engine, the checks or the equipment lack
+something, leave that exercise out and report what it needs.
+
+## Commands
+
+```sh
+npx vite-node tools/figures/check.ts <ids>              # findings
+npx vite-node tools/figures/pictures.ts <folder> <ids>  # one PNG per exercise, and the findings
+npx vite-node tools/figures/page.ts <file.html> <ids>   # moving figures in one page, for people
+npx vite-node tools/figures/coverage.ts                 # done, convertible and blocked
+npx vitest run src/lib/character -t <id>                # the tests of one exercise
+```
+
+`all` stands for every exercise with a scene. For a closer look at part of a loop add
+`--from 0.2 --to 0.4 --moments 6` to the picture tool. Write pictures outside the repository.
+
+## Coordinates and turns
+
+- Metres. x is right, y away from the viewer, z up; the floor is z = 0.
+- A figure with `yaw: 0` faces -x, with its left side nearest to the viewer (-y). `yaw: 90` faces the
+  viewer, `yaw: 180` faces +x.
+- Degrees. `yaw` turns to the figure's left, `pitch` leans forward (90 is face down, -90 on the back),
+  `roll` tips to the side and `twist` turns a part about its own spine, whatever its lean.
+- `hip` is the middle of the hips: 0.912 standing, about 0.11 lying. An ankle over a flat foot is
+  0.085 high, a wrist on the floor about 0.045.
+- `knees` and `elbows` are directions the joint points to. `toes` is where the foot points, `instep`
+  where its top faces. Set `instep` when the foot is not flat.
+- Bones have a fixed length: a target out of reach is not reached. The checks tell.
+- Between keys the movement flows on and only stops where it turns round or two keys hold a pose. For
+  straight arms on an arc, use many keys (`dense`).
+
+## Camera
+
+`yaw` 25 to 40 and `pitch` 6 to 14 suit most side views; up to 38 of pitch for lying figures. A
+figure that already faces the viewer needs 8 to 20 of yaw. Use a negative yaw for figures facing +x. Choose the side
+where the working limb and the equipment are not hidden, and keep the face visible.
+`wall` draws a wall at that x and only suits a yaw near 0.
+
+## Checks
+
+`checks` says what the scene promises, and `checks/types.ts` explains every field:
+
+- `planted`: points that stay put, on the floor or `on` equipment or a body part, with `from` and `to`
+  for part of the loop. Use `ankle` for a foot that pivots.
+- `holds`: which hand holds what: `ball`, `bell` or the name of the equipment.
+- `touching`: contacts that belong to the exercise, with how many cm deep they may go.
+- `quick`: the largest step of a joint in cm per frame, for explosive exercises. The usual limit is 12.
+- `accepted`: known findings with their reason. Mark a real fault that waits for a fix with `todo`.
+
+The tests fail on a finding without a reason and on a reason without a finding. Never raise the
+shared `LIMITS` to pass. The checks do not judge whether the exercise looks right: the pictures do.
+The app does not load `checks`; keep them plain data.
+
+## Equipment
+
+`equipment/` has one file per area: `weights`, `furniture`, `lines` (bands, cables, bars, ropes) and
+`machines`. An empty entry such as `rower: {}` means not drawn. To draw it, give it a `side` or a
+`front` function that returns `gear`, `ball` or `bell`; the exercises that use it are then
+convertible. `lacks` names a variant that is still missing. Hints that only one area needs go in
+that area's file.
+
+Shapes: `rod` (a ball when both ends are the same), `disc`, `box`, `slab` (a pad at any tilt) and
+`band` (through many points). Pieces are sorted by the depth of their middle: split what passes
+behind and in front of the body, or move it with `back`. `tone` gives a second gray or the color
+of walls. Gear in authored scenes needs a `name` for the checks.
 
 ## Files
 
-- `body.ts`: the body, its proportions and the vector helpers. x is right, y away from the viewer, z up.
+- `body.ts`: the body, its painted sizes and vector helpers. `scene.ts`: what scene files are made of.
 - `lift.ts`: mannequin animation to body. `perform.ts`: authored movement to body.
-- `draw.ts`: body to flat SVG paths, back to front.
+- `draw.ts`: body to flat SVG paths, back to front. `scenes.ts`: collects the scene files.
+- `checks/`: used by the tests and by `tools/figures/`, never by the app.
 - Colors are the `--figure-*` tokens in `src/index.css`, for light and dark.

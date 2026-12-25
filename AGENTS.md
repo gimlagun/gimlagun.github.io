@@ -29,7 +29,7 @@ user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_G
   `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and
   `docs/plan-generator.md`.
 - Exercise animations: most show the mannequin (`src/lib/exerciseAnimations/`) and the ones listed in
-  `src/lib/character/scenes.ts` show the colored character. Read `docs/exercise-figures.md` before
+  `src/lib/character/scenes/` show the colored character. Read `docs/exercise-figures.md` before
   moving an exercise from one to the other.
 - The first-run path (pick, train, repeat, plan) is described in `docs/start-flow.md`.
 - Routes: `/` (landing page), `/routines` (home: next workout, the user's routines, recent
