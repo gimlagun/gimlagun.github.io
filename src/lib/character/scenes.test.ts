@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { exerciseAnimations } from '@/lib/exerciseAnimations'
 import { checkExercise, sceneChecks } from './checks/catalog'
-import { checkScene, describeFinding, unusedReasons, type SceneChecks } from './checks/check'
+import { bendFaults, describeFinding, unusedReasons, type SceneChecks } from './checks/check'
 import { lostInConversion, usesEquipment } from './checks/lost'
 import { draw } from './draw'
 import { animationOf, converted, type CharacterScene } from './scene'
@@ -57,18 +57,19 @@ describe('character scenes', () => {
 
   it('bends the knees forward in every conversion', () => {
     // Both really turn their legs, which a flat figure cannot show: they need authored scenes.
+    const moments = Array.from({ length: 48 }, (_, step) => step / 48)
     const known = ['hanging-windshield-wiper', 'jump-turn']
     const reversed = exerciseAnimations
       .filter((animation) => animation.view !== 'top')
       .filter((animation) => {
         const scene = converted(animation, { camera: { yaw: 30, pitch: 8 }, still: 0 })
-        return checkScene(scene, 1, { planted: [], holds: [] }).some(
-          ({ rule, what }) => rule === 'bend' && /^knee.*backwards/.test(what),
+        return moments.some((t) =>
+          bendFaults({ body: scene.body(t) }).some(({ what }) => /^knee.*backwards/.test(what)),
         )
       })
       .map(({ catalogId }) => catalogId)
     expect(reversed.sort()).toEqual(known)
-  }, 60_000)
+  })
 
   it('can convert every side and front animation of the catalog', () => {
     const broken = exerciseAnimations
