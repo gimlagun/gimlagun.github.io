@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const deadBug: ExerciseAnimation = {
   catalogId: 'dead-bug',
-  frames: 96,
+  frames: 144,
   keys: [
     {
       t: 0.0,

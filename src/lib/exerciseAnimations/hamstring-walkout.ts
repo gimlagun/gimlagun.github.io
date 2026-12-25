@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hamstringWalkout: ExerciseAnimation = {
   catalogId: 'hamstring-walkout',
-  frames: 120,
+  frames: 144,
   keys: [
     {
       // Top of a glute bridge, hips held high throughout.
