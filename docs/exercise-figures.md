@@ -90,6 +90,7 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   front of a chest that leans; `squats` does it by itself.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
+  `barInFront(scene)` paints a barbell held in front of the legs over them.
 
 ## Hints for converted side views
 

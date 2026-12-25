@@ -537,3 +537,25 @@ export function equipped(
     },
   }
 }
+
+/** The scene with its barbell painted in front of the legs. The bar is long, and by its middle it
+ * would be behind the near leg: the part between the hands, `grip` from the middle, goes by itself.
+ * Not for a bar behind the body. */
+export function barInFront(scene: CharacterScene, grip = 0.29): CharacterScene {
+  const split = (item: Gear): Gear[] => {
+    if (item.kind !== 'rod' || item.b[1] - item.a[1] < 1) return [item]
+    const inner = (y: number): V3 => [item.a[0], y, item.a[2]]
+    return [
+      { ...item, b: inner(-grip) },
+      { ...item, a: inner(-grip), b: inner(grip), back: -0.12 },
+      { ...item, a: inner(grip) },
+    ]
+  }
+  return {
+    ...scene,
+    body: (t) => {
+      const body = scene.body(t)
+      return { ...body, gear: body.gear?.flatMap(split) }
+    },
+  }
+}
