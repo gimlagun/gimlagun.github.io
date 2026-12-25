@@ -260,7 +260,7 @@ function PlanDayRow({
                     value=""
                     aria-label={`${t('plans.moveTo')} (${routine.name})`}
                     onChange={(event) => onMove(weekday, Number(event.target.value))}
-                    className={`${compactButton} max-w-full bg-surface-raised text-ink`}
+                    className={`${compactButton} w-32 bg-surface-raised text-ink`}
                   >
                     <option value="">{t('plans.moveTo')}</option>
                     {WEEKDAYS.filter((to) => moveDay(plan.days, weekday, to) !== plan.days).map(

@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatTimeSpan } from '@/lib/format'
+import { MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId, exerciseDescription, exerciseName } from '@/lib/exerciseRef'
-import type { Exercise, RoutineBlock } from '@/lib/routines'
+import type { Exercise, Metric, RoutineBlock } from '@/lib/routines'
 import { formatWeight } from '@/lib/units'
 import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
@@ -77,16 +78,116 @@ function SwapIcon() {
   )
 }
 
+/** A change from an exercise row; the block and the exercise are told by the callers. */
+export type RowEdit = { sets: number } | { value: number } | { remove: true }
+
+/** The sets or rounds a block repeats, when the block has them. */
+function blockAmount(block: RoutineBlock): { kind: 'sets' | 'rounds'; value: number } | null {
+  switch (block.kind) {
+    case 'sets':
+      return { kind: 'sets', value: block.sets }
+    case 'circuit':
+    case 'emom':
+    case 'forTime':
+      return { kind: 'rounds', value: block.rounds }
+    default:
+      return null
+  }
+}
+
+function stepUp(metric: Metric | null, value: number): number {
+  if (metric === 'time') {
+    return 5
+  }
+  if (metric === 'distance') {
+    return value < 200 ? 10 : 100
+  }
+
+  return 1
+}
+
+function stepDown(metric: Metric | null, value: number): number {
+  return metric === 'distance' && value > 200 ? 100 : stepUp(metric, value)
+}
+
+/** − value +, with room for a thumb. Stays a button at the minimum so focus is not lost. */
+function Stepper({
+  label,
+  exercise,
+  display,
+  value,
+  metric,
+  max,
+  onChange,
+}: {
+  label: string
+  exercise: string
+  display: string
+  value: number
+  metric: Metric | null
+  max: number
+  onChange: (value: number) => void
+}) {
+  const { t } = useTranslation()
+  const atMinimum = value <= 1
+  const button =
+    'inline-flex size-11 items-center justify-center rounded-lg border border-line text-lg font-semibold leading-none transition-colors hover:border-accent'
+
+  return (
+    // On a narrow phone the label goes above the buttons.
+    <div className="flex flex-wrap items-center justify-between gap-x-3">
+      <span className="text-sm font-medium">{label}</span>
+      <div className="ml-auto flex items-center gap-1">
+        <button
+          type="button"
+          aria-label={t('planImport.less', { what: label, exercise })}
+          aria-disabled={atMinimum}
+          onClick={() => {
+            if (!atMinimum) {
+              onChange(Math.max(1, value - stepDown(metric, value)))
+            }
+          }}
+          className={`${button} ${atMinimum ? 'opacity-40' : ''}`}
+        >
+          <span aria-hidden="true">−</span>
+        </button>
+        <span aria-live="polite" className="min-w-10 text-center text-sm font-medium tabular-nums">
+          {display}
+        </span>
+        <button
+          type="button"
+          aria-label={t('planImport.more', { what: label, exercise })}
+          aria-disabled={value >= max}
+          onClick={() => {
+            if (value < max) {
+              onChange(Math.min(max, value + stepUp(metric, value)))
+            }
+          }}
+          className={`${button} ${value >= max ? 'opacity-40' : ''}`}
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /** One exercise line; expands into the full catalog details when available. */
 function ExerciseSummaryRow({
   exercise,
   hideValue,
+  amount,
   onSwap,
+  onEdit,
+  canRemove,
 }: {
   exercise: Exercise
   /** In a ladder the scheme sets the reps, not the target of the exercise. */
   hideValue: boolean
+  amount: ReturnType<typeof blockAmount>
   onSwap?: () => void
+  onEdit?: (edit: RowEdit) => void
+  canRemove: boolean
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -97,7 +198,7 @@ function ExerciseSummaryRow({
   const catalog = catalogId ? exerciseCatalogById.get(catalogId) : undefined
   const name = exerciseName(exercise.ref, language)
   const description = exerciseDescription(exercise.ref, language)
-  const hasDetails = Boolean(catalog || description)
+  const hasDetails = Boolean(catalog || description || onEdit)
 
   const target = (
     <span className="text-xs text-ink-muted">
@@ -161,12 +262,50 @@ function ExerciseSummaryRow({
         {swap}
       </div>
       {open ? (
-        <div id={panelId} className="mt-2 rounded-xl border border-line bg-surface p-3">
+        <div
+          id={panelId}
+          className="mt-2 flex flex-col gap-3 rounded-xl border border-line bg-surface p-3"
+        >
+          {onEdit ? (
+            <div className="flex flex-col gap-1">
+              {amount ? (
+                <Stepper
+                  label={t(`editor.${amount.kind}`)}
+                  exercise={name}
+                  display={String(amount.value)}
+                  value={amount.value}
+                  metric={null}
+                  max={MAX_SETS}
+                  onChange={(sets) => onEdit({ sets })}
+                />
+              ) : null}
+              {hideValue ? null : (
+                <Stepper
+                  label={t(`metrics.${exercise.target.metric}`)}
+                  exercise={name}
+                  display={formatMetricValue(exercise.target.metric, exercise.target.value)}
+                  value={exercise.target.value}
+                  metric={exercise.target.metric}
+                  max={MAX_TARGET_VALUE}
+                  onChange={(value) => onEdit({ value })}
+                />
+              )}
+            </div>
+          ) : null}
           {catalog ? (
             <ExerciseDetails exercise={catalog} />
-          ) : (
+          ) : description ? (
             <p className="text-sm text-ink-muted">{description}</p>
-          )}
+          ) : null}
+          {onEdit && canRemove ? (
+            <button
+              type="button"
+              onClick={() => onEdit({ remove: true })}
+              className="self-start py-2 text-sm font-medium text-danger underline-offset-4 hover:underline"
+            >
+              {t('planImport.removeExercise')}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </li>
@@ -176,10 +315,16 @@ function ExerciseSummaryRow({
 export function RoutineBlockSummary({
   block,
   onSwap,
+  onEdit,
+  canRemove = false,
 }: {
   block: RoutineBlock
   /** Offers Swap on every exercise, by its index in the block. */
   onSwap?: (exerciseIndex: number) => void
+  /** Offers the amounts and removal of an exercise, by its index in the block. */
+  onEdit?: (exerciseIndex: number, edit: RowEdit) => void
+  /** Whether the routine can lose an exercise. */
+  canRemove?: boolean
 }) {
   const { t } = useTranslation()
   const exercises = blockExercises(block)
@@ -200,7 +345,10 @@ export function RoutineBlockSummary({
               key={exercise.id}
               exercise={exercise}
               hideValue={block.kind === 'ladder'}
+              amount={blockAmount(block)}
               onSwap={onSwap ? () => onSwap(index) : undefined}
+              onEdit={onEdit ? (edit) => onEdit(index, edit) : undefined}
+              canRemove={canRemove}
             />
           ))}
         </ul>

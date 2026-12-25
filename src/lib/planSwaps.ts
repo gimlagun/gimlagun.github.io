@@ -5,10 +5,13 @@ import {
   type PlanSource,
 } from './planSource'
 import type { Routine, RoutineInput } from './routines'
-import { swapExercise, type ExerciseSwap } from './swapExercise'
+import { editBlocks, type BlockEdit } from './swapExercise'
 
-/** Exercise swaps of a preview, by source day: `routine:<name>` or `library:<id>`, in order. */
-export type PlanSwaps = Record<string, ExerciseSwap[]>
+/**
+ * Edits of a preview (swaps, amounts, removals) in order, by source day: `routine:<name>` or
+ * `library:<id>`.
+ */
+export type PlanSwaps = Record<string, BlockEdit[]>
 
 export const NO_PLAN_SWAPS: PlanSwaps = {}
 
@@ -24,6 +27,33 @@ export function planSwapKey(day: PlanSource['days'][number]): string | null {
 /** True when any swap is recorded. */
 export function hasPlanSwaps(swaps: PlanSwaps): boolean {
   return Object.values(swaps).some((list) => list.length > 0)
+}
+
+function sameSpot(a: BlockEdit, b: BlockEdit): boolean {
+  if ('sets' in a && 'sets' in b) {
+    return a.blockIndex === b.blockIndex
+  }
+
+  return (
+    'value' in a &&
+    'value' in b &&
+    a.blockIndex === b.blockIndex &&
+    a.exerciseIndex === b.exerciseIndex
+  )
+}
+
+/** The edit added to its day. An amount changed again in the same place replaces the last one. */
+export function addPlanEdit(swaps: PlanSwaps, key: string, edit: BlockEdit): PlanSwaps {
+  const list = swaps[key] ?? []
+  const last = list[list.length - 1]
+  const next = last && sameSpot(last, edit) ? [...list.slice(0, -1), edit] : [...list, edit]
+  return { ...swaps, [key]: next }
+}
+
+/** The day without its last edit. */
+export function undoPlanEdit(swaps: PlanSwaps, key: string): PlanSwaps {
+  const list = (swaps[key] ?? []).slice(0, -1)
+  return list.length > 0 ? { ...swaps, [key]: list } : withoutPlanSwaps(swaps, [key])
 }
 
 /** Swaps without the entries of the given keys. */
@@ -66,7 +96,7 @@ export function applyPlanSwaps(
     }
 
     const apply = (blocks: RoutineInput['blocks']) =>
-      list.reduce((current, swap) => swapExercise(current, swap), blocks)
+      list.reduce((current, edit) => editBlocks(current, edit), blocks)
 
     const index = indexOf(day.routineName)
     if (index >= 0) {

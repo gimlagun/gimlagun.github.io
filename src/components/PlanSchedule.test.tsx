@@ -61,6 +61,14 @@ const stored = () => {
 }
 
 describe('PlanSchedule swap', () => {
+  it('has no steppers or removal in the rows of a saved plan', () => {
+    show('active')
+    fireEvent.click(document.querySelector('article button[aria-expanded]') as HTMLElement)
+
+    expect(screen.queryByRole('button', { name: /^More: / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Remove exercise' })).not.toBeInTheDocument()
+  })
+
   it('links edit back to the plan day', () => {
     show('active')
     expect(screen.getByRole('link', { name: 'Edit' }).getAttribute('href')).toBe(

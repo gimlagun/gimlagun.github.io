@@ -38,12 +38,18 @@ import {
 import { formatNumber } from '@/lib/locale'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { compilePlanSource, type PlanSource } from '@/lib/planSource'
-import { applyPlanSwaps, withoutPlanSwaps, type PlanSwaps } from '@/lib/planSwaps'
+import {
+  addPlanEdit,
+  applyPlanSwaps,
+  undoPlanEdit,
+  withoutPlanSwaps,
+  type PlanSwaps,
+} from '@/lib/planSwaps'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
 import { loadStarterAnswers } from '@/lib/starter'
-import type { ExerciseSwap } from '@/lib/swapExercise'
+import type { BlockEdit } from '@/lib/swapExercise'
 import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 const GOALS = [
@@ -336,9 +342,13 @@ export function PlanGeneratorPage() {
     )
   }
 
-  function swap(key: string, change: ExerciseSwap) {
+  function edit(key: string, change: BlockEdit) {
     setEdited(true)
-    setSwaps((previous) => ({ ...previous, [key]: [...(previous[key] ?? []), change] }))
+    setSwaps((previous) => addPlanEdit(previous, key, change))
+  }
+
+  function undoEdit(key: string) {
+    setSwaps((previous) => undoPlanEdit(previous, key))
   }
 
   function changeAnswers() {
@@ -506,7 +516,8 @@ export function PlanGeneratorPage() {
             )
           }
           swaps={swaps}
-          onSwap={swap}
+          onEdit={edit}
+          onUndoEdit={undoEdit}
           swapOptions={preview.options}
         />
       </div>

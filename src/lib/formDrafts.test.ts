@@ -75,13 +75,32 @@ describe('plan preview drafts', () => {
       routines: [
         {
           name: 'A',
-          blocks: [{ kind: 'sets', exercises: [{ exercise: 'push-up', sets: 3, reps: 10 }] }],
+          blocks: [{ kind: 'sets', exercise: 'push-up', sets: 3, reps: 10 }],
         },
       ],
     },
   }
 
-  it('rejects damaged generated plan drafts', () => {
+  it('accepts every kind of edit and rejects damaged generated plan drafts', () => {
+    expect(isGeneratedPlanDraft(base)).toBe(true)
+    const edits = [
+      { blockIndex: 0, sets: 4 },
+      { blockIndex: 0, exerciseIndex: 0, value: 12 },
+      { blockIndex: 0, exerciseIndex: 0, remove: true },
+    ]
+    expect(isGeneratedPlanDraft({ ...base, swaps: { 'routine:A': edits } })).toBe(true)
+    expect(isGeneratedPlanDraft({ ...base, swaps: { a: [{ blockIndex: 0, sets: 0.5 }] } })).toBe(
+      false,
+    )
+    expect(
+      isGeneratedPlanDraft({ ...base, swaps: { a: [{ blockIndex: 0, exerciseIndex: 0 }] } }),
+    ).toBe(false)
+    expect(
+      isGeneratedPlanDraft({
+        ...base,
+        swaps: { a: [{ blockIndex: 0, exerciseIndex: 0, remove: false }] },
+      }),
+    ).toBe(false)
     expect(isGeneratedPlanDraft({ ...base, swaps: { a: [{ blockIndex: -1 }] } })).toBe(false)
     expect(isGeneratedPlanDraft({ ...base, startDate: 'soon' })).toBe(false)
     expect(isGeneratedPlanDraft({ ...base, options: { ...base.options, weekdays: [] } })).toBe(

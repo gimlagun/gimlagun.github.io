@@ -1,9 +1,18 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Chevron } from '@/components/Chevron'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
-import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
+import { RoutineBlockSummary, type RowEdit } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
 import { exerciseCatalog, localizedText } from '@/data/exercises'
@@ -25,9 +34,10 @@ import {
   type PlanSourceDay,
 } from '@/lib/planSource'
 import { applyPlanSwaps, NO_PLAN_SWAPS, planSwapKey, type PlanSwaps } from '@/lib/planSwaps'
-import type { Exercise } from '@/lib/routines'
-import { inputField, primaryButton } from '@/lib/styles'
-import type { ExerciseSwap } from '@/lib/swapExercise'
+import { exerciseName } from '@/lib/exerciseRef'
+import type { Exercise, RoutineBlock } from '@/lib/routines'
+import { compactButton, inputField, primaryButton } from '@/lib/styles'
+import type { BlockEdit } from '@/lib/swapExercise'
 
 const NO_OVERRIDES: Record<string, ExerciseOverride> = {}
 
@@ -46,8 +56,10 @@ export type PlanSourcePreviewProps = {
   renderDayAction?: (weekday: number, day: PlanSourceDay) => ReactNode
   /** Swaps already made, by source day (see `planSwapKey`). The page owns them. */
   swaps?: PlanSwaps
-  /** Offers Swap on every exercise when set. */
-  onSwap?: (key: string, swap: ExerciseSwap) => void
+  /** Offers Swap, the amounts and removal of every exercise when set. */
+  onEdit?: (key: string, edit: BlockEdit) => void
+  /** Drops the last edit of a day, for the Undo of a removal. */
+  onUndoEdit?: (key: string) => void
   /** The plan's answers, to offer only exercises that fit them. */
   swapOptions?: GeneratorOptions | null
   /** Replaces the default navigation to the saved plan. */
@@ -81,7 +93,8 @@ export function PlanSourcePreview({
   toolbar,
   renderDayAction,
   swaps = NO_PLAN_SWAPS,
-  onSwap,
+  onEdit,
+  onUndoEdit,
   swapOptions = null,
   onSaved,
   generator = null,
@@ -113,6 +126,16 @@ export function PlanSourcePreview({
     exercise: Exercise
   } | null>(null)
 
+  const [removed, setRemoved] = useState<{
+    key: string
+    blockIndex: number
+    exerciseIndex: number
+    blocksBefore: number
+    message: string
+  } | null>(null)
+  const [refocus, setRefocus] = useState<string | null>(null)
+  const statusRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     setPlanName(name ?? source.name)
   }, [name, source.name])
@@ -140,6 +163,17 @@ export function PlanSourcePreview({
     () => applyPlanSwaps(base, source, swaps, routines),
     [base, source, swaps, routines],
   )
+
+  useEffect(() => {
+    statusRef.current?.focus({ preventScroll: true })
+  }, [removed])
+
+  useEffect(() => {
+    if (refocus) {
+      document.getElementById(refocus)?.focus({ preventScroll: true })
+      setRefocus(null)
+    }
+  }, [refocus])
 
   const exerciseRows = useMemo(
     () =>
@@ -201,6 +235,91 @@ export function PlanSourcePreview({
     } else {
       navigate(`/plans/${plan.id}`)
     }
+  }
+
+  function editExercise(
+    key: string,
+    routine: { name: string; blocks: RoutineBlock[] },
+    blockIndex: number,
+    exerciseIndex: number,
+    edit: RowEdit,
+  ) {
+    if ('sets' in edit) {
+      onEdit?.(key, { blockIndex, sets: edit.sets })
+      return
+    }
+
+    if ('value' in edit) {
+      onEdit?.(key, { blockIndex, exerciseIndex, value: edit.value })
+      return
+    }
+
+    const block = routine.blocks[blockIndex]
+    const exercise = block ? blockExercises(block)[exerciseIndex] : undefined
+    onEdit?.(key, { blockIndex, exerciseIndex, remove: true })
+    setRemoved({
+      key,
+      blockIndex,
+      exerciseIndex,
+      blocksBefore: routine.blocks.length,
+      message: t('planImport.removed', {
+        exercise: exercise ? exerciseName(exercise.ref, language) : '',
+        routine: routine.name,
+      }),
+    })
+  }
+
+  /** Where a removed exercise was, while its removal is still the last edit of the day. */
+  function removalStatus(
+    key: string | null,
+    panelId: string,
+    index: number,
+    routine: { blocks: RoutineBlock[] },
+    before: boolean,
+  ): ReactNode {
+    const edits = key ? swaps[key] : undefined
+    const last = edits?.[edits.length - 1]
+    if (
+      !removed ||
+      removed.key !== key ||
+      !last ||
+      !('remove' in last) ||
+      last.blockIndex !== removed.blockIndex ||
+      last.exerciseIndex !== removed.exerciseIndex
+    ) {
+      return null
+    }
+
+    // A block that went with its only exercise leaves a gap before the one that moved up.
+    const blockGone = routine.blocks.length < removed.blocksBefore
+    const here = blockGone
+      ? before && index === Math.min(removed.blockIndex, routine.blocks.length)
+      : !before && index === removed.blockIndex
+    if (!here || !key) {
+      return null
+    }
+
+    return (
+      <div
+        ref={statusRef}
+        role="status"
+        tabIndex={-1}
+        className="flex items-center justify-between gap-3 text-sm text-ink-muted focus:outline-none"
+      >
+        <span>{removed.message}</span>
+        <button
+          type="button"
+          onClick={() => {
+            onUndoEdit?.(key)
+            setRemoved(null)
+            setRefocus(panelId)
+          }}
+          className={compactButton}
+        >
+          {t('editor.undo')}
+        </button>
+      </div>
+    )
   }
 
   function routineFor(name: string) {
@@ -332,7 +451,8 @@ export function PlanSourcePreview({
                 {isOpen ? (
                   <div
                     id={panelId}
-                    className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3"
+                    tabIndex={-1}
+                    className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3 focus:outline-none"
                   >
                     {renderDayAction && sourceDay ? renderDayAction(weekday, sourceDay) : null}
                     {routine ? (
@@ -346,26 +466,43 @@ export function PlanSourcePreview({
                           ) : null}
                         </div>
                         {routine.blocks.map((block, blockIndex) => (
-                          <RoutineBlockSummary
-                            key={block.id}
-                            block={block}
-                            onSwap={
-                              onSwap && swapKey
-                                ? (exerciseIndex) => {
-                                    const exercise = blockExercises(block)[exerciseIndex]
-                                    if (exercise) {
-                                      setSwapping({
-                                        key: swapKey,
+                          <Fragment key={block.id}>
+                            {removalStatus(swapKey, panelId, blockIndex, routine, true)}
+                            <RoutineBlockSummary
+                              block={block}
+                              canRemove={routineExerciseCount(routine) > 1}
+                              onSwap={
+                                onEdit && swapKey
+                                  ? (exerciseIndex) => {
+                                      const exercise = blockExercises(block)[exerciseIndex]
+                                      if (exercise) {
+                                        setSwapping({
+                                          key: swapKey,
+                                          blockIndex,
+                                          exerciseIndex,
+                                          exercise,
+                                        })
+                                      }
+                                    }
+                                  : undefined
+                              }
+                              onEdit={
+                                onEdit && swapKey
+                                  ? (exerciseIndex, edit) =>
+                                      editExercise(
+                                        swapKey,
+                                        routine,
                                         blockIndex,
                                         exerciseIndex,
-                                        exercise,
-                                      })
-                                    }
-                                  }
-                                : undefined
-                            }
-                          />
+                                        edit,
+                                      )
+                                  : undefined
+                              }
+                            />
+                            {removalStatus(swapKey, panelId, blockIndex, routine, false)}
+                          </Fragment>
                         ))}
+                        {removalStatus(swapKey, panelId, routine.blocks.length, routine, true)}
                       </>
                     ) : (
                       <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
@@ -445,7 +582,7 @@ export function PlanSourcePreview({
         onClose={() => setSwapping(null)}
         onSelect={(exerciseId) => {
           if (swapping) {
-            onSwap?.(swapping.key, {
+            onEdit?.(swapping.key, {
               blockIndex: swapping.blockIndex,
               exerciseIndex: swapping.exerciseIndex,
               exerciseId,

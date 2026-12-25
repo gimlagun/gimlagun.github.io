@@ -507,6 +507,14 @@ afterwards. Generated routines are always created: when the user already has one
 the new one gets a numbered name ("Full body A 2"). Library days still reuse the copy with the same
 `libraryId`.
 
+**Amounts and removal.** In the preview (generator, refresh and ready-made pages, not the AI import)
+an opened exercise row has steppers for sets or rounds and for its target, and a quiet "Remove
+exercise". They are `BlockEdit`s next to the swaps in `PlanSwaps`, applied in order by
+`editBlocks` (`src/lib/swapExercise.ts`): amounts are clamped to `limits.ts`, a timed block keeps
+its spare time (`shiftedWindowSeconds`), a block left empty goes too and the routine's last exercise
+stays. Consecutive changes of the same amount collapse into one entry. A removal shows an Undo line
+where the row was, while it is still the last edit of that day. Saved plans have none of this.
+
 **Drafts.** Leaving the preview without saving keeps the user's changes (`generate`, or
 `generate:<planId>` when refreshing) through `useFormDraft`. A draft is only stored when the same
 answers would not give the preview back: swaps, regenerated days, a typed name or a chosen start

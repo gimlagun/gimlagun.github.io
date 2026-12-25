@@ -20,7 +20,7 @@ import { isLibraryPlanDraft } from '@/lib/formDrafts'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { defaultWeekdays, mapRotation } from '@/lib/planDays'
 import type { PlanSource } from '@/lib/planSource'
-import type { PlanSwaps } from '@/lib/planSwaps'
+import { addPlanEdit, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
 import { hashString } from '@/lib/random'
 import { choiceChip, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -215,9 +215,8 @@ export function LibraryPlanPage() {
           navigate(`/plans/${planId}`)
         }}
         swaps={swaps}
-        onSwap={(key, change) =>
-          setSwaps((previous) => ({ ...previous, [key]: [...(previous[key] ?? []), change] }))
-        }
+        onEdit={(key, change) => setSwaps((previous) => addPlanEdit(previous, key, change))}
+        onUndoEdit={(key) => setSwaps((previous) => undoPlanEdit(previous, key))}
         swapOptions={generatorOptions}
         renderDayAction={(_, day) =>
           'library' in day ? (

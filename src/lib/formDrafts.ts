@@ -115,20 +115,30 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }
 
+function isBlockEdit(value: unknown): boolean {
+  if (!isRecord(value) || !isCount(value.blockIndex)) {
+    return false
+  }
+
+  if ('sets' in value) {
+    return isCount(value.sets)
+  }
+
+  if (!isCount(value.exerciseIndex)) {
+    return false
+  }
+
+  if ('exerciseId' in value) {
+    return typeof value.exerciseId === 'string'
+  }
+
+  return 'value' in value ? isCount(value.value) : value.remove === true
+}
+
 function isPlanSwaps(value: unknown): value is PlanSwaps {
   return (
     isRecord(value) &&
-    Object.values(value).every(
-      (list) =>
-        Array.isArray(list) &&
-        list.every(
-          (swap) =>
-            isRecord(swap) &&
-            isCount(swap.blockIndex) &&
-            isCount(swap.exerciseIndex) &&
-            typeof swap.exerciseId === 'string',
-        ),
-    )
+    Object.values(value).every((list) => Array.isArray(list) && list.every(isBlockEdit))
   )
 }
 

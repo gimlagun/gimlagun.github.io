@@ -9,6 +9,21 @@ function windowSeconds(seconds: number): number {
 }
 
 /**
+ * A window after the work in it changed by `workAfter - workBefore`: it moves in whole steps and
+ * stays round, and never ends below the new work. The same change back gives the same window.
+ */
+export function shiftedWindowSeconds(
+  window: number,
+  workBefore: number,
+  workAfter: number,
+): number {
+  const change = workAfter - workBefore
+  const step =
+    Math.sign(change) * Math.round(Math.abs(change) / windowStepSeconds) * windowStepSeconds
+  return Math.max(windowSeconds(workAfter), window + step)
+}
+
+/**
  * Sets run on the clock, so nobody has to tap after every set. Work and the rest
  * after it share one window: whoever is faster rests longer. Holds are already
  * timed, so they keep their own countdown and rest. A single set of reps has no
