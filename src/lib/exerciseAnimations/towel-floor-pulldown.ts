@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const towelFloorPulldown: ExerciseAnimation = {
   catalogId: 'towel-floor-pulldown',
-  frames: 72,
+  frames: 84,
   keys: [
     {
       // Face down, legs flat on the floor, arms stretched ahead on the towel.

@@ -42,6 +42,18 @@ export function wallPanel(face: number, toward: 1 | -1, height: number): Gear {
   }
 }
 
+/** Thickness of `mat`. */
+export const MAT = 0.02
+/** A mat under a figure that kneels at x = 0 with its shins toward +x. */
+export const mat: Gear = {
+  kind: 'box',
+  min: [-0.17, -0.27, 0],
+  max: [0.7, 0.27, MAT],
+  tone: 'light',
+  back: BEHIND,
+  name: 'mat',
+}
+
 /** A plyometric box or a step, `height` above `base`. It hides the feet on the floor beyond it. */
 export function plyoBox(x: number, width: number, height: number, base = 0): Gear {
   return {

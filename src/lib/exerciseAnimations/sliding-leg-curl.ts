@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const slidingLegCurl: ExerciseAnimation = {
   catalogId: 'sliding-leg-curl',
-  frames: 72,
+  frames: 96,
   keys: [
     {
       // Hips lifted in a bridge, the heels on towels with the legs straight.

@@ -9,13 +9,18 @@ import {
   atShoulders,
   atSides,
   bothSides,
+  bridge,
+  BRIDGE_FEET,
   clasped,
   dumbbells,
   equipped,
+  faceDown,
   feet,
   flat,
   halfKneeling,
   hanging,
+  lyingFoot,
+  lyingSides,
   onBack,
   onHeel,
   onHips,
@@ -56,6 +61,7 @@ describe('poses', () => {
   const resting = {
     hands: { L: [-0.35, 0.35, 0.045], R: [-0.35, -0.35, 0.045] },
   } satisfies Partial<Pose>
+  const bridgeFeet = lyingSides((side) => lyingFoot(BRIDGE_FEET, side * 0.11))
   const poses: [string, Movement, SceneChecks['planted'][number]['point'][]][] = [
     ['standing', onChest(squat({ on: stance() }), atSides()), ['footL', 'footR']],
     [
@@ -70,6 +76,12 @@ describe('poses', () => {
     ],
     ['half-kneeling', onChest(halfKneeling(), onHips), ['footL', 'kneeR', 'ballR']],
     ['all fours', onFloor(allFours()), ['handL', 'handR', 'kneeL', 'kneeR']],
+    ['face down', onFloor(faceDown()), ['handL', 'handR', 'back', 'ankleL', 'ankleR']],
+    [
+      'the start of a bridge',
+      onFloor(bridge(bridgeFeet, 0).pose),
+      ['handL', 'handR', 'footL', 'footR'],
+    ],
     ['a plank', onFloor(plank()), ['handL', 'handR', 'ballL', 'ballR']],
     ['the bottom of a push-up', onFloor(plank({ shoulders: 0.25 })), ['handL', 'ballL']],
     ['a forearm plank', onFloor(plank({ forearms: true })), ['handL', 'elbowL', 'ballL']],

@@ -87,6 +87,12 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   `equipped`; `between(a, b, share)` blends two gaits.
 - Other poses: `halfKneeling`, `allFours`, `plank`, `onBack`, `onSide`, `seated`, `hanging`,
   `supported`, and `prone` in `keys.ts`. Hands on the floor need `fingers` in the movement.
+- On the back, head to the left: `LYING`, `lyingSides` (the left side is the far one) and `lyingFoot`.
+- `bridge(feet, lift, { arch })` lifts the hips from the floor; its scene goes in `headDown`, which keeps
+  the head down. `withHead` puts the head anywhere else than on the line of the chest.
+- `faceDown(lift)` lies with the arms ahead; `lift` floats arms, chest and legs.
+- `kneeling(lean)` is upright on both knees, on the `mat` of `equipment/furniture.ts`.
+- `sides` makes a value for each side of a figure that faces -x.
 - Hands, with `handsOnChest`: `atSides(lean)`, `onHips`, `clasped()`, `atShoulders` and
   `onBar(forward, up, width)` and `swung(angle)`. `leaning(hands, lean)` keeps the elbows in place in
   front of a chest that leans; `squats` does it by itself.

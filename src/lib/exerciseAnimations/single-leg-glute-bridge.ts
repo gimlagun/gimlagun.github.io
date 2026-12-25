@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const singleLegGluteBridge: ExerciseAnimation = {
   catalogId: 'single-leg-glute-bridge',
-  frames: 60,
+  frames: 72,
   keys: [
     {
       t: 0,

@@ -15,7 +15,7 @@ function fall(degrees: number): Pick<ExerciseAnimationKey, 'hip' | 'lean'> {
 
 export const nordicCurl: ExerciseAnimation = {
   catalogId: 'nordic-curl',
-  frames: 96,
+  frames: 120,
   props: [{ kind: 'anklePad' }],
   // The knees stay put and the body falls as one line from knee to head, so the
   // hips follow an arc of one thigh length around them.
