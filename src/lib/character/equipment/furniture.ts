@@ -42,7 +42,7 @@ export function wallPanel(face: number, toward: 1 | -1, height: number): Gear {
   }
 }
 
-/** A plyometric box or a step, `height` above `base`, painted behind whoever stands or sits on it. */
+/** A plyometric box or a step, `height` above `base`. It hides the feet on the floor beyond it. */
 export function plyoBox(x: number, width: number, height: number, base = 0): Gear {
   return {
     kind: 'box',
@@ -50,6 +50,7 @@ export function plyoBox(x: number, width: number, height: number, base = 0): Gea
     max: [x + width / 2, 0.29, base + height],
     tone: 'light',
     back: BEHIND,
+    hides: true,
   }
 }
 
