@@ -15,7 +15,7 @@ describe('equipment', () => {
       const toBody = animation.view === 'front' ? liftFront : lift
       const bodies = [0, 0.25, 0.5, 0.75].map((t) => toBody(animation, t))
       const drawn = new Set(bodies.flatMap(({ gear = [] }) => gear.map(({ name }) => name)))
-      const held = bodies.some(({ ball, bell }) => ball ?? bell)
+      const held = bodies.some(({ ball }) => ball)
       return pieces(animation, animation.view === 'front' ? 'front' : 'side')
         .map(({ name }) => ({ name: name.replace('-end', '') }))
         .filter(({ name }) => !held && ![...drawn].some((item) => item?.startsWith(name)))

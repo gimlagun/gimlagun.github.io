@@ -44,8 +44,8 @@ describe('character scenes', () => {
     if (source) {
       expect(lostInConversion(source)).toEqual([])
     } else if (usesEquipment(animationOf(id))) {
-      const { gear, ball, bell } = body(0)
-      expect(Boolean(gear?.length || ball || bell || wall !== undefined)).toBe(true)
+      const { gear, ball } = body(0)
+      expect(Boolean(gear?.length || ball || wall !== undefined)).toBe(true)
     }
   })
 

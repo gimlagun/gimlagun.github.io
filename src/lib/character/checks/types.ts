@@ -36,11 +36,11 @@ export type SceneChecks = {
   /** Points that stay on one spot of the floor or of the equipment `on`. `on` can also be a body part,
    * such as a hand on a knee: then the point only has to stay in touch with it. */
   planted: ({ point: Point; on?: string } & During)[]
-  /** Hands and what they hold: `ball`, `bell` or the name of the equipment. `slides` lets a hand
+  /** Hands and what they hold: `ball` or the name of the equipment. `slides` lets a hand
    * travel along a bar. */
   holds: ({ hand: Side; what: string; slides?: boolean } & During)[]
   /** Contacts that belong to the exercise, and how deep they may go in cm. The second part can also be
-   * `ball`, `bell` or the name of equipment. */
+   * `ball` or the name of equipment. */
   touching?: { parts: [Part, string]; upTo: number }[]
   /** Most cm a joint may move in one frame, for explosive exercises. */
   quick?: number

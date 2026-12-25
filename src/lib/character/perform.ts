@@ -55,7 +55,7 @@ export type Movement = {
   onBall?: Side[]
   elbows?: V3 | 'out'
   holdsBall?: boolean
-  /** This arm stays locked straight up with a kettlebell, wherever the shoulder goes. */
+  /** This arm stays locked straight up, wherever the shoulder goes. */
   overhead?: Side
   /** Where the fingers point when a hand lies on the floor. It bends there instead of going through. */
   fingers?: V3
@@ -205,6 +205,5 @@ export function perform(movement: Movement, t: number): Body {
     legs,
     ball,
     gear: gear?.({ arms, legs }),
-    ...(overhead ? { bell: add(arms[overhead].end, [0, 0, 1], 0.1) } : {}),
   }
 }

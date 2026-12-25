@@ -117,7 +117,7 @@ function* bodyPairs(parts: Parts): Generator<[Part, Part, Capsule[], Capsule[]]>
 }
 
 /** Limbs through the body and through equipment. */
-function throughFaults({ t, body, parts, gear }: Moment, checks: SceneChecks): Fault[] {
+function throughFaults({ t, parts, gear }: Moment, checks: SceneChecks): Fault[] {
   const holds = checks.holds.filter((hold) => within(t, hold))
   const faults: Fault[] = []
   const report = (a: Part, b: string, depth: number) => {
@@ -142,11 +142,6 @@ function throughFaults({ t, body, parts, gear }: Moment, checks: SceneChecks): F
   }
   for (const [name, items] of gear) {
     const holders = holds.filter(({ what }) => what === name).map(({ hand }) => hand)
-    // The bell hangs from the hand it was made for.
-    if (name === 'bell' && body.bell) {
-      const { bell } = body
-      holders.push(length(body.arms.L.end, bell) < length(body.arms.R.end, bell) ? 'L' : 'R')
-    }
     for (const part of PARTS) {
       if (holders.some((k) => part === `hand${k}` || part === `fore${k}`)) continue
       report(part, name, sinksInto(parts[part], items))
@@ -374,7 +369,6 @@ function jumpFaults(moments: Moment[], perFrame: number, quick: number | undefin
     ['neck', body.neck],
     ['head', body.head],
     ['ball', body.ball],
-    ['bell', body.bell],
     ...SIDES.flatMap((k): [string, V3][] => [
       [`elbow${k}`, body.arms[k].mid],
       [`hand${k}`, body.arms[k].end],

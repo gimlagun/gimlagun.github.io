@@ -217,7 +217,7 @@ export function gearBottom(item: Gear): number {
   }
 }
 
-/** All equipment by name, with the ball and the bell of the body as balls. */
+/** All equipment by name, with the ball of the body as one. */
 export function gearOf(body: Body): Map<string, Gear[]> {
   const all = new Map<string, Gear[]>()
   for (const item of body.gear ?? []) {
@@ -226,7 +226,6 @@ export function gearOf(body: Body): Map<string, Gear[]> {
   }
   const round = (at: V3, r: number): Gear[] => [{ kind: 'rod', a: at, b: at, r }]
   if (body.ball) all.set('ball', round(body.ball, BALL))
-  if (body.bell) all.set('bell', round(body.bell, PAINT.bell))
   return all
 }
 

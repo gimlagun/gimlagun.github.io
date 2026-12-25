@@ -142,7 +142,7 @@ where the working limb and the equipment are not hidden, and keep the face visib
 - `planted`: points that stay put, on the floor or `on` equipment or a body part, with `from` and `to`
   for part of the loop. Use `ball` for a foot that turns on
   its ball and `ankle` for one that turns round its ankle.
-- `holds`: which hand holds what: `ball`, `bell` or the name of the equipment.
+- `holds`: which hand holds what: `ball` or the name of the equipment.
 - `touching`: contacts that belong to the exercise, with how many cm deep they may go.
 - `quick`: the largest step of a joint in cm per frame, for explosive exercises. The usual limit is 12.
 - `checks/lying.ts` has the contacts of a figure on its back: `onItsBench`, `onTheFloor` and `holding`.
@@ -156,7 +156,7 @@ The app does not load `checks`; keep them plain data.
 
 `equipment/` has one file per area: `weights`, `furniture`, `lines` (bands, cables, bars, ropes) and
 `machines`. An empty entry such as `rower: {}` means not drawn. To draw it, give it a `side` or a
-`front` function that returns `gear`, `ball` or `bell`; the exercises that use it are then
+`front` function that returns `gear` or `ball`; the exercises that use it are then
 convertible. `lacks` names a variant that is still missing. Hints that only one area needs go in
 that area's file. Authored scenes take their bench from `levelBench`, `inclineBench`, `tiltedPad` and
 `benchPost` in `furniture.ts`.

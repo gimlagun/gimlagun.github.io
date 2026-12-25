@@ -40,7 +40,6 @@ function extent(body: Body): V3[] {
     points.push(body.legs[side].mid, ...body.legs[side].shoe)
   }
   if (body.ball) points.push(body.ball)
-  if (body.bell) points.push(body.bell)
   for (const item of body.gear ?? []) {
     if (item.kind === 'rod') points.push(item.a, item.b)
     else if (item.kind === 'box') points.push(...boxCorners(item))

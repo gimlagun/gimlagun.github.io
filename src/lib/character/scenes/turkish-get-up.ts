@@ -1,7 +1,9 @@
+import { cross, unit, type Turn, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
-import type { Turn, V3 } from '../body'
+import { kettlebell } from '../equipment/weights'
 import type { Key, Movement } from '../perform'
-import { authored } from '../scene'
+import { layers, palm } from '../overhead'
+import { authored, type CharacterScene } from '../scene'
 
 // Turkish get-up. The figure faces +x, so its right side is nearest to the viewer. The left hand
 // holds the weight; the right hand and then the right knee carry the body. Down is up in reverse.
@@ -183,7 +185,25 @@ const movement: Movement = {
   keys: [...steps.map((s) => key(s, s.t)), ...steps.map((s) => key(s, 1 - s.t)).reverse()],
 }
 
-export const scene = authored(movement, { camera: { yaw: -26, pitch: 12 }, still: 0.395 })
+const camera = { yaw: -26, pitch: 12 }
+const { inHand } = layers(camera)
+const lifted = authored(movement, { camera, still: 0.395 })
+/** From the grip to the bell, which rests on the back of the forearm: on the side of the head while
+ * she lies, and behind the arm when she stands. */
+const REST = unit([-0.85, 0.35, -0.45])
+const ACROSS = unit(cross(REST, UP))
+
+export const scene: CharacterScene = {
+  ...lifted,
+  body: (t) => {
+    const body = lifted.body(t)
+    const weight = kettlebell(palm(body, 'L'), REST, ACROSS)
+    return {
+      ...body,
+      gear: weight.map((item) => ({ ...inHand(body, 'L', item), name: 'kettlebell' })),
+    }
+  },
+}
 
 export const checks: SceneChecks = {
   planted: [
@@ -192,5 +212,5 @@ export const checks: SceneChecks = {
     { point: 'kneeR', from: 0.32, to: 0.395 },
     { point: 'kneeR', from: 0.605, to: 0.68 },
   ],
-  holds: [{ hand: 'L', what: 'bell' }],
+  holds: [{ hand: 'L', what: 'kettlebell' }],
 }

@@ -2997,9 +2997,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Mugimendu konplexua; hasi zapata batekin edo esku hutsik eta jarraitu urrats bakoitza arretaz.',
     },
     instructions: {
-      en: 'From lying down with the weight over the chest: roll to the elbow, press to the hand, bridge the hips, sweep the leg to a half-kneel, stand, then reverse every step.',
-      es: 'Desde tumbado con el peso sobre el pecho: rueda al codo, empuja a la mano, eleva la cadera, barre la pierna a semiarrodillado, levántate e invierte cada paso.',
-      eu: 'Etzanda pisua bularrean: biratu ukondora, bultzatu eskura, altxatu aldakak, eraman hanka erdi-belauniko, zutitu eta itzuli urrats bakoitza.',
+      en: 'Lie down with the kettlebell straight up over the shoulder, the wrist straight and the bell resting on the back of the forearm. Roll to the elbow, press to the hand, bridge the hips, sweep the leg to a half-kneel, stand, then reverse every step.',
+      es: 'Túmbate con la kettlebell en alto sobre el hombro, el brazo estirado, la muñeca recta y la pesa apoyada en el dorso del antebrazo. Rueda al codo, empuja a la mano, eleva la cadera, barre la pierna a semiarrodillado, levántate e invierte cada paso.',
+      eu: 'Etzan kettlebell-a sorbaldaren gainean altxatuta, besoa luzatuta, eskumuturra zuzen eta pisua besaurrearen atzealdean bermatuta. Biratu ukondora, bultzatu eskura, altxatu aldakak, eraman hanka erdi-belauniko, zutitu eta itzuli urrats bakoitza.',
     },
     muscles: { abs: 2, obliques: 2, glutes: 2, 'rotator-cuff': 2 },
     sports: ['martial-arts', 'swimming', 'climbing', 'surfing'],

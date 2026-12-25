@@ -74,7 +74,8 @@ function bellWay({ animation, hints, body }: Figure, k: Side): V3 {
   return unit(lerp(hanging, resting, smooth(0, 0.7, fore[2])))
 }
 
-function kettlebell(grip: V3, way: V3, across: V3): Gear[] {
+/** With the bell on the side that `way` points to, and the handle along `across`. */
+export function kettlebell(grip: V3, way: V3, across: V3): Gear[] {
   const middle = add(grip, way, BELL_DROP)
   const corner = (along: number, wide: number) => add(add(middle, way, -along), across, wide)
   return [

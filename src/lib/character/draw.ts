@@ -465,18 +465,6 @@ export function draw(body: Body, camera: Camera): Shape[] {
     const b = to(body.ball)
     put('ball', b.depth, colors.gear, capsule(b, BALL, b, BALL))
   }
-  if (body.bell) {
-    const b = to(body.bell)
-    const [l, r] = [to(body.arms.L.end), to(body.arms.R.end)]
-    const near = (p: P) => Math.hypot(p.x - b.x, p.y - b.y)
-    const hand = near(l) < near(r) ? l : r
-    put(
-      'bell',
-      b.depth - 0.01,
-      colors.gear,
-      capsule(b, PAINT.bell, b, PAINT.bell) + capsule(hand, 0.03, b, 0.05),
-    )
-  }
   body.gear?.forEach((item, i) => {
     for (const { part, depth, fill, d, stroke } of gearShapes(item, cam)) {
       put(`gear${i}${part}`, depth, fill, d, stroke)

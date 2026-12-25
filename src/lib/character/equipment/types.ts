@@ -29,7 +29,7 @@ export type Figure = {
   body: Body
 }
 
-export type Equipment = Pick<Body, 'ball' | 'bell' | 'gear'>
+export type Equipment = Pick<Body, 'ball' | 'gear'>
 
 /** How one kind of equipment is drawn. Without a function for a view, it blocks the conversion. */
 export type Drawn<Item> = {

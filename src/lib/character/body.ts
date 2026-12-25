@@ -32,7 +32,6 @@ export type Body = {
    * bend. */
   legs: Record<Side, Limb & { shoe: V3[] }>
   ball?: V3
-  bell?: V3
   gear?: Gear[]
 }
 
@@ -92,7 +91,6 @@ export const PAINT = {
   hand: [0.037, 0.03],
   /** How much of the way from wrist to fingertip the hand is drawn. */
   handAt: 0.6,
-  bell: 0.085,
 } as const
 
 /** Angles in degrees: yaw turns left about the vertical, pitch leans forward, twist turns the part
