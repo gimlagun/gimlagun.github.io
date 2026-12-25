@@ -114,11 +114,9 @@ export function turned<K extends Pose>(
     return [x * c - y * s, x * s + y * c, z]
   }
   const turn = (old: Turn) => ({ ...old, yaw: (old.yaw ?? 0) + yaw })
-  return {
-    ...pose,
-    ...changed({ t: 0, ...pose }, movement, place, turn, false),
-    ...('t' in pose && { t: pose.t }),
-  } as K
+  // A pose without a time stays without one: `dense` would lose its own.
+  const { t, ...moved } = changed({ t: 0, ...pose }, movement, place, turn, false)
+  return { ...pose, ...moved, ...('t' in pose && { t }) } as K
 }
 
 // ---------------------------------------------------------------- Feet
