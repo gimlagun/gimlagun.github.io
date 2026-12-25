@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const overheadCableExtension: ExerciseAnimation = {
   catalogId: 'overhead-cable-extension',
-  frames: 48,
+  frames: 60,
   props: [{ kind: 'cable', at: [0.45, 0.3] }],
   keys: [
     // Facing away from the low pulley, hands behind the head, elbows up
