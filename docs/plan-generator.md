@@ -222,7 +222,8 @@ candidates.
 
 Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
 they suit a few quality reps, not straight sets of 8-12. Slots also skip
-`powerIds` (box, squat and broad jump, hop and hold, fast sit-to-stand) and `jumpIds` (jump lunge,
+`powerIds` (box, squat, broad and drop jump, hop and hold, fast sit-to-stand, plyometric push-up,
+medicine ball chest pass) and `jumpIds` (jump lunge,
 wall ball, squat jump); only conditioning circuits keep `jumpIds`. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
 skill lift within the level cap is preferred over repeating, except on the heavy main lifts of
@@ -277,7 +278,9 @@ swapping an exercise in the preview resizes it.
   lasts about 5 minutes, or half that in short sessions.
 - **Power:** up to two days of a sport plan open with one exercise from `powerIds` after the warm-up:
   3 x 5 (3 per side) with 90 s of rest, at any level. It takes the hardest one that fits, so
-  beginners and sore knees get the fast sit-to-stand, and nothing when there is no bench.
+  beginners get the fast sit-to-stand, and nothing when there is no bench. The plyometric push-up and
+  the medicine ball chest pass (level 1) are only for the sports they are tagged with, like basketball
+  or martial arts. Sore knees rule out the jumps, not these.
 - **Finisher:** conditioning circuit days end with a short AMRAP, interval days with an interval
   block, when the time budget allows. The AMRAP has two stations drawn by the seed from
   `finisherStations`: a cardio one (burpee, jumping jack, high knees, ...) and a strength one
@@ -438,12 +441,14 @@ routines. That report is the list of library routines to write next.
 Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern or level caps:
 
 - **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1 (this also holds back the Cossack squat), no pistol or shrimp
-  squats, no squat, skater or broad jumps, no hop and hold, no incline walk (walking stays).
+  squats, no squat, skater, broad, drop or pogo jumps, no hop and hold, no sprints, shuttles or skips, no
+  incline walk (walking stays).
 - **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
   extensions, no loaded carries above level 1, no rowing machine, no Pendlay row, and the hamstring walkout is allowed as a hinge.
-- **Shoulders:** no overhead barbell pressing, no dips, no swimming, no push press or Hindu push-ups, `v-push` capped at level 1.
-- **Wrists:** no floor push-up variations (Hindu included) or handstand work, no renegade rows or
-  bodyweight triceps extensions, no front squats, prefer dumbbell and
+- **Shoulders:** no overhead barbell pressing, no dips, no swimming, no push press, Hindu or plyometric push-ups, no
+  dead hang or reverse plank, `v-push` capped at level 1.
+- **Wrists:** no floor push-up variations (Hindu and plyometric included), reverse plank, sun
+  salutation or handstand work, no renegade rows or bodyweight triceps extensions, no front squats, prefer dumbbell and
   machine presses.
 
 A test checks that every id in these lists exists in the catalog. A dedicated catalog tag
@@ -616,4 +621,4 @@ preset):
 - **Library growth.** Each routine added from [Library gaps](#library-gaps) moves more users to a
   ready-made plan. Decide from the coverage report whether the generator still needs every goal
   override, or whether some can wait.
-- **Sport coverage.** Most sports have 20 or more tagged exercises, but `yoga` has 9 and `cycling` 19. Check that each sport offered gives a sensible plan, or hide the thin ones.
+- **Sport coverage.** Most sports have 20 or more tagged exercises, but `yoga` has 17. Check that each sport offered gives a sensible plan, or hide the thin ones.

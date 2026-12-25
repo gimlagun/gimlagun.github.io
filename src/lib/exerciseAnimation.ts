@@ -64,10 +64,10 @@ export type ExerciseAnimationKey = {
   /** Direct leg angles in degrees, used when `feet` is null. */
   thighAngle?: number
   kneeAngle?: number
-  /** Top view only: roll of both bent legs about the spine axis in degrees.
-   * 0 leaves them on the floor as drawn, 90 points the knees at the viewer,
-   * side by side, and 180 lays them on the other side. */
-  legRoll?: number
+  /** Top view only: roll of the bent legs about the spine axis in degrees, both
+   * or per side. 0 leaves them on the floor as drawn, 90 points the knees at
+   * the viewer, side by side, and 180 lays them on the other side. */
+  legRoll?: SidedValue
   /** Direct arm angles in degrees, used when `hands` is null: the upper arm
    * from the downward vertical and the elbow relative to it. Negative flexes
    * the elbow of an upright figure. The hands travel on an arc. */
@@ -212,6 +212,8 @@ export type ExerciseProp =
   | { kind: 'bandAnchor'; at: Vec2; to: 'hands' | 'foot' | 'ankle' }
   /** Front view only: a loop band around both legs, just above the knees. */
   | { kind: 'legBand' }
+  /** Side and top views: a loop band around both feet. */
+  | { kind: 'footBand' }
   /** Bench pad. `at` is the top of the pad at the hip end; `angle` tilts the
    * head end up by that many degrees (0 for a flat bench) and `length` caps how
    * far the pad reaches toward the head. */
@@ -285,7 +287,7 @@ export type Pose = {
   leanSide: number
   thighAngle: number
   kneeAngle: number
-  legRoll: number
+  legRoll: { L: number; R: number }
   armAngle: { L: number; R: number }
   elbowAngle: { L: number; R: number }
   foot: { L: FootPitch; R: FootPitch }
@@ -314,7 +316,7 @@ const DEFAULTS: Pose = {
   leanSide: 0,
   thighAngle: 0,
   kneeAngle: 0,
-  legRoll: 0,
+  legRoll: { L: 0, R: 0 },
   armAngle: { L: 5, R: 5 },
   elbowAngle: { L: 10, R: 10 },
   foot: { L: 0, R: 0 },
@@ -364,7 +366,7 @@ function normalizeKey(raw: ExerciseAnimationKey, previous: NormalizedKey): Norma
     leanSide: raw.leanSide ?? previous.leanSide,
     thighAngle: raw.thighAngle ?? previous.thighAngle,
     kneeAngle: raw.kneeAngle ?? previous.kneeAngle,
-    legRoll: raw.legRoll ?? previous.legRoll,
+    legRoll: raw.legRoll === undefined ? previous.legRoll : toSidedValue(raw.legRoll),
     armAngle: raw.armAngle === undefined ? previous.armAngle : toSidedValue(raw.armAngle),
     elbowAngle: raw.elbowAngle === undefined ? previous.elbowAngle : toSidedValue(raw.elbowAngle),
     foot: raw.foot === undefined ? previous.foot : toSidedPitch(raw.foot),
@@ -624,6 +626,9 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
     shoulder[1] + MANNEQUIN.headOffset * Math.cos(chestWorld) - axis[0] * swing * 0.5,
   ]
 
+  // The hips turn only as far as both legs do: one leg opening leaves them still.
+  const hipRoll = toRadians(Math.min(pose.legRoll.L, pose.legRoll.R))
+
   const sides = { L: undefined as unknown as SideSkeleton, R: undefined as unknown as SideSkeleton }
   for (const side of ['L', 'R'] as const) {
     const hand = pose.hands ? pose.hands[side] : null
@@ -664,10 +669,10 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
 
     // Rolling about the spine shortens the sideways reach seen from above, and
     // turns the hips from stacked to side by side.
-    const roll = toRadians(pose.legRoll)
-    const apart = (side === 'L' ? 1 : -1) * HIP_HALF * Math.sin(roll)
+    const roll = toRadians(pose.legRoll[side])
+    const apart = (side === 'L' ? 1 : -1) * HIP_HALF * Math.sin(hipRoll)
     const rolled = (point: Vec2): Vec2 =>
-      pose.legRoll === 0
+      pose.legRoll[side] === 0
         ? point
         : [point[0], pose.hip[1] + (point[1] - pose.hip[1]) * Math.cos(roll) + apart]
 

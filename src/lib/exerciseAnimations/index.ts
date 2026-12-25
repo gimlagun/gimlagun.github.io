@@ -260,6 +260,28 @@ import { singleLegReach } from './single-leg-reach'
 import { hopAndHold } from './hop-and-hold'
 import { broadJump } from './broad-jump'
 import { fastSitToStand } from './fast-sit-to-stand'
+import { sprint } from './sprint'
+import { hillSprint } from './hill-sprint'
+import { runningIntervals } from './running-intervals'
+import { shuttleRun } from './shuttle-run'
+import { lateralShuffle } from './lateral-shuffle'
+import { aSkip } from './a-skip'
+import { pogoJump } from './pogo-jump'
+import { dropJump } from './drop-jump'
+import { plyometricPushUp } from './plyometric-push-up'
+import { medicineBallChestPass } from './medicine-ball-chest-pass'
+import { deadHang } from './dead-hang'
+import { reverseWristCurl } from './reverse-wrist-curl'
+import { internalRotation } from './internal-rotation'
+import { clamshell } from './clamshell'
+import { bandHipFlexorMarch } from './band-hip-flexor-march'
+import { ankleEversion } from './ankle-eversion'
+import { neckIsometric } from './neck-isometric'
+import { sunSalutation } from './sun-salutation'
+import { warriorTwo } from './warrior-two'
+import { treePose } from './tree-pose'
+import { bicycleCrunch } from './bicycle-crunch'
+import { reversePlank } from './reverse-plank'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -517,4 +539,26 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   hopAndHold,
   broadJump,
   fastSitToStand,
+  sprint,
+  hillSprint,
+  runningIntervals,
+  shuttleRun,
+  lateralShuffle,
+  aSkip,
+  pogoJump,
+  dropJump,
+  plyometricPushUp,
+  medicineBallChestPass,
+  deadHang,
+  reverseWristCurl,
+  internalRotation,
+  clamshell,
+  bandHipFlexorMarch,
+  ankleEversion,
+  neckIsometric,
+  sunSalutation,
+  warriorTwo,
+  treePose,
+  bicycleCrunch,
+  reversePlank,
 ]

@@ -578,6 +578,26 @@ describe('generatePlan properties', () => {
     }
   })
 
+  it('offers upper-body power only to the sports that use it', () => {
+    const upperBody = ['plyometric-push-up', 'medicine-ball-chest-pass']
+    const powerFor = (sport: GeneratorOptions['sport']) =>
+      experiences.flatMap((experience) =>
+        Array.from({ length: 10 }, (_, seed) => {
+          const block = generate({ goal: 'sport', sport, experience, sessionMinutes: 60 }, seed)
+            .source.routines[0]?.blocks[1]
+          return block?.kind === 'sets' ? block.exercise : ''
+        }),
+      )
+
+    expect(powerFor('basketball').some((id) => upperBody.includes(id))).toBe(true)
+    for (const sport of ['running', 'cycling', 'hiking', 'skiing'] as const) {
+      expect(
+        powerFor(sport).filter((id) => upperBody.includes(id)),
+        sport,
+      ).toEqual([])
+    }
+  })
+
   it('keeps a starred skill lift', () => {
     const found = Array.from({ length: 30 }, (_, seed) =>
       sourceExerciseIds(

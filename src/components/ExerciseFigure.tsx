@@ -223,6 +223,7 @@ function propPoints(prop: ExerciseProp, skeleton: Skeleton): Vec2[] {
     case 'bandAnchor':
       return [prop.at]
     case 'legBand':
+    case 'footBand':
       return []
     case 'bench': {
       const angle = ((prop.angle ?? 0) * Math.PI) / 180
@@ -1917,6 +1918,24 @@ function Band({ skeleton }: { skeleton: Skeleton }) {
   )
 }
 
+/** Middle of the sole, where a loop band sits. */
+function midFoot({ ankle, footTip }: SideSkeleton): Vec2 {
+  return [(ankle[0] + footTip[0]) / 2, (ankle[1] + footTip[1]) / 2]
+}
+
+/** A loop band around both feet, in front of them so it stays visible. */
+function FootBand({ skeleton }: { skeleton: Skeleton }) {
+  const near = midFoot(skeleton.sides.L)
+  const far = midFoot(skeleton.sides.R)
+  return (
+    <g data-part="band">
+      <circle cx={near[0]} cy={-near[1]} r={0.05} fill="none" {...BAND} />
+      <circle cx={far[0]} cy={-far[1]} r={0.05} fill="none" {...BAND} />
+      <line x1={near[0]} y1={-near[1]} x2={far[0]} y2={-far[1]} {...BAND} />
+    </g>
+  )
+}
+
 /** Where an anchored band is tied. One pulled by the hands hangs from above. */
 function BandAnchor({
   at,
@@ -2061,7 +2080,8 @@ function Prop({
       // Drawn over the near hand instead.
       return null
     case 'legBand':
-      // Drawn over the legs, by the front view.
+    case 'footBand':
+      // Drawn over the legs instead.
       return null
     case 'bandAnchor':
       return <BandAnchor at={prop.at} to={prop.to} viewBox={viewBox} />
@@ -2542,7 +2562,11 @@ export function ExerciseFigure({
         flatFeet={animation.view === 'top'}
       />
       {animation.props?.map((prop, index) =>
-        prop.kind === 'band' ? <Band key={index} skeleton={skeleton} /> : null,
+        prop.kind === 'band' ? (
+          <Band key={index} skeleton={skeleton} />
+        ) : prop.kind === 'footBand' ? (
+          <FootBand key={index} skeleton={skeleton} />
+        ) : null,
       )}
       {animation.props?.map((prop, index) =>
         prop.kind === 'bandAnchor' ? (

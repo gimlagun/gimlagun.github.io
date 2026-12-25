@@ -488,7 +488,10 @@ function setsBlock(
   }
 }
 
-/** One explosive exercise in a few fast reps, the hardest the answers allow. */
+/**
+ * One explosive exercise in a few fast reps, the hardest the answers allow. Jumps carry over to any
+ * sport, but throws and explosive push-ups only to the sports they are tagged with.
+ */
 function powerBlock(
   options: GeneratorOptions,
   context: GeneratorContext,
@@ -497,7 +500,10 @@ function powerBlock(
 ): PlanSourceBlock | null {
   const fitting = powerIds.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
-    return entry && exerciseFitsOptions(entry, options) ? [entry] : []
+    const suitsSport =
+      entry?.pattern !== 'h-push' ||
+      (options.sport !== null && entry.sports.includes(options.sport))
+    return entry && suitsSport && exerciseFitsOptions(entry, options) ? [entry] : []
   })
   const slot: Slot = { patterns: [], role: 'main' }
   const scored = fitting.map((entry) => ({

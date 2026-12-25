@@ -88,6 +88,7 @@ describe('exercise catalog', () => {
       chest: 'chest',
       lats: 'back',
       'upper-back': 'back',
+      neck: 'back',
       'lower-back': 'back',
       'front-delts': 'shoulders',
       'side-delts': 'shoulders',
