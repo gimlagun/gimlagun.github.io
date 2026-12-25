@@ -638,4 +638,53 @@ export const strengthRoutines: DefaultRoutine[] = [
       { kind: 'sets', exercise: ex('hanging-leg-raise', { value: 10 }), sets: 3, restSeconds: 60 },
     ],
   },
+  {
+    id: 'ski-strength',
+    category: 'strength',
+    levels: ['intermediate'],
+    sports: ['skiing'],
+    equipment: ['bodyweight', 'dumbbell'],
+    name: { en: 'Ski strength', es: 'Fuerza para esquiar', eu: 'Eskirako indarra' },
+    description: {
+      en: 'Leg strength for skiing and snowboarding with dumbbells: jump turns while you are fresh, then squats, Romanian deadlifts and lateral lunges, reverse Nordics with sliding curls to protect the knees, push-ups and core.',
+      es: 'Fuerza de piernas para esquí y snowboard con mancuernas: saltos con giro con energía al principio, y después sentadilla, peso muerto rumano y zancada lateral, nórdico inverso y curl con toallas para proteger las rodillas, flexiones y core.',
+      eu: 'Eskirako eta snowboarderako hanken indarra mankuernekin: jauziak biraketarekin indarberri zaudela, eta ondoren squata, pisu hil errumaniarra eta alboko aurrerapausoak, alderantzizko nordikoa eta curl irristatua belaunak babesteko, flexioak eta core-a.',
+    },
+    cue: 'learn',
+    blocks: [
+      { kind: 'sets', exercise: ex('jump-turn', { value: 6 }), sets: 3, restSeconds: 75 },
+      {
+        kind: 'sets',
+        exercise: ex('goblet-squat', { value: 8, weightKg: 16 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('dumbbell-romanian-deadlift', { value: 8, weightKg: 14 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('lateral-lunge', { value: 8, weightKg: 8 }),
+        sets: 3,
+        restSeconds: 60,
+      },
+      {
+        kind: 'circuit',
+        exercises: [ex('reverse-nordic', { value: 6 }), ex('sliding-leg-curl', { value: 8 })],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 60,
+      },
+      {
+        kind: 'circuit',
+        exercises: [ex('push-up', { value: 10 }), ex('side-plank', { value: 30 })],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
 ]

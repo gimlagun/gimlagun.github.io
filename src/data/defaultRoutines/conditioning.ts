@@ -638,4 +638,49 @@ export const conditioningRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'ski-leg-endurance',
+    category: 'conditioning',
+    levels: ['intermediate', 'advanced'],
+    sports: ['skiing'],
+    equipment: ['bodyweight', 'wall'],
+    name: {
+      en: 'Ski leg endurance',
+      es: 'Resistencia de piernas para esquiar',
+      eu: 'Hanken erresistentzia eskirako',
+    },
+    description: {
+      en: 'Legs that last the whole run, on skis or a snowboard, with no equipment: side-to-side hops into a tuck hold, skater jumps with Cossack squats, and wall sits with core to finish.',
+      es: 'Piernas que aguantan toda la bajada, con esquís o snowboard y sin material: saltos laterales y posición de huevo, saltos de patinador con sentadilla cosaca, y sentadilla en pared con core para terminar.',
+      eu: 'Jaitsiera osoan irauten duten hankak, eskiekin edo snowboardarekin eta materialik gabe: alboko jauziak eta arrautza-jarrera, patinatzaile-jauziak squat kosakoarekin, eta hormako eserlekua core-arekin amaitzeko.',
+    },
+    cue: 'control',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [ex('line-hop', { value: 20 }), ex('tuck-hold', { value: 30 })],
+        rounds: 4,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 75,
+      },
+      {
+        kind: 'circuit',
+        exercises: [ex('skater-jump', { value: 20 }), ex('cossack-squat', { value: 6 })],
+        rounds: 4,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 75,
+      },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('wall-sit', { value: 45 }),
+          ex('plank-shoulder-tap', { value: 10 }),
+          ex('side-plank', { value: 30 }),
+        ],
+        rounds: 3,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
 ]

@@ -31,6 +31,7 @@ import {
   powerPrescription,
   prescriptionFor,
   skillLiftIds,
+  sportSpecificPowerIds,
   slotsBySport,
   splitFor,
   steadyCardioForExperienced,
@@ -289,13 +290,22 @@ function matchesFocus(entry: CatalogExercise, slot: Slot): boolean {
   )
 }
 
+/** Whether an exercise is the kind of movement the slot asks for. */
+function suitsSlot(entry: CatalogExercise, slot: Slot): boolean {
+  return (
+    slot.patterns.includes(entry.pattern) &&
+    matchesFocus(entry, slot) &&
+    (!slot.onlyIds || slot.onlyIds.includes(entry.id)) &&
+    !slot.exceptIds?.includes(entry.id)
+  )
+}
+
 function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number): CatalogExercise[] {
   const equipment = availableEquipment(options.equipment)
 
   return exerciseCatalog.filter(
     (entry) =>
-      slot.patterns.includes(entry.pattern) &&
-      matchesFocus(entry, slot) &&
+      suitsSlot(entry, slot) &&
       entry.equipment.every((item) => equipment.has(item)) &&
       entry.level <= levelCap &&
       !isExcluded(entry, options) &&
@@ -357,6 +367,10 @@ function preferStraightSetLifts(
   context: GeneratorContext,
   used: ReadonlySet<string>,
 ): CatalogExercise[] {
+  if (slot.onlyIds) {
+    return candidates
+  }
+
   const kept = candidates.filter((entry) => !isSkipped(entry, options, context))
   if (kept.length === 0) {
     return candidates.filter((entry) => !isMisplacedJump(entry, options))
@@ -444,8 +458,7 @@ function pickExercise(
     const equipment = availableEquipment(options.equipment)
     const relaxed = exerciseCatalog.filter(
       (entry) =>
-        slot.patterns.includes(entry.pattern) &&
-        matchesFocus(entry, slot) &&
+        suitsSlot(entry, slot) &&
         entry.equipment.every((item) => equipment.has(item)) &&
         entry.level >= Math.max(1, cap - 1) &&
         entry.level <= Math.min(3, cap + 1) &&
@@ -510,10 +523,7 @@ function setsBlock(
   }
 }
 
-/**
- * One explosive exercise in a few fast reps, the hardest the answers allow. Jumps carry over to any
- * sport, but throws and explosive push-ups only to the sports they are tagged with.
- */
+/** One explosive exercise that suits the sport, in a few fast reps, the hardest the answers allow. */
 function powerBlock(
   options: GeneratorOptions,
   context: GeneratorContext,
@@ -523,8 +533,8 @@ function powerBlock(
   const fitting = powerIds.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
     const suitsSport =
-      entry?.pattern !== 'h-push' ||
-      (options.sport !== null && entry.sports.includes(options.sport))
+      !sportSpecificPowerIds.includes(id) ||
+      (options.sport !== null && entry?.sports.includes(options.sport))
     return entry && suitsSport && exerciseFitsOptions(entry, options) ? [entry] : []
   })
   const slot: Slot = { patterns: [], role: 'main' }
@@ -938,8 +948,9 @@ function routineDescription(
   hasPower: boolean,
 ): string {
   const key = descriptionKey(templateKey)
+  // Sports with slots of their own have a description of their own too.
   const base = context.t(
-    `planGenerator.routineDescriptions.${key === 'sport' && options.sport === 'running' ? 'running' : key}`,
+    `planGenerator.routineDescriptions.${key === 'sport' && sportDaySlots(options) ? options.sport : key}`,
   )
   const progression = context.t(
     `planGenerator.progression.${templateKey === 'easy-cardio' ? 'easyCardio' : options.goal}`,

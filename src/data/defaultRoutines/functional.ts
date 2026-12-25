@@ -358,7 +358,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     id: 'jump-power',
     category: 'functional',
     levels: ['intermediate'],
-    sports: ['basketball', 'football'],
+    sports: ['basketball', 'football', 'skiing'],
     equipment: ['box', 'bodyweight', 'kettlebell', 'medicine-ball', 'dumbbell'],
     name: { en: 'Jump power', es: 'Potencia de salto', eu: 'Jauzi-potentzia' },
     description: {
@@ -512,7 +512,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     id: 'balance-basics',
     category: 'functional',
     levels: ['beginner'],
-    sports: ['hiking'],
+    sports: ['hiking', 'skiing'],
     equipment: ['bodyweight'],
     name: {
       en: 'Balance basics',
@@ -747,6 +747,47 @@ export const functionalRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [ex('dead-bug', { value: 10 }), ex('side-plank', { value: 20 })],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
+  {
+    id: 'ski-strength-home',
+    category: 'functional',
+    levels: ['beginner', 'intermediate'],
+    sports: ['skiing'],
+    equipment: ['bodyweight', 'wall'],
+    name: {
+      en: 'Ski strength at home',
+      es: 'Fuerza para esquiar en casa',
+      eu: 'Eskirako indarra etxean',
+    },
+    description: {
+      en: 'Get your legs ready for skiing or snowboarding with no equipment and no jumps: squats, split squats, bridges, wall sits and hips, then balance, core and push-ups.',
+      es: 'Prepara las piernas para el esquí o el snowboard sin material y sin saltos: sentadillas, sentadilla dividida, puentes, sentadilla en pared y cadera, y después equilibrio, core y flexiones.',
+      eu: 'Prestatu hankak eskirako edo snowboarderako, materialik eta jauzirik gabe: squatak, squat zatitua, zubiak, hormako eserlekua eta aldaka, eta ondoren oreka, core-a eta flexioak.',
+    },
+    cue: 'control',
+    blocks: [
+      { kind: 'sets', exercise: ex('air-squat', { value: 12 }), sets: 3, restSeconds: 45 },
+      { kind: 'sets', exercise: ex('split-squat', { value: 8 }), sets: 2, restSeconds: 45 },
+      {
+        kind: 'sets',
+        exercise: ex('single-leg-glute-bridge', { value: 10 }),
+        sets: 2,
+        restSeconds: 45,
+      },
+      { kind: 'sets', exercise: ex('wall-sit', { value: 30 }), sets: 3, restSeconds: 45 },
+      { kind: 'sets', exercise: ex('clamshell', { value: 12 }), sets: 2, restSeconds: 30 },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('single-leg-balance', { value: 20 }),
+          ex('side-plank', { value: 20 }),
+          ex('push-up', { value: 8 }),
+        ],
         rounds: 2,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 45,

@@ -164,8 +164,10 @@ Goal overrides:
 - **Sport:** two full-body strength days, each with one sport-specific accessory, plus a mobility
   day once there are three or more training days. At most two sport days, as far apart as the week
   allows and never back to back, open with a power block (`spreadPowerDays`). The other sport days
-  become B days (`sport-b`), without it. A sport can bring its own slots (`slotsBySport`): running days
-  swap the press for single-leg work and add calves and shins.
+  become B days (`sport-b`), without it. A sport can bring its own slots (`slotsBySport`), and then
+  needs its own text in `planGenerator.routineDescriptions`: running days swap the press for
+  single-leg work and add calves and shins, skiing days add single-leg and sideways work and a wall
+  sit or tuck hold, with upper body last.
 
 If the session length is too short for a split (under 30 minutes for anything but full body),
 fall back to full body and add a `split-simplified` note.
@@ -223,8 +225,9 @@ When the equipment, the level or the "go easy on" areas leave none, the slot use
 candidates.
 
 Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
-they suit a few quality reps, not straight sets of 8-12. Slots also skip
-`powerIds` (box, squat, broad and drop jump, hop and hold, fast sit-to-stand, plyometric push-up,
+they suit a few quality reps, not straight sets of 8-12. The ski tuck hold is there too, so it never
+stands in for a squat; a slot that names its exercises (`onlyIds`) ignores the list. Slots also skip
+`powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass) and `jumpIds` (jump lunge,
 wall ball, squat jump); only conditioning circuits keep `jumpIds`. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
@@ -246,6 +249,8 @@ Scoring (higher is better, then a seeded pick among the top scores):
 - Exercises that already appear in the week are excluded, unless there's nothing else left.
 - For `focus` slots, only exercises that train a focus muscle at level 2 or more qualify, and the
   overlap with `muscles` counts.
+- A slot can name the exact exercises it takes (`onlyIds`) or leaves for another slot (`exceptIds`),
+  when patterns and muscles can't tell them apart, like the leg hold of skiing days.
 
 ### 4. Prescriptions
 
@@ -280,9 +285,10 @@ swapping an exercise in the preview resizes it.
   lasts about 5 minutes, or half that in short sessions.
 - **Power:** up to two days of a sport plan open with one exercise from `powerIds` after the warm-up:
   3 x 5 (3 per side) with 90 s of rest, at any level. It takes the hardest one that fits, so
-  beginners get the fast sit-to-stand, and nothing when there is no bench. The plyometric push-up and
-  the medicine ball chest pass (level 1) are only for the sports they are tagged with, like basketball
-  or martial arts. Sore knees rule out the jumps, not these.
+  beginners get the fast sit-to-stand, and nothing when there is no bench. The plyometric push-up,
+  the medicine ball chest pass and the jump turn (`sportSpecificPowerIds`) are only for the sports
+  they are tagged with, like basketball, martial arts or skiing. Sore knees rule out the jumps, not
+  the push-up and the pass.
 - **Finisher:** conditioning circuit days end with a short AMRAP, interval days with an interval
   block, when the time budget allows. The AMRAP has two stations drawn by the seed from
   `finisherStations`: a cardio one (burpee, jumping jack, high knees, ...) and a strength one
@@ -421,6 +427,8 @@ so they can't drift from the library. The first set, from routines that exist to
 | Heavy and volume          | Strength, muscle          | Advanced               | 4    | `upper-heavy`, `lower-heavy`, `upper-volume`, `lower-volume` |
 | Start running             | Sport (running)           | Beginner               | 3-4  | `walk-run`, `runner-strength-home`                           |
 | Run and strength          | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`              |
+| Ski preseason             | Sport (skiing)            | Intermediate           | 2-3  | `ski-strength`, `ski-leg-endurance`                          |
+| Get ready for the snow    | Sport (skiing)            | Beginner               | 3-4  | `ski-strength-home`, `easy-cardio`                           |
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks
@@ -438,8 +446,8 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `bodyweight-basics`). `easy-intervals`, `shoulders-and-calves-care` and the front-rack carry in
   `carries-and-core` widen the beginner and add-on options. Four-day beginners have
   `beginner-upper-lower`, a single band covers `band-anywhere`, runners have
-  `start-running`, `run-and-strength` and `runner-strength`, and
-  advanced lifters have the four-day `heavy-and-volume` split.
+  `start-running`, `run-and-strength` and `runner-strength`, skiers have `first-ski-preseason` and
+  `ski-preseason`, and advanced lifters have the four-day `heavy-and-volume` split.
 - **Sport plans:** pairs that use the existing sport tags (climbing, rowing).
 
 The generator's property tests report which option combinations fall through to generated
@@ -451,7 +459,7 @@ Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern 
 
 - **Knees:** no jumps, plyometrics or running, `lunge` capped at level 1 (this also holds back the Cossack squat), no pistol or shrimp
   squats, no squat, skater, broad, drop or pogo jumps, no hop and hold, no sprints, shuttles or skips, no
-  incline walk (walking stays).
+  line hops or jump turns, no reverse Nordic, no incline walk (walking stays).
 - **Lower back:** no barbell hinges from the floor, `hinge` limited to bridges, hip thrusts and back
   extensions, no loaded carries above level 1, no rowing machine, no Pendlay row, and the hamstring walkout is allowed as a hinge.
 - **Shoulders:** no overhead barbell pressing, no dips, no swimming, no push press, Hindu or plyometric push-ups, no

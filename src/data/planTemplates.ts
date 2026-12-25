@@ -55,6 +55,10 @@ export type Slot = {
   role: SlotRole
   /** Muscles the slot is meant to train, when it is an accessory. */
   focus?: MuscleId[]
+  /** The only exercises that suit the slot, when patterns and muscles cannot tell them apart. */
+  onlyIds?: string[]
+  /** Exercises left for another slot of the day. */
+  exceptIds?: string[]
   /** When no exercise fits, the slot disappears without a note: it is a bonus, not a gap. */
   optional?: boolean
   /** The reason for the day: the last accessory to go when the session is short. */
@@ -85,9 +89,23 @@ const sportSlots: Slot[] = [
   { patterns: ['core'], role: 'accessory' },
 ]
 
+/** Sideways leg work for skiers. The focus of its slot favors the lunges over the band and floor. */
+const skiLateralIds = [
+  'lateral-lunge',
+  'cossack-squat',
+  'skater-jump',
+  'line-hop',
+  'lateral-band-walk',
+  'clamshell',
+]
+
+/** Long isometric leg work, like holding a turn. */
+const skiHoldIds = ['wall-sit', 'tuck-hold']
+
 /**
  * Slots of the sport days for sports with needs of their own; the others use `sportSlots`.
- * Runners get single-leg, calf and shin work instead of a heavy press.
+ * Runners get single-leg, calf and shin work instead of a heavy press. Skiers get single-leg and
+ * sideways work and a leg hold, and upper body only when there is time left.
  */
 export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
   running: [
@@ -98,6 +116,22 @@ export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
     { patterns: ['isolation'], role: 'accessory', focus: ['ankles'], optional: true, keep: true },
     { patterns: ['h-pull'], role: 'accessory' },
     { patterns: ['core'], role: 'accessory' },
+  ],
+  skiing: [
+    { patterns: ['squat'], role: 'main', exceptIds: skiHoldIds },
+    { patterns: ['hinge'], role: 'secondary' },
+    { patterns: ['lunge'], role: 'secondary', exceptIds: skiLateralIds },
+    {
+      patterns: ['lunge', 'isolation', 'cardio'],
+      role: 'accessory',
+      focus: ['adductors', 'glutes', 'quads'],
+      onlyIds: skiLateralIds,
+      optional: true,
+      keep: true,
+    },
+    { patterns: ['squat'], role: 'accessory', onlyIds: skiHoldIds, optional: true, keep: true },
+    { patterns: ['core'], role: 'accessory' },
+    { patterns: ['h-push', 'h-pull'], role: 'accessory' },
   ],
 }
 
@@ -354,8 +388,9 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
 }
 
 /**
- * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12. Slots skip
- * them unless nothing else is left; a starred exercise is never skipped.
+ * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12, and the ski
+ * tuck, which is no substitute for a squat. Slots skip them unless they name them (`onlyIds`) or
+ * nothing else is left; a starred exercise is never skipped.
  */
 export const skillLiftIds = [
   'snatch',
@@ -373,6 +408,7 @@ export const skillLiftIds = [
   'one-arm-inverted-row',
   'archer-pull-up',
   'overhead-squat',
+  'tuck-hold',
 ]
 
 /**
@@ -386,9 +422,13 @@ export const powerIds = [
   'hop-and-hold',
   'fast-sit-to-stand',
   'drop-jump',
+  'jump-turn',
   'plyometric-push-up',
   'medicine-ball-chest-pass',
 ]
+
+/** Power work only for the sports it is tagged with; the other jumps carry over to any sport. */
+export const sportSpecificPowerIds = ['jump-turn', 'plyometric-push-up', 'medicine-ball-chest-pass']
 
 /** Sets of a power block, the same for every level: power comes from fast reps, not from volume. */
 export const powerPrescription = { sets: 3, reps: 5, repsPerSide: 3, restSeconds: 90 }
@@ -695,6 +735,9 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'a-skip',
       'pogo-jump',
       'drop-jump',
+      'line-hop',
+      'jump-turn',
+      'reverse-nordic',
     ],
     patternCaps: { lunge: 1 },
     preferSteadyIds: ['elliptical', 'swimming'],

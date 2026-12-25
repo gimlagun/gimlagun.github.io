@@ -282,6 +282,10 @@ import { warriorTwo } from './warrior-two'
 import { treePose } from './tree-pose'
 import { bicycleCrunch } from './bicycle-crunch'
 import { reversePlank } from './reverse-plank'
+import { lineHop } from './line-hop'
+import { tuckHold } from './tuck-hold'
+import { jumpTurn } from './jump-turn'
+import { reverseNordic } from './reverse-nordic'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -561,4 +565,8 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   treePose,
   bicycleCrunch,
   reversePlank,
+  lineHop,
+  tuckHold,
+  jumpTurn,
+  reverseNordic,
 ]

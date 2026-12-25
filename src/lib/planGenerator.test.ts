@@ -890,6 +890,111 @@ describe('generatePlan properties', () => {
     expect(libraryDays({ experience: 'beginner', easeOn: ['knees'] })).not.toContain('walk-run')
   })
 
+  it('trains single legs, sideways and a leg hold on every strength day of a ski plan', () => {
+    const lateral = [
+      'lateral-lunge',
+      'cossack-squat',
+      'skater-jump',
+      'line-hop',
+      'lateral-band-walk',
+      'clamshell',
+    ]
+
+    for (const experience of experiences) {
+      for (const sessionMinutes of [30, 45, 60]) {
+        for (const equipment of equipmentSets) {
+          for (const easeOn of [[], ['knees']] as const) {
+            const label = `${experience}/${sessionMinutes}min/${equipment.length}eq/${easeOn}`
+            const { source, notes } = generate({
+              goal: 'sport',
+              sport: 'skiing',
+              experience,
+              sessionMinutes,
+              equipment,
+              easeOn: [...easeOn],
+              weekdays: [1, 2, 4, 5],
+            })
+            expect(
+              notes.map(({ code }) => code),
+              label,
+            ).not.toContain('over-budget')
+
+            for (const routine of source.routines.filter(({ name }) => name.startsWith('Sport'))) {
+              const ids = blockExerciseIds({ name: '', blocks: routine.blocks.slice(1) })
+              expect(ids.filter((id) => lateral.includes(id)).length, label).toBe(1)
+              expect(ids.filter((id) => ['wall-sit', 'tuck-hold'].includes(id)).length, label).toBe(
+                1,
+              )
+              expect(new Set(ids).size, label).toBe(ids.length)
+              expect(routine.description, label).toContain('Strength for skiing')
+              if (sessionMinutes === 60) {
+                const lunges = ids.filter((id) => exerciseCatalogById.get(id)?.pattern === 'lunge')
+                expect(
+                  lunges.some((id) => !lateral.includes(id)),
+                  label,
+                ).toBe(true)
+              }
+            }
+          }
+        }
+      }
+    }
+  })
+
+  it('keeps the ski tuck and jump turns to the sports that use them', () => {
+    const drawn = (overrides: Partial<GeneratorOptions>) =>
+      new Set(
+        Array.from({ length: 30 }, (_, seed) =>
+          sourceExerciseIds(
+            generate({ sessionMinutes: 60, weekdays: [1, 3, 5, 6], ...overrides }, seed).source,
+          ),
+        ).flat(),
+      )
+    const intermediate = { goal: 'sport', experience: 'intermediate' } as const
+
+    const skiing = drawn({ ...intermediate, sport: 'skiing' })
+    expect(skiing).toContain('tuck-hold')
+    expect(skiing).toContain('jump-turn')
+    expect(drawn({ ...intermediate, sport: 'cycling' })).not.toContain('jump-turn')
+    for (const goal of goals) {
+      const sport = goal === 'sport' ? 'cycling' : null
+      expect(drawn({ goal, sport, equipment: equipmentPresets.none }), goal).not.toContain(
+        'tuck-hold',
+      )
+    }
+  })
+
+  it('gives skiers a ready-made preseason plan', () => {
+    const libraryDays = (overrides: Partial<GeneratorOptions>) =>
+      generate({ goal: 'sport', sport: 'skiing', ...overrides }, 42, true).source.days.map((day) =>
+        'library' in day ? day.library : 'generated',
+      )
+
+    const beginner = ['ski-strength-home', 'easy-cardio', 'ski-strength-home']
+    expect(libraryDays({ experience: 'beginner', equipment: equipmentPresets.none })).toEqual(
+      beginner,
+    )
+    expect(
+      libraryDays({
+        experience: 'beginner',
+        equipment: equipmentPresets.none,
+        easeOn: ['knees'],
+      }),
+    ).toEqual(beginner)
+    expect(libraryDays({ experience: 'intermediate', equipment: equipmentPresets.home })).toEqual([
+      'ski-strength',
+      'ski-leg-endurance',
+      'ski-strength',
+    ])
+    expect(
+      libraryDays({
+        experience: 'intermediate',
+        equipment: equipmentPresets.home,
+        easeOn: ['knees'],
+      }),
+    ).not.toContain('ski-strength')
+  })
+
   it('reports which combinations fall through to generated routines', () => {
     const report = goals.map((goal) => {
       let matched = 0
