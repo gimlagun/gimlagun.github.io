@@ -81,10 +81,13 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - `squat({ on, height, lean, pelvis, over })` stands, squats and hinges: it finds the hips that keep
   `over`, such as the bar, above the middle of the feet, and the knees that follow the toes. Use it
   inside `dense`: between two far keys the balance is lost.
+- `squats({ on, height, tall, lean, over, tempo, hands })` gives the keys of a whole squat, on the usual
+  stance and at the usual tempo. `hands` follows the depth and the lean.
 - Other poses: `halfKneeling`, `allFours`, `plank`, `onBack`, `onSide`, `seated`, `hanging`,
   `supported`, and `prone` in `keys.ts`. Hands on the floor need `fingers` in the movement.
 - Hands, with `handsOnChest`: `atSides(lean)`, `onHips`, `clasped()`, `atShoulders` and
-  `onBar(forward, up, width)`.
+  `onBar(forward, up, width)` and `swung(angle)`. `leaning(hands, lean)` keeps the elbows in place in
+  front of a chest that leans; `squats` does it by itself.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
 

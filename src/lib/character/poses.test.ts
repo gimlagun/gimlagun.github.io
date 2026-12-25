@@ -27,6 +27,7 @@ import {
   seated,
   spot,
   squat,
+  squats,
   stance,
   supported,
   turned,
@@ -42,8 +43,8 @@ const held = (pose: Pose, movement: Partial<Movement> = {}): Movement => ({
 const onFloor = (pose: Pose) => held(pose, { fingers: [-1, 0, 0] })
 const onChest = (pose: Omit<Pose, 'hands'>, hands: Pick<Key, 'hands' | 'elbows'>) =>
   held({ ...pose, ...hands }, { handsOnChest: true })
-const findings = (movement: Movement, checks: Partial<SceneChecks> = {}) =>
-  checkScene({ ...view, body: (t) => perform(movement, t) }, 1, {
+const findings = (movement: Movement, checks: Partial<SceneChecks> = {}, frames = 1) =>
+  checkScene({ ...view, body: (t) => perform(movement, t) }, frames, {
     planted: [],
     holds: [],
     ...checks,
@@ -99,6 +100,18 @@ describe('poses', () => {
       const { ankle } = flat(wide.L)
       expect(neck[0] + chest.f[0] * over[0] + chest.u[0] * over[1]).toBeCloseTo(ankle[0] - 0.05, 2)
     }
+  })
+
+  it('goes down and up in one loop, tall at both ends', () => {
+    const movement = {
+      handsOnChest: true,
+      keys: squats({ height: 0.42, hands: () => atShoulders }),
+    }
+    const planted = [{ point: 'footL' as const }, { point: 'footR' as const }]
+    expect(findings(movement, { planted }, 60)).toEqual([])
+    const heights = [0, 0.49, 0.99].map((t) => perform(movement, t).hip[2])
+    expect(heights[1]).toBeCloseTo(0.42)
+    expect(Math.min(heights[0] as number, heights[2] as number)).toBeGreaterThan(0.88)
   })
 
   it('brings the knees over the line of the toes', () => {
