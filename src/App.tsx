@@ -8,6 +8,7 @@ import { SaveError } from '@/components/history/SaveError'
 import { RouteFocus } from '@/components/RouteFocus'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { ScrollToTop } from '@/components/ScrollToTop'
+import { useHoldClocks } from '@/hooks/useNow'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { SyncRunner } from '@/components/sync/SyncRunner'
@@ -83,6 +84,7 @@ const WorkoutPage = lazy(() =>
 
 function RouteFallback() {
   const { t } = useTranslation()
+  useHoldClocks()
 
   return (
     <div

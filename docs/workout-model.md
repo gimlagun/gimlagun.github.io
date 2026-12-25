@@ -405,6 +405,9 @@ clock resumes at its first undone round).
   waits for the user, and the sets the clock logged are in `loggedAway`. The workout page offers
   "Sets logged while you were away: n" with Undo (`undoLoggedAway`); the next logged set or Start
   clears it. The same happens after a reload with the saved times in the past.
+- While a page is still loading, the clocks on screen wait (`useHoldClocks` in `src/hooks/useNow.ts`):
+  every tick makes React restart the unfinished page, so on a slow device a long one would never
+  appear. The workout itself goes on. No clock runs at all without something to show.
 - `TrainingBar` (`src/components/workout/`, in `AppShell`) shows on every shell screen except
   `/workout/*` once the workout has started. Its text comes from `trainingStatus`, in two lines: a
   main one (state and time, or the exercise: "Rest 1:28", "0:15 · Plank", a called-out circuit

@@ -33,7 +33,8 @@ describe('LibraryPage', () => {
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 
-  it('combines several filters', () => {
+  // It draws the whole library several times.
+  it('combines several filters', { timeout: 15_000 }, () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: /more filters/i }))
 

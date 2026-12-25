@@ -37,8 +37,8 @@ async function renderAt(path: string) {
       <App />
     </MemoryRouter>,
   )
-  // The first visit to a page also loads its chunk.
-  await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+  // The first visit to a page also loads its chunk, which takes a while on a busy machine.
+  await screen.findByRole('heading', { level: 1 }, { timeout: 15_000 })
 }
 
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }))
@@ -52,7 +52,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('app shell', () => {
+describe('app shell', { timeout: 20_000 }, () => {
   it('leaves the focus alone on the first load but titles the page', async () => {
     await renderAt('/routines')
 

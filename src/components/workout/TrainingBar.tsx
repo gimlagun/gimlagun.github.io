@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useNow } from '@/hooks/useNow'
 import { announce } from '@/lib/announcements'
+import type { ActiveWorkout } from '@/lib/routines'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { trainingStatus, trainingSteps, type Translate } from '@/lib/trainingStatus'
 import { pause, resume } from '@/lib/workoutClock'
@@ -16,19 +17,24 @@ import { runAction } from '@/lib/workoutRun'
  * editor's save bar leave room for it.
  */
 export function TrainingBar() {
+  const workout = useActiveWorkout()
+
+  // The clock only runs while there is a bar to show.
+  return workout !== null && workout.startedAt !== null ? <RunningBar workout={workout} /> : null
+}
+
+function RunningBar({ workout }: { workout: ActiveWorkout }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const workout = useActiveWorkout()
   const now = useNow()
   const barRef = useRef<HTMLElement>(null)
-  const shown = workout !== null && workout.startedAt !== null
   const translate: Translate = useCallback((key, options) => String(t(key, { ...options })), [t])
 
   const { routine, steps } = useMemo(
-    () => (workout ? trainingSteps(workout, translate, language) : { routine: null, steps: [] }),
+    () => trainingSteps(workout, translate, language),
     // The steps follow the routine copy, its loads and the session order, not the clock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [workout?.routine, workout?.loads, workout?.blockOrder, translate, language],
+    [workout.routine, workout.loads, workout.blockOrder, translate, language],
   )
 
   useLayoutEffect(() => {
@@ -51,11 +57,7 @@ export function TrainingBar() {
       observer.disconnect()
       root.style.removeProperty('--training-bar')
     }
-  }, [shown])
-
-  if (!workout || !routine || workout.startedAt === null) {
-    return null
-  }
+  }, [])
 
   const status = trainingStatus(workout, routine, steps, now, translate, language)
 
