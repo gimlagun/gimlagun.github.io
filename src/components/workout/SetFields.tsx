@@ -13,7 +13,7 @@ const stepButton =
   'inline-flex w-11 shrink-0 items-center justify-center text-xl font-semibold transition-colors hover:bg-surface-raised max-[360px]:w-9 roomy:w-16 roomy:text-3xl display:w-20 display:text-4xl'
 
 /** A number with its steppers in one box, so two of them fit side by side on a phone. */
-function Field({
+export function StepperField({
   label,
   name,
   value,
@@ -91,7 +91,7 @@ export function SetFields({
 
   return (
     <div className="flex max-w-3xl gap-2 display:gap-4">
-      <Field
+      <StepperField
         label={metricLabel}
         name={`${context} · ${metricLabel}`}
         value={entry.value}
@@ -100,7 +100,7 @@ export function SetFields({
         onChange={(value) => onChange({ value })}
       />
       {showWeight ? (
-        <Field
+        <StepperField
           label={weightLabel}
           name={`${context} · ${weightLabel}`}
           value={toDisplayWeight(entry.weightKg, unit)}

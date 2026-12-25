@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -10,6 +11,7 @@ import { useToday } from '@/hooks/useToday'
 import { SessionSets } from '@/components/SessionSets'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { NowPanel, type EndedAmrap, type Tool } from '@/components/workout/NowPanel'
+import { NowStrip } from '@/components/workout/NowStrip'
 import { RepeatWeekly } from '@/components/workout/RepeatWeekly'
 import { RoutineOutline, type OutlineActions } from '@/components/workout/RoutineOutline'
 import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
@@ -617,6 +619,9 @@ function WorkoutSummary({
   )
 }
 
+/** Air around the current set when the full routine scrolls to it. */
+const SCROLL_MARGIN = 12
+
 function WorkoutRun({
   workout,
   notes,
@@ -652,11 +657,11 @@ function WorkoutRun({
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
   const [pastSessions] = useState(() => loadSessions())
   const [pastPerformance] = useState(loadPastPerformance)
-  const [showRoutine, setShowRoutine] = useState(false)
-  // null follows the default (shown before the workout starts); ?adjust also shows it later.
-  const [loadsOpen, setLoadsOpen] = useState<boolean | null>(
-    searchParams.get('adjust') === '1' ? true : null,
+  // What takes the screen from the figure for a moment. ?adjust opens the loads right away.
+  const [panel, setPanel] = useState<'routine' | 'loads' | null>(
+    searchParams.get('adjust') === '1' ? 'loads' : null,
   )
+  const showRoutine = panel === 'routine'
   // What screen readers hear about the rest; the ticking number stays silent.
   const [restNews, setRestNews] = useState<{ seconds: number } | 'over' | 'paused' | null>(null)
   const actionRef = useRef<HTMLButtonElement>(null)
@@ -681,8 +686,7 @@ function WorkoutRun({
 
     return [...unique.values()]
   }, [routine])
-  // Loads are set up before starting; once the workout runs, single sets are adjusted instead.
-  const showLoads = loadsOpen ?? startedAt === null
+  const showLoads = panel === 'loads' && loadExercises.length > 0
   const lastLoads = useMemo(() => {
     const result: Record<string, number> = {}
     for (const exercise of loadExercises) {
@@ -699,7 +703,9 @@ function WorkoutRun({
   const currentStep = steps.find((step) => !isStepDone(step, entries, blockClock))
   const currentStepId = currentStep ? `${currentStep.key}:${currentStep.index}` : null
   const progressRef = useRef<StepProgress | null>(null)
-  const routineListRef = useRef<HTMLOListElement>(null)
+  const routineListRef = useRef<HTMLDivElement>(null)
+  const loadsButtonRef = useRef<HTMLButtonElement>(null)
+  const loadsHeadingRef = useRef<HTMLHeadingElement>(null)
 
   // Announce the beginning of the next step, whether it follows immediately or after rest.
   useEffect(() => {
@@ -739,11 +745,18 @@ function WorkoutRun({
       return
     }
 
-    const stepRect = step.getBoundingClientRect()
-    const offset = stepRect.top - list.getBoundingClientRect().top
+    // Below the buttons that stay at the top, from the name of the exercise when it fits.
+    const actions = list.querySelector('[data-routine-actions]')
+    const covered =
+      actions && getComputedStyle(actions).position === 'sticky' ? actions.clientHeight : 0
+    const block = step.closest('ol > li') ?? step
+    const room = list.clientHeight - covered - SCROLL_MARGIN * 2
+    const fits = step.getBoundingClientRect().bottom - block.getBoundingClientRect().top <= room
+    const offset =
+      (fits ? block : step).getBoundingClientRect().top - list.getBoundingClientRect().top
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     list.scrollTo({
-      top: list.scrollTop + offset - (list.clientHeight - stepRect.height) / 2,
+      top: list.scrollTop + offset - covered - SCROLL_MARGIN,
       behavior: reducedMotion ? 'auto' : 'smooth',
     })
   }, [currentStepId, showRoutine])
@@ -1143,7 +1156,7 @@ function WorkoutRun({
       : null
   // While the loads are being set up the current set is out of sight, so the main button starts
   // the workout instead of logging a set nobody has looked at.
-  const settingUp = startedAt === null && showLoads && loadExercises.length > 0
+  const settingUp = startedAt === null && showLoads
 
   function startFromBar() {
     primeSounds()
@@ -1272,29 +1285,32 @@ function WorkoutRun({
     tools.push({ label: t('workout.doLater'), onClick: doLaterNow })
   }
 
-  const loadsPanel =
-    loadExercises.length > 0 && (startedAt === null || showLoads) ? (
-      <SessionLoadsPanel
-        exercises={loadExercises}
-        lastLoads={lastLoads}
-        open={showLoads}
-        onToggle={() => setLoadsOpen(!showLoads)}
-        onChange={updateLoad}
-      />
-    ) : null
+  // The button that opens the loads leaves with them, so the focus moves along.
+  function openLoads() {
+    flushSync(() => setPanel('loads'))
+    loadsHeadingRef.current?.focus()
+  }
+
+  function closeLoads() {
+    flushSync(() => setPanel(null))
+    ;(loadsButtonRef.current ?? headingRef.current)?.focus()
+  }
+
   const listTime = isListBlock(currentBlock)
     ? lastBlockTime(pastSessions, workout.routine.id, currentBlock)
     : null
   // The screen already shows what follows a rest; the weights have nothing after them yet.
   const nextLabel = stage.nextPhase
     ? phaseLabel(stage.nextPhase, t, language)
-    : stage.state === 'now' && !settingUp
+    : stage.state === 'now'
       ? (nextStep?.label ?? null)
       : null
   const figures = hasFigures(stage)
+  const browsing = showRoutine || showLoads
 
   // One screen that never scrolls: the figure and the clock are always in sight, whether the
-  // device is on the floor or on the wall. What does not fit scrolls inside its own panel.
+  // device is on the floor or on the wall. A panel takes the room it needs, and the workout goes
+  // on in one row above it.
   return (
     <div
       data-workout-stage
@@ -1307,7 +1323,7 @@ function WorkoutRun({
         progress={progress}
         elapsedSeconds={sessionSeconds(workout, now)}
         showRoutine={showRoutine}
-        onToggleRoutine={() => setShowRoutine((value) => !value)}
+        onToggleRoutine={() => setPanel(showRoutine ? null : 'routine')}
         awaySets={workout.loggedAway?.sets.length ?? 0}
         onUndoAway={undoAway}
       />
@@ -1315,44 +1331,61 @@ function WorkoutRun({
       <div
         className={`grid min-h-0 flex-1 ${
           figures
-            ? `${stage.items.length > 1 ? 'grid-rows-[minmax(46%,1fr)_minmax(0,auto)]' : 'grid-rows-[minmax(34%,1fr)_minmax(0,auto)]'} wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)]`
+            ? `${browsing ? 'grid-rows-[minmax(0,1fr)]' : stage.items.length > 1 ? 'grid-rows-[minmax(46%,1fr)_minmax(0,auto)]' : 'grid-rows-[minmax(34%,1fr)_minmax(0,auto)]'} wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)]`
             : 'mx-auto w-full max-w-5xl grid-rows-[minmax(0,1fr)]'
         }`}
       >
-        {figures ? <StageFigures stage={stage} /> : null}
+        {figures ? <StageFigures stage={stage} beside={browsing} /> : null}
 
         <div
-          className={`flex min-h-0 min-w-0 flex-col ${figures ? '' : 'justify-between *:first:my-auto'}`}
+          className={`flex min-h-0 min-w-0 flex-col ${figures || browsing ? '' : 'justify-between *:first:my-auto'}`}
         >
-          <NowPanel
-            stage={stage}
-            headingRef={headingRef}
-            workout={workout}
-            paused={paused}
-            resting={resting}
-            collapsed={showRoutine}
-            loads={loadsPanel}
-            loadsOpen={showLoads}
-            amrapRounds={amrapRounds}
-            equipment={equipment}
-            endedAmrap={endedAmrap}
-            onEndedAmrap={(change, blockId) =>
-              change === 'add' ? addRoundTo(blockId) : outlineActions.undoRound(blockId)
-            }
-            lastTime={listTime}
-            tools={tools}
-            moved={moved !== null}
-            pastPerformance={pastPerformance}
-            onUndoMoved={undoLater}
-            onAdjustRest={adjustRestBy}
-            onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
-          />
+          {browsing ? (
+            <NowStrip stage={stage} headingRef={headingRef} paused={paused} />
+          ) : (
+            <NowPanel
+              stage={stage}
+              headingRef={headingRef}
+              workout={workout}
+              paused={paused}
+              resting={resting}
+              loadsButtonRef={loadsButtonRef}
+              onOpenLoads={startedAt === null && loadExercises.length > 0 ? openLoads : null}
+              amrapRounds={amrapRounds}
+              equipment={equipment}
+              endedAmrap={endedAmrap}
+              onEndedAmrap={(change, blockId) =>
+                change === 'add' ? addRoundTo(blockId) : outlineActions.undoRound(blockId)
+              }
+              lastTime={listTime}
+              tools={tools}
+              moved={moved !== null}
+              pastPerformance={pastPerformance}
+              onUndoMoved={undoLater}
+              onAdjustRest={adjustRestBy}
+              onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
+            />
+          )}
+
+          {showLoads ? (
+            <SessionLoadsPanel
+              exercises={loadExercises}
+              lastLoads={lastLoads}
+              headingRef={loadsHeadingRef}
+              onClose={closeLoads}
+              onChange={updateLoad}
+            />
+          ) : null}
 
           <div
             id="full-routine"
-            className={`min-h-0 flex-1 flex-col border-t border-line ${showRoutine ? 'flex' : 'hidden'}`}
+            ref={routineListRef}
+            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${showRoutine ? '' : 'hidden'}`}
           >
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-b border-line px-4 py-2 display:px-8">
+            <div
+              data-routine-actions
+              className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-2 border-b border-line bg-surface px-4 py-1 compact:wide:static display:px-8 display:py-3"
+            >
               {/* Once everything is done it is the main button instead. */}
               {currentStep || paused ? (
                 <button type="button" onClick={finishWorkout} className={compactPrimaryButton}>
@@ -1373,7 +1406,6 @@ function WorkoutRun({
               </button>
             </div>
             <RoutineOutline
-              listRef={routineListRef}
               workout={workout}
               routine={routine}
               currentBlock={currentBlock}
@@ -1387,15 +1419,26 @@ function WorkoutRun({
             pauseRef={pauseRef}
             onPause={startedAt === null || paused ? null : pauseWorkout}
             resting={resting && !paused}
-            logged={logged}
+            logged={browsing ? null : logged}
             onRpe={(rpe) =>
               lastDone && act((current) => rateSet(current, lastDone.key, lastDone.index, rpe))
             }
             onChangeLogged={(patch) => lastDone && updateEntry(lastDone.key, lastDone.index, patch)}
             onUndoLogged={() => lastDone && toggleEntry(lastDone.key, lastDone.index)}
-            onUndoBlock={blockUndo ? undoListBlock : null}
-            action={action}
-            nextLabel={nextLabel}
+            onUndoBlock={blockUndo && !browsing ? undoListBlock : null}
+            action={
+              action && {
+                ...action,
+                onClick: () => {
+                  // The workout begins on the figure, not on the panel it was prepared in.
+                  if (startedAt === null) {
+                    setPanel(null)
+                  }
+                  action.onClick()
+                },
+              }
+            }
+            nextLabel={browsing ? null : nextLabel}
             error={finishError}
           />
         </div>

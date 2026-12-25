@@ -174,8 +174,10 @@ header and footer (`data-workout-stage`, the `staged:` variant) and the screen i
   Start, Done, **Skip rest** while resting, Resume, or Finish workout. When the clock leads, it is
   Pause. Done never shows during a rest, so ending a rest cannot log a set by mistake, and a tap
   within half a second of the button changing does nothing.
-- **Full routine.** The button at the top opens it below the clock, next to the figure, never over
-  it. Finish workout and Discard are at its top.
+- **Panels.** The full routine (button at the top, with Finish workout and Discard) and the session
+  loads take the screen while they are open: on a phone inside a browser there are barely 580px,
+  too few to share. `NowStrip` then keeps the workout in one row above them, with the figure still
+  moving, the name and the clock. Beside the numbers (`wide:`) the figure keeps its full size.
 
 The figure sits above the numbers, or beside them when the screen is wider than tall (`wide:`).
 Above them it keeps at least a third of the height, and almost half when it is a list. `compact:` (under 40rem high) drops the labels.
@@ -248,7 +250,7 @@ same number.
   live entries.
 - `src/lib/workoutStage.ts` - what the workout screen shows at a moment (see The workout screen).
 - `src/pages/WorkoutPage.tsx` - the workout: its actions and the summary. `src/components/workout/`
-  has its parts (`WorkoutHeader`, `StageFigures`, `NowPanel`, `RoutineOutline`, `WorkoutBar`),
+  has its parts (`WorkoutHeader`, `StageFigures`, `NowPanel`, `NowStrip`, `RoutineOutline`, `WorkoutBar`),
   `WorkoutTicker` and `WorkoutAnnouncer` (mounted in `App`) and `TrainingBar` (in `AppShell`);
   `src/lib/tickLeader.ts` (one ticking tab), `trainingStatus.ts` (the bar's line) and
   `announcements.ts` (the live region). `src/pages/RoutineEditorPage.tsx` and
@@ -513,7 +515,7 @@ without the time spent there.
 
 ## Session loads
 
-Before starting (and any time later) the workout screen lists every exercise with a weight field,
+Before starting, the workout screen lists every exercise with a weight field,
 so a load is set once instead of per set. `SessionLoads` (`src/lib/routines.ts`) maps an exercise id
 to the picked weight in kilograms, `null` included. `applySessionLoads` in `src/lib/workout.ts`
 returns the routine with those weights applied, and the workout screen uses that routine (`sessionRoutine`) for
@@ -521,8 +523,8 @@ entries, steps, summaries and the saved session, so one adjusted prescription fl
 Changing a load also patches the live entries of that exercise that are not done yet; completed
 sets keep the weight they were done with. Loads live in the active workout.
 
-The loads panel is a setup step: it shows until the workout starts, and afterwards individual sets
-are adjusted in their cards. A new draft opens with the weights of the last time each block was done
+The loads panel is a setup step: the Session loads button opens it until the workout starts, which
+closes it, and afterwards individual sets are adjusted where they are logged. A new draft opens with the weights of the last time each block was done
 (`startingLoads`, the heaviest set), unless the routine was edited since and has a weight. An
 exercise without any borrows one from another routine, but only from sets of at least as many reps.
 Any other last weight is shown and applied only on request. After finishing, weights that differ from what the workout prescribed can be saved

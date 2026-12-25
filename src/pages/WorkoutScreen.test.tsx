@@ -180,12 +180,14 @@ describe('loads', () => {
       }),
     )
     await open('/workout/strength')
+    const load = () => screen.getByRole('textbox', { name: /^Squat · Session loads/ })
+    click('Session loads')
 
-    expect(screen.getByLabelText(/^Squat · Session loads/)).toHaveValue('80')
+    expect(load()).toHaveValue('80')
     expect(screen.queryByRole('button', { name: 'Use last time · Squat' })).toBeNull()
-    fireEvent.change(screen.getByLabelText(/^Squat · Session loads/), { target: { value: '70' } })
+    fireEvent.change(load(), { target: { value: '70' } })
     click('Use last time · Squat')
-    expect(screen.getByLabelText(/^Squat · Session loads/)).toHaveValue('80')
+    expect(load()).toHaveValue('80')
 
     start()
     click('Done')

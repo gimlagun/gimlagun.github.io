@@ -1,26 +1,27 @@
+import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NumberInput } from '@/components/NumberInput'
+import { StepperField } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseLoadKind, exerciseName, loadLabelKeys } from '@/lib/exerciseRef'
 import { formatMetricValue } from '@/lib/metrics'
 import type { Exercise } from '@/lib/routines'
-import { compactButton } from '@/lib/styles'
+import { compactButton, stageButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
 import { weightInputMax } from '@/lib/weightInput'
 
-/** One weight field per exercise, applied to every set of this session. */
+/** One weight field per exercise, applied to every set of this session. Takes the whole panel. */
 export function SessionLoadsPanel({
   exercises,
   lastLoads,
-  open,
-  onToggle,
+  headingRef,
+  onClose,
   onChange,
 }: {
   exercises: Exercise[]
   /** Heaviest weight of the previous time, per exercise id. */
   lastLoads: Record<string, number>
-  open: boolean
-  onToggle: () => void
+  headingRef: Ref<HTMLHeadingElement>
+  onClose: () => void
   onChange: (exerciseId: string, weightKg: number | null) => void
 }) {
   const { t, i18n } = useTranslation()
@@ -30,46 +31,44 @@ export function SessionLoadsPanel({
   return (
     <section
       aria-labelledby="loads-heading"
-      className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5"
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 display:px-8"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h2 id="loads-heading" className="text-lg font-semibold tracking-tight">
-            {t('workout.loads')}
-          </h2>
-          <p className="text-xs text-ink-muted">{t('workout.loadsHint')}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls="session-loads"
-          className={`${compactButton} shrink-0`}
+      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 bg-surface px-4 py-2 display:-mx-8 display:px-8">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          id="loads-heading"
+          className="min-w-0 truncate text-lg font-semibold tracking-tight outline-none display:text-3xl"
         >
-          {open ? t('workout.hideLoads') : t('workout.showLoads')}
+          {t('workout.loads')}
+        </h2>
+        <button type="button" onClick={onClose} className={`${stageButton} shrink-0`}>
+          {t('workout.hideLoads')}
         </button>
       </div>
+      <p className="text-sm text-ink-muted roomy:text-base display:text-xl">
+        {t('workout.loadsHint')}
+      </p>
 
-      <ul id="session-loads" className={`mt-3 flex-col gap-2 ${open ? 'flex' : 'hidden'}`}>
+      <ul className="mt-2 flex flex-col divide-y divide-line">
         {exercises.map((exercise) => {
           const name = exerciseName(exercise.ref, language)
           const weightLabel = t(loadLabelKeys[exerciseLoadKind(exercise.ref)], { unit })
 
           return (
-            <li
-              key={exercise.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3 py-2"
-            >
+            <li key={exercise.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{name}</p>
-                <p className="text-xs text-ink-muted">
+                <p className="text-base leading-tight font-medium roomy:text-lg display:text-3xl">
+                  {name}
+                </p>
+                <p className="text-sm text-ink-muted display:text-xl">
                   {exercise.target.metric === 'reps' && exercise.target.value !== null
                     ? t('workout.repCount', { count: exercise.target.value })
                     : formatMetricValue(exercise.target.metric, exercise.target.value)}
                   {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
                 </p>
                 {lastLoads[exercise.id] !== undefined ? (
-                  <p className="flex flex-wrap items-center gap-x-2 text-xs font-medium">
+                  <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium display:text-xl">
                     {t('workout.lastTime')} {formatWeight(lastLoads[exercise.id] ?? null, unit)}{' '}
                     {unit}
                     {lastLoads[exercise.id] !== exercise.target.weightKg ? (
@@ -85,19 +84,18 @@ export function SessionLoadsPanel({
                   </p>
                 ) : null}
               </div>
-              <label className="flex shrink-0 items-center gap-1">
-                <NumberInput
-                  min={0}
-                  max={weightInputMax(unit)}
+              <div className="flex w-40 shrink-0 roomy:w-56 display:w-80">
+                <StepperField
+                  label={weightLabel}
+                  name={`${name} · ${t('workout.loads')} · ${weightLabel}`}
                   value={toDisplayWeight(exercise.target.weightKg, unit)}
-                  onValueChange={(next) =>
+                  step={unit === 'kg' ? 2.5 : 5}
+                  max={weightInputMax(unit)}
+                  onChange={(next) =>
                     onChange(exercise.id, next === null ? null : (toKilograms(next, unit) ?? 0))
                   }
-                  aria-label={`${name} · ${t('workout.loads')} · ${weightLabel}`}
-                  className="h-10 w-20 rounded-lg border border-line-strong bg-surface-raised px-2 text-right text-sm text-ink"
                 />
-                <span className="text-xs text-ink-muted">{unit}</span>
-              </label>
+              </div>
             </li>
           )
         })}

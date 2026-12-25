@@ -283,10 +283,11 @@ describe('assigning a finished workout to a plan slot', () => {
 })
 
 describe('starting weights', () => {
-  const weights = () => screen.queryAllByLabelText(/ · Session loads · /)
+  const weights = () => screen.queryAllByRole('textbox', { name: / · Session loads · / })
 
   it('opens with the weight used last time', async () => {
     const page = await open('/workout/a')
+    click('Session loads')
     fireEvent.change(weights()[0] as HTMLElement, { target: { value: '72.5' } })
     start()
     click('Done')
@@ -294,6 +295,7 @@ describe('starting weights', () => {
     page.unmount()
 
     await open('/workout/a')
+    click('Session loads')
     expect(weights()[0]).toHaveValue('72.5')
     expect(screen.queryByRole('button', { name: /^Use last time/ })).toBeNull()
     expect(loadRoutines()[0]?.blocks).toEqual(first.blocks)
@@ -320,6 +322,7 @@ describe('starting weights', () => {
     ])
     await open('/workout/a')
 
+    click('Session loads')
     expect(weights()).toHaveLength(1)
     expect(weights()[0]).toHaveAccessibleName(/^Goblet squat/)
   })

@@ -310,6 +310,28 @@ export function workoutStage({
   }
 }
 
+/** What is on screen in words: the name, and the side, set or round and kind that go with it. */
+export function stageWords(stage: Stage, t: TFunction): { title: string; detail: string } {
+  const { block, items, round, side } = stage
+  const single = items.length === 1 ? items[0] : undefined
+  // A list is called by its kind; one exercise by its name, with the kind next to the round.
+  const kind =
+    block && block.kind !== 'sets' && block.kind !== 'interval' ? t(`workout.${block.kind}`) : null
+
+  return {
+    title: single?.name ?? kind ?? t('workout.allDone'),
+    detail: [
+      side ? t(`workout.sides.${side}`) : null,
+      round
+        ? `${t(block?.kind === 'sets' ? 'workout.set' : 'workout.round')} ${round.number} / ${round.total}`
+        : null,
+      single && block?.kind !== 'circuit' ? kind : null,
+    ]
+      .filter((text) => text !== null)
+      .join(' · '),
+  }
+}
+
 /** Whether there is anything to look at: a list always has its names. */
 export function hasFigures({ items }: Stage): boolean {
   const [first] = items

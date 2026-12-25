@@ -76,7 +76,13 @@ export function WorkoutHeader({
           }`}
         >
           <svg {...icon}>
-            <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+            <path
+              d={
+                showRoutine
+                  ? 'M6 6l12 12M18 6 6 18'
+                  : 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'
+              }
+            />
           </svg>
           <span className="hidden md:inline">{t('workout.fullRoutine')}</span>
         </button>

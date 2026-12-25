@@ -8,16 +8,26 @@ import { targetText, type Stage } from '@/lib/workoutStage'
  * done at the user's own pace shows every exercise with what it asks for. The background changes
  * while the figure is the one to prepare for, which can be told from across the room.
  */
-export function StageFigures({ stage }: { stage: Stage }) {
+export function StageFigures({
+  stage,
+  beside,
+}: {
+  stage: Stage
+  /** Only shown beside the numbers: above them its place is taken, and `NowStrip` has the figure. */
+  beside: boolean
+}) {
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const { items } = stage
   const [single] = items
   const background = stage.state === 'next' ? 'bg-accent-soft' : 'bg-surface-raised'
+  const visibility = beside ? 'not-wide:hidden' : ''
 
   if (items.length === 1 && single?.catalogId) {
     return (
-      <div className={`min-h-0 min-w-0 p-2 transition-colors duration-300 sm:p-4 ${background}`}>
+      <div
+        className={`min-h-0 min-w-0 p-2 transition-colors duration-300 sm:p-4 ${background} ${visibility}`}
+      >
         <ExerciseFigure catalogId={single.catalogId} label={single.name} className="size-full" />
       </div>
     )
@@ -32,7 +42,7 @@ export function StageFigures({ stage }: { stage: Stage }) {
 
   return (
     <ul
-      className={`grid min-h-0 min-w-0 auto-rows-[minmax(min-content,1fr)] gap-px overflow-y-auto transition-colors duration-300 ${background} ${columns}`}
+      className={`grid min-h-0 min-w-0 auto-rows-[minmax(min-content,1fr)] gap-px overflow-y-auto transition-colors duration-300 ${background} ${columns} ${visibility}`}
     >
       {items.map((item) => (
         <li

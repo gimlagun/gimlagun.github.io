@@ -1,4 +1,3 @@
-import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BlockTimer, EmomTimer } from '@/components/workout/BlockTimers'
 import {
@@ -34,14 +33,12 @@ export type OutlineActions = {
 
 /** Every block of the session with its sets, to look ahead, correct a set or do one out of turn. */
 export function RoutineOutline({
-  listRef,
   workout,
   routine,
   currentBlock,
   pastPerformance,
   actions,
 }: {
-  listRef: Ref<HTMLOListElement>
   workout: ActiveWorkout
   /** The routine as the session runs it. */
   routine: Routine
@@ -64,10 +61,7 @@ export function RoutineOutline({
   }
 
   return (
-    <ol
-      ref={listRef}
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-3 display:px-8"
-    >
+    <ol className="flex flex-col gap-4 px-4 py-3 display:px-8">
       {routine.blocks.map((block) => {
         const blockTotal = blockTotalEntries(block)
         const blockDone = blockEntryKeys(block).reduce(

@@ -544,7 +544,7 @@ describe('App', () => {
 
       fireEvent.click(screen.getByRole('checkbox', { name: /kettlebell swing.*round 1/i }))
       expect(screen.getByText('1 / 4 sets')).toBeInTheDocument()
-      expect(scrollTo.mock.contexts.at(-1)).toBe(document.querySelector('#full-routine ol'))
+      expect(scrollTo.mock.contexts.at(-1)).toBe(document.querySelector('#full-routine'))
 
       finishWorkout()
 
@@ -846,7 +846,7 @@ describe('App', () => {
       'aria-expanded',
       'true',
     )
-    expect(blocks).toHaveClass('flex')
+    expect(blocks).not.toHaveClass('hidden')
   })
 
   it('adjusts the rest timer', async () => {
@@ -873,7 +873,9 @@ describe('App', () => {
     saveRoutines([pushDay])
     await renderAt('/workout/routine-1')
 
-    const load = screen.getByLabelText(/bench press · session loads · weight/i)
+    fireEvent.click(screen.getByRole('button', { name: 'Session loads' }))
+    expect(screen.getByRole('heading', { name: 'Session loads' })).toHaveFocus()
+    const load = screen.getByRole('textbox', { name: /bench press · session loads · weight/i })
     expect(load).toHaveValue('40')
 
     fireEvent.change(load, { target: { value: '50' } })
@@ -885,6 +887,10 @@ describe('App', () => {
     // Setting loads up does not start the workout clock.
     expect(getActiveWorkout()?.startedAt).toBeNull()
     expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide loads' }))
+    expect(screen.getByRole('button', { name: 'Session loads' })).toHaveFocus()
+    expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('50 kg')
   })
 
   it('starts the workout clock on demand or with the first set', async () => {
@@ -913,21 +919,20 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
 
-    expect(screen.getByRole('button', { name: /hide loads/i })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    expect(screen.getByRole('button', { name: /hide loads/i })).toBeInTheDocument()
   })
 
-  it('drops the session loads once the workout starts', async () => {
+  it('leaves the session loads for the figure when the workout starts', async () => {
     saveRoutines([pushDay])
-    await renderAt('/workout/routine-1')
+    await renderAt('/workout/routine-1?adjust=1')
 
-    expect(screen.getByLabelText(/bench press · session loads · weight/i)).toBeInTheDocument()
+    // While the loads have the screen, the workout goes on in one row above them.
+    expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('Bench press · Set 1 / 2')
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /bench press.*set 1/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
 
-    expect(screen.queryByLabelText(/bench press · session loads · weight/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Session loads' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Session loads' })).not.toBeInTheDocument()
     // Single sets can still be adjusted during the workout.
     expect(screen.getByLabelText(/bench press · set 2 · weight/i)).toBeInTheDocument()
   })
@@ -1054,9 +1059,9 @@ describe('App', () => {
 
     await renderAt('/workout/routine-1')
 
-    // Once beside the session load and once in the full routine.
+    // Once under the figure and once in the full routine.
     expect(screen.getAllByText(/last time/i)).toHaveLength(2)
-    expect(screen.getByText(/10 × 40 kg/)).toBeInTheDocument()
+    expect(screen.getAllByText(/10 × 40 kg/)).toHaveLength(2)
   })
 
   it('shows weights in the preferred unit', async () => {

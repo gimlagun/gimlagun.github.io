@@ -343,8 +343,6 @@ describe('pausing from another screen', () => {
 describe('leaving the workout page', () => {
   async function startRound() {
     const page = await open('/workout/mixed')
-    fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
-    advance(600)
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     return page
   }

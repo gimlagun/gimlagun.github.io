@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from 'react'
+import { useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LastPerformanceHint } from '@/components/workout/ExerciseInfo'
 import { SetFields } from '@/components/workout/SetFields'
@@ -14,6 +14,7 @@ import { formatWeight } from '@/lib/units'
 import type { WorkoutStep } from '@/lib/workout'
 import {
   isListBlock,
+  stageWords,
   targetText,
   type Stage,
   type StageClock,
@@ -129,8 +130,7 @@ function howToTexts(item: StageItem, language: string): string[] {
 
 /**
  * What the figure is doing, in words and numbers: the name, the set, the one clock that matters
- * and what the set asks for. The name and the clock stay put; only what is below them scrolls, or
- * gives way to the full routine.
+ * and what the set asks for. The name and the clock stay put; only what is below them scrolls.
  */
 export function NowPanel({
   stage,
@@ -138,9 +138,8 @@ export function NowPanel({
   workout,
   paused,
   resting,
-  collapsed,
-  loads,
-  loadsOpen,
+  loadsButtonRef,
+  onOpenLoads,
   amrapRounds,
   equipment,
   endedAmrap,
@@ -159,12 +158,9 @@ export function NowPanel({
   /** The clocks are stopped. */
   paused: boolean
   resting: boolean
-  /** The full routine takes the place of everything below the clock. */
-  collapsed: boolean
-  /** The weights of the session, set up before the first set. */
-  loads: ReactNode
-  /** They are open, in place of the fields of one set. */
-  loadsOpen: boolean
+  loadsButtonRef: Ref<HTMLButtonElement>
+  /** Opens the weights of the session; null once it runs or when nothing takes a weight. */
+  onOpenLoads: (() => void) | null
   /** Rounds of the AMRAP on screen. */
   amrapRounds: number
   /** Names of what to set up while the block waits for Start; empty otherwise. */
@@ -185,29 +181,18 @@ export function NowPanel({
   const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
   const [showHowTo, setShowHowTo] = useState(false)
-  const { block, step, items, round, clock } = stage
-  const settingLoads = Boolean(loads) && loadsOpen
+  const { block, step, items, clock } = stage
   const single = items.length === 1 ? items[0] : undefined
   const exercise = single?.exercise ?? null
 
-  const roundLabel = round
-    ? `${t(block?.kind === 'sets' ? 'workout.set' : 'workout.round')} ${round.number} / ${round.total}`
-    : null
-  // A list is called by its kind; one exercise by its name, with the kind next to the round.
-  const kindLabel =
-    block && block.kind !== 'sets' && block.kind !== 'interval' ? t(`workout.${block.kind}`) : null
-  const title = single?.name ?? kindLabel ?? t('workout.allDone')
-  const detail = [
-    stage.side ? t(`workout.sides.${stage.side}`) : null,
-    roundLabel,
-    single && block?.kind !== 'circuit' ? kindLabel : null,
-  ].filter((text) => text !== null)
+  const { title, detail } = stageWords(stage, t)
 
-  // Sets the user counts are edited where they are logged; the clock logs the others.
+  // Sets the user counts are edited where they are logged; the clock logs the others. Before the
+  // start the weights are set for the whole session, not for one set.
   const holding = workout.activity?.kind === 'hold'
   const entry = step ? workout.entries[step.key]?.[step.index] : undefined
   const editable =
-    !settingLoads &&
+    onOpenLoads === null &&
     !holding &&
     block !== null &&
     (block.kind === 'sets'
@@ -220,7 +205,7 @@ export function NowPanel({
   // The clock of a timed interval already says how long it is.
   const timedInterval = block?.kind === 'interval' && block.work.metric === 'time'
   const targets = [
-    fields || settingLoads || holding
+    fields || holding
       ? null
       : exercise
         ? targetText(exercise, t, unit, {
@@ -268,9 +253,7 @@ export function NowPanel({
   return (
     <section
       aria-label={t('workout.now')}
-      className={`flex min-h-0 flex-col gap-2 px-4 pt-3 wide:pr-[max(1rem,env(safe-area-inset-right))] overflow-y-auto display:gap-2 display:px-8 display:pt-4 ${
-        collapsed ? 'shrink-0' : 'wide:flex-1'
-      }`}
+      className={`flex min-h-0 flex-col gap-2 px-4 pt-3 wide:pr-[max(1rem,env(safe-area-inset-right))] overflow-y-auto display:gap-2 wide:flex-1 display:px-8 display:pt-4`}
     >
       <div className="shrink-0">
         {stage.state !== 'done' || paused ? (
@@ -293,11 +276,11 @@ export function NowPanel({
           className="outline-none compact:flex compact:flex-wrap compact:items-baseline compact:gap-x-3"
         >
           <span className="stage-title font-semibold tracking-tight">{title}</span>
-          {detail.length > 0 ? (
+          {detail ? (
             <>
               <span className="sr-only"> · </span>
               <span className="block text-base font-medium text-ink-muted tabular-nums roomy:text-2xl display:text-3xl">
-                {detail.join(' · ')}
+                {detail}
               </span>
             </>
           ) : null}
@@ -311,9 +294,7 @@ export function NowPanel({
       ) : null}
 
       <div
-        className={`shrink-0 flex-col gap-3 pb-3 tall:min-h-16 tall:shrink tall:overflow-y-auto tall:overscroll-contain display:gap-3 ${
-          collapsed ? 'hidden' : 'flex'
-        }`}
+        className={`flex shrink-0 flex-col gap-3 pb-3 tall:min-h-16 tall:shrink tall:overflow-y-auto tall:overscroll-contain display:gap-3`}
       >
         {endedAmrap ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -364,14 +345,35 @@ export function NowPanel({
           />
         ) : null}
 
-        {loads}
+        {onOpenLoads ? (
+          <button
+            ref={loadsButtonRef}
+            type="button"
+            onClick={onOpenLoads}
+            className={`${stageButton} w-full max-w-3xl gap-3`}
+          >
+            <span className="mr-auto">{t('workout.loads')}</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-5 shrink-0 display:size-8"
+            >
+              <path d="m10 6 6 6-6 6" />
+            </svg>
+          </button>
+        ) : null}
 
         {equipment.length > 0 ? (
           <p className="text-sm font-medium roomy:text-lg display:text-2xl">
             {t('workout.setUp', { items: equipment.join(', ') })}
           </p>
         ) : null}
-        {warmup && !settingLoads ? (
+        {warmup ? (
           <p className={note}>
             <span className="font-medium">{t('workout.warmup')}:</span> {warmup}
           </p>
@@ -389,7 +391,7 @@ export function NowPanel({
             <span className="font-mono tabular-nums">{formatDuration(lastTime)}</span>
           </p>
         ) : null}
-        {fields && exercise ? (
+        {exercise && (fields || onOpenLoads) ? (
           <LastPerformanceHint
             performance={lastPerformedSets(pastPerformance, exercise, language)}
           />
