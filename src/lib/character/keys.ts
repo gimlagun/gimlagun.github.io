@@ -22,7 +22,8 @@ export const prone = {
   hip: [0.05, 0, 0.11],
   pelvis: { pitch: 90 },
   chest: { pitch: 80 },
-  feet: { L: [0.87, -0.12, 0.07], R: [0.87, 0.12, 0.07] },
+  // Just out of reach, so the legs lie straight.
+  feet: { L: [0.9, -0.12, 0.07], R: [0.9, 0.12, 0.07] },
   toes: { L: [1, 0, 0], R: [1, 0, 0] },
   knees: [0, 0, -1],
   instep: [0, 0, -1],

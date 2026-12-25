@@ -3,6 +3,7 @@ import { dense, ease, prone, wings } from '../keys'
 import type { Movement } from '../perform'
 import { authored } from '../scene'
 
+// The hands reach out near the floor and lift as the elbows come to the ribs.
 const movement: Movement = {
   keys: dense(18, (t) => {
     const pull = ease(
@@ -13,7 +14,7 @@ const movement: Movement = {
       ],
       t,
     )
-    return { ...prone, hands: wings(10 + 62 * pull, 0.54 - 0.34 * pull) }
+    return { ...prone, hands: wings(10 + 62 * pull, 0.53 - 0.33 * pull, 0.09 + 0.12 * pull) }
   }),
 }
 
@@ -22,13 +23,4 @@ export const scene = authored(movement, { camera: { yaw: 22, pitch: 38 }, still:
 export const checks: SceneChecks = {
   planted: [{ point: 'hip' }, { point: 'kneeL' }, { point: 'kneeR' }],
   holds: [],
-  accepted: [
-    {
-      rule: 'floor',
-      parts: ['shinL', 'shinR', 'thighL', 'thighR'],
-      upTo: 3,
-      why: 'The legs bend slightly and the knees sink.',
-      todo: true,
-    },
-  ],
 }
