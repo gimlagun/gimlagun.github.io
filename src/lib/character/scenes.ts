@@ -2,7 +2,7 @@
  * The exercises shown with the character instead of the mannequin: one file each in `scenes/`, named
  * after the exercise. See `docs/exercise-figures.md`.
  */
-import { boxCorners, slabCorners, type Body, type V3 } from './body'
+import { boxCorners, slabCorners, type Body, type Gear, type V3 } from './body'
 import { projector } from './draw'
 import type { CharacterScene } from './scene'
 
@@ -20,6 +20,18 @@ export function findCharacterScene(catalogId: string): CharacterScene | undefine
   return characterScenes.get(catalogId)
 }
 
+/** The edges of a disc, less the margin that every point gets. */
+function rim({ at, axis, r }: Extract<Gear, { kind: 'disc' }>): V3[] {
+  const out = Math.max(0, r - 0.1)
+  return ([0, 1, 2] as const).flatMap((k) =>
+    [1, -1].map((way) => {
+      const p: V3 = [...at]
+      p[k] += way * out * Math.sqrt(Math.max(0, 1 - axis[k] ** 2))
+      return p
+    }),
+  )
+}
+
 /** Every point of the body and its equipment that the picture has to hold. */
 function extent(body: Body): V3[] {
   const points = [body.head, body.hip]
@@ -34,7 +46,7 @@ function extent(body: Body): V3[] {
     else if (item.kind === 'box') points.push(...boxCorners(item))
     else if (item.kind === 'slab') points.push(...slabCorners(item))
     else if (item.kind === 'band') points.push(...item.points)
-    else points.push(item.at)
+    else points.push(...rim(item))
   }
   return points
 }
