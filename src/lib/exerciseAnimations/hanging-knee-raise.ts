@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hangingKneeRaise: ExerciseAnimation = {
   catalogId: 'hanging-knee-raise',
-  frames: 60,
+  frames: 84,
   props: [{ kind: 'pullupBar' }],
   keys: [
     { t: 0.0, hip: [0, 1.05], hands: [0, 2.05], thighAngle: 0, kneeAngle: 5 },

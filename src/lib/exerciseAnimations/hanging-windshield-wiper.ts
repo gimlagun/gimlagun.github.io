@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hangingWindshieldWiper: ExerciseAnimation = {
   catalogId: 'hanging-windshield-wiper',
-  frames: 96,
+  frames: 120,
   view: 'front',
   props: [{ kind: 'pullupBar' }],
   keys: [

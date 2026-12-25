@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const frontLever: ExerciseAnimation = {
   catalogId: 'front-lever',
-  frames: 72,
+  frames: 144,
   props: [{ kind: 'pullupBar' }],
   keys: [
     {

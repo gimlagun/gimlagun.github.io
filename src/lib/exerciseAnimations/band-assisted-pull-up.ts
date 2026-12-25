@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const bandAssistedPullUp: ExerciseAnimation = {
   catalogId: 'band-assisted-pull-up',
-  frames: 60,
+  frames: 72,
   props: [{ kind: 'pullupBar' }, { kind: 'bandAnchor', at: [0, 2.05], to: 'foot' }],
   keys: [
     // Hanging with one foot in the band, a little forward so the band clears.

@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const negativePullUp: ExerciseAnimation = {
   catalogId: 'negative-pull-up',
-  frames: 120,
+  frames: 144,
   props: [{ kind: 'box', at: [0.06, 0], height: 0.25, width: 0.4 }, { kind: 'pullupBar' }],
   keys: [
     // Chin over the bar after the jump.
