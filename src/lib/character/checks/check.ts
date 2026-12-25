@@ -406,6 +406,13 @@ function jumpFaults(moments: Moment[], perFrame: number, quick: number | undefin
     })
 }
 
+const isWhole = ({ hip, waist, neck, head, arms, legs }: Moment['body']) =>
+  [
+    ...[hip, waist, neck, head],
+    ...[arms.L, arms.R].flatMap(({ root, mid, end, tip }) => [root, mid, end, tip]),
+    ...[legs.L, legs.R].flatMap(({ root, mid, end, shoe }) => [root, mid, end, ...shoe]),
+  ].every((point) => point.every(Number.isFinite))
+
 /**
  * Every fault of a scene over its loop of `frames` frames, worst moment of each stretch. Findings the
  * scene accepts carry the reason.
@@ -418,6 +425,13 @@ export function checkScene(scene: CharacterScene, frames: number, checks: SceneC
     const body = scene.body(i / count)
     return { t: i / count, body, parts: partsOf(body), gear: gearOf(body) }
   })
+  // Comparisons with NaN are never true, so no other rule would notice a figure that is not there.
+  const lost = moments.find(({ body }) => !isWhole(body))
+  if (lost) {
+    const { t } = lost
+    const what = 'the figure has places that are not numbers'
+    return [{ rule: 'bone', part: 'figure', what, amount: 0, unit: 'cm', t, from: t, to: t }]
+  }
   const rules: AtMoment[] = [
     plantedFaults(moments, checks),
     (moment) => groundFaults(moment, scene.wall),

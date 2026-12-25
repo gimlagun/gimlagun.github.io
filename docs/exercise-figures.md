@@ -83,6 +83,8 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   inside `dense`: between two far keys the balance is lost.
 - `squats({ on, height, tall, lean, over, tempo, hands })` gives the keys of a whole squat, on the usual
   stance and at the usual tempo. `hands` follows the depth and the lean.
+- Walking and running: `gait.ts` has `WALK`, `RUN` and `SPRINT`. `striding(gait, hands)` goes with
+  `equipped`; `between(a, b, share)` blends two gaits.
 - Other poses: `halfKneeling`, `allFours`, `plank`, `onBack`, `onSide`, `seated`, `hanging`,
   `supported`, and `prone` in `keys.ts`. Hands on the floor need `fingers` in the movement.
 - Hands, with `handsOnChest`: `atSides(lean)`, `onHips`, `clasped()`, `atShoulders` and

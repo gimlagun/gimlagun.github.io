@@ -54,6 +54,11 @@ describe('checkScene', () => {
     expect(run((body) => body).map(describeFinding)).toEqual([])
   })
 
+  it('reports a figure that is not there', () => {
+    const found = run((body, t) => (during(t, 0.4, 0.5) ? { ...body, hip: [NaN, 0, 0] } : body))
+    expect(names(found)).toEqual(['bone figure'])
+  })
+
   it('reports a planted foot that slips, with the time and the distance', () => {
     const found = run((body, t) => (during(t, 0.4, 0.5) ? moveLeg(body, [0.06, 0, 0]) : body))
     const slip = found.find(({ what }) => what === 'footL slides')
