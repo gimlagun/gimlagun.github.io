@@ -2,7 +2,7 @@
  * The exercises shown with the character instead of the mannequin: one file each in `scenes/`, named
  * after the exercise. See `docs/exercise-figures.md`.
  */
-import { slabCorners, type Body, type V3 } from './body'
+import { boxCorners, slabCorners, type Body, type V3 } from './body'
 import { projector } from './draw'
 import type { CharacterScene } from './scene'
 
@@ -31,7 +31,7 @@ function extent(body: Body): V3[] {
   if (body.bell) points.push(body.bell)
   for (const item of body.gear ?? []) {
     if (item.kind === 'rod') points.push(item.a, item.b)
-    else if (item.kind === 'box') points.push(item.min, item.max)
+    else if (item.kind === 'box') points.push(...boxCorners(item))
     else if (item.kind === 'slab') points.push(...slabCorners(item))
     else if (item.kind === 'band') points.push(...item.points)
     else points.push(item.at)

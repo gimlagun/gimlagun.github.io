@@ -182,6 +182,14 @@ export function clearOfRibs(limb: Limb, neck: V3, chest: Frame, side: Side): Lim
   return { root, mid: at(to), end }
 }
 
+/** Eight corners of a box, the last four on top. */
+export const boxCorners = ({ min, max }: Extract<Gear, { kind: 'box' }>): V3[] =>
+  [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [
+    k & 1 ? max[0] : min[0],
+    k & 2 ? max[1] : min[1],
+    k & 4 ? max[2] : min[2],
+  ])
+
 /** The eight corners of a slab, four on each of its large faces. */
 export function slabCorners({ a, b, across, wide, thick }: Extract<Gear, { kind: 'slab' }>): V3[] {
   const side = unit(across)

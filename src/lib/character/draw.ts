@@ -2,6 +2,7 @@
 import {
   add,
   BALL,
+  boxCorners,
   cross,
   dot,
   lerp,
@@ -196,11 +197,7 @@ function gearShapes(item: Gear, cam: ReturnType<typeof projector>): GearShape[] 
     }
     case 'box': {
       const { min, max } = item
-      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k): V3 => [
-        k & 1 ? max[0] : min[0],
-        k & 2 ? max[1] : min[1],
-        k & 4 ? max[2] : min[2],
-      ])
+      const corners = boxCorners(item)
       return block(corners, to(lerp(min, max, 0.5)).depth + (item.back ?? 0.1), fill, cam)
     }
     case 'slab': {
@@ -259,7 +256,6 @@ function settle(
   body: Body,
   cam: ReturnType<typeof projector>,
 ) {
-  const { min, max } = box
   const span = (points: V3[], edge: number) => {
     const at = points.map(cam.to)
     const [x, y] = [at.map((p) => p.x), at.map((p) => p.y)]
@@ -270,11 +266,7 @@ function settle(
       Math.max(...y) + edge,
     ]
   }
-  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k): V3 => [
-    k & 1 ? max[0] : min[0],
-    k & 2 ? max[1] : min[1],
-    k & 4 ? max[2] : min[2],
-  ])
+  const corners = boxCorners(box)
   const [left = 0, right = 0, top = 0, bottom = 0] = span(corners, 0)
   const places = placesOf(body)
   const beyond = new Map<string, boolean>()
