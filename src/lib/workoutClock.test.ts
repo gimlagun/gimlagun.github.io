@@ -25,10 +25,12 @@ import {
   createActiveWorkout,
   currentBlock,
   doLater,
+  doNow,
   editSet,
   endAmrap,
   finishListBlock,
   laterMove,
+  nowMove,
   pause,
   removeRound,
   resetBlock,
@@ -1288,6 +1290,39 @@ describe('doing a block later', () => {
     expect(done(undone, 'bx')).toBe(1)
     expect(current(undone, 2)).toBe('a')
     expect(undoDoLater(undone, { blockId: 'gone', index: 0 })).toBe(undone)
+  })
+
+  it('brings a picked block to the front, stopping what runs, and can be taken back', () => {
+    let workout = started([setsOf('a'), setsOf('b'), setsOf('c'), setsOf('d')])
+    workout = finish(workout, 'a')
+    workout = toggleSet(workout, at(0), 'bx', 0)
+    workout = startHold(workout, at(1), 'bx', 1)
+    const move = nowMove(workout, at(2), 'd')
+
+    const now = doNow(workout, at(2), 'd')
+    expect(names(now)).toBe('a,d,b,c')
+    expect(current(now, 2)).toBe('d')
+    expect(now.activity).toBeNull()
+    expect(done(now, 'bx')).toBe(1)
+    // Once it is finished, the workout goes on where it was.
+    expect(current(finish(now, 'd', 3), 3)).toBe('b')
+    expect(names(undoDoLater(now, move!))).toBe('a,b,c,d')
+  })
+
+  it('keeps what the clock of the interrupted block ran', () => {
+    const amrap = createAmrapBlock({ id: 'am', durationSeconds: 300, exercises: [ex('amx')] })
+    const workout = startBlock(started([amrap, setsOf('b')]), at(0), 'am')
+    const now = doNow(workout, at(40), 'b')
+    expect(current(now, 40)).toBe('b')
+    expect(blockSeconds(now, 'am', at(100))).toBe(40)
+  })
+
+  it('does nothing for the current block, a finished one or an unknown one', () => {
+    const workout = finish(started([setsOf('a'), setsOf('b'), setsOf('c')]), 'a')
+    for (const id of ['a', 'b', 'gone']) {
+      expect(nowMove(workout, at(1), id)).toBeNull()
+      expect(doNow(workout, at(1), id)).toBe(workout)
+    }
   })
 
   it('works while paused, and the pause goes on', () => {

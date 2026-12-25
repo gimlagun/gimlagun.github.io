@@ -115,6 +115,7 @@ function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
         id: createId(),
         kind: 'interval',
         name: localizedText(block.name, language),
+        catalogId: block.catalogId,
         rounds: block.rounds,
         work: block.work,
         restSeconds: block.restSeconds,

@@ -288,11 +288,8 @@ describe('what the training bar says', () => {
     vi.setSystemTime(T0 + 25_000)
     await open('/workout/stations')
 
-    expect(
-      screen.getByText(
-        (_, node) => node?.tagName === 'P' && /^Next: Lunge ·/.test(node.textContent ?? ''),
-      ),
-    ).toBeInTheDocument()
+    const now = screen.getByRole('region', { name: 'Now' })
+    expect(now).toHaveTextContent(/^Next\s*Lunge/)
     expect(screen.getByText('0:05')).toBeInTheDocument()
   })
 
@@ -346,8 +343,6 @@ describe('pausing from another screen', () => {
 describe('leaving the workout page', () => {
   async function startRound() {
     const page = await open('/workout/mixed')
-    fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
-    advance(600)
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     return page
   }

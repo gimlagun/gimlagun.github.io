@@ -493,7 +493,10 @@ function IntervalBlockFields({
           {...errorProps}
           required
           value={block.name}
-          onChange={(event) => onChange({ ...block, name: event.target.value })}
+          onChange={(event) =>
+            // Another name is another exercise.
+            onChange({ ...block, name: event.target.value, catalogId: undefined })
+          }
           placeholder={t('editor.intervalNamePlaceholder')}
           className={inputField}
         />

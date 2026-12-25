@@ -130,7 +130,7 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
   the last entry by hand while the block's clock runs stops (banks) the clock, without rest.
   `src/lib/blockTimes.ts` lists a session's times and finds `lastBlockTime` (latest session of the
   routine with the same kind, rounds or scheme, and exercises; weights and time cap are ignored),
-  shown on the Now card, the workout summary and the history card.
+  shown on the workout screen, the workout summary and the history card.
 - `WorkoutSession.notes` is the one free-text note per session, written after the workout and
   editable in history. Item-level notes are not modeled.
 
@@ -157,6 +157,47 @@ sets its own window. Circuits with a hold get a 10 s change between exercises by
 
 A set's clock covers both sides of a per-side exercise.
 
+## The workout screen
+
+Read in the gym: a phone on the floor two meters away, or a display on the wall. **The figure and
+the clock are always in sight.** The page never scrolls; while a workout is open the shell hides its
+header and footer (`data-workout-stage`, the `staged:` variant) and the screen is one viewport:
+
+- **Figure.** `StageFigures` shows what to do now and, while resting or changing over, what comes
+  next, on a tinted background that can be told from across the room. One exercise fills the space.
+  A list done at the user's own pace (superset, AMRAP, EMOM, ladder, for time) shows every
+  exercise, each with its target. With no figure at all, the numbers take the whole width.
+- **Numbers.** `NowPanel` has the name, the set and one clock, sized by the viewport (`stage-title`,
+  `stage-clock`, `stage-target` in `src/index.css`), then the fields of the set, notes and small
+  buttons. Only that lower part scrolls.
+- **Main action.** `WorkoutBar` always has one big button for the thing to do now: Start workout,
+  Start, Done, **Skip rest** while resting, Resume, or Finish workout. When the clock leads, it is
+  Pause. Done never shows during a rest, so ending a rest cannot log a set by mistake, and a tap
+  within half a second of the button changing does nothing.
+- **Panels.** The full routine (button at the top, with Finish workout and Discard) and the session
+  loads take the screen while they are open: on a phone inside a browser there are barely 580px,
+  too few to share. `NowStrip` then keeps the workout in one row above them, with the figure still
+  moving, the name and the clock. Beside the numbers (`wide:`) the figure keeps its full size.
+
+The figure sits above the numbers, or beside them when the screen is wider than tall (`wide:`).
+Above them it keeps at least a third of the height, and almost half when it is a list. `compact:` (under 40rem high) drops the labels.
+
+`workoutStage` (`src/lib/workoutStage.ts`) decides all of it from the workout and the time, with no
+React: which figures, which round and which clock. Interval blocks only have a name, so `catalogId`
+on the block says which figure to show; without it, a name that matches the catalog does.
+
+### The full routine
+
+A map, not a second workout screen: the figure, the clock and the main button already lead the set
+under way. It answers what is done, where the user is and what is left, with one row per block
+(`RoutineOutline`): figure, target and whole sets or rounds done. The current block is highlighted
+and in view when it opens; finished ones are dimmed.
+
+One row opens at a time, for the two things the screen cannot do: **Do now**, when a machine is
+free, and correcting any set, one line each with its tick and, on request, its fields. There are no
+clocks or Start buttons here: Do now takes the block to the figure, which has them. An AMRAP only
+has its rounds, and the clock logs those of an EMOM. Finish workout and Discard are at the end.
+
 ## Hands-free flow
 
 The rule: **no tap in the middle of a series; a tap between blocks only when there is something to
@@ -170,7 +211,7 @@ prepare.**
 - **Changing blocks.** `blockTransitionSeconds` in `src/lib/blocks.ts` returns the countdown to a
   block that starts on its own, or `null` when it waits for Start. It waits for equipment that the
   previous block did not use, for anything with a barbell, cable or machine, for warm-up sets, for
-  custom exercises, and for blocks without a clock. While it waits, the Now card names the
+  custom exercises, and for blocks without a clock. While it waits, the screen names the
   equipment to set up. A `ready` activity is the countdown that leads into a block.
 - **Lead-in.** Start gives 10 s to get into position before work under two minutes that is timed to
   the second (holds, intervals).
@@ -212,15 +253,17 @@ same number.
 - `src/lib/blocks.ts` - one `BlockSpec` per kind (factory, exercises, occurrences, entry keys,
   total entries). This is the registry every consumer goes through.
 - `src/lib/roundPhases.ts` - the exercises and sides a timed round calls out (`phaseCall` is what
-  the round countdown and the training bar both say).
+  the workout screen and the training bar both say).
 - `src/lib/workoutClock.ts` - the pure clock: `advance`, every action on the workout (Pause, Do
   later and the rest) and `sessionRoutine`, the routine in session order with the loads applied.
 - `src/lib/activeWorkout.ts` - the store of the in-progress workout; `src/lib/workoutRun.ts` moves
   it; `src/lib/workoutCues.ts` plays its cues; `src/lib/nowClock.ts` is the shared beat.
 - `src/lib/workout.ts` - initial entries, step queue, done-set count and session building from
   live entries.
-- `src/pages/WorkoutPage.tsx` - workout UI. `src/components/workout/` has `WorkoutTicker` and
-  `WorkoutAnnouncer` (mounted in `App`), `TrainingBar` (in `AppShell`) and `WorkoutBar`;
+- `src/lib/workoutStage.ts` - what the workout screen shows at a moment (see The workout screen).
+- `src/pages/WorkoutPage.tsx` - the workout: its actions and the summary. `src/components/workout/`
+  has its parts (`WorkoutHeader`, `StageFigures`, `NowPanel`, `NowStrip`, `RoutineOutline`, `WorkoutBar`),
+  `WorkoutTicker` and `WorkoutAnnouncer` (mounted in `App`) and `TrainingBar` (in `AppShell`);
   `src/lib/tickLeader.ts` (one ticking tab), `trainingStatus.ts` (the bar's line) and
   `announcements.ts` (the live region). `src/pages/RoutineEditorPage.tsx` and
   `src/components/editor/` - editor UI; `src/lib/routineForm.ts` - its validation and summaries.
@@ -337,7 +380,7 @@ export type ActiveWorkout = {
 | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `rest`   | Rest after a set or round                                                      | The next timed round starts, or the user is waited for |
 | `ready`  | Countdown into work (`asked` when the user pressed Start)                      | The work starts; between blocks only if attended       |
-| `hold`   | A timed set started from its set card or the Now card                          | The set is logged and its rest starts                  |
+| `hold`   | A timed set started with Start                                                 | The set is logged and its rest starts                  |
 | `round`  | A timed circuit round, timed set or time interval                              | It is logged, then rest, next round or next block      |
 | `block`  | AMRAP and EMOM countdown, or a stopwatch (distance interval, ladder, for time) | EMOM logs its rounds; AMRAP is marked as run           |
 
@@ -353,20 +396,18 @@ unticking while a round or block clock runs keeps `autoContinue`.
 ### Pause
 
 One Pause freezes both clocks, for a call or a busy machine. It is the only Pause in the workout:
-the timers, rounds, holds and set cards have a Start and a Reset or Restart, never their own Pause
-(a Stop on the Now card's hold cancels the hold).
+the timers, rounds and holds have a Start and a Reset or Restart, never their own Pause
+(Stop cancels a running hold).
 
-- The icon button sits in the last row of `WorkoutBar`, at the right of the main action and
-  anchored to the bottom right corner, so it never moves while the rows above change. It has an
-  accessible name and appears from the start of the workout. The training bar has its own
+- The button sits in the last row of `WorkoutBar`, at the right of the main action, and takes the
+  whole row when there is no other action. It appears from the start of the workout. The training bar has its own
   Pause/Resume on the other screens.
-- Paused, `pausedAt` is set: nothing advances, the card and the bar say "Paused" with the frozen
-  time left of a rest, countdown or hold, the main action becomes Resume at full width (the corner
-  icon is hidden, so there is one Resume), the rest controls and Done are hidden, and the wake lock
+- Paused, `pausedAt` is set: nothing advances, the screen says "Paused" with the clock frozen, the main action becomes Resume at full width (Pause
+  is hidden, so there is one Resume), the rest controls and Done are hidden, and the wake lock
   is released. Focus follows from Pause to Resume and back. Resume adds the length of the pause to
   `pausedMs` and to the activity's `startedAt`.
 - Sets can still be corrected or ticked in the full routine: that starts no rest and does not
-  resume. Pressing Start on a card resumes and starts it.
+  resume.
 - Finishing while paused ends the duration at the moment of the pause.
 - There is no automatic pause when the screen locks: that is normal during a rest.
 
@@ -424,14 +465,13 @@ clock resumes at its first undone round).
 - One live region (`WorkoutAnnouncer`, from `src/lib/announcements.ts`) exists for the whole app.
   It says events only (rest started or over, paused, block finished away from the page), never the
   ticking number, and clears itself after a few seconds so the same news can be said again.
-- Displays (`BlockTimer`, `EmomTimer`, `RoundCountdown`, `SetCard`, the Now card and the bar) have
+- Displays (the workout screen and its panels) have
   no interval of their own: they read the workout and share one `useNow` hook over
   `src/lib/nowClock.ts`. An action of the user restarts that beat, so a countdown it started
   changes on the second exactly.
-- Start in a set card starts the same hold as the Now card; the hold logs its set wherever it was
-  started and survives leaving the page or a reload.
+- A hold logs its set and survives leaving the page or a reload.
 
-### Do later
+### Do later and Do now
 
 A busy machine does not block the session: the current block can be left for the end. `blockOrder`
 is the session order; `workout.routine` keeps the order it was opened with, and the saved routine
@@ -445,6 +485,9 @@ is never touched.
   round, a hold or a block clock is the running activity (even paused). `undoDoLater(workout,
 move)` puts the block back at its old index; work done since stays done, and the cancelled rest
   does not come back.
+- `doNow` / `nowMove` bring a block picked in the full routine to just before the current one, which
+  goes on afterwards. It was picked on purpose, so it is offered at any time and also stops a round,
+  a hold or a block clock. `undoDoLater` takes it back too, but not what was stopped.
 - Everything that reads the order follows it. `sessionRoutine(workout)` returns the routine with the
   session loads applied and the blocks in session order; the steps, the full routine, the next and
   previous block, the AMRAP just ended, the training bar and the saved session (its items and
@@ -452,8 +495,8 @@ move)` puts the block back at its old index; work done since stays done, and the
   `flowSeconds` use the order, so a block starts on its own only if `blockTransitionSeconds` allows
   it after the block that now comes before it. Doing every remaining block later in turn cycles
   and never gets stuck.
-- The button sits on the Now card, in the row of the "Set up: ..." line, in a muted compact style
-  and away from the main action in `WorkoutBar`. "Moved to the end · Undo" follows until the next
+- The button is one of the small ones of `NowPanel`, away from the main action in `WorkoutBar`. "Moved to the end · Undo" (or "Moved up")
+  follows until the next
   logged set or Start (page state: a reload drops the offer, not the order). The move is announced
   through the live region and focus goes to the new current exercise heading.
 
@@ -478,7 +521,7 @@ undoing the latest set cancels it.
 
 An AMRAP is one step of the guided flow. It is over when its clock reaches the duration (by
 running out or with "End AMRAP"); `isStepDone` in `src/lib/workout.ts` covers both kinds of step.
-The Now card holds the current block's timer and fields, and the full routine leaves that block's
+The screen holds the current block's clock and fields, and the full routine leaves that block's
 timer out, so each clock is shown once.
 
 Finishing asks first when sets or an AMRAP are missing and never saves an empty session. The
@@ -487,7 +530,7 @@ without the time spent there.
 
 ## Session loads
 
-Before starting (and any time later) the workout screen lists every exercise with a weight field,
+Before starting, the workout screen lists every exercise with a weight field,
 so a load is set once instead of per set. `SessionLoads` (`src/lib/routines.ts`) maps an exercise id
 to the picked weight in kilograms, `null` included. `applySessionLoads` in `src/lib/workout.ts`
 returns the routine with those weights applied, and the workout screen uses that routine (`sessionRoutine`) for
@@ -495,8 +538,8 @@ entries, steps, summaries and the saved session, so one adjusted prescription fl
 Changing a load also patches the live entries of that exercise that are not done yet; completed
 sets keep the weight they were done with. Loads live in the active workout.
 
-The loads panel is a setup step: it shows until the workout starts, and afterwards individual sets
-are adjusted in their cards. A new draft opens with the weights of the last time each block was done
+The loads panel is a setup step: the Session loads button opens it until the workout starts, which
+closes it, and afterwards individual sets are adjusted where they are logged. A new draft opens with the weights of the last time each block was done
 (`startingLoads`, the heaviest set), unless the routine was edited since and has a weight. An
 exercise without any borrows one from another routine, but only from sets of at least as many reps.
 Any other last weight is shown and applied only on request. After finishing, weights that differ from what the workout prescribed can be saved

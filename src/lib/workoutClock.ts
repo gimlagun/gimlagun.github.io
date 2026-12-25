@@ -144,7 +144,7 @@ function blockOfKey(workout: ActiveWorkout, key: string): RoutineBlock | undefin
   return workout.routine.blocks.find((block) => blockEntryKeys(block).includes(key))
 }
 
-function blockIsDone(workout: ActiveWorkout, block: RoutineBlock, now: number): boolean {
+export function blockIsDone(workout: ActiveWorkout, block: RoutineBlock, now: number): boolean {
   if (block.kind === 'amrap') {
     return blockSeconds(workout, block.id, now) >= block.durationSeconds
   }
@@ -1120,9 +1120,9 @@ export function undoLoggedAway(workout: ActiveWorkout): ActiveWorkout {
   }
 }
 
-// --- Do later -------------------------------------------------------------------------------
+// --- Do later, do now -----------------------------------------------------------------------
 
-/** Where a block was before Do later, so the move can be taken back. */
+/** Where a block was before Do later or Do now, so the move can be taken back. */
 export type LaterMove = { blockId: string; index: number }
 
 /**
@@ -1165,8 +1165,33 @@ export function doLater(workout: ActiveWorkout, now: number): ActiveWorkout {
   }
 }
 
+/** The move Do now would make with a block, or null when it is done or already the current one. */
+export function nowMove(workout: ActiveWorkout, now: number, blockId: string): LaterMove | null {
+  const block = findBlock(workout, blockId)
+  return block && !blockIsDone(workout, block, now) && currentBlock(workout, now) !== block
+    ? { blockId, index: workout.blockOrder.indexOf(blockId) }
+    : null
+}
+
 /**
- * Takes Do later back: the block returns to where it was, and whatever was done since stays
+ * Brings a block to the front of what is left, because its machine is free now. Unlike Do later
+ * it was picked from the list on purpose, so it also stops a round, a hold or a block clock. The
+ * block that was current follows it, with the sets it has done.
+ */
+export function doNow(workout: ActiveWorkout, now: number, blockId: string): ActiveWorkout {
+  const current = currentBlock(workout, now)
+  if (!current || !nowMove(workout, now, blockId)) {
+    return workout
+  }
+
+  const stopped = stopActivity(workout, now)
+  const order = stopped.blockOrder.filter((id) => id !== blockId)
+  order.splice(order.indexOf(current.id), 0, blockId)
+  return { ...stopped, blockOrder: order, autoContinue: false }
+}
+
+/**
+ * Takes Do later or Do now back: the block returns to where it was, and whatever was done since stays
  * done. The cancelled rest does not come back.
  */
 export function undoDoLater(workout: ActiveWorkout, move: LaterMove): ActiveWorkout {

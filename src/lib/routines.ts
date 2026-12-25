@@ -73,6 +73,8 @@ export type IntervalBlock = {
   id: string
   kind: 'interval'
   name: string
+  /** Catalog exercise the name stands for, so the workout can show how it is done. */
+  catalogId?: string
   rounds: number
   work: IntervalWork
   restSeconds: number

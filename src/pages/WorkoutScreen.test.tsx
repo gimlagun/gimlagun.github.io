@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
+import { pressFinish } from '@/test/routineMap'
 import App from '@/App'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import {
@@ -65,6 +66,8 @@ const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const entry = (index: number) => getActiveWorkout()?.entries.squat?.[index]
 const now = () => within(screen.getByRole('region', { name: 'Now' }))
 
+const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuenow')
+
 let confirm: MockInstance<typeof window.confirm>
 
 beforeEach(() => {
@@ -84,14 +87,14 @@ function start() {
   act(() => vi.advanceTimersByTime(600))
 }
 
-describe('logging from the Now card', () => {
+describe('logging from the main button', () => {
   it('logs the reps and weight shown, as edited there', async () => {
     await open('/workout/strength')
 
+    start()
     click('Now · Reps · Less')
     click('Now · Weight (kg) · More')
     expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('62.5')
-    start()
     click('Done')
 
     expect(entry(0)).toMatchObject({ done: true, value: 4, weightKg: 62.5 })
@@ -102,8 +105,10 @@ describe('logging from the Now card', () => {
 
     start()
     click('Done')
-    click('Done')
+    // The button has already changed under the finger: the rest must not be skipped either.
+    click('Skip rest')
     expect(entry(1)?.done).toBe(false)
+    expect(screen.getByRole('region', { name: 'Rest' })).toBeInTheDocument()
 
     click('Last set · Edit')
     fireEvent.change(screen.getByLabelText('Last set · Reps'), { target: { value: '3' } })
@@ -120,6 +125,7 @@ describe('logging from the Now card', () => {
     click('Done')
 
     expect(screen.getByRole('status')).toHaveTextContent('Rest, 2 min')
+    advance(600)
     const skip = screen.getByRole('button', { name: 'Skip rest' })
     skip.focus()
     fireEvent.click(skip)
@@ -135,9 +141,9 @@ describe('an AMRAP block', () => {
     start()
     click('Done')
 
-    expect(now().getByText('AMRAP')).toBeInTheDocument()
-    expect(screen.getByText('50%')).toBeInTheDocument()
-    click('Finish workout')
+    expect(now().getByText(/AMRAP/)).toBeInTheDocument()
+    expect(progress()).toBe('50')
+    pressFinish()
     expect(confirm).toHaveBeenCalledWith('The AMRAP has not been run. Finish anyway?')
   })
 
@@ -146,13 +152,15 @@ describe('an AMRAP block', () => {
     start()
     click('Done')
 
+    advance(600)
+    click('Skip rest')
+    click('Start')
     click('Complete round')
     expect(now().getByText('Rounds: 1')).toBeInTheDocument()
-    fireEvent.click(now().getByRole('button', { name: 'Start' }))
     advance(300_000)
 
     expect(now().getByText('All sets done')).toBeInTheDocument()
-    expect(screen.getByText('100%')).toBeInTheDocument()
+    expect(progress()).toBe('100')
   })
 })
 
@@ -173,17 +181,19 @@ describe('loads', () => {
       }),
     )
     await open('/workout/strength')
+    const load = () => screen.getByRole('textbox', { name: /^Squat · Session loads/ })
+    click('Session loads')
 
-    expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('80')
+    expect(load()).toHaveValue('80')
     expect(screen.queryByRole('button', { name: 'Use last time · Squat' })).toBeNull()
-    fireEvent.change(screen.getByLabelText(/^Squat · Session loads/), { target: { value: '70' } })
+    fireEvent.change(load(), { target: { value: '70' } })
     click('Use last time · Squat')
-    expect(screen.getByLabelText('Now · Weight (kg)')).toHaveValue('80')
+    expect(load()).toHaveValue('80')
 
     start()
     click('Done')
     advance(600)
-    click('Finish workout')
+    pressFinish()
     expect(loadSessions()).toHaveLength(2)
     click('Save new loads to the routine')
 

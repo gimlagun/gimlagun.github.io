@@ -84,6 +84,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Squats', es: 'Sentadillas', eu: 'Squatak' },
+        catalogId: 'air-squat',
         rounds: 8,
         work: { metric: 'time', value: 20 },
         restSeconds: 10,
@@ -91,6 +92,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Push-ups', es: 'Flexiones', eu: 'Flexioak' },
+        catalogId: 'push-up',
         rounds: 8,
         work: { metric: 'time', value: 20 },
         restSeconds: 10,
@@ -98,6 +100,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Burpees', es: 'Burpees', eu: 'Burpeeak' },
+        catalogId: 'burpee',
         rounds: 8,
         work: { metric: 'time', value: 20 },
         restSeconds: 10,
@@ -105,6 +108,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Hollow rocks', es: 'Balanceos hollow', eu: 'Hollow kulunkak' },
+        catalogId: 'hollow-body-rock',
         rounds: 8,
         work: { metric: 'time', value: 20 },
         restSeconds: 10,
@@ -336,6 +340,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Easy warm-up', es: 'Calentamiento suave', eu: 'Beroketa arina' },
+        catalogId: 'cycling',
         rounds: 1,
         work: { metric: 'time', value: 600 },
         restSeconds: 0,
@@ -347,6 +352,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
           es: '5 minutos, fuerte pero sostenible',
           eu: '5 minutu, gogor baina eusteko moduko erritmoan',
         },
+        catalogId: 'cycling',
         rounds: 4,
         work: { metric: 'time', value: 300 },
         restSeconds: 180,
@@ -354,6 +360,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Easy cool-down', es: 'Vuelta a la calma suave', eu: 'Lasaitze arina' },
+        catalogId: 'cycling',
         rounds: 1,
         work: { metric: 'time', value: 300 },
         restSeconds: 0,
@@ -618,6 +625,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Jump rope', es: 'Comba', eu: 'Sokasaltoa' },
+        catalogId: 'jump-rope',
         rounds: 6,
         work: { metric: 'time', value: 20 },
         restSeconds: 40,
@@ -625,6 +633,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Shadow boxing', es: 'Boxeo de sombra', eu: 'Itzal-boxeoa' },
+        catalogId: 'shadow-boxing',
         rounds: 6,
         work: { metric: 'time', value: 30 },
         restSeconds: 30,
@@ -632,6 +641,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'interval',
         name: { en: 'Jumping jacks', es: 'Jumping jacks', eu: 'Jumping jack-ak' },
+        catalogId: 'jumping-jack',
         rounds: 6,
         work: { metric: 'time', value: 20 },
         restSeconds: 40,
