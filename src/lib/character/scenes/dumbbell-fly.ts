@@ -1,20 +1,12 @@
 import { lerp, RAD, SHOULDER, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dumbbell } from '../equipment/weights'
-import { dense } from '../keys'
 import type { Movement } from '../perform'
 import { authored } from '../scene'
-import {
-  both,
-  CAMERA,
-  flatBench,
-  holding,
-  lying,
-  onBench,
-  onItsBench,
-  repetition,
-  TORSO,
-} from './bench-press'
+import { holding, onItsBench } from '../checks/lying'
+import { levelBench } from '../equipment/furniture'
+import { dense, repetition } from '../keys'
+import { BENCH_CAMERA, TORSO, lying, onBench, onBothSides } from '../poses'
 
 // One soft bend in the elbows all along: only the shoulders open, from together over the chest to
 // level with it. The palms face each other, so the dumbbells point from head to feet.
@@ -27,12 +19,12 @@ const movement: Movement = {
     const [out, up] = [Math.sin(angle), Math.cos(angle)]
     return {
       ...body,
-      hands: both((side): V3 => [
+      hands: onBothSides((side): V3 => [
         body.hip[0] - TORSO + 0.03,
         side * (SHOULDER + SOFT * out),
         body.hip[2] + SOFT * up,
       ]),
-      elbows: both((side): V3 => [0.2, side * up, -out]),
+      elbows: onBothSides((side): V3 => [0.2, side * up, -out]),
     }
   }),
   gear: ({ arms }) =>
@@ -44,7 +36,7 @@ const movement: Movement = {
     ),
 }
 
-export const scene = onBench(authored(movement, { camera: CAMERA, still: 0.4 }), flatBench())
+export const scene = onBench(authored(movement, { camera: BENCH_CAMERA, still: 0.4 }), levelBench())
 
 export const checks: SceneChecks = {
   planted: onItsBench,

@@ -1,24 +1,15 @@
 import { MANNEQUIN } from '@/lib/exerciseAnimation'
 import { add, RAD, SHOULDER, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
-import { dense } from '../keys'
-import { equipped } from '../poses'
-import {
-  both,
-  CAMERA,
-  flatBench,
-  holding,
-  lying,
-  onBench,
-  onItsBench,
-  repetition,
-  TORSO,
-} from './bench-press'
+import { holding, onItsBench } from '../checks/lying'
+import { levelBench } from '../equipment/furniture'
+import { dense, repetition } from '../keys'
+import { BENCH_CAMERA, TORSO, equipped, lying, onBench, onBothSides } from '../poses'
 
 // The upper arms stay upright and only the elbows bend, until the bar is just above the forehead.
 const body = lying()
 const [STRAIGHT, BENT] = [5, 117]
-const elbow = both((side): V3 => [
+const elbow = onBothSides((side): V3 => [
   body.hip[0] - TORSO,
   side * SHOULDER,
   body.hip[2] + MANNEQUIN.upperArm,
@@ -39,9 +30,9 @@ export const scene = onBench(
       elbows: [1, 0, 0],
       keys: dense(36, (t) => ({ ...body, hands: hands(repetition(t)) })),
     },
-    { camera: CAMERA, still: 0.5 },
+    { camera: BENCH_CAMERA, still: 0.5 },
   ),
-  flatBench(),
+  levelBench(),
   SHOULDER,
 )
 

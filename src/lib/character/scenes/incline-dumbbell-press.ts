@@ -1,16 +1,8 @@
 import type { SceneChecks } from '../checks/types'
-import { dense } from '../keys'
-import { equipped } from '../poses'
-import {
-  holding,
-  INCLINE_CAMERA,
-  inclineBench,
-  lying,
-  onBench,
-  onItsBench,
-  pressing,
-  repetition,
-} from './bench-press'
+import { holding, onItsBench } from '../checks/lying'
+import { inclineBench } from '../equipment/furniture'
+import { dense, repetition } from '../keys'
+import { INCLINE_CAMERA, equipped, lying, onBench, pressing } from '../poses'
 
 // Down beside the upper chest, then up and slightly inward.
 const INCLINE = 30

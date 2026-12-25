@@ -1,17 +1,16 @@
 import type { SceneChecks } from '../checks/types'
-import { dense } from '../keys'
-import { equipped } from '../poses'
-import { CAMERA, holding, onBench, pressing } from './bench-press'
-import { onFloor, onTheFloor, pausedRepetition } from './floor-press'
+import { holding, onTheFloor } from '../checks/lying'
+import { REST_ON_FLOOR, dense, repetition } from '../keys'
+import { BENCH_CAMERA, equipped, lyingOnFloor, onBench, pressing } from '../poses'
 
-export const lowDumbbells = { low: [0.235, 0.19], wide: [0.35, 0.2] } as const
-const hands = pressing(onFloor, lowDumbbells)
+const onFloor = lyingOnFloor()
+const hands = pressing(onFloor, { low: [0.235, 0.19], wide: [0.35, 0.2] })
 
 export const scene = onBench(
   equipped(
     'dumbbell-floor-press',
-    { keys: dense(30, (t) => ({ ...onFloor, ...hands(pausedRepetition(t)) })) },
-    { camera: CAMERA, still: 0.25 },
+    { keys: dense(30, (t) => ({ ...onFloor, ...hands(repetition(t, REST_ON_FLOOR)) })) },
+    { camera: BENCH_CAMERA, still: 0.25 },
   ),
   [],
 )

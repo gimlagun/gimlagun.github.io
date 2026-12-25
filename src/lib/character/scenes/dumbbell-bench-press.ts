@@ -1,16 +1,8 @@
 import type { SceneChecks } from '../checks/types'
-import { dense } from '../keys'
-import { equipped } from '../poses'
-import {
-  CAMERA,
-  flatBench,
-  holding,
-  lying,
-  onBench,
-  onItsBench,
-  pressing,
-  repetition,
-} from './bench-press'
+import { holding, onItsBench } from '../checks/lying'
+import { levelBench } from '../equipment/furniture'
+import { dense, repetition } from '../keys'
+import { BENCH_CAMERA, equipped, lying, onBench, pressing } from '../poses'
 
 // Lower than a bar can go: until the elbows are level with the bench.
 const body = lying()
@@ -20,9 +12,9 @@ export const scene = onBench(
   equipped(
     'dumbbell-bench-press',
     { keys: dense(30, (t) => ({ ...body, ...hands(repetition(t)) })) },
-    { camera: CAMERA, still: 0.25 },
+    { camera: BENCH_CAMERA, still: 0.25 },
   ),
-  flatBench(),
+  levelBench(),
 )
 
 export const checks: SceneChecks = {

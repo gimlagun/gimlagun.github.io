@@ -1,25 +1,24 @@
 import type { V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
-import { dense } from '../keys'
 import type { Movement } from '../perform'
-import { dumbbells } from '../poses'
 import { authored } from '../scene'
-import { onBench, pressing } from './bench-press'
-import { lowDumbbells } from './dumbbell-floor-press'
-import { onFloor, onTheFloor, pausedRepetition } from './floor-press'
+import { onTheFloor } from '../checks/lying'
+import { REST_ON_FLOOR, dense, repetition } from '../keys'
+import { dumbbells, lyingOnFloor, onBench, pressing } from '../poses'
 
 // The near arm works. The other one rests on the floor out to the side, where the body does not hide it.
-const hands = pressing(onFloor, { ...lowDumbbells, wide: [0.35, 0.21] })
-const REST: V3 = [-0.2, 0.62, 0.045]
+const onFloor = lyingOnFloor()
+const hands = pressing(onFloor, { low: [0.235, 0.19], wide: [0.35, 0.21] })
+const REST: V3 = [-0.4, 0.68, 0.045]
 const movement: Movement = {
   fingers: [0.5, 1, 0],
   keys: dense(36, (t) => {
-    const press = hands(pausedRepetition(t))
+    const press = hands(repetition(t, REST_ON_FLOOR))
     const { R: elbow } = press.elbows as Record<'L' | 'R', V3>
     return {
       ...onFloor,
       hands: { L: REST, R: press.hands.R },
-      elbows: { L: [0, 1, -0.3], R: elbow },
+      elbows: { L: [1, 0, 0.1], R: elbow },
     }
   }),
   gear: (limbs) => dumbbells([0, 1, 0])(limbs).filter(({ name }) => name === 'dumbbellR'),

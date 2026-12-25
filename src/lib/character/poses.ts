@@ -22,6 +22,7 @@ import {
   type Turn,
   type V3,
 } from './body'
+import { projector, type Camera } from './draw'
 import { equip } from './equipment'
 import type { LiftHints, View } from './equipment/types'
 import { dumbbell } from './equipment/weights'
@@ -376,6 +377,70 @@ export function onBack({ bent = 0, width = 0.2 } = {}): Stand {
   }
 }
 
+/** The two sides of a figure on its back: there the left side is the far one, at +y. */
+export const onBothSides = <T>(make: (side: 1 | -1) => T): Both<T> => ({ L: make(1), R: make(-1) })
+/** From the hips to the neck of a straight back. */
+export const TORSO = SPINE
+
+/** On the back on a bench, head to the left and feet flat on the floor beside it. `incline` is how many
+ * degrees the head end is up, and `tuck` how far the chin is down. */
+export function lying({
+  hip = [0, 0, 0.55] as V3,
+  incline = 0,
+  ankles = 0.42,
+  width = 0.42,
+  tuck = 8,
+} = {}) {
+  const back: Turn = { yaw: 180, pitch: incline - 90 }
+  const foot = onBothSides((side) =>
+    flat({ ball: [ankles + 0.1, (side * width) / 2, 0], toward: 180 + side * 8 }),
+  )
+  return {
+    hip,
+    pelvis: back,
+    chest: back,
+    face: { yaw: 180, pitch: incline - 90 + tuck },
+    ...feet(foot),
+    knees: kneesOver(hip, back, foot),
+  } satisfies Stand
+}
+
+/** `lying` on the floor, with the knees up. */
+export const lyingOnFloor = () => lying({ hip: [0, 0, 0.115], ankles: 0.4, width: 0.3, tuck: 15 })
+
+/** As straight as an arm goes in a press. */
+const REACH = (MANNEQUIN.upperArm + MANNEQUIN.forearm) * 0.999
+/** From the wrist to the middle of the bar in the fist. */
+const FIST = 0.045
+
+type Press = {
+  /** Where the bar or the dumbbells stop, from the neck: off the spine and toward the feet. */
+  low: readonly [off: number, down: number]
+  /** From the middle to each wrist, at the bottom and at the top. */
+  wide: readonly [low: number, top: number]
+  /** Where the elbows point: toward the feet, out and up. */
+  elbows?: V3
+}
+
+/** Hands of a press by how far down it is: 0 is on straight arms over the shoulders. */
+export function pressing(
+  { hip, chest }: Pick<Pose, 'hip' | 'chest'>,
+  { low, wide, elbows = [1, 1, -1] }: Press,
+) {
+  const { f, u } = frameOf(chest)
+  const neck = add(hip, u, SPINE)
+  const bottom = add(add(neck, f, low[0]), u, -low[1])
+  const top = Math.sqrt(REACH ** 2 - (wide[1] - SHOULDER) ** 2)
+  return (down: number): Pick<Pose, 'hands' | 'elbows'> => ({
+    hands: onBothSides((side) => [
+      neck[0] + (bottom[0] - neck[0]) * down,
+      side * (wide[1] + (wide[0] - wide[1]) * down),
+      neck[2] + top + (bottom[2] - FIST - neck[2] - top) * down,
+    ]),
+    elbows: onBothSides((side) => [elbows[0], side * elbows[1], elbows[2]]),
+  })
+}
+
 /** On the right side, facing the viewer, head to the left, legs straight and together. The lower arm
  * is folded under the head and the other hand rests on the floor in front of the chest. */
 export function onSide(): Pose {
@@ -501,6 +566,56 @@ export const dumbbells =
         name: `dumbbell${k}`,
       })),
     )
+
+/** Shows the chest, both arms and the face of a figure on a level bench or on the floor. */
+export const BENCH_CAMERA: Camera = { yaw: 48, pitch: 16 }
+/** From lower down, or the bench would not look tilted. */
+export const INCLINE_CAMERA: Camera = { yaw: 36, pitch: 13 }
+
+type Rod = Extract<Gear, { kind: 'rod' }>
+/** A straight piece painted just behind the forearm and hand of `arm`, or just in front of them with
+ * `over`. By its own middle it would change places with them during the loop. */
+export function besideArm(
+  item: Rod,
+  { mid, end }: Body['arms'][Side],
+  camera: Camera,
+  over = false,
+): Rod {
+  const { to } = projector(camera)
+  const arm = (to(mid).depth + to(end).depth) / 2
+  const own = (to(item.a).depth + to(item.b).depth) / 2
+  return { ...item, back: arm - own + (over ? -0.01 : 0.01) }
+}
+
+/** The scene on another bench than the mannequin's, with its barbell or dumbbells in the fists: over
+ * the body and behind the fingers. `grip` is from the middle to a hand on the bar. */
+export function onBench(scene: CharacterScene, bench: Gear[], grip = 0.3): CharacterScene {
+  const { camera } = scene
+  const inFists = (item: Gear, arms: Body['arms']): Gear[] => {
+    if (item.kind !== 'rod') return [item]
+    if (item.name === 'dumbbellL') return [besideArm(item, arms.L, camera)]
+    if (item.name === 'dumbbellR') return [besideArm(item, arms.R, camera)]
+    if (item.name !== 'barbell' || item.b[1] - item.a[1] < 1) return [item]
+    const at = (y: number): V3 => [item.a[0], y, item.a[2]]
+    const inner = grip - 0.05
+    const between = { ...item, a: at(-inner), b: at(inner) }
+    const { back = 0 } = besideArm(between, arms.R, camera)
+    return [
+      besideArm({ ...item, b: at(-inner) }, arms.R, camera),
+      // In front of the body, but never of the near arm.
+      { ...between, back: Math.max(-0.12, back) },
+      besideArm({ ...item, a: at(inner) }, arms.L, camera),
+    ]
+  }
+  return {
+    ...scene,
+    body: (t) => {
+      const body = scene.body(t)
+      const held = body.gear?.filter(({ name }) => name !== 'bench') ?? []
+      return { ...body, gear: [...bench, ...held.flatMap((item) => inFists(item, body.arms))] }
+    },
+  }
+}
 
 /** An authored movement with the equipment that the exercise's mannequin has, drawn and named as in a
  * conversion. For figures that face -x, or the viewer with `view: 'front'`. A barbell lies in the

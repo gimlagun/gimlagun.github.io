@@ -11,20 +11,19 @@ import {
   type V3,
 } from '../body'
 import type { SceneChecks } from '../checks/types'
-import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { squat, stance, turned, type Pose } from '../poses'
 import { authored } from '../scene'
-import { besideArm } from './bench-press'
+import { dense, ease } from '../keys'
+import { besideArm, squat, stance, turned, type Pose } from '../poses'
 
 // Facing the viewer between two pulleys at shoulder height, one foot in front. The elbows keep one soft
 // bend while the arms close, and the way back is slower.
-const PULLEY: V3 = [1.08, 0.3, 1.36]
+const PULLEY: V3 = [1.2, 0.25, 1.36]
 const SOFT = 0.52
 const [OPEN, CLOSED] = [84, -10]
 const body = squat({ on: stance({ width: 0.24, stagger: 0.34 }), lean: 6 })
 
-const CAMERA = { yaw: 18, pitch: 12 }
+const CAMERA = { yaw: 40, pitch: 12 }
 
 /** A pulley on its post, the cable and the handle in the hand. */
 function cable(k: Side, arm: Body['arms'][Side]): Gear[] {
