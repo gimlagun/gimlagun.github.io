@@ -7,7 +7,7 @@ import { feet, onToes, type Pose } from '../poses'
 import { authored, type CharacterScene } from '../scene'
 
 export const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.001
-export const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.003
+export const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.0012
 export const SPINE = 2 * MANNEQUIN.torsoSegment
 /** Wrist over a flat palm. */
 export const WRIST = 0.045
@@ -35,7 +35,7 @@ type PressUp = {
  * where they are, and the body turns about the ankles in one line. Below 0 the hands would leave the
  * floor. */
 export function pressUp(options: PressUp = {}): (down: number) => Pose {
-  const { hands = 0, toes = 0, width = 0.5, ahead = -6, low = 0.2 } = options
+  const { hands = 0, toes = 0, width = 0.5, ahead = -6, low = 0.162 } = options
   const { flare = 45, pike = 0, heel = 70 } = options
   const foot = both((side) => onToes({ ball: [0.8, side * HIP, toes], toward: 0 }, heel))
   const [ax, , az] = foot.L.ankle

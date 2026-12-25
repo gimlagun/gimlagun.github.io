@@ -8,8 +8,8 @@ import { ARM, both, LEG, plantedPressUp, SPINE, WRIST } from './push-up'
 
 /** From the middle to each wrist, and how far the neck goes toward the bent arm. */
 const OUT = 0.46
-const ASIDE = 0.215
-const LOW = 0.21
+const ASIDE = 0.222
+const LOW = 0.172
 
 /** The heels tip along with the body, so that both legs keep their length while it swings aside. */
 const standing = (down: number) =>

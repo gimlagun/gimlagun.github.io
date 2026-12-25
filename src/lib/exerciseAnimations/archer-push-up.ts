@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const archerPushUp: ExerciseAnimation = {
   catalogId: 'archer-push-up',
-  frames: 48,
+  frames: 96,
   keys: [
     {
       t: 0,

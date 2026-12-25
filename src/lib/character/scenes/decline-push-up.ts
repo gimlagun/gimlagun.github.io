@@ -7,7 +7,7 @@ import { authored, type CharacterScene } from '../scene'
 import { pressUp, repetition } from './push-up'
 
 const BOX = 0.45
-const pose = pressUp({ toes: BOX, low: 0.22, heel: 80 })
+const pose = pressUp({ toes: BOX, ahead: -11, low: 0.21, heel: 80 })
 const movement: Movement = {
   fingers: [-1, 0, 0],
   keys: dense(24, (t) => pose(repetition(t))),

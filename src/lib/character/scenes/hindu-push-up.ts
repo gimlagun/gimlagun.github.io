@@ -11,11 +11,11 @@ const WRISTS = -0.6
 /** How steep the straight legs are, how far the back leans, how much it is arched and how high the heels
  * are, all in degrees. */
 type Shape = [legs: number, back: number, arch: number, heels: number]
-const pike: Shape = [55.5, 134, 0, 45]
-const dive: Shape = [29, 124, 0, 58]
-const skim: Shape = [9, 95, 8, 72]
+const pike: Shape = [56.5, 134, 0, 45]
+const dive: Shape = [29, 121, 0, 58]
+const skim: Shape = [7.8, 93, 8, 72]
 const rise: Shape = [7, 60, 18, 76]
-const upwardDog: Shape = [4.5, 29, 24, 78]
+const upwardDog: Shape = [5.2, 28, 24, 78]
 const stops: [number, Shape][] = [
   [0, pike],
   [0.17, dive],

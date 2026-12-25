@@ -7,10 +7,10 @@ import { plantedPressUp, pressUp } from './push-up'
 
 const pose = pressUp()
 /** The highest that the body flies, as a share of the way down, and how much of it the hands follow. */
-const FLIGHT = 0.38
+const FLIGHT = 0.36
 const HANDS = 0.13
 /** The hands leave and meet the floor just before the elbows are straight. */
-const BENT = 0.06
+const BENT = 0.08
 
 const [BOTTOM, OFF, ON, SOFT] = [0.35, 0.52, 0.68, 0.76]
 const inAir = (t: number) => {

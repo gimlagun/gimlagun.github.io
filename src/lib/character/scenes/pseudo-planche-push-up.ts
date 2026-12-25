@@ -5,7 +5,7 @@ import { authored } from '../scene'
 import { plantedPressUp, pressUp, repetition } from './push-up'
 
 // Hands beside the waist, so the shoulders stay far in front of them all the way down.
-const pose = pressUp({ width: 0.46, ahead: -36, low: 0.21, flare: 15, pike: 10 })
+const pose = pressUp({ width: 0.46, ahead: -36, low: 0.175, flare: 15, pike: 10 })
 const movement: Movement = {
   fingers: [-1, 0, 0],
   keys: dense(24, (t) => pose(repetition(t))),

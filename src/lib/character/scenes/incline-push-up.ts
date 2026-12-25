@@ -5,7 +5,7 @@ import { equipped } from '../poses'
 import { both, pressUp, repetition, withFingers } from './push-up'
 
 const BENCH = 0.42
-const pose = pressUp({ hands: BENCH, width: 0.56, ahead: 14, low: 0.215, heel: 58 })
+const pose = pressUp({ hands: BENCH, width: 0.56, ahead: 14, low: 0.185, heel: 58 })
 const movement: Movement = { keys: dense(24, (t) => pose(repetition(t))) }
 const wrist = pose(0).hands.L[0]
 
