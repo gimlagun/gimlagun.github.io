@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const kettlebellHalo: ExerciseAnimation = {
   catalogId: 'kettlebell-halo',
-  frames: 96,
+  frames: 192,
   load: 'kettlebell',
   loadSide: 'L',
   loadUpright: true,
