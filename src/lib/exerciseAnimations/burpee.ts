@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const burpee: ExerciseAnimation = {
   catalogId: 'burpee',
-  frames: 60,
+  frames: 96,
   keys: [
     { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0.05, 0.86] },
     // Squat and fold before the hands drop, so they can reach the floor.

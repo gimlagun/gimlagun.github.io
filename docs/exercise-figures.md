@@ -141,7 +141,8 @@ that area's file.
 
 Shapes: `rod` (a ball when both ends are the same), `disc`, `box`, `slab` (a pad at any tilt) and
 `band` (through many points). Pieces are sorted by the depth of their middle: split what passes
-behind and in front of the body, or move it with `back`. `tone` gives a second gray or the color
+behind and in front of the body, or move it with `back`. A box with `hides` (`plyoBox` has it) covers
+the legs beyond it and not the ones on it. `tone` gives a second gray or the color
 of walls. Gear in authored scenes needs a `name` for the checks.
 
 ## Files

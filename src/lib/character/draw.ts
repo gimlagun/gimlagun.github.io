@@ -32,6 +32,7 @@ const colors = {
 } as const
 
 export type Shape = { id: string; d: string; fill: string; stroke?: number }
+type Box = Extract<Gear, { kind: 'box' }>
 type P = { x: number; y: number; depth: number }
 
 const n = (value: number) => Math.round(value * 1000) / 1000
@@ -230,10 +231,91 @@ function block(
   ]
 }
 
+type Item = Shape & { depth: number }
+
+/** Is this part of the body beyond the box? The side of the box that keeps them apart best tells. */
+function isBeyond(points: V3[], { min, max }: Box, { facing }: ReturnType<typeof projector>) {
+  let [near, far] = [-Infinity, -Infinity]
+  for (const axis of [0, 1, 2] as const) {
+    for (const way of [1, -1] as const) {
+      const normal: V3 = [0, 0, 0]
+      normal[axis] = way
+      const seen = facing(normal)
+      const side = way === 1 ? max[axis] : -min[axis]
+      const apart = Math.min(...points.map((p) => way * p[axis] - side))
+      if (seen > 1e-6) near = Math.max(near, apart)
+      if (seen < -1e-6) far = Math.max(far, apart)
+    }
+  }
+  return far > near
+}
+
+/** Puts a box that hides things between the parts of the body beyond it and the ones on it. Parts that
+ * it does not meet in the picture keep their order. */
+function settle(
+  items: Item[],
+  name: string,
+  box: Box,
+  body: Body,
+  cam: ReturnType<typeof projector>,
+) {
+  const { min, max } = box
+  const span = (points: V3[], edge: number) => {
+    const at = points.map(cam.to)
+    const [x, y] = [at.map((p) => p.x), at.map((p) => p.y)]
+    return [
+      Math.min(...x) - edge,
+      Math.max(...x) + edge,
+      Math.min(...y) - edge,
+      Math.max(...y) + edge,
+    ]
+  }
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((k): V3 => [
+    k & 1 ? max[0] : min[0],
+    k & 2 ? max[1] : min[1],
+    k & 4 ? max[2] : min[2],
+  ])
+  const [left = 0, right = 0, top = 0, bottom = 0] = span(corners, 0)
+  const places = placesOf(body)
+  const beyond = new Map<string, boolean>()
+  for (const [id, points] of Object.entries(places)) {
+    const knee = /^sh(in|oe)/.test(id) ? [body.legs[id.slice(-1) as Side].mid] : []
+    const [l = 0, r = 0, t = 0, b = 0] = span([...points, ...knee], 0.07)
+    if (l < right && r > left && t < bottom && b > top) beyond.set(id, isBeyond(points, box, cam))
+  }
+  const own = items.filter(({ id }) => id === name || id === `${name}top`)
+  const rest = items.filter((item) => !own.includes(item))
+  const usual = items.findIndex(({ id }) => id === name)
+  const last = rest.findLastIndex(({ id }) => beyond.get(id) === true)
+  const cut = Math.max(usual, last + 1)
+  const before = rest.slice(0, cut)
+  const isOn = ({ id }: Item) => beyond.get(id) === false
+  return [
+    ...before.filter((item) => !isOn(item)),
+    ...own,
+    ...before.filter(isOn),
+    ...rest.slice(cut),
+  ]
+}
+
+/** The limbs by the names of their shapes, as points. */
+function placesOf({ arms, legs }: Body): Record<string, V3[]> {
+  const places: Record<string, V3[]> = {}
+  for (const k of ['L', 'R'] as Side[]) {
+    const [leg, arm] = [legs[k], arms[k]]
+    places[`thigh${k}`] = places[`short${k}`] = [leg.root, leg.mid]
+    // The foot decides for the whole lower leg, so that the two never part.
+    places[`shin${k}`] = places[`shoe${k}`] = leg.shoe
+    places[`upper${k}`] = places[`sleeve${k}`] = [arm.root, arm.mid]
+    places[`fore${k}`] = [arm.mid, arm.end, arm.tip]
+  }
+  return places
+}
+
 export function draw(body: Body, camera: Camera): Shape[] {
   const cam = projector(camera)
   const { to } = cam
-  const items: (Shape & { depth: number })[] = []
+  const items: Item[] = []
   const put = (id: string, depth: number, fill: string, d: string, stroke?: number) => {
     if (d) items.push({ id, depth, fill, d, stroke })
   }
@@ -394,9 +476,11 @@ export function draw(body: Body, camera: Camera): Shape[] {
       put(`gear${i}${part}`, depth, fill, d, stroke)
     }
   })
-  return items
-    .sort((a, b) => b.depth - a.depth)
-    .map(({ id, d, fill, stroke }) => ({ id, d, fill, stroke }))
+  let sorted = items.sort((a, b) => b.depth - a.depth)
+  body.gear?.forEach((item, i) => {
+    if (item.kind === 'box' && item.hides) sorted = settle(sorted, `gear${i}`, item, body, cam)
+  })
+  return sorted.map(({ id, d, fill, stroke }) => ({ id, d, fill, stroke }))
 }
 
 const lerpP = (a: P, b: P, u: number): P => ({
