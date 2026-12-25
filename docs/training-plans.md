@@ -98,6 +98,9 @@ a cursor:
   start date changes. Several sessions on one day count once.
 - Editing the days applies from today on: the previous pattern is kept in `dayHistory`. Restoring
   an archived plan records the archived stretch as having nothing planned.
+- An open day of an active plan can move its routine to another weekday (`moveDay` in
+  `src/lib/planDays.ts`): a routine already there trades places, otherwise the day becomes rest. It
+  saves through `updatePlan`, like any edit of the days, and offers Undo.
 - Adherence counts elapsed, planned, non-rest slots against done ones, up to the archive date.
   Archived plans offer no next session.
 - Days of the first week before the start date are labelled "Before start".

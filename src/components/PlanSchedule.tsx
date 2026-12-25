@@ -1,6 +1,7 @@
-import { Fragment, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { exerciseName } from '@/lib/exerciseRef'
@@ -13,7 +14,8 @@ import {
   planWeekIndex,
   type PlanSlotState,
 } from '@/lib/planProgress'
-import type { TrainingPlan } from '@/lib/plans'
+import { moveDay } from '@/lib/planDays'
+import type { PlanDay, TrainingPlan } from '@/lib/plans'
 import type { RoutineBlock, WorkoutSession } from '@/lib/routines'
 import { swapExercise } from '@/lib/swapExercise'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
@@ -24,6 +26,12 @@ import { RoutineStats } from './RoutineStats'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
+/** A weekday move just made, kept above the rows so it survives the day turning into rest. */
+type DayMove = { weekday: number; message: string; previous: PlanDay[]; written: PlanDay[] }
+
+const sameDays = (first: PlanDay[], second: PlanDay[]) =>
+  JSON.stringify(first) === JSON.stringify(second)
+
 function PlanDayRow({
   plan,
   weekIndex,
@@ -31,6 +39,9 @@ function PlanDayRow({
   date,
   isToday,
   state,
+  move,
+  onMove,
+  onUndoMove,
 }: {
   plan: TrainingPlan
   weekIndex: number | null
@@ -39,6 +50,10 @@ function PlanDayRow({
   isToday: boolean
   /** Where this week's slot stands, shown on phones in place of the week strip. */
   state: PlanSlotState['state'] | null
+  /** The move made from this day, while it is still the plan's pattern. */
+  move: DayMove | null
+  onMove: (from: number, to: number) => void
+  onUndoMove: () => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -50,6 +65,7 @@ function PlanDayRow({
   const [swapped, setSwapped] = useState<{
     message: string
     blockIndex: number
+    routineId: string
     previous: RoutineBlock[]
     written: RoutineBlock[]
   } | null>(null)
@@ -66,7 +82,10 @@ function PlanDayRow({
       : null
   // The message only stands while the routine still holds what the swap wrote.
   const undoable =
-    routine && swapped && JSON.stringify(routine.blocks) === JSON.stringify(swapped.written)
+    routine &&
+    swapped &&
+    swapped.routineId === routine.id &&
+    JSON.stringify(routine.blocks) === JSON.stringify(swapped.written)
       ? swapped
       : null
 
@@ -86,6 +105,7 @@ function PlanDayRow({
         routine: routine.name,
       }),
       blockIndex: swapping.blockIndex,
+      routineId: routine.id,
       previous: routine.blocks,
       written: blocks,
     })
@@ -104,6 +124,33 @@ function PlanDayRow({
     setSwapped(null)
     panelRef.current?.focus({ preventScroll: true })
   }
+
+  function undoMove() {
+    onUndoMove()
+    panelRef.current?.focus({ preventScroll: true })
+  }
+
+  // The day was moved from the end of a long panel, which now holds something else.
+  const moveStatusRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (move) {
+      panelRef.current?.focus({ preventScroll: true })
+      moveStatusRef.current?.scrollIntoView({ block: 'center' })
+    }
+  }, [move])
+
+  const moveStatus = move ? (
+    <div
+      ref={moveStatusRef}
+      role="status"
+      className="flex items-center justify-between gap-3 text-sm text-ink-muted"
+    >
+      <span>{move.message}</span>
+      <button type="button" onClick={undoMove} className={compactButton}>
+        {t('editor.undo')}
+      </button>
+    </div>
+  ) : null
 
   return (
     <li className={isToday ? 'bg-accent-soft/40' : undefined}>
@@ -152,6 +199,7 @@ function PlanDayRow({
           tabIndex={-1}
           className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-4 focus:outline-none"
         >
+          {moveStatus}
           {routine ? (
             <>
               <RoutineStats routine={routine} />
@@ -207,6 +255,30 @@ function PlanDayRow({
                 >
                   {t('routines.edit')}
                 </Link>
+                {plan.status === 'active' ? (
+                  <select
+                    value=""
+                    aria-label={`${t('plans.moveTo')} (${routine.name})`}
+                    onChange={(event) => onMove(weekday, Number(event.target.value))}
+                    className={`${compactButton} max-w-full bg-surface-raised text-ink`}
+                  >
+                    <option value="">{t('plans.moveTo')}</option>
+                    {WEEKDAYS.filter((to) => moveDay(plan.days, weekday, to) !== plan.days).map(
+                      (to) => {
+                        const other = plan.days.find((day) => day.weekday === to)?.routineId
+                        const name = other
+                          ? (getRoutine(other)?.name ?? t('plans.missingRoutine'))
+                          : ''
+                        return (
+                          <option key={to} value={to}>
+                            {t(`planWeek.weekdaysLong.${to}`)}
+                            {name ? ` · ${name}` : ''}
+                          </option>
+                        )
+                      },
+                    )}
+                  </select>
+                ) : null}
               </div>
             </>
           ) : routineId ? (
@@ -236,6 +308,9 @@ export function PlanSchedule({
   today: string
 }) {
   const { t } = useTranslation()
+  const { updatePlan } = usePlans()
+  const { getRoutine } = useRoutines()
+  const [moved, setMoved] = useState<DayMove | null>(null)
   const weekIndex = planWeekIndex(plan, today)
   const todayWeekday = isoWeekday(today)
   const week = plan.status === 'active' ? planWeek(plan, sessions, today) : []
@@ -254,6 +329,47 @@ export function PlanSchedule({
 
     return slot.state
   }
+
+  function writeDays(days: PlanDay[]) {
+    updatePlan(plan.id, {
+      name: plan.name,
+      description: plan.description,
+      startDate: plan.startDate,
+      days,
+    })
+  }
+
+  function move(from: number, to: number) {
+    const written = moveDay(plan.days, from, to)
+    if (written === plan.days) {
+      return
+    }
+
+    const routineOf = (days: PlanDay[], weekday: number) =>
+      days.find((day) => day.weekday === weekday)?.routineId ?? null
+    const nameOf = (id: string | null) =>
+      id ? (getRoutine(id)?.name ?? t('plans.missingRoutine')) : ''
+    const mine = nameOf(routineOf(plan.days, from))
+    const theirs = routineOf(plan.days, to)
+    writeDays(written)
+    setMoved({
+      weekday: from,
+      message: theirs
+        ? t('plans.movedTrade', { first: mine, second: nameOf(theirs) })
+        : t('plans.moved', { routine: mine, day: t(`planWeek.weekdaysLong.${to}`) }),
+      previous: plan.days,
+      written,
+    })
+  }
+
+  function undoMove() {
+    if (moved && sameDays(plan.days, moved.written)) {
+      writeDays(moved.previous)
+    }
+    setMoved(null)
+  }
+
+  const liveMove = moved && sameDays(plan.days, moved.written) ? moved : null
 
   return (
     <section className="flex flex-col gap-3">
@@ -279,6 +395,9 @@ export function PlanSchedule({
               date={date}
               isToday={weekday === todayWeekday && weekIndex !== null}
               state={stateOf(weekday)}
+              move={liveMove?.weekday === weekday ? liveMove : null}
+              onMove={move}
+              onUndoMove={undoMove}
             />
           )
         })}

@@ -3,9 +3,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { PlansProvider } from '@/components/PlansProvider'
+import { usePlans } from '@/hooks/usePlans'
 import { blockExercises, createSetsBlock } from '@/lib/blocks'
 import { exerciseName } from '@/lib/exerciseRef'
 import type { TrainingPlan } from '@/lib/plans'
+import { loadPlans, savePlans } from '@/lib/plans'
 import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
 import { PlanSchedule } from './PlanSchedule'
 
@@ -87,5 +89,103 @@ describe('PlanSchedule swap', () => {
   it('offers no swap on an archived plan', () => {
     show('archived')
     expect(screen.queryByRole('button', { name: /^Swap/ })).toBeNull()
+  })
+})
+
+describe('PlanSchedule move', () => {
+  const arms = () => ({ ...legs(), id: 'arms', name: 'Arms' })
+
+  function Live({ today }: { today: string }) {
+    const { getPlan } = usePlans()
+    const current = getPlan('base')
+    return current ? <PlanSchedule plan={current} sessions={[]} today={today} /> : null
+  }
+
+  function showMove(
+    status: TrainingPlan['status'],
+    days: TrainingPlan['days'],
+    extra: Partial<TrainingPlan> = {},
+    today = '2026-01-07',
+  ) {
+    saveRoutines([legs(), arms()])
+    savePlans([{ ...plan(status), days, ...extra }])
+    render(
+      <MemoryRouter>
+        <RoutinesProvider>
+          <PlansProvider>
+            <Live today={today} />
+          </PlansProvider>
+        </RoutinesProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Monday/ }))
+  }
+
+  const pick = (label: string) =>
+    fireEvent.change(screen.getByRole('combobox', { name: /Move to/ }), {
+      target: { value: label },
+    })
+  const storedDays = () => loadPlans()[0]?.days
+
+  it('moves to a rest day, keeps the generator and offers undo', () => {
+    const generator: TrainingPlan['generator'] = {
+      options: {
+        goal: 'strength',
+        sport: null,
+        experience: 'intermediate',
+        weekdays: [1],
+        sessionMinutes: 60,
+        equipment: [],
+        easeOn: [],
+      },
+      seed: 1,
+    }
+    showMove('active', [{ weekday: 1, routineId: 'legs' }], { generator })
+    pick('4')
+    expect(storedDays()).toEqual([{ weekday: 4, routineId: 'legs' }])
+    expect(loadPlans()[0]?.generator).toEqual(generator)
+    const status = screen.getByRole('status')
+    expect(status.textContent).toContain('Legs now trains on Thursday, every week.')
+    expect(screen.queryByRole('combobox')).toBeNull()
+
+    fireEvent.click(within(status).getByRole('button', { name: 'Undo' }))
+    expect(storedDays()).toEqual([{ weekday: 1, routineId: 'legs' }])
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
+  it('trades places with a routine already on the day', () => {
+    showMove('active', [
+      { weekday: 1, routineId: 'legs' },
+      { weekday: 3, routineId: 'arms' },
+    ])
+    const options = within(screen.getByRole('combobox', { name: /Move to/ })).getAllByRole('option')
+    expect(options.map((option) => option.textContent)).toContain('Wednesday · Arms')
+    pick('3')
+    expect(storedDays()).toEqual([
+      { weekday: 1, routineId: 'arms' },
+      { weekday: 3, routineId: 'legs' },
+    ])
+    expect(screen.getByRole('status').textContent).toContain(
+      'Legs and Arms have traded places, every week.',
+    )
+  })
+
+  it('offers no control on archived plans or rest days', () => {
+    showMove('archived', [{ weekday: 1, routineId: 'legs' }])
+    expect(screen.queryByRole('combobox')).toBeNull()
+  })
+
+  it('offers no control on a rest day', () => {
+    showMove('active', [{ weekday: 1, routineId: 'legs' }])
+    fireEvent.click(screen.getByRole('button', { name: /Tuesday/ }))
+    expect(screen.getAllByRole('combobox')).toHaveLength(1)
+  })
+
+  it('keeps the old pattern for the weeks already past', () => {
+    showMove('active', [{ weekday: 1, routineId: 'legs' }], {}, '2026-01-14')
+    pick('4')
+    const history = loadPlans()[0]?.dayHistory
+    expect(history?.[0]?.days).toEqual([{ weekday: 1, routineId: 'legs' }])
   })
 })

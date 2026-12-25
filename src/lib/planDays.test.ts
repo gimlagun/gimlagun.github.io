@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { defaultWeekdays, mapRotation } from './planDays'
+import { defaultWeekdays, mapRotation, moveDay } from './planDays'
 
 describe('defaultWeekdays', () => {
   it('spreads the days out', () => {
@@ -68,5 +68,42 @@ describe('mapRotation', () => {
       'b',
       'a',
     ])
+  })
+})
+
+describe('moveDay', () => {
+  const days = [
+    { weekday: 1, routineId: 'a' },
+    { weekday: 3, routineId: 'b' },
+  ]
+
+  it('moves a routine to a rest day and leaves the old day out', () => {
+    expect(moveDay(days, 1, 2)).toEqual([
+      { weekday: 2, routineId: 'a' },
+      { weekday: 3, routineId: 'b' },
+    ])
+  })
+
+  it('trades places with a routine already there', () => {
+    expect(moveDay(days, 1, 3)).toEqual([
+      { weekday: 1, routineId: 'b' },
+      { weekday: 3, routineId: 'a' },
+    ])
+  })
+
+  it('sorts by weekday and does not mutate the input', () => {
+    const copy = JSON.parse(JSON.stringify(days))
+    expect(moveDay(days, 1, 7).map((day) => day.weekday)).toEqual([3, 7])
+    expect(days).toEqual(copy)
+  })
+
+  it('returns the same array when nothing changes', () => {
+    expect(moveDay(days, 1, 1)).toBe(days)
+    expect(moveDay(days, 2, 5)).toBe(days)
+    const same = [
+      { weekday: 1, routineId: 'a' },
+      { weekday: 2, routineId: 'a' },
+    ]
+    expect(moveDay(same, 1, 2)).toBe(same)
   })
 })
