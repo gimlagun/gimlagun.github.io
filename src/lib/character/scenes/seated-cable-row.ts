@@ -23,7 +23,7 @@ const seatedRow = equipped(
       const trunk = { pitch: 9 - 12 * pulled }
       const neck = add(hip, frameOf(trunk).u, SPINE)
       const low: V3 = [neck[0] - hangs(GRIP, DROP), 0, neck[2] - DROP]
-      const high = onTrunk(neck, trunk, { forward: 0.175, down: 0.25, out: 0 })
+      const high = onTrunk(neck, trunk, { forward: 0.171, down: 0.3, out: 0 })
       const x = low[0] + (high[0] - low[0]) * pulled
       const z = low[2] + (high[2] - low[2]) * pulled
       return {

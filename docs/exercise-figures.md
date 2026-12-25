@@ -100,6 +100,9 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - Hands, with `handsOnChest`: `atSides(lean)`, `onHips`, `clasped()`, `atShoulders` and
   `onBar(forward, up, width)` and `swung(angle)`. `leaning(hands, lean)` keeps the elbows in place in
   front of a chest that leans; `squats` does it by itself.
+- Rows: `rows.ts` has their tempo (`rowed`), flat bent-over trunks (`bentOver`), long arms (`hangs`), elbows
+  behind the back (`elbowsBack`), the body under a low bar (`underBar`) and `inFists`, which keeps handles
+  and band ends just behind the hand that holds them.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.

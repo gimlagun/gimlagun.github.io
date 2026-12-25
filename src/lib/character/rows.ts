@@ -100,12 +100,12 @@ export function solve(low: number, high: number, make: (value: number) => number
 }
 
 /** How the chest meets a low bar: this far below the neck, and from the spine to the bar. */
-const [MEETS, DEEP] = [0.12, 0.135]
+const [MEETS, DEEP] = [0.14, 0.135]
 
 /** Under a low bar, head to the left, straight from the heels to the head. The heels stay where they
  * are, at 0 the arms are straight and at 1 the chest is at the bar. `out` is from the middle to a hand
  * and `wide` to a foot. */
-export function underBar({ height = 0.72, out = 0.28, wide = 0.1 } = {}) {
+export function underBar({ height = 0.66, out = 0.28, wide = 0.1 } = {}) {
   const foot = (y: number): Foot => onHeel({ ball: [0.1, y, 0], toward: 180 }, 62)
   // The left side of a figure on its back is the far one.
   const on = { L: foot(wide), R: foot(-wide) }
@@ -162,8 +162,8 @@ export function lowBar([x, , z]: V3, grip: number, farHand = true): Gear[] {
     })),
     rod(at(-0.62), at(-grip)),
     rod(at(-grip), at(grip), -0.12),
-    // Behind the far hand.
-    rod(at(grip), at(0.62), farHand ? 0.12 : -0.12),
+    // Behind the far hand, or over the far arm when that one lies on the body.
+    rod(at(grip), at(0.62), farHand ? 0.12 : -0.25),
   ]
 }
 

@@ -24,7 +24,7 @@ const pivotX =
 const radius = Math.hypot(low[0] - pivotX, low[2] - PIVOT)
 const angle = ([x, , z]: V3) => Math.atan2(x - pivotX, z - PIVOT)
 
-const rod = (a: V3, b: V3, r = 0.024): Gear => ({
+const rod = (a: V3, b: V3, r = 0.024): Extract<Gear, { kind: 'rod' }> => ({
   kind: 'rod',
   a,
   b,
@@ -62,8 +62,11 @@ const levers = ({ arms }: Pick<Body, 'arms'>): Gear[] =>
   (['L', 'R'] as const).flatMap((k) => {
     const hand = lerp(arms[k].end, arms[k].tip, 0.5)
     const y = Math.sign(hand[1]) * 0.3
+    const lever = rod([pivotX, y, PIVOT], [hand[0], y, hand[2]], 0.018)
+    const { back = 0 } = besideArm(lever, arms[k], CAMERA)
     return [
-      rod([pivotX, y, PIVOT], [hand[0], y, hand[2]], 0.018),
+      // The far one stays behind its hand and the far leg.
+      k === 'R' ? { ...lever, back: back + 0.12 } : lever,
       besideArm(
         {
           kind: 'rod',
