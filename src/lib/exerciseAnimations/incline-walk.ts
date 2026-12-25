@@ -10,7 +10,7 @@ export const inclineSurface = (x: number) => INCLINE_PIVOT[1] + (INCLINE_PIVOT[0
 
 export const inclineWalk: ExerciseAnimation = {
   catalogId: 'incline-walk',
-  frames: 36,
+  frames: 30,
   props: [{ kind: 'bench', at: INCLINE_PIVOT, angle: INCLINE_DEGREES, length: 1.1 }],
   keys: walkCycle({ lean: [8, 0], hands: null }).map((key, index): ExerciseAnimationKey => {
     const feet = key.feet as { L: [number, number]; R: [number, number] }

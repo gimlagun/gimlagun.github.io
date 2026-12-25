@@ -11,7 +11,7 @@ export const scene: CharacterScene = {
 export const checks: SceneChecks = {
   planted: [],
   holds: [],
-  quick: 20,
+  quick: 22,
   accepted: [
     {
       rule: 'jump',
