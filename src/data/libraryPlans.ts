@@ -204,6 +204,53 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Gorputz osoko bi egun kettlebell bakar batekin. Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat edo erabili astunago bat.',
     },
   },
+  {
+    id: 'beginner-upper-lower',
+    goals: ['strength', 'muscle', 'fitness'],
+    levels: ['beginner'],
+    dayCounts: [4],
+    rotation: ['beginner-upper', 'beginner-lower'],
+    name: {
+      en: 'Beginner upper / lower',
+      es: 'Torso / piernas para empezar',
+      eu: 'Goiko / beheko gorputza hasteko',
+    },
+    description: {
+      en: 'Two upper-body and two lower-body days on machines, cables and dumbbells. When you complete every set, add a little weight next time.',
+      es: 'Dos días de tren superior y dos de tren inferior con máquinas, poleas y mancuernas. Cuando completes todas las series, sube un poco el peso.',
+      eu: 'Goiko gorputzeko bi egun eta beheko gorputzeko bi, makinekin, poleekin eta mankuernekin. Serie guztiak osatzean, igo pixka bat pisua.',
+    },
+  },
+  {
+    id: 'band-anywhere',
+    goals: ['fitness'],
+    levels: ['beginner', 'intermediate'],
+    dayCounts: [2, 3],
+    rotation: ['band-full-body-a', 'band-full-body-b'],
+    name: { en: 'One band, anywhere', es: 'Una banda, donde sea', eu: 'Banda bat, edonon' },
+    description: {
+      en: 'Two full-body days with one long band, for home or travel. When every set feels easy, add reps or use a stronger band.',
+      es: 'Dos días de cuerpo completo con una banda larga, para casa o de viaje. Cuando todas las series te resulten fáciles, añade repeticiones o usa una banda más fuerte.',
+      eu: 'Gorputz osoko bi egun banda luze batekin, etxerako edo bidaietarako. Serie guztiak erraz egiten dituzunean, gehitu errepikapenak edo erabili banda gogorrago bat.',
+    },
+  },
+  {
+    id: 'runner-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['runner-strength-a', 'runner-strength-b'],
+    name: {
+      en: 'Strength for runners',
+      es: 'Fuerza para corredores',
+      eu: 'Indarra korrikalarientzat',
+    },
+    description: {
+      en: 'Two strength days to do alongside your running, away from your hardest runs. When you complete every set, add a little weight next time.',
+      es: 'Dos días de fuerza para acompañar tus carreras, lejos de los entrenamientos más duros. Cuando completes todas las series, sube un poco el peso.',
+      eu: 'Zure korrika-saioekin batera egiteko bi indar-egun, saio gogorrenetatik urrun. Serie guztiak osatzean, igo pixka bat pisua.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {
