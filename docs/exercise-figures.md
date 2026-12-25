@@ -67,12 +67,20 @@ npx vitest run src/lib/character -t <id>                # the tests of one exerc
 
 ## Hints for converted side views
 
+- `faces`: -1 looks along -x and 1 along +x. The conversion decides it from the knees and keeps it all
+  loop long. Give it for straight legs that come out back to front: `hollow-hold`,
+  `hollow-body-rock` and `front-lever` need `faces: 1`. A figure that turns round has to be authored.
 - `handsOut`, `feetOut`, `kneesOut`: how far a hand, a foot or a bent knee is from the middle, in
   metres. `kneesOut` follows `feetOut` when left out.
 - `toesOut`: degrees that the toes of a standing figure turn out.
 - `toesAt`: height of a step under the balls of the feet, for calf raises over its edge.
 - A foot that stands on its toes all loop long, such as in a plank, comes down to the ball by itself.
 - Hints for one kind of equipment are in its file in `equipment/`.
+
+In the mannequin's data `L` is the limb nearest to the viewer, whatever way it faces. The character's
+`L` is its own left: the same limb when it faces -x, the other one when it faces +x. Then the data's
+`L`, also in `loadSide`, is the character's right arm or leg, and `checks` uses the character's names,
+also for equipment such as `dumbbellR`.
 
 ## Camera
 

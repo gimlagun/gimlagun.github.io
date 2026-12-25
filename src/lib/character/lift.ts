@@ -33,8 +33,16 @@ import {
 import { equip } from './equipment'
 import type { LiftHints } from './equipment/types'
 
+/** What a side view cannot tell about the body itself. */
+export type BodyHints = StanceHints & {
+  /** Which way the figure looks when it stands: -1 is to the left, along -x, and 1 to the right. It
+   * follows from the knees and toes, but straight legs may tell it wrong. */
+  faces?: Facing
+}
+export type Facing = 1 | -1
+
 /** Where the legs of a side view stand, which a flat picture cannot tell. For feet on the floor. */
-export type StanceHints = {
+type StanceHints = {
   /** How far each foot is from the middle, in metres. About as wide as the hips when left out. */
   feetOut?: number
   /** How far each knee opens from the middle when it is bent. Over the feet when left out. */
@@ -103,6 +111,42 @@ function soleSides(animation: ExerciseAnimation): Record<Side, number> {
   const sides = { L: side('L'), R: side('R') }
   soleCache.set(animation, sides)
   return sides
+}
+
+const facingCache = new WeakMap<ExerciseAnimation, Facing>()
+/** Which way the figure of a side view faces, for the whole loop: knees bend forward. */
+export function facingOf(animation: ExerciseAnimation): Facing {
+  const known = facingCache.get(animation)
+  if (known) return known
+  let bent = 0
+  for (let i = 0; i < animation.frames; i += 1) {
+    const { hip, sides } = skeletonAt(animation, i / animation.frames)
+    for (const { knee, ankle } of [sides.L, sides.R]) {
+      const [x, z] = [ankle[0] - hip[0], ankle[1] - hip[1]]
+      const off = (knee[0] - hip[0]) * z - (knee[1] - hip[1]) * x
+      bent += off / (Math.hypot(x, z) || 1) / animation.frames
+    }
+  }
+  // A figure that turns round bends its knees both ways: it starts like the others.
+  const faces = bent < -0.01 ? 1 : -1
+  facingCache.set(animation, faces)
+  return faces
+}
+
+/** On paper L is the side nearest to the viewer. Of a figure that faces +x that is its right side, so
+ * the sides change names, also at the end of the names of its equipment. */
+function turnedRound(body: Body): Body {
+  const other = ({ f, l, u }: Frame): Frame => ({ f, l: add([0, 0, 0], l, -1), u })
+  const swapped = (name: string) => name.replace(/[LR]$/, (side) => (side === 'L' ? 'R' : 'L'))
+  return {
+    ...body,
+    pelvis: other(body.pelvis),
+    chest: other(body.chest),
+    face: other(body.face),
+    arms: { L: body.arms.R, R: body.arms.L },
+    legs: { L: body.legs.R, R: body.legs.L },
+    gear: body.gear?.map((item) => ({ ...item, name: item.name && swapped(item.name) })),
+  }
 }
 
 /** The app's foot outline in the order of `shoeOf`, but a pointed foot keeps its thickness when its sole never changes side. */
@@ -185,17 +229,18 @@ function ontoBall(foot: SideSkeleton, deep: number, ground: number) {
 export function lift(
   animation: ExerciseAnimation,
   t: number,
-  hints: LiftHints & StanceHints = {},
+  hints: LiftHints & BodyHints = {},
 ): Body {
   const s = skeletonAt(animation, t)
+  const faces = hints.faces ?? facingOf(animation)
   const at = (p: readonly [number, number], y = 0): V3 => [p[0], y, p[1]]
   const frame = (from: readonly [number, number], to: readonly [number, number]): Frame => {
     const u = unit([to[0] - from[0], 0, to[1] - from[1]])
-    const f: V3 = [-u[2], 0, u[0]]
-    return { f, l: cross(u, f), u }
+    // `l` points to the side called L on paper until `turnedRound` puts it right.
+    return { f: [faces * u[2], 0, -faces * u[0]], l: [0, -1, 0], u }
   }
   const flat = frame(s.spine, s.shoulder)
-  const [f, l] = spin(flat.f, flat.l, poseAt(animation, t).twist * RAD)
+  const [f, l] = spin(flat.f, flat.l, -faces * poseAt(animation, t).twist * RAD)
   const chest: Frame = { f, l, u: flat.u }
   const arm = (k: Side) => {
     const y = k === 'L' ? -1 : 1
@@ -221,11 +266,17 @@ export function lift(
       total += weight * Math.hypot(...out)
     }
     const agree = Math.min(1, Math.hypot(...mean) / total)
-    const pole = add(
+    const swung = add(
       add([0, 0, 0], mean, 1 / total),
       [0, Math.sign(y), 0],
       0.08 + 1.2 * (1 - agree),
     )
+    // The elbow of a lowered arm never points forward: what does so on paper turns outward.
+    const line = unit(sub(end, root))
+    const down = -dot(line, chest.u)
+    const ahead = add([0, 0, 0], cross(line, chest.l), -faces)
+    const wrong = Math.max(0, dot(swung, ahead)) * Math.max(0, Math.min(1, 3 * down + 0.5))
+    const pole = add(add(swung, ahead, -wrong), [0, Math.sign(y), 0], wrong)
     const reach = (end: V3) => {
       const { mid } = bend(root, end, MANNEQUIN.upperArm, MANNEQUIN.forearm, pole)
       return clearOfRibs({ root, mid, end }, at(s.shoulder), chest, k)
@@ -267,7 +318,7 @@ export function lift(
       const pole = sub(at(flat.knee, y * kneesOut), root)
       mid = bend(root, end, thigh * give, shin * give, pole).mid
     }
-    const turn = -y * toesOut * RAD
+    const turn = faces * y * toesOut * RAD
     const shoe = [-0.036, 0.036].flatMap((w) =>
       outline(foot, sole).map(([px, z]): V3 => {
         const x = px - end[0]
@@ -291,7 +342,8 @@ export function lift(
     arms: { L: arm('L'), R: arm('R') },
     legs: { L: leg('L'), R: leg('R') },
   }
-  return { ...body, ...equip({ animation, t, hints, skeleton: s, body }, 'side') }
+  const whole = { ...body, ...equip({ animation, t, hints, skeleton: s, body }, 'side') }
+  return faces > 0 ? turnedRound(whole) : whole
 }
 
 /** Automatic, front views: the figure faces the viewer and its picture plane is x and z. */

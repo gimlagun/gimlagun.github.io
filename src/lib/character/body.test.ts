@@ -7,6 +7,8 @@ import {
   bend,
   bendToes,
   clearOfRibs,
+  cross,
+  dot,
   footOnBall,
   frameOf,
   lerp,
@@ -15,7 +17,7 @@ import {
   type Body,
   type V3,
 } from './body'
-import { lift } from './lift'
+import { facingOf, lift } from './lift'
 import { perform, type Key, type Movement } from './perform'
 import { animationOf } from './scene'
 
@@ -107,5 +109,36 @@ describe('arms', () => {
     expect(length(root, clear.mid)).toBeCloseTo(0.28)
     expect(length(clear.mid, end)).toBeCloseTo(0.26)
     expect(clearOfRibs(clear, neck, chest, 'L').mid).toEqual(clear.mid)
+  })
+})
+
+describe('facing', () => {
+  it('follows the knees, and a hint goes before them', () => {
+    expect(facingOf(animationOf('air-squat'))).toBe(-1)
+    expect(facingOf(animationOf('bench-press'))).toBe(1)
+    const faceUp = lift(animationOf('hollow-hold'), 0, { faces: 1 })
+    expect(faceUp.chest.f[2]).toBeGreaterThan(0.8)
+  })
+
+  it('has its right side near the viewer when it faces right', () => {
+    const { arms, legs, chest, pelvis, gear } = lift(animationOf('dumbbell-bench-press'), 0)
+    expect(arms.R.root[1]).toBeLessThan(0)
+    expect(legs.R.root[1]).toBeLessThan(0)
+    for (const { f, l, u } of [chest, pelvis]) {
+      // Forward, left and up in the same order as in `frameOf`.
+      expect(dot(cross(u, f), l)).toBeCloseTo(1)
+      expect(l[1]).toBeGreaterThan(0.9)
+    }
+    const held = gear?.find(({ name, kind }) => name === 'dumbbellR' && kind === 'rod')
+    expect(held?.kind === 'rod' && length(lerp(held.a, held.b, 0.5), arms.R.end)).toBeLessThan(0.1)
+  })
+
+  it('moves the weight of a loaded side to the side that carries it', () => {
+    const { arms, gear } = lift(animationOf('single-arm-floor-press'), 0)
+    const [held] = gear?.filter(({ name }) => name?.startsWith('dumbbell')) ?? []
+    const at = held?.kind === 'rod' ? lerp(held.a, held.b, 0.5) : undefined
+    if (!at) throw new Error('no dumbbell')
+    const side = held?.name === 'dumbbellL' ? 'L' : 'R'
+    expect(length(at, arms[side].end)).toBeLessThan(0.1)
   })
 })

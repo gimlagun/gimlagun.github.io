@@ -2,7 +2,7 @@
 // Breaks good movements on purpose, to prove that each kind of fault is reported.
 import { describe, expect, it } from 'vitest'
 import { add, type Body, type V3 } from '../body'
-import { authored, type CharacterScene } from '../scene'
+import { animationOf, authored, converted, type CharacterScene } from '../scene'
 import type { Key, Movement } from '../perform'
 import { checkScene, describeFinding, unusedReasons, type SceneChecks } from './check'
 
@@ -186,6 +186,22 @@ describe('checkScene', () => {
     expect(names(turned)).toContain('bend spine')
     const folded = run((body) => moveArm(body, 'end', add(body.arms.L.root, [-0.05, 0, 0])))
     expect(names(folded)).toContain('bend elbowL')
+  })
+
+  it('reports the knees and elbows of a converted figure that faces the wrong way', () => {
+    const view = { camera: { yaw: 30, pitch: 8 }, still: 0 }
+    const bends = (id: string, faces?: 1 | -1) =>
+      names(
+        checkScene(converted(animationOf(id), { ...view, hints: { faces } }), FRAMES, {
+          planted: [],
+          holds: [],
+        }),
+      ).filter((name) => name.startsWith('bend'))
+    const joints = ['bend kneeL', 'bend kneeR', 'bend elbowL', 'bend elbowR']
+    expect(bends('bench-press')).toEqual([])
+    expect(bends('bench-press', -1)).toEqual(expect.arrayContaining(joints))
+    expect(bends('air-squat')).toEqual([])
+    expect(bends('air-squat', 1)).toEqual(expect.arrayContaining(joints.slice(0, 2)))
   })
 
   it('reports a bone that changes its length', () => {
