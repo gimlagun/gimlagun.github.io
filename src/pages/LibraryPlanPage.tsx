@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import {
@@ -22,7 +23,7 @@ import { defaultWeekdays, mapRotation } from '@/lib/planDays'
 import type { PlanSource } from '@/lib/planSource'
 import { addPlanEdit, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
 import { hashString } from '@/lib/random'
-import { choiceChip, primaryButton, secondaryButton } from '@/lib/styles'
+import { choiceChip, primaryButton } from '@/lib/styles'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
@@ -115,35 +116,28 @@ export function LibraryPlanPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
-      <header className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {localizedText(plan.name, language)}
-          </h1>
-          <p className="mt-2 text-ink-muted">{localizedText(plan.description, language)}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium text-ink-muted">
-            {plan.goals.map((goal) => (
-              <span key={goal} className="rounded-full border border-line px-2.5 py-0.5">
-                {t(`planGenerator.goals.${goal}`)}
-              </span>
-            ))}
-            {plan.levels.map((level) => (
-              <span key={level} className="rounded-full border border-line px-2.5 py-0.5">
-                {t(`library.levels.${level}`)}
-              </span>
-            ))}
-            {equipment.map((item) => (
-              <span key={item} className="rounded-full border border-line px-2.5 py-0.5">
-                {t(`catalog.equipment.${item}`)}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/plans" className={secondaryButton}>
-            {t('plans.backToPlans')}
-          </Link>
+      <header>
+        <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {localizedText(plan.name, language)}
+        </h1>
+        <p className="mt-2 text-ink-muted">{localizedText(plan.description, language)}</p>
+        <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium text-ink-muted">
+          {plan.goals.map((goal) => (
+            <span key={goal} className="rounded-full border border-line px-2.5 py-0.5">
+              {t(`planGenerator.goals.${goal}`)}
+            </span>
+          ))}
+          {plan.levels.map((level) => (
+            <span key={level} className="rounded-full border border-line px-2.5 py-0.5">
+              {t(`library.levels.${level}`)}
+            </span>
+          ))}
+          {equipment.map((item) => (
+            <span key={item} className="rounded-full border border-line px-2.5 py-0.5">
+              {t(`catalog.equipment.${item}`)}
+            </span>
+          ))}
         </div>
       </header>
 

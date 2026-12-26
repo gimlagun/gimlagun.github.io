@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
@@ -104,24 +105,19 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
-      <header className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {saved ? saved.name : localizedText(routine.name, language)}
-          </h1>
-          <p className="mt-2 text-ink-muted">{shown.description}</p>
-          <LibraryRoutineTags routine={routine} equipment={[]} className="mt-3" />
-          <RoutineStats routine={shown} className="mt-2" />
-          {saved ? (
-            <p className="mt-2 text-sm font-semibold text-accent">{t('library.added')}</p>
-          ) : null}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to={{ pathname: '/library', search: librarySearch }} className={secondaryButton}>
-            {t('library.backToLibrary')}
-          </Link>
-        </div>
+      <header>
+        <BackLink to={{ pathname: '/library', search: librarySearch }}>
+          {t('library.backToLibrary')}
+        </BackLink>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {saved ? saved.name : localizedText(routine.name, language)}
+        </h1>
+        <p className="mt-2 text-ink-muted">{shown.description}</p>
+        <LibraryRoutineTags routine={routine} equipment={[]} className="mt-3" />
+        <RoutineStats routine={shown} className="mt-2" />
+        {saved ? (
+          <p className="mt-2 text-sm font-semibold text-accent">{t('library.added')}</p>
+        ) : null}
       </header>
 
       <section className="flex flex-col gap-3">

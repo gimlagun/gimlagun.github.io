@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { SyncCard } from '@/components/sync/SyncCard'
 import { usePlans } from '@/hooks/usePlans'
@@ -237,12 +237,7 @@ export function DataPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
-        <Link
-          to="/settings"
-          className="mb-2 inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline"
-        >
-          {t('data.backToSettings')}
-        </Link>
+        <BackLink to="/settings">{t('data.backToSettings')}</BackLink>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('data.title')}</h1>
         <p className="mt-3 text-ink-muted">{t(available ? 'data.introSync' : 'data.intro')}</p>
       </header>
