@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const bandHipFlexorMarch: ExerciseAnimation = {
   catalogId: 'band-hip-flexor-march',
-  frames: 84,
+  frames: 144,
   props: [{ kind: 'footBand' }],
   keys: [
     // Standing tall, hands on the hips.

@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const saxonSideBend: ExerciseAnimation = {
   catalogId: 'saxon-side-bend',
-  frames: 96,
+  frames: 144,
   view: 'front',
   load: 'dumbbell-end',
   keys: [

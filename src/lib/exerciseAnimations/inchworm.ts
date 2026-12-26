@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const inchworm: ExerciseAnimation = {
   catalogId: 'inchworm',
-  frames: 96,
+  frames: 192,
   keys: [
     { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0.02, 0.86] },
     // Fold at the hips with the legs nearly straight and put the hands down.

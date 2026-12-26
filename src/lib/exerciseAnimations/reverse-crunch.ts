@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const reverseCrunch: ExerciseAnimation = {
   catalogId: 'reverse-crunch',
-  frames: 90,
+  frames: 84,
   keys: [
     {
       // Lying on the back, hands flat on the floor, knees over the hips.

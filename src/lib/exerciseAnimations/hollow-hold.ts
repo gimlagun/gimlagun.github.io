@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hollowHold: ExerciseAnimation = {
   catalogId: 'hollow-hold',
-  frames: 72,
+  frames: 144,
   keys: [
     {
       t: 0.0,

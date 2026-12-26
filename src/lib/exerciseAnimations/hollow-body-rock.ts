@@ -4,7 +4,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // rise as the legs drop, so chest, arms and legs all turn by the same angle.
 export const hollowBodyRock: ExerciseAnimation = {
   catalogId: 'hollow-body-rock',
-  frames: 72,
+  frames: 60,
   keys: [
     {
       t: 0.0,

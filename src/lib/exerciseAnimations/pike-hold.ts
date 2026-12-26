@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const pikeHold: ExerciseAnimation = {
   catalogId: 'pike-hold',
-  frames: 48,
+  frames: 120,
   keys: [
     {
       t: 0,
