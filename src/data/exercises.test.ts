@@ -91,6 +91,19 @@ describe('exercise catalog', () => {
     }
   })
 
+  it('says in every language how to hold optional dumbbells', () => {
+    // A jump lunge with weight is for people who already know how, so its text leaves it out.
+    const optional = exerciseCatalog.filter(
+      ({ id, optionalEquipment }) => id !== 'jump-lunge' && optionalEquipment?.includes('dumbbell'),
+    )
+    expect(optional.length).toBeGreaterThan(0)
+    for (const { id, instructions } of optional) {
+      expect(instructions?.en, id).toMatch(/dumbbell/)
+      expect(instructions?.es, id).toMatch(/mancuerna/)
+      expect(instructions?.eu, id).toMatch(/mankuerna/)
+    }
+  })
+
   it('files strength exercises under the group of their primary muscle', () => {
     // cardio, mobility and fullBody describe how an exercise is used, not a muscle group.
     const groupOf: Partial<Record<MuscleId, ExerciseCategoryId>> = {

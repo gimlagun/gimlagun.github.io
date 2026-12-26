@@ -281,6 +281,10 @@ Added:
   is left (`standInIds`), "Harder" never offers it, and "Surprise me" does not land on a push day that has
   nothing else. Beginners get it with the note that it is a level up.
 - **Y-T-W raise** no longer needs dumbbells: they are its `optionalEquipment`. It fills the rear-delt slot.
+- **Optional dumbbells** also on the walking lunge, split squat, Bulgarian split squat, step-up [28, 29, 30],
+  glute bridge [31, 32], single-leg glute bridge [33], Cossack squat (light) [34], single-leg calf raise [35]
+  and back extension [36]. Each text says where to hold the weight, and to wait until the exercise is easy
+  without it. Generated routines do not change: the app still never guesses a weight.
 - The library routine `no-equipment-upper`: there was no upper-body routine without equipment.
 
 Left open, because no answer was good enough:
@@ -294,6 +298,15 @@ Left open, because no answer was good enough:
   the toes; no second source was found.
 - **The "back widow"**, lying on the back and pushing the elbows into the floor, trains what the prone row
   does, and neither source gives it a level.
+
+No optional dumbbells, on purpose:
+
+- **Another exercise already is the loaded version:** bodyweight squat and sit to stand (goblet squat), table
+  and prone rows (dumbbell rows).
+- **The weight is not a dumbbell:** pull-ups and dips take a belt or a vest, push-ups and planks a vest or a
+  plate. The catalog has none of them as equipment.
+- **Jumps, landings and skills,** where speed or control matters more than load. The jump lunge is the
+  exception. The step-down is slow control work, so it stays without weight too.
 
 ## Implementation
 
@@ -463,7 +476,7 @@ Read on 2026-12-26. Sources 1 to 4 are about healthy adults, not injuries.
     [PMC9528903](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903/). Read: only a search summary. 43 trained
     people, 8 weeks, legs only.
 
-For 17 to 27, the web pages were read by a helper agent that returned quotes; the abstracts and the
+For 17 to 36, the web pages were read by a helper agent that returned quotes; the abstracts and the
 guideline [24] were read directly.
 
 17. Ethier J. Best calisthenics workout plan. 2022.
@@ -493,6 +506,27 @@ guideline [24] were read directly.
 26. Harvard Health Publishing. How to treat shoulder impingement. 2026.
     [Harvard](https://www.harvardhealth.org/pain/how-to-treat-shoulder-impingement). Read in full.
 27. NHS. Shoulder pain. [NHS](https://www.nhs.uk/conditions/shoulder-pain/). Read in full.
+28. Dickson J. Step-up. 2024. [BarBend](https://barbend.com/step-up/). Read in full. A certified trainer.
+29. Dewar M. Split squat. 2025. [BarBend](https://barbend.com/split-squat/). Read in full. A certified strength
+    coach.
+30. Dickson J. Bulgarian split squat. 2024. [BarBend](https://barbend.com/bulgarian-split-squat/). Read in full.
+    Also the source for the walking lunge, which it gives as an alternative.
+31. Perales T. Glute bridge progressions. 2025.
+    [NFPT](https://www.nfpt.com/blog/glute-bridge-progressions-adding-variety-to-a-seemingly-basic-movement).
+    Read in full. The page gives no credentials.
+32. Cherry H. Why the glute bridge belongs in almost every client program. 2026.
+    [NASM](https://www.nasm.org/resource-center/blog/training/why-the-glute-bridge-belongs-in-almost-every-client-program).
+    Read in full. A certified trainer. Says to add weight once control is good, not where to hold it.
+33. Readman M. Single-leg glute bridge. 2024.
+    [mindbodygreen](https://mindbodygreen.com/articles/single-leg-glute-bridge). Read in full. An editor, with a
+    yoga teacher.
+34. Barr A. Cossack squat. 2024. [BarBend](https://barbend.com/cossack-squat/). Read in full. A certified strength
+    coach.
+35. PureGym. Single-leg calf raises.
+    [PureGym](https://www.puregym.com/exercises/legs/calf-exercises/single-leg-calf-raises/). Read in full. No
+    author. It holds two dumbbells; one, with a hand on the wall, comes from search summaries only.
+36. Matthews M. Back extensions. 2026. [Legion](https://legionathletics.com/back-extensions/). Read: about three
+    quarters. A certified trainer.
 
 The prescriptions and splits come from the plan generator and have no recorded source.
 
