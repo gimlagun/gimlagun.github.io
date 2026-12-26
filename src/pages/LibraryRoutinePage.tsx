@@ -121,11 +121,6 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
           <Link to={{ pathname: '/library', search: librarySearch }} className={secondaryButton}>
             {t('library.backToLibrary')}
           </Link>
-          <ShareLibraryRoutine
-            libraryId={routine.id}
-            name={localizedText(routine.name, language)}
-            changed={saved ? blocksChanged(saved.blocks, original.blocks) : showDraft}
-          />
         </div>
       </header>
 
@@ -149,19 +144,24 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
         )}
       </section>
 
-      <div data-bottom-bar className={bottomBar}>
+      <div data-bottom-bar className={`${bottomBar} max-sm:gap-2`}>
         <button type="button" onClick={() => startRoutine(routine.id)} className={primaryButton}>
           {t('routines.start')}
         </button>
         {saved ? (
-          <Link to={`/routines/${saved.id}`} className={secondaryButton}>
+          <Link to={`/routines/${saved.id}`} className={`${secondaryButton} max-sm:px-3`}>
             {t('library.open')}
           </Link>
         ) : (
-          <button type="button" onClick={handleAdd} className={secondaryButton}>
+          <button type="button" onClick={handleAdd} className={`${secondaryButton} max-sm:px-3`}>
             {t('library.add')}
           </button>
         )}
+        <ShareLibraryRoutine
+          libraryId={routine.id}
+          name={localizedText(routine.name, language)}
+          changed={saved ? blocksChanged(saved.blocks, original.blocks) : showDraft}
+        />
       </div>
     </div>
   )
