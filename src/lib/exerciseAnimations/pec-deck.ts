@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const pecDeck: ExerciseAnimation = {
   catalogId: 'pec-deck',
-  frames: 60,
+  frames: 96,
   view: 'front',
   limbsInFront: true,
   hand: 'fist',

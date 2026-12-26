@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const internalRotation: ExerciseAnimation = {
   catalogId: 'internal-rotation',
-  frames: 48,
+  frames: 84,
   view: 'front',
   // The left arm works against a band anchored on its own side.
   props: [{ kind: 'bandAnchor', at: [0.75, 1.08], to: 'hands' }],

@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const rearDeltMachine: ExerciseAnimation = {
   catalogId: 'rear-delt-machine',
-  frames: 60,
+  frames: 84,
   view: 'front',
   limbsInFront: true,
   hand: 'fist',
