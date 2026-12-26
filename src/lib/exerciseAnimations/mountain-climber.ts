@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const mountainClimber: ExerciseAnimation = {
   catalogId: 'mountain-climber',
-  frames: 24,
+  frames: 28,
   keys: [
     // High plank, left knee driven under the chest.
     {

@@ -119,6 +119,11 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   the hands hold with its cable, `bandBetween` a band from fist to fist and `pulldownStation` the seat
   with its roller. `PULL` is the tempo and `pinned` keeps the elbows at the sides. Place the pulley so
   that the cable never gets shorter during the pull.
+- Held up on the arms, in `supports.ts`: `onParallelBars` is the scene between two bars, with arms that
+  `armsOnBars` works out from the bar upward, `onTheBars` its checks and `dipped` the tempo of a dip, for
+  loops of 84 frames. `sidePlank` is a side plank with its feet on the floor or a bench, `heldUp` and
+  `breathing` the rhythm of a hold, for 144 frames, and `crawling` a hand or a foot that steps while the
+  floor goes back.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.

@@ -1,13 +1,27 @@
 // Shared pieces of the exercises that hold the body up on the arms: parallel bars, side planks and
 // crawling. Figures face -x, with their left side nearest to the viewer.
 import { MANNEQUIN } from '@/lib/exerciseAnimation'
-import { add, RAD, SHOULDER, type Body, type Gear, type Side, type V3 } from './body'
+import {
+  add,
+  bend,
+  frameOf,
+  HIP,
+  RAD,
+  shoeOf,
+  SHOULDER,
+  sub,
+  unit,
+  type Body,
+  type Gear,
+  type Side,
+  type V3,
+} from './body'
 import type { SceneChecks } from './checks/types'
 import { projector, type Camera } from './draw'
 import { hipsUnder, legFrom, type Leg } from './hanging'
 import { ease } from './keys'
 import { perform } from './perform'
-import { sides, type Pose } from './poses'
+import { sides, spine } from './poses'
 import type { CharacterScene } from './scene'
 
 const { upperArm: UPPER, forearm: FORE } = MANNEQUIN
@@ -171,3 +185,163 @@ export const dipped = (t: number) =>
     ],
     t,
   )
+
+// ---------------------------------------------------------------- On one forearm
+
+/** The elbow of the lower arm on the floor, under the shoulder. */
+const ELBOW: V3 = [0, -0.03, 0.045]
+const STRAIGHT = MANNEQUIN.thigh + MANNEQUIN.shin - 0.002
+/** Between the ankles of feet that lie on each other. */
+const STACKED = 0.1
+
+const halve = (low: number, high: number, tooHigh: (value: number) => boolean) => {
+  let [from, to] = [low, high]
+  for (let i = 0; i < 40; i += 1) {
+    const middle = (from + to) / 2
+    if (tooHigh(middle)) to = middle
+    else from = middle
+  }
+  return (from + to) / 2
+}
+/** A part of the body that faces the viewer, head to the left, its left side up. `slope` is how many
+ * degrees its head end is up. */
+const sideways = (slope: number) => ({ pitch: 90 - slope, twist: 90 })
+const along = (slope: number): V3 => [-Math.cos(slope * RAD), 0, Math.sin(slope * RAD)]
+const slopeOf = ([x, , z]: V3) => Math.atan2(z, -x) / RAD
+
+type SideProp = {
+  /** The leg that holds the body up, and how high its ankle is. */
+  on: Side
+  ankle: number
+  /** Height of the hips before they come up. */
+  low: number
+  /** The ankle of a lower leg that hangs free, when the hips are down and when they are up. */
+  free?: readonly [down: number, up: number]
+  /** Share of the bend of a lowered body that the hip joints take from the waist. */
+  hips?: number
+}
+/** A side plank on the right forearm, facing the viewer with the head to the left and the left hand on
+ * the hip. At `lift` 1 the body is one line from head to feet; below that the hips hang between the
+ * elbow and the feet, which stay where they are. `breath` moves the chest. */
+export function sidePlank({ on, ankle, low, free, hips = 0 }: SideProp) {
+  const own = on === 'L' ? 1 : -1
+  // In line: the shoulder right over the elbow, and the feet on each other.
+  const inLine = (slope: number) => {
+    const { l, u } = frameOf(sideways(slope))
+    const neck = add(add(ELBOW, [0, 0, 1], UPPER), l, SHOULDER)
+    const hip = add(neck, u, -2 * MANNEQUIN.torsoSegment)
+    const feet = add(hip, u, 0.001 - STRAIGHT)
+    return {
+      hip,
+      l,
+      foot: add(feet, l, (own * STACKED) / 2),
+      other: add(feet, l, (-own * STACKED) / 2),
+    }
+  }
+  const top = halve(-30, 40, (slope) => inLine(slope).foot[2] < ankle)
+  const { hip: high, l: across, foot, other } = inLine(top)
+  const legTop = slopeOf(sub(add(high, across, own * HIP), foot))
+  const drawnIn = legTop - top
+
+  const trunk = (leg: number) => {
+    const root = add(foot, along(leg), STRAIGHT)
+    const from = leg - drawnIn
+    const at = (chest: number) => {
+      const pelvis = from + hips * (chest - from)
+      const hip = add(root, frameOf(sideways(pelvis)).l, -own * HIP)
+      const neck = add(hip, spine(sideways(pelvis), sideways(chest)))
+      return {
+        hip,
+        neck,
+        pelvis,
+        chest,
+        shoulder: add(neck, frameOf(sideways(chest)).l, -SHOULDER),
+      }
+    }
+    const far = (chest: number) => Math.hypot(...sub(at(chest).shoulder, ELBOW)) > UPPER
+    return at(halve(from - 4, 80, far))
+  }
+  const legLow = halve(-40, legTop, (leg) => trunk(leg).hip[2] > low)
+
+  return (lift: number, breath = 0): Body => {
+    const now = trunk(legLow + (legTop - legLow) * lift)
+    const [pelvis, chest] = [frameOf(sideways(now.pelvis)), frameOf(sideways(now.chest))]
+    const waist = add(now.neck, chest.u, -MANNEQUIN.torsoSegment)
+    const leg = (k: Side) => {
+      const root = add(now.hip, pelvis.l, k === 'L' ? HIP : -HIP)
+      let end = k === on ? foot : other
+      if (free && k !== on) {
+        const z = free[0] + (free[1] - free[0]) * lift
+        const down = root[2] - z
+        end = [root[0] + Math.sqrt(STRAIGHT ** 2 - down ** 2), 0, z]
+      }
+      const limb = bend(root, end, MANNEQUIN.thigh, MANNEQUIN.shin, [0, -1, 0])
+      const shin = unit(sub(limb.mid, limb.end))
+      return { root, ...limb, shoe: shoeOf(limb.end, [0, -1, 0], shin) }
+    }
+    const wrist = add(ELBOW, [0, -1, 0], FORE)
+    const root = add(now.neck, chest.l, SHOULDER)
+    const hand = add(add(add(now.hip, pelvis.u, 0.08), pelvis.l, 0.188 + breath), pelvis.f, 0.01)
+    const elbow = add(add([0, 0, 0], chest.l, 1), chest.f, -0.9)
+    return {
+      hip: now.hip,
+      waist,
+      neck: now.neck,
+      head: add(now.neck, chest.u, 0.21),
+      pelvis,
+      chest,
+      face: chest,
+      arms: {
+        L: {
+          root,
+          ...bend(root, hand, UPPER, FORE, elbow),
+          tip: add(hand, unit(add(pelvis.f, pelvis.u, -0.8)), 0.09),
+        },
+        R: { root: now.shoulder, mid: ELBOW, end: wrist, tip: add(wrist, [0, -1, 0], 0.09) },
+      },
+      legs: { L: leg('L'), R: leg('R') },
+    }
+  }
+}
+
+/** Hips up once, a long hold and down again, in a loop of 144 frames. */
+export const heldUp = (t: number) =>
+  ease(
+    [
+      [0.03, 0],
+      [0.2, 1],
+      [0.8, 1],
+      [0.97, 0],
+    ],
+    t,
+  )
+/** Two breaths in a loop, from 0 to 1. */
+export const breathing = (t: number) => (1 - Math.cos(4 * Math.PI * t)) / 2
+
+// ---------------------------------------------------------------- Crawling
+
+/** A hand or a foot over one loop in which it takes one step. The figure stays in the middle of the
+ * picture: what stands on the floor goes back with it, always at the same speed. */
+export type Crawl = {
+  /** How far one step goes, and so how far the floor travels in one loop. */
+  step: number
+  /** Share of the loop that a hand or a foot is in the air. Below a half, the pairs never fly together. */
+  swing: number
+}
+
+/** Where a limb is that leaves the floor at time `from`: `ahead` of its middle place and how far `up`,
+ * from 0 to 1. */
+export function crawling({ step, swing }: Crawl, t: number, from: number) {
+  const since = (((t - from) % 1) + 1) % 1
+  const reach = (step * (1 - swing)) / 2
+  if (since >= swing) return { ahead: reach - step * (since - swing), up: 0 }
+  // Leaves and lands at the speed of the floor, so that nothing jerks.
+  const u = since / swing
+  const speed = -step * swing
+  const [u2, u3] = [u * u, u * u * u]
+  return {
+    ahead:
+      -reach * (2 * u3 - 3 * u2 + 1) + reach * (3 * u2 - 2 * u3) + speed * (2 * u3 - 3 * u2 + u),
+    up: Math.sin(Math.PI * u) ** 2,
+  }
+}

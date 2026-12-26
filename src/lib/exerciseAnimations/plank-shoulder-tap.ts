@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const plankShoulderTap: ExerciseAnimation = {
   catalogId: 'plank-shoulder-tap',
-  frames: 96,
+  frames: 120,
   keys: [
     {
       // High plank with straight arms; the hips stay still throughout.

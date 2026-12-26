@@ -6,7 +6,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // follows the hips so the propping shoulder stays put.
 export const copenhagenPlank: ExerciseAnimation = {
   catalogId: 'copenhagen-plank',
-  frames: 96,
+  frames: 144,
   view: 'front',
   props: [{ kind: 'bench', at: [0.88, 0.43], length: 0.15 }],
   keys: [

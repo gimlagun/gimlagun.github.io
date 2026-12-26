@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const plank: ExerciseAnimation = {
   catalogId: 'plank',
-  frames: 72,
+  frames: 120,
   keys: [
     {
       t: 0.0,

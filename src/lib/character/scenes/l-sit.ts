@@ -1,20 +1,10 @@
 import type { SceneChecks } from '../checks/types'
-import { ease } from '../keys'
-import { onParallelBars, onTheBars } from '../supports'
+import { breathing, heldUp, onParallelBars, onTheBars } from '../supports'
 
 // The straight legs come up once and stay level with the hips for most of the loop, with two breaths.
 export const scene = onParallelBars(
   (t) => {
-    const up = ease(
-      [
-        [0.03, 0],
-        [0.2, 1],
-        [0.8, 1],
-        [0.97, 0],
-      ],
-      t,
-    )
-    const breath = (1 - Math.cos(4 * Math.PI * t)) / 2
+    const [up, breath] = [heldUp(t), breathing(t)]
     return {
       bars: 1,
       wide: 0.23,

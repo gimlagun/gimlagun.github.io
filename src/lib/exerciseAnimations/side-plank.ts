@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const sidePlank: ExerciseAnimation = {
   catalogId: 'side-plank',
-  frames: 72,
+  frames: 144,
   view: 'front',
   keys: [
     {
