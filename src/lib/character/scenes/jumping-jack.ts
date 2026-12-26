@@ -4,26 +4,25 @@ import { eachHop, hopping, onBothBalls } from '../hops'
 import { feet, kneesOver, rolling, sides, turned, type Pose } from '../poses'
 import { authored } from '../scene'
 
-// Facing the viewer: a jump that opens the legs and one that closes them, 12 frames each. Five of those are
+// Facing the viewer: a jump that opens the legs and one that closes them, 11 frames each. Five of those are
 // in the air, 5 cm high. The arms never stop and are overhead when the feet are down and wide.
-const LONG = 12
-const JUMPS = 4
-const CONTACT = 7
+const LONG = 11
+const JUMPS = 6
+const CONTACT = 6
 const [TOGETHER, WIDE] = [0.075, 0.33]
 /** Frames of a whole repetition. */
 const BOTH = 2 * LONG
 
 const heel = eachHop(LONG, [
-  [0, 24],
-  [3, 0],
-  [4, 0],
-  [CONTACT, 32],
-  [9.5, 22],
+  [0, 28],
+  [CONTACT, 34],
+  [8.5, 22],
 ])
 const knee = eachHop(LONG, [
   [0, 16],
-  [CONTACT, 10],
-  [9.5, 14],
+  [CONTACT / 2, 28],
+  [CONTACT, 12],
+  [8.5, 14],
 ])
 const out = eachHop(BOTH, [
   [0, TOGETHER],
@@ -32,10 +31,10 @@ const out = eachHop(BOTH, [
   [LONG + CONTACT, WIDE],
 ])
 const arms = eachHop(BOTH, [
-  [2.5, 9],
-  [9, 85],
-  [LONG + 2.5, 170],
-  [LONG + 9, 85],
+  [1, 9],
+  [CONTACT + 1, 78],
+  [LONG + 1, 170],
+  [LONG + CONTACT + 1, 92],
 ])
 const movement = { handsOnChest: true, onBall: ['L', 'R'] as ('L' | 'R')[] }
 const keys = hopping({
@@ -46,13 +45,13 @@ const keys = hopping({
   knee,
   movement,
   aside: (frame) => Math.abs(out(frame) - HIP),
-  pose: (frame, height, up) => {
+  pose: (frame, height, up, heels) => {
     const wide = out(frame)
     const share = (wide - TOGETHER) / (WIDE - TOGETHER)
     const on = sides((side) =>
       rolling(
         { ball: [-0.06, side * (wide + 0.02 * share), up], toward: -side * (4 + 14 * share) },
-        heel(frame),
+        heels,
       ),
     )
     const pelvis = { pitch: 4 }
@@ -76,7 +75,10 @@ const keys = hopping({
   },
 })
 
-export const scene = authored({ ...movement, keys }, { camera: { yaw: 12, pitch: 7 }, still: 0.3 })
+export const scene = authored(
+  { ...movement, keys },
+  { camera: { yaw: 12, pitch: 7 }, still: 12.5 / 66 },
+)
 
 export const checks: SceneChecks = {
   planted: onBothBalls(JUMPS, CONTACT / LONG),

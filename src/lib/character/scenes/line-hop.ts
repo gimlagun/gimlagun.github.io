@@ -3,9 +3,9 @@ import { eachHop, floorLine, hopping, onBothBalls, swaying } from '../hops'
 import { feet, rolling, sides, turned, type Pose } from '../poses'
 import { authored } from '../scene'
 
-// Facing the viewer, with the feet together on one side of the line and then on the other: ten frames for a
-// hop, four on the floor and six in the air, 8 cm high. The feet go far to the side and the trunk hardly.
-const LONG = 10
+// Facing the viewer, with the feet together on one side of the line and then on the other: nine frames for a
+// hop, four on the floor and five in the air, 5 cm high. The feet go far to the side and the trunk hardly.
+const LONG = 9
 const HOPS = 6
 const CONTACT = 4
 /** From the line to the middle between the feet, and to the centre of the weight at its farthest. */
@@ -13,15 +13,15 @@ const FEET = 0.17
 const WEIGHT = 0.055
 
 const heel = eachHop(LONG, [
-  [0, 24],
-  [1.8, 4],
+  [0, 28],
   [CONTACT, 34],
-  [7, 14],
+  [6.5, 14],
 ])
 const knee = eachHop(LONG, [
-  [0, 20],
-  [CONTACT, 12],
-  [7, 30],
+  [0, 18],
+  [CONTACT / 2, 24],
+  [CONTACT, 14],
+  [6.5, 24],
 ])
 /** Frames until the feet are on the same side again. */
 const BOTH = 2 * LONG
@@ -45,13 +45,11 @@ const keys = hopping({
   // The hips follow the feet a quarter of the way.
   aside: (frame) => 0.75 * Math.abs(place(frame)) + 0.03,
   across: (frame) => weight(frame),
-  pose: (frame, height, up) => {
+  pose: (frame, height, up, heels) => {
     const x = place(frame)
     const share = x / FEET
     // Before the turn toward the viewer the figure's left is -y, which becomes +x.
-    const on = sides((side) =>
-      rolling({ ball: [-0.07, side * 0.056 - x, up], toward: 0 }, heel(frame)),
-    )
+    const on = sides((side) => rolling({ ball: [-0.07, side * 0.056 - x, up], toward: 0 }, heels))
     const pelvis = { pitch: 9, roll: -5 * share }
     const pose: Pose = {
       hip: [0.02, 0, height],

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { dot, RAD, sub, unit } from './body'
 import { animationOf } from './scene'
 import { bounce, centreOf, swaying } from './hops'
 import { characterScenes } from './scenes'
@@ -8,11 +9,11 @@ const FALL = 9.81 / 24 ** 2
 
 /** Frames in the middle of a flight, with a whole frame of air before and after them. */
 const FLYING: [id: string, frames: number[]][] = [
-  ['pogo-jump', [4, 5, 6, 7, 8, 9]],
-  ['line-hop', [5, 6, 7, 8, 9]],
-  ['jumping-jack', [8, 9, 10, 11]],
-  ['jump-rope', [9, 10, 11]],
-  ['double-unders', [6, 7, 8, 9, 10, 11, 12, 13, 14]],
+  ['pogo-jump', [4, 5, 6, 7, 8]],
+  ['line-hop', [5, 6, 7, 8]],
+  ['jumping-jack', [7, 8, 9, 10]],
+  ['jump-rope', [7, 8, 9]],
+  ['double-unders', [5, 6, 7, 8, 9, 10, 11]],
   ['skater-jump', [13, 14, 15, 16, 17, 18, 19]],
 ]
 
@@ -24,6 +25,21 @@ describe('hops', () => {
     for (const frame of flying) {
       const change = height(frame + 1) - 2 * height(frame) + height(frame - 1)
       expect(change).toBeCloseTo(-FALL, 3)
+    }
+  })
+
+  // More than this looks like small squats.
+  it.each([
+    ['pogo-jump', 20],
+    ['jump-rope', 32],
+    ['double-unders', 42],
+  ])('bends the knees of %s by less than %d degrees', (id, most) => {
+    const { frames } = animationOf(id)
+    for (let frame = 0; frame < frames; frame += 1) {
+      const { root, mid, end } = characterScenes.get(id)?.body(frame / frames).legs.L ?? {}
+      if (!root || !mid || !end) throw new Error('No leg')
+      const bend = Math.acos(dot(unit(sub(mid, root)), unit(sub(end, mid)))) / RAD
+      expect(bend).toBeLessThan(most)
     }
   })
 
@@ -51,12 +67,9 @@ describe('hops', () => {
       const { frames } = animationOf(id)
       const lengths = Array.from({ length: frames }, (_, frame) => {
         const rope = (scene?.body(frame / frames).gear ?? []).filter(({ name }) => name === 'rope')
-        return rope.reduce((sum, piece) => {
-          const [a, b] = piece.kind === 'band' ? piece.points : []
-          if (!a || !b) return sum
-          expect(Math.min(a[2], b[2])).toBeGreaterThan(0.01)
-          return sum + Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-        }, 0)
+        const points = rope.flatMap((piece) => (piece.kind === 'band' ? piece.points : []))
+        expect(Math.min(...points.map(([, , z]) => z))).toBeGreaterThan(0.01)
+        return points.reduce((sum, p, i) => sum + Math.hypot(...sub(p, points[i - 1] ?? p)), 0)
       })
       expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThan(0.06)
     },

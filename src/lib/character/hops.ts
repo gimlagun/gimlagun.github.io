@@ -146,28 +146,44 @@ type Hop = {
   flight: number
   /** Hops in the loop. The functions below get the frame in the whole loop. */
   count: number
-  /** Degrees that the heels are up. */
+  /** Degrees that the heels are up in the air, at take-off and at landing. In between the ankles take the
+   * fall. */
   heel: (frame: number) => number
-  /** Bend of the knees in the air, at take-off and at landing. In between the fall decides it. */
+  /** Bend of the knees. On the floor they bend further only once the heels are down. */
   knee: (frame: number) => number
   /** How far the ankles are sideways from the hip joints. */
   aside?: (frame: number) => number
-  /** The whole body for hips at this height, with the balls of the feet `up` from the floor. */
-  pose: (frame: number, height: number, up: number) => Pose
+  /** The whole body for hips at this height, with the balls of the feet `up` from the floor and the heels
+   * up by `heel` degrees. */
+  pose: (frame: number, height: number, up: number, heel: number) => Pose
   /** Where the centre of the weight is along x, for a hop that travels. */
   across?: (frame: number) => number
   movement: Omit<Movement, 'keys'>
 }
+/** Degrees that the heels stay up at the lowest point of a contact: they only brush the floor. */
+const LOW_HEEL = 3
+
 /** The keys of jumps from two feet, one for every frame. */
 export function hopping(hop: Hop): Key[] {
   const { contact, flight, count, heel, knee, pose, across, movement } = hop
   const long = contact + flight
   const total = Math.round(long * count)
   /** Hips over balls of the feet, with this bend in the knees. */
-  const tall = (frame: number) =>
+  const tall = (frame: number, up = heel(frame)) =>
     Math.sqrt((legLength(knee(frame)) - 0.002) ** 2 - (hop.aside?.(frame) ?? 0) ** 2) +
-    footOnBall([0, 0, 0], [-1, 0, 0], heel(frame)).ankle[2]
-  const standing = (frame: number) => centreOf(bodyOf(pose(frame, tall(frame), 0), movement))[2]
+    footOnBall([0, 0, 0], [-1, 0, 0], up).ankle[2]
+  /** The heels that bring the hips to this height without more bend in the knees. */
+  const heelFor = (frame: number, height: number) => {
+    let [low, high] = [LOW_HEEL, 60]
+    for (let i = 0; i < 16; i += 1) {
+      const middle = (low + high) / 2
+      if (tall(frame, middle) > height) high = middle
+      else low = middle
+    }
+    return low
+  }
+  const standing = (frame: number) =>
+    centreOf(bodyOf(pose(frame, tall(frame), 0, heel(frame)), movement))[2]
   const height = bounce(
     Array.from({ length: count }, (_, i) => {
       const [lands, leaves] = [i * long, i * long + contact]
@@ -179,7 +195,9 @@ export function hopping(hop: Hop): Key[] {
     const down = frame % long < contact
     const x = across?.(frame)
     const make = ([dx, , z]: V3): Pose => {
-      const made = pose(frame, z, down ? 0 : Math.max(0, z - tall(frame)))
+      const made = down
+        ? pose(frame, z, 0, heelFor(frame, z))
+        : pose(frame, z, Math.max(0, z - tall(frame)), heel(frame))
       return x === undefined ? made : { ...made, hip: add(made.hip, [dx, 0, 0]) }
     }
     const goal = [x, undefined, height(frame)] as const
@@ -219,22 +237,26 @@ type RopeJump = {
   flight: number
   /** Jumps in a loop. */
   count: number
-  heels: { lands: number; down: number; leaves: number; air: number }
-  knees: { lands: number; leaves: number; air: number }
+  heels: { lands: number; leaves: number; air: number }
+  knees: { lands: number; down: number; leaves: number; air: number }
 }
 /** A figure that faces -x and jumps on the spot with its elbows at the ribs and its fists beside the hips.
  * The feet stay under the straight body. For `withRope`. */
 export function ropeJump({ contact, flight, count, heels, knees }: RopeJump): Movement {
   const long = contact + flight
   const apex = contact + flight / 2
+  const partWay = (air: number, floor: number) => air + (floor - air) * 0.35
   const heel = eachHop(long, [
     [0, heels.lands],
-    [contact * 0.45, heels.down],
     [contact, heels.leaves],
+    // Soon flatter than at take-off, or the toes would hang down to the rope.
+    [contact + 1, partWay(heels.air, heels.leaves)],
     [apex, heels.air],
+    [long - 1, partWay(heels.air, heels.lands)],
   ])
   const knee = eachHop(long, [
     [0, knees.lands],
+    [contact / 2, knees.down],
     [contact, knees.leaves],
     [apex, knees.air],
   ])
@@ -243,9 +265,9 @@ export function ropeJump({ contact, flight, count, heels, knees }: RopeJump): Mo
     grips: true,
     onBall: ['L', 'R'],
   }
-  const pose = (frame: number, height: number, up: number): Pose => {
+  const pose = (_: number, height: number, up: number, heels: number): Pose => {
     const on = sides((side) =>
-      rolling({ ball: [-0.055, side * 0.075, up], toward: -side * 4 }, heel(frame)),
+      rolling({ ball: [-0.055, side * 0.075, up], toward: -side * 4 }, heels),
     )
     const pelvis = { pitch: 3 }
     const hip: V3 = [0, 0, height]
@@ -263,18 +285,12 @@ export function ropeJump({ contact, flight, count, heels, knees }: RopeJump): Mo
   return { ...movement, keys: hopping({ contact, flight, count, heel, knee, movement, pose }) }
 }
 
-/** Half a rope, from a handle to its middle: how far to the side of the handle, and how far from the
- * line between the hands, as a share of the most. */
-const HALF = [
-  [0, 0],
-  [0.045, 0.1],
-  [0.09, 0.25],
-  [0.11, 0.42],
-  [0.1, 0.58],
-  [0.05, 0.74],
-  [-0.04, 0.87],
-  [-0.16, 0.96],
-] as const
+/** The rope is part of an ellipse. Its middle lies this share of the way from the line between the hands to
+ * the far end of the rope. */
+const CENTRE = 0.36
+/** Where the ellipse meets the handles, as an angle below its middle. */
+const MEETS = Math.asin(CENTRE / (1 - CENTRE))
+const PIECES = 16
 const ROPE = 0.011
 const HANDLE = 0.1
 
@@ -310,7 +326,7 @@ export function withRope(scene: CharacterScene, { turn, reach }: Turning): Chara
           r: 0.017,
           name: `handle${k}`,
         }
-        return { arm: { ...arm, tip }, handle, end, side }
+        return { arm: { ...arm, tip }, handle, end }
       }
       const [l, r] = [hold('L'), hold('R')]
       const middle = lerp(l.end, r.end, 0.5)
@@ -319,15 +335,15 @@ export function withRope(scene: CharacterScene, { turn, reach }: Turning): Chara
         away,
         reach - dot(sub(middle, lerp(body.arms.L.end, body.arms.R.end, 0.5)), away),
       )
-      const half = ({ end, side }: typeof l): V3[] =>
-        HALF.map(([out, share]) => {
-          const p = add(lerp(end, far, share), side, 0)
-          return [p[0], end[1] + (side[1] as number) * out, p[2]]
-        })
-      const points = smooth([...half(l), far, ...half(r).reverse()])
-      const rope = points.slice(1).map((b, i): Gear => ({
+      const wide = (r.end[1] - l.end[1]) / 2 / Math.cos(MEETS)
+      const points = Array.from({ length: 2 * PIECES + 1 }, (_, i): V3 => {
+        const at = -MEETS + ((Math.PI + 2 * MEETS) * i) / (2 * PIECES)
+        const [x, y, z] = lerp(middle, far, CENTRE + (1 - CENTRE) * Math.sin(at))
+        return [x, y - wide * Math.cos(at), z]
+      })
+      const rope = Array.from({ length: PIECES }, (_, i): Gear => ({
         kind: 'band',
-        points: [points[i] as V3, b],
+        points: points.slice(2 * i, 2 * i + 3),
         r: ROPE,
         name: 'rope',
       }))
@@ -338,14 +354,4 @@ export function withRope(scene: CharacterScene, { turn, reach }: Turning): Chara
       }
     },
   }
-}
-
-/** Twice as many points, on a curve through the given ones. */
-function smooth(points: V3[]): V3[] {
-  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))] as V3
-  return points.flatMap((p, i) => {
-    if (i === points.length - 1) return [p]
-    const sum = add(add([0, 0, 0], add(p, at(i + 1)), 9 / 16), add(at(i - 1), at(i + 2)), -1 / 16)
-    return [p, sum]
-  })
 }

@@ -3,26 +3,26 @@ import { eachHop, hopping, onBothBalls } from '../hops'
 import { feet, kneesOver, rolling, sides, spot } from '../poses'
 import { authored } from '../scene'
 
-// Ten frames for a hop: three on the floor and seven in the air, 10 cm high. The knees keep their small bend
+// Nine frames for a hop: three on the floor and six in the air, 8 cm high. The knees keep their small bend
 // and the ankles do the work, with the toes pulled up in the air.
-const LONG = 10
-const HOPS = 5
+const LONG = 9
+const HOPS = 6
 const CONTACT = 3
 const heel = eachHop(LONG, [
-  [0, 24],
-  [1.4, 3],
-  [CONTACT, 40],
-  [5.7, -14],
-  [7.6, -14],
+  [0, 30],
+  [CONTACT, 36],
+  [5.6, -12],
+  [6.8, -12],
 ])
 const knee = eachHop(LONG, [
-  [0, 11],
+  [0, 10],
+  [CONTACT / 2, 14],
   [CONTACT, 6],
-  [6.5, 9],
+  [6, 9],
 ])
 const arms = eachHop(LONG, [
   [1.4, 0],
-  [6, 1],
+  [5.6, 1],
 ])
 const movement = { handsOnChest: true, grips: true, onBall: ['L', 'R'] as ('L' | 'R')[] }
 const keys = hopping({
@@ -32,8 +32,8 @@ const keys = hopping({
   heel,
   knee,
   movement,
-  pose: (frame, height, up) => {
-    const on = sides((_, k) => rolling(spot(k, -0.055, { z: up, out: 0.09 }), heel(frame)))
+  pose: (frame, height, up, heels) => {
+    const on = sides((_, k) => rolling(spot(k, -0.055, { z: up, out: 0.09 }), heels))
     const pelvis = { pitch: 2 }
     const swing = arms(frame)
     return {
@@ -52,7 +52,7 @@ const keys = hopping({
 export const scene = authored({ ...movement, keys }, { camera: { yaw: 32, pitch: 7 }, still: 0.13 })
 
 export const checks: SceneChecks = {
-  planted: onBothBalls(HOPS, 0.3),
+  planted: onBothBalls(HOPS, CONTACT / LONG),
   holds: [],
   quick: 18,
 }

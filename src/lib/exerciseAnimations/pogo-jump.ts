@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const pogoJump: ExerciseAnimation = {
   catalogId: 'pogo-jump',
-  frames: 50,
+  frames: 54,
   keys: [
     // Brief contact on the balls of the feet, the knees barely bent.
     {

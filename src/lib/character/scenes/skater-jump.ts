@@ -1,5 +1,5 @@
 import type { SceneChecks } from '../checks/types'
-import type { V3 } from '../body'
+import { lerp, type V3 } from '../body'
 import { bounce, carried, centreOf, swaying } from '../hops'
 import { bothSides, feet, kneesOver, rolling, turned, type Pose } from '../poses'
 import { perform } from '../perform'
@@ -29,7 +29,7 @@ const path = [
   [26, -0.35, 0.4, 0.19, 62],
   [32, -0.18, 0.17, 0.17, 44],
   [36, 0.24, -0.02, 0.2, 18],
-  [38, 0.42, -0.055, 0.125, 16],
+  [38, 0.42, -0.055, 0.14, 16],
 ] as const
 const foot = [1, 2, 3, 4].map((k) =>
   flow(
@@ -43,6 +43,19 @@ const lean = flow(
   [
     [6, 38],
     [16, 22],
+  ],
+  HALF,
+)
+/** How far the knee of the standing leg goes out over the toes, from 0 to 1. A long leg is almost a line
+ * from the hip to the foot, so the knee only gets there as it bends. */
+const overToes = flow(
+  [
+    [0, 0.25],
+    [3, 1],
+    [8.5, 1],
+    [CONTACT, 0.35],
+    [14, 0],
+    [18, 0],
   ],
   HALF,
 )
@@ -60,6 +73,7 @@ const pose = (s: number, hip: V3): Pose => {
   const pelvis = { pitch: pitch * 0.75, roll: 3 * side, yaw: 4 * side }
   const over = kneesOver(hip, pelvis, on)
   const forward: V3 = [-1, 0, -0.35]
+  const guided = lerp(forward, over.L, overToes(s))
   /** One arm: across in front at 1, behind at -1. */
   const arm = (way: number, out: 1 | -1): V3 => [
     0.1 + 0.27 * way,
@@ -72,7 +86,7 @@ const pose = (s: number, hip: V3): Pose => {
     chest: { pitch, roll: 7 * side, twist: 16 * side },
     face: { pitch: 8 },
     ...feet(on),
-    knees: { L: s < CONTACT ? over.L : forward, R: forward },
+    knees: { L: guided, R: forward },
     hands: { L: arm(-side, 1), R: arm(side, -1) },
     elbows: { L: [0.8, -0.6, -0.4], R: [0.8, 0.6, -0.4] },
   }
@@ -82,7 +96,7 @@ const weightAt = (s: number, height: number) =>
 const heightOf = (s: number, hip: number) =>
   centreOf(perform({ ...movement, keys: [{ t: 0, ...weightAt(s, hip) }] }, 0))[2]
 const height = bounce(
-  [{ lands: 0, leaves: CONTACT, from: heightOf(0, 0.88), to: heightOf(CONTACT, 0.895) }],
+  [{ lands: 0, leaves: CONTACT, from: heightOf(0, 0.88), to: heightOf(CONTACT, 0.88) }],
   HALF,
 )
 const keys = Array.from({ length: HALF }, (_, s) => ({
@@ -109,5 +123,5 @@ export const checks: SceneChecks = {
     { point: 'footR', from: from + 0.29, to: from + 0.35 },
   ]),
   holds: [],
-  quick: 30,
+  quick: 19,
 }

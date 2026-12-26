@@ -10,7 +10,7 @@ function feetTogether(side: number, lift: number): Pick<ExerciseAnimationKey, 'f
 // outward in this view, so the legs stay almost straight.
 export const lineHop: ExerciseAnimation = {
   catalogId: 'line-hop',
-  frames: 60,
+  frames: 54,
   view: 'front',
   keys: [
     {
