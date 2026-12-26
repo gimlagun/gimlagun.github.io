@@ -1,10 +1,10 @@
 import { MANNEQUIN } from '@/lib/exerciseAnimation'
-import { bend, SHOULDER, type Gear, type V3 } from '../body'
+import { bend, SHOULDER, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { perform } from '../perform'
 import { feet, flat, kneesOver, sides, SPINE, spot } from '../poses'
 import type { CharacterScene } from '../scene'
-import { dipped } from '../supports'
+import { benchAcross, dipped } from '../supports'
 
 const TOP = 0.45
 /** The hips slide down just in front of the edge of the bench, which is at x = 0. */
@@ -24,18 +24,8 @@ const shoulders = (reach: number) =>
   wrists.L[2] + Math.sqrt(reach ** 2 - (ON - neckX) ** 2 - (WIDE - SHOULDER) ** 2)
 const on = sides((_, k) => flat(spot(k, -0.72, { out: 0.11 })))
 
-const bench: Gear[] = [
-  ...[-0.36, 0.36].map((y): Gear => ({
-    kind: 'rod',
-    a: [0.16, y, 0],
-    b: [0.16, y, TOP - 0.07],
-    r: 0.022,
-    name: 'bench',
-    back: 3,
-  })),
-  // The figure is in front of it and on it all the time.
-  { kind: 'box', min: [0, -0.5, TOP - 0.07], max: [0.32, 0.5, TOP], name: 'bench', back: 2 },
-]
+// The figure is in front of it and on it all the time.
+const bench = benchAcross(0, { top: TOP, near: -0.5, far: 0.5, back: 2 })
 
 const body: CharacterScene['body'] = (t) => {
   const down = dipped(t)

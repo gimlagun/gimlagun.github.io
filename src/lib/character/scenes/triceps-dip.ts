@@ -13,7 +13,7 @@ export const scene = onParallelBars(
       fore: 28 * down,
       chest,
       face: chest * 0.5,
-      legs: { thigh: -3 - 5 * down, knee: 12 },
+      legs: { thigh: -3 - 5 * down, knee: 25 },
     }
   },
   { camera: { yaw: 32, pitch: 8 }, still: 0.6 },

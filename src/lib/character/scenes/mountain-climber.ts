@@ -10,8 +10,8 @@ import type { CharacterScene } from '../scene'
 // The hands, the hips and the flat back stay where they are.
 const [WIDE, WRIST] = [0.2, 0.045]
 /** High enough for a knee to pass over the floor, and hardly above the line from shoulders to feet. */
-const HIPS = 0.48
-const leg = MANNEQUIN.thigh + MANNEQUIN.shin - 0.011
+const HIPS = 0.468
+const leg = MANNEQUIN.thigh + MANNEQUIN.shin - 0.004
 const arm = Math.sqrt(0.538 ** 2 - (WIDE - SHOULDER) ** 2)
 
 const back = onToes({ ball: [0.8, 0, 0], toward: 0 }, 70)
@@ -37,7 +37,8 @@ const foot = (t: number, side: 1 | -1) => {
     ) ** 1.2
   const [x, , z] = lerp(back.ankle, FRONT, front)
   const heel = (70 + (HEEL - 70) * front) * RAD
-  const lift = 0.035 * Math.sin(Math.PI * front) ** 2
+  // High enough to keep the toes from dragging over the floor.
+  const lift = 0.07 * Math.sin(Math.PI * front) ** 2
   return {
     ankle: [x, side * HIP, z + lift] as V3,
     toes: [-Math.cos(heel), 0, -Math.sin(heel)] as V3,
@@ -76,4 +77,12 @@ export const checks: SceneChecks = {
   ],
   holds: [],
   quick: 16,
+  accepted: [
+    {
+      rule: 'jump',
+      parts: ['toeL', 'toeR'],
+      upTo: 9,
+      why: 'The bent toes spring straight when the foot leaves the floor, within a frame or two.',
+    },
+  ],
 }

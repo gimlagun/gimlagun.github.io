@@ -34,7 +34,7 @@ function placed(out: number) {
   const thigh = 64 * out
   const hip = add(KNEE, frameOf({ pitch: thigh }).u, MANNEQUIN.thigh)
   // Slightly round all the way: the pelvis is tucked under and the chest a little lower than its line.
-  const line = 60 + 18 * out
+  const line = 65.5 + 12.5 * out
   const [pelvis, chest] = [{ pitch: line - 7 }, { pitch: line + 7 }]
   const neck = add(hip, spine(pelvis, chest))
   const down = neck[2] - WHEEL - PALM

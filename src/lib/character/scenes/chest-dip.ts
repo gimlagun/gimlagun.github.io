@@ -8,7 +8,7 @@ export const scene = onParallelBars(
     const down = dipped(t)
     const chest = 12 + 24 * down
     return {
-      bars: 1.15,
+      bars: 0.95,
       wide: 0.25,
       upper: 90 - 88 * down,
       fore: 12 * down,

@@ -186,6 +186,43 @@ export const dipped = (t: number) =>
     t,
   )
 
+/** A bench that stands across the figure, from the edge at `from`. It reaches from `near` the viewer to
+ * `far`; `paint` says what it covers. */
+export function benchAcross(
+  from: number,
+  {
+    top,
+    near,
+    far,
+    ...paint
+  }: { top: number; near: number; far: number } & Pick<
+    Extract<Gear, { kind: 'box' }>,
+    'back' | 'hides'
+  >,
+): Gear[] {
+  const pad = top - 0.07
+  const post = (y: number): Gear => ({
+    kind: 'rod',
+    a: [from + 0.24, y, 0],
+    b: [from + 0.24, y, pad],
+    r: 0.022,
+    name: 'bench',
+    // Just beyond the pad.
+    ...(paint.back !== undefined && { back: paint.back + 1 }),
+  })
+  return [
+    post(near + 0.2),
+    post(far - 0.2),
+    {
+      kind: 'box',
+      min: [from, near, pad],
+      max: [from + 0.32, far, top],
+      name: 'bench',
+      ...paint,
+    },
+  ]
+}
+
 // ---------------------------------------------------------------- On one forearm
 
 /** The elbow of the lower arm on the floor, under the shoulder. */

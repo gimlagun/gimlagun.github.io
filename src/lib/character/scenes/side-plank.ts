@@ -3,7 +3,7 @@ import type { CharacterScene } from '../scene'
 import { breathing, heldUp, sidePlank } from '../supports'
 
 // The right side for the whole loop: hips up once, a long hold in one line, and down.
-const pose = sidePlank({ on: 'R', ankle: 0.072, low: 0.2 })
+const pose = sidePlank({ on: 'R', ankle: 0.064, low: 0.2, hips: 0.25 })
 
 export const scene: CharacterScene = {
   body: (t) => pose(heldUp(t), 0.006 * breathing(t)),

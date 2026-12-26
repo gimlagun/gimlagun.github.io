@@ -13,7 +13,7 @@ export const scene = authored(
     keys: dense(24, (t) => {
       const breath = breathing(t)
       const pitch = pose.chest.pitch ?? 0
-      return { ...pose, chest: { pitch: pitch - 1.2 * breath }, face: { pitch: pitch - 14 } }
+      return { ...pose, chest: { pitch: pitch - 2 * breath }, face: { pitch: pitch - 14 } }
     }),
   },
   { camera: { yaw: 32, pitch: 12 }, still: 0 },
