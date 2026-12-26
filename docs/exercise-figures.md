@@ -142,6 +142,12 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   toes, and `elbowsRound` turns the elbows over evenly. `liftedBar` goes from the palms to the front of the shoulders.
   `dumbbellPair` and `bellClean` are the cleans of two dumbbells and one kettlebell, `cleanedBell` the kettlebell
   that turns round the hand, and `holding` gives a scene weights that need the whole body or the time.
+- Small quick jumps, in `hops.ts`: `hopping` makes the keys of jumps from two feet, in which the centre of the
+  weight (`centreOf`) flies with gravity. Give it the frames on the floor and in the air, the heels and the
+  knees: the ankles take the fall first and the knees the rest, so a long contact or a high jump bends them more.
+  `carried` and `bounce` do the same for a pose of your own and `swaying` for the way from side to side.
+  `floorLine` is a line on the floor. `ropeJump` and `withRope` are a jump with a rope that turns about the hands.
+  Let a loop have 48 frames or more, several jumps if need be: the checks then measure whole frames.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.
