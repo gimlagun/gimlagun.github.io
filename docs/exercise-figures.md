@@ -131,6 +131,12 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   whole frames. `dumbbellPlank`, `hopped` and `besideDumbbells` are the push-up on two dumbbells, the jump of
   the feet and the way up, and `facingDumbbells` the weights, for a figure whose left side is the near one.
   `targetWall` is a wall to throw at; use a small negative yaw, so that the side the ball hits is seen.
+- Jumps, in `jumps.ts`, timed in frames: `jumped` makes a body from where its `weight` is, where the feet are and
+  when they are in the air. The hips follow: over the feet on the floor, and on the curve of gravity in a
+  flight, so the height comes from the time in the air. `Tuck` bends the legs in the air, `box` gives a box
+  to land on and `half` mirrors a jump that goes back the same way. `walking` steps both feet with the
+  weight over the one that stands, `opening` and `standing` turn round on the spot, `stepping` moves one foot.
+  Put the top of a jump on a 24th of the loop, where the size of the picture is measured.
 - Lifts from the floor to the shoulders and overhead, in `cleans.ts`: `timeline` writes keys by frame, slow phases
   dense and fast ones sparse. `pulling` is the pull on straight arms, `under` a body under the weight, also on its
   toes, and `elbowsRound` turns the elbows over evenly. `liftedBar` goes from the palms to the front of the shoulders.

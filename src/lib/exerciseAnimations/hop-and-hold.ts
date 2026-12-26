@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hopAndHold: ExerciseAnimation = {
   catalogId: 'hop-and-hold',
-  frames: 132,
+  frames: 156,
   keys: [
     // Standing on one leg.
     {
