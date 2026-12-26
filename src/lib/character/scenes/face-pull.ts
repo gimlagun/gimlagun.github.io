@@ -9,14 +9,14 @@ import { authored } from '../scene'
 // The pulley at the height of the eyes. The rope comes to the forehead and opens on the way, until the
 // fists are beside the ears and the elbows out at the height of the shoulders.
 const PATH: [number, Reach][] = [
-  [0, [0.505, 0.05, 0.12]],
+  [0, [0.511, 0.05, 0.12]],
   [0.5, [0.32, 0.15, 0.19]],
   [1, [0.1, 0.27, 0.2]],
 ]
 const PULLEY: V3 = [-1.25, 0, 1.62]
 // Leaning back a little against the pull.
 const LEAN = -3
-const camera = { yaw: 44, pitch: 8 }
+const camera = { yaw: 38, pitch: 8 }
 const stand = squat({ on: stance({ stagger: 0.26, width: 0.24 }), lean: LEAN, height: 0.9 })
 
 export const scene = authored(

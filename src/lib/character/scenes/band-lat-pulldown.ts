@@ -10,7 +10,7 @@ import { authored } from '../scene'
 // Tall on the knees, a little behind the high anchor, with one half of the band in each hand. The arms
 // start long, in line with the band, and the elbows lead down beside the ribs.
 const PATH: [number, Reach][] = [
-  [0, [0.31, 0.21, 0.43]],
+  [0, [0.31, 0.21, 0.437]],
   [0.5, [0.25, 0.27, 0.2]],
   [1, [0.15, 0.3, -0.07]],
 ]

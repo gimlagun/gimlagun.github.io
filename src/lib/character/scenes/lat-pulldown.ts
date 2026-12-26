@@ -9,7 +9,7 @@ import { authored, type CharacterScene } from '../scene'
 // Facing the column with the thighs under the roller. The wide bar comes down in front of the face to the
 // upper chest, with the elbows under it.
 const PATH: [number, Reach][] = [
-  [0, [0.1, 0.36, 0.487]],
+  [0, [0.1, 0.36, 0.493]],
   [0.5, [0.19, 0.36, 0.2]],
   [1, [0.145, 0.36, -0.075]],
 ]

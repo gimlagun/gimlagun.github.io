@@ -51,11 +51,12 @@ export const taut = (from: V3, to: V3, { name = 'cable', r = CABLE, count = 4 } 
   )
 
 /** A pulley, or the anchor of a band, on a column from the floor. The column stands `behind` it, away
- * from the figure, and goes on over a low pulley. */
+ * from the figure, and goes on over a low pulley. From far behind an arm reaches out to it. */
 export const pulley = (at: V3, behind: V3 = [-0.06, 0, 0]): Gear[] => {
   const [x, y, z] = add(at, behind)
   return named('column', [
     rod([x, y, 0], [x, y, Math.max(1.5, z + 0.05)], 0.03),
+    ...(Math.hypot(...behind) > 0.1 ? [rod([x, y, z], at, 0.022)] : []),
     rod(at, at, 0.045, { tone: 'light' }),
   ])
 }
@@ -66,6 +67,7 @@ export function cableBar(camera: Camera, body: Arms, from: V3, past = 0.08): Gea
   const [l, r] = [palm(body, 'L'), palm(body, 'R')]
   const way = unit(sub(r, l))
   const at = (p: V3, along: number) => add(p, way, along)
+  const near = hand(body, 'L') < hand(body, 'R') ? 'L' : 'R'
   // What sticks out of a fist covers it on the near side and lies behind it on the far one.
   const end = (k: Side, fist: V3, side: 1 | -1): Gear => {
     const tip = at(fist, side * past)
@@ -77,7 +79,8 @@ export function cableBar(camera: Camera, body: Arms, from: V3, past = 0.08): Gea
     ...named('bar', [
       end('L', l, -1),
       inHand(body, 'L', rod(at(l, -0.05), at(l, 0.05), 0.016)),
-      rod(at(l, 0.05), at(r, -0.05), 0.016),
+      // Under the nearer arm and over the rest of the body, also where a thigh comes near.
+      inHand(body, near, rod(at(l, 0.05), at(r, -0.05), 0.016)),
       inHand(body, 'R', rod(at(r, -0.05), at(r, 0.05), 0.016)),
       end('R', r, 1),
     ]),

@@ -10,7 +10,7 @@ import { authored } from '../scene'
 // are straight.
 const PULLEY: V3 = [-0.5, 0, 2.05]
 const LEAN = 8
-const [BENT, STRAIGHT] = [122, 10]
+const [BENT, STRAIGHT] = [122, 9]
 const camera = { yaw: 34, pitch: 8 }
 const stand = squat({ on: FEET, height: 0.905, lean: LEAN })
 
@@ -23,7 +23,7 @@ export const scene = authored(
       face: { pitch: 2 },
       ...pinned(BENT + (STRAIGHT - BENT) * ease(PULL, t), {
         upper: 6,
-        apart: [0.208, 0.17],
+        apart: [0.208, 0.23],
         lean: LEAN,
       }),
     })),

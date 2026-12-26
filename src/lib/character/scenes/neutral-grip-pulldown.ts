@@ -10,7 +10,7 @@ import { authored, type CharacterScene } from '../scene'
 // ribs.
 const OUT = 0.075
 const PATH: [number, Reach][] = [
-  [0, [0.12, OUT, 0.505]],
+  [0, [0.12, OUT, 0.515]],
   [0.5, [0.24, OUT, 0.2]],
   [1, [0.19, OUT, -0.09]],
 ]

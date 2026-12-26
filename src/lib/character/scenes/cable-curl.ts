@@ -6,8 +6,8 @@ import { FEET } from '../overhead'
 import { squat } from '../poses'
 import { authored } from '../scene'
 
-// Facing the low pulley. The elbows stay at the sides while the bar goes from the thighs to the chest.
-const PULLEY: V3 = [-0.85, 0, 0.12]
+// Facing the low pulley and close to it, or the cable would give way at the start. The elbows stay at the sides while the bar goes from the thighs to the chest.
+const PULLEY: V3 = [-0.4, 0, 0.12]
 const LEAN = 2
 const [LONG, CURLED] = [14, 142]
 const camera = { yaw: 34, pitch: 8 }
@@ -21,11 +21,11 @@ export const scene = authored(
       ...stand,
       ...pinned(LONG + (CURLED - LONG) * ease(PULL, t), {
         upper: 9,
-        apart: [0.21, 0.19],
+        apart: [0.21, 0.235],
         lean: LEAN,
       }),
     })),
-    gear: (body) => [...pulley(PULLEY), ...cableBar(camera, body, PULLEY)],
+    gear: (body) => [...pulley(PULLEY, [-0.4, 0, 0]), ...cableBar(camera, body, PULLEY)],
   },
   { camera, still: 0.45 },
 )
