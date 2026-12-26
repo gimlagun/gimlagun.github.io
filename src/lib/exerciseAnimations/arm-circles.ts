@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // Straight arms circling at full reach around the shoulder (1.38 m).
 export const armCircles: ExerciseAnimation = {
   catalogId: 'arm-circles',
-  frames: 216,
+  frames: 240,
   keys: [
     { t: 0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [-0.54, 1.38] },
     { t: 0.0625, hands: [-0.49, 1.58] },

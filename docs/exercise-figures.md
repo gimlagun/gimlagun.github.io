@@ -111,6 +111,10 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - Curls: `curls.ts` has their tempo, for loops of 84 frames (`CURL`), standing curls (`standingCurl`), weights on
   the palm side of the fist (`curlBar`, `dumbbellAt`), hands that bend at the wrist (`withWrists`, `raised`) and
   forearms on the thighs (`forearmsOnThighs`).
+- Raises, flies and shoulder work, in `raises.ts`: `liftedAside`, `sweptAside` and `armAlong` give arms with one
+  soft bend that turn in the shoulder, `armsOf` puts them in a key and `armInSpace` does so for a chest that
+  leans. `raisedBy` is the tempo, `dumbbellsAcross` the weights, `flying` the fly machine from both sides,
+  `rotation` a forearm that turns against a band and `backToWall` a figure with its back on a wall.
 - Cables and bands, in `cables.ts`: `pulley` is the column, `cableBar`, `cableRope` and `stirrup` are what
   the hands hold with its cable, `bandBetween` a band from fist to fist and `pulldownStation` the seat
   with its roller. `PULL` is the tempo and `pinned` keeps the elbows at the sides. Place the pulley so

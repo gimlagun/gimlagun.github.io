@@ -29,16 +29,15 @@ function circling(turn: number, size: number): Arm {
 
 const arms = (t: number): Arm => {
   const [back, u] = [t >= HALF, (t % HALF) / HALF]
-  const turn = Math.min(1, Math.max(0, (u - 0.05) / 0.8))
+  const turn = Math.min(1, Math.max(0, (u - 0.04) / 0.76))
   // Slower as the circles grow: the hands travel farther.
-  const turns = 3 * (1 - (1 - turn) ** 1.55)
+  const turns = 3 * (1 - (1 - turn) ** 1.6)
   const size = ease(
     [
       [0, 0],
       [0.07, 0.16],
-      [0.3, 0.2],
+      [0.26, 0.2],
       [0.8, 1],
-      [0.86, 1],
       [0.99, 0],
     ],
     u,

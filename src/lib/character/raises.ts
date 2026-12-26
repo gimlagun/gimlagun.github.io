@@ -74,7 +74,7 @@ export function sweptAside(angle: number, { dip = 0, soft = 20 } = {}): Arm {
 }
 
 /** The hands and elbows of a key, for movements with `handsOnChest` and an upright chest. */
-export const armsOf = (left: Arm, right = left): Required<Pick<Key, 'hands' | 'elbows'>> => ({
+export const armsOf = (left: Arm, right = left): Record<'hands' | 'elbows', Record<Side, V3>> => ({
   hands: { L: [...left.hand], R: [right.hand[0], -right.hand[1], right.hand[2]] },
   elbows: {
     L: [-left.elbow[0], -left.elbow[1], left.elbow[2]],
@@ -117,7 +117,7 @@ export function rotation(from: number, to: number, anchor: number, still: number
         return {
           ...stand,
           hands: { ...arm.hands, R: [0.01, -0.2, -0.34] as V3 },
-          elbows: { L: (arm.elbows as Record<Side, V3>).L, R: [0.7, 1, 0] as V3 },
+          elbows: { L: arm.elbows.L, R: [0.7, 1, 0] as V3 },
         }
       }).map((key) => turned(key, 90, onChest)),
       gear: (body) => {
@@ -152,8 +152,8 @@ export const ROTATION_CHECKS: SceneChecks = {
 
 // ---------------------------------------------------------------- The machine of the flies
 
-/** The camera of the chest pad keeps the column clear of the far hand. */
-const flyCamera = (chestPad: boolean): Camera => ({ yaw: chestPad ? 41 : 50, pitch: 12 })
+/** From farther to the front, the far upper arm would jump over the trunk when the hands meet. */
+const FLY: Camera = { yaw: 41, pitch: 12 }
 const SEAT = 0.44
 /** Painted behind the whole body. */
 const BEHIND = 3
@@ -161,7 +161,7 @@ const BEHIND = 3
 /** Two levers that turn over the shoulders and hang down to the handles. The column is behind a sitter who
  * leans back on the pad, and in front of one with the chest on it. */
 function flyMachine(body: Arms, neck: V3, chestPad: boolean): Gear[] {
-  const { inHand } = layers(flyCamera(chestPad))
+  const { inHand } = layers(FLY)
   const top = neck[2] + 0.42
   const column = chestPad ? -0.86 : 0.34
   const back = chestPad ? undefined : BEHIND
@@ -231,7 +231,7 @@ export function flying(
       keys: dense(48, (t) => ({ ...body, ...armsOf(arm(t)) })),
       gear: (now) => flyMachine(now, neck, chestPad),
     },
-    { camera: flyCamera(chestPad), still },
+    { camera: FLY, still },
   )
 }
 
@@ -315,7 +315,7 @@ export const WALL_CHECKS: SceneChecks = {
   holds: [],
 }
 
-// ---------------------------------------------------------------- Leaning away from a post
+// ---------------------------------------------------------------- A chest that leans
 
 /** A key whose arms are given from their own shoulders in space. For a chest that does not stand upright. */
 export function armInSpace(neck: V3, chest: Key['chest'], k: Side, { hand, elbow }: Arm) {
@@ -325,23 +325,4 @@ export function armInSpace(neck: V3, chest: Key['chest'], k: Side, { hand, elbow
     hand: add(root, [-hand[0], -side * (hand[1] - SHOULDER), hand[2]]),
     elbow: [-elbow[0], -side * elbow[1], elbow[2]] as V3,
   }
-}
-
-/** A post in pieces. The one in the fist of `k` lies just behind it. */
-export function heldPost(camera: Camera, body: Arms, k: Side, height = 1.9): Gear[] {
-  const { inHand } = layers(camera)
-  const [x, y, z] = palm(body, k)
-  const piece = (from: number, to: number): Gear => ({
-    kind: 'rod',
-    a: [x, y, from],
-    b: [x, y, to],
-    r: 0.026,
-    name: 'post',
-  })
-  return [
-    ...[0, 1].map((i) => piece(((z - 0.07) * i) / 2, ((z - 0.07) * (i + 1)) / 2)),
-    inHand(body, k, piece(z - 0.07, z + 0.07)),
-    piece(z + 0.07, height),
-    { kind: 'disc', at: [x, y, 0.015], axis: [0, 0, 1], r: 0.1, thick: 0.03, name: 'post' },
-  ]
 }
