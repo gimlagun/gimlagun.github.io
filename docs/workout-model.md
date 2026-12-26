@@ -451,7 +451,8 @@ clock resumes at its first undone round).
 - `WorkoutTicker` (`src/components/workout/`) is mounted once in `App`, above the landing and the
   shell, so no navigation stops it. It calls `advance` on the shared tick, plays cues (only events
   under 2 s old, so catching up is silent), the 3-2-1 ticks (`src/lib/workoutCues.ts`) and holds
-  the wake lock once the workout has started and is not paused, on every screen. Attended is the
+  the wake lock once the workout has started and is not paused, on every screen (`useWakeLock` asks
+  again when the browser denies or drops it). Attended is the
   workout page open in a visible document. When it mounts or the document becomes visible it
   catches up with `attended = false` first, then `true`.
 - **Several tabs:** `useTickLeader` / `src/lib/tickLeader.ts` give the ticking to one tab with a

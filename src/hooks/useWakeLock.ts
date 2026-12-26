@@ -1,6 +1,12 @@
 import { useEffect } from 'react'
 
-/** Keeps the screen on while `active`. A denied request is ignored: the workout still works. */
+const RETRY_MS = 10_000
+
+/**
+ * Keeps the screen on while `active`. The browser can deny the lock or take it back at any time
+ * (battery saver, hidden tab, no tap since a reload), so while there is none it is asked for again
+ * on return, on the next tap and every few seconds. Without it the workout still works.
+ */
 export function useWakeLock(active: boolean): void {
   useEffect(() => {
     if (!active || typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
@@ -8,9 +14,15 @@ export function useWakeLock(active: boolean): void {
     }
 
     let sentinel: WakeLockSentinel | null = null
+    let pending = false
     let cancelled = false
 
     const request = async () => {
+      if (sentinel !== null || pending || document.visibilityState !== 'visible') {
+        return
+      }
+
+      pending = true
       try {
         const lock = await navigator.wakeLock.request('screen')
         if (cancelled) {
@@ -23,23 +35,24 @@ export function useWakeLock(active: boolean): void {
           sentinel = null
         })
       } catch {
-        // Wake lock can be denied (battery saver, background tab).
+        // Denied: the next retry asks again.
+      } finally {
+        pending = false
       }
     }
 
-    void request()
+    const retry = () => void request()
 
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && sentinel === null) {
-        void request()
-      }
-    }
-
-    document.addEventListener('visibilitychange', handleVisibility)
+    retry()
+    const timer = window.setInterval(retry, RETRY_MS)
+    document.addEventListener('visibilitychange', retry)
+    document.addEventListener('click', retry, true)
 
     return () => {
       cancelled = true
-      document.removeEventListener('visibilitychange', handleVisibility)
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', retry)
+      document.removeEventListener('click', retry, true)
       void sentinel?.release()
       sentinel = null
     }
