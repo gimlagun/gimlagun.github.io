@@ -418,9 +418,9 @@
       "invalid-items": "invalid entries"
     },
     "dangerTitle": "Delete all data",
-    "dangerBody": "Removes everything from this device, including any workout in progress. This cannot be undone.",
+    "dangerBody": "Removes your data from this device, including any workout in progress. Your settings are kept. This cannot be undone.",
     "dangerAction": "Delete everything",
-    "dangerConfirm": "Delete all routines, plans, workout history and logged results? This cannot be undone.",
+    "dangerConfirm": "Delete all your data on this device? This includes routines, plans, workout history, logged results, favorite exercises, drafts, any workout in progress, your answers in the generators and unreadable data. Your settings are kept. This cannot be undone.",
     "deleted": "All data deleted.",
     "fileDate": "File saved {{date}}",
     "compareKind": "Data",
@@ -724,8 +724,8 @@
       },
       "delete": {
         "title": "Deleting your data",
-        "p1": "Delete everything, under Data & backup, removes your training data from this device. To also remove settings and anything else the app saved, clear this site's data in your browser.",
-        "p1Sync": "Delete everything, under Data & backup, removes your training data from this device but keeps the copy in your Google Drive. To delete that copy, use Delete cloud copy under Google Drive sync before you disconnect. You can also withdraw Gimlagun's access in your Google account. To remove settings and anything else the app saved, clear this site's data in your browser.",
+        "p1": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, drafts, answers in the generators and copies of data that could not be read. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
+        "p1Sync": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, drafts, answers in the generators and copies of data that could not be read, but keeps the copy in your Google Drive. To delete that copy, use Delete cloud copy under Google Drive sync before you disconnect or delete everything. You can also withdraw Gimlagun's access in your Google account. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
         "p2": "Uninstalling the app or changing browser does not move your data. Export a backup first if you want to keep it."
       },
       "contact": {

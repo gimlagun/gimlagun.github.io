@@ -3,7 +3,10 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
+import App from '@/App'
+import { quarantine } from '@/lib/persistence'
 import { saveRoutines, type Routine } from '@/lib/routines'
+import { readAllRaw, writeJson } from '@/lib/storage'
 import { DataPage } from './DataPage'
 
 const backup = vi.hoisted(() => ({ canShare: true, result: 'shared' as string }))
@@ -79,5 +82,36 @@ describe('DataPage counts', () => {
     renderPage()
 
     expect(screen.getByText(/^Routines: 1 ·/)).toBeInTheDocument()
+  })
+})
+
+describe('DataPage delete everything', () => {
+  it('leaves only the settings, with the whole app open and after leaving the page', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    writeJson('theme', 'dark')
+    writeJson('routines', [{ id: 'old', name: 'Unreadable routine' }])
+    writeJson('plans', 'unreadable')
+    writeJson('starter', { equipment: 'home', minutes: 20 })
+    quarantine('sessions', '[{"notes":"private"}]', 'invalid-items')
+
+    render(
+      <MemoryRouter initialEntries={['/data']}>
+        <App />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('heading', { name: 'Unreadable data' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete everything' }))
+    confirm.mockRestore()
+
+    expect(await screen.findByText('All data deleted.')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Unreadable data' })).not.toBeInTheDocument()
+    expect(Object.keys(readAllRaw())).toEqual(['theme'])
+
+    fireEvent.click(screen.getAllByRole('link', { name: 'Train' })[0] as HTMLElement)
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('Data & backup'),
+    )
+    expect(Object.keys(readAllRaw())).toEqual(['theme'])
   })
 })

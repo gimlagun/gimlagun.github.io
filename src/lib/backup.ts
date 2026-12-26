@@ -2,7 +2,11 @@ import { clearActiveWorkout } from './activeWorkout'
 import { readAllRaw, restoreAllRaw } from './storage'
 import { clearBackupStatus, recordBackup } from './backupStatus'
 import { clearSyncState } from './syncState'
-import { loadFavoriteExerciseKeys, saveFavoriteExerciseKeys } from './favorites'
+import {
+  clearFavoriteExerciseKeys,
+  loadFavoriteExerciseKeys,
+  saveFavoriteExerciseKeys,
+} from './favorites'
 import { clearFormDrafts } from './formDrafts'
 import {
   clearLoggedResults,
@@ -10,7 +14,10 @@ import {
   saveLoggedResults,
   type LoggedResult,
 } from './loggedResults'
+import { clearQuarantine } from './persistence'
+import { clearGeneratorOptions } from './planGeneratorOptions'
 import { clearPlans, loadPlans, savePlans, type TrainingPlan } from './plans'
+import { clearRoutineGeneratorOptions } from './routineGeneratorOptions'
 import {
   clearRoutines,
   clearSessions,
@@ -21,6 +28,7 @@ import {
   type Routine,
   type WorkoutSession,
 } from './routines'
+import { clearStarterAnswers } from './starter'
 import {
   isLoggedResult,
   isRecord,
@@ -201,14 +209,23 @@ export async function shareBackup(backup: Backup): Promise<'shared' | 'cancelled
   return 'shared'
 }
 
+/**
+ * Clears everything about the user and keeps the device settings (`storedKeys.test.ts` lists both).
+ * Sync goes first, so the empty data is never uploaded.
+ */
 export function deleteAllData(): void {
   clearSyncState()
   clearRoutines()
   clearSessions()
   clearPlans()
   clearLoggedResults()
-  saveFavoriteExerciseKeys([])
+  clearFavoriteExerciseKeys()
+  clearGeneratorOptions()
+  clearRoutineGeneratorOptions()
+  clearStarterAnswers()
   clearBackupStatus()
   clearActiveWorkout()
   clearFormDrafts()
+  // Last: reading unreadable data that is still stored would set a copy aside again.
+  clearQuarantine()
 }

@@ -26,15 +26,15 @@ export function PlansProvider({ children }: { children: ReactNode }) {
   const { purgePlanOnlyRoutines } = useRoutines()
   const [plans, setPlans] = useState<TrainingPlan[]>(loadPlans)
   // Same contract as RoutinesProvider: loading the app never rewrites storage.
-  const saved = useRef(plans)
+  const inStorage = useRef(new WeakSet([plans]))
   const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
-    if (saved.current === plans) {
+    if (inStorage.current.has(plans)) {
       return
     }
 
-    saved.current = plans
+    inStorage.current.add(plans)
     setSaveFailed(!savePlans(plans))
   }, [plans])
 
@@ -42,8 +42,9 @@ export function PlansProvider({ children }: { children: ReactNode }) {
 
   function reloadPlans(): void {
     const stored = loadPlans()
-    // Already in storage: mark it as saved so the effect does not write it back.
-    saved.current = stored
+    // Mark it, so the effect does not write it back: not even when another reload (a delete in
+    // another tab sends several) comes before the effect of this one.
+    inStorage.current.add(stored)
     setPlans(stored)
     setSaveFailed(false)
   }

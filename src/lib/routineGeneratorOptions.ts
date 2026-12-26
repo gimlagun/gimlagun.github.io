@@ -7,7 +7,7 @@ import {
   routineMinutes,
   type RoutineRequest,
 } from './routineGenerator'
-import { readJson, writeJson } from './storage'
+import { readJson, removeStored, writeJson } from './storage'
 import { isRecord } from './validators'
 
 const OPTIONS_KEY = 'routineGeneratorOptions'
@@ -45,6 +45,10 @@ export function loadRoutineGeneratorOptions(): RoutineGeneratorOptions | null {
 
 export function saveRoutineGeneratorOptions(options: RoutineGeneratorOptions): void {
   writeJson(OPTIONS_KEY, options)
+}
+
+export function clearRoutineGeneratorOptions(): void {
+  removeStored(OPTIONS_KEY)
 }
 
 /** The answers to start from, out of what the app already knows about the user. */

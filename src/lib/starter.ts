@@ -5,7 +5,7 @@ import {
 } from '@/data/defaultRoutines'
 import { equipmentPresetIds, equipmentPresets, type EquipmentPresetId } from '@/data/planTemplates'
 import { matchesEquipment } from './filter'
-import { readJson, writeJson } from './storage'
+import { readJson, removeStored, writeJson } from './storage'
 import { isRecord } from './validators'
 
 const STARTER_KEY = 'starter'
@@ -34,6 +34,10 @@ export function loadStarterAnswers(): StarterAnswers | null {
 
 export function saveStarterAnswers(answers: StarterAnswers): void {
   writeJson(STARTER_KEY, answers)
+}
+
+export function clearStarterAnswers(): void {
+  removeStored(STARTER_KEY)
 }
 
 /** Lower is better: close to the time, easy to begin with, and using what the user has. */

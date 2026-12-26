@@ -418,9 +418,9 @@
       "invalid-items": "entradas no válidas"
     },
     "dangerTitle": "Borrar todos los datos",
-    "dangerBody": "Elimina todo de este dispositivo, incluido cualquier entrenamiento en curso. No se puede deshacer.",
+    "dangerBody": "Elimina tus datos de este dispositivo, incluido cualquier entrenamiento en curso. Tus ajustes se conservan. No se puede deshacer.",
     "dangerAction": "Borrar todo",
-    "dangerConfirm": "¿Borrar todas las rutinas, planes, historial y resultados registrados? No se puede deshacer.",
+    "dangerConfirm": "¿Borrar todos tus datos de este dispositivo? Se incluyen rutinas, planes, historial, resultados registrados, ejercicios favoritos, borradores, cualquier entrenamiento en curso, tus respuestas en los generadores y los datos ilegibles. Tus ajustes se conservan. No se puede deshacer.",
     "deleted": "Todos los datos borrados.",
     "fileDate": "Archivo guardado: {{date}}",
     "compareKind": "Datos",
@@ -724,8 +724,8 @@
       },
       "delete": {
         "title": "Eliminar tus datos",
-        "p1": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo. Para quitar también los ajustes y cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
-        "p1Sync": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, pero conserva la copia de tu Google Drive. Para eliminar esa copia, usa Eliminar copia en la nube en Sincronización con Google Drive antes de desconectar. También puedes retirar el acceso de Gimlagun en tu cuenta de Google. Para quitar los ajustes y cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
+        "p1": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, junto con tus ejercicios favoritos, borradores, respuestas en los generadores y copias de datos que no se pudieron leer. Tus ajustes se conservan: idioma, tema, unidades y sonido. Para quitarlos, junto con cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
+        "p1Sync": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, junto con tus ejercicios favoritos, borradores, respuestas en los generadores y copias de datos que no se pudieron leer, pero conserva la copia de tu Google Drive. Para eliminar esa copia, usa Eliminar copia en la nube en Sincronización con Google Drive antes de desconectar o de borrar todo. También puedes retirar el acceso de Gimlagun en tu cuenta de Google. Tus ajustes se conservan: idioma, tema, unidades y sonido. Para quitarlos, junto con cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
         "p2": "Tus datos no se trasladan al desinstalar la app o cambiar de navegador. Si quieres conservarlos, exporta antes una copia."
       },
       "contact": {

@@ -418,9 +418,9 @@
       "invalid-items": "sarrera baliogabeak"
     },
     "dangerTitle": "Ezabatu datu guztiak",
-    "dangerBody": "Gailu honetako guztia ezabatzen du, martxan dagoen entrenamendua barne. Ezin da desegin.",
+    "dangerBody": "Zure datuak gailu honetatik ezabatzen ditu, martxan dagoen entrenamendua barne. Zure ezarpenak mantentzen dira. Ezin da desegin.",
     "dangerAction": "Ezabatu dena",
-    "dangerConfirm": "Errutina, plan, historial eta erregistratutako emaitza guztiak ezabatu? Ezin da desegin.",
+    "dangerConfirm": "Gailu honetako zure datu guztiak ezabatu? Hauek ezabatuko dira: errutinak, planak, historiala, erregistratutako emaitzak, ariketa gogokoenak, zirriborroak, martxan dagoen entrenamendua, sortzaileetan emandako erantzunak eta irakurri ezin diren datuak. Zure ezarpenak mantentzen dira. Ezin da desegin.",
     "deleted": "Datu guztiak ezabatu dira.",
     "fileDate": "Fitxategia noiz gordea: {{date}}",
     "compareKind": "Datuak",
@@ -724,8 +724,8 @@
       },
       "delete": {
         "title": "Zure datuak ezabatzea",
-        "p1": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik. Ezarpenak eta aplikazioak gordetako beste guztia ere kentzeko, ezabatu gune honen datuak nabigatzailean.",
-        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, baina zure Google Drive-ko kopia mantentzen du. Kopia hori ezabatzeko, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia, deskonektatu aurretik. Gimlaguni sarbidea ken diezaiokezu zure Google kontuan ere. Ezarpenak eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p1": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera, baina zure Google Drive-ko kopia mantentzen du. Kopia hori ezabatzeko, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia, deskonektatu edo dena ezabatu aurretik. Gimlaguni sarbidea ken diezaiokezu zure Google kontuan ere. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
         "p2": "Aplikazioa desinstalatzean edo nabigatzailez aldatzean zure datuak ez dira lekuz aldatzen. Gorde nahi badituzu, esportatu kopia bat lehenago."
       },
       "contact": {

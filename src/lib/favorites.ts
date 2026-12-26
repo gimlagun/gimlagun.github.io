@@ -1,4 +1,4 @@
-import { readJson, writeJson } from './storage'
+import { readJson, removeStored, writeJson } from './storage'
 
 const FAVORITES_KEY = 'favoriteExercises'
 
@@ -13,6 +13,10 @@ export function loadFavoriteExerciseKeys(): string[] {
 
 export function saveFavoriteExerciseKeys(keys: readonly string[]): boolean {
   return writeJson(FAVORITES_KEY, keys)
+}
+
+export function clearFavoriteExerciseKeys(): void {
+  removeStored(FAVORITES_KEY)
 }
 
 /** Adds or removes one key, returning the new list. */

@@ -20,15 +20,15 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
   const listed = useMemo(() => listedRoutines(routines), [routines])
   // Reads never write: unreadable entries stay in storage (and quarantine)
   // until the user actually changes something.
-  const saved = useRef(routines)
+  const inStorage = useRef(new WeakSet([routines]))
   const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
-    if (saved.current === routines) {
+    if (inStorage.current.has(routines)) {
       return
     }
 
-    saved.current = routines
+    inStorage.current.add(routines)
     setSaveFailed(!saveRoutines(routines))
   }, [routines])
 
@@ -36,8 +36,9 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
 
   function reloadRoutines(): void {
     const stored = loadRoutines()
-    // Already in storage: mark it as saved so the effect does not write it back.
-    saved.current = stored
+    // Mark it, so the effect does not write it back: not even when another reload (a delete in
+    // another tab sends several) comes before the effect of this one.
+    inStorage.current.add(stored)
     setRoutines(stored)
     setSaveFailed(false)
   }
