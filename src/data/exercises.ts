@@ -3758,9 +3758,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bandak irabazten badu tronkoa biratzen da; erabili erresistentzia arina eta egon zuzen.',
     },
     instructions: {
-      en: 'Stand side-on to the anchor, hold the band at the chest with both hands, press it forward without letting the torso twist, and return slowly.',
-      es: 'De lado al anclaje, sujeta la banda al pecho con las dos manos, empújala al frente sin dejar que el tronco gire y vuelve despacio.',
-      eu: 'Ainguraketari alboz, heldu banda bularrean bi eskuekin, bultzatu aurrera tronkoa biratzen utzi gabe, eta itzuli poliki.',
+      en: 'Stand side-on to the anchor, hold the band at the chest with both hands, press it forward without letting the torso twist, and return slowly. Do all the reps, then switch sides.',
+      es: 'De lado al anclaje, sujeta la banda al pecho con las dos manos, empújala al frente sin dejar que el tronco gire y vuelve despacio. Haz todas las repeticiones y cambia de lado.',
+      eu: 'Ainguraketari alboz, heldu banda bularrean bi eskuekin, bultzatu aurrera tronkoa biratzen utzi gabe, eta itzuli poliki. Egin errepikapen guztiak eta aldatu aldea.',
     },
     muscles: { obliques: 2, abs: 2 },
     sports: ['running', 'tennis', 'basketball', 'skiing', 'surfing'],
@@ -5157,9 +5157,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Torsoa makurtzeak kablea kulunkatzeko sorbaldari iruzur egiten dio; mantendu gorputza geldi eta erabili karga arina.',
     },
     instructions: {
-      en: 'Stand side-on to a low pulley, hold the handle with the far hand and raise the arm to shoulder height with a soft elbow, then lower slowly.',
-      es: 'De pie de lado a la polea baja, agarra la empuñadura con la mano lejana y sube el brazo a la altura del hombro con el codo suave, luego baja despacio.',
-      eu: 'Zutik polea baxuari alboz begira, heldu heldulekua urruneko eskuarekin eta igo besoa sorbaldaren alturara ukondo bigunarekin, gero jaitsi poliki.',
+      en: 'Stand side-on to a low pulley, hold the handle with the far hand and raise the arm to shoulder height with a soft elbow, then lower slowly. Do all the reps, then switch sides.',
+      es: 'De pie de lado a la polea baja, agarra la empuñadura con la mano lejana y sube el brazo a la altura del hombro con el codo suave, luego baja despacio. Haz todas las repeticiones y cambia de lado.',
+      eu: 'Zutik polea baxuari alboz begira, heldu heldulekua urruneko eskuarekin eta igo besoa sorbaldaren alturara ukondo bigunarekin, gero jaitsi poliki. Egin errepikapen guztiak eta aldatu aldea.',
     },
     muscles: { 'side-delts': 4 },
     sports: ['swimming', 'basketball'],
@@ -6836,9 +6836,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lat tiraketa bandarekin',
     },
     description: {
-      en: 'Kneel under a high band anchor and pull the handles to the chest.',
-      es: 'Arrodíllate bajo un anclaje alto de la banda y tira de los extremos al pecho.',
-      eu: 'Belauniko banda goian lotuta, eta tira muturrak bularrera.',
+      en: 'Kneel facing a high band anchor and pull the handles to the chest.',
+      es: 'Arrodíllate de cara a un anclaje alto de la banda y tira de los extremos al pecho.',
+      eu: 'Belauniko, goian lotutako bandari begira, eta tira muturrak bularrera.',
     },
     benefits: {
       en: 'Trains the lats without a machine, a good beginner step toward pull-ups.',
