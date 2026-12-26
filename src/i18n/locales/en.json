@@ -508,6 +508,7 @@
     "showOlder": "Show older",
     "delete": "Delete workout",
     "deleteSession": "Delete workout: {{name}}, {{date}}",
+    "deleteConfirm": "Delete the {{name}} workout from {{date}}?",
     "deleted": "{{name}} deleted.",
     "undo": "Undo",
     "saveError": "Could not save: browser storage is full or unavailable.",

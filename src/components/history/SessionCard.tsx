@@ -113,7 +113,11 @@ export const SessionCard = memo(function SessionCard({
         </ul>
         <button
           type="button"
-          onClick={() => onDelete(session.id)}
+          onClick={() => {
+            if (window.confirm(t('history.deleteConfirm', { name: session.routineName, date }))) {
+              onDelete(session.id)
+            }
+          }}
           aria-label={t('history.deleteSession', { name: session.routineName, date })}
           className={`${dangerButton} mt-4 border border-line`}
         >

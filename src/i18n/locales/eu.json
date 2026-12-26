@@ -508,6 +508,7 @@
     "showOlder": "Ikusi zaharragoak",
     "delete": "Ezabatu entrenamendua",
     "deleteSession": "Ezabatu entrenamendua: {{name}}, {{date}}",
+    "deleteConfirm": "{{name}} entrenamendua ({{date}}) ezabatu?",
     "deleted": "{{name}} ezabatuta.",
     "undo": "Desegin",
     "saveError": "Ezin izan da gorde: nabigatzailearen biltegia beteta dago edo ez dago erabilgarri.",

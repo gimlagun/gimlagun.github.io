@@ -58,8 +58,10 @@ describe('Activity', () => {
   it('deletes a workout and takes it back with Undo', () => {
     saveSessions([session('a', '2026-03-02T10:00:00.000Z')])
     renderPage(<HistoryPage />)
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     fireEvent.click(screen.getByRole('button', { name: /^Delete workout: Routine a/ }))
+    expect(confirm).toHaveBeenCalledOnce()
 
     expect(loadSessions()).toEqual([])
     const undo = screen.getByRole('button', { name: 'Undo' })
@@ -69,6 +71,17 @@ describe('Activity', () => {
 
     expect(loadSessions()).toHaveLength(1)
     expect(screen.getByRole('heading', { name: 'Routine a' })).toHaveFocus()
+  })
+
+  it('keeps the workout when the deletion is not confirmed', () => {
+    saveSessions([session('a', '2026-03-02T10:00:00.000Z')])
+    renderPage(<HistoryPage />)
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Delete workout: Routine a/ }))
+
+    expect(loadSessions()).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
   })
 
   it('stores a note after a pause, not on every keystroke', () => {

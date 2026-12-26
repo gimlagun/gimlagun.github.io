@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { AwayNotice } from '@/components/workout/AwayNotice'
 import { formatDuration } from '@/lib/format'
-import { stageButton } from '@/lib/styles'
 
 const icon = {
   'aria-hidden': true,
@@ -25,6 +25,7 @@ export function WorkoutHeader({
   onToggleRoutine,
   awaySets,
   onUndoAway,
+  onDismissAway,
 }: {
   name: string
   doneSets: number
@@ -37,6 +38,8 @@ export function WorkoutHeader({
   /** Sets the clock logged while nobody was looking. */
   awaySets: number
   onUndoAway: () => void
+  /** The user has seen it and it is right. */
+  onDismissAway: () => void
 }) {
   const { t } = useTranslation()
   const progressText = t('workout.progress', { done: doneSets, total: totalSets })
@@ -101,19 +104,7 @@ export function WorkoutHeader({
         />
       </div>
       {awaySets > 0 ? (
-        <div className="flex items-center justify-between gap-3 bg-accent-soft px-4 py-1">
-          <p className="text-sm font-medium display:text-xl">
-            {t('workout.loggedAway', { n: awaySets })}
-          </p>
-          <button
-            type="button"
-            onClick={onUndoAway}
-            aria-label={`${t('workout.loggedAway', { n: awaySets })} · ${t('workout.undoSet')}`}
-            className={stageButton}
-          >
-            {t('workout.undoSet')}
-          </button>
-        </div>
+        <AwayNotice sets={awaySets} onUndo={onUndoAway} onDismiss={onDismissAway} />
       ) : null}
     </header>
   )
