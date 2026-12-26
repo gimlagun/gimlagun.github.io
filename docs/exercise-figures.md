@@ -152,6 +152,9 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   `strokes` in `rowing.ts` is the stroke on a rower, for any number of frames. `betweenPads` in `hipMachine.ts`
   sits between two pads that turn with the thighs. A machine whose parts depend on one exercise only, such
   as the carriage of `hack-squat.ts`, is drawn in its scene.
+- Stretches: `stretched` in `stretches.ts` is a slow way in, a long hold and the way out. `headFollows` lets the
+  neck bend with `face`, `palmsOn` lays open hands on a wall, and `pikeOver` and `leanOver` keep the arms and
+  the back straight over hands on the floor.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.

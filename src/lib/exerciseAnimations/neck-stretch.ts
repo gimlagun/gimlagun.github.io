@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const neckStretch: ExerciseAnimation = {
   catalogId: 'neck-stretch',
-  frames: 96,
+  frames: 240,
   view: 'front',
   keys: [
     {
