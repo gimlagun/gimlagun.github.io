@@ -506,7 +506,31 @@
     "resetDone": "Has vuelto al original.",
     "swapped": "{{to}} sustituye a {{from}}.",
     "usedInPlans_one": "{{count}} plan activo usa esta rutina. Los cambios que hagas aquí también cambian el plan.",
-    "usedInPlans_other": "{{count}} planes activos usan esta rutina. Los cambios que hagas aquí también cambian esos planes."
+    "usedInPlans_other": "{{count}} planes activos usan esta rutina. Los cambios que hagas aquí también cambian esos planes.",
+    "adjust": "Ajusta esta rutina:",
+    "shorter": "Más corta",
+    "longer": "Más larga",
+    "easier": "Más fácil",
+    "harder": "Más difícil",
+    "adjusted": {
+      "line": "{{direction}}: {{changes}}.",
+      "minutes": "de {{from}} a {{to}} min",
+      "setsMore": "una serie más de {{exercises}}",
+      "setsLess": "una serie menos de {{exercises}}",
+      "roundsMore": "una ronda más de {{exercises}}",
+      "roundsLess": "una ronda menos de {{exercises}}",
+      "reps": "{{exercises}}, {{from}} → {{to}} repeticiones",
+      "amount": "{{exercises}}, {{from}} → {{to}}",
+      "swap": "{{to}} sustituye a {{from}}",
+      "removed": "sin {{exercises}}",
+      "added": "se añade {{exercises}}"
+    },
+    "nothing": {
+      "shorter": "Esta rutina no puede acortarse mucho más. Puedes quitar ejercicios más abajo.",
+      "longer": "Esta rutina no puede alargarse mucho más. Más trabajo aportaría poco hoy.",
+      "easier": "Esta rutina no puede ser más fácil. Puedes cambiar o quitar ejercicios más abajo.",
+      "harder": "Aquí esta rutina no puede ser más difícil. Sube el peso cuando las series te resulten fáciles."
+    }
   },
   "history": {
     "title": "Actividad",
@@ -1273,6 +1297,20 @@
       "changed": "Nueva rutina: {{exercises}}.",
       "readyMade": "Ya preparada: {{name}}, {{time}}",
       "startOver": "Empezar de nuevo",
+      "rested": {
+        "lower": {
+          "today": "Elegida porque hoy has entrenado las piernas.",
+          "yesterday": "Elegida porque ayer entrenaste las piernas."
+        },
+        "push": {
+          "today": "Elegida porque hoy has hecho ejercicios de empuje.",
+          "yesterday": "Elegida porque ayer hiciste ejercicios de empuje."
+        },
+        "pull": {
+          "today": "Elegida porque hoy has hecho ejercicios de tirón.",
+          "yesterday": "Elegida porque ayer hiciste ejercicios de tirón."
+        }
+      },
       "discardConfirm": "¿Descartar tus cambios en esta rutina?"
     }
   },

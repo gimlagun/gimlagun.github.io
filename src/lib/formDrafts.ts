@@ -2,6 +2,7 @@ import { equipmentIds, type EquipmentId } from '@/data/exercises'
 import { experienceLevelIds, type ExperienceLevel } from '@/data/planTemplates'
 import { readJson, removeStored, writeJson } from './storage'
 import { isDateKey } from './dateKey'
+import type { RecentTraining } from '@/lib/recentTraining'
 import type { GeneratorNote, GeneratorOptions } from './planGenerator'
 import { parsePlanSource, type ExerciseOverride, type PlanSource } from './planSource'
 import type { PlanSwaps } from './planSwaps'
@@ -161,7 +162,12 @@ export function isLibraryRoutineDraft(value: unknown): value is LibraryRoutineDr
 }
 
 /** The routine generator's result once the user changed it, with what it was made from. */
-export type RoutineGeneratorDraft = { options: RoutineGeneratorOptions; blocks: RoutineBlock[] }
+export type RoutineGeneratorDraft = {
+  options: RoutineGeneratorOptions
+  blocks: RoutineBlock[]
+  /** The history it was generated with: a later workout must not rename what was edited. */
+  recent?: RecentTraining
+}
 
 export function isRoutineGeneratorDraft(value: unknown): value is RoutineGeneratorDraft {
   return (
@@ -169,7 +175,8 @@ export function isRoutineGeneratorDraft(value: unknown): value is RoutineGenerat
     isRoutineGeneratorOptions(value.options) &&
     Array.isArray(value.blocks) &&
     value.blocks.length > 0 &&
-    value.blocks.every(isRoutineBlock)
+    value.blocks.every(isRoutineBlock) &&
+    (value.recent === undefined || isRecord(value.recent))
   )
 }
 

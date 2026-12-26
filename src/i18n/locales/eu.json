@@ -506,7 +506,31 @@
     "resetDone": "Jatorrizkoa berreskuratu da.",
     "swapped": "{{from}} kenduta, {{to}} jarri da.",
     "usedInPlans_one": "Plan aktibo batek errutina hau erabiltzen du. Hemen egindako aldaketek plana ere aldatuko dute.",
-    "usedInPlans_other": "{{count}} plan aktibok errutina hau erabiltzen dute. Hemen egindako aldaketek plan horiek ere aldatuko dituzte."
+    "usedInPlans_other": "{{count}} plan aktibok errutina hau erabiltzen dute. Hemen egindako aldaketek plan horiek ere aldatuko dituzte.",
+    "adjust": "Egokitu errutina hau:",
+    "shorter": "Laburragoa",
+    "longer": "Luzeagoa",
+    "easier": "Errazagoa",
+    "harder": "Gogorragoa",
+    "adjusted": {
+      "line": "{{direction}}: {{changes}}.",
+      "minutes": "{{from}} → {{to}} min",
+      "setsMore": "{{exercises}}: serie bat gehiago",
+      "setsLess": "{{exercises}}: serie bat gutxiago",
+      "roundsMore": "{{exercises}}: erronda bat gehiago",
+      "roundsLess": "{{exercises}}: erronda bat gutxiago",
+      "reps": "{{exercises}}: {{from}} → {{to}} errepikapen",
+      "amount": "{{exercises}}: {{from}} → {{to}}",
+      "swap": "{{from}} kenduta, {{to}} jarri da",
+      "removed": "{{exercises}} kenduta",
+      "added": "{{exercises}} gehituta"
+    },
+    "nothing": {
+      "shorter": "Errutina hau ezin da askoz gehiago laburtu. Beherago ariketak kendu ditzakezu.",
+      "longer": "Errutina hau ezin da askoz gehiago luzatu. Lan gehiagok gutxi emango luke gaur.",
+      "easier": "Errutina hau ezin da errazagoa izan. Beherago ariketak aldatu edo kendu ditzakezu.",
+      "harder": "Hemen errutina hau ezin da gogorragoa izan. Igo pisua serieak errazak egiten zaizkizunean."
+    }
   },
   "history": {
     "title": "Jarduera",
@@ -1273,6 +1297,20 @@
       "changed": "Errutina berria: {{exercises}}.",
       "readyMade": "Prestatuta: {{name}}, {{time}}",
       "startOver": "Hasi berriro",
+      "rested": {
+        "lower": {
+          "today": "Gaur hankak landu dituzulako aukeratu da.",
+          "yesterday": "Atzo hankak landu zenituelako aukeratu da."
+        },
+        "push": {
+          "today": "Gaur bultzada-ariketak egin dituzulako aukeratu da.",
+          "yesterday": "Atzo bultzada-ariketak egin zenituelako aukeratu da."
+        },
+        "pull": {
+          "today": "Gaur tiraketa-ariketak egin dituzulako aukeratu da.",
+          "yesterday": "Atzo tiraketa-ariketak egin zenituelako aukeratu da."
+        }
+      },
       "discardConfirm": "Errutina honetan egindako aldaketak baztertu?"
     }
   },

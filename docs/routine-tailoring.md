@@ -99,7 +99,13 @@ Rules for a replacement:
 - An exercise used twice gets the same replacement. Without a close one, it stays and the line says so;
   so do intervals.
 
+## Shorter, longer, easier, harder
+
+Four buttons under the equipment, through `adjustRoutine` (`src/lib/adjustRoutine.ts`), with one Undo for the
+whole press and a line that says what changed, or that nothing more can. The rules are in
+`docs/routine-generator.md`. Like swaps, they follow the `preferences` of the routine (the generator page
+passes its answers), else the last answers given elsewhere. Without a known level they assume intermediate.
+
 ## Not covered
 
-- One-tap shorter or easier versions: they need coaching rules.
 - Swapping during a workout.

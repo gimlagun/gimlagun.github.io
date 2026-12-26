@@ -20,6 +20,7 @@ import {
   type GeneratorOptions,
 } from '@/lib/planGenerator'
 import { createRng, hashString } from '@/lib/random'
+import type { RecentTraining, TrainedRegion } from '@/lib/recentTraining'
 import { catalogExerciseRef, type RoutineInput } from '@/lib/routines'
 import { drillIds, fitSession, lastResortIds, regionOf, type Region } from '@/lib/sessionFit'
 
@@ -48,7 +49,10 @@ export type RoutineRequest = {
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
 }
-export type RoutineContext = Omit<GeneratorContext, 'useLibrary'>
+export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
+  /** Steers 'auto' to what has rested longest. */
+  recentTraining?: RecentTraining
+}
 export type GeneratedRoutine = {
   routine: RoutineInput
   /** What 'auto' became. */
@@ -71,6 +75,46 @@ const focusTemplates: Record<ResolvedFocus, string[]> = {
 
 const surpriseFocuses: ResolvedFocus[] = ['full-body', 'upper', 'lower', 'push', 'pull']
 
+const trainedRegions: TrainedRegion[] = ['lower', 'push', 'pull']
+
+const surpriseRegions: Partial<Record<ResolvedFocus, TrainedRegion[]>> = {
+  'full-body': trainedRegions,
+  upper: ['push', 'pull'],
+  lower: ['lower'],
+  push: ['push'],
+  pull: ['pull'],
+}
+
+/** Longer ago than this, more rest makes no difference. */
+const RESTED_DAYS = 14
+
+/** Days since the latest work on any part of the focus; today counts like yesterday. */
+function restDays(focus: ResolvedFocus, recent: RecentTraining | undefined): number {
+  const days = (surpriseRegions[focus] ?? []).map((region) =>
+    Math.max(recent?.[region] ?? RESTED_DAYS, 1),
+  )
+  return Math.min(RESTED_DAYS, ...days)
+}
+
+/** The work of today or yesterday that 'auto' kept away from, to say why it chose as it did. */
+export function surpriseReason(
+  requested: RoutineFocus,
+  chosen: ResolvedFocus,
+  recent: RecentTraining | undefined,
+): { region: TrainedRegion; when: 'today' | 'yesterday' } | null {
+  if (requested !== 'auto' || !recent || restDays(chosen, recent) <= 1) {
+    return null
+  }
+
+  const [latest] = trainedRegions
+    .flatMap((region) => {
+      const days = recent[region]
+      return days !== undefined && days <= 1 ? [{ region, days }] : []
+    })
+    .sort((a, b) => a.days - b.days)
+  return latest ? { region: latest.region, when: latest.days === 0 ? 'today' : 'yesterday' } : null
+}
+
 const descriptionKeys: Record<string, string> = {
   'full-body-a': 'planGenerator.routineDescriptions.fullBody',
   'full-body-b': 'planGenerator.routineDescriptions.fullBody',
@@ -89,7 +133,8 @@ const descriptionKeys: Record<string, string> = {
   'mobility-flow': 'routineGenerator.descriptions.mobility',
 }
 
-function generatorOptions(request: RoutineRequest, focus: ResolvedFocus): GeneratorOptions {
+/** The answers as the plan generator takes them, also for changing the routine afterwards. */
+export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus): GeneratorOptions {
   // Conditioning and mobility have no goal of their own to choose.
   const goal =
     focus === 'conditioning' ? 'conditioning' : focus === 'mobility' ? 'fitness' : request.goal
@@ -220,7 +265,9 @@ function build(request: RoutineRequest, context: RoutineContext) {
   const rng = createRng(hashString(`focus:${context.seed}`))
   let open = surpriseFocuses
   for (;;) {
-    const focus = rng.pick(open) ?? 'full-body'
+    const best = Math.max(...open.map((candidate) => restDays(candidate, context.recentTraining)))
+    const rested = open.filter((candidate) => restDays(candidate, context.recentTraining) === best)
+    const focus = rng.pick(rested) ?? 'full-body'
     const built = buildFocus(focus, request, context)
     open = open.filter((candidate) => candidate !== focus)
     if (open.length === 0 || !built.notes.some((note) => note.code === 'focus-unavailable')) {

@@ -25,15 +25,18 @@ import {
 } from '@/lib/formDrafts'
 import { blocksChanged } from '@/lib/libraryVersion'
 import { numberedName } from '@/lib/planSource'
+import { recentTraining, type RecentTraining } from '@/lib/recentTraining'
 import {
   anotherSeed,
   generateRoutine,
+  generatorOptions,
   matchingLibraryRoutines,
   routineFocusIds,
   routineGoalIds,
   routineMinutes,
   type RoutineContext,
   type RoutineRequest,
+  surpriseReason,
 } from '@/lib/routineGenerator'
 import {
   initialRoutineRequest,
@@ -67,17 +70,22 @@ export function RoutineGeneratorPage() {
     ],
     [sessions],
   )
+  const [draft] = useState(() => loadFormDraft(DRAFT_KEY, isRoutineGeneratorDraft))
+  const latest = useMemo(() => recentTraining(sessions, new Date()), [sessions])
+  // Edits keep the history they started from, so a later workout does not rename them.
+  const [kept, setKept] = useState<RecentTraining | null>(draft ? (draft.recent ?? {}) : null)
+  const recent = kept ?? latest
   const context = useMemo(
     (): Omit<RoutineContext, 'seed'> => ({
       t: (key, params) => String(t(key, params as never)),
       language,
       favoriteKeys,
       performedCatalogIds,
+      recentTraining: recent,
     }),
-    [t, language, favoriteKeys, performedCatalogIds],
+    [t, language, favoriteKeys, performedCatalogIds, recent],
   )
 
-  const [draft] = useState(() => loadFormDraft(DRAFT_KEY, isRoutineGeneratorDraft))
   const [options, setOptions] = useState((): RoutineGeneratorOptions => {
     if (draft) {
       return draft.options
@@ -110,6 +118,10 @@ export function RoutineGeneratorPage() {
     () => generateRoutine(options, { ...context, seed: options.seed }),
     [options, context],
   )
+  const preferences = useMemo(
+    () => generatorOptions(options, generated.focus),
+    [options, generated.focus],
+  )
   const blocks = edited ?? generated.routine.blocks
   const routine = { ...generated.routine, blocks }
   // The answers leave none of the focus: only that is said, and there is no routine to offer.
@@ -128,12 +140,12 @@ export function RoutineGeneratorPage() {
     }
 
     if (edited) {
-      setSaveFailed(!saveFormDraft(DRAFT_KEY, { options, blocks: edited }))
+      setSaveFailed(!saveFormDraft(DRAFT_KEY, { options, blocks: edited, recent }))
     } else {
       removeFormDraft(DRAFT_KEY)
       setSaveFailed(false)
     }
-  }, [options, edited])
+  }, [options, edited, recent])
 
   function mayDiscard(): boolean {
     return !edited || window.confirm(t('routineGenerator.page.discardConfirm'))
@@ -142,6 +154,7 @@ export function RoutineGeneratorPage() {
   function show(next: RoutineGeneratorOptions) {
     setOptions(next)
     setEdited(null)
+    setKept(null)
   }
 
   function answer(patch: Partial<RoutineRequest>) {
@@ -164,6 +177,7 @@ export function RoutineGeneratorPage() {
   function startOver() {
     if (mayDiscard()) {
       setEdited(null)
+      setKept(null)
       setResets((count) => count + 1)
       // The pressed button goes with the changes.
       headingRef.current?.focus({ preventScroll: true })
@@ -171,7 +185,9 @@ export function RoutineGeneratorPage() {
   }
 
   function changeBlocks(next: RoutineBlock[]) {
-    setEdited(blocksChanged(next, generated.routine.blocks) ? next : null)
+    const changed = blocksChanged(next, generated.routine.blocks)
+    setEdited(changed ? next : null)
+    setKept(changed ? recent : null)
   }
 
   function save(): Routine {
@@ -188,6 +204,7 @@ export function RoutineGeneratorPage() {
     return created
   }
 
+  const reason = surpriseReason(options.focus, generated.focus, recent)
   const preset = presetForEquipment(options.equipment)
   const summary = [
     t(`routineGenerator.page.equipment.${preset ?? 'custom'}`),
@@ -361,6 +378,11 @@ export function RoutineGeneratorPage() {
         </div>
         {unavailable ? null : (
           <>
+            {reason ? (
+              <p className="text-sm font-medium">
+                {t(`routineGenerator.page.rested.${reason.region}.${reason.when}`)}
+              </p>
+            ) : null}
             <RoutineStats routine={routine} />
             <p className="text-sm text-ink-muted">{routine.description}</p>
             <GeneratorNotes notes={generated.notes} />
@@ -374,6 +396,7 @@ export function RoutineGeneratorPage() {
               name={routine.name}
               blocks={blocks}
               onChange={changeBlocks}
+              preferences={preferences}
             />
           </>
         )}

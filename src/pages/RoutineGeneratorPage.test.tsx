@@ -10,7 +10,7 @@ import {
   loadRoutineGeneratorOptions,
   saveRoutineGeneratorOptions,
 } from '@/lib/routineGeneratorOptions'
-import { loadRoutines, saveRoutines } from '@/lib/routines'
+import { loadRoutines, saveRoutines, saveSessions } from '@/lib/routines'
 import { LibraryPage } from './LibraryPage'
 import { RoutineGeneratorPage } from './RoutineGeneratorPage'
 import { RoutinesPage } from './RoutinesPage'
@@ -209,6 +209,71 @@ describe('RoutineGeneratorPage', () => {
     second.unmount()
     renderPage()
     expect(screen.queryByRole('button', { name: 'Start over' })).not.toBeInTheDocument()
+  })
+})
+
+describe('the reason for a surprise', () => {
+  beforeEach(() => localStorage.clear())
+
+  function trainLegsYesterday() {
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    const at = yesterday.toISOString()
+    saveSessions([
+      {
+        id: 'session',
+        routineId: 'mine',
+        routineName: 'Mine',
+        startedAt: at,
+        finishedAt: at,
+        durationSeconds: 60,
+        prescription: [],
+        items: [
+          {
+            blockId: 'block',
+            exerciseName: 'Back squat',
+            catalogId: 'back-squat',
+            roundIndex: 0,
+            setIndex: 0,
+            side: null,
+            target: { metric: 'reps', value: 8, weightKg: null },
+            actual: { value: 8, weightKg: null, rpe: null, durationSeconds: null },
+            completedAt: at,
+          },
+        ],
+        plan: null,
+        notes: '',
+      },
+    ])
+  }
+
+  const reason = 'Chosen because you trained legs yesterday.'
+
+  it('is said when recent work steered the choice', () => {
+    trainLegsYesterday()
+    renderPage()
+
+    expect(screen.getByText(reason)).toBeInTheDocument()
+    press('Lower body')
+    expect(screen.queryByText(reason)).not.toBeInTheDocument()
+  })
+
+  it('is left out without history', () => {
+    renderPage()
+
+    expect(screen.queryByText(/^Chosen because/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the name of an edited routine after a later workout', () => {
+    const first = renderPage()
+    editRoutine()
+    const name = routineName()
+    first.unmount()
+    trainLegsYesterday()
+    renderPage()
+
+    expect(routineName()).toBe(name)
+    expect(screen.queryByText(reason)).not.toBeInTheDocument()
   })
 })
 

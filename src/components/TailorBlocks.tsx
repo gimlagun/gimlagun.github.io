@@ -3,10 +3,18 @@ import { useTranslation } from 'react-i18next'
 import { equipmentPresets } from '@/data/planTemplates'
 import type { EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
-import { blockExercises, routineExerciseCount } from '@/lib/blocks'
+import {
+  adjustRoutine,
+  type AdjustDirection,
+  type AdjustResult,
+  type Adjustment,
+} from '@/lib/adjustRoutine'
+import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
+import { estimatedMinutes, formatDistance, formatTimeSpan } from '@/lib/format'
 import { blocksEquipment } from '@/lib/libraryVersion'
-import { catalogExerciseRef, type RoutineBlock } from '@/lib/routines'
+import { catalogExerciseRef, type ExerciseRef, type RoutineBlock } from '@/lib/routines'
+import type { GeneratorOptions } from '@/lib/planGenerator'
 import { swapPreferences } from '@/lib/suggestions'
 import { editBlocks, type BlockEdit } from '@/lib/swapExercise'
 import { chipClass, compactButton } from '@/lib/styles'
@@ -47,8 +55,8 @@ export function UndoLine({
 /** The last change that says what happened: what it was and where, with the blocks around it. */
 type Change = {
   message: string
-  /** Under the equipment buttons, or next to the block that changed. */
-  anchor: 'equipment' | { blockIndex: number }
+  /** Under the equipment or adjust buttons, or next to the block that changed. */
+  anchor: 'equipment' | 'adjust' | { blockIndex: number }
   previous: RoutineBlock[]
   written: RoutineBlock[]
   /** The equipment ruled out before the change, when it is part of what Undo restores. */
@@ -61,6 +69,8 @@ type Change = {
 const sentence = (text: string, language: string) =>
   text.charAt(0).toLocaleUpperCase(language) + text.slice(1)
 
+const directions: AdjustDirection[] = ['shorter', 'longer', 'easier', 'harder']
+
 const same = (first: RoutineBlock[], second: RoutineBlock[]) =>
   JSON.stringify(first) === JSON.stringify(second)
 
@@ -72,16 +82,22 @@ export function TailorBlocks({
   name,
   blocks,
   onChange,
+  preferences,
 }: {
   /** Names the routine in the removal message. */
   name: string
   blocks: RoutineBlock[]
   onChange: (blocks: RoutineBlock[]) => void
+  /** The answers behind the routine, when it has its own; else the last ones given elsewhere. */
+  preferences?: GeneratorOptions
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { activePlans } = usePlans()
-  const options = useMemo(() => swapPreferences(activePlans), [activePlans])
+  const options = useMemo(
+    () => preferences ?? swapPreferences(activePlans),
+    [preferences, activePlans],
+  )
   const [swapping, setSwapping] = useState<{ blockIndex: number; exerciseIndex: number } | null>(
     null,
   )
@@ -90,6 +106,7 @@ export function TailorBlocks({
   const listRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLDivElement>(null)
   const equipmentLabelId = useId()
+  const adjustLabelId = useId()
   const [focusLine, setFocusLine] = useState(false)
 
   const swapTarget = (() => {
@@ -207,6 +224,81 @@ export function TailorBlocks({
     setFocusLine(true)
   }
 
+  /** What one change of a press did, as the end of a sentence. */
+  function described(adjustment: Adjustment): string {
+    const names = (refs: ExerciseRef[]) => refs.map((ref) => exerciseName(ref, language)).join(', ')
+    switch (adjustment.type) {
+      case 'sets':
+      case 'rounds': {
+        const key = `${adjustment.type}${adjustment.delta > 0 ? 'More' : 'Less'}` as const
+        return t(`tailor.adjusted.${key}`, { exercises: names(adjustment.refs) })
+      }
+      case 'amount': {
+        const { metric, from, to } = adjustment
+        const amount = (value: number) =>
+          metric === 'time'
+            ? formatTimeSpan(value)
+            : metric === 'distance'
+              ? formatDistance(value)
+              : String(value)
+        return t(`tailor.adjusted.${metric === 'reps' ? 'reps' : 'amount'}`, {
+          exercises: names(adjustment.refs),
+          from: amount(from),
+          to: metric === 'calories' ? `${to} kcal` : amount(to),
+        })
+      }
+      case 'duration':
+        return t('tailor.adjusted.amount', {
+          exercises: names(adjustment.refs),
+          from: formatTimeSpan(adjustment.from),
+          to: formatTimeSpan(adjustment.to),
+        })
+      case 'swap':
+        return t('tailor.adjusted.swap', {
+          from: exerciseName(adjustment.from, language),
+          to: exerciseName(adjustment.to, language),
+        })
+      default:
+        return t(`tailor.adjusted.${adjustment.type}`, { exercises: names(adjustment.refs) })
+    }
+  }
+
+  /** Time is told by the minutes; effort by what changed. */
+  function adjustMessage(direction: AdjustDirection, result: AdjustResult): string {
+    let changes: string
+    if (direction === 'shorter' || direction === 'longer') {
+      const before = routineEstimatedSeconds({ blocks })
+      const after = routineEstimatedSeconds({ blocks: result.blocks })
+      // The rounded figures of the stats, unless they hide the change.
+      const rounded = estimatedMinutes(before) !== estimatedMinutes(after)
+      const minutes = (seconds: number) =>
+        rounded ? estimatedMinutes(seconds) : Math.round(seconds / 60)
+      changes = t('tailor.adjusted.minutes', { from: minutes(before), to: minutes(after) })
+    } else {
+      changes = result.changes.map(described).join(', ')
+    }
+    return t('tailor.adjusted.line', { direction: t(`tailor.${direction}`), changes })
+  }
+
+  function adjust(direction: AdjustDirection) {
+    const result = adjustRoutine(
+      blocks,
+      direction,
+      preferences ?? swapPreferences(activePlans, 'intermediate'),
+    )
+    if (result) {
+      onChange(result.blocks)
+    }
+    setChange({
+      message: result ? adjustMessage(direction, result) : t(`tailor.nothing.${direction}`),
+      anchor: 'adjust',
+      previous: blocks,
+      written: result ? result.blocks : blocks,
+      undoable: result !== null,
+    })
+    setFocusLine(true)
+  }
+
   function undo() {
     if (!undoable) {
       return
@@ -261,6 +353,24 @@ export function TailorBlocks({
         <p className="text-sm text-ink-muted">{t('tailor.noEquipment')}</p>
       ) : null}
       {anchor === 'equipment' ? line : null}
+      <div className="flex flex-col gap-2">
+        <p id={adjustLabelId} className="text-sm text-ink-muted">
+          {t('tailor.adjust')}
+        </p>
+        <div role="group" aria-labelledby={adjustLabelId} className="flex flex-wrap gap-2">
+          {directions.map((direction) => (
+            <button
+              key={direction}
+              type="button"
+              onClick={() => adjust(direction)}
+              className={`${chipClass(false)} min-h-11 px-4`}
+            >
+              {t(`tailor.${direction}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {anchor === 'adjust' ? line : null}
       {/* An interval has no exercise to swap. */}
       {blocks.some((block) => blockExercises(block).length > 0) ? (
         <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>

@@ -35,6 +35,7 @@ import {
   routineFocusIds,
   routineGoalIds,
   routineMinutes,
+  surpriseReason,
   type RoutineContext,
   type RoutineRequest,
 } from './routineGenerator'
@@ -452,5 +453,54 @@ describe('matchingLibraryRoutines', () => {
 
     expect(offered).toBeGreaterThan(0)
     expect(matchingLibraryRoutines(request({ focus: 'auto' }))).toEqual([])
+  })
+})
+
+describe('surprise me after training', () => {
+  const seeds = Array.from({ length: 20 }, (_, index) => index + 1)
+  const surprise = request({ focus: 'auto' })
+  const legs = { lower: 1 }
+  const all = { lower: 1, push: 0, pull: 1 }
+  const focuses = (recentTraining: RoutineContext['recentTraining']) =>
+    seeds.map((seed) => generateRoutine(surprise, { ...context, seed, recentTraining }).focus)
+
+  it('changes nothing without history', () => {
+    expect(focuses({})).toEqual(focuses(undefined))
+    expect(focuses({ lower: 20 })).toEqual(focuses(undefined))
+  })
+
+  it('leaves trained legs to rest, and still moves between the others', () => {
+    const chosen = new Set(focuses(legs))
+
+    expect(chosen).not.toContain('lower')
+    expect(chosen).not.toContain('full-body')
+    expect(chosen.size).toBeGreaterThan(1)
+  })
+
+  it('takes what has rested longest', () => {
+    const recent = { lower: 3, push: 2, pull: 6 }
+
+    expect(new Set(focuses(recent))).toEqual(new Set(['pull']))
+  })
+
+  it('still gives a routine when everything was trained', () => {
+    expect(focuses(all)).toEqual(focuses(undefined))
+  })
+
+  it('never changes an asked focus', () => {
+    const asked = request({ focus: 'lower' })
+    const routine = generateRoutine(asked, { ...context, recentTraining: legs })
+
+    expect(routine.focus).toBe('lower')
+    expect(withoutIds(routine.routine.blocks)).toBe(
+      withoutIds(generateRoutine(asked, context).routine.blocks),
+    )
+  })
+
+  it('says why only when recent work was avoided', () => {
+    expect(surpriseReason('auto', 'push', legs)).toEqual({ region: 'lower', when: 'yesterday' })
+    expect(surpriseReason('auto', 'lower', all)).toBeNull()
+    expect(surpriseReason('auto', 'push', { lower: 2 })).toBeNull()
+    expect(surpriseReason('push', 'push', legs)).toBeNull()
   })
 })

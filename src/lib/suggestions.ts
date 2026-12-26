@@ -4,7 +4,7 @@ import {
   type DefaultRoutine,
   type DefaultRoutineCategoryId,
 } from '@/data/defaultRoutines'
-import { equipmentForPreset } from '@/data/planTemplates'
+import { equipmentForPreset, type ExperienceLevel } from '@/data/planTemplates'
 import {
   libraryRoutineFitsOptions,
   type GeneratorGoal,
@@ -108,9 +108,13 @@ export function suggestedRoutines({
 
 /**
  * What the swap picker may assume: the active plan's or the generator's last answers, else the
- * first-run equipment at the highest level so none is hidden. Null when nobody gave answers.
+ * first-run equipment at `unknownLevel`: the highest hides nothing from who chooses, but a change the
+ * app makes by itself needs a safer guess. Null when nobody gave answers.
  */
-export function swapPreferences(activePlans: readonly TrainingPlan[]): GeneratorOptions | null {
+export function swapPreferences(
+  activePlans: readonly TrainingPlan[],
+  unknownLevel: ExperienceLevel = 'advanced',
+): GeneratorOptions | null {
   const known =
     activePlans.find((plan) => plan.generator)?.generator?.options ?? loadGeneratorOptions()
   if (known) {
@@ -122,7 +126,7 @@ export function swapPreferences(activePlans: readonly TrainingPlan[]): Generator
     ? {
         goal: 'fitness',
         sport: null,
-        experience: 'advanced',
+        experience: unknownLevel,
         weekdays: [],
         sessionMinutes: starter.minutes,
         equipment: equipmentForPreset(starter.equipment),

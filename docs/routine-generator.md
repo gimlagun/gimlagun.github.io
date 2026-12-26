@@ -4,8 +4,7 @@ Builds one routine on the device from a few answers: what to train, how long, wi
 engine of the plan generator ([plan-generator.md](plan-generator.md)), which already picks exercises,
 sets, reps and rest for a week.
 
-**Status:** packages 1 to 3 are built: the engine, the time fitting and the screen. History (4) and
-shorter, longer, easier, harder (5) are not. Update this file in the same change as the code.
+**Status:** built: all five packages. Update this file in the same change as the code.
 
 ## What the user does
 
@@ -106,7 +105,8 @@ that step: their snapshots prove it.
 - **Mobility** has three slots today, too few for 20 minutes. It becomes a circuit of holds and moves
   covering hips, ankles, spine and shoulders.
 - **Surprise me** scores each focus by the days since its muscles did real work (`muscleWork`, level 2 or
-  more, from the sessions). Without history it is full body.
+  more, from the sessions). Without history every focus is equally likely. History steers nothing else:
+  whoever picks a focus means it. The page says why, in one line.
 
 ### Fitting the time
 
@@ -170,10 +170,15 @@ The fitting rules also work on a routine the user already has, next to "I don't 
 `TailorBlocks`, with Undo:
 
 - **Shorter / longer:** about 10 minutes less or more, with the rules above. Existing blocks have no
-  role, so it is inferred: the first loaded multi-joint exercises are main, isolation and core are
-  accessories.
-- **Easier / harder:** one set less or more on the main work, and exercises of the next level down or up
-  among their alternatives. Weights are left alone, except where a swap clears them.
+  role, so it is inferred: the first two loaded multi-joint exercises are main, isolation and core are
+  accessories. Shorter takes easy cardio, then one accessory, then sets from the bottom up. Warm-ups and
+  cool-downs stay. A press that cannot move 3 minutes says so.
+- **Harder** moves two exercises per press, main lifts first, one step each: one more set, up to 4 (3 for
+  beginners); then 2 more reps, up to 15; then a harder variation among the alternatives, from
+  8 reps again. Adding reps works about as well as adding
+  weight for muscle, and weight is slightly better for strength [16], so the app never guesses a weight.
+- **Easier** is the same steps down: a set less, never below 2; then 2 reps less, never below 5; then an
+  easier variation. Weights are left alone, except where a swap clears them. The order is our choice.
 - Blocks that are a unit (EMOM, ladder, for time) change rounds or time, never their exercises.
 
 ### Screen
@@ -291,7 +296,9 @@ export type RoutineRequest = {
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
 }
-export type RoutineContext = Omit<GeneratorContext, 'useLibrary'>
+export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
+  recentTraining?: RecentTraining
+}
 export type GeneratedRoutine = {
   routine: RoutineInput
   /** What 'auto' became. */
@@ -299,6 +306,12 @@ export type GeneratedRoutine = {
   notes: GeneratorNote[]
 }
 
+/** The recent work 'auto' kept away from, for the line that says why. */
+export function surpriseReason(
+  requested,
+  chosen,
+  recent,
+): { region; when: 'today' | 'yesterday' } | null
 export function generateRoutine(request: RoutineRequest, context: RoutineContext): GeneratedRoutine
 /** The next seed whose routine changes at least half of the exercises, or null when none does. */
 export function anotherSeed(request: RoutineRequest, context: RoutineContext): number | null
@@ -404,6 +417,11 @@ Read on 2026-12-26. Sources 1 to 4 are about healthy adults, not injuries.
 15. Ribeiro B, et al. The effect of warm-up in resistance training and strength performance: a systematic
     review. _Motricidade._ 2021;17(1):87-94. [doi:10.6063/motricidade.21143](https://doi.org/10.6063/motricidade.21143).
     Read: abstract. 11 studies.
+
+16. Plotkin D, et al. Progressive overload without progressing load? The effects of load or repetition
+    progression on muscular adaptations. _PeerJ._ 2022;10:e14142.
+    [PMC9528903](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903/). Read: only a search summary. 43 trained
+    people, 8 weeks, legs only.
 
 The prescriptions and splits come from the plan generator and have no recorded source.
 
