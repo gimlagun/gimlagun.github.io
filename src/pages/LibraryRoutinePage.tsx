@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
+import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
 import { TailorBlocks, UndoLine, YourVersionRow } from '@/components/TailorBlocks'
 import {
   createRoutineFromDefault,
@@ -120,6 +121,11 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
           <Link to={{ pathname: '/library', search: librarySearch }} className={secondaryButton}>
             {t('library.backToLibrary')}
           </Link>
+          <ShareLibraryRoutine
+            libraryId={routine.id}
+            name={localizedText(routine.name, language)}
+            changed={saved ? blocksChanged(saved.blocks, original.blocks) : showDraft}
+          />
         </div>
       </header>
 
