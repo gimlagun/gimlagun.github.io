@@ -86,7 +86,8 @@ export type RoutineBlock =
 
 Some exercises are unilateral (Bulgarian split squat, side plank, single-arm row): the target
 applies to each side and each side is its own unit of work. An exercise marks this with
-`perSide: true`; the catalog can suggest it when picking an exercise.
+`perSide: true`. For catalog exercises the catalog entry decides and the editor does not offer the
+choice (`exercisePerSide` in `src/lib/exerciseRef.ts`); only free-text exercises have the checkbox.
 
 A catalog exercise with `assisted: true` (the assisted pull-up machine) logs help as `weightKg`: the
 field is labelled Assistance, less is better in progress and starting weights, and it adds no volume

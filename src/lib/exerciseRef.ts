@@ -5,7 +5,7 @@ import {
   type EquipmentId,
   type MovementPatternId,
 } from '@/data/exercises'
-import type { ExerciseRef } from './routines'
+import type { Exercise, ExerciseRef } from './routines'
 
 const normalizeName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
 
@@ -70,6 +70,12 @@ export function exerciseDescription(ref: ExerciseRef, language: string): string 
 /** Whether the ref resolves to a non-empty name, for editor validation. */
 export function exerciseHasName(ref: ExerciseRef, language: string): boolean {
   return exerciseName(ref, language).trim() !== ''
+}
+
+/** Whether the target is per side. The catalog decides for its exercises, the user for free text. */
+export function exercisePerSide({ ref, perSide }: Pick<Exercise, 'ref' | 'perSide'>): boolean {
+  const catalog = catalogExercise(ref)
+  return catalog ? (catalog.perSide ?? false) : perSide
 }
 
 /** How the load of an exercise reads, so the weight field can label itself. */

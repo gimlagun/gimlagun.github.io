@@ -107,6 +107,46 @@ describe('routine editor blocks', () => {
     expect(screen.queryByText('Add warm-up set')).toBeNull()
   })
 
+  it('asks about sides only for free-text exercises and follows the catalog otherwise', () => {
+    const block = (id: string, perSide: boolean) =>
+      createSetsBlock({ id, exercise: createExercise({ ref: catalogExerciseRef(id), perSide }) })
+    edit([squat, block('bench-press', true), block('bulgarian-split-squat', false)])
+
+    fireEvent.click(toggle('squat'))
+    click('More options')
+    fireEvent.click(screen.getByLabelText('Per side'))
+    expect(screen.getByLabelText('Reps (per side)')).toBeInTheDocument()
+
+    fireEvent.click(toggle('bench-press'))
+    click('More options')
+    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Per side')).toBeNull()
+    expect(screen.queryByLabelText('Reps (per side)')).toBeNull()
+
+    fireEvent.click(toggle('bulgarian-split-squat'))
+    expect(screen.getByLabelText('Reps (per side)')).toBeInTheDocument()
+
+    click('Save routine')
+    const saved = loadRoutines().find((routine) => routine.id === 'Day')
+    expect(
+      saved?.blocks.map((item) => (item.kind === 'sets' ? item.exercise.perSide : null)),
+    ).toEqual([true, false, true])
+  })
+
+  it('has no More options for a catalog exercise inside a circuit', () => {
+    edit([
+      createCircuitBlock({
+        id: 'round',
+        exercises: [createExercise({ id: 'press', ref: catalogExerciseRef('bench-press') })],
+      }),
+    ])
+
+    // A lone block starts open.
+    expect(screen.getByLabelText('Exercise name')).toHaveValue('Bench press')
+    expect(document.querySelectorAll('#round-panel button[aria-expanded]')).toHaveLength(1)
+    expect(screen.queryByLabelText('Per side')).toBeNull()
+  })
+
   it('starts collapsed, opens one block at a time and does not make a draft', () => {
     const view = edit()
     expect(toggle('squat')).toHaveTextContent('Exercise 1 · 5 × 3 · 60 kgSquat')

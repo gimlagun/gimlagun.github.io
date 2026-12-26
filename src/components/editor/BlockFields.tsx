@@ -6,9 +6,11 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { assertNever } from '@/lib/blocks'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
 import {
+  catalogExercise,
   exerciseLoadKind,
   loadLabelKeys,
   exerciseName,
+  exercisePerSide,
   exerciseTakesWarmup,
   exerciseTakesWeight,
 } from '@/lib/exerciseRef'
@@ -56,6 +58,9 @@ function ExerciseFields({
   const nameId = `${idPrefix}-name`
   const nameErrorProps = useFieldErrorProps(nameId)
   const description = exercise.ref.source === 'custom' ? exercise.ref.description : ''
+  // The catalog says whether its exercises are per side; only free text asks.
+  const fromCatalog = catalogExercise(exercise.ref) !== undefined
+  const metricLabel = t(`metrics.${exercise.target.metric}`)
   const unit = useWeightUnit()
   const language = i18n.resolvedLanguage ?? i18n.language
 
@@ -98,19 +103,19 @@ function ExerciseFields({
           onSelectCustom={(name) =>
             onChange({ ...exercise, ref: { source: 'custom', name, description: '' } })
           }
-          onSelect={(catalogExercise) =>
+          onSelect={(entry) =>
             onChange({
               ...exercise,
-              ref: catalogExerciseRef(catalogExercise.id),
+              ref: catalogExerciseRef(entry.id),
               target: {
                 ...exercise.target,
-                metric: catalogExercise.metric,
-                value: catalogExercise.defaultValue,
-                weightKg: exerciseTakesWeight(catalogExerciseRef(catalogExercise.id))
+                metric: entry.metric,
+                value: entry.defaultValue,
+                weightKg: exerciseTakesWeight(catalogExerciseRef(entry.id))
                   ? exercise.target.weightKg
                   : null,
               },
-              perSide: catalogExercise.perSide ?? false,
+              perSide: entry.perSide ?? false,
             })
           }
         />
@@ -141,7 +146,9 @@ function ExerciseFields({
         </div>
         <NumberField
           id={`${idPrefix}-target`}
-          label={t(`metrics.${exercise.target.metric}`)}
+          label={
+            exercisePerSide(exercise) ? `${metricLabel} (${t('routines.perSide')})` : metricLabel
+          }
           value={exercise.target.value}
           min={exercise.target.metric === 'reps' ? 1 : 0}
           max={MAX_TARGET_VALUE}
@@ -174,42 +181,48 @@ function ExerciseFields({
 
       {children}
 
-      <MoreOptions inUse={optionsInUse || exercise.perSide || description !== ''}>
-        {exercise.ref.source === 'custom' ? (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">
-              {t('editor.exerciseDescription')}
-            </label>
-            <textarea
-              id={`${idPrefix}-description`}
-              rows={2}
-              value={exercise.ref.description}
-              onChange={(event) =>
-                onChange({
-                  ...exercise,
-                  ref:
-                    exercise.ref.source === 'custom'
-                      ? { ...exercise.ref, description: event.target.value }
-                      : exercise.ref,
-                })
-              }
-              placeholder={t('editor.exerciseDescriptionPlaceholder')}
-              className={`${inputField} min-h-16 py-3`}
-            />
-          </div>
-        ) : null}
+      {fromCatalog && !options ? null : (
+        <MoreOptions
+          inUse={optionsInUse || (!fromCatalog && exercise.perSide) || description !== ''}
+        >
+          {exercise.ref.source === 'custom' ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">
+                {t('editor.exerciseDescription')}
+              </label>
+              <textarea
+                id={`${idPrefix}-description`}
+                rows={2}
+                value={exercise.ref.description}
+                onChange={(event) =>
+                  onChange({
+                    ...exercise,
+                    ref:
+                      exercise.ref.source === 'custom'
+                        ? { ...exercise.ref, description: event.target.value }
+                        : exercise.ref,
+                  })
+                }
+                placeholder={t('editor.exerciseDescriptionPlaceholder')}
+                className={`${inputField} min-h-16 py-3`}
+              />
+            </div>
+          ) : null}
 
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={exercise.perSide}
-            onChange={(event) => onChange({ ...exercise, perSide: event.target.checked })}
-            className="size-4 accent-accent"
-          />
-          {t('editor.perSide')}
-        </label>
-        {options}
-      </MoreOptions>
+          {fromCatalog ? null : (
+            <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={exercise.perSide}
+                onChange={(event) => onChange({ ...exercise, perSide: event.target.checked })}
+                className="size-4 accent-accent"
+              />
+              {t('editor.perSide')}
+            </label>
+          )}
+          {options}
+        </MoreOptions>
+      )}
     </div>
   )
 }

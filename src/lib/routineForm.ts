@@ -1,5 +1,5 @@
 import { assertNever, blockExercises, type BlockKind } from './blocks'
-import { exerciseHasName, exerciseName, exerciseTakesWarmup } from './exerciseRef'
+import { exerciseHasName, exerciseName, exercisePerSide, exerciseTakesWarmup } from './exerciseRef'
 import { formatTimeSpan } from './format'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { formatMetricValue } from './metrics'
@@ -152,7 +152,7 @@ function sanitizeExercise(exercise: Exercise): Exercise {
   return {
     ...exercise,
     ref,
-    perSide: exercise.perSide === true,
+    perSide: exercisePerSide(exercise),
     target: {
       ...exercise.target,
       value: whole(
