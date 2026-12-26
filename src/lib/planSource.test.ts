@@ -178,6 +178,14 @@ describe('plan source limits and dates', () => {
       { kind: 'interval', rounds: 200, workSeconds: 30 },
       { kind: 'interval', rounds: 5, workMeters: 200_000 },
       { kind: 'amrap', durationSeconds: 90_000, exercises: [{ exercise: 'push-up', reps: 5 }] },
+      { kind: 'emom', rounds: 101, everySeconds: 60, exercises: [{ exercise: 'push-up' }] },
+      { kind: 'emom', rounds: 5, everySeconds: 90_000, exercises: [{ exercise: 'push-up' }] },
+      { kind: 'ladder', scheme: [200_000], exercises: [{ exercise: 'push-up' }] },
+      { kind: 'ladder', scheme: Array(101).fill(1), exercises: [{ exercise: 'push-up' }] },
+      { kind: 'forTime', rounds: 101, exercises: [{ exercise: 'push-up' }] },
+      { kind: 'forTime', rounds: 1, timeCapSeconds: 90_000, exercises: [{ exercise: 'push-up' }] },
+      { kind: 'sets', exercise: 'deadlift', sets: 3, warmup: [{ reps: 200_000 }] },
+      { kind: 'sets', exercise: 'deadlift', sets: 3, warmup: [{ reps: 5, weightKg: 5000 }] },
     ]
 
     for (const block of tooLarge) {
@@ -476,6 +484,79 @@ describe('compilePlanSource', () => {
     ).toContain('missingField')
   })
 
+  it.each([
+    [{ kind: 'emom', rounds: 5, exercises: [{ exercise: 'push-up' }] }, 'everySeconds'],
+    [{ kind: 'emom', everySeconds: 60, exercises: [{ exercise: 'push-up' }] }, 'rounds'],
+    [{ kind: 'emom', rounds: 5, everySeconds: 60 }, 'exercises'],
+    [{ kind: 'ladder', exercises: [{ exercise: 'push-up' }] }, 'scheme'],
+    [{ kind: 'ladder', scheme: [], exercises: [{ exercise: 'push-up' }] }, 'scheme'],
+    [{ kind: 'ladder', scheme: [10, 0], exercises: [{ exercise: 'push-up' }] }, 'scheme'],
+    [{ kind: 'ladder', scheme: [10, 5], exercises: [] }, 'exercises'],
+    [{ kind: 'forTime', exercises: [{ exercise: 'push-up' }] }, 'rounds'],
+    [{ kind: 'forTime', rounds: 3, exercises: [{ reps: 5 }] }, 'exercises[0].exercise'],
+    [{ kind: 'sets', exercise: 'deadlift', sets: 3, warmup: 5 }, 'warmup'],
+    [{ kind: 'sets', exercise: 'deadlift', sets: 3, warmup: [{ weightKg: 20 }] }, 'warmup[0].reps'],
+    [{ kind: 'interval', exercise: 5, rounds: 3, workSeconds: 30 }, 'exercise'],
+  ])('refuses %o', (block, field) => {
+    const result = parsePlanSource(
+      JSON.stringify({ ...validSource, routines: [{ name: 'Upper A', blocks: [block] }] }),
+      { existingRoutineNames: ['Lower A'] },
+    )
+
+    expect(result.ok ? [] : result.errors.map(({ path }) => path)).toEqual([
+      `routines[0].blocks[0].${field}`,
+    ])
+  })
+
+  it('compiles EMOM, ladder and for-time blocks, warm-ups and the exercise of an interval', () => {
+    const { routines } = compilePlanSource(
+      parsedSource({
+        planSourceVersion: 1,
+        name: 'Kinds',
+        days: [{ weekday: 1, routine: 'All' }],
+        routines: [
+          {
+            name: 'All',
+            blocks: [
+              {
+                kind: 'sets',
+                exercise: 'back-squat',
+                sets: 3,
+                reps: 5,
+                warmup: [{ reps: 8 }, { reps: 5, weightKg: 40 }],
+              },
+              // Ignored: nothing to ramp up to.
+              { kind: 'sets', exercise: 'plank', sets: 3, seconds: 30, warmup: [{ reps: 5 }] },
+              { kind: 'emom', rounds: 10, everySeconds: 60, exercises: [{ exercise: 'burpee' }] },
+              { kind: 'ladder', scheme: [21, 15, 9], exercises: [{ exercise: 'thruster' }] },
+              { kind: 'forTime', rounds: 3, exercises: [{ exercise: 'push-up', reps: 20 }] },
+              { kind: 'interval', name: 'Easy', exercise: 'rowing', rounds: 1, workSeconds: 300 },
+              { kind: 'interval', name: 'Odd', exercise: 'no such', rounds: 1, workSeconds: 300 },
+            ],
+          },
+        ],
+      }),
+      { catalog: exerciseCatalog, existingRoutines: [], today: '2026-01-05' },
+    )
+    const blocks = at(routines, 0).blocks
+
+    expect(blocks).toMatchObject([
+      {
+        warmup: [
+          { value: 8, weightKg: null },
+          { value: 5, weightKg: 40 },
+        ],
+      },
+      { warmup: [] },
+      { kind: 'emom', rounds: 10, everySeconds: 60 },
+      { kind: 'ladder', scheme: [21, 15, 9] },
+      { kind: 'forTime', rounds: 3, timeCapSeconds: null },
+      { kind: 'interval', catalogId: 'rowing' },
+      { kind: 'interval', name: 'Odd' },
+    ])
+    expect(at(blocks, 6)).not.toHaveProperty('catalogId')
+  })
+
   it('builds the plan metadata and day mapping', () => {
     const compiled = compile(validSource)
 
@@ -606,6 +687,14 @@ describe('broken answers', () => {
       routine: 'Pull',
       block: 2,
       field: 'sets',
+    })
+    expect(locatePlanError('routines[0].blocks[1].warmup[2].reps', answer)).toMatchObject({
+      block: 2,
+      field: 'warmup',
+    })
+    expect(locatePlanError('routines[0].blocks[0].exercises[1].reps', answer)).toMatchObject({
+      exercise: 2,
+      field: 'reps',
     })
   })
 })

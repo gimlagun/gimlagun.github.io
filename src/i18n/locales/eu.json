@@ -1073,7 +1073,11 @@
       "roundDurationSeconds": "txandaren iraupena",
       "durationSeconds": "iraupena",
       "workSeconds": "lan-denbora",
-      "workMeters": "distantzia"
+      "workMeters": "distantzia",
+      "warmup": "berotze-serieak",
+      "everySeconds": "txanda bakoitzeko denbora",
+      "timeCapSeconds": "denbora-muga",
+      "scheme": "eskaileraren eskema"
     },
     "trainingDays": "Entrenamendu egunak",
     "includeTraining": "Sartu nire azken entrenamenduak",

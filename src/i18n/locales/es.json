@@ -1073,7 +1073,11 @@
       "roundDurationSeconds": "duración de la ronda",
       "durationSeconds": "duración",
       "workSeconds": "tiempo de trabajo",
-      "workMeters": "distancia"
+      "workMeters": "distancia",
+      "warmup": "series de calentamiento",
+      "everySeconds": "tiempo de cada ronda",
+      "timeCapSeconds": "límite de tiempo",
+      "scheme": "esquema de la escalera"
     },
     "trainingDays": "Días de entreno",
     "includeTraining": "Incluir mis entrenos recientes",

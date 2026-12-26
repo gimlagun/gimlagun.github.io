@@ -385,8 +385,7 @@ export type PlanSourceDay =
   exercises. A day with both `routine` and `library` is `invalidField`.
 - **Compile:** `compilePlanSource` builds the routine with `materializeLibraryRoutine` in the
   user's language, reusing the user's copy when there is one. The compiler works from library data
-  directly, so library days can use `emom`, `ladder` and `forTime` blocks, which plan source
-  routines can't express.
+  directly, so a library day needs no routine in the source.
 - **Prompt:** `buildPlanBrief` adds a library index next to the catalog index, filtered by
   equipment: `id | name | levels | minutes | equipment`. The brief tells the AI to prefer a library
   routine when it fits the goal and session length, and to write a routine only otherwise.

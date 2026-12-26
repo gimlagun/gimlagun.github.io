@@ -11,15 +11,19 @@ import {
 import {
   createAmrapBlock,
   createCircuitBlock,
+  createEmomBlock,
+  createForTimeBlock,
   createIntervalBlock,
+  createLadderBlock,
   createSetsBlock,
   routineEstimatedSeconds,
 } from './blocks'
 import { isDateKey } from './dateKey'
+import { exerciseTakesWarmup } from './exerciseRef'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { isRecord } from './validators'
 import { blockOnTheClock, stationChangeSeconds } from './blockClock'
-import type { CatalogExercise, EquipmentId } from '@/data/exercises'
+import { exerciseCatalog, type CatalogExercise, type EquipmentId } from '@/data/exercises'
 import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutines'
 import type { TrainingPlanInput } from './plans'
 import { estimatedMinutes } from './format'
@@ -63,9 +67,13 @@ export type PlanSourceExercise = {
   weightKg?: number
 }
 
+/** One ramp-up set. `reps` counts in the unit of the exercise, like the sets it leads to. */
+export type PlanSourceWarmupSet = { reps: number; weightKg?: number }
+
 export type PlanSourceBlock =
   | ({
       kind: 'sets'
+      warmup?: PlanSourceWarmupSet[]
       sets: number
       restSeconds?: number
       /** Caps each set at this many seconds, like a circuit's round duration. */
@@ -83,6 +91,8 @@ export type PlanSourceBlock =
   | {
       kind: 'interval'
       name?: string
+      /** Catalog exercise the name stands for, so the workout can show it. */
+      exercise?: string
       rounds: number
       workSeconds?: number
       workMeters?: number
@@ -91,6 +101,25 @@ export type PlanSourceBlock =
   | {
       kind: 'amrap'
       durationSeconds: number
+      exercises: PlanSourceExercise[]
+    }
+  | {
+      kind: 'emom'
+      rounds: number
+      everySeconds: number
+      exercises: PlanSourceExercise[]
+    }
+  | {
+      kind: 'ladder'
+      /** Reps of every exercise, round by round. */
+      scheme: number[]
+      /** A target here only sets the unit, when it is not the exercise's own. */
+      exercises: PlanSourceExercise[]
+    }
+  | {
+      kind: 'forTime'
+      rounds: number
+      timeCapSeconds?: number
       exercises: PlanSourceExercise[]
     }
 
@@ -341,7 +370,9 @@ export function locatePlanError(path: string, answer: string): PlanSourceLocatio
   }
 
   const match =
-    /^routines\[(\d+)\](?:\.blocks\[(\d+)\])?(?:\.exercises\[(\d+)\])?(?:\.(\w+))?$/.exec(path)
+    /^routines\[(\d+)\](?:\.blocks\[(\d+)\])?(?:\.exercises\[(\d+)\])?(?:\.(\w+)(?:\[\d+\](?:\.\w+)?)?)?$/.exec(
+      path,
+    )
   if (!match) {
     return { field: path || undefined }
   }
@@ -407,6 +438,56 @@ function validateExercise(
   }
 }
 
+function validateExercises(
+  value: unknown,
+  path: string,
+  errors: PlanSourceError[],
+): PlanSourceExercise[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push({ code: 'missingField', path })
+    return []
+  }
+
+  return value.flatMap((exercise: unknown, index) => {
+    if (!isRecord(exercise)) {
+      errors.push({ code: 'invalidField', path: `${path}[${index}]` })
+      return []
+    }
+
+    return validateExercise(exercise, `${path}[${index}]`, errors) ?? []
+  })
+}
+
+function validateWarmup(
+  value: unknown,
+  path: string,
+  errors: PlanSourceError[],
+): PlanSourceWarmupSet[] {
+  if (!Array.isArray(value) || value.length > MAX_SETS) {
+    errors.push({ code: 'invalidField', path })
+    return []
+  }
+
+  return value.flatMap((set: unknown, index) => {
+    if (!isRecord(set)) {
+      errors.push({ code: 'invalidField', path: `${path}[${index}]` })
+      return []
+    }
+
+    const { reps, weightKg } = set
+    if (!isNonNegativeNumber(reps) || reps > MAX_TARGET_VALUE) {
+      errors.push({ code: 'invalidField', path: `${path}[${index}].reps` })
+      return []
+    }
+    if (weightKg !== undefined && (!isNonNegativeNumber(weightKg) || weightKg > MAX_WEIGHT_KG)) {
+      errors.push({ code: 'invalidField', path: `${path}[${index}].weightKg` })
+      return []
+    }
+
+    return { reps, weightKg }
+  })
+}
+
 function validateBlock(
   value: unknown,
   path: string,
@@ -438,6 +519,11 @@ function validateBlock(
       errors.push({ code: 'invalidField', path: `${path}.setDurationSeconds` })
     }
 
+    const warmup =
+      value.warmup === undefined
+        ? undefined
+        : validateWarmup(value.warmup, `${path}.warmup`, errors)
+
     const exercise = validateExercise(value, path, errors)
     if (!exercise || errors.length > errorCount) {
       return null
@@ -448,6 +534,7 @@ function validateBlock(
       sets: value.sets as number,
       restSeconds: value.restSeconds as number | undefined,
       setDurationSeconds: value.setDurationSeconds as number | undefined,
+      warmup: warmup?.length ? warmup : undefined,
       ...exercise,
     }
   }
@@ -471,22 +558,7 @@ function validateBlock(
       errors.push({ code: 'invalidField', path: `${path}.roundDurationSeconds` })
     }
 
-    const exercises: PlanSourceExercise[] = []
-    if (!Array.isArray(value.exercises) || value.exercises.length === 0) {
-      errors.push({ code: 'missingField', path: `${path}.exercises` })
-    } else {
-      value.exercises.forEach((exercise, index) => {
-        if (!isRecord(exercise)) {
-          errors.push({ code: 'invalidField', path: `${path}.exercises[${index}]` })
-          return
-        }
-
-        const validated = validateExercise(exercise, `${path}.exercises[${index}]`, errors)
-        if (validated) {
-          exercises.push(validated)
-        }
-      })
-    }
+    const exercises = validateExercises(value.exercises, `${path}.exercises`, errors)
 
     if (errors.length > errorCount) {
       return null
@@ -509,6 +581,10 @@ function validateBlock(
 
     if (value.name !== undefined && typeof value.name !== 'string') {
       errors.push({ code: 'invalidField', path: `${path}.name` })
+    }
+
+    if (value.exercise !== undefined && typeof value.exercise !== 'string') {
+      errors.push({ code: 'invalidField', path: `${path}.exercise` })
     }
 
     const workFields = ['workSeconds', 'workMeters'] as const
@@ -536,6 +612,7 @@ function validateBlock(
     return {
       kind: 'interval',
       name: value.name as string | undefined,
+      exercise: value.exercise as string | undefined,
       rounds: value.rounds as number,
       workSeconds: value.workSeconds as number | undefined,
       workMeters: value.workMeters as number | undefined,
@@ -548,22 +625,7 @@ function validateBlock(
       errors.push({ code: 'invalidField', path: `${path}.durationSeconds` })
     }
 
-    const exercises: PlanSourceExercise[] = []
-    if (!Array.isArray(value.exercises) || value.exercises.length === 0) {
-      errors.push({ code: 'missingField', path: `${path}.exercises` })
-    } else {
-      value.exercises.forEach((exercise, index) => {
-        if (!isRecord(exercise)) {
-          errors.push({ code: 'invalidField', path: `${path}.exercises[${index}]` })
-          return
-        }
-
-        const validated = validateExercise(exercise, `${path}.exercises[${index}]`, errors)
-        if (validated) {
-          exercises.push(validated)
-        }
-      })
-    }
+    const exercises = validateExercises(value.exercises, `${path}.exercises`, errors)
 
     if (errors.length > errorCount) {
       return null
@@ -572,6 +634,75 @@ function validateBlock(
     return {
       kind: 'amrap',
       durationSeconds: value.durationSeconds as number,
+      exercises,
+    }
+  }
+
+  if (value.kind === 'emom') {
+    if (!isPositiveInteger(value.rounds) || !isAtMost(value.rounds, MAX_SETS)) {
+      errors.push({ code: 'invalidField', path: `${path}.rounds` })
+    }
+
+    if (!isPositiveNumber(value.everySeconds) || value.everySeconds > MAX_SECONDS) {
+      errors.push({ code: 'invalidField', path: `${path}.everySeconds` })
+    }
+
+    const exercises = validateExercises(value.exercises, `${path}.exercises`, errors)
+
+    if (errors.length > errorCount) {
+      return null
+    }
+
+    return {
+      kind: 'emom',
+      rounds: value.rounds as number,
+      everySeconds: value.everySeconds as number,
+      exercises,
+    }
+  }
+
+  if (value.kind === 'ladder') {
+    const { scheme } = value
+    if (!Array.isArray(scheme) || scheme.length === 0) {
+      errors.push({ code: 'missingField', path: `${path}.scheme` })
+    } else if (
+      scheme.length > MAX_SETS ||
+      !scheme.every((step) => isPositiveInteger(step) && step <= MAX_TARGET_VALUE)
+    ) {
+      errors.push({ code: 'invalidField', path: `${path}.scheme` })
+    }
+
+    const exercises = validateExercises(value.exercises, `${path}.exercises`, errors)
+
+    if (errors.length > errorCount) {
+      return null
+    }
+
+    return { kind: 'ladder', scheme: scheme as number[], exercises }
+  }
+
+  if (value.kind === 'forTime') {
+    if (!isPositiveInteger(value.rounds) || !isAtMost(value.rounds, MAX_SETS)) {
+      errors.push({ code: 'invalidField', path: `${path}.rounds` })
+    }
+
+    if (
+      value.timeCapSeconds !== undefined &&
+      (!isPositiveNumber(value.timeCapSeconds) || value.timeCapSeconds > MAX_SECONDS)
+    ) {
+      errors.push({ code: 'invalidField', path: `${path}.timeCapSeconds` })
+    }
+
+    const exercises = validateExercises(value.exercises, `${path}.exercises`, errors)
+
+    if (errors.length > errorCount) {
+      return null
+    }
+
+    return {
+      kind: 'forTime',
+      rounds: value.rounds as number,
+      timeCapSeconds: value.timeCapSeconds as number | undefined,
       exercises,
     }
   }
@@ -1022,15 +1153,23 @@ export function buildSourceBlock(
   buildExercise: (source: PlanSourceExercise) => Exercise,
 ): RoutineBlock {
   switch (block.kind) {
-    case 'sets':
+    case 'sets': {
+      const exercise = buildExercise(block)
       return blockOnTheClock(
         createSetsBlock({
-          exercise: buildExercise(block),
+          exercise,
+          warmup: exerciseTakesWarmup(exercise.ref)
+            ? (block.warmup ?? []).map(({ reps, weightKg }) => ({
+                value: reps,
+                weightKg: weightKg ?? null,
+              }))
+            : [],
           sets: block.sets,
           restSeconds: block.restSeconds ?? 90,
           setDurationSeconds: block.setDurationSeconds ?? null,
         }),
       )
+    }
     case 'circuit': {
       const exercises = block.exercises.map(buildExercise)
       return blockOnTheClock(
@@ -1049,9 +1188,29 @@ export function buildSourceBlock(
         exercises: block.exercises.map(buildExercise),
         durationSeconds: block.durationSeconds,
       })
-    case 'interval':
+    case 'emom':
+      return createEmomBlock({
+        exercises: block.exercises.map(buildExercise),
+        rounds: block.rounds,
+        everySeconds: block.everySeconds,
+      })
+    case 'ladder':
+      return createLadderBlock({
+        exercises: block.exercises.map(buildExercise),
+        scheme: block.scheme,
+      })
+    case 'forTime':
+      return createForTimeBlock({
+        exercises: block.exercises.map(buildExercise),
+        rounds: block.rounds,
+        timeCapSeconds: block.timeCapSeconds ?? null,
+      })
+    case 'interval': {
+      // It only picks the figure: one the catalog does not know is not worth a question.
+      const shown = block.exercise ? resolveCatalogExercise(exerciseCatalog, block.exercise) : null
       return createIntervalBlock({
         name: block.name?.trim() ?? '',
+        ...(shown?.kind === 'matched' ? { catalogId: shown.entry.id } : {}),
         rounds: block.rounds,
         work:
           block.workMeters !== undefined
@@ -1059,6 +1218,7 @@ export function buildSourceBlock(
             : { metric: 'time', value: block.workSeconds ?? 60 },
         restSeconds: block.restSeconds ?? 0,
       })
+    }
   }
 }
 

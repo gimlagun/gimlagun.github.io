@@ -1073,7 +1073,11 @@
       "roundDurationSeconds": "round duration",
       "durationSeconds": "duration",
       "workSeconds": "work time",
-      "workMeters": "distance"
+      "workMeters": "distance",
+      "warmup": "warm-up sets",
+      "everySeconds": "time for each round",
+      "timeCapSeconds": "time cap",
+      "scheme": "ladder scheme"
     },
     "trainingDays": "Training days",
     "includeTraining": "Include my recent training",

@@ -22,7 +22,13 @@ const NUMBER_UNITS: Record<string, readonly string[]> = {
   workSeconds: ['s', 'sec', 'secs', 'seconds'],
   workMeters: ['m', 'meters', 'metres'],
   durationSeconds: ['s', 'sec', 'secs', 'seconds'],
+  everySeconds: ['s', 'sec', 'secs', 'seconds'],
+  timeCapSeconds: ['s', 'sec', 'secs', 'seconds'],
+  scheme: ['rep', 'reps'],
 }
+
+/** A ladder written as one text, such as "21-15-9". */
+const SCHEME_TEXT = /^\d+(?:\s*[-–—,/]\s*\d+)+$/
 
 const METRICS = ['reps', 'seconds', 'meters', 'calories'] as const
 
@@ -51,9 +57,17 @@ function numberFromText(text: string, key: string): { value: number; range: bool
 export function fixPlanAnswer(answer: unknown): { value: unknown; fixes: PlanAnswerFix[] } {
   const fixes: PlanAnswerFix[] = []
 
-  function clean(value: unknown, path: string): unknown {
+  /** `key` is the field the value belongs to; the entries of a list share the list's. */
+  function clean(value: unknown, path: string, key = ''): unknown {
+    if (typeof value === 'string' && Object.hasOwn(NUMBER_UNITS, key)) {
+      const number = numberFromText(value, key)
+      if (number?.range) {
+        fixes.push({ path, from: value, to: number.value })
+      }
+      return number ? number.value : value
+    }
     if (Array.isArray(value)) {
-      return value.map((entry, index) => clean(entry, `${path}[${index}]`))
+      return value.map((entry, index) => clean(entry, `${path}[${index}]`, key))
     }
     if (!isRecord(value)) {
       return value
@@ -67,14 +81,9 @@ export function fixPlanAnswer(answer: unknown): { value: unknown; fixes: PlanAns
         continue
       }
 
-      const number =
-        typeof entry === 'string' && Object.hasOwn(NUMBER_UNITS, key)
-          ? numberFromText(entry, key)
-          : null
-      if (number?.range) {
-        fixes.push({ path: entryPath, from: String(entry), to: number.value })
-      }
-      result[key] = number ? number.value : clean(entry, entryPath)
+      const isSchemeText =
+        key === 'scheme' && typeof entry === 'string' && SCHEME_TEXT.test(entry.trim())
+      result[key] = isSchemeText ? entry.split(/[-–—,/]/).map(Number) : clean(entry, entryPath, key)
     }
 
     const positive = METRICS.some((metric) => Number(result[metric]) > 0)

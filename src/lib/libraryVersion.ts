@@ -10,6 +10,7 @@ import {
   saveFormDraft,
 } from './formDrafts'
 import type { Exercise, Routine, RoutineBlock, RoutineInput } from './routines'
+import { isRecord } from './validators'
 
 /** What the user has of a library routine: their copy, unsaved changes, or the library's own. */
 export type LibraryVersion =
@@ -19,14 +20,19 @@ export type LibraryVersion =
 
 const DRAFT_PREFIX = 'library-routine:'
 
-/** Ids, weights and interval names are not what makes a routine a different one. */
+/**
+ * Ids, weights and interval names are not what makes a routine a different one. Neither is the
+ * order of the fields, which depends on where the block was built.
+ */
 function comparable(blocks: RoutineBlock[]): string {
   return JSON.stringify(blocks, function (this: { kind?: unknown }, key, value: unknown) {
     if (key === 'id' || key === 'weightKg' || (key === 'name' && this.kind === 'interval')) {
       return undefined
     }
 
-    return value
+    return isRecord(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : value
   })
 }
 

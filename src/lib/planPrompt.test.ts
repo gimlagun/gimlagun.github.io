@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { equipmentIds, exerciseCatalog } from '@/data/exercises'
 import { defaultRoutines } from '@/data/defaultRoutines'
+import { blockKindIds } from './blocks'
 import {
   PLAN_SOURCE_SCHEMA_EXAMPLE,
   buildCatalogIndex,
@@ -167,6 +168,30 @@ describe('buildPlanBrief', () => {
     expect(brief).toContain('JSON rules')
     expect(brief).toContain('repeats until the athlete archives it')
     expect(brief).toContain('bodyweight only')
+  })
+})
+
+describe('block kinds', () => {
+  it('are all explained in the plan and repair prompts', () => {
+    const brief = buildPlanBrief({
+      goal: '',
+      weekdays: [1],
+      sessionMinutes: 30,
+      equipment: [],
+      experience: 'beginner',
+      notes: '',
+      outputLanguage: 'en',
+    })
+    const repair = buildRepairPrompt([], '')
+
+    for (const kind of blockKindIds) {
+      expect(brief).toContain(`- "${kind}":`)
+      expect(repair).toMatch(new RegExp(`block kinds: .*\\b${kind}\\b`))
+    }
+    for (const field of ['warmup', 'everySeconds', 'scheme', 'timeCapSeconds']) {
+      expect(brief).toContain(field)
+      expect(repair).toContain(field)
+    }
   })
 })
 

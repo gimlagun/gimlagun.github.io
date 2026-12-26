@@ -78,6 +78,45 @@ describe('fixPlanAnswer', () => {
     expect(fixes).toEqual([{ path: 'routines[0].blocks[0].reps', from: '8–10', to: 8 }])
   })
 
+  it('reads the new time fields, warm-ups and ladder schemes written as text', () => {
+    const exercises = [{ exercise: 'burpee' }]
+    const { source, fixes } = parsed(
+      JSON.stringify({
+        ...plan,
+        routines: [
+          {
+            name: 'Full body A',
+            blocks: [
+              { kind: 'emom', rounds: '10 rounds', everySeconds: '60 s', exercises },
+              { kind: 'forTime', rounds: 3, timeCapSeconds: '600s', exercises },
+              { kind: 'forTime', rounds: 3, timeCapSeconds: null, exercises },
+              { kind: 'ladder', scheme: ['21', '15 reps', 9], exercises },
+              { kind: 'ladder', scheme: '21-15-9', exercises },
+              { kind: 'ladder', scheme: ['8-10', '6'], exercises },
+              {
+                kind: 'sets',
+                exercise: 'deadlift',
+                sets: 3,
+                warmup: [{ reps: '5', weightKg: '40 kg' }],
+              },
+            ],
+          },
+        ],
+      }),
+    )
+
+    expect(source.routines[0]?.blocks).toMatchObject([
+      { rounds: 10, everySeconds: 60 },
+      { timeCapSeconds: 600 },
+      { timeCapSeconds: undefined },
+      { scheme: [21, 15, 9] },
+      { scheme: [21, 15, 9] },
+      { scheme: [8, 6] },
+      { warmup: [{ reps: 5, weightKg: 40 }] },
+    ])
+    expect(fixes).toEqual([{ path: 'routines[0].blocks[5].scheme[0]', from: '8-10', to: 8 }])
+  })
+
   it.each([{ reps: 'AMRAP' }, { reps: '10-8' }, { seconds: '5 min' }, { meters: '1,000' }])(
     'does not guess %o',
     (target) => {

@@ -1,3 +1,4 @@
+import { exerciseCatalogById } from '@/data/exercises'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import {
   normalizeExerciseQuery,
@@ -28,7 +29,20 @@ function exportExercise({ ref, target }: Exercise): PlanSourceExercise {
   }
 }
 
-function exportBlock(block: RoutineBlock): PlanSourceBlock | null {
+/** The scheme gives the amounts of a ladder; a target only tells a unit that is not the usual. */
+function exportLadderExercise(exercise: Exercise): PlanSourceExercise {
+  const { ref, target } = exercise
+  const id = exerciseCatalogId(ref)
+  const usual = (id ? exerciseCatalogById.get(id)?.metric : undefined) ?? 'reps'
+  const exported = exportExercise(exercise)
+  if (target.metric === usual) {
+    delete exported[METRIC_FIELDS[target.metric]]
+  }
+
+  return exported
+}
+
+function exportBlock(block: RoutineBlock): PlanSourceBlock {
   switch (block.kind) {
     case 'sets':
       return {
@@ -39,6 +53,14 @@ function exportBlock(block: RoutineBlock): PlanSourceBlock | null {
         ...(block.setDurationSeconds === null
           ? {}
           : { setDurationSeconds: block.setDurationSeconds }),
+        ...(block.warmup.length === 0
+          ? {}
+          : {
+              warmup: block.warmup.map(({ value, weightKg }) => ({
+                reps: value,
+                ...(weightKg === null ? {} : { weightKg }),
+              })),
+            }),
       }
     case 'circuit':
       return {
@@ -55,6 +77,7 @@ function exportBlock(block: RoutineBlock): PlanSourceBlock | null {
       return {
         kind: 'interval',
         ...(block.name ? { name: block.name } : {}),
+        ...(block.catalogId ? { exercise: block.catalogId } : {}),
         rounds: block.rounds,
         ...(block.work.metric === 'time'
           ? { workSeconds: block.work.value }
@@ -67,29 +90,41 @@ function exportBlock(block: RoutineBlock): PlanSourceBlock | null {
         durationSeconds: block.durationSeconds,
         exercises: block.exercises.map(exportExercise),
       }
-    // The plan source has no words for these: the routine can only be named.
     case 'emom':
+      return {
+        kind: 'emom',
+        rounds: block.rounds,
+        everySeconds: block.everySeconds,
+        exercises: block.exercises.map(exportExercise),
+      }
     case 'ladder':
+      return {
+        kind: 'ladder',
+        scheme: block.scheme,
+        exercises: block.exercises.map(exportLadderExercise),
+      }
     case 'forTime':
-      return null
+      return {
+        kind: 'forTime',
+        rounds: block.rounds,
+        ...(block.timeCapSeconds === null ? {} : { timeCapSeconds: block.timeCapSeconds }),
+        exercises: block.exercises.map(exportExercise),
+      }
   }
 }
 
-/** A routine as a plan source, or null when one of its blocks has no equivalent there. */
+/** A routine as a plan source. */
 export function exportRoutine(
   routine: Pick<RoutineInput, 'name' | 'description' | 'blocks'>,
-): PlanSourceRoutine | null {
-  const blocks = routine.blocks.map(exportBlock)
-  return blocks.length > 0 && blocks.every((block) => block !== null)
-    ? {
-        name: routine.name,
-        ...(routine.description ? { description: routine.description } : {}),
-        blocks,
-      }
-    : null
+): PlanSourceRoutine {
+  return {
+    name: routine.name,
+    ...(routine.description ? { description: routine.description } : {}),
+    blocks: routine.blocks.map(exportBlock),
+  }
 }
 
-/** A saved plan, for a prompt. Routines the format cannot hold are only named by their days. */
+/** A saved plan, for a prompt. A routine without blocks is only named by its days. */
 export function exportPlan(
   plan: Pick<TrainingPlan, 'name' | 'description' | 'days'>,
   routines: readonly Routine[],
@@ -104,9 +139,9 @@ export function exportPlan(
     name: plan.name,
     ...(plan.description ? { description: plan.description } : {}),
     days: days.map(({ weekday, routine }) => ({ weekday, routine: routine.name })),
-    routines: [...new Set(days.map(({ routine }) => routine))].flatMap(
-      (routine) => exportRoutine(routine) ?? [],
-    ),
+    routines: [...new Set(days.map(({ routine }) => routine))]
+      .filter(({ blocks }) => blocks.length > 0)
+      .map(exportRoutine),
   }
 }
 
@@ -129,12 +164,11 @@ export function exportReview(
     const routine = compiled.routines.find(
       (entry) => normalizeExerciseQuery(entry.name) === normalizeExerciseQuery(name),
     )
-    const exported = routine ? exportRoutine(routine) : null
-    if (!exported) {
+    if (!routine) {
       return day
     }
 
-    routines.set(name, exported)
+    routines.set(name, exportRoutine(routine))
     return { weekday: day.weekday, routine: name }
   })
 

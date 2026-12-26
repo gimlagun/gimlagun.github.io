@@ -154,7 +154,7 @@ imports and validates the answer. No API keys or backend.
      days: [{ weekday, routine: string | null } | { weekday, library: string }],
      routines: [{
        name, description?,
-       blocks: PlanSourceBlock[] // sets | circuit | interval | amrap in v1
+       blocks: PlanSourceBlock[] // every block kind of the app
      }]
    }
    ```
@@ -167,8 +167,11 @@ imports and validates the answer. No API keys or backend.
 
    Each exercise has `exercise` (catalog id or name), at most one of `reps`, `seconds`,
    `meters`, `calories`, and optional `weightKg`. A circuit may cap each round with
-   `roundDurationSeconds`, and an `amrap` block has `durationSeconds` plus exercises. These are
-   additive to v1, so answers from older prompts still import.
+   `roundDurationSeconds`, and an `amrap` block has `durationSeconds` plus exercises. `emom` has
+   `rounds` and `everySeconds`, `forTime` has `rounds` and an optional `timeCapSeconds`, and `ladder`
+   has a `scheme`; its exercises need no target. `sets` may have `warmup: [{ reps, weightKg? }]`,
+   ignored on an exercise that takes none, and an `interval` the catalog id of its `exercise`, which
+   only picks the figure. These are additive to v1, so answers from older prompts still import.
 
 3. **Parse** - `parsePlanSource` accepts bare JSON, a fenced block or the first balanced object in
    prose. It validates structure, unique ISO weekdays, positive numbers, routine references
@@ -191,8 +194,9 @@ imports and validates the answer. No API keys or backend.
 6. **Change** - the review edits like the generator's (swap, amounts, remove, Undo) and can ask the AI
    for a change: `buildChangePrompt` sends the plan as the review shows it, with the whole brief, so a
    new chat works too. **Change with AI** on a plan's page (`/plans/import?change=<planId>`) does the
-   same for a saved plan. `src/lib/planExport.ts` writes routines as plan source; one with an EMOM,
-   ladder or for-time block is only named, and its day keeps it. Routines the answer does not change
+   same for a saved plan. `src/lib/planExport.ts` writes routines as plan source, and every library
+   routine survives the way there and back. The rename of an exercise and the details of a free-text
+   one do not. The prompt says that a timed set or round holds its rest too. Routines the answer does not change
    are reused, changed ones get a numbered name, and saving archives the old plan. The form starts
    from the plan's own answers (`generator` or `answers`), plus any newer area to go easy on. The
    goal and notes are not stored on the plan, since it travels in backups and sync.

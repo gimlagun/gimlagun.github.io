@@ -2,12 +2,19 @@
 import { describe, expect, it } from 'vitest'
 import { defaultRoutines, createRoutineFromDefault } from '@/data/defaultRoutines'
 import { exerciseCatalog } from '@/data/exercises'
-import { createEmomBlock, createSetsBlock } from './blocks'
+import { blockKindIds, createEmomBlock, createLadderBlock, createSetsBlock } from './blocks'
+import { blocksChanged } from './libraryVersion'
 import { exportPlan, exportReview, exportRoutine, withoutUnchangedRoutines } from './planExport'
 import { buildChangePrompt } from './planPrompt'
 import { compilePlanSource, parsePlanSource, type PlanSource } from './planSource'
 import { applyPlanSwaps } from './planSwaps'
-import { catalogExerciseRef, createExercise, type Routine, type RoutineBlock } from './routines'
+import {
+  catalogExerciseRef,
+  createExercise,
+  type Routine,
+  type RoutineBlock,
+  type RoutineInput,
+} from './routines'
 
 function routine(id: string, blocks: RoutineBlock[]): Routine {
   return {
@@ -26,56 +33,74 @@ const squats = createSetsBlock({
   sets: 5,
 })
 
-/** What a workout does, without the ids, which are new every time. */
-const work = (blocks: RoutineBlock[]) =>
+/** A routine through the answer of an AI that repeats it as it is. */
+function roundTrip(original: RoutineInput): RoutineBlock[] {
+  const exported = exportRoutine(original)
+  const parsed = parsePlanSource(
+    JSON.stringify({
+      planSourceVersion: 1,
+      name: 'x',
+      days: [{ weekday: 1, routine: exported.name }],
+      routines: [exported],
+    }),
+  )
+  if (!parsed.ok) {
+    throw new Error(`${original.name}: ${JSON.stringify(parsed.errors)}`)
+  }
+
+  const compiled = compilePlanSource(parsed.source, {
+    catalog: exerciseCatalog,
+    existingRoutines: [],
+    today: '2026-01-05',
+  })
+  return compiled.routines[0]?.blocks ?? []
+}
+
+/** Every value but the ids, which are new every time: weights and interval names count too. */
+const withoutIds = (blocks: RoutineBlock[]) =>
   JSON.parse(
-    JSON.stringify(blocks, (key, value: unknown) =>
-      ['id', 'warmup', 'catalogId', 'name'].includes(key) ? undefined : value,
-    ),
+    JSON.stringify(blocks, (key, value: unknown) => (key === 'id' ? undefined : value)),
   ) as unknown
 
 describe('exportRoutine', () => {
-  it('survives the way to the AI and back for every library routine it can hold', () => {
-    let checked = 0
-    for (const library of defaultRoutines) {
+  it.each(defaultRoutines.map((library) => [library.id, library] as const))(
+    'survives the way to the AI and back: %s',
+    (_, library) => {
       const original = createRoutineFromDefault(library, 'en')
-      const exported = exportRoutine(original)
-      if (!exported) {
-        continue
-      }
+      const blocks = roundTrip(original)
 
-      const text = JSON.stringify({
-        planSourceVersion: 1,
-        name: 'x',
-        days: [{ weekday: 1, routine: exported.name }],
-        routines: [exported],
+      expect(blocksChanged(blocks, original.blocks)).toBe(false)
+      expect(withoutIds(blocks)).toEqual(withoutIds(original.blocks))
+    },
+  )
+
+  it('covers every kind of block and warm-up sets', () => {
+    const blocks = defaultRoutines.flatMap(
+      (library) => createRoutineFromDefault(library, 'en').blocks,
+    )
+
+    expect(new Set(blocks.map(({ kind }) => kind))).toEqual(new Set(blockKindIds))
+    expect(blocks.some((block) => block.kind === 'sets' && block.warmup.length > 0)).toBe(true)
+  })
+
+  it('gives the exercises of a ladder a target only when its unit is not the usual', () => {
+    const exercise = (metric: 'reps' | 'calories') =>
+      createExercise({
+        ref: catalogExerciseRef('burpee'),
+        target: { metric, value: 15, weightKg: null },
       })
-      const parsed = parsePlanSource(text)
-      if (!parsed.ok) {
-        throw new Error(`${library.id}: ${JSON.stringify(parsed.errors)}`)
-      }
-      const compiled = compilePlanSource(parsed.source, {
-        catalog: exerciseCatalog,
-        existingRoutines: [],
-        today: '2026-01-05',
-      })
-      const timed = original.blocks.every(
-        (block) =>
-          (block.kind !== 'sets' || block.setDurationSeconds !== null) &&
-          (block.kind !== 'circuit' || block.roundDurationSeconds !== null),
-      )
-      // Blocks without a clock get one on import, like any plan from an AI.
-      if (timed) {
-        expect(work(compiled.routines[0]?.blocks ?? []), library.id).toEqual(work(original.blocks))
-        checked += 1
-      }
-    }
-    expect(checked).toBeGreaterThan(10)
+    const ladder = createLadderBlock({ exercises: [exercise('reps'), exercise('calories')] })
+
+    expect(exportRoutine(routine('a', [ladder])).blocks[0]).toEqual({
+      kind: 'ladder',
+      scheme: [21, 15, 9],
+      exercises: [{ exercise: 'burpee' }, { exercise: 'burpee', calories: 15 }],
+    })
   })
 })
 
 describe('exportPlan', () => {
-  it('only names a routine the format cannot hold', () => {
+  it('writes each routine once and only names one without blocks', () => {
     const source = exportPlan(
       {
         name: 'Mine',
@@ -87,7 +112,7 @@ describe('exportPlan', () => {
           { weekday: 5, routineId: 'a' },
         ],
       },
-      [routine('a', [squats]), routine('b', [createEmomBlock()])],
+      [routine('a', [squats, createEmomBlock()]), routine('b', [])],
     )
 
     expect(source.days).toEqual([
@@ -111,7 +136,7 @@ describe('withoutUnchangedRoutines', () => {
           { weekday: 4, routineId: 'c' },
         ],
       },
-      [routine('a', [squats]), routine('b', [squats]), routine('c', [createEmomBlock()])],
+      [routine('a', [squats]), routine('b', [squats]), routine('c', [])],
     )
     const text = JSON.stringify(current).replace(/("name":"Routine b".*?"sets":)5/, '$13')
     const parsed = parsePlanSource(text, { existingRoutineNames: ['Routine c'] })
@@ -123,10 +148,8 @@ describe('withoutUnchangedRoutines', () => {
 })
 
 describe('exportReview', () => {
-  const library = defaultRoutines.find((entry) =>
-    exportRoutine(createRoutineFromDefault(entry, 'en')),
-  )
-  if (!library) throw new Error('expected a library routine the format can hold')
+  const library = defaultRoutines.find((entry) => entry.id === 'full-body-a')
+  if (!library) throw new Error('expected the library routine')
   const source: PlanSource = {
     planSourceVersion: 1,
     name: 'Mixed',
@@ -182,6 +205,7 @@ describe('buildChangePrompt', () => {
 
     expect(prompt).toContain('Shorter')
     expect(prompt).toContain('back-squat')
+    expect(prompt).toContain('hold the work and the rest after it together')
     expect(parsePlanSource(prompt)).toEqual({
       ok: false,
       errors: [{ code: 'promptPasted', path: '' }],
