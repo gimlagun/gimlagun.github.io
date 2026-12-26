@@ -9,7 +9,8 @@ import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
 import { plansUsingRoutine } from '@/lib/plans'
-import { inputField, secondaryButton } from '@/lib/styles'
+import { inputField } from '@/lib/styles'
+import { AddRoutineLinks } from '@/components/home/AddRoutineLinks'
 import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
 import { StarterPicker } from '@/components/home/StarterPicker'
 import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
@@ -127,17 +128,7 @@ export function RoutinesPage() {
           <h2 id="routines-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
             {t('routines.title')}
           </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link to="/library" className={secondaryButton}>
-              {t('routines.library')}
-            </Link>
-            <Link to="/routines/generate" className={secondaryButton}>
-              {t('routineGenerator.page.title')}
-            </Link>
-            <Link to="/routines/new" className={secondaryButton}>
-              {t('routines.new')}
-            </Link>
-          </div>
+          <AddRoutineLinks />
         </div>
         {routines.length > 0 ? (
           <div className="flex flex-col gap-4">
