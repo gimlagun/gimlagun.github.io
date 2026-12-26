@@ -10,7 +10,7 @@ import { formatDate } from '@/lib/locale'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
 import { syncNow } from '@/lib/sync'
-import { readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
+import { playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
 
 const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
@@ -48,6 +48,11 @@ export function SettingsPage() {
   function handleSoundChange(enabled: boolean) {
     setSound(enabled)
     setSoundEnabled(enabled)
+  }
+
+  function handleSoundTest() {
+    primeSounds()
+    playCue('start')
   }
 
   return (
@@ -134,6 +139,14 @@ export function SettingsPage() {
           />
           {t('settings.soundCues')}
         </label>
+        {sound ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={handleSoundTest} className={secondaryButton}>
+              {t('settings.soundTest')}
+            </button>
+            <p className="text-sm text-ink-muted">{t('settings.soundTestHint')}</p>
+          </div>
+        ) : null}
       </section>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">

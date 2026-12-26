@@ -85,6 +85,11 @@ function needsStart(block: RoutineBlock): boolean {
   }
 }
 
+/** Whether `step` waits for a tap on Start: its block has a clock, or it is a hold. */
+export function stepNeedsStart(block: RoutineBlock | undefined, step: WorkoutStep): boolean {
+  return block !== undefined && (needsStart(block) || step.timerCapable)
+}
+
 /** A line for the bar, per the state of the clock. */
 export function trainingStatus(
   workout: ActiveWorkout,
@@ -147,10 +152,9 @@ export function trainingStatus(
   } else {
     const block = currentBlock(workout, now)
     // A block with its own clock waits for Start; a set of reps waits for the user's reps.
-    main =
-      block && (needsStart(block) || step.timerCapable)
-        ? t('workout.readyFor', { name: step.label })
-        : labelWithTotal(step, steps)
+    main = stepNeedsStart(block, step)
+      ? t('workout.readyFor', { name: step.label })
+      : labelWithTotal(step, steps)
   }
 
   return { main, detail, ...base }

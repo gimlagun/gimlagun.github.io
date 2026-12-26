@@ -219,7 +219,12 @@ prepare.**
 - **Ladder and for time** are one list: one Start, then one "Finish block" that logs everything left
   as prescribed and can be undone. Single rounds can still be ticked in the full routine.
 - **AMRAP** rounds can be set after the clock runs out, until the next block begins.
-- **Cues.** The last three seconds before a change tick; the estimated end of a set of reps does not.
+- **Cues.** The user may be face down, on a bar or walking to the rack, so the sound says what to do.
+  `cueForChange` (`src/lib/workoutCues.ts`) is the only place that picks it, from the state a change
+  led to, so one moment makes one sound: `start` (work begins), `done` (stop), `switch` (other side),
+  `turn` (nothing runs until Start is pressed) and `finish`. The last three seconds before a change
+  tick, also of an AMRAP and a time cap; the estimated end of a set of reps does not. `soon` warns
+  10 s before work that follows a break, or a window with the rest inside, of at least 20 s.
 
 ## Time estimate
 

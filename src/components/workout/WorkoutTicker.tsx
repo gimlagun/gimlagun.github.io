@@ -6,6 +6,7 @@ import { useTickLeader } from '@/hooks/useTickLeader'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import { subscribeNow } from '@/lib/nowClock'
+import { primeSounds } from '@/lib/sounds'
 import { playCountdown } from '@/lib/workoutCues'
 import { syncWorkout } from '@/lib/workoutRun'
 
@@ -23,6 +24,20 @@ export function WorkoutTicker() {
 
   // Once the workout has started, every screen keeps the display on, until a pause.
   useWakeLock(started && workout.pausedAt === null)
+
+  // A reload, a call or a locked screen silences the audio until the next tap or return: any
+  // tap brings it back, not only the workout's own buttons.
+  useEffect(() => {
+    if (!started) {
+      return
+    }
+
+    if (visible) {
+      primeSounds()
+    }
+    document.addEventListener('click', primeSounds, true)
+    return () => document.removeEventListener('click', primeSounds, true)
+  }, [started, visible])
 
   // With several tabs open one ticks and beeps, and the others follow through storage. An
   // attended tab takes over, so the screen the user looks at is never left silent.

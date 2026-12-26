@@ -38,6 +38,9 @@ const SHORT_WORK_SECONDS = 120
 const MAX_TRANSITIONS = 10_000
 
 /** Something that happened at `at` (epoch ms, the time it was due, not the time of the tick). */
+/** `switch` is the other side of the same exercise, with no time in between. */
+export type PhaseCue = 'start' | 'done' | 'switch'
+
 export type ClockEvent = { at: number } & (
   | { type: 'rest-over' }
   | { type: 'ready-over'; started: boolean }
@@ -47,7 +50,7 @@ export type ClockEvent = { at: number } & (
   | { type: 'block-over'; blockId: string }
   | { type: 'cap'; blockId: string }
   // A new exercise or side begins in a called-out round ('start'), or a hold is over ('done').
-  | { type: 'phase'; blockId: string; cue: 'start' | 'done' }
+  | { type: 'phase'; blockId: string; cue: PhaseCue }
 )
 
 export type AdvanceResult = { workout: ActiveWorkout; events: ClockEvent[] }
@@ -224,7 +227,7 @@ function roundEntries(
 }
 
 /** Whether anything is left to do, so a rest is worth taking. */
-function hasWorkLeft(workout: ActiveWorkout, now: number): boolean {
+export function hasWorkLeft(workout: ActiveWorkout, now: number): boolean {
   return (
     countDoneSets(workout.routine, workout.entries) < routineTotalSets(workout.routine) ||
     unrunAmraps(workout.routine, workout.entries, (id) => blockSeconds(workout, id, now)) > 0
@@ -418,7 +421,7 @@ function afterRound(
 
 // --- Catching up ----------------------------------------------------------------------------
 
-type Boundary = { at: number; cue: 'start' | 'done' }
+type Boundary = { at: number; cue: PhaseCue }
 
 /**
  * Cues inside a called-out round, in seconds from its start. The end of the last phase and
@@ -430,7 +433,8 @@ function phaseBoundaries(block: RoutineBlock, roundSeconds: number): Boundary[] 
 
   phases.forEach((phase, index) => {
     if (index > 0) {
-      boundaries.push({ at: phase.startsAt, cue: 'start' })
+      const sameExercise = phases[index - 1]?.exercise.id === phase.exercise.id
+      boundaries.push({ at: phase.startsAt, cue: sameExercise ? 'switch' : 'start' })
     }
 
     const next = phases[index + 1]
@@ -445,7 +449,7 @@ function phaseBoundaries(block: RoutineBlock, roundSeconds: number): Boundary[] 
 
 type Due =
   | { at: number; step: 'end' }
-  | { at: number; step: 'phase'; cue: 'start' | 'done' }
+  | { at: number; step: 'phase'; cue: PhaseCue }
   | { at: number; step: 'cap' }
   | { at: number; step: 'emom'; roundIndex: number }
 

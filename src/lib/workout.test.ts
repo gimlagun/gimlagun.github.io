@@ -25,7 +25,6 @@ import {
   countDoneSets,
   initialEntries,
   isStepDone,
-  stepCue,
   unrunAmraps,
   workoutProgress,
 } from './workout'
@@ -596,28 +595,5 @@ describe('AMRAP clocks', () => {
     expect(unrunAmraps(routine, { [amrap.id]: [entry()] }, () => 10)).toBe(0)
     expect(workoutProgress(routine, () => 300, 0, 0)).toBe(100)
     expect(workoutProgress(routine, () => 0, 0, 0)).toBe(0)
-  })
-})
-
-describe('stepCue', () => {
-  const resting = { stepId: 'a:1', doneSets: 3, resting: true }
-  const working = { stepId: 'a:1', doneSets: 3, resting: false }
-
-  it('announces the next step when rest ends', () => {
-    expect(stepCue(resting, { ...resting, resting: false })).toBe('start')
-  })
-
-  it('announces a step that follows without rest', () => {
-    expect(stepCue(working, { stepId: 'a:2', doneSets: 4, resting: false })).toBe('start')
-  })
-
-  it('stays quiet for the first snapshot, while resting, and on undo', () => {
-    expect(stepCue(null, working)).toBeNull()
-    expect(stepCue(working, { stepId: 'a:2', doneSets: 4, resting: true })).toBeNull()
-    expect(stepCue({ stepId: 'a:2', doneSets: 4, resting: false }, working)).toBeNull()
-  })
-
-  it('marks the finish when the last step is done', () => {
-    expect(stepCue(working, { stepId: null, doneSets: 4, resting: false })).toBe('finish')
   })
 })

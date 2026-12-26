@@ -2,7 +2,7 @@ import { getActiveWorkout, setActiveWorkout } from './activeWorkout'
 import { restartNow } from './nowClock'
 import type { ActiveWorkout } from './routines'
 import { advance, type ClockEvent } from './workoutClock'
-import { playClockEvents } from './workoutCues'
+import { playChange } from './workoutCues'
 
 type ClockListener = (workout: ActiveWorkout, events: ClockEvent[], now: number) => void
 const clockListeners = new Set<ClockListener>()
@@ -15,8 +15,14 @@ export function subscribeClockEvents(listener: ClockListener): () => void {
   }
 }
 
-function report(workout: ActiveWorkout, events: ClockEvent[], now: number) {
-  playClockEvents(workout, events, now)
+function report(
+  before: ActiveWorkout,
+  workout: ActiveWorkout,
+  events: ClockEvent[],
+  now: number,
+  byUser: boolean,
+) {
+  playChange({ before, after: workout, events, now, byUser })
   if (events.length > 0) {
     for (const listener of clockListeners) {
       listener(workout, events, now)
@@ -54,7 +60,7 @@ export function syncWorkout(attended: boolean, now: number = Date.now()): Active
   if (result.workout !== workout) {
     setActiveWorkout(result.workout)
   }
-  report(result.workout, result.events, now)
+  report(workout, result.workout, result.events, now, false)
   return result.workout
 }
 
@@ -78,7 +84,7 @@ export function runAction(
   if (result.workout !== synced) {
     setActiveWorkout(result.workout)
   }
-  report(result.workout, result.events, now)
+  report(synced, result.workout, result.events, now, true)
   restartNow()
   return result.workout
 }

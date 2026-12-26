@@ -1,15 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createCircuitBlock, createEmomBlock, createSetsBlock } from './blocks'
-import { catalogExerciseRef, createExercise, type RoutineBlock } from './routines'
-import { FRESH_EVENT_MS, playClockEvents, playCountdown, secondsToChange } from './workoutCues'
 import {
+  createAmrapBlock,
+  createCircuitBlock,
+  createEmomBlock,
+  createForTimeBlock,
+  createSetsBlock,
+} from './blocks'
+import {
+  catalogExerciseRef,
+  createExercise,
+  type ActiveWorkout,
+  type RoutineBlock,
+} from './routines'
+import { FRESH_EVENT_MS, cueForChange, playCountdown, secondsToChange } from './workoutCues'
+import {
+  advance,
   createActiveWorkout,
   pause,
   startBlock,
   startHold,
   startTimedRound,
   startWorkout,
-  type ClockEvent,
+  toggleSet,
 } from './workoutClock'
 
 const T = 1_000_000
@@ -40,48 +52,122 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'vibrate')
 })
 
-describe('playClockEvents', () => {
-  const workout = started([createSetsBlock({ id: 's', exercise: ex('sa'), sets: 2 })])
-  const holdOver: ClockEvent = { type: 'hold-over', key: 'sa', index: 0, at: at(30) }
+/** Runs a workout second by second and lists the cues with the second they sound at. */
+function cuesOf(workout: ActiveWorkout, seconds: number, attended = true): string[] {
+  const heard: string[] = []
+  let current = workout
+  for (let second = 0; second <= seconds; second += 1) {
+    const { workout: after, events } = advance(current, at(second), attended)
+    const cue = cueForChange({ before: current, after, events, now: at(second), byUser: false })
+    if (cue) {
+      heard.push(`${second} ${cue}`)
+    }
+    current = after
 
-  it('plays the cue of an event that just happened', () => {
-    playClockEvents(workout, [holdOver], at(30) + FRESH_EVENT_MS)
-    expect(vibrate).toHaveBeenCalledTimes(1)
-    expect(vibrate).toHaveBeenCalledWith([220])
+    const calls = vibrate.mock.calls.length
+    playCountdown(current, at(second))
+    if (vibrate.mock.calls.length > calls && vibrate.mock.lastCall?.[0][0] === 70) {
+      heard.push(`${second} soon`)
+    }
+  }
+  return heard
+}
+
+const timedSets = (id: string, sets: number, ref = 'push-up') =>
+  createSetsBlock({
+    id,
+    exercise: createExercise({ id: `${id}-ex`, ref: catalogExerciseRef(ref) }),
+    sets,
+    setDurationSeconds: 40,
+    restSeconds: 0,
+  })
+
+const hold = (value: number, perSide = false) => ({
+  ...ex('hold'),
+  perSide,
+  target: { metric: 'time' as const, value, weightKg: null },
+})
+
+describe('cueForChange', () => {
+  it('makes one sound between sets that follow each other, with a warning before', () => {
+    const workout = startTimedRound(started([timedSets('s', 2)]), at(0))
+    expect(cuesOf(workout, 90)).toEqual(['30 soon', '40 start', '80 finish'])
+  })
+
+  it('never says go for a block that waits for Start', () => {
+    const workout = startTimedRound(
+      started([timedSets('s', 1), timedSets('t', 2, 'back-squat')]),
+      at(0),
+    )
+    expect(cuesOf(workout, 60)).toEqual(['40 turn'])
+  })
+
+  it('says stop when the next block follows on its own', () => {
+    const workout = startTimedRound(started([timedSets('s', 1), timedSets('t', 1)]), at(0))
+    const heard = cuesOf(workout, 60)
+    expect(heard[0]).toBe('40 done')
+  })
+
+  it('tells the other side from the next exercise', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: hold(20, true),
+      sets: 1,
+      setDurationSeconds: 40,
+      restSeconds: 0,
+    })
+    const workout = startTimedRound(started([block]), at(0))
+    // Ten seconds of lead-in, then twenty on each side.
+    expect(cuesOf(workout, 60)).toEqual(['10 start', '30 switch', '50 finish'])
+  })
+
+  it('starts each EMOM round, warns before it and finishes the last', () => {
+    const block = createEmomBlock({
+      id: 'e',
+      exercises: [ex('ea')],
+      rounds: 2,
+      everySeconds: 60,
+    })
+    const workout = startBlock(started([block]), at(0), 'e')
+    expect(cuesOf(workout, 130)).toEqual(['50 soon', '60 start', '120 finish'])
+  })
+
+  it('says stop, not go, when an AMRAP runs out before sets without a clock', () => {
+    const amrap = createAmrapBlock({ id: 'm', exercises: [ex('ma')], durationSeconds: 60 })
+    const sets = createSetsBlock({ id: 's', exercise: ex('sa'), sets: 1 })
+    const workout = startBlock(started([amrap, sets]), at(0), 'm')
+    expect(cuesOf(workout, 70)).toEqual(['60 done'])
   })
 
   it('stays silent about an event older than two seconds, as when catching up', () => {
-    playClockEvents(workout, [holdOver], at(30) + FRESH_EVENT_MS + 1)
-    expect(vibrate).not.toHaveBeenCalled()
+    const workout = startTimedRound(started([timedSets('s', 2)]), at(0))
+    const late = 40 + FRESH_EVENT_MS / 1000
+    const change = (second: number) => {
+      const { workout: after, events } = advance(workout, at(second), true)
+      return cueForChange({ before: workout, after, events, now: at(second), byUser: false })
+    }
+    expect(change(late)).toBe('start')
+    expect(change(late + 1)).toBeNull()
   })
 
-  it('has no cue for the rounds of an EMOM or its end', () => {
-    const emom = started([createEmomBlock({ id: 'e', exercises: [ex('ea')], rounds: 2 })])
-    playClockEvents(
-      emom,
-      [
-        { type: 'emom-round', blockId: 'e', roundIndex: 0, at: at(0) },
-        { type: 'block-over', blockId: 'e', at: at(0) },
-      ],
-      at(0),
-    )
-    expect(vibrate).not.toHaveBeenCalled()
-  })
+  it('answers a set ticked by hand, but not while a rest begins or when it is taken back', () => {
+    const sets = (restSeconds: number) =>
+      started([createSetsBlock({ id: 's', exercise: ex('sa'), sets: 2, restSeconds })])
+    const tick = (before: ActiveWorkout) => {
+      const after = toggleSet(before, at(5), 'sa', 0)
+      return { after, cue: cueForChange({ before, after, events: [], now: at(5), byUser: true }) }
+    }
 
-  it('starts work after a rest or a countdown, and only nudges when the countdown ends in a wait', () => {
-    playClockEvents(workout, [{ type: 'rest-over', at: at(0) }], at(0))
-    playClockEvents(workout, [{ type: 'ready-over', started: true, at: at(0) }], at(0))
-    expect(vibrate).toHaveBeenCalledTimes(2)
-    expect(vibrate.mock.calls.every(([pattern]) => pattern.length > 5)).toBe(true)
-
-    playClockEvents(workout, [{ type: 'ready-over', started: false, at: at(0) }], at(0))
-    expect(vibrate).toHaveBeenLastCalledWith([220])
+    expect(tick(sets(60)).cue).toBeNull()
+    const first = tick(sets(0))
+    expect(first.cue).toBe('start')
+    expect(tick(first.after).cue).toBeNull()
   })
 })
 
 describe('secondsToChange and playCountdown', () => {
   it('counts a hold, a rest and an EMOM round, and nothing while paused', () => {
-    const hold = startHold(
+    const held = startHold(
       started([
         createSetsBlock({
           id: 's',
@@ -93,8 +179,8 @@ describe('secondsToChange and playCountdown', () => {
       'sa',
       0,
     )
-    expect(secondsToChange(hold, at(17))).toBe(3)
-    expect(secondsToChange(pause(hold, at(17)), at(100))).toBeNull()
+    expect(secondsToChange(held, at(17))).toBe(3)
+    expect(secondsToChange(pause(held, at(17)), at(100))).toBeNull()
 
     const emom = startBlock(
       started([createEmomBlock({ id: 'e', exercises: [ex('ea')], rounds: 2, everySeconds: 60 })]),
@@ -120,8 +206,18 @@ describe('secondsToChange and playCountdown', () => {
     expect(secondsToChange(round, at(5))).toBeNull()
   })
 
+  it('counts down an AMRAP and a time cap, and nothing past the cap', () => {
+    const amrap = createAmrapBlock({ id: 'm', exercises: [ex('ma')], durationSeconds: 60 })
+    expect(secondsToChange(startBlock(started([amrap]), at(0), 'm'), at(58))).toBe(2)
+
+    const list = createForTimeBlock({ id: 'f', exercises: [ex('fa')], timeCapSeconds: 60 })
+    const capped = startBlock(started([list]), at(0), 'f')
+    expect(secondsToChange(capped, at(57))).toBe(3)
+    expect(secondsToChange(capped, at(61))).toBeNull()
+  })
+
   it('ticks each of the last three seconds once', () => {
-    const hold = startHold(
+    const held = startHold(
       started([
         createSetsBlock({
           id: 's',
@@ -135,7 +231,7 @@ describe('secondsToChange and playCountdown', () => {
     )
 
     for (const second of [10, 17, 17.5, 18, 19, 19.5, 20]) {
-      playCountdown(hold, at(second))
+      playCountdown(held, at(second))
     }
     // Ticks at 3, 2 and 1 seconds left; the 17.5 s call is the same second as 17.
     expect(vibrate.mock.calls.filter(([pattern]) => pattern[0] === 40)).toHaveLength(3)

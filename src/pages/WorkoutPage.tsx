@@ -58,10 +58,8 @@ import {
   changedLoads,
   countDoneSets,
   isStepDone,
-  stepCue,
   unrunAmraps,
   workoutProgress,
-  type StepProgress,
   type WorkoutStep,
 } from '@/lib/workout'
 import {
@@ -100,7 +98,6 @@ import {
   type BlockSnapshot,
   type LaterMove,
 } from '@/lib/workoutClock'
-import { FRESH_EVENT_MS } from '@/lib/workoutCues'
 import { runAction } from '@/lib/workoutRun'
 import { announce } from '@/lib/announcements'
 import {
@@ -123,7 +120,7 @@ import {
   primaryButton,
   secondaryButton,
 } from '@/lib/styles'
-import { primeSounds, playCue } from '@/lib/sounds'
+import { primeSounds } from '@/lib/sounds'
 import {
   blockOfStep,
   hasFigures,
@@ -705,35 +702,9 @@ function WorkoutRun({
     return result
   }, [loadExercises, pastPerformance, language])
   const currentStep = steps.find((step) => !isStepDone(step, entries, blockClock))
-  const progressRef = useRef<StepProgress | null>(null)
   const routineListRef = useRef<HTMLDivElement>(null)
   const loadsButtonRef = useRef<HTMLButtonElement>(null)
   const loadsHeadingRef = useRef<HTMLHeadingElement>(null)
-
-  // Announce the beginning of the next step, whether it follows immediately or after rest.
-  useEffect(() => {
-    const next: StepProgress = {
-      stepId: currentStep ? `${currentStep.key}:${currentStep.index}` : null,
-      doneSets,
-      resting,
-    }
-
-    const previous = progressRef.current
-    progressRef.current = next
-
-    // The end of a rest is the clock's to announce, and what the clock did while nobody
-    // looked is not worth a beep.
-    const cue = stepCue(previous, next)
-    const latest = Math.max(
-      0,
-      ...Object.values(entries).flatMap((list) => list.map((entry) => entry.completedAt ?? 0)),
-    )
-    const fresh = Date.now() - latest <= FRESH_EVENT_MS
-    const restEnded = previous?.resting === true && !next.resting
-    if (cue && fresh && !restEnded && document.visibilityState === 'visible') {
-      playCue(cue)
-    }
-  }, [currentStep, doneSets, resting, entries])
 
   // The map opens where the user is, with what is done above it and what is left below.
   const currentBlockId = currentStep ? blockOfStep(routine, currentStep)?.id : undefined

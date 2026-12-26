@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  playCountdownTick,
-  playCue,
-  primeSounds,
-  readSoundEnabled,
-  setSoundEnabled,
-} from './sounds'
+import { playCue, primeSounds, readSoundEnabled, setSoundEnabled } from './sounds'
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'vibrate')
@@ -32,23 +26,33 @@ describe('sounds', () => {
     const vibrate = vi.fn()
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate })
 
-    playCue('start')
-    playCue('done')
-    playCue('finish')
-    playCue('tick')
+    const cues = ['start', 'done', 'switch', 'turn', 'soon', 'finish', 'tick'] as const
+    cues.forEach((cue) => playCue(cue))
 
-    expect(vibrate).toHaveBeenCalledTimes(4)
+    expect(vibrate).toHaveBeenCalledTimes(cues.length)
     const patterns = vibrate.mock.calls.map(([pattern]) => JSON.stringify(pattern))
-    expect(new Set(patterns).size).toBe(4)
+    expect(new Set(patterns).size).toBe(cues.length)
   })
 
-  it('ticks only in the last three seconds of a countdown', () => {
-    const vibrate = vi.fn()
-    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate })
+  it('drops a cue the browser held back too long instead of playing it late', async () => {
+    const createOscillator = vi.fn()
+    let resumed = () => {}
+    class HeldContext {
+      state = 'interrupted'
+      resume = () => new Promise<void>((resolve) => (resumed = resolve))
+      createOscillator = createOscillator
+    }
+    vi.stubGlobal('AudioContext', HeldContext)
+    vi.useFakeTimers()
 
-    ;[5, 4, 3, 2, 1, 0].forEach(playCountdownTick)
+    playCue('start')
+    vi.setSystemTime(Date.now() + 5000)
+    resumed()
+    await vi.advanceTimersByTimeAsync(0)
 
-    expect(vibrate).toHaveBeenCalledTimes(3)
+    expect(createOscillator).not.toHaveBeenCalled()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it('stays silent and still when cues are disabled', () => {
