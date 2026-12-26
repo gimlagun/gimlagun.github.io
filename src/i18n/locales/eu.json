@@ -490,6 +490,11 @@
     }
   },
   "tailor": {
+    "equipment": "Hau behar duzu. Sakatu ez daukazuna:",
+    "dontHave": "Ez daukat: {{equipment}}",
+    "noEquipment": "Ez duzu materialik behar.",
+    "withoutEquipment": "{{equipment}} gabe: {{changes}}.",
+    "noReplacement": "Antzeko ordezkorik gabe: {{exercises}}. Beherago ariketak aldatu edo kendu ditzakezu.",
     "hint": "Aldatu edozein ariketa, edo ireki serieak eta errepikapenak egokitzeko.",
     "yourVersion": "Zure bertsioa",
     "reset": "Itzuli jatorrizkora",

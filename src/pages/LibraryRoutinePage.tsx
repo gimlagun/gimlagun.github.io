@@ -15,7 +15,6 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { useLibraryRoutineCopy, useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import {
   blocksChanged,
-  blocksEquipment,
   loadLibraryDraft,
   removeLibraryDraft,
   saveLibraryDraft,
@@ -45,10 +44,11 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
   const [reset, setReset] = useState<RoutineBlock[] | null>(null)
   const lineRef = useRef<HTMLDivElement>(null)
   const rowRef = useRef<HTMLDivElement>(null)
+  // A reset starts over: the equipment ruled out before no longer counts.
+  const [resets, setResets] = useState(0)
   const [focusTarget, setFocusTarget] = useState<'line' | 'row' | null>(null)
 
   const shown = saved ?? { ...original, blocks: draft ?? original.blocks }
-  const changed = saved ? blocksChanged(saved.blocks, original.blocks) : draft !== null
   const showDraft = !saved && draft !== null
 
   function writeDraft(blocks: RoutineBlock[]) {
@@ -68,6 +68,7 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
 
     writeDraft(original.blocks)
     setReset(draft)
+    setResets((count) => count + 1)
     setFocusTarget('line')
   }
 
@@ -108,11 +109,7 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
             {saved ? saved.name : localizedText(routine.name, language)}
           </h1>
           <p className="mt-2 text-ink-muted">{shown.description}</p>
-          <LibraryRoutineTags
-            routine={routine}
-            equipment={changed ? blocksEquipment(shown.blocks) : undefined}
-            className="mt-3"
-          />
+          <LibraryRoutineTags routine={routine} equipment={[]} className="mt-3" />
           <RoutineStats routine={shown} className="mt-2" />
           {saved ? (
             <p className="mt-2 text-sm font-semibold text-accent">{t('library.added')}</p>
@@ -136,7 +133,12 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
             {undoable ? (
               <UndoLine message={t('tailor.resetDone')} onUndo={undoReset} lineRef={lineRef} />
             ) : null}
-            <TailorBlocks name={shown.name} blocks={shown.blocks} onChange={writeDraft} />
+            <TailorBlocks
+              key={resets}
+              name={shown.name}
+              blocks={shown.blocks}
+              onChange={writeDraft}
+            />
           </div>
         )}
       </section>

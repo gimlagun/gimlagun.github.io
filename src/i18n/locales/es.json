@@ -490,6 +490,11 @@
     }
   },
   "tailor": {
+    "equipment": "Necesitas esto. Toca lo que no tengas:",
+    "dontHave": "No tengo: {{equipment}}",
+    "noEquipment": "No necesitas material.",
+    "withoutEquipment": "Sin {{equipment}}: {{changes}}.",
+    "noReplacement": "Sin un sustituto parecido: {{exercises}}. Puedes cambiar o quitar ejercicios más abajo.",
     "hint": "Cambia cualquier ejercicio o ábrelo para ajustar series y repeticiones.",
     "yourVersion": "Tu versión",
     "reset": "Volver al original",

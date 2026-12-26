@@ -1,12 +1,16 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type Ref } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { equipmentPresets } from '@/data/planTemplates'
+import type { EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { blockExercises, routineExerciseCount } from '@/lib/blocks'
-import { exerciseName } from '@/lib/exerciseRef'
-import type { RoutineBlock } from '@/lib/routines'
+import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
+import { blocksEquipment } from '@/lib/libraryVersion'
+import { catalogExerciseRef, type RoutineBlock } from '@/lib/routines'
 import { swapPreferences } from '@/lib/suggestions'
 import { editBlocks, type BlockEdit } from '@/lib/swapExercise'
-import { compactButton } from '@/lib/styles'
+import { chipClass, compactButton } from '@/lib/styles'
+import { withoutEquipment } from '@/lib/withoutEquipment'
 import { ExerciseSwapPicker } from './ExerciseSwapPicker'
 import { RoutineBlockSummary } from './RoutineBlockSummary'
 
@@ -17,7 +21,8 @@ export function UndoLine({
   lineRef,
 }: {
   message: string
-  onUndo: () => void
+  /** Left out when nothing changed, so there is nothing to undo. */
+  onUndo?: () => void
   lineRef?: Ref<HTMLDivElement>
 }) {
   const { t } = useTranslation()
@@ -30,20 +35,31 @@ export function UndoLine({
       className="flex items-center justify-between gap-3 text-sm text-ink-muted focus:outline-none"
     >
       <span>{message}</span>
-      <button type="button" onClick={onUndo} className={compactButton}>
-        {t('editor.undo')}
-      </button>
+      {onUndo ? (
+        <button type="button" onClick={onUndo} className={compactButton}>
+          {t('editor.undo')}
+        </button>
+      ) : null}
     </div>
   )
 }
 
-/** The last change that has an Undo: what it was and where, with the blocks around it. */
+/** The last change that says what happened: what it was and where, with the blocks around it. */
 type Change = {
   message: string
-  blockIndex: number
+  /** Under the equipment buttons, or next to the block that changed. */
+  anchor: 'equipment' | { blockIndex: number }
   previous: RoutineBlock[]
   written: RoutineBlock[]
+  /** The equipment ruled out before the change, when it is part of what Undo restores. */
+  previousMissing?: EquipmentId[]
+  /** False when nothing changed. */
+  undoable: boolean
 }
+
+/** In Basque the equipment comes first, in lower case like in the middle of a sentence. */
+const sentence = (text: string, language: string) =>
+  text.charAt(0).toLocaleUpperCase(language) + text.slice(1)
 
 const same = (first: RoutineBlock[], second: RoutineBlock[]) =>
   JSON.stringify(first) === JSON.stringify(second)
@@ -70,8 +86,10 @@ export function TailorBlocks({
     null,
   )
   const [change, setChange] = useState<Change | null>(null)
+  const [missing, setMissing] = useState<EquipmentId[]>([])
   const listRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<HTMLDivElement>(null)
+  const equipmentLabelId = useId()
   const [focusLine, setFocusLine] = useState(false)
 
   const swapTarget = (() => {
@@ -79,15 +97,22 @@ export function TailorBlocks({
     return swapping && block ? (blockExercises(block)[swapping.exerciseIndex] ?? null) : null
   })()
   // The line only stands while the blocks still are what the change wrote.
-  const undoable = change && same(blocks, change.written) ? change : null
+  const current = change && same(blocks, change.written) ? change : null
+  const undoable = current?.undoable ? current : null
+  const needed = blocksEquipment(blocks).filter((id) => !equipmentPresets.none.includes(id))
+  const hasCatalogWork = blocks.some((block) =>
+    block.kind === 'interval'
+      ? block.catalogId != null
+      : blockExercises(block).some((exercise) => catalogExercise(exercise.ref)),
+  )
 
   // The pressed button went with the change: the line takes the focus.
   useEffect(() => {
-    if (focusLine && undoable) {
+    if (focusLine && current) {
       lineRef.current?.focus({ preventScroll: true })
       setFocusLine(false)
     }
-  }, [focusLine, undoable])
+  }, [focusLine, current])
 
   function apply(
     edit: BlockEdit,
@@ -101,9 +126,10 @@ export function TailorBlocks({
     onChange(next)
     setChange({
       message: message(blocks, next),
-      blockIndex: edit.blockIndex,
+      anchor: { blockIndex: edit.blockIndex },
       previous: blocks,
       written: next,
+      undoable: true,
     })
     return next
   }
@@ -140,28 +166,101 @@ export function TailorBlocks({
     }
   }
 
+  function lacking(id: EquipmentId) {
+    const ruledOut = missing.includes(id) ? missing : [...missing, id]
+    const result = withoutEquipment(blocks, id, {
+      ruledOut,
+      owned: options?.equipment ?? [],
+      options,
+    })
+    const named = (catalogId: string) => exerciseName(catalogExerciseRef(catalogId), language)
+    const parts = [
+      result.replaced.length > 0
+        ? t('tailor.withoutEquipment', {
+            equipment: t(`catalog.equipment.${id}`).toLocaleLowerCase(language),
+            changes: result.replaced
+              .map(({ from, to }) => `${named(from)} → ${named(to)}`)
+              .join(', '),
+          })
+        : null,
+      result.kept.length > 0
+        ? t('tailor.noReplacement', { exercises: result.kept.map(named).join(', ') })
+        : null,
+    ].filter((part) => part !== null)
+    if (parts.length === 0) {
+      return
+    }
+
+    const replaced = result.replaced.length > 0
+    if (replaced) {
+      onChange(result.blocks)
+    }
+    setMissing(ruledOut)
+    setChange({
+      message: sentence(parts.join(' '), language),
+      anchor: 'equipment',
+      previous: blocks,
+      written: replaced ? result.blocks : blocks,
+      previousMissing: missing,
+      undoable: replaced,
+    })
+    setFocusLine(true)
+  }
+
   function undo() {
     if (!undoable) {
       return
     }
 
     onChange(undoable.previous)
+    if (undoable.previousMissing) {
+      setMissing(undoable.previousMissing)
+    }
     setChange(null)
     listRef.current?.focus({ preventScroll: true })
   }
 
   // A block that went with its only exercise leaves a gap: the line goes where it was.
-  const lineBefore = undoable
-    ? blocks.length < undoable.previous.length
-      ? Math.min(undoable.blockIndex, blocks.length)
-      : undoable.blockIndex + 1
-    : -1
-  const line = undoable ? (
-    <UndoLine message={undoable.message} onUndo={undo} lineRef={lineRef} />
+  const anchor = current?.anchor
+  const lineBefore =
+    current && typeof anchor === 'object'
+      ? blocks.length < current.previous.length
+        ? Math.min(anchor.blockIndex, blocks.length)
+        : anchor.blockIndex + 1
+      : -1
+  const line = current ? (
+    <UndoLine
+      message={current.message}
+      onUndo={current.undoable ? undo : undefined}
+      lineRef={lineRef}
+    />
   ) : null
 
   return (
     <div ref={listRef} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
+      {needed.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <p id={equipmentLabelId} className="text-sm text-ink-muted">
+            {t('tailor.equipment')}
+          </p>
+          <div role="group" aria-labelledby={equipmentLabelId} className="flex flex-wrap gap-2">
+            {needed.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-label={t('tailor.dontHave', { equipment: t(`catalog.equipment.${id}`) })}
+                onClick={() => lacking(id)}
+                className={`${chipClass(false)} min-h-11 px-4`}
+              >
+                {t(`catalog.equipment.${id}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : hasCatalogWork ? (
+        <p className="text-sm text-ink-muted">{t('tailor.noEquipment')}</p>
+      ) : null}
+      {anchor === 'equipment' ? line : null}
       {/* An interval has no exercise to swap. */}
       {blocks.some((block) => blockExercises(block).length > 0) ? (
         <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>

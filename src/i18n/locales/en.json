@@ -490,6 +490,11 @@
     }
   },
   "tailor": {
+    "equipment": "You need this. Tap what you don't have:",
+    "dontHave": "I don't have: {{equipment}}",
+    "noEquipment": "No equipment needed.",
+    "withoutEquipment": "Without {{equipment}}: {{changes}}.",
+    "noReplacement": "No close replacement for: {{exercises}}. You can swap or remove exercises below.",
     "hint": "Swap any exercise, or open it to change sets and reps.",
     "yourVersion": "Your version",
     "reset": "Back to the original",

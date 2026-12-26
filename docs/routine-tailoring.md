@@ -79,8 +79,27 @@ the weight and the warm-up weights are cleared, reps stay when the metric is the
 duration follows. The picker shows the closest alternatives first. An empty or free-text exercise keeps
 taking the catalog's default value; a free-text one also loses its weight.
 
+## "I don't have this"
+
+Above the hint, `TailorBlocks` lists the equipment the routine needs (`blocksEquipment`, without what
+everybody has) as buttons. Pressing one replaces every exercise that needs it in one step, with Undo,
+through `withoutEquipment` (`src/lib/withoutEquipment.ts`). A line under the buttons names the changes
+and the exercises that kept it. Pressed items are remembered, so a later replacement never brings back
+what was ruled out; Undo restores them too. "Back to the original" forgets them. A routine that needs nothing says so.
+
+Rules for a replacement:
+
+- It comes from the exercise's catalog alternatives, closest first: same movement pattern, then the
+  same kind of load.
+- It needs nothing missing, only what the routine already uses, the user's equipment or nothing, and is
+  never of a higher level or already in the routine. It keeps the metric and respects the plan's
+  preferences.
+- Jumps and power work never stand in for other exercises.
+- Without a weight, the reps go up to the catalog's: five heavy squats are not five air squats.
+- An exercise used twice gets the same replacement. Without a close one, it stays and the line says so;
+  so do intervals.
+
 ## Not covered
 
-- "I don't have this": replacing every exercise that needs one piece of equipment.
 - One-tap shorter or easier versions: they need coaching rules.
 - Swapping during a workout.

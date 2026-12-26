@@ -22,6 +22,8 @@ export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
   const [reset, setReset] = useState<{ previous: RoutineBlock[]; written: RoutineBlock[] } | null>(
     null,
   )
+  // A reset starts over: the equipment ruled out before no longer counts.
+  const [resets, setResets] = useState(0)
   const [focusTarget, setFocusTarget] = useState<'line' | 'row' | null>(null)
   const lineRef = useRef<HTMLDivElement>(null)
   const rowRef = useRef<HTMLDivElement>(null)
@@ -62,6 +64,7 @@ export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
     const written = originalBlocks(library, routine.blocks, language)
     write(written)
     setReset({ previous: routine.blocks, written })
+    setResets((count) => count + 1)
     setFocusTarget('line')
   }
 
@@ -92,7 +95,7 @@ export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
       {undoable ? (
         <UndoLine message={t('tailor.resetDone')} onUndo={undoReset} lineRef={lineRef} />
       ) : null}
-      <TailorBlocks name={routine.name} blocks={routine.blocks} onChange={write} />
+      <TailorBlocks key={resets} name={routine.name} blocks={routine.blocks} onChange={write} />
     </div>
   )
 }
