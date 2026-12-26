@@ -5,7 +5,7 @@ import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
 import { SetFields } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogById, localizedText } from '@/data/exercises'
-import { exerciseDescription, exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { exerciseDescription, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
@@ -380,7 +380,7 @@ export function NowPanel({
               context={t('workout.now')}
               metric={editableTarget.exercise.target.metric}
               entry={editableTarget.entry}
-              loadKind={exerciseLoadKind(editableTarget.exercise.ref)}
+              exerciseRef={editableTarget.exercise.ref}
               showValue={editableTarget.showValue}
               showWeight={editableTarget.showWeight}
               onChange={(patch) => onChange(editableTarget.exercise.id, timedIndexes, patch)}
@@ -393,7 +393,7 @@ export function NowPanel({
             context={t('workout.now')}
             metric={fields.step.metric}
             entry={fields.entry}
-            loadKind={exercise ? exerciseLoadKind(exercise.ref) : undefined}
+            exerciseRef={exercise?.ref}
             showWeight={
               exercise !== null && exerciseTakesWeight(exercise.ref, fields.entry.weightKg)
             }

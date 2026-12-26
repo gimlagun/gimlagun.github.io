@@ -2,9 +2,8 @@ import { useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SetFields } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import type { LoadKind } from '@/lib/exerciseRef'
 import { formatMetricValue } from '@/lib/metrics'
-import type { Metric, SetEntry } from '@/lib/routines'
+import type { ExerciseRef, Metric, SetEntry } from '@/lib/routines'
 import { stageButton, stagePrimaryButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 
@@ -25,7 +24,7 @@ export type LoggedSet = {
   id: string
   entry: SetEntry
   metric: Metric
-  loadKind: LoadKind
+  exerciseRef: ExerciseRef | undefined
   showWeight: boolean
 }
 
@@ -114,7 +113,7 @@ function LastSetRow({
             context={t('workout.lastSet')}
             metric={logged.metric}
             entry={entry}
-            loadKind={logged.loadKind}
+            exerciseRef={logged.exerciseRef}
             showWeight={logged.showWeight}
             onChange={onChange}
           />

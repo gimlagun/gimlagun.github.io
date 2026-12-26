@@ -1136,7 +1136,7 @@ function WorkoutRun({
           id: `${lastDone.key}:${lastDone.index}`,
           entry: loggedEntry,
           metric: loggedStep.metric,
-          loadKind: loggedExercise ? exerciseLoadKind(loggedExercise.ref) : ('external' as const),
+          exerciseRef: loggedExercise?.ref,
           showWeight:
             loggedExercise !== undefined &&
             exerciseTakesWeight(loggedExercise.ref, loggedEntry.weightKg),

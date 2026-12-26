@@ -6,7 +6,7 @@ import { SetFields } from '@/components/workout/SetFields'
 import { useNow } from '@/hooks/useNow'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { blockEntryKeys, blockExercises, blockOccurrences, entryOccurrence } from '@/lib/blocks'
-import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration, formatPace } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
@@ -156,7 +156,7 @@ function SetLine({
             context={`${name} · ${label}`}
             metric={metric}
             entry={entry}
-            loadKind={exercise ? exerciseLoadKind(exercise.ref) : undefined}
+            exerciseRef={exercise?.ref}
             showWeight={exercise !== null && exerciseTakesWeight(exercise.ref, entry.weightKg)}
             onChange={onChange}
           />

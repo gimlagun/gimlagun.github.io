@@ -555,7 +555,8 @@ sets keep the weight they were done with. Loads live in the active workout.
 The loads panel is a setup step: the Session loads button opens it until the workout starts, which
 closes it. Afterwards the set on screen is adjusted there: a set finished with Done shows its fields,
 and one the clock logs shows its target as a button that opens them (`EditableTarget`; both sides
-change together when they share the set). Reps change that set only; a weight goes through `setLoad`,
+change together when they share the set). One tap moves a dumbbell by 0.5 kg or 1 lb and any other
+load by 2.5 kg or 5 lb (`weightInputStep`). Reps change that set only; a weight goes through `setLoad`,
 so it also applies to the sets still to come. Edits in the full routine or of the last set touch one
 set. A new draft opens with the weights of the last time each block was done
 (`startingLoads`, the heaviest set), unless the routine was edited since and has a weight. An

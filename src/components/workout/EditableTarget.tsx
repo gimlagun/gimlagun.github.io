@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 
-/** Hands the focus back to the line when the clock moves on and takes the fields away. */
+/**
+ * Comes into view when it opens, as a small phone has no room below the line. Hands the focus back
+ * to the line when the clock moves on and takes the fields away.
+ */
 function Fields({
   buttonRef,
   children,
@@ -14,6 +17,7 @@ function Fields({
   useLayoutEffect(() => {
     const fields = ref.current
     const button = buttonRef.current
+    fields?.scrollIntoView({ block: 'nearest' })
     return () => {
       if (fields?.contains(document.activeElement)) {
         button?.focus()

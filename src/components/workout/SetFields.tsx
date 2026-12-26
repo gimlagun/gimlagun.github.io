@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { loadLabelKeys, type LoadKind } from '@/lib/exerciseRef'
+import { exerciseLoadKind, loadLabelKeys } from '@/lib/exerciseRef'
 import { MAX_TARGET_VALUE } from '@/lib/limits'
-import type { Metric, SetEntry } from '@/lib/routines'
+import type { ExerciseRef, Metric, SetEntry } from '@/lib/routines'
 import { toDisplayWeight, toKilograms } from '@/lib/units'
-import { weightInputMax } from '@/lib/weightInput'
+import { weightInputMax, weightInputStep } from '@/lib/weightInput'
 
 const METRIC_STEPS: Record<Metric, number> = { reps: 1, time: 5, distance: 10, calories: 1 }
 
@@ -72,7 +72,7 @@ export function SetFields({
   context,
   metric,
   entry,
-  loadKind = 'external',
+  exerciseRef,
   showValue = true,
   showWeight,
   onChange,
@@ -81,7 +81,8 @@ export function SetFields({
   context: string
   metric: Metric
   entry: SetEntry
-  loadKind?: LoadKind
+  /** Labels the weight and sets its steps; none for an interval. */
+  exerciseRef?: ExerciseRef
   /** False when a clock already decides the result, as in a timed hold. */
   showValue?: boolean
   showWeight: boolean
@@ -90,7 +91,9 @@ export function SetFields({
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const metricLabel = t(`metrics.${metric}`)
-  const weightLabel = t(loadLabelKeys[loadKind], { unit })
+  const weightLabel = t(loadLabelKeys[exerciseRef ? exerciseLoadKind(exerciseRef) : 'external'], {
+    unit,
+  })
 
   return (
     <div className="flex max-w-3xl gap-2 display:gap-4">
@@ -109,7 +112,7 @@ export function SetFields({
           label={weightLabel}
           name={`${context} · ${weightLabel}`}
           value={toDisplayWeight(entry.weightKg, unit)}
-          step={unit === 'kg' ? 2.5 : 5}
+          step={weightInputStep(exerciseRef, unit)}
           max={weightInputMax(unit)}
           onChange={(next) =>
             onChange({
