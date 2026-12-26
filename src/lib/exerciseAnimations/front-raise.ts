@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const frontRaise: ExerciseAnimation = {
   catalogId: 'front-raise',
-  frames: 48,
+  frames: 84,
   load: 'dumbbell-end',
   keys: [
     // Angles rather than hand targets, so the straight arms swing on an arc.

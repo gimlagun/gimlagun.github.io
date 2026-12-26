@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const lateralRaise: ExerciseAnimation = {
   catalogId: 'lateral-raise',
-  frames: 48,
+  frames: 84,
   view: 'front',
   load: 'dumbbell-end',
   keys: [

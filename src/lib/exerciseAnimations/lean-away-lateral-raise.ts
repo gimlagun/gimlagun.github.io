@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const leanAwayLateralRaise: ExerciseAnimation = {
   catalogId: 'lean-away-lateral-raise',
-  frames: 60,
+  frames: 84,
   view: 'front',
   load: 'dumbbell-end',
   loadSide: 'L',

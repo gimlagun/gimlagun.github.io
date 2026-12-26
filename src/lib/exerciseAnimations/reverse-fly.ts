@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const reverseFly: ExerciseAnimation = {
   catalogId: 'reverse-fly',
-  frames: 48,
+  frames: 84,
   view: 'front',
   load: 'dumbbell-end',
   keys: [
