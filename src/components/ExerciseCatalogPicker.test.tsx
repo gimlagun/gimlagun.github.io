@@ -165,7 +165,7 @@ describe('ExerciseCatalogPicker', () => {
     expect(screen.getByRole('heading', { name: 'Back squat' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Back squat' })).toBeInTheDocument()
     expect(screen.getByText('Instructions')).toBeInTheDocument()
-    expect(screen.getByText(/feet shoulder-width/i)).toBeInTheDocument()
+    expect(screen.getByText(/feet at shoulder width/i)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
 
@@ -219,16 +219,16 @@ describe('ExerciseCatalogPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View details of Bench press' }))
 
     // Dragging left follows the finger and reveals the next exercise.
-    let panel = screen.getByText(/barbell press from a flat bench/i)
+    let panel = screen.getByText(/lower a barbell to the chest/i)
     fire(panel, 'pointerdown', 300, 100)
     fire(panel, 'pointermove', 200, 104)
-    expect(screen.getByText(/inclined barbell press/i)).toBeInTheDocument()
+    expect(screen.getByText(/barbell press on a bench tilted up/i)).toBeInTheDocument()
     fire(panel, 'pointerup', 200, 104)
     settle(panel)
     expect(screen.getByRole('heading', { name: 'Incline bench press' })).toBeInTheDocument()
 
     // Dragging right goes back to the previous one.
-    panel = screen.getByText(/inclined barbell press/i)
+    panel = screen.getByText(/barbell press on a bench tilted up/i)
     fire(panel, 'pointerdown', 200, 100)
     fire(panel, 'pointermove', 300, 104)
     fire(panel, 'pointerup', 300, 104)
@@ -236,7 +236,7 @@ describe('ExerciseCatalogPicker', () => {
     expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
 
     // A short drag snaps back...
-    panel = screen.getByText(/barbell press from a flat bench/i)
+    panel = screen.getByText(/lower a barbell to the chest/i)
     fire(panel, 'pointerdown', 300, 100)
     fire(panel, 'pointermove', 280, 100)
     fire(panel, 'pointerup', 280, 100)
@@ -246,7 +246,7 @@ describe('ExerciseCatalogPicker', () => {
     // ...and so does a mostly vertical drag, which is a scroll instead.
     fire(panel, 'pointerdown', 300, 100)
     fire(panel, 'pointermove', 310, 300)
-    expect(screen.queryByText(/inclined barbell press/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/barbell press on a bench tilted up/i)).not.toBeInTheDocument()
     fire(panel, 'pointerup', 310, 300)
     expect(screen.getByRole('heading', { name: 'Bench press' })).toBeInTheDocument()
   })
