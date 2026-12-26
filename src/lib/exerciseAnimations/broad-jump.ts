@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const broadJump: ExerciseAnimation = {
   catalogId: 'broad-jump',
-  frames: 132,
+  frames: 180,
   keys: [
     {
       t: 0.0,

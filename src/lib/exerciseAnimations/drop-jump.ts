@@ -3,7 +3,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // The box top is at 0.3, so an ankle standing on it sits at 0.39.
 export const dropJump: ExerciseAnimation = {
   catalogId: 'drop-jump',
-  frames: 108,
+  frames: 192,
   props: [{ kind: 'box', at: [0.45, 0], height: 0.3 }],
   keys: [
     {

@@ -4,7 +4,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // The legs are straight while the figure turns round, so the knees never flip.
 export const jumpTurn: ExerciseAnimation = {
   catalogId: 'jump-turn',
-  frames: 132,
+  frames: 120,
   keys: [
     // Loaded, facing -x.
     {
