@@ -5,25 +5,25 @@ import type { CharacterScene } from '../scene'
 
 // Facing the viewer, so that the floor on both sides of the box is seen. Half a loop is one swap: up and
 // across, both feet in the air for a moment, the other foot on the box.
-const HALF = 17
-const [LEAVE, LAND] = [4, 11]
+const HALF = 20
+const [LEAVE, LAND] = [6, 13]
 const TOP = 0.2
 const Y = -0.055
 /** From the middle of the box to the foot on the floor, and to the one on the box. */
-const [WIDE, NEAR] = [0.42, 0.03]
+const [WIDE, NEAR] = [0.38, 0.03]
 const jump: Jump = {
   frames: 1000,
   weight: {
     x: [
-      [0, 0.28],
-      [LEAVE, 0.19],
-      [LAND, -0.19],
-      [HALF, -0.28],
+      [0, 0.25],
+      [LEAVE, 0.14],
+      [LAND, -0.14],
+      [HALF, -0.25],
     ],
     z: [
       [0, 0.87],
-      [LEAVE, 0.97],
-      [LAND, 0.965],
+      [LEAVE, 0.96],
+      [LAND, 0.95],
       [HALF, 0.87],
     ],
   },
@@ -37,14 +37,14 @@ const jump: Jump = {
   ],
   L: [
     { f: 0, x: WIDE, y: Y, z: 0, heel: 0, toward: 94 },
-    { f: 1, heel: 2 },
+    { f: 2, heel: 0 },
     { f: LEAVE, heel: 38 },
     { f: LAND, x: -NEAR, z: TOP, heel: 0, toward: 92 },
     { f: HALF },
   ],
   R: [
     { f: 0, x: NEAR, y: Y, z: TOP, heel: 0, toward: 88 },
-    { f: 1, heel: 2 },
+    { f: 2, heel: 0 },
     { f: LEAVE, heel: 25 },
     { f: LAND, x: -WIDE, z: 0, heel: 20, toward: 86 },
     { f: LAND + 3, heel: 0 },
@@ -52,7 +52,7 @@ const jump: Jump = {
   ],
   yaw: [[0, 90]],
   lean: [[0, 14]],
-  look: [[0, 22]],
+  look: [[0, 30]],
   arms: {
     L: [
       [0, 22],
@@ -78,10 +78,10 @@ export const scene: CharacterScene = {
 const at = (frame: number) => frame / (2 * HALF)
 export const checks: SceneChecks = {
   planted: [
-    { point: 'footL', on: 'box', from: at(LAND), to: at(HALF + 1) },
+    { point: 'footL', on: 'box', from: at(LAND), to: at(HALF + 2) },
     { point: 'ballL', on: 'box', from: at(LAND), to: at(HALF + LEAVE) },
     { point: 'ballR', from: at(LAND), to: at(HALF + LEAVE) },
-    { point: 'footR', on: 'box', from: at(HALF + LAND), to: at(1) },
+    { point: 'footR', on: 'box', from: at(HALF + LAND), to: at(2) },
     { point: 'ballR', on: 'box', from: at(HALF + LAND), to: at(LEAVE) },
     { point: 'ballL', from: at(HALF + LAND), to: at(LEAVE) },
   ],
@@ -91,7 +91,7 @@ export const checks: SceneChecks = {
     {
       rule: 'jump',
       parts: ['footL', 'footR', 'toeL', 'toeR', 'kneeL', 'kneeR'],
-      upTo: 24,
+      upTo: 22,
       why: 'Seven frames in the air: a foot that stands goes along with the body within one frame.',
     },
   ],

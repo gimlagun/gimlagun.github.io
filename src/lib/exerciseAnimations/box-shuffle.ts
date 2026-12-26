@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const boxShuffle: ExerciseAnimation = {
   catalogId: 'box-shuffle',
-  frames: 34,
+  frames: 40,
   props: [{ kind: 'box', at: [-0.2, 0], height: 0.25, width: 0.5 }],
   keys: [
     // Left foot on the box, right foot on the floor behind it.

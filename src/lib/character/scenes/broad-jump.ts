@@ -46,8 +46,8 @@ const jump: Jump = {
       [25, 0.7],
       [LEAVE, 0.97],
       [LAND, 0.84],
-      [50, 0.64],
-      [74, 0.64],
+      [50, 0.67],
+      [74, 0.67],
       [88, 0.98],
       [170, 0.988],
     ],
@@ -116,6 +116,7 @@ const jump: Jump = {
     ],
   },
   reach: [[0, 0.5]],
+  out: 0.27,
 }
 
 export const scene: CharacterScene = {

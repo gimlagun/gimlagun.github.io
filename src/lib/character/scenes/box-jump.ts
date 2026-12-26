@@ -6,7 +6,7 @@ import type { CharacterScene } from '../scene'
 const FRAMES = 120
 const TOP = 0.4
 const [LEAVE, LAND] = [29, 39]
-const START = 0.2
+const START = 0.18
 const ON = -0.4
 const foot = (y: number) => ({ x: START, y, z: 0, heel: 0, toward: 0 })
 const up = [
@@ -16,6 +16,11 @@ const up = [
   { f: LAND + 2, heel: 0 },
 ]
 const top = (y: number) => ({ x: ON, y, z: TOP, heel: 0, toward: 0 })
+/** The legs stay long at first and then come up over the edge. */
+const tuck = [
+  { at: 0.15, up: -0.03 },
+  { at: 0.45, up: 0.11, heel: 18 },
+]
 const jump: Jump = {
   frames: FRAMES,
   weight: {
@@ -44,10 +49,10 @@ const jump: Jump = {
     z: [
       [0, 0.988],
       [7, 0.988],
-      [19, 0.7],
-      [21, 0.7],
-      [LEAVE, 1.015],
-      [LAND, 1.27],
+      [18, 0.74],
+      [20, 0.74],
+      [LEAVE, 1.03],
+      [LAND, 1.28],
       [45, 1.15],
       [47, 1.15],
       [58, 1.388],
@@ -61,8 +66,8 @@ const jump: Jump = {
     {
       leave: LEAVE,
       land: LAND,
-      L: [{ at: 0.5, up: 0.07, heel: 25 }],
-      R: [{ at: 0.5, up: 0.07, heel: 25 }],
+      L: tuck,
+      R: tuck,
     },
   ],
   L: [
@@ -106,7 +111,7 @@ const jump: Jump = {
     [0, 0],
     [7, 0],
     [20, 38],
-    [LEAVE, 10],
+    [LEAVE, 14],
     [33, 12],
     [LAND, 22],
     [46, 30],
@@ -131,6 +136,7 @@ const jump: Jump = {
     [107, 0],
   ],
   reach: [[0, 0.5]],
+  out: 0.27,
 }
 
 export const scene: CharacterScene = {
