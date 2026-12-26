@@ -28,6 +28,19 @@ const rod = (a: V3, b: V3, r: number, back?: number): Gear => ({ kind: 'rod', a,
  * when the figure is at larger x. It is shallow and painted behind the body, so that it also works
  * between the camera and the figure.
  */
+/** A wall beside the figure, on its right. */
+export const sideWall = (face: number): Gear => ({
+  kind: 'slab',
+  a: [-0.02, face + 0.03, 0],
+  b: [-0.02, face + 0.03, 1.85],
+  across: [1, 0, 0],
+  wide: 1,
+  thick: 0.06,
+  tone: 'ground',
+  back: BEHIND + 1,
+  name: 'wall',
+})
+
 export function wallPanel(face: number, toward: 1 | -1, height: number): Gear {
   const x = face - toward * 0.03
   return {

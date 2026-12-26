@@ -1,6 +1,7 @@
 import { MANNEQUIN } from '@/lib/exerciseAnimation'
 import { add, frameOf, lerp, RAD, SHOULDER, sub, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
+import { sideWall } from '../equipment/furniture'
 import { dense, ease } from '../keys'
 import { feet, flat, spine, spot, type Foot } from '../poses'
 import { authored } from '../scene'
@@ -57,19 +58,7 @@ export const scene = authored(
         elbows: { L: [1, -0.4, 0], R: sub(ELBOW, lerp(shoulder, HAND, 0.5)) },
       }
     }),
-    gear: () => [
-      {
-        kind: 'slab',
-        a: [-0.02, WALL + 0.03, 0],
-        b: [-0.02, WALL + 0.03, 1.85],
-        across: [1, 0, 0],
-        wide: 1,
-        thick: 0.06,
-        tone: 'ground',
-        back: 4,
-        name: 'wall',
-      },
-    ],
+    gear: () => [sideWall(WALL)],
   },
   { camera: { yaw: 38, pitch: 8 }, still: 0.6 },
 )
