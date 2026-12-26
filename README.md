@@ -142,10 +142,10 @@ than raw palette classes so theming stays in one place.
 
 ## Languages
 
-English, Spanish and Basque (Euskara) are supported. The interface defaults to English and
-remembers an explicit choice in `localStorage` under `gimlagun:lang`; the browser or operating
-system language is never used. All text, numbers and dates are formatted with that configured
-language. The switcher lives in the header next to the main navigation.
+English, Spanish and Basque (Euskara) are supported. The interface starts in the
+first supported language among the browser's preferred ones (usually the operating system's), or
+English if there is none. An explicit choice is remembered in `localStorage` under `gimlagun:lang`
+and always wins. All text, numbers and dates are formatted with the language in use. The switcher lives in the header next to the main navigation.
 
 - Catalogs: `src/i18n/locales/{en,es,eu}.json` (English is the reference catalog)
 - Setup: `src/i18n/index.ts`

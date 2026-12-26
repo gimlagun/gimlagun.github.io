@@ -18,16 +18,27 @@ function isSupported(value: string): value is Language {
 }
 
 /**
- * The language configured in the app. The browser or OS language is never
- * used: until the user picks one, the interface stays in English.
+ * The first of the user's preferred languages the app has, or English. Browsers list them in order
+ * of preference and take the initial list from the OS. Regions are ignored: `es-MX` reads as `es`.
  */
+export function preferredLanguage(preferences: readonly string[]): Language {
+  for (const preference of preferences) {
+    const [code = ''] = preference.toLowerCase().split('-')
+    if (isSupported(code)) {
+      return code
+    }
+  }
+  return 'en'
+}
+
+/** The language the user picked in the app; until they pick one, their browser or OS preference. */
 function configuredLanguage(): Language {
   if (typeof window === 'undefined') {
     return 'en'
   }
 
   const stored = readJson<Language | null>('lang', null)
-  return stored && isSupported(stored) ? stored : 'en'
+  return stored && isSupported(stored) ? stored : preferredLanguage(navigator.languages)
 }
 
 function syncDocumentLanguage(language: string): void {
