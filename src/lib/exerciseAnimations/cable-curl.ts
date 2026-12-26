@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const cableCurl: ExerciseAnimation = {
   catalogId: 'cable-curl',
-  frames: 48,
+  frames: 84,
   props: [{ kind: 'cable', at: [-0.7, 0.12] }],
   keys: [
     // Standing facing a low pulley, arms extended

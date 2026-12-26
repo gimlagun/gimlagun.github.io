@@ -5521,9 +5521,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eskumuturreko curl-a',
     },
     description: {
-      en: 'With the forearms resting and the palms up, bend the wrists to lift a dumbbell.',
-      es: 'Con los antebrazos apoyados y las palmas hacia arriba, dobla las muñecas para subir una mancuerna.',
-      eu: 'Besaurreak bermatuta eta esku-ahurrak gora, tolestu eskumuturrak mankuerna igotzeko.',
+      en: 'With the forearms resting and the palms up, bend the wrists to lift two dumbbells.',
+      es: 'Con los antebrazos apoyados y las palmas hacia arriba, dobla las muñecas para subir dos mancuernas.',
+      eu: 'Besaurreak bermatuta eta esku-ahurrak gora, tolestu eskumuturrak bi mankuerna igotzeko.',
     },
     benefits: {
       en: 'Strengthens the forearms and the grip for climbing, racket sports and heavy lifting.',
@@ -5537,7 +5537,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     instructions: {
       en: 'Sit with the forearms on the thighs, the palms up and the hands past the knees. Let the hands bend down and the dumbbells roll to the fingers. Close the hands, curl the wrists up as far as you can and lower slowly. Common mistake: lifting the forearms off the thighs.',
-      es: 'Siéntate con los antebrazos en los muslos, las palmas hacia arriba y las manos por fuera de las rodillas. Deja bajar las manos y que las mancuernas rueden hasta los dedos. Cierra las manos, dobla las muñecas hacia arriba todo lo que puedas y baja despacio. Error común: levantar los antebrazos.',
+      es: 'Siéntate con los antebrazos en los muslos, las palmas hacia arriba y las manos más allá de las rodillas. Deja bajar las manos y que las mancuernas rueden hasta los dedos. Cierra las manos, dobla las muñecas hacia arriba todo lo que puedas y baja despacio. Error común: levantar los antebrazos.',
       eu: 'Eseri besaurreak izterren gainean, esku-ahurrak gora eta eskuak belaunetatik harago. Utzi eskuak jaisten eta mankuernak hatzetaraino biratzen. Itxi eskuak, tolestu eskumuturrak gora ahal duzun guztia eta jaitsi poliki. Ohiko akatsa: besaurreak izterretatik altxatzea.',
     },
     muscles: { forearms: 4 },

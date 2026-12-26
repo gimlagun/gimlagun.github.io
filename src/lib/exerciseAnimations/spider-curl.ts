@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const spiderCurl: ExerciseAnimation = {
   catalogId: 'spider-curl',
-  frames: 48,
+  frames: 84,
   barInHands: true,
   props: [{ kind: 'bench', at: [0.0, 0.62], angle: 50, length: 0.5 }],
   keys: [

@@ -108,6 +108,9 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - On a pull-up bar, in `hanging.ts`: `hangFrom` is the pose under the bar, `pullUp` the way up and
   `onPullUpBar` the scene, with closed hands and `barOf`, the bar in pieces that hands, neck and feet pass
   in the right order. `gripped` has its checks. `burpee.ts` has the floor part of a burpee.
+- Curls: `curls.ts` has their tempo, for loops of 84 frames (`CURL`), standing curls (`standingCurl`), weights on
+  the palm side of the fist (`curlBar`, `dumbbellAt`), hands that bend at the wrist (`withWrists`, `raised`) and
+  forearms on the thighs (`forearmsOnThighs`).
 - Cables and bands, in `cables.ts`: `pulley` is the column, `cableBar`, `cableRope` and `stirrup` are what
   the hands hold with its cable, `bandBetween` a band from fist to fist and `pulldownStation` the seat
   with its roller. `PULL` is the tempo and `pinned` keeps the elbows at the sides. Place the pulley so
