@@ -7,6 +7,7 @@ import {
   useState,
   type FormEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -70,7 +71,7 @@ export type PlanSourcePreviewProps = {
   onSaved?: (planId: string) => void
   /** Generator answers stored on the plan, so it can be refreshed later. */
   generator?: PlanGeneratorConfig | null
-  /** False for generated plans: a routine with a stock name never replaces the new one. */
+  /** False for new plans: a routine with a stock name never replaces the new one. */
   reuseByName?: boolean
   /** The name the user chose, when the page keeps it across new sources. */
   name?: string | null
@@ -80,6 +81,8 @@ export type PlanSourcePreviewProps = {
   onStartDateChange?: (date: string) => void
   /** Title of the step, when the page numbers its steps. */
   heading?: string
+  /** Lets the page move focus to that title. */
+  headingRef?: RefObject<HTMLHeadingElement | null>
   /**
    * Routines the source's days name that `useRoutines().routines` may leave out (kept only for a
    * plan). They come first in every lookup by name.
@@ -115,6 +118,7 @@ export function PlanSourcePreview({
   startDate: chosenStartDate = null,
   onStartDateChange,
   heading,
+  headingRef,
   ownRoutines,
   exerciseNote,
 }: PlanSourcePreviewProps) {
@@ -356,7 +360,11 @@ export function PlanSourcePreview({
       className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">
+        <h2
+          ref={headingRef}
+          tabIndex={headingRef ? -1 : undefined}
+          className="scroll-mt-24 text-xl font-semibold tracking-tight outline-none"
+        >
           {heading ?? t('planImport.previewTitle')}
         </h2>
         {toolbar}

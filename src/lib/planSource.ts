@@ -825,9 +825,9 @@ export type CompilePlanSourceOptions = {
   /** Language for library routines materialized by a library day. */
   language?: string
   /**
-   * Uses the user's routine when a source routine has its name (default). An AI
-   * answer may refer to it on purpose; a generated routine only shares a stock
-   * name, so it is created under a numbered one instead.
+   * Uses the user's routine when a source routine has its name (default), as the
+   * refresh of a plan does. New plans only share a stock name such as "Full body
+   * A", so their routine is created under a numbered one instead.
    */
   reuseByName?: boolean
 }
@@ -932,20 +932,35 @@ export function compilePlanSource(
   const resolutions = new Map<string, ExerciseResolution>()
   const routines: RoutineInput[] = []
   const reuseByName = options.reuseByName ?? true
-  /** Source routines that need another name, by their name in the source. */
+  /** Source routines that need another name, by their normalized name in the source. */
   const renamed = new Map<string, string>()
 
   if (!reuseByName) {
-    const taken = new Set([
+    // A day of the same plan may bring a library routine with the same name.
+    const reserved = new Set([
       ...existingNames,
+      ...source.days.flatMap((day) => {
+        const library =
+          'library' in day
+            ? materializeLibraryRoutine(
+                day.library,
+                options.existingRoutines,
+                options.language ?? 'en',
+              )
+            : null
+        return library ? [normalizeExerciseQuery(library.routine.name)] : []
+      }),
+    ])
+    const taken = new Set([
+      ...reserved,
       ...source.routines.map((routine) => normalizeExerciseQuery(routine.name)),
     ])
 
     for (const { name } of source.routines) {
-      if (existingNames.has(normalizeExerciseQuery(name))) {
+      if (reserved.has(normalizeExerciseQuery(name))) {
         const unique = numberedName(name, (value) => taken.has(normalizeExerciseQuery(value)))
         taken.add(normalizeExerciseQuery(unique))
-        renamed.set(name, unique)
+        renamed.set(normalizeExerciseQuery(name), unique)
       }
     }
   }
@@ -999,7 +1014,7 @@ export function compilePlanSource(
     }
 
     const routine: RoutineInput = {
-      name: renamed.get(sourceRoutine.name) ?? sourceRoutine.name,
+      name: renamed.get(normalizeExerciseQuery(sourceRoutine.name)) ?? sourceRoutine.name,
       description: sourceRoutine.description?.trim() ?? '',
       blocks: sourceRoutine.blocks.map((block) => buildSourceBlock(block, buildExercise)),
     }
@@ -1030,7 +1045,10 @@ export function compilePlanSource(
   const materializedByLibraryId = new Map<string, string>()
   const days = source.days.map((day) => {
     if (!('library' in day)) {
-      const routineName = day.routine === null ? null : (renamed.get(day.routine) ?? day.routine)
+      const routineName =
+        day.routine === null
+          ? null
+          : (renamed.get(normalizeExerciseQuery(day.routine)) ?? day.routine)
       return { weekday: day.weekday, routineName }
     }
 

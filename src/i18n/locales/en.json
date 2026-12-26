@@ -975,6 +975,8 @@
   "planImport": {
     "title": "Create with AI",
     "subtitle": "Run the prompt in any AI you use, then paste its answer here.",
+    "resumed": "Picked up where you left off.",
+    "startOver": "Start over",
     "briefTitle": "1. Describe the plan",
     "goal": "Goal",
     "goalPlaceholder": "Build strength, prepare for a Hyrox...",
