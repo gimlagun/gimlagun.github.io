@@ -16,7 +16,7 @@ const PATH: [number, Reach][] = [
 const PULLEY: V3 = [-1.25, 0, 1.62]
 // Leaning back a little against the pull.
 const LEAN = -3
-const camera = { yaw: 38, pitch: 8 }
+const camera = { yaw: 34, pitch: 18 }
 const stand = squat({ on: stance({ stagger: 0.26, width: 0.24 }), lean: LEAN, height: 0.9 })
 
 export const scene = authored(

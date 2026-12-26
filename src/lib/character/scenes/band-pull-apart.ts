@@ -9,7 +9,7 @@ import { authored } from '../scene'
 // Straight arms at the height of the shoulders, from ahead to out at the sides, until the band is at the
 // chest.
 const REACH = 0.539
-const camera = { yaw: 10, pitch: 20 }
+const camera = { yaw: 46, pitch: 14 }
 const stand = squat({ on: FEET })
 const onChest = { handsOnChest: true }
 

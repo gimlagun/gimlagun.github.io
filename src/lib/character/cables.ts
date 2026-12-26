@@ -87,8 +87,14 @@ export function cableBar(camera: Camera, body: Arms, from: V3, past = 0.08): Gea
   ]
 }
 
-/** A rope whose two ends, `long` each, leave the fists and meet in a knot on the line of the cable. */
-export function cableRope(camera: Camera, body: Arms, from: V3, long = 0.3): Gear[] {
+/** A rope whose two ends, `long` each, leave the fists and meet in a knot on the line of the cable.
+ * With the head between them (`aroundHead`) each end stays in the paint order of its own hand. */
+export function cableRope(
+  camera: Camera,
+  body: Arms,
+  from: V3,
+  { long = 0.3, aroundHead = false } = {},
+): Gear[] {
   const { inHand } = layers(camera)
   const middle = lerp(palm(body, 'L'), palm(body, 'R'), 0.5)
   const apart = Math.hypot(...sub(palm(body, 'L'), middle))
@@ -101,9 +107,9 @@ export function cableRope(camera: Camera, body: Arms, from: V3, long = 0.3): Gea
     const hand = palm(body, k)
     const end = add(hand, unit(sub(hand, knot)), 0.05)
     const [middle, inside] = [lerp(knot, hand, 0.4), lerp(knot, hand, 0.8)]
+    const strand = [rod(knot, middle, 0.012), rod(middle, inside, 0.012)]
     return [
-      rod(knot, middle, 0.012),
-      rod(middle, inside, 0.012),
+      ...(aroundHead ? strand.map((item) => inHand(body, k, item)) : strand),
       inHand(body, k, rod(inside, end, 0.012)),
       inHand(body, k, rod(end, end, 0.02)),
     ]

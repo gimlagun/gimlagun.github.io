@@ -9,7 +9,8 @@ import { authored } from '../scene'
 // The anchor is level with the chest and off to the right, on the far side. Both hands press the band
 // straight ahead while it pulls them sideways, and neither the chest nor the hips turn.
 const ANCHOR: V3 = [-0.24, 1.2, 1.25]
-const camera = { yaw: 36, pitch: 10 }
+// From well to the front, or the anchor seems to be ahead instead of beside the body.
+const camera = { yaw: 60, pitch: 10 }
 const { inHand } = layers(camera)
 const stand = squat({ on: stance({ width: 0.3, toesOut: 8 }), height: 0.905 })
 

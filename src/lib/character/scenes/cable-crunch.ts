@@ -6,9 +6,10 @@ import { dense, ease } from '../keys'
 import { kneeling, sides, withHead } from '../poses'
 import { authored } from '../scene'
 
-// On the knees, facing the pulley and close to it, so that the cable only gets longer. The hips stay high over the knees and the spine rounds: the pelvis
-// tips a little, the chest a lot and the head most. The fists stay beside the head all the way.
-const PULLEY: V3 = [-0.55, 0, 2.02]
+// On the knees, facing the pulley and so close to it that the cable only gets longer. The hips stay high
+// over the knees and the spine rounds: the pelvis tips a little, the chest a lot and the head most. The
+// fists stay beside the head all the way.
+const PULLEY: V3 = [-0.36, 0, 2.02]
 const camera = { yaw: 30, pitch: 8 }
 /** Of the fists, along the head and in front of its middle. */
 const [UP, AHEAD] = [0.21, 0.07]
@@ -38,7 +39,11 @@ export const scene = withHead(
           elbows: sides((side) => add(add([0, side * 0.35, 0], f), u, -0.5)),
         }
       }),
-      gear: (body) => [mat, ...pulley(PULLEY, [-0.55, 0, 0]), ...cableRope(camera, body, PULLEY)],
+      gear: (body) => [
+        mat,
+        ...pulley(PULLEY, [-0.74, 0, 0]),
+        ...cableRope(camera, body, PULLEY, { aroundHead: true }),
+      ],
     },
     { camera, still: 0.45 },
   ),

@@ -16,7 +16,7 @@ const PATH: [number, Reach][] = [
 ]
 const ANCHOR: V3 = [-0.86, 0, 2.02]
 const LEAN = -3
-const camera = { yaw: 30, pitch: 8 }
+const camera = { yaw: 20, pitch: 10 }
 const band = { line: 'band', r: BAND }
 
 export const scene = authored(

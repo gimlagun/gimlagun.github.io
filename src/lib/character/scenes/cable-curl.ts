@@ -6,7 +6,8 @@ import { FEET } from '../overhead'
 import { squat } from '../poses'
 import { authored } from '../scene'
 
-// Facing the low pulley and close to it, or the cable would give way at the start. The elbows stay at the sides while the bar goes from the thighs to the chest.
+// Facing the low pulley and close to it, or the cable would give way at the start. The elbows stay at the
+// sides while the bar goes from the thighs to the chest.
 const PULLEY: V3 = [-0.4, 0, 0.12]
 const LEAN = 2
 const [LONG, CURLED] = [14, 142]
