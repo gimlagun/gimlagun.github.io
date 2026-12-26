@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const benchDip: ExerciseAnimation = {
   catalogId: 'bench-dip',
-  frames: 48,
+  frames: 84,
   props: [{ kind: 'bench', at: [-0.15, 0.5], length: 0.6 }],
   keys: [
     {

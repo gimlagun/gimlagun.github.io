@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const lSit: ExerciseAnimation = {
   catalogId: 'l-sit',
-  frames: 60,
+  frames: 144,
   props: [{ kind: 'parallelBars' }],
   keys: [
     {

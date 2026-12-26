@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const chestDip: ExerciseAnimation = {
   catalogId: 'chest-dip',
-  frames: 48,
+  frames: 84,
   props: [{ kind: 'parallelBars' }],
   keys: [
     {
