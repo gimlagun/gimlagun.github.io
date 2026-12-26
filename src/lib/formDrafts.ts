@@ -61,6 +61,21 @@ export function loadFormDraft<T>(key: string, isDraft: (value: unknown) => value
   return isDraft(draft) ? draft : null
 }
 
+/** Every valid draft whose key starts with `prefix`, by the rest of the key. */
+export function loadFormDraftsWithPrefix<T>(
+  prefix: string,
+  isDraft: (value: unknown) => value is T,
+): Map<string, T> {
+  const found = new Map<string, T>()
+  for (const [key, draft] of Object.entries(loadDrafts())) {
+    if (key.startsWith(prefix) && isDraft(draft)) {
+      found.set(key.slice(prefix.length), draft)
+    }
+  }
+
+  return found
+}
+
 /** Returns false when the draft could not be stored. */
 export function saveFormDraft(key: string, draft: unknown): boolean {
   return writeJson(FORM_DRAFTS_KEY, { ...loadDrafts(), [key]: draft })
@@ -106,6 +121,18 @@ export function isRoutineDraft(value: unknown): value is RoutineDraft {
     typeof value.description === 'string' &&
     Array.isArray(value.blocks) &&
     value.blocks.every(isDraftBlock)
+  )
+}
+
+/** The unsaved blocks of a library routine the user changed on its page. */
+export type LibraryRoutineDraft = { blocks: RoutineBlock[] }
+
+export function isLibraryRoutineDraft(value: unknown): value is LibraryRoutineDraft {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.blocks) &&
+    value.blocks.length > 0 &&
+    value.blocks.every(isRoutineBlock)
   )
 }
 

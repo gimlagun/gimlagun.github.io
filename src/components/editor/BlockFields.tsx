@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { alternativeExercises } from '@/data/exercises'
 import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
@@ -7,6 +8,7 @@ import { assertNever } from '@/lib/blocks'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
 import {
   catalogExercise,
+  exerciseHasName,
   exerciseLoadKind,
   loadLabelKeys,
   exerciseName,
@@ -30,16 +32,28 @@ import {
   type RoutineBlock,
   type SetsBlock,
 } from '@/lib/routines'
+import { swapExercise } from '@/lib/swapExercise'
 import { dangerButton, iconButton, inputField, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight, toKilograms } from '@/lib/units'
 import { useEditor, useFieldErrorProps } from './editorContext'
 import { FieldError, LinkButton, MoreOptions, NumberField, OptionalNumberField } from './fields'
 import { weightInputMax } from '@/lib/weightInput'
 
+/** The block with one exercise swapped for a catalog one. Its kind never changes. */
+function swapBlockExercise(
+  block: RoutineBlock,
+  exerciseIndex: number,
+  exerciseId: string,
+): RoutineBlock {
+  const [next] = swapExercise([block], { blockIndex: 0, exerciseIndex, exerciseId })
+  return next ?? block
+}
+
 function ExerciseFields({
   exercise,
   idPrefix,
   onChange,
+  onSwap,
   children,
   options,
   optionsInUse = false,
@@ -47,6 +61,8 @@ function ExerciseFields({
   exercise: Exercise
   idPrefix: string
   onChange: (exercise: Exercise) => void
+  /** Replaces the exercise with a catalog one through the swap rules: weights are not kept. */
+  onSwap: (exerciseId: string) => void
   /** Fields of the block that belong with the main ones. */
   children?: ReactNode
   /** Rarely used fields of the block, shown with those of the exercise. */
@@ -59,7 +75,9 @@ function ExerciseFields({
   const nameErrorProps = useFieldErrorProps(nameId)
   const description = exercise.ref.source === 'custom' ? exercise.ref.description : ''
   // The catalog says whether its exercises are per side; only free text asks.
-  const fromCatalog = catalogExercise(exercise.ref) !== undefined
+  const current = catalogExercise(exercise.ref)
+  const fromCatalog = current !== undefined
+  const suggested = useMemo(() => (current ? alternativeExercises(current) : []), [current])
   const metricLabel = t(`metrics.${exercise.target.metric}`)
   const unit = useWeightUnit()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -103,21 +121,31 @@ function ExerciseFields({
           onSelectCustom={(name) =>
             onChange({ ...exercise, ref: { source: 'custom', name, description: '' } })
           }
-          onSelect={(entry) =>
+          suggested={current ? suggested : undefined}
+          excludeId={current?.id}
+          onSelect={(entry) => {
+            if (current) {
+              if (entry.id !== current.id) {
+                onSwap(entry.id)
+              }
+              return
+            }
+
+            const ref = catalogExerciseRef(entry.id)
+            // A weight belongs to the exercise it was typed for: only a blank one keeps it.
+            const keepWeight = !exerciseHasName(exercise.ref, language) && exerciseTakesWeight(ref)
             onChange({
               ...exercise,
-              ref: catalogExerciseRef(entry.id),
+              ref,
               target: {
                 ...exercise.target,
                 metric: entry.metric,
                 value: entry.defaultValue,
-                weightKg: exerciseTakesWeight(catalogExerciseRef(entry.id))
-                  ? exercise.target.weightKg
-                  : null,
+                weightKg: keepWeight ? exercise.target.weightKg : null,
               },
               perSide: entry.perSide ?? false,
             })
-          }
+          }}
         />
       </div>
 
@@ -249,6 +277,12 @@ function SetsBlockFields({
           warmup: exerciseTakesWarmup(exercise.ref) ? block.warmup : [],
         })
       }
+      onSwap={(exerciseId) => {
+        const next = swapBlockExercise(block, 0, exerciseId)
+        if (next.kind === 'sets') {
+          onChange(next)
+        }
+      }}
       optionsInUse={Boolean(block.setDurationSeconds) || (takesWarmup && block.warmup.length > 0)}
       options={
         <>
@@ -369,10 +403,12 @@ function ExerciseListEditor({
   exercises,
   blockId,
   onChange,
+  onSwap,
 }: {
   exercises: Exercise[]
   blockId: string
   onChange: (exercises: Exercise[]) => void
+  onSwap: (exerciseIndex: number, exerciseId: string) => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -407,6 +443,7 @@ function ExerciseListEditor({
             onChange={(next) =>
               onChange(exercises.map((item) => (item.id === exercise.id ? next : item)))
             }
+            onSwap={(exerciseId) => onSwap(index, exerciseId)}
           />
         </div>
       ))}
@@ -479,6 +516,12 @@ function CircuitBlockFields({
         exercises={block.exercises}
         blockId={block.id}
         onChange={(exercises) => onChange({ ...block, exercises })}
+        onSwap={(exerciseIndex, exerciseId) => {
+          const next = swapBlockExercise(block, exerciseIndex, exerciseId)
+          if (next.kind === 'circuit') {
+            onChange(next)
+          }
+        }}
       />
     </>
   )
@@ -594,6 +637,12 @@ function AmrapBlockFields({
         exercises={block.exercises}
         blockId={block.id}
         onChange={(exercises) => onChange({ ...block, exercises })}
+        onSwap={(exerciseIndex, exerciseId) => {
+          const next = swapBlockExercise(block, exerciseIndex, exerciseId)
+          if (next.kind === 'amrap') {
+            onChange(next)
+          }
+        }}
       />
     </>
   )
@@ -632,6 +681,12 @@ function EmomBlockFields({
         exercises={block.exercises}
         blockId={block.id}
         onChange={(exercises) => onChange({ ...block, exercises })}
+        onSwap={(exerciseIndex, exerciseId) => {
+          const next = swapBlockExercise(block, exerciseIndex, exerciseId)
+          if (next.kind === 'emom') {
+            onChange(next)
+          }
+        }}
       />
     </>
   )
@@ -690,6 +745,12 @@ function LadderBlockFields({
         exercises={block.exercises}
         blockId={block.id}
         onChange={(exercises) => onChange({ ...block, exercises })}
+        onSwap={(exerciseIndex, exerciseId) => {
+          const next = swapBlockExercise(block, exerciseIndex, exerciseId)
+          if (next.kind === 'ladder') {
+            onChange(next)
+          }
+        }}
       />
     </>
   )
@@ -727,6 +788,12 @@ function ForTimeBlockFields({
         exercises={block.exercises}
         blockId={block.id}
         onChange={(exercises) => onChange({ ...block, exercises })}
+        onSwap={(exerciseIndex, exerciseId) => {
+          const next = swapBlockExercise(block, exerciseIndex, exerciseId)
+          if (next.kind === 'forTime') {
+            onChange(next)
+          }
+        }}
       />
     </>
   )

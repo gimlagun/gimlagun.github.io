@@ -39,8 +39,9 @@ The user's routines and recent activity stay below the card once there are any.
 ## Starting from the library
 
 Start is the main action on library cards and pages. `useStartLibraryRoutine` saves the routine to
-the user's list, or reuses their copy, and opens the workout. "Add routine" stays on the routine's
-own page.
+the user's list, or reuses their copy, and opens the workout. On a card it starts the user's
+version: their copy, or the changes they left on the routine's page. "Save for later" stays on the
+routine's own page, where the exercises can be swapped first (`docs/routine-tailoring.md`).
 
 ## After a workout
 

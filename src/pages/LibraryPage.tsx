@@ -31,7 +31,14 @@ import {
   searchItems,
   toggleSelection,
 } from '@/lib/filter'
+import { routineEstimatedSeconds } from '@/lib/blocks'
 import { formatEstimate } from '@/lib/format'
+import {
+  blocksEquipment,
+  libraryVersion,
+  loadLibraryDrafts,
+  type LibraryVersion,
+} from '@/lib/libraryVersion'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 type LibraryFilters = {
@@ -97,6 +104,18 @@ export function LibraryPage() {
   const { routines: savedRoutines } = useRoutines()
   const startRoutine = useStartLibraryRoutine()
   const language = i18n.resolvedLanguage ?? i18n.language
+  // Only the routines the user saved or changed need a version built.
+  const [drafts] = useState(loadLibraryDrafts)
+  const versions = useMemo(() => {
+    const found = new Map<string, LibraryVersion>()
+    for (const routine of defaultRoutines) {
+      if (drafts.has(routine.id) || savedRoutines.some((item) => item.libraryId === routine.id)) {
+        found.set(routine.id, libraryVersion(routine, savedRoutines, drafts, language))
+      }
+    }
+
+    return found
+  }, [drafts, savedRoutines, language])
   const moreFiltersId = useId()
   const [searchParams, setSearchParams] = useSearchParams()
   // The address keeps the filters, so coming back from a routine restores them.
@@ -292,6 +311,8 @@ export function LibraryPage() {
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {routines.map((routine) => {
                 const saved = savedRoutines.find((item) => item.libraryId === routine.id)
+                const version = versions.get(routine.id)
+                const blocks = version?.routine.blocks
 
                 return (
                   <li key={routine.id}>
@@ -315,8 +336,18 @@ export function LibraryPage() {
                             {localizedText(routine.description, language)}
                           </Link>
                         </p>
-                        <LibraryRoutineTags routine={routine} className="mt-3" />
-                        {saved ? (
+                        <LibraryRoutineTags
+                          routine={routine}
+                          equipment={
+                            version?.changed && blocks ? blocksEquipment(blocks) : undefined
+                          }
+                          className="mt-3"
+                        />
+                        {version?.changed ? (
+                          <p className="mt-3 text-xs font-semibold text-accent">
+                            {t('tailor.yourVersion')}
+                          </p>
+                        ) : saved ? (
                           <p className="mt-3 text-xs font-semibold text-accent">
                             {t('library.added')}
                           </p>
@@ -325,10 +356,15 @@ export function LibraryPage() {
                       <p className="text-xs font-medium text-ink-muted">
                         {t('routines.estimatedTime')}:{' '}
                         <span className="font-semibold text-ink">
-                          {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
+                          {formatEstimate(
+                            version
+                              ? routineEstimatedSeconds(version.routine)
+                              : defaultRoutineEstimatedMinutes(routine) * 60,
+                          )}
                         </span>{' '}
-                        · {t('library.blocks')}: {routine.blocks.length} · {t('library.formats')}:{' '}
-                        {new Set(routine.blocks.map((block) => block.kind)).size}
+                        · {t('library.blocks')}: {(blocks ?? routine.blocks).length} ·{' '}
+                        {t('library.formats')}:{' '}
+                        {new Set((blocks ?? routine.blocks).map((block) => block.kind)).size}
                       </p>
                       <div className="mt-auto flex flex-wrap items-center gap-2">
                         <button

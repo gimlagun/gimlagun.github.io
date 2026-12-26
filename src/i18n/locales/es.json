@@ -446,7 +446,7 @@
   },
   "library": {
     "title": "Biblioteca",
-    "add": "Añadir rutina",
+    "add": "Guardar para luego",
     "added": "Añadida",
     "open": "Abrir",
     "details": "Detalles",
@@ -487,6 +487,15 @@
       "conditioning": "Acondicionamiento",
       "functional": "Funcional"
     }
+  },
+  "tailor": {
+    "hint": "Cambia cualquier ejercicio o ábrelo para ajustar series y repeticiones.",
+    "yourVersion": "Tu versión",
+    "reset": "Volver al original",
+    "resetDone": "Has vuelto al original.",
+    "swapped": "{{to}} sustituye a {{from}}.",
+    "usedInPlans_one": "{{count}} plan activo usa esta rutina. Los cambios que hagas aquí también cambian el plan.",
+    "usedInPlans_other": "{{count}} planes activos usan esta rutina. Los cambios que hagas aquí también cambian esos planes."
   },
   "history": {
     "title": "Actividad",

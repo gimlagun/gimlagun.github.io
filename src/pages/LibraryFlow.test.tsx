@@ -120,7 +120,7 @@ describe('library flow', () => {
 
   it('adds from the routine page and marks it in the library', async () => {
     const { unmount } = renderAt('/library/push-day')
-    fireEvent.click(screen.getByRole('button', { name: 'Add routine' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save for later' }))
 
     expect(await screen.findByText('Added to your routines.')).toBeInTheDocument()
     const saved = loadRoutines()[0]

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { DefaultRoutine } from '@/data/defaultRoutines'
+import type { EquipmentId } from '@/data/exercises'
 
 const tagClass =
   'rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted'
@@ -7,9 +8,12 @@ const tagClass =
 /** Level, sport and equipment tags of a library routine. */
 export function LibraryRoutineTags({
   routine,
+  equipment = routine.equipment,
   className = '',
 }: {
   routine: DefaultRoutine
+  /** Replaces the library's equipment tags, for a version that needs other things. */
+  equipment?: EquipmentId[]
   className?: string
 }) {
   const { t } = useTranslation()
@@ -26,9 +30,9 @@ export function LibraryRoutineTags({
           {t(`catalog.sports.${sport}`)}
         </li>
       ))}
-      {routine.equipment.map((equipment) => (
-        <li key={`equipment-${equipment}`} className={tagClass}>
-          {t(`catalog.equipment.${equipment}`)}
+      {equipment.map((id) => (
+        <li key={`equipment-${id}`} className={tagClass}>
+          {t(`catalog.equipment.${id}`)}
         </li>
       ))}
     </ul>

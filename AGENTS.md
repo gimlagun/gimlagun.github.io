@@ -27,7 +27,8 @@ user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_G
   `planProgress.ts`, `planSource.ts`, `planPrompt.ts`, `planGenerator.ts`, `planDays.ts`,
   `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
   `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and
-  `docs/plan-generator.md`.
+  `docs/plan-generator.md`. Tailoring a library routine or a saved one (swap, sets, reps, Undo, the
+  user's version) is described in `docs/routine-tailoring.md`.
 - Exercise animations: most show the mannequin (`src/lib/exerciseAnimations/`) and the ones listed in
   `src/lib/character/scenes/` show the colored character. Read `docs/exercise-figures.md` before
   moving an exercise from one to the other.

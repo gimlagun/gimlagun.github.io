@@ -30,3 +30,7 @@ export function choiceChip(selected: boolean): string {
     ? 'rounded-full border border-accent bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink'
     : 'rounded-full border border-line-strong px-3 py-1.5 text-sm font-medium text-ink-muted'
 }
+
+/** Main actions kept in reach at the bottom of a long page. Goes with `data-bottom-bar`. */
+export const bottomBar =
+  'tall:sticky bottom-[calc(var(--bottom-nav)+var(--training-bar))] z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8'

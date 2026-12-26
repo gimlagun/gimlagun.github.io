@@ -446,7 +446,7 @@
   },
   "library": {
     "title": "Library",
-    "add": "Add routine",
+    "add": "Save for later",
     "added": "Added",
     "open": "Open",
     "details": "Details",
@@ -487,6 +487,15 @@
       "conditioning": "Conditioning",
       "functional": "Functional"
     }
+  },
+  "tailor": {
+    "hint": "Swap any exercise, or open it to change sets and reps.",
+    "yourVersion": "Your version",
+    "reset": "Back to the original",
+    "resetDone": "The original is back.",
+    "swapped": "{{to}} replaces {{from}}.",
+    "usedInPlans_one": "{{count}} active plan uses this routine. Changes here change the plan too.",
+    "usedInPlans_other": "{{count}} active plans use this routine. Changes here change those plans too."
   },
   "history": {
     "title": "Activity",

@@ -1139,7 +1139,7 @@ describe('App', () => {
     expect(screen.getAllByText('Sets: 4 · Set duration: 2 min 45 s').length).toBeGreaterThan(0)
     expect(screen.getByText(/Est\. time: ≈ \d/)).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add routine' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save for later' }))
 
     expect(loadRoutines()).toHaveLength(1)
     expect(await screen.findByRole('heading', { name: 'Push day' })).toBeInTheDocument()
@@ -1677,7 +1677,7 @@ describe('routines list and storage failures', () => {
       </MemoryRouter>,
     )
     await act(async () => {})
-    fireEvent.click(screen.getByRole('button', { name: 'Add routine' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save for later' }))
     await act(async () => {})
 
     expect(screen.queryByText('Added to your routines.')).not.toBeInTheDocument()

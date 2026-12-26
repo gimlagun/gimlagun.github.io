@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
+import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { plansUsingRoutine } from '@/lib/plans'
 import { isRecord } from '@/lib/validators'
-import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function RoutineDetailPage() {
   const { t, i18n } = useTranslation()
@@ -91,9 +91,6 @@ export function RoutineDetailPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/workout/${routine.id}`} className={primaryButton}>
-            {t('routines.start')}
-          </Link>
           <Link to={`/routines/${routine.id}/edit`} className={secondaryButton}>
             {t('routines.edit')}
           </Link>
@@ -134,10 +131,14 @@ export function RoutineDetailPage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
-        {routine.blocks.map((block) => (
-          <RoutineBlockSummary key={block.id} block={block} />
-        ))}
+        <SavedRoutineBlocks routine={routine} />
       </section>
+
+      <div data-bottom-bar className={bottomBar}>
+        <Link to={`/workout/${routine.id}`} className={primaryButton}>
+          {t('routines.start')}
+        </Link>
+      </div>
     </div>
   )
 }

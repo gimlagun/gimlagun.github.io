@@ -105,3 +105,28 @@ export function suggestedRoutines({
     ...pool.filter((routine) => !isFirstOfCategory(routine)),
   ].slice(0, count)
 }
+
+/**
+ * What the swap picker may assume: the active plan's or the generator's last answers, else the
+ * first-run equipment at the highest level so none is hidden. Null when nobody gave answers.
+ */
+export function swapPreferences(activePlans: readonly TrainingPlan[]): GeneratorOptions | null {
+  const known =
+    activePlans.find((plan) => plan.generator)?.generator?.options ?? loadGeneratorOptions()
+  if (known) {
+    return known
+  }
+
+  const starter = loadStarterAnswers()
+  return starter
+    ? {
+        goal: 'fitness',
+        sport: null,
+        experience: 'advanced',
+        weekdays: [],
+        sessionMinutes: starter.minutes,
+        equipment: equipmentForPreset(starter.equipment),
+        easeOn: [],
+      }
+    : null
+}
