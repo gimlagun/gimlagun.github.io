@@ -4,7 +4,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // but never touch or cross.
 export const lateralShuffle: ExerciseAnimation = {
   catalogId: 'lateral-shuffle',
-  frames: 48,
+  frames: 64,
   view: 'front',
   keys: [
     {

@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const jumpingJack: ExerciseAnimation = {
   catalogId: 'jumping-jack',
-  frames: 24,
+  frames: 48,
   view: 'front',
   keys: [
     // Feet together, arms at the sides.

@@ -5,7 +5,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 // of the leap is airborne.
 export const skaterJump: ExerciseAnimation = {
   catalogId: 'skater-jump',
-  frames: 48,
+  frames: 80,
   view: 'front',
   keys: [
     // Landed on the left foot.
