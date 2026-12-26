@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import './memoryStorage'
+
+// jsdom cannot tell what is on the screen, so the library would draw a figure on every card.
+vi.mock('@/components/ExerciseThumbnail', () => ({ ExerciseThumbnail: () => null }))
 
 // Pure logic tests run in the node environment (`@vitest-environment node`).
 // Only install the DOM helpers, and load the React and i18n modules they need,

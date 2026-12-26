@@ -9,18 +9,21 @@ const tagClass =
 export function LibraryRoutineTags({
   routine,
   equipment = routine.equipment,
+  levels = true,
   className = '',
 }: {
   routine: DefaultRoutine
   /** Replaces the library's equipment tags, for a version that needs other things. */
   equipment?: EquipmentId[]
+  /** Set to false where the levels are already said next to the tags. */
+  levels?: boolean
   className?: string
 }) {
   const { t } = useTranslation()
 
   return (
     <ul className={`flex flex-wrap gap-1.5 ${className}`}>
-      {routine.levels.map((level) => (
+      {(levels ? routine.levels : []).map((level) => (
         <li key={`level-${level}`} className={tagClass}>
           {t(`library.levels.${level}`)}
         </li>

@@ -1,14 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { defaultRoutines } from '@/data/defaultRoutines'
+import { saveStarterAnswers } from '@/lib/starter'
+import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { LibraryPage } from './LibraryPage'
 
-function renderPage() {
+function renderPage(path = '/library') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <RoutinesProvider>
-        <LibraryPage />
+        <PlansProvider>
+          <LibraryPage />
+        </PlansProvider>
       </RoutinesProvider>
     </MemoryRouter>,
   )
@@ -83,5 +88,58 @@ describe('LibraryPage', () => {
     })
 
     expect(screen.getByText(/no routines match/i)).toBeInTheDocument()
+  })
+
+  it('names the exercises of a card and counts the rest', () => {
+    renderPage()
+    const article = screen.getByRole('link', { name: 'Push day' }).closest('article')
+    expect(article).not.toBeNull()
+    expect(article?.textContent).toMatch(/\+\d+ more/)
+  })
+
+  describe('equipment the user already gave', () => {
+    const chip = () => screen.queryByRole('button', { name: 'Only with my equipment' })
+
+    it('filters nothing and offers nothing without stored answers', () => {
+      renderPage()
+
+      expect(chip()).not.toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(defaultRoutines.length)
+    })
+
+    it('starts filtered, and switching it off lists everything', () => {
+      saveStarterAnswers({ equipment: 'none', minutes: 30 })
+      renderPage()
+
+      expect(chip()).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getAllByRole('article').length).toBeLessThan(defaultRoutines.length)
+      expect(screen.getByRole('button', { name: /more filters/i })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      )
+      expect(screen.queryByRole('button', { name: /clear filters/i })).not.toBeInTheDocument()
+
+      fireEvent.click(chip() as HTMLElement)
+      expect(chip()).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getAllByRole('article')).toHaveLength(defaultRoutines.length)
+
+      fireEvent.click(chip() as HTMLElement)
+      expect(chip()).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('has no chip for a full gym', () => {
+      saveStarterAnswers({ equipment: 'full-gym', minutes: 30 })
+      renderPage()
+
+      expect(chip()).not.toBeInTheDocument()
+      expect(screen.getAllByRole('article')).toHaveLength(defaultRoutines.length)
+    })
+
+    it('leaves the address in charge when it has filters', () => {
+      saveStarterAnswers({ equipment: 'none', minutes: 30 })
+      renderPage('/library?level=beginner')
+
+      expect(chip()).toHaveAttribute('aria-pressed', 'false')
+    })
   })
 })

@@ -34,3 +34,12 @@ export function choiceChip(selected: boolean): string {
 /** Main actions kept in reach at the bottom of a long page. Goes with `data-bottom-bar`. */
 export const bottomBar =
   'tall:sticky bottom-[calc(var(--bottom-nav)+var(--training-bar))] z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8'
+
+/** A toggle chip of a filter bar. */
+export function chipClass(active: boolean): string {
+  return `inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+    active
+      ? 'border-accent bg-accent-soft text-accent'
+      : 'border-line-strong text-ink-muted hover:border-accent hover:text-accent'
+  }`
+}

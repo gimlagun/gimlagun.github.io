@@ -2316,12 +2316,18 @@ type FigureProps = {
   label: string
   /** Static loop time in [0, 1]. When omitted the figure animates. */
   time?: number
+  /** Draws the pose the exercise is known by, without animating. */
+  still?: boolean
   className?: string
 }
 
 /** The moving picture of a catalog exercise, or nothing when it has none. The exercises listed in
  * `characterScenes` show the character and all the others the mannequin. */
-export function ExerciseFigure({ className = 'h-40 w-full', ...props }: FigureProps) {
+export function ExerciseFigure({
+  className = 'h-40 w-full',
+  still = false,
+  ...props
+}: FigureProps) {
   const animation = findExerciseAnimation(props.catalogId)
   if (!animation) {
     return null
@@ -2332,12 +2338,19 @@ export function ExerciseFigure({ className = 'h-40 w-full', ...props }: FigurePr
     <CharacterFigure
       key={props.catalogId}
       {...props}
+      time={still ? scene.still : props.time}
       scene={scene}
       animation={animation}
       className={className}
     />
   ) : (
-    <MannequinFigure key={props.catalogId} {...props} animation={animation} className={className} />
+    <MannequinFigure
+      key={props.catalogId}
+      {...props}
+      time={still ? 0 : props.time}
+      animation={animation}
+      className={className}
+    />
   )
 }
 

@@ -51,6 +51,20 @@ suggested.
 
 The user's routines and recent activity stay below the card once there are any.
 
+## Choosing in the library
+
+A card describes the version Start opens (the user's copy, their unsaved changes, or the library's
+own): a still figure of its first exercise, the title, the levels and time, the first three
+exercise names with "+N more", and the sport and equipment tags. Two lines of description join them
+from `sm` up; on a phone they would only repeat the names and lengthen the list. Figures load only
+once near the screen.
+
+The equipment the user already told the app (`swapPreferences`) is applied when the address has no
+filters, and only when it leaves some routines out and keeps at least one. A chip under the search
+field, "Only with my equipment", switches it off. Off is written as `equipment=any` so it survives
+opening a routine and coming back. While the selection is exactly that set it does not count on
+"More filters" and does not show "Clear filters"; "Clear filters" clears equipment too.
+
 ## Starting from the library
 
 Start is the main action on library cards and pages. `useStartLibraryRoutine` saves the routine to

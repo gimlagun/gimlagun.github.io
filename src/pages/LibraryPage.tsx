@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
+import { ExerciseThumbnail } from '@/components/ExerciseThumbnail'
+import { CheckIcon } from '@/components/CheckIcon'
 import { FilterChips } from '@/components/FilterChips'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import {
@@ -22,6 +24,7 @@ import {
   type RoutineDurationId,
   type RoutineLevelId,
 } from '@/data/defaultRoutines'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import {
@@ -33,13 +36,10 @@ import {
 } from '@/lib/filter'
 import { routineEstimatedSeconds } from '@/lib/blocks'
 import { formatEstimate } from '@/lib/format'
-import {
-  blocksEquipment,
-  libraryVersion,
-  loadLibraryDrafts,
-  type LibraryVersion,
-} from '@/lib/libraryVersion'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
+import { swapPreferences } from '@/lib/suggestions'
+import { blocksEquipment, libraryVersion, loadLibraryDrafts } from '@/lib/libraryVersion'
+import { chipClass, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 type LibraryFilters = {
   query: string
@@ -65,6 +65,29 @@ function readFacet<T extends string>(params: URLSearchParams, key: string, ids: 
   return ids.filter((id) => values.includes(id))
 }
 
+const filterKeys = ['q', 'level', 'category', 'sport', 'equipment', 'duration']
+
+/** Whether the address says anything about filters, even that the equipment one is off. */
+function hasFilterParams(params: URLSearchParams): boolean {
+  return filterKeys.some((key) => params.has(key))
+}
+
+function sameSet(first: readonly string[], second: readonly string[]): boolean {
+  return first.length === second.length && first.every((item) => second.includes(item))
+}
+
+/** The equipment the user already gave, when it narrows the library without emptying it. */
+function equipmentPreset(available: readonly string[] | undefined): EquipmentId[] | null {
+  if (!available) {
+    return null
+  }
+
+  const fits = defaultRoutines.filter((routine) => matchesEquipment(available, routine.equipment))
+  return fits.length > 0 && fits.length < defaultRoutines.length
+    ? equipmentIds.filter((id) => available.includes(id))
+    : null
+}
+
 function readFilters(params: URLSearchParams): LibraryFilters {
   return {
     query: params.get('q') ?? '',
@@ -76,25 +99,26 @@ function readFilters(params: URLSearchParams): LibraryFilters {
   }
 }
 
-function filterParams(filters: LibraryFilters): URLSearchParams {
+function filterParams(filters: LibraryFilters, hasPreset: boolean): URLSearchParams {
   const values = {
     q: filters.query,
     level: filters.levels.join(','),
     category: filters.categories.join(','),
     sport: filters.sports.join(','),
-    equipment: filters.equipment.join(','),
+    equipment: filters.equipment.length === 0 && hasPreset ? 'any' : filters.equipment.join(','),
     duration: filters.durations.join(','),
   }
 
   return new URLSearchParams(Object.entries(values).filter(([, value]) => value !== ''))
 }
 
-function facetCount(filters: LibraryFilters): number {
+/** The filters the user chose; the equipment they already gave does not count. */
+function facetCount(filters: LibraryFilters, preset: readonly string[] | null): number {
   return (
     filters.levels.length +
     filters.categories.length +
     filters.sports.length +
-    filters.equipment.length +
+    (preset && sameSet(filters.equipment, preset) ? 0 : filters.equipment.length) +
     filters.durations.length
   )
 }
@@ -104,30 +128,35 @@ export function LibraryPage() {
   const { routines: savedRoutines } = useRoutines()
   const startRoutine = useStartLibraryRoutine()
   const language = i18n.resolvedLanguage ?? i18n.language
-  // Only the routines the user saved or changed need a version built.
+  const { activePlans } = usePlans()
   const [drafts] = useState(loadLibraryDrafts)
-  const versions = useMemo(() => {
-    const found = new Map<string, LibraryVersion>()
-    for (const routine of defaultRoutines) {
-      if (drafts.has(routine.id) || savedRoutines.some((item) => item.libraryId === routine.id)) {
-        found.set(routine.id, libraryVersion(routine, savedRoutines, drafts, language))
-      }
-    }
-
-    return found
-  }, [drafts, savedRoutines, language])
+  const versions = useMemo(
+    () =>
+      new Map(
+        defaultRoutines.map((routine) => [
+          routine.id,
+          libraryVersion(routine, savedRoutines, drafts, language),
+        ]),
+      ),
+    [drafts, savedRoutines, language],
+  )
+  const [preset] = useState(() => equipmentPreset(swapPreferences(activePlans)?.equipment))
   const moreFiltersId = useId()
   const [searchParams, setSearchParams] = useSearchParams()
   // The address keeps the filters, so coming back from a routine restores them.
-  const [filters, setFilters] = useState(() => readFilters(searchParams))
-  const [showMoreFilters, setShowMoreFilters] = useState(() => facetCount(filters) > 0)
+  const [filters, setFilters] = useState(() =>
+    hasFilterParams(searchParams) || !preset
+      ? readFilters(searchParams)
+      : { ...noFilters, equipment: preset },
+  )
+  const [showMoreFilters, setShowMoreFilters] = useState(() => facetCount(filters, preset) > 0)
   const { query, levels, categories, sports, equipment, durations } = filters
-  const detailsState = { librarySearch: filterParams(filters).toString() }
+  const detailsState = { librarySearch: filterParams(filters, preset !== null).toString() }
 
   function updateFilters(patch: Partial<LibraryFilters>) {
     const next = { ...filters, ...patch }
     setFilters(next)
-    setSearchParams(filterParams(next), { replace: true })
+    setSearchParams(filterParams(next, preset !== null), { replace: true })
   }
 
   const filteredRoutines = useMemo(() => {
@@ -160,7 +189,8 @@ export function LibraryPage() {
     )
   }, [query, levels, categories, sports, equipment, durations, language, t])
 
-  const secondaryFilterCount = facetCount(filters)
+  const secondaryFilterCount = facetCount(filters, preset)
+  const usingPreset = preset !== null && sameSet(equipment, preset)
   const hasFilters = query.trim().length > 0 || secondaryFilterCount > 0
 
   return (
@@ -181,6 +211,20 @@ export function LibraryPage() {
           aria-label={t('library.search')}
           className={inputField}
         />
+
+        {preset ? (
+          <div>
+            <button
+              type="button"
+              aria-pressed={usingPreset}
+              onClick={() => updateFilters({ equipment: usingPreset ? [] : preset })}
+              className={chipClass(usingPreset)}
+            >
+              {usingPreset ? <CheckIcon /> : null}
+              {t('library.myEquipment')}
+            </button>
+          </div>
+        ) : null}
 
         <div className="border-t border-line pt-3">
           <button
@@ -312,60 +356,68 @@ export function LibraryPage() {
               {routines.map((routine) => {
                 const saved = savedRoutines.find((item) => item.libraryId === routine.id)
                 const version = versions.get(routine.id)
-                const blocks = version?.routine.blocks
-
+                const blocks = version?.routine.blocks ?? []
+                const names = routineExerciseNames(blocks, language)
+                const figure = routineFigureId(blocks)
                 return (
                   <li key={routine.id}>
-                    <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-                      <div>
-                        <h3 className="text-lg font-semibold tracking-tight">
-                          <Link
-                            to={`/library/${routine.id}`}
-                            state={detailsState}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {localizedText(routine.name, language)}
-                          </Link>
-                        </h3>
-                        <p className="mt-1 text-sm text-ink-muted">
-                          <Link
-                            to={`/library/${routine.id}`}
-                            state={detailsState}
-                            className="underline-offset-4 hover:underline"
-                          >
-                            {localizedText(routine.description, language)}
-                          </Link>
-                        </p>
-                        <LibraryRoutineTags
-                          routine={routine}
-                          equipment={
-                            version?.changed && blocks ? blocksEquipment(blocks) : undefined
-                          }
-                          className="mt-3"
-                        />
-                        {version?.changed ? (
-                          <p className="mt-3 text-xs font-semibold text-accent">
-                            {t('tailor.yourVersion')}
+                    <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface">
+                          {figure ? (
+                            <ExerciseThumbnail catalogId={figure} className="size-full" />
+                          ) : null}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-semibold tracking-tight break-words">
+                            <Link
+                              to={`/library/${routine.id}`}
+                              state={detailsState}
+                              className="underline-offset-4 hover:underline"
+                            >
+                              {localizedText(routine.name, language)}
+                            </Link>
+                          </h3>
+                          <p className="mt-1 text-xs font-medium text-ink-muted">
+                            {routine.levels.map((id) => t(`library.levels.${id}`)).join(', ')} ·{' '}
+                            <span>
+                              {formatEstimate(
+                                version
+                                  ? routineEstimatedSeconds(version.routine)
+                                  : defaultRoutineEstimatedMinutes(routine) * 60,
+                              )}
+                            </span>
                           </p>
-                        ) : saved ? (
-                          <p className="mt-3 text-xs font-semibold text-accent">
-                            {t('library.added')}
-                          </p>
-                        ) : null}
+                          {version?.changed ? (
+                            <p className="mt-1 text-xs font-semibold text-accent">
+                              {t('tailor.yourVersion')}
+                            </p>
+                          ) : saved ? (
+                            <p className="mt-1 text-xs font-semibold text-accent">
+                              {t('library.added')}
+                            </p>
+                          ) : null}
+                        </div>
                       </div>
-                      <p className="text-xs font-medium text-ink-muted">
-                        {t('routines.estimatedTime')}:{' '}
-                        <span className="font-semibold text-ink">
-                          {formatEstimate(
-                            version
-                              ? routineEstimatedSeconds(version.routine)
-                              : defaultRoutineEstimatedMinutes(routine) * 60,
-                          )}
-                        </span>{' '}
-                        · {t('library.blocks')}: {(blocks ?? routine.blocks).length} ·{' '}
-                        {t('library.formats')}:{' '}
-                        {new Set((blocks ?? routine.blocks).map((block) => block.kind)).size}
+                      <p className="hidden text-sm break-words text-ink-muted sm:line-clamp-2">
+                        {localizedText(routine.description, language)}
                       </p>
+                      {names.length > 0 ? (
+                        <p className="text-sm break-words">
+                          {names.slice(0, 3).join(', ')}
+                          {names.length > 3 ? (
+                            <span className="text-ink-muted">
+                              {' '}
+                              {t('library.moreExercises', { count: names.length - 3 })}
+                            </span>
+                          ) : null}
+                        </p>
+                      ) : null}
+                      <LibraryRoutineTags
+                        routine={routine}
+                        levels={false}
+                        equipment={version?.changed ? blocksEquipment(blocks) : undefined}
+                      />
                       <div className="mt-auto flex flex-wrap items-center gap-2">
                         <button
                           type="button"

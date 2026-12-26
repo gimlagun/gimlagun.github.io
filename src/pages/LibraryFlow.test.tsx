@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
+import { saveStarterAnswers } from '@/lib/starter'
 import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 import { LibraryPage } from './LibraryPage'
 import { LibraryRoutinePage } from './LibraryRoutinePage'
@@ -68,6 +69,25 @@ describe('library flow', () => {
     expect(search()).toHaveValue('core')
     expect(screen.getByRole('button', { name: 'Beginner' })).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it(
+    'keeps the equipment filter switched off when coming back from a routine',
+    { timeout: 15_000 },
+    async () => {
+      saveStarterAnswers({ equipment: 'none', minutes: 30 })
+      renderAt('/library')
+      const chip = () => screen.getByRole('button', { name: 'Only with my equipment' })
+      fireEvent.click(chip())
+      await waitFor(() => expect(address()).toBe('/library?equipment=any'))
+
+      fireEvent.click(screen.getByRole('link', { name: 'Push day' }))
+      fireEvent.click(await screen.findByRole('link', { name: 'Back to library' }))
+
+      await waitFor(() => expect(address()).toBe('/library?equipment=any'))
+      expect(chip()).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getByRole('link', { name: 'Push day' })).toBeInTheDocument()
+    },
+  )
 
   it('ignores unknown filter values in the address', () => {
     renderAt('/library?level=expert&equipment=barbell,spoon')
