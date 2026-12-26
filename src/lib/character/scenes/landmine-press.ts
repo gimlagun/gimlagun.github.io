@@ -10,7 +10,7 @@ import type { CharacterScene } from '../scene'
 const ANCHOR: V3 = [-1.535, 0, 0.03]
 const BAR = 1.87
 // The hips stay where they are, so that the press does not push the body back.
-const stand = squat({ on: stance({ stagger: -0.42, width: 0.24 }), lean: 8, pelvis: 5.6 })
+const stand = squat({ on: stance({ width: 0.24 }), lean: 8, pelvis: 5.6 })
 const camera = { yaw: 36, pitch: 8 }
 const pressed = equipped(
   'landmine-press',

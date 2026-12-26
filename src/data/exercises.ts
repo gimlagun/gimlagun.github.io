@@ -1917,9 +1917,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri kuxin bat atzeko belaunaren azpian gogaitzen bazaitu.',
     },
     instructions: {
-      en: 'Take a long step forward with the right foot and lower the left knee to the floor. Put the left hand on the floor beside the right foot. Turn the chest to the right and reach the right arm to the ceiling, following the hand with the eyes. Breathe, bring the arm down and repeat gently; then switch sides. Common mistake: turning only the arm and not the chest.',
-      es: 'Da un paso largo adelante con el pie derecho y baja la rodilla izquierda al suelo. Apoya la mano izquierda junto al pie derecho. Gira el pecho a la derecha y lleva el brazo derecho hacia el techo, siguiendo la mano con la mirada. Respira, baja el brazo y repite con suavidad; después cambia de lado. Error común: girar solo el brazo y no el pecho.',
-      eu: 'Eman urrats luze bat aurrera eskuineko oinarekin eta jaitsi ezkerreko belauna lurrera. Jarri ezkerreko eskua eskuineko oinaren ondoan. Biratu bularra eskuinera eta eraman eskuineko besoa sabairantz, eskuari begiekin jarraituz. Hartu arnasa, jaitsi besoa eta errepikatu leun; gero aldatu aldea. Ohiko akatsa: besoa bakarrik biratzea, ez bularra.',
+      en: 'Take a long step forward with one foot and lower the back knee to the floor. Put the opposite hand on the floor beside the front foot. Turn the chest toward the front leg and reach the other arm to the ceiling, following the hand with the eyes. Breathe, bring the arm down and repeat gently; then switch sides. Common mistake: turning only the arm and not the chest.',
+      es: 'Da un paso largo adelante con un pie y baja la rodilla de atrás al suelo. Apoya la mano contraria junto al pie de delante. Gira el pecho hacia la pierna de delante y lleva el otro brazo hacia el techo, siguiendo la mano con la mirada. Respira, baja el brazo y repite con suavidad; después cambia de lado. Error común: girar solo el brazo y no el pecho.',
+      eu: 'Eman urrats luze bat aurrera oin batekin eta jaitsi atzeko belauna lurrera. Jarri kontrako eskua aurreko oinaren ondoan. Biratu bularra aurreko hankarantz eta eraman beste besoa sabairantz, eskuari begiekin jarraituz. Hartu arnasa, jaitsi besoa eta errepikatu leun; gero aldatu aldea. Ohiko akatsa: besoa bakarrik biratzea, ez bularra.',
     },
     muscles: { 'hip-flexors': 0, hamstrings: 0, glutes: 0, 'upper-back': 0 },
     sports: ['running', 'cycling', 'hiking', 'surfing'],

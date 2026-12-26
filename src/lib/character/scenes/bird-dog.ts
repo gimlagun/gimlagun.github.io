@@ -2,10 +2,10 @@ import { HIP, lerp, RAD, SHOULDER, unit, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
-import { allFours, bothSides } from '../poses'
+import { allFours } from '../poses'
 import { authored } from '../scene'
 
-// The trunk stays still. First the far arm and the near leg reach out, then the other two.
+// The trunk stays still. The far arm and the near leg reach out.
 const base = allFours()
 const [NECK_X, NECK_Z] = [base.hands.R[0], 0.468 + 0.46 * Math.cos(77 * RAD)]
 const [THIGH, SHIN] = [0.4, 0.43]
@@ -35,47 +35,36 @@ const leg = (out: number) => {
 }
 const movement: Movement = {
   fingers: [-1, 0, 0],
-  keys: dense(
-    30,
-    (t) => {
-      const out = ease(
-        [
-          [0.02, 0],
-          [0.19, 1],
-          [0.29, 1],
-          [0.48, 0],
-        ],
-        t,
-      )
-      const { foot, toes, instep } = leg(out)
-      return {
-        ...base,
-        face: { pitch: 68 },
-        hands: { L: base.hands.L, R: arm(out) },
-        elbows: { L: [1, -0.4, 0], R: unit(lerp([1, 0.4, 0], [0, 1, -0.6], out)) },
-        feet: { L: foot, R: base.feet.R },
-        toes: { L: toes, R: base.toes.R },
-        instep: { L: instep, R: [0, 0, -1] },
-        knees: [-0.6, 0, -1],
-      }
-    },
-    0.5,
-  ),
+  keys: dense(30, (t) => {
+    const out = ease(
+      [
+        [0.04, 0],
+        [0.38, 1],
+        [0.58, 1],
+        [0.96, 0],
+      ],
+      t,
+    )
+    const { foot, toes, instep } = leg(out)
+    return {
+      ...base,
+      face: { pitch: 68 },
+      hands: { L: base.hands.L, R: arm(out) },
+      elbows: { L: [1, -0.4, 0], R: unit(lerp([1, 0.4, 0], [0, 1, -0.6], out)) },
+      feet: { L: foot, R: base.feet.R },
+      toes: { L: toes, R: base.toes.R },
+      instep: { L: instep, R: [0, 0, -1] },
+      knees: [-0.6, 0, -1],
+    }
+  }),
 }
 
-export const scene = authored(bothSides(movement), {
+export const scene = authored(movement, {
   camera: { yaw: 28, pitch: 24 },
-  still: 0.24,
+  still: 0.48,
 })
 
 export const checks: SceneChecks = {
-  planted: [
-    { point: 'handL', from: 0, to: 0.5 },
-    { point: 'kneeR', from: 0, to: 0.5 },
-    { point: 'ankleR', from: 0, to: 0.5 },
-    { point: 'handR', from: 0.5, to: 1 },
-    { point: 'kneeL', from: 0.5, to: 1 },
-    { point: 'ankleL', from: 0.5, to: 1 },
-  ],
+  planted: [{ point: 'handL' }, { point: 'kneeR' }, { point: 'ankleR' }],
   holds: [],
 }
