@@ -157,6 +157,8 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   the back straight over hands on the floor.
 - Ankles: `onStep` in `ankles.ts` stands on the edge of a step with the heels free, and `kneeToWall` takes a knee
   over the toes to a wall. `standingUp` in `chairs.ts` stands up from a seat and sits down again.
+- Carries: `carried` in `carries.ts` walks with short, steady steps (`CARRY`) and still weights; a hand that
+  holds nothing swings. `bellInHand` is a kettlebell in the left hand and `carryChecks` has the checks.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.

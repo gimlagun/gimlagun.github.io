@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const neckIsometric: ExerciseAnimation = {
   catalogId: 'neck-isometric',
-  frames: 144,
+  frames: 192,
   keys: [
     // Palm on the forehead: head and hand push, nothing moves.
     {

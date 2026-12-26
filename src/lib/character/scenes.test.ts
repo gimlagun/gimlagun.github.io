@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { exerciseAnimations } from '@/lib/exerciseAnimations'
 import { checkExercise, sceneChecks } from './checks/catalog'
@@ -17,6 +17,10 @@ const brokenPaths = (scene: CharacterScene, at: number[]) =>
   at.flatMap((t) =>
     draw(scene.body(t), scene.camera).filter(({ d }) => /NaN|Infinity|undefined/.test(d)),
   )
+
+// This file works for over a minute without a pause. Vitest reports an error when a worker does not answer for
+// that long, so it gets a moment after every test.
+afterEach(() => new Promise<void>((resolve) => setTimeout(resolve)))
 
 describe('character scenes', () => {
   it('finds a scene by the name of its file', () => {
