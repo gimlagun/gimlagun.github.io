@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const preacherCurl: ExerciseAnimation = {
   catalogId: 'preacher-curl',
-  frames: 48,
+  frames: 84,
   barInHands: true,
   props: [{ kind: 'preacherBench' }],
   keys: [

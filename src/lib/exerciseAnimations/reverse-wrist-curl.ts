@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const reverseWristCurl: ExerciseAnimation = {
   catalogId: 'reverse-wrist-curl',
-  frames: 54,
+  frames: 84,
   load: 'dumbbell-end',
   props: [{ kind: 'bench', at: [0.1, 0.45], length: 0.5 }],
   keys: [

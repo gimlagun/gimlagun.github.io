@@ -17,12 +17,16 @@ import {
   type Side,
   type V3,
 } from './body'
+import { pinned } from './cables'
+import type { SceneChecks } from './checks/types'
 import type { Camera } from './draw'
 import { levelBench } from './equipment/furniture'
-import { layers } from './overhead'
-import { feet, flat, kneesOver, sides, SPINE, stance, type Pose } from './poses'
+import { dense, ease } from './keys'
+import { FEET, layers } from './overhead'
+import type { Movement } from './perform'
+import { feet, flat, kneesOver, sides, SPINE, squat, stance, type Pose } from './poses'
 import { solve } from './rows'
-import type { CharacterScene } from './scene'
+import { authored, type CharacterScene } from './scene'
 
 type Arm = Limb & { tip: V3 }
 type Arms = Pick<Body, 'arms'>
@@ -30,12 +34,45 @@ const SIDES = ['L', 'R'] as const
 /** Just before or after a hand in the paint order. */
 const JUST = 0.004
 
-/** Up in under a second, a moment at the top and slowly down. */
+/** In a loop of 84 frames: up in a second, a moment at the top and down in two. */
 export const CURL: [number, number][] = [
   [0.03, 0],
-  [0.4, 1],
-  [0.5, 1],
+  [0.34, 1],
+  [0.43, 1],
   [0.97, 0],
+]
+
+/** A curl on two feet: the forearms turn from `long` to `curled` degrees and the elbows stay at the sides. */
+export function standingCurl(
+  [long, curled]: [long: number, curled: number],
+  {
+    upper,
+    apart,
+    gear,
+    ...view
+  }: Omit<Parameters<typeof pinned>[1], 'lean'> &
+    Pick<Movement, 'gear'> &
+    Pick<CharacterScene, 'camera' | 'still'>,
+): CharacterScene {
+  const stand = squat({ on: FEET })
+  return authored(
+    {
+      handsOnChest: true,
+      keys: dense(36, (t) => ({
+        ...stand,
+        ...pinned(long + (curled - long) * ease(CURL, t), { upper, apart, lean: 0 }),
+      })),
+      gear,
+    },
+    view,
+  )
+}
+/** What stays still in it: for `planted`. */
+export const ELBOWS_REST: SceneChecks['planted'] = [
+  { point: 'footL' },
+  { point: 'footR' },
+  { point: 'elbowL', on: 'torso' },
+  { point: 'elbowR', on: 'torso' },
 ]
 
 export type Palms = 'up' | 'down'
@@ -45,17 +82,21 @@ export function palmSide({ end, tip }: Arm, palms: Palms, ahead: 1 | -1 = -1): V
   return unit(cross([0, side, 0], sub(tip, end)))
 }
 
-/** From the middle of a hand to what lies in its palm: it shows on that side of the fist. */
-const IN_PALM = 0.03
-/** Where a weight lies in a hand: `reach` from the wrist, on the palm side. */
-export const inPalm = (arm: Arm, palms: Palms, { reach = 0.055, ahead = -1 as 1 | -1 } = {}): V3 =>
-  add(add(arm.end, unit(sub(arm.tip, arm.end)), reach), palmSide(arm, palms, ahead), IN_PALM)
+/** Where a weight lies in a hand: `reach` from the wrist and `off` its middle on the palm side, so that
+ * it shows there past the fist. */
+export const inPalm = (
+  arm: Arm,
+  palms: Palms,
+  { reach = 0.055, off = 0.03, ahead = -1 as 1 | -1 } = {},
+): V3 => add(add(arm.end, unit(sub(arm.tip, arm.end)), reach), palmSide(arm, palms, ahead), off)
 
 /** A barbell with small plates across both palms. The hands cover it and it covers the body. */
 export function curlBar(camera: Camera, palms: Palms) {
   const { inHand } = layers(camera)
+  // Clear of the fist, so that the grip shows in small pictures too.
+  const off = 0.042
   return (body: Arms): Gear[] => {
-    const [l, r] = [inPalm(body.arms.L, palms), inPalm(body.arms.R, palms)]
+    const [l, r] = [inPalm(body.arms.L, palms, { off }), inPalm(body.arms.R, palms, { off })]
     const [x, , z] = lerp(l, r, 0.5)
     const at = (y: number): V3 => [x, y, z]
     const rod = (from: number, to: number, r = 0.014): Gear => ({
@@ -148,7 +189,7 @@ export function forearmsOnThighs(): Pose {
   const spots = stance({ width: 0.3, toesOut: 6, x: -0.3 })
   const both = { L: flat(spots.L), R: flat(spots.R) }
   const elbow: V3 = [-0.245, 0.165, 0.655]
-  const wrist: V3 = add(elbow, unit([-0.255, -0.015, -0.045]), MANNEQUIN.forearm)
+  const wrist: V3 = add(elbow, unit([-0.255, -0.015, -0.075]), MANNEQUIN.forearm)
   // The back leans just as far as it takes to bring the elbows there.
   const neckAt = (lean: number) => add(hip, frameOf({ pitch: lean }).u, SPINE)
   const lean = solve(20, 80, (angle) => {

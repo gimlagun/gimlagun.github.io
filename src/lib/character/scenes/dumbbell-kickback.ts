@@ -1,10 +1,9 @@
 import { MANNEQUIN } from '@/lib/exerciseAnimation'
 import { add, frameOf, HIP, lerp, RAD, SHOULDER, sub, type Body, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
-import { dumbbellAt, palmSide } from '../curls'
-import { dense } from '../keys'
+import { CURL, dumbbellAt, palmSide } from '../curls'
+import { dense, ease } from '../keys'
 import { squat, stance, SPINE } from '../poses'
-import { rowed } from '../rows'
 import { authored } from '../scene'
 
 // Leaning forward with a flat back and soft knees, the far hand on its thigh. The near upper arm lies along
@@ -34,7 +33,7 @@ const plain = (rest: V3) =>
   authored(
     {
       keys: dense(36, (t) => {
-        const hand = add(elbow, toward(UPPER - 88 + 85 * rowed(t)), MANNEQUIN.forearm)
+        const hand = add(elbow, toward(UPPER - 88 + 85 * ease(CURL, t)), MANNEQUIN.forearm)
         return {
           ...body,
           face: { pitch: LEAN * 0.7 },
@@ -48,7 +47,7 @@ const plain = (rest: V3) =>
           axis: palmSide(now.arms.L, 'up'),
         }),
     },
-    { camera, still: 0.42 },
+    { camera, still: 0.38 },
   )
 // The free hand rests on the front of its thigh, above the knee.
 const thigh = lerp(add(body.hip, [0, HIP, 0]), knee(plain([0, 0, 0]).body(0)), 0.72)

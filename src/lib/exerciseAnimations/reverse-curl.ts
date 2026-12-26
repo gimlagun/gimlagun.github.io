@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const reverseCurl: ExerciseAnimation = {
   catalogId: 'reverse-curl',
-  frames: 48,
+  frames: 84,
   barInHands: true,
   keys: [
     // Overhand grip on the bar, arms extended

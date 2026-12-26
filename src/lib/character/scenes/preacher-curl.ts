@@ -14,7 +14,7 @@ import { authored } from '../scene'
 const SLOPE = 50
 const LEAN = 20
 const [ELBOW, HAND] = [0.18, 0.19]
-const camera = { yaw: 58, pitch: 12 }
+const camera = { yaw: 58, pitch: 18 }
 const { at, depth } = layers(camera)
 const sitting = seated({ lean: LEAN, width: 0.34, toesOut: 10 })
 const neck = add(sitting.hip, frameOf({ pitch: LEAN }).u, SPINE)
@@ -66,7 +66,7 @@ export const scene = authored(
       const half = (SLOPE + angle) / 2 - 90
       return {
         ...sitting,
-        face: { pitch: 26 },
+        face: { pitch: 10 },
         hands: sides((side) => [hand[0], side * HAND, hand[2]]),
         elbows: toward(half),
       }

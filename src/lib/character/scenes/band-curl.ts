@@ -1,18 +1,12 @@
 import { add, type Body, type Gear, type Side, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { holding } from '../checks/lying'
-import { BAND, pinned, taut } from '../cables'
-import { CURL, inPalm } from '../curls'
-import { dense, ease } from '../keys'
-import { FEET, layers } from '../overhead'
-import { squat } from '../poses'
-import { authored } from '../scene'
+import { BAND, taut } from '../cables'
+import { ELBOWS_REST, inPalm, standingCurl } from '../curls'
+import { layers } from '../overhead'
 
-// Standing on the middle of the band. From under each foot it runs up to the palm, which faces up. The
-// elbows stay at the sides.
-const [LONG, CURLED] = [13, 140]
+// Standing on the middle of the band. From under each foot it runs up to the palm, which faces up.
 const camera = { yaw: 40, pitch: 9 }
-const stand = squat({ on: FEET })
 
 function band(body: Pick<Body, 'arms' | 'legs'>): Gear[] {
   const { inHand } = layers(camera)
@@ -26,7 +20,7 @@ function band(body: Pick<Body, 'arms' | 'legs'>): Gear[] {
     return [
       // The fist covers the end of it.
       ...strand.map((item, i) => (i === 5 ? inHand(body, k, item) : item)),
-      { ...inHand(body, k, { kind: 'rod', a: outer, b: inner, r: BAND }), name: 'band' },
+      { ...inHand(body, k, { kind: 'rod', a: outer, b: inner, r: BAND }), name: 'bandEnd' },
     ]
   }
   const x = body.legs.L.end[0] - 0.05
@@ -38,25 +32,16 @@ function band(body: Pick<Body, 'arms' | 'legs'>): Gear[] {
   ]
 }
 
-export const scene = authored(
-  {
-    handsOnChest: true,
-    keys: dense(36, (t) => ({
-      ...stand,
-      ...pinned(LONG + (CURLED - LONG) * ease(CURL, t), { upper: 9, apart: [0.21, 0.24], lean: 0 }),
-    })),
-    gear: band,
-  },
-  { camera, still: 0.42 },
-)
+export const scene = standingCurl([13, 140], {
+  upper: 9,
+  apart: [0.21, 0.24],
+  gear: band,
+  camera,
+  still: 0.36,
+})
 
 export const checks: SceneChecks = {
-  planted: [
-    { point: 'footL' },
-    { point: 'footR' },
-    { point: 'elbowL', on: 'torso' },
-    { point: 'elbowR', on: 'torso' },
-  ],
-  // The band lies across the hand and leaves it downward: the checks see two bars.
-  holds: holding('band').map((hold) => ({ ...hold, slides: true })),
+  planted: ELBOWS_REST,
+  // The end stays put in the hand. The rest leaves it downward and turns with the pull.
+  holds: [...holding('bandEnd'), ...holding('band').map((hold) => ({ ...hold, slides: true }))],
 }

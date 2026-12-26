@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const wristStretch: ExerciseAnimation = {
   catalogId: 'wrist-stretch',
-  frames: 192,
+  frames: 240,
   keys: [
     // Palms down: kneel on all fours, shoulders over the planted hands. The hip
     // and lean of both rocking poses keep the arms straight and the knees still.

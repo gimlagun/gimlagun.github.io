@@ -14,6 +14,8 @@ export const dense = (count: number, make: (t: number) => Omit<Key, 't'>, until 
 export function ease(stops: [number, number][], t: number): number {
   const loop = [...stops, [1 + (stops[0]?.[0] ?? 0), stops[0]?.[1] ?? 0] as [number, number]]
   const next = loop.findIndex(([time]) => time > t)
+  // The end of the loop is its start.
+  if (next < 0) return stops[0]?.[1] ?? 0
   const [t1, v1] = loop[next] as [number, number]
   const [t0, v0] = loop[Math.max(0, next - 1)] as [number, number]
   const u = t1 === t0 ? 0 : (t - t0) / (t1 - t0)

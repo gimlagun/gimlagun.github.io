@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hammerCurl: ExerciseAnimation = {
   catalogId: 'hammer-curl',
-  frames: 48,
+  frames: 84,
   load: 'dumbbell',
   keys: [
     // Arms extended

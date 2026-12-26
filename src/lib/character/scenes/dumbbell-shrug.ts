@@ -34,8 +34,8 @@ function shrugged(body: Body, up: number): Body {
     const { root, mid, end, tip } = body.arms[k]
     return { root: rise(root), mid: rise(mid), end: rise(end), tip: rise(tip) }
   }
-  // The collar follows about half of the way.
-  return { ...body, neck: rise(body.neck, 0.5), arms: { L: arm('L'), R: arm('R') } }
+  // The shirt follows most of the way.
+  return { ...body, neck: rise(body.neck, 0.75), arms: { L: arm('L'), R: arm('R') } }
 }
 
 export const scene = {

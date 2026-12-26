@@ -12,7 +12,7 @@ import { authored } from '../scene'
 // there. The palms face forward, so the dumbbells lie across.
 const INCLINE = 50
 const [ELBOW, HAND] = [0.245, 0.3]
-const camera = { yaw: -36, pitch: 9 }
+const camera = { yaw: -20, pitch: 9 }
 const body = lying({ incline: INCLINE, ankles: 0.44, width: 0.3 })
 const neck = add(body.hip, frameOf(body.chest).u, SPINE)
 const down = Math.sqrt(MANNEQUIN.upperArm ** 2 - (ELBOW - SHOULDER) ** 2)
@@ -44,7 +44,7 @@ export const scene = authored(
     }),
     gear: (now) => [...bench, ...bells(now)],
   },
-  { camera, still: 0.2 },
+  { camera, still: 0.24 },
 )
 
 export const checks: SceneChecks = {

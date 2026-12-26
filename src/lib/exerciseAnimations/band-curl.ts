@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const bandCurl: ExerciseAnimation = {
   catalogId: 'band-curl',
-  frames: 48,
+  frames: 84,
   band: true,
   keys: [
     // Arms extended

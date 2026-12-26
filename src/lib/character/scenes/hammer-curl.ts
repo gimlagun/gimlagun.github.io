@@ -1,18 +1,11 @@
 import { lerp, type Body, type Gear } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { holding } from '../checks/lying'
-import { pinned } from '../cables'
-import { CURL, dumbbellAt, palmSide } from '../curls'
-import { dense, ease } from '../keys'
-import { FEET } from '../overhead'
-import { squat } from '../poses'
-import { authored } from '../scene'
+import { dumbbellAt, ELBOWS_REST, palmSide, standingCurl } from '../curls'
 
 // Thumbs up: the palms keep facing each other, so the dumbbells point ahead below and stand upright when
-// the forearms are level. The elbows stay at the sides.
-const [LONG, CURLED] = [7, 138]
+// the forearms are level.
 const camera = { yaw: 40, pitch: 9 }
-const stand = squat({ on: FEET })
 const hammers = (body: Pick<Body, 'arms'>): Gear[] =>
   (['L', 'R'] as const).flatMap((k) => {
     const arm = body.arms[k]
@@ -22,28 +15,15 @@ const hammers = (body: Pick<Body, 'arms'>): Gear[] =>
     })
   })
 
-export const scene = authored(
-  {
-    handsOnChest: true,
-    keys: dense(36, (t) => ({
-      ...stand,
-      ...pinned(LONG + (CURLED - LONG) * ease(CURL, t), {
-        upper: 4,
-        apart: [0.215, 0.26],
-        lean: 0,
-      }),
-    })),
-    gear: hammers,
-  },
-  { camera, still: 0.24 },
-)
+export const scene = standingCurl([7, 138], {
+  upper: 4,
+  apart: [0.215, 0.26],
+  gear: hammers,
+  camera,
+  still: 0.2,
+})
 
 export const checks: SceneChecks = {
-  planted: [
-    { point: 'footL' },
-    { point: 'footR' },
-    { point: 'elbowL', on: 'torso' },
-    { point: 'elbowR', on: 'torso' },
-  ],
+  planted: ELBOWS_REST,
   holds: holding('dumbbellL', 'dumbbellR'),
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ballOfFoot, HIP, sub, type Side, type V3 } from './body'
 import { checkScene } from './checks/check'
 import type { SceneChecks } from './checks/types'
+import { ease } from './keys'
 import { perform, type Key, type Movement } from './perform'
 import {
   allFours,
@@ -239,5 +240,18 @@ describe('equipment in the hands', () => {
     const { gear, neck } = equipped('back-squat', movement, { ...view, bar: [-0.1, 0] }).body(0)
     const plate = gear?.find(({ kind }) => kind === 'disc')
     expect(plate?.kind === 'disc' && plate.at[0] - neck[0]).toBeCloseTo(0.1)
+  })
+})
+
+describe('ease', () => {
+  it('ends the loop where it starts, also with a first stop at 0', () => {
+    const stops: [number, number][] = [
+      [0, 2],
+      [0.5, 6],
+    ]
+    expect(ease(stops, 1)).toBe(2)
+    expect(ease(stops, 0)).toBe(2)
+    expect(ease(stops, 0.5)).toBe(6)
+    expect(ease(stops, 0.25)).toBeCloseTo(4)
   })
 })

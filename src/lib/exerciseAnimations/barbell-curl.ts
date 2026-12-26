@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const barbellCurl: ExerciseAnimation = {
   catalogId: 'barbell-curl',
-  frames: 48,
+  frames: 84,
   barInHands: true,
   keys: [
     // Arms extended

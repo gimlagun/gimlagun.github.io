@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const dumbbellKickback: ExerciseAnimation = {
   catalogId: 'dumbbell-kickback',
-  frames: 48,
+  frames: 84,
   load: 'dumbbell',
   loadSide: 'L',
   keys: [

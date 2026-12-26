@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const inclineDumbbellCurl: ExerciseAnimation = {
   catalogId: 'incline-dumbbell-curl',
-  frames: 48,
+  frames: 84,
   load: 'dumbbell',
   props: [{ kind: 'bench', at: [0.41, 0.68], angle: -57, length: 0.25 }],
   keys: [

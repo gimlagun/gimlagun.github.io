@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const concentrationCurl: ExerciseAnimation = {
   catalogId: 'concentration-curl',
-  frames: 48,
+  frames: 84,
   load: 'dumbbell',
   loadSide: 'L',
   props: [{ kind: 'bench', at: [0.1, 0.45], length: 0.5 }],
