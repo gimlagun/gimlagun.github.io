@@ -23,6 +23,8 @@ export type TrainingPlan = {
   dayHistory?: { until: string; days: PlanDay[] }[] // patterns that applied before `until`
   /** Answers and seed when the plan came from the generator, for Refresh. */
   generator: { options: GeneratorOptions; seed: number; custom?: boolean } | null
+  /** Experience, minutes, equipment and areas to go easy on behind a plan made with AI. */
+  answers?: PlanAnswers | null
   createdAt: string
   updatedAt: string
 }
@@ -191,7 +193,9 @@ imports and validates the answer. No API keys or backend.
    new chat works too. **Change with AI** on a plan's page (`/plans/import?change=<planId>`) does the
    same for a saved plan. `src/lib/planExport.ts` writes routines as plan source; one with an EMOM,
    ladder or for-time block is only named, and its day keeps it. Routines the answer does not change
-   are reused, changed ones get a numbered name, and saving archives the old plan.
+   are reused, changed ones get a numbered name, and saving archives the old plan. The form starts
+   from the plan's own answers (`generator` or `answers`), plus any newer area to go easy on. The
+   goal and notes are not stored on the plan, since it travels in backups and sync.
 
 The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
 without breaking old prompts.

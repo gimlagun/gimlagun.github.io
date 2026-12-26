@@ -205,6 +205,16 @@ function isStringArrayOf(value: unknown, allowed: readonly string[]): boolean {
   )
 }
 
+function isPlanAnswers(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    experienceLevelIds.some((id) => id === value.experience) &&
+    typeof value.sessionMinutes === 'number' &&
+    isStringArrayOf(value.equipment, equipmentIds) &&
+    isStringArrayOf(value.easeOn, easeOnAreaIds)
+  )
+}
+
 export function isPlanGeneratorConfig(value: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.options) || typeof value.seed !== 'number') {
     return false
@@ -219,15 +229,12 @@ export function isPlanGeneratorConfig(value: unknown): boolean {
   return (
     generatorGoalIds.some((id) => id === options.goal) &&
     (options.sport === null || sportIds.some((id) => id === options.sport)) &&
-    experienceLevelIds.some((id) => id === options.experience) &&
     Array.isArray(options.weekdays) &&
     options.weekdays.length > 0 &&
     options.weekdays.every(
       (day) => typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= 7,
     ) &&
-    typeof options.sessionMinutes === 'number' &&
-    isStringArrayOf(options.equipment, equipmentIds) &&
-    isStringArrayOf(options.easeOn, easeOnAreaIds)
+    isPlanAnswers(options)
   )
 }
 
@@ -266,6 +273,8 @@ export function isTrainingPlan(value: unknown): value is TrainingPlan {
     (value.generator === undefined ||
       value.generator === null ||
       isPlanGeneratorConfig(value.generator)) &&
+    // Missing on plans that were not made with AI.
+    (value.answers === undefined || value.answers === null || isPlanAnswers(value.answers)) &&
     isTimestamp(value.createdAt) &&
     isTimestamp(value.updatedAt)
   )

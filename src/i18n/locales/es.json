@@ -867,7 +867,7 @@
       },
       "import": {
         "title": "Crear con IA",
-        "body": "Pide a una IA que ya uses que lo escriba y pega su respuesta."
+        "body": "Cuéntalo con tus palabras: una carrera en mayo, fútbol los jueves. Una IA que ya uses escribe el plan."
       },
       "manual": {
         "title": "Crear a mano",

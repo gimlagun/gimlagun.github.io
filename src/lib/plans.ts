@@ -23,6 +23,15 @@ export type PlanGeneratorConfig = {
   custom?: boolean
 }
 
+/**
+ * What a plan was asked for, so a change starts from it. The user's own words, the goal and the
+ * notes, are left out: plans travel in backups and sync, and those may hold health details.
+ */
+export type PlanAnswers = Pick<
+  GeneratorOptions,
+  'experience' | 'sessionMinutes' | 'equipment' | 'easeOn'
+>
+
 /** An ongoing weekly pattern: it repeats every week until the plan is archived. */
 export type TrainingPlan = {
   id: string
@@ -38,6 +47,8 @@ export type TrainingPlan = {
   dayHistory?: PlanDayChange[]
   /** Set when the plan came from the generator, so it can be refreshed. */
   generator: PlanGeneratorConfig | null
+  /** The answers behind a plan made with AI; generated plans keep theirs in `generator`. */
+  answers?: PlanAnswers | null
   createdAt: string
   updatedAt: string
 }
@@ -47,6 +58,7 @@ export type TrainingPlanInput = Pick<
   'name' | 'description' | 'startDate' | 'days'
 > & {
   generator?: PlanGeneratorConfig | null
+  answers?: PlanAnswers | null
 }
 
 const PLANS_KEY = 'plans'

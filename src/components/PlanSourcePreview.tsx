@@ -28,7 +28,7 @@ import { useToday } from '@/hooks/useToday'
 import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { isDateKey } from '@/lib/dateKey'
 import type { GeneratorOptions } from '@/lib/planGenerator'
-import type { PlanGeneratorConfig } from '@/lib/plans'
+import type { PlanAnswers, PlanGeneratorConfig } from '@/lib/plans'
 import { formatEstimate } from '@/lib/format'
 import {
   compilePlanSource,
@@ -72,6 +72,8 @@ export type PlanSourcePreviewProps = {
   onSaved?: (planId: string) => void
   /** Generator answers stored on the plan, so it can be refreshed later. */
   generator?: PlanGeneratorConfig | null
+  /** Answers stored on a plan made with AI, so a change starts from them. */
+  answers?: PlanAnswers
   /** False for new plans: a routine with a stock name never replaces the new one. */
   reuseByName?: boolean
   /** The name the user chose, when the page keeps it across new sources. */
@@ -113,6 +115,7 @@ export function PlanSourcePreview({
   swapOptions = null,
   onSaved,
   generator = null,
+  answers,
   reuseByName = true,
   name = null,
   onNameChange,
@@ -250,6 +253,7 @@ export function PlanSourcePreview({
       startDate,
       days,
       generator,
+      ...(answers ? { answers } : {}),
     })
 
     if (onSaved) {

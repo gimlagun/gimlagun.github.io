@@ -382,6 +382,77 @@ describe('PlanImportPage', () => {
     })
   })
 
+  describe('the answers of a plan to change', () => {
+    const lastAnswers = {
+      goal: 'strength' as const,
+      sport: null,
+      experience: 'beginner' as const,
+      weekdays: [1],
+      sessionMinutes: 20,
+      equipment: ['bodyweight' as const],
+      easeOn: ['knees' as const],
+    }
+
+    function expectAnswers(minutes: string, equipment: string, experience: string) {
+      expect(screen.getByLabelText('Minutes per session')).toHaveValue(minutes)
+      expect(screen.getByLabelText('Experience')).toHaveValue(experience)
+      expect(screen.getByText(`· ${equipment}`)).toBeInTheDocument()
+    }
+
+    it('come from a generated plan, plus newer areas to go easy on', () => {
+      saveGeneratorOptions(lastAnswers)
+      savePlans([
+        {
+          id: 'gym',
+          name: 'Gym',
+          description: '',
+          startDate: '2026-01-05',
+          days: [],
+          status: 'active',
+          generator: {
+            options: {
+              ...lastAnswers,
+              experience: 'advanced',
+              sessionMinutes: 60,
+              equipment: ['barbell'],
+              easeOn: ['shoulders'],
+            },
+            seed: 1,
+          },
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ])
+      renderPage('/plans/import?change=gym')
+
+      expectAnswers('60', 'Barbell', 'advanced')
+      expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Go easy on: Shoulders, Knees')
+    })
+
+    it('are kept by a plan made with AI, without its goal or notes', () => {
+      saveGeneratorOptions({ ...lastAnswers, sessionMinutes: 60, equipment: ['dumbbell'] })
+      const first = renderPage()
+      type('Goal', 'Private goal')
+      type('Notes (optional)', 'Private note')
+      preview()
+      fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+      first.unmount()
+
+      const [plan] = loadPlans()
+      expect(plan?.answers).toEqual({
+        experience: 'beginner',
+        sessionMinutes: 60,
+        equipment: ['dumbbell'],
+        easeOn: ['knees'],
+      })
+      expect(JSON.stringify(plan)).not.toContain('Private')
+
+      saveGeneratorOptions(lastAnswers)
+      renderPage(`/plans/import?change=${plan?.id}`)
+      expectAnswers('60', 'Dumbbell', 'beginner')
+    })
+  })
+
   it('says so when the plan to change does not exist', () => {
     renderPage('/plans/import?change=nope')
     expect(screen.queryByLabelText('AI answer')).not.toBeInTheDocument()

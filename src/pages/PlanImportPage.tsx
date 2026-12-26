@@ -183,10 +183,19 @@ function PlanImportForm({
   const [restored] = useState(() => loadFormDraft(draftKey, isPlanImportDraft))
   const [known] = useState(() => {
     const answers = knownAnswers()
+    const own = plan?.generator?.options ?? plan?.answers
     const planDays = plan?.days.filter(({ routineId }) => routineId !== null) ?? []
-    return planDays.length > 0
-      ? { ...answers, weekdays: planDays.map(({ weekday }) => weekday).sort((a, b) => a - b) }
-      : answers
+    return {
+      weekdays:
+        planDays.length > 0
+          ? planDays.map(({ weekday }) => weekday).sort((a, b) => a - b)
+          : answers.weekdays,
+      sessionMinutes: own?.sessionMinutes ?? answers.sessionMinutes,
+      experience: own?.experience ?? answers.experience,
+      equipment: own?.equipment ?? answers.equipment,
+      // These are about the user, not the plan: a newer one counts for an older plan too.
+      easeOn: [...new Set([...(own?.easeOn ?? []), ...answers.easeOn])],
+    }
   })
 
   const [goal, setGoal] = useState(restored?.goal ?? '')
@@ -751,6 +760,7 @@ function PlanImportForm({
           onEdit={(key, edit) => setSwaps((previous) => addPlanEdit(previous, key, edit))}
           onUndoEdit={(key) => setSwaps((previous) => undoPlanEdit(previous, key))}
           swapOptions={swapOptions}
+          answers={{ experience, sessionMinutes, equipment, easeOn: known.easeOn }}
           volume={reviewed ? <WeeklyVolume volume={weeklyMuscleVolume(reviewed.routines)} /> : null}
           onSaved={(planId) => {
             draft.clear()
