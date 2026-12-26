@@ -16,7 +16,7 @@ import {
 // The feet jump back and in with the hands on the dumbbells. Then one swing: back between the legs and,
 // as the hips open, past the chest and overhead without a stop at the shoulders.
 const PERIOD = 6.25
-const camera = { yaw: 35, pitch: 10 }
+const camera = { yaw: 60, pitch: 10 }
 const track = (stops: Stops) => flow(stops, PERIOD)
 const [LIFT, SWUNG, TOP] = [2.5, 3, 3.6]
 /** When the dumbbells are back on the floor. */
@@ -71,13 +71,13 @@ const neck = track([
 const arms = track([
   [LIFT, SET_ARMS.arms],
   [2.7, -9],
-  [SWUNG, -27],
-  [3.1, -18],
+  [SWUNG, -29],
+  [3.1, -20],
   [3.26, 38],
   [3.42, 120],
   [TOP, 179],
   [4.3, 179],
-  [4.75, 135],
+  [4.75, 152],
   [5, 78],
   [5.3, 24],
   [5.6, 7],

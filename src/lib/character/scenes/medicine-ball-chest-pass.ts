@@ -2,7 +2,7 @@ import { BALL } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { squat, stance } from '../poses'
 import { authored } from '../scene'
-import { flow, FPS, frames, thrown, type Stops } from '../throws'
+import { flow, FPS, frames, targetWall, thrown, type Stops } from '../throws'
 
 // A fast throw straight ahead, a catch that gives way in the elbows, and a calm moment to set up again.
 const PERIOD = 3
@@ -53,10 +53,11 @@ const movement = {
       elbows: { L: [0.4, -0.75, -0.6], R: [0.4, 0.75, -0.6] },
     }
   }),
+  gear: () => targetWall(WALL, 1.95),
 }
 
 export const scene = thrown(
-  authored(movement, { camera: { yaw: 8, pitch: 6 }, still: 0.24, wall: WALL }),
+  authored(movement, { camera: { yaw: -16, pitch: 6 }, still: 0.24 }),
   PERIOD,
   [
     { s: THROW, at: 'hands' },

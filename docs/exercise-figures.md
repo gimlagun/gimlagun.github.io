@@ -129,7 +129,8 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - Fast movements, in `throws.ts`: `flow` is a value that passes its stops, timed in seconds, and `frames` makes
   a key for every frame. `thrown` lets a ball leave the hands, fly with gravity and bounce; put its stops on
   whole frames. `dumbbellPlank`, `hopped` and `besideDumbbells` are the push-up on two dumbbells, the jump of
-  the feet and the way up, and `facingDumbbells` the weights.
+  the feet and the way up, and `facingDumbbells` the weights, for a figure whose left side is the near one.
+  `targetWall` is a wall to throw at; use a small negative yaw, so that the side the ball hits is seen.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.

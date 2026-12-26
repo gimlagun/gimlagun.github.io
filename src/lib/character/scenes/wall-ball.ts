@@ -1,8 +1,8 @@
-import { BALL, type Gear } from '../body'
+import { BALL } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { rolling, squat, stance } from '../poses'
 import { authored } from '../scene'
-import { flow, FPS, frames, thrown, type Stops } from '../throws'
+import { flow, FPS, frames, targetWall, thrown, type Stops } from '../throws'
 
 // The loop starts at the bottom of the squat. The legs throw the ball to the mark, and the catch goes
 // straight down into the next squat.
@@ -74,18 +74,11 @@ const movement = {
       elbows: { L: [-0.1, -0.45, -1], R: [-0.1, 0.45, -1] },
     }
   }),
-  gear: (): Gear[] => [
-    {
-      kind: 'box',
-      min: [WALL - 0.02, -0.17, MARK - 0.03],
-      max: [WALL, 0.17, MARK + 0.03],
-      name: 'mark',
-    },
-  ],
+  gear: () => targetWall(WALL, MARK + 0.25, MARK),
 }
 
 export const scene = thrown(
-  authored(movement, { camera: { yaw: 8, pitch: 6 }, still: 0.22, wall: WALL }),
+  authored(movement, { camera: { yaw: -16, pitch: 6 }, still: 0.22 }),
   PERIOD,
   [
     { s: THROW, at: 'hands' },

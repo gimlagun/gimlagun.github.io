@@ -18,111 +18,113 @@ import {
 
 // A push-up, a row with each arm, the jump in, the dumbbells to the shoulders, a press, and the same way
 // back. Each phase has its own moment.
-const PERIOD = 8
+const PERIOD = 9
 const WIDE = 0.27
-const camera = { yaw: 35, pitch: 10 }
+const camera = { yaw: 57, pitch: 10 }
 const track = (stops: Stops) => flow(stops, PERIOD)
 /** When the dumbbells leave the floor and when they are back. */
-const [LIFT, DOWN] = [3.8, 7]
+const [LIFT, DOWN] = [4.25, 8]
 
 const down = track([
   [0.2, 0],
-  [0.75, 1],
   [0.85, 1],
-  [1.3, 0],
+  [0.95, 1],
+  [1.5, 0],
 ])
 const row = (from: number) =>
   track([
     [from, 0],
-    [from + 0.36, 1],
-    [from + 0.48, 1],
-    [from + 0.86, 0],
+    [from + 0.4, 1],
+    [from + 0.55, 1],
+    [from + 1, 0],
   ])
-const rowed = { L: row(1.4), R: row(2.32) }
+const rowed = { L: row(1.6), R: row(2.65) }
 const hop = track([
-  [3.25, 1],
-  [3.7, 0],
-  [7.1, 0],
-  [7.55, 1],
+  [3.7, 1],
+  [4.15, 0],
+  [8.1, 0],
+  [8.55, 1],
 ])
 const lean = track([
   [LIFT, SET.lean],
-  [4.02, 62],
-  [4.2, 24],
-  [4.34, 0],
-  [6, 0],
-  [6.3, 16],
-  [6.6, 48],
+  [4.47, 62],
+  [4.65, 24],
+  [4.79, 0],
+  [6.95, 0],
+  [7.24, 16],
+  [7.57, 48],
   [DOWN, SET.lean],
 ])
 const height = track([
   [LIFT, SET.height],
-  [4.02, 0.62],
-  [4.2, 0.82],
-  [4.32, 0.875],
-  [4.46, 0.845],
-  [4.62, 0.875],
-  [6, 0.875],
-  [6.3, 0.82],
-  [6.6, 0.68],
+  [4.47, 0.62],
+  [4.65, 0.82],
+  [4.77, 0.875],
+  [4.91, 0.845],
+  [5.07, 0.875],
+  [6.95, 0.875],
+  [7.24, 0.82],
+  [7.57, 0.68],
   [DOWN, SET.height],
 ])
 const neck = track([
   [LIFT, SET.neck],
-  [4.05, -0.06],
-  [4.3, 0.05],
-  [6, 0.05],
-  [6.3, 0.01],
-  [6.6, -0.06],
+  [4.5, -0.06],
+  [4.75, 0.05],
+  [6.95, 0.05],
+  [7.24, 0.01],
+  [7.57, -0.06],
   [DOWN, SET.neck],
 ])
 const RACK = { arms: 80, reach: 0.19, out: 0.235 }
 const arms = track([
   [LIFT, SET_ARMS.arms],
-  [4.02, 4],
-  [4.2, 22],
-  [4.32, 58],
-  [4.44, RACK.arms],
-  [4.66, RACK.arms],
-  [4.84, 145],
-  [5, 179],
-  [5.45, 179],
-  [5.72, 145],
-  [5.95, RACK.arms],
-  [6.05, RACK.arms],
-  [6.28, 36],
-  [6.6, 7],
+  [4.47, 4],
+  [4.65, 22],
+  [4.77, 58],
+  [4.89, RACK.arms],
+  [5.3, RACK.arms],
+  [5.5, 158],
+  [5.68, 179],
+  [6.2, 179],
+  [6.5, 158],
+  [6.78, RACK.arms],
+  [6.95, RACK.arms],
+  [7.22, 36],
+  [7.57, 7],
   [DOWN, SET_ARMS.arms],
 ])
 const reach = track([
   [LIFT, SET_ARMS.reach],
-  [4.04, 0.53],
-  [4.2, 0.45],
-  [4.32, 0.29],
-  [4.44, RACK.reach],
-  [4.66, RACK.reach],
-  [4.84, 0.35],
-  [5, 0.539],
-  [5.45, 0.539],
-  [5.72, 0.35],
-  [5.95, RACK.reach],
-  [6.05, RACK.reach],
-  [6.28, 0.42],
-  [6.6, 0.53],
+  [4.49, 0.53],
+  [4.65, 0.45],
+  [4.77, 0.29],
+  [4.89, RACK.reach],
+  [5.3, RACK.reach],
+  [5.5, 0.35],
+  [5.68, 0.539],
+  [6.2, 0.539],
+  [6.5, 0.35],
+  [6.78, RACK.reach],
+  [6.95, RACK.reach],
+  [7.22, 0.42],
+  [7.57, 0.53],
   [DOWN, SET_ARMS.reach],
 ])
 const out = track([
   [LIFT, SET_ARMS.out],
-  [4.05, 0.18],
-  [4.2, 0.2],
-  [4.44, RACK.out],
-  [4.66, RACK.out],
-  [5, 0.19],
-  [5.45, 0.19],
-  [5.95, RACK.out],
-  [6.05, RACK.out],
-  [6.3, 0.2],
-  [6.6, 0.17],
+  [4.5, 0.18],
+  [4.65, 0.2],
+  [4.89, RACK.out],
+  [5.3, RACK.out],
+  [5.5, 0.235],
+  [5.68, 0.19],
+  [6.2, 0.19],
+  [6.5, 0.235],
+  [6.78, RACK.out],
+  [6.95, RACK.out],
+  [7.24, 0.2],
+  [7.57, 0.17],
   [DOWN, SET_ARMS.out],
 ])
 
@@ -138,7 +140,7 @@ function plank(s: number): Pose {
     })
     return lerp(pose.hands[k], ribs, rowed[k](s))
   }
-  const rowing = s > 1.35 && s < 3.25
+  const rowing = s > 1.55 && s < 3.7
   return {
     ...pose,
     hands: { L: pulled('L'), R: pulled('R') },
@@ -164,18 +166,18 @@ const movement = {
   gear: facingDumbbells(camera),
 }
 
-export const scene = authored(movement, { camera, still: 1.8 / PERIOD })
+export const scene = authored(movement, { camera, still: 2.05 / PERIOD })
 
 export const checks: SceneChecks = {
   planted: [
-    { point: 'footL', from: 3.71 / PERIOD, to: 7.09 / PERIOD },
-    { point: 'footR', from: 3.71 / PERIOD, to: 7.09 / PERIOD },
-    { point: 'ballL', from: 7.56 / PERIOD, to: 3.24 / PERIOD },
-    { point: 'ballR', from: 7.56 / PERIOD, to: 3.24 / PERIOD },
-    { point: 'handL', on: 'dumbbellL', from: DOWN / PERIOD, to: 1.4 / PERIOD },
-    { point: 'handL', on: 'dumbbellL', from: 2.27 / PERIOD, to: LIFT / PERIOD },
-    { point: 'handR', on: 'dumbbellR', from: DOWN / PERIOD, to: 2.32 / PERIOD },
-    { point: 'handR', on: 'dumbbellR', from: 3.19 / PERIOD, to: LIFT / PERIOD },
+    { point: 'footL', from: 4.16 / PERIOD, to: 8.09 / PERIOD },
+    { point: 'footR', from: 4.16 / PERIOD, to: 8.09 / PERIOD },
+    { point: 'ballL', from: 8.56 / PERIOD, to: 3.69 / PERIOD },
+    { point: 'ballR', from: 8.56 / PERIOD, to: 3.69 / PERIOD },
+    { point: 'handL', on: 'dumbbellL', from: DOWN / PERIOD, to: 1.6 / PERIOD },
+    { point: 'handL', on: 'dumbbellL', from: 2.61 / PERIOD, to: LIFT / PERIOD },
+    { point: 'handR', on: 'dumbbellR', from: DOWN / PERIOD, to: 2.65 / PERIOD },
+    { point: 'handR', on: 'dumbbellR', from: 3.66 / PERIOD, to: LIFT / PERIOD },
   ],
   holds: holding('dumbbellL', 'dumbbellR'),
   quick: 26,

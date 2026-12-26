@@ -15,7 +15,7 @@ import {
   type V3,
 } from './body'
 import type { Camera } from './draw'
-import { heldDumbbell } from './overhead'
+import { heldDumbbell, layers } from './overhead'
 import type { Key } from './perform'
 import { feet, kneesOver, onToes, sides, SPINE, spot, type Foot, type Pose } from './poses'
 import { hangs } from './rows'
@@ -97,6 +97,33 @@ export function thrown(
       return { ...body, ball: add(lerp(a, b, u), [0, 0, up]) }
     },
   }
+}
+
+/** How far behind everything else the wall is painted, in metres. */
+const BEHIND = 4
+/** A wall with its face at this x, wide enough to be seen as one from a small negative yaw: from there
+ * the viewer sees the side that the ball hits. `mark` is the height of a line to aim at. */
+export function targetWall(face: number, height: number, mark?: number): Gear[] {
+  const wall: Gear = {
+    kind: 'slab',
+    a: [face - 0.03, 0.03, 0],
+    b: [face - 0.03, 0.03, height],
+    across: [0, 1, 0],
+    wide: 1.1,
+    thick: 0.06,
+    tone: 'ground',
+    back: BEHIND,
+    name: 'wall',
+  }
+  if (mark === undefined) return [wall]
+  const line: Gear = {
+    kind: 'box',
+    min: [face - 0.01, -0.22, mark - 0.03],
+    max: [face, 0.28, mark + 0.03],
+    back: BEHIND - 0.1,
+    name: 'mark',
+  }
+  return [wall, line]
 }
 
 // ---------------------------------------------------------------- The floor with two dumbbells
@@ -221,12 +248,19 @@ export function hopped(share: number, wide?: number): Pose {
 
 /** Two dumbbells with the palms facing each other. They lie along x on the floor and stay square to the
  * forearms in the air. */
-export const facingDumbbells =
-  (camera: Camera) =>
-  ({ arms }: Pick<Body, 'arms'>): Gear[] =>
-    (['L', 'R'] as const).flatMap((k) => {
+export function facingDumbbells(camera: Camera) {
+  const { at, depth, hand } = layers(camera)
+  return (body: Pick<Body, 'arms' | 'legs'>): Gear[] => {
+    const { arms, legs } = body
+    const pair = (['L', 'R'] as const).flatMap((k) => {
       const { mid, end } = arms[k]
       const square = unit(cross([0, 1, 0], sub(mid, end)))
       const low = Math.max(0, Math.min(1, (0.3 - end[2]) / 0.18))
-      return heldDumbbell(camera, { arms }, k, unit(lerp(square, [1, 0, 0], low)))
+      return heldDumbbell(camera, body, k, unit(lerp(square, [1, 0, 0], low)))
     })
+    // The near foot lands beside its dumbbell: the end that lies toward it is under the shin all the way.
+    const [shin, near] = [depth(lerp(legs.L.mid, legs.L.end, 0.5)), hand(body, 'L')]
+    const lands = arms.L.end[2] < 0.1 && shin > near && shin < near + 0.25
+    return pair.map((item, i) => (lands && i === 1 ? at(item, shin + 0.004) : item))
+  }
+}
