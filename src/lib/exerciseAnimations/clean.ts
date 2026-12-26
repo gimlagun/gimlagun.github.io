@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const clean: ExerciseAnimation = {
   catalogId: 'clean',
-  frames: 72,
+  frames: 144,
   props: [{ kind: 'barEnd' }],
   keys: [
     // Bar on the floor, hips high, back flat.

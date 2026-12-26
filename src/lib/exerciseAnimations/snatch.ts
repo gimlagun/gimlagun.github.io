@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const snatch: ExerciseAnimation = {
   catalogId: 'snatch',
-  frames: 72,
+  frames: 156,
   props: [{ kind: 'barEnd' }],
   keys: [
     // Wide grip, bar on the floor, hips high.

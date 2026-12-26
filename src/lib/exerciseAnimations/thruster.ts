@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const thruster: ExerciseAnimation = {
   catalogId: 'thruster',
-  frames: 48,
+  frames: 78,
   keys: [
     // Front rack, as in the front squat.
     {
