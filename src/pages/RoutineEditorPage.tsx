@@ -28,6 +28,7 @@ import {
 } from '@/lib/routineForm'
 import type { Exercise, RoutineBlock, RoutineInput } from '@/lib/routines'
 import { bottomBar, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { countEvent } from '@/lib/usage'
 
 const UNDO_ID = 'editor-undo'
 
@@ -304,6 +305,7 @@ export function RoutineEditorPage() {
       updateRoutine(existing.id, input)
     } else {
       createRoutine(input)
+      countEvent('routine-own')
     }
 
     leaveSaved()

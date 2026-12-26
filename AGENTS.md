@@ -9,8 +9,10 @@ app for phones, tablets and displays. It is a static React app: no backend, no S
 unless a feature clearly needs a server.
 
 The product is frontend only: no Gimlagun backend, accounts or database. App data is persisted in
-the user's browser through `src/lib/storage.ts`. The one network feature is optional sync with the
-user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_GOOGLE_CLIENT_ID`.
+the user's browser through `src/lib/storage.ts`. The network features are optional sync with the
+user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_GOOGLE_CLIENT_ID`,
+and anonymous usage counts (`docs/usage-counts.md`), off unless it has `VITE_GOATCOUNTER_URL`. Never
+add anything to the counts that the privacy policy does not list.
 
 ## Data and routes
 

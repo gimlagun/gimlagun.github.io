@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { materializeLibraryRoutine } from '@/data/defaultRoutines'
 import { loadLibraryDraft, removeLibraryDraft } from '@/lib/libraryVersion'
+import { countEvent } from '@/lib/usage'
 import { useRoutines } from './useRoutines'
 
 /**
@@ -24,6 +25,7 @@ export function useLibraryRoutineCopy(): (libraryId: string) => { id: string } |
 
     const draft = loadLibraryDraft(libraryId)
     const created = createRoutine(draft ? { ...copy.routine, blocks: draft } : copy.routine)
+    countEvent('routine-library')
     removeLibraryDraft(libraryId)
     return created
   }

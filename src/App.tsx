@@ -12,6 +12,7 @@ import { useHoldClocks } from '@/hooks/useNow'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { SyncRunner } from '@/components/sync/SyncRunner'
+import { UsageCounter } from '@/components/UsageCounter'
 import { WorkoutAnnouncer } from '@/components/workout/WorkoutAnnouncer'
 import { WorkoutTicker } from '@/components/workout/WorkoutTicker'
 import { LandingPage } from '@/pages/LandingPage'
@@ -170,6 +171,7 @@ export default function App() {
       {/* Above both branches, so no navigation stops the clock or the announcements. */}
       <WorkoutTicker />
       <SyncRunner />
+      <UsageCounter />
       <WorkoutAnnouncer />
       {/* Above both branches too: a routine started on the landing page is kept on the way. */}
       <RoutinesProvider>

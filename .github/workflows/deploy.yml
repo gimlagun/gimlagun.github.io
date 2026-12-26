@@ -31,6 +31,7 @@ jobs:
       - run: npm run build
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          VITE_GOATCOUNTER_URL: https://gimlagun.goatcounter.com/count
       # GitHub Pages has no SPA rewrites: serve index.html for unknown paths
       # so deep links like /history or /workout/:id survive a reload.
       - run: cp dist/index.html dist/404.html

@@ -1,6 +1,7 @@
 import { getActiveWorkout, setActiveWorkout } from './activeWorkout'
 import { restartNow } from './nowClock'
 import type { ActiveWorkout } from './routines'
+import { countEvent } from './usage'
 import { advance, type ClockEvent } from './workoutClock'
 import { playChange } from './workoutCues'
 
@@ -83,6 +84,9 @@ export function runAction(
   const result = advance(changed, now, attended)
   if (result.workout !== synced) {
     setActiveWorkout(result.workout)
+  }
+  if (synced.startedAt === null && result.workout.startedAt !== null) {
+    countEvent('workout-started')
   }
   report(synced, result.workout, result.events, now, true)
   restartNow()

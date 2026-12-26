@@ -2,8 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clearActiveWorkout, getActiveWorkout, setActiveWorkout } from './activeWorkout'
 import { createCircuitBlock, createSetsBlock } from './blocks'
 import { catalogExerciseRef, createExercise, type Routine, type RoutineBlock } from './routines'
+import { countEvent } from './usage'
 import { createActiveWorkout, startTimedRound, startWorkout, toggleSet } from './workoutClock'
 import { runAction, syncWorkout } from './workoutRun'
+
+vi.mock('./usage', () => ({ countEvent: vi.fn() }))
 
 const T = 5_000_000
 const at = (seconds: number) => T + seconds * 1000
@@ -103,6 +106,20 @@ describe('syncWorkout', () => {
 })
 
 describe('runAction', () => {
+  it('counts the start of a workout once', () => {
+    vi.mocked(countEvent).mockClear()
+    store([circuit])
+    const started = getActiveWorkout()
+    if (started) {
+      setActiveWorkout({ ...started, startedAt: null })
+    }
+
+    runAction((workout, now) => startWorkout(workout, now), at(0))
+    runAction((workout, now) => startTimedRound(workout, now), at(5))
+
+    expect(vi.mocked(countEvent).mock.calls).toEqual([['workout-started']])
+  })
+
   it('brings the workout up to now before changing it, so a due transition keeps its time', () => {
     store([circuit])
     runAction((workout, now) => startTimedRound(workout, now), at(0))

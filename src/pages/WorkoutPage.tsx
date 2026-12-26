@@ -121,6 +121,7 @@ import {
 } from '@/lib/styles'
 import { useSoundTool } from '@/hooks/useSoundTool'
 import { primeSounds } from '@/lib/sounds'
+import { countEvent } from '@/lib/usage'
 import {
   blockOfStep,
   hasFigures,
@@ -293,6 +294,7 @@ function WorkoutGate() {
       return
     }
 
+    countEvent('workout-finished')
     clearActiveWorkout()
     setConflict(null)
   }
@@ -1088,6 +1090,7 @@ function WorkoutRun({
       return
     }
 
+    countEvent('workout-finished')
     setFinishError(null)
     // The summary counts as a pause, so going back does not credit the time spent there.
     onFinished({

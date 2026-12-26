@@ -47,6 +47,7 @@ import {
 import type { Routine, RoutineBlock } from '@/lib/routines'
 import { bottomBar, choiceChip, compactButton, primaryButton, secondaryButton } from '@/lib/styles'
 import { suggestionPreferences } from '@/lib/suggestions'
+import { countEvent } from '@/lib/usage'
 
 const DRAFT_KEY = 'routine-generator'
 
@@ -199,6 +200,7 @@ export function RoutineGeneratorPage() {
       routines.some((item) => item.name === candidate),
     )
     const created = createRoutine({ ...routine, name })
+    countEvent('routine-generated')
     saved.current = created
     removeFormDraft(DRAFT_KEY)
     return created
