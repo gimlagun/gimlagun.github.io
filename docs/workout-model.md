@@ -231,7 +231,7 @@ prepare.**
   "Switch sides", ten seconds, halfway and the last minute of long work. Only
   voices on the device are used: one on a server would send exercise names away. Without a voice
   for the app's language (common in Basque) it is not offered, never replaced by another language.
-  The sound button among the small buttons of the workout goes through beeps, voice and off.
+  The sound button beside the exercise name goes through beeps, voice and off.
 
 ## Time estimate
 

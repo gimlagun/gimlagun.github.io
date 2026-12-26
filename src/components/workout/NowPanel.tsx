@@ -1,8 +1,10 @@
-import { useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditableTarget } from '@/components/workout/EditableTarget'
 import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
 import { SetFields } from '@/components/workout/SetFields'
+import { StageIcon } from '@/components/workout/StageIcon'
+import type { SoundTool } from '@/hooks/useSoundTool'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogById, localizedText } from '@/data/exercises'
 import { exerciseDescription, exerciseTakesWeight } from '@/lib/exerciseRef'
@@ -10,7 +12,7 @@ import { formatDuration } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
 import type { ActiveWorkout, SetEntry } from '@/lib/routines'
-import { iconButton, stageButton } from '@/lib/styles'
+import { iconButton, stageButton, stageIconButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 import {
   isListBlock,
@@ -26,18 +28,25 @@ import {
 export type EndedAmrap = { blockId: string; rounds: number }
 
 /** A small button for the few things that are not the main action. */
-export type Tool = { label: string; onClick: () => void }
+export type Tool = {
+  label: string
+  onClick: () => void
+  /** It acts on the clock, and sits beside it as an icon. */
+  icon?: 'restart'
+}
 
 function Clock({
   clock,
   paused,
   resting,
+  tools,
   onAdjustRest,
 }: {
   clock: StageClock
   paused: boolean
   /** The clock is a rest or a countdown of the workout, which can be made longer or shorter. */
   resting: boolean
+  tools: Tool[]
   onAdjustRest: (deltaSeconds: number) => void
 }) {
   const { t } = useTranslation()
@@ -59,7 +68,27 @@ function Clock({
   )
 
   if (!resting || paused) {
-    return time
+    return tools.length > 0 ? (
+      <div className="flex items-center justify-between gap-3">
+        {time}
+        <div className="flex gap-2">
+          {tools.map((tool) => (
+            <button
+              key={tool.label}
+              type="button"
+              onClick={tool.onClick}
+              aria-label={tool.label}
+              title={tool.label}
+              className={stageIconButton}
+            >
+              <StageIcon name={tool.icon ?? 'restart'} />
+            </button>
+          ))}
+        </div>
+      </div>
+    ) : (
+      time
+    )
   }
 
   return (
@@ -147,6 +176,7 @@ export function NowPanel({
   onEndedAmrap,
   lastTime,
   tools,
+  sound,
   moved,
   pastPerformance,
   onUndoMoved,
@@ -171,6 +201,7 @@ export function NowPanel({
   /** Seconds a ladder or for-time block took the last time. */
   lastTime: number | null
   tools: Tool[]
+  sound: SoundTool
   /** Says that a block was just moved, which can still be taken back; null when none was. */
   moved: string | null
   pastPerformance: PerformanceSource[]
@@ -187,6 +218,16 @@ export function NowPanel({
   const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
   const [showHowTo, setShowHowTo] = useState(false)
+  const detailsRef = useRef<HTMLDivElement>(null)
+
+  // The text opens at the top of the part that scrolls, which a small phone may show only in part.
+  useEffect(() => {
+    if (showHowTo && detailsRef.current) {
+      detailsRef.current.scrollTop = 0
+      detailsRef.current.scrollIntoView?.({ block: 'nearest' })
+    }
+  }, [showHowTo])
+
   const { block, step, items, clock } = stage
   const single = items.length === 1 ? items[0] : undefined
   const exercise = single?.exercise ?? null
@@ -273,6 +314,10 @@ export function NowPanel({
       exercise?.target.metric === 'reps')
   const hasHowTo = items.some((item) => howToTexts(item, language).length > 0)
 
+  // The −15 s and +15 s of a rest take the place beside the clock.
+  const clockTools = clock && (!resting || paused) ? tools.filter((tool) => tool.icon) : []
+  const otherTools = tools.filter((tool) => !clockTools.includes(tool))
+
   const note = 'text-sm text-ink-muted roomy:text-lg display:text-2xl'
 
   return (
@@ -280,47 +325,93 @@ export function NowPanel({
       aria-label={t('workout.now')}
       className={`flex min-h-0 flex-col gap-2 px-4 pt-3 wide:pr-[max(1rem,env(safe-area-inset-right))] overflow-y-auto display:gap-2 wide:flex-1 display:px-8 display:pt-4`}
     >
-      <div className="shrink-0">
-        {stage.state !== 'done' || paused ? (
-          <p
-            className={`text-xs font-semibold tracking-wide uppercase roomy:text-base display:text-2xl ${
-              paused || stage.state === 'next' ? 'text-accent' : 'text-ink-muted'
-            }`}
-          >
-            {paused
-              ? t('workout.paused')
-              : stage.state === 'next'
-                ? t('workout.next')
-                : t('workout.now')}
-          </p>
-        ) : null}
-        <p
-          ref={headingRef}
-          tabIndex={-1}
-          aria-live="polite"
-          className="outline-none compact:flex compact:flex-wrap compact:items-baseline compact:gap-x-3"
-        >
-          <span className="stage-title font-semibold tracking-tight">{title}</span>
-          {detail ? (
-            <>
-              <span className="sr-only"> · </span>
-              <span className="block text-base font-medium text-ink-muted tabular-nums roomy:text-2xl display:text-3xl">
-                {detail}
-              </span>
-            </>
+      <div className="flex shrink-0 items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          {stage.state !== 'done' || paused ? (
+            <p
+              className={`text-xs font-semibold tracking-wide uppercase roomy:text-base display:text-2xl ${
+                paused || stage.state === 'next' ? 'text-accent' : 'text-ink-muted'
+              }`}
+            >
+              {paused
+                ? t('workout.paused')
+                : stage.state === 'next'
+                  ? t('workout.next')
+                  : t('workout.now')}
+            </p>
           ) : null}
-        </p>
+          <p
+            ref={headingRef}
+            tabIndex={-1}
+            aria-live="polite"
+            className="outline-none compact:flex compact:flex-wrap compact:items-baseline compact:gap-x-3"
+          >
+            <span className="stage-title font-semibold tracking-tight">{title}</span>
+            {detail ? (
+              <>
+                <span className="sr-only"> · </span>
+                <span className="block text-base font-medium text-ink-muted tabular-nums roomy:text-2xl display:text-3xl">
+                  {detail}
+                </span>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          {hasHowTo ? (
+            <button
+              type="button"
+              onClick={() => setShowHowTo((value) => !value)}
+              aria-expanded={showHowTo}
+              aria-controls="how-to"
+              aria-label={t('workout.howTo')}
+              title={t('workout.howTo')}
+              className={`${stageIconButton} ${showHowTo ? 'bg-accent-soft text-accent' : ''}`}
+            >
+              <StageIcon name="howTo" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={sound.onClick}
+            aria-label={sound.label}
+            title={sound.label}
+            className={stageIconButton}
+          >
+            <StageIcon name={sound.mode} />
+          </button>
+        </div>
       </div>
 
       {clock ? (
         <div className="shrink-0">
-          <Clock clock={clock} paused={paused} resting={resting} onAdjustRest={onAdjustRest} />
+          <Clock
+            clock={clock}
+            paused={paused}
+            resting={resting}
+            tools={clockTools}
+            onAdjustRest={onAdjustRest}
+          />
         </div>
       ) : null}
 
       <div
-        className={`flex shrink-0 flex-col gap-3 pb-3 tall:min-h-16 tall:shrink tall:overflow-y-auto tall:overscroll-contain display:gap-3`}
+        ref={detailsRef}
+        className={`flex shrink-0 flex-col gap-3 pb-3 ${showHowTo && hasHowTo ? 'tall:min-h-40' : 'tall:min-h-16'} tall:shrink tall:overflow-y-auto tall:overscroll-contain display:gap-3`}
       >
+        {hasHowTo ? (
+          <div id="how-to" className={showHowTo ? 'flex flex-col gap-3' : 'hidden'}>
+            {items.map((item) => (
+              <HowTo
+                key={item.id}
+                item={item}
+                named={items.length > 1}
+                pastPerformance={pastPerformance}
+              />
+            ))}
+          </div>
+        ) : null}
+
         {endedAmrap ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-medium roomy:text-lg display:text-2xl">
@@ -466,36 +557,12 @@ export function NowPanel({
           </p>
         ) : null}
 
-        {tools.length > 0 || hasHowTo ? (
+        {otherTools.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            {hasHowTo ? (
-              <button
-                type="button"
-                onClick={() => setShowHowTo((value) => !value)}
-                aria-expanded={showHowTo}
-                aria-controls="how-to"
-                className={stageButton}
-              >
-                {showHowTo ? t('workout.hideDetails') : t('workout.showDetails')}
-              </button>
-            ) : null}
-            {tools.map((tool) => (
+            {otherTools.map((tool) => (
               <button key={tool.label} type="button" onClick={tool.onClick} className={stageButton}>
                 {tool.label}
               </button>
-            ))}
-          </div>
-        ) : null}
-
-        {hasHowTo ? (
-          <div id="how-to" className={showHowTo ? 'flex flex-col gap-3' : 'hidden'}>
-            {items.map((item) => (
-              <HowTo
-                key={item.id}
-                item={item}
-                named={items.length > 1}
-                pastPerformance={pastPerformance}
-              />
             ))}
           </div>
         ) : null}

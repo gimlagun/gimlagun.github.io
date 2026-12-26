@@ -1247,6 +1247,7 @@ function WorkoutRun({
   if (timedRound && ownRound) {
     tools.push({
       label: t('workout.restartRound'),
+      icon: 'restart',
       onClick: () => {
         primeSounds()
         setMoved(null)
@@ -1266,6 +1267,7 @@ function WorkoutRun({
   if (currentBlock && !timedRound && blockClock(currentBlock.id) > 0) {
     tools.push({
       label: t('workout.resetTimer'),
+      icon: 'restart',
       onClick: () => act((current) => resetBlock(current, currentBlock.id)),
     })
   }
@@ -1290,7 +1292,6 @@ function WorkoutRun({
   const listTime = isListBlock(currentBlock)
     ? lastBlockTime(pastSessions, workout.routine.id, currentBlock)
     : null
-  tools.push(soundTool)
   // The screen already shows what follows a rest; the weights have nothing after them yet.
   const nextLabel = stage.nextPhase
     ? phaseLabel(stage.nextPhase, t, language)
@@ -1352,6 +1353,7 @@ function WorkoutRun({
               }
               lastTime={listTime}
               tools={tools}
+              sound={soundTool}
               moved={movedText}
               pastPerformance={pastPerformance}
               onUndoMoved={undoMove}

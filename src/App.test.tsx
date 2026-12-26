@@ -801,15 +801,12 @@ describe('App', () => {
     )
     expect(description.closest('#how-to')).toHaveClass('hidden')
 
-    const toggle = within(focus).getByRole('button', { name: /details/i })
+    const toggle = within(focus).getByRole('button', { name: /how to do it/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     fireEvent.click(toggle)
 
-    expect(within(focus).getByRole('button', { name: /hide details/i })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(description.closest('#how-to')).not.toHaveClass('hidden')
   })
 

@@ -21,6 +21,9 @@ export const dangerButton =
 export const iconButton =
   'inline-flex size-11 items-center justify-center rounded-xl border border-line text-base font-semibold transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40'
 
+/** An icon among the numbers of the workout, which grows with them. */
+export const stageIconButton = `${iconButton} shrink-0 roomy:size-12 display:size-16`
+
 export const inputField =
   'min-h-11 w-full rounded-xl border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-muted'
 

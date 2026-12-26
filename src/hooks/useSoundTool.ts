@@ -4,13 +4,15 @@ import { playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '@/lib/s
 import { readVoiceEnabled, setVoiceEnabled, speak } from '@/lib/voice'
 import { useHasVoice } from './useHasVoice'
 
-type SoundMode = 'off' | 'beeps' | 'voice'
+export type SoundMode = 'off' | 'beeps' | 'voice'
+
+export type SoundTool = { mode: SoundMode; label: string; onClick: () => void }
 
 /**
  * One small button that goes through the ways the workout can sound, and lets each be heard.
  * The voice is only on offer when the device speaks the language of the app.
  */
-export function useSoundTool(): { label: string; onClick: () => void } {
+export function useSoundTool(): SoundTool {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const hasVoice = useHasVoice(language)
@@ -38,5 +40,5 @@ export function useSoundTool(): { label: string; onClick: () => void } {
     }
   }
 
-  return { label: t(`voice.mode.${mode}`), onClick }
+  return { mode, label: t(`voice.mode.${mode}`), onClick }
 }
