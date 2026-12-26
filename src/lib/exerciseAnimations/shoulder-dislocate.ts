@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const shoulderDislocate: ExerciseAnimation = {
   catalogId: 'shoulder-dislocate',
-  frames: 96,
+  frames: 120,
   props: [{ kind: 'band' }],
   // The band rotates from the front of the thighs, over the head and behind
   // the back, then back again. Hand targets sit past the arm's reach so the
