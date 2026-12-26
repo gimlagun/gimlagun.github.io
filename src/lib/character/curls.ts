@@ -121,11 +121,11 @@ export const withWrists = (
   body: (t) => {
     const body = scene.body(t)
     const bent = (k: Side): Arm => {
-      const { way, long = 0.09 } = hand(body.arms[k], t, k)
+      const { way, long = 0.09 } = hand(body.arms[k], t % 1, k)
       return { ...body.arms[k], tip: add(body.arms[k].end, unit(way), long) }
     }
     const now = { ...body, arms: { L: bent('L'), R: bent('R') } }
-    return gear ? { ...now, gear: [...(body.gear ?? []), ...gear(now, t)] } : now
+    return gear ? { ...now, gear: [...(body.gear ?? []), ...gear(now, t % 1)] } : now
   },
 })
 
