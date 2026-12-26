@@ -77,14 +77,17 @@ describe('sharing a library routine', () => {
     expect(await screen.findByRole('textbox', { name: 'Link to the routine' })).toHaveValue(url)
   })
 
-  it('says that the link leaves out the changes of the user', () => {
+  it('says that the link leaves out the changes of the user', async () => {
     const library = defaultRoutines.find((routine) => routine.id === 'push-day')
     if (!library) {
       throw new Error('Expected the push-day routine')
     }
     saveLibraryDraft('push-day', createRoutineFromDefault(library, 'en').blocks.slice(1))
+    stubNavigator({ share: vi.fn().mockResolvedValue(undefined) })
     renderPage()
+    expect(screen.queryByText(originalNote)).not.toBeInTheDocument()
+    press()
 
-    expect(screen.getByText(originalNote)).toBeInTheDocument()
+    expect(await screen.findByText(originalNote)).toBeInTheDocument()
   })
 })

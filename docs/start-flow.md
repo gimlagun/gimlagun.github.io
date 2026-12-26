@@ -74,10 +74,10 @@ routine's own page, where the exercises can be swapped first (`docs/routine-tail
 
 ## Sharing a library routine
 
-**Share** on a library routine's page hands its address (`/library/<id>`) to the share sheet, or
-copies it where there is none (`src/lib/shareLink.ts`). The link carries no user data: it always
-opens the library's own version, and the page says so when the user has changed theirs. Whoever
-opens it can press Start right away.
+**Share**, in the bottom bar of a library routine's page, hands its address (`/library/<id>`) to the
+share sheet, or copies it where there is none (`src/lib/shareLink.ts`). The link carries no user
+data: it always opens the library's own version, and pressing Share says so when the user has
+changed theirs. Whoever opens it can press Start right away.
 
 The build makes a page for every routine in `defaultRoutines` (`tools/libraryPages.ts`), so a new
 routine gets one by itself. It is `index.html` with the routine's name and description, in English,
