@@ -139,6 +139,8 @@ export type CatalogExercise = {
   assisted?: boolean
   /** What you need to do it; `bodyweight` when nothing else is required. */
   equipment: EquipmentId[]
+  /** What can add load to it. Nobody needs it, so it never decides who can do the exercise. */
+  optionalEquipment?: EquipmentId[]
   /** The primary movement pattern, exactly one per exercise. */
   pattern: MovementPatternId
   /**
@@ -217,6 +219,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'dumbbell-floor-press',
     'single-arm-floor-press',
     'hindu-push-up',
+    'fist-push-up',
   ],
   ['plyometric-push-up', 'medicine-ball-chest-pass'],
   ['chest-dip', 'triceps-dip'],
@@ -248,10 +251,11 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'seated-machine-row',
     'kettlebell-row',
     'table-row',
+    'straight-leg-table-row',
     'pendlay-row',
     'renegade-row',
   ],
-  ['inverted-row', 'one-arm-inverted-row', 'table-row'],
+  ['inverted-row', 'one-arm-inverted-row', 'table-row', 'straight-leg-table-row'],
   ['straight-arm-pulldown', 'lat-pulldown'],
   ['scapular-pull-up', 'pull-up'],
   // Hinge
@@ -598,6 +602,38 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     muscles: { chest: 3, triceps: 2, 'front-delts': 2, abs: 1 },
     sports: ['martial-arts', 'basketball', 'surfing'],
+  },
+  {
+    id: 'fist-push-up',
+    category: 'chest',
+    metric: 'reps',
+    defaultValue: 8,
+    equipment: ['bodyweight'],
+    pattern: 'h-push',
+    level: 2,
+    name: { en: 'Fist push-up', es: 'Flexión sobre los puños', eu: 'Ukabilen gaineko flexioa' },
+    description: {
+      en: 'A push-up on closed fists over a mat, so that the wrists stay straight.',
+      es: 'Una flexión con los puños cerrados sobre una esterilla, para mantener las muñecas rectas.',
+      eu: 'Flexioa ukabilak itxita eta esterilla baten gainean, eskumuturrak zuzen mantentzeko.',
+    },
+    benefits: {
+      en: 'Trains the chest, triceps and shoulders like a push-up, without bending the wrists back.',
+      es: 'Entrena pecho, tríceps y hombros como una flexión, sin doblar las muñecas hacia atrás.',
+      eu: 'Bularra, trizepsa eta sorbaldak flexio batek bezala lantzen ditu, eskumuturrak atzera tolestu gabe.',
+    },
+    risks: {
+      en: 'Stop if the wrists or the knuckles hurt, and ask a professional if the pain goes on. Always use a soft surface, and do not do it every day.',
+      es: 'Para si te duelen las muñecas o los nudillos, y consulta a un profesional si el dolor sigue. Hazla siempre sobre algo blando y no todos los días.',
+      eu: 'Gelditu eskumuturretan edo koskoetan mina baduzu, eta galdetu profesional bati minak jarraitzen badu. Egin beti gainazal bigun batean, eta ez egunero.',
+    },
+    instructions: {
+      en: 'On a mat or a folded towel, close the fists and place them a little wider than the shoulders. Keep the back of each hand in line with the forearm. Make a straight line from head to heels and tighten the belly and glutes. Lower with the elbows pointing diagonally back and push up. Common mistakes: letting the wrists tip to one side and the hips sag. Start with the knees on the floor until the wrists stay steady.',
+      es: 'Sobre una esterilla o una toalla doblada, cierra los puños y apóyalos algo más separados que los hombros. Mantén el dorso de cada mano en línea con el antebrazo. Forma una línea recta de la cabeza a los talones y aprieta abdomen y glúteos. Baja con los codos en diagonal hacia atrás y empuja. Errores comunes: dejar que las muñecas se tuerzan y hundir la cadera. Empieza con las rodillas en el suelo hasta que las muñecas estén firmes.',
+      eu: 'Esterilla edo eskuoihal tolestu baten gainean, itxi ukabilak eta jarri sorbaldak baino pixka bat zabalago. Mantendu esku bakoitzaren gainaldea besaurrearekin lerroan. Egin lerro zuzena burutik orpoetara eta estutu sabela eta gluteoak. Jaitsi ukondoak diagonalean atzera begira dituzula, eta bultzatu gora. Ohiko akatsak: eskumuturrak okertzen uztea eta aldakak hondoratzea. Hasi belaunak lurrean dituzula, eskumuturrak irmo egon arte.',
+    },
+    muscles: { chest: 3, triceps: 2, 'front-delts': 2, abs: 1, forearms: 1 },
+    sports: ['martial-arts', 'basketball'],
   },
   {
     id: 'cable-fly',
@@ -3536,7 +3572,8 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'shoulders',
     metric: 'reps',
     defaultValue: 10,
-    equipment: ['dumbbell'],
+    equipment: ['bodyweight'],
+    optionalEquipment: ['dumbbell'],
     pattern: 'isolation',
     warmupSets: false,
     level: 1,
@@ -7337,6 +7374,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     metric: 'reps',
     defaultValue: 12,
     equipment: ['bodyweight'],
+    optionalEquipment: ['dumbbell'],
     pattern: 'lunge',
     level: 2,
     name: { en: 'Jump lunge', es: 'Zancada con salto', eu: 'Jauzizko urratsa' },
@@ -8495,6 +8533,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz gora mahaiaren azpian, belaunak tolestuta eta oinak lurrean. Heldu ertzari bi eskuekin, eutsi aldakak goian eta eraman bularra ertzera; jaitsi poliki. Ohiko akatsak: aldakak hondoratzea eta erdiraino bakarrik igotzea.',
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
+    sports: ['climbing', 'rowing', 'swimming'],
+  },
+  {
+    id: 'straight-leg-table-row',
+    category: 'back',
+    metric: 'reps',
+    defaultValue: 8,
+    equipment: ['bodyweight'],
+    pattern: 'h-pull',
+    level: 2,
+    name: {
+      en: 'Straight-leg table row',
+      es: 'Remo bajo la mesa con piernas estiradas',
+      eu: 'Mahaipeko arrauna hankak luzatuta',
+    },
+    description: {
+      en: 'Under a sturdy table with the legs straight and the heels on the floor, pull your chest up to the edge.',
+      es: 'Bajo una mesa firme, con las piernas estiradas y los talones en el suelo, sube el pecho hasta el borde.',
+      eu: 'Mahai sendo baten azpian, hankak luzatuta eta orpoak lurrean, igo bularra ertzeraino.',
+    },
+    benefits: {
+      en: 'The next step after the table row: with the legs straight, the back and arms lift more of your weight.',
+      es: 'El siguiente paso tras el remo bajo la mesa: con las piernas estiradas, la espalda y los brazos levantan más peso tuyo.',
+      eu: 'Mahaipeko arraunaren hurrengo urratsa: hankak luzatuta, bizkarrak eta besoek zure pisuaren zati handiagoa altxatzen dute.',
+    },
+    risks: {
+      en: 'Use only a heavy, stable table that cannot tip or slide, and pull hard on the edge to test it first. Bend the knees when the hips begin to sag.',
+      es: 'Usa solo una mesa pesada y estable, que no pueda volcar ni deslizarse, y pruébala antes tirando fuerte del borde. Dobla las rodillas cuando la cadera empiece a hundirse.',
+      eu: 'Erabili mahai astun eta egonkor bat bakarrik, irauli edo irristatu ezin dena, eta probatu lehenik ertzetik gogor tiraka. Tolestu belaunak aldakak hondoratzen hasten direnean.',
+    },
+    instructions: {
+      en: 'Lie on your back under the table with the head outside and hold the edge with both hands. Stretch the legs, rest on the heels and make one straight line from head to heels. Tighten the belly and glutes, pull the chest to the edge, squeeze the shoulder blades and lower slowly. Common mistakes: letting the hips sag and reaching for the table with the chin. When 12 reps are easy, pause for three seconds at the top or put the heels on a steady chair.',
+      es: 'Túmbate boca arriba bajo la mesa, con la cabeza fuera, y agarra el borde con ambas manos. Estira las piernas, apóyate en los talones y forma una línea recta de la cabeza a los talones. Aprieta abdomen y glúteos, lleva el pecho al borde, junta las escápulas y baja despacio. Errores comunes: hundir la cadera y buscar la mesa con la barbilla. Cuando 12 repeticiones te resulten fáciles, haz una pausa de tres segundos arriba o pon los talones en una silla firme.',
+      eu: 'Etzan ahoz gora mahaiaren azpian, burua kanpoan duzula, eta heldu ertzari bi eskuekin. Luzatu hankak, jarri pisua orpoetan eta egin lerro zuzena burutik orpoetara. Estutu sabela eta gluteoak, eraman bularra ertzera, elkartu omoplatoak eta jaitsi poliki. Ohiko akatsak: aldakak hondoratzea eta kokotsarekin mahaiaren bila joatea. 12 errepikapen erraz egiten dituzunean, gelditu hiru segundo goian edo jarri orpoak aulki sendo batean.',
+    },
+    muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2, abs: 1 },
     sports: ['climbing', 'rowing', 'swimming'],
   },
   {

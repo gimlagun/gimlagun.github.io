@@ -52,6 +52,7 @@
     },
     "sportsHeading": "Sports",
     "equipmentHeading": "Equipment",
+    "optionalEquipment": "{{equipment}} (optional)",
     "alternativesHeading": "Alternatives",
     "categories": {
       "chest": "Chest",
@@ -498,6 +499,7 @@
     "dontHave": "I don't have: {{equipment}}",
     "noEquipment": "No equipment needed.",
     "withoutEquipment": "Without {{equipment}}: {{changes}}.",
+    "withoutWeight": "Now without weight: {{exercises}}.",
     "noReplacement": "No close replacement for: {{exercises}}. You can swap or remove exercises below.",
     "hint": "Swap any exercise, or open it to change sets and reps.",
     "yourVersion": "Your version",
@@ -697,8 +699,8 @@
   "privacy": {
     "title": "Privacy policy",
     "updated": "Last updated: {{date}}",
-    "intro": "Gimlagun has no accounts, no ads, no analytics and no server that receives your training data.",
-    "introSync": "Gimlagun has no accounts, no ads, no analytics and no server that receives your training data. If you turn on Google Drive sync, a copy goes to your own Drive, and nowhere else.",
+    "intro": "Gimlagun has no accounts, no ads and no tracking, and no server that receives your training data. It counts anonymous usage to learn how many people it reaches and which parts are used.",
+    "introSync": "Gimlagun has no accounts, no ads and no tracking, and no server that receives your training data. It counts anonymous usage to learn how many people it reaches and which parts are used. If you turn on Google Drive sync, a copy goes to your own Drive, and nowhere else.",
     "sections": {
       "device": {
         "title": "What is stored on your device",
@@ -711,6 +713,12 @@
         "p2": "Gimlagun can only access that hidden folder. It cannot see your other Drive files, and it does not ask for your name or email address. The temporary access key Google issues is kept in memory and is never saved.",
         "p3": "The data travels directly between your browser and Google. The people behind Gimlagun cannot see it, and it is not sold, used for ads or used to train AI. Google's own script is loaded when you set up sync and whenever you open the app with sync on, so Google receives data such as your IP address and may use its own cookies.",
         "p4": "Gimlagun's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
+      },
+      "usage": {
+        "title": "Usage counts",
+        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, and whether a routine comes from the library, the generator or your own. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
+        "p2": "The counts never include your routines, exercises, results, notes or anything you type. They carry no name and no user or device ID, set no cookies, and are not sold or used for ads.",
+        "p3": "GoatCounter, a service hosted in the European Union, does the counting and keeps totals. Your browser contacts it directly, so it receives your IP address, which it uses to work out your country. To avoid counting the same visit twice, it links your IP address and browser to a random ID, in memory only and for up to 8 hours. It says it does not store your IP address."
       },
       "hosting": {
         "title": "Hosting",
@@ -738,6 +746,7 @@
       "googlePolicy": "Google API Services User Data Policy",
       "googlePrivacy": "Google's privacy policy",
       "googleConnections": "Apps connected to your Google account",
+      "goatcounterPrivacy": "GoatCounter's privacy policy",
       "githubPrivacy": "GitHub's privacy statement",
       "issues": "Gimlagun issues on GitHub"
     }
@@ -760,8 +769,8 @@
       },
       "thirdParties": {
         "title": "Other services",
-        "body": "Feedback goes through GitHub, and you can take plan prompts to an AI service of your choice. Those services have their own terms. Check any AI-created plan before following it.",
-        "bodySync": "Google Drive sync is optional and uses your own Google account. Feedback goes through GitHub, and you can take plan prompts to an AI service of your choice. Those services have their own terms. Check any AI-created plan before following it."
+        "body": "GoatCounter counts anonymous usage. Feedback goes through GitHub, and you can take plan prompts to an AI service of your choice. Those services have their own terms. Check any AI-created plan before following it.",
+        "bodySync": "GoatCounter counts anonymous usage. Google Drive sync is optional and uses your own Google account. Feedback goes through GitHub, and you can take plan prompts to an AI service of your choice. Those services have their own terms. Check any AI-created plan before following it."
       },
       "use": {
         "title": "Acceptable use",

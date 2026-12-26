@@ -7,19 +7,14 @@ import {
   type EquipmentId,
   type MuscleId,
 } from '@/data/exercises'
-import {
-  equipmentPresets,
-  skillLiftIds,
-  type DayTemplate,
-  type Slot,
-  type SlotRole,
-} from '@/data/planTemplates'
+import { equipmentPresets, type DayTemplate, type Slot, type SlotRole } from '@/data/planTemplates'
 import { routineEstimatedSeconds } from '@/lib/blocks'
 import { estimatedMinutes } from '@/lib/format'
 import {
   blockExerciseIds,
   finisherBlock,
   fitDay,
+  isSkipped,
   pickExercise,
   pickSteadyCardio,
   sessionBudgetSeconds,
@@ -554,10 +549,7 @@ function grow(
       }
       const exercise = pickExercise(open, options, context, rng, used, notes)
       // A skill lift is no bonus, unless the user starred it.
-      if (
-        !exercise ||
-        (skillLiftIds.includes(exercise.id) && !context.favoriteKeys.includes(exercise.id))
-      ) {
+      if (!exercise || isSkipped(exercise, options, context)) {
         continue
       }
       const block = setsBlock(exercise, slot.role, options)

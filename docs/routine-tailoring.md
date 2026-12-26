@@ -33,7 +33,7 @@ building from scratch, reordering, timing and warm-ups.
 - `originalBlocks(library, blocks, language)`: fresh original blocks that keep the user's weight for
   every catalog exercise that is in both (the first one found when it appears twice).
 - `blocksEquipment(blocks)`: the equipment the catalog exercises need, without repeats, in
-  `equipmentIds` order. It replaces the library's equipment tags when `changed`, so a routine without
+  `equipmentIds` order. Optional equipment counts when the exercise has a weight. It replaces the library's equipment tags when `changed`, so a routine without
   its barbell lift does not ask for a barbell.
 - Drafts live in the form drafts (`src/lib/formDrafts.ts`) under `library-routine:<id>` as
   `{ blocks: RoutineBlock[] }`, with a validator next to the others. `loadLibraryDrafts()` reads them
@@ -96,6 +96,7 @@ Rules for a replacement:
   preferences.
 - Jumps and power work never stand in for other exercises.
 - Without a weight, the reps go up to the catalog's: five heavy squats are not five air squats.
+- When the item is only optional (`optionalEquipment`), the exercise stays and loses its weight.
 - An exercise used twice gets the same replacement. Without a close one, it stays and the line says so;
   so do intervals.
 

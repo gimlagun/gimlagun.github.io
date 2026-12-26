@@ -120,6 +120,9 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
 - **Cardio time** is `durationSeconds: number | null` on `SetEntry` and `Actual`. Completing a
   distance interval round stores the seconds its stopwatch ran, and the stopwatch starts again when
   the rest ends; pace is derived for display (`formatPace`), never stored.
+- **Equipment** in the catalog is what an exercise needs, all of it. `optionalEquipment` is what can
+  add load, such as dumbbells in a jump lunge: it is shown and searchable, and never decides who can do
+  the exercise. `exerciseEquipment` counts it only when the exercise has a weight.
 - **Load kind** is derived from the catalog equipment (`exerciseLoadKind`): bodyweight-based
   exercises label the weight field as added weight. It is never stored on the prescription.
   `exerciseTakesWeight` hides the field for bands, ab wheels, jump ropes, bikes and rowers, for

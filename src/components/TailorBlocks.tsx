@@ -200,6 +200,9 @@ export function TailorBlocks({
               .join(', '),
           })
         : null,
+      result.unloaded.length > 0
+        ? t('tailor.withoutWeight', { exercises: result.unloaded.map(named).join(', ') })
+        : null,
       result.kept.length > 0
         ? t('tailor.noReplacement', { exercises: result.kept.map(named).join(', ') })
         : null,
@@ -208,7 +211,7 @@ export function TailorBlocks({
       return
     }
 
-    const replaced = result.replaced.length > 0
+    const replaced = result.replaced.length > 0 || result.unloaded.length > 0
     if (replaced) {
       onChange(result.blocks)
     }

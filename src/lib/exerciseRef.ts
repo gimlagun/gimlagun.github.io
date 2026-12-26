@@ -78,6 +78,17 @@ export function exercisePerSide({ ref, perSide }: Pick<Exercise, 'ref' | 'perSid
   return catalog ? (catalog.perSide ?? false) : perSide
 }
 
+/** What this exercise takes: what it needs, plus the optional gear when it has a weight. */
+export function exerciseEquipment({
+  ref,
+  target,
+}: Pick<Exercise, 'ref' | 'target'>): EquipmentId[] {
+  const catalog = catalogExercise(ref)
+  return catalog
+    ? [...catalog.equipment, ...(target.weightKg === null ? [] : (catalog.optionalEquipment ?? []))]
+    : []
+}
+
 /** How the load of an exercise reads, so the weight field can label itself. */
 export type LoadKind = 'external' | 'bodyweight' | 'assistance'
 

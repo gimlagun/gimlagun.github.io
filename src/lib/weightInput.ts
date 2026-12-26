@@ -13,7 +13,8 @@ export function weightInputMax(unit: WeightUnit): number {
  * bar or a machine goes up by its plates.
  */
 export function weightInputStep(ref: ExerciseRef | undefined, unit: WeightUnit): number {
-  const equipment = (ref && catalogExercise(ref)?.equipment) ?? []
+  const catalog = ref && catalogExercise(ref)
+  const equipment = [...(catalog?.equipment ?? []), ...(catalog?.optionalEquipment ?? [])]
   if (equipment.includes('dumbbell') && !equipment.includes('barbell')) {
     return unit === 'kg' ? 0.5 : 1
   }

@@ -10,7 +10,7 @@ import { secondaryButton } from '@/lib/styles'
 const UPDATED_ON = '2026-12-26'
 
 type Section = {
-  key: 'device' | 'google' | 'hosting' | 'sharing' | 'delete' | 'contact'
+  key: 'device' | 'google' | 'usage' | 'hosting' | 'sharing' | 'delete' | 'contact'
   paragraphs: readonly ('p1' | 'p2' | 'p3' | 'p4')[]
   links?: readonly { key: string; href: string }[]
   /** Only true of builds with Google Drive sync. */
@@ -31,6 +31,11 @@ const sections: readonly Section[] = [
       { key: 'googlePrivacy', href: 'https://policies.google.com/privacy' },
       { key: 'googleConnections', href: 'https://myaccount.google.com/connections' },
     ],
+  },
+  {
+    key: 'usage',
+    paragraphs: ['p1', 'p2', 'p3'],
+    links: [{ key: 'goatcounterPrivacy', href: 'https://www.goatcounter.com/help/privacy' }],
   },
   {
     key: 'hosting',

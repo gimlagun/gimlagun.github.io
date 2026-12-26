@@ -52,6 +52,7 @@
     },
     "sportsHeading": "Kirolak",
     "equipmentHeading": "Materiala",
+    "optionalEquipment": "{{equipment}} (aukerakoa)",
     "alternativesHeading": "Alternatibak",
     "categories": {
       "chest": "Bularra",
@@ -498,6 +499,7 @@
     "dontHave": "Ez daukat: {{equipment}}",
     "noEquipment": "Ez duzu materialik behar.",
     "withoutEquipment": "{{equipment}} gabe: {{changes}}.",
+    "withoutWeight": "Orain pisurik gabe: {{exercises}}.",
     "noReplacement": "Antzeko ordezkorik gabe: {{exercises}}. Beherago ariketak aldatu edo kendu ditzakezu.",
     "hint": "Aldatu edozein ariketa, edo ireki serieak eta errepikapenak egokitzeko.",
     "yourVersion": "Zure bertsioa",
@@ -697,8 +699,8 @@
   "privacy": {
     "title": "Pribatutasun-politika",
     "updated": "Azken eguneraketa: {{date}}",
-    "intro": "Gimlagunek ez du konturik, iragarkirik, analitikarik, ezta zure entrenamendu-datuak jasotzen dituen zerbitzaririk ere.",
-    "introSync": "Gimlagunek ez du konturik, iragarkirik, analitikarik, ezta zure entrenamendu-datuak jasotzen dituen zerbitzaririk ere. Google Drive sinkronizazioa aktibatzen baduzu, kopia bat zure Drive-n gordetzen da, eta ez beste inon.",
+    "intro": "Gimlagunek ez du konturik, iragarkirik, ezta zure entrenamendu-datuak jasotzen dituen zerbitzaririk ere, eta ez du zure jarraipenik egiten. Erabilera modu anonimoan zenbatzen du, zenbat jenderengana iristen den eta zein atal erabiltzen diren jakiteko.",
+    "introSync": "Gimlagunek ez du konturik, iragarkirik, ezta zure entrenamendu-datuak jasotzen dituen zerbitzaririk ere, eta ez du zure jarraipenik egiten. Erabilera modu anonimoan zenbatzen du, zenbat jenderengana iristen den eta zein atal erabiltzen diren jakiteko. Google Drive sinkronizazioa aktibatzen baduzu, kopia bat zure Drive-n gordetzen da, eta ez beste inon.",
     "sections": {
       "device": {
         "title": "Zer gordetzen den zure gailuan",
@@ -711,6 +713,12 @@
         "p2": "Gimlagunek karpeta ezkutu hori bakarrik atzitu dezake. Ezin ditu zure Drive-ko beste fitxategiak ikusi, eta ez dizu izenik edo helbide elektronikorik eskatzen. Googlek ematen duen aldi baterako sarbide-gakoa memorian bakarrik egoten da, eta ez da inoiz gordetzen.",
         "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo IA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
         "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne."
+      },
+      "usage": {
+        "title": "Erabileraren zenbaketa",
+        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa edo zurea den ere. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
+        "p2": "Zenbaketek ez dute inoiz jasotzen zure errutinarik, ariketarik, emaitzarik, oharrik, ezta idazten duzun ezer ere. Ez daramate zure izenik, ezta erabiltzailearen edo gailuaren identifikatzailerik ere, ez dute cookierik sortzen, eta ez dira saltzen edo iragarkietarako erabiltzen.",
+        "p3": "GoatCounterrek egiten du zenbaketa: Europar Batasunean ostatatutako zerbitzua da, eta guztizkoak gordetzen ditu. Zure nabigatzailea zuzenean konektatzen da harekin; beraz, zure IP helbidea jasotzen du, eta zure herrialdea jakiteko erabiltzen du. Bisita bera bi aldiz ez zenbatzeko, zure IP helbidea eta nabigatzailea ausazko identifikatzaile batekin lotzen ditu, memorian bakarrik eta gehienez 8 orduz. GoatCounterren arabera, zure IP helbidea ez da gordetzen."
       },
       "hosting": {
         "title": "Ostatatzea",
@@ -738,6 +746,7 @@
       "googlePolicy": "Google API Services User Data Policy",
       "googlePrivacy": "Googleren pribatutasun-politika",
       "googleConnections": "Zure Google kontura konektatutako aplikazioak",
+      "goatcounterPrivacy": "GoatCounterren pribatutasun-politika",
       "githubPrivacy": "GitHuben pribatutasun-adierazpena",
       "issues": "Gimlagunen issueak GitHub-en"
     }
@@ -760,8 +769,8 @@
       },
       "thirdParties": {
         "title": "Beste zerbitzuak",
-        "body": "Iritziak GitHub bidez bidaltzen dira, eta planen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin sortutako edozein plan jarraitu aurretik.",
-        "bodySync": "Google Drive sinkronizazioa aukerakoa da, eta zure Google kontua erabiltzen du. Iritziak GitHub bidez bidaltzen dira, eta planen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin sortutako edozein plan jarraitu aurretik."
+        "body": "GoatCounterrek erabilera modu anonimoan zenbatzen du. Iritziak GitHub bidez bidaltzen dira, eta planen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin sortutako edozein plan jarraitu aurretik.",
+        "bodySync": "GoatCounterrek erabilera modu anonimoan zenbatzen du. Google Drive sinkronizazioa aukerakoa da, eta zure Google kontua erabiltzen du. Iritziak GitHub bidez bidaltzen dira, eta planen promptak nahi duzun IA zerbitzura eraman ditzakezu. Zerbitzu horiek beren baldintzak dituzte. Berrikusi IArekin sortutako edozein plan jarraitu aurretik."
       },
       "use": {
         "title": "Erabilera onargarria",

@@ -82,6 +82,15 @@ describe('exercise catalog', () => {
     }
   })
 
+  it('keeps optional equipment apart from what is needed', () => {
+    for (const { id, equipment, optionalEquipment } of exerciseCatalog) {
+      for (const item of optionalEquipment ?? []) {
+        expect(equipmentIds, id).toContain(item)
+        expect(equipment, id).not.toContain(item)
+      }
+    }
+  })
+
   it('files strength exercises under the group of their primary muscle', () => {
     // cardio, mobility and fullBody describe how an exercise is used, not a muscle group.
     const groupOf: Partial<Record<MuscleId, ExerciseCategoryId>> = {

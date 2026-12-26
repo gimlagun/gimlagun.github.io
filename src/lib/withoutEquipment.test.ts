@@ -5,6 +5,7 @@ import { equipmentIds, exerciseCatalogById, type EquipmentId } from '@/data/exer
 import { jumpIds, powerIds } from '@/data/planTemplates'
 import { blockExercises } from './blocks'
 import { exerciseCatalogId } from './exerciseRef'
+import { blocksEquipment } from './libraryVersion'
 import type { RoutineBlock, RoutineInput } from './routines'
 import { withoutEquipment } from './withoutEquipment'
 
@@ -139,6 +140,21 @@ describe('withoutEquipment', () => {
     const result = withoutEquipment([interval], needed, none)
     expect(result.kept).toContain(interval.catalogId)
     expect(result.blocks[0]).toBe(interval)
+  })
+
+  it('drops a weight that was optional and keeps the exercise', () => {
+    const { blocks } = routineOf('shoulders-and-calves-care')
+    expect(blocksEquipment(blocks)).toContain('dumbbell')
+    const result = withoutEquipment(blocks, 'dumbbell', none)
+
+    expect(result.unloaded).toEqual(['y-t-w-raise'])
+    expect(result.replaced).toEqual([])
+    expect(catalogIds(result.blocks)).toEqual(catalogIds(blocks))
+    const raise = result.blocks
+      .flatMap(blockExercises)
+      .find((item) => exerciseCatalogId(item.ref) === 'y-t-w-raise')
+    expect(raise?.target).toMatchObject({ value: 8, weightKg: null })
+    expect(blocksEquipment(result.blocks)).not.toContain('dumbbell')
   })
 
   it('returns the same blocks when nothing needs the item', () => {

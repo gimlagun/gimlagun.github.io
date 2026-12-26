@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import en from '@/i18n/locales/en.json'
 import es from '@/i18n/locales/es.json'
 import eu from '@/i18n/locales/eu.json'
@@ -149,12 +149,14 @@ function fitProblems(
           return entry ? (regionOf(entry) ?? []) : []
         }),
     )
-    // Every push we have without equipment puts weight on a bent-back wrist.
-    const noPush = asked.equipment === equipmentPresets.none && asked.easeOn.join() === 'wrists'
+    // The only push for sore wrists without equipment is above a beginner's level: it fills a slot
+    // that asks for it, and otherwise the note says what is missing.
+    const noPush =
+      asked.equipment === equipmentPresets.none &&
+      asked.easeOn.join() === 'wrists' &&
+      beginner &&
+      notes.some((note) => note.code === 'slot-dropped')
     const wanted = noPush ? ['lower', 'pull'] : ['lower', 'push', 'pull']
-    if (noPush && !notes.some((note) => note.code === 'slot-dropped')) {
-      found.push('no push without a note')
-    }
     if (!wanted.every((region) => regions.has(region as 'lower'))) {
       found.push(`regions ${[...regions].join(' ')}`)
     }
@@ -316,16 +318,47 @@ function warmups(blocks: RoutineBlock[]): [string, number[]][] {
   )
 }
 
-describe('a focus that cannot be trained', () => {
+describe('pushing with sore wrists and no equipment', () => {
   const asked = (focus: RoutineRequest['focus']) =>
     request({ experience: 'beginner', equipment: [], easeOn: ['wrists'], focus })
 
-  it('says so instead of naming the dropped slots', () => {
+  it('is done on the fists, with a note for beginners', () => {
+    for (let seed = 1; seed <= 4; seed += 1) {
+      const { routine, notes } = generateRoutine(asked('push'), { ...context, seed })
+
+      expect(routine.blocks.flatMap(catalogIds)).toContain('fist-push-up')
+      expect(notes).toContainEqual({ code: 'slot-level', detail: 'h-push' })
+      expect(notes.map(({ code }) => code)).not.toContain('focus-unavailable')
+    }
+  })
+
+  it('says so when even that is ruled out, instead of naming the dropped slots', () => {
+    const { wrists } = limitationRules
+    const { excludeIds } = wrists
+    wrists.excludeIds = [...excludeIds, 'fist-push-up']
+    onTestFinished(() => {
+      wrists.excludeIds = excludeIds
+    })
     for (let seed = 1; seed <= 4; seed += 1) {
       const { notes } = generateRoutine(asked('push'), { ...context, seed })
 
       expect(notes).toContainEqual({ code: 'focus-unavailable', detail: 'push' })
       expect(notes.map(({ code }) => code)).not.toContain('slot-dropped')
+    }
+  })
+
+  it('leaves the fists alone when an ordinary push fits', () => {
+    for (const easeOn of [[], ['wrists']] as const) {
+      const equipment = equipmentPresets[easeOn.length > 0 ? 'home' : 'none']
+      for (const experience of experienceLevelIds) {
+        for (let seed = 1; seed <= 10; seed += 1) {
+          const { routine } = generateRoutine(
+            request({ focus: 'push', experience, equipment, easeOn: [...easeOn] }),
+            { ...context, seed },
+          )
+          expect(routine.blocks.flatMap(catalogIds)).not.toContain('fist-push-up')
+        }
+      }
     }
   })
 
@@ -336,6 +369,27 @@ describe('a focus that cannot be trained', () => {
       expect(focus).not.toBe('push')
       expect(notes.map(({ code }) => code)).not.toContain('focus-unavailable')
     }
+  })
+})
+
+describe('rowing under a table', () => {
+  const rows = (preset: 'none' | 'home' | 'full-gym', experience: RoutineRequest['experience']) =>
+    [1, 2, 3, 4, 5, 6, 7, 8].flatMap((seed) =>
+      generateRoutine(request({ focus: 'pull', experience, equipment: equipmentPresets[preset] }), {
+        ...context,
+        seed,
+      }).routine.blocks.flatMap(catalogIds),
+    )
+
+  it('gets harder with the level when there is no equipment', () => {
+    expect(rows('none', 'beginner')).not.toContain('straight-leg-table-row')
+    expect(rows('none', 'intermediate')).toContain('straight-leg-table-row')
+    expect(rows('none', 'advanced')).toContain('straight-leg-table-row')
+  })
+
+  it('never takes the place of rows with weights', () => {
+    expect(rows('home', 'intermediate')).not.toContain('straight-leg-table-row')
+    expect(rows('full-gym', 'intermediate')).not.toContain('straight-leg-table-row')
   })
 })
 

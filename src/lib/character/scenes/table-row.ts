@@ -5,11 +5,11 @@ import { dense } from '../keys'
 import type { Movement } from '../perform'
 import { lyingFoot, lyingSides } from '../poses'
 import { hangs, rowed, underEdge } from '../rows'
-import { authored } from '../scene'
+import { authored, type CharacterScene } from '../scene'
 
 // Under a table with the head outside, the knees bent and the feet flat. The hands stay on the edge and
 // the chest comes up to it.
-const [TOP, THICK] = [0.78, 0.04]
+export const [TOP, THICK] = [0.78, 0.04]
 /** The edge that the hands hold. */
 const EDGE = -0.2
 const GRIP = 0.23
@@ -19,8 +19,9 @@ const AHEAD = 0.05
 const low: V3 = [WRIST[0] - AHEAD, 0, WRIST[2] - hangs(GRIP, AHEAD)]
 const high: V3 = [EDGE - 0.17, 0, TOP - THICK - 0.115]
 
-const table: Gear[] = [
-  ...[EDGE + 0.1, EDGE + 0.86].flatMap((x) =>
+/** A table whose near edge is at `edge`, open to the left. */
+export const tableAt = (edge: number): Gear[] => [
+  ...[edge + 0.1, edge + 0.86].flatMap((x) =>
     [-0.42, 0.42].map((y): Gear => ({
       kind: 'rod',
       a: [x, y, 0],
@@ -31,12 +32,13 @@ const table: Gear[] = [
   ),
   {
     kind: 'box',
-    min: [EDGE, -0.46, TOP - THICK],
-    max: [EDGE + 0.95, 0.46, TOP],
+    min: [edge, -0.46, TOP - THICK],
+    max: [edge + 0.95, 0.46, TOP],
     hides: true,
     name: 'table',
   },
 ]
+const table = tableAt(EDGE)
 const movement: Movement = {
   keys: dense(36, (t) => {
     const up = rowed(t)
@@ -54,16 +56,16 @@ const movement: Movement = {
   }),
   gear: () => table,
 }
-const plain = authored(movement, { camera: { yaw: 26, pitch: 8 }, still: 0.42 })
-export const scene = {
+/** The fingers lie over the edge. */
+export const overEdge = (plain: CharacterScene): CharacterScene => ({
   ...plain,
-  // The fingers lie over the edge.
   body: (t: number) => {
     const body = plain.body(t)
     const over = (arm: (typeof body.arms)['L']) => ({ ...arm, tip: add(arm.end, [0.05, 0, 0]) })
     return { ...body, arms: { L: over(body.arms.L), R: over(body.arms.R) } }
   },
-}
+})
+export const scene = overEdge(authored(movement, { camera: { yaw: 26, pitch: 8 }, still: 0.42 }))
 
 export const checks: SceneChecks = {
   planted: [{ point: 'footL' }, { point: 'footR' }],

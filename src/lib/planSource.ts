@@ -1007,7 +1007,9 @@ function matchWithoutEquipment(catalog: CatalogExercise[], query: string): Catal
 
   const matches = catalog.filter(
     (entry) =>
-      named.every((item) => entry.equipment.includes(item)) && entryLooseKeys(entry).includes(key),
+      named.every(
+        (item) => entry.equipment.includes(item) || entry.optionalEquipment?.includes(item),
+      ) && entryLooseKeys(entry).includes(key),
   )
   return matches.length === 1 ? (matches[0] ?? null) : null
 }

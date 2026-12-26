@@ -6,7 +6,12 @@ import {
 } from '@/data/exercises'
 import { equipmentPresets, jumpIds, powerIds } from '@/data/planTemplates'
 import { blockExercises } from './blocks'
-import { catalogExercise, exerciseLoadKind, exerciseTakesWeight } from './exerciseRef'
+import {
+  catalogExercise,
+  exerciseEquipment,
+  exerciseLoadKind,
+  exerciseTakesWeight,
+} from './exerciseRef'
 import { swapFitsOptions, type GeneratorOptions } from './planGenerator'
 import { catalogExerciseRef, type Exercise, type RoutineBlock } from './routines'
 import { editBlocks } from './swapExercise'
@@ -17,6 +22,8 @@ export type EquipmentReplacement = {
   replaced: { from: string; to: string }[]
   /** Catalog ids that still need the equipment, because nothing suitable replaces them. */
   kept: string[]
+  /** Catalog ids that go on without the weight, which was optional. */
+  unloaded: string[]
 }
 
 const explosiveIds: ReadonlySet<string> = new Set([...powerIds, ...jumpIds])
@@ -85,6 +92,7 @@ export function withoutEquipment(
   const used = new Set(entries.map((entry) => entry.id))
   const replaced: EquipmentReplacement['replaced'] = []
   const kept: string[] = []
+  const unloaded: string[] = []
   let next = blocks
 
   blocks.forEach((block, blockIndex) => {
@@ -98,7 +106,15 @@ export function withoutEquipment(
 
     blockExercises(block).forEach((exercise, exerciseIndex) => {
       const current = catalogExercise(exercise.ref)
-      if (!current || !needsMissing(current)) {
+      if (!current) {
+        return
+      }
+      if (!needsMissing(current)) {
+        // It only added load: the same exercise goes on without the weight.
+        if (exerciseEquipment(exercise).includes(missing)) {
+          next = editBlocks(next, { blockIndex, exerciseIndex, exerciseId: current.id })
+          unloaded.push(current.id)
+        }
         return
       }
 
@@ -123,5 +139,5 @@ export function withoutEquipment(
     })
   })
 
-  return { blocks: next, replaced, kept: [...new Set(kept)] }
+  return { blocks: next, replaced, kept: [...new Set(kept)], unloaded: [...new Set(unloaded)] }
 }

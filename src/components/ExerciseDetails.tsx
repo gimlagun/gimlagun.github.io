@@ -210,6 +210,11 @@ export function ExerciseDetails({
               {t(`catalog.equipment.${equipment}`)}
             </span>
           ))}
+          {shown.optionalEquipment?.map((equipment) => (
+            <span key={equipment} className={chip}>
+              {t('catalog.optionalEquipment', { equipment: t(`catalog.equipment.${equipment}`) })}
+            </span>
+          ))}
         </div>
         <MuscleSection exercise={shown} />
         {shown.sports.length > 0 ? (

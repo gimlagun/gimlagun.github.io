@@ -27,9 +27,11 @@ import {
   heavyLiftIds,
   jumpIds,
   limitationRules,
+  noGearRowIds,
   powerIds,
   powerPrescription,
   prescriptionFor,
+  rowingGear,
   skillLiftIds,
   sportSpecificPowerIds,
   slotsBySport,
@@ -385,12 +387,21 @@ function isMisplacedJump(entry: CatalogExercise, options: GeneratorOptions): boo
 }
 
 /** Whether a slot of this plan should not draw the exercise, unless the user starred it. */
-function isSkipped(entry: CatalogExercise, options: GeneratorOptions, context: GeneratorContext) {
+export function isSkipped(
+  entry: CatalogExercise,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+) {
   if (context.favoriteKeys.includes(entry.id)) {
     return false
   }
 
-  return skillLiftIds.includes(entry.id) || isMisplacedJump(entry, options)
+  return (
+    skillLiftIds.includes(entry.id) ||
+    (noGearRowIds.includes(entry.id) &&
+      options.equipment.some((item) => rowingGear.includes(item))) ||
+    isMisplacedJump(entry, options)
+  )
 }
 
 /**

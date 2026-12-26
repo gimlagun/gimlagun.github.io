@@ -16,7 +16,7 @@ import {
   type Target,
   type WorkoutSession,
 } from './routines'
-import { catalogExercise } from './exerciseRef'
+import { catalogExercise, exerciseEquipment } from './exerciseRef'
 import type { EquipmentId } from '@/data/exercises'
 
 export type BlockKind = RoutineBlock['kind']
@@ -438,9 +438,7 @@ const setUpEquipment: readonly EquipmentId[] = ['barbell', 'cable', 'machine']
 
 /** Catalog equipment of a block, without bodyweight. Custom exercises and intervals have none. */
 export function blockEquipment(block: RoutineBlock): EquipmentId[] {
-  const equipment = blockExercises(block).flatMap(
-    (exercise) => catalogExercise(exercise.ref)?.equipment ?? [],
-  )
+  const equipment = blockExercises(block).flatMap(exerciseEquipment)
   return [...new Set(equipment)].filter((id) => id !== 'bodyweight')
 }
 

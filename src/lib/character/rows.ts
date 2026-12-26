@@ -107,8 +107,8 @@ const [MEETS, DEEP] = [0.14, 0.135]
 
 /** Under a low bar, head to the left, straight from the heels to the head. The heels stay where they
  * are, at 0 the arms are straight and at 1 the chest is at the bar. `out` is from the middle to a hand
- * and `wide` to a foot. */
-export function underBar({ height = 0.66, out = 0.28, wide = 0.1 } = {}) {
+ * and `wide` to a foot. `wrist` is where the wrists are from the bar, for an edge held from above. */
+export function underBar({ height = 0.66, out = 0.28, wide = 0.1, wrist = [0, 0] } = {}) {
   const foot = (y: number): Foot => onHeel({ ball: [0.1, y, 0], toward: 180 }, 62)
   // The left side of a figure on its back is the far one.
   const on = { L: foot(wide), R: foot(-wide) }
@@ -123,9 +123,10 @@ export function underBar({ height = 0.66, out = 0.28, wide = 0.1 } = {}) {
   const top = solve(0, 1, (angle) => at(angle, long - MEETS, DEEP)[2] - height)
   const bar: V3 = [at(top, long - MEETS, DEEP)[0], 0, height]
   const reach = hangs(out)
+  const [dx = 0, dz = 0] = wrist
   const low = solve(-0.2, top, (angle) => {
     const neck = at(angle, long)
-    return reach - Math.hypot(neck[0] - bar[0], neck[2] - bar[2])
+    return reach - Math.hypot(neck[0] - bar[0] - dx, neck[2] - bar[2] - dz)
   })
   const pose = (pulled: number) => {
     const angle = low + (top - low) * pulled

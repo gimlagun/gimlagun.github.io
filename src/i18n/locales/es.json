@@ -52,6 +52,7 @@
     },
     "sportsHeading": "Deportes",
     "equipmentHeading": "Material",
+    "optionalEquipment": "{{equipment}} (opcional)",
     "alternativesHeading": "Alternativas",
     "categories": {
       "chest": "Pecho",
@@ -498,6 +499,7 @@
     "dontHave": "No tengo: {{equipment}}",
     "noEquipment": "No necesitas material.",
     "withoutEquipment": "Sin {{equipment}}: {{changes}}.",
+    "withoutWeight": "Ahora sin peso: {{exercises}}.",
     "noReplacement": "Sin un sustituto parecido: {{exercises}}. Puedes cambiar o quitar ejercicios más abajo.",
     "hint": "Cambia cualquier ejercicio o ábrelo para ajustar series y repeticiones.",
     "yourVersion": "Tu versión",
@@ -697,8 +699,8 @@
   "privacy": {
     "title": "Política de privacidad",
     "updated": "Última actualización: {{date}}",
-    "intro": "Gimlagun no tiene cuentas, anuncios, analíticas ni ningún servidor que reciba tus datos de entrenamiento.",
-    "introSync": "Gimlagun no tiene cuentas, anuncios, analíticas ni ningún servidor que reciba tus datos de entrenamiento. Si activas la sincronización con Google Drive, se guarda una copia en tu propio Drive y en ningún otro sitio.",
+    "intro": "Gimlagun no tiene cuentas ni anuncios, no te rastrea y no tiene ningún servidor que reciba tus datos de entrenamiento. Cuenta el uso de forma anónima para saber a cuántas personas llega y qué partes se usan.",
+    "introSync": "Gimlagun no tiene cuentas ni anuncios, no te rastrea y no tiene ningún servidor que reciba tus datos de entrenamiento. Cuenta el uso de forma anónima para saber a cuántas personas llega y qué partes se usan. Si activas la sincronización con Google Drive, se guarda una copia en tu propio Drive y en ningún otro sitio.",
     "sections": {
       "device": {
         "title": "Qué se guarda en tu dispositivo",
@@ -711,6 +713,12 @@
         "p2": "Gimlagun solo puede acceder a esa carpeta oculta. No puede ver el resto de tus archivos de Drive ni te pide el nombre o el correo. La clave de acceso temporal que emite Google se mantiene en memoria y nunca se guarda.",
         "p3": "Los datos viajan directamente entre tu navegador y Google. Quienes están detrás de Gimlagun no pueden verlos, y no se venden ni se usan para anuncios o para entrenar IA. El script de Google se carga al configurar la sincronización y cada vez que abres la app con ella activada, por lo que Google recibe datos como tu dirección IP y puede usar sus propias cookies.",
         "p4": "El uso y la transferencia que hace Gimlagun de la información recibida de las API de Google cumplen la Política de Datos de Usuario de los Servicios de las API de Google, incluidos los requisitos de uso limitado."
+      },
+      "usage": {
+        "title": "Recuento de uso",
+        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, y si una rutina viene de la biblioteca, del generador o es tuya. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
+        "p2": "Los recuentos nunca incluyen tus rutinas, ejercicios, resultados, notas ni nada de lo que escribes. No llevan tu nombre ni ningún identificador de usuario o dispositivo, no crean cookies, y no se venden ni se usan para anuncios.",
+        "p3": "El recuento lo hace GoatCounter, un servicio alojado en la Unión Europea que guarda totales. Tu navegador se conecta directamente con él, así que recibe tu dirección IP, que usa para saber tu país. Para no contar dos veces la misma visita, asocia tu dirección IP y tu navegador a un identificador aleatorio, solo en memoria y durante un máximo de 8 horas. Según GoatCounter, tu dirección IP no se guarda."
       },
       "hosting": {
         "title": "Alojamiento",
@@ -738,6 +746,7 @@
       "googlePolicy": "Política de Datos de Usuario de los Servicios de las API de Google",
       "googlePrivacy": "Política de privacidad de Google",
       "googleConnections": "Apps conectadas a tu cuenta de Google",
+      "goatcounterPrivacy": "Política de privacidad de GoatCounter",
       "githubPrivacy": "Declaración de privacidad de GitHub",
       "issues": "Issues de Gimlagun en GitHub"
     }
@@ -760,8 +769,8 @@
       },
       "thirdParties": {
         "title": "Otros servicios",
-        "body": "Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo.",
-        "bodySync": "La sincronización con Google Drive es opcional y usa tu propia cuenta de Google. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo."
+        "body": "GoatCounter cuenta el uso de forma anónima. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo.",
+        "bodySync": "GoatCounter cuenta el uso de forma anónima. La sincronización con Google Drive es opcional y usa tu propia cuenta de Google. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo."
       },
       "use": {
         "title": "Uso aceptable",

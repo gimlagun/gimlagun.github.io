@@ -5,7 +5,7 @@ import {
   type DefaultRoutineCategoryId,
 } from '@/data/defaultRoutines'
 import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/data/exercises'
-import { dayTemplates, type DayTemplate } from '@/data/planTemplates'
+import { dayTemplates, standInIds, type DayTemplate } from '@/data/planTemplates'
 import { exerciseTakesWarmup } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
@@ -203,7 +203,11 @@ const focusRegions: Partial<Record<ResolvedFocus, Region[]>> = {
   pull: ['pull'],
 }
 
-function lacksFocus(focus: ResolvedFocus, entries: readonly BuiltEntry[]): boolean {
+function lacksFocus(
+  focus: ResolvedFocus,
+  entries: readonly BuiltEntry[],
+  except: readonly string[] = [],
+): boolean {
   const wanted = focusRegions[focus]
   if (!wanted) {
     return false
@@ -212,6 +216,7 @@ function lacksFocus(focus: ResolvedFocus, entries: readonly BuiltEntry[]): boole
   return !entries
     .filter((entry) => entry.kind !== 'warmup')
     .flatMap(({ block }) => blockExerciseIds(block))
+    .filter((id) => !except.includes(id))
     .some((id) => {
       const exercise = exerciseCatalogById.get(id)
       const region = exercise ? regionOf(exercise) : null
@@ -270,7 +275,8 @@ function build(request: RoutineRequest, context: RoutineContext) {
     const focus = rng.pick(rested) ?? 'full-body'
     const built = buildFocus(focus, request, context)
     open = open.filter((candidate) => candidate !== focus)
-    if (open.length === 0 || !built.notes.some((note) => note.code === 'focus-unavailable')) {
+    // A stand-in is worth doing when asked for, but nobody should be surprised with it alone.
+    if (open.length === 0 || !lacksFocus(focus, built.fitted, standInIds)) {
       return built
     }
   }

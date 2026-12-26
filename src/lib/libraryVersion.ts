@@ -1,7 +1,7 @@
 import { createRoutineFromDefault, type DefaultRoutine } from '@/data/defaultRoutines'
 import { equipmentIds, exerciseCatalogById, type EquipmentId } from '@/data/exercises'
 import { blockExercises } from './blocks'
-import { exerciseCatalogId } from './exerciseRef'
+import { exerciseCatalogId, exerciseEquipment } from './exerciseRef'
 import {
   isLibraryRoutineDraft,
   loadFormDraft,
@@ -83,18 +83,14 @@ export function originalBlocks(
 /** The equipment the catalog exercises of these blocks need, in the catalog's order. */
 export function blocksEquipment(blocks: RoutineBlock[]): EquipmentId[] {
   const needed = new Set<EquipmentId>()
-  const add = (catalogId: string | null | undefined) => {
-    for (const id of (catalogId ? exerciseCatalogById.get(catalogId)?.equipment : null) ?? []) {
-      needed.add(id)
-    }
-  }
 
   for (const block of blocks) {
-    if (block.kind === 'interval') {
-      add(block.catalogId)
-    }
-    for (const exercise of blockExercises(block)) {
-      add(exerciseCatalogId(exercise.ref))
+    const equipment =
+      block.kind === 'interval' && block.catalogId
+        ? (exerciseCatalogById.get(block.catalogId)?.equipment ?? [])
+        : blockExercises(block).flatMap(exerciseEquipment)
+    for (const id of equipment) {
+      needed.add(id)
     }
   }
 

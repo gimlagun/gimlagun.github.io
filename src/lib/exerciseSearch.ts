@@ -35,7 +35,9 @@ export function exerciseSearchIndex(
       ...Object.values(exercise.description),
       ...muscleWork(exercise).map(({ muscle }) => translate(`catalog.muscles.${muscle}`)),
       ...exercise.sports.map((sport) => translate(`catalog.sports.${sport}`)),
-      ...exercise.equipment.map((equipment) => translate(`catalog.equipment.${equipment}`)),
+      ...[...exercise.equipment, ...(exercise.optionalEquipment ?? [])].map((equipment) =>
+        translate(`catalog.equipment.${equipment}`),
+      ),
     ]),
   }))
 

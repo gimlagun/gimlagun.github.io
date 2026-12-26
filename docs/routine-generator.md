@@ -4,7 +4,7 @@ Builds one routine on the device from a few answers: what to train, how long, wi
 engine of the plan generator ([plan-generator.md](plan-generator.md)), which already picks exercises,
 sets, reps and rest for a week.
 
-**Status:** built: all five packages. Update this file in the same change as the code.
+**Status:** built: all five packages and the first round of step 6. Update this file in the same change as the code.
 
 ## What the user does
 
@@ -42,8 +42,9 @@ except sport, every level, equipment preset and area to go easy on, three seeds 
 3. **Only straight sets**, apart from the conditioning circuit. In 20 minutes it drops exercises that
    would fit in pairs.
 4. **It does not know what was trained yesterday.** History only makes known exercises more likely.
-5. **Few choices without equipment.** After the skill lifts, bodyweight leaves 1 vertical pull, 3 rows
-   and 1 or 2 vertical presses. "Another one" will repeat there, whatever the algorithm.
+5. **Few choices without equipment.** After the skill lifts, bodyweight leaves 1 vertical pull, 4 rows
+   and 1 or 2 vertical presses. "Another one" will repeat there, whatever the algorithm. See
+   [Gaps without equipment](#gaps-without-equipment).
 
 The library covers part of it: 45 minutes in a gym well, but no routine lists the advanced level at 20
 to 30 minutes at home, and nothing at all fits 75 minutes at home. That is where generating helps most.
@@ -223,7 +224,7 @@ made after reading the first routines: progress there needs a load that can grow
 own picks. Shoulder-blade drills never lead.
 
 **A focus with no exercise.** When the answers leave none for the chosen focus, the page says so and shows no
-routine. "Surprise me" never lands on one.
+routine. Since the fist push-up no answers do, so this only guards against changes in the catalog. "Surprise me" never lands on one.
 
 Tests over every focus, goal, level, length, equipment preset and area to go easy on, with several seeds:
 
@@ -253,7 +254,46 @@ Each can be committed alone and passes `/check`.
    "Surprise me" draws a focus by the seed.
 5. **Shorter, longer, easier, harder** on any routine.
 6. **Fill the gaps.** Use the coverage report to add bodyweight pulls and presses to the catalog, checking
-   first that no existing exercise already does the job, and library routines where few fit.
+   first that no existing exercise already does the job, and library routines where few fit. _Done_ for no
+   equipment: [Gaps without equipment](#gaps-without-equipment).
+
+## Gaps without equipment
+
+Exercises that fit the `none` preset (`exerciseFitsOptions`), for beginner / intermediate / advanced,
+measured on 2026-12-26 after the additions below:
+
+| Pattern         | No sore area | Knees     | Lower back | Shoulders     | Wrists        |
+| --------------- | ------------ | --------- | ---------- | ------------- | ------------- |
+| Horizontal pull | 3 / 4 / 4    | same      | same       | same          | same          |
+| Vertical pull   | 1 / 1 / 1    | same      | same       | same          | same          |
+| Horizontal push | 3 / 6 / 9    | 2 / 5 / 8 | 3 / 6 / 9  | 3 / 5 / 7     | 0 / 1 / 1     |
+| Vertical push   | 1 / 3 / 4    | 1 / 3 / 4 | 1 / 3 / 4  | **0 / 0 / 0** | **0 / 0 / 0** |
+
+Added:
+
+- **Straight-leg table row**, level 2. Bent knees, straight legs and then raised feet is the order that
+  coaches give [17, 18, 19]. A table can tip, so its text asks to test it first [18, 19]. It only stands in
+  for people without weights or a bar (`noGearRowIds`): the others have better rows.
+- **Fist push-up**, level 2, for sore wrists. With a straight wrist the force goes through the joint
+  differently, and two small studies favor it [13, 20]; a physiotherapist and a strength coach suggest it
+  as long as it does not hurt [21, 22]. Daily knuckle push-ups once led to stress fractures in the hand
+  [23]. The level is our choice. It is the same work as a push-up, so slots only draw it when nothing else
+  is left (`standInIds`), "Harder" never offers it, and "Surprise me" does not land on a push day that has
+  nothing else. Beginners get it with the note that it is a level up.
+- **Y-T-W raise** no longer needs dumbbells: they are its `optionalEquipment`. It fills the rear-delt slot.
+- The library routine `no-equipment-upper`: there was no upper-body routine without equipment.
+
+Left open, because no answer was good enough:
+
+- **Overhead pushing with sore shoulders.** Guidelines for shoulder impingement keep the work below
+  shoulder height until the pain has settled [24], and none of the pages read offers an overhead press
+  without equipment [24, 25, 26, 27].
+- **Overhead pushing with sore wrists.** The dolphin pose is the only candidate. Only yoga teachers back
+  it, and only one of the pages read explains it.
+- **A harder vertical pull, and any level 3 pull.** One coach makes the towel pulldown harder by staying on
+  the toes; no second source was found.
+- **The "back widow"**, lying on the back and pushing the elbows into the floor, trains what the prone row
+  does, and neither source gives it a level.
 
 ## Implementation
 
@@ -346,8 +386,8 @@ harmful, and the screen keeps saying that this is not rehabilitation.
   possible improvement.
 - **Dips stay out for shoulders.** The bench dip takes the shoulder to the end of its range, the bar dip
   close to it [12].
-- **Known cost:** anyone with sore wrists and no equipment gets no pushing exercise. Every one we have
-  puts weight on a bent-back wrist.
+- **Known cost:** with sore wrists and no equipment, the fist push-up is the only pushing exercise, and
+  there is no overhead one. All the others put weight on a bent-back wrist.
 
 ## Warm-up sets
 
@@ -409,8 +449,8 @@ Read on 2026-12-26. Sources 1 to 4 are about healthy adults, not injuries.
     Public Health._ 2022;19(20):13211. [PMC9603242](https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/). Read:
     abstract; the ranges come from a search summary. 13 experienced men.
 13. Force transmission through the wrist during performance of push-ups on a hyperextended and a neutral
-    wrist. _J Hand Ther._ 2018. Read: only a search summary, the page did not open. 14 people. Studies on
-    donated wrists do not all agree with it.
+    wrist. _J Hand Ther._ 2018;31(3):322-330. [PubMed](https://pubmed.ncbi.nlm.nih.gov/28684196/). Read:
+    abstract. 14 people. Studies on donated wrists do not all agree with it.
 14. Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on
     neuromuscular performance in trained individuals. 2025.
     [doi:10.51224/SRXIV.559](https://doi.org/10.51224/SRXIV.559). Read: abstract. 29 trained people.
@@ -422,6 +462,37 @@ Read on 2026-12-26. Sources 1 to 4 are about healthy adults, not injuries.
     progression on muscular adaptations. _PeerJ._ 2022;10:e14142.
     [PMC9528903](https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903/). Read: only a search summary. 43 trained
     people, 8 weeks, legs only.
+
+For 17 to 27, the web pages were read by a helper agent that returned quotes; the abstracts and the
+guideline [24] were read directly.
+
+17. Ethier J. Best calisthenics workout plan. 2022.
+    [Built With Science](https://builtwithscience.com/best-calisthenics-workout-plan). Read: the part on rows.
+    The page gives no credentials.
+18. Morrison T. Bodyweight strength at home. [Tom Morrison](https://tommorrison.uk/blog/bodyweight-strength-at-home).
+    Read: the part on table rows. A mobility coach.
+19. Warner J. How to do the inverted row. 2019.
+    [Coach](https://www.coachweb.com/back-exercises/6907/how-to-do-the-inverted-row). Read in full. Written by a
+    fitness journalist.
+20. Daly BT, et al. Effect of Push-Up Position on Wrist Joint Pressures. _J Hand Surg Am._ 2018;43(4):339-345.
+    [PubMed](https://pubmed.ncbi.nlm.nih.gov/29157783/). Read: abstract. 8 donated wrists.
+21. Dionne C. Avoid these push-up mistakes to protect your wrists.
+    [Breaking Muscle](https://breakingmuscle.com/avoid-these-push-up-mistakes-to-protect-your-wrists/). Read: the
+    part on knuckle push-ups. A physiotherapist.
+22. Smith S. Push-ups and wrist pain. 2022.
+    [Military.com](https://www.military.com/military-fitness/ask-stew/tactical-fitness-pushups-and-wrist-pain).
+    Read: the part on fists. A certified strength coach.
+23. Busche MN, et al. Stress fracture of the hamate body and fourth metacarpal base following military style
+    push-ups. _Knee Surg Sports Traumatol Arthrosc._ 2008;16(12):1158-1160.
+    [PubMed](https://pubmed.ncbi.nlm.nih.gov/18839145/). Read: abstract. One person.
+24. Hospital for Special Surgery. Shoulder Impingement Non-Operative Guidelines. 2020-2023.
+    [PDF](https://www.hss.edu/files/HSSRehabilitationClinicalGuidelines-Shoulder-Impingement-Non-operative.pdf).
+    Read: the four phases, not the references. Written for clinicians.
+25. Hospital for Special Surgery. Exercises for Shoulder Impingement. 2026.
+    [HSS](https://www.hss.edu/health-library/move-better/exercises-shoulder-impingement). Read in full.
+26. Harvard Health Publishing. How to treat shoulder impingement. 2026.
+    [Harvard](https://www.harvardhealth.org/pain/how-to-treat-shoulder-impingement). Read in full.
+27. NHS. Shoulder pain. [NHS](https://www.nhs.uk/conditions/shoulder-pain/). Read in full.
 
 The prescriptions and splits come from the plan generator and have no recorded source.
 

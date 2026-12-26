@@ -17,6 +17,7 @@ import {
   jumpIds,
   powerIds,
   skillLiftIds,
+  standInIds,
   warmupByPattern,
   type ExperienceLevel,
 } from '@/data/planTemplates'
@@ -648,6 +649,7 @@ function variation(
     entry.level === current.level + delta &&
     !taken.some((other) => other.id === entry.id) &&
     !drillIds.includes(entry.id) &&
+    !standInIds.includes(entry.id) &&
     (!explosiveIds.has(entry.id) || explosiveIds.has(current.id)) &&
     (options
       ? swapFitsOptions(current, entry, options)

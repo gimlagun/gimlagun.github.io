@@ -616,11 +616,32 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
 }
 
 /**
+ * The same work as another exercise, for when that one is ruled out: a push-up on the fists for sore
+ * wrists. Next to the original it adds nothing, and it is no harder.
+ */
+export const standInIds = ['fist-push-up']
+
+/** Harder without equipment, but a poor pick for whoever has weights or a bar to row with. */
+export const noGearRowIds = ['straight-leg-table-row']
+
+/** What rows better than a table. */
+export const rowingGear: readonly EquipmentId[] = [
+  'barbell',
+  'dumbbell',
+  'kettlebell',
+  'cable',
+  'machine',
+  'pull-up-bar',
+]
+
+/**
  * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12, and the ski
  * tuck and the surf pop-up, which are no substitute for a squat or a push-up. Slots skip them
  * unless they name them (`onlyIds`) or nothing else is left; a starred exercise is never skipped.
+ * `standInIds` wait in the same way.
  */
 export const skillLiftIds = [
+  ...standInIds,
   'snatch',
   'clean',
   'kettlebell-clean-and-jerk',

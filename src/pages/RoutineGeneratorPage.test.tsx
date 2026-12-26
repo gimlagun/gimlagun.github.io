@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { limitationRules } from '@/data/planTemplates'
 import { createSetsBlock } from '@/lib/blocks'
 import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
 import {
@@ -150,6 +151,13 @@ describe('RoutineGeneratorPage', () => {
   })
 
   it('shows only the note when the answers leave none of the focus', () => {
+    // No answers do today, so the only push left for sore wrists is ruled out here.
+    const { wrists } = limitationRules
+    const { excludeIds } = wrists
+    wrists.excludeIds = [...excludeIds, 'fist-push-up']
+    onTestFinished(() => {
+      wrists.excludeIds = excludeIds
+    })
     saveRoutineGeneratorOptions({
       focus: 'full-body',
       goal: 'fitness',

@@ -477,6 +477,41 @@ export const functionalRoutines: DefaultRoutine[] = [
     ],
   },
   {
+    id: 'no-equipment-upper',
+    category: 'functional',
+    levels: ['intermediate', 'advanced'],
+    sports: [],
+    equipment: ['bodyweight'],
+    name: {
+      en: 'Upper body without equipment',
+      es: 'Tren superior sin material',
+      eu: 'Goiko gorputza materialik gabe',
+    },
+    description: {
+      en: 'Pulling and pushing at home: rows under a sturdy table, push-ups, a towel pulldown, pike push-ups and light work for the back of the shoulders.',
+      es: 'Tirón y empuje en casa: remos bajo una mesa firme, flexiones, jalón con toalla, flexiones en pica y trabajo ligero para la parte trasera de los hombros.',
+      eu: 'Tiraketak eta bultzadak etxean: arraunak mahai sendo baten azpian, flexioak, tiraketa eskuoihalarekin, flexioak pikuan eta lan arina sorbalden atzealderako.',
+    },
+    cue: 'control',
+    blocks: [
+      {
+        kind: 'sets',
+        exercise: ex('straight-leg-table-row', { value: 8 }),
+        sets: 3,
+        restSeconds: 75,
+      },
+      { kind: 'sets', exercise: ex('push-up', { value: 12 }), sets: 3, restSeconds: 60 },
+      {
+        kind: 'sets',
+        exercise: ex('towel-floor-pulldown', { value: 10 }),
+        sets: 3,
+        restSeconds: 60,
+      },
+      { kind: 'sets', exercise: ex('pike-push-up', { value: 6 }), sets: 3, restSeconds: 60 },
+      { kind: 'sets', exercise: ex('y-t-w-raise', { value: 8 }), sets: 2, restSeconds: 45 },
+    ],
+  },
+  {
     id: 'shoulders-and-calves-care',
     category: 'functional',
     levels: ['beginner', 'intermediate'],
