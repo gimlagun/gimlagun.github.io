@@ -15,14 +15,17 @@ import {
   type V3,
 } from './body'
 import { projector } from './draw'
+import { benchPost } from './equipment/furniture'
 import { ease } from './keys'
 import {
   feet,
   flat,
   kneesOver,
   onHeel,
+  onToes,
   sides,
   SPINE,
+  spot,
   type Foot,
   type Pose,
   type Spot,
@@ -213,4 +216,43 @@ export function inFists(scene: CharacterScene): CharacterScene {
       return { ...body, gear: body.gear?.map((item) => held(item, body.arms)) }
     },
   }
+}
+
+/** Chest down on a pad at 45 degrees, legs long behind it on the balls of the feet. */
+export function chestOnPad() {
+  const hip: V3 = [0.1, 0, 0.8]
+  const trunk = { pitch: 47 }
+  const { f, u } = frameOf(trunk)
+  /** On the front of the trunk, from the hips up. */
+  const under = (up: number, off = 0.155) => add(add(hip, f, off), u, up)
+  const [top, foot] = [under(0.45), under(0.07)]
+  const bench: Gear[] = [
+    {
+      kind: 'slab',
+      a: top,
+      b: foot,
+      across: [0, 1, 0],
+      wide: 0.26,
+      thick: 0.07,
+      name: 'bench',
+    },
+    benchPost(top[0] + 0.05, top[2] - 0.07),
+    benchPost(foot[0] - 0.03, foot[2]),
+    {
+      kind: 'rod',
+      a: [top[0] + 0.05, 0, 0.02],
+      b: [foot[0] + 0.12, 0, 0.02],
+      r: 0.022,
+      name: 'bench',
+    },
+  ]
+  const pose = {
+    hip,
+    pelvis: trunk,
+    chest: trunk,
+    face: { pitch: 30 },
+    ...feet(sides((_, k) => onToes(spot(k, 0.5, { out: 0.13, toesOut: 4 }), 32))),
+    knees: [-1, 0, -0.4] as V3,
+  }
+  return { pose, trunk, neck: add(hip, u, SPINE), bench }
 }

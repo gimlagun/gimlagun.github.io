@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const hipCircles: ExerciseAnimation = {
   catalogId: 'hip-circles',
-  frames: 60,
+  frames: 84,
   keys: [
     {
       t: 0.0,

@@ -220,7 +220,7 @@ export function kneesOver(hip: V3, pelvis: Turn, { L, R }: Both<Foot>): Both<V3>
 // Hands that lie on the floor need `fingers` in the movement, and hands on a bar `grips`.
 
 /** From the hips to the neck, for a pelvis and a chest at these leans. */
-function spine(pelvis: Turn, chest: Turn): V3 {
+export function spine(pelvis: Turn, chest: Turn): V3 {
   const [low, high] = [frameOf(pelvis).u, frameOf(chest).u]
   const lower = unit(add(low, unit(add(low, high))))
   return add(add([0, 0, 0], lower, SPINE / 2), high, SPINE / 2)

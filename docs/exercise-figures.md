@@ -102,7 +102,8 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   `onBar(forward, up, width)` and `swung(angle)`. `leaning(hands, lean)` keeps the elbows in place in
   front of a chest that leans; `squats` does it by itself.
 - Rows: `rows.ts` has their tempo (`rowed`), flat bent-over trunks (`bentOver`), long arms (`hangs`), elbows
-  behind the back (`elbowsBack`), the body under a low bar (`underBar`) and `inFists`, which keeps handles
+  behind the back (`elbowsBack`), the body under a low bar (`underBar`), chest down on a tilted pad
+  (`chestOnPad`) and `inFists`, which keeps handles
   and band ends just behind the hand that holds them.
 - On a pull-up bar, in `hanging.ts`: `hangFrom` is the pose under the bar, `pullUp` the way up and
   `onPullUpBar` the scene, with closed hands and `barOf`, the bar in pieces that hands, neck and feet pass
