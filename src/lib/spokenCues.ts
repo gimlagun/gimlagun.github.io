@@ -1,10 +1,11 @@
 import type { TFunction } from 'i18next'
+import { blockEntryKeys } from './blocks'
 import type { ActiveWorkout } from './routines'
 import type { Cue } from './sounds'
-import { trainingSteps } from './trainingStatus'
+import { stepNeedsStart, trainingSteps } from './trainingStatus'
 import { isStepDone } from './workout'
 import type { WorkoutChange } from './workoutCues'
-import { activityRemaining, activitySeconds, blockSeconds } from './workoutClock'
+import { activityRemaining, activitySeconds, blockSeconds, currentBlock } from './workoutClock'
 import { stepAfter, workoutStage, type Stage, type StageItem } from './workoutStage'
 
 /** More names than this are noise: the kind of the block says enough. */
@@ -45,8 +46,11 @@ function itemText({ name, exercise }: StageItem, { block, side }: Stage, t: TFun
   return [name, amount].filter(Boolean).join(', ')
 }
 
-/** "Squat, 5 reps, set 3 of 4": what to do, without the loads nobody keeps in mind. */
-function whatText(stage: Stage, t: TFunction): string {
+/**
+ * "Squat, 5 reps, set 3 of 4": what to do, without the loads nobody keeps in mind. A list too
+ * long to read out is called by its kind, and `leadItem` adds the exercise it opens with.
+ */
+function whatText(stage: Stage, t: TFunction, leadItem = false): string {
   const { block, side } = stage
   const items = stage.items.filter((item) => item.name)
   const name =
@@ -56,10 +60,13 @@ function whatText(stage: Stage, t: TFunction): string {
         ? t(`workout.${block.kind}`)
         : null
 
+  const [first] = items
+  const lead =
+    leadItem && first && items.length > MAX_SPOKEN_NAMES ? itemText(first, stage, t) : null
   const scheme =
     block?.kind === 'ladder' ? t('voice.scheme', { reps: block.scheme.join(', ') }) : null
 
-  return [name, scheme, side ? t(`voice.sides.${side}`) : null, roundText(stage, t)]
+  return [name, lead, scheme, side ? t(`voice.sides.${side}`) : null, roundText(stage, t)]
     .filter(Boolean)
     .join(', ')
 }
@@ -76,6 +83,71 @@ function breakBegan(before: ActiveWorkout, after: ActiveWorkout): boolean {
   )
 }
 
+/** Whether the user just started the workout, with nothing logged by the same tap. */
+function workoutBegan(before: ActiveWorkout, after: ActiveWorkout): boolean {
+  return (
+    before.startedAt === null &&
+    after.startedAt !== null &&
+    !Object.values(after.entries).some((entries) => entries.some((entry) => entry.done))
+  )
+}
+
+/** Whether the user moved a block and another one is up now. Before the start it is only setup. */
+function blockMoved(before: ActiveWorkout, after: ActiveWorkout, now: number): boolean {
+  return (
+    after.startedAt !== null &&
+    after.pausedAt === null &&
+    before.blockOrder.join() !== after.blockOrder.join() &&
+    currentBlock(before, now)?.id !== currentBlock(after, now)?.id
+  )
+}
+
+const resumed = (before: ActiveWorkout, after: ActiveWorkout) =>
+  before.pausedAt !== null && after.pausedAt === null
+
+/**
+ * Where the workout stands, and what to do about it: get ready, press Start, or just go on.
+ * `opening` is how to introduce work that is new to the user; null for work they return to.
+ */
+function whereText(
+  workout: ActiveWorkout,
+  opening: 'first' | 'next' | null,
+  now: number,
+  t: TFunction,
+  language: string,
+): string | null {
+  const stage = stageAt(workout, now, t, language)
+  const { block, step } = stage
+  if (!block || !step) {
+    return null
+  }
+
+  const resting = stage.clock?.kind === 'rest'
+  if (resting && stage.state !== 'next') {
+    // The rest at the end of the last round has nothing after it.
+    return t('workout.rest')
+  }
+
+  // A list under way is no longer at the exercise it opens with.
+  const begun = blockEntryKeys(block).some((key) => workout.entries[key]?.some(({ done }) => done))
+  const what = whatText(stage, t, opening !== null && !begun)
+  if (!what) {
+    return null
+  }
+
+  const intro = opening ?? (stage.state === 'next' ? 'next' : null)
+  const text = intro ? t(`voice.${intro}`, { what }) : what
+  if (resting) {
+    return sentences(t('workout.rest'), text)
+  }
+  if (workout.activity?.kind === 'ready') {
+    return sentences(text, t('workout.getReady'))
+  }
+  return workout.activity === null && stepNeedsStart(block, step)
+    ? sentences(text, t('voice.pressStart'))
+    : text
+}
+
 /**
  * What the voice adds to the cue of a change, or null: only what a beep cannot say. What comes
  * next is said when the break begins, while there is time to get there.
@@ -86,6 +158,20 @@ export function speechForChange(
   t: TFunction,
   language: string,
 ): string | null {
+  // Starting makes no beep, and nothing before it could say what the workout opens with.
+  if (byUser && workoutBegan(before, after)) {
+    return whereText(after, 'first', now, t, language)
+  }
+  // Neither do a move or the end of a pause, unless they made something due.
+  if (byUser && cue === null) {
+    if (blockMoved(before, after, now)) {
+      return whereText(after, 'next', now, t, language)
+    }
+    if (resumed(before, after)) {
+      return whereText(after, null, now, t, language)
+    }
+  }
+
   // Without a cue there may still be news: a rest the user began, or a station about to end.
   const changing = events.some((event) => event.type === 'phase' && event.cue === 'change')
   const began = breakBegan(before, after)

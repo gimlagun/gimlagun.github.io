@@ -628,6 +628,7 @@
       "beeps": "Sound: beeps",
       "voice": "Sound: beeps and voice"
     },
+    "first": "First: {{what}}",
     "next": "Next: {{what}}",
     "pressStart": "Press Start when you are ready",
     "set": "set {{number}} of {{total}}",

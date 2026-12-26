@@ -628,6 +628,7 @@
       "beeps": "Soinua: seinaleak",
       "voice": "Soinua: seinaleak eta ahotsa"
     },
+    "first": "Lehenengoa: {{what}}",
     "next": "Hurrengoa: {{what}}",
     "pressStart": "Sakatu Hasi prest zaudenean",
     "set": "{{number}}. seriea, {{total}} guztira",

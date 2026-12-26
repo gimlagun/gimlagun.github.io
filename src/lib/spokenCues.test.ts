@@ -4,6 +4,7 @@ import {
   createAmrapBlock,
   createCircuitBlock,
   createEmomBlock,
+  createForTimeBlock,
   createLadderBlock,
   createSetsBlock,
 } from './blocks'
@@ -14,10 +15,17 @@ import { setVoiceEnabled } from './voice'
 import {
   advance,
   createActiveWorkout,
+  doLater,
+  doNow,
+  laterMove,
+  pause,
+  resume,
   startBlock,
+  startHold,
   startTimedRound,
   startWorkout,
   toggleSet,
+  undoDoLater,
 } from './workoutClock'
 import { playChange, playCountdown } from './workoutCues'
 
@@ -42,20 +50,19 @@ const timedSets = (id: string, sets: number, restSeconds = 0) =>
     restSeconds,
   })
 
-function started(blocks: RoutineBlock[]) {
-  return startWorkout(
-    createActiveWorkout({
-      id: 'r',
-      name: 'R',
-      description: '',
-      blocks,
-      libraryId: null,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    }),
-    T,
-  )
+function unstarted(blocks: RoutineBlock[]) {
+  return createActiveWorkout({
+    id: 'r',
+    name: 'R',
+    description: '',
+    blocks,
+    libraryId: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  })
 }
+
+const started = (blocks: RoutineBlock[]) => startWorkout(unstarted(blocks), T)
 
 let spoken: string[]
 
@@ -103,6 +110,131 @@ function transcript(workout: ActiveWorkout, seconds: number): string[] {
 }
 
 describe('the voice', () => {
+  describe('when the workout starts', () => {
+    const say = (block: RoutineBlock, start: (workout: ActiveWorkout) => ActiveWorkout) => {
+      const before = unstarted([block])
+      playChange({ before, after: start(before), events: [], now: at(0), byUser: true })
+      return spoken.splice(0)
+    }
+    const press = (workout: ActiveWorkout) => startWorkout(workout, at(0))
+    const reps = createSetsBlock({
+      id: 's',
+      exercise: exercise('push-up'),
+      sets: 3,
+      restSeconds: 60,
+    })
+
+    it('names the first exercise at once, inside the tap', () => {
+      expect(say(reps, press)).toEqual(['First: Push-up, 5 reps, set 1 of 3'])
+    })
+
+    it('says to get ready when a countdown leads in', () => {
+      const block = createSetsBlock({
+        id: 's',
+        exercise: exercise('plank', 30),
+        sets: 3,
+        setDurationSeconds: 30,
+      })
+      expect(say(block, (workout) => startTimedRound(workout, at(0)))).toEqual([
+        'First: Plank, set 1 of 3. Get ready',
+      ])
+    })
+
+    it('names the exercise of a hold or a clock that runs at once', () => {
+      const hold = createSetsBlock({ id: 's', exercise: exercise('plank', 30), sets: 2 })
+      expect(say(hold, (workout) => startHold(workout, at(0), 'plank-ex', 0))).toEqual([
+        'First: Plank, set 1 of 2',
+      ])
+      const amrap = createAmrapBlock({ id: 'm', exercises: [exercise('push-up')] })
+      expect(say(amrap, (workout) => startBlock(workout, at(0), 'm'))).toEqual([
+        'First: Push-up, 5 reps',
+      ])
+    })
+
+    it('asks for Start when the first block still waits for it', () => {
+      expect(say(timedSets('push-up', 3), press)).toEqual([
+        'First: Push-up, 5 reps, set 1 of 3. Press Start when you are ready',
+      ])
+    })
+
+    it('names the exercise a long list opens with', () => {
+      const exercises = ['push-up', 'plank', 'back-squat', 'reverse-lunge'].map((id) =>
+        exercise(id),
+      )
+      const block = createForTimeBlock({ id: 'f', exercises })
+      expect(say(block, (workout) => startBlock(workout, at(0), 'f'))).toEqual([
+        `First: ${i18n.t('workout.forTime')}, Push-up, 5 reps`,
+      ])
+    })
+
+    it('says what comes after a first set ticked without pressing Start', () => {
+      expect(say(reps, (workout) => toggleSet(workout, at(0), 'push-up-ex', 0))).toEqual([
+        'Rest. Next: Push-up, 5 reps, set 2 of 3',
+      ])
+    })
+  })
+
+  describe('when the user moves a block or resumes', () => {
+    const say = (before: ActiveWorkout, after: ActiveWorkout, second: number) => {
+      playChange({ before, after, events: [], now: at(second), byUser: true })
+      vi.runAllTimers()
+      return spoken.splice(0)
+    }
+    const reps = createSetsBlock({
+      id: 'a',
+      exercise: exercise('push-up'),
+      sets: 3,
+      restSeconds: 60,
+    })
+    const holds = createSetsBlock({ id: 'b', exercise: exercise('plank', 30), sets: 2 })
+
+    it('names the exercise that Do later, its undo and Do now bring up', () => {
+      const before = started([reps, holds])
+      const later = doLater(before, at(5))
+      const plank = 'Next: Plank, set 1 of 2. Press Start when you are ready'
+      expect(say(before, later, 5)).toEqual([plank])
+
+      const move = laterMove(before, at(5))
+      expect(move).not.toBeNull()
+      if (move) {
+        expect(say(later, undoDoLater(later, move), 6)).toEqual([
+          'Next: Push-up, 5 reps, set 1 of 3',
+        ])
+      }
+      expect(say(before, doNow(before, at(5), 'b'), 5)).toEqual([plank])
+    })
+
+    it('says nothing about a move before the start or over a pause', () => {
+      const setup = unstarted([reps, holds])
+      expect(say(setup, doLater(setup, at(5)), 5)).toEqual([])
+      const paused = pause(started([reps, holds]), at(3))
+      expect(say(paused, doLater(paused, at(5)), 5)).toEqual([])
+    })
+
+    const resumeAfter = (workout: ActiveWorkout) => {
+      const paused = pause(workout, at(10))
+      return say(paused, resume(paused, at(100)), 100)
+    }
+
+    it('reminds of the exercise, the rest or the Start it resumes', () => {
+      expect(resumeAfter(started([reps]))).toEqual(['Push-up, 5 reps, set 1 of 3'])
+      expect(resumeAfter(toggleSet(started([reps]), at(5), 'push-up-ex', 0))).toEqual([
+        'Rest. Next: Push-up, 5 reps, set 2 of 3',
+      ])
+      expect(resumeAfter(startHold(started([holds]), at(5), 'plank-ex', 0))).toEqual([
+        'Plank, set 1 of 2',
+      ])
+      expect(resumeAfter(started([holds]))).toEqual([
+        'Plank, set 1 of 2. Press Start when you are ready',
+      ])
+    })
+
+    it('says nothing when the workout is paused', () => {
+      const before = started([reps])
+      expect(say(before, pause(before, at(5)), 5)).toEqual([])
+    })
+  })
+
   it('numbers sets that follow each other, and says what comes next when Start is needed', () => {
     const workout = startTimedRound(
       started([timedSets('push-up', 3), timedSets('back-squat', 2)]),

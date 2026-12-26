@@ -229,7 +229,8 @@ prepare.**
   tick, also of an AMRAP and a time cap; the estimated end of a set of reps does not. `soon` warns
   10 s before work that follows a break, or a window with the rest inside, of at least 20 s.
 - **Voice.** Optional and off by default (`src/lib/spokenCues.ts`, `src/lib/voice.ts`): the browser's
-  own speech says what a beep cannot, after it. What comes next is said when the break begins,
+  own speech says what a beep cannot, after it. Starting a workout names its first exercise,
+  and whether to get ready or press Start; Do later, Do now and Resume say what is up now. What comes next is said when the break begins,
   with its reps and whether they are per side (a ladder says its scheme); also the set or round,
   "Switch sides", ten seconds, halfway and the last minute of long work. Only
   voices on the device are used: one on a server would send exercise names away. Without a voice

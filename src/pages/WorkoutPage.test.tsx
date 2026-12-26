@@ -13,6 +13,7 @@ import {
   createIntervalBlock,
   createLadderBlock,
 } from '@/lib/blocks'
+import { setVoiceEnabled } from '@/lib/voice'
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { loadPlans, savePlans } from '@/lib/plans'
 import {
@@ -150,6 +151,41 @@ function begin() {
   start()
   press('Start')
 }
+
+it('says the exercise when the workout starts and resumes with the voice on', async () => {
+  // Cancelled speech is never heard, so only what is still queued at the end counts.
+  let queue: string[] = []
+  vi.stubGlobal(
+    'SpeechSynthesisUtterance',
+    class {
+      constructor(public text: string) {}
+    },
+  )
+  vi.stubGlobal('speechSynthesis', {
+    getVoices: () => [{ lang: 'en-US', localService: true, default: true }],
+    speak: (utterance: { text: string }) => queue.push(utterance.text),
+    cancel: () => {
+      queue = []
+    },
+  })
+  setVoiceEnabled(true)
+
+  try {
+    const page = await open('/workout/a')
+    start()
+    expect(queue).toEqual(['First: Alpha lift, 5 reps, set 1 of 3'])
+
+    click('Pause')
+    expect(queue).toEqual([])
+    advance(600)
+    press('Resume')
+    expect(queue).toEqual(['Alpha lift, 5 reps, set 1 of 3'])
+    page.unmount()
+  } finally {
+    setVoiceEnabled(false)
+    vi.unstubAllGlobals()
+  }
+})
 
 describe('a workout already in progress', () => {
   async function runAlphaThenOpen(path: string) {

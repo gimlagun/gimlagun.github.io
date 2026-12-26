@@ -628,6 +628,7 @@
       "beeps": "Sonido: pitidos",
       "voice": "Sonido: pitidos y voz"
     },
+    "first": "Primero: {{what}}",
     "next": "Siguiente: {{what}}",
     "pressStart": "Pulsa Iniciar cuando quieras empezar",
     "set": "serie {{number}} de {{total}}",
