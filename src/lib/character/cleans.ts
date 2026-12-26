@@ -167,7 +167,7 @@ export function dumbbellPair(on: Both<Spot>) {
   const pull = pulling({
     on,
     hand: { x: -0.12, out: 0.27, low: DUMBBELL_LOW },
-    lean: 62,
+    lean: 74,
     shoulders: -0.17,
   })
   /** In the air: how far in front of the ankles, from the middle and high the hands are. */
@@ -177,7 +177,7 @@ export function dumbbellPair(on: Both<Spot>) {
     return { ...stand, hands, elbows: elbowsRound(stand, hands, round) }
   }
   /** On the shoulders with the elbows forward, or anywhere measured from the neck. */
-  const racked = (lower: number, reach: Reach = [0.17, 0.22, 0.08], round = -105): Pose => {
+  const racked = (lower: number, reach: Reach = [0.17, 0.22, 0.05], round = -105): Pose => {
     const stand = under(on, { lower, lean: 30 * lower, over: [0.06, 0] })
     const hands = handsAt(stand, reach)
     return { ...stand, hands, elbows: elbowsRound(stand, hands, round) }
@@ -222,16 +222,17 @@ function hinged(on: Both<Spot>, lean: number): Stand {
   }
 }
 
-/** Only the left hand works. The other arm hangs a little out from the body, and farther when it leans, clear of the knees. */
+/** Only the left hand works. The other arm hangs a little out from the body, and farther when it leans,
+ * clear of the knees. */
 export function oneHand(stand: Stand, hand: V3, elbow: V3): Pose {
   const low = Math.max(0, stand.chest.pitch ?? 0) / 64
   return {
     ...stand,
     hands: {
       L: hand,
-      R: fromNeck(stand, 'R', [0.06 - 0.2 * low, 0.32 + 0.14 * low, -0.45 + 0.1 * low]),
+      R: add(neckOf(stand), [-0.06, 0.32 + 0.19 * low, -0.45 + 0.07 * low]),
     },
-    elbows: { L: elbow, R: [1, 0.5, 0] },
+    elbows: { L: elbow, R: [1, 0.5 + 5 * low, 0] },
   }
 }
 
@@ -263,11 +264,11 @@ export function bellClean(on: Both<Spot>) {
       [start + 4, start + 4, () => passing({ lean: 1 }, [0.25, 0.14, -0.1])],
       [start + 8, start + 8, () => passing({ lean: 6, lower: 0.01 }, [0.27, 0.1, -0.36])],
       [start + 12, start + 12, () => swung(30, 2, -0.07)],
-      [start + 18, start + 18, () => swung(52, -27, -0.05)],
+      [start + 18, start + 18, () => swung(56, -36, -0.03)],
     ],
     /** Out of the swing and to the shoulder, for 16 frames from `start`. */
     up: (start: number): Stretch[] => [
-      [start + 3, start + 3, () => swung(38, -14, -0.06)],
+      [start + 3, start + 3, () => swung(40, -18, -0.055)],
       [start + 6, start + 6, () => swung(8, 14, -0.09)],
       [start + 9, start + 9, () => passing({ lean: -3 }, [0.25, 0.11, -0.3])],
       [start + 12, start + 12, () => passing({ lean: -1 }, [0.24, 0.14, -0.06])],

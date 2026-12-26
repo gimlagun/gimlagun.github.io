@@ -37,10 +37,10 @@ export const checks: SceneChecks = {
   ],
   // The knees are between the arms and against the trunk when the weights are on the floor.
   touching: (['L', 'R'] as const).flatMap((k) => [
-    { parts: [`thigh${k}`, 'torso'], upTo: 7.5 },
-    { parts: [`shin${k}`, 'torso'], upTo: 7.5 },
-    { parts: [`upper${k}`, `thigh${k}`], upTo: 6 },
-    { parts: [`upper${k}`, `shin${k}`], upTo: 6 },
+    { parts: [`thigh${k}`, 'torso'], upTo: 7 },
+    { parts: [`shin${k}`, 'torso'], upTo: 5.5 },
+    { parts: [`upper${k}`, `thigh${k}`], upTo: 5 },
+    { parts: [`upper${k}`, `shin${k}`], upTo: 5 },
   ]),
   quick: 16,
 }

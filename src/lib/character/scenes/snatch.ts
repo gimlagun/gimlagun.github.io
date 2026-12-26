@@ -7,7 +7,7 @@ import { authored } from '../scene'
 // Hands very wide: the bar reaches the hips on straight arms and is caught overhead in a full squat.
 const FRAMES = 156
 const GRIP = 0.45
-const HIGH = 0.457
+const HIGH = 0.4578
 const on = stance({ width: 0.32, toesOut: 14 })
 const pull = pulling({
   on,

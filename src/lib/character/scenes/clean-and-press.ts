@@ -7,9 +7,9 @@ import { authored } from '../scene'
 // The dumbbell clean, a stop at the shoulders, and a press on still legs.
 const FRAMES = 198
 const PATH: [number, Reach][] = [
-  [0, [0.17, 0.22, 0.08]],
+  [0, [0.17, 0.22, 0.05]],
   [0.5, [0.13, 0.25, 0.32]],
-  [1, [0, 0.19, 0.536]],
+  [1, [0, 0.19, 0.539]],
 ]
 const { up, down, racked } = dumbbellPair(stance({ width: 0.22, toesOut: 10 }))
 const pressed = (share: number) => racked(0, along(PATH, share), -105 + 60 * share)
@@ -46,10 +46,10 @@ export const checks: SceneChecks = {
   ],
   // The knees are between the arms and against the trunk when the weights are on the floor.
   touching: (['L', 'R'] as const).flatMap((k) => [
-    { parts: [`thigh${k}`, 'torso'], upTo: 7.5 },
-    { parts: [`shin${k}`, 'torso'], upTo: 7.5 },
-    { parts: [`upper${k}`, `thigh${k}`], upTo: 6 },
-    { parts: [`upper${k}`, `shin${k}`], upTo: 6 },
+    { parts: [`thigh${k}`, 'torso'], upTo: 7 },
+    { parts: [`shin${k}`, 'torso'], upTo: 5.5 },
+    { parts: [`upper${k}`, `thigh${k}`], upTo: 5 },
+    { parts: [`upper${k}`, `shin${k}`], upTo: 5 },
   ]),
   quick: 16,
 }

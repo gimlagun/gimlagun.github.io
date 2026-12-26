@@ -16,7 +16,7 @@ import { authored } from '../scene'
 // The kettlebell clean, a dip, a push from the legs, a second dip under a straight arm, and down again in
 // two steps.
 const FRAMES = 132
-const on = stance({ width: 0.4, toesOut: 14 })
+const on = stance({ width: 0.44, toesOut: 16 })
 const { racked, down, up } = bellClean(on)
 const TOP: Reach = [0, 0.19, 0.538]
 const held = (body: Parameters<typeof under>[1], reach = TOP): Pose => {
