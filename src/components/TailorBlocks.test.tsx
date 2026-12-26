@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { equipmentPresets } from '@/data/planTemplates'
 import { createSetsBlock } from '@/lib/blocks'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { catalogExerciseRef, createExercise, type RoutineBlock } from '@/lib/routines'
@@ -108,4 +109,38 @@ describe('TailorBlocks', () => {
 
     expect(screen.getByText('Warm-up:').parentElement).toHaveTextContent('Warm-up: 5 · 3 × 40 kg')
   })
+})
+
+it('names what is ready for a light dumbbell when Harder runs out', () => {
+  const block = createSetsBlock({
+    exercise: createExercise({
+      ref: catalogExerciseRef('cossack-squat'),
+      target: { metric: 'reps', value: 13, weightKg: null },
+    }),
+    sets: 4,
+  })
+  const preferences: GeneratorOptions = {
+    goal: 'fitness',
+    sport: null,
+    experience: 'intermediate',
+    weekdays: [1],
+    sessionMinutes: 30,
+    equipment: equipmentPresets.home,
+    easeOn: [],
+  }
+  render(
+    <RoutinesProvider>
+      <PlansProvider>
+        <Controlled initial={[block]} preferences={preferences} />
+      </PlansProvider>
+    </RoutinesProvider>,
+  )
+
+  press('Harder')
+  expect(line()).toHaveTextContent(
+    'Harder: Cossack squat, 13 → 15 reps. Ready for a light dumbbell: Cossack squat.',
+  )
+
+  press('Harder')
+  expect(line()).toHaveTextContent(/cannot get harder.*Ready for a light dumbbell: Cossack squat\./)
 })

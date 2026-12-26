@@ -83,7 +83,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     category: 'functional',
     levels: ['intermediate'],
     sports: [],
-    equipment: ['dumbbell'],
+    equipment: ['dumbbell', 'bodyweight'],
     name: {
       en: 'Dumbbell complex',
       es: 'Complejo con mancuernas',

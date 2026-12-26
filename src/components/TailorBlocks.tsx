@@ -5,6 +5,7 @@ import type { EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import {
   adjustRoutine,
+  dumbbellHints,
   type AdjustDirection,
   type AdjustResult,
   type Adjustment,
@@ -284,16 +285,21 @@ export function TailorBlocks({
   }
 
   function adjust(direction: AdjustDirection) {
-    const result = adjustRoutine(
-      blocks,
-      direction,
-      preferences ?? swapPreferences(activePlans, 'intermediate'),
-    )
+    const answers = preferences ?? swapPreferences(activePlans, 'intermediate')
+    const result = adjustRoutine(blocks, direction, answers)
+    const hints =
+      direction === 'harder' ? dumbbellHints(result?.blocks ?? blocks, answers, missing) : []
+    const message = result ? adjustMessage(direction, result) : t(`tailor.nothing.${direction}`)
     if (result) {
       onChange(result.blocks)
     }
     setChange({
-      message: result ? adjustMessage(direction, result) : t(`tailor.nothing.${direction}`),
+      message:
+        hints.length > 0
+          ? `${message} ${t('tailor.tryDumbbell', {
+              exercises: hints.map((ref) => exerciseName(ref, language)).join(', '),
+            })}`
+          : message,
       anchor: 'adjust',
       previous: blocks,
       written: result ? result.blocks : blocks,

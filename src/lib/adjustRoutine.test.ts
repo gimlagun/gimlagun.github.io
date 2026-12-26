@@ -3,7 +3,7 @@ import { exerciseCatalogById } from '@/data/exercises'
 import { describe, expect, it } from 'vitest'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { equipmentPresets } from '@/data/planTemplates'
-import { adjustRoutine, type AdjustDirection } from './adjustRoutine'
+import { adjustRoutine, type AdjustDirection, dumbbellHints } from './adjustRoutine'
 import {
   blockExercises,
   createAmrapBlock,
@@ -327,5 +327,29 @@ describe('harder and easier', () => {
       expect(after).not.toEqual(block)
       expect(after && blockExercises(after)).toEqual(blockExercises(block))
     }
+  })
+})
+
+describe('dumbbellHints', () => {
+  const home = { ...options, equipment: equipmentPresets.home }
+  const named = (...args: Parameters<typeof dumbbellHints>) =>
+    dumbbellHints(...args).map((ref) => ref.source === 'catalog' && ref.catalogId)
+
+  it('names what has no sets, reps or harder variation left', () => {
+    const maxed = [sets('cossack-squat', 4, 15), sets('push-up', 4, 15)]
+    expect(named(maxed, home)).toEqual(['cossack-squat'])
+    expect(named([sets('cossack-squat', 3, 15)], home)).toEqual([])
+    expect(named([sets('cossack-squat', 4, 12)], home)).toEqual([])
+    expect(named([sets('cossack-squat', 4, 15, 5)], home)).toEqual([])
+    expect(named([sets('jump-lunge', 4, 15)], home)).toEqual([])
+  })
+
+  it('needs dumbbells: in the answers, else in the routine', () => {
+    const maxed = [sets('cossack-squat', 4, 15)]
+
+    expect(named(maxed, { ...home, equipment: equipmentPresets.none })).toEqual([])
+    expect(named(maxed, null)).toEqual([])
+    expect(named([...maxed, sets('goblet-squat')], null)).toEqual(['cossack-squat'])
+    expect(named([...maxed, sets('goblet-squat')], null, ['dumbbell'])).toEqual([])
   })
 })

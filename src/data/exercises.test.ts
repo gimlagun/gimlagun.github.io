@@ -195,7 +195,9 @@ describe('exercise catalog', () => {
         (exercise) =>
           exercise.pattern === pattern &&
           exercise.level === level &&
-          exercise.equipment.every((item) => equipment.includes(item)),
+          [exercise.equipment, exercise.optionalEquipment ?? exercise.equipment].some((gear) =>
+            gear.every((item) => equipment.includes(item)),
+          ),
       )
 
     const uncovered: string[] = []

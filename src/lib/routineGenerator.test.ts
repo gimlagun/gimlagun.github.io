@@ -5,7 +5,12 @@ import es from '@/i18n/locales/es.json'
 import eu from '@/i18n/locales/eu.json'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { exerciseCatalogById } from '@/data/exercises'
-import { equipmentPresetIds, equipmentPresets, limitationRules } from '@/data/planTemplates'
+import {
+  equipmentPresetIds,
+  equipmentPresets,
+  heavyLiftIds,
+  limitationRules,
+} from '@/data/planTemplates'
 import { blockExercises, routineEstimatedSeconds } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { estimatedMinutes } from '@/lib/format'
@@ -444,7 +449,11 @@ it('leads with a proper lift, a loaded one for strength and muscle, when the gym
           }
           const [lead] = blocks[1] ? catalogIds(blocks[1]) : []
           const equipment = exerciseCatalogById.get(lead ?? '')?.equipment ?? []
-          if (goal !== 'fitness' && equipment.every((i) => equipmentPresets.none.includes(i))) {
+          // The reverse lunge is there for its optional dumbbells.
+          const loaded =
+            equipment.some((item) => !equipmentPresets.none.includes(item)) ||
+            heavyLiftIds.lunge?.includes(lead ?? '')
+          if (goal !== 'fitness' && !loaded) {
             found.add(`${focus} ${goal} ${experience}: unloaded ${lead}`)
           }
         }

@@ -82,7 +82,7 @@ export function withoutEquipment(
   const available = new Set<EquipmentId>([
     ...equipmentPresets.none,
     ...owned,
-    ...entries.flatMap((entry) => entry.equipment),
+    ...blocks.flatMap(blockExercises).flatMap(exerciseEquipment),
   ])
   for (const id of [missing, ...ruledOut]) {
     available.delete(id)

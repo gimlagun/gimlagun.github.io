@@ -220,7 +220,8 @@ Candidates for a slot are catalog entries that:
 
 For strength and muscle plans, `main` slots only take the lifts in `heavyLiftIds`
 (`planTemplates.ts`), which can keep getting heavier: no wall balls, box jumps or skill moves. A
-heavy lift may come back on another day before a light one takes its place. `secondary` slots take
+heavy lift may come back on another day before a light one takes its place. A lift whose load is optional
+(the reverse lunge) counts as heavy only with dumbbells. `secondary` slots take
 a heavy lift or an exercise at the user's top level (no plain glute bridge for an intermediate).
 When the equipment, the level or the "go easy on" areas leave none, the slot uses the normal
 candidates.

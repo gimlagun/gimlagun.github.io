@@ -10,6 +10,7 @@ import { exerciseTakesWarmup } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
   buildDayEntries,
+  canBeLoaded,
   libraryRoutineFitsOptions,
   toRoutineBlock,
   type BuiltEntry,
@@ -169,12 +170,17 @@ function addWarmupSets(entries: BuiltEntry[], options: GeneratorOptions): BuiltE
     return entries
   }
 
+  const loadable = (id: string) => {
+    const exercise = exerciseCatalogById.get(id)
+    return exercise !== undefined && canBeLoaded(exercise, options)
+  }
   return entries.map((entry) => {
     const { block } = entry
     return entry.role === 'main' &&
       block.kind === 'sets' &&
       block.reps !== undefined &&
-      exerciseTakesWarmup(catalogExerciseRef(block.exercise))
+      exerciseTakesWarmup(catalogExerciseRef(block.exercise)) &&
+      loadable(block.exercise)
       ? { ...entry, block: { ...block, warmup: WARMUP_REPS.map((reps) => ({ reps })) } }
       : entry
   })

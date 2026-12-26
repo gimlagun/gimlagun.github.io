@@ -178,6 +178,8 @@ The fitting rules also work on a routine the user already has, next to "I don't 
   beginners); then 2 more reps, up to 15; then a harder variation among the alternatives, from
   8 reps again. Adding reps works about as well as adding
   weight for muscle, and weight is slightly better for strength [16], so the app never guesses a weight.
+  Exercises with optional dumbbells and nothing else left to add are named as ready for a light one, when
+  the user has dumbbells (`dumbbellHints`).
 - **Easier** is the same steps down: a set less, never below 2; then 2 reps less, never below 5; then an
   easier variation. Weights are left alone, except where a swap clears them. The order is our choice.
 - Blocks that are a unit (EMOM, ladder, for time) change rounds or time, never their exercises.
@@ -284,7 +286,11 @@ Added:
 - **Optional dumbbells** also on the walking lunge, split squat, Bulgarian split squat, step-up [28, 29, 30],
   glute bridge [31, 32], single-leg glute bridge [33], Cossack squat (light) [34], single-leg calf raise [35]
   and back extension [36]. Each text says where to hold the weight, and to wait until the exercise is easy
-  without it. Generated routines do not change: the app still never guesses a weight.
+  without it.
+- **Reverse and lateral lunge** no longer need dumbbells either: their own texts said to start without
+  weight. They fill lunge slots without equipment. With dumbbells nothing changes: `canBeLoaded` and
+  `dumbbellLungeIds` keep them among the loaded lifts, and without any the reverse lunge is not a heavy
+  lift and gets no warm-up sets.
 - The library routine `no-equipment-upper`: there was no upper-body routine without equipment.
 
 Left open, because no answer was good enough:

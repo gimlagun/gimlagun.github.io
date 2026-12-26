@@ -34,6 +34,7 @@ import {
   type PlanSourceRoutine,
 } from '@/lib/planSource'
 import {
+  canBeLoaded,
   generatePlan,
   generatorGoalIds,
   experienceLevelIds,
@@ -1121,6 +1122,14 @@ describe('generatePlan properties', () => {
 
     console.info(report.join('\n'))
     expect(report).toHaveLength(goals.length)
+  })
+
+  it('counts the reverse lunge as heavy only with dumbbells', () => {
+    const lunge = exerciseCatalogById.get('reverse-lunge')
+    const asked = (equipment: EquipmentId[]) => ({ equipment }) as GeneratorOptions
+
+    expect(lunge && canBeLoaded(lunge, asked(equipmentPresets.none))).toBe(false)
+    expect(lunge && canBeLoaded(lunge, asked(equipmentPresets.home))).toBe(true)
   })
 
   it.each(goals)('snapshots a representative %s plan', (goal) => {

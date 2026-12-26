@@ -96,6 +96,7 @@ Rules for a replacement:
   preferences.
 - Jumps and power work never stand in for other exercises.
 - Without a weight, the reps go up to the catalog's: five heavy squats are not five air squats.
+- Optional gear counts as at hand when an exercise has a weight.
 - When the item is only optional (`optionalEquipment`), the exercise stays and loses its weight.
 - An exercise used twice gets the same replacement. Without a close one, it stays and the line says so;
   so do intervals.

@@ -465,6 +465,8 @@ const unloadedIds = exerciseCatalog
   .filter((entry) => entry.equipment.every((item) => equipmentPresets.none.includes(item)))
   .map((entry) => entry.id)
 // These two need a bench, but load no more than the others.
+/** Fine without weight, but done with dumbbells by whoever has them. */
+const dumbbellLungeIds = ['reverse-lunge', 'lateral-lunge']
 const poorHeavyLeadIds = [...poorLeadIds, ...unloadedIds, 'incline-push-up', 'decline-push-up']
 
 /**
@@ -483,7 +485,12 @@ export function lastResortIds(
   }
   // With nothing to load, putting every exercise last would say nothing about which is better.
   const canLoad = equipment.some((item) => !equipmentPresets.none.includes(item))
-  return canLoad && (goal === 'strength' || goal === 'muscle') ? poorHeavyLeadIds : poorLeadIds
+  if (!canLoad || (goal !== 'strength' && goal !== 'muscle')) {
+    return poorLeadIds
+  }
+  return equipment.includes('dumbbell')
+    ? poorHeavyLeadIds.filter((id) => !dumbbellLungeIds.includes(id))
+    : poorHeavyLeadIds
 }
 
 /** Variations of the isolation exercises already in, such as a second lateral raise. */

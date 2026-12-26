@@ -500,6 +500,7 @@
     "noEquipment": "No equipment needed.",
     "withoutEquipment": "Without {{equipment}}: {{changes}}.",
     "withoutWeight": "Now without weight: {{exercises}}.",
+    "tryDumbbell": "Ready for a light dumbbell: {{exercises}}.",
     "noReplacement": "No close replacement for: {{exercises}}. You can swap or remove exercises below.",
     "hint": "Swap any exercise, or open it to change sets and reps.",
     "yourVersion": "Your version",

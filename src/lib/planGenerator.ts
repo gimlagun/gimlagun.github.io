@@ -356,6 +356,15 @@ function preferOverLastResorts(
   return fresh ? others : candidates
 }
 
+/** Whether the user can put weight on it: with nothing but the body, optional gear must be at hand. */
+export function canBeLoaded(entry: CatalogExercise, options: GeneratorOptions): boolean {
+  return (
+    !entry.optionalEquipment ||
+    entry.equipment.some((item) => item !== 'bodyweight') ||
+    entry.optionalEquipment.some((item) => options.equipment.includes(item))
+  )
+}
+
 /**
  * Strength and muscle plans build on heavy lifts: main slots on heavy ones only, secondary slots on
  * heavy ones or the hardest level the user can do. Falls back to all when the answers leave none.
@@ -373,7 +382,7 @@ function preferHeavyLifts(
   const cap = LEVEL_CAPS[options.experience]
   const heavy = candidates.filter(
     (entry) =>
-      heavyLiftIds[entry.pattern]?.includes(entry.id) ||
+      (heavyLiftIds[entry.pattern]?.includes(entry.id) && canBeLoaded(entry, options)) ||
       (slot.role === 'secondary' && entry.level === cap),
   )
   return heavy.length > 0 ? heavy : candidates

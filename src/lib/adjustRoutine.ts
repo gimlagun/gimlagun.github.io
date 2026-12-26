@@ -22,7 +22,7 @@ import {
   type ExperienceLevel,
 } from '@/data/planTemplates'
 import { blockExercises, blockOccurrences, routineEstimatedSeconds } from './blocks'
-import { catalogExercise } from './exerciseRef'
+import { catalogExercise, exerciseEquipment } from './exerciseRef'
 import {
   pickExercise,
   setsBlock,
@@ -642,6 +642,7 @@ function variation(
   const atHand = new Set<EquipmentId>([
     ...equipmentPresets.none,
     ...taken.flatMap((entry) => entry.equipment),
+    ...blocks.flatMap(blockExercises).flatMap(exerciseEquipment),
   ])
   const suits = (entry: CatalogExercise) =>
     entry.pattern === current.pattern &&
@@ -802,4 +803,47 @@ export function adjustRoutine(
     current = step.blocks
   }
   return changes.length > 0 ? { blocks: current, changes } : null
+}
+
+/**
+ * Exercises with nothing left to add but load, that a light dumbbell would make harder. It is only
+ * advice: the app never guesses a weight.
+ */
+export function dumbbellHints(
+  blocks: RoutineBlock[],
+  options: GeneratorOptions | null,
+  missing: readonly EquipmentId[] = [],
+): ExerciseRef[] {
+  const atHand = options
+    ? options.equipment.includes('dumbbell')
+    : blocks.flatMap(blockExercises).some((item) => exerciseEquipment(item).includes('dumbbell'))
+  if (!atHand || missing.includes('dumbbell')) {
+    return []
+  }
+
+  const experience = options?.experience ?? 'intermediate'
+  const frozen = untouchable(blocks)
+  const hints = new Map<string, ExerciseRef>()
+  for (const block of blocks) {
+    if (
+      frozen.has(block.id) ||
+      (block.kind !== 'sets' && block.kind !== 'circuit') ||
+      blockOccurrences(block) < setCap(block, experience)
+    ) {
+      continue
+    }
+    for (const exercise of blockExercises(block)) {
+      const entry = catalogExercise(exercise.ref)
+      if (
+        entry?.optionalEquipment?.includes('dumbbell') &&
+        !explosiveIds.has(entry.id) &&
+        exercise.target.weightKg === null &&
+        nextAmount(exercise, 1) === null &&
+        variation(blocks, exercise, 1, options) === null
+      ) {
+        hints.set(entry.id, exercise.ref)
+      }
+    }
+  }
+  return [...hints.values()]
 }

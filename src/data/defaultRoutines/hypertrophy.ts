@@ -525,7 +525,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     category: 'hypertrophy',
     levels: ['beginner', 'intermediate'],
     sports: [],
-    equipment: ['dumbbell'],
+    equipment: ['dumbbell', 'bodyweight'],
     name: { en: 'Legs express', es: 'Piernas exprés', eu: 'Hanka-saio azkarra' },
     description: {
       en: 'A short dumbbell leg session: two supersets for quads, hamstrings, glutes and calves.',

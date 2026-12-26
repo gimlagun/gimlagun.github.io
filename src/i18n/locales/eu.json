@@ -500,6 +500,7 @@
     "noEquipment": "Ez duzu materialik behar.",
     "withoutEquipment": "{{equipment}} gabe: {{changes}}.",
     "withoutWeight": "Orain pisurik gabe: {{exercises}}.",
+    "tryDumbbell": "Mankuerna arin batekin probatzeko prest: {{exercises}}.",
     "noReplacement": "Antzeko ordezkorik gabe: {{exercises}}. Beherago ariketak aldatu edo kendu ditzakezu.",
     "hint": "Aldatu edozein ariketa, edo ireki serieak eta errepikapenak egokitzeko.",
     "yourVersion": "Zure bertsioa",

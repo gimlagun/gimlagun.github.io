@@ -500,6 +500,7 @@
     "noEquipment": "No necesitas material.",
     "withoutEquipment": "Sin {{equipment}}: {{changes}}.",
     "withoutWeight": "Ahora sin peso: {{exercises}}.",
+    "tryDumbbell": "Ya puedes probar con una mancuerna ligera en: {{exercises}}.",
     "noReplacement": "Sin un sustituto parecido: {{exercises}}. Puedes cambiar o quitar ejercicios más abajo.",
     "hint": "Cambia cualquier ejercicio o ábrelo para ajustar series y repeticiones.",
     "yourVersion": "Tu versión",

@@ -147,7 +147,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     category: 'conditioning',
     levels: ['intermediate'],
     sports: [],
-    equipment: ['dumbbell'],
+    equipment: ['dumbbell', 'bodyweight'],
     name: { en: 'Dumbbell AMRAP', es: 'AMRAP con mancuernas', eu: 'AMRAPa mankuernekin' },
     description: {
       en: 'A pair of dumbbells: a 20-minute AMRAP of presses, squats, snatches and lunges, then farmer carries.',

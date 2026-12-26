@@ -600,7 +600,7 @@ export const strengthRoutines: DefaultRoutine[] = [
     category: 'strength',
     levels: ['advanced'],
     sports: [],
-    equipment: ['barbell', 'dumbbell', 'pull-up-bar'],
+    equipment: ['barbell', 'dumbbell', 'pull-up-bar', 'bodyweight'],
     name: { en: 'Heavy lower body', es: 'Tren inferior pesado', eu: 'Beheko gorputz astuna' },
     description: {
       en: 'Heavy back squats and deadlifts in sets of four, then lunges, calf raises and hanging leg raises.',
