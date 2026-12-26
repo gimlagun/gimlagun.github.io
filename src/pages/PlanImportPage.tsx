@@ -1,9 +1,23 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+import { DraftNotice } from '@/components/DraftNotice'
 import { NumberInput } from '@/components/NumberInput'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import {
+  equipmentForPreset,
+  equipmentPresets,
+  experienceLevelIds,
+  presetForEquipment,
+  type ExperienceLevel,
+} from '@/data/planTemplates'
+import { useFormDraft } from '@/hooks/useFormDraft'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useToday } from '@/hooks/useToday'
+import { isDateKey } from '@/lib/dateKey'
+import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
+import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { buildPlanBrief, buildRepairPrompt } from '@/lib/planPrompt'
 import {
   locatePlanError,
@@ -12,12 +26,28 @@ import {
   type PlanSource,
   type PlanSourceError,
 } from '@/lib/planSource'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { loadStarterAnswers } from '@/lib/starter'
+import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
-type Experience = 'beginner' | 'intermediate' | 'advanced'
 type CopyStatus = 'prompt' | 'repair' | 'promptError' | 'repairError' | null
 
-const EXPERIENCE_LEVELS: Experience[] = ['beginner', 'intermediate', 'advanced']
+const DRAFT_KEY = 'plan-import'
+
+/** What the user already told the generator or the home, so nobody answers twice. */
+function knownAnswers() {
+  const options = loadGeneratorOptions()
+  const starter = options ? null : loadStarterAnswers()
+
+  return {
+    daysPerWeek: options?.weekdays.length ?? 3,
+    sessionMinutes: options?.sessionMinutes ?? starter?.minutes ?? 45,
+    experience: options?.experience ?? 'beginner',
+    equipment:
+      options?.equipment ??
+      (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
+    easeOn: options?.easeOn ?? [],
+  }
+}
 
 function PromptText({
   label,
@@ -84,27 +114,134 @@ function NumberField({
 }
 
 export function PlanImportPage() {
+  const [round, setRound] = useState(0)
+
+  return (
+    <PlanImportForm
+      key={round}
+      restarted={round > 0}
+      onStartOver={() => setRound((previous) => previous + 1)}
+    />
+  )
+}
+
+function PlanImportForm({
+  restarted,
+  onStartOver,
+}: {
+  /** The user chose to start over: the page begins at its title. */
+  restarted: boolean
+  onStartOver: () => void
+}) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  const today = useToday()
   const { routines } = useRoutines()
   const language = i18n.resolvedLanguage ?? i18n.language
   // jsdom and some webviews have no clipboard even though the DOM type says otherwise.
   const clipboard = (typeof navigator === 'undefined' ? undefined : navigator.clipboard) as
     Clipboard | undefined
 
-  const [goal, setGoal] = useState('')
-  const [daysPerWeek, setDaysPerWeek] = useState(3)
-  const [sessionMinutes, setSessionMinutes] = useState(45)
-  const [experience, setExperience] = useState<Experience>('beginner')
-  const [equipment, setEquipment] = useState<EquipmentId[]>([...equipmentIds])
-  const [notes, setNotes] = useState('')
+  // Applied, not offered: this flow sends the user to another app, and a phone may reload the page
+  // before they come back.
+  const [restored] = useState(() => loadFormDraft(DRAFT_KEY, isPlanImportDraft))
+  const [known] = useState(knownAnswers)
 
-  const [answer, setAnswer] = useState('')
+  const [goal, setGoal] = useState(restored?.goal ?? '')
+  const [daysPerWeek, setDaysPerWeek] = useState(restored?.daysPerWeek ?? known.daysPerWeek)
+  const [sessionMinutes, setSessionMinutes] = useState(
+    restored?.sessionMinutes ?? known.sessionMinutes,
+  )
+  const [experience, setExperience] = useState<ExperienceLevel>(
+    restored?.experience ?? known.experience,
+  )
+  const [equipment, setEquipment] = useState<EquipmentId[]>(restored?.equipment ?? known.equipment)
+  const [notes, setNotes] = useState(
+    () =>
+      restored?.notes ??
+      (known.easeOn.length > 0
+        ? `${t('planGenerator.easeOn')}: ${known.easeOn
+            .map((area) => t(`planGenerator.easeOnAreas.${area}`))
+            .join(', ')}`
+        : ''),
+  )
+
+  const [answer, setAnswer] = useState(restored?.answer ?? '')
   const [errors, setErrors] = useState<PlanSourceError[]>([])
-  const [source, setSource] = useState<PlanSource | null>(null)
-  const [overrides, setOverrides] = useState<Record<string, ExerciseOverride>>({})
+  const [source, setSource] = useState<PlanSource | null>(() => {
+    const result = restored?.reviewing ? parseAnswer(restored.answer) : null
+    return result?.ok ? result.source : null
+  })
+  const [overrides, setOverrides] = useState<Record<string, ExerciseOverride>>(
+    restored?.overrides ?? {},
+  )
+  const [planName, setPlanName] = useState<string | null>(restored?.name ?? null)
+  const [startDate, setStartDate] = useState<string | null>(
+    restored?.startDate && restored.startDate >= today ? restored.startDate : null,
+  )
   const [copyStatus, setCopyStatus] = useState<CopyStatus>(null)
   const [showPrompt, setShowPrompt] = useState(false)
   const [showRepair, setShowRepair] = useState(false)
+
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const reviewRef = useRef<HTMLHeadingElement>(null)
+  const [previews, setPreviews] = useState(0)
+
+  const draft = useFormDraft<PlanImportDraft>({
+    key: DRAFT_KEY,
+    value: {
+      goal,
+      daysPerWeek,
+      sessionMinutes,
+      experience,
+      equipment,
+      notes,
+      answer,
+      reviewing: source !== null,
+      overrides,
+      name: planName,
+      // A half-typed date must not cost the rest of the draft.
+      startDate: isDateKey(startDate) ? startDate : null,
+    },
+    isDraft: isPlanImportDraft,
+  })
+
+  useEffect(() => {
+    if (restarted) {
+      window.scrollTo(0, 0)
+      headingRef.current?.focus({ preventScroll: true })
+    }
+  }, [restarted])
+
+  useEffect(() => {
+    // The review opens below the answer, out of sight on a phone.
+    if (previews > 0) {
+      reviewRef.current?.focus({ preventScroll: true })
+      reviewRef.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [previews])
+
+  const equipmentPreset = presetForEquipment(equipment)
+  const equipmentSummary = equipmentPreset
+    ? t(`planGenerator.equipmentPresets.${equipmentPreset}`)
+    : equipment.length > 0
+      ? equipment.map((id) => t(`catalog.equipment.${id}`)).join(', ')
+      : t('planGenerator.equipmentPresets.none')
+
+  function parseAnswer(text: string) {
+    return parsePlanSource(text, {
+      existingRoutineNames: routines.map((routine) => routine.name),
+    })
+  }
+
+  function startOver() {
+    if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
+      return
+    }
+
+    draft.clear()
+    onStartOver()
+  }
 
   const brief = buildPlanBrief({
     goal,
@@ -145,10 +282,14 @@ export function PlanImportPage() {
     }
   }
 
-  /** Editing the answer makes the errors of the previous one stale. */
+  /** Another answer is another plan: the errors and the review of the previous one go. */
   function changeAnswer(next: string) {
     setAnswer(next)
     setErrors([])
+    setSource(null)
+    setOverrides({})
+    setPlanName(null)
+    setStartDate(null)
   }
 
   function describeError(error: PlanSourceError): string {
@@ -173,9 +314,7 @@ export function PlanImportPage() {
   function handlePreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const result = parsePlanSource(answer, {
-      existingRoutineNames: routines.map((routine) => routine.name),
-    })
+    const result = parseAnswer(answer)
 
     if (!result.ok) {
       setErrors(result.errors)
@@ -185,7 +324,7 @@ export function PlanImportPage() {
 
     setErrors([])
     setSource(result.source)
-    setOverrides({})
+    setPreviews((previous) => previous + 1)
   }
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
@@ -210,11 +349,30 @@ export function PlanImportPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+        >
           {t('planImport.title')}
         </h1>
         <p className="mt-2 text-ink-muted">{t('planImport.subtitle')}</p>
       </header>
+
+      {restored ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+          <span>{t('planImport.resumed')}</span>
+          <button type="button" onClick={startOver} className={compactButton}>
+            {t('planImport.startOver')}
+          </button>
+        </div>
+      ) : null}
+      <DraftNotice
+        offered={false}
+        saveFailed={draft.saveFailed}
+        onRestore={draft.dismissOffer}
+        onDiscard={draft.dismissOffer}
+      />
 
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-xl font-semibold tracking-tight">{t('planImport.briefTitle')}</h2>
@@ -239,10 +397,10 @@ export function PlanImportPage() {
             <select
               id="brief-experience"
               value={experience}
-              onChange={(event) => setExperience(event.target.value as Experience)}
+              onChange={(event) => setExperience(event.target.value as ExperienceLevel)}
               className={inputField}
             >
-              {EXPERIENCE_LEVELS.map((level) => (
+              {experienceLevelIds.map((level) => (
                 <option key={level} value={level}>
                   {t(`library.levels.${level}`)}
                 </option>
@@ -269,6 +427,7 @@ export function PlanImportPage() {
         <details className="rounded-xl border border-line p-3">
           <summary className="cursor-pointer text-sm font-medium">
             {t('planImport.equipment')}
+            <span className="font-normal text-ink-muted"> · {equipmentSummary}</span>
           </summary>
           <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {equipmentIds.map((id) => (
@@ -407,6 +566,16 @@ export function PlanImportPage() {
         <PlanSourcePreview
           source={source}
           heading={t('planImport.reviewStep')}
+          headingRef={reviewRef}
+          reuseByName={false}
+          name={planName}
+          onNameChange={setPlanName}
+          startDate={startDate}
+          onStartDateChange={setStartDate}
+          onSaved={(planId) => {
+            draft.clear()
+            navigate(`/plans/${planId}`)
+          }}
           targetMinutes={sessionMinutes}
           exerciseOverrides={overrides}
           onExerciseOverridesChange={setOverrides}

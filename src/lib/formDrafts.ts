@@ -1,7 +1,9 @@
+import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import { experienceLevelIds, type ExperienceLevel } from '@/data/planTemplates'
 import { readJson, removeStored, writeJson } from './storage'
 import { isDateKey } from './dateKey'
 import type { GeneratorNote, GeneratorOptions } from './planGenerator'
-import { parsePlanSource, type PlanSource } from './planSource'
+import { parsePlanSource, type ExerciseOverride, type PlanSource } from './planSource'
 import type { PlanSwaps } from './planSwaps'
 import { isPlanGeneratorConfig, isRecord, isRoutineBlock } from './validators'
 import { createExercise, type RoutineBlock } from './routines'
@@ -46,6 +48,22 @@ export type RefreshDraft = {
   seed: number
   kept: string[]
   edits: PlanSwaps
+  name: string | null
+  startDate: string | null
+}
+
+/** The AI plan page: the answers, the pasted AI answer and the choices made in its review. */
+export type PlanImportDraft = {
+  goal: string
+  daysPerWeek: number
+  sessionMinutes: number
+  experience: ExperienceLevel
+  equipment: EquipmentId[]
+  notes: string
+  answer: string
+  /** The review was open. */
+  reviewing: boolean
+  overrides: Record<string, ExerciseOverride>
   name: string | null
   startDate: string | null
 }
@@ -231,6 +249,28 @@ export function isRefreshDraft(value: unknown): value is RefreshDraft {
     Array.isArray(value.kept) &&
     value.kept.every((id) => typeof id === 'string') &&
     isPlanSwaps(value.edits) &&
+    isNullableString(value.name) &&
+    isNullableDate(value.startDate)
+  )
+}
+
+export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
+  return (
+    isRecord(value) &&
+    typeof value.goal === 'string' &&
+    isCount(value.daysPerWeek) &&
+    value.daysPerWeek >= 1 &&
+    value.daysPerWeek <= 7 &&
+    isCount(value.sessionMinutes) &&
+    value.sessionMinutes > 0 &&
+    experienceLevelIds.some((id) => id === value.experience) &&
+    Array.isArray(value.equipment) &&
+    value.equipment.every((item) => equipmentIds.some((id) => id === item)) &&
+    typeof value.notes === 'string' &&
+    typeof value.answer === 'string' &&
+    typeof value.reviewing === 'boolean' &&
+    isRecord(value.overrides) &&
+    Object.values(value.overrides).every((choice) => typeof choice === 'string') &&
     isNullableString(value.name) &&
     isNullableDate(value.startDate)
   )

@@ -4,6 +4,7 @@ import { createLadderBlock } from './blocks'
 import {
   isGeneratedPlanDraft,
   isLibraryPlanDraft,
+  isPlanImportDraft,
   isPlanDraft,
   isRoutineDraft,
   loadFormDraft,
@@ -107,6 +108,29 @@ describe('plan preview drafts', () => {
       false,
     )
     expect(isGeneratedPlanDraft({ ...base, source: { name: 'x' } })).toBe(false)
+  })
+
+  it('rejects damaged AI plan drafts', () => {
+    const draft = {
+      goal: '',
+      daysPerWeek: 3,
+      sessionMinutes: 45,
+      experience: 'beginner',
+      equipment: ['dumbbell'],
+      notes: '',
+      answer: '',
+      reviewing: false,
+      overrides: { 'Mystery press': 'free' },
+      name: null,
+      startDate: null,
+    }
+    expect(isPlanImportDraft(draft)).toBe(true)
+    expect(isPlanImportDraft({ ...draft, daysPerWeek: 8 })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, sessionMinutes: 0 })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, experience: 'expert' })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, equipment: ['spaceship'] })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, overrides: { a: 1 } })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, answer: undefined })).toBe(false)
   })
 
   it('rejects damaged library plan drafts', () => {

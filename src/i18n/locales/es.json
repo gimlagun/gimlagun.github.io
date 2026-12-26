@@ -975,6 +975,8 @@
   "planImport": {
     "title": "Crear con IA",
     "subtitle": "Ejecuta el prompt en la IA que uses y pega aquí su respuesta.",
+    "resumed": "Continúas donde lo dejaste.",
+    "startOver": "Empezar de nuevo",
     "briefTitle": "1. Describe el plan",
     "goal": "Objetivo",
     "goalPlaceholder": "Ganar fuerza, preparar una Hyrox...",

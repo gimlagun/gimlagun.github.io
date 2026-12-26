@@ -975,6 +975,8 @@
   "planImport": {
     "title": "Sortu IArekin",
     "subtitle": "Exekutatu prompta erabiltzen duzun IAn eta itsatsi haren erantzuna hemen.",
+    "resumed": "Utzi zenuen lekutik jarraitzen duzu.",
+    "startOver": "Hasi berriro",
     "briefTitle": "1. Deskribatu plana",
     "goal": "Helburua",
     "goalPlaceholder": "Indarra irabazi, Hyrox baterako prestatu...",

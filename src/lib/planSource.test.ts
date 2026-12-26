@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import { defaultRoutines } from '@/data/defaultRoutines'
 import { exerciseCatalog, type CatalogExercise } from '@/data/exercises'
 import { exerciseCatalogId } from './exerciseRef'
 import {
@@ -496,6 +497,50 @@ describe('compilePlanSource', () => {
 
     expect(compiled.routines.map((routine) => routine.name)).toEqual(['Lower A'])
     expect(compiled.days[0]?.routineName).toBe('Upper A')
+  })
+
+  it('keeps a new routine that shares a name with an existing one', () => {
+    const compiled = compile(
+      {
+        ...validSource,
+        // Answers do not always repeat a name with the same capitals.
+        days: [
+          { weekday: 1, routine: 'upper a' },
+          { weekday: 3, routine: 'Lower A' },
+        ],
+      },
+      { existingRoutines: [{ id: 'existing-1', name: 'Upper A' }], reuseByName: false },
+    )
+
+    expect(compiled.routines.map((routine) => routine.name)).toEqual(['Upper A 2', 'Lower A'])
+    expect(compiled.days[0]?.routineName).toBe('Upper A 2')
+  })
+
+  it('keeps a new routine that shares a name with a library routine of the plan', () => {
+    const library = at(defaultRoutines, 0)
+    const compiled = compile(
+      {
+        planSourceVersion: 1,
+        name: 'Mixed',
+        days: [
+          { weekday: 1, routine: library.name.en },
+          { weekday: 3, library: library.id },
+        ],
+        routines: [
+          {
+            name: library.name.en,
+            blocks: [{ kind: 'sets', exercise: 'deadlift', sets: 5, reps: 5 }],
+          },
+        ],
+      },
+      { reuseByName: false },
+    )
+
+    expect(compiled.days.map((day) => day.routineName)).toEqual([
+      `${library.name.en} 2`,
+      library.name.en,
+    ])
+    expect(compiled.routines).toHaveLength(2)
   })
 
   it('warns about unknown exercises until they are mapped or kept as text', () => {

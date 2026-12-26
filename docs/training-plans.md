@@ -44,7 +44,9 @@ accepts the field.
 
 The plan and routine editors, the plan generator's preview and the ready-made plan page keep
 unsaved changes in `src/lib/formDrafts.ts` (key `form-drafts`, one draft per form) and offer to
-restore them on the next visit. Drafts are not part of the backup.
+restore them on the next visit. The AI page restores its draft without asking, with **Start over**
+next to it: the flow sends the user to another app, and a phone may reload the page meanwhile.
+Drafts are not part of the backup.
 
 ## Deleting and editing routines in use
 
@@ -128,6 +130,8 @@ finished session can be assigned to one of the current week's open slots from th
 The app never calls a model. It writes a prompt, the user runs it in their own AI, and the app
 imports and validates the answer. No API keys or backend.
 
+0. **Known answers** - the form starts from the generator's last answers, else the home's
+   (`starter`). Areas to go easy on go into the notes, where the user sees them.
 1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, days,
    session length and equipment. The catalog is projected to a compact index
    (`id | name | default target`, grouped by category, filtered by equipment, bodyweight always
@@ -170,7 +174,8 @@ imports and validates the answer. No API keys or backend.
    suggestions. The preview requires each one to be mapped to a catalog entry or explicitly kept
    as free text.
 5. **Compile** - `compilePlanSource` builds real blocks through the factories in `blocks.ts`,
-   reuses existing routines by name (AI imports only; see `reuseByName`), estimates session time and warns about long sessions, empty
+   creates a routine whose name is taken, by the user's list or a library day, under a numbered one
+   ("Full body A 2"; only a refresh reuses by name, see `reuseByName`), estimates session time and warns about long sessions, empty
    routines or a plan without rest days. Sets and circuits without an explicit duration are put on
    the clock like library routines (`src/lib/blockClock.ts`), and a circuit with a hold gets 10 s to
    change exercises unless the source says otherwise. Saving creates the routines first and the plan last.
