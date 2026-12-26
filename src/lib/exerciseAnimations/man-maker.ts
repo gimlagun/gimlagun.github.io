@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const manMaker: ExerciseAnimation = {
   catalogId: 'man-maker',
-  frames: 96,
+  frames: 216,
   load: 'dumbbell',
   keys: [
     { t: 0.0, hip: [0, 0.92], lean: [0, 0], feet: [0, 0.09], hands: [0.05, 0.86] },
