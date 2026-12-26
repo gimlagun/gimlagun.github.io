@@ -27,7 +27,7 @@ export function CharacterFigure({
   className,
 }: {
   scene: CharacterScene
-  /** The mannequin's animation of the same exercise, which sets the length of the loop. */
+  /** The movement data of the same exercise, which sets the length of the loop. */
   animation: ExerciseAnimation
   label: string
   /** Static loop time in [0, 1]. When omitted the figure animates. */

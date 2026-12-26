@@ -1,6 +1,6 @@
 /**
- * The exercises shown with the character instead of the mannequin: one file each in `scenes/`, named
- * after the exercise. See `docs/exercise-figures.md`.
+ * The figure of every animated exercise: one file each in `scenes/`, named after the exercise.
+ * See `docs/exercise-figures.md`.
  */
 import { boxCorners, bunOf, PAINT, slabCorners, type Body, type Gear, type V3 } from './body'
 import { projector } from './draw'

@@ -4,8 +4,6 @@ export const rearDeltMachine: ExerciseAnimation = {
   catalogId: 'rear-delt-machine',
   frames: 84,
   view: 'front',
-  limbsInFront: true,
-  hand: 'fist',
   props: [{ kind: 'pecDeck', seat: 0.45, chestPad: true }],
   keys: [
     {

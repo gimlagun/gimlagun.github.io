@@ -4,8 +4,6 @@ export const pecDeck: ExerciseAnimation = {
   catalogId: 'pec-deck',
   frames: 96,
   view: 'front',
-  limbsInFront: true,
-  hand: 'fist',
   props: [{ kind: 'pecDeck', seat: 0.45 }],
   keys: [
     {

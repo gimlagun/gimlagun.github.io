@@ -14,7 +14,7 @@ export type CharacterScene = {
   still: number
   /** x of the face of a wall that the figure works against. */
   wall?: number
-  /** The mannequin animation that the body is converted from, if it is not authored. */
+  /** The movement data that the body is converted from, if it is not authored. */
   source?: ExerciseAnimation
 }
 
@@ -26,7 +26,7 @@ export const authored = (movement: Movement, view: View): CharacterScene => ({
   body: (t) => perform(movement, t),
 })
 
-/** The mannequin's own side or front animation, given depth. */
+/** The flat side or front movement data of an exercise, given depth. */
 export function converted(
   animation: ExerciseAnimation,
   { hints, ...view }: View & { hints?: LiftHints & BodyHints },
@@ -35,7 +35,7 @@ export function converted(
   return { ...view, source: animation, body: (t) => toBody(animation, t, hints) }
 }
 
-/** The mannequin animation of an exercise that is known to have one. */
+/** The movement data of an exercise that is known to have it. */
 export function animationOf(catalogId: string): ExerciseAnimation {
   const animation = findExerciseAnimation(catalogId)
   if (!animation) {

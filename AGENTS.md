@@ -32,8 +32,9 @@ add anything to the counts that the privacy policy does not list.
   `docs/plan-generator.md`. Tailoring a library routine or a saved one (swap, sets, reps, Undo, the
   user's version) is described in `docs/routine-tailoring.md`.
 - Exercise animations: every animated exercise shows the colored character of its file in
-  `src/lib/character/scenes/`. Its mannequin animation (`src/lib/exerciseAnimations/`) stays: it sets the
-  length of the loop. Read `docs/exercise-figures.md` before adding or changing one.
+  `src/lib/character/scenes/`. Its flat movement data (`src/lib/exerciseAnimations/`) is not drawn, but
+  it sets the length of the loop and some scenes are made from it. Read `docs/exercise-figures.md`
+  before adding or changing one.
 - The first-run path (pick, train, repeat, plan) is described in `docs/start-flow.md`.
 - Routes: `/` (landing page), `/routines` (home: next workout, the user's routines, recent
   activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,

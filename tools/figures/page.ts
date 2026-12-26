@@ -21,7 +21,7 @@ const items = readIds(names).map((id) => ({
     ? checkExercise(id)
         .filter(({ accepted, todo }) => !accepted || todo)
         .map(describeFinding)
-    : ['No scene file yet: this is the mannequin.'],
+    : ['No scene file yet: nothing to show.'],
 }))
 
 const result = await build({

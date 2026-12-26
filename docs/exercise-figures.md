@@ -1,17 +1,16 @@
 # Exercise figures
 
-`ExerciseFigure` shows a catalog exercise with one of two figures:
+`ExerciseFigure` shows a catalog exercise with the **character** (`src/lib/character/`, drawn in
+`CharacterFigure.tsx`): a colored person with joints in 3D and a fixed camera per exercise.
 
-- **Mannequin** (`src/lib/exerciseAnimations/`, drawn in `ExerciseFigure.tsx`): flat side, front or
-  top view in the accent color. Every animated exercise has one.
-- **Character** (`src/lib/character/`, drawn in `CharacterFigure.tsx`): a colored person with joints
-  in 3D and a fixed camera per exercise.
+An animated exercise needs two files, and a test fails when the second is missing:
 
-An exercise shows the character when `src/lib/character/scenes/<exercise-id>.ts` exists. Deleting the
-file brings the mannequin back. The mannequin animation always stays: it sets the length of the loop
-and decides whether the exercise has a figure at all.
+- `src/lib/exerciseAnimations/<exercise-id>.ts`: flat movement data in a side, front or top view, called
+  the **mannequin** below and in the code. Nothing draws it. It sets the length of the loop, and scenes
+  can take their movement (`converted`) or their equipment (`equipped`) from it.
+- `src/lib/character/scenes/<exercise-id>.ts`: the scene that the app shows.
 
-## Moving an exercise to the character
+## Adding a scene
 
 1. Read the exercise's description and instructions in `src/data/exercises.ts`. The picture must show
    what they say, even where the mannequin does not.

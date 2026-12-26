@@ -28,8 +28,13 @@ describe('character scenes', () => {
     expect(findCharacterScene('not-an-exercise')).toBeUndefined()
   })
 
+  it('has a scene for every animated exercise', () => {
+    const missing = exerciseAnimations.filter(({ catalogId }) => !characterScenes.has(catalogId))
+    expect(missing.map(({ catalogId }) => catalogId)).toEqual([])
+  })
+
   it.each(scenes)(
-    '%s exports a scene and its checks, for an exercise with a mannequin',
+    '%s exports a scene and its checks, for an exercise with movement data',
     (id, scene) => {
       expect(scene).toBeDefined()
       expect(sceneChecks.get(id)).toBeDefined()

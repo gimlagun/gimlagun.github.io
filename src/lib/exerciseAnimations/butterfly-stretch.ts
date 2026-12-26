@@ -4,7 +4,6 @@ export const butterflyStretch: ExerciseAnimation = {
   catalogId: 'butterfly-stretch',
   frames: 96,
   view: 'front',
-  limbsInFront: true,
   keys: [
     {
       t: 0.0,

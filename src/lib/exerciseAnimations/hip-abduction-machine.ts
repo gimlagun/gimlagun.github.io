@@ -4,8 +4,6 @@ export const hipAbductionMachine: ExerciseAnimation = {
   catalogId: 'hip-abduction-machine',
   frames: 72,
   view: 'front',
-  limbsInFront: true,
-  hand: 'fist',
   props: [{ kind: 'hipMachine', seat: 0.65, pads: 'outside' }],
   keys: [
     // Knees together, pads on the outside of the thighs.

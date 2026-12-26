@@ -1,5 +1,6 @@
 /**
- * Declarative mannequin animations for catalog exercises.
+ * Declarative flat movement data for catalog exercises. Nothing draws it as it is: the character in
+ * `character/` takes the length of its loop from it, and some scenes their movement or equipment.
  *
  * A spec is a list of key poses over a normalized loop time [0, 1]. Each key
  * inherits every field it does not set from the previous key, and the last key
@@ -7,7 +8,7 @@
  *
  * Coordinates are meters in a side view: [forward, up]. Positive angles lean
  * or swing toward +forward. This is the same data the Blender render pipeline
- * consumes, so a spec drives both the in-app figure and the clay videos.
+ * consumes for the clay videos.
  */
 import { exerciseAnimations } from './exerciseAnimations'
 
@@ -86,13 +87,9 @@ export type ExerciseAnimationKey = {
 export type ExerciseAnimation = {
   catalogId: string
   frames: number
-  /** Projection used to draw the figure. Defaults to the side view. A top view
-   * reads the same coordinates as a floor plan of a lying figure: no floor is
-   * drawn and neither side is faded. */
+  /** The plane of the coordinates. Defaults to the side view. A top view
+   * reads the same coordinates as a floor plan of a lying figure. */
   view?: 'side' | 'front' | 'top'
-  /** Front view only: draws all limbs over the torso, for limbs reaching
-   * toward the viewer. By default the right ones pass behind it. */
-  limbsInFront?: boolean
   /** Weight drawn in the hands: a kettlebell, a dumbbell whose axis lies in
    * the sagittal plane (neutral grip), or one seen end-on (lateral grip). */
   load?: 'kettlebell' | 'dumbbell' | 'dumbbell-end'
@@ -109,60 +106,10 @@ export type ExerciseAnimation = {
   /** Resistance band running from the feet to the hands, or to the shoulders
    * for a band laid across the upper back, or on the near side only. */
   band?: boolean | 'shoulders' | 'near'
-  /** Overrides the hand shape. By default the hands are fists while they
-   * hold a load, a bar, a band or a handle, and open otherwise. */
-  hand?: HandShape
   keys: ExerciseAnimationKey[]
 }
 
-/** How a hand is drawn: open fingers or closed around what it holds. */
-export type HandShape = 'open' | 'fist'
-
-/** Props the hands wrap around, so they close into fists. */
-const GRIPPED_PROPS: ReadonlySet<ExerciseProp['kind']> = new Set([
-  'pullupBar',
-  'parallelBars',
-  'barEnd',
-  'chestPress',
-  'pecDeck',
-  'anchoredBar',
-  'cable',
-  'wheel',
-  'legExtension',
-  'calfRaise',
-  'rower',
-  'bike',
-  'airBike',
-  'latPulldown',
-  'rope',
-  'band',
-  'bandAnchor',
-  'elliptical',
-])
-
-/** The load held by one side's hand, if any. */
-export function loadFor(
-  animation: ExerciseAnimation,
-  side: 'L' | 'R',
-): ExerciseAnimation['load'] | undefined {
-  return animation.loadSide && animation.loadSide !== side ? undefined : animation.load
-}
-
-/** Whether the hands are drawn open or as fists for this animation. */
-export function handShape(animation: ExerciseAnimation): HandShape {
-  if (animation.hand) {
-    return animation.hand
-  }
-  const gripsBar = animation.barInHands === true || animation.keys.some((key) => key.bar)
-  const grips =
-    animation.load !== undefined ||
-    gripsBar ||
-    Boolean(animation.band) ||
-    (animation.props ?? []).some((prop) => GRIPPED_PROPS.has(prop.kind))
-  return grips ? 'fist' : 'open'
-}
-
-/** A prop drawn alongside the mannequin: fixed equipment or something held. */
+/** A prop used in the animation: fixed equipment or something held. */
 export type ExerciseProp =
   /** Wall-mounted pull-up bar at the hand of the first frame: the far (right)
    * one, or the near one with `grip` when only that hand holds it. */
@@ -688,39 +635,6 @@ export function skeletonAt(animation: ExerciseAnimation, t: number): Skeleton {
 
   const bar = animation.barInHands ? sides.L.wrist : pose.bar
   return { hip: pose.hip, spine, shoulder, ribs, shoulders, head, sides, bar, ball: pose.ball }
-}
-
-/** How far the sole line sits below a flat foot's ankle. The outline is stroked
- * with a round edge, which adds the rest of the standing ankle height. */
-const SOLE_DEPTH = 0.075
-const HEEL_LENGTH = 0.04
-
-/**
- * Outline of a foot in the side view: ankle, instep, toe, sole and heel.
- *
- * The sole is on the side of the foot facing away from the knee. A pointed foot
- * lines up with the shin and has no such side, so the depth fades out instead of
- * flipping.
- */
-export function footOutline({ knee, ankle, footTip }: SideSkeleton): Vec2[] {
-  const length = Math.hypot(footTip[0] - ankle[0], footTip[1] - ankle[1]) || 1
-  const along: Vec2 = [(footTip[0] - ankle[0]) / length, (footTip[1] - ankle[1]) / length]
-  const shin = Math.hypot(knee[0] - ankle[0], knee[1] - ankle[1]) || 1
-  // Sine of the angle from the shin to the foot; full depth from 30 degrees on.
-  const turn = ((knee[0] - ankle[0]) * along[1] - (knee[1] - ankle[1]) * along[0]) / shin
-  const facing = clamp(turn / 0.5)
-  const down: Vec2 = [-along[1] * facing, along[0] * facing]
-  const at = (from: Vec2, forward: number, depth: number): Vec2 => [
-    from[0] + along[0] * forward + down[0] * depth,
-    from[1] + along[1] * forward + down[1] * depth,
-  ]
-  return [
-    ankle,
-    at(footTip, 0, SOLE_DEPTH * 0.55),
-    at(footTip, 0, SOLE_DEPTH),
-    at(ankle, -HEEL_LENGTH, SOLE_DEPTH),
-    at(ankle, -HEEL_LENGTH * 0.75, 0),
-  ]
 }
 
 export type FrontSideSkeleton = {

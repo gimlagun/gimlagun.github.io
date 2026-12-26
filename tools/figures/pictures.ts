@@ -1,9 +1,7 @@
-// One picture per exercise with its whole loop from three sides, over the mannequin it replaces:
+// One picture per exercise with its whole loop from three sides:
 // npx vite-node tools/figures/pictures.ts <folder> <ids or all> [--moments 8] [--from 0] [--to 1]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import type { V3 } from '@/lib/character/body'
 import { checkExercise } from '@/lib/character/checks/catalog'
 import { describeFinding } from '@/lib/character/checks/check'
@@ -13,14 +11,6 @@ import { animationOf, converted, type CharacterScene } from '@/lib/character/sce
 import { characterScenes, sceneBox } from '@/lib/character/scenes'
 import { photograph } from './chrome'
 import { escapeHtml, readArguments, readIds, textsOf, themeCss } from './shared'
-
-// The figure asks for the motion setting even when its time is fixed.
-Object.assign(globalThis, {
-  window: {
-    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
-  },
-})
-const { MannequinFigure } = await import('@/components/ExerciseFigure')
 
 const { plain, options } = readArguments()
 const [target, ...names] = plain
@@ -81,11 +71,6 @@ function pageOf(id: string): string {
     const height = Math.round(Math.max(120, Math.min(330, (1900 / moments) * (box[3] / box[2]))))
     return `<h2>${name}</h2><section style="--h:${height}px">${cells((t) => characterSvg(seen, box, t))}</section>`
   })
-  const mannequin = cells((t) =>
-    renderToStaticMarkup(
-      createElement(MannequinFigure, { catalogId: id, label: '', animation, time: t }),
-    ),
-  )
   const texts = textsOf(id)
   const found = listed
     ? checkExercise(id).map(describeFinding)
@@ -103,7 +88,7 @@ section div{position:relative;background:#f7f8fb}b{position:absolute;left:4px;to
 svg{display:block;width:100%;height:var(--h)}</style>
 <h1>${escapeHtml(texts.name)} (${id}), ${animation.frames} frames</h1>
 <p>${escapeHtml(texts.description)}</p><p>${escapeHtml(texts.instructions)}</p>
-${rows.join('')}<h2>mannequin (${animation.view ?? 'side'} view)</h2><section style="--h:190px">${mannequin}</section>`
+${rows.join('')}`
 }
 
 const shots = readIds(names).map((id) => {

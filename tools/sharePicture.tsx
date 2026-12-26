@@ -4,7 +4,6 @@ import { ExerciseFigure } from '@/components/ExerciseFigure'
 import { defaultRoutineEstimatedMinutes, type DefaultRoutine } from '@/data/defaultRoutines'
 import en from '@/i18n/locales/en.json'
 import { findCharacterScene } from '@/lib/character/scenes'
-import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { withPlainColors } from './plainColors'
 
 export const PICTURE = { width: 1200, height: 630 }
@@ -67,10 +66,10 @@ function catalogIds({ blocks }: DefaultRoutine): string[] {
   })
 }
 
-/** The first exercise the character does, or the first one with any figure. */
+/** The first exercise with a figure. */
 export function pictureExercise(routine: DefaultRoutine): string {
   const ids = catalogIds(routine)
-  const id = ids.find(findCharacterScene) ?? ids.find(findExerciseAnimation)
+  const id = ids.find(findCharacterScene)
   if (!id) throw new Error(`${routine.id} has no exercise with a figure`)
   return id
 }

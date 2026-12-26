@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
 import {
   findExerciseAnimation,
-  footOutline,
   frontSkeletonAt,
   MANNEQUIN,
   poseAt,
   skeletonAt,
   type ExerciseAnimation,
+  type SideSkeleton,
+  type Vec2,
 } from './exerciseAnimation'
 import { exerciseAnimations } from './exerciseAnimations'
 
@@ -26,6 +27,32 @@ function rounded<T>(value: T): T {
       typeof item === 'number' ? Math.round(item * 1e6) / 1e6 : item,
     ),
   ) as T
+}
+
+const SOLE_DEPTH = 0.075
+const HEEL_LENGTH = 0.04
+const clamp = (value: number) => Math.max(-1, Math.min(1, value))
+
+/** Outline of a foot in the side view, with the sole on the side facing away from the knee. */
+function footOutline({ knee, ankle, footTip }: SideSkeleton): Vec2[] {
+  const length = Math.hypot(footTip[0] - ankle[0], footTip[1] - ankle[1]) || 1
+  const along: Vec2 = [(footTip[0] - ankle[0]) / length, (footTip[1] - ankle[1]) / length]
+  const shin = Math.hypot(knee[0] - ankle[0], knee[1] - ankle[1]) || 1
+  // Sine of the angle from the shin to the foot; full depth from 30 degrees on.
+  const turn = ((knee[0] - ankle[0]) * along[1] - (knee[1] - ankle[1]) * along[0]) / shin
+  const facing = clamp(turn / 0.5)
+  const down: Vec2 = [-along[1] * facing, along[0] * facing]
+  const at = (from: Vec2, forward: number, depth: number): Vec2 => [
+    from[0] + along[0] * forward + down[0] * depth,
+    from[1] + along[1] * forward + down[1] * depth,
+  ]
+  return [
+    ankle,
+    at(footTip, 0, SOLE_DEPTH * 0.55),
+    at(footTip, 0, SOLE_DEPTH),
+    at(ankle, -HEEL_LENGTH, SOLE_DEPTH),
+    at(ankle, -HEEL_LENGTH * 0.75, 0),
+  ]
 }
 
 describe('exerciseAnimation', () => {
@@ -460,18 +487,6 @@ describe('exerciseAnimation', () => {
     // The balls of the feet stay on the platform.
     expect(top.sides.L.footTip[0]).toBeCloseTo(bottom.sides.L.footTip[0], 1)
     expect(top.sides.L.footTip[1]).toBeCloseTo(bottom.sides.L.footTip[1], 1)
-  })
-
-  it('puts the sole under a standing foot, level with the floor', () => {
-    const outline = footOutline(skeletonAt(animationFor('air-squat'), 0).sides.L)
-    // The stroke around the outline covers the last 15 mm to the floor.
-    expect(Math.min(...outline.map(([, up]) => up))).toBeCloseTo(0.015, 2)
-  })
-
-  it('turns the sole away from the leg when the figure lies on its back', () => {
-    const side = skeletonAt(animationFor('bench-press'), 0).sides.L
-    const lowest = Math.min(...footOutline(side).map(([, up]) => up))
-    expect(lowest).toBeLessThan(side.ankle[1] - 0.05)
   })
 
   it('pitches each foot on its own', () => {

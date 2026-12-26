@@ -6,8 +6,6 @@ export const russianTwist: ExerciseAnimation = {
   catalogId: 'russian-twist',
   frames: 96,
   view: 'front',
-  limbsInFront: true,
-  hand: 'fist',
   keys: [
     {
       t: 0.0,

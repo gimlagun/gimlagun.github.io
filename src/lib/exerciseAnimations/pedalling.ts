@@ -2,7 +2,7 @@ import type { ExerciseAnimationKey, Vec2 } from '../exerciseAnimation'
 
 /** Bottom bracket, the center the pedals circle. */
 export const BIKE_CRANK: Vec2 = [0.05, 0.28]
-export const BIKE_CRANK_RADIUS = 0.17
+const BIKE_CRANK_RADIUS = 0.17
 /** Axle of the air bike's fan, and the low pivot its levers swing on. */
 export const AIR_BIKE_FAN: Vec2 = [-0.53, 0.35]
 export const AIR_BIKE_LEVER_PIVOT: Vec2 = [-0.46, 0.33]

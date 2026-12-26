@@ -4,7 +4,6 @@ export const legCurl: ExerciseAnimation = {
   catalogId: 'leg-curl',
   frames: 60,
   props: [{ kind: 'bench', at: [0.2, 0.4], length: 0.9 }, { kind: 'legRoller' }],
-  hand: 'fist',
   keys: [
     // Lying face down, hands on the handles below the pad, legs straight with
     // the roller behind the ankles and the toes pointing to the floor.
