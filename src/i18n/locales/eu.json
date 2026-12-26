@@ -770,34 +770,34 @@
       "pause": "Pausatu adibidea",
       "play": "Erreproduzitu adibidea"
     },
-    "featuresTitle": "Entrenatzeko behar duzun guztia",
-    "features": {
-      "formats": {
-        "title": "Formatu guztiak",
-        "body": "Indar-serieak, zirkuituak, tarteak, AMRAP, EMOM, eskailerak eta denborarako blokeak."
+    "audience": {
+      "title": "Aurkitu zuretzako entrenamendua",
+      "beginner": "Entrenatzen hasi berria naiz",
+      "noEquipment": "Materialik gabe",
+      "quick": "20 minutu edo gutxiago"
+    },
+    "promises": {
+      "title": "Lehen entrenamendutik ohiturara",
+      "start": {
+        "title": "Jakingo duzu zer egin",
+        "body": "Zure mailarako, materialerako eta denborarako prest dauden errutinak. Ariketa bakoitzak argibide argiak ditu."
       },
-      "workout": {
-        "title": "Entrenamendu gidatuak",
-        "body": "Erloju batek eta soinu-abisuek serieetan eta atsedenetan gidatzen zaituzte. Erregistratu pisua eta errepikapenak, eta jarraitu utzi zenuen tokian."
-      },
-      "plans": {
-        "title": "Asteko planak",
-        "body": "Sortu eskuz, sortu zure helburuen arabera edo inportatu IA batetik."
-      },
-      "catalog": {
-        "title": "Ariketa-katalogoa",
-        "body": "Ariketa bakoitzaren argibideak, muskuluak, materiala eta animazioak."
-      },
-      "library": {
-        "title": "Prest dauden errutinak",
-        "body": "Dozenaka errutina, mailaren, kirolaren, materialaren edo denboraren arabera, eta prest dauden asteko planak."
+      "repeat": {
+        "title": "Errepikatu astero",
+        "body": "Gustatu zaizu? Aukeratu egunak eta zure plana izango da. Edo erantzun galdera batzuei eta izan aste osoa prest."
       },
       "progress": {
-        "title": "Aurrerapena begi bistakoa",
-        "body": "Entrenamenduen historiala eta ariketa bakoitzaren joerak."
+        "title": "Ikusi nola hobetzen duzun",
+        "body": "Gimlagunek zure pisuak eta errepikapenak gogoratzen ditu, azken aldian egindakoa erakusten dizu eta ariketa bakoitzaren bilakaera marrazten du."
       }
     },
-    "finalTitle": "Prest zure hurrengo entrenamendurako?",
+    "own": {
+      "title": "Baduzu zure entrenamendua?",
+      "body": "Ekarri. Sortu zure errutinak indar-serieekin, superserieekin, zirkuituekin, tarteekin, AMRAP, EMOM, eskailera eta denborarako blokeekin.",
+      "create": "Sortu errutina bat",
+      "importPlan": "Inportatu plan bat IA batetik"
+    },
+    "finalTitle": "Prest zure lehen entrenamendurako?",
     "finalCta": "Hasi entrenatzen",
     "ctaHintSync": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira, zure Google Drive-rekin aukerako sinkronizazioarekin."
   },

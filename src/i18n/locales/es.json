@@ -770,34 +770,34 @@
       "pause": "Pausar el ejemplo",
       "play": "Reproducir el ejemplo"
     },
-    "featuresTitle": "Todo lo que necesitas para entrenar",
-    "features": {
-      "formats": {
-        "title": "Todos los formatos",
-        "body": "Series de fuerza, circuitos, intervalos, AMRAP, EMOM, escaleras y bloques por tiempo."
+    "audience": {
+      "title": "Encuentra un entrenamiento para ti",
+      "beginner": "Empiezo a entrenar",
+      "noEquipment": "Sin material",
+      "quick": "20 minutos o menos"
+    },
+    "promises": {
+      "title": "Del primer entrenamiento al hábito",
+      "start": {
+        "title": "Sabrás qué hacer",
+        "body": "Rutinas preparadas para tu nivel, tu material y tu tiempo. Cada ejercicio tiene instrucciones claras."
       },
-      "workout": {
-        "title": "Entrenamientos guiados",
-        "body": "Un reloj y avisos sonoros te guían entre series y descansos. Registra peso y repeticiones, y retoma donde lo dejaste."
-      },
-      "plans": {
-        "title": "Planes semanales",
-        "body": "Créalo a mano, genéralo según tus objetivos o impórtalo desde una IA."
-      },
-      "catalog": {
-        "title": "Catálogo de ejercicios",
-        "body": "Instrucciones, músculos, material y animaciones de cada ejercicio."
-      },
-      "library": {
-        "title": "Biblioteca lista para usar",
-        "body": "Decenas de rutinas por nivel, deporte, material o tiempo, y planes semanales ya preparados."
+      "repeat": {
+        "title": "Repítelo cada semana",
+        "body": "¿Te ha gustado? Elige los días y será tu plan. O responde unas preguntas y ten la semana entera."
       },
       "progress": {
-        "title": "Progreso visible",
-        "body": "Historial de entrenamientos y tendencias de cada ejercicio."
+        "title": "Verás cómo mejoras",
+        "body": "Gimlagun recuerda tus pesos y repeticiones, te enseña lo que hiciste la última vez y dibuja la evolución de cada ejercicio."
       }
     },
-    "finalTitle": "¿Listo para tu próximo entrenamiento?",
+    "own": {
+      "title": "¿Ya tienes tu propio entrenamiento?",
+      "body": "Tráelo. Crea tus rutinas con series de fuerza, superseries, circuitos, intervalos, AMRAP, EMOM, escaleras y bloques por tiempo.",
+      "create": "Crear una rutina",
+      "importPlan": "Importar un plan de una IA"
+    },
+    "finalTitle": "¿Empezamos con tu primer entrenamiento?",
     "finalCta": "Empezar a entrenar",
     "ctaHintSync": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo, con sincronización opcional con tu propio Google Drive."
   },

@@ -370,8 +370,7 @@ describe('App', () => {
       'href',
       '/routines',
     )
-    expect(screen.getByRole('heading', { name: /exercise catalog/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /ready-made library/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /see yourself improve/i })).toBeInTheDocument()
   })
 
   it('starts a workout from the landing page in one tap', async () => {
@@ -384,6 +383,20 @@ describe('App', () => {
     const [routine] = loadRoutines()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(routine?.name ?? 'none')
   })
+
+  it.each(['New to training', 'No equipment', '20 minutes or less', 'Running', 'Surfing'])(
+    'opens a filtered library from "%s" on the landing page',
+    async (name) => {
+      await renderAt('/')
+
+      fireEvent.click(screen.getByRole('link', { name }))
+      await act(async () => {})
+
+      const shown = screen.getAllByRole('article').length
+      expect(shown).toBeGreaterThan(0)
+      expect(shown).toBeLessThan(defaultRoutines.length)
+    },
+  )
 
   it('translates the landing page into the three languages', async () => {
     await renderAt('/')

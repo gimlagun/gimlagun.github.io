@@ -3,11 +3,26 @@ import { Link } from 'react-router-dom'
 import { StarterPicker } from '@/components/home/StarterPicker'
 import { WorkoutPreview } from '@/components/landing/WorkoutPreview'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { equipmentPresets } from '@/data/planTemplates'
 import { useSync } from '@/hooks/useSync'
 import { useThemeSync } from '@/hooks/useThemeSync'
-import { primaryButton } from '@/lib/styles'
+import { primaryButton, secondaryButton } from '@/lib/styles'
 
-const featureKeys = ['formats', 'workout', 'plans', 'catalog', 'library', 'progress'] as const
+const promiseKeys = ['start', 'repeat', 'progress'] as const
+
+/** Ways a visitor recognizes themselves, each one a filtered library. */
+const audiences = [
+  { labelKey: 'landing.audience.beginner', search: 'level=beginner' },
+  {
+    labelKey: 'landing.audience.noEquipment',
+    search: `equipment=${equipmentPresets.none.join(',')}`,
+  },
+  { labelKey: 'landing.audience.quick', search: 'duration=quick' },
+  { labelKey: 'catalog.sports.running', search: 'sport=running' },
+  { labelKey: 'catalog.sports.climbing', search: 'sport=climbing' },
+  { labelKey: 'catalog.sports.skiing', search: 'sport=skiing' },
+  { labelKey: 'catalog.sports.surfing', search: 'sport=surfing' },
+] as const
 
 export function LandingPage() {
   const { t } = useTranslation()
@@ -72,27 +87,60 @@ export function LandingPage() {
         </section>
 
         <section
-          aria-labelledby="landing-features"
+          aria-labelledby="landing-promises"
           className="border-y border-line bg-surface-raised"
         >
           <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 display:max-w-7xl">
-            <h2 id="landing-features" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              {t('landing.featuresTitle')}
+            <h2 id="landing-promises" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              {t('landing.promises.title')}
             </h2>
-            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featureKeys.map((key) => (
-                <li key={key} className="rounded-2xl border border-line bg-surface p-5">
-                  <h3 className="font-semibold">{t(`landing.features.${key}.title`)}</h3>
-                  <p className="mt-1.5 text-sm text-ink-muted">
-                    {t(`landing.features.${key}.body`)}
-                  </p>
+            <ul className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+              {promiseKeys.map((key) => (
+                <li key={key} className="border-t-2 border-accent pt-4">
+                  <h3 className="text-lg font-semibold">{t(`landing.promises.${key}.title`)}</h3>
+                  <p className="mt-1.5 text-ink-muted">{t(`landing.promises.${key}.body`)}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 display:max-w-7xl">
+        <section
+          aria-labelledby="landing-audience"
+          className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 display:max-w-7xl"
+        >
+          <h2 id="landing-audience" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {t('landing.audience.title')}
+          </h2>
+          <ul className="mt-6 flex flex-wrap gap-3">
+            {audiences.map(({ labelKey, search }) => (
+              <li key={labelKey}>
+                <Link to={`/library?${search}`} className={secondaryButton}>
+                  {t(labelKey)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="landing-own" className="border-t border-line">
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 display:max-w-7xl">
+            <h2 id="landing-own" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              {t('landing.own.title')}
+            </h2>
+            <p className="mt-4 max-w-2xl text-ink-muted sm:text-lg">{t('landing.own.body')}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/routines/new" className={secondaryButton}>
+                {t('landing.own.create')}
+              </Link>
+              <Link to="/plans/import" className={secondaryButton}>
+                {t('landing.own.importPlan')}
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 sm:pb-20 lg:px-8 display:max-w-7xl">
           <div className="flex flex-col gap-6 rounded-3xl border border-line bg-accent-soft p-6 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">

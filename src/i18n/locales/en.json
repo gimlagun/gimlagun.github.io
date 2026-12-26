@@ -770,34 +770,34 @@
       "pause": "Pause the example",
       "play": "Play the example"
     },
-    "featuresTitle": "Everything you need to train",
-    "features": {
-      "formats": {
-        "title": "Every workout format",
-        "body": "Strength sets, circuits, intervals, AMRAP, EMOM, ladders and for-time blocks."
+    "audience": {
+      "title": "Find a workout that fits you",
+      "beginner": "New to training",
+      "noEquipment": "No equipment",
+      "quick": "20 minutes or less"
+    },
+    "promises": {
+      "title": "From the first workout to a habit",
+      "start": {
+        "title": "Know what to do",
+        "body": "Ready-made routines for your level, equipment and time. Every exercise comes with clear instructions."
       },
-      "workout": {
-        "title": "Guided workouts",
-        "body": "A clock and sound cues lead you through sets and rests. Track weight and reps, and resume where you left off."
-      },
-      "plans": {
-        "title": "Weekly training plans",
-        "body": "Build one by hand, generate it from your goals or import it from an AI."
-      },
-      "catalog": {
-        "title": "Exercise catalog",
-        "body": "Instructions, muscles, equipment and animations for each exercise."
-      },
-      "library": {
-        "title": "Ready-made library",
-        "body": "Dozens of routines by level, sport, equipment or time, plus ready-made weekly plans."
+      "repeat": {
+        "title": "Make it weekly",
+        "body": "Liked a workout? Pick your days and it becomes your plan. Or answer a few questions and get a full week."
       },
       "progress": {
-        "title": "Progress you can see",
-        "body": "Workout history and trends for each exercise."
+        "title": "See yourself improve",
+        "body": "Gimlagun remembers your weights and reps, shows what you did last time and charts each exercise."
       }
     },
-    "finalTitle": "Ready for your next session?",
+    "own": {
+      "title": "Already have your own training?",
+      "body": "Bring it. Build your routines with strength sets, supersets, circuits, intervals, AMRAP, EMOM, ladders and for-time blocks.",
+      "create": "Create a routine",
+      "importPlan": "Import a plan from an AI"
+    },
+    "finalTitle": "Ready for your first workout?",
     "finalCta": "Start training",
     "ctaHintSync": "No account needed. Works offline. Your data stays on your device, with optional sync to your own Google Drive."
   },

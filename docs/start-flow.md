@@ -13,6 +13,12 @@ loads the figures only when it comes near the screen, stops when it leaves it, c
 starts paused for people who prefer reduced motion. "Open Gimlagun" in the header is for people
 who already use the app.
 
+Then come three promises (know what to do, make it weekly, see progress), links to the library
+filtered for who the visitor is, and a section for people who bring their own training. Format names
+such as AMRAP belong only in that last one: they put beginners off.
+
+`public/share.png` is the picture shown when the link is shared; the tags are in `index.html`.
+
 ## Home (`/routines`, "Train" in the navigation)
 
 The home answers "what do I train now?" and always offers a Start button. The first card depends
