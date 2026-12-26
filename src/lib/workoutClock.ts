@@ -38,8 +38,11 @@ const SHORT_WORK_SECONDS = 120
 const MAX_TRANSITIONS = 10_000
 
 /** Something that happened at `at` (epoch ms, the time it was due, not the time of the tick). */
-/** `switch` is the other side of the same exercise, with no time in between. */
-export type PhaseCue = 'start' | 'done' | 'switch'
+/**
+ * `switch` is the other side of the same exercise, with no time in between. `change` is the
+ * estimated end of a set of reps: time to name the next station, but nothing to beep about.
+ */
+export type PhaseCue = 'start' | 'done' | 'switch' | 'change'
 
 export type ClockEvent = { at: number } & (
   | { type: 'rest-over' }
@@ -441,6 +444,8 @@ function phaseBoundaries(block: RoutineBlock, roundSeconds: number): Boundary[] 
     const holds = phase.exercise.target.metric === 'time'
     if (holds && phase.endsAt < roundSeconds && (!next || next.startsAt > phase.endsAt)) {
       boundaries.push({ at: phase.endsAt, cue: 'done' })
+    } else if (next && next.startsAt > phase.endsAt) {
+      boundaries.push({ at: phase.endsAt, cue: 'change' })
     }
   })
 

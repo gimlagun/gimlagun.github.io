@@ -573,6 +573,34 @@
     },
     "noTrend": "Not enough results in this period for a trend."
   },
+  "voice": {
+    "on": "Voice on",
+    "setting": "Voice",
+    "settingHint": "Says what comes next, when to switch sides and how much is left.",
+    "unavailable": "This device has no voice for the app's language.",
+    "mode": {
+      "off": "Sound: off",
+      "beeps": "Sound: beeps",
+      "voice": "Sound: beeps and voice"
+    },
+    "next": "Next: {{what}}",
+    "pressStart": "Press Start when you are ready",
+    "set": "set {{number}} of {{total}}",
+    "round": "round {{number}} of {{total}}",
+    "last": {
+      "set": "last set",
+      "round": "last round"
+    },
+    "sides": {
+      "left": "left side",
+      "right": "right side"
+    },
+    "switch": "Switch sides",
+    "tenSeconds": "Ten seconds",
+    "halfway": "Halfway",
+    "oneMinute": "One minute left",
+    "finish": "Workout complete"
+  },
   "settings": {
     "title": "Settings",
     "appearanceTitle": "Appearance",

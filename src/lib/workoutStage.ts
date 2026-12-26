@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { blockExercises, entryOccurrence } from './blocks'
+import { blockEntryKeys, blockExercises, entryOccurrence } from './blocks'
 import { catalogIdForName, exerciseCatalogId, exerciseName } from './exerciseRef'
 import { findExerciseAnimation } from './exerciseAnimation'
 import { formatMetricValue } from './metrics'
@@ -108,6 +108,32 @@ export function timedRoundOf(block: RoutineBlock | null, step: WorkoutStep): Tim
           : 0,
     phases: blockRoundPhases(block),
   }
+}
+
+/** What comes after the work of `current`: a timed round or a list block covers many steps. */
+export function stepAfter(
+  routine: Routine,
+  steps: WorkoutStep[],
+  current: WorkoutStep | undefined,
+  isDone: (step: WorkoutStep) => boolean,
+): WorkoutStep | undefined {
+  if (!current) {
+    return undefined
+  }
+
+  const block = blockOfStep(routine, current)
+  const round = timedRoundOf(block, current)
+  return steps.slice(steps.indexOf(current) + 1).find((step) => {
+    if (isDone(step)) {
+      return false
+    }
+    if (block && isListBlock(block)) {
+      return !blockEntryKeys(block).includes(step.key)
+    }
+
+    const inRound = round?.exercises.find((exercise) => exercise.id === step.key)
+    return !inRound || entryOccurrence(inRound, step.index) !== round?.roundIndex
+  })
 }
 
 function exerciseItem(exercise: Exercise, language: string): StageItem {

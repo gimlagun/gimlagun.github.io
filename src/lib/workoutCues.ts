@@ -1,8 +1,12 @@
+import i18n from '@/i18n'
 import { blockRoundPhases, phaseAt } from './roundPhases'
 import type { ActiveWorkout, RoutineBlock } from './routines'
-import { playCue, type Cue } from './sounds'
+import { currentLanguage } from './locale'
+import { speechForChange, speechForSecond } from './spokenCues'
+import { cueMs, playCue, readSoundEnabled, type Cue } from './sounds'
 import { stepNeedsStart, trainingSteps } from './trainingStatus'
 import { countDoneSets, isStepDone, type WorkoutStep } from './workout'
+import { readVoiceEnabled, speak } from './voice'
 import {
   activityRemaining,
   activitySeconds,
@@ -61,14 +65,16 @@ export function cueForChange({ before, after, events, now, byUser }: WorkoutChan
     return null
   }
 
-  if (hasWorkLeft(before, now) && !hasWorkLeft(after, now)) {
+  // Just before the event: a block clock that ran out counts as done from that moment on.
+  const hadWorkLeft = hasWorkLeft(before, event ? event.at - 1 : now)
+  if (hadWorkLeft && !hasWorkLeft(after, now)) {
     return 'finish'
   }
 
   if (event) {
     switch (event.type) {
       case 'phase':
-        return event.cue
+        return event.cue === 'change' ? null : event.cue
       case 'cap':
         return 'done'
       default:
@@ -88,11 +94,28 @@ export function cueForChange({ before, after, events, now, byUser }: WorkoutChan
   return from?.key === to?.key && from?.index === to?.index ? null : idleCue(after, now)
 }
 
-/** Plays the cue of a change, if it has one. */
+const voiceOn = () => readSoundEnabled() && readVoiceEnabled()
+
+/** The beep marks the exact moment and the voice follows it, never over it. */
+function speakAfter(cue: Cue | null, text: string | null): void {
+  if (text) {
+    speak(text, currentLanguage(), cue ? cueMs(cue) : 0)
+  }
+}
+
+/** Plays the cue of a change, if it has one, and says what the beep cannot. */
 export function playChange(change: WorkoutChange): void {
   const cue = cueForChange(change)
   if (cue) {
     playCue(cue)
+  }
+
+  if (voiceOn()) {
+    const fresh = {
+      ...change,
+      events: change.events.filter((event) => change.now - event.at <= FRESH_EVENT_MS),
+    }
+    speakAfter(cue, speechForChange(fresh, cue, i18n.t, currentLanguage()))
   }
 }
 
@@ -142,10 +165,19 @@ export const SOON_SECONDS = 10
 /** A shorter break needs no warning: it has only just begun. */
 const MIN_WARNED_SECONDS = 20
 
-const isLastRound = (block: RoutineBlock, roundIndex: number) =>
-  (block.kind === 'sets' && roundIndex + 1 >= block.sets) ||
-  ((block.kind === 'circuit' || block.kind === 'interval' || block.kind === 'emom') &&
-    roundIndex + 1 >= block.rounds)
+/** Whether the next round begins right after this one: not after the last, nor before a rest. */
+function leadsIntoRound(block: RoutineBlock, roundIndex: number): boolean {
+  switch (block.kind) {
+    case 'sets':
+      return block.restSeconds === 0 && roundIndex + 1 < block.sets
+    case 'circuit':
+      return block.restBetweenRoundsSeconds === 0 && roundIndex + 1 < block.rounds
+    case 'emom':
+      return roundIndex + 1 < block.rounds
+    default:
+      return false
+  }
+}
 
 /**
  * Length of the break under way, or of the window that has one at its end, when work follows
@@ -163,7 +195,7 @@ function breakSeconds(workout: ActiveWorkout, now: number): number | null {
   const block = workout.routine.blocks.find((item) => item.id === activity.blockId)
   const elapsed = activitySeconds(workout, now)
   if (activity.kind === 'block') {
-    return block?.kind === 'emom' && !isLastRound(block, Math.floor(elapsed / block.everySeconds))
+    return block?.kind === 'emom' && leadsIntoRound(block, Math.floor(elapsed / block.everySeconds))
       ? block.everySeconds
       : null
   }
@@ -176,11 +208,11 @@ function breakSeconds(workout: ActiveWorkout, now: number): number | null {
   if (!phases) {
     // Reps and the rest after them share the window; a hold fills it with work.
     const held = block.kind === 'sets' && block.exercise.target.metric === 'time'
-    return held || isLastRound(block, activity.roundIndex) ? null : activity.seconds
+    return held || !leadsIntoRound(block, activity.roundIndex) ? null : activity.seconds
   }
 
   const { index, working, changesAt } = phaseAt(phases, elapsed)
-  if (working || (changesAt === null && isLastRound(block, activity.roundIndex))) {
+  if (working || (changesAt === null && !leadsIntoRound(block, activity.roundIndex))) {
     return null
   }
   return (changesAt ?? activity.seconds) - (phases[index]?.endsAt ?? 0)
@@ -214,6 +246,9 @@ export function playCountdown(workout: ActiveWorkout | null, now: number): void 
     const cue = countdownCue(workout, left, now)
     if (cue) {
       playCue(cue)
+    }
+    if (voiceOn()) {
+      speakAfter(cue, speechForSecond(workout, cue, now, i18n.t))
     }
   }
 }

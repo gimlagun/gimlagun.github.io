@@ -573,6 +573,34 @@
     },
     "noTrend": "Aldi honetan ez dago joera ikusteko adina emaitza."
   },
+  "voice": {
+    "on": "Ahotsa aktibatuta",
+    "setting": "Ahotsa",
+    "settingHint": "Hurrengo ariketa, aldea noiz aldatu eta zenbat falta den esaten du.",
+    "unavailable": "Gailu honek ez du aplikazioaren hizkuntzarako ahotsik.",
+    "mode": {
+      "off": "Soinua: ez",
+      "beeps": "Soinua: seinaleak",
+      "voice": "Soinua: seinaleak eta ahotsa"
+    },
+    "next": "Hurrengoa: {{what}}",
+    "pressStart": "Sakatu Hasi prest zaudenean",
+    "set": "{{number}}. seriea, {{total}} guztira",
+    "round": "{{number}}. erronda, {{total}} guztira",
+    "last": {
+      "set": "azken seriea",
+      "round": "azken erronda"
+    },
+    "sides": {
+      "left": "ezkerreko aldea",
+      "right": "eskuineko aldea"
+    },
+    "switch": "Aldatu aldea",
+    "tenSeconds": "Hamar segundo",
+    "halfway": "Denboraren erdia",
+    "oneMinute": "Minutu bat falta da",
+    "finish": "Entrenamendua eginda"
+  },
   "settings": {
     "title": "Ezarpenak",
     "appearanceTitle": "Itxura",

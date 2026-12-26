@@ -132,6 +132,21 @@ describe('cueForChange', () => {
     expect(cuesOf(workout, 130)).toEqual(['50 soon', '60 start', '120 finish'])
   })
 
+  it('finishes a workout that ends in an AMRAP', () => {
+    const amrap = createAmrapBlock({ id: 'm', exercises: [ex('ma')], durationSeconds: 60 })
+    expect(cuesOf(startBlock(started([amrap]), at(0), 'm'), 70)).toEqual(['60 finish'])
+  })
+
+  it('does not warn of work when a rest comes first', () => {
+    const block = { ...timedSets('s', 2), restSeconds: 30 }
+    expect(cuesOf(startTimedRound(started([block]), at(0)), 115)).toEqual([
+      '40 done',
+      '60 soon',
+      '70 start',
+      '110 finish',
+    ])
+  })
+
   it('says stop, not go, when an AMRAP runs out before sets without a clock', () => {
     const amrap = createAmrapBlock({ id: 'm', exercises: [ex('ma')], durationSeconds: 60 })
     const sets = createSetsBlock({ id: 's', exercise: ex('sa'), sets: 1 })

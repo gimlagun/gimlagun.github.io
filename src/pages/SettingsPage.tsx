@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { useHasVoice } from '@/hooks/useHasVoice'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { forceUpdate } from '@/lib/appUpdate'
@@ -9,20 +10,24 @@ import { buildTime } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/locale'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
+import { readVoiceEnabled, setVoiceEnabled, speak } from '@/lib/voice'
 import { syncNow } from '@/lib/sync'
-import { playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
+import { cueMs, playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
 
 const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
 
 export function SettingsPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const hasVoice = useHasVoice(language)
   const { available, status: syncStatus, error: syncError } = useSync()
   const syncMessage = useSyncMessage()
   const syncOn = syncStatus !== 'off'
   const [theme, setTheme] = useState<ThemePreference>(readThemePreference)
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
+  const [voice, setVoice] = useState<boolean>(readVoiceEnabled)
   const { canInstall, promptInstall } = useInstallPrompt()
   const [updateState, setUpdateState] = useState<'idle' | 'updating' | 'failed'>('idle')
 
@@ -50,9 +55,20 @@ export function SettingsPage() {
     setSoundEnabled(enabled)
   }
 
+  function handleVoiceChange(enabled: boolean) {
+    setVoice(enabled)
+    setVoiceEnabled(enabled)
+    if (enabled) {
+      speak(t('voice.on'), language)
+    }
+  }
+
   function handleSoundTest() {
     primeSounds()
     playCue('start')
+    if (voice && hasVoice) {
+      speak(t('voice.on'), language, cueMs('start'))
+    }
   }
 
   return (
@@ -139,6 +155,23 @@ export function SettingsPage() {
           />
           {t('settings.soundCues')}
         </label>
+        {sound ? (
+          <label className="mt-3 flex items-center gap-3 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={voice && hasVoice}
+              disabled={!hasVoice}
+              onChange={(event) => handleVoiceChange(event.target.checked)}
+              className="size-5 accent-accent"
+            />
+            {t('voice.setting')}
+          </label>
+        ) : null}
+        {sound ? (
+          <p className="mt-1 text-sm text-ink-muted">
+            {hasVoice ? t('voice.settingHint') : t('voice.unavailable')}
+          </p>
+        ) : null}
         {sound ? (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" onClick={handleSoundTest} className={secondaryButton}>

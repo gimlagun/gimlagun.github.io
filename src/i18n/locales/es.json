@@ -573,6 +573,34 @@
     },
     "noTrend": "No hay suficientes resultados en este periodo para ver la tendencia."
   },
+  "voice": {
+    "on": "Voz activada",
+    "setting": "Voz",
+    "settingHint": "Dice qué viene después, cuándo cambiar de lado y cuánto queda.",
+    "unavailable": "Este dispositivo no tiene voz para el idioma de la aplicación.",
+    "mode": {
+      "off": "Sonido: no",
+      "beeps": "Sonido: pitidos",
+      "voice": "Sonido: pitidos y voz"
+    },
+    "next": "Siguiente: {{what}}",
+    "pressStart": "Pulsa Iniciar cuando quieras empezar",
+    "set": "serie {{number}} de {{total}}",
+    "round": "ronda {{number}} de {{total}}",
+    "last": {
+      "set": "última serie",
+      "round": "última ronda"
+    },
+    "sides": {
+      "left": "lado izquierdo",
+      "right": "lado derecho"
+    },
+    "switch": "Cambia de lado",
+    "tenSeconds": "Diez segundos",
+    "halfway": "Mitad del tiempo",
+    "oneMinute": "Queda un minuto",
+    "finish": "Entrenamiento completado"
+  },
   "settings": {
     "title": "Ajustes",
     "appearanceTitle": "Apariencia",

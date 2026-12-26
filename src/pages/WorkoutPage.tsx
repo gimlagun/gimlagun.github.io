@@ -30,7 +30,6 @@ import {
   blockEquipment,
   blockExercises,
   blockIsEmpty,
-  entryOccurrence,
   routineTotalSets,
 } from '@/lib/blocks'
 import {
@@ -120,11 +119,13 @@ import {
   primaryButton,
   secondaryButton,
 } from '@/lib/styles'
+import { useSoundTool } from '@/hooks/useSoundTool'
 import { primeSounds } from '@/lib/sounds'
 import {
   blockOfStep,
   hasFigures,
   isListBlock,
+  stepAfter,
   timedRoundOf,
   workoutStage,
 } from '@/lib/workoutStage'
@@ -702,6 +703,7 @@ function WorkoutRun({
     return result
   }, [loadExercises, pastPerformance, language])
   const currentStep = steps.find((step) => !isStepDone(step, entries, blockClock))
+  const soundTool = useSoundTool()
   const routineListRef = useRef<HTMLDivElement>(null)
   const loadsButtonRef = useRef<HTMLButtonElement>(null)
   const loadsHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -1096,20 +1098,9 @@ function WorkoutRun({
   const exercises = routine.blocks.flatMap((block) => blockExercises(block))
   const currentBlock = currentStep ? blockOfStep(routine, currentStep) : null
   const timedRound = currentStep ? timedRoundOf(currentBlock, currentStep) : null
-  // What comes after the work on screen: a timed round or a list block covers many steps.
-  const nextStep = currentStep
-    ? steps.slice(steps.indexOf(currentStep) + 1).find((step) => {
-        if (isStepDone(step, entries, blockClock)) {
-          return false
-        }
-        if (currentBlock && isListBlock(currentBlock)) {
-          return !blockEntryKeys(currentBlock).includes(step.key)
-        }
-
-        const inRound = timedRound?.exercises.find((exercise) => exercise.id === step.key)
-        return !inRound || entryOccurrence(inRound, step.index) !== timedRound?.roundIndex
-      })
-    : undefined
+  const nextStep = stepAfter(routine, steps, currentStep, (step) =>
+    isStepDone(step, entries, blockClock),
+  )
   const stage = workoutStage({
     workout,
     routine,
@@ -1284,6 +1275,7 @@ function WorkoutRun({
   const listTime = isListBlock(currentBlock)
     ? lastBlockTime(pastSessions, workout.routine.id, currentBlock)
     : null
+  tools.push(soundTool)
   // The screen already shows what follows a rest; the weights have nothing after them yet.
   const nextLabel = stage.nextPhase
     ? phaseLabel(stage.nextPhase, t, language)

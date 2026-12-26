@@ -91,6 +91,11 @@ const tones: Record<Cue, Tone[]> = {
   tick: [{ frequency: 1175, offset: 0, duration: 0.09 }],
 }
 
+/** How long a cue sounds. */
+export function cueMs(cue: Cue): number {
+  return Math.max(...tones[cue].map((tone) => tone.offset + tone.duration)) * 1000
+}
+
 const vibrations: Record<Cue, number[]> = {
   start: [120, 80, 120, 80, 220, 350, 120, 80, 120, 80, 260],
   done: [220],
