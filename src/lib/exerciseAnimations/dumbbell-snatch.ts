@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const dumbbellSnatch: ExerciseAnimation = {
   catalogId: 'dumbbell-snatch',
-  frames: 60,
+  frames: 144,
   load: 'dumbbell',
   keys: [
     {

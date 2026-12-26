@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const dumbbellClean: ExerciseAnimation = {
   catalogId: 'dumbbell-clean',
-  frames: 84,
+  frames: 132,
   load: 'dumbbell',
   keys: [
     // Hinged over the dumbbells, arms straight.

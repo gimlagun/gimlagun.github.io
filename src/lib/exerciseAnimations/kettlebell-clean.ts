@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const kettlebellClean: ExerciseAnimation = {
   catalogId: 'kettlebell-clean',
-  frames: 60,
+  frames: 64,
   load: 'kettlebell',
   loadSide: 'L',
   loadUpright: true,
