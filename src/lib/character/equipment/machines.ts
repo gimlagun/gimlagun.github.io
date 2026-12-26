@@ -205,20 +205,21 @@ export function calfRaise(body: Body): Gear[] {
 }
 
 const RAIL = 0.27
-const FLYWHEEL: V3 = [-0.68, 0, 0.36]
+const FLYWHEEL: V3 = [-0.84, 0, 0.36]
 
 export function rower(body: Body): Gear[] {
   const { hip } = body
   const hands = between(palm(body, 'L'), palm(body, 'R'))
-  const port: V3 = [-0.47, 0, 0.54]
-  const monitor: V3 = [-0.74, 0, 0.86]
+  // Ahead of the hands at the catch, so that the chain always pulls forward.
+  const port: V3 = [-0.72, 0, 0.58]
+  const monitor: V3 = [-0.9, 0, 0.9]
   const rail = Math.min(RAIL, hip[2] - 0.17)
   const wide = Math.abs(body.arms.R.end[1]) + 0.06
   return [
-    floorBar(-0.9, -0.48),
+    floorBar(-1.06, -0.62),
     tube([FLYWHEEL[0], 0, 0], FLYWHEEL, 0.03),
     tube([0.74, 0, 0], [0.74, 0, rail], 0.025),
-    tube([-0.55, 0, rail], [0.78, 0, rail], 0.03),
+    tube([-0.8, 0, rail], [0.78, 0, rail], 0.03),
     tube(FLYWHEEL, monitor, 0.016),
     grip(add(monitor, [-0.015, 0, -0.04]), add(monitor, [0.015, 0, 0.05]), 0.045),
     // An open cage with its hub, lighter than a solid drum in front of the shins.
@@ -226,8 +227,9 @@ export function rower(body: Body): Gear[] {
     { kind: 'disc', at: FLYWHEEL, axis: [0, 1, 0], r: 0.09, thick: 0.09 },
     seatPad(body, 0.11, 0.11, 0.3),
     grip([hip[0], -0.05, rail + 0.04], [hip[0], 0.05, rail + 0.04], 0.03),
-    ...SIDES.map((k) => footrest(body, k)),
-    tube([-0.36, 0, 0.27], [-0.5, 0, 0.33]),
+    // Seen from below, so in front of the shoes.
+    ...SIDES.map((k) => ({ ...footrest(body, k), back: -0.12 })),
+    tube([-0.36, 0, 0.27], [-0.66, 0, 0.33]),
     // The chain and its straight handle.
     { kind: 'band', points: [port, hands], r: 0.008 },
     grip([hands[0], -wide, hands[2]], [hands[0], wide, hands[2]], 0.018),
@@ -364,6 +366,28 @@ export function bike(body: Body): Gear[] {
   ]
 }
 
+/** A bike that stays in its place: a heavy wheel in front, on a frame with two feet. */
+export function stationaryBike(body: Body): Gear[] {
+  const bracket: V3 = [BIKE_CRANK[0], 0, BIKE_CRANK[1]]
+  const wheel: V3 = [-0.42, 0, 0.32]
+  const head: V3 = [-0.36, 0, 0.8]
+  const hands = between(palm(body, 'L'), palm(body, 'R'))
+  const wide = Math.abs(body.arms.R.end[1]) + 0.035
+  return [
+    { kind: 'disc', at: wheel, axis: [0, 1, 0], r: 0.21, thick: 0.03 },
+    frame([[-0.6, 0, 0.05], wheel, head, bracket], 0.024),
+    // By itself, behind the near foot.
+    frame([bracket, [0.42, 0, 0.05]], 0.024),
+    frame([wheel, bracket], 0.024),
+    tube([-0.6, -0.2, 0.03], [-0.6, 0.2, 0.03], 0.03),
+    tube([0.42, -0.2, 0.03], [0.42, 0.2, 0.03], 0.03),
+    frame([head, [hands[0] + 0.02, 0, hands[2] - 0.01]], 0.022),
+    grip([hands[0], -wide, hands[2]], [hands[0], wide, hands[2]], 0.018),
+    ...saddle(body),
+    ...SIDES.flatMap((k) => crank(body, k)),
+  ]
+}
+
 export function airBike(body: Body, t: number): Gear[] {
   const fan: V3 = [AIR_BIKE_FAN[0], 0, AIR_BIKE_FAN[1]]
   const bracket: V3 = [BIKE_CRANK[0], 0, BIKE_CRANK[1]]
@@ -377,7 +401,8 @@ export function airBike(body: Body, t: number): Gear[] {
     frame(blades, 0.012),
     floorBar(-0.75, -0.35),
     floorBar(0.31, 0.61),
-    frame([[fan[0], 0, 0.03], fan, bracket, rear]),
+    frame([[fan[0], 0, 0.03], fan, bracket]),
+    frame([bracket, rear]),
     ...saddle(body),
     ...SIDES.flatMap((k) => {
       const hand = palm(body, k)
@@ -402,6 +427,7 @@ export function elliptical(body: Body): Gear[] {
     rim(wheel, 0.23, 0.022),
     tube([wheel[0], 0, 0], wheel),
     frame([wheel, pivot, [-0.53, 0, 1.12]], 0.024),
+    { ...grip([-0.535, 0, 1.13], [-0.515, 0, 1.2], 0.05), name: 'console' },
     ...SIDES.flatMap((k) => {
       const { heel, toe, down } = sole(body, k)
       const under = (p: V3) => add(p, down, 0.065)

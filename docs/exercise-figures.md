@@ -148,6 +148,10 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   `carried` and `bounce` do the same for a pose of your own and `swaying` for the way from side to side.
   `floorLine` is a line on the floor. `ropeJump` and `withRope` are a jump with a rope that turns about the hands.
   Let a loop have 48 frames or more, several jumps if need be: the checks then measure whole frames.
+- Machines: `betweenLegs` in `bikes.ts` paints the frame of a bike between the two legs that swing past it.
+  `strokes` in `rowing.ts` is the stroke on a rower, for any number of frames. `betweenPads` in `hipMachine.ts`
+  sits between two pads that turn with the thighs. A machine whose parts depend on one exercise only, such
+  as the carriage of `hack-squat.ts`, is drawn in its scene.
 - Equipment: `gear: dumbbells()`, or `equipped(id, movement, { camera, still, hints, bar })` instead of
   `authored` for whatever the mannequin of that exercise has, with the same names as in a conversion.
   `barInFront(scene)` paints a barbell held in front of the legs over them.
