@@ -508,6 +508,7 @@
     "showOlder": "Ver anteriores",
     "delete": "Eliminar entreno",
     "deleteSession": "Eliminar entreno: {{name}}, {{date}}",
+    "deleteConfirm": "¿Eliminar el entreno {{name}} del {{date}}?",
     "deleted": "{{name}} eliminado.",
     "undo": "Deshacer",
     "saveError": "No se ha podido guardar: el almacenamiento del navegador está lleno o no disponible.",
