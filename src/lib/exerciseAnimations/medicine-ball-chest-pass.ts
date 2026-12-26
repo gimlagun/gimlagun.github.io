@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const medicineBallChestPass: ExerciseAnimation = {
   catalogId: 'medicine-ball-chest-pass',
-  frames: 66,
+  frames: 72,
   props: [{ kind: 'wall', at: [-1.15, 0] }, { kind: 'ball' }],
   keys: [
     // Ball at the chest, knees soft.

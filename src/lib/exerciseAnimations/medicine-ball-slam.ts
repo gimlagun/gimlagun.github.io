@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const medicineBallSlam: ExerciseAnimation = {
   catalogId: 'medicine-ball-slam',
-  frames: 36,
+  frames: 90,
   props: [{ kind: 'ball' }],
   keys: [
     // Reach tall with the ball overhead, up on the toes.
