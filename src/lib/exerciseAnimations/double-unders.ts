@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const doubleUnders: ExerciseAnimation = {
   catalogId: 'double-unders',
-  frames: 8,
+  frames: 48,
   props: [{ kind: 'rope' }],
   keys: [
     // Touchdown: the knees take the landing while the rope comes round.
