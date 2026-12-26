@@ -775,7 +775,7 @@ describe('App', () => {
 
     const focus = screen.getByRole('region', { name: 'Now' })
     const description = within(focus).getByText(
-      'Barbell press from a flat bench, targeting the chest and triceps.',
+      'Lying on a flat bench, lower a barbell to the chest and push it back up.',
     )
     expect(description.closest('#how-to')).toHaveClass('hidden')
 
@@ -1150,7 +1150,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^bench press/i }))
 
-    expect(screen.getByText(/barbell press from a flat bench/i)).toBeInTheDocument()
+    expect(screen.getByText(/lower a barbell to the chest/i)).toBeInTheDocument()
     expect(screen.getByText(/lie with the eyes under the bar/i)).toBeInTheDocument()
     expect(screen.getByText('Chest')).toBeInTheDocument()
   })

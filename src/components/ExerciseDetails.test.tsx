@@ -31,12 +31,12 @@ describe('ExerciseDetails', () => {
     const alternatives = screen.getByRole('group', { name: /alternatives/i })
     fireEvent.click(within(alternatives).getByRole('button', { name: 'Dumbbell bench press' }))
 
-    expect(screen.getByText(/flat press with dumbbells/i)).toBeInTheDocument()
+    expect(screen.getByText(/push two dumbbells up/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus()
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
 
-    expect(screen.getByText(/barbell press from a flat bench/i)).toBeInTheDocument()
+    expect(screen.getByText(/lower a barbell to the chest/i)).toBeInTheDocument()
     const backToAlternatives = screen.getByRole('group', { name: /alternatives/i })
     expect(
       within(backToAlternatives).getByRole('button', { name: 'Dumbbell bench press' }),

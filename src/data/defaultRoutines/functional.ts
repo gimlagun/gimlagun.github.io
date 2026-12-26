@@ -255,7 +255,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     description: {
       en: 'A first full-body session with no equipment: squats, push-ups, bridges, rows, split squats and planks.',
       es: 'Una primera sesión de cuerpo completo sin material: sentadillas, flexiones, puentes, remos, sentadillas divididas y planchas.',
-      eu: 'Gorputz osoko lehen saioa materialik gabe: squatak, flexioak, zubiak, errenkadak, squat zatituak eta oholak.',
+      eu: 'Gorputz osoko lehen saioa materialik gabe: squatak, flexioak, zubiak, arraunak, squat zatituak eta oholak.',
     },
     cue: 'control',
     blocks: [
@@ -281,7 +281,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     description: {
       en: 'Build up to a pull-up: scapular pulls, negatives, band-assisted reps, rows and hollow holds.',
       es: 'Progresa hacia la dominada: dominadas escapulares, negativas, asistidas con banda, remos y hollow hold.',
-      eu: 'Dominadara iristeko progresioa: eskapula-dominadak, negatiboak, bandarekin lagunduak, errenkadak eta hollow hold-a.',
+      eu: 'Dominadara iristeko progresioa: eskapula-dominadak, negatiboak, bandarekin lagunduak, arraunak eta hollow hold-a.',
     },
     cue: 'control',
     blocks: [
@@ -307,7 +307,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     description: {
       en: 'Bar and dip work: pull-ups, dips, rows, pike push-ups, leg raises and L-sits.',
       es: 'Trabajo en barra y paralelas: dominadas, fondos, remos, flexiones en pica, elevaciones de piernas y L-sit.',
-      eu: 'Barra eta paraleloetako lana: dominadak, dip-ak, errenkadak, flexioak pikuan, hanka-jasotzeak eta L-sit-a.',
+      eu: 'Barra eta paraleloetako lana: dominadak, dip-ak, arraunak, flexioak pikuan, hanka-jasotzeak eta L-sit-a.',
     },
     cue: 'control',
     blocks: [
