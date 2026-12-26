@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const abWheelRollout: ExerciseAnimation = {
   catalogId: 'ab-wheel-rollout',
-  frames: 60,
+  frames: 84,
   props: [{ kind: 'wheel' }],
   keys: [
     // The arms are driven by angle so they stay straight through the whole rep.
