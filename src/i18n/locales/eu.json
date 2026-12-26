@@ -591,7 +591,7 @@
   "voice": {
     "on": "Ahotsa aktibatuta",
     "setting": "Ahotsa",
-    "settingHint": "Hurrengo ariketa, aldea noiz aldatu eta zenbat falta den esaten du.",
+    "settingHint": "Hurrengo ariketa, errepikapen kopurua, aldea noiz aldatu eta zenbat falta den esaten du.",
     "unavailable": "Gailu honek ez du aplikazioaren hizkuntzarako ahotsik.",
     "mode": {
       "off": "Soinua: ez",
@@ -606,6 +606,8 @@
       "set": "azken seriea",
       "round": "azken erronda"
     },
+    "scheme": "{{reps}} errepikapen",
+    "perSide": "alde bakoitzean",
     "sides": {
       "left": "ezkerreko aldea",
       "right": "eskuineko aldea"

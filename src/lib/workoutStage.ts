@@ -250,16 +250,21 @@ export function workoutStage({
 }): Stage {
   const { activity } = workout
 
-  const about = (step: WorkoutStep, block: RoutineBlock, state: 'now' | 'next'): Stage => ({
-    state,
-    block,
-    step,
-    items: itemsOf(block, step, language),
-    side: step.side,
-    round: roundOf(block, step),
-    clock: null,
-    nextPhase: null,
-  })
+  const about = (step: WorkoutStep, block: RoutineBlock, state: 'now' | 'next'): Stage => {
+    const round = timedRoundOf(block, step)
+    // A round on one clock and a list cover both sides, unless the clock calls out each one.
+    const wholeTarget = round !== null || isListBlock(block)
+    return {
+      state,
+      block,
+      step,
+      items: itemsOf(block, step, language),
+      side: wholeTarget ? (round?.phases?.[0]?.side ?? null) : step.side,
+      round: roundOf(block, step),
+      clock: null,
+      nextPhase: null,
+    }
+  }
 
   const held =
     activity?.kind === 'hold'
@@ -282,11 +287,8 @@ export function workoutStage({
 
   const left = Math.ceil(activityRemaining(workout, now) ?? 0)
   if (activity?.kind === 'rest' || activity?.kind === 'ready') {
-    const stage = about(step, block, 'next')
-    const phase = timedRoundOf(block, step)?.phases?.[0]
     return {
-      ...stage,
-      side: phase ? phase.side : stage.side,
+      ...about(step, block, 'next'),
       clock: {
         kind: activity.kind === 'rest' ? 'rest' : 'getReady',
         seconds: left,
@@ -297,7 +299,11 @@ export function workoutStage({
 
   const stage = about(step, block, 'now')
   if (held) {
-    return { ...stage, clock: { kind: 'remaining', seconds: left, running: true } }
+    return {
+      ...stage,
+      side: held.side,
+      clock: { kind: 'remaining', seconds: left, running: true },
+    }
   }
 
   const round = timedRoundOf(block, step)
@@ -312,8 +318,6 @@ export function workoutStage({
   if (!running || !round.phases) {
     return {
       ...stage,
-      // A round shared by several exercises has no side of its own.
-      side: round.phases ? (round.phases[0]?.side ?? null) : null,
       clock: {
         kind: 'remaining',
         seconds: running ? left : round.durationSeconds,

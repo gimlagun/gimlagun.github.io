@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '@/i18n'
-import { createAmrapBlock, createCircuitBlock, createEmomBlock, createSetsBlock } from './blocks'
+import {
+  createAmrapBlock,
+  createCircuitBlock,
+  createEmomBlock,
+  createLadderBlock,
+  createSetsBlock,
+} from './blocks'
 import { catalogExerciseRef, createExercise, type ActiveWorkout } from './routines'
 import type { RoutineBlock } from './routines'
 import { setSoundEnabled } from './sounds'
@@ -107,14 +113,16 @@ describe('the voice', () => {
       '40 set 2 of 3',
       '70 Ten seconds',
       '80 last set',
-      expect.stringMatching(/^120 Next: .*squat.*, set 1 of 2\. Press Start when you are ready$/i),
+      expect.stringMatching(
+        /^120 Next: .*squat.*, 5 reps, set 1 of 2\. Press Start when you are ready$/i,
+      ),
     ])
   })
 
   it('says what comes next when the rest begins, and leaves the start to the beep', () => {
     const workout = startTimedRound(started([timedSets('push-up', 2, 30)]), at(0))
     expect(transcript(workout, 115)).toEqual([
-      expect.stringMatching(/^40 Rest\. Next: Push-up, last set$/i),
+      expect.stringMatching(/^40 Rest\. Next: Push-up, 5 reps, last set$/i),
       '60 Ten seconds',
       '110 Workout complete',
     ])
@@ -143,6 +151,49 @@ describe('the voice', () => {
     })
     const workout = startTimedRound(started([block]), at(0))
     expect(transcript(workout, 60)).toEqual(['30 Switch sides', '50 Workout complete'])
+  })
+
+  it('says reps are per side when one clock covers both, and the side when each has its own set', () => {
+    const lunges = (setDurationSeconds: number | null) =>
+      started([
+        createSetsBlock({
+          id: 's',
+          exercise: exercise('reverse-lunge', null, true),
+          sets: 2,
+          setDurationSeconds,
+          restSeconds: 30,
+        }),
+      ])
+    expect(transcript(startTimedRound(lunges(40), at(0)), 41)).toEqual([
+      expect.stringMatching(/^40 Rest\. Next: .*lunge.*, 5 reps per side, last set$/i),
+    ])
+
+    const before = lunges(null)
+    const after = toggleSet(before, at(5), 'reverse-lunge-ex', 0)
+    playChange({ before, after, events: [], now: at(5), byUser: true })
+    vi.runAllTimers()
+    expect(spoken).toEqual([expect.stringMatching(/lunge.*, 5 reps, right side, set 1 of 2/i)])
+  })
+
+  it('says the reps of each exercise in a list, and the scheme of a ladder', () => {
+    const say = (block: RoutineBlock) => {
+      const before = started([
+        createSetsBlock({ id: 's', exercise: exercise('plank'), sets: 1, restSeconds: 0 }),
+        block,
+      ])
+      const after = toggleSet(before, at(5), 'plank-ex', 0)
+      playChange({ before, after, events: [], now: at(5), byUser: true })
+      vi.runAllTimers()
+      return spoken.splice(0).join(' ')
+    }
+    const exercises = [exercise('push-up'), exercise('reverse-lunge', null, true)]
+
+    expect(say(createAmrapBlock({ id: 'm', exercises, durationSeconds: 600 }))).toMatch(
+      /Push-up, 5 reps; .*lunge.*, 5 reps per side/i,
+    )
+    expect(say(createLadderBlock({ id: 'l', exercises, scheme: [21, 15, 9] }))).toMatch(
+      /Push-up; .*lunge.*, per side, 21, 15, 9 reps/i,
+    )
   })
 
   it('tells where long work is, and the last round of an EMOM', () => {
@@ -179,7 +230,7 @@ describe('the voice', () => {
     const after = toggleSet(before, at(5), 'push-up-ex', 0)
     playChange({ before, after, events: [], now: at(5), byUser: true })
     vi.runAllTimers()
-    expect(spoken).toEqual([expect.stringMatching(/^Rest\. Next: Push-up, last set$/i)])
+    expect(spoken).toEqual([expect.stringMatching(/^Rest\. Next: Push-up, 5 reps, last set$/i)])
   })
 
   it('is silent when it is off, with the sound off, and in a language the device cannot speak', async () => {

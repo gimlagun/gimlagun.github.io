@@ -5,7 +5,7 @@ import { trainingSteps } from './trainingStatus'
 import { isStepDone } from './workout'
 import type { WorkoutChange } from './workoutCues'
 import { activityRemaining, activitySeconds, blockSeconds } from './workoutClock'
-import { stepAfter, workoutStage, type Stage } from './workoutStage'
+import { stepAfter, workoutStage, type Stage, type StageItem } from './workoutStage'
 
 /** More names than this are noise: the kind of the block says enough. */
 const MAX_SPOKEN_NAMES = 3
@@ -29,18 +29,37 @@ function roundText({ block, round }: Stage, t: TFunction): string | null {
   return round.number === round.total ? t(`voice.last.${kind}`) : t(`voice.${kind}`, round)
 }
 
-/** "Squat, set 3 of 4": what to do, without the numbers nobody keeps in mind. */
+/** "Lunge, 10 reps per side". Only reps are counted by the user: the clock keeps a hold. */
+function itemText({ name, exercise }: StageItem, { block, side }: Stage, t: TFunction): string {
+  const amount = [
+    // In a ladder the scheme sets the reps, not the target of the exercise.
+    exercise?.target.metric === 'reps' && block?.kind !== 'ladder'
+      ? t('workout.repCount', { count: exercise.target.value })
+      : null,
+    // The side being worked is said on its own, which makes "per side" redundant.
+    exercise?.perSide && side === null ? t('voice.perSide') : null,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return [name, amount].filter(Boolean).join(', ')
+}
+
+/** "Squat, 5 reps, set 3 of 4": what to do, without the loads nobody keeps in mind. */
 function whatText(stage: Stage, t: TFunction): string {
-  const { block, items, side } = stage
-  const names = items.map((item) => item.name).filter(Boolean)
+  const { block, side } = stage
+  const items = stage.items.filter((item) => item.name)
   const name =
-    names.length > 0 && names.length <= MAX_SPOKEN_NAMES
-      ? names.join(', ')
+    items.length > 0 && items.length <= MAX_SPOKEN_NAMES
+      ? items.map((item) => itemText(item, stage, t)).join('; ')
       : block && block.kind !== 'sets' && block.kind !== 'interval'
         ? t(`workout.${block.kind}`)
         : null
 
-  return [name, side ? t(`voice.sides.${side}`) : null, roundText(stage, t)]
+  const scheme =
+    block?.kind === 'ladder' ? t('voice.scheme', { reps: block.scheme.join(', ') }) : null
+
+  return [name, scheme, side ? t(`voice.sides.${side}`) : null, roundText(stage, t)]
     .filter(Boolean)
     .join(', ')
 }

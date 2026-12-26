@@ -591,7 +591,7 @@
   "voice": {
     "on": "Voz activada",
     "setting": "Voz",
-    "settingHint": "Dice qué viene después, cuándo cambiar de lado y cuánto queda.",
+    "settingHint": "Dice qué viene después, cuántas repeticiones, cuándo cambiar de lado y cuánto queda.",
     "unavailable": "Este dispositivo no tiene voz para el idioma de la aplicación.",
     "mode": {
       "off": "Sonido: no",
@@ -606,6 +606,8 @@
       "set": "última serie",
       "round": "última ronda"
     },
+    "scheme": "{{reps}} repeticiones",
+    "perSide": "por lado",
     "sides": {
       "left": "lado izquierdo",
       "right": "lado derecho"
