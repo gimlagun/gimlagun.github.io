@@ -18,7 +18,26 @@ const both = {
 const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.002
 const ARM = MANNEQUIN.upperArm + MANNEQUIN.forearm - 0.004
 const LEAN = 66
-const camera = { yaw: 17, pitch: 8 }
+const camera = { yaw: 30, pitch: 12 }
+
+/** The palm on a leg from hip to knee to ankle, as far down as the straight arm reaches: on the front of
+ * the thigh while standing, and from there round to the inside of the shin. */
+function onLeg(shoulder: V3, [hip, knee, ankle]: readonly [V3, V3, V3], down: number): V3 {
+  const way = unit(lerp([-1, 0, 0], [0.1, -1, 0], down))
+  const at = (share: number) =>
+    add(
+      share < 1 ? lerp(hip, knee, share) : lerp(knee, ankle, share - 1),
+      way,
+      0.128 - 0.04 * Math.min(1, share),
+    )
+  let [from, to] = [0, 2]
+  for (let i = 0; i < 24; i += 1) {
+    const middle = (from + to) / 2
+    if (Math.hypot(...sub(at(middle), shoulder)) > ARM) to = middle
+    else from = middle
+  }
+  return at(from)
+}
 
 function pose(down: number): Pose {
   const lean = LEAN * down
@@ -34,14 +53,8 @@ function pose(down: number): Pose {
   const hip: V3 = [x, y, Math.min(reach(1, both.L.ankle), reach(-1, both.R.ankle))]
   const front = root(-1, hip[2])
   const { mid: knee } = bend(front, both.R.ankle, MANNEQUIN.thigh, MANNEQUIN.shin, [-1, 0, 0])
-  // The free hand follows the inside of the front leg, from the thigh to the shin.
   const neck = add(hip, high.u, SPINE)
-  const shoulder = add(neck, high.l, -SHOULDER)
-  const share = 0.8 + 0.75 * down
-  const onLeg = share < 1 ? lerp(front, knee, share) : lerp(knee, both.R.ankle, share - 1)
-  const wanted = add(onLeg, lerp([-0.13, 0, 0], [-0.045, -0.085, 0], Math.min(1, 2 * down)))
-  const way = sub(wanted, shoulder)
-  const hand = add(shoulder, unit(way), Math.min(ARM, Math.hypot(...way)))
+  const hand = onLeg(add(neck, high.l, -SHOULDER), [front, knee, both.R.ankle], down)
   return {
     hip,
     pelvis,

@@ -55,63 +55,73 @@ function marching(up: number): Pose {
 
 const camera = { yaw: 38, pitch: 9 }
 const { at: painted, depth } = layers(camera)
-type Corner = { at: V3; y: number; z: number; k: Side; high: boolean }
-/** Four corners round the middle of a foot, just clear of the sole and the laces. */
-function corners({ end, shoe }: Body['legs'][Side], k: Side): Corner[] {
+/** A corner of the band round the middle of a foot, just clear of the sole or of the laces: on the side
+ * toward the viewer at `side` -1 and beyond the foot at 1. */
+function corner({ end, shoe }: Body['legs'][Side], side: 1 | -1, high: boolean): V3 {
   const along = unit(sub(shoe[2] as V3, shoe[1] as V3))
   const across = unit(cross(along, [0, 0, 1]))
   const top = unit(cross(across, along))
-  const middle = add(end, along, 0.055)
-  return [-1, 1].flatMap((side) =>
-    [false, true].map((high) => {
-      const at = add(add(middle, across, side * 0.052), top, high ? 0.012 : -0.073)
-      return { at, y: at[1], z: at[2], k, high }
-    }),
-  )
+  return add(add(add(end, along, 0.055), across, side * 0.052), top, high ? 0.012 : -0.073)
 }
 
-/** The band lies round both feet like a belt: the outline of the two, seen from the front. */
-function band({ legs }: Pick<Body, 'legs'>): Gear[] {
-  const sorted = [...corners(legs.L, 'L'), ...corners(legs.R, 'R')].sort(
-    (a, b) => a.y - b.y || a.z - b.z,
-  )
-  const half = (list: Corner[]) => {
-    const out: Corner[] = []
-    for (const p of list) {
-      for (let a = out.at(-2), b = out.at(-1); a && b; a = out.at(-2), b = out.at(-1)) {
-        if ((b.y - a.y) * (p.z - a.z) - (b.z - a.z) * (p.y - a.y) > 0) break
-        out.pop()
-      }
-      out.push(p)
-    }
-    return out.slice(0, -1)
-  }
-  const loop = [...half(sorted), ...half(sorted.reverse())]
-  const [left, right] = [legs.L, legs.R].map(({ mid, end }) => depth(lerp(mid, end, 0.5))) as [
-    number,
-    number,
+type Strand = readonly [V3, V3, V3, V3]
+/** The band over or under both feet, from the near side of the left one to the far side of the right one.
+ * Where it is taut between two other corners, it does not touch the corner between them. */
+function strand({ L, R }: Body['legs'], high: boolean): Strand {
+  const all: Strand = [
+    corner(L, -1, high),
+    corner(L, 1, high),
+    corner(R, -1, high),
+    corner(R, 1, high),
   ]
-  const edge = WIDE - 0.05
-  /** It covers the laces and the near side of a foot, and the foot covers what is under its sole or
-   * beyond it. Between the feet it is behind the left one, nearest to the viewer, and in front of the
-   * right one. */
-  const layer = (from: Corner, to: Corner, y: number) => {
-    if (from.high !== to.high && from.k === to.k) return from.k === 'L' ? left - 0.01 : right + 0.01
-    const over = from.high && to.high
-    if (y < -edge) return over ? left - 0.01 : left + 0.01
-    if (y > edge) return over ? right - 0.01 : right + 0.01
-    if (left < right) return (left + right) / 2
-    return over ? right - 0.01 : left + 0.01
+  const up = high ? 1 : -1
+  const taut = (p: V3, spans: [V3, V3][]) =>
+    spans
+      .map(([a, b]) => lerp(a, b, (p[1] - a[1]) / (b[1] - a[1])))
+      .reduce((most, q) => (up * q[2] > up * most[2] ? q : most), p)
+  const [a, b, c, d] = all
+  return [
+    a,
+    taut(b, [
+      [a, c],
+      [a, d],
+    ]),
+    taut(c, [
+      [b, d],
+      [a, d],
+    ]),
+    d,
+  ]
+}
+
+/** How many pieces the band has between the feet, above and below. */
+const PIECES = 5
+
+/** The band lies round both feet like a belt, always in the same pieces. */
+function band({ legs }: Pick<Body, 'legs'>): Gear[] {
+  const level = ({ mid, end }: Body['legs'][Side]) => depth(lerp(mid, end, 0.5))
+  const [left, right] = [level(legs.L), level(legs.R)]
+  const piece = (a: V3, b: V3, layer: number) =>
+    painted({ kind: 'band', points: [a, b], r: 0.015, name: 'band' }, layer)
+  // It covers the laces and the near side of a foot, and the foot covers what is under its sole or beyond
+  // it. Between the feet it is behind the left one, nearest to the viewer, and in front of the right one,
+  // until that one comes forward.
+  const across = ([a, b, c, d]: Strand, front: 1 | -1) => {
+    const between = left < right ? (left + right) / 2 : front === 1 ? right - 0.01 : left + 0.01
+    const at = (i: number) => lerp(b, c, i / PIECES)
+    return [
+      piece(a, b, left - front * 0.01),
+      ...Array.from({ length: PIECES }, (_, i) => piece(at(i), at(i + 1), between)),
+      piece(c, d, right - front * 0.01),
+    ]
   }
-  return loop.flatMap((from, i) => {
-    const to = loop[(i + 1) % loop.length] as Corner
-    const count = Math.max(1, Math.ceil(Math.hypot(...sub(to.at, from.at)) / 0.1))
-    return Array.from({ length: count }, (_, k): Gear => {
-      const [a, b] = [lerp(from.at, to.at, k / count), lerp(from.at, to.at, (k + 1) / count)]
-      const item: Gear = { kind: 'band', points: [a, b], r: 0.015, name: 'band' }
-      return painted(item, layer(from, to, (a[1] + b[1]) / 2))
-    })
-  })
+  const [over, under] = [strand(legs, true), strand(legs, false)]
+  return [
+    ...across(over, 1),
+    ...across(under, -1),
+    piece(under[0], over[0], left - 0.01),
+    piece(under[3], over[3], right + 0.01),
+  ]
 }
 
 export const scene = authored(

@@ -29,7 +29,7 @@ export function hollow(hip: V3, { lift = 1, turn = 0, breath = 0 } = {}): Pose {
     hip,
     pelvis,
     chest,
-    face: { yaw: 180, pitch: -90 + ribs + 10 * lift },
+    face: { yaw: 180, pitch: -80 + ribs },
     hands: lyingSides((side) => add(add(neck, [0, side * 0.185, 0]), headward(arms), ARM)),
     elbows: lyingSides((side): V3 => [0, side, -0.3]),
     feet: lyingSides((side) => add(add(hip, [0, side * 0.06, 0]), footward(legs), LEG)),

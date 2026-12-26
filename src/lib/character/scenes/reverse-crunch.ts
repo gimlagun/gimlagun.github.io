@@ -26,10 +26,10 @@ function curled(up: number): Pose {
     hip,
     pelvis,
     chest,
-    face: { yaw: 180, pitch: -80 },
+    face: { yaw: 180, pitch: -74 },
     // The far hand is a little higher: under the edge, the bench would be painted over the thighs too.
     hands: { L: [-0.8, 0.135, 0.485], R: [-0.8, -0.17, 0.44] },
-    elbows: lyingSides((side): V3 => [-0.2, side * 0.45, 1]),
+    elbows: lyingSides((side): V3 => [0, side * 1, 0.35]),
     feet: lyingSides((side) => add(ankle, [0, side * HIP, 0])),
     toes: { L: toes, R: toes },
     instep: way(shin + 130),

@@ -10,7 +10,7 @@ import { authored } from '../scene'
 const on = stance({ width: 0.34, toesOut: 8 })
 const both = { L: flat(on.L), R: flat(on.R) }
 const HIPS: V3 = [0, 0, 0.085 + Math.sqrt(0.826 ** 2 - (0.17 - HIP) ** 2)]
-const camera = { yaw: 12, pitch: 7 }
+const camera = { yaw: 5, pitch: 12 }
 
 function bent(over: number): Pose {
   const [pelvis, chest] = [{ roll: 3 * over }, { roll: 34 * over }]
