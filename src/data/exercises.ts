@@ -2331,9 +2331,9 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Gelditu besoak eroso igotzen ez diren tokian.',
     },
     instructions: {
-      en: 'Stand with the back against the wall and the feet a step in front. Bend the elbows at shoulder height and rest the backs of the arms on the wall. Slide the arms up as far as you can and slowly back down, keeping the lower back close to the wall. Common mistake: arching the back to get the arms higher. It is fine if the hands do not touch the wall at first.',
-      es: 'Apoya la espalda en la pared con los pies un paso por delante. Dobla los codos a la altura de los hombros y apoya los brazos en la pared. Deslízalos hacia arriba todo lo que puedas y baja despacio, con la zona lumbar cerca de la pared. Error común: arquear la espalda para subir más. No pasa nada si al principio las manos no tocan la pared.',
-      eu: 'Jarri bizkarra hormaren kontra, oinak urrats bat aurrerago. Tolestu ukondoak sorbalden altueran eta bermatu besoak horman. Irristatu gora ahal duzun guztia eta jaitsi poliki, gerrialdea hormatik gertu duzula. Ohiko akatsa: bizkarra arkuatzea gehiago igotzeko. Ez da ezer gertatzen hasieran eskuek horma ukitzen ez badute.',
+      en: 'Stand with the back against the wall and the feet a step in front. Bend the elbows at shoulder height and rest the backs of the arms on the wall. Slide the arms straight up, with the forearms upright, as far as you can and slowly back down, keeping the lower back close to the wall. Common mistake: arching the back to get the arms higher. It is fine if the hands do not touch the wall at first.',
+      es: 'Apoya la espalda en la pared con los pies un paso por delante. Dobla los codos a la altura de los hombros y apoya los brazos en la pared. Deslízalos en línea recta hacia arriba, con los antebrazos verticales, todo lo que puedas y baja despacio, con la zona lumbar cerca de la pared. Error común: arquear la espalda para subir más. No pasa nada si al principio las manos no tocan la pared.',
+      eu: 'Jarri bizkarra hormaren kontra, oinak urrats bat aurrerago. Tolestu ukondoak sorbalden altueran eta bermatu besoak horman. Irristatu zuzen gora, besaurreak bertikal dituzula, ahal duzun guztia eta jaitsi poliki, gerrialdea hormatik gertu duzula. Ohiko akatsa: bizkarra arkuatzea gehiago igotzeko. Ez da ezer gertatzen hasieran eskuek horma ukitzen ez badute.',
     },
     muscles: { 'rotator-cuff': 0, 'upper-back': 0, 'front-delts': 0 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
