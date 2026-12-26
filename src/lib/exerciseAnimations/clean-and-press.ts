@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const cleanAndPress: ExerciseAnimation = {
   catalogId: 'clean-and-press',
-  frames: 72,
+  frames: 198,
   load: 'dumbbell',
   keys: [
     { t: 0.0, hip: [0.12, 0.55], lean: [50, 15], feet: [0, 0.09], hands: [-0.15, 0.25] },

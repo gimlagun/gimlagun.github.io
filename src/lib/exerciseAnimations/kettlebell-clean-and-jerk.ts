@@ -2,7 +2,7 @@ import type { ExerciseAnimation } from '../exerciseAnimation'
 
 export const kettlebellCleanAndJerk: ExerciseAnimation = {
   catalogId: 'kettlebell-clean-and-jerk',
-  frames: 72,
+  frames: 132,
   load: 'kettlebell',
   keys: [
     // Swing back between the legs.
