@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiMessage } from '@/components/AiMessage'
 import { DraftNotice } from '@/components/DraftNotice'
+import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { equipmentIds, exerciseCatalog, type EquipmentId } from '@/data/exercises'
@@ -14,16 +15,28 @@ import {
   type ExperienceLevel,
 } from '@/data/planTemplates'
 import { useFormDraft } from '@/hooks/useFormDraft'
+import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
 import { isDateKey } from '@/lib/dateKey'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
-import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
-import { buildPlanBrief, buildRepairPrompt } from '@/lib/planPrompt'
+import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
+import type { GeneratorOptions } from '@/lib/planGenerator'
+import { exportPlan, exportReview, withoutUnchangedRoutines } from '@/lib/planExport'
+import {
+  buildChangePrompt,
+  buildPlanBrief,
+  buildRepairPrompt,
+  type PlanBriefOptions,
+} from '@/lib/planPrompt'
+import type { TrainingPlan } from '@/lib/plans'
+import { addPlanEdit, applyPlanSwaps, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
+import { weeklyMuscleVolume } from '@/lib/planVolume'
 import type { PlanAnswerFix } from '@/lib/planAnswer'
 import {
+  compilePlanSource,
   defaultExerciseChoices,
   locatePlanError,
   parsePlanSource,
@@ -105,11 +118,28 @@ function NumberField({
 }
 
 export function PlanImportPage() {
+  const { t } = useTranslation()
   const [round, setRound] = useState(0)
+  const [searchParams] = useSearchParams()
+  const { getPlan } = usePlans()
+  const changeId = searchParams.get('change')
+  const plan = changeId ? getPlan(changeId) : undefined
+
+  if (changeId && !plan) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
+        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <Link to="/plans" className={primaryButton}>
+          {t('plans.backToPlans')}
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <PlanImportForm
-      key={round}
+      key={`${changeId}:${round}`}
+      plan={plan ?? null}
       restarted={round > 0}
       onStartOver={() => setRound((previous) => previous + 1)}
     />
@@ -117,9 +147,12 @@ export function PlanImportPage() {
 }
 
 function PlanImportForm({
+  plan,
   restarted,
   onStartOver,
 }: {
+  /** The saved plan to change, or null for a new one. */
+  plan: TrainingPlan | null
   /** The user chose to start over: the page begins at its title. */
   restarted: boolean
   onStartOver: () => void
@@ -127,7 +160,19 @@ function PlanImportForm({
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const today = useToday()
-  const { routines } = useRoutines()
+  const { routines, getRoutine } = useRoutines()
+  const { archivePlan } = usePlans()
+  // The plan may use routines that were deleted from the user's list.
+  const ownRoutines = useMemo(
+    () =>
+      [...new Set(plan?.days.map(({ routineId }) => routineId))].flatMap((id) => {
+        const routine = id ? getRoutine(id) : undefined
+        return routine ? [routine] : []
+      }),
+    [plan, getRoutine],
+  )
+  const current = useMemo(() => (plan ? exportPlan(plan, ownRoutines) : null), [plan, ownRoutines])
+  const draftKey = plan ? `${DRAFT_KEY}:${plan.id}` : DRAFT_KEY
   const language = i18n.resolvedLanguage ?? i18n.language
   // jsdom and some webviews have no clipboard even though the DOM type says otherwise.
   const clipboard = (typeof navigator === 'undefined' ? undefined : navigator.clipboard) as
@@ -135,8 +180,14 @@ function PlanImportForm({
 
   // Applied, not offered: this flow sends the user to another app, and a phone may reload the page
   // before they come back.
-  const [restored] = useState(() => loadFormDraft(DRAFT_KEY, isPlanImportDraft))
-  const [known] = useState(knownAnswers)
+  const [restored] = useState(() => loadFormDraft(draftKey, isPlanImportDraft))
+  const [known] = useState(() => {
+    const answers = knownAnswers()
+    const planDays = plan?.days.filter(({ routineId }) => routineId !== null) ?? []
+    return planDays.length > 0
+      ? { ...answers, weekdays: planDays.map(({ weekday }) => weekday).sort((a, b) => a - b) }
+      : answers
+  })
 
   const [goal, setGoal] = useState(restored?.goal ?? '')
   const [weekdays, setWeekdays] = useState(restored?.weekdays ?? known.weekdays)
@@ -173,6 +224,8 @@ function PlanImportForm({
   const [overrides, setOverrides] = useState<Record<string, ExerciseOverride>>(
     restored?.overrides ?? {},
   )
+  const [swaps, setSwaps] = useState<PlanSwaps>(restored?.swaps ?? {})
+  const [request, setRequest] = useState(restored?.request ?? '')
   const [planName, setPlanName] = useState<string | null>(restored?.name ?? null)
   const [startDate, setStartDate] = useState<string | null>(
     restored?.startDate && restored.startDate >= today ? restored.startDate : null,
@@ -189,7 +242,7 @@ function PlanImportForm({
   const [previews, setPreviews] = useState(0)
 
   const draft = useFormDraft<PlanImportDraft>({
-    key: DRAFT_KEY,
+    key: draftKey,
     value: {
       goal,
       weekdays,
@@ -201,6 +254,8 @@ function PlanImportForm({
       answer,
       reviewing: review !== null,
       overrides,
+      swaps,
+      request,
       name: planName,
       // A half-typed date must not cost the rest of the draft.
       startDate: isDateKey(startDate) ? startDate : null,
@@ -232,14 +287,16 @@ function PlanImportForm({
 
   function parseAnswer(text: string) {
     const result = parsePlanSource(text, {
-      existingRoutineNames: routines.map((routine) => routine.name),
+      existingRoutineNames: [...ownRoutines, ...routines].map((routine) => routine.name),
     })
-    if (!result.ok || !result.source.startDate || result.source.startDate >= today) {
+    if (!result.ok) {
       return result
     }
 
     // An AI does not know today's date: a plan never starts in the past.
-    return { ...result, source: { ...result.source, startDate: undefined } }
+    const { startDate: start, ...rest } = result.source
+    const source = start && start >= today ? result.source : rest
+    return { ...result, source: current ? withoutUnchangedRoutines(source, current) : source }
   }
 
   /** Nothing in the text could be read as a plan. */
@@ -264,8 +321,39 @@ function PlanImportForm({
     onStartOver()
   }
 
-  const brief = buildPlanBrief({
-    goal,
+  const swapOptions = useMemo(
+    (): GeneratorOptions => ({
+      goal: 'fitness',
+      sport: null,
+      experience,
+      weekdays,
+      sessionMinutes,
+      equipment,
+      easeOn: known.easeOn,
+    }),
+    [experience, weekdays, sessionMinutes, equipment, known],
+  )
+
+  /** The plan as the review shows it, for its volume and for asking for a change. */
+  const reviewed = useMemo(() => {
+    if (!review) {
+      return null
+    }
+
+    const existing = [...ownRoutines, ...routines]
+    const compiled = compilePlanSource(review.source, {
+      catalog: exerciseCatalog,
+      existingRoutines: existing,
+      exerciseOverrides: overrides,
+      reuseByName: false,
+      today,
+      language,
+    })
+    return applyPlanSwaps(compiled, review.source, swaps, existing)
+  }, [review, ownRoutines, routines, overrides, swaps, today, language])
+
+  const briefOptions: PlanBriefOptions = {
+    goal: plan ? plan.description : goal,
     weekdays,
     sessionMinutes,
     equipment,
@@ -273,7 +361,17 @@ function PlanImportForm({
     notes,
     outputLanguage: language,
     training: includeTraining ? training : null,
-  })
+  }
+  const brief =
+    plan && current
+      ? buildChangePrompt(briefOptions, { request: goal, plan: current, saved: true })
+      : buildPlanBrief(briefOptions)
+
+  /** The next plan, here or in the generator, starts from these answers. */
+  function rememberAnswers() {
+    const last = loadGeneratorOptions()
+    saveGeneratorOptions({ ...swapOptions, ...(last && { goal: last.goal, sport: last.sport }) })
+  }
 
   /** Another answer is another plan: the errors and the review of the previous one go. */
   function changeAnswer(next: string) {
@@ -282,6 +380,8 @@ function PlanImportForm({
     setErrors([])
     setReview(null)
     setOverrides({})
+    setSwaps({})
+    setRequest('')
     setPlanName(null)
     setStartDate(null)
   }
@@ -371,9 +471,11 @@ function PlanImportForm({
           tabIndex={-1}
           className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
         >
-          {t('planImport.title')}
+          {t(plan ? 'planImport.changeTitle' : 'planImport.title')}
         </h1>
-        <p className="mt-2 text-ink-muted">{t('planImport.subtitle')}</p>
+        <p className="mt-2 text-ink-muted">
+          {plan ? t('planImport.changeNotice', { plan: plan.name }) : t('planImport.subtitle')}
+        </p>
       </header>
 
       {restored ? (
@@ -392,18 +494,20 @@ function PlanImportForm({
       />
 
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-xl font-semibold tracking-tight">{t('planImport.briefTitle')}</h2>
+        <h2 className="text-xl font-semibold tracking-tight">
+          {t(plan ? 'planImport.changeStep' : 'planImport.briefTitle')}
+        </h2>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="brief-goal" className="text-sm font-medium">
-            {t('planImport.goal')}
+            {t(plan ? 'planImport.change' : 'planImport.goal')}
           </label>
           <textarea
             id="brief-goal"
             rows={3}
             value={goal}
             onChange={(event) => setGoal(event.target.value)}
-            placeholder={t('planImport.goalPlaceholder')}
+            placeholder={t(plan ? 'planImport.changePlaceholder' : 'planImport.goalPlaceholder')}
             className={`${inputField} min-h-20 py-3`}
           />
         </div>
@@ -511,6 +615,7 @@ function PlanImportForm({
 
         <AiMessage
           text={brief}
+          disabled={plan !== null && goal.trim() === ''}
           copyLabel={t('planImport.copyPrompt')}
           showLabel={t('planImport.showPrompt')}
           primary
@@ -641,14 +746,55 @@ function PlanImportForm({
           onNameChange={setPlanName}
           startDate={startDate}
           onStartDateChange={setStartDate}
+          ownRoutines={ownRoutines}
+          swaps={swaps}
+          onEdit={(key, edit) => setSwaps((previous) => addPlanEdit(previous, key, edit))}
+          onUndoEdit={(key) => setSwaps((previous) => undoPlanEdit(previous, key))}
+          swapOptions={swapOptions}
+          volume={reviewed ? <WeeklyVolume volume={weeklyMuscleVolume(reviewed.routines)} /> : null}
           onSaved={(planId) => {
             draft.clear()
+            if (plan) {
+              archivePlan(plan.id)
+            } else {
+              rememberAnswers()
+            }
             navigate(`/plans/${planId}`)
           }}
           targetMinutes={sessionMinutes}
           exerciseOverrides={overrides}
           onExerciseOverridesChange={setOverrides}
         />
+      ) : null}
+
+      {review && reviewed ? (
+        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+          <h2 className="text-xl font-semibold tracking-tight">{t('planImport.askTitle')}</h2>
+          <p className="text-sm text-ink-muted">{t('planImport.askBody')}</p>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="plan-request" className="text-sm font-medium">
+              {t('planImport.change')}
+            </label>
+            <textarea
+              id="plan-request"
+              rows={2}
+              value={request}
+              onChange={(event) => setRequest(event.target.value)}
+              placeholder={t('planImport.changePlaceholder')}
+              className={`${inputField} min-h-16 py-3`}
+            />
+          </div>
+          <AiMessage
+            text={buildChangePrompt(briefOptions, {
+              request,
+              plan: exportReview(review.source, reviewed, swaps),
+              saved: false,
+            })}
+            disabled={request.trim() === ''}
+            copyLabel={t('planImport.copyChange')}
+            showLabel={t('planImport.showChange')}
+          />
+        </section>
       ) : null}
     </div>
   )

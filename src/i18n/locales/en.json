@@ -918,6 +918,7 @@
     "backToPlans": "Back to plans",
     "edit": "Edit plan",
     "refreshExercises": "Refresh exercises",
+    "changeWithAi": "Change with AI",
     "refresh": {
       "intro": "Your days, sets and reps stay; the exercises change. Saving archives {{plan}} and starts the new version.",
       "again": "Try other exercises",
@@ -1085,7 +1086,16 @@
     },
     "pasteAnswer": "Paste the answer",
     "byHand": "Paste it by hand or load a file",
-    "pasteBlocked": "The app could not read what you copied. Paste it below."
+    "pasteBlocked": "The app could not read what you copied. Paste it below.",
+    "changeTitle": "Change with AI",
+    "changeNotice": "Saving archives {{plan}} and starts the new version. Your workouts stay in the history.",
+    "changeStep": "1. Say what to change",
+    "change": "What would you change?",
+    "changePlaceholder": "Shorter Wednesdays, no more burpees, swap Friday for Saturday...",
+    "askTitle": "Not quite right?",
+    "askBody": "Edit it above, or ask your AI for a change. The message includes the plan as you see it.",
+    "copyChange": "Copy the request",
+    "showChange": "Show the request"
   },
   "planGenerator": {
     "goals": {

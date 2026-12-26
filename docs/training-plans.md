@@ -186,6 +186,13 @@ imports and validates the answer. No API keys or backend.
    the clock like library routines (`src/lib/blockClock.ts`), and a circuit with a hold gets 10 s to
    change exercises unless the source says otherwise. Saving creates the routines first and the plan last.
 
+6. **Change** - the review edits like the generator's (swap, amounts, remove, Undo) and can ask the AI
+   for a change: `buildChangePrompt` sends the plan as the review shows it, with the whole brief, so a
+   new chat works too. **Change with AI** on a plan's page (`/plans/import?change=<planId>`) does the
+   same for a saved plan. `src/lib/planExport.ts` writes routines as plan source; one with an EMOM,
+   ladder or for-time block is only named, and its day keeps it. Routines the answer does not change
+   are reused, changed ones get a numbered name, and saving archives the old plan.
+
 The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
 without breaking old prompts.
 
@@ -202,7 +209,10 @@ reuses the user's copy when one has the same `libraryId`.
 - `src/lib/plans.ts` - model and storage.
 - `src/lib/planProgress.ts` - date keys, week index, week states, adherence, next slot.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
-- `src/lib/planPrompt.ts` - brief, catalog index and repair prompt.
+- `src/lib/planPrompt.ts` - brief, catalog index, change and repair prompts.
+- `src/lib/planAnswer.ts` - slips of an AI answer put right before validating it.
+- `src/lib/planExport.ts` - plans and routines written back as plan source.
+- `src/lib/trainingSummary.ts` - recent training for the prompt, when the user adds it.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
 - `src/components/PlanWeekStrip.tsx`, `PlanSchedule.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx`,
   `PlanDisclaimer.tsx` - plan UI.

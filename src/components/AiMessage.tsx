@@ -13,12 +13,15 @@ export function AiMessage({
   copyLabel,
   showLabel,
   primary = false,
+  disabled = false,
 }: {
   text: string
   copyLabel: string
   /** Names the collapsed text. */
   showLabel: string
   primary?: boolean
+  /** The message still lacks what the user has to say. */
+  disabled?: boolean
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -61,11 +64,21 @@ export function AiMessage({
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={copy} className={primary ? primaryButton : secondaryButton}>
+        <button
+          type="button"
+          onClick={copy}
+          disabled={disabled}
+          className={`${primary ? primaryButton : secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+        >
           {copyLabel}
         </button>
         {share ? (
-          <button type="button" onClick={handOver} className={secondaryButton}>
+          <button
+            type="button"
+            onClick={handOver}
+            disabled={disabled}
+            className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
+          >
             {t('planImport.share')}
           </button>
         ) : null}

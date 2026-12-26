@@ -122,6 +122,8 @@ describe('plan preview drafts', () => {
       answer: '',
       reviewing: false,
       overrides: { 'Mystery press': 'free' },
+      swaps: {},
+      request: '',
       name: null,
       startDate: null,
     }

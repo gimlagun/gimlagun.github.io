@@ -24,7 +24,7 @@ import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutin
 import type { TrainingPlanInput } from './plans'
 import { estimatedMinutes } from './format'
 import { fixPlanAnswer, relaxJson, type PlanAnswerFix } from './planAnswer'
-import { isRepairPrompt, startsWithPlanBrief, withoutPromptExample } from './planPrompt'
+import { isFollowUpPrompt, startsWithPlanBrief, withoutPromptExample } from './planPrompt'
 
 /**
  * The AI-facing plan format. It is deliberately small and versioned: the app
@@ -787,8 +787,8 @@ export function parsePlanSource(
 ): PlanSourceParseResult {
   // The prompts hold an example plan, which must never pass for the answer.
   const text = withoutPromptExample(answer)
-  const extracted = isRepairPrompt(text) ? null : extractJsonObject(text)
-  if (isRepairPrompt(text) || (startsWithPlanBrief(text) && !isPlanCandidate(extracted))) {
+  const extracted = isFollowUpPrompt(text) ? null : extractJsonObject(text)
+  if (isFollowUpPrompt(text) || (startsWithPlanBrief(text) && !isPlanCandidate(extracted))) {
     return { ok: false, errors: [{ code: 'promptPasted', path: '' }] }
   }
 
@@ -1007,6 +1007,12 @@ export function numberedName(name: string, isTaken: (name: string) => boolean): 
   return candidate
 }
 
+/** A copy of a copy counts on: "Day 2" gives "Day 3", not "Day 2 2", when there is a "Day". */
+export function copyNameOf(name: string, isTaken: (name: string) => boolean): string {
+  const original = name.replace(/ \d+$/, '')
+  return numberedName(isTaken(original) ? original : name, isTaken)
+}
+
 /**
  * One source block as a routine block, on the clock like the library routines. The source
  * lists work + rest; the window is sized here, so a swapped exercise resizes it.
@@ -1094,7 +1100,7 @@ export function compilePlanSource(
 
     for (const { name } of source.routines) {
       if (reserved.has(normalizeExerciseQuery(name))) {
-        const unique = numberedName(name, (value) => taken.has(normalizeExerciseQuery(value)))
+        const unique = copyNameOf(name, (value) => taken.has(normalizeExerciseQuery(value)))
         taken.add(normalizeExerciseQuery(unique))
         renamed.set(normalizeExerciseQuery(name), unique)
       }

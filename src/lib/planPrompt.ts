@@ -6,7 +6,7 @@ import {
 } from '@/data/exercises'
 import { defaultRoutineEstimatedMinutes, defaultRoutines } from '@/data/defaultRoutines'
 import type { Metric } from '@/lib/routines'
-import type { PlanSourceError } from './planSource'
+import type { PlanSource, PlanSourceError } from './planSource'
 
 /** Metric suffixes for the compact default target: a bare number means reps. */
 const METRIC_SUFFIXES: Record<Metric, string> = {
@@ -77,6 +77,7 @@ const WEEKDAY_NAMES = [
 const LANGUAGE_NAMES: Record<string, string> = { en: 'English', es: 'Spanish', eu: 'Basque' }
 
 const BRIEF_START = 'You are an experienced strength and conditioning coach.'
+const CHANGE_START = 'Change this training plan for Gimlagun, a workout tracker.'
 const REPAIR_START = 'Your previous answer could not be imported by Gimlagun.'
 
 /** True for text that begins with the prompt: pasted by mistake, or a whole chat with its answer. */
@@ -84,8 +85,9 @@ export function startsWithPlanBrief(text: string): boolean {
   return text.trimStart().startsWith(BRIEF_START)
 }
 
-export function isRepairPrompt(text: string): boolean {
-  return text.trimStart().startsWith(REPAIR_START)
+/** True for the messages that carry a plan of their own, which is never the answer. */
+export function isFollowUpPrompt(text: string): boolean {
+  return [REPAIR_START, CHANGE_START].some((start) => text.trimStart().startsWith(start))
 }
 
 /** Text without the example plan of the prompts. */
@@ -241,6 +243,38 @@ The default target is a bare number for reps, with s for seconds, m for meters a
 This is the complete list of exercises Gimlagun supports with the selected equipment; exercises that need other equipment are omitted on purpose, so do not report one as missing.
 ${catalog}
 `
+}
+
+/**
+ * Asks for a change to a plan. It repeats the whole brief, so it works in a new chat too. The
+ * routines of a saved plan exist in the app: the answer may name them without writing them again.
+ */
+export function buildChangePrompt(
+  options: PlanBriefOptions,
+  { request, plan, saved }: { request: string; plan: PlanSource; saved: boolean },
+): string {
+  return `${CHANGE_START}
+
+What the athlete asks for
+${request.trim()}
+
+How to change it
+- Change what the athlete asks for and what follows from it. Keep the rest as it is: days, routines, exercises, names and loads.
+- Answer as explained below, with the whole week in "days". Say in the summary what changed.
+${
+  saved
+    ? `- The routines of the current plan are already in the app. Leave out of "routines" those that stay the same: a day may name them without defining them.
+- Write in full every routine that changes or is new.`
+    : '- Write in full every routine the current plan defines, also those that stay the same.'
+}
+- A day may name a routine that the current plan does not define: it is in the app. Keep it by name, or replace it with a new routine.
+
+Current plan
+${JSON.stringify(plan, null, 1)}
+
+The instructions for the plan still apply, except where the change says otherwise.
+
+${buildPlanBrief({ ...options, goal: options.goal.trim() || 'the one of the current plan' })}`
 }
 
 export function buildRepairPrompt(errors: PlanSourceError[], original: string): string {

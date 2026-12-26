@@ -5,9 +5,9 @@ import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { blockExercises, createSetsBlock } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
-import { saveGeneratorOptions } from '@/lib/planGeneratorOptions'
+import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { localDateKey } from '@/lib/planProgress'
-import { loadPlans } from '@/lib/plans'
+import { loadPlans, savePlans } from '@/lib/plans'
 import { saveFavoriteExerciseKeys } from '@/lib/favorites'
 import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
 import { saveStarterAnswers } from '@/lib/starter'
@@ -31,9 +31,9 @@ const answer = JSON.stringify({
   ],
 })
 
-function renderPage() {
+function renderPage(path = '/plans/import') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <RoutinesProvider>
         <PlansProvider>
           <PlanImportPage />
@@ -278,6 +278,114 @@ describe('PlanImportPage', () => {
   it('offers no training to include when there is none', () => {
     renderPage()
     expect(screen.queryByLabelText(/Include my recent training/)).not.toBeInTheDocument()
+  })
+
+  it('lets the user edit the plan, keeps the edits after a reload and asks the AI with them', () => {
+    const first = renderPage()
+    preview()
+    fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
+    fireEvent.click(document.querySelector('article button[aria-expanded="false"]') as HTMLElement)
+    const [more] = screen.getAllByRole('button', { name: /^More: Sets/ })
+    if (!more) throw new Error('expected the amounts to be editable')
+    fireEvent.click(more)
+    first.unmount()
+
+    renderPage()
+    expect(screen.getByRole('button', { name: 'Copy the request' })).toBeDisabled()
+    // The first field asks for the plan itself, in a new plan.
+    type('What would you change?', 'Shorter Mondays')
+    expect(screen.getByRole('button', { name: 'Copy the request' })).toBeEnabled()
+    const message = screen.getByLabelText<HTMLTextAreaElement>('Show the request').value
+    expect(message).toContain('Shorter Mondays')
+    expect(message).toContain('"sets": 6')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+    expect(loadRoutines()[0]?.blocks[0]).toMatchObject({ kind: 'sets', sets: 6 })
+  })
+
+  it('remembers the answers for the next plan', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Sat' }))
+    preview()
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+
+    expect(loadGeneratorOptions()?.weekdays).toEqual([1, 3, 5, 6])
+  })
+
+  it('changes a saved plan: same routines where nothing changed, and the old plan archived', () => {
+    const base = {
+      description: '',
+      blocks: [
+        createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef('deadlift') }) }),
+      ],
+      libraryId: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    saveRoutines([
+      { ...base, id: 'a', name: 'Day A' },
+      { ...base, id: 'b', name: 'Day B', planOnly: true },
+    ])
+    savePlans([
+      {
+        id: 'old',
+        name: 'My week',
+        description: '',
+        startDate: '2026-01-05',
+        days: [
+          { weekday: 2, routineId: 'a' },
+          { weekday: 4, routineId: 'b' },
+        ],
+        status: 'active',
+        generator: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ])
+    renderPage('/plans/import?change=old')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Change with AI' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy prompt' })).toBeDisabled()
+    type('What would you change?', 'Lighter Tuesdays')
+    const prompt = screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value
+    expect(prompt).toContain('Lighter Tuesdays')
+    expect(prompt).toContain('Training days: Tuesday (2), Thursday (4)')
+    expect(prompt).toContain('"name": "Day B"')
+
+    type(
+      'AI answer',
+      JSON.stringify({
+        planSourceVersion: 1,
+        name: 'My week',
+        days: [
+          { weekday: 2, routine: 'Day A' },
+          { weekday: 4, routine: 'Day B' },
+        ],
+        routines: [
+          { name: 'Day A', blocks: [{ kind: 'sets', exercise: 'plank', sets: 2, seconds: 30 }] },
+        ],
+      }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+
+    const [old, next] = loadPlans()
+    const changed = loadRoutines().find(({ name }) => name === 'Day A 2')
+    expect(old?.status).toBe('archived')
+    expect(next).toMatchObject({
+      name: 'My week',
+      status: 'active',
+      days: [
+        { weekday: 2, routineId: changed?.id },
+        { weekday: 4, routineId: 'b' },
+      ],
+    })
+  })
+
+  it('says so when the plan to change does not exist', () => {
+    renderPage('/plans/import?change=nope')
+    expect(screen.queryByLabelText('AI answer')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   })
 
   it('closes the review when the answer changes', () => {

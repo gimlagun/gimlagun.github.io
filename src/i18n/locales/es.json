@@ -918,6 +918,7 @@
     "backToPlans": "Volver a los planes",
     "edit": "Editar plan",
     "refreshExercises": "Refrescar ejercicios",
+    "changeWithAi": "Cambiar con IA",
     "refresh": {
       "intro": "Tus días, series y repeticiones se mantienen; cambian los ejercicios. Al guardar se archiva {{plan}} y empieza la versión nueva.",
       "again": "Probar otros ejercicios",
@@ -1085,7 +1086,16 @@
     },
     "pasteAnswer": "Pegar la respuesta",
     "byHand": "Pegarla a mano o cargar un archivo",
-    "pasteBlocked": "La app no ha podido leer lo que copiaste. Pégalo aquí abajo."
+    "pasteBlocked": "La app no ha podido leer lo que copiaste. Pégalo aquí abajo.",
+    "changeTitle": "Cambiar con IA",
+    "changeNotice": "Al guardar se archiva {{plan}} y empieza la nueva versión. Tus entrenos siguen en el historial.",
+    "changeStep": "1. Di qué cambiar",
+    "change": "¿Qué cambiarías?",
+    "changePlaceholder": "Miércoles más cortos, sin burpees, pasar el viernes al sábado...",
+    "askTitle": "¿No te convence del todo?",
+    "askBody": "Edítalo aquí arriba o pide un cambio a tu IA. El mensaje incluye el plan tal como lo ves.",
+    "copyChange": "Copiar la petición",
+    "showChange": "Ver la petición"
   },
   "planGenerator": {
     "goals": {

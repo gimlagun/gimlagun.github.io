@@ -1,5 +1,5 @@
 import {
-  numberedName,
+  copyNameOf,
   normalizeExerciseQuery,
   type CompiledPlanSource,
   type PlanSource,
@@ -59,12 +59,6 @@ export function undoPlanEdit(swaps: PlanSwaps, key: string): PlanSwaps {
 /** Swaps without the entries of the given keys. */
 export function withoutPlanSwaps(swaps: PlanSwaps, keys: readonly string[]): PlanSwaps {
   return Object.fromEntries(Object.entries(swaps).filter(([key]) => !keys.includes(key)))
-}
-
-/** A copy of a copy counts on: "Day 2" gives "Day 3", not "Day 2 2", when there is a "Day". */
-function copyNameOf(name: string, isTaken: (name: string) => boolean): string {
-  const original = name.replace(/ \d+$/, '')
-  return numberedName(isTaken(original) ? original : name, isTaken)
 }
 
 /**

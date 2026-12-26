@@ -66,6 +66,9 @@ export type PlanImportDraft = {
   /** The review was open. */
   reviewing: boolean
   overrides: Record<string, ExerciseOverride>
+  swaps: PlanSwaps
+  /** The change being asked for in the review. */
+  request: string
   name: string | null
   startDate: string | null
 }
@@ -278,6 +281,8 @@ export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
     typeof value.reviewing === 'boolean' &&
     isRecord(value.overrides) &&
     Object.values(value.overrides).every((choice) => typeof choice === 'string') &&
+    isPlanSwaps(value.swaps) &&
+    typeof value.request === 'string' &&
     isNullableString(value.name) &&
     isNullableDate(value.startDate)
   )

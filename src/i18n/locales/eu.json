@@ -918,6 +918,7 @@
     "backToPlans": "Itzuli planetara",
     "edit": "Editatu plana",
     "refreshExercises": "Berritu ariketak",
+    "changeWithAi": "Aldatu IArekin",
     "refresh": {
       "intro": "Zure egunak, serieak eta errepikapenak mantentzen dira; ariketak aldatzen dira. Gordetzean {{plan}} artxibatzen da eta bertsio berria hasten da.",
       "again": "Probatu beste ariketa batzuk",
@@ -1085,7 +1086,16 @@
     },
     "pasteAnswer": "Itsatsi erantzuna",
     "byHand": "Itsatsi eskuz edo kargatu fitxategi bat",
-    "pasteBlocked": "Aplikazioak ezin izan du kopiatutakoa irakurri. Itsatsi hemen behean."
+    "pasteBlocked": "Aplikazioak ezin izan du kopiatutakoa irakurri. Itsatsi hemen behean.",
+    "changeTitle": "Aldatu IArekin",
+    "changeNotice": "Gordetzean {{plan}} artxibatzen da eta bertsio berria hasten da. Zure entrenamenduak historian geratzen dira.",
+    "changeStep": "1. Esan zer aldatu",
+    "change": "Zer aldatuko zenuke?",
+    "changePlaceholder": "Asteazken laburragoak, burpeerik ez, ostirala larunbatera pasatu...",
+    "askTitle": "Ez zaizu guztiz gustatzen?",
+    "askBody": "Editatu hemen goian, edo eskatu aldaketa bat zure IAri. Mezuak plana ikusten duzun bezala darama.",
+    "copyChange": "Kopiatu eskaera",
+    "showChange": "Ikusi eskaera"
   },
   "planGenerator": {
     "goals": {

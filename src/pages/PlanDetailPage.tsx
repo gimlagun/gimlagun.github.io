@@ -120,6 +120,9 @@ export function PlanDetailPage() {
             {t('plans.refreshExercises')}
           </Link>
         ) : null}
+        <Link to={`/plans/import?change=${plan.id}`} className={secondaryButton}>
+          {t('plans.changeWithAi')}
+        </Link>
         {plan.status === 'active' ? (
           <button type="button" onClick={() => archivePlan(plan.id)} className={secondaryButton}>
             {t('plans.archive')}
