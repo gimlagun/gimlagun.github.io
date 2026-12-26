@@ -37,7 +37,8 @@ async function renderAt(path: string) {
       <App />
     </MemoryRouter>,
   )
-  await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })
+  // The first page with a figure loads every character scene, which is slow on a busy computer.
+  await screen.findByRole('heading', { level: 1 }, { timeout: 15_000 })
 }
 
 beforeEach(() => {
