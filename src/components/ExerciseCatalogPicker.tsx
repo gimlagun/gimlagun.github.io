@@ -375,7 +375,7 @@ export function ExerciseCatalogPicker({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
-        className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-auto sm:max-h-[85dvh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-line"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-[85dvh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-line"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
