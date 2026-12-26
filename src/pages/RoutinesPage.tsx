@@ -131,6 +131,9 @@ export function RoutinesPage() {
             <Link to="/library" className={secondaryButton}>
               {t('routines.library')}
             </Link>
+            <Link to="/routines/generate" className={secondaryButton}>
+              {t('routineGenerator.page.title')}
+            </Link>
             <Link to="/routines/new" className={secondaryButton}>
               {t('routines.new')}
             </Link>

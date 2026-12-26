@@ -1215,7 +1215,9 @@
       "slot-level": "Ez zegoen ariketa zehatzik {{pattern}}-erako; antzeko maila bat erabili da.",
       "slot-dropped": "Ez dago ariketarik material honekin {{pattern}}-erako; zati hori alde batera utzi da.",
       "limitation": "Ariketa batzuk saihestu dira {{area}} dela eta.",
-      "over-budget": "Saioak uste baino luzeago iraun dezake."
+      "over-budget": "Saioak uste baino luzeago iraun dezake.",
+      "short-on-purpose": "{{minutes}} minutu inguru. Gehiago egiteak gutxi gehituko luke gaur.",
+      "focus-unavailable": "{{focus}}: ez dago erantzun hauekin bat datorren ariketarik. Probatu beste zerbait entrenatzen edo gehitu materiala."
     },
     "patterns": {
       "squat": "squata",
@@ -1230,6 +1232,48 @@
       "isolation": "isolamendua",
       "cardio": "kardio",
       "mobility": "mugikortasuna"
+    }
+  },
+  "routineGenerator": {
+    "name": "{{focus}}, {{minutes}} min",
+    "focus": {
+      "auto": "Harritu nazazu",
+      "full-body": "Gorputz osoa",
+      "upper": "Goiko gorputza",
+      "lower": "Beheko gorputza",
+      "push": "Bultzada",
+      "pull": "Tiraketa",
+      "core": "Corea",
+      "conditioning": "Prestakuntza",
+      "mobility": "Mugikortasuna"
+    },
+    "descriptions": {
+      "core": "Bizkarra arkatzeari eta biratzeari eusteko lana, eta aldakaren flexioa edo gerrialdea.",
+      "mobility": "Mugimendu eta jarrera errazak aldaketarako, orkatiletarako, bizkarrezurrerako eta sorbaldetarako."
+    },
+    "progression": {
+      "fitness": "Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat, 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "conditioning": "Hurrengoan, saiatu denbora berean gehiago egiten.",
+      "mobility": "Mugitu poliki, hartu arnasa eta gelditu min egin baino lehen. Errazagoa egin ahala, joan pixka bat urrunago."
+    },
+    "page": {
+      "title": "Egin iezadazu errutina bat",
+      "focus": "Zer entrenatu",
+      "time": "Denbora",
+      "more": "Materiala eta maila",
+      "equipment": {
+        "none": "Materialik gabe",
+        "home": "Etxeko materiala",
+        "full-gym": "Gimnasio osoa",
+        "custom": "Zure materiala"
+      },
+      "easeOn": "kontuz: {{areas}}",
+      "another": "Beste bat",
+      "noOther": "Erantzun hauekin ez dago beste ariketarik. Beherago ariketak banan-banan aldatu ditzakezu.",
+      "changed": "Errutina berria: {{exercises}}.",
+      "readyMade": "Prestatuta: {{name}}, {{time}}",
+      "startOver": "Hasi berriro",
+      "discardConfirm": "Errutina honetan egindako aldaketak baztertu?"
     }
   },
   "sync": {

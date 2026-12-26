@@ -1215,7 +1215,9 @@
       "slot-level": "Sin coincidencia exacta para {{pattern}}; se usó un nivel cercano.",
       "slot-dropped": "Sin ejercicios de {{pattern}} para este material; se omitió.",
       "limitation": "Se evitaron algunos ejercicios por {{area}}.",
-      "over-budget": "La sesión puede durar algo más de lo previsto."
+      "over-budget": "La sesión puede durar algo más de lo previsto.",
+      "short-on-purpose": "Unos {{minutes}} minutos. Hoy añadir más aportaría poco.",
+      "focus-unavailable": "{{focus}}: ningún ejercicio encaja con estas respuestas. Prueba otro enfoque o añade material."
     },
     "patterns": {
       "squat": "sentadilla",
@@ -1230,6 +1232,48 @@
       "isolation": "aislamiento",
       "cardio": "cardio",
       "mobility": "movilidad"
+    }
+  },
+  "routineGenerator": {
+    "name": "{{focus}}, {{minutes}} min",
+    "focus": {
+      "auto": "Sorpréndeme",
+      "full-body": "Cuerpo completo",
+      "upper": "Torso",
+      "lower": "Tren inferior",
+      "push": "Empuje",
+      "pull": "Tirón",
+      "core": "Core",
+      "conditioning": "Acondicionamiento",
+      "mobility": "Movilidad"
+    },
+    "descriptions": {
+      "core": "Aguantes contra la extensión y el giro, más flexión de cadera o zona lumbar.",
+      "mobility": "Movimientos y posturas suaves para caderas, tobillos, columna y hombros."
+    },
+    "progression": {
+      "fitness": "Cuando todas las series te resulten fáciles, añade una repetición, hasta 15, y luego elige una variante más difícil.",
+      "conditioning": "La próxima vez, intenta hacer más en el mismo tiempo.",
+      "mobility": "Muévete despacio, respira y para antes de que duela. Llega un poco más lejos cuando te resulte fácil."
+    },
+    "page": {
+      "title": "Hazme una rutina",
+      "focus": "Qué entrenar",
+      "time": "Tiempo",
+      "more": "Material y nivel",
+      "equipment": {
+        "none": "Sin material",
+        "home": "Material de casa",
+        "full-gym": "Gimnasio completo",
+        "custom": "Tu propio material"
+      },
+      "easeOn": "cuidar: {{areas}}",
+      "another": "Otra",
+      "noOther": "Con estas respuestas no quedan otros ejercicios. Puedes cambiar ejercicios sueltos más abajo.",
+      "changed": "Nueva rutina: {{exercises}}.",
+      "readyMade": "Ya preparada: {{name}}, {{time}}",
+      "startOver": "Empezar de nuevo",
+      "discardConfirm": "¿Descartar tus cambios en esta rutina?"
     }
   },
   "sync": {

@@ -1,0 +1,418 @@
+# Routine generator
+
+Builds one routine on the device from a few answers: what to train, how long, with what. It reuses the
+engine of the plan generator ([plan-generator.md](plan-generator.md)), which already picks exercises,
+sets, reps and rest for a week.
+
+**Status:** packages 1 to 3 are built: the engine, the time fitting and the screen. History (4) and
+shorter, longer, easier, harder (5) are not. Update this file in the same change as the code.
+
+## What the user does
+
+> **Make me a routine** → Upper body, 45 minutes, home equipment → a routine to read → "Another one", or
+> swap an exercise → **Start**.
+
+The answers are remembered, so the second time it is one tap to a new routine.
+
+## Principles
+
+- **No AI and no network.** It is instant, free and works offline in the three languages.
+- **Library first.** A hand-written routine that fits the answers is offered above the generated one.
+- **Fill the time with useful work, or say so.** A shorter routine is better than padding.
+- **Rules are data**, in `src/data/planTemplates.ts`, each with its reason. No coach reviews them:
+  they follow published guidance and the checks in [Quality](#quality).
+- **Pure and seeded.** The same answers and seed give the same routine.
+
+## Where the engine stands
+
+Measured on 2026-12-26 by asking `generatePlan` for one training day, without library plans: every goal
+except sport, every level, equipment preset and area to go easy on, three seeds (540 per length).
+
+| Session | Average time filled | Under 70% | Over 110% |
+| ------- | ------------------- | --------- | --------- |
+| 20 min  | 90%                 | 0         | 28        |
+| 30 min  | 79%                 | 10        | 0         |
+| 45 min  | 75%                 | 162       | 0         |
+| 60 min  | 65%                 | 322       | 0         |
+| 75 min  | 54%                 | 425       | 0         |
+
+1. **It can only shrink.** `fitDay` trims a template of fixed size. At full size, with a warm-up, a push
+   day for general fitness takes 18 to 26 minutes depending on the level, and full body 24 to 39.
+2. **One day is always full body A**, or the conditioning circuit. The upper, lower, push, pull and
+   mobility templates exist but nobody can ask for them.
+3. **Only straight sets**, apart from the conditioning circuit. In 20 minutes it drops exercises that
+   would fit in pairs.
+4. **It does not know what was trained yesterday.** History only makes known exercises more likely.
+5. **Few choices without equipment.** After the skill lifts, bodyweight leaves 1 vertical pull, 3 rows
+   and 1 or 2 vertical presses. "Another one" will repeat there, whatever the algorithm.
+
+The library covers part of it: 45 minutes in a gym well, but no routine lists the advanced level at 20
+to 30 minutes at home, and nothing at all fits 75 minutes at home. That is where generating helps most.
+
+## Design
+
+### Answers
+
+| Question                   | Options                                                                        | Default                           |
+| -------------------------- | ------------------------------------------------------------------------------ | --------------------------------- |
+| Focus                      | Surprise me, full body, upper, lower, push, pull, core, conditioning, mobility | Surprise me                       |
+| Time                       | 20, 30, 45, 60, 75 minutes                                                     | Last answer, else the generator's |
+| Goal                       | Strength, muscle, general fitness; hidden for conditioning and mobility        | Last answer, else general fitness |
+| Equipment                  | The plan generator's presets, editable                                         | What the app already knows        |
+| Level, areas to go easy on | Folded, with a summary line                                                    | What the app already knows        |
+
+Only focus and time are asked up front. The known answers come from `suggestionPreferences`. They are
+stored under their own key, so a quick routine never changes the answers behind the user's plan.
+
+```ts
+export type RoutineRequest = {
+  focus: RoutineFocus // 'auto' is resolved before generating
+  goal: 'strength' | 'muscle' | 'fitness'
+  minutes: number
+  experience: ExperienceLevel
+  equipment: EquipmentId[]
+  easeOn: EaseOnArea[]
+}
+
+export function generateRoutine(
+  request: RoutineRequest,
+  context: GeneratorContext & { recentMuscles: ReadonlyMap<MuscleId, number> },
+): { routine: RoutineInput; notes: GeneratorNote[] }
+```
+
+### Pipeline
+
+```
+request + context
+  1. resolve focus     "Surprise me" -> the focus that was trained least recently
+  2. choose template   A or B variant, by the seed
+  3. fill slots        pickExercise, as in plans, avoiding what was just trained
+  4. prescribe         prescriptionFor, as in plans
+  5. warm-up           warmupBlock, as in plans
+  6. fit the time      pair, then trim; or grow
+  7. name, describe    i18n keys, without the weekly progression text of plans
+```
+
+`buildDay` is split so that both generators share steps 3 to 5. The output of plans must not change in
+that step: their snapshots prove it.
+
+### Focus
+
+- Full body, upper, lower, push and pull use today's templates and their B variants. Legs is the same as
+  lower, so it is not offered twice.
+- **Core** is new: anti-extension, rotation or side work, hip flexion or lower back, and a carry when
+  there is equipment. The catalog has one `core` pattern, so its slots use `focus` muscles and `onlyIds`.
+- **Conditioning** picks between the circuit and the intervals templates.
+- **Mobility** has three slots today, too few for 20 minutes. It becomes a circuit of holds and moves
+  covering hips, ankles, spine and shoulders.
+- **Surprise me** scores each focus by the days since its muscles did real work (`muscleWork`, level 2 or
+  more, from the sessions). Without history it is full body.
+
+### Fitting the time
+
+The target is 85 to 100% of `sessionBudgetSeconds`.
+
+**When it is too long**, in this order:
+
+1. **Pair** two exercises into a superset, a `circuit` of two, before removing any.
+2. Then trim in the plan generator's order: finisher, accessories, sets. What was removed goes back first
+   if room is left.
+3. In strength, shorten the rest of the main lifts to 120 s, then 90 s. Only then does the note say that the
+   session may run long.
+
+When this leaves an exercise with a single set, the exercises with most sets give it one.
+
+A template that starts over 10 sets per muscle is reduced before any of this.
+
+**When it is too short**, one addition at a time until it fits:
+
+1. A **second set** for any exercise that has only one, then the template's **extra slots**, an ordered
+   list per template: what a coach would add next. For push: a second press at another angle, side delts,
+   triceps, core.
+2. **One more set**, main lifts first, up to 4; beginners up to 3. A lift that starts with more keeps them.
+3. A **finisher**, only for general fitness, and never after a heavy lower day or on core or mobility days.
+4. **Easy cardio** in 5-minute steps, up to 20 minutes (30 after intervals), only for general fitness and
+   conditioning.
+
+Conditioning circuits grow only with easy cardio. Mobility flows grow to 3 rounds and may pass the exercise
+limit, because their moves are easy.
+
+It stops at the first limit it meets, whatever the time left:
+
+- 10 sets per muscle in the session, counted as in `src/lib/planVolume.ts`;
+- 8 exercises, or 6 for beginners;
+- no candidate left that fits the answers.
+
+A note then says: "About 50 minutes. More would add little today." The name uses those real minutes too.
+
+### Pairs
+
+- Opposite movements only: push with pull, or a leg exercise with core or an upper-body accessory. Never
+  two exercises for the same muscles.
+- Beginners pair only accessories.
+- Never the main lifts of a strength routine. In the others they are paired last.
+- Never a barbell, cable or machine with another of those, a bench or a bar: in a busy gym nobody can hold
+  both. Carries are never paired.
+- Their set counts differ by one at most, and the pair does the smaller number.
+- The rest goes after the pair, as long as the longer of the two asked for.
+
+EMOMs and ladders stay out of the first version. They suit conditioning, and the finisher covers it.
+
+### Another one
+
+A new seed, tried up to 8 times until at least half of the exercises change, like `regenerateDay`. The
+last result of the same answers is remembered, so opening the page tomorrow does not repeat it. When
+the equipment leaves no other choice, the page says so and suggests swapping instead.
+
+### Shorter, longer, easier, harder
+
+The fitting rules also work on a routine the user already has, next to "I don't have this" in
+`TailorBlocks`, with Undo:
+
+- **Shorter / longer:** about 10 minutes less or more, with the rules above. Existing blocks have no
+  role, so it is inferred: the first loaded multi-joint exercises are main, isolation and core are
+  accessories.
+- **Easier / harder:** one set less or more on the main work, and exercises of the next level down or up
+  among their alternatives. Weights are left alone, except where a swap clears them.
+- Blocks that are a unit (EMOM, ladder, for time) change rounds or time, never their exercises.
+
+### Screen
+
+`/routines/generate`, one page: the answers on top, the result below, so changing one updates it.
+
+- The result is `TailorBlocks` over a draft: swap, amounts and remove work as on a library page.
+- Bottom bar: **Start** (saves and opens the workout) and **Save for later**. **Another one** sits next
+  to the routine's title, and asks first when the user has changed something.
+- A library routine that fits is one card above: "Ready-made: Home upper, 45 min".
+- The page keeps a draft and shows `PlanDisclaimer`.
+- Links: "Make me a routine" on the home next to "New routine", and in `StarterPicker`. The library shows
+  it when a search finds nothing.
+
+The saved routine is a normal one, with `libraryId: null`. Names say what it is ("Upper body, 45 min")
+and are numbered when taken.
+
+## Quality
+
+Each rule says what it rests on; the numbers point to [Sources](#sources). A rule marked "our choice" is
+a cautious decision, not a finding. When a rule changes, change its row here in the same commit.
+
+| Rule                                                        | Basis                                                                                                                                                                            |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main lifts first                                            | Strength gains are larger for what is done at the start of the session [1]                                                                                                       |
+| Short sessions keep a leg, a push and a pull                | The minimum recommended when time is short [2]                                                                                                                                   |
+| Pair before removing exercises                              | Less time with similar volume and long-term gains [3], about half the time in some studies [2]. It feels harder [2, 3]                                                           |
+| Pair opposite movements, never the same muscles             | Opposite pairs keep the repetitions; same-muscle pairs lose volume [3]                                                                                                           |
+| Beginners pair only accessories                             | Our choice. The studies are mostly on young trained men [3], and pairing heavy free-weight lifts tires more, so beginners are advised to use machines for it [2]                 |
+| A new exercise before more sets, and no growing past 4 sets | 2-3 sets per exercise are enough for strength [1]; gains level off after about 2 direct sets in a session [4]. Stopping at 4 is our choice                                       |
+| At most 10 sets per muscle in a session                     | Muscle gains level off after about 11, with indirect sets counted as half [4]. Little return, not a safety limit. Rounding down to 10 is our choice                              |
+| Sets, reps and rest of the plan generator stay              | Rest of 1-2 minutes for beginners and 2 or more for the rest is advised in [2], but [1] found no clear effect of rest on strength. Muscle grows over a wide range of reps [1, 2] |
+| Short warm-up in short sessions                             | Little support for general warm-ups when time is short; warm-up sets of the lift matter for heavy loads [2]. See [Warm-up sets](#warm-up-sets)                                   |
+| At most 8 exercises, 6 for beginners                        | Our choice. Older guidelines used 8 to 10 [1]                                                                                                                                    |
+| Avoid what was trained in the last two days                 | Our choice, and only a preference: none of the sources gave a recovery time. Frequency matters little when the weekly work is the same [1, 2]                                    |
+
+**Lead lifts.** Some good exercises make a poor lead: pike holds, renegade rows, towel pulldowns, thrusters.
+In a one-day routine the main and secondary slots take them only when nothing else fits; the stations of a
+conditioning circuit are free to use them. In strength and
+muscle, the same goes for exercises without equipment when there is something to load. This is our choice,
+made after reading the first routines: progress there needs a load that can grow. The weekly plans keep their
+own picks. Shoulder-blade drills never lead.
+
+**A focus with no exercise.** When the answers leave none for the chosen focus, the page says so and shows no
+routine. "Surprise me" never lands on one.
+
+Tests over every focus, goal, level, length, equipment preset and area to go easy on, with several seeds:
+
+- Never over the budget, except with an `over-budget` note.
+- At least 80% filled at 20, 30 and 45 minutes. When it is less, a note says why, and a coverage report
+  lists those cases without failing.
+- No missing equipment, excluded exercise, level above the user's without a note, or repeated exercise.
+- The limits above hold, and no pair breaks its rules.
+- Main lifts come before accessories, and a full-body routine always has legs, push and pull when the
+  equipment allows it.
+- "Another one" changes half of the exercises when there are enough candidates.
+
+Then I read 30 generated routines, spread over the answers, and judge each one: would it make sense as a
+session, in this order, for this person? Every bad one becomes a rule and a test. This finds poor routines
+on paper, not how they feel: impressions from real use matter more.
+
+## Steps
+
+Each can be committed alone and passes `/check`.
+
+1. **Share the engine.** Split `buildDay`; add `src/lib/routineGenerator.ts` with focus and seed, still
+   without growing. _Done when_ plan snapshots are unchanged and every focus gives a routine.
+2. **Fit the time.** Growing, extra slots, pairs, limits and notes. _Done when_ the tests above pass and
+   the 30 routines have been read.
+3. **The screen**, with the library match, draft, links and copy in en, es and eu. **First release.**
+4. **Recent training.** Surprise me from history, and avoiding what was just trained. Until then,
+   "Surprise me" draws a focus by the seed.
+5. **Shorter, longer, easier, harder** on any routine.
+6. **Fill the gaps.** Use the coverage report to add bodyweight pulls and presses to the catalog, checking
+   first that no existing exercise already does the job, and library routines where few fit.
+
+## Implementation
+
+Packages for one agent each. 2 and 3 can run at the same time once 1 is in: they share no files. Copy
+changes go in en, es and eu together. Nobody commits; the lead reviews the diff, runs `/check` and does the
+reading in [Quality](#quality).
+
+| Package         | Owns                                                                                                                         | Needs |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----- |
+| 1. Engine       | `planGenerator.ts`, `planTemplates.ts`, new `routineGenerator.ts`, copy under `routineGenerator.*` except `page`             | -     |
+| 2. Time fitting | New `sessionFit.ts`, `planTemplates.ts`, `routineGenerator.ts`                                                               | 1     |
+| 3. Screen       | New `RoutineGeneratorPage.tsx`, `routineGeneratorOptions.ts`, `App.tsx`, home links, drafts, copy in `routineGenerator.page` | 1     |
+| 4. History      | New `recentTraining.ts`, `routineGenerator.ts`, one line in the page                                                         | 2, 3  |
+| 5. Adjust       | New `adjustRoutine.ts`, `TailorBlocks.tsx`                                                                                   | 2     |
+
+### Contract
+
+`src/lib/routineGenerator.ts` exports this from package 1 on, and later packages do not change it:
+
+```ts
+export const routineFocusIds = [
+  'auto',
+  'full-body',
+  'upper',
+  'lower',
+  'push',
+  'pull',
+  'core',
+  'conditioning',
+  'mobility',
+] as const
+export const routineGoalIds = ['strength', 'muscle', 'fitness'] as const
+export const routineMinutes = [20, 30, 45, 60, 75] as const
+
+export type RoutineRequest = {
+  focus: RoutineFocus
+  goal: RoutineGoal
+  minutes: number
+  experience: ExperienceLevel
+  equipment: EquipmentId[]
+  easeOn: EaseOnArea[]
+}
+export type RoutineContext = Omit<GeneratorContext, 'useLibrary'>
+export type GeneratedRoutine = {
+  routine: RoutineInput
+  /** What 'auto' became. */
+  focus: Exclude<RoutineFocus, 'auto'>
+  notes: GeneratorNote[]
+}
+
+export function generateRoutine(request: RoutineRequest, context: RoutineContext): GeneratedRoutine
+/** The next seed whose routine changes at least half of the exercises, or null when none does. */
+export function anotherSeed(request: RoutineRequest, context: RoutineContext): number | null
+/** Library routines that fit the answers, best first; none for a focus the library cannot tell. */
+export function matchingLibraryRoutines(request: RoutineRequest, count?: number): DefaultRoutine[]
+```
+
+`GeneratorNoteCode` gains `short-on-purpose`, with the estimated minutes in `detail`. Package 1 adds the
+code and its copy, and package 2 starts to emit it.
+
+## Go easy on: review of the lists
+
+The lists (`limitationRules` in `src/data/planTemplates.ts`) are shared with the weekly plans, so a change
+alters both.
+
+No guideline found gives a list of exercises to avoid. For the lower back, exercise is recommended
+[5, 6] and training that includes the back and hips helped more than general exercise, with no more
+problems [7]. So the lists are a cautious preference for sore days, never a claim that an exercise is
+harmful, and the screen keeps saying that this is not rehabilitation.
+
+| Area       | Also avoided                                                                                                  | Why                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Knees      | Thruster, devil press, man maker, stair climber                                                               | Fits the present list, which already avoids burpees and stair sprints. Stairs commonly hurt sore knees [9] |
+| Lower back | Bent-over barbell, T-bar and kettlebell rows                                                                  | The standing bent-over row had the largest spine load of the rows compared [8]                             |
+| Lower back | Rowing intervals, ball slam, devil press, man maker, Russian twist                                            | Our choice. Easy rowing is already avoided, so hard rowing should be too                                   |
+| Shoulders  | Cuban press, dumbbell fly, pec deck                                                                           | Arms out to the side with the forearms up, or elbows behind the body: positions to avoid [11]              |
+| Shoulders  | Pullover, overhead carry, thruster, wall ball, lunge to press, snatch, devil press, man maker, burpee pull-up | Our choice. Overhead pressing is already avoided, and these hide it in another exercise                    |
+| Wrists     | Burpee, burpee pull-up, bear crawl, scapular push-up, pike hold, bench dip, L-sit, downward dog, clean        | Weight on a bent-back wrist, like the push-ups already avoided. The evidence is small and mixed [13]       |
+
+- **Lunges stay for knees.** They load the kneecap joint as much as running does and more than step-ups
+  [10], but guidelines list squats and lunges among the exercises that help [9]. Preferring step-ups is a
+  possible improvement.
+- **Dips stay out for shoulders.** The bench dip takes the shoulder to the end of its range, the bar dip
+  close to it [12].
+- **Known cost:** anyone with sore wrists and no equipment gets no pushing exercise. Every one we have
+  puts weight on a bent-back wrist.
+
+## Warm-up sets
+
+Lighter sets before the working sets made little or no difference at loads
+of about 10 reps [14]; for loads close to the maximum they may help, and the studies disagree [15]. So:
+
+- strength goal only, on main lifts with weights: 2 warm-up sets of 5 and 3 reps, without a load because the
+  generator knows none;
+- not in 20-minute sessions, which are already full;
+- none for muscle or general fitness, whose sets are of 8 reps or more.
+
+## Sources
+
+Read on 2026-12-26. Sources 1 to 4 are about healthy adults, not injuries.
+
+1. Currier BS, et al. American College of Sports Medicine Position Stand. Resistance Training Prescription
+   for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews.
+   _Med Sci Sports Exerc._ 2026;58(4):851-872. [PMC12965823](https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/).
+   Read: abstract, results and the first part of the discussion; the rest only searched for rest and
+   recovery times. Most of its evidence is from beginners.
+2. Iversen VM, Norum M, Schoenfeld BJ, Fimland MS. No Time to Lift? Designing Time-Efficient Training
+   Programs for Strength and Hypertrophy: A Narrative Review. _Sports Med._ 2021;51(10):2079-2095.
+   [PMC8449772](https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/). Read: all but the end of the practical
+   section. A narrative review, for people with little time and not for athletes.
+3. Zhang X, Weakley J, García-Ramos A, et al. Superset Versus Traditional Resistance Training
+   Prescriptions: A Systematic Review and Meta-analysis. _Sports Med._ 2025.
+   [doi:10.1007/s40279-025-02176-8](https://doi.org/10.1007/s40279-025-02176-8),
+   [open copy](https://eprints.leedsbeckett.ac.uk/id/eprint/11908). Read: abstract, training volume, limitations
+   and conclusions. 19 studies, 313 people, mostly young trained men.
+4. Remmert JF, Pelland JC, Robinson ZP, Hinson SR, Zourdos MC. Is There Too Much of a Good Thing?
+   Meta-Regressions of the Effect of Per-Session Volume on Hypertrophy and Strength. SportRxiv, 2025.
+   [doi:10.51224/SRXIV.537](https://doi.org/10.51224/SRXIV.537). Read: abstract. A preprint; the authors ask to
+   read its cut-off points with caution.
+
+5. National Institute for Health and Care Excellence. Low back pain and sciatica in over 16s (NG59).
+   [Recommendations](https://www.nice.org.uk/guidance/ng59/chapter/Recommendations). Read: only the
+   recommendations on exercise and activity.
+6. George SZ, et al. Interventions for the Management of Acute and Chronic Low Back Pain: Revision 2021.
+   _J Orthop Sports Phys Ther._ 2021;51(11):CPG1-CPG60.
+   [PMC10508241](https://pmc.ncbi.nlm.nih.gov/articles/PMC10508241). Read: abstract and a search summary of
+   its exercise recommendations.
+7. Tataryn N, et al. Posterior-Chain Resistance Training Compared to General Exercise and Walking Programmes
+   for the Treatment of Chronic Low Back Pain. _Sports Med Open._ 2021;7:17.
+   [PMC7940464](https://pmc.ncbi.nlm.nih.gov/articles/PMC7940464/). Read: abstract and introduction. 8 studies,
+   408 people.
+8. Fenwick CMJ, Brown SHM, McGill SM. Comparison of different rowing exercises: trunk muscle activation and
+   lumbar spine motion, load, and stiffness. _J Strength Cond Res._ 2009;23(2):350-358.
+   [PubMed](https://pubmed.ncbi.nlm.nih.gov/19197209/). Read: only an excerpt of the abstract.
+9. Patellofemoral Pain: Guidelines from the American Physical Therapy Association. _Am Fam Physician._ 2020.
+   [AAFP](https://www.aafp.org/pubs/afp/issues/2020/1001/p442.html). Read: only a search summary.
+10. Song K, et al. Patellofemoral Joint Loading Progression Across 35 Weightbearing Rehabilitation Exercises
+    and Activities of Daily Living. _Am J Sports Med._ 2023;51(8):2110-2119.
+    [PMC10315869](https://pmc.ncbi.nlm.nih.gov/articles/PMC10315869/). Read: abstract, results and table. 20
+    healthy people, without added weight.
+11. Golshani K, et al. Upper extremity weightlifting injuries: Diagnosis and management. _J Orthop._
+    2017;15(1):24-27. [PMC5895929](https://pmc.ncbi.nlm.nih.gov/articles/PMC5895929/). Read: abstract and the
+    passages on exercises. Advice from clinicians, not a trial.
+12. McKenzie A, et al. Bench, Bar, and Ring Dips: Do Kinematics and Muscle Activity Differ? _Int J Environ Res
+    Public Health._ 2022;19(20):13211. [PMC9603242](https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/). Read:
+    abstract; the ranges come from a search summary. 13 experienced men.
+13. Force transmission through the wrist during performance of push-ups on a hyperextended and a neutral
+    wrist. _J Hand Ther._ 2018. Read: only a search summary, the page did not open. 14 people. Studies on
+    donated wrists do not all agree with it.
+14. Enes A, et al. Warming up to improved performance? Effects of different specific warm-up protocols on
+    neuromuscular performance in trained individuals. 2025.
+    [doi:10.51224/SRXIV.559](https://doi.org/10.51224/SRXIV.559). Read: abstract. 29 trained people.
+15. Ribeiro B, et al. The effect of warm-up in resistance training and strength performance: a systematic
+    review. _Motricidade._ 2021;17(1):87-94. [doi:10.6063/motricidade.21143](https://doi.org/10.6063/motricidade.21143).
+    Read: abstract. 11 studies.
+
+The prescriptions and splits come from the plan generator and have no recorded source.
+
+## Later
+
+- **Growing in plans too.** Long plan sessions have the same problem, but there the limit is the week:
+  more work every day adds up. Needs a weekly limit per muscle first.
+- **Free text with the user's own AI**, only if the form proves too narrow. The AI would turn "30 minutes,
+  no bench, my shoulder hurts" into a `RoutineRequest`, and the generator would do the rest: a prompt of a
+  few lines, and nothing invented. Having the AI write the whole routine stays possible, since the plan
+  format now holds every block kind.
+- **Sport focus**, reusing `slotsBySport`.

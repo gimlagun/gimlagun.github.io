@@ -1215,7 +1215,9 @@
       "slot-level": "No exact match for {{pattern}}; used a nearby level.",
       "slot-dropped": "No {{pattern}} exercise for this equipment; left out.",
       "limitation": "Some exercises were avoided for {{area}}.",
-      "over-budget": "The session may run a little long."
+      "over-budget": "The session may run a little long.",
+      "short-on-purpose": "About {{minutes}} minutes. More would add little today.",
+      "focus-unavailable": "{{focus}}: no exercise fits these answers. Try another focus or add equipment."
     },
     "patterns": {
       "squat": "squat",
@@ -1230,6 +1232,48 @@
       "isolation": "isolation",
       "cardio": "cardio",
       "mobility": "mobility"
+    }
+  },
+  "routineGenerator": {
+    "name": "{{focus}}, {{minutes}} min",
+    "focus": {
+      "auto": "Surprise me",
+      "full-body": "Full body",
+      "upper": "Upper body",
+      "lower": "Lower body",
+      "push": "Push",
+      "pull": "Pull",
+      "core": "Core",
+      "conditioning": "Conditioning",
+      "mobility": "Mobility"
+    },
+    "descriptions": {
+      "core": "Holds against arching and twisting, plus hip flexion or lower-back work.",
+      "mobility": "Easy movements and holds for the hips, ankles, spine and shoulders."
+    },
+    "progression": {
+      "fitness": "When every set feels easy, add a rep, up to 15, then pick a harder variation.",
+      "conditioning": "Next time, try to get more done in the same time.",
+      "mobility": "Move slowly, breathe and stop before it hurts. Go a little further as it gets easier."
+    },
+    "page": {
+      "title": "Make me a routine",
+      "focus": "What to train",
+      "time": "Time",
+      "more": "Equipment and level",
+      "equipment": {
+        "none": "No equipment",
+        "home": "Home equipment",
+        "full-gym": "Full gym",
+        "custom": "Your own equipment"
+      },
+      "easeOn": "go easy on: {{areas}}",
+      "another": "Another one",
+      "noOther": "These answers leave no other exercises. You can swap single ones below.",
+      "changed": "New routine: {{exercises}}.",
+      "readyMade": "Ready-made: {{name}}, {{time}}",
+      "startOver": "Start over",
+      "discardConfirm": "Discard your changes to this routine?"
     }
   },
   "sync": {

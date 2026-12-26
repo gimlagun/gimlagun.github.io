@@ -1,0 +1,263 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, useLocation } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PlansProvider } from '@/components/PlansProvider'
+import { RoutinesProvider } from '@/components/RoutinesProvider'
+import { createSetsBlock } from '@/lib/blocks'
+import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
+import {
+  loadRoutineGeneratorOptions,
+  saveRoutineGeneratorOptions,
+} from '@/lib/routineGeneratorOptions'
+import { loadRoutines, saveRoutines } from '@/lib/routines'
+import { LibraryPage } from './LibraryPage'
+import { RoutineGeneratorPage } from './RoutineGeneratorPage'
+import { RoutinesPage } from './RoutinesPage'
+
+function Location() {
+  const { pathname, state } = useLocation()
+  return <p data-testid="location">{`${pathname} ${JSON.stringify(state)}`}</p>
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <RoutinesProvider>
+        <PlansProvider>
+          <RoutineGeneratorPage />
+          <Location />
+        </PlansProvider>
+      </RoutinesProvider>
+    </MemoryRouter>,
+  )
+}
+
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+
+const routineName = () => screen.getByRole('heading', { level: 2 }).textContent
+
+/** The names of the exercises shown, from their swap buttons. */
+function exercises(): string {
+  return screen
+    .getAllByRole('button', { name: /^Swap / })
+    .map((button) => button.getAttribute('aria-label'))
+    .join()
+}
+
+/** Removes the first exercise, which counts as an edit. */
+function editRoutine() {
+  fireEvent.click(screen.getAllByRole('button', { expanded: false })[0] as HTMLElement)
+  press('Remove exercise')
+}
+
+describe('RoutineGeneratorPage', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => vi.restoreAllMocks())
+
+  it('shows a routine from the default answers', () => {
+    renderPage()
+
+    expect(screen.getByRole('button', { name: 'Surprise me' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: '30 min' })).toHaveAttribute('aria-pressed', 'true')
+    expect(routineName()).toContain('30 min')
+    expect(exercises()).not.toBe('')
+  })
+
+  it('follows the time and the focus', () => {
+    renderPage()
+    press('45 min')
+    expect(routineName()).toContain('45 min')
+
+    press('Lower body')
+    expect(routineName()).toBe('Lower body, 45 min')
+  })
+
+  it('hides the goal for mobility', () => {
+    renderPage()
+    press('Mobility')
+
+    expect(screen.queryByRole('button', { name: 'Build muscle' })).not.toBeInTheDocument()
+  })
+
+  it('gives another routine', () => {
+    renderPage()
+    press('Upper body')
+    const before = exercises()
+    press('Another one')
+
+    expect(exercises()).not.toBe(before)
+    expect(screen.getByRole('status')).toHaveTextContent('New routine:')
+  })
+
+  it('asks before dropping edits', () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    renderPage()
+    press('Full body')
+    editRoutine()
+    const edited = exercises()
+
+    press('45 min')
+    press('Another one')
+
+    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(exercises()).toBe(edited)
+    expect(routineName()).toBe('Full body, 30 min')
+
+    confirm.mockReturnValue(true)
+    press('45 min')
+    expect(routineName()).toBe('Full body, 45 min')
+  })
+
+  it('saves one routine and goes to the workout', () => {
+    renderPage()
+    press('Start')
+
+    const [routine, ...others] = loadRoutines()
+    expect(others).toEqual([])
+    expect(routine?.libraryId).toBeNull()
+    expect(screen.getByTestId('location')).toHaveTextContent(`/workout/${routine?.id}`)
+  })
+
+  it('saves once when Start is pressed twice', () => {
+    renderPage()
+    const start = screen.getByRole('button', { name: 'Start' })
+    fireEvent.click(start)
+    fireEvent.click(start)
+
+    expect(loadRoutines()).toHaveLength(1)
+  })
+
+  it('saves for later under a free name', () => {
+    const first = renderPage()
+    press('Full body')
+    press('Save for later')
+    first.unmount()
+    renderPage()
+    press('Save for later')
+
+    const routines = loadRoutines()
+    expect(routines.map((routine) => routine.name)).toEqual([
+      'Full body, 30 min',
+      'Full body, 30 min 2',
+    ])
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      `/routines/${routines[1]?.id} {"added":true}`,
+    )
+  })
+
+  it('shows only the note when the answers leave none of the focus', () => {
+    saveRoutineGeneratorOptions({
+      focus: 'full-body',
+      goal: 'fitness',
+      minutes: 45,
+      experience: 'beginner',
+      equipment: [],
+      easeOn: ['wrists'],
+      seed: 1,
+    })
+    renderPage()
+    press('Push')
+
+    expect(screen.getByRole('status')).toHaveTextContent('Push: no exercise fits these answers.')
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    for (const name of [/^Swap /, 'Another one', 'Start', 'Save for later']) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    }
+
+    press('Lower body')
+    expect(routineName()).toContain('Lower body')
+    expect(exercises()).not.toBe('')
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+  })
+
+  it('remembers the answers, apart from those of the plan generator', () => {
+    const first = renderPage()
+    press('Upper body')
+    press('45 min')
+    const before = exercises()
+    first.unmount()
+    renderPage()
+
+    expect(screen.getByRole('button', { name: 'Upper body' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: '45 min' })).toHaveAttribute('aria-pressed', 'true')
+    expect(exercises()).not.toBe(before)
+    expect(loadRoutineGeneratorOptions()?.focus).toBe('upper')
+    expect(loadGeneratorOptions()).toBeNull()
+  })
+
+  it('brings the edits back until starting over', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const first = renderPage()
+    press('Full body')
+    const generated = exercises()
+    editRoutine()
+    const edited = exercises()
+    first.unmount()
+    const second = renderPage()
+
+    expect(exercises()).toBe(edited)
+    press('Start over')
+    expect(exercises()).toBe(generated)
+    second.unmount()
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Start over' })).not.toBeInTheDocument()
+  })
+})
+
+describe('links to the routine generator', () => {
+  beforeEach(() => localStorage.clear())
+
+  function renderAt(page: ReactNode) {
+    render(
+      <MemoryRouter>
+        <RoutinesProvider>
+          <PlansProvider>{page}</PlansProvider>
+        </RoutinesProvider>
+      </MemoryRouter>,
+    )
+  }
+
+  const expectLink = () =>
+    expect(screen.getByRole('link', { name: 'Make me a routine' })).toHaveAttribute(
+      'href',
+      '/routines/generate',
+    )
+
+  it('is offered on the first visit', () => {
+    renderAt(<RoutinesPage />)
+
+    expectLink()
+  })
+
+  it('is offered next to New routine', () => {
+    saveRoutines([
+      {
+        id: 'mine',
+        name: 'Mine',
+        description: '',
+        blocks: [createSetsBlock()],
+        libraryId: null,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ])
+    renderAt(<RoutinesPage />)
+
+    expectLink()
+  })
+
+  it('is offered when a library search finds nothing', () => {
+    renderAt(<LibraryPage />)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzzzz' } })
+
+    expectLink()
+  })
+})

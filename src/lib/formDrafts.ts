@@ -5,6 +5,7 @@ import { isDateKey } from './dateKey'
 import type { GeneratorNote, GeneratorOptions } from './planGenerator'
 import { parsePlanSource, type ExerciseOverride, type PlanSource } from './planSource'
 import type { PlanSwaps } from './planSwaps'
+import { isRoutineGeneratorOptions, type RoutineGeneratorOptions } from './routineGeneratorOptions'
 import { isPlanGeneratorConfig, isRecord, isRoutineBlock } from './validators'
 import { createExercise, type RoutineBlock } from './routines'
 
@@ -153,6 +154,19 @@ export type LibraryRoutineDraft = { blocks: RoutineBlock[] }
 export function isLibraryRoutineDraft(value: unknown): value is LibraryRoutineDraft {
   return (
     isRecord(value) &&
+    Array.isArray(value.blocks) &&
+    value.blocks.length > 0 &&
+    value.blocks.every(isRoutineBlock)
+  )
+}
+
+/** The routine generator's result once the user changed it, with what it was made from. */
+export type RoutineGeneratorDraft = { options: RoutineGeneratorOptions; blocks: RoutineBlock[] }
+
+export function isRoutineGeneratorDraft(value: unknown): value is RoutineGeneratorDraft {
+  return (
+    isRecord(value) &&
+    isRoutineGeneratorOptions(value.options) &&
     Array.isArray(value.blocks) &&
     value.blocks.length > 0 &&
     value.blocks.every(isRoutineBlock)

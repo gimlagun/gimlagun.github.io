@@ -1,0 +1,378 @@
+import {
+  defaultRoutineEstimatedMinutes,
+  defaultRoutines,
+  type DefaultRoutine,
+  type DefaultRoutineCategoryId,
+} from '@/data/defaultRoutines'
+import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/data/exercises'
+import { dayTemplates, type DayTemplate } from '@/data/planTemplates'
+import { exerciseTakesWarmup } from '@/lib/exerciseRef'
+import {
+  blockExerciseIds,
+  buildDayEntries,
+  libraryRoutineFitsOptions,
+  toRoutineBlock,
+  type BuiltEntry,
+  type EaseOnArea,
+  type ExperienceLevel,
+  type GeneratorContext,
+  type GeneratorNote,
+  type GeneratorOptions,
+} from '@/lib/planGenerator'
+import { createRng, hashString } from '@/lib/random'
+import { catalogExerciseRef, type RoutineInput } from '@/lib/routines'
+import { drillIds, fitSession, lastResortIds, regionOf, type Region } from '@/lib/sessionFit'
+
+export const routineFocusIds = [
+  'auto',
+  'full-body',
+  'upper',
+  'lower',
+  'push',
+  'pull',
+  'core',
+  'conditioning',
+  'mobility',
+] as const
+export const routineGoalIds = ['strength', 'muscle', 'fitness'] as const
+export const routineMinutes = [20, 30, 45, 60, 75] as const
+
+export type RoutineFocus = (typeof routineFocusIds)[number]
+export type RoutineGoal = (typeof routineGoalIds)[number]
+
+export type RoutineRequest = {
+  focus: RoutineFocus
+  goal: RoutineGoal
+  minutes: number
+  experience: ExperienceLevel
+  equipment: EquipmentId[]
+  easeOn: EaseOnArea[]
+}
+export type RoutineContext = Omit<GeneratorContext, 'useLibrary'>
+export type GeneratedRoutine = {
+  routine: RoutineInput
+  /** What 'auto' became. */
+  focus: Exclude<RoutineFocus, 'auto'>
+  notes: GeneratorNote[]
+}
+
+type ResolvedFocus = GeneratedRoutine['focus']
+
+const focusTemplates: Record<ResolvedFocus, string[]> = {
+  'full-body': ['full-body-a', 'full-body-b', 'full-body-c'],
+  upper: ['upper', 'upper-b'],
+  lower: ['lower', 'lower-b'],
+  push: ['push', 'push-b'],
+  pull: ['pull', 'pull-b'],
+  core: ['core'],
+  conditioning: ['conditioning-circuit', 'conditioning-intervals'],
+  mobility: ['mobility-flow'],
+}
+
+const surpriseFocuses: ResolvedFocus[] = ['full-body', 'upper', 'lower', 'push', 'pull']
+
+const descriptionKeys: Record<string, string> = {
+  'full-body-a': 'planGenerator.routineDescriptions.fullBody',
+  'full-body-b': 'planGenerator.routineDescriptions.fullBody',
+  'full-body-c': 'planGenerator.routineDescriptions.fullBody',
+  upper: 'planGenerator.routineDescriptions.upper',
+  'upper-b': 'planGenerator.routineDescriptions.upperB',
+  lower: 'planGenerator.routineDescriptions.lower',
+  'lower-b': 'planGenerator.routineDescriptions.lowerB',
+  push: 'planGenerator.routineDescriptions.push',
+  'push-b': 'planGenerator.routineDescriptions.pushB',
+  pull: 'planGenerator.routineDescriptions.pull',
+  'pull-b': 'planGenerator.routineDescriptions.pullB',
+  core: 'routineGenerator.descriptions.core',
+  'conditioning-circuit': 'planGenerator.routineDescriptions.conditioningCircuit',
+  'conditioning-intervals': 'planGenerator.routineDescriptions.conditioningIntervals',
+  'mobility-flow': 'routineGenerator.descriptions.mobility',
+}
+
+function generatorOptions(request: RoutineRequest, focus: ResolvedFocus): GeneratorOptions {
+  // Conditioning and mobility have no goal of their own to choose.
+  const goal =
+    focus === 'conditioning' ? 'conditioning' : focus === 'mobility' ? 'fitness' : request.goal
+
+  return {
+    goal,
+    sport: null,
+    experience: request.experience,
+    weekdays: [1],
+    sessionMinutes: request.minutes,
+    equipment: [...new Set(request.equipment)],
+    easeOn: [...new Set(request.easeOn)],
+  }
+}
+
+/** The plan progression texts that talk about weeks do not suit a routine that stands alone. */
+function progressionKey(focus: ResolvedFocus, goal: GeneratorOptions['goal']): string {
+  if (focus === 'mobility') {
+    return 'routineGenerator.progression.mobility'
+  }
+  return goal === 'strength' || goal === 'muscle'
+    ? `planGenerator.progression.${goal}`
+    : `routineGenerator.progression.${goal}`
+}
+
+/** Lighter sets before a heavy lift: docs/routine-generator.md, "Warm-up sets". */
+const WARMUP_REPS = [5, 3]
+
+/** Short sessions have no room for them. */
+function addWarmupSets(entries: BuiltEntry[], options: GeneratorOptions): BuiltEntry[] {
+  if (options.goal !== 'strength' || options.sessionMinutes <= 20) {
+    return entries
+  }
+
+  return entries.map((entry) => {
+    const { block } = entry
+    return entry.role === 'main' &&
+      block.kind === 'sets' &&
+      block.reps !== undefined &&
+      exerciseTakesWarmup(catalogExerciseRef(block.exercise))
+      ? { ...entry, block: { ...block, warmup: WARMUP_REPS.map((reps) => ({ reps })) } }
+      : entry
+  })
+}
+
+/** The template for a routine that stands alone, choosier than a week's about its exercises. */
+function routineTemplate(key: string, options: GeneratorOptions): DayTemplate {
+  const template = dayTemplates[key] as DayTemplate
+  return {
+    ...template,
+    slots: template.slots.map((slot) => ({
+      ...slot,
+      lastResortIds: lastResortIds(slot.role, options),
+      // A drill is no lead at all: better a real push-up, with a note that it is a level up.
+      exceptIds:
+        slot.role === 'accessory' ? slot.exceptIds : [...(slot.exceptIds ?? []), ...drillIds],
+    })),
+  }
+}
+
+/** The kinds of strength work a focus promises; one of them is enough. */
+const focusRegions: Partial<Record<ResolvedFocus, Region[]>> = {
+  upper: ['push', 'pull'],
+  lower: ['lower'],
+  push: ['push'],
+  pull: ['pull'],
+}
+
+function lacksFocus(focus: ResolvedFocus, entries: readonly BuiltEntry[]): boolean {
+  const wanted = focusRegions[focus]
+  if (!wanted) {
+    return false
+  }
+
+  return !entries
+    .filter((entry) => entry.kind !== 'warmup')
+    .flatMap(({ block }) => blockExerciseIds(block))
+    .some((id) => {
+      const exercise = exerciseCatalogById.get(id)
+      const region = exercise ? regionOf(exercise) : null
+      return region !== null && wanted.includes(region)
+    })
+}
+
+function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext) {
+  const options = generatorOptions(request, focus)
+  const generatorContext: GeneratorContext = { ...context, useLibrary: false }
+  const rng = createRng(context.seed)
+  const key = rng.pick(focusTemplates[focus]) as string
+  const template = routineTemplate(key, options)
+  const notes: GeneratorNote[] = []
+  const used = new Set<string>()
+  const entries = addWarmupSets(
+    buildDayEntries(template, options, generatorContext, rng, used, notes),
+    options,
+  )
+  const fitted = fitSession({
+    template,
+    entries,
+    options,
+    context: generatorContext,
+    rng,
+    used,
+    notes,
+  })
+
+  if (lacksFocus(focus, fitted)) {
+    // It says what the dropped slots would, once.
+    const others = notes.filter((note) => note.code !== 'slot-dropped')
+    return {
+      focus,
+      options,
+      key,
+      fitted,
+      notes: [...others, { code: 'focus-unavailable' as const, detail: focus }],
+    }
+  }
+
+  return { focus, options, key, fitted, notes }
+}
+
+function build(request: RoutineRequest, context: RoutineContext) {
+  if (request.focus !== 'auto') {
+    return buildFocus(request.focus, request, context)
+  }
+
+  // A stream of its own, so 'auto' builds the same routine as asking for the focus it lands on.
+  const rng = createRng(hashString(`focus:${context.seed}`))
+  let open = surpriseFocuses
+  for (;;) {
+    const focus = rng.pick(open) ?? 'full-body'
+    const built = buildFocus(focus, request, context)
+    open = open.filter((candidate) => candidate !== focus)
+    if (open.length === 0 || !built.notes.some((note) => note.code === 'focus-unavailable')) {
+      return built
+    }
+  }
+}
+
+export function generateRoutine(
+  request: RoutineRequest,
+  context: RoutineContext,
+): GeneratedRoutine {
+  const { focus, options, key, fitted, notes } = build(request, context)
+  const assisted = fitted
+    .flatMap(({ block }) => blockExerciseIds(block))
+    .some((id) => exerciseCatalogById.get(id)?.assisted)
+  // A session that stays short is named by what it takes, not by what was asked.
+  const short = notes.find((note) => note.code === 'short-on-purpose')
+  const description = [
+    context.t(descriptionKeys[key] as string),
+    context.t(progressionKey(focus, options.goal)),
+    assisted ? context.t('planGenerator.progression.assisted') : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  return {
+    routine: {
+      name: context.t('routineGenerator.name', {
+        focus: context.t(`routineGenerator.focus.${focus}`),
+        minutes: short ? Number(short.detail) : request.minutes,
+      }),
+      description,
+      blocks: fitted.map(({ block }) => toRoutineBlock(block)),
+      libraryId: null,
+    },
+    focus,
+    notes: notes.filter(
+      (note, index) =>
+        notes.findIndex(
+          (candidate) => candidate.code === note.code && candidate.detail === note.detail,
+        ) === index,
+    ),
+  }
+}
+
+/** Seeds to try before accepting that the answers leave no other exercises. */
+const ANOTHER_ATTEMPTS = 8
+
+function mainExerciseIds(entries: readonly BuiltEntry[]): Set<string> {
+  return new Set(
+    entries
+      .filter((entry) => entry.kind !== 'warmup')
+      .flatMap(({ block }) => blockExerciseIds(block)),
+  )
+}
+
+/** The next seed whose routine changes at least half of the exercises, or null when none does. */
+export function anotherSeed(request: RoutineRequest, context: RoutineContext): number | null {
+  const current = mainExerciseIds(build(request, context).fitted)
+
+  for (let attempt = 1; attempt <= ANOTHER_ATTEMPTS; attempt += 1) {
+    const seed = context.seed + attempt * 7919
+    const next = mainExerciseIds(build(request, { ...context, seed }).fitted)
+    const kept = [...current].filter((id) => next.has(id)).length
+    if (current.size > 0 && kept <= current.size / 2) {
+      return seed
+    }
+  }
+
+  return null
+}
+
+function libraryExercises(routine: DefaultRoutine): CatalogExercise[] {
+  return routine.blocks
+    .flatMap((block) => {
+      switch (block.kind) {
+        case 'sets':
+          return [block.exercise.catalogId]
+        case 'interval':
+          return [block.catalogId]
+        default:
+          return block.exercises.map((exercise) => exercise.catalogId)
+      }
+    })
+    .flatMap((id) => exerciseCatalogById.get(id) ?? [])
+}
+
+/** What the exercises of a library routine train, or null when that is unclear. */
+function libraryFocus(routine: DefaultRoutine): ResolvedFocus | null {
+  const exercises = libraryExercises(routine)
+  if (exercises.length > 0 && exercises.every((entry) => entry.pattern === 'mobility')) {
+    return 'mobility'
+  }
+  if (routine.category === 'conditioning') {
+    return 'conditioning'
+  }
+
+  const regions = exercises.flatMap((entry) => regionOf(entry) ?? [])
+  const has = new Set(regions)
+  const lower = has.has('lower')
+  const push = has.has('push')
+  const pull = has.has('pull')
+
+  if (!lower && !push && !pull) {
+    return regions.length >= 3 ? 'core' : null
+  }
+  // One exercise does not make a day.
+  if (regions.filter((region) => region !== 'core').length < 2) {
+    return null
+  }
+  if (lower) {
+    return push && pull ? 'full-body' : push || pull ? null : 'lower'
+  }
+  return push && pull ? 'upper' : push ? 'push' : 'pull'
+}
+
+/** Library categories that serve a goal, the closest first. */
+const goalCategories: Record<RoutineGoal, DefaultRoutineCategoryId[]> = {
+  strength: ['strength'],
+  muscle: ['hypertrophy'],
+  fitness: ['functional', 'hypertrophy', 'strength'],
+}
+
+/** Library routines that fit the answers, best first; none for a focus the library cannot tell. */
+export function matchingLibraryRoutines(request: RoutineRequest, count = 1): DefaultRoutine[] {
+  const { focus, goal, minutes, experience } = request
+  // 'auto' has no focus until a routine is generated: ask with that one.
+  if (focus === 'auto') {
+    return []
+  }
+
+  const options = generatorOptions(request, focus)
+  // Core, conditioning and mobility routines are not split by goal in the library.
+  const byGoal = focus !== 'core' && focus !== 'conditioning' && focus !== 'mobility'
+  const rank = (routine: DefaultRoutine) =>
+    byGoal ? goalCategories[goal].indexOf(routine.category) : 0
+  const distance = (routine: DefaultRoutine) =>
+    Math.abs(defaultRoutineEstimatedMinutes(routine) - minutes)
+
+  return defaultRoutines
+    .filter((routine) => {
+      const length = defaultRoutineEstimatedMinutes(routine)
+      return (
+        routine.levels.includes(experience) &&
+        length >= minutes * 0.75 &&
+        length <= minutes * 1.05 &&
+        rank(routine) >= 0 &&
+        libraryRoutineFitsOptions(routine, options) &&
+        libraryFocus(routine) === focus
+      )
+    })
+    .sort((a, b) => rank(a) - rank(b) || distance(a) - distance(b))
+    .slice(0, count)
+}

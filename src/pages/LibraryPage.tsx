@@ -328,9 +328,12 @@ export function LibraryPage() {
       </section>
 
       {filteredRoutines.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-ink-muted">
-          {t('library.empty')}
-        </p>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line p-6 text-center">
+          <p className="text-sm text-ink-muted">{t('library.empty')}</p>
+          <Link to="/routines/generate" className={secondaryButton}>
+            {t('routineGenerator.page.title')}
+          </Link>
+        </div>
       ) : null}
 
       {defaultRoutineCategoryIds.map((category) => {

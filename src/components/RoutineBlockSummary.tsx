@@ -7,7 +7,7 @@ import { MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId, exerciseDescription, exerciseName } from '@/lib/exerciseRef'
-import type { Exercise, Metric, RoutineBlock } from '@/lib/routines'
+import type { Exercise, Metric, RoutineBlock, WarmupSet } from '@/lib/routines'
 import { formatWeight } from '@/lib/units'
 import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
@@ -180,12 +180,15 @@ function ExerciseSummaryRow({
   exercise,
   hideValue,
   amount,
+  warmup,
   onSwap,
   onEdit,
   canRemove,
   note,
 }: {
   exercise: Exercise
+  /** The ramp-up sets before the working ones; empty when the block has none. */
+  warmup: WarmupSet[]
   /** In a ladder the scheme sets the reps, not the target of the exercise. */
   hideValue: boolean
   amount: ReturnType<typeof blockAmount>
@@ -244,6 +247,23 @@ function ExerciseSummaryRow({
     </span>
   )
 
+  const warmupLine =
+    warmup.length > 0 ? (
+      <p className="text-xs text-ink-muted">
+        <span className="font-medium">{t('workout.warmup')}:</span>{' '}
+        {warmup
+          .map((set) =>
+            [
+              formatMetricValue(exercise.target.metric, set.value),
+              set.weightKg === null ? null : `${formatWeight(set.weightKg, unit)} ${unit}`,
+            ]
+              .filter(Boolean)
+              .join(' × '),
+          )
+          .join(' · ')}
+      </p>
+    ) : null
+
   const swapLabel = t('planImport.swapExercise', { exercise: name })
   const swap = onSwap ? (
     <button
@@ -267,6 +287,7 @@ function ExerciseSummaryRow({
             {swap}
           </span>
         </div>
+        {warmupLine}
         {noteLine}
       </li>
     )
@@ -297,6 +318,7 @@ function ExerciseSummaryRow({
         </button>
         {swap}
       </div>
+      {warmupLine}
       {noteLine}
       {open ? (
         <div
@@ -386,6 +408,7 @@ export function RoutineBlockSummary({
               exercise={exercise}
               hideValue={block.kind === 'ladder'}
               amount={blockAmount(block)}
+              warmup={block.kind === 'sets' ? block.warmup : []}
               onSwap={onSwap ? () => onSwap(index) : undefined}
               onEdit={onEdit ? (edit) => onEdit(index, edit) : undefined}
               canRemove={canRemove}

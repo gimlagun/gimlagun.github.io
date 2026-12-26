@@ -1,25 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
+import { EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import { GeneratorNotes } from '@/components/GeneratorNotes'
+import { exerciseCatalog, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
-  equipmentIds,
-  exerciseCatalog,
-  sportIds,
-  type EquipmentId,
-  type SportId,
-} from '@/data/exercises'
-import {
-  easeOnAreaIds,
   equipmentForPreset,
-  equipmentPresetIds,
   equipmentPresets,
-  presetForEquipment,
   type EaseOnArea,
-  type EquipmentPresetId,
   type ExperienceLevel,
   type GeneratorGoal,
 } from '@/data/planTemplates'
@@ -80,10 +72,6 @@ type Preview = {
   notes: GeneratorNote[]
   options: GeneratorOptions
   seed: number
-}
-
-function toggle<T>(items: readonly T[], item: T): T[] {
-  return items.includes(item) ? items.filter((entry) => entry !== item) : [...items, item]
 }
 
 function performedIdsFromSessions(): string[] {
@@ -392,36 +380,6 @@ export function PlanGeneratorPage() {
     headingRef.current?.focus({ preventScroll: true })
   }, [hasPreview])
 
-  function noteParams(note: GeneratorNote): Record<string, unknown> {
-    if (note.code === 'library-plan') {
-      return { plan: note.detail ?? '' }
-    }
-    if (note.code === 'limitation') {
-      return { area: t(`planGenerator.easeOnAreas.${note.detail ?? ''}`) }
-    }
-    if (note.code === 'slot-level' || note.code === 'slot-dropped') {
-      return { pattern: t(`planGenerator.patterns.${note.detail ?? ''}`) }
-    }
-
-    return {}
-  }
-
-  function notesFor(notes: GeneratorNote[]): ReactNode {
-    if (notes.length === 0) {
-      return null
-    }
-
-    return (
-      <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
-        {notes.map((note, index) => (
-          <li key={`${note.code}-${index}`} className="text-ink-muted">
-            {t(`planGenerator.notes.${note.code}`, noteParams(note))}
-          </li>
-        ))}
-      </ul>
-    )
-  }
-
   if (preview) {
     return (
       <div className="flex max-w-3xl flex-col gap-6 pb-6">
@@ -462,7 +420,7 @@ export function PlanGeneratorPage() {
             navigate(`/plans/${planId}`)
           }}
           targetMinutes={preview.options.sessionMinutes}
-          notes={notesFor(preview.notes)}
+          notes={<GeneratorNotes notes={preview.notes} />}
           volume={<WeeklyVolume volume={volume} />}
           toolbar={
             isLibraryPlan ? (
@@ -627,56 +585,14 @@ export function PlanGeneratorPage() {
         <legend className="text-xl font-semibold tracking-tight">
           {t('planGenerator.equipment')}
         </legend>
-        <div className="flex flex-wrap gap-2">
-          {equipmentPresetIds.map((id: EquipmentPresetId) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={presetForEquipment(equipment) === id}
-              onClick={() => setEquipment([...equipmentPresets[id]])}
-              className={choiceChip(presetForEquipment(equipment) === id)}
-            >
-              {t(`planGenerator.equipmentPresets.${id}`)}
-            </button>
-          ))}
-        </div>
-        <details className="rounded-xl border border-line p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            {t('planGenerator.editEquipment')}
-          </summary>
-          <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {equipmentIds.map((id) => (
-              <label key={id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={equipment.includes(id)}
-                  onChange={() => setEquipment((previous) => toggle(previous, id))}
-                />
-                {t(`catalog.equipment.${id}`)}
-              </label>
-            ))}
-          </div>
-        </details>
+        <EquipmentPicker equipment={equipment} onChange={setEquipment} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="text-xl font-semibold tracking-tight">
           {t('planGenerator.easeOn')}
         </legend>
-        <p className="text-sm text-ink-muted">{t('planGenerator.easeOnHint')}</p>
-        <div className="flex flex-wrap gap-2">
-          {easeOnAreaIds.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={easeOn.includes(id)}
-              onClick={() => setEaseOn((previous) => toggle(previous, id))}
-              className={choiceChip(easeOn.includes(id))}
-            >
-              {t(`planGenerator.easeOnAreas.${id}`)}
-            </button>
-          ))}
-        </div>
+        <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
       </fieldset>
 
       <PlanDisclaimer />

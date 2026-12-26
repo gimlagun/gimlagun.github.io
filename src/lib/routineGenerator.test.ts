@@ -1,0 +1,456 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import en from '@/i18n/locales/en.json'
+import es from '@/i18n/locales/es.json'
+import eu from '@/i18n/locales/eu.json'
+import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
+import { exerciseCatalogById } from '@/data/exercises'
+import { equipmentPresetIds, equipmentPresets, limitationRules } from '@/data/planTemplates'
+import { blockExercises, routineEstimatedSeconds } from '@/lib/blocks'
+import { exerciseCatalogId } from '@/lib/exerciseRef'
+import { estimatedMinutes } from '@/lib/format'
+import {
+  easeOnAreaIds,
+  experienceLevelIds,
+  generatePlan,
+  libraryRoutineFitsOptions,
+  sessionBudgetSeconds,
+  type GeneratorNote,
+} from '@/lib/planGenerator'
+import { weeklyMuscleVolume } from '@/lib/planVolume'
+import {
+  canPair,
+  lastResortIds,
+  FILL_TARGET,
+  MAX_SETS_PER_MUSCLE,
+  maxExercises,
+  regionOf,
+} from '@/lib/sessionFit'
+import type { RoutineBlock } from '@/lib/routines'
+import { isRoutineBlock } from '@/lib/validators'
+import {
+  anotherSeed,
+  generateRoutine,
+  matchingLibraryRoutines,
+  routineFocusIds,
+  routineGoalIds,
+  routineMinutes,
+  type RoutineContext,
+  type RoutineRequest,
+} from './routineGenerator'
+
+const missing = new Set<string>()
+
+/** Resolves a key in one catalog, remembering the ones it lacks. */
+function translator(catalog: unknown, language: string): RoutineContext['t'] {
+  return (key, params = {}) => {
+    const value = key
+      .split('.')
+      .reduce<unknown>(
+        (current, part) => (current as Record<string, unknown> | undefined)?.[part],
+        catalog,
+      )
+    if (typeof value !== 'string') {
+      missing.add(`${language}:${key}`)
+      return key
+    }
+    return value.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(params[name]))
+  }
+}
+
+const context: RoutineContext = {
+  seed: 1,
+  t: translator(en, 'en'),
+  language: 'en',
+  favoriteKeys: [],
+  performedCatalogIds: [],
+}
+
+function request(overrides: Partial<RoutineRequest> = {}): RoutineRequest {
+  return {
+    focus: 'full-body',
+    goal: 'fitness',
+    minutes: 45,
+    experience: 'intermediate',
+    equipment: equipmentPresets['full-gym'],
+    easeOn: [],
+    ...overrides,
+  }
+}
+
+function catalogIds(block: RoutineBlock): string[] {
+  if (block.kind === 'interval') {
+    return []
+  }
+  return blockExercises(block).flatMap((exercise) => exerciseCatalogId(exercise.ref) ?? [])
+}
+
+/** Blocks without their random ids. */
+function withoutIds(blocks: RoutineBlock[]): string {
+  return JSON.stringify(blocks, (key, value: unknown) => (key === 'id' ? undefined : value))
+}
+
+/** The warm-up is the opening circuit, which a mobility flow does without. */
+function mainIds(focus: string, blocks: RoutineBlock[]): string[] {
+  return blocks.slice(focus === 'mobility' ? 0 : 1).flatMap(catalogIds)
+}
+
+/** The limits and pair rules of a fitted session. */
+function fitProblems(
+  asked: RoutineRequest,
+  focus: string,
+  blocks: RoutineBlock[],
+  notes: GeneratorNote[],
+): string[] {
+  const found: string[] = []
+  const beginner = asked.experience === 'beginner'
+
+  if (weeklyMuscleVolume([{ blocks }]).some(({ sets }) => sets > MAX_SETS_PER_MUSCLE)) {
+    found.push('muscle limit')
+  }
+  if (focus !== 'mobility') {
+    // Easy cardio, a single timed set of a cardio exercise, is not counted.
+    const working = blocks.slice(1).filter((block) => {
+      const [id] = catalogIds(block)
+      return !(block.kind === 'sets' && exerciseCatalogById.get(id ?? '')?.pattern === 'cardio')
+    })
+    if (working.flatMap(catalogIds).length > maxExercises(asked.experience)) {
+      found.push('exercise limit')
+    }
+  }
+  for (const block of blocks) {
+    const count = block.kind === 'sets' ? block.sets : block.kind === 'circuit' ? block.rounds : 0
+    // Only an advanced main lift starts past what growing allows.
+    const most = beginner ? 3 : asked.experience === 'advanced' ? 5 : 4
+    if (count > most) {
+      found.push('set limit')
+    }
+  }
+  if (focus !== 'mobility' && focus !== 'conditioning') {
+    for (const block of blocks.slice(1)) {
+      if (block.kind !== 'circuit') {
+        continue
+      }
+      // As accessories, so that only the rules about the two exercises apply.
+      const [a, b] = catalogIds(block).map((id) => ({ id, role: 'accessory' as const }))
+      if (!a || !b || !canPair(a, b, 'fitness', asked.experience)) {
+        found.push(`pair ${catalogIds(block).join(' ')}`)
+      }
+    }
+  }
+  if (focus === 'full-body') {
+    const regions = new Set(
+      blocks
+        .slice(1)
+        .flatMap(catalogIds)
+        .flatMap((id) => {
+          const entry = exerciseCatalogById.get(id)
+          return entry ? (regionOf(entry) ?? []) : []
+        }),
+    )
+    // Every push we have without equipment puts weight on a bent-back wrist.
+    const noPush = asked.equipment === equipmentPresets.none && asked.easeOn.join() === 'wrists'
+    const wanted = noPush ? ['lower', 'pull'] : ['lower', 'push', 'pull']
+    if (noPush && !notes.some((note) => note.code === 'slot-dropped')) {
+      found.push('no push without a note')
+    }
+    if (!wanted.every((region) => regions.has(region as 'lower'))) {
+      found.push(`regions ${[...regions].join(' ')}`)
+    }
+  }
+
+  return found
+}
+
+function problems(asked: RoutineRequest, seed: number): string[] {
+  const found: string[] = []
+  const { routine, focus, notes } = generateRoutine(asked, { ...context, seed })
+  const available = new Set(['bodyweight', ...asked.equipment])
+
+  if (routine.blocks.length === 0 || !routine.blocks.every(isRoutineBlock)) {
+    found.push('invalid blocks')
+  }
+  for (const id of routine.blocks.flatMap(catalogIds)) {
+    const entry = exerciseCatalogById.get(id)
+    if (!entry || !entry.equipment.every((item) => available.has(item))) {
+      found.push(`equipment ${id}`)
+      continue
+    }
+    for (const area of asked.easeOn) {
+      const rule = limitationRules[area]
+      const allowed = rule.patternAllowIds?.[entry.pattern]
+      if (
+        rule.excludeIds.includes(id) ||
+        entry.level > (rule.patternCaps?.[entry.pattern] ?? 3) ||
+        (allowed && !allowed.includes(id))
+      ) {
+        found.push(`${area} ${id}`)
+      }
+    }
+  }
+  const main = mainIds(focus, routine.blocks)
+  if (new Set(main).size !== main.length) {
+    found.push(`repeated ${main.join(' ')}`)
+  }
+  const budget = sessionBudgetSeconds(asked.minutes)
+  const seconds = routineEstimatedSeconds(routine)
+  if (seconds > budget && !notes.some((note) => note.code === 'over-budget')) {
+    found.push('over budget')
+  }
+  if (seconds < budget * FILL_TARGET && !notes.some((note) => note.code === 'short-on-purpose')) {
+    found.push('short without a note')
+  }
+  found.push(...fitProblems(asked, focus, routine.blocks, notes))
+  // A sample is enough to catch a draw that escapes the seed, and the matrix is large.
+  if (seed === 1 && asked.easeOn.length === 0) {
+    const again = generateRoutine(asked, { ...context, seed }).routine
+    if (withoutIds(again.blocks) !== withoutIds(routine.blocks) || again.name !== routine.name) {
+      found.push('not deterministic')
+    }
+  }
+
+  return found
+}
+
+describe('generateRoutine', () => {
+  // One test per focus, so a failure says where and no test nears the timeout.
+  it.each(routineFocusIds)('keeps every answer for %s', (focus) => {
+    const failures: string[] = []
+    for (const goal of routineGoalIds) {
+      for (const experience of experienceLevelIds) {
+        for (const minutes of routineMinutes) {
+          for (const preset of equipmentPresetIds) {
+            for (const area of [null, ...easeOnAreaIds]) {
+              for (const seed of [1, 2]) {
+                const asked = request({
+                  focus,
+                  goal,
+                  experience,
+                  minutes,
+                  equipment: equipmentPresets[preset],
+                  easeOn: area ? [area] : [],
+                })
+                const found = problems(asked, seed)
+                if (found.length > 0) {
+                  failures.push(
+                    `${goal} ${experience} ${minutes} ${preset} ${area} ${seed}: ${found}`,
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(failures.slice(0, 10)).toEqual([])
+  })
+
+  it('has its texts in every language, without speaking of weeks', () => {
+    missing.clear()
+    for (const [language, catalog] of Object.entries({ en, es, eu })) {
+      const t = translator(catalog, language)
+      for (const focus of routineFocusIds) {
+        for (const goal of routineGoalIds) {
+          for (let seed = 1; seed <= 6; seed += 1) {
+            const { routine } = generateRoutine(request({ focus, goal }), { ...context, seed, t })
+            expect(routine.description).not.toMatch(/week|semana|astero|asteko/i)
+          }
+        }
+      }
+      t('routineGenerator.focus.auto')
+      t('planGenerator.notes.short-on-purpose', { minutes: 50 })
+      t('planGenerator.notes.focus-unavailable', { focus: 'push' })
+      t('planGenerator.progression.assisted')
+    }
+    expect([...missing]).toEqual([])
+  })
+
+  it('names the routine after the focus and the minutes, as a routine of the user', () => {
+    const { routine } = generateRoutine(request({ focus: 'upper' }), context)
+
+    expect(routine.name).toBe('Upper body, 45 min')
+    expect(routine.libraryId).toBeNull()
+  })
+
+  it('names a session that stays short by the time it takes', () => {
+    const { routine, notes } = generateRoutine(request({ focus: 'mobility', minutes: 75 }), context)
+    const note = notes.find(({ code }) => code === 'short-on-purpose')
+
+    expect(note?.detail).toBe(String(estimatedMinutes(routineEstimatedSeconds(routine))))
+    expect(routine.name).toBe(`Mobility, ${note?.detail} min`)
+  })
+
+  it('draws both conditioning templates and a focus for "Surprise me"', () => {
+    const focuses = new Set<string>()
+    const kinds = new Set<string>()
+    for (let seed = 1; seed <= 40; seed += 1) {
+      focuses.add(generateRoutine(request({ focus: 'auto' }), { ...context, seed }).focus)
+      const { routine } = generateRoutine(request({ focus: 'conditioning' }), { ...context, seed })
+      routine.blocks.forEach((block) => kinds.add(block.kind))
+    }
+
+    expect([...focuses].sort()).toEqual(['full-body', 'lower', 'pull', 'push', 'upper'])
+    expect(kinds).toContain('amrap')
+    expect(kinds).toContain('interval')
+  })
+
+  it('makes a mobility session one circuit of five to eight moves', () => {
+    for (const preset of equipmentPresetIds) {
+      const asked = request({ focus: 'mobility', minutes: 20, equipment: equipmentPresets[preset] })
+      const { routine } = generateRoutine(asked, context)
+
+      expect(routine.blocks).toHaveLength(1)
+      expect(routine.blocks.flatMap(catalogIds).length).toBeGreaterThanOrEqual(5)
+      expect(routine.blocks.flatMap(catalogIds).length).toBeLessThanOrEqual(8)
+    }
+  })
+})
+
+/** The working exercises that are not in a circuit, with their warm-up reps. */
+function warmups(blocks: RoutineBlock[]): [string, number[]][] {
+  return blocks.flatMap((block) =>
+    block.kind === 'sets' && block.warmup.length > 0
+      ? [[catalogIds(block)[0] ?? '', block.warmup.map((set) => set.value)]]
+      : [],
+  )
+}
+
+describe('a focus that cannot be trained', () => {
+  const asked = (focus: RoutineRequest['focus']) =>
+    request({ experience: 'beginner', equipment: [], easeOn: ['wrists'], focus })
+
+  it('says so instead of naming the dropped slots', () => {
+    for (let seed = 1; seed <= 4; seed += 1) {
+      const { notes } = generateRoutine(asked('push'), { ...context, seed })
+
+      expect(notes).toContainEqual({ code: 'focus-unavailable', detail: 'push' })
+      expect(notes.map(({ code }) => code)).not.toContain('slot-dropped')
+    }
+  })
+
+  it('is never what "Surprise me" lands on', () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const { focus, notes } = generateRoutine(asked('auto'), { ...context, seed })
+
+      expect(focus).not.toBe('push')
+      expect(notes.map(({ code }) => code)).not.toContain('focus-unavailable')
+    }
+  })
+})
+
+describe('warm-up sets', () => {
+  const strength = (minutes: number, seed: number) =>
+    generateRoutine(request({ goal: 'strength', minutes }), { ...context, seed }).routine.blocks
+
+  it('ramps up to the main lifts of a strength routine, without a load', () => {
+    for (let seed = 1; seed <= 6; seed += 1) {
+      const blocks = strength(45, seed)
+
+      expect(warmups(blocks).length).toBeGreaterThan(0)
+      for (const [, reps] of warmups(blocks)) {
+        expect(reps).toEqual([5, 3])
+      }
+      for (const block of blocks) {
+        if (block.kind === 'sets') {
+          expect(block.warmup.every((set) => set.weightKg === null)).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('leaves them out of 20 minutes, of other goals and of weekly plans', () => {
+    expect(warmups(strength(20, 1))).toEqual([])
+    const muscle = generateRoutine(request({ goal: 'muscle' }), context)
+    expect(warmups(muscle.routine.blocks)).toEqual([])
+    const { source } = generatePlan(
+      { ...request({ goal: 'strength' }), sport: null, weekdays: [1, 3], sessionMinutes: 60 },
+      { ...context, useLibrary: false },
+    )
+    const blocks = source.routines.flatMap((routine) => routine.blocks)
+    expect(blocks.some((block) => block.kind === 'sets' && block.warmup)).toBe(false)
+  })
+})
+
+it('leads with a proper lift, a loaded one for strength and muscle, when the gym has it', () => {
+  const found = new Set<string>()
+  for (const focus of ['full-body', 'upper', 'lower', 'push', 'pull'] as const) {
+    for (const goal of routineGoalIds) {
+      for (const experience of experienceLevelIds) {
+        for (let seed = 1; seed <= 10; seed += 1) {
+          const asked = request({ focus, goal, experience })
+          const { blocks } = generateRoutine(asked, { ...context, seed }).routine
+          // Finisher stations have their own table; no accessory would draw these either.
+          for (const block of blocks.slice(1).filter(({ kind }) => kind !== 'amrap')) {
+            for (const id of catalogIds(block)) {
+              if (lastResortIds('main', { ...asked, goal: 'fitness' }).includes(id)) {
+                found.add(`${focus} ${goal} ${experience}: ${id}`)
+              }
+            }
+          }
+          const [lead] = blocks[1] ? catalogIds(blocks[1]) : []
+          const equipment = exerciseCatalogById.get(lead ?? '')?.equipment ?? []
+          if (goal !== 'fitness' && equipment.every((i) => equipmentPresets.none.includes(i))) {
+            found.add(`${focus} ${goal} ${experience}: unloaded ${lead}`)
+          }
+        }
+      }
+    }
+  }
+  expect([...found]).toEqual([])
+})
+
+describe('anotherSeed', () => {
+  it('changes at least half of the main exercises', () => {
+    const asked = request({ focus: 'upper' })
+    const seed = anotherSeed(asked, context)
+    expect(seed).not.toBeNull()
+
+    const before = mainIds('upper', generateRoutine(asked, context).routine.blocks)
+    const after = mainIds(
+      'upper',
+      generateRoutine(asked, { ...context, seed: seed ?? 0 }).routine.blocks,
+    )
+    expect(before.filter((id) => after.includes(id)).length).toBeLessThanOrEqual(before.length / 2)
+  })
+
+  it('gives up when every routine would be the same', () => {
+    // Without equipment there is hardly a pull to choose from, and the starred ones win every draw.
+    const asked = request({ focus: 'pull', experience: 'beginner', equipment: [] })
+    const favoriteKeys = generateRoutine(asked, context).routine.blocks.flatMap(catalogIds)
+
+    expect(anotherSeed(asked, { ...context, favoriteKeys })).toBeNull()
+  })
+})
+
+describe('matchingLibraryRoutines', () => {
+  it('only offers routines of about the asked length that suit the answers', () => {
+    let offered = 0
+    for (const focus of routineFocusIds) {
+      for (const goal of routineGoalIds) {
+        for (const experience of experienceLevelIds) {
+          for (const minutes of routineMinutes) {
+            const asked = request({ focus, goal, experience, minutes })
+            for (const routine of matchingLibraryRoutines(asked, 3)) {
+              offered += 1
+              const length = defaultRoutineEstimatedMinutes(routine)
+              expect(length).toBeGreaterThanOrEqual(minutes * 0.75)
+              expect(length).toBeLessThanOrEqual(minutes * 1.05)
+              expect(routine.levels).toContain(experience)
+              expect(
+                libraryRoutineFitsOptions(routine, {
+                  ...asked,
+                  sport: null,
+                  weekdays: [1],
+                  sessionMinutes: minutes,
+                }),
+              ).toBe(true)
+            }
+          }
+        }
+      }
+    }
+
+    expect(offered).toBeGreaterThan(0)
+    expect(matchingLibraryRoutines(request({ focus: 'auto' }))).toEqual([])
+  })
+})

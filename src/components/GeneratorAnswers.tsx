@@ -1,0 +1,90 @@
+import { useTranslation } from 'react-i18next'
+import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import {
+  easeOnAreaIds,
+  equipmentPresetIds,
+  equipmentPresets,
+  presetForEquipment,
+  type EaseOnArea,
+} from '@/data/planTemplates'
+import { choiceChip } from '@/lib/styles'
+
+// The answers both generators ask for. The page gives each one its fieldset and legend.
+
+function toggle<T>(items: readonly T[], item: T): T[] {
+  return items.includes(item) ? items.filter((entry) => entry !== item) : [...items, item]
+}
+
+export function EquipmentPicker({
+  equipment,
+  onChange,
+}: {
+  equipment: EquipmentId[]
+  onChange: (equipment: EquipmentId[]) => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {equipmentPresetIds.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={presetForEquipment(equipment) === id}
+            onClick={() => onChange([...equipmentPresets[id]])}
+            className={choiceChip(presetForEquipment(equipment) === id)}
+          >
+            {t(`planGenerator.equipmentPresets.${id}`)}
+          </button>
+        ))}
+      </div>
+      <details className="rounded-xl border border-line p-3">
+        <summary className="cursor-pointer text-sm font-medium">
+          {t('planGenerator.editEquipment')}
+        </summary>
+        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          {equipmentIds.map((id) => (
+            <label key={id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={equipment.includes(id)}
+                onChange={() => onChange(toggle(equipment, id))}
+              />
+              {t(`catalog.equipment.${id}`)}
+            </label>
+          ))}
+        </div>
+      </details>
+    </>
+  )
+}
+
+export function EaseOnPicker({
+  easeOn,
+  onChange,
+}: {
+  easeOn: EaseOnArea[]
+  onChange: (easeOn: EaseOnArea[]) => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <p className="text-sm text-ink-muted">{t('planGenerator.easeOnHint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {easeOnAreaIds.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={easeOn.includes(id)}
+            onClick={() => onChange(toggle(easeOn, id))}
+            className={choiceChip(easeOn.includes(id))}
+          >
+            {t(`planGenerator.easeOnAreas.${id}`)}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}

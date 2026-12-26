@@ -1,0 +1,66 @@
+import { equipmentIds } from '@/data/exercises'
+import { easeOnAreaIds, experienceLevelIds } from '@/data/planTemplates'
+import type { GeneratorOptions } from './planGenerator'
+import {
+  routineFocusIds,
+  routineGoalIds,
+  routineMinutes,
+  type RoutineRequest,
+} from './routineGenerator'
+import { readJson, writeJson } from './storage'
+import { isRecord } from './validators'
+
+const OPTIONS_KEY = 'routineGeneratorOptions'
+
+/** The answers of the routine generator, with the seed of the last routine they gave. */
+export type RoutineGeneratorOptions = RoutineRequest & { seed: number }
+
+function isOneOf<T>(ids: readonly T[], value: unknown): value is T {
+  return ids.some((id) => id === value)
+}
+
+function isListOf<T>(ids: readonly T[], value: unknown): value is T[] {
+  return Array.isArray(value) && value.every((item) => isOneOf(ids, item))
+}
+
+export function isRoutineGeneratorOptions(value: unknown): value is RoutineGeneratorOptions {
+  return (
+    isRecord(value) &&
+    isOneOf(routineFocusIds, value.focus) &&
+    isOneOf(routineGoalIds, value.goal) &&
+    isOneOf<number>(routineMinutes, value.minutes) &&
+    isOneOf(experienceLevelIds, value.experience) &&
+    isListOf(equipmentIds, value.equipment) &&
+    isListOf(easeOnAreaIds, value.easeOn) &&
+    typeof value.seed === 'number' &&
+    Number.isSafeInteger(value.seed)
+  )
+}
+
+/** The last answers, or null when there are none or they no longer parse. */
+export function loadRoutineGeneratorOptions(): RoutineGeneratorOptions | null {
+  const stored = readJson<unknown>(OPTIONS_KEY, null)
+  return isRoutineGeneratorOptions(stored) ? stored : null
+}
+
+export function saveRoutineGeneratorOptions(options: RoutineGeneratorOptions): void {
+  writeJson(OPTIONS_KEY, options)
+}
+
+/** The answers to start from, out of what the app already knows about the user. */
+export function initialRoutineRequest(known: GeneratorOptions): RoutineRequest {
+  const { goal, sessionMinutes, experience, equipment, easeOn } = known
+
+  return {
+    focus: 'auto',
+    goal: goal === 'strength' || goal === 'muscle' ? goal : 'fitness',
+    minutes: routineMinutes.reduce<number>(
+      (best, minutes) =>
+        Math.abs(minutes - sessionMinutes) < Math.abs(best - sessionMinutes) ? minutes : best,
+      routineMinutes[0],
+    ),
+    experience,
+    equipment: [...equipment],
+    easeOn: [...easeOn],
+  }
+}

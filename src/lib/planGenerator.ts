@@ -93,7 +93,14 @@ export type GeneratorContext = {
 }
 
 export type GeneratorNoteCode =
-  'library-plan' | 'split-simplified' | 'slot-level' | 'slot-dropped' | 'limitation' | 'over-budget'
+  | 'library-plan'
+  | 'split-simplified'
+  | 'slot-level'
+  | 'slot-dropped'
+  | 'limitation'
+  | 'over-budget'
+  | 'short-on-purpose'
+  | 'focus-unavailable'
 
 export type GeneratorNote = { code: GeneratorNoteCode; detail?: string }
 
@@ -329,6 +336,24 @@ function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number):
   )
 }
 
+/** Drops the slot's last resorts while there is an exercise it would rather draw. */
+function preferOverLastResorts(
+  candidates: CatalogExercise[],
+  slot: Slot,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  used: ReadonlySet<string>,
+): CatalogExercise[] {
+  const lastResorts = slot.lastResortIds
+  if (!lastResorts) {
+    return candidates
+  }
+
+  const others = candidates.filter((entry) => !lastResorts.includes(entry.id))
+  const fresh = others.some((entry) => !used.has(entry.id) && !isSkipped(entry, options, context))
+  return fresh ? others : candidates
+}
+
 /**
  * Strength and muscle plans build on heavy lifts: main slots on heavy ones only, secondary slots on
  * heavy ones or the hardest level the user can do. Falls back to all when the answers leave none.
@@ -451,7 +476,7 @@ function scoreExercise(
   return score
 }
 
-function pickExercise(
+export function pickExercise(
   slot: Slot,
   options: GeneratorOptions,
   context: GeneratorContext,
@@ -460,8 +485,15 @@ function pickExercise(
   notes: GeneratorNote[],
 ): CatalogExercise | null {
   const cap = LEVEL_CAPS[options.experience]
+  const fitting = preferOverLastResorts(
+    candidatesFor(slot, options, cap),
+    slot,
+    options,
+    context,
+    used,
+  )
   let candidates = preferHeavyLifts(
-    preferStraightSetLifts(candidatesFor(slot, options, cap), slot, options, context, used),
+    preferStraightSetLifts(fitting, slot, options, context, used),
     slot,
     options,
   )
@@ -520,7 +552,7 @@ function targetFor(
   }
 }
 
-function setsBlock(
+export function setsBlock(
   entry: CatalogExercise,
   role: SlotRole,
   options: GeneratorOptions,
@@ -670,7 +702,42 @@ function conditioningCircuit(
   }
 }
 
-function finisherBlock(
+/**
+ * One unhurried circuit at the catalog targets. It drops to one round rather than letting `fitDay`
+ * remove the only block of the session.
+ */
+function flowCircuit(
+  template: DayTemplate,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+  notes: GeneratorNote[],
+): PlanSourceBlock {
+  const exercises = template.slots.flatMap((slot) => {
+    const entry = pickExercise(slot, options, context, rng, used, notes)
+    if (!entry) {
+      if (!slot.optional) {
+        notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })
+      }
+      return []
+    }
+    used.add(entry.id)
+    return [{ exercise: entry.id }]
+  })
+  const block: PlanSourceBlock = {
+    kind: 'circuit',
+    rounds: 2,
+    restBetweenRoundsSeconds: 0,
+    exercises: exercises.length > 0 ? exercises : [{ exercise: 'cat-cow' }],
+  }
+  const tooLong =
+    estimateEntries([{ kind: 'slot', block }]) > sessionBudgetSeconds(options.sessionMinutes)
+
+  return tooLong ? { ...block, rounds: 1 } : block
+}
+
+export function finisherBlock(
   kind: NonNullable<DayTemplate['finisher']>,
   options: GeneratorOptions,
   context: GeneratorContext,
@@ -719,7 +786,7 @@ function finisherBlock(
 const STEADY_STEP_SECONDS = 5 * 60
 
 /** Steady cardio the answers allow, narrowed to what "go easy on" prefers when possible. */
-function pickSteadyCardio(
+export function pickSteadyCardio(
   options: GeneratorOptions,
   context: GeneratorContext,
   rng: Rng,
@@ -772,14 +839,14 @@ function steadyBlock(
   return null
 }
 
-type BuiltEntry = {
+export type BuiltEntry = {
   kind: 'warmup' | 'power' | 'slot' | 'finisher' | 'steady'
   role?: SlotRole
   keep?: boolean
   block: PlanSourceBlock
 }
 
-function blockExerciseIds(block: PlanSourceBlock): string[] {
+export function blockExerciseIds(block: PlanSourceBlock): string[] {
   if (block.kind === 'interval') {
     return []
   }
@@ -812,7 +879,7 @@ function toExercise(source: PlanSourceExercise): Exercise {
   })
 }
 
-function toRoutineBlock(block: PlanSourceBlock): RoutineBlock {
+export function toRoutineBlock(block: PlanSourceBlock): RoutineBlock {
   return buildSourceBlock(block, toExercise)
 }
 
@@ -873,7 +940,7 @@ function fitAroundPower(
 }
 
 /** Trims a day until its estimate fits the session budget, in the documented order. */
-function fitDay(
+export function fitDay(
   entries: BuiltEntry[],
   budgetSeconds: number,
   notes: GeneratorNote[],
@@ -982,26 +1049,29 @@ function sportDaySlots(options: GeneratorOptions): Slot[] | undefined {
   return options.goal === 'sport' && options.sport ? slotsBySport[options.sport] : undefined
 }
 
-function buildDay(
-  templateKey: string,
+/**
+ * The untrimmed blocks of one day: warm-up, power, slots and finisher. `used` collects the exercises
+ * taken, so later picks avoid them. The order of the random draws is part of the output.
+ */
+export function buildDayEntries(
+  template: DayTemplate,
   options: GeneratorOptions,
   context: GeneratorContext,
   rng: Rng,
   used: Set<string>,
   notes: GeneratorNote[],
-  weekTemplates: readonly string[],
-): PlanSourceRoutine {
-  const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
-  const sportSlots = descriptionKey(templateKey) === 'sport' ? sportDaySlots(options) : undefined
-  const template = sportSlots ? { ...base, slots: sportSlots } : base
-  // A day that has a B twin in the week is named "A".
-  const hasTwin = weekTemplates.includes(`${templateKey}-b`)
-  const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)
+): BuiltEntry[] {
+  // A mobility flow is its own warm-up.
+  if (template.style === 'flow') {
+    const block = flowCircuit(template, options, context, rng, used, notes)
+    return [{ kind: 'slot', role: 'accessory', keep: true, block }]
+  }
+
   const entries: BuiltEntry[] = []
   const patterns = template.slots.flatMap((slot) => slot.patterns)
 
   const warmup = warmupBlock(
-    patterns.length > 0 ? patterns : [templateKey === 'easy-cardio' ? 'cardio' : 'mobility'],
+    patterns.length > 0 ? patterns : [template.key === 'easy-cardio' ? 'cardio' : 'mobility'],
     options,
     rng,
   )
@@ -1056,19 +1126,50 @@ function buildDay(
     }
   }
 
-  const budgetSeconds = sessionBudgetSeconds(options.sessionMinutes)
-  const fitted = fitDay(entries, budgetSeconds, notes)
+  return entries
+}
 
-  if (template.steady) {
-    const maxSeconds =
-      template.steady[options.experience === 'beginner' ? 'beginner' : 'experienced']
-    const entry = pickSteadyCardio(options, context, rng, used)
-    const steady = entry ? steadyBlock(entry, fitted, budgetSeconds, maxSeconds) : null
-    if (entry && steady) {
-      used.add(entry.id)
-      fitted.push({ kind: 'steady', block: steady })
-    }
+/** Closes a fitted day with easy cardio, when its template asks for it and there is room. */
+export function addSteadyCardio(
+  template: DayTemplate,
+  fitted: BuiltEntry[],
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+): void {
+  if (!template.steady) {
+    return
   }
+
+  const budgetSeconds = sessionBudgetSeconds(options.sessionMinutes)
+  const maxSeconds = template.steady[options.experience === 'beginner' ? 'beginner' : 'experienced']
+  const entry = pickSteadyCardio(options, context, rng, used)
+  const steady = entry ? steadyBlock(entry, fitted, budgetSeconds, maxSeconds) : null
+  if (entry && steady) {
+    used.add(entry.id)
+    fitted.push({ kind: 'steady', block: steady })
+  }
+}
+
+function buildDay(
+  templateKey: string,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+  notes: GeneratorNote[],
+  weekTemplates: readonly string[],
+): PlanSourceRoutine {
+  const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
+  const sportSlots = descriptionKey(templateKey) === 'sport' ? sportDaySlots(options) : undefined
+  const template = sportSlots ? { ...base, slots: sportSlots } : base
+  // A day that has a B twin in the week is named "A".
+  const hasTwin = weekTemplates.includes(`${templateKey}-b`)
+  const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)
+  const entries = buildDayEntries(template, options, context, rng, used, notes)
+  const fitted = fitDay(entries, sessionBudgetSeconds(options.sessionMinutes), notes)
+  addSteadyCardio(template, fitted, options, context, rng, used)
 
   const exerciseIds = fitted.flatMap(({ block }) => blockExerciseIds(block))
 

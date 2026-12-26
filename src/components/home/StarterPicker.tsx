@@ -116,6 +116,9 @@ export function StarterPicker() {
         <Link to="/library" className={linkClass}>
           {t('home.seeAll', { count: defaultRoutines.length })}
         </Link>
+        <Link to="/routines/generate" className={linkClass}>
+          {t('routineGenerator.page.title')}
+        </Link>
         <Link to="/routines/new" className={linkClass}>
           {t('home.createOwn')}
         </Link>

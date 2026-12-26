@@ -57,6 +57,8 @@ export type Slot = {
   focus?: MuscleId[]
   /** The only exercises that suit the slot, when patterns and muscles cannot tell them apart. */
   onlyIds?: string[]
+  /** Exercises drawn only when nothing else is left for the slot. */
+  lastResortIds?: string[]
   /** Exercises left for another slot of the day. */
   exceptIds?: string[]
   /** When no exercise fits, the slot disappears without a note: it is a bonus, not a gap. */
@@ -70,13 +72,21 @@ export type FinisherKind = 'amrap' | 'interval'
 export type DayTemplate = {
   key: string
   slots: Slot[]
+  /**
+   * What a coach would add next when a single routine has time left, best first. Plans never read
+   * it: their limit is the week, not the session.
+   */
+  extras?: Slot[]
   finisher: FinisherKind | null
   /** Longest steady cardio, in seconds, that closes the day when the session has room for it. */
   steady?: { beginner: number; experienced: number }
   /** A full-body day, used when a split is too long for the session. */
   fullBody?: boolean
-  /** Strength work is done as one circuit instead of straight sets. */
-  style?: 'circuit'
+  /**
+   * `circuit`: strength work is done as one circuit instead of straight sets. `flow`: one easy
+   * circuit at the catalog targets, without a warm-up.
+   */
+  style?: 'circuit' | 'flow'
   /** Opens with a power block after the warm-up, when an exercise fits. */
   power?: boolean
 }
@@ -167,6 +177,61 @@ export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
   ],
 }
 
+/**
+ * A core day names its exercises: the catalog has one `core` pattern, so only ids can tell holding
+ * the trunk still from resisting rotation or bending at the hip. Skill holds are left out.
+ */
+const antiExtensionIds = [
+  'plank',
+  'dead-bug',
+  'hollow-hold',
+  'hollow-body-rock',
+  'ab-wheel-rollout',
+  'bear-crawl',
+]
+
+const rotationAndSideIds = [
+  'side-plank',
+  'pallof-press',
+  'wood-chop',
+  'half-kneeling-lift',
+  'russian-twist',
+  'plank-shoulder-tap',
+  'copenhagen-plank',
+  'saxon-side-bend',
+]
+
+const flexionAndLowerBackIds = [
+  'hanging-knee-raise',
+  'hanging-leg-raise',
+  'toes-to-bar',
+  'reverse-crunch',
+  'cable-crunch',
+  'bicycle-crunch',
+  'l-sit',
+  'back-extension',
+  'bird-dog',
+  'superman',
+  'reverse-plank',
+]
+
+/** One area of a mobility flow. The lists share no exercise, so a flow never repeats one. */
+function flowSlot(onlyIds: string[], optional = false): Slot {
+  return { patterns: ['mobility'], role: 'accessory', onlyIds, optional }
+}
+
+function compound(...patterns: MovementPatternId[]): Slot {
+  return { patterns, role: 'secondary' }
+}
+
+function isolation(...focus: MuscleId[]): Slot {
+  return { patterns: ['isolation'], role: 'accessory', focus }
+}
+
+function accessory(onlyIds?: string[], ...patterns: MovementPatternId[]): Slot {
+  return { patterns: patterns.length > 0 ? patterns : ['core'], role: 'accessory', onlyIds }
+}
+
 export const dayTemplates: Record<string, DayTemplate> = {
   'full-body-a': {
     key: 'full-body-a',
@@ -177,6 +242,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['h-pull'], role: 'main' },
       { patterns: ['hinge'], role: 'secondary' },
       { patterns: ['core'], role: 'accessory' },
+    ],
+    extras: [
+      compound('v-pull'),
+      compound('v-push'),
+      compound('lunge'),
+      isolation('biceps'),
+      isolation('triceps'),
+      isolation('calves'),
     ],
     finisher: null,
   },
@@ -191,6 +264,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['core'], role: 'accessory' },
       { patterns: ['carry'], role: 'accessory', optional: true },
     ],
+    extras: [
+      compound('h-push'),
+      compound('h-pull'),
+      compound('squat'),
+      isolation('biceps'),
+      isolation('triceps'),
+      isolation('calves'),
+    ],
     finisher: null,
   },
   'full-body-c': {
@@ -204,6 +285,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['core'], role: 'accessory' },
       { patterns: ['carry'], role: 'accessory', optional: true },
     ],
+    extras: [
+      compound('squat'),
+      compound('v-pull'),
+      compound('v-push'),
+      isolation('biceps'),
+      isolation('triceps'),
+      isolation('calves'),
+    ],
     finisher: null,
   },
   upper: {
@@ -216,6 +305,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['isolation'], role: 'accessory', focus: ['biceps', 'triceps'] },
       { patterns: ['isolation'], role: 'accessory', focus: ['side-delts'], optional: true },
     ],
+    extras: [
+      isolation('rear-delts'),
+      isolation('triceps'),
+      isolation('biceps'),
+      accessory(),
+      compound('h-push'),
+      compound('h-pull'),
+    ],
     finisher: null,
   },
   lower: {
@@ -227,6 +324,15 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['core'], role: 'accessory' },
       { patterns: ['isolation'], role: 'accessory', focus: ['calves'], optional: true },
     ],
+    extras: [
+      { patterns: ['hinge'], role: 'accessory', focus: ['glutes'] },
+      isolation('hamstrings'),
+      isolation('calves'),
+      accessory(),
+      isolation('quads', 'adductors', 'glutes'),
+      compound('lunge', 'squat'),
+      accessory(undefined, 'core', 'carry'),
+    ],
     finisher: null,
   },
   push: {
@@ -237,6 +343,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['isolation'], role: 'accessory', focus: ['triceps'] },
       { patterns: ['isolation'], role: 'accessory', focus: ['side-delts'], optional: true },
     ],
+    extras: [
+      compound('h-push'),
+      isolation('side-delts'),
+      isolation('triceps'),
+      accessory(),
+      isolation('chest'),
+      compound('v-push'),
+    ],
     finisher: null,
   },
   pull: {
@@ -246,6 +360,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['h-pull'], role: 'secondary' },
       { patterns: ['isolation'], role: 'accessory', focus: ['biceps'] },
       { patterns: ['isolation'], role: 'accessory', focus: ['rear-delts'], optional: true },
+    ],
+    extras: [
+      compound('h-pull'),
+      isolation('rear-delts'),
+      isolation('biceps'),
+      accessory(undefined, 'core', 'carry'),
+      compound('v-pull'),
+      isolation('upper-back', 'lats'),
     ],
     finisher: null,
   },
@@ -270,6 +392,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['isolation'], role: 'accessory', focus: ['biceps', 'triceps'] },
       { patterns: ['isolation'], role: 'accessory', focus: ['rear-delts'], optional: true },
     ],
+    extras: [
+      isolation('side-delts'),
+      isolation('biceps'),
+      isolation('triceps'),
+      accessory(),
+      compound('v-pull'),
+      compound('h-push'),
+    ],
     finisher: null,
   },
   'lower-b': {
@@ -281,6 +411,15 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['core'], role: 'accessory' },
       { patterns: ['isolation'], role: 'accessory', focus: ['hamstrings'], optional: true },
     ],
+    extras: [
+      compound('lunge', 'squat'),
+      isolation('calves'),
+      isolation('hamstrings'),
+      isolation('quads'),
+      accessory(),
+      isolation('glutes', 'adductors'),
+      accessory(undefined, 'core', 'carry'),
+    ],
     finisher: null,
   },
   'push-b': {
@@ -291,6 +430,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['isolation'], role: 'accessory', focus: ['triceps'] },
       { patterns: ['isolation'], role: 'accessory', focus: ['side-delts'], optional: true },
     ],
+    extras: [
+      compound('h-push'),
+      isolation('side-delts'),
+      isolation('triceps'),
+      isolation('chest'),
+      accessory(),
+      compound('v-push'),
+    ],
     finisher: null,
   },
   'pull-b': {
@@ -300,6 +447,14 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['v-pull'], role: 'secondary' },
       { patterns: ['isolation'], role: 'accessory', focus: ['biceps'] },
       { patterns: ['isolation'], role: 'accessory', focus: ['rear-delts'], optional: true },
+    ],
+    extras: [
+      compound('v-pull'),
+      isolation('rear-delts'),
+      isolation('biceps'),
+      accessory(undefined, 'core', 'carry'),
+      compound('h-pull'),
+      isolation('upper-back', 'lats'),
     ],
     finisher: null,
   },
@@ -320,6 +475,47 @@ export const dayTemplates: Record<string, DayTemplate> = {
       { patterns: ['mobility'], role: 'accessory' },
       { patterns: ['mobility'], role: 'accessory' },
       { patterns: ['mobility'], role: 'accessory' },
+    ],
+    finisher: null,
+  },
+  core: {
+    key: 'core',
+    slots: [
+      { patterns: ['core'], role: 'accessory', onlyIds: antiExtensionIds, keep: true },
+      { patterns: ['core'], role: 'accessory', onlyIds: rotationAndSideIds },
+      // Back extensions count as a hinge in the catalog.
+      { patterns: ['core', 'hinge'], role: 'accessory', onlyIds: flexionAndLowerBackIds },
+      { patterns: ['carry'], role: 'accessory', optional: true },
+    ],
+    extras: [
+      accessory(antiExtensionIds),
+      accessory(rotationAndSideIds),
+      accessory(flexionAndLowerBackIds, 'core', 'hinge'),
+      accessory(undefined, 'carry'),
+      accessory(antiExtensionIds),
+      accessory(rotationAndSideIds),
+    ],
+    finisher: null,
+  },
+  // A full session of its own, unlike the short `mobility` day of a weekly plan.
+  'mobility-flow': {
+    key: 'mobility-flow',
+    style: 'flow',
+    slots: [
+      // Whole body, to get moving.
+      flowSlot(['world-greatest-stretch', 'inchworm', 'sun-salutation']),
+      // Spine.
+      flowSlot(['cat-cow', 'thoracic-rotation', 'cobra-press-up', 'bench-thoracic-extension']),
+      // Hips.
+      flowSlot(['hip-90-90-switch', 'hip-flexor-stretch', 'couch-stretch', 'hip-circles']),
+      // Ankles.
+      flowSlot(['ankle-rock', 'calf-stretch', 'band-ankle-mobility', 'deep-squat-hold']),
+      // Shoulders.
+      flowSlot(['wall-slide', 'wall-angel', 'shoulder-dislocate', 'arm-circles']),
+      // Back of the legs.
+      flowSlot(['hamstring-stretch', 'band-hamstring-stretch', 'downward-dog'], true),
+      // Wind down.
+      flowSlot(['childs-pose', 'supine-twist', 'pigeon-stretch', 'butterfly-stretch'], true),
     ],
     finisher: null,
   },
@@ -736,6 +932,7 @@ export type LimitationRule = {
   preferSteadyIds?: string[]
 }
 
+// Why each one is avoided: docs/routine-generator.md, "Go easy on: review of the lists".
 export const limitationRules: Record<EaseOnArea, LimitationRule> = {
   knees: {
     excludeIds: [
@@ -772,6 +969,10 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'jump-turn',
       'reverse-nordic',
       'surf-pop-up',
+      'thruster',
+      'devil-press',
+      'man-maker',
+      'stair-climbing',
     ],
     patternCaps: { lunge: 1 },
     preferSteadyIds: ['elliptical', 'swimming'],
@@ -786,6 +987,14 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'kettlebell-windmill',
       'rowing',
       'pendlay-row',
+      'barbell-row',
+      't-bar-row',
+      'kettlebell-row',
+      'rowing-intervals',
+      'medicine-ball-slam',
+      'devil-press',
+      'man-maker',
+      'russian-twist',
     ],
     patternAllowIds: {
       hinge: [
@@ -818,6 +1027,18 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'plyometric-push-up',
       'reverse-plank',
       'dead-hang',
+      'cuban-press',
+      'dumbbell-fly',
+      'pec-deck',
+      'dumbbell-pullover',
+      'overhead-carry',
+      'thruster',
+      'wall-ball',
+      'lunge-to-press',
+      'snatch',
+      'devil-press',
+      'man-maker',
+      'burpee-pull-up',
     ],
     patternCaps: { 'v-push': 1 },
   },
@@ -843,6 +1064,15 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'reverse-plank',
       'sun-salutation',
       'surf-pop-up',
+      'burpee',
+      'burpee-pull-up',
+      'bear-crawl',
+      'scapular-push-up',
+      'pike-hold',
+      'bench-dip',
+      'l-sit',
+      'downward-dog',
+      'clean',
     ],
   },
 }
