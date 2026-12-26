@@ -113,7 +113,8 @@ describe('plan preview drafts', () => {
   it('rejects damaged AI plan drafts', () => {
     const draft = {
       goal: '',
-      daysPerWeek: 3,
+      weekdays: [1, 3],
+      includeTraining: false,
       sessionMinutes: 45,
       experience: 'beginner',
       equipment: ['dumbbell'],
@@ -125,7 +126,7 @@ describe('plan preview drafts', () => {
       startDate: null,
     }
     expect(isPlanImportDraft(draft)).toBe(true)
-    expect(isPlanImportDraft({ ...draft, daysPerWeek: 8 })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, weekdays: [8] })).toBe(false)
     expect(isPlanImportDraft({ ...draft, sessionMinutes: 0 })).toBe(false)
     expect(isPlanImportDraft({ ...draft, experience: 'expert' })).toBe(false)
     expect(isPlanImportDraft({ ...draft, equipment: ['spaceship'] })).toBe(false)

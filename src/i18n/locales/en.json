@@ -696,7 +696,7 @@
       "sharing": {
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data. Where it goes is up to you.",
-        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, equipment and notes. It is sent only if you paste it into an AI service, whose own privacy policy then applies.",
+        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details."
       },
       "delete": {
@@ -974,32 +974,26 @@
   },
   "planImport": {
     "title": "Create with AI",
-    "subtitle": "Run the prompt in any AI you use, then paste its answer here.",
+    "subtitle": "Tell your AI what you want, bring its answer back and review the plan.",
     "resumed": "Picked up where you left off.",
     "startOver": "Start over",
     "briefTitle": "1. Describe the plan",
     "goal": "Goal",
-    "goalPlaceholder": "Build strength, prepare for a Hyrox...",
+    "goalPlaceholder": "A Hyrox in May, football on Thursdays, and I get bored of long sets...",
     "experience": "Experience",
-    "daysPerWeek": "Days per week",
     "sessionMinutes": "Minutes per session",
     "equipment": "Equipment available",
     "notes": "Notes (optional)",
     "notesPlaceholder": "Injuries, preferences, exercises to avoid...",
     "copyPrompt": "Copy prompt",
-    "copiedPrompt": "Prompt copied.",
-    "copyError": "Could not copy. Select the text below and copy it.",
-    "privacy": "The prompt includes your goal, equipment and notes.",
-    "answerTitle": "2. Paste the answer",
+    "privacy": "The prompt includes what you see here. It leaves the app only when you paste or share it.",
+    "answerTitle": "2. Bring the answer",
     "answerLabel": "AI answer",
-    "answerPlaceholder": "{ \"planSourceVersion\": 1, ... }",
     "fileLabel": "Load a file",
-    "pasteClipboard": "Paste from clipboard",
     "previewAction": "Preview plan",
     "errorsTitle": "The plan needs a fix",
     "reviewStep": "3. Review and save",
     "copyRepair": "Copy the message",
-    "copiedRepair": "Message copied. Send it to your AI.",
     "showPrompt": "Show prompt",
     "showRepair": "Show the message",
     "location": {
@@ -1079,7 +1073,19 @@
       "durationSeconds": "duration",
       "workSeconds": "work time",
       "workMeters": "distance"
-    }
+    },
+    "trainingDays": "Training days",
+    "includeTraining": "Include my recent training",
+    "includeTrainingHint": "Adds how often you trained in the last 8 weeks, your best sets and your favorite exercises, so the AI starts from your level.",
+    "share": "Share with your AI",
+    "handoff": {
+      "copied": "Copied. Paste it in your AI and send it. When it answers, copy the whole answer and come back here.",
+      "shared": "Send it in your AI. When it answers, copy the whole answer and come back here.",
+      "failed": "Could not copy. Select the text below and copy it."
+    },
+    "pasteAnswer": "Paste the answer",
+    "byHand": "Paste it by hand or load a file",
+    "pasteBlocked": "The app could not read what you copied. Paste it below."
   },
   "planGenerator": {
     "goals": {

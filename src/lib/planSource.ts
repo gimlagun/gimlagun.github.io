@@ -272,7 +272,8 @@ function isPlanCandidate(value: unknown): boolean {
 /**
  * Pulls a JSON object out of an AI answer: bare JSON, a fenced block, or a
  * balanced object inside prose. An object that has `planSourceVersion` wins
- * over an earlier example; without one, the first object is used.
+ * over an earlier example, and the last one over earlier versions of a chat;
+ * without one, the first object is used.
  */
 export function extractJsonObject(text: string): unknown | null {
   const strict = findJsonObject(text)
@@ -293,13 +294,17 @@ function findJsonObject(text: string): unknown | null {
   }
 
   let first: unknown | null = null
+  let plan: unknown | null = null
 
   for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)) {
     const fenced = tryParseJson((match[1] ?? '').trim())
     if (isPlanCandidate(fenced)) {
-      return fenced
+      plan = fenced
     }
     first ??= fenced
+  }
+  if (plan !== null) {
+    return plan
   }
 
   for (let start = trimmed.indexOf('{'); start !== -1; start = trimmed.indexOf('{', start + 1)) {
@@ -310,12 +315,13 @@ function findJsonObject(text: string): unknown | null {
 
     const parsed = tryParseJson(candidate)
     if (isPlanCandidate(parsed)) {
-      return parsed
+      plan = parsed
+      start += candidate.length - 1
     }
     first ??= parsed
   }
 
-  return first
+  return plan ?? first
 }
 
 export type PlanSourceLocation = {

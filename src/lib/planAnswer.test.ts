@@ -116,7 +116,7 @@ describe('fixPlanAnswer', () => {
 describe('a prompt pasted as the answer', () => {
   const brief = buildPlanBrief({
     goal: 'Hyrox',
-    daysPerWeek: 3,
+    weekdays: [1, 3, 5],
     sessionMinutes: 45,
     experience: 'beginner',
     notes: '',
@@ -131,8 +131,14 @@ describe('a prompt pasted as the answer', () => {
     expect(parsePlanSource(buildRepairPrompt([], json))).toEqual(promptPasted)
   })
 
-  it('finds the answer in a whole copied chat', () => {
+  it('finds the newest plan in a whole copied chat', () => {
     expect(parsed(`${brief}\n\nHere you go:\n${json}`).source.name).toBe('Fuerza')
+
+    const newer = json.replace('Fuerza', 'Fuerza 2')
+    expect(parsed(`${json}\nShorter?\n${newer}`).source.name).toBe('Fuerza 2')
+    expect(
+      parsed(`\`\`\`json\n${json}\n\`\`\`\nShorter?\n\`\`\`json\n${newer}\n\`\`\``).source.name,
+    ).toBe('Fuerza 2')
   })
 })
 

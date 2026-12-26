@@ -696,7 +696,7 @@
       "sharing": {
         "title": "Cuando decides compartir",
         "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento. Tú decides adónde va.",
-        "p2": "Planes creados con IA: Gimlagun escribe un prompt con tu objetivo, material y notas. Solo se envía si lo pegas en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio.",
+        "p2": "Planes creados con IA: Gimlagun escribe un prompt con tu objetivo, experiencia, días de entreno, material y notas. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio.",
         "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud."
       },
       "delete": {
@@ -974,32 +974,26 @@
   },
   "planImport": {
     "title": "Crear con IA",
-    "subtitle": "Ejecuta el prompt en la IA que uses y pega aquí su respuesta.",
+    "subtitle": "Cuéntale a tu IA lo que quieres, trae su respuesta y revisa el plan.",
     "resumed": "Continúas donde lo dejaste.",
     "startOver": "Empezar de nuevo",
     "briefTitle": "1. Describe el plan",
     "goal": "Objetivo",
-    "goalPlaceholder": "Ganar fuerza, preparar una Hyrox...",
+    "goalPlaceholder": "Una Hyrox en mayo, fútbol los jueves, y me aburren las series largas...",
     "experience": "Experiencia",
-    "daysPerWeek": "Días por semana",
     "sessionMinutes": "Minutos por sesión",
     "equipment": "Equipamiento disponible",
     "notes": "Notas (opcional)",
     "notesPlaceholder": "Lesiones, preferencias, ejercicios a evitar...",
     "copyPrompt": "Copiar prompt",
-    "copiedPrompt": "Prompt copiado.",
-    "copyError": "No se pudo copiar. Selecciona el texto de abajo y cópialo.",
-    "privacy": "El prompt incluye tu objetivo, material y notas.",
-    "answerTitle": "2. Pega la respuesta",
+    "privacy": "El prompt incluye lo que ves aquí. Solo sale de la app cuando lo pegas o lo compartes.",
+    "answerTitle": "2. Trae la respuesta",
     "answerLabel": "Respuesta de la IA",
-    "answerPlaceholder": "{ \"planSourceVersion\": 1, ... }",
     "fileLabel": "Cargar un archivo",
-    "pasteClipboard": "Pegar del portapapeles",
     "previewAction": "Previsualizar plan",
     "errorsTitle": "Hay que corregir el plan",
     "reviewStep": "3. Revisar y guardar",
     "copyRepair": "Copiar el mensaje",
-    "copiedRepair": "Mensaje copiado. Envíaselo a tu IA.",
     "showPrompt": "Ver el prompt",
     "showRepair": "Ver el mensaje",
     "location": {
@@ -1079,7 +1073,19 @@
       "durationSeconds": "duración",
       "workSeconds": "tiempo de trabajo",
       "workMeters": "distancia"
-    }
+    },
+    "trainingDays": "Días de entreno",
+    "includeTraining": "Incluir mis entrenos recientes",
+    "includeTrainingHint": "Añade cuánto has entrenado en las últimas 8 semanas, tus mejores series y tus ejercicios favoritos, para que la IA parta de tu nivel.",
+    "share": "Compartir con tu IA",
+    "handoff": {
+      "copied": "Copiado. Pégalo en tu IA y envíalo. Cuando conteste, copia la respuesta entera y vuelve aquí.",
+      "shared": "Envíalo en tu IA. Cuando conteste, copia la respuesta entera y vuelve aquí.",
+      "failed": "No se pudo copiar. Selecciona el texto de abajo y cópialo."
+    },
+    "pasteAnswer": "Pegar la respuesta",
+    "byHand": "Pegarla a mano o cargar un archivo",
+    "pasteBlocked": "La app no ha podido leer lo que copiaste. Pégalo aquí abajo."
   },
   "planGenerator": {
     "goals": {

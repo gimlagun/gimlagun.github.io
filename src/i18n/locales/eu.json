@@ -696,7 +696,7 @@
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
         "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak ditu. Zuk erabakitzen duzu nora doan.",
-        "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, materialarekin eta oharrekin. IA zerbitzu batean itsasten baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da.",
+        "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik."
       },
       "delete": {
@@ -974,32 +974,26 @@
   },
   "planImport": {
     "title": "Sortu IArekin",
-    "subtitle": "Exekutatu prompta erabiltzen duzun IAn eta itsatsi haren erantzuna hemen.",
+    "subtitle": "Esan zure IAri zer nahi duzun, ekarri haren erantzuna eta berrikusi plana.",
     "resumed": "Utzi zenuen lekutik jarraitzen duzu.",
     "startOver": "Hasi berriro",
     "briefTitle": "1. Deskribatu plana",
     "goal": "Helburua",
-    "goalPlaceholder": "Indarra irabazi, Hyrox baterako prestatu...",
+    "goalPlaceholder": "Hyrox bat maiatzean, futbola ostegunetan, eta serie luzeek aspertzen naute...",
     "experience": "Esperientzia",
-    "daysPerWeek": "Astean egunak",
     "sessionMinutes": "Minutuak saio bakoitzeko",
     "equipment": "Erabilgarri duzun materiala",
     "notes": "Oharrak (aukerakoa)",
     "notesPlaceholder": "Lesioak, gustuak, saihestu beharreko ariketak...",
     "copyPrompt": "Kopiatu prompta",
-    "copiedPrompt": "Prompta kopiatuta.",
-    "copyError": "Ezin izan da kopiatu. Hautatu beheko testua eta kopiatu.",
-    "privacy": "Promptak zure helburua, materiala eta oharrak ditu.",
-    "answerTitle": "2. Itsatsi erantzuna",
+    "privacy": "Promptak hemen ikusten duzuna du. Itsasten edo partekatzen duzunean bakarrik ateratzen da aplikaziotik.",
+    "answerTitle": "2. Ekarri erantzuna",
     "answerLabel": "IAren erantzuna",
-    "answerPlaceholder": "{ \"planSourceVersion\": 1, ... }",
     "fileLabel": "Kargatu fitxategia",
-    "pasteClipboard": "Itsatsi arbeletik",
     "previewAction": "Aurrebista",
     "errorsTitle": "Plana zuzendu behar da",
     "reviewStep": "3. Berrikusi eta gorde",
     "copyRepair": "Kopiatu mezua",
-    "copiedRepair": "Mezua kopiatuta. Bidali zure IAri.",
     "showPrompt": "Erakutsi prompta",
     "showRepair": "Ikusi mezua",
     "location": {
@@ -1079,7 +1073,19 @@
       "durationSeconds": "iraupena",
       "workSeconds": "lan-denbora",
       "workMeters": "distantzia"
-    }
+    },
+    "trainingDays": "Entrenamendu egunak",
+    "includeTraining": "Sartu nire azken entrenamenduak",
+    "includeTrainingHint": "Azken 8 asteetan zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak gehitzen ditu, IA zure mailatik has dadin.",
+    "share": "Partekatu zure IArekin",
+    "handoff": {
+      "copied": "Kopiatuta. Itsatsi zure IAn eta bidali. Erantzuten duenean, kopiatu erantzun osoa eta itzuli hona.",
+      "shared": "Bidali zure IAn. Erantzuten duenean, kopiatu erantzun osoa eta itzuli hona.",
+      "failed": "Ezin izan da kopiatu. Hautatu beheko testua eta kopiatu."
+    },
+    "pasteAnswer": "Itsatsi erantzuna",
+    "byHand": "Itsatsi eskuz edo kargatu fitxategi bat",
+    "pasteBlocked": "Aplikazioak ezin izan du kopiatutakoa irakurri. Itsatsi hemen behean."
   },
   "planGenerator": {
     "goals": {

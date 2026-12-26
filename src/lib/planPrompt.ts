@@ -18,13 +18,16 @@ const METRIC_SUFFIXES: Record<Metric, string> = {
 
 export type PlanBriefOptions = {
   goal: string
-  daysPerWeek: number
+  /** ISO weekdays to train on. */
+  weekdays: number[]
   sessionMinutes: number
   equipment: EquipmentId[]
   experience: 'beginner' | 'intermediate' | 'advanced'
   notes: string
   /** Language for routine names and descriptions in the answer. */
   outputLanguage: string
+  /** Recent training the user chose to include (`buildTrainingSummary`). */
+  training?: string | null
 }
 
 export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
@@ -60,6 +63,18 @@ export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
     }
   ]
 }`
+
+const WEEKDAY_NAMES = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+] as const
+
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English', es: 'Spanish', eu: 'Basque' }
 
 const BRIEF_START = 'You are an experienced strength and conditioning coach.'
 const REPAIR_START = 'Your previous answer could not be imported by Gimlagun.'
@@ -149,6 +164,11 @@ export function buildLibraryIndex(options: {
 export function buildPlanBrief(options: PlanBriefOptions): string {
   const catalog = buildCatalogIndex({ equipment: options.equipment })
   const library = buildLibraryIndex({ equipment: options.equipment })
+  const language = LANGUAGE_NAMES[options.outputLanguage] ?? options.outputLanguage
+  const days = [...options.weekdays]
+    .sort((a, b) => a - b)
+    .map((day) => `${WEEKDAY_NAMES[day - 1]} (${day})`)
+    .join(', ')
   const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
 
   return `${BRIEF_START}
@@ -157,23 +177,27 @@ Write a training plan for Gimlagun, a workout tracker.
 Athlete
 - Goal: ${options.goal.trim() || 'general fitness'}
 - Experience: ${options.experience}
-- Training days per week: ${options.daysPerWeek}
+- Training days: ${days}
 - Target session length: ${options.sessionMinutes} minutes (a ceiling, not a quota)
 - Available equipment: ${equipment}
 - Notes: ${options.notes.trim() || 'none'}
-- Language for plan and routine names, descriptions and free-text exercise names: ${options.outputLanguage}
+- Language for plan and routine names, descriptions and free-text exercise names: ${language}
+${options.training ? `\nRecent training, from the app\n${options.training}\n` : ''}
+How to answer
+- If the goal or the notes leave something essential unclear, ask up to three short questions first and wait for the answers. Otherwise do not ask.
+- Then answer in two parts. First a summary for the athlete, in ${language}: at most five short lines in plain words on how the week is organized and why it fits them. Then the whole plan as a single JSON object in one \`\`\`json code block, which the athlete copies into the app.
+- If the athlete asks for changes later, answer with both parts again and the whole plan, not only what changed.
 
-Output rules
-- Answer with a single JSON object and nothing else: no prose, no markdown fence.
+JSON rules
 - planSourceVersion must be 1.
-- weekdays use ISO numbering (1 = Monday ... 7 = Sunday); at most one entry per weekday.
+- weekdays use ISO numbering (1 = Monday ... 7 = Sunday); at most one entry per weekday. Train on the athlete's training days unless the notes ask for something else.
 - A day is { "weekday": n, "routine": "name" } for one of your routines, { "weekday": n, "routine": null } for rest, or { "weekday": n, "library": "id" } for a library routine. Never give both routine and library.
 - Omit rest days, or list them explicitly.
 - Every routine referenced by a day must be defined in "routines"; the same routine may be used on several days.
 - Routine names must be unique. "days", "routines" and every routine's "blocks" must not be empty.
 - For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
 - Give at most one of reps, seconds, meters or calories per exercise; omit it to use the catalog default.
-- weightKg and restSeconds are optional numbers. Only set weightKg when the athlete gave a reference load; otherwise omit it.
+- weightKg and restSeconds are optional numbers. Only set weightKg when the notes or the recent training give a load for that exercise, and fit it to the reps you ask for; otherwise omit it.
 
 Block semantics
 - "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work. The app runs the sets on a clock, with the work and its rest in one window per set. setDurationSeconds is optional and replaces that clock: each set is capped at that time, which is how a single exercise is made to last an exact time. When you set it, restSeconds is added after each set.
@@ -224,7 +248,7 @@ export function buildRepairPrompt(errors: PlanSourceError[], original: string): 
     (error) => `- ${error.path}: ${error.code}${error.detail ? ` (${error.detail})` : ''}`,
   )
 
-  return `${REPAIR_START} Fix it and answer again with only the JSON object.
+  return `${REPAIR_START} Fix it and answer again with the whole plan as a single JSON object in one \`\`\`json code block.
 
 Errors
 ${lines.join('\n')}

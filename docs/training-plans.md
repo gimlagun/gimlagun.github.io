@@ -132,8 +132,11 @@ imports and validates the answer. No API keys or backend.
 
 0. **Known answers** - the form starts from the generator's last answers, else the home's
    (`starter`). Areas to go easy on go into the notes, where the user sees them.
-1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, days,
-   session length and equipment. The catalog is projected to a compact index
+1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, training
+   days, session length and equipment. It asks for a short summary in the user's language and then the
+   plan in one code block, so the user can judge it and ask for changes in the chat. Recent training
+   (`src/lib/trainingSummary.ts`) is added only when the user ticks it, and never names or notes of
+   sessions. `src/components/AiMessage.tsx` copies or shares it and says what comes next. The catalog is projected to a compact index
    (`id | name | default target`, grouped by category, filtered by equipment, bodyweight always
    included) - never the full catalog content. The prompt spells out block semantics, rest
    defaults, time estimation, plan repetition and the output language, which applies to plan and
@@ -157,8 +160,8 @@ imports and validates the answer. No API keys or backend.
    `startDate` must be a real calendar day (`isDateKey` in `src/lib/dateKey.ts`, leap days
    included). Sets and rounds are capped at `MAX_SETS`, seconds at `MAX_SECONDS`, reps, meters and
    calories at `MAX_TARGET_VALUE` and `weightKg` at `MAX_WEIGHT_KG` (`src/lib/limits.ts`); a larger
-   value is a normal field error. When an answer holds several JSON objects, the one with
-   `planSourceVersion` is used.
+   value is a normal field error. When an answer holds several JSON objects, the last one with
+   `planSourceVersion` is used, so a whole copied chat gives its newest plan.
 
    Each exercise has `exercise` (catalog id or name), at most one of `reps`, `seconds`,
    `meters`, `calories`, and optional `weightKg`. A circuit may cap each round with

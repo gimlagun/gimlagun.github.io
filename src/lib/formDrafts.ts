@@ -55,11 +55,13 @@ export type RefreshDraft = {
 /** The AI plan page: the answers, the pasted AI answer and the choices made in its review. */
 export type PlanImportDraft = {
   goal: string
-  daysPerWeek: number
+  weekdays: number[]
   sessionMinutes: number
   experience: ExperienceLevel
   equipment: EquipmentId[]
   notes: string
+  /** Adds recent training to the prompt. */
+  includeTraining: boolean
   answer: string
   /** The review was open. */
   reviewing: boolean
@@ -169,6 +171,14 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }
 
+function isWeekdays(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((day) => isCount(day) && day >= 1 && day <= 7)
+  )
+}
+
 function isBlockEdit(value: unknown): boolean {
   if (!isRecord(value) || !isCount(value.blockIndex)) {
     return false
@@ -232,9 +242,7 @@ export function isGeneratedPlanDraft(value: unknown): value is GeneratedPlanDraf
 export function isLibraryPlanDraft(value: unknown): value is LibraryPlanDraft {
   return (
     isRecord(value) &&
-    Array.isArray(value.weekdays) &&
-    value.weekdays.length > 0 &&
-    value.weekdays.every((day) => isCount(day) && day >= 1 && day <= 7) &&
+    isWeekdays(value.weekdays) &&
     isPlanSwaps(value.swaps) &&
     isNullableString(value.name) &&
     isNullableDate(value.startDate)
@@ -258,15 +266,14 @@ export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
   return (
     isRecord(value) &&
     typeof value.goal === 'string' &&
-    isCount(value.daysPerWeek) &&
-    value.daysPerWeek >= 1 &&
-    value.daysPerWeek <= 7 &&
+    isWeekdays(value.weekdays) &&
     isCount(value.sessionMinutes) &&
     value.sessionMinutes > 0 &&
     experienceLevelIds.some((id) => id === value.experience) &&
     Array.isArray(value.equipment) &&
     value.equipment.every((item) => equipmentIds.some((id) => id === item)) &&
     typeof value.notes === 'string' &&
+    typeof value.includeTraining === 'boolean' &&
     typeof value.answer === 'string' &&
     typeof value.reviewing === 'boolean' &&
     isRecord(value.overrides) &&

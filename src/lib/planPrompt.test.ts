@@ -70,7 +70,7 @@ describe('buildPlanBrief', () => {
   it('contains the schema, constraints and output language', () => {
     const brief = buildPlanBrief({
       goal: 'Get stronger',
-      daysPerWeek: 3,
+      weekdays: [1, 3, 5],
       sessionMinutes: 45,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
@@ -83,7 +83,7 @@ describe('buildPlanBrief', () => {
     expect(brief).toContain('45 minutes')
     expect(brief).toContain('Bad shoulder')
     expect(brief).toContain(
-      'Language for plan and routine names, descriptions and free-text exercise names: eu',
+      'Language for plan and routine names, descriptions and free-text exercise names: Basque',
     )
     expect(brief).toContain('bench-press')
   })
@@ -91,7 +91,7 @@ describe('buildPlanBrief', () => {
   it('explains block timing, rest defaults and plan repetition', () => {
     const brief = buildPlanBrief({
       goal: 'Conditioning',
-      daysPerWeek: 7,
+      weekdays: [1, 2, 3, 4, 5, 6, 7],
       sessionMinutes: 60,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
@@ -109,10 +109,30 @@ describe('buildPlanBrief', () => {
     expect(brief).toContain('one block per requested part')
   })
 
+  it('names the training days, asks for a summary and adds training only when given', () => {
+    const options = {
+      goal: 'Hyrox',
+      weekdays: [5, 1],
+      sessionMinutes: 45,
+      equipment: [],
+      experience: 'beginner' as const,
+      notes: '',
+      outputLanguage: 'es',
+    }
+    const brief = buildPlanBrief(options)
+
+    expect(brief).toContain('Training days: Monday (1), Friday (5)')
+    expect(brief).toContain('a summary for the athlete, in Spanish')
+    expect(brief).not.toContain('Recent training, from the app')
+    expect(buildPlanBrief({ ...options, training: '- Workouts: 9' })).toContain(
+      'Recent training, from the app\n- Workouts: 9\n',
+    )
+  })
+
   it('asks for a hands-free flow', () => {
     const brief = buildPlanBrief({
       goal: 'Conditioning',
-      daysPerWeek: 3,
+      weekdays: [1, 3, 5],
       sessionMinutes: 45,
       equipment: ['barbell', 'bench'],
       experience: 'intermediate',
@@ -136,7 +156,7 @@ describe('buildPlanBrief', () => {
   it('stays in English regardless of the output language', () => {
     const brief = buildPlanBrief({
       goal: '',
-      daysPerWeek: 2,
+      weekdays: [2, 4],
       sessionMinutes: 30,
       equipment: [],
       experience: 'beginner',
@@ -144,7 +164,7 @@ describe('buildPlanBrief', () => {
       outputLanguage: 'eu',
     })
 
-    expect(brief).toContain('Output rules')
+    expect(brief).toContain('JSON rules')
     expect(brief).toContain('repeats until the athlete archives it')
     expect(brief).toContain('bodyweight only')
   })

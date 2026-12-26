@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { AiMessage } from '@/components/AiMessage'
 import { DraftNotice } from '@/components/DraftNotice'
 import { NumberInput } from '@/components/NumberInput'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
@@ -14,8 +15,10 @@ import {
 } from '@/data/planTemplates'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { useRoutines } from '@/hooks/useRoutines'
+import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
 import { isDateKey } from '@/lib/dateKey'
+import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
 import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { buildPlanBrief, buildRepairPrompt } from '@/lib/planPrompt'
@@ -30,9 +33,10 @@ import {
   type PlanSourceErrorCode,
 } from '@/lib/planSource'
 import { loadStarterAnswers } from '@/lib/starter'
-import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { choiceChip, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { buildTrainingSummary } from '@/lib/trainingSummary'
 
-type CopyStatus = 'prompt' | 'repair' | 'promptError' | 'repairError' | null
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
 const DRAFT_KEY = 'plan-import'
 
@@ -56,7 +60,7 @@ function knownAnswers() {
   const starter = options ? null : loadStarterAnswers()
 
   return {
-    daysPerWeek: options?.weekdays.length ?? 3,
+    weekdays: options?.weekdays ?? [1, 3, 5],
     sessionMinutes: options?.sessionMinutes ?? starter?.minutes ?? 45,
     experience: options?.experience ?? 'beginner',
     equipment:
@@ -64,36 +68,6 @@ function knownAnswers() {
       (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
     easeOn: options?.easeOn ?? [],
   }
-}
-
-function PromptText({
-  label,
-  value,
-  open,
-  onToggle,
-}: {
-  label: string
-  value: string
-  open: boolean
-  onToggle: (open: boolean) => void
-}) {
-  return (
-    <details
-      open={open}
-      onToggle={(event) => onToggle(event.currentTarget.open)}
-      className="rounded-xl border border-line p-3"
-    >
-      <summary className="cursor-pointer text-sm font-medium">{label}</summary>
-      <textarea
-        readOnly
-        rows={10}
-        value={value}
-        aria-label={label}
-        onFocus={(event) => event.target.select()}
-        className={`${inputField} mt-3 py-3 font-mono text-xs`}
-      />
-    </details>
-  )
 }
 
 function NumberField({
@@ -165,7 +139,7 @@ function PlanImportForm({
   const [known] = useState(knownAnswers)
 
   const [goal, setGoal] = useState(restored?.goal ?? '')
-  const [daysPerWeek, setDaysPerWeek] = useState(restored?.daysPerWeek ?? known.daysPerWeek)
+  const [weekdays, setWeekdays] = useState(restored?.weekdays ?? known.weekdays)
   const [sessionMinutes, setSessionMinutes] = useState(
     restored?.sessionMinutes ?? known.sessionMinutes,
   )
@@ -183,6 +157,13 @@ function PlanImportForm({
         : ''),
   )
 
+  const [includeTraining, setIncludeTraining] = useState(restored?.includeTraining ?? false)
+  const sessions = useSessions()
+  const training = useMemo(
+    () => buildTrainingSummary(sessions, loadFavoriteExerciseKeys(), new Date()),
+    [sessions],
+  )
+
   const [answer, setAnswer] = useState(restored?.answer ?? '')
   const [errors, setErrors] = useState<PlanSourceError[]>([])
   const [review, setReview] = useState<Review | null>(() => {
@@ -196,9 +177,12 @@ function PlanImportForm({
   const [startDate, setStartDate] = useState<string | null>(
     restored?.startDate && restored.startDate >= today ? restored.startDate : null,
   )
-  const [copyStatus, setCopyStatus] = useState<CopyStatus>(null)
-  const [showPrompt, setShowPrompt] = useState(false)
-  const [showRepair, setShowRepair] = useState(false)
+  // The text only matters when pasting with one tap is not possible, or something is being fixed.
+  const [byHand, setByHand] = useState(
+    !clipboard?.readText || (answer.trim() !== '' && review === null),
+  )
+  const [pasteBlocked, setPasteBlocked] = useState(false)
+  const answerRef = useRef<HTMLTextAreaElement>(null)
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reviewRef = useRef<HTMLHeadingElement>(null)
@@ -208,11 +192,12 @@ function PlanImportForm({
     key: DRAFT_KEY,
     value: {
       goal,
-      daysPerWeek,
+      weekdays,
       sessionMinutes,
       experience,
       equipment,
       notes,
+      includeTraining,
       answer,
       reviewing: review !== null,
       overrides,
@@ -260,6 +245,16 @@ function PlanImportForm({
   /** Nothing in the text could be read as a plan. */
   const textError = errors.find(({ code }) => TEXT_ERRORS.has(code))
 
+  function toggleWeekday(weekday: number) {
+    setWeekdays((previous) =>
+      previous.includes(weekday)
+        ? previous.length > 1
+          ? previous.filter((entry) => entry !== weekday)
+          : previous
+        : [...previous, weekday].sort((a, b) => a - b),
+    )
+  }
+
   function startOver() {
     if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
       return
@@ -271,46 +266,19 @@ function PlanImportForm({
 
   const brief = buildPlanBrief({
     goal,
-    daysPerWeek: Math.min(7, daysPerWeek),
+    weekdays,
     sessionMinutes,
     equipment,
     experience,
     notes,
     outputLanguage: language,
+    training: includeTraining ? training : null,
   })
-
-  async function copyText(text: string): Promise<boolean> {
-    if (!clipboard?.writeText) {
-      return false
-    }
-
-    try {
-      await clipboard.writeText(text)
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  async function copyPrompt() {
-    const copied = await copyText(brief)
-    setCopyStatus(copied ? 'prompt' : 'promptError')
-    if (!copied) {
-      setShowPrompt(true)
-    }
-  }
-
-  async function copyRepair() {
-    const copied = await copyText(buildRepairPrompt(errors, answer))
-    setCopyStatus(copied ? 'repair' : 'repairError')
-    if (!copied) {
-      setShowRepair(true)
-    }
-  }
 
   /** Another answer is another plan: the errors and the review of the previous one go. */
   function changeAnswer(next: string) {
     setAnswer(next)
+    setPasteBlocked(false)
     setErrors([])
     setReview(null)
     setOverrides({})
@@ -346,8 +314,11 @@ function PlanImportForm({
 
   function handlePreview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    openReview(answer)
+  }
 
-    const result = parseAnswer(answer)
+  function openReview(text: string) {
+    const result = parseAnswer(text)
 
     if (!result.ok) {
       setErrors(result.errors)
@@ -364,22 +335,31 @@ function PlanImportForm({
     setPreviews((previous) => previous + 1)
   }
 
+  /** A whole answer from the clipboard or a file goes straight to the review. */
+  function receiveAnswer(text: string) {
+    // The same answer again keeps the choices made in its review.
+    if (text !== answer) {
+      changeAnswer(text)
+    }
+    openReview(text)
+  }
+
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (file) {
-      changeAnswer(await file.text())
+      receiveAnswer(await file.text())
     }
   }
 
-  async function pasteFromClipboard() {
-    if (!clipboard?.readText) {
-      return
-    }
-
-    try {
-      changeAnswer(await clipboard.readText())
-    } catch {
-      // Clipboard permission denied: the textarea still works.
+  async function pasteAnswer() {
+    const text = await clipboard?.readText().catch(() => '')
+    setPasteBlocked(!text?.trim())
+    if (text?.trim()) {
+      receiveAnswer(text)
+    } else {
+      setByHand(true)
+      // The field appears with this change.
+      requestAnimationFrame(() => answerRef.current?.focus())
     }
   }
 
@@ -414,19 +394,41 @@ function PlanImportForm({
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-xl font-semibold tracking-tight">{t('planImport.briefTitle')}</h2>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="brief-goal" className="text-sm font-medium">
-              {t('planImport.goal')}
-            </label>
-            <input
-              id="brief-goal"
-              value={goal}
-              onChange={(event) => setGoal(event.target.value)}
-              placeholder={t('planImport.goalPlaceholder')}
-              className={inputField}
-            />
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="brief-goal" className="text-sm font-medium">
+            {t('planImport.goal')}
+          </label>
+          <textarea
+            id="brief-goal"
+            rows={3}
+            value={goal}
+            onChange={(event) => setGoal(event.target.value)}
+            placeholder={t('planImport.goalPlaceholder')}
+            className={`${inputField} min-h-20 py-3`}
+          />
+        </div>
+
+        <fieldset className="flex flex-col gap-1.5">
+          <legend className="mb-1.5 text-sm font-medium">{t('planImport.trainingDays')}</legend>
+          <div className="flex flex-wrap gap-2">
+            {WEEKDAYS.map((weekday) => {
+              const selected = weekdays.includes(weekday)
+              return (
+                <button
+                  key={weekday}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleWeekday(weekday)}
+                  className={choiceChip(selected)}
+                >
+                  {t(`planWeek.weekdays.${weekday}`)}
+                </button>
+              )
+            })}
           </div>
+        </fieldset>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="brief-experience" className="text-sm font-medium">
               {t('planImport.experience')}
@@ -444,14 +446,6 @@ function PlanImportForm({
               ))}
             </select>
           </div>
-          <NumberField
-            id="brief-days"
-            label={t('planImport.daysPerWeek')}
-            value={daysPerWeek}
-            min={1}
-            max={7}
-            onChange={(value) => setDaysPerWeek(Math.min(7, value))}
-          />
           <NumberField
             id="brief-minutes"
             label={t('planImport.sessionMinutes')}
@@ -500,23 +494,28 @@ function PlanImportForm({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={copyPrompt} className={primaryButton}>
-            {t('planImport.copyPrompt')}
-          </button>
-          {copyStatus === 'prompt' ? (
-            <span className="text-sm font-medium text-accent">{t('planImport.copiedPrompt')}</span>
-          ) : copyStatus === 'promptError' ? (
-            <span className="text-sm font-medium text-danger">{t('planImport.copyError')}</span>
-          ) : null}
-        </div>
-        <p className="text-xs text-ink-muted">{t('planImport.privacy')}</p>
-        <PromptText
-          label={t('planImport.showPrompt')}
-          value={brief}
-          open={showPrompt}
-          onToggle={setShowPrompt}
+        {training ? (
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={includeTraining}
+              onChange={(event) => setIncludeTraining(event.target.checked)}
+            />
+            <span>
+              <span className="block font-medium">{t('planImport.includeTraining')}</span>
+              <span className="block text-ink-muted">{t('planImport.includeTrainingHint')}</span>
+            </span>
+          </label>
+        ) : null}
+
+        <AiMessage
+          text={brief}
+          copyLabel={t('planImport.copyPrompt')}
+          showLabel={t('planImport.showPrompt')}
+          primary
         />
+        <p className="text-xs text-ink-muted">{t('planImport.privacy')}</p>
       </section>
 
       <form
@@ -525,36 +524,16 @@ function PlanImportForm({
       >
         <h2 className="text-xl font-semibold tracking-tight">{t('planImport.answerTitle')}</h2>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="plan-answer" className="text-sm font-medium">
-            {t('planImport.answerLabel')}
-          </label>
-          <textarea
-            id="plan-answer"
-            rows={8}
-            value={answer}
-            onChange={(event) => changeAnswer(event.target.value)}
-            placeholder={t('planImport.answerPlaceholder')}
-            className={`${inputField} min-h-40 py-3 font-mono text-xs`}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="flex max-w-full min-w-0 flex-col gap-1.5 text-sm font-medium">
-            {t('planImport.fileLabel')}
-            <input
-              type="file"
-              accept=".json,.txt,.md,application/json,text/plain"
-              onChange={handleFile}
-              className="w-full min-w-0 text-sm text-ink-muted"
-            />
-          </label>
-          {clipboard?.readText ? (
-            <button type="button" onClick={pasteFromClipboard} className={secondaryButton}>
-              {t('planImport.pasteClipboard')}
-            </button>
-          ) : null}
-        </div>
+        {clipboard?.readText ? (
+          <button type="button" onClick={pasteAnswer} className={`${primaryButton} self-start`}>
+            {t('planImport.pasteAnswer')}
+          </button>
+        ) : null}
+        {pasteBlocked ? (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {t('planImport.pasteBlocked')}
+          </p>
+        ) : null}
 
         {errors.length > 0 ? (
           <div
@@ -569,49 +548,69 @@ function PlanImportForm({
                 <p>{t('planImport.errorsBody')}</p>
               </>
             )}
+            {textError ? null : (
+              <details className="w-full">
+                <summary className="cursor-pointer font-medium">
+                  {t('planImport.errorsDetail')}
+                </summary>
+                <ul className="mt-2 flex flex-col gap-1">
+                  {errors.map((error, index) => (
+                    <li key={`${error.code}-${error.path}-${index}`}>
+                      {describeError(error)}
+                      {error.detail ? ` (${error.detail})` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
             {textError?.code === 'promptPasted' ? null : (
-              <>
-                <button type="button" onClick={copyRepair} className={secondaryButton}>
-                  {t('planImport.copyRepair')}
-                </button>
-                {copyStatus === 'repair' ? (
-                  <p className="font-medium text-accent">{t('planImport.copiedRepair')}</p>
-                ) : copyStatus === 'repairError' ? (
-                  <p className="font-medium text-danger">{t('planImport.copyError')}</p>
-                ) : null}
-                {textError ? null : (
-                  <details className="w-full">
-                    <summary className="cursor-pointer font-medium">
-                      {t('planImport.errorsDetail')}
-                    </summary>
-                    <ul className="mt-2 flex flex-col gap-1">
-                      {errors.map((error, index) => (
-                        <li key={`${error.code}-${error.path}-${index}`}>
-                          {describeError(error)}
-                          {error.detail ? ` (${error.detail})` : ''}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-                <PromptText
-                  label={t('planImport.showRepair')}
-                  value={buildRepairPrompt(errors, answer)}
-                  open={showRepair}
-                  onToggle={setShowRepair}
-                />
-              </>
+              <AiMessage
+                text={buildRepairPrompt(errors, answer)}
+                copyLabel={t('planImport.copyRepair')}
+                showLabel={t('planImport.showRepair')}
+              />
             )}
           </div>
         ) : null}
 
-        <button
-          type="submit"
-          disabled={answer.trim() === ''}
-          className={`${primaryButton} self-start disabled:cursor-not-allowed disabled:opacity-40`}
+        <details
+          open={byHand}
+          onToggle={(event) => setByHand(event.currentTarget.open)}
+          className="rounded-xl border border-line p-3"
         >
-          {t('planImport.previewAction')}
-        </button>
+          <summary className="cursor-pointer text-sm font-medium">{t('planImport.byHand')}</summary>
+          <div className="mt-3 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="plan-answer" className="text-sm font-medium">
+                {t('planImport.answerLabel')}
+              </label>
+              <textarea
+                id="plan-answer"
+                ref={answerRef}
+                rows={8}
+                value={answer}
+                onChange={(event) => changeAnswer(event.target.value)}
+                className={`${inputField} min-h-40 py-3 font-mono text-xs`}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={answer.trim() === ''}
+              className={`${secondaryButton} self-start disabled:cursor-not-allowed disabled:opacity-40`}
+            >
+              {t('planImport.previewAction')}
+            </button>
+            <label className="flex max-w-full min-w-0 flex-col gap-1.5 text-sm font-medium">
+              {t('planImport.fileLabel')}
+              <input
+                type="file"
+                accept=".json,.txt,.md,application/json,text/plain"
+                onChange={handleFile}
+                className="w-full min-w-0 text-sm text-ink-muted"
+              />
+            </label>
+          </div>
+        </details>
       </form>
 
       {review ? (
