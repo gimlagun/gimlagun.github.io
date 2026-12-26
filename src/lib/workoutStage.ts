@@ -1,5 +1,11 @@
 import type { TFunction } from 'i18next'
-import { blockEntryKeys, blockExercises, entryOccurrence } from './blocks'
+import {
+  blockEntryKeys,
+  blockEntryLengths,
+  blockExercises,
+  entryOccurrence,
+  entrySide,
+} from './blocks'
 import { catalogIdForName, exerciseCatalogId, exerciseName } from './exerciseRef'
 import { findExerciseAnimation } from './exerciseAnimation'
 import { formatMetricValue } from './metrics'
@@ -345,6 +351,21 @@ export function workoutStage({
     },
     nextPhase: call.next ?? null,
   }
+}
+
+/**
+ * Entries of the one exercise on screen that its set or round covers: both sides when they share
+ * the target. Empty for lists and for blocks that do not log each exercise.
+ */
+export function stageEntryIndexes({ block, items, round, side }: Stage): number[] {
+  const exercise = items.length === 1 ? items[0]?.exercise : null
+  if (!exercise || !round || (block?.kind !== 'sets' && block?.kind !== 'circuit')) {
+    return []
+  }
+
+  return Array.from({ length: blockEntryLengths(block)[exercise.id] ?? 0 }, (_, index) => index)
+    .filter((index) => entryOccurrence(exercise, index) === round.number - 1)
+    .filter((index) => side === null || entrySide(exercise, index) === side)
 }
 
 /** What is on screen in words: the name, and the side, set or round and kind that go with it. */

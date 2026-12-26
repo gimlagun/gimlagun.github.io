@@ -886,6 +886,21 @@ function WorkoutRun({
     act((current) => editSet(current, key, index, patch))
   }
 
+  /** Reps are the result of this set; a new weight also goes for the sets still to come. */
+  function updateCurrent(
+    key: string,
+    indexes: number[],
+    patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
+  ) {
+    act((current) => {
+      const edited = indexes.reduce(
+        (workout, index) => editSet(workout, key, index, patch),
+        current,
+      )
+      return patch.weightKg === undefined ? edited : setLoad(edited, key, patch.weightKg)
+    })
+  }
+
   /** Applies one load to an exercise for the session: target plus every set not done yet. */
   function updateLoad(exerciseId: string, weightKg: number | null) {
     act((current) => setLoad(current, exerciseId, weightKg))
@@ -1341,7 +1356,7 @@ function WorkoutRun({
               pastPerformance={pastPerformance}
               onUndoMoved={undoMove}
               onAdjustRest={adjustRestBy}
-              onChange={(step, patch) => updateEntry(step.key, step.index, patch)}
+              onChange={updateCurrent}
             />
           )}
 

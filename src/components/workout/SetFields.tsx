@@ -73,6 +73,7 @@ export function SetFields({
   metric,
   entry,
   loadKind = 'external',
+  showValue = true,
   showWeight,
   onChange,
 }: {
@@ -81,6 +82,8 @@ export function SetFields({
   metric: Metric
   entry: SetEntry
   loadKind?: LoadKind
+  /** False when a clock already decides the result, as in a timed hold. */
+  showValue?: boolean
   showWeight: boolean
   onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
 }) {
@@ -91,14 +94,16 @@ export function SetFields({
 
   return (
     <div className="flex max-w-3xl gap-2 display:gap-4">
-      <StepperField
-        label={metricLabel}
-        name={`${context} · ${metricLabel}`}
-        value={entry.value}
-        step={METRIC_STEPS[metric]}
-        max={MAX_TARGET_VALUE}
-        onChange={(value) => onChange({ value })}
-      />
+      {showValue ? (
+        <StepperField
+          label={metricLabel}
+          name={`${context} · ${metricLabel}`}
+          value={entry.value}
+          step={METRIC_STEPS[metric]}
+          max={MAX_TARGET_VALUE}
+          onChange={(value) => onChange({ value })}
+        />
+      ) : null}
       {showWeight ? (
         <StepperField
           label={weightLabel}

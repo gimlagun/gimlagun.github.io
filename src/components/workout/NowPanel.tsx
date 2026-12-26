@@ -1,5 +1,6 @@
 import { useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EditableTarget } from '@/components/workout/EditableTarget'
 import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
 import { SetFields } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
@@ -11,9 +12,9 @@ import { formatMetricValue } from '@/lib/metrics'
 import type { ActiveWorkout, SetEntry } from '@/lib/routines'
 import { iconButton, stageButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
-import type { WorkoutStep } from '@/lib/workout'
 import {
   isListBlock,
+  stageEntryIndexes,
   stageWords,
   targetText,
   type Stage,
@@ -175,7 +176,12 @@ export function NowPanel({
   pastPerformance: PerformanceSource[]
   onUndoMoved: () => void
   onAdjustRest: (deltaSeconds: number) => void
-  onChange: (step: WorkoutStep, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  /** Edits what is on screen: several entries when both sides share a timed set. */
+  onChange: (
+    key: string,
+    indexes: number[],
+    patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
+  ) => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -202,10 +208,29 @@ export function NowPanel({
         : block.kind === 'interval' && block.work.metric === 'distance')
   const fields = editable && step && entry ? { step, entry } : null
 
+  // A set the clock logs keeps its one line, which opens the same fields on request.
+  const timedIndexes = onOpenLoads === null && !holding && !fields ? stageEntryIndexes(stage) : []
+  const timedEntry =
+    exercise && timedIndexes[0] !== undefined
+      ? workout.entries[exercise.id]?.[timedIndexes[0]]
+      : undefined
+  const timedFields =
+    exercise && timedEntry
+      ? {
+          exercise,
+          entry: timedEntry,
+          // The clock runs on the time of a hold, so only its weight can change.
+          showValue: exercise.target.metric !== 'time',
+          showWeight: exerciseTakesWeight(exercise.ref, timedEntry.weightKg),
+        }
+      : null
+  const editableTarget =
+    timedFields && (timedFields.showValue || timedFields.showWeight) ? timedFields : null
+
   // The clock of a timed interval already says how long it is.
   const timedInterval = block?.kind === 'interval' && block.work.metric === 'time'
   const targets = [
-    fields || holding
+    fields || editableTarget || holding
       ? null
       : exercise
         ? targetText(exercise, t, unit, {
@@ -332,6 +357,37 @@ export function NowPanel({
           </p>
         ))}
 
+        {editableTarget ? (
+          <EditableTarget
+            id={`${editableTarget.exercise.id}:${timedIndexes.join()}`}
+            text={
+              targetText(
+                {
+                  ...editableTarget.exercise,
+                  target: {
+                    ...editableTarget.exercise.target,
+                    value: editableTarget.entry.value ?? 0,
+                    weightKg: editableTarget.entry.weightKg,
+                  },
+                },
+                t,
+                unit,
+                { side: stage.side, hideValue: editableTarget.entry.value === null },
+              ) || '–'
+            }
+          >
+            <SetFields
+              context={t('workout.now')}
+              metric={editableTarget.exercise.target.metric}
+              entry={editableTarget.entry}
+              loadKind={exerciseLoadKind(editableTarget.exercise.ref)}
+              showValue={editableTarget.showValue}
+              showWeight={editableTarget.showWeight}
+              onChange={(patch) => onChange(editableTarget.exercise.id, timedIndexes, patch)}
+            />
+          </EditableTarget>
+        ) : null}
+
         {fields ? (
           <SetFields
             context={t('workout.now')}
@@ -341,7 +397,7 @@ export function NowPanel({
             showWeight={
               exercise !== null && exerciseTakesWeight(exercise.ref, fields.entry.weightKg)
             }
-            onChange={(patch) => onChange(fields.step, patch)}
+            onChange={(patch) => onChange(fields.step.key, [fields.step.index], patch)}
           />
         ) : null}
 
