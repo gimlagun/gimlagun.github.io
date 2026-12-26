@@ -17,6 +17,7 @@ describe('library routine pages', () => {
     )
     expect(page).toMatch(/name="description"\s+content="The &quot;big&quot; lifts for \$1\."/)
     expect(page).toContain('content="https://gimlagun.github.io/library/push-pull"')
+    expect(page).toContain('content="https://gimlagun.github.io/library/push-pull.png"')
     expect(page).toContain('<div id="root"></div>')
   })
 

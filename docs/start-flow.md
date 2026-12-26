@@ -17,7 +17,10 @@ Then come three promises (know what to do, make it weekly, see progress), links 
 filtered for who the visitor is, and a section for people who bring their own training. Format names
 such as AMRAP belong only in that last one: they put beginners off.
 
-`public/share.png` is the picture shown when the link is shared; the tags are in `index.html`.
+`public/share.png` is the picture shown when the link is shared; the tags are in `index.html`. Library
+routines have their own: the build (`tools/libraryPages.ts`) writes `library/<id>.html` with the tags
+and `library/<id>.png` with the name, time, equipment and an exercise figure, drawn by
+`tools/sharePicture.tsx`. Both are in English, because one link serves every language.
 
 ## Home (`/routines`, "Train" in the navigation)
 
