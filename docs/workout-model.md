@@ -553,7 +553,11 @@ Changing a load also patches the live entries of that exercise that are not done
 sets keep the weight they were done with. Loads live in the active workout.
 
 The loads panel is a setup step: the Session loads button opens it until the workout starts, which
-closes it, and afterwards individual sets are adjusted where they are logged. A new draft opens with the weights of the last time each block was done
+closes it. Afterwards the set on screen is adjusted there: a set finished with Done shows its fields,
+and one the clock logs shows its target as a button that opens them (`EditableTarget`; both sides
+change together when they share the set). Reps change that set only; a weight goes through `setLoad`,
+so it also applies to the sets still to come. Edits in the full routine or of the last set touch one
+set. A new draft opens with the weights of the last time each block was done
 (`startingLoads`, the heaviest set), unless the routine was edited since and has a weight. An
 exercise without any borrows one from another routine, but only from sets of at least as many reps.
 Any other last weight is shown and applied only on request. After finishing, weights that differ from what the workout prescribed can be saved

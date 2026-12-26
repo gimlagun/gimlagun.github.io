@@ -46,6 +46,14 @@ const squat: RoutineBlock = {
 }
 
 const strength = routine('strength', [squat])
+const timed = routine('timed', [
+  {
+    ...squat,
+    exercise: { ...squat.exercise, perSide: true },
+    restSeconds: 0,
+    setDurationSeconds: 60,
+  },
+])
 const conditioning = routine('conditioning', [
   { ...squat, sets: 1 },
   { id: 'amrap', kind: 'amrap', durationSeconds: 300, exercises: [exercise('burpee', 'Burpee')] },
@@ -73,7 +81,7 @@ let confirm: MockInstance<typeof window.confirm>
 beforeEach(() => {
   vi.useFakeTimers()
   confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-  saveRoutines([strength, conditioning])
+  saveRoutines([strength, conditioning, timed])
 })
 
 afterEach(() => {
@@ -98,6 +106,43 @@ describe('logging from the main button', () => {
     click('Done')
 
     expect(entry(0)).toMatchObject({ done: true, value: 4, weightKg: 62.5 })
+  })
+
+  it('keeps a new weight for the sets still to come, but not the reps', async () => {
+    await open('/workout/strength')
+
+    start()
+    click('Done')
+    advance(121_000)
+    click('Now · Reps · Less')
+    click('Now · Weight (kg) · More')
+
+    expect(entry(0)).toMatchObject({ value: 5, weightKg: 60 })
+    expect(entry(1)).toMatchObject({ value: 4, weightKg: 62.5 })
+    expect(entry(2)).toMatchObject({ value: 5, weightKg: 62.5 })
+  })
+
+  it('edits a set the clock logs from its target, on both sides', async () => {
+    await open('/workout/timed')
+
+    click('Start')
+    advance(600)
+    click('5 reps · per side · 60 kg · Edit')
+    click('Now · Reps · Less')
+    click('Now · Weight (kg) · More')
+    expect(now().getByText('4 reps · per side · 62.5 kg')).toBeInTheDocument()
+    const field = screen.getByLabelText('Now · Reps')
+    act(() => field.focus())
+
+    // The next set starts by itself: its fields are closed and the focus is not lost.
+    for (let second = 0; second < 75 && !entry(0)?.done; second += 1) {
+      advance(1000)
+    }
+    expect(entry(0)).toMatchObject({ done: true, value: 4, weightKg: 62.5 })
+    expect(entry(1)).toMatchObject({ done: true, value: 4, weightKg: 62.5 })
+    expect(entry(2)).toMatchObject({ done: false, value: 5, weightKg: 62.5 })
+    expect(field).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '5 reps · per side · 62.5 kg · Edit' })).toHaveFocus()
   })
 
   it('takes a double tap as one set and offers to undo or correct it', async () => {
