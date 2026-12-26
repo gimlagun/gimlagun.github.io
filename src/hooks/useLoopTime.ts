@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const FRAMES_PER_SECOND = 24
 
-function usePrefersReducedMotion(): boolean {
+export function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )

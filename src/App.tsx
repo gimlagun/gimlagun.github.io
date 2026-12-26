@@ -165,18 +165,19 @@ export default function App() {
       <WorkoutTicker />
       <SyncRunner />
       <WorkoutAnnouncer />
-      {isLanding ? (
-        <AppRoutes navigated={navigated} />
-      ) : (
-        <AppShell>
-          <RoutinesProvider>
-            <PlansProvider>
+      {/* Above both branches too: a routine started on the landing page is kept on the way. */}
+      <RoutinesProvider>
+        <PlansProvider>
+          {isLanding ? (
+            <AppRoutes navigated={navigated} />
+          ) : (
+            <AppShell>
               <StorageAlert />
               <AppRoutes navigated={navigated} />
-            </PlansProvider>
-          </RoutinesProvider>
-        </AppShell>
-      )}
+            </AppShell>
+          )}
+        </PlansProvider>
+      </RoutinesProvider>
     </AppErrorBoundary>
   )
 }

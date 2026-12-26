@@ -761,11 +761,15 @@
   },
   "landing": {
     "eyebrow": "Registro de rutinas para gimnasio y deporte",
-    "title": "Tus rutinas, listas para cada entrenamiento.",
-    "subtitle": "Crea rutinas, síguelas serie a serie, planifica tu semana y mira tu progreso.",
+    "subtitle": "Elige qué material tienes y cuánto tiempo. Pulsa Empezar y Gimlagun te guía por el entrenamiento, serie a serie.",
     "cta": "Abrir Gimlagun",
-    "secondaryCta": "Explorar la biblioteca",
     "ctaHint": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo.",
+    "preview": {
+      "title": "Pulsa Empezar. Lo demás te lo va diciendo.",
+      "body": "Una figura animada muestra cada ejercicio. El reloj y los sonidos te dicen cuándo trabajar, cuándo descansar y qué viene después, para que dejes el móvil y entrenes.",
+      "pause": "Pausar el ejemplo",
+      "play": "Reproducir el ejemplo"
+    },
     "featuresTitle": "Todo lo que necesitas para entrenar",
     "features": {
       "formats": {

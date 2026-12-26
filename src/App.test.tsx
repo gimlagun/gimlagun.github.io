@@ -364,7 +364,7 @@ describe('App', () => {
     await renderAt('/')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /your routines, ready for every workout/i,
+      /what do you want to train today/i,
     )
     expect(screen.getByRole('link', { name: /open gimlagun/i })).toHaveAttribute(
       'href',
@@ -374,19 +374,28 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: /ready-made library/i })).toBeInTheDocument()
   })
 
+  it('starts a workout from the landing page in one tap', async () => {
+    await renderAt('/')
+
+    fireEvent.click(screen.getByRole('button', { name: 'No equipment' }))
+    fireEvent.click(at(screen.getAllByRole('button', { name: /^start /i }), 0))
+    await act(async () => {})
+
+    const [routine] = loadRoutines()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(routine?.name ?? 'none')
+  })
+
   it('translates the landing page into the three languages', async () => {
     await renderAt('/')
 
     const switcher = screen.getByRole('combobox', { name: /language/i })
 
     fireEvent.change(switcher, { target: { value: 'es' } })
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /tus rutinas, listas para cada entrenamiento/i,
-    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/qué quieres entrenar hoy/i)
 
     fireEvent.change(switcher, { target: { value: 'eu' } })
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /zure errutinak, entrenamendu bakoitzerako prest/i,
+      /zer entrenatu nahi duzu gaur/i,
     )
   })
 

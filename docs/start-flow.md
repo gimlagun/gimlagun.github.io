@@ -4,6 +4,15 @@ How a new user learns what to do, without guides or tooltips: the next step is a
 thing on the screen. The path is **pick → train → repeat → plan**. The first workout comes before
 the plan, because it asks for less commitment and shows what the app does.
 
+## Landing page (`/`)
+
+It shows the product instead of describing it. The hero asks what to train today and holds the same
+`StarterPicker` as the first-run home, so a visitor is one tap from a workout. Below it,
+`WorkoutPreview` (`src/components/landing/`) plays a short workout like the workout screen does: it
+loads the figures only when it comes near the screen, stops when it leaves it, can be paused, and
+starts paused for people who prefer reduced motion. "Open Gimlagun" in the header is for people
+who already use the app.
+
 ## Home (`/routines`, "Train" in the navigation)
 
 The home answers "what do I train now?" and always offers a Start button. The first card depends

@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { StarterPicker } from '@/components/home/StarterPicker'
+import { WorkoutPreview } from '@/components/landing/WorkoutPreview'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useSync } from '@/hooks/useSync'
 import { useThemeSync } from '@/hooks/useThemeSync'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton } from '@/lib/styles'
 
 const featureKeys = ['formats', 'workout', 'plans', 'catalog', 'library', 'progress'] as const
 
@@ -20,31 +22,52 @@ export function LandingPage() {
             <img src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
             Gimlagun
           </Link>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-3">
+            <Link
+              to="/routines"
+              aria-label={t('landing.cta')}
+              className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+            >
+              {/* The full name does not fit beside the logo on the smallest phones. */}
+              <span className="min-[375px]:hidden">{t('library.open')}</span>
+              <span className="hidden min-[375px]:inline">{t('landing.cta')}</span>
+            </Link>
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto w-full max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 lg:px-8 lg:pt-28 display:max-w-7xl">
+        <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-14 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8 display:max-w-7xl">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold tracking-[0.18em] text-accent uppercase">
               {t('landing.eyebrow')}
             </p>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              {t('landing.title')}
+            <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+              {t('home.starterTitle')}
             </h1>
-            <p className="mt-5 max-w-2xl text-lg text-ink-muted">{t('landing.subtitle')}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/routines" className={primaryButton}>
-                {t('landing.cta')}
-              </Link>
-              <Link to="/library" className={secondaryButton}>
-                {t('landing.secondaryCta')}
-              </Link>
-            </div>
-            <p className="mt-4 text-sm text-ink-muted">
+            <p className="mt-4 max-w-2xl text-base text-ink-muted sm:text-lg">
+              {t('landing.subtitle')}
+            </p>
+            <p className="mt-3 text-sm font-medium">
               {t(available ? 'landing.ctaHintSync' : 'landing.ctaHint')}
             </p>
+          </div>
+          <StarterPicker />
+        </section>
+
+        <section aria-labelledby="landing-preview" className="border-t border-line">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 md:grid-cols-2 lg:px-8 display:max-w-7xl">
+            <div>
+              <h2
+                id="landing-preview"
+                className="text-2xl font-semibold tracking-tight text-balance sm:text-4xl"
+              >
+                {t('landing.preview.title')}
+              </h2>
+              <p className="mt-4 text-ink-muted sm:text-lg">{t('landing.preview.body')}</p>
+            </div>
+            <WorkoutPreview />
           </div>
         </section>
 

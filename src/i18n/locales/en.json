@@ -761,11 +761,15 @@
   },
   "landing": {
     "eyebrow": "Gym & sport routine tracker",
-    "title": "Your routines, ready for every workout.",
-    "subtitle": "Build routines, follow them set by set, plan your week and see your progress.",
+    "subtitle": "Choose what you have and how much time. Press Start, and Gimlagun leads you through the workout, set by set.",
     "cta": "Open Gimlagun",
-    "secondaryCta": "Browse the library",
     "ctaHint": "No account. Works offline. Your data stays on your device.",
+    "preview": {
+      "title": "Press Start. It tells you the rest.",
+      "body": "An animated figure shows each exercise. The clock and sounds tell you when to work, when to rest and what comes next, so you can put the phone down and train.",
+      "pause": "Pause the example",
+      "play": "Play the example"
+    },
     "featuresTitle": "Everything you need to train",
     "features": {
       "formats": {

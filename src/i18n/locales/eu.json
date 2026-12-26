@@ -761,11 +761,15 @@
   },
   "landing": {
     "eyebrow": "Gimnasio eta kirolerako errutinen jarraipena",
-    "title": "Zure errutinak, entrenamendu bakoitzerako prest.",
-    "subtitle": "Sortu errutinak, jarraitu seriez serie, planifikatu astea eta ikusi zure aurrerapena.",
+    "subtitle": "Aukeratu zer material eta zenbat denbora duzun. Sakatu Hasi, eta Gimlagunek entrenamenduan gidatuko zaitu, seriez serie.",
     "cta": "Ireki Gimlagun",
-    "secondaryCta": "Arakatu liburutegia",
     "ctaHint": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira.",
+    "preview": {
+      "title": "Sakatu Hasi. Gainerakoa berak esango dizu.",
+      "body": "Irudi animatu batek ariketa bakoitza erakusten du. Erlojuak eta soinuek noiz lan egin, noiz atseden hartu eta zer datorren esaten dizute, mugikorra utzi eta entrenatu dezazun.",
+      "pause": "Pausatu adibidea",
+      "play": "Erreproduzitu adibidea"
+    },
     "featuresTitle": "Entrenatzeko behar duzun guztia",
     "features": {
       "formats": {
