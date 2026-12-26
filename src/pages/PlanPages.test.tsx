@@ -110,7 +110,7 @@ describe('plan pages', { timeout: 20_000 }, () => {
     const answer = screen.getByLabelText('AI answer')
     fireEvent.change(answer, { target: { value: '{"planSourceVersion": 1,' } })
     fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
-    expect(within(screen.getByRole('alert')).getByText(/looks incomplete/)).toBeInTheDocument()
+    expect(within(screen.getByRole('alert')).getByText(/cut off or damaged/)).toBeInTheDocument()
 
     fireEvent.change(answer, { target: { value: '{' } })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

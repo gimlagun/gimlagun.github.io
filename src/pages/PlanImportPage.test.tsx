@@ -6,6 +6,7 @@ import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { blockExercises, createSetsBlock } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { saveGeneratorOptions } from '@/lib/planGeneratorOptions'
+import { localDateKey } from '@/lib/planProgress'
 import { loadPlans } from '@/lib/plans'
 import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
 import { saveStarterAnswers } from '@/lib/starter'
@@ -161,6 +162,55 @@ describe('PlanImportPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
     expect(scroll).toHaveBeenCalledTimes(2)
+  })
+
+  it('saves straight away, keeping an unknown exercise as written', () => {
+    renderPage()
+    preview()
+
+    expect(screen.getByLabelText('Exercise for Mystery press')).toHaveValue('free')
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+    expect(loadPlans()).toHaveLength(1)
+  })
+
+  it('says what it chose when the answer gave a range', () => {
+    renderPage()
+    type('AI answer', answer.replace('"reps":8', '"reps":"8-10"'))
+    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
+
+    expect(screen.getByText('Full body A, block 2, reps: 8-10 → 8')).toBeInTheDocument()
+  })
+
+  it('explains an error in plain words and offers the message for the AI', () => {
+    renderPage()
+    type('AI answer', answer.replace('"sets":3', '"sets":"a few"'))
+    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
+
+    const alert = within(screen.getByRole('alert'))
+    expect(
+      alert.getByText('Full body A, block 2, sets: the value is not valid.'),
+    ).toBeInTheDocument()
+    expect(alert.getByRole('button', { name: 'Copy the message' })).toBeInTheDocument()
+    expect(alert.queryByText(/routines\[0\]\.blocks/, { selector: 'li' })).not.toBeInTheDocument()
+  })
+
+  it('recognizes the prompt pasted instead of the answer', () => {
+    renderPage()
+    const prompt = screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value
+    type('AI answer', prompt)
+    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
+
+    const alert = within(screen.getByRole('alert'))
+    expect(alert.getByText(/This is the prompt, not the answer/)).toBeInTheDocument()
+    expect(alert.queryByRole('button', { name: 'Copy the message' })).not.toBeInTheDocument()
+  })
+
+  it('never starts a plan in the past', () => {
+    renderPage()
+    type('AI answer', answer.replace('"name"', '"startDate":"2024-01-08","name"'))
+    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
+
+    expect(screen.getByLabelText('Start date')).toHaveValue(localDateKey(new Date()))
   })
 
   it('closes the review when the answer changes', () => {

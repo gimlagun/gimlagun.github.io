@@ -17,11 +17,14 @@ import {
 } from './blocks'
 import { isDateKey } from './dateKey'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
+import { isRecord } from './validators'
 import { blockOnTheClock, stationChangeSeconds } from './blockClock'
-import type { CatalogExercise } from '@/data/exercises'
+import type { CatalogExercise, EquipmentId } from '@/data/exercises'
 import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutines'
 import type { TrainingPlanInput } from './plans'
 import { estimatedMinutes } from './format'
+import { fixPlanAnswer, relaxJson, type PlanAnswerFix } from './planAnswer'
+import { isRepairPrompt, startsWithPlanBrief, withoutPromptExample } from './planPrompt'
 
 /**
  * The AI-facing plan format. It is deliberately small and versioned: the app
@@ -103,6 +106,7 @@ export type PlanSourceErrorCode =
   | 'conflictingMetric'
   | 'emptyPlan'
   | 'incomplete'
+  | 'promptPasted'
 
 export type PlanSourceError = {
   code: PlanSourceErrorCode
@@ -111,7 +115,8 @@ export type PlanSourceError = {
 }
 
 export type PlanSourceParseResult =
-  { ok: true; source: PlanSource } | { ok: false; errors: PlanSourceError[] }
+  | { ok: true; source: PlanSource; /** Ranges the app had to settle. */ fixes: PlanAnswerFix[] }
+  | { ok: false; errors: PlanSourceError[] }
 
 const LOCALES = ['en', 'es', 'eu'] as const
 
@@ -158,6 +163,34 @@ function entryNames(entry: CatalogExercise): readonly string[] {
   return names
 }
 
+const SMALL_WORDS = new Set(['the', 'a', 'an', 'with', 'of', 'de', 'del', 'con', 'la', 'el'])
+
+/** The words of a name that tell exercises apart, in the singular. */
+function looseWords(value: string): string[] {
+  return normalizeExerciseQuery(value)
+    .split(' ')
+    .filter((word) => word && !SMALL_WORDS.has(word))
+    .map((word) => word.replace(/iones$/, 'ion').replace(/s$/, ''))
+}
+
+/** Equal for "Push-up", "Push ups" and "Pushups". */
+function looseKey(value: string): string {
+  return looseWords(value).join('')
+}
+
+const looseKeys = new WeakMap<CatalogExercise, readonly string[]>()
+
+function entryLooseKeys(entry: CatalogExercise): readonly string[] {
+  const cached = looseKeys.get(entry)
+  if (cached) {
+    return cached
+  }
+
+  const keys = LOCALES.map((locale) => looseKey(entry.name[locale]))
+  looseKeys.set(entry, keys)
+  return keys
+}
+
 function entryNameTokens(entry: CatalogExercise): ReadonlySet<string> {
   const cached = nameTokens.get(entry)
   if (cached) {
@@ -167,10 +200,6 @@ function entryNameTokens(entry: CatalogExercise): ReadonlySet<string> {
   const tokens = new Set(entryNames(entry).flatMap((name) => name.split(' ').filter(Boolean)))
   nameTokens.set(entry, tokens)
   return tokens
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function isPositiveNumber(value: unknown): value is number {
@@ -246,6 +275,17 @@ function isPlanCandidate(value: unknown): boolean {
  * over an earlier example; without one, the first object is used.
  */
 export function extractJsonObject(text: string): unknown | null {
+  const strict = findJsonObject(text)
+  if (isPlanCandidate(strict)) {
+    return strict
+  }
+
+  const start = text.search(/[{[]/)
+  const relaxed = start === -1 ? null : findJsonObject(relaxJson(text.slice(start)))
+  return isPlanCandidate(relaxed) ? relaxed : (strict ?? relaxed)
+}
+
+function findJsonObject(text: string): unknown | null {
   const trimmed = text.trim()
   const direct = tryParseJson(trimmed)
   if (direct !== null) {
@@ -687,7 +727,10 @@ export function validatePlanSource(
   const days = validateDays(value.days, errors)
   const routines = validateRoutines(value.routines, errors)
 
-  const routineNames = new Set(routines.map((routine) => normalizeExerciseQuery(routine.name)))
+  const definedNames = new Map(
+    routines.map((routine) => [normalizeExerciseQuery(routine.name), routine.name]),
+  )
+  const routineNames = new Set(definedNames.keys())
   for (const name of existingRoutineNames) {
     routineNames.add(normalizeExerciseQuery(name))
   }
@@ -717,22 +760,37 @@ export function validatePlanSource(
       name: (value.name as string).trim(),
       description: value.description as string | undefined,
       startDate: value.startDate as string | undefined,
-      days,
+      // One spelling per routine: a day may name it with other capitals.
+      days: days.map((day) =>
+        'routine' in day && day.routine !== null
+          ? {
+              ...day,
+              routine: definedNames.get(normalizeExerciseQuery(day.routine)) ?? day.routine,
+            }
+          : day,
+      ),
       routines,
     },
+    fixes: [],
   }
 }
 
 export function parsePlanSource(
-  text: string,
+  answer: string,
   options: { existingRoutineNames?: string[] } = {},
 ): PlanSourceParseResult {
-  const extracted = extractJsonObject(text)
+  // The prompts hold an example plan, which must never pass for the answer.
+  const text = withoutPromptExample(answer)
+  const extracted = isRepairPrompt(text) ? null : extractJsonObject(text)
+  if (isRepairPrompt(text) || (startsWithPlanBrief(text) && !isPlanCandidate(extracted))) {
+    return { ok: false, errors: [{ code: 'promptPasted', path: '' }] }
+  }
+
   // A cut-off or mistyped plan still holds smaller objects: report the plan, not their fields.
-  const isPlan = isRecord(extracted) && extracted.planSourceVersion !== undefined
+  const isPlan = isPlanCandidate(extracted)
   if (
     !isPlan &&
-    (text.includes('"planSourceVersion"') || (extracted === null && text.includes('{')))
+    (text.includes('planSourceVersion') || (extracted === null && text.includes('{')))
   ) {
     return { ok: false, errors: [{ code: 'incomplete', path: '' }] }
   }
@@ -741,7 +799,9 @@ export function parsePlanSource(
     return { ok: false, errors: [{ code: 'invalidJson', path: '$' }] }
   }
 
-  return validatePlanSource(extracted, options.existingRoutineNames)
+  const { value, fixes } = fixPlanAnswer(extracted)
+  const result = validatePlanSource(value, options.existingRoutineNames)
+  return result.ok ? { ...result, fixes } : result
 }
 
 export type ExerciseResolution =
@@ -777,7 +837,77 @@ export function resolveCatalogExercise(
     return { kind: 'ambiguous', candidates: matches }
   }
 
-  return { kind: 'unknown' }
+  const key = looseKey(trimmed)
+  const loose = key ? catalog.filter((entry) => entryLooseKeys(entry).includes(key)) : []
+  if (loose[0] && loose.length === 1) {
+    return { kind: 'matched', entry: loose[0] }
+  }
+
+  return loose.length > 1 ? { kind: 'ambiguous', candidates: loose } : { kind: 'unknown' }
+}
+
+/** Words that name equipment in an exercise: "Barbell bench press" is the bench press. */
+const EQUIPMENT_WORDS: Record<string, EquipmentId> = {
+  barbell: 'barbell',
+  bb: 'barbell',
+  barra: 'barbell',
+  dumbbell: 'dumbbell',
+  db: 'dumbbell',
+  mancuerna: 'dumbbell',
+  kettlebell: 'kettlebell',
+  kb: 'kettlebell',
+  cable: 'cable',
+}
+
+/** The one entry whose name only lacks the equipment it is done with, or null. */
+function matchWithoutEquipment(catalog: CatalogExercise[], query: string): CatalogExercise | null {
+  const words = looseWords(query)
+  const named = words.flatMap((word) => EQUIPMENT_WORDS[word] ?? [])
+  const key = words.filter((word) => !EQUIPMENT_WORDS[word]).join('')
+  if (named.length === 0 || !key) {
+    return null
+  }
+
+  const matches = catalog.filter(
+    (entry) =>
+      named.every((item) => entry.equipment.includes(item)) && entryLooseKeys(entry).includes(key),
+  )
+  return matches.length === 1 ? (matches[0] ?? null) : null
+}
+
+/**
+ * A first choice for every exercise the catalog does not settle by itself, so nothing blocks the
+ * review: the same exercise under a longer name, else the text as the AI wrote it. A merely
+ * similar exercise is only suggested, never chosen.
+ */
+export function defaultExerciseChoices(
+  source: PlanSource,
+  catalog: CatalogExercise[],
+): Record<string, ExerciseOverride> {
+  const queries = source.routines.flatMap((routine) =>
+    routine.blocks.flatMap((block) =>
+      block.kind === 'sets'
+        ? [block.exercise]
+        : block.kind === 'interval'
+          ? []
+          : block.exercises.map(({ exercise }) => exercise),
+    ),
+  )
+
+  return Object.fromEntries(
+    [...new Set(queries)].flatMap((query): [string, ExerciseOverride][] => {
+      const resolution = resolveCatalogExercise(catalog, query)
+      if (resolution.kind === 'matched') {
+        return []
+      }
+
+      const entry =
+        resolution.kind === 'ambiguous'
+          ? resolution.candidates[0]
+          : matchWithoutEquipment(catalog, query)
+      return [[query, entry?.id ?? 'free']]
+    }),
+  )
 }
 
 /** Closest catalog entries by shared name tokens, for the preview suggestions. */

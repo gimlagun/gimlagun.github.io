@@ -593,7 +593,7 @@ describe('compilePlanSource', () => {
 describe('broken answers', () => {
   it.each([
     '{"planSourceVersion": 1, "name": "A", "routines": [{"name": "Pull", "blocks": [',
-    '```json\n{"planSourceVersion": 1, "days": [{"weekday": 1, "routine": "Pull"}],}\n```',
+    '```json\n{"planSourceVersion": 1, "days": [{"weekday": 1, "routine": "Pull"}]\n```',
     '{"name": "Cut",',
   ])('reports %s as incomplete', (text) => {
     expect(parsePlanSource(text)).toEqual({ ok: false, errors: [{ code: 'incomplete', path: '' }] })

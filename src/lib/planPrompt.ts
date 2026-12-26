@@ -61,6 +61,23 @@ export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
   ]
 }`
 
+const BRIEF_START = 'You are an experienced strength and conditioning coach.'
+const REPAIR_START = 'Your previous answer could not be imported by Gimlagun.'
+
+/** True for text that begins with the prompt: pasted by mistake, or a whole chat with its answer. */
+export function startsWithPlanBrief(text: string): boolean {
+  return text.trimStart().startsWith(BRIEF_START)
+}
+
+export function isRepairPrompt(text: string): boolean {
+  return text.trimStart().startsWith(REPAIR_START)
+}
+
+/** Text without the example plan of the prompts. */
+export function withoutPromptExample(text: string): string {
+  return text.replaceAll('\r\n', '\n').replaceAll(PLAN_SOURCE_SCHEMA_EXAMPLE, '')
+}
+
 /**
  * One line per doable exercise: id, name and default target, grouped by
  * category. Every listed exercise can be done with the selected equipment, so
@@ -134,7 +151,7 @@ export function buildPlanBrief(options: PlanBriefOptions): string {
   const library = buildLibraryIndex({ equipment: options.equipment })
   const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
 
-  return `You are an experienced strength and conditioning coach.
+  return `${BRIEF_START}
 Write a training plan for Gimlagun, a workout tracker.
 
 Athlete
@@ -207,7 +224,7 @@ export function buildRepairPrompt(errors: PlanSourceError[], original: string): 
     (error) => `- ${error.path}: ${error.code}${error.detail ? ` (${error.detail})` : ''}`,
   )
 
-  return `Your previous answer could not be imported by Gimlagun. Fix it and answer again with only the JSON object.
+  return `${REPAIR_START} Fix it and answer again with only the JSON object.
 
 Errors
 ${lines.join('\n')}

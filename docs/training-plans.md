@@ -168,11 +168,14 @@ imports and validates the answer. No API keys or backend.
 3. **Parse** - `parsePlanSource` accepts bare JSON, a fenced block or the first balanced object in
    prose. It validates structure, unique ISO weekdays, positive numbers, routine references
    (against the source or the user's routines), duplicate routine names and conflicting metrics.
-   Errors are structured (`{ code, path, detail }`) and can be turned into a repair prompt.
+   Slips with one sensible reading are put right first (`src/lib/planAnswer.ts`): curly quotes,
+   comments, trailing commas, numbers written as text, empty fields. A range such as "8-10" becomes
+   its low end and the review says so. A pasted prompt is recognized, so its example plan is never
+   imported. Errors are structured (`{ code, path, detail }`) and can be turned into a repair prompt.
 4. **Resolve** - exercise queries match by exact id, then normalized name in en/es/eu.
-   Ambiguous names return every candidate instead of silently picking one; unknown names get
-   suggestions. The preview requires each one to be mapped to a catalog entry or explicitly kept
-   as free text.
+   Plurals, hyphens and small words do not matter. Every other name is listed in the review with a
+   first choice (`defaultExerciseChoices`): the same exercise without its equipment word, else the
+   text as written. Similar exercises are only suggested. Nothing there blocks saving.
 5. **Compile** - `compilePlanSource` builds real blocks through the factories in `blocks.ts`,
    creates a routine whose name is taken, by the user's list or a library day, under a numbered one
    ("Full body A 2"; only a refresh reuses by name, see `reuseByName`), estimates session time and warns about long sessions, empty

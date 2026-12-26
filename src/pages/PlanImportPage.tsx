@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import { NumberInput } from '@/components/NumberInput'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
-import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import { equipmentIds, exerciseCatalog, type EquipmentId } from '@/data/exercises'
 import {
   equipmentForPreset,
   equipmentPresets,
@@ -19,12 +19,15 @@ import { isDateKey } from '@/lib/dateKey'
 import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
 import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { buildPlanBrief, buildRepairPrompt } from '@/lib/planPrompt'
+import type { PlanAnswerFix } from '@/lib/planAnswer'
 import {
+  defaultExerciseChoices,
   locatePlanError,
   parsePlanSource,
   type ExerciseOverride,
   type PlanSource,
   type PlanSourceError,
+  type PlanSourceErrorCode,
 } from '@/lib/planSource'
 import { loadStarterAnswers } from '@/lib/starter'
 import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -32,6 +35,20 @@ import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib
 type CopyStatus = 'prompt' | 'repair' | 'promptError' | 'repairError' | null
 
 const DRAFT_KEY = 'plan-import'
+
+/** A plan ready for the review, with the ranges the app settled. */
+type Review = { source: PlanSource; fixes: PlanAnswerFix[] }
+
+const TEXT_ERRORS = new Set<PlanSourceErrorCode>(['invalidJson', 'incomplete', 'promptPasted'])
+
+/** Errors about the whole text, which need no place in the plan. */
+const WHOLE_PLAN_ERRORS = new Set<PlanSourceErrorCode>([
+  'invalidJson',
+  'invalidVersion',
+  'emptyPlan',
+  'incomplete',
+  'promptPasted',
+])
 
 /** What the user already told the generator or the home, so nobody answers twice. */
 function knownAnswers() {
@@ -168,9 +185,9 @@ function PlanImportForm({
 
   const [answer, setAnswer] = useState(restored?.answer ?? '')
   const [errors, setErrors] = useState<PlanSourceError[]>([])
-  const [source, setSource] = useState<PlanSource | null>(() => {
+  const [review, setReview] = useState<Review | null>(() => {
     const result = restored?.reviewing ? parseAnswer(restored.answer) : null
-    return result?.ok ? result.source : null
+    return result?.ok ? result : null
   })
   const [overrides, setOverrides] = useState<Record<string, ExerciseOverride>>(
     restored?.overrides ?? {},
@@ -197,7 +214,7 @@ function PlanImportForm({
       equipment,
       notes,
       answer,
-      reviewing: source !== null,
+      reviewing: review !== null,
       overrides,
       name: planName,
       // A half-typed date must not cost the rest of the draft.
@@ -229,10 +246,19 @@ function PlanImportForm({
       : t('planGenerator.equipmentPresets.none')
 
   function parseAnswer(text: string) {
-    return parsePlanSource(text, {
+    const result = parsePlanSource(text, {
       existingRoutineNames: routines.map((routine) => routine.name),
     })
+    if (!result.ok || !result.source.startDate || result.source.startDate >= today) {
+      return result
+    }
+
+    // An AI does not know today's date: a plan never starts in the past.
+    return { ...result, source: { ...result.source, startDate: undefined } }
   }
+
+  /** Nothing in the text could be read as a plan. */
+  const textError = errors.find(({ code }) => TEXT_ERRORS.has(code))
 
   function startOver() {
     if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
@@ -286,26 +312,33 @@ function PlanImportForm({
   function changeAnswer(next: string) {
     setAnswer(next)
     setErrors([])
-    setSource(null)
+    setReview(null)
     setOverrides({})
     setPlanName(null)
     setStartDate(null)
   }
 
-  function describeError(error: PlanSourceError): string {
+  /** Where something is in the plan, in the user's words. */
+  function describePath(path: string): string {
     const { routine, day, block, exercise, field } = locatePlanError(
-      error.path === '$' ? '' : error.path,
+      path === '$' ? '' : path,
       answer,
     )
-    const where = [
+    return [
       typeof routine === 'number' ? t('planImport.location.routine', { number: routine }) : routine,
       day === undefined ? undefined : t('planImport.location.day', { number: day }),
       block === undefined ? undefined : t('planImport.location.block', { number: block }),
       exercise === undefined ? undefined : t('planImport.location.exercise', { number: exercise }),
-      field,
+      field && i18n.exists(`planImport.fields.${field}`)
+        ? t(`planImport.fields.${field}`)
+        : undefined,
     ]
       .filter(Boolean)
       .join(', ')
+  }
+
+  function describeError(error: PlanSourceError): string {
+    const where = WHOLE_PLAN_ERRORS.has(error.code) ? '' : describePath(error.path)
     const message = t(`planImport.errors.${error.code}`)
 
     return where ? `${where}: ${message}` : message
@@ -318,12 +351,16 @@ function PlanImportForm({
 
     if (!result.ok) {
       setErrors(result.errors)
-      setSource(null)
+      setReview(null)
       return
     }
 
     setErrors([])
-    setSource(result.source)
+    setReview(result)
+    setOverrides((previous) => ({
+      ...defaultExerciseChoices(result.source, exerciseCatalog),
+      ...previous,
+    }))
     setPreviews((previous) => previous + 1)
   }
 
@@ -522,34 +559,49 @@ function PlanImportForm({
         {errors.length > 0 ? (
           <div
             role="alert"
-            className="flex flex-col gap-2 rounded-xl border border-danger/40 bg-surface p-4"
+            className="flex flex-col items-start gap-3 rounded-xl border border-danger/40 bg-surface p-4 text-sm"
           >
-            <p className="text-sm font-semibold text-danger">{t('planImport.errorsTitle')}</p>
-            <ul className="flex flex-col gap-1 text-sm">
-              {errors.map((error, index) => (
-                <li key={`${error.code}-${error.path}-${index}`}>
-                  {describeError(error)}
-                  {error.detail ? ` · ${error.detail}` : ''}
-                  {error.path && error.path !== '$' ? (
-                    <span className="block font-mono text-xs text-ink-muted">{error.path}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <button type="button" onClick={copyRepair} className={secondaryButton}>
-              {t('planImport.copyRepair')}
-            </button>
-            {copyStatus === 'repair' ? (
-              <p className="text-sm font-medium text-accent">{t('planImport.copiedRepair')}</p>
-            ) : copyStatus === 'repairError' ? (
-              <p className="text-sm font-medium text-danger">{t('planImport.copyError')}</p>
-            ) : null}
-            <PromptText
-              label={t('planImport.showRepair')}
-              value={buildRepairPrompt(errors, answer)}
-              open={showRepair}
-              onToggle={setShowRepair}
-            />
+            {textError ? (
+              <p className="font-medium text-danger">{describeError(textError)}</p>
+            ) : (
+              <>
+                <p className="font-semibold text-danger">{t('planImport.errorsTitle')}</p>
+                <p>{t('planImport.errorsBody')}</p>
+              </>
+            )}
+            {textError?.code === 'promptPasted' ? null : (
+              <>
+                <button type="button" onClick={copyRepair} className={secondaryButton}>
+                  {t('planImport.copyRepair')}
+                </button>
+                {copyStatus === 'repair' ? (
+                  <p className="font-medium text-accent">{t('planImport.copiedRepair')}</p>
+                ) : copyStatus === 'repairError' ? (
+                  <p className="font-medium text-danger">{t('planImport.copyError')}</p>
+                ) : null}
+                {textError ? null : (
+                  <details className="w-full">
+                    <summary className="cursor-pointer font-medium">
+                      {t('planImport.errorsDetail')}
+                    </summary>
+                    <ul className="mt-2 flex flex-col gap-1">
+                      {errors.map((error, index) => (
+                        <li key={`${error.code}-${error.path}-${index}`}>
+                          {describeError(error)}
+                          {error.detail ? ` (${error.detail})` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                <PromptText
+                  label={t('planImport.showRepair')}
+                  value={buildRepairPrompt(errors, answer)}
+                  open={showRepair}
+                  onToggle={setShowRepair}
+                />
+              </>
+            )}
           </div>
         ) : null}
 
@@ -562,9 +614,27 @@ function PlanImportForm({
         </button>
       </form>
 
-      {source ? (
+      {review ? (
         <PlanSourcePreview
-          source={source}
+          source={review.source}
+          notes={
+            review.fixes.length > 0 ? (
+              <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+                <p>{t('planImport.fixesTitle')}</p>
+                <ul className="text-ink-muted">
+                  {review.fixes.map((fix) => (
+                    <li key={fix.path}>
+                      {t('planImport.fix', {
+                        where: describePath(fix.path),
+                        from: fix.from,
+                        to: fix.to,
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null
+          }
           heading={t('planImport.reviewStep')}
           headingRef={reviewRef}
           reuseByName={false}
