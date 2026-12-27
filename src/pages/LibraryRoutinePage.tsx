@@ -2,8 +2,9 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
-import { LibraryRoutineBlocks } from '@/components/LibraryRoutineBlocks'
+import { CopyLibraryRoutine } from '@/components/CopyLibraryRoutine'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
+import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
 import {
@@ -58,11 +59,17 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
-        <LibraryRoutineBlocks routine={shown} />
+        {shown.blocks.map((block) => (
+          <RoutineBlockSummary key={block.id} block={block} />
+        ))}
       </section>
 
       <div data-bottom-bar className={`${bottomBar} max-sm:gap-2`}>
-        <button type="button" onClick={() => startRoutine(routine.id)} className={primaryButton}>
+        <button
+          type="button"
+          onClick={() => startRoutine(routine.id)}
+          className={`${primaryButton} max-sm:px-4`}
+        >
           {t('routines.start')}
         </button>
         {saved ? (
@@ -70,10 +77,15 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
             {t('library.open')}
           </Link>
         ) : (
-          <button type="button" onClick={handleAdd} className={`${secondaryButton} max-sm:px-3`}>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className={`${secondaryButton} max-sm:min-w-0 max-sm:flex-1 max-sm:px-2 max-sm:leading-tight`}
+          >
             {t('library.add')}
           </button>
         )}
+        <CopyLibraryRoutine routine={shown} />
         <ShareLibraryRoutine libraryId={routine.id} name={shown.name} />
       </div>
     </div>

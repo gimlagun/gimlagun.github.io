@@ -449,7 +449,6 @@
     "added": "Added",
     "open": "Open",
     "details": "Details",
-    "readOnly": "Library routines can't be changed, and they get better over time. To change this one, make your own copy.",
     "makeCopy": "Make a copy",
     "backToLibrary": "Back to library",
     "share": "Share",

@@ -228,14 +228,6 @@ function PlanDayRow({
                   {t('plans.copied', { copy: routine.name, routine: copied.original })}
                 </p>
               ) : null}
-              {fromLibrary && plan.status === 'active' ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
-                  <p className="min-w-0 flex-1 basis-60">{t('library.readOnly')}</p>
-                  <button type="button" onClick={copyForPlan} className={compactButton}>
-                    {t('library.makeCopy')}
-                  </button>
-                </div>
-              ) : null}
               {routine.blocks.map((block, blockIndex) => (
                 <Fragment key={block.id}>
                   <RoutineBlockSummary
@@ -282,7 +274,13 @@ function PlanDayRow({
                 <Link to={`/routines/${routine.id}`} className={compactButton}>
                   {t('plans.openRoutine')}
                 </Link>
-                {fromLibrary ? null : (
+                {fromLibrary ? (
+                  plan.status === 'active' ? (
+                    <button type="button" onClick={copyForPlan} className={compactButton}>
+                      {t('library.makeCopy')}
+                    </button>
+                  ) : null
+                ) : (
                   <Link
                     to={`/routines/${routine.id}/edit?plan=${plan.id}&weekday=${weekday}`}
                     className={compactButton}

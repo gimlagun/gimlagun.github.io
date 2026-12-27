@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
-import { LibraryRoutineBlocks } from '@/components/LibraryRoutineBlocks'
+import { CopyLibraryRoutine } from '@/components/CopyLibraryRoutine'
+import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
 import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
@@ -128,7 +129,7 @@ export function RoutineDetailPage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
         {fromLibrary ? (
-          <LibraryRoutineBlocks routine={routine} />
+          routine.blocks.map((block) => <RoutineBlockSummary key={block.id} block={block} />)
         ) : (
           <SavedRoutineBlocks routine={routine} />
         )}
@@ -155,7 +156,10 @@ export function RoutineDetailPage() {
           {t('routines.start')}
         </Link>
         {fromLibrary ? (
-          <ShareLibraryRoutine libraryId={routine.libraryRoutineId ?? ''} name={routine.name} />
+          <>
+            <CopyLibraryRoutine routine={routine} />
+            <ShareLibraryRoutine libraryId={routine.libraryRoutineId ?? ''} name={routine.name} />
+          </>
         ) : (
           <>
             <Link

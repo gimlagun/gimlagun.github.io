@@ -173,7 +173,9 @@ describe('RoutineGeneratorPage', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Push: no exercise fits these answers.')
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Back to routines',
+    ])
     for (const name of [/^Swap /, 'Another one', 'Start', 'Save for later']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
     }

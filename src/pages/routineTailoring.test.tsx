@@ -68,7 +68,7 @@ const ownPushDay = (): Routine => ({ ...savedPushDay(), libraryRoutineId: null }
 beforeEach(() => localStorage.clear())
 
 const cannotChange = () => {
-  expect(screen.getByText(/^Library routines can't be changed/)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Make a copy' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Swap / })).not.toBeInTheDocument()
   expect(screen.queryByText('Customize')).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
