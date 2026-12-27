@@ -9,7 +9,9 @@ import {
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
   fitnessCardioSeconds,
+  SKILL_BLOCK_MINUTES,
   standInIds,
+  TWO_SKILL_BLOCKS_MINUTES,
   type DayTemplate,
   type OtherCardio,
 } from '@/data/planTemplates'
@@ -218,6 +220,28 @@ export function asksOtherCardio({
   return goal === 'fitness' && (focus === 'full-body' || focus === 'auto')
 }
 
+/**
+ * The short block a full-body routine for general fitness opens with: power and balance take turns,
+ * by the seed. Who always wants balance has it anyway, and gets power too when there is room.
+ */
+function skillBlock(
+  focus: ResolvedFocus,
+  request: RoutineRequest,
+  seed: number,
+): 'power' | 'balance' | null {
+  if (
+    focus !== 'full-body' ||
+    request.goal !== 'fitness' ||
+    request.minutes < SKILL_BLOCK_MINUTES
+  ) {
+    return null
+  }
+  if (request.balance) {
+    return request.minutes < TWO_SKILL_BLOCKS_MINUTES ? null : 'power'
+  }
+  return createRng(hashString(`skill:${seed}`)).next() < 0.5 ? 'power' : 'balance'
+}
+
 /** The template for a routine that stands alone, choosier than a week's about its exercises. */
 function routineTemplate(
   key: string,
@@ -281,11 +305,18 @@ function lacksFocus(
 }
 
 function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext) {
-  const options = generatorOptions(request, focus)
+  const skill = skillBlock(focus, request, context.seed)
+  const options = generatorOptions(
+    skill === 'balance' ? { ...request, balance: true } : request,
+    focus,
+  )
   const generatorContext: GeneratorContext = { ...context, useLibrary: false }
   const rng = createRng(context.seed)
   const key = rng.pick(focusTemplates[focus]) as string
-  const template = routineTemplate(key, options, request.otherCardio)
+  const template = {
+    ...routineTemplate(key, options, request.otherCardio),
+    ...(skill === 'power' ? { groundedPower: true } : {}),
+  }
   const notes: GeneratorNote[] = []
   const used = new Set<string>()
   const entries = addWarmupSets(
@@ -313,12 +344,13 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
       options,
       key,
       circuit: template.style === 'circuit',
+      skill,
       fitted,
       notes: [...others, { code: 'focus-unavailable' as const, detail: focus }],
     }
   }
 
-  return { focus, options, key, circuit: template.style === 'circuit', fitted, notes }
+  return { focus, options, key, circuit: template.style === 'circuit', skill, fitted, notes }
 }
 
 function build(request: RoutineRequest, context: RoutineContext) {
@@ -346,7 +378,7 @@ export function generateRoutine(
   request: RoutineRequest,
   context: RoutineContext,
 ): GeneratedRoutine {
-  const { focus, options, key, circuit, fitted, notes } = build(request, context)
+  const { focus, options, key, circuit, skill, fitted, notes } = build(request, context)
   const assisted = fitted
     .flatMap(({ block }) => blockExerciseIds(block))
     .some((id) => exerciseCatalogById.get(id)?.assisted)
@@ -359,6 +391,9 @@ export function generateRoutine(
         ? 'routineGenerator.descriptions.fullBodyCircuit'
         : (descriptionKeys[key] as string),
     ),
+    skill && fitted.some(({ kind }) => kind === skill)
+      ? context.t(`routineGenerator.descriptions.${skill}`)
+      : '',
     fullBody && fitted.some(({ kind }) => kind === 'steady')
       ? context.t('routineGenerator.descriptions.easyCardio')
       : '',
@@ -394,7 +429,7 @@ const ANOTHER_ATTEMPTS = 8
 function mainExerciseIds(entries: readonly BuiltEntry[]): Set<string> {
   return new Set(
     entries
-      .filter((entry) => entry.kind !== 'warmup' && entry.kind !== 'balance')
+      .filter((entry) => !['warmup', 'balance', 'power'].includes(entry.kind))
       .flatMap(({ block }) => blockExerciseIds(block)),
   )
 }

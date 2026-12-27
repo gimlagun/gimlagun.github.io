@@ -89,6 +89,8 @@ export type DayTemplate = {
   style?: 'circuit' | 'flow'
   /** Opens with a power block after the warm-up, when an exercise fits. */
   power?: boolean
+  /** The power block is one of `groundedPowerIds` instead. */
+  groundedPower?: boolean
 }
 
 const sportSlots: Slot[] = [
@@ -675,16 +677,53 @@ export const powerIds = [
   'jump-turn',
   'plyometric-push-up',
   'medicine-ball-chest-pass',
+  'medicine-ball-rotational-throw',
 ]
 
+/** Good training for the sport, but its power work is for the legs. */
+export const powerExceptBySport: Partial<Record<SportId, string[]>> = {
+  skiing: ['medicine-ball-rotational-throw'],
+}
+
 /** Power work only for the sports it is tagged with; the other jumps carry over to any sport. */
-export const sportSpecificPowerIds = ['jump-turn', 'plyometric-push-up', 'medicine-ball-chest-pass']
+export const sportSpecificPowerIds = [
+  'jump-turn',
+  'plyometric-push-up',
+  'medicine-ball-chest-pass',
+  'medicine-ball-rotational-throw',
+]
 
 /** Sets of a power block, the same for every level: power comes from fast reps, not from volume. */
 export const powerPrescription = { sets: 3, reps: 5, repsPerSide: 3, restSeconds: 90 }
 
 /** Explosive work that is safe enough when tired for conditioning circuits; other goals skip it. */
-export const jumpIds = ['jump-lunge', 'wall-ball', 'squat-jump']
+export const jumpIds = ['jump-lunge', 'wall-ball', 'squat-jump', 'kettlebell-swing']
+
+/**
+ * Power without leaving the floor, for the skill block of a full-body routine: anyone can do it,
+ * also who has never trained jumps. Why: docs/routine-generator.md, "Skill block".
+ */
+export const groundedPowerIds = [
+  'fast-sit-to-stand',
+  'medicine-ball-chest-pass',
+  'medicine-ball-rotational-throw',
+  'kettlebell-swing',
+]
+
+/** What power work leaves out for sore areas, on top of `limitationRules`. */
+export const powerExcept: Partial<Record<EaseOnArea, string[]>> = {
+  'lower-back': ['medicine-ball-rotational-throw', 'kettlebell-swing'],
+  shoulders: ['medicine-ball-chest-pass', 'medicine-ball-rotational-throw', 'kettlebell-swing'],
+}
+
+/** Less than in a sport plan, whose power work is the point of the day. */
+export const skillPower = { sets: 3, shortSets: 2, shortBelowMinutes: 45, restSeconds: 60 }
+
+/** From this length on, a full-body routine for general fitness has a skill block. */
+export const SKILL_BLOCK_MINUTES = 30
+
+/** From this length on there is room for power next to the balance work the user asked for. */
+export const TWO_SKILL_BLOCKS_MINUTES = 60
 
 export type IntervalPrescription = { rounds: number; workSeconds: number; restSeconds: number }
 

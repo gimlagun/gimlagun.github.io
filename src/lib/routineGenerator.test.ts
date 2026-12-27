@@ -7,7 +7,10 @@ import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { exerciseCatalogById } from '@/data/exercises'
 import {
   equipmentPresetIds,
+  balanceIds,
   equipmentPresets,
+  groundedPowerIds,
+  powerExcept,
   heavyLiftIds,
   limitationRules,
 } from '@/data/planTemplates'
@@ -115,10 +118,13 @@ function fitProblems(
     found.push('muscle limit')
   }
   if (focus !== 'mobility') {
-    // Easy cardio, a single timed set of a cardio exercise, is not counted.
+    // Balance work and easy cardio, a single timed set of a cardio exercise, are not counted.
     const working = blocks.slice(1).filter((block) => {
       const [id] = catalogIds(block)
-      return !(block.kind === 'sets' && exerciseCatalogById.get(id ?? '')?.pattern === 'cardio')
+      return !(
+        block.kind === 'sets' &&
+        (balanceIds.includes(id ?? '') || exerciseCatalogById.get(id ?? '')?.pattern === 'cardio')
+      )
     })
     if (working.flatMap(catalogIds).length > maxExercises(asked.experience)) {
       found.push('exercise limit')
@@ -260,6 +266,103 @@ describe('generateRoutine', () => {
       }
     }
     expect(failures.slice(0, 10)).toEqual([])
+  })
+
+  describe('skill block', () => {
+    const idsAfterWarmup = (blocks: RoutineBlock[]) =>
+      blocks.slice(1).map((block) => catalogIds(block))
+    const isPower = (block: RoutineBlock | undefined) =>
+      block?.kind === 'sets' && groundedPowerIds.includes(catalogIds(block)[0] ?? '')
+    const isBalance = (block: RoutineBlock | undefined) =>
+      block?.kind === 'sets' && balanceIds.includes(catalogIds(block)[0] ?? '')
+
+    /** Every level, equipment preset and sore area, over a few seeds. */
+    function each(
+      overrides: Partial<RoutineRequest>,
+      check: (blocks: RoutineBlock[], asked: RoutineRequest, label: string) => void,
+    ) {
+      for (const experience of experienceLevelIds) {
+        for (const preset of equipmentPresetIds) {
+          for (const area of [null, ...easeOnAreaIds]) {
+            for (let seed = 1; seed <= 6; seed += 1) {
+              const asked = request({
+                experience,
+                equipment: equipmentPresets[preset],
+                easeOn: area ? [area] : [],
+                ...overrides,
+              })
+              const label = `${asked.minutes} ${experience} ${preset} ${area} ${seed}`
+              check(generateRoutine(asked, { ...context, seed }).routine.blocks, asked, label)
+            }
+          }
+        }
+      }
+    }
+
+    it.each([30, 45, 60, 75])(
+      'opens %i minutes with power or balance, right for the user',
+      (all) => {
+        const kinds = new Set<string>()
+        each({ minutes: all }, (blocks, asked, label) => {
+          const [, first, ...rest] = blocks
+          expect(isPower(first) || isBalance(first), label).toBe(true)
+          expect(
+            rest.some((block) => isPower(block) || isBalance(block)),
+            label,
+          ).toBe(false)
+          kinds.add(isPower(first) ? 'power' : 'balance')
+          const [id = ''] = first ? catalogIds(first) : []
+          const sore = asked.easeOn.flatMap((area) => powerExcept[area] ?? [])
+          expect(sore, label).not.toContain(id)
+        })
+        expect([...kinds].sort()).toEqual(['balance', 'power'])
+      },
+    )
+
+    it('adds power to the balance work of who asks for it only when there is room', () => {
+      for (const [minutes, power] of [
+        [30, false],
+        [45, false],
+        [60, true],
+      ] as const) {
+        each({ minutes, balance: true }, (blocks, _, label) => {
+          expect(isBalance(blocks[1]), label).toBe(true)
+          expect(isPower(blocks[2]), label).toBe(power)
+        })
+      }
+    })
+
+    it('stays out of short sessions, other goals and other focuses', () => {
+      const others: Partial<RoutineRequest>[] = [
+        { minutes: 20 },
+        { goal: 'strength' },
+        { goal: 'muscle' },
+        { focus: 'lower' },
+      ]
+      for (const overrides of others) {
+        for (let seed = 1; seed <= 20; seed += 1) {
+          const { routine } = generateRoutine(request(overrides), { ...context, seed })
+          const ids = idsAfterWarmup(routine.blocks).flat()
+          const label = `${JSON.stringify(overrides)} ${seed}`
+          expect(
+            ids.filter((id) => [...groundedPowerIds, ...balanceIds].includes(id)),
+            label,
+          ).toEqual([])
+        }
+      }
+    })
+
+    it('takes turns about evenly, and says which', () => {
+      let power = 0
+      for (let seed = 1; seed <= 300; seed += 1) {
+        const { routine } = generateRoutine(request(), { ...context, seed })
+        const opens = isPower(routine.blocks[1])
+        power += opens ? 1 : 0
+        expect(routine.description).toContain(opens ? 'fast reps' : 'balance work')
+      }
+      expect(power).toBeGreaterThan(120)
+      expect(power).toBeLessThan(180)
+    })
   })
 
   describe('cardio in general fitness', () => {

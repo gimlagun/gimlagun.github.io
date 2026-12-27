@@ -1331,6 +1331,8 @@
       "mobility": "Mugikortasuna"
     },
     "descriptions": {
+      "power": "Errepikapen azkar gutxi batzuekin hasten da, indarberri zaudela: ahal bezain azkar, baina kontrolarekin, eta gelditu moteltzen zarenean.",
+      "balance": "Oreka-lanarekin hasten da, egonkor mantentzeko. Izan zerbait gertu, eusteko.",
       "fullBodyCircuit": "Gorputz osoko zirkuitu bat, atseden laburrekin, bihotzak ere lan egin dezan.",
       "easyCardio": "Kardio arinarekin amaitzen da, oraindik hitz egiteko moduko erritmoan.",
       "core": "Bizkarra arkatzeari eta biratzeari eusteko lana, eta aldakaren flexioa edo gerrialdea.",

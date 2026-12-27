@@ -659,7 +659,11 @@ describe('generatePlan properties', () => {
   })
 
   it('offers upper-body power only to the sports that use it', () => {
-    const upperBody = ['plyometric-push-up', 'medicine-ball-chest-pass']
+    const upperBody = [
+      'plyometric-push-up',
+      'medicine-ball-chest-pass',
+      'medicine-ball-rotational-throw',
+    ]
     const powerFor = (sport: GeneratorOptions['sport']) =>
       experiences.flatMap((experience) =>
         Array.from({ length: 10 }, (_, seed) => {
@@ -676,6 +680,23 @@ describe('generatePlan properties', () => {
         sport,
       ).toEqual([])
     }
+  })
+
+  it('leaves the throws out of the power work for a sore back or shoulders', () => {
+    const powerFor = (easeOn: GeneratorOptions['easeOn']) =>
+      experiences.flatMap((experience) =>
+        Array.from({ length: 20 }, (_, seed) => {
+          const block = generate(
+            { goal: 'sport', sport: 'tennis', experience, easeOn, sessionMinutes: 60 },
+            seed,
+          ).source.routines[0]?.blocks[1]
+          return block?.kind === 'sets' ? block.exercise : ''
+        }),
+      )
+
+    expect(powerFor([])).toContain('medicine-ball-rotational-throw')
+    expect(powerFor(['lower-back'])).not.toContain('medicine-ball-rotational-throw')
+    expect(powerFor(['shoulders'])).not.toContain('medicine-ball-rotational-throw')
   })
 
   it('keeps a starred skill lift', () => {

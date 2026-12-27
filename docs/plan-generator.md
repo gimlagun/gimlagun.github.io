@@ -237,8 +237,8 @@ pop-up are there too, so they never stand in for a squat or a push-up; a slot th
 exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way, and the
 straight-leg table row (`noGearRowIds`) does for whoever has weights or a bar. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, fast sit-to-stand, plyometric push-up,
-medicine ball chest pass) and `jumpIds` (jump lunge,
-wall ball, squat jump); only conditioning circuits keep `jumpIds`. A starred exercise is never
+medicine ball chest pass, rotational throw) and `jumpIds` (jump lunge,
+wall ball, squat jump, kettlebell swing); only conditioning circuits keep `jumpIds`. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
 skill lift within the level cap is preferred over repeating, except on the heavy main lifts of
 strength and muscle plans, which stay heavy. A skipped jump is not: the slot repeats instead.
@@ -295,9 +295,11 @@ swapping an exercise in the preview resizes it.
   [Intervals](#intervals).
 - **Power:** up to two days of a sport plan open with one exercise from `powerIds` after the warm-up:
   3 x 5 (3 per side) with 90 s of rest, at any level. It takes the hardest one that fits, so
-  beginners get the fast sit-to-stand, and nothing when there is no bench. The plyometric push-up,
-  the medicine ball chest pass and the jump turn (`sportSpecificPowerIds`) are only for the sports
-  they are tagged with, like basketball, martial arts or skiing. Sore knees rule out the jumps, not
+  beginners get the fast sit-to-stand, which any chair will do for. The plyometric push-up,
+  the medicine ball chest pass, the rotational throw and the jump turn (`sportSpecificPowerIds`) are only for the sports
+  they are tagged with, like basketball, martial arts or skiing (skiing leaves out the
+  throw, as its power is for the legs: `powerExceptBySport`). A sore back rules out the rotational throw, and sore
+  shoulders both throws (`powerExcept`). Sore knees rule out the jumps, not
   the push-up and the pass.
 - **Finisher:** conditioning circuit days end with a short AMRAP, when the time budget allows. The AMRAP has two stations drawn by the seed from
   `finisherStations`: a cardio one (burpee, jumping jack, high knees, ...) and a strength one

@@ -25,6 +25,7 @@ import {
   easeOnAreaIds,
   experienceLevelIds,
   finisherStations,
+  groundedPowerIds,
   generatorGoalIds,
   heavyLiftIds,
   INTERVAL_EASY_START_SECONDS,
@@ -32,10 +33,13 @@ import {
   jumpIds,
   limitationRules,
   noGearRowIds,
+  powerExcept,
+  powerExceptBySport,
   powerIds,
   powerPrescription,
   prescriptionFor,
   rowingGear,
+  skillPower,
   skillLiftIds,
   sportSpecificPowerIds,
   slotsBySport,
@@ -623,6 +627,10 @@ export function setsBlock(
   }
 }
 
+function soreForPower(options: GeneratorOptions): string[] {
+  return options.easeOn.flatMap((area) => powerExcept[area] ?? [])
+}
+
 /** One explosive exercise that suits the sport, in a few fast reps, the hardest the answers allow. */
 function powerBlock(
   options: GeneratorOptions,
@@ -630,12 +638,18 @@ function powerBlock(
   rng: Rng,
   used: Set<string>,
 ): PlanSourceBlock | null {
+  const except = [
+    ...soreForPower(options),
+    ...((options.sport && powerExceptBySport[options.sport]) ?? []),
+  ]
   const fitting = powerIds.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
     const suitsSport =
       !sportSpecificPowerIds.includes(id) ||
       (options.sport !== null && entry?.sports.includes(options.sport))
-    return entry && suitsSport && exerciseFitsOptions(entry, options) ? [entry] : []
+    return entry && suitsSport && !except.includes(id) && exerciseFitsOptions(entry, options)
+      ? [entry]
+      : []
   })
   const slot: Slot = { patterns: [], role: 'main' }
   const scored = fitting.map((entry) => ({
@@ -653,6 +667,35 @@ function powerBlock(
   return {
     kind: 'sets',
     sets,
+    restSeconds,
+    exercise: entry.id,
+    reps: entry.perSide ? repsPerSide : reps,
+  }
+}
+
+/** Fast work without jumps. It draws from a stream of its own, like the balance exercise. */
+function groundedPowerBlock(
+  template: DayTemplate,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  used: Set<string>,
+): PlanSourceBlock | null {
+  const sore = soreForPower(options)
+  const fitting = groundedPowerIds.flatMap((id) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry && !sore.includes(id) && exerciseFitsOptions(entry, options) ? [entry] : []
+  })
+  const entry = createRng(hashString(`power:${context.seed}:${template.key}`)).pick(fitting)
+  if (!entry) {
+    return null
+  }
+
+  used.add(entry.id)
+  const { reps, repsPerSide } = powerPrescription
+  const { sets, shortSets, shortBelowMinutes, restSeconds } = skillPower
+  return {
+    kind: 'sets',
+    sets: options.sessionMinutes < shortBelowMinutes ? shortSets : sets,
     restSeconds,
     exercise: entry.id,
     reps: entry.perSide ? repsPerSide : reps,
@@ -1281,7 +1324,11 @@ export function buildDayEntries(
   entries.push(...reserved)
 
   // Picked before the slots, so they never repeat it.
-  const power = template.power ? powerBlock(options, context, rng, used) : null
+  const power = template.groundedPower
+    ? groundedPowerBlock(template, options, context, used)
+    : template.power
+      ? powerBlock(options, context, rng, used)
+      : null
   if (power) {
     entries.push({ kind: 'power', block: power })
   }

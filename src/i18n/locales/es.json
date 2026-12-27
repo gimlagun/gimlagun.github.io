@@ -1331,6 +1331,8 @@
       "mobility": "Movilidad"
     },
     "descriptions": {
+      "power": "Empieza con unas pocas repeticiones rápidas, antes de cansarte: tan rápido como puedas con control, y para cuando pierdas velocidad.",
+      "balance": "Empieza con trabajo de equilibrio, para mantenerte estable. Ten algo cerca donde apoyarte.",
       "fullBodyCircuit": "Un circuito de cuerpo completo con descansos cortos, para que el corazón también trabaje.",
       "easyCardio": "Termina con cardio suave, a un ritmo en el que aún podrías hablar.",
       "core": "Aguantes contra la extensión y el giro, más flexión de cadera o zona lumbar.",

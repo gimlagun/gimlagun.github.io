@@ -852,14 +852,19 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   const sessionBudget = sessionBudgetSeconds(options.sessionMinutes)
   const meter = createMeter()
 
-  const complete =
+  const all =
     template.style === 'circuit' && template.fullBody
       ? balanceCircuit(completeRegions(input), sessionBudget, options)
       : completeRegions(input)
   const cardio = reserveCardio(input)
+  // `fitDay` gives up a power block before main lifts lose sets. The skill block is what the session
+  // promises, so it stays and the lifts share the rest.
+  const skill = template.groundedPower ? all.filter((entry) => entry.kind === 'power') : []
+  const complete = all.filter((entry) => !skill.includes(entry))
   // The rest of the session is fitted to the time that the cardio leaves. When it follows a timed
   // block on its own, that block's changeover grows by the lead-in.
-  const budget = sessionBudget - (cardio ? meter.seconds([cardio]) + minBlockLeadInSeconds : 0)
+  const kept = [...skill, ...(cardio ? [cardio] : [])]
+  const budget = sessionBudget - meter.seconds(kept) - kept.length * minBlockLeadInSeconds
   const capped = capVolume(inOrder(complete), meter)
   const paired = pairToFit(capped, budget, options, meter)
   // Whether it is over budget is only known after the rests have had their turn.
@@ -869,11 +874,11 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   if (createMeter().seconds(trimmed) > budget) {
     notes.push(...trimNotes)
   }
-  const kept = new Set(trimmed.flatMap(({ block }) => blockExerciseIds(block)))
+  const left = new Set(trimmed.flatMap(({ block }) => blockExerciseIds(block)))
   const removed = paired.filter(
-    (entry) => entry.kind === 'slot' && !blockExerciseIds(entry.block).some((id) => kept.has(id)),
+    (entry) => entry.kind === 'slot' && !blockExerciseIds(entry.block).some((id) => left.has(id)),
   )
-  const fitted = grow(input, cardio ? [...trimmed, cardio] : trimmed, removed, sessionBudget)
+  const fitted = grow(input, inOrder([...trimmed, ...kept]), removed, sessionBudget)
 
   const seconds = createMeter().seconds(fitted)
   if (seconds < sessionBudget * FILL_TARGET) {

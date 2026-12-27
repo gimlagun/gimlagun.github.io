@@ -9450,7 +9450,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     category: 'legs',
     metric: 'reps',
     defaultValue: 5,
-    equipment: ['bench'],
+    equipment: ['bodyweight'],
     pattern: 'squat',
     level: 1,
     name: {

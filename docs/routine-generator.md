@@ -184,6 +184,27 @@ Measured on 2026-12-27 over 324 routines per length (levels, equipment presets, 
 their cardio or circuit. Before, none did up to 45 minutes. The cost is strength work, about 30%
 fewer sets: from 11 to 8 at 30 minutes, 15 to 11 at 45, 20 to 14 at 60 and 23 to 16 at 75.
 
+### Skill block
+
+A full-body routine for general fitness opens with a short block of power or balance after the warm-up, from 30 minutes
+on. Why, and what comes next (jumps, agility, age): [routine-criteria.md](routine-criteria.md#the-qualities).
+
+- **They take turns**, half and half, drawn by the seed from a stream of its own.
+- **Power** is one of `groundedPowerIds`, which nobody has to jump for: fast sit-to-stand, chest pass, rotational throw
+  and kettlebell swing. 3 x 5 (3 per side) with 60 s of rest, and 2 sets below 45 minutes, where 3 ran over the time.
+  A sore back leaves out the swing and the rotational throw, sore shoulders leave only the legs
+  (`powerExcept`). Without equipment it is always the fast sit-to-stand.
+- **Balance** is the block of [Balance work](#balance-work).
+- **Who asked for balance work** has it in every routine, and power next to it from 60 minutes on. Below that there is no
+  room for both.
+- Its time is kept before fitting the strength work, as for cardio. `fitDay` would drop it to keep three sets of the main
+  lifts.
+- The description says which one it is and how to do it.
+
+Measured on 2026-12-27 over 216 routines per length and level: every one has its block, and none lost a leg, push or
+pull exercise to it. It costs one to two and a half strength sets: at 45 minutes, from 10 to 9 for beginners, 12 to 10 for
+intermediate and 11 to 10 for advanced. At 30 minutes, 4 of 648 may run a little long, and say so.
+
 ### Pairs
 
 - Opposite movements only: push with pull, or a leg exercise with core or an upper-body accessory. Never
