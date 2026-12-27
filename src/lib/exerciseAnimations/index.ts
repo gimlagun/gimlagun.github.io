@@ -289,6 +289,9 @@ import { tuckHold } from './tuck-hold'
 import { jumpTurn } from './jump-turn'
 import { reverseNordic } from './reverse-nordic'
 import { surfPopUp } from './surf-pop-up'
+import { bandedSquatJump } from './banded-squat-jump'
+import { dumbbellBoxStepOver } from './dumbbell-box-step-over'
+import { birdDogRow } from './bird-dog-row'
 
 export const exerciseAnimations: ExerciseAnimation[] = [
   backSquat,
@@ -575,4 +578,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   jumpTurn,
   reverseNordic,
   surfPopUp,
+  bandedSquatJump,
+  dumbbellBoxStepOver,
+  birdDogRow,
 ]

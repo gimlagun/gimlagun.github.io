@@ -762,6 +762,7 @@ export const skillLiftIds = [
 export const powerIds = [
   'box-jump',
   'squat-jump',
+  'banded-squat-jump',
   'broad-jump',
   'hop-and-hold',
   'fast-sit-to-stand',
@@ -831,20 +832,24 @@ export const skillPower = { sets: 3, shortSets: 2, shortBelowMinutes: 45, restSe
 export const SKILL_BLOCK_MINUTES = 30
 
 /**
- * Jumps from the smallest bounce to rebounds, with the repetitions of a set for those a skill block
- * draws. Jump rope, jumping jacks and the like are cardio, and not here. Why these steps:
+ * Jumps from the smallest bounce to rebounds, with the dose of a set in a skill block: about 10 to 15
+ * landings on the first step, fewer after it. Jump rope, jumping jacks and the like are cardio, and not here. Why these steps:
  * docs/routine-criteria.md, "The jump ladder".
  */
-export const jumpLadder: Record<string, { step: number; reps?: number }> = {
+export const jumpLadder: Record<
+  string,
+  { step: number; reps?: number; seconds?: number; meters?: number }
+> = {
   'pogo-jump': { step: 1, reps: 10 },
-  'line-hop': { step: 1 },
-  'a-skip': { step: 1 },
+  'line-hop': { step: 1, seconds: 5 },
+  'a-skip': { step: 1, meters: 10 },
   'squat-jump': { step: 2, reps: 5 },
   'box-jump': { step: 2, reps: 5 },
   'hop-and-hold': { step: 2, reps: 3 },
   'broad-jump': { step: 3, reps: 5 },
   'skater-jump': { step: 3, reps: 6 },
   'jump-turn': { step: 3, reps: 5 },
+  'banded-squat-jump': { step: 3, reps: 4 },
   'drop-jump': { step: 4, reps: 5 },
   'jump-lunge': { step: 4, reps: 3 },
 }
@@ -852,7 +857,7 @@ export const jumpLadder: Record<string, { step: number; reps?: number }> = {
 /** The first step without a history of jumps, and the last one, for each level. */
 export const jumpClimb: Record<ExperienceLevel, { first: number; last: number }> = {
   beginner: { first: 0, last: 1 },
-  intermediate: { first: 1, last: 3 },
+  intermediate: { first: 2, last: 3 },
   advanced: { first: 2, last: 4 },
 }
 
@@ -1233,6 +1238,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'nordic-curl',
       'running',
       'squat-jump',
+      'banded-squat-jump',
       'skater-jump',
       'broad-jump',
       'hop-and-hold',
@@ -1272,6 +1278,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'kettlebell-row',
       'rowing-intervals',
       'medicine-ball-slam',
+      'banded-squat-jump',
       'devil-press',
       'man-maker',
       'russian-twist',
@@ -1305,6 +1312,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'push-press',
       'hindu-push-up',
       'plyometric-push-up',
+      'banded-squat-jump',
       'reverse-plank',
       'dead-hang',
       'cuban-press',
@@ -1368,6 +1376,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'high-knees',
       'box-shuffle',
       'squat-jump',
+      'banded-squat-jump',
       'skater-jump',
       'broad-jump',
       'hop-and-hold',

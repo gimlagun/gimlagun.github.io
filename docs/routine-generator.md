@@ -628,15 +628,16 @@ end early, and are named by the time they take (at 75, every beginner's: six exe
 `src/lib/jumps.ts` decides how hard a jump may be. Why these steps: [routine-criteria.md](routine-criteria.md#the-jump-ladder).
 The steps are data (`jumpLadder`), and the numbers are our choice.
 
-| Step              | Exercises                                  | A set, up to 45                   |
-| ----------------- | ------------------------------------------ | --------------------------------- |
-| 0. No jump        | `groundedPowerIds`                         | 5, or 3 per side                  |
-| 1. Small bounces  | Pogo jumps; line hops and A-skips in slots | 10                                |
-| 2. Jump and stop  | Squat jump, box jump, hop and hold         | 5, or 3 per side                  |
-| 3. Travel or turn | Broad jump, skater jump, jump turn         | 5, or 6 skater jumps (3 per side) |
-| 4. Rebound        | Drop jump, jump lunge                      | 5, or 3 per side                  |
+| Step              | Exercises                                | A set, up to 45                   |
+| ----------------- | ---------------------------------------- | --------------------------------- |
+| 0. No jump        | `groundedPowerIds`                       | 5, or 3 per side                  |
+| 1. Small bounces  | Pogo jumps, line hops, A-skips           | 10, or 5 s or 10 m                |
+| 2. Jump and stop  | Squat jump, box jump, hop and hold       | 5, or 3 per side                  |
+| 3. Travel or turn | Broad, skater and banded jump, jump turn | 5, 6 skater jumps or 4 with bands |
+| 4. Rebound        | Drop jump, jump lunge                    | 5, or 3 per side                  |
 
-- **The first step** is 0 for beginners, 1 for intermediate and 2 for advanced. The last one is 1, 3 and 4.
+- **The first step** is 0 for beginners and 2 for the others. The last one is 1, 3 and 4.
+- **Variety:** a skill block draws from the user's step and the one below it, so the same jump does not come every time.
 - **Going up** takes 4 finished sessions on a step or above in the last 12 weeks (`jumpHistory`), 8 at 70. Who stops jumping
   starts lower again.
 - **Age** also lowers the first step, to 1 at most from 70, and the repetitions, to 60%.

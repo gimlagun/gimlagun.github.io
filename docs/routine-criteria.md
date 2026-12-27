@@ -112,11 +112,11 @@ Exercises already in the catalog. Landings per session are our choice, and low o
 | 0. Fast, no jump | Fast sit-to-stand, chest pass, rotational throw, swing   | None     | Jumps off, sore knees, or new to training |
 | 1. Small bounces | Pogo jumps, line hops, A-skips, jump rope in short bouts | 20-40    | Beginners who are happy to jump           |
 | 2. Jump and stop | Squat jump, box jump, hop and hold                       | 15-30    | Intermediate                              |
-| 3. Travel, turn  | Broad jump, skater jump, jump turn                       | 20-40    | Intermediate, after step 2                |
+| 3. Travel, turn  | Broad jump, skater jump, banded jump, jump turn          | 20-40    | Intermediate, after step 2                |
 | 4. Rebound       | Drop jump, jump lunge, plyometric push-up                | 15-30    | Advanced only                             |
 
-- Level alone does not prove that someone can jump: a strong lifter may never have. Start one step below the
-  level when history has no jumps.
+- Level alone does not prove that someone can jump: a strong lifter may never have. So without a history of jumps
+  nobody starts above step 2, where every landing stops, with 3 sets of 5 at most. Beginners start without jumps.
 - Go up one step after about four sessions without soreness in knees, shins or Achilles. Never add landings and a
   step together.
 - **Age is not a ban.** In 12 trials of 289 people, with average ages of 58 to 79, no study reported more injuries from

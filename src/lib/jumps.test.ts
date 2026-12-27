@@ -73,7 +73,7 @@ describe('jumpHistory', () => {
 
 describe('jumpStep', () => {
   it('starts low, and lower with age', () => {
-    expect(experienceLevelIds.map((id) => step(id))).toEqual([0, 1, 2])
+    expect(experienceLevelIds.map((id) => step(id))).toEqual([0, 2, 2])
     expect(experienceLevelIds.map((id) => step(id, { age: 70 }))).toEqual([0, 1, 1])
   })
 
@@ -204,8 +204,16 @@ describe('jumps in what the generators make', () => {
         expect(description).toContain('routineGenerator.descriptions.jumps')
         return [`${id} ${block.sets}x${block.exercise.target.value}`]
       })
-    expect(new Set(jumping(40))).toEqual(new Set(['pogo-jump 3x10']))
-    expect(new Set(jumping(70))).toEqual(new Set(['pogo-jump 3x6']))
+    expect(new Set(jumping(40))).toEqual(
+      new Set([
+        'pogo-jump 3x10',
+        'line-hop 3x5',
+        'a-skip 3x10',
+        'squat-jump 3x5',
+        'hop-and-hold 3x3',
+      ]),
+    )
+    expect(new Set(jumping(70))).toEqual(new Set(['pogo-jump 3x6', 'line-hop 3x3', 'a-skip 3x6']))
     expect(jumping(40).length).toBeGreaterThan(5)
     expect(jumping(40).length).toBeLessThan(24)
   })

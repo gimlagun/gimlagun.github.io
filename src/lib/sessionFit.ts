@@ -476,6 +476,7 @@ const poorLeadIds = [
   ...drillIds,
   'pike-hold',
   'renegade-row',
+  'bird-dog-row',
   'towel-floor-pulldown',
   'reverse-snow-angel',
   'prone-row',

@@ -657,22 +657,33 @@ function soreForPower(options: GeneratorOptions): string[] {
   return options.easeOn.flatMap((area) => powerExcept[area] ?? [])
 }
 
-/** The repetitions of a jump, fewer landings with age. */
-function jumpReps(id: string, context: GeneratorContext): number | undefined {
-  const reps = jumpLadder[id]?.reps
-  return reps === undefined ? undefined : Math.round(reps * ageDials(context.age).landings)
+/** How much of a jump a set has, in what it is counted in: fewer landings with age. */
+function jumpDose(
+  id: string,
+  context: GeneratorContext,
+): Pick<PlanSourceExercise, 'reps' | 'seconds' | 'meters'> | undefined {
+  const jump = jumpLadder[id]
+  if (!jump) {
+    return undefined
+  }
+  const less = (value: number) => Math.round(value * ageDials(context.age).landings)
+  if (jump.seconds !== undefined) {
+    return { seconds: less(jump.seconds) }
+  }
+  if (jump.meters !== undefined) {
+    return { meters: less(jump.meters) }
+  }
+  return jump.reps === undefined ? undefined : { reps: less(jump.reps) }
 }
 
-/** The jumps for a power block that suit the answers, all from the highest step that has any. */
+/** The jumps that suit the answers, from the highest step that has any and the one below, for variety. */
 function fittingJumps(options: GeneratorOptions): CatalogExercise[] {
-  const fitting = Object.entries(jumpLadder).flatMap(([id, { step, reps }]) => {
+  const fitting = Object.entries(jumpLadder).flatMap(([id, { step }]) => {
     const entry = exerciseCatalogById.get(id)
-    return entry && reps !== undefined && exerciseFitsOptions(entry, options)
-      ? [{ entry, step }]
-      : []
+    return entry && exerciseFitsOptions(entry, options) ? [{ entry, step }] : []
   })
   const highest = Math.max(...fitting.map(({ step }) => step))
-  return fitting.filter(({ step }) => step === highest).map(({ entry }) => entry)
+  return fitting.filter(({ step }) => step >= highest - 1).map(({ entry }) => entry)
 }
 
 /**
@@ -710,7 +721,8 @@ function powerBlock(
   const best = (entries: CatalogExercise[]) => {
     const scored = entries.map((entry) => ({
       entry,
-      score: scoreExercise(entry, slot, options, context),
+      // What was done before is no better here, or the first jump drawn would come back every time.
+      score: scoreExercise(entry, slot, options, { ...context, performedCatalogIds: [] }),
     }))
     const most = Math.max(...scored.map(({ score }) => score))
     return scored.filter(({ score }) => score === most).map((item) => item.entry)
@@ -729,7 +741,7 @@ function powerBlock(
     sets: dose.sets,
     restSeconds: dose.restSeconds,
     exercise: entry.id,
-    reps: jumpReps(entry.id, context) ?? (entry.perSide ? repsPerSide : reps),
+    ...(jumpDose(entry.id, context) ?? { reps: entry.perSide ? repsPerSide : reps }),
   }
 }
 
@@ -802,7 +814,7 @@ function groundedPowerBlock(
     sets,
     restSeconds,
     exercise: entry.id,
-    reps: jumpReps(entry.id, context) ?? (entry.perSide ? repsPerSide : reps),
+    ...(jumpDose(entry.id, context) ?? { reps: entry.perSide ? repsPerSide : reps }),
   }
 }
 

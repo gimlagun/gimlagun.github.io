@@ -44,7 +44,7 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
         {
           "exercises": [
             {
-              "exercise": "sit-to-stand",
+              "exercise": "band-squat",
               "reps": 12,
             },
             {
@@ -52,7 +52,7 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
               "reps": 12,
             },
             {
-              "exercise": "chest-supported-row",
+              "exercise": "prone-row",
               "reps": 12,
             },
             {
@@ -223,7 +223,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "pendlay-row",
+          "exercise": "renegade-row",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -283,7 +283,7 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 3,
         },
         {
-          "exercise": "lateral-lunge",
+          "exercise": "lunge-to-press",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 60,
@@ -413,7 +413,7 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 4,
         },
         {
-          "exercise": "pendlay-row",
+          "exercise": "renegade-row",
           "kind": "sets",
           "reps": 10,
           "restSeconds": 75,
@@ -536,9 +536,9 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "pogo-jump",
+          "exercise": "hop-and-hold",
           "kind": "sets",
-          "reps": 10,
+          "reps": 3,
           "restSeconds": 90,
           "sets": 3,
         },
@@ -726,7 +726,7 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 4,
         },
         {
-          "exercise": "pendlay-row",
+          "exercise": "renegade-row",
           "kind": "sets",
           "reps": 6,
           "restSeconds": 120,
