@@ -847,6 +847,28 @@ function reserveCardio(input: FitInput): BuiltEntry | null {
  * Fits one routine to its session: pairs before trimming when it is too long, adds useful work when
  * it is too short, and notes when it stays short.
  */
+/** The skill block counts as an exercise: the last accessory that no region needs gives way. */
+function roomForSkill(entries: BuiltEntry[], most: number): BuiltEntry[] {
+  let current = entries
+  while (exerciseCount(current) > most) {
+    const spare = current.findLast(
+      (entry) =>
+        entry.kind === 'slot' &&
+        entry.role === 'accessory' &&
+        (['lower', 'push', 'pull'] as const).every(
+          (region) =>
+            !covers(entry, region) ||
+            current.some((other) => other !== entry && covers(other, region)),
+        ),
+    )
+    if (!spare) {
+      return current
+    }
+    current = current.filter((entry) => entry !== spare)
+  }
+  return current
+}
+
 export function fitSession(input: FitInput): BuiltEntry[] {
   const { template, options, notes } = input
   const sessionBudget = sessionBudgetSeconds(options.sessionMinutes)
@@ -860,7 +882,13 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   // `fitDay` gives up a power block before main lifts lose sets. The skill block is what the session
   // promises, so it stays and the lifts share the rest.
   const skill = template.groundedPower ? all.filter((entry) => entry.kind === 'power') : []
-  const complete = all.filter((entry) => !skill.includes(entry))
+  const complete =
+    skill.length > 0
+      ? roomForSkill(
+          all.filter((entry) => !skill.includes(entry)),
+          maxExercises(options.experience) - exerciseCount(skill),
+        )
+      : all
   // The rest of the session is fitted to the time that the cardio leaves. When it follows a timed
   // block on its own, that block's changeover grows by the lead-in.
   const kept = [...skill, ...(cardio ? [cardio] : [])]

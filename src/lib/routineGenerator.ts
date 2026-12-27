@@ -15,6 +15,7 @@ import {
   type DayTemplate,
   type OtherCardio,
 } from '@/data/planTemplates'
+import { ageDials, balanceShare } from '@/lib/ageDials'
 import { exerciseTakesWarmup } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
@@ -66,7 +67,7 @@ export type RoutineRequest = {
   experience: ExperienceLevel
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
-  /** Adds a balance exercise. Missing means no. */
+  /** Always or never a balance exercise. Missing goes by age. */
   balance?: boolean
   /** Cardio the user does elsewhere, which general fitness then needs less of. Missing: not said. */
   otherCardio?: OtherCardio
@@ -169,8 +170,7 @@ export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus):
     sessionMinutes: request.minutes,
     equipment: [...new Set(request.equipment)],
     easeOn: [...new Set(request.easeOn)],
-    // Left out when off: callers hash the options.
-    ...(request.balance ? { balance: true } : {}),
+    ...(request.balance === undefined ? {} : { balance: request.balance }),
   }
 }
 
@@ -221,25 +221,26 @@ export function asksOtherCardio({
 }
 
 /**
- * The short block a full-body routine for general fitness opens with: power and balance take turns,
- * by the seed. Who always wants balance has it anyway, and gets power too when there is room.
+ * What the skill block of a full-body routine for general fitness trains, and whether any other
+ * routine has balance work. One draw for both: as the shares grow with age, the same seed only
+ * gains. Why, and the shares: docs/routine-generator.md, "Skill block" and "Age".
  */
-function skillBlock(
+function skillsFor(
   focus: ResolvedFocus,
   request: RoutineRequest,
-  seed: number,
-): 'power' | 'balance' | null {
-  if (
-    focus !== 'full-body' ||
-    request.goal !== 'fitness' ||
-    request.minutes < SKILL_BLOCK_MINUTES
-  ) {
-    return null
+  context: RoutineContext,
+): { power: boolean; balance: boolean } {
+  const hasSkillBlock =
+    focus === 'full-body' && request.goal === 'fitness' && request.minutes >= SKILL_BLOCK_MINUTES
+  const draw = createRng(hashString(`skill:${context.seed}`)).next()
+  const balance = draw >= 1 - balanceShare(request.balance, context.age, hasSkillBlock)
+  if (!hasSkillBlock) {
+    return { power: false, balance }
   }
-  if (request.balance) {
-    return request.minutes < TWO_SKILL_BLOCKS_MINUTES ? null : 'power'
-  }
-  return createRng(hashString(`skill:${seed}`)).next() < 0.5 ? 'power' : 'balance'
+
+  // The turns that balance leaves at its lowest are for agility, which does not exist yet.
+  const spare = 1 - balanceShare(request.balance, null, hasSkillBlock)
+  return { power: draw < Math.max(ageDials(context.age).power, spare), balance }
 }
 
 /** The template for a routine that stands alone, choosier than a week's about its exercises. */
@@ -305,17 +306,18 @@ function lacksFocus(
 }
 
 function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext) {
-  const skill = skillBlock(focus, request, context.seed)
-  const options = generatorOptions(
-    skill === 'balance' ? { ...request, balance: true } : request,
-    focus,
-  )
+  const skills = skillsFor(focus, request, context)
+  const options = generatorOptions(skills.balance ? { ...request, balance: true } : request, focus)
   const generatorContext: GeneratorContext = { ...context, useLibrary: false }
   const rng = createRng(context.seed)
   const key = rng.pick(focusTemplates[focus]) as string
   const template = {
     ...routineTemplate(key, options, request.otherCardio),
-    ...(skill === 'power' ? { groundedPower: true } : {}),
+    ...(skills.power ? { groundedPower: true } : {}),
+    // Two blocks take too much of a short session from the strength work.
+    ...(skills.power && skills.balance && request.minutes < TWO_SKILL_BLOCKS_MINUTES
+      ? { balanceInWarmup: true }
+      : {}),
   }
   const notes: GeneratorNote[] = []
   const used = new Set<string>()
@@ -344,13 +346,13 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
       options,
       key,
       circuit: template.style === 'circuit',
-      skill,
+      skills,
       fitted,
       notes: [...others, { code: 'focus-unavailable' as const, detail: focus }],
     }
   }
 
-  return { focus, options, key, circuit: template.style === 'circuit', skill, fitted, notes }
+  return { focus, options, key, circuit: template.style === 'circuit', skills, fitted, notes }
 }
 
 function build(request: RoutineRequest, context: RoutineContext) {
@@ -378,7 +380,7 @@ export function generateRoutine(
   request: RoutineRequest,
   context: RoutineContext,
 ): GeneratedRoutine {
-  const { focus, options, key, circuit, skill, fitted, notes } = build(request, context)
+  const { focus, options, key, circuit, skills, fitted, notes } = build(request, context)
   const assisted = fitted
     .flatMap(({ block }) => blockExerciseIds(block))
     .some((id) => exerciseCatalogById.get(id)?.assisted)
@@ -391,9 +393,10 @@ export function generateRoutine(
         ? 'routineGenerator.descriptions.fullBodyCircuit'
         : (descriptionKeys[key] as string),
     ),
-    skill && fitted.some(({ kind }) => kind === skill)
-      ? context.t(`routineGenerator.descriptions.${skill}`)
+    fitted.some(({ kind }) => kind === 'power')
+      ? context.t('routineGenerator.descriptions.power')
       : '',
+    skills.balance ? context.t('routineGenerator.descriptions.balance') : '',
     fullBody && fitted.some(({ kind }) => kind === 'steady')
       ? context.t('routineGenerator.descriptions.easyCardio')
       : '',
@@ -502,7 +505,11 @@ const goalCategories: Record<RoutineGoal, DefaultRoutineCategoryId[]> = {
 }
 
 /** Library routines that fit the answers, best first; none for a focus the library cannot tell. */
-export function matchingLibraryRoutines(request: RoutineRequest, count = 1): DefaultRoutine[] {
+export function matchingLibraryRoutines(
+  request: RoutineRequest,
+  count = 1,
+  age: number | null = null,
+): DefaultRoutine[] {
   const { focus, goal, minutes, experience } = request
   // 'auto' has no focus until a routine is generated: ask with that one.
   if (focus === 'auto') {
@@ -510,6 +517,8 @@ export function matchingLibraryRoutines(request: RoutineRequest, count = 1): Def
   }
 
   const options = generatorOptions(request, focus)
+  // Asked for only when every session has it: few of the library's do.
+  const balance = balanceShare(request.balance, age, false) === 1
   // Core, conditioning and mobility routines are not split by goal in the library.
   const byGoal = focus !== 'core' && focus !== 'conditioning' && focus !== 'mobility'
   const rank = (routine: DefaultRoutine) =>
@@ -526,7 +535,7 @@ export function matchingLibraryRoutines(request: RoutineRequest, count = 1): Def
         length <= minutes * 1.05 &&
         rank(routine) >= 0 &&
         libraryRoutineFitsOptions(routine, options) &&
-        (!options.balance || hasBalanceExercise(routine)) &&
+        (!balance || hasBalanceExercise(routine)) &&
         libraryFocus(routine) === focus
       )
     })

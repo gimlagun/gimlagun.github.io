@@ -6,7 +6,7 @@ import {
   readProfile,
   storeProfile,
   updateProfile,
-  wantsBalance,
+  profileAge,
   withProfile,
 } from './profile'
 
@@ -115,8 +115,8 @@ describe('birthYearPatch', () => {
     bodyWeightKg: null,
   })
 
-  it('leaves balance to the age and turns jumps off on reaching 65, keeping what was there', () => {
-    const patch = { birthYear: 1961, balance: null, easeOn: ['knees', 'jumping'] }
+  it('turns jumps off on reaching 65, keeping what was there', () => {
+    const patch = { birthYear: 1961, easeOn: ['knees', 'jumping'] }
 
     expect(birthYearPatch(answers(null), 1961, 2026)).toEqual(patch)
     expect(birthYearPatch(answers(1990), 1961, 2026)).toEqual(patch)
@@ -130,26 +130,16 @@ describe('birthYearPatch', () => {
   })
 })
 
-describe('wantsBalance', () => {
-  it('starts in the year of the 65th birthday, whenever the birth year was saved', () => {
-    const profile = { balance: null, birthYear: 1962 }
-
-    expect(wantsBalance(profile, 2026)).toBeNull()
-    expect(wantsBalance(profile, 2027)).toBe(true)
+describe('profileAge', () => {
+  it('is worked out from the birth year each time', () => {
+    expect(profileAge({ birthYear: 1962 }, 2026)).toBe(64)
+    expect(profileAge({ birthYear: 1962 }, 2027)).toBe(65)
+    expect(profileAge({ birthYear: null }, 2026)).toBeNull()
+    expect(profileAge(null, 2026)).toBeNull()
   })
 
-  it('leaves the last word to the answer', () => {
-    expect(wantsBalance({ balance: false, birthYear: 1950 }, 2026)).toBe(false)
-    expect(wantsBalance({ balance: true, birthYear: 1990 }, 2026)).toBe(true)
-    expect(wantsBalance({ balance: null, birthYear: null }, 2026)).toBeNull()
-    expect(wantsBalance(null, 2026)).toBeNull()
-  })
-
-  it('reaches the options of the generators', () => {
+  it('never turns into a balance answer', () => {
     updateProfile({ birthYear: 1950 })
-    expect(withProfile(options, loadProfile())).toMatchObject({ balance: true })
-
-    updateProfile({ balance: false })
-    expect(withProfile(options, loadProfile())).toMatchObject({ balance: false })
+    expect(withProfile(options, loadProfile())).not.toHaveProperty('balance')
   })
 })

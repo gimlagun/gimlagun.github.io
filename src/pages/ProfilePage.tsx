@@ -10,13 +10,12 @@ import {
   MAX_BODY_WEIGHT_KG,
   MIN_BIRTH_YEAR,
   MIN_BODY_WEIGHT_KG,
-  wantsBalance,
   type ProfileAnswers,
 } from '@/lib/profile'
 import { choiceChip, compactButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
 import {
-  BalanceCheckbox,
+  BalancePicker,
   EaseOnPicker,
   EquipmentPicker,
   OtherCardioPicker,
@@ -47,10 +46,7 @@ export function ProfilePage() {
     }
 
     const patch = birthYearPatch(profile, year)
-    setSwitchedOn(
-      patch.easeOn !== undefined &&
-        !(wantsBalance(profile) && profile?.easeOn?.includes('jumping')),
-    )
+    setSwitchedOn(patch.easeOn !== undefined && !profile?.easeOn?.includes('jumping'))
     save(patch)
     return null
   }
@@ -155,10 +151,13 @@ export function ProfilePage() {
             onChange={(otherCardio) => save({ otherCardio })}
           />
         </fieldset>
-        <BalanceCheckbox
-          checked={wantsBalance(profile) ?? false}
-          onChange={(balance) => save({ balance })}
-        />
+        <fieldset className="flex flex-col gap-2">
+          <legend className={legendClass}>{t('balanceWork.label')}</legend>
+          <BalancePicker
+            value={profile?.balance ?? null}
+            onChange={(balance) => save({ balance })}
+          />
+        </fieldset>
       </div>
 
       {failed ? (

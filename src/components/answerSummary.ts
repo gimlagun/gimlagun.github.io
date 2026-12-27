@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { EquipmentId } from '@/data/exercises'
-import { wantsBalance, type ProfileAnswers } from '@/lib/profile'
+import type { ProfileAnswers } from '@/lib/profile'
 import { formatWeight, type WeightUnit } from '@/lib/units'
 import { presetForEquipment, type EaseOnArea, type ExperienceLevel } from '@/data/planTemplates'
 
@@ -28,7 +28,10 @@ export function answerSummary(
               .join(', '),
           })
         : null,
-    balance: answers.balance ? t('routineGenerator.page.balance') : null,
+    balance:
+      answers.balance === undefined
+        ? null
+        : t(`balanceWork.summary.${answers.balance ? 'always' : 'never'}`),
   }
 }
 
@@ -39,7 +42,7 @@ export function profileParts(profile: ProfileAnswers, t: TFunction, language: st
       experience: profile.experience ?? 'beginner',
       equipment: profile.equipment ?? [],
       easeOn: profile.easeOn ?? [],
-      balance: wantsBalance(profile) ?? false,
+      balance: profile.balance ?? undefined,
     },
     t,
     language,
@@ -72,14 +75,4 @@ export function profileSummary(
   }
 
   return parts.join(' · ')
-}
-
-/** The options without a `balance` that is off: the generators' seeds come from the options. */
-export function withoutBalanceOff<T extends { balance?: boolean }>(options: T): T {
-  const next = { ...options }
-  if (!next.balance) {
-    delete next.balance
-  }
-
-  return next
 }

@@ -319,16 +319,42 @@ describe('generateRoutine', () => {
       },
     )
 
-    it('adds power to the balance work of who asks for it only when there is room', () => {
-      for (const [minutes, power] of [
-        [30, false],
-        [45, false],
-        [60, true],
-      ] as const) {
+    it('puts balance in the warm-up when power is due too and time is short', () => {
+      for (const minutes of [30, 45, 60]) {
+        let both = 0
         each({ minutes, balance: true }, (blocks, _, label) => {
-          expect(isBalance(blocks[1]), label).toBe(true)
-          expect(isPower(blocks[2]), label).toBe(power)
+          const power = blocks.some(isPower)
+          const inWarmup = blocks[0]
+            ? balanceIds.includes(catalogIds(blocks[0]).at(-1) ?? '')
+            : false
+          expect(inWarmup || isBalance(blocks[1]), label).toBe(true)
+          expect(inWarmup, label).toBe(power && minutes < 60)
+          both += power ? 1 : 0
         })
+        expect(both).toBeGreaterThan(0)
+      }
+    })
+
+    it('only gains with age, for the same seed', () => {
+      const has = (minutes: number, age: number, seed: number) => {
+        const { routine } = generateRoutine(request({ minutes }), { ...context, seed, age })
+        const ids = routine.blocks.flatMap(catalogIds)
+        return [routine.blocks.some(isPower), ids.some((id) => balanceIds.includes(id))]
+      }
+      for (const minutes of [30, 60]) {
+        for (let seed = 1; seed <= 25; seed += 1) {
+          let [power, balance] = has(minutes, 38, seed)
+          for (let age = 40; age <= 72; age += 2) {
+            const [powerNow, balanceNow] = has(minutes, age, seed)
+            const label = `${minutes} ${seed} ${age}`
+            expect(powerNow || balanceNow, label).toBe(true)
+            expect(powerNow || !power, label).toBe(true)
+            expect(balanceNow || !balance, label).toBe(true)
+            power = powerNow
+            balance = balanceNow
+          }
+          expect([power, balance], `${minutes} ${seed}`).toEqual([true, true])
+        }
       }
     })
 
@@ -352,7 +378,7 @@ describe('generateRoutine', () => {
       }
     })
 
-    it('takes turns about evenly, and says which', () => {
+    it('brings balance in about one of four, and says which', () => {
       let power = 0
       for (let seed = 1; seed <= 300; seed += 1) {
         const { routine } = generateRoutine(request(), { ...context, seed })
@@ -360,8 +386,8 @@ describe('generateRoutine', () => {
         power += opens ? 1 : 0
         expect(routine.description).toContain(opens ? 'fast reps' : 'balance work')
       }
-      expect(power).toBeGreaterThan(120)
-      expect(power).toBeLessThan(180)
+      expect(power).toBeGreaterThan(200)
+      expect(power).toBeLessThan(250)
     })
   })
 

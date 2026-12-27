@@ -91,6 +91,8 @@ export type DayTemplate = {
   power?: boolean
   /** The power block is one of `groundedPowerIds` instead. */
   groundedPower?: boolean
+  /** The balance exercise takes the place of the last one of the warm-up. */
+  balanceInWarmup?: boolean
 }
 
 const sportSlots: Slot[] = [
@@ -722,7 +724,18 @@ export const skillPower = { sets: 3, shortSets: 2, shortBelowMinutes: 45, restSe
 /** From this length on, a full-body routine for general fitness has a skill block. */
 export const SKILL_BLOCK_MINUTES = 30
 
-/** From this length on there is room for power next to the balance work the user asked for. */
+/** A share of the sessions that moves in a straight line between two ages, flat outside them. */
+export type AgeCurve = { from: { age: number; share: number }; to: { age: number; share: number } }
+
+/** Why these ages, and what is our choice: docs/routine-criteria.md, "Age, gradually". */
+export const ageCurves = {
+  power: { from: { age: 40, share: 0.5 }, to: { age: 70, share: 1 } },
+  balance: { from: { age: 40, share: 0.25 }, to: { age: 65, share: 1 } },
+  /** Sessions without a skill block: nothing until it starts to fade, and in all of them by 65. */
+  balanceElsewhere: { from: { age: 40, share: 0 }, to: { age: 65, share: 1 } },
+} satisfies Record<string, AgeCurve>
+
+/** From this length on, power and balance have a block each. Below it, balance goes in the warm-up. */
 export const TWO_SKILL_BLOCKS_MINUTES = 60
 
 export type IntervalPrescription = { rounds: number; workSeconds: number; restSeconds: number }

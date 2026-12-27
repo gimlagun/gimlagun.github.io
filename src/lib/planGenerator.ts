@@ -39,6 +39,7 @@ import {
   powerPrescription,
   prescriptionFor,
   rowingGear,
+  SKILL_BLOCK_MINUTES,
   skillPower,
   skillLiftIds,
   sportSpecificPowerIds,
@@ -55,6 +56,7 @@ import {
   type Slot,
   type SlotRole,
 } from '@/data/planTemplates'
+import { balanceShare } from '@/lib/ageDials'
 import { mapRotation } from '@/lib/planDays'
 import { buildSourceBlock, numberedName } from '@/lib/planSource'
 import type {
@@ -87,7 +89,7 @@ export type GeneratorOptions = {
   /** Bodyweight is always implied. */
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
-  /** Adds a balance exercise to every training day. Missing means no. */
+  /** A balance exercise in every session or in none. Missing goes by age. */
   balance?: boolean
 }
 
@@ -101,6 +103,8 @@ export type GeneratorContext = {
   favoriteKeys: readonly string[]
   /** Catalog ids found in session history. */
   performedCatalogIds: readonly string[]
+  /** Sets how often balance comes up. Missing when the user gave no birth year. */
+  age?: number | null
   /** False skips the ready-made plan match. */
   useLibrary: boolean
 }
@@ -141,12 +145,8 @@ function normalizeOptions(options: GeneratorOptions): GeneratorOptions {
     .filter((weekday) => Number.isInteger(weekday) && weekday >= 1 && weekday <= 7)
     .sort((a, b) => a - b)
 
-  const { balance, ...rest } = options
-
   return {
-    ...rest,
-    // Left out when off: callers hash the options.
-    ...(balance ? { balance } : {}),
+    ...options,
     weekdays: weekdays.length > 0 ? weekdays : [1, 3, 5],
     equipment: [...new Set(options.equipment)],
     easeOn: [...new Set(options.easeOn)],
@@ -172,10 +172,9 @@ export function swapFitsOptions(
   return (
     exerciseFitsOptions(alternative, options) &&
     // Balance work stays balance work, and nothing else turns into a second one.
-    (!options.balance ||
-      (balanceIds.includes(current.id)
-        ? balancePool(options).includes(alternative.id)
-        : !balanceIds.includes(alternative.id))) &&
+    (balanceIds.includes(current.id)
+      ? balancePool(options).includes(alternative.id)
+      : !balanceIds.includes(alternative.id)) &&
     (!steadyCardioIds.includes(current.id) || steadyCardioIds.includes(alternative.id))
   )
 }
@@ -184,9 +183,9 @@ function balancePool(options: GeneratorOptions): string[] {
   return options.experience === 'beginner' ? beginnerBalanceIds : balanceIds
 }
 
-/** With balance work on, its exercises are for that block only, so a day has exactly one. */
+/** With balance work its exercises are for that only, so a day has exactly one; without, none. */
 function isKeptForBalance(id: string, options: GeneratorOptions): boolean {
-  return options.balance === true && balanceIds.includes(id)
+  return options.balance !== undefined && balanceIds.includes(id)
 }
 
 function isExcluded(entry: CatalogExercise, options: GeneratorOptions): boolean {
@@ -245,7 +244,11 @@ export function hasBalanceExercise(routine: DefaultRoutine): boolean {
   return defaultRoutineCatalogIds(routine).some((id) => balanceIds.includes(id))
 }
 
-function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boolean {
+function libraryPlanMatches(
+  plan: LibraryPlan,
+  options: GeneratorOptions,
+  allBalance: boolean,
+): boolean {
   const equipment = availableEquipment(options.equipment)
 
   if (!plan.goals.includes(options.goal) || !plan.levels.includes(options.experience)) {
@@ -260,7 +263,7 @@ function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boole
     return false
   }
 
-  if (options.balance && !libraryPlanRoutines(plan).every(hasBalanceExercise)) {
+  if (allBalance && !libraryPlanRoutines(plan).every(hasBalanceExercise)) {
     return false
   }
 
@@ -302,7 +305,8 @@ function matchLibraryPlan(
   options: GeneratorOptions,
   context: GeneratorContext,
 ): LibraryPlan | null {
-  const fitting = libraryPlans.filter((plan) => libraryPlanMatches(plan, options))
+  const allBalance = balanceDays(options, context) === options.weekdays.length
+  const fitting = libraryPlans.filter((plan) => libraryPlanMatches(plan, options, allBalance))
   if (fitting.length === 0) {
     return null
   }
@@ -757,6 +761,7 @@ function warmupBlock(
   patterns: readonly MovementPatternId[],
   options: GeneratorOptions,
   rng: Rng,
+  balance: PlanSourceExercise | null,
 ): PlanSourceBlock {
   const equipment = availableEquipment(options.equipment)
   const ids: string[] = []
@@ -790,13 +795,17 @@ function warmupBlock(
     }
   }
 
-  // In a short session the balance block takes the place of the last one, so fewer lifts are lost.
-  const kept = options.balance && options.sessionMinutes <= 30 ? ids.slice(0, 2) : ids
+  // Balance work takes the place of the last one, in a short session also when it has its own block,
+  // so fewer lifts are lost.
+  const kept = balance || (options.balance && options.sessionMinutes <= 30) ? ids.slice(0, 2) : ids
   const exercises = kept.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
     const source = entry ? warmupExercise(entry) : null
     return source ? [source] : []
   })
+  if (balance) {
+    exercises.push(balance)
+  }
 
   return {
     kind: 'circuit',
@@ -1284,6 +1293,18 @@ function sportDaySlots(options: GeneratorOptions): Slot[] | undefined {
  * The untrimmed blocks of one day: warm-up, power, slots and finisher. `used` collects the exercises
  * taken, so later picks avoid them. The order of the random draws is part of the output.
  */
+function warmupStation(block: PlanSourceBlock): PlanSourceExercise | null {
+  if (block.kind !== 'sets') {
+    return null
+  }
+  const { exercise, reps, seconds } = block
+  return {
+    exercise,
+    ...(reps === undefined ? {} : { reps }),
+    ...(seconds === undefined ? {} : { seconds }),
+  }
+}
+
 export function buildDayEntries(
   template: DayTemplate,
   options: GeneratorOptions,
@@ -1294,7 +1315,8 @@ export function buildDayEntries(
 ): BuiltEntry[] {
   // A mobility flow is its own warm-up.
   const balance = balanceEntry(template, options, context, used)
-  const reserved = balance ? [balance] : []
+  const inWarmup = template.balanceInWarmup && balance ? warmupStation(balance.block) : null
+  const reserved = balance && !inWarmup ? [balance] : []
   if (template.style === 'flow') {
     const block = flowCircuit(template, options, context, rng, used, notes, reserved)
     return [...reserved, { kind: 'slot', role: 'accessory', keep: true, block }]
@@ -1314,6 +1336,7 @@ export function buildDayEntries(
     patterns.length > 0 ? patterns : [template.key === 'easy-cardio' ? 'cardio' : 'mobility'],
     options,
     rng,
+    inWarmup,
   )
   entries.push({ kind: 'warmup', block: warmup })
   // The warm-up belongs to the routine too: slots never repeat its exercises.
@@ -1463,6 +1486,34 @@ function spreadPowerDays(
  * Builds a weekly plan source from a few answers. Pure and seeded: the same
  * options and seed always give the same plan.
  */
+function balanceDays(options: GeneratorOptions, context: GeneratorContext): number {
+  const hasSkillBlock = options.goal === 'fitness' && options.sessionMinutes >= SKILL_BLOCK_MINUTES
+  const share = balanceShare(options.balance, context.age, hasSkillBlock)
+  return Math.round(share * options.weekdays.length)
+}
+
+/**
+ * The days of the week with balance work, spread out: every other day first, so that a bigger share
+ * keeps the days of a smaller one.
+ */
+function balanceTemplates(
+  week: readonly string[],
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): Set<string> {
+  const wanted = balanceDays(options, context)
+  const chosen = new Set<string>()
+  const order = [...week.filter((_, i) => i % 2 === 0), ...week.filter((_, i) => i % 2 === 1)]
+  for (const template of order) {
+    // Days with the same routine all have it.
+    if (week.filter((item) => chosen.has(item)).length >= wanted) {
+      break
+    }
+    chosen.add(template)
+  }
+  return chosen
+}
+
 export function generatePlan(
   rawOptions: GeneratorOptions,
   context: GeneratorContext,
@@ -1493,6 +1544,7 @@ export function generatePlan(
   const templates = chooseTemplates(options, notes)
   const mapped = spreadPowerDays(mapRotation(templates, options.weekdays))
   const weekTemplates = mapped.map(({ item }) => item)
+  const withBalance = balanceTemplates(weekTemplates, options, context)
   const used = new Set<string>()
   const routines: PlanSourceRoutine[] = []
   const routineByTemplate = new Map<string, PlanSourceRoutine>()
@@ -1500,7 +1552,8 @@ export function generatePlan(
   const days = mapped.map(({ weekday, item }) => {
     let routine = routineByTemplate.get(item)
     if (!routine) {
-      routine = buildDay(item, options, context, rng, used, notes, weekTemplates)
+      const dayOptions = withBalance.has(item) ? { ...options, balance: true } : options
+      routine = buildDay(item, dayOptions, context, rng, used, notes, weekTemplates)
       routineByTemplate.set(item, routine)
       routines.push(routine)
     }

@@ -237,10 +237,9 @@ describe('PlanGeneratorPage balance work', () => {
   it('starts from the profile without writing it', () => {
     updateProfile({ balance: true })
     renderPage()
-    const box = screen.getByRole('checkbox', { name: 'Include balance work' })
-    expect(box).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Always' })).toHaveAttribute('aria-pressed', 'true')
 
-    fireEvent.click(box)
+    fireEvent.click(screen.getByRole('button', { name: 'Never' }))
     fireEvent.click(screen.getByRole('button', { name: 'Generate plan' }))
     expect(loadProfile()?.balance).toBe(true)
     expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()

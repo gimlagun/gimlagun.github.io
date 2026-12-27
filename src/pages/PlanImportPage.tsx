@@ -19,6 +19,7 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
+import { balanceShare } from '@/lib/ageDials'
 import { isDateKey } from '@/lib/dateKey'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
@@ -33,7 +34,7 @@ import {
 } from '@/lib/planPrompt'
 import type { TrainingPlan } from '@/lib/plans'
 import { addPlanEdit, applyPlanSwaps, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
-import { loadProfile, withProfile } from '@/lib/profile'
+import { loadProfile, profileAge, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import type { PlanAnswerFix } from '@/lib/planAnswer'
 import {
@@ -73,6 +74,7 @@ function knownAnswers() {
   const options = loadGeneratorOptions()
   const starter = options ? null : loadStarterAnswers()
 
+  const profile = loadProfile()
   const answers = withProfile(
     {
       experience: options?.experience ?? 'beginner',
@@ -82,11 +84,13 @@ function knownAnswers() {
       easeOn: options?.easeOn ?? [],
       balance: options?.balance,
     },
-    loadProfile(),
+    profile,
   )
 
   return {
     ...answers,
+    // Only when every session would have it: the prompt has no shares, nor the age.
+    balance: balanceShare(answers.balance, profileAge(profile), false) === 1,
     weekdays: options?.weekdays ?? [1, 3, 5],
     sessionMinutes: options?.sessionMinutes ?? starter?.minutes ?? 45,
   }
@@ -204,7 +208,7 @@ function PlanImportForm({
       equipment: own?.equipment ?? answers.equipment,
       // These are about the user, not the plan: a newer one counts for an older plan too.
       easeOn: [...new Set([...(own?.easeOn ?? []), ...answers.easeOn])],
-      balance: plan?.generator?.options.balance === true || answers.balance === true,
+      balance: plan?.generator?.options.balance === true || answers.balance,
     }
   })
 

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import {
-  BalanceCheckbox,
+  BalancePicker,
   EaseOnPicker,
   EquipmentPicker,
   OtherCardioPicker,
@@ -11,7 +11,7 @@ import {
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
-import { answerSummary, withoutBalanceOff } from '@/components/answerSummary'
+import { answerSummary } from '@/components/answerSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
@@ -32,7 +32,7 @@ import {
 } from '@/lib/formDrafts'
 import { blocksChanged } from '@/lib/libraryVersion'
 import { numberedName } from '@/lib/planSource'
-import { loadProfile } from '@/lib/profile'
+import { loadProfile, profileAge } from '@/lib/profile'
 import { recentTraining, type RecentTraining } from '@/lib/recentTraining'
 import {
   anotherSeed,
@@ -86,6 +86,7 @@ export function RoutineGeneratorPage() {
   // Edits keep the history they started from, so a later workout does not rename them.
   const [kept, setKept] = useState<RecentTraining | null>(draft ? (draft.recent ?? {}) : null)
   const recent = kept ?? latest
+  const [age] = useState(() => profileAge(loadProfile()))
   const context = useMemo(
     (): Omit<RoutineContext, 'seed'> => ({
       t: (key, params) => String(t(key, params as never)),
@@ -93,8 +94,9 @@ export function RoutineGeneratorPage() {
       favoriteKeys,
       performedCatalogIds,
       recentTraining: recent,
+      age,
     }),
-    [t, language, favoriteKeys, performedCatalogIds, recent],
+    [t, language, favoriteKeys, performedCatalogIds, recent, age],
   )
 
   const [options, setOptions] = useState((): RoutineGeneratorOptions => {
@@ -105,16 +107,14 @@ export function RoutineGeneratorPage() {
     const profile = loadProfile()
     const stored = loadRoutineGeneratorOptions()
     if (stored) {
-      const remembered = withoutBalanceOff(requestWithProfile(stored, profile))
+      const remembered = requestWithProfile(stored, profile)
       // A new visit does not repeat the last routine.
       const next = anotherSeed(remembered, { ...context, seed: remembered.seed })
       return { ...remembered, seed: next ?? remembered.seed }
     }
 
     return {
-      ...withoutBalanceOff(
-        requestWithProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
-      ),
+      ...requestWithProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
       seed: Math.floor(Math.random() * 2 ** 31),
     }
   })
@@ -143,7 +143,7 @@ export function RoutineGeneratorPage() {
   const unavailable = generated.notes.find((note) => note.code === 'focus-unavailable')
   const readyMade = unavailable
     ? undefined
-    : matchingLibraryRoutines({ ...options, focus: generated.focus })[0]
+    : matchingLibraryRoutines({ ...options, focus: generated.focus }, 1, age)[0]
 
   useEffect(() => {
     saveRoutineGeneratorOptions(options)
@@ -174,7 +174,7 @@ export function RoutineGeneratorPage() {
 
   function answer(patch: Partial<RoutineRequest>) {
     if (mayDiscard()) {
-      show(withoutBalanceOff({ ...options, ...patch }))
+      show({ ...options, ...patch })
       setStatus('none')
     }
   }
@@ -355,10 +355,13 @@ export function RoutineGeneratorPage() {
               />
             </fieldset>
           ) : null}
-          <BalanceCheckbox
-            checked={options.balance ?? false}
-            onChange={(balance) => answer({ balance })}
-          />
+          <fieldset className="flex flex-col gap-2">
+            <legend className={legendClass}>{t('balanceWork.label')}</legend>
+            <BalancePicker
+              value={options.balance ?? null}
+              onChange={(balance) => answer({ balance: balance ?? undefined })}
+            />
+          </fieldset>
         </div>
       </details>
 

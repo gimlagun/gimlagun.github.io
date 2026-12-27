@@ -59,7 +59,7 @@ Generated and ready-made plans are general fitness guidance, not professional ad
 | Session length | 20, 30, 45, 60 or 75 minutes                                               | 45              |
 | Equipment      | Presets (none, home, full gym) that can then be edited                     | Full gym        |
 | Go easy on     | Knees, lower back, shoulders, wrists, jumping (optional, multiple)         | None            |
-| Balance work   | On or off                                                                  | Off             |
+| Balance work   | By age, always or never                                                    | By age          |
 
 An optional profile (`src/lib/profile.ts`) may hold the experience, equipment, "go easy on" and
 balance answers, which then stand in for these.
@@ -85,7 +85,7 @@ export type GeneratorOptions = {
   sessionMinutes: number
   equipment: EquipmentId[] // bodyweight is always implied
   easeOn: EaseOnArea[]
-  balance?: boolean // missing means no; left out when off
+  balance?: boolean // always or never; missing goes by age
 }
 
 export type GeneratorContext = {
@@ -349,9 +349,11 @@ remove, in order (accessories marked `keep`, like a runner's calf work, only go 
 5. a secondary slot,
 6. one set from each main lift, never going below 2 sets.
 
-With balance work on, each day has one balance block right after the warm-up. It counts toward the time
-and is kept. In 20-minute sessions it drops to one set before a main or secondary exercise is removed.
-A ready-made plan matches only if each of its routines trains balance. See "Balance work" in
+Days with balance work have one balance block right after the warm-up. Always means every day and never none. By age,
+`balanceShare` gives a share of the days, rounded and spread over the week (`balanceTemplates`): at 45 minutes, a general
+fitness plan of three days has it on one at 30, two at 50 and three at 60. Other goals start from none at 40. The block
+counts toward the time and is kept. In 20-minute sessions it drops to one set before a main or secondary exercise is removed.
+When every day needs it, a ready-made plan matches only if each of its routines trains balance. See "Balance work" in
 [routine-generator.md](routine-generator.md#balance-work).
 
 A day with a power block first tries to keep it (`fitAroundPower`): accessories go, then secondary

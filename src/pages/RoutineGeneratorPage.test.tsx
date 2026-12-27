@@ -375,17 +375,17 @@ describe('RoutineGeneratorPage profile', () => {
 describe('RoutineGeneratorPage balance work', () => {
   beforeEach(() => localStorage.clear())
 
-  const box = () => screen.getByRole('checkbox', { name: 'Include balance work' })
+  const choice = (name: string) => screen.getByRole('button', { name })
 
-  it('starts from the profile, without writing it, and drops the option when off', () => {
+  it('starts from the profile, without writing it, and drops the option by age', () => {
     updateProfile({ balance: true })
     renderPage()
 
-    expect(box()).toBeChecked()
+    expect(choice('Always')).toHaveAttribute('aria-pressed', 'true')
     expect(loadRoutineGeneratorOptions()?.balance).toBe(true)
     expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: balance work')
 
-    fireEvent.click(box())
+    fireEvent.click(choice('By age'))
     expect(loadRoutineGeneratorOptions()).not.toHaveProperty('balance')
     expect(loadProfile()?.balance).toBe(true)
     expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
@@ -394,7 +394,7 @@ describe('RoutineGeneratorPage balance work', () => {
   it('ignores a profile that says nothing about balance', () => {
     updateProfile({ experience: 'beginner' })
     renderPage()
-    fireEvent.click(box())
+    fireEvent.click(choice('Always'))
 
     expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: Beginner')
     expect(screen.getByText(/^For you:/)).not.toHaveTextContent('balance')

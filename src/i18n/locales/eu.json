@@ -720,12 +720,12 @@
     "invite": "Beti maila eta material bera?",
     "setUp": "Osatu zure profila",
     "birthYear": "Jaiotze-urtea",
-    "birthYearHint": "65 urtetik aurrera, errutinek oreka-lana gehitzen dute.",
+    "birthYearHint": "Errutinek potentzia- eta oreka-lana zein maiz dakarten zehazten du. Pixkanaka handitzen da.",
     "birthYearError": "Idatzi {{min}} eta {{max}} arteko urte bat.",
     "bodyWeight": "Gorputz-pisua ({{unit}})",
     "bodyWeightHint": "Aurrerapenean, barrarekin altxatzen duzuna zure pisuarekin alderatzen du.",
     "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat.",
-    "switchedOn": "Oreka-lana gehitu da eta jauziak kendu dira. Biak alda ditzakezu."
+    "switchedOn": "«Jauzirik gabe» gehitu da. Beherago alda dezakezu."
   },
   "otherCardio": {
     "label": "Aplikaziotik kanpoko kardioa",
@@ -739,6 +739,19 @@
       "little": "kardio gutxi aplikaziotik kanpo",
       "some": "kardio pixka bat aplikaziotik kanpo",
       "plenty": "kardio asko aplikaziotik kanpo"
+    }
+  },
+  "balanceWork": {
+    "label": "Oreka-lana",
+    "hint": "Egonkor mantentzen zaitu. Adinaren arabera, pixka bat maizago agertzen da 40 urtetik aurrera.",
+    "options": {
+      "auto": "Adinaren arabera",
+      "always": "Beti",
+      "never": "Inoiz ez"
+    },
+    "summary": {
+      "always": "oreka-lana",
+      "never": "oreka-lanik gabe"
     }
   },
   "privacy": {
@@ -1183,7 +1196,6 @@
     "showChange": "Ikusi eskaera"
   },
   "planGenerator": {
-    "balance": "Sartu oreka-lana",
     "goals": {
       "strength": "Indarra irabazi",
       "muscle": "Muskulua irabazi",
@@ -1332,7 +1344,7 @@
     },
     "descriptions": {
       "power": "Errepikapen azkar gutxi batzuekin hasten da, indarberri zaudela: ahal bezain azkar, baina kontrolarekin, eta gelditu moteltzen zarenean.",
-      "balance": "Oreka-lanarekin hasten da, egonkor mantentzeko. Izan zerbait gertu, eusteko.",
+      "balance": "Oreka-lana du, egonkor mantentzeko: izan zerbait gertu, eusteko.",
       "fullBodyCircuit": "Gorputz osoko zirkuitu bat, atseden laburrekin, bihotzak ere lan egin dezan.",
       "easyCardio": "Kardio arinarekin amaitzen da, oraindik hitz egiteko moduko erritmoan.",
       "core": "Bizkarra arkatzeari eta biratzeari eusteko lana, eta aldakaren flexioa edo gerrialdea.",
@@ -1344,7 +1356,6 @@
       "mobility": "Mugitu poliki, hartu arnasa eta gelditu min egin baino lehen. Errazagoa egin ahala, joan pixka bat urrunago."
     },
     "page": {
-      "balance": "oreka-lana",
       "title": "Egin iezadazu errutina bat",
       "focus": "Zer entrenatu",
       "time": "Denbora",

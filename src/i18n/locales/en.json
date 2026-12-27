@@ -720,12 +720,12 @@
     "invite": "Same level and equipment every time?",
     "setUp": "Set up your profile",
     "birthYear": "Birth year",
-    "birthYearHint": "From 65, routines add balance work.",
+    "birthYearHint": "Sets how often routines bring power and balance work. It grows little by little.",
     "birthYearError": "Enter a year from {{min}} to {{max}}.",
     "bodyWeight": "Body weight ({{unit}})",
     "bodyWeightHint": "Compares your barbell lifts with your weight in Progress.",
     "bodyWeightError": "Enter a weight from {{min}} to {{max}} {{unit}}.",
-    "switchedOn": "Added balance work and no jumping. You can change both."
+    "switchedOn": "Added no jumping. You can change it below."
   },
   "otherCardio": {
     "label": "Cardio outside the app",
@@ -739,6 +739,19 @@
       "little": "little cardio outside the app",
       "some": "some cardio outside the app",
       "plenty": "plenty of cardio outside the app"
+    }
+  },
+  "balanceWork": {
+    "label": "Balance work",
+    "hint": "It keeps you steady. By age, it comes up a little more often from 40 on.",
+    "options": {
+      "auto": "By age",
+      "always": "Always",
+      "never": "Never"
+    },
+    "summary": {
+      "always": "balance work",
+      "never": "no balance work"
     }
   },
   "privacy": {
@@ -1183,7 +1196,6 @@
     "showChange": "Show the request"
   },
   "planGenerator": {
-    "balance": "Include balance work",
     "goals": {
       "strength": "Get stronger",
       "muscle": "Build muscle",
@@ -1332,7 +1344,7 @@
     },
     "descriptions": {
       "power": "It opens with a few fast reps while you are fresh: as fast as you can with control, and stop when you slow down.",
-      "balance": "It opens with balance work, to keep you steady. Have something near to hold on to.",
+      "balance": "It has balance work, to keep you steady: have something near to hold on to.",
       "fullBodyCircuit": "One full-body circuit with short rests, so your heart works too.",
       "easyCardio": "It ends with easy cardio, at a pace where you could still talk.",
       "core": "Holds against arching and twisting, plus hip flexion or lower-back work.",
@@ -1344,7 +1356,6 @@
       "mobility": "Move slowly, breathe and stop before it hurts. Go a little further as it gets easier."
     },
     "page": {
-      "balance": "balance work",
       "title": "Make me a routine",
       "focus": "What to train",
       "time": "Time",

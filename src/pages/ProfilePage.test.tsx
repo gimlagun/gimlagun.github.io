@@ -78,14 +78,18 @@ describe('ProfilePage numbers', () => {
     fireEvent.change(input, { target: { value } })
   }
 
-  it('saves the balance checkbox, also when unticked', () => {
+  it('saves the balance answer, and goes back to the age', () => {
+    updateProfile({ experience: 'beginner' })
     renderPage()
-    const box = screen.getByRole('checkbox', { name: 'Include balance work' })
+    const choice = (name: string) => screen.getByRole('button', { name })
+    expect(choice('By age')).toHaveAttribute('aria-pressed', 'true')
 
-    fireEvent.click(box)
+    fireEvent.click(choice('Always'))
     expect(loadProfile()?.balance).toBe(true)
-    fireEvent.click(box)
+    fireEvent.click(choice('Never'))
     expect(loadProfile()?.balance).toBe(false)
+    fireEvent.click(choice('By age'))
+    expect(loadProfile()?.balance).toBeNull()
   })
 
   it('saves a number on blur or Enter, not while typing', () => {
@@ -116,19 +120,14 @@ describe('ProfilePage numbers', () => {
     expect(loadProfile()).toBeNull()
   })
 
-  it('switches balance and no jumping on from 65, and says so', () => {
+  it('switches no jumping on from 65, keeps the balance answer, and says so', () => {
+    updateProfile({ balance: false })
     renderPage()
     type(field('Birth year'), '1950')
     fireEvent.blur(field('Birth year'))
 
-    const box = screen.getByRole('checkbox', { name: 'Include balance work' })
-    expect(box).toBeChecked()
-    expect(loadProfile()).toMatchObject({ balance: null, easeOn: ['jumping'] })
-    expect(screen.getByText(/^Added balance work and no jumping/)).toHaveAttribute('role', 'status')
-
-    fireEvent.click(box)
-    expect(box).not.toBeChecked()
-    expect(loadProfile()?.balance).toBe(false)
+    expect(loadProfile()).toMatchObject({ balance: false, easeOn: ['jumping'] })
+    expect(screen.getByText(/^Added no jumping/)).toHaveAttribute('role', 'status')
   })
 
   it('follows the unit without changing the stored weight', () => {

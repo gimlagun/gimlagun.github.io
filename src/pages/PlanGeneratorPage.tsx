@@ -6,7 +6,7 @@ import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
-import { BalanceCheckbox, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import { BalancePicker, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { exerciseCatalog, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
@@ -38,7 +38,7 @@ import {
   withoutPlanSwaps,
   type PlanSwaps,
 } from '@/lib/planSwaps'
-import { loadProfile, withProfile } from '@/lib/profile'
+import { loadProfile, profileAge, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
@@ -134,6 +134,7 @@ export function PlanGeneratorPage() {
     )
   })
 
+  const [age] = useState(() => profileAge(loadProfile()))
   const sessions = useMemo(loadSessions, [])
   const performedCatalogIds = useMemo(
     () => [
@@ -156,7 +157,7 @@ export function PlanGeneratorPage() {
   )
   const [equipment, setEquipment] = useState<EquipmentId[]>(start.equipment)
   const [easeOn, setEaseOn] = useState<EaseOnArea[]>(start.easeOn)
-  const [balance, setBalance] = useState(start.balance ?? false)
+  const [balance, setBalance] = useState(start.balance)
   const [generation, setGeneration] = useState(0)
   // Counts single-day changes, so every press uses a new seed.
   const [dayVariation, setDayVariation] = useState(0)
@@ -179,6 +180,7 @@ export function PlanGeneratorPage() {
       language,
       favoriteKeys: loadFavoriteExerciseKeys(),
       performedCatalogIds: performedIdsFromSessions(),
+      age,
       // Only a ready-made plan is matched to the library again.
       useLibrary: refreshConfig.custom !== true,
     })
@@ -194,7 +196,7 @@ export function PlanGeneratorPage() {
     sessionMinutes,
     equipment,
     easeOn,
-    ...(balance ? { balance } : {}),
+    ...(balance === undefined ? {} : { balance }),
   }
 
   // The preview is only worth keeping when the same answers would not give it back.
@@ -234,7 +236,7 @@ export function PlanGeneratorPage() {
     setSessionMinutes(offer.options.sessionMinutes)
     setEquipment(offer.options.equipment)
     setEaseOn(offer.options.easeOn)
-    setBalance(offer.options.balance ?? false)
+    setBalance(offer.options.balance)
     setSwaps(offer.swaps)
     setGeneration(offer.generation)
     setDayVariation(offer.dayVariation)
@@ -271,6 +273,7 @@ export function PlanGeneratorPage() {
       language,
       favoriteKeys,
       performedCatalogIds,
+      age,
       useLibrary,
     }
   }
@@ -621,7 +624,14 @@ export function PlanGeneratorPage() {
           {t('planGenerator.easeOn')}
         </legend>
         <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
-        <BalanceCheckbox checked={balance} onChange={setBalance} />
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-xl font-semibold tracking-tight">{t('balanceWork.label')}</legend>
+        <BalancePicker
+          value={balance ?? null}
+          onChange={(value) => setBalance(value ?? undefined)}
+        />
       </fieldset>
 
       <PlanDisclaimer />

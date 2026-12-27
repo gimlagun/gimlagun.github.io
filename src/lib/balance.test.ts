@@ -23,7 +23,6 @@ import { refreshSwaps } from './planRefresh'
 import {
   anotherSeed,
   generateRoutine,
-  generatorOptions,
   matchingLibraryRoutines,
   routineFocusIds,
   routineGoalIds,
@@ -94,7 +93,12 @@ function problems(blocks: RoutineBlock[], experience: string, minutes: number): 
     found.push(`hard ${balance.join()}`)
   }
   const block = blocks.find((item) => ids([item]).some((id) => balanceIds.includes(id)))
-  if (block?.kind !== 'sets' || block.sets > 2 || (minutes > 20 && block.sets !== 2)) {
+  if (block?.kind === 'circuit' && block === blocks[0]) {
+    // With a power block next to it, it is the last exercise of the warm-up.
+    if (blocks.length < 3 || !balanceIds.includes(ids([block]).at(-1) ?? '')) {
+      found.push('balance station')
+    }
+  } else if (block?.kind !== 'sets' || block.sets > 2 || (minutes > 20 && block.sets !== 2)) {
     found.push('balance block')
   } else if (blockEstimatedSeconds(block) <= 0) {
     found.push('no time')
@@ -172,24 +176,83 @@ describe('balance work', () => {
 
   it('takes the place of a warm-up exercise in short sessions', () => {
     const warmup = (minutes: number) =>
-      ids(generateRoutine(request({ minutes }), context).routine.blocks.slice(0, 1)).length
+      ids(generateRoutine(request({ focus: 'upper', minutes }), context).routine.blocks.slice(0, 1))
+        .length
     expect([20, 30, 45].map(warmup)).toEqual([2, 2, 3])
   })
 
-  it('changes nothing when off', () => {
-    const blocks = (value: RoutineBlock[]) =>
-      JSON.stringify(value, (key, item: unknown) => (key === 'id' ? undefined : item))
+  it('never comes when the user says never, at any age', () => {
     for (const focus of routineFocusIds) {
-      const off = generateRoutine(request({ focus, balance: false }), context)
-      const missing = generateRoutine(request({ focus, balance: undefined }), context)
-      expect(blocks(off.routine.blocks)).toBe(blocks(missing.routine.blocks))
+      for (let seed = 1; seed <= 10; seed += 1) {
+        const { routine } = generateRoutine(request({ focus, balance: false }), {
+          ...context,
+          seed,
+          age: 80,
+        })
+        expect(ids(routine.blocks).filter((id) => balanceIds.includes(id))).toEqual([])
+      }
     }
     for (const goal of generatorGoalIds) {
-      expect(generatePlan(plan({ goal, balance: false }), context)).toEqual(
-        generatePlan(plan({ goal, balance: undefined }), context),
+      const { source } = generatePlan(plan({ goal, balance: false }), { ...context, age: 80 })
+      const all = compile(source).flatMap(({ blocks }) => ids(blocks))
+      expect(all.filter((id) => balanceIds.includes(id))).toEqual([])
+    }
+  })
+
+  it('comes in every routine and plan day from 65 without an answer', () => {
+    const asked = { balance: undefined }
+    for (const focus of routineFocusIds) {
+      for (const minutes of routineMinutes) {
+        for (let seed = 1; seed <= 5; seed += 1) {
+          const { routine } = generateRoutine(request({ ...asked, focus, minutes }), {
+            ...context,
+            seed,
+            age: 65,
+          })
+          expect(problems(routine.blocks, 'beginner', minutes), `${focus} ${minutes}`).toEqual([])
+        }
+      }
+    }
+    for (const goal of generatorGoalIds) {
+      const { source } = generatePlan(plan({ ...asked, goal }), { ...context, age: 65 })
+      for (const { blocks } of compile(source)) {
+        expect(problems(blocks, 'beginner', 45), goal).toEqual([])
+      }
+    }
+  })
+
+  it('takes its share of the week, and an older user keeps the days of a younger one', () => {
+    const days = (age: number, weekdays: number[], goal: GeneratorOptions['goal'] = 'fitness') => {
+      const { source } = generatePlan(plan({ balance: undefined, goal, weekdays }), {
+        ...context,
+        age,
+      })
+      const balanced = new Set(
+        source.routines
+          .filter((routine) =>
+            routine.blocks.some(
+              (block) => block.kind === 'sets' && balanceIds.includes(block.exercise),
+            ),
+          )
+          .map(({ name }) => name),
+      )
+      return source.days.flatMap((day) =>
+        'routine' in day && balanced.has(day.routine ?? '') ? [day.weekday] : [],
       )
     }
-    expect('balance' in generatorOptions(request({ balance: false }), 'upper')).toBe(false)
+
+    expect([30, 50, 60, 65].map((age) => days(age, [1, 3, 5]).length)).toEqual([1, 2, 3, 3])
+    expect([30, 50, 65].map((age) => days(age, [1, 3, 5], 'muscle').length)).toEqual([0, 1, 3])
+    for (const weekdays of [
+      [1, 4],
+      [1, 3, 5],
+      [1, 2, 4, 5],
+      [1, 2, 3, 5, 6],
+    ]) {
+      for (let age = 40; age < 70; age += 1) {
+        expect(days(age + 1, weekdays)).toEqual(expect.arrayContaining(days(age, weekdays)))
+      }
+    }
   })
 
   it('offers only ready-made plans and routines that train balance', () => {

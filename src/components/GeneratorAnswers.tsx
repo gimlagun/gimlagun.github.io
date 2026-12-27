@@ -123,24 +123,38 @@ export function OtherCardioPicker({
   )
 }
 
-export function BalanceCheckbox({
-  checked,
+const balanceChoices = [
+  ['auto', null],
+  ['always', true],
+  ['never', false],
+] as const
+
+export function BalancePicker({
+  value,
   onChange,
 }: {
-  checked: boolean
-  onChange: (checked: boolean) => void
+  /** Null goes by age. */
+  value: boolean | null
+  onChange: (value: boolean | null) => void
 }) {
   const { t } = useTranslation()
 
   return (
-    <label className="flex items-center gap-3 text-sm font-medium">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="size-5 accent-accent"
-      />
-      {t('planGenerator.balance')}
-    </label>
+    <>
+      <p className="text-sm text-ink-muted">{t('balanceWork.hint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {balanceChoices.map(([id, choice]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={value === choice}
+            onClick={() => (value === choice ? undefined : onChange(choice))}
+            className={choiceChip(value === choice)}
+          >
+            {t(`balanceWork.options.${id}`)}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }

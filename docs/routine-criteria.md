@@ -5,7 +5,7 @@ routines, library routines and changes to the rules. How the generator works is 
 [routine-generator.md](routine-generator.md) and [plan-generator.md](plan-generator.md); this file does not
 repeat their rules on sets, pairs, time and sore areas.
 
-**Status:** research of 2026-12-27. Built since: steps 1 and 2, and the start of step 3, of [What to change](#what-to-change), cardio in
+**Status:** research of 2026-12-27. Built since: steps 1 and 2, and the start of steps 3 and 4, of [What to change](#what-to-change), cardio in
 general fitness and intervals by level. The findings and the "Today" columns describe the app before them. Nothing else here is built unless the
 text says so.
 
@@ -421,7 +421,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    - **Kettlebell swings** fill hinge slots with the sets of a slow lift. They belong in power or conditioning.
 4. **Age as a dial** instead of a switch: [Age, gradually](#age-gradually). It needs the skill block. Until then, a small
    fix: work out the age when a routine is made, so that turning 65 is not missed. _The small fix is
-   built_, for balance: `wantsBalance` in `profile.ts`.
+   built_, and then the dials for power and balance: [the rules](routine-generator.md#age). Those for jumps wait for the
+   ladder.
 5. **Sport as a focus** in the routine generator, with `slotsBySport` and the skill block. It was already under
    "Later" in routine-generator.md.
 6. **Sports and cardio in the profile.** Best right after 1 and 5, which are what they feed.

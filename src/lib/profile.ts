@@ -18,7 +18,7 @@ export type ProfileAnswers = {
   equipment: EquipmentId[] | null
   /** An empty list is an answer: nothing to go easy on. */
   easeOn: EaseOnArea[] | null
-  /** Whether routines include a balance exercise. Null goes by age: read it with `wantsBalance`. */
+  /** Balance work always or never. Null goes by age. */
   balance: boolean | null
   otherCardio: OtherCardio | null
   birthYear: number | null
@@ -39,8 +39,8 @@ export const MIN_BIRTH_YEAR = 1900
 export const MIN_BODY_WEIGHT_KG = 20
 export const MAX_BODY_WEIGHT_KG = 400
 
-/** From this age on, guidelines ask for balance work: docs/routine-generator.md, "Balance work". */
-const BALANCE_AGE = 65
+/** Until jumps go by steps, generators could give anyone a hard one. */
+const NO_JUMPING_AGE = 65
 
 function numberWithin(value: unknown, min: number, max: number): number | null {
   return typeof value === 'number' && value >= min && value <= max ? value : null
@@ -104,41 +104,31 @@ export function updateProfile(patch: Partial<ProfileAnswers>): boolean {
   )
 }
 
-function reachesBalanceAge(birthYear: number | null, currentYear: number): boolean {
-  return birthYear !== null && currentYear - birthYear >= BALANCE_AGE
-}
-
-/**
- * The balance answer, or what the age says without one. Worked out each time, so that nobody misses
- * a birthday. Null when neither says anything.
- */
-export function wantsBalance(
-  profile: Pick<ProfileAnswers, 'balance' | 'birthYear'> | null,
+/** Worked out each time, so that it moves by itself. Null without a birth year. */
+export function profileAge(
+  profile: Pick<ProfileAnswers, 'birthYear'> | null,
   currentYear = new Date().getFullYear(),
-): boolean | null {
-  if (!profile) {
-    return null
-  }
-  return profile.balance ?? (reachesBalanceAge(profile.birthYear, currentYear) ? true : null)
+): number | null {
+  return profile?.birthYear ? currentYear - profile.birthYear : null
 }
 
 /**
- * The changes a new birth year brings. One that reaches the age for balance work leaves that to the
- * age, and turns jumps off: an answer the user sees and can take back, so it happens only once.
+ * The changes a new birth year brings. One that reaches 65 turns jumps off: an answer the user sees
+ * and can take back, so it happens only once.
  */
 export function birthYearPatch(
   profile: ProfileAnswers | null,
   birthYear: number | null,
   currentYear = new Date().getFullYear(),
 ): Partial<ProfileAnswers> {
-  const reaches = (year: number | null) => reachesBalanceAge(year, currentYear)
+  const reaches = (year: number | null) =>
+    (profileAge({ birthYear: year }, currentYear) ?? 0) >= NO_JUMPING_AGE
   if (!reaches(birthYear) || reaches(profile?.birthYear ?? null)) {
     return { birthYear }
   }
 
   return {
     birthYear,
-    balance: null,
     easeOn: [...new Set<EaseOnArea>([...(profile?.easeOn ?? []), 'jumping'])],
   }
 }
@@ -156,7 +146,7 @@ export function withProfile<
     balance?: boolean
   },
 >(options: T, profile: ProfileAnswers | null): T {
-  const balance = wantsBalance(profile) ?? options.balance
+  const balance = profile?.balance ?? options.balance
 
   return {
     ...options,

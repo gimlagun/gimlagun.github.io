@@ -156,6 +156,13 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "rounds": 2,
         },
         {
+          "exercise": "single-leg-reach",
+          "kind": "sets",
+          "reps": 6,
+          "restSeconds": 30,
+          "sets": 2,
+        },
+        {
           "exercise": "decline-push-up",
           "kind": "sets",
           "reps": 10,

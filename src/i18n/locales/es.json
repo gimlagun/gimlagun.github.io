@@ -720,12 +720,12 @@
     "invite": "¿Siempre el mismo nivel y material?",
     "setUp": "Configura tu perfil",
     "birthYear": "Año de nacimiento",
-    "birthYearHint": "A partir de los 65, las rutinas añaden trabajo de equilibrio.",
+    "birthYearHint": "Ajusta cada cuánto llevan las rutinas trabajo de potencia y de equilibrio. Aumenta poco a poco.",
     "birthYearError": "Escribe un año entre {{min}} y {{max}}.",
     "bodyWeight": "Peso corporal ({{unit}})",
     "bodyWeightHint": "Compara en Progreso tus levantamientos con barra con tu peso.",
     "bodyWeightError": "Escribe un peso entre {{min}} y {{max}} {{unit}}.",
-    "switchedOn": "Se ha añadido trabajo de equilibrio y se han quitado los saltos. Puedes cambiar ambas cosas."
+    "switchedOn": "Se ha añadido «sin saltos». Puedes cambiarlo más abajo."
   },
   "otherCardio": {
     "label": "Cardio fuera de la app",
@@ -739,6 +739,19 @@
       "little": "poco cardio fuera de la app",
       "some": "algo de cardio fuera de la app",
       "plenty": "bastante cardio fuera de la app"
+    }
+  },
+  "balanceWork": {
+    "label": "Trabajo de equilibrio",
+    "hint": "Te mantiene estable. Según la edad, aparece un poco más a menudo a partir de los 40.",
+    "options": {
+      "auto": "Según la edad",
+      "always": "Siempre",
+      "never": "Nunca"
+    },
+    "summary": {
+      "always": "trabajo de equilibrio",
+      "never": "sin trabajo de equilibrio"
     }
   },
   "privacy": {
@@ -1183,7 +1196,6 @@
     "showChange": "Ver la petición"
   },
   "planGenerator": {
-    "balance": "Incluir trabajo de equilibrio",
     "goals": {
       "strength": "Ganar fuerza",
       "muscle": "Ganar músculo",
@@ -1332,7 +1344,7 @@
     },
     "descriptions": {
       "power": "Empieza con unas pocas repeticiones rápidas, antes de cansarte: tan rápido como puedas con control, y para cuando pierdas velocidad.",
-      "balance": "Empieza con trabajo de equilibrio, para mantenerte estable. Ten algo cerca donde apoyarte.",
+      "balance": "Incluye trabajo de equilibrio, para mantenerte estable: ten algo cerca donde apoyarte.",
       "fullBodyCircuit": "Un circuito de cuerpo completo con descansos cortos, para que el corazón también trabaje.",
       "easyCardio": "Termina con cardio suave, a un ritmo en el que aún podrías hablar.",
       "core": "Aguantes contra la extensión y el giro, más flexión de cadera o zona lumbar.",
@@ -1344,7 +1356,6 @@
       "mobility": "Muévete despacio, respira y para antes de que duela. Llega un poco más lejos cuando te resulte fácil."
     },
     "page": {
-      "balance": "trabajo de equilibrio",
       "title": "Hazme una rutina",
       "focus": "Qué entrenar",
       "time": "Tiempo",

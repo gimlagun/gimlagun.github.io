@@ -73,7 +73,7 @@ export type RoutineRequest = {
   experience: ExperienceLevel
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
-  balance?: boolean // one balance exercise; missing means no
+  balance?: boolean // a balance exercise always or never; missing goes by age
   otherCardio?: 'little' | 'some' | 'plenty' // cardio outside the app; missing means not said
 }
 
@@ -189,21 +189,30 @@ fewer sets: from 11 to 8 at 30 minutes, 15 to 11 at 45, 20 to 14 at 60 and 23 to
 A full-body routine for general fitness opens with a short block of power or balance after the warm-up, from 30 minutes
 on. Why, and what comes next (jumps, agility, age): [routine-criteria.md](routine-criteria.md#the-qualities).
 
-- **They take turns**, half and half, drawn by the seed from a stream of its own.
+- **They take turns**, by the shares of [Age](#age) and one draw from the seed, in a stream of its own (`skillsFor`).
+  Power has the low end of the draw and balance the high end, so with age the same seed only gains.
+- **Every routine has at least one.** Until agility exists, power takes its turns too: three of four at 40.
+- **Both due:** from 60 minutes each has a block. Below that, balance takes the place of the last warm-up exercise.
 - **Power** is one of `groundedPowerIds`, which nobody has to jump for: fast sit-to-stand, chest pass, rotational throw
   and kettlebell swing. 3 x 5 (3 per side) with 60 s of rest, and 2 sets below 45 minutes, where 3 ran over the time.
   A sore back leaves out the swing and the rotational throw, sore shoulders leave only the legs
   (`powerExcept`). Without equipment it is always the fast sit-to-stand.
 - **Balance** is the block of [Balance work](#balance-work).
-- **Who asked for balance work** has it in every routine, and power next to it from 60 minutes on. Below that there is no
-  room for both.
+- **It counts toward the exercise limit.** When the routine is full, the last accessory gives way, never the only leg, push
+  or pull exercise (`roomForSkill`).
 - Its time is kept before fitting the strength work, as for cardio. `fitDay` would drop it to keep three sets of the main
   lifts.
 - The description says which one it is and how to do it.
 
-Measured on 2026-12-27 over 216 routines per length and level: every one has its block, and none lost a leg, push or
-pull exercise to it. It costs one to two and a half strength sets: at 45 minutes, from 10 to 9 for beginners, 12 to 10 for
-intermediate and 11 to 10 for advanced. At 30 minutes, 4 of 648 may run a little long, and say so.
+Measured on 2026-12-27 over 216 routines per age, length and level, in strength sets for beginner, intermediate and
+advanced. None lost a leg, push or pull exercise to it. 6 of 648 at 30 minutes may run a little long, and say so.
+
+| Age             | 30 min          | 45 min             | 60 min             |
+| --------------- | --------------- | ------------------ | ------------------ |
+| Without a block | 7.9 / 9.0 / 8.5 | 10.4 / 12.1 / 11.2 | 12.2 / 14.6 / 15.9 |
+| 40              | 6.3 / 7.2 / 7.5 | 8.5 / 8.9 / 9.1    | 10.3 / 13.5 / 14.5 |
+| 55              | 6.3 / 7.0 / 7.3 | 8.3 / 8.8 / 8.8    | 10.1 / 12.3 / 12.1 |
+| 70              | 6.1 / 6.9 / 7.2 | 8.1 / 8.7 / 8.5    | 10.0 / 11.8 / 11.3 |
 
 ### Pairs
 
@@ -475,24 +484,20 @@ own reading of their instructions, not a source.
 
 ## Balance work
 
-WHO's 2020 guidelines ask people of 65 and over for varied activity that emphasises functional balance
-and strength training on 3 or more days a week [37]. The profile includes balance work from that
-age on, worked out from the birth year each time, unless the user said yes or no. Jumps go off only when a birth year
-that already reaches that age is entered. Both can be changed back. Anyone else can turn balance work on too.
-
-With it on (`balance: true`), every routine and plan day gets one balance exercise:
+The user says always, never or by age, the default. A session with balance work gets one balance exercise:
 
 - right after the warm-up, because balance is best done fresh; in a mobility flow, before the circuit;
 - 2 sets at the catalog target, with 30 s rest;
 - drawn by the seed from `balanceIds` (tandem stance, single-leg balance, single-leg reach, tree pose);
   beginners get only the first two;
-- the warm-up and the other slots never draw these exercises, so there is exactly one.
+- the warm-up and the other slots never draw these exercises, so there is exactly one;
+- next to a power block in a short routine, it is the last exercise of the warm-up instead.
 
-It draws from a seeded stream of its own. With balance off, the output is the same as without the feature.
+It draws from a seeded stream of its own.
 
 It counts toward the time and is never removed. Accessories go first. In a 20-minute session it drops to
 one set before a main or secondary exercise is removed. It is not counted in the exercise limit, and "Another one"
-ignores it. A ready-made plan or library routine is offered only if it already trains balance.
+ignores it. When every session needs it, a ready-made plan or library routine is offered only if it already trains balance.
 
 One block per session, its size, and turning jumps off by default at that age are our own choices, not
 from the guideline. Many older people can jump.
@@ -500,6 +505,25 @@ from the guideline. Many older people can jump.
 In sessions of 30 minutes or less it takes the place of the third warm-up exercise, so fewer lifts are
 lost. Some still are. Measured on 2026-12-27 over 1080 strength routines per length: 128 lose a lift at
 20 minutes, 228 at 30 and 161 at 45.
+
+### Age
+
+`ageDials` (`src/lib/ageDials.ts`) turns the age into shares of the sessions, in a straight line between two ages
+(`ageCurves`). Why: [routine-criteria.md](routine-criteria.md#age-gradually). The numbers are our choice.
+
+| Share of sessions with | Up to 40 | 50  | 60  | 65   | 70+  |
+| ---------------------- | -------- | --- | --- | ---- | ---- |
+| Power                  | 50%      | 67% | 83% | 92%  | 100% |
+| Balance                | 25%      | 55% | 85% | 100% | 100% |
+| Balance, elsewhere     | 0%       | 40% | 80% | 100% | 100% |
+
+- The first two rows are for sessions with a skill block. **Elsewhere** is any other routine or plan day, where younger people
+  see nothing new and everyone has balance by 65: WHO asks for it on 3 or more days a week from that age [37].
+- Without a birth year, the values are those of 40.
+- **The answer beats the age.** Always and never hold at any age.
+- The age goes in the context, not in the answers: it is worked out from the birth year for each routine and never stored.
+- Sets, repetitions, rest and intervals do not depend on it.
+- Entering a birth year of 65 or more still turns jumps off, once, until jumps go by steps.
 
 ## Warm-up sets
 
