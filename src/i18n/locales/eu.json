@@ -1286,7 +1286,7 @@
       "legs": "Squata, aldaka-tolestura eta luzaketa, eta corea.",
       "legsB": "Aldaka-tolestura lehenik, gero squata eta luzaketa, eta corea.",
       "mobility": "Mugimendu errazak aldaketarako, bizkarrezurrerako eta sorbaldetarako.",
-      "conditioningCircuit": "Indar zirkuitua, denborak uzten badu AMRAP batekin amaituta.",
+      "conditioningCircuit": "Indar zirkuitua, denborak uzten badu AMRAP batekin amaituta. Eutsi hitz gutxi batzuk bakarrik esateko moduko erritmoari, teknika galdu gabe.",
       "conditioningIntervals": "Hasi lasai, eta gero estutu: hitz gutxi batzuk esateko moduan, gehienez. Lasaitu ahaleginen artean eta, denborak uzten badu, jarraitu kardio arinarekin.",
       "easyCardio": "Kardio arina erritmo egonkorrean, oinarri aerobikoa sortzeko eta errekuperatzeko.",
       "sport": "Gorputz osoko indarra, zure kirolerako eranskin zehatz batekin.",
@@ -1298,14 +1298,14 @@
       "climbing": "Eskaladarako indarra: tiraketa, orekatzeko bultzada eta sorbaldak zaintzeko lana, eta hankak eta heltze-indarra."
     },
     "progression": {
-      "strength": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
-      "muscle": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
-      "fitness": "Gehitu errepikapen bat serie bakoitzean astero, 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "strength": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
+      "muscle": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
+      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Gehitu errepikapen bat serie bakoitzean astero, 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
       "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
       "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu lurra leun, hartu atseden osoa eta gelditu abiadura galtzean.",
-      "sport": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
+      "sport": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
     },
     "intervalName": "Intervaloak: {{exercise}}",
     "notes": {
@@ -1345,6 +1345,7 @@
       "pull": "Tiraketa",
       "core": "Corea",
       "conditioning": "Prestakuntza",
+      "cardio": "Kardio arina",
       "mobility": "Mugikortasuna",
       "sport": "Kirola"
     },
@@ -1361,7 +1362,7 @@
       "sportPrep": "Gorputza kirolerako prestatzen du, baina ez du praktika ordezten. Bihar partida edo saio gogorra baduzu, utzi beste egun baterako."
     },
     "progression": {
-      "fitness": "Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat, 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat, 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Hurrengoan, saiatu denbora berean gehiago egiten.",
       "mobility": "Mugitu poliki, hartu arnasa eta gelditu min egin baino lehen. Errazagoa egin ahala, joan pixka bat urrunago."
     },

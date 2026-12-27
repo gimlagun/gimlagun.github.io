@@ -54,13 +54,13 @@ to 30 minutes at home, and nothing at all fits 75 minutes at home. That is where
 
 ### Answers
 
-| Question                   | Options                                                                               | Default                           |
-| -------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
-| Focus                      | Surprise me, full body, upper, lower, push, pull, core, conditioning, mobility, sport | Surprise me                       |
-| Time                       | 20, 30, 45, 60, 75 minutes                                                            | Last answer, else the generator's |
-| Goal                       | Strength, muscle, general fitness; hidden for conditioning, mobility and sport        | Last answer, else general fitness |
-| Equipment                  | The plan generator's presets, editable                                                | What the app already knows        |
-| Level, areas to go easy on | Folded, with a summary line                                                           | What the app already knows        |
+| Question                   | Options                                                                                            | Default                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Focus                      | Surprise me, full body, upper, lower, push, pull, core, conditioning, easy cardio, mobility, sport | Surprise me                       |
+| Time                       | 20, 30, 45, 60, 75 minutes                                                                         | Last answer, else the generator's |
+| Goal                       | Strength, muscle, general fitness; hidden for conditioning, easy cardio, mobility and sport        | Last answer, else general fitness |
+| Equipment                  | The plan generator's presets, editable                                                             | What the app already knows        |
+| Level, areas to go easy on | Folded, with a summary line                                                                        | What the app already knows        |
 
 Only focus and time are asked up front. The known answers come from `suggestionPreferences`. They are
 stored under their own key, so a quick routine never changes the answers behind the user's plan.
@@ -107,6 +107,9 @@ that step: their snapshots prove it.
 - **Core** is new: anti-extension, rotation or side work, hip flexion or lower back, and a carry when
   there is equipment. The catalog has one `core` pattern, so its slots use `focus` muscles and `onlyIds`.
 - **Conditioning** picks between the circuit and the intervals templates.
+- **Easy cardio** is one steady effort for the whole time, with no warm-up block: at a pace where you can still talk it is its own.
+  Balance work still comes before it when due. Over 45 minutes it only proposes running to those who have already run
+  in the app; the others get another movement. Plans cap the time by level, but here the user chose it.
 - **Mobility** has three slots today, too few for 20 minutes. It becomes a circuit of holds and moves
   covering hips, ankles, spine and shoulders.
 - **Sport** has rules of its own: see [Sport focus](#sport-focus).
@@ -429,7 +432,9 @@ export const routineFocusIds = [
   'pull',
   'core',
   'conditioning',
+  'cardio',
   'mobility',
+  'sport',
 ] as const
 export const routineGoalIds = ['strength', 'muscle', 'fitness'] as const
 export const routineMinutes = [20, 30, 45, 60, 75] as const

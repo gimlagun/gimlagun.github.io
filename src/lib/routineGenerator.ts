@@ -25,6 +25,7 @@ import {
   TWO_SKILL_BLOCKS_MINUTES,
   type DayTemplate,
   type OtherCardio,
+  steadyCardioIds,
 } from '@/data/planTemplates'
 import { ageDials, balanceShare, skillShares, sportBalanceShare } from '@/lib/ageDials'
 import {
@@ -48,10 +49,13 @@ import {
   type GeneratorContext,
   type GeneratorNote,
   type GeneratorOptions,
+  pickSteadyCardio,
+  estimateEntries,
 } from '@/lib/planGenerator'
-import { createRng, hashString } from '@/lib/random'
+import { createRng, hashString, type Rng } from '@/lib/random'
 import type { RecentTraining, TrainedRegion } from '@/lib/recentTraining'
 import { catalogExerciseRef, type RoutineInput } from '@/lib/routines'
+import { estimatedMinutes } from '@/lib/format'
 import {
   circuitExceptIds,
   drillIds,
@@ -70,6 +74,7 @@ export const routineFocusIds = [
   'pull',
   'core',
   'conditioning',
+  'cardio',
   'mobility',
   'sport',
 ] as const
@@ -116,6 +121,7 @@ const focusTemplates: Record<ResolvedFocus, string[]> = {
   pull: ['pull', 'pull-b'],
   core: ['core'],
   conditioning: ['conditioning-circuit', 'conditioning-intervals'],
+  cardio: ['easy-cardio'],
   mobility: ['mobility-flow'],
   sport: ['sport'],
 }
@@ -193,19 +199,22 @@ const descriptionKeys: Record<string, string> = {
   core: 'routineGenerator.descriptions.core',
   'conditioning-circuit': 'planGenerator.routineDescriptions.conditioningCircuit',
   'conditioning-intervals': 'planGenerator.routineDescriptions.conditioningIntervals',
+  'easy-cardio': 'planGenerator.routineDescriptions.easyCardio',
   'mobility-flow': 'routineGenerator.descriptions.mobility',
   sport: 'routineGenerator.descriptions.sport',
 }
 
 /** The answers as the plan generator takes them, also for changing the routine afterwards. */
 export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus): GeneratorOptions {
-  // Conditioning, mobility and a sport have no goal of their own to choose.
+  // Conditioning, easy cardio, mobility and a sport have no goal of their own to choose.
   const flow = isFlow(focus, request)
   const goal = flow
     ? 'fitness'
     : focus === 'conditioning' || focus === 'sport'
       ? focus
-      : request.goal
+      : focus === 'cardio'
+        ? 'conditioning'
+        : request.goal
 
   return {
     goal,
@@ -220,9 +229,16 @@ export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus):
 }
 
 /** The plan progression texts that talk about weeks do not suit a routine that stands alone. */
-function progressionKey(flow: boolean, goal: GeneratorOptions['goal']): string {
+function progressionKey(
+  focus: ResolvedFocus,
+  flow: boolean,
+  goal: GeneratorOptions['goal'],
+): string {
   if (flow) {
     return 'routineGenerator.progression.mobility'
+  }
+  if (focus === 'cardio') {
+    return 'planGenerator.progression.easyCardio'
   }
   return goal === 'strength' || goal === 'muscle' || goal === 'sport'
     ? `planGenerator.progression.${goal}`
@@ -448,6 +464,49 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
   return keepsSets && (!overBudget(built) || overBudget(plain)) ? built : plain
 }
 
+/** Past this, running is only for those who already run: a sudden long run is how runners get hurt. */
+const LONG_RUN_MINUTES = 45
+const CARDIO_STEP_SECONDS = 5 * 60
+
+/**
+ * One steady effort for the whole time. At an easy pace it is its own warm-up, so only balance work
+ * comes before it.
+ */
+function easyCardio(
+  entries: readonly BuiltEntry[],
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: Set<string>,
+): BuiltEntry[] {
+  const fitted = entries.filter(({ kind }) => kind === 'balance')
+  if (
+    options.sessionMinutes > LONG_RUN_MINUTES &&
+    !context.performedCatalogIds.includes('running')
+  ) {
+    used.add('running')
+  }
+  const exercise = pickSteadyCardio(options, context, rng, used)
+  if (!exercise) {
+    return fitted
+  }
+
+  // As long as the app shows the time that was asked: one movement needs little time in between.
+  const steady = (seconds: number): BuiltEntry => ({
+    kind: 'steady',
+    block: { kind: 'sets', sets: 1, restSeconds: 0, exercise: exercise.id, seconds },
+  })
+  let seconds = options.sessionMinutes * 60
+  while (
+    seconds > CARDIO_STEP_SECONDS &&
+    estimatedMinutes(estimateEntries([...fitted, steady(seconds)])) > options.sessionMinutes
+  ) {
+    seconds -= CARDIO_STEP_SECONDS
+  }
+  used.add(exercise.id)
+  return [...fitted, steady(seconds)]
+}
+
 function buildWith(
   skills: ReturnType<typeof skillsFor>,
   focus: ResolvedFocus,
@@ -480,18 +539,21 @@ function buildWith(
     buildDayEntries(template, options, generatorContext, rng, used, notes),
     options,
   )
-  const fitted = fitSession({
-    template,
-    entries,
-    options,
-    context: generatorContext,
-    rng,
-    used,
-    notes,
-    cardioSeconds: asksOtherCardio({ focus, goal: options.goal })
-      ? fitnessCardioSeconds(request.minutes, request.otherCardio)
-      : 0,
-  })
+  const fitted =
+    focus === 'cardio'
+      ? easyCardio(entries, options, generatorContext, rng, used)
+      : fitSession({
+          template,
+          entries,
+          options,
+          context: generatorContext,
+          rng,
+          used,
+          notes,
+          cardioSeconds: asksOtherCardio({ focus, goal: options.goal })
+            ? fitnessCardioSeconds(request.minutes, request.otherCardio)
+            : 0,
+        })
 
   if (lacksFocus(focus, fitted)) {
     // It says what the dropped slots would, once.
@@ -564,7 +626,7 @@ export function generateRoutine(
       ? context.t('routineGenerator.descriptions.easyCardio')
       : '',
     options.sport ? context.t('routineGenerator.descriptions.sportPrep') : '',
-    context.t(progressionKey(isFlow(focus, request), options.goal)),
+    context.t(progressionKey(focus, isFlow(focus, request), options.goal)),
     assisted ? context.t('planGenerator.progression.assisted') : '',
   ]
     .filter(Boolean)
@@ -641,7 +703,14 @@ function libraryFocus(routine: DefaultRoutine): ResolvedFocus | null {
     return 'mobility'
   }
   if (routine.category === 'conditioning') {
-    return 'conditioning'
+    // One steady effort, against anything with rounds or a second pace.
+    const [only] = routine.blocks
+    return routine.blocks.length === 1 &&
+      only?.kind === 'sets' &&
+      only.sets === 1 &&
+      steadyCardioIds.includes(only.exercise.catalogId)
+      ? 'cardio'
+      : 'conditioning'
   }
 
   const regions = exercises.flatMap((entry) => regionOf(entry) ?? [])
@@ -689,8 +758,8 @@ export function matchingLibraryRoutines(
   // Asked for only when every session has it: few of the library's do.
   const balance = balanceShare(request.balance, context.age, false) === 1
   const sport = sportOf(focus, request)
-  // Core, conditioning, mobility and sport routines are not split by goal in the library.
-  const byGoal = !['core', 'conditioning', 'mobility', 'sport'].includes(focus)
+  // Core, conditioning, cardio, mobility and sport routines are not split by goal in the library.
+  const byGoal = !['core', 'conditioning', 'cardio', 'mobility', 'sport'].includes(focus)
   const rank = (routine: DefaultRoutine) =>
     byGoal ? goalCategories[goal].indexOf(routine.category) : 0
   const distance = (routine: DefaultRoutine) =>
@@ -709,7 +778,7 @@ export function matchingLibraryRoutines(
         (sport
           ? routine.sports.includes(sport) &&
             // Preparing for a sport is not another session of it.
-            libraryFocus(routine) !== 'conditioning'
+            !['conditioning', 'cardio'].includes(libraryFocus(routine) ?? '')
           : libraryFocus(routine) === focus)
       )
     })

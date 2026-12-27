@@ -1194,7 +1194,7 @@ export function toRoutineBlock(block: PlanSourceBlock): RoutineBlock {
   return buildSourceBlock(block, toExercise)
 }
 
-function estimateEntries(entries: readonly BuiltEntry[]): number {
+export function estimateEntries(entries: readonly BuiltEntry[]): number {
   return routineEstimatedSeconds({ blocks: entries.map((entry) => toRoutineBlock(entry.block)) })
 }
 
@@ -1369,8 +1369,11 @@ function routineDescription(
   const base = context.t(
     `planGenerator.routineDescriptions.${key === 'sport' && sportDaySlots(options) ? options.sport : key}`,
   )
+  // There are no repetitions to keep in reserve, nor weight to add, on a mobility day.
   const progression = context.t(
-    `planGenerator.progression.${templateKey === 'easy-cardio' ? 'easyCardio' : options.goal}`,
+    key === 'mobility'
+      ? 'routineGenerator.progression.mobility'
+      : `planGenerator.progression.${templateKey === 'easy-cardio' ? 'easyCardio' : options.goal}`,
   )
   const assisted = exerciseIds.some((id) => exerciseCatalogById.get(id)?.assisted)
     ? context.t('planGenerator.progression.assisted')

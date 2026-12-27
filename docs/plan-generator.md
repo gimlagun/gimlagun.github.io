@@ -375,9 +375,10 @@ The plan repeats every week and has no week count, so progression is a rule in e
 description rather than data. The workout already prefills the last values, so the user only needs
 to know when to increase them:
 
-- Strength and muscle: "When you complete every set, add 2.5 kg (or a rep) next time".
-- Fitness: "Add a rep per set each week, up to 15, then pick a harder variation".
-- Conditioning: "Try to beat last week's rounds".
+- Strength, muscle and sport: "Stop each set with 2 or 3 reps left in you. When you complete every set, add 2.5 kg (or a rep) next time".
+- Fitness: "Stop each set with 2 or 3 reps left in you. Add a rep per set each week, up to 15, then pick a harder variation".
+- Conditioning: "Try to beat last week's rounds". Its circuit also says to keep a pace where you can only say a few words.
+- Mobility days: the text of the mobility routine, with no weight or repetitions to add.
 - Easy cardio days: "Keep a pace where you could still talk. When it feels easy, add 5 minutes".
 
 A routine with a power block also says to do it fresh and stop when speed drops, and one with an

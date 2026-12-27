@@ -246,7 +246,7 @@ export function RoutineGeneratorPage() {
   ]
     .filter(Boolean)
     .join(' · ')
-  const hasGoal = !['conditioning', 'mobility', 'sport'].includes(options.focus)
+  const hasGoal = !['conditioning', 'cardio', 'mobility', 'sport'].includes(options.focus)
   const sport = options.sport ?? sports[0] ?? DEFAULT_SPORT
   // The user's own first.
   const sportChoices = [...sports, ...sportIds.filter((id) => !sports.includes(id))]

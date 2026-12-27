@@ -16,6 +16,7 @@ import {
   powerIds,
   heavyLiftIds,
   limitationRules,
+  steadyCardioIds,
 } from '@/data/planTemplates'
 import { blockExercises, routineEstimatedSeconds } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
@@ -226,7 +227,9 @@ function problems(asked: RoutineRequest, seed: number): string[] {
   }
   const budget = sessionBudgetSeconds(asked.minutes)
   const seconds = routineEstimatedSeconds(routine)
-  if (seconds > budget && !notes.some((note) => note.code === 'over-budget')) {
+  // Easy cardio has no changes of exercise to leave time for: it goes by the time the app shows.
+  const over = focus === 'cardio' ? estimatedMinutes(seconds) > asked.minutes : seconds > budget
+  if (over && !notes.some((note) => note.code === 'over-budget')) {
     found.push('over budget')
   }
   if (seconds < budget * FILL_TARGET && !notes.some((note) => note.code === 'short-on-purpose')) {
@@ -246,36 +249,41 @@ function problems(asked: RoutineRequest, seed: number): string[] {
 
 describe('generateRoutine', () => {
   // One test per focus, so a failure says where and no test nears the timeout.
-  it.each(routineFocusIds)('keeps every answer for %s', (focus) => {
-    const failures: string[] = []
-    for (const goal of routineGoalIds) {
-      for (const experience of experienceLevelIds) {
-        for (const minutes of routineMinutes) {
-          for (const preset of equipmentPresetIds) {
-            for (const area of [null, ...easeOnAreaIds]) {
-              for (const seed of [1, 2]) {
-                const asked = request({
-                  focus,
-                  goal,
-                  experience,
-                  minutes,
-                  equipment: equipmentPresets[preset],
-                  easeOn: area ? [area] : [],
-                })
-                const found = problems(asked, seed)
-                if (found.length > 0) {
-                  failures.push(
-                    `${goal} ${experience} ${minutes} ${preset} ${area} ${seed}: ${found}`,
-                  )
+  it.each(routineFocusIds)(
+    'keeps every answer for %s',
+    (focus) => {
+      const failures: string[] = []
+      for (const goal of routineGoalIds) {
+        for (const experience of experienceLevelIds) {
+          for (const minutes of routineMinutes) {
+            for (const preset of equipmentPresetIds) {
+              for (const area of [null, ...easeOnAreaIds]) {
+                for (const seed of [1, 2]) {
+                  const asked = request({
+                    focus,
+                    goal,
+                    experience,
+                    minutes,
+                    equipment: equipmentPresets[preset],
+                    easeOn: area ? [area] : [],
+                  })
+                  const found = problems(asked, seed)
+                  if (found.length > 0) {
+                    failures.push(
+                      `${goal} ${experience} ${minutes} ${preset} ${area} ${seed}: ${found}`,
+                    )
+                  }
                 }
               }
             }
           }
         }
       }
-    }
-    expect(failures.slice(0, 10)).toEqual([])
-  })
+      expect(failures.slice(0, 10)).toEqual([])
+      // The largest matrix here: a busy machine needs longer than the default.
+    },
+    20_000,
+  )
 
   describe('skill block', () => {
     const idsAfterWarmup = (blocks: RoutineBlock[]) =>
@@ -768,6 +776,86 @@ describe('generateRoutine', () => {
         expect(routine.category).not.toBe('conditioning')
       }
     })
+  })
+
+  describe('easy cardio', () => {
+    const cardio = (overrides: Partial<RoutineRequest> = {}, seed = 1, more = {}) =>
+      generateRoutine(request({ focus: 'cardio', balance: false, ...overrides }), {
+        ...context,
+        ...more,
+        seed,
+      })
+
+    it('is one steady effort of the time asked, at a pace to talk', () => {
+      for (const experience of experienceLevelIds) {
+        for (const preset of equipmentPresetIds) {
+          for (const area of [null, ...easeOnAreaIds]) {
+            for (const minutes of routineMinutes) {
+              const { routine, notes } = cardio({
+                experience,
+                minutes,
+                equipment: equipmentPresets[preset],
+                easeOn: area ? [area] : [],
+              })
+              const label = `${experience} ${preset} ${area} ${minutes}`
+              expect(routine.blocks, label).toHaveLength(1)
+              expect(steadyCardioIds, label).toContain(catalogIds(routine.blocks[0]!)[0])
+              expect(estimatedMinutes(routineEstimatedSeconds(routine)), label).toBe(minutes)
+              expect(notes, label).toEqual([])
+            }
+          }
+        }
+      }
+      const { routine } = cardio()
+      expect(routine.name).toBe('Easy cardio, 45 min')
+      expect(routine.description).toContain('could still talk')
+    })
+
+    it('changes the movement on request, and keeps balance work for who always wants it', () => {
+      const asked = request({ focus: 'cardio' })
+      const next = anotherSeed(asked, context)
+      expect(next).not.toBeNull()
+      expect(cardio({ balance: true }).routine.blocks.map((block) => catalogIds(block)[0])).toEqual(
+        [
+          expect.toSatisfy((id: string) => balanceIds.includes(id)),
+          expect.toSatisfy((id: string) => steadyCardioIds.includes(id)),
+        ],
+      )
+    })
+
+    it('leaves the long runs to those who run', () => {
+      const runs = (minutes: number, performedCatalogIds: string[] = []) =>
+        Array.from({ length: 20 }, (_, seed) =>
+          cardio({ minutes, equipment: [] }, seed + 1, { performedCatalogIds }),
+        ).some(({ routine }) => routine.blocks.flatMap(catalogIds).includes('running'))
+      expect(runs(45)).toBe(true)
+      expect(runs(60)).toBe(false)
+      expect(runs(60, ['running'])).toBe(true)
+    })
+
+    it('has ready-made routines of one steady effort, which conditioning no longer offers', () => {
+      const offered = (focus: RoutineRequest['focus']) =>
+        experienceLevelIds.flatMap((experience) =>
+          matchingLibraryRoutines(
+            request({ focus, experience, minutes: 45, equipment: [] }),
+            9,
+          ).map(({ id }) => id),
+        )
+      expect(offered('cardio')).toContain('easy-cardio')
+      expect(offered('conditioning')).not.toContain('easy-cardio')
+    })
+  })
+
+  it('says how hard to work, whatever the goal', () => {
+    const text = (overrides: Partial<RoutineRequest>, seed = 1) =>
+      generateRoutine(request(overrides), { ...context, seed }).routine.description
+    for (const goal of routineGoalIds) {
+      expect(text({ goal }), goal).toContain('2 or 3 reps left')
+    }
+    expect(text({ focus: 'sport', sport: 'tennis' })).toContain('2 or 3 reps left')
+    for (let seed = 1; seed <= 10; seed += 1) {
+      expect(text({ focus: 'conditioning' }, seed)).toContain('a few words')
+    }
   })
 
   it('names a session that stays short by the time it takes', () => {

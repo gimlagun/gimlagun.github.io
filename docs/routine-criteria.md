@@ -150,8 +150,8 @@ That is a 45-minute session, which has about 40 minutes of work. Our choice:
 | 3   | **Cardio does not spoil strength or muscle**, so mix them freely                              | Evidence, 43 studies [5]                                                                                                                   | Allowed, but it comes last and only if time is left |
 | 4   | **Except power:** keep hard cardio out of a session built on jumps or speed                   | Evidence: explosive strength gains less, mostly when both share a session [5]                                                              | Yes: sport days have no cardio                      |
 | 5   | **Short sessions use circuits** when the goal is general fitness                              | Evidence: circuits improve strength and aerobic fitness together [6]                                                                       | **No:** straight sets, some in pairs                |
-| 6   | **Intensity in words anyone can use:** easy is "you can talk", hard is "a few words at most"  | Evidence for the talk test in steady cardio. It may not suit intervals [7], so there it is only a cue                                      | Partly: easy cardio days in plans                   |
-| 7   | **Say how hard a set should be:** stop with 2 or 3 repetitions left                           | Evidence: strength grows over a wide range, muscle grows more closer to failure [8]. People misjudge it, beginners or not [9]. Our numbers | Partly: only as a hint when choosing a weight       |
+| 6   | **Intensity in words anyone can use:** easy is "you can talk", hard is "a few words at most"  | Evidence for the talk test in steady cardio. It may not suit intervals [7], so there it is only a cue                                      | Yes                                                 |
+| 7   | **Say how hard a set should be:** stop with 2 or 3 repetitions left                           | Evidence: strength grows over a wide range, muscle grows more closer to failure [8]. People misjudge it, beginners or not [9]. Our numbers | Yes, in the description                             |
 | 8   | **Intervals fit the level** and start after a few easy minutes of the same movement           | Intervals raise fitness a little more than steady work [10] and are enjoyed as much or more [11]. The scaling by level is our choice       | **No:** same block for all, after floor mobility    |
 | 9   | **Warm-ups move.** Stretches stay under 60 s per muscle, and movement follows them            | Evidence: 60 s or more costs more performance than shorter ones [12]                                                                       | Yes on length; a stretch can still come last        |
 | 10  | **Stretching is optional** in routines with weights                                           | Evidence: weights improved range of motion as much as stretching; body weight alone did not [13, 57]                                       | Yes. Without equipment, suggest the mobility focus  |
@@ -429,8 +429,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    [the rules](routine-generator.md#sport-focus).
 6. **Sports and cardio in the profile.** _Built:_ [the rules](routine-generator.md#sports). It came before 5, because the skill block already
    uses the sports.
-7. **Easy cardio on its own**, as a choice under conditioning. Plans already have the template (`easy-cardio`).
-8. **Effort cues** in the descriptions: repetitions left (today only a hint next to the weights), and the talk test. Criteria 6 and 7. Copy only.
+7. **Easy cardio on its own.** _Built_ as a focus: [the rules](routine-generator.md#focus).
+8. **Effort cues** in the descriptions: repetitions left (today only a hint next to the weights), and the talk test. Criteria 6 and 7. Copy only. _Built,_ in routines and plans.
 9. **Slots for football, basketball and climbing**, rowing tags, and balance in the skiing slots. _Built,_ with more tags for the other
    sports, and balance for football and basketball too.
 10. **A wider "Surprise me"** that counts cardio and mobility from history. Criterion 13. Then a limit on run

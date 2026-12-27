@@ -8,6 +8,7 @@ import {
   generatorGoalIds,
 } from '@/data/planTemplates'
 import { blockEstimatedSeconds, blockExercises, routineEstimatedSeconds } from './blocks'
+import { estimatedMinutes } from './format'
 import { isPlanGeneratorConfig } from './validators'
 import { exerciseCatalogId } from './exerciseRef'
 import {
@@ -121,7 +122,9 @@ describe('balance work', () => {
               found.push(`repeated ${main.join()}`)
             }
             if (
-              routineEstimatedSeconds(routine) > sessionBudgetSeconds(minutes) &&
+              (focus === 'cardio'
+                ? estimatedMinutes(routineEstimatedSeconds(routine)) > minutes
+                : routineEstimatedSeconds(routine) > sessionBudgetSeconds(minutes)) &&
               !notes.some((note) => note.code === 'over-budget')
             ) {
               found.push('over budget')
