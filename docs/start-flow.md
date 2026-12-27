@@ -116,8 +116,9 @@ today is one of the days.
 
 Nobody has to fill it in. **Your profile** (`/profile`), the first row of Settings, holds level, equipment, what
 to go easy on, balance work, cardio outside the app, birth year and body weight (`src/lib/profile.ts`), each of them
-optional. The numbers are saved on blur or Enter. A birth year that reaches 65 switches balance work
-and no jumping on, once, and says so; both can be switched off again. A new visit to the routine,
+optional. The numbers are saved on blur or Enter. Balance work goes by age until
+the user answers: from 65 it is on (`wantsBalance`), worked out each time. A birth year that already reaches 65 also
+switches no jumping on, once, and says so. Both can be switched off again. A new visit to the routine,
 plan or AI import form starts from the last answers with the profile's answers over them; a plan
 being refreshed or changed and a restored draft keep their own. Changing an answer there counts for
 that visit only. The generators say "For you: …" while their answers are the profile's. Their results

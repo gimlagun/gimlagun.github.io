@@ -121,8 +121,14 @@ describe('ProfilePage numbers', () => {
     type(field('Birth year'), '1950')
     fireEvent.blur(field('Birth year'))
 
-    expect(loadProfile()).toMatchObject({ balance: true, easeOn: ['jumping'] })
+    const box = screen.getByRole('checkbox', { name: 'Include balance work' })
+    expect(box).toBeChecked()
+    expect(loadProfile()).toMatchObject({ balance: null, easeOn: ['jumping'] })
     expect(screen.getByText(/^Added balance work and no jumping/)).toHaveAttribute('role', 'status')
+
+    fireEvent.click(box)
+    expect(box).not.toBeChecked()
+    expect(loadProfile()?.balance).toBe(false)
   })
 
   it('follows the unit without changing the stored weight', () => {

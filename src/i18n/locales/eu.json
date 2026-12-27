@@ -720,7 +720,7 @@
     "invite": "Beti maila eta material bera?",
     "setUp": "Osatu zure profila",
     "birthYear": "Jaiotze-urtea",
-    "birthYearHint": "65 urtetik aurrera, errutinek oreka-lana gehitzen dute eta jauziak kentzen dituzte.",
+    "birthYearHint": "65 urtetik aurrera, errutinek oreka-lana gehitzen dute.",
     "birthYearError": "Idatzi {{min}} eta {{max}} arteko urte bat.",
     "bodyWeight": "Gorputz-pisua ({{unit}})",
     "bodyWeightHint": "Aurrerapenean, barrarekin altxatzen duzuna zure pisuarekin alderatzen du.",

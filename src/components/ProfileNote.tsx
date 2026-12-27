@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { EquipmentId } from '@/data/exercises'
 import type { EaseOnArea, ExperienceLevel, OtherCardio } from '@/data/planTemplates'
 import { useProfile } from '@/hooks/useProfile'
+import { wantsBalance } from '@/lib/profile'
 import { profileParts } from './answerSummary'
 
 function sameSet(a: readonly string[], b: readonly string[]): boolean {
@@ -35,7 +36,7 @@ export function ProfileNote({
     (profile.experience === null || profile.experience === experience) &&
     (profile.equipment === null || sameSet(profile.equipment, equipment)) &&
     (profile.easeOn === null || sameSet(profile.easeOn, easeOn)) &&
-    (profile.balance === null || profile.balance === balance) &&
+    (wantsBalance(profile) ?? balance) === balance &&
     (otherCardio === undefined ||
       profile.otherCardio === null ||
       profile.otherCardio === otherCardio)

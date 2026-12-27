@@ -720,7 +720,7 @@
     "invite": "¿Siempre el mismo nivel y material?",
     "setUp": "Configura tu perfil",
     "birthYear": "Año de nacimiento",
-    "birthYearHint": "A partir de los 65, las rutinas añaden trabajo de equilibrio y quitan los saltos.",
+    "birthYearHint": "A partir de los 65, las rutinas añaden trabajo de equilibrio.",
     "birthYearError": "Escribe un año entre {{min}} y {{max}}.",
     "bodyWeight": "Peso corporal ({{unit}})",
     "bodyWeightHint": "Compara en Progreso tus levantamientos con barra con tu peso.",

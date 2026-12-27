@@ -10,6 +10,7 @@ import {
   MAX_BODY_WEIGHT_KG,
   MIN_BIRTH_YEAR,
   MIN_BODY_WEIGHT_KG,
+  wantsBalance,
   type ProfileAnswers,
 } from '@/lib/profile'
 import { choiceChip, compactButton } from '@/lib/styles'
@@ -47,7 +48,8 @@ export function ProfilePage() {
 
     const patch = birthYearPatch(profile, year)
     setSwitchedOn(
-      patch.balance === true && !(profile?.balance && profile.easeOn?.includes('jumping')),
+      patch.easeOn !== undefined &&
+        !(wantsBalance(profile) && profile?.easeOn?.includes('jumping')),
     )
     save(patch)
     return null
@@ -154,7 +156,7 @@ export function ProfilePage() {
           />
         </fieldset>
         <BalanceCheckbox
-          checked={profile?.balance ?? false}
+          checked={wantsBalance(profile) ?? false}
           onChange={(balance) => save({ balance })}
         />
       </div>

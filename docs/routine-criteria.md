@@ -419,7 +419,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    - **Step 1 of the ladder** (pogo jumps, line hops, A-skips) counts as cardio in the catalog and never as power.
    - **Kettlebell swings** fill hinge slots with the sets of a slow lift. They belong in power or conditioning.
 4. **Age as a dial** instead of a switch: [Age, gradually](#age-gradually). It needs the skill block. Until then, a small
-   fix: work out the age when a routine is made, so that turning 65 is not missed.
+   fix: work out the age when a routine is made, so that turning 65 is not missed. _The small fix is
+   built_, for balance: `wantsBalance` in `profile.ts`.
 5. **Sport as a focus** in the routine generator, with `slotsBySport` and the skill block. It was already under
    "Later" in routine-generator.md.
 6. **Sports and cardio in the profile.** Best right after 1 and 5, which are what they feed.

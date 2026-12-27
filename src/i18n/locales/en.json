@@ -720,7 +720,7 @@
     "invite": "Same level and equipment every time?",
     "setUp": "Set up your profile",
     "birthYear": "Birth year",
-    "birthYearHint": "From 65, routines add balance work and leave out jumps.",
+    "birthYearHint": "From 65, routines add balance work.",
     "birthYearError": "Enter a year from {{min}} to {{max}}.",
     "bodyWeight": "Body weight ({{unit}})",
     "bodyWeightHint": "Compares your barbell lifts with your weight in Progress.",

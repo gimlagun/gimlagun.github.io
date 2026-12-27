@@ -455,8 +455,9 @@ own reading of their instructions, not a source.
 ## Balance work
 
 WHO's 2020 guidelines ask people of 65 and over for varied activity that emphasises functional balance
-and strength training on 3 or more days a week [37]. The profile turns balance work on at that age, and
-turns jumps off. Both can be changed back. Anyone else can turn balance work on too.
+and strength training on 3 or more days a week [37]. The profile includes balance work from that
+age on, worked out from the birth year each time, unless the user said yes or no. Jumps go off only when a birth year
+that already reaches that age is entered. Both can be changed back. Anyone else can turn balance work on too.
 
 With it on (`balance: true`), every routine and plan day gets one balance exercise:
 

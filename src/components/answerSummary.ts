@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { EquipmentId } from '@/data/exercises'
-import type { ProfileAnswers } from '@/lib/profile'
+import { wantsBalance, type ProfileAnswers } from '@/lib/profile'
 import { formatWeight, type WeightUnit } from '@/lib/units'
 import { presetForEquipment, type EaseOnArea, type ExperienceLevel } from '@/data/planTemplates'
 
@@ -39,7 +39,7 @@ export function profileParts(profile: ProfileAnswers, t: TFunction, language: st
       experience: profile.experience ?? 'beginner',
       equipment: profile.equipment ?? [],
       easeOn: profile.easeOn ?? [],
-      balance: profile.balance ?? false,
+      balance: wantsBalance(profile) ?? false,
     },
     t,
     language,
