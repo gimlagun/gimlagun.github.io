@@ -84,6 +84,9 @@ const RoutineGeneratorPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('@/pages/SettingsPage').then((module) => ({ default: module.SettingsPage })),
 )
+const SharedRoutinePage = lazy(() =>
+  import('@/pages/SharedRoutinePage').then((module) => ({ default: module.SharedRoutinePage })),
+)
 const TermsPage = lazy(() =>
   import('@/pages/TermsPage').then((module) => ({ default: module.TermsPage })),
 )
@@ -141,6 +144,7 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/plans/:planId/refresh" element={<PlanRefreshPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
+          <Route path="/shared" element={<SharedRoutinePage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/log" element={<LogPage />} />

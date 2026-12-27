@@ -494,6 +494,20 @@
       "functional": "Funtzionala"
     }
   },
+  "sharedRoutine": {
+    "title": "Partekatutako errutina",
+    "save": "Gorde nire errutinetan",
+    "alreadySaved": "Baduzu errutina hau.",
+    "damaged": "Esteka hau osatu gabe edo hondatuta dago. Eskatu berriro bidaltzeko.",
+    "unsupported": "Aplikazioaren bertsio honek ezin du errutina hau ireki. Eguneratu aplikazioa Ezarpenetan eta ireki berriro esteka.",
+    "includeWeights": "Sartu nire pisuak",
+    "shareLink": "Partekatu esteka",
+    "tooLong": "Errutina hau luzeegia da esteka batekin partekatzeko.",
+    "pasteLink": "Itsatsi esteka bat",
+    "notALink": "Hau ez da Gimlaguneko errutina baten esteka.",
+    "appHint": "Instalatutako aplikazioa erabiltzen duzu? Kopiatu esteka, ireki aplikazioa eta aukeratu Itsatsi esteka bat Entrenatu atalean.",
+    "copyLink": "Kopiatu esteka"
+  },
   "tailor": {
     "equipment": "Hau behar duzu. Sakatu ez daukazuna:",
     "dontHave": "Ez daukat: {{equipment}}",
@@ -730,7 +744,8 @@
         "title": "Zuk partekatzea erabakitzen duzunean",
         "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak ditu. Zuk erabakitzen duzu nora doan.",
         "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da.",
-        "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik."
+        "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
+        "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
       },
       "delete": {
         "title": "Zure datuak ezabatzea",

@@ -494,6 +494,20 @@
       "functional": "Functional"
     }
   },
+  "sharedRoutine": {
+    "title": "Shared routine",
+    "save": "Save to my routines",
+    "alreadySaved": "You already have this routine.",
+    "damaged": "This link is incomplete or damaged. Ask for it to be sent again.",
+    "unsupported": "This version of the app cannot open this routine. Update the app in Settings, then open the link again.",
+    "includeWeights": "Include my weights",
+    "shareLink": "Share link",
+    "tooLong": "This routine is too long to share with a link.",
+    "pasteLink": "Paste a link",
+    "notALink": "This is not a link to a Gimlagun routine.",
+    "appHint": "Do you use the installed app? Copy the link, open the app and choose Paste a link under Train.",
+    "copyLink": "Copy link"
+  },
   "tailor": {
     "equipment": "You need this. Tap what you don't have:",
     "dontHave": "I don't have: {{equipment}}",
@@ -730,7 +744,8 @@
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data. Where it goes is up to you.",
         "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies.",
-        "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details."
+        "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
+        "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },
       "delete": {
         "title": "Deleting your data",

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { isStandalone } from '@/lib/installPrompt'
 
 const links = [
   {
@@ -21,13 +22,24 @@ const links = [
   },
 ] as const
 
-/** The ways to get another routine: three equal tiles on a phone, a row of buttons from `sm`. */
+/** Only in the installed app: a browser opens links by itself. */
+const pasteLink = {
+  to: '/shared',
+  labelKey: 'sharedRoutine.pasteLink',
+  // Two links of a chain.
+  path: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17',
+} as const
+
+/** The ways to get another routine: equal tiles on a phone, a row of buttons from `sm`. */
 export function AddRoutineLinks() {
   const { t } = useTranslation()
+  const shown = isStandalone() ? [...links, pasteLink] : links
 
   return (
-    <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto">
-      {links.map(({ to, labelKey, path }) => (
+    <div
+      className={`grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap ${shown.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}
+    >
+      {shown.map(({ to, labelKey, path }) => (
         <Link
           key={to}
           to={to}

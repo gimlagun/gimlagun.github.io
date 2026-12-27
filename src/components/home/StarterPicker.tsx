@@ -6,6 +6,7 @@ import { localizedText } from '@/data/exercises'
 import type { EquipmentPresetId } from '@/data/planTemplates'
 import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import { formatEstimate } from '@/lib/format'
+import { isStandalone } from '@/lib/installPrompt'
 import {
   defaultStarterAnswers,
   loadStarterAnswers,
@@ -125,6 +126,11 @@ export function StarterPicker() {
         <Link to="/plans/generate" className={linkClass}>
           {t('home.planWeek')}
         </Link>
+        {isStandalone() ? (
+          <Link to="/shared" className={linkClass}>
+            {t('sharedRoutine.pasteLink')}
+          </Link>
+        ) : null}
       </p>
     </div>
   )

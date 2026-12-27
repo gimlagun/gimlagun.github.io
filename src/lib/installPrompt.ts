@@ -20,11 +20,20 @@ function notify() {
   for (const listener of listeners) listener()
 }
 
-function isStandalone(): boolean {
+/** Whether this is the installed app and not a browser tab. */
+export function isStandalone(): boolean {
   if (typeof window === 'undefined') return false
   const displayMode = window.matchMedia('(display-mode: standalone)').matches
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
   return displayMode || iosStandalone
+}
+
+/**
+ * Whether this is a browser that keeps its data apart from the installed app, so a link opened
+ * here is no use to someone who has it. Only Safari has `navigator.standalone`.
+ */
+export function isBrowserBesideApp(): boolean {
+  return 'standalone' in navigator && !isStandalone()
 }
 
 if (typeof window !== 'undefined') {

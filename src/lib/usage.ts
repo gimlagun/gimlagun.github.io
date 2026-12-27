@@ -26,6 +26,7 @@ export const usageScreens = [
   '/plans/:planId/refresh',
   '/library',
   '/library/:routineId',
+  '/shared',
   '/history',
   '/progress',
   '/log',

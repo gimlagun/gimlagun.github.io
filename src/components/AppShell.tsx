@@ -10,7 +10,7 @@ import { useThemeSync } from '@/hooks/useThemeSync'
 const navItems = [
   {
     to: '/routines',
-    sections: ['/routines', '/library', '/workout'],
+    sections: ['/routines', '/library', '/shared', '/workout'],
     labelKey: 'nav.train',
     Icon: RoutinesIcon,
     iconOnly: false,

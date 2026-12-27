@@ -494,6 +494,20 @@
       "functional": "Funcional"
     }
   },
+  "sharedRoutine": {
+    "title": "Rutina compartida",
+    "save": "Guardar en mis rutinas",
+    "alreadySaved": "Ya tienes esta rutina.",
+    "damaged": "Este enlace está incompleto o dañado. Pide que te lo envíen otra vez.",
+    "unsupported": "Esta versión de la app no puede abrir esta rutina. Actualiza la app en Ajustes y vuelve a abrir el enlace.",
+    "includeWeights": "Incluir mis pesos",
+    "shareLink": "Compartir enlace",
+    "tooLong": "Esta rutina es demasiado larga para compartirla con un enlace.",
+    "pasteLink": "Pegar un enlace",
+    "notALink": "Esto no es un enlace a una rutina de Gimlagun.",
+    "appHint": "¿Usas la app instalada? Copia el enlace, abre la app y elige Pegar un enlace en Entrenar.",
+    "copyLink": "Copiar enlace"
+  },
   "tailor": {
     "equipment": "Necesitas esto. Toca lo que no tengas:",
     "dontHave": "No tengo: {{equipment}}",
@@ -730,7 +744,8 @@
         "title": "Cuando decides compartir",
         "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento. Tú decides adónde va.",
         "p2": "Planes creados con IA: Gimlagun escribe un prompt con tu objetivo, experiencia, días de entreno, material y notas. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio.",
-        "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud."
+        "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud.",
+        "p4": "Rutinas: el enlace que compartes contiene la propia rutina, con su nombre, descripción y ejercicios, y tus pesos si los incluyes. Cualquiera que tenga el enlace puede leerla. Al abrirlo, la rutina no se envía a ningún servidor."
       },
       "delete": {
         "title": "Eliminar tus datos",

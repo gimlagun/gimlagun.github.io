@@ -39,7 +39,8 @@ add anything to the counts that the privacy policy does not list.
 - Routes: `/` (landing page), `/routines` (home: next workout, the user's routines, recent
   activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
   `/plans/generate` (the way to create a plan, with links to the others), `/plans/new/manual`, `/plans/import`, `/plans/:planId`,
-  `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`, `/history`, `/progress`
+  `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`,
+  `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress`
   (per-exercise progress), `/about`, `/privacy` (privacy policy: keep it true when data handling
   changes), `/terms`, `/settings` (appearance & language), `/data` (backup & data management),
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).

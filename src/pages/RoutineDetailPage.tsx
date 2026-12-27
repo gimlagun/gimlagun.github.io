@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
+import { ShareRoutine } from '@/components/ShareRoutine'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
@@ -138,6 +139,7 @@ export function RoutineDetailPage() {
         <Link to={`/workout/${routine.id}`} className={primaryButton}>
           {t('routines.start')}
         </Link>
+        <ShareRoutine routine={routine} />
       </div>
     </div>
   )

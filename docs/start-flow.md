@@ -86,6 +86,29 @@ The build makes a page for every routine in `defaultRoutines` (`tools/libraryPag
 routine gets one by itself. It is `index.html` with the routine's name and description, in English,
 in the preview tags chat apps read. Without it GitHub Pages would answer with its 404 page.
 
+## Sharing the user's own routine
+
+**Share**, in the bottom bar of a saved routine's page, makes a link that carries the routine:
+`/shared#r=<code>` (`src/lib/routineLink.ts`). There is no server, and browsers never send the part
+after `#`, so nobody but the people with the link can read it.
+
+- **The code** is a format digit and the name, description and blocks as compressed JSON in
+  base64url, without ids. Change the digit when older versions could not read a new format.
+- **Weights** are left out. A routine that has any opens a small panel first, with "Include my
+  weights" unticked.
+- **Opening it** shows a preview with Start and "Save to my routines". Nothing is stored before one
+  of them, and both make a copy with new ids and no `libraryId`. If the user already has a routine
+  with that name and those blocks, Start and Open use it instead.
+- **Reading it** treats the link as untrusted: size limits (also while unpacking), the storage
+  validators, then the rules and ranges of the editor. A link is either _damaged_ or _unsupported_,
+  which means that it needs a newer version of the app.
+- It is a snapshot: later changes do not reach it. Chat previews are the generic one, because no
+  server sees the name. The deploy copies `index.html` to `shared.html` so the page is not a 404.
+
+**The installed app.** On iPhone a link opens in Safari, whose data is separate from the installed
+app. So only the installed app (`isStandalone`) offers **Paste a link** on the home, which takes
+links to shared and library routines. In Safari the preview has a hint with "Copy link".
+
 ## After a workout
 
 When no plan is active, the summary asks **Repeat this every week?** The user picks the weekdays,
