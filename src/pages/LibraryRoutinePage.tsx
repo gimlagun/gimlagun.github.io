@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
@@ -6,7 +6,7 @@ import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
 import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
-import { TailorBlocks, UndoLine, YourVersionRow } from '@/components/TailorBlocks'
+import { TailorBlocks } from '@/components/TailorBlocks'
 import {
   createRoutineFromDefault,
   defaultRoutines,
@@ -43,12 +43,6 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
   const original = useMemo(() => createRoutineFromDefault(routine, language), [routine, language])
   const saved = routines.find((item) => item.libraryId === routine.id)
   const [draft, setDraft] = useState<RoutineBlock[] | null>(() => loadLibraryDraft(routine.id))
-  const [reset, setReset] = useState<RoutineBlock[] | null>(null)
-  const lineRef = useRef<HTMLDivElement>(null)
-  const rowRef = useRef<HTMLDivElement>(null)
-  // A reset starts over: the equipment ruled out before no longer counts.
-  const [resets, setResets] = useState(0)
-  const [focusTarget, setFocusTarget] = useState<'line' | 'row' | null>(null)
 
   const shown = saved ?? { ...original, blocks: draft ?? original.blocks }
   const showDraft = !saved && draft !== null
@@ -62,39 +56,6 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
       setDraft(null)
     }
   }
-
-  function resetDraft() {
-    if (!draft) {
-      return
-    }
-
-    writeDraft(original.blocks)
-    setReset(draft)
-    setResets((count) => count + 1)
-    setFocusTarget('line')
-  }
-
-  function undoReset() {
-    if (reset) {
-      writeDraft(reset)
-    }
-    setReset(null)
-    setFocusTarget('row')
-  }
-
-  const undoable = reset && !draft ? reset : null
-
-  // The pressed button is gone: its result takes the focus.
-  useEffect(() => {
-    if (focusTarget === 'line' && undoable) {
-      lineRef.current?.focus({ preventScroll: true })
-    } else if (focusTarget === 'row' && draft) {
-      rowRef.current?.focus({ preventScroll: true })
-    } else {
-      return
-    }
-    setFocusTarget(null)
-  }, [focusTarget, undoable, draft])
 
   function handleAdd() {
     const added = copyOf(routine.id)
@@ -125,18 +86,7 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
         {saved ? (
           <SavedRoutineBlocks routine={saved} />
         ) : (
-          <div className="flex flex-col gap-3">
-            {showDraft ? <YourVersionRow onReset={resetDraft} rowRef={rowRef} /> : null}
-            {undoable ? (
-              <UndoLine message={t('tailor.resetDone')} onUndo={undoReset} lineRef={lineRef} />
-            ) : null}
-            <TailorBlocks
-              key={resets}
-              name={shown.name}
-              blocks={shown.blocks}
-              onChange={writeDraft}
-            />
-          </div>
+          <TailorBlocks name={shown.name} blocks={shown.blocks} onChange={writeDraft} />
         )}
       </section>
 

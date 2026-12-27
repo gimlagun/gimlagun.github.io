@@ -9,7 +9,28 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
 import { plansUsingRoutine } from '@/lib/plans'
 import { isRecord } from '@/lib/validators'
-import { bottomBar, dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, primaryButton, secondaryButton } from '@/lib/styles'
+
+/** Rare actions at the end of the page: text only, so they do not compete with the routine. */
+const quietButton =
+  'inline-flex min-h-11 items-center font-medium underline underline-offset-4 transition-colors'
+
+function EditIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4Z M13 7l4 4" />
+    </svg>
+  )
+}
 
 export function RoutineDetailPage() {
   const { t, i18n } = useTranslation()
@@ -78,56 +99,24 @@ export function RoutineDetailPage() {
         </p>
       ) : null}
       {routine.planOnly ? (
-        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
-          {t('routines.planOnlyNotice')}
-        </p>
-      ) : null}
-      <header className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>
-          {routine.description ? (
-            <p className="mt-2 text-ink-muted">{routine.description}</p>
-          ) : null}
-          <RoutineStats routine={routine} className="mt-2" />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to={`/routines/${routine.id}/edit`} className={secondaryButton}>
-            {t('routines.edit')}
-          </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+          <p>{t('routines.planOnlyNotice')}</p>
           <button
             type="button"
-            onClick={() => downloadGarminWorkout(routine, language)}
-            className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
-            disabled={!canExportToGarmin}
+            onClick={() => {
+              restoreRoutine(routine.id)
+              setRestored(true)
+            }}
+            className={secondaryButton}
           >
-            {t('routines.exportGarmin')}
+            {t('routines.addToMine')}
           </button>
-          {routine.planOnly ? (
-            <button
-              key="restore"
-              type="button"
-              onClick={() => {
-                restoreRoutine(routine.id)
-                setRestored(true)
-              }}
-              className={secondaryButton}
-            >
-              {t('routines.addToMine')}
-            </button>
-          ) : (
-            <button
-              key="delete"
-              type="button"
-              onClick={handleDelete}
-              className={`${dangerButton} ml-auto`}
-            >
-              {t('routines.delete')}
-            </button>
-          )}
         </div>
-
-        <p className="text-xs text-ink-muted">{t('routines.exportGarminHint')}</p>
+      ) : null}
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>
+        {routine.description ? <p className="mt-2 text-ink-muted">{routine.description}</p> : null}
+        <RoutineStats routine={routine} className="mt-2" />
       </header>
 
       <section className="flex flex-col gap-3">
@@ -135,9 +124,35 @@ export function RoutineDetailPage() {
         <SavedRoutineBlocks routine={routine} />
       </section>
 
+      <div className="text-xs text-ink-muted">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <button
+            type="button"
+            onClick={() => downloadGarminWorkout(routine, language)}
+            className={`${quietButton} hover:text-ink disabled:cursor-not-allowed disabled:opacity-40`}
+            disabled={!canExportToGarmin}
+          >
+            {t('routines.exportGarmin')}
+          </button>
+          {routine.planOnly ? null : (
+            <button type="button" onClick={handleDelete} className={`${quietButton} text-danger`}>
+              {t('routines.delete')}
+            </button>
+          )}
+        </div>
+        <p>{t('routines.exportGarminHint')}</p>
+      </div>
+
       <div data-bottom-bar className={bottomBar}>
         <Link to={`/workout/${routine.id}`} className={primaryButton}>
           {t('routines.start')}
+        </Link>
+        <Link
+          to={`/routines/${routine.id}/edit`}
+          className={`${secondaryButton} gap-2 max-sm:w-11 max-sm:px-0`}
+        >
+          <EditIcon />
+          <span className="max-sm:sr-only">{t('routines.edit')}</span>
         </Link>
         <ShareRoutine routine={routine} />
       </div>

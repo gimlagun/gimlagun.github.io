@@ -23,6 +23,24 @@ import { withoutEquipment } from '@/lib/withoutEquipment'
 import { ExerciseSwapPicker } from './ExerciseSwapPicker'
 import { RoutineBlockSummary } from './RoutineBlockSummary'
 
+function CustomizeIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      className="size-4 shrink-0"
+    >
+      <path d="M4 8h8M18 8h2M4 16h2M12 16h8" />
+      <circle cx="15" cy="8" r="3" />
+      <circle cx="9" cy="16" r="3" />
+    </svg>
+  )
+}
+
 /** A line that says what just changed, with the way back. */
 export function UndoLine({
   message,
@@ -339,51 +357,60 @@ export function TailorBlocks({
 
   return (
     <div ref={listRef} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
-      {needed.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <p id={equipmentLabelId} className="text-sm text-ink-muted">
-            {t('tailor.equipment')}
-          </p>
-          <div role="group" aria-labelledby={equipmentLabelId} className="flex flex-wrap gap-2">
-            {needed.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-label={t('tailor.dontHave', { equipment: t(`catalog.equipment.${id}`) })}
-                onClick={() => lacking(id)}
-                className={`${chipClass(false)} min-h-11 px-4`}
-              >
-                {t(`catalog.equipment.${id}`)}
-              </button>
-            ))}
+      {/* Closed at first: the routine comes before the ways to change it. */}
+      <details>
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink">
+          <CustomizeIcon />
+          {t('tailor.customize')}
+        </summary>
+        <div className="flex flex-col gap-3 pt-1 pb-2">
+          {needed.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <p id={equipmentLabelId} className="text-sm text-ink-muted">
+                {t('tailor.equipment')}
+              </p>
+              <div role="group" aria-labelledby={equipmentLabelId} className="flex flex-wrap gap-2">
+                {needed.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label={t('tailor.dontHave', { equipment: t(`catalog.equipment.${id}`) })}
+                    onClick={() => lacking(id)}
+                    className={`${chipClass(false)} min-h-11 px-4`}
+                  >
+                    {t(`catalog.equipment.${id}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : hasCatalogWork ? (
+            <p className="text-sm text-ink-muted">{t('tailor.noEquipment')}</p>
+          ) : null}
+          {anchor === 'equipment' ? line : null}
+          <div className="flex flex-col gap-2">
+            <p id={adjustLabelId} className="text-sm text-ink-muted">
+              {t('tailor.adjust')}
+            </p>
+            <div role="group" aria-labelledby={adjustLabelId} className="flex flex-wrap gap-2">
+              {directions.map((direction) => (
+                <button
+                  key={direction}
+                  type="button"
+                  onClick={() => adjust(direction)}
+                  className={`${chipClass(false)} min-h-11 px-4`}
+                >
+                  {t(`tailor.${direction}`)}
+                </button>
+              ))}
+            </div>
           </div>
+          {anchor === 'adjust' ? line : null}
+          {/* An interval has no exercise to swap. */}
+          {blocks.some((block) => blockExercises(block).length > 0) ? (
+            <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>
+          ) : null}
         </div>
-      ) : hasCatalogWork ? (
-        <p className="text-sm text-ink-muted">{t('tailor.noEquipment')}</p>
-      ) : null}
-      {anchor === 'equipment' ? line : null}
-      <div className="flex flex-col gap-2">
-        <p id={adjustLabelId} className="text-sm text-ink-muted">
-          {t('tailor.adjust')}
-        </p>
-        <div role="group" aria-labelledby={adjustLabelId} className="flex flex-wrap gap-2">
-          {directions.map((direction) => (
-            <button
-              key={direction}
-              type="button"
-              onClick={() => adjust(direction)}
-              className={`${chipClass(false)} min-h-11 px-4`}
-            >
-              {t(`tailor.${direction}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      {anchor === 'adjust' ? line : null}
-      {/* An interval has no exercise to swap. */}
-      {blocks.some((block) => blockExercises(block).length > 0) ? (
-        <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>
-      ) : null}
+      </details>
       {blocks.map((block, blockIndex) => (
         <Fragment key={block.id}>
           {lineBefore === blockIndex ? line : null}
@@ -417,30 +444,6 @@ export function TailorBlocks({
         onClose={() => setSwapping(null)}
         onSelect={swap}
       />
-    </div>
-  )
-}
-
-/** Says the blocks below are not the library's, with the way back to them. */
-export function YourVersionRow({
-  onReset,
-  rowRef,
-}: {
-  onReset: () => void
-  rowRef?: Ref<HTMLDivElement>
-}) {
-  const { t } = useTranslation()
-
-  return (
-    <div
-      ref={rowRef}
-      tabIndex={-1}
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 focus:outline-none"
-    >
-      <span className="text-sm font-semibold text-accent">{t('tailor.yourVersion')}</span>
-      <button type="button" onClick={onReset} className={compactButton}>
-        {t('tailor.reset')}
-      </button>
     </div>
   )
 }

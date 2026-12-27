@@ -1,7 +1,7 @@
 import { createRoutineFromDefault, type DefaultRoutine } from '@/data/defaultRoutines'
 import { equipmentIds, exerciseCatalogById, type EquipmentId } from '@/data/exercises'
 import { blockExercises } from './blocks'
-import { exerciseCatalogId, exerciseEquipment } from './exerciseRef'
+import { exerciseEquipment } from './exerciseRef'
 import {
   isLibraryRoutineDraft,
   loadFormDraft,
@@ -9,7 +9,7 @@ import {
   removeFormDraft,
   saveFormDraft,
 } from './formDrafts'
-import type { Exercise, Routine, RoutineBlock, RoutineInput } from './routines'
+import type { Routine, RoutineBlock, RoutineInput } from './routines'
 import { isRecord } from './validators'
 
 /** What the user has of a library routine: their copy, unsaved changes, or the library's own. */
@@ -39,45 +39,6 @@ function comparable(blocks: RoutineBlock[]): string {
 /** Whether two block lists differ in more than ids, weights and interval names. */
 export function blocksChanged(first: RoutineBlock[], second: RoutineBlock[]): boolean {
   return comparable(first) !== comparable(second)
-}
-
-function withExercises(
-  block: RoutineBlock,
-  change: (exercise: Exercise) => Exercise,
-): RoutineBlock {
-  switch (block.kind) {
-    case 'sets':
-      return { ...block, exercise: change(block.exercise) }
-    case 'interval':
-      return block
-    default:
-      return { ...block, exercises: block.exercises.map(change) }
-  }
-}
-
-/** Fresh blocks of the library routine, keeping the user's weight for exercises both have. */
-export function originalBlocks(
-  library: DefaultRoutine,
-  blocks: RoutineBlock[],
-  language: string,
-): RoutineBlock[] {
-  const weights = new Map<string, number>()
-  for (const exercise of blocks.flatMap(blockExercises)) {
-    const id = exerciseCatalogId(exercise.ref)
-    if (id && exercise.target.weightKg !== null && !weights.has(id)) {
-      weights.set(id, exercise.target.weightKg)
-    }
-  }
-
-  return createRoutineFromDefault(library, language).blocks.map((block) =>
-    withExercises(block, (exercise) => {
-      const id = exerciseCatalogId(exercise.ref)
-      const weightKg = id ? weights.get(id) : undefined
-      return weightKg === undefined
-        ? exercise
-        : { ...exercise, target: { ...exercise.target, weightKg } }
-    }),
-  )
 }
 
 /** The equipment the catalog exercises of these blocks need, in the catalog's order. */

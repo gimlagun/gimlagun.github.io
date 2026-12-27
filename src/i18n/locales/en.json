@@ -509,6 +509,7 @@
     "copyLink": "Copy link"
   },
   "tailor": {
+    "customize": "Customize",
     "equipment": "You need this. Tap what you don't have:",
     "dontHave": "I don't have: {{equipment}}",
     "noEquipment": "No equipment needed.",
@@ -518,8 +519,6 @@
     "noReplacement": "No close replacement for: {{exercises}}. You can swap or remove exercises below.",
     "hint": "Swap any exercise, or open it to change sets and reps.",
     "yourVersion": "Your version",
-    "reset": "Back to the original",
-    "resetDone": "The original is back.",
     "swapped": "{{to}} replaces {{from}}.",
     "usedInPlans_one": "{{count}} active plan uses this routine. Changes here change the plan too.",
     "usedInPlans_other": "{{count}} active plans use this routine. Changes here change those plans too.",

@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
-import { blockExercises } from './blocks'
-import { exerciseCatalogId } from './exerciseRef'
 import { saveFormDraft } from './formDrafts'
 import {
   blocksChanged,
   blocksEquipment,
   libraryVersion,
   loadLibraryDrafts,
-  originalBlocks,
   saveLibraryDraft,
 } from './libraryVersion'
 import type { IntervalBlock, Routine } from './routines'
@@ -97,32 +94,6 @@ describe('libraryVersion', () => {
       work: { metric: 'time', value: 60 },
     }
     expect(blocksChanged([run], [{ ...run, id: 'b', name: 'Correr' }])).toBe(false)
-  })
-
-  it('keeps the weights of shared exercises in the original blocks', () => {
-    const edited = swapExercise(copyOf().blocks, {
-      blockIndex: 1,
-      exerciseIndex: 0,
-      exerciseId: 'push-up',
-    })
-    const withWeight = edited.map((block, index) =>
-      index === 0 && block.kind === 'sets'
-        ? {
-            ...block,
-            exercise: { ...block.exercise, target: { ...block.exercise.target, weightKg: 77 } },
-          }
-        : block,
-    )
-    const fresh = originalBlocks(push, withWeight, 'en')
-    const weights = Object.fromEntries(
-      fresh
-        .flatMap(blockExercises)
-        .map((exercise) => [exerciseCatalogId(exercise.ref), exercise.target.weightKg]),
-    )
-
-    expect(weights['bench-press']).toBe(77)
-    expect(weights['overhead-press']).toBe(30)
-    expect(fresh.map((block) => block.id)).not.toEqual(withWeight.map((block) => block.id))
   })
 
   it('lists the equipment the exercises need, in catalog order and without repeats', () => {

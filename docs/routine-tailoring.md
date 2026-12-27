@@ -16,8 +16,8 @@ building from scratch, reordering, timing and warm-ups.
    timed blocks keep their spare time.
 3. **No save decision.** On a library page Start saves the user's version and opens it; "Save for later"
    only saves. A saved routine is written on every change.
-4. **Everything can be undone.** Swap, Remove and "Back to the original" show an Undo line, while the
-   blocks still are what that change wrote.
+4. **Everything can be undone.** Swap, Remove, the equipment and the adjust buttons show an Undo line, while
+   the blocks still are what that change wrote.
 
 ## Code
 
@@ -30,8 +30,6 @@ building from scratch, reordering, timing and warm-ups.
 - `changed` for a saved copy: its blocks differ from the original's. Ids, weights (warm-ups too) and the
   name of an interval block are ignored: training heavier is not a different routine, and the name
   depends on the language the copy was made in.
-- `originalBlocks(library, blocks, language)`: fresh original blocks that keep the user's weight for
-  every catalog exercise that is in both (the first one found when it appears twice).
 - `blocksEquipment(blocks)`: the equipment the catalog exercises need, without repeats, in
   `equipmentIds` order. Optional equipment counts when the exercise has a weight. It replaces the library's equipment tags when `changed`, so a routine without
   its barbell lift does not ask for a barbell.
@@ -57,17 +55,14 @@ null. Never the defaults: nobody gave those answers.
 with `updateRoutine`. It also shows:
 
 - when active plans use the routine, that changes here change the plan too;
-- when a started workout runs on it, `editor.inProgressNotice`;
-- when it is a changed library copy, "Your version" and **Back to the original**, with Undo.
+- when a started workout runs on it, `editor.inProgressNotice`.
 
 ### Screens
 
-- **Library page of a routine:** name, description, stats and tags of the user's version. A line under
-  the blocks heading says that exercises can be swapped or opened to change them. A draft shows "Your
-  version" and "Back to the original". Start and "Save for later" (or "Open" when saved) are in a bottom
+- **Library page of a routine:** name, description, stats and tags of the user's version. Start and "Save for later" (or "Open" when saved) are in a bottom
   bar like the editor's (`data-bottom-bar`), so they are in reach after changing the last exercise.
-- **The user's routine:** the same blocks. Start is in the bottom bar; Edit, Garmin and Delete stay in
-  the header.
+- **The user's routine:** the same blocks. Start, Edit and Share are in the bottom bar. The
+  Garmin export and Delete are quiet text buttons after the blocks.
 - **Library list:** a card shows the time and tags of the user's version, and "Your version" instead of
   "Added" when it is changed.
 - **Start** anywhere (`useStartLibraryRoutine`) starts the user's version, drafts included.
@@ -81,11 +76,12 @@ taking the catalog's default value; a free-text one also loses its weight.
 
 ## "I don't have this"
 
-Above the hint, `TailorBlocks` lists the equipment the routine needs (`blocksEquipment`, without what
+`TailorBlocks` keeps this, the adjust buttons and the hint about swapping in **Customize**, a
+`<details>` above the blocks that starts closed, so the routine comes first. It lists the equipment the routine needs (`blocksEquipment`, without what
 everybody has) as buttons. Pressing one replaces every exercise that needs it in one step, with Undo,
 through `withoutEquipment` (`src/lib/withoutEquipment.ts`). A line under the buttons names the changes
 and the exercises that kept it. Pressed items are remembered, so a later replacement never brings back
-what was ruled out; Undo restores them too. "Back to the original" forgets them. A routine that needs nothing says so.
+what was ruled out; Undo restores them too. A routine that needs nothing says so.
 
 Rules for a replacement:
 

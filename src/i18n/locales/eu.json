@@ -509,6 +509,7 @@
     "copyLink": "Kopiatu esteka"
   },
   "tailor": {
+    "customize": "Pertsonalizatu",
     "equipment": "Hau behar duzu. Sakatu ez daukazuna:",
     "dontHave": "Ez daukat: {{equipment}}",
     "noEquipment": "Ez duzu materialik behar.",
@@ -518,8 +519,6 @@
     "noReplacement": "Antzeko ordezkorik gabe: {{exercises}}. Beherago ariketak aldatu edo kendu ditzakezu.",
     "hint": "Aldatu edozein ariketa, edo ireki serieak eta errepikapenak egokitzeko.",
     "yourVersion": "Zure bertsioa",
-    "reset": "Itzuli jatorrizkora",
-    "resetDone": "Jatorrizkoa berreskuratu da.",
     "swapped": "{{from}} kenduta, {{to}} jarri da.",
     "usedInPlans_one": "Plan aktibo batek errutina hau erabiltzen du. Hemen egindako aldaketek plana ere aldatuko dute.",
     "usedInPlans_other": "{{count}} plan aktibok errutina hau erabiltzen dute. Hemen egindako aldaketek plan horiek ere aldatuko dituzte.",

@@ -92,7 +92,6 @@ describe('tailoring a library routine', () => {
     expect(loadRoutines()).toHaveLength(0)
 
     const second = renderAt('/library/push-day')
-    expect(screen.getByText('Your version')).toBeInTheDocument()
     expect(screen.getByText('Push-up')).toBeInTheDocument()
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
     second.unmount()
@@ -131,21 +130,6 @@ describe('tailoring a library routine', () => {
     const card = screen.getByRole('link', { name: copy.name }).closest('article')
     expect(within(card as HTMLElement).getByText('Your version')).toBeInTheDocument()
     expect(within(card as HTMLElement).queryByText('Added')).not.toBeInTheDocument()
-  })
-
-  it('goes back to the original and undoes it', () => {
-    renderAt('/library/push-day')
-    swapBenchPressForPushUp()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the original' }))
-    expect(screen.getByText('The original is back.')).toBeInTheDocument()
-    expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(loadLibraryDrafts().size).toBe(0)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(screen.getByText('Push-up')).toBeInTheDocument()
-    expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
-    expect(loadLibraryDrafts().size).toBe(1)
   })
 
   it('writes a saved routine at once and undoes a removal exactly', () => {
@@ -217,18 +201,6 @@ describe('tailoring a library routine', () => {
       const drafted = [...loadLibraryDrafts().values()][0]
       expect(needs({ blocks: drafted ?? [] }, 'barbell')).toBe(false)
       expect(needs({ blocks: drafted ?? [] }, 'bench')).toBe(false)
-    })
-
-    it('forgets what was ruled out when going back to the original', () => {
-      renderAt('/library/push-day')
-      fireEvent.click(screen.getByRole('button', { name: "I don't have: Dumbbell" }))
-      fireEvent.click(screen.getByRole('button', { name: 'Back to the original' }))
-      fireEvent.click(screen.getByRole('button', { name: "I don't have: Cable" }))
-
-      // Its replacement uses a dumbbell, which the original has again.
-      expect(
-        screen.getByText(/Without cable: Triceps pushdown → Overhead triceps extension/),
-      ).toBeInTheDocument()
     })
 
     it('says so without Undo when nothing replaces it', () => {
