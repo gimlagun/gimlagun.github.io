@@ -19,12 +19,7 @@ import {
 } from '@/lib/routines'
 import { applySessionLoads, changedLoads } from '@/lib/workout'
 import type { AssignableSlot, FinishedWorkout } from '@/lib/workoutSessionContext'
-import {
-  compactPrimaryButton,
-  inputField,
-  primaryButton,
-  secondaryButton,
-} from '@/lib/styles'
+import { compactPrimaryButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function WorkoutSummary({
   finished,

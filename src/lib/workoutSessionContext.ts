@@ -9,12 +9,7 @@ import {
 import type { TrainingPlan } from '@/lib/plans'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { loadSessions } from '@/lib/routines'
-import type {
-  ActiveWorkout,
-  Routine,
-  SessionPlanContext,
-  WorkoutSession,
-} from '@/lib/routines'
+import type { ActiveWorkout, Routine, SessionPlanContext, WorkoutSession } from '@/lib/routines'
 import type { PerformanceSource } from '@/lib/history'
 
 export type AssignableSlot = {

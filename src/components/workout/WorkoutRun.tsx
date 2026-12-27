@@ -15,7 +15,13 @@ import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { bestWeight } from '@/lib/progression'
 import { lastPerformedSets } from '@/lib/history'
 import { lastBlockTime } from '@/lib/blockTimes'
-import { blockEntryKeys, blockEquipment, blockExercises, blockIsEmpty, routineTotalSets } from '@/lib/blocks'
+import {
+  blockEntryKeys,
+  blockEquipment,
+  blockExercises,
+  blockIsEmpty,
+  routineTotalSets,
+} from '@/lib/blocks'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
 import { phaseLabel } from '@/lib/roundPhases'
 import {
@@ -65,13 +71,32 @@ import {
 } from '@/lib/workoutClock'
 import { runAction } from '@/lib/workoutRun'
 import { announce } from '@/lib/announcements'
-import { appendSession, loadSessions, type ActiveWorkout, type Exercise, type RoutineBlock, type SetEntry } from '@/lib/routines'
+import {
+  appendSession,
+  loadSessions,
+  type ActiveWorkout,
+  type Exercise,
+  type RoutineBlock,
+  type SetEntry,
+} from '@/lib/routines'
 import { dangerButton, primaryButton, stageButton } from '@/lib/styles'
 import { useSoundTool } from '@/hooks/useSoundTool'
 import { primeSounds } from '@/lib/sounds'
 import { countEvent } from '@/lib/usage'
-import { blockOfStep, hasFigures, isListBlock, stepAfter, timedRoundOf, workoutStage } from '@/lib/workoutStage'
-import { confirmFinish, isResting, loadPastPerformance, type FinishedWorkout } from '@/lib/workoutSessionContext'
+import {
+  blockOfStep,
+  hasFigures,
+  isListBlock,
+  stepAfter,
+  timedRoundOf,
+  workoutStage,
+} from '@/lib/workoutStage'
+import {
+  confirmFinish,
+  isResting,
+  loadPastPerformance,
+  type FinishedWorkout,
+} from '@/lib/workoutSessionContext'
 
 /** Taps on Done closer together than this are one tap. */
 const DOUBLE_TAP_MS = 500
