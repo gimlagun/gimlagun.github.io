@@ -27,6 +27,8 @@ import {
   finisherStations,
   generatorGoalIds,
   heavyLiftIds,
+  INTERVAL_EASY_START_SECONDS,
+  intervalsByLevel,
   jumpIds,
   limitationRules,
   noGearRowIds,
@@ -45,6 +47,7 @@ import {
   type EaseOnArea,
   type ExperienceLevel,
   type GeneratorGoal,
+  type IntervalPrescription,
   type Slot,
   type SlotRole,
 } from '@/data/planTemplates'
@@ -833,22 +836,10 @@ function flowCircuit(
 }
 
 export function finisherBlock(
-  kind: NonNullable<DayTemplate['finisher']>,
   options: GeneratorOptions,
-  context: GeneratorContext,
   rng: Rng,
   dayIds: ReadonlySet<string>,
 ): PlanSourceBlock | null {
-  if (kind === 'interval') {
-    return {
-      kind: 'interval',
-      name: context.t('planGenerator.intervalName'),
-      rounds: 6,
-      workSeconds: 30,
-      restSeconds: 30,
-    }
-  }
-
   const equipment = availableEquipment(options.equipment)
   const taken = new Set(dayIds)
   // A cardio station and a strength one, each drawn from what fits the level and the limitations.
@@ -909,6 +900,82 @@ export function pickSteadyCardio(
   }))
   const best = Math.max(...scored.map(({ score }) => score))
   return rng.pick(scored.filter(({ score }) => score === best).map(({ entry }) => entry)) ?? null
+}
+
+/** Fewest rounds worth calling intervals, when little time is left. */
+const MIN_INTERVAL_ROUNDS = 4
+
+/**
+ * What an interval day is made of: easy minutes, then hard efforts, all in one movement. Flat
+ * walking is no hard effort past the first level, so there it is only for who can do nothing else.
+ */
+function intervalEntries(
+  before: readonly BuiltEntry[],
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: ReadonlySet<string>,
+): { easy: BuiltEntry; hard: BuiltEntry } | null {
+  const notWalking = new Set([...used, 'walking'])
+  const drawn = pickSteadyCardio(
+    options,
+    context,
+    rng,
+    options.experience === 'beginner' ? used : notWalking,
+  )
+  if (!drawn) {
+    return null
+  }
+
+  const name = context.t('planGenerator.intervalName', {
+    exercise: localizedText(drawn.name, context.language).toLocaleLowerCase(context.language),
+  })
+  const easy: BuiltEntry = {
+    kind: 'warmup',
+    block: {
+      kind: 'sets',
+      sets: 1,
+      restSeconds: 0,
+      exercise: drawn.id,
+      seconds: INTERVAL_EASY_START_SECONDS,
+    },
+  }
+  const prescriptions = intervalsByLevel[options.experience]
+  const last = prescriptions.at(-1) as IntervalPrescription
+  const shorter = Array.from({ length: last.rounds - MIN_INTERVAL_ROUNDS }, (_, index) => ({
+    ...last,
+    rounds: last.rounds - 1 - index,
+  }))
+  const versions = [...prescriptions, ...shorter].map((prescription): BuiltEntry => ({
+    kind: 'finisher',
+    block: { kind: 'interval', name, exercise: drawn.id, ...prescription },
+  }))
+  const budget = sessionBudgetSeconds(options.sessionMinutes)
+  const hard =
+    versions.find((entry) => estimateEntries([easy, ...before, entry]) <= budget) ??
+    (versions.at(-1) as BuiltEntry)
+
+  // Minutes too few for easy cardio at the end go to the start.
+  const spare = budget - estimateEntries([easy, ...before, hard])
+  const closes = steadyBlock(drawn, [easy, ...before, hard], budget, STEADY_STEP_SECONDS) !== null
+  const longer = closes ? 0 : Math.max(0, Math.floor(spare / 60)) * 60
+  return {
+    easy: {
+      ...easy,
+      block: { ...easy.block, seconds: INTERVAL_EASY_START_SECONDS + longer } as PlanSourceBlock,
+    },
+    hard,
+  }
+}
+
+/** The movement of the day's intervals, which its easy cardio keeps. */
+export function intervalExerciseId(entries: readonly BuiltEntry[]): string | null {
+  for (const { block } of entries) {
+    if (block.kind === 'interval' && block.exercise) {
+      return block.exercise
+    }
+  }
+  return null
 }
 
 /** One steady effort in five-minute steps, as long as the session and the day allow. */
@@ -1190,6 +1257,13 @@ export function buildDayEntries(
     return [...reserved, { kind: 'slot', role: 'accessory', keep: true, block }]
   }
 
+  if (template.finisher === 'interval') {
+    const intervals = intervalEntries(reserved, options, context, rng, used)
+    if (intervals) {
+      return [intervals.easy, ...reserved, intervals.hard]
+    }
+  }
+
   const entries: BuiltEntry[] = []
   const patterns = template.slots.flatMap((slot) => slot.patterns)
 
@@ -1238,11 +1312,9 @@ export function buildDayEntries(
     }
   }
 
-  if (template.finisher) {
+  if (template.finisher === 'amrap') {
     const finisher = finisherBlock(
-      template.finisher,
       options,
-      context,
       rng,
       new Set(entries.flatMap(({ block }) => blockExerciseIds(block))),
     )
@@ -1269,7 +1341,10 @@ export function addSteadyCardio(
 
   const budgetSeconds = sessionBudgetSeconds(options.sessionMinutes)
   const maxSeconds = template.steady[options.experience === 'beginner' ? 'beginner' : 'experienced']
-  const entry = pickSteadyCardio(options, context, rng, used)
+  const movement = intervalExerciseId(fitted)
+  const entry = movement
+    ? (exerciseCatalogById.get(movement) ?? null)
+    : pickSteadyCardio(options, context, rng, used)
   const steady = entry ? steadyBlock(entry, fitted, budgetSeconds, maxSeconds) : null
   if (entry && steady) {
     used.add(entry.id)

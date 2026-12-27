@@ -291,19 +291,19 @@ swapping an exercise in the preview resizes it.
   filtered by equipment and "go easy on" areas. It has no fixed window: two rounds,
   or one in sessions of 30 minutes or less. Per-side exercises count twice, so they are capped at 5
   reps or 20 s per side (10 reps or 30 s otherwise). A round is at most about 2:30, so the warm-up
-  lasts about 5 minutes, or half that in short sessions.
+  lasts about 5 minutes, or half that in short sessions. Interval days start with easy cardio instead: see
+  [Intervals](#intervals).
 - **Power:** up to two days of a sport plan open with one exercise from `powerIds` after the warm-up:
   3 x 5 (3 per side) with 90 s of rest, at any level. It takes the hardest one that fits, so
   beginners get the fast sit-to-stand, and nothing when there is no bench. The plyometric push-up,
   the medicine ball chest pass and the jump turn (`sportSpecificPowerIds`) are only for the sports
   they are tagged with, like basketball, martial arts or skiing. Sore knees rule out the jumps, not
   the push-up and the pass.
-- **Finisher:** conditioning circuit days end with a short AMRAP, interval days with an interval
-  block, when the time budget allows. The AMRAP has two stations drawn by the seed from
+- **Finisher:** conditioning circuit days end with a short AMRAP, when the time budget allows. The AMRAP has two stations drawn by the seed from
   `finisherStations`: a cardio one (burpee, jumping jack, high knees, ...) and a strength one
   (air squat, push-up, kettlebell swing, ...). They respect the experience level cap, the equipment
   and the "go easy on" areas, and never repeat an exercise of the day.
-- **Easy cardio:** interval days end with one steady effort, and the easy cardio day is only that
+- **Easy cardio:** interval days end with one steady effort, in the movement of the intervals, and the easy cardio day is only that
   after the warm-up. It fills the budget left after time fitting in 5-minute steps, up to the day's
   `steady` limit (20 minutes for beginners and 30 for the rest after intervals, 40 and 60 on the easy
   day). The exercise comes from `steadyCardioIds`: running is not offered to beginners, and "go easy
@@ -312,6 +312,26 @@ swapping an exercise in the preview resizes it.
 - **Weekday mapping:** `mapRotation` treats the week as a loop: when Sunday and the next Monday
   would get the same entry, the rotation starts after a gap in the week, or Sunday takes another
   entry when all seven days are picked and the rotation has 3 or more.
+
+### Intervals
+
+An interval day is one movement from start to end: easy minutes, hard efforts by level, then easy cardio while
+time allows. So the warm-up prepares for the work, and nobody has to find a second machine. Why the level counts, and
+what is evidence and what our choice: [routine-criteria.md](routine-criteria.md#intervals-by-level). The numbers are data
+in `intervalsByLevel`.
+
+| Level        | Easy start | Hard efforts                                                       |
+| ------------ | ---------- | ------------------------------------------------------------------ |
+| Beginner     | 5 min      | 6 x 30 s, 60 s easy                                                |
+| Intermediate | 5 min      | 8 x 30 s, 30 s easy                                                |
+| Advanced     | 5 min      | 4 x 3 min, 2 min easy; 10 x 30 s, 30 s easy when that does not fit |
+
+- When they do not fit, as in a short session with balance work, rounds go one by one, down to 4.
+- When the time left is too short for easy cardio at the end, as in 20 minutes, or in 30 for the advanced, it goes
+  to the easy start.
+- The movement comes from `steadyCardioIds`, with the rules of easy cardio. Flat walking is no hard effort past the
+  first level, so the others get it only when nothing else fits the answers.
+- The text says how hard: "a few words at most".
 
 ### 6. Time fitting
 

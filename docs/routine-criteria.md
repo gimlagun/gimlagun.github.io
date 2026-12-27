@@ -5,8 +5,8 @@ routines, library routines and changes to the rules. How the generator works is 
 [routine-generator.md](routine-generator.md) and [plan-generator.md](plan-generator.md); this file does not
 repeat their rules on sets, pairs, time and sore areas.
 
-**Status:** research of 2026-12-27. Built since: step 1 of [What to change](#what-to-change), cardio in general
-fitness. The findings and the "Today" columns describe the app before it. Nothing else here is built unless the
+**Status:** research of 2026-12-27. Built since: steps 1 and 2 of [What to change](#what-to-change), cardio in
+general fitness and intervals by level. The findings and the "Today" columns describe the app before them. Nothing else here is built unless the
 text says so.
 
 ## The short version
@@ -410,7 +410,7 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
 1. **Cardio in general fitness.** _Built:_ [the rules](routine-generator.md#cardio-in-general-fitness), with easy
    cardio only, no intervals yet. The profile's cardio outside the app, from step 6, came with it. Reserve the time in the table for full-body routines, and use a circuit at 20
    minutes. Criteria 1 and 5. Changes the output of routines, not of plans.
-2. **Intervals by level**, with an easy start. Criterion 8. Shared with conditioning plans, so their snapshots change.
+2. **Intervals by level**, with an easy start. _Built:_ [the rules](plan-generator.md#intervals). Criterion 8. Shared with conditioning plans, so their snapshots change.
 3. **The skill block** in general fitness and strength routines, starting with power at step 0 and balance, which
    both exist in the engine (`powerBlock`, the balance block). Then the jump ladder, then agility. Before it:
    - **Fast sit-to-stand asks for a bench**, though its text says "bench or chair". It is the only power exercise

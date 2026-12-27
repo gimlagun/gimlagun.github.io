@@ -1274,7 +1274,7 @@
       "legsB": "Aldaka-tolestura lehenik, gero squata eta luzaketa, eta corea.",
       "mobility": "Mugimendu errazak aldaketarako, bizkarrezurrerako eta sorbaldetarako.",
       "conditioningCircuit": "Indar zirkuitua, denborak uzten badu AMRAP batekin amaituta.",
-      "conditioningIntervals": "Ahalegin labur eta gogorrak atsedenarekin eta, denborak uzten badu, kardio arina.",
+      "conditioningIntervals": "Hasi lasai, eta gero estutu: hitz gutxi batzuk esateko moduan, gehienez. Lasaitu ahaleginen artean eta, denborak uzten badu, jarraitu kardio arinarekin.",
       "easyCardio": "Kardio arina erritmo egonkorrean, oinarri aerobikoa sortzeko eta errekuperatzeko.",
       "sport": "Gorputz osoko indarra, zure kirolerako eranskin zehatz batekin.",
       "running": "Indarra korrikalarientzat: squata, aldaka-tolestura eta hanka bakarreko lana, eta bikiak eta tibialak.",
@@ -1291,7 +1291,7 @@
       "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu atseden osoa eta gelditu abiadura galtzean.",
       "sport": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
     },
-    "intervalName": "Intervaloak",
+    "intervalName": "Intervaloak: {{exercise}}",
     "notes": {
       "library-plan": "{{plan}} prestaturiko planean oinarrituta.",
       "split-simplified": "Saio laburrak: gorputz osora aldatu da.",

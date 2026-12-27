@@ -262,7 +262,11 @@ describe('generatePlan properties', () => {
           const { source } = generate({ goal, experience, weekdays: dayCounts.slice(0, dayCount) })
 
           for (const routine of compiledRoutines(source)) {
-            const ids = routine.blocks.flatMap((block) =>
+            // An interval day is one movement, easy at both ends.
+            const blocks = routine.blocks.some((block) => block.kind === 'interval')
+              ? routine.blocks.slice(1)
+              : routine.blocks
+            const ids = blocks.flatMap((block) =>
               blockExercises(block).map((exercise) => exerciseCatalogId(exercise.ref) ?? ''),
             )
             expect(new Set(ids).size, routine.name).toBe(ids.length)
@@ -334,19 +338,94 @@ describe('generatePlan properties', () => {
           const steadyOf = (name: string) =>
             source.routines
               .find((routine) => routine.name === name)
-              ?.blocks.flatMap((block) =>
+              ?.blocks.slice(1)
+              .flatMap((block) =>
                 block.kind === 'sets' && steadyCardioIds.includes(block.exercise)
                   ? [block.seconds ?? 0]
                   : [],
               )
           const label = `${experience}/${sessionMinutes}min/${equipment.length}eq`
 
-          expect(steadyOf('Intervals'), label).toHaveLength(1)
+          // The efforts and their easy start fill 20 minutes, and the long efforts fill 30.
+          if (sessionMinutes > (experience === 'advanced' ? 30 : 20)) {
+            expect(steadyOf('Intervals'), label).toHaveLength(1)
+          }
           expect(steadyOf('Easy cardio'), label).toHaveLength(1)
           expect(steadyOf('Easy cardio')?.[0], label).toBeGreaterThanOrEqual(10 * 60)
         }
       }
     }
+  })
+
+  it('makes an interval day one movement, with an easy start and efforts for the level', () => {
+    const rounds = new Map<string, Set<string>>()
+    for (const experience of experiences) {
+      for (const sessionMinutes of [20, ...sessionLengths]) {
+        for (const equipment of equipmentSets) {
+          for (const balance of [false, true]) {
+            for (let seed = 1; seed <= 5; seed += 1) {
+              const { source } = generate(
+                {
+                  goal: 'conditioning',
+                  experience,
+                  sessionMinutes,
+                  equipment,
+                  weekdays: [1, 3],
+                  ...(balance ? { balance } : {}),
+                },
+                seed,
+              )
+              const day = source.routines.find((routine) =>
+                routine.blocks.some((block) => block.kind === 'interval'),
+              )
+              const label = `${experience}/${sessionMinutes}min/${equipment.length}eq/${balance}/${seed}`
+              const hard = day?.blocks.find((block) => block.kind === 'interval')
+              if (!day || hard?.kind !== 'interval') throw new Error(label)
+
+              const [start] = day.blocks
+              expect(start, label).toMatchObject({ kind: 'sets', sets: 1, exercise: hard.exercise })
+              expect(start?.kind === 'sets' && start.seconds, label).toBeGreaterThanOrEqual(300)
+              const last = day.blocks.at(-1)
+              if (last !== hard) {
+                expect(last, label).toMatchObject({ kind: 'sets', exercise: hard.exercise })
+              }
+
+              const { workSeconds: work = 0, restSeconds: rest = 0 } = hard
+              expect(hard.rounds, label).toBeGreaterThanOrEqual(4)
+              if (experience === 'beginner') {
+                expect(rest, label).toBeGreaterThanOrEqual(work)
+              }
+              const seen = rounds.get(experience) ?? new Set()
+              if (!balance) {
+                seen.add(`${hard.rounds}x${work}/${rest}`)
+              }
+              rounds.set(experience, seen)
+            }
+          }
+        }
+      }
+    }
+
+    expect([...(rounds.get('beginner') ?? [])]).toEqual(['6x30/60'])
+    expect([...(rounds.get('intermediate') ?? [])]).toEqual(['8x30/30'])
+    expect([...(rounds.get('advanced') ?? [])].sort()).toEqual(['10x30/30', '4x180/120'])
+  })
+
+  it('walks for intervals past the first level only when nothing else fits', () => {
+    const moves = (overrides: Partial<GeneratorOptions>) =>
+      new Set(
+        Array.from({ length: 20 }, (_, seed) =>
+          generate({ goal: 'conditioning', weekdays: [1, 3], ...overrides }, seed)
+            .source.routines.flatMap((routine) => routine.blocks)
+            .flatMap((block) => (block.kind === 'interval' ? [block.exercise] : [])),
+        ).flat(),
+      )
+
+    expect(moves({ experience: 'advanced', equipment: [] })).not.toContain('walking')
+    expect(moves({ experience: 'beginner', equipment: [] })).toContain('walking')
+    expect(moves({ experience: 'advanced', equipment: [], easeOn: ['knees'] })).toEqual(
+      new Set(['walking']),
+    )
   })
 
   it('keeps easy cardio off sore knees, and running away from beginners', () => {

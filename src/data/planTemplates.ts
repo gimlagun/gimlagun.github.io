@@ -686,6 +686,24 @@ export const powerPrescription = { sets: 3, reps: 5, repsPerSide: 3, restSeconds
 /** Explosive work that is safe enough when tired for conditioning circuits; other goals skip it. */
 export const jumpIds = ['jump-lunge', 'wall-ball', 'squat-jump']
 
+export type IntervalPrescription = { rounds: number; workSeconds: number; restSeconds: number }
+
+/**
+ * Hard efforts of an interval day, the preferred one first and the next for a session it does not
+ * fit in. Why: docs/plan-generator.md, "Intervals".
+ */
+export const intervalsByLevel: Record<ExperienceLevel, IntervalPrescription[]> = {
+  beginner: [{ rounds: 6, workSeconds: 30, restSeconds: 60 }],
+  intermediate: [{ rounds: 8, workSeconds: 30, restSeconds: 30 }],
+  advanced: [
+    { rounds: 4, workSeconds: 180, restSeconds: 120 },
+    { rounds: 10, workSeconds: 30, restSeconds: 30 },
+  ],
+}
+
+/** Easy minutes of the same movement before the hard ones, instead of floor mobility. */
+export const INTERVAL_EASY_START_SECONDS = 5 * 60
+
 /** How much cardio the user already does outside the app. */
 export const otherCardioIds = ['little', 'some', 'plenty'] as const
 export type OtherCardio = (typeof otherCardioIds)[number]

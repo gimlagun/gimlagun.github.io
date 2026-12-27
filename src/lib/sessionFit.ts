@@ -14,6 +14,7 @@ import {
   blockExerciseIds,
   finisherBlock,
   fitDay,
+  intervalExerciseId,
   isSkipped,
   pickExercise,
   pickSteadyCardio,
@@ -643,7 +644,7 @@ function grow(
       return null
     }
     const taken = new Set([...used, ...current.flatMap(({ block }) => blockExerciseIds(block))])
-    const block = finisherBlock('amrap', options, context, rng, taken)
+    const block = finisherBlock(options, rng, taken)
     if (!block) {
       return null
     }
@@ -661,7 +662,9 @@ function grow(
       ? MAX_CARDIO_SECONDS
       : 0
   const reserved = current.find((entry) => entry.kind === 'steady')
-  let cardioId = reserved ? (blockExerciseIds(reserved.block)[0] ?? null) : null
+  let cardioId = reserved
+    ? (blockExerciseIds(reserved.block)[0] ?? null)
+    : intervalExerciseId(current)
   const addCardio = (): BuiltEntry[] | null => {
     const steady = current.find((entry) => entry.kind === 'steady')
     const seconds =

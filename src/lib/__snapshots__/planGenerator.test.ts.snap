@@ -85,40 +85,29 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
     {
       "blocks": [
         {
-          "exercises": [
-            {
-              "exercise": "shoulder-dislocate",
-              "reps": 10,
-            },
-            {
-              "exercise": "hip-90-90-switch",
-              "reps": 5,
-            },
-            {
-              "exercise": "childs-pose",
-              "seconds": 30,
-            },
-          ],
-          "kind": "circuit",
-          "restBetweenRoundsSeconds": 0,
-          "rounds": 2,
+          "exercise": "rowing",
+          "kind": "sets",
+          "restSeconds": 0,
+          "seconds": 300,
+          "sets": 1,
         },
         {
+          "exercise": "rowing",
           "kind": "interval",
-          "name": "Intervals",
+          "name": "Intervals: rowing",
           "restSeconds": 30,
-          "rounds": 6,
+          "rounds": 8,
           "workSeconds": 30,
         },
         {
-          "exercise": "running",
+          "exercise": "rowing",
           "kind": "sets",
           "restSeconds": 0,
           "seconds": 1500,
           "sets": 1,
         },
       ],
-      "description": "Short hard efforts with rest, then easy cardio while time allows. Try to beat last week's rounds.",
+      "description": "Start easy, then go hard: a few words at most. Go easy between efforts, and keep to easy cardio while time allows. Try to beat last week's rounds.",
       "name": "Intervals",
     },
   ],

@@ -1274,7 +1274,7 @@
       "legsB": "Hinge first, then squat and lunge, plus core.",
       "mobility": "Easy movements for the hips, spine and shoulders.",
       "conditioningCircuit": "A strength circuit, with an AMRAP to finish when time allows.",
-      "conditioningIntervals": "Short hard efforts with rest, then easy cardio while time allows.",
+      "conditioningIntervals": "Start easy, then go hard: a few words at most. Go easy between efforts, and keep to easy cardio while time allows.",
       "easyCardio": "Easy cardio at one steady pace, to build your aerobic base and recover.",
       "sport": "Full-body strength with one sport-specific accessory.",
       "running": "Strength for runners: squat, hinge and single-leg work, plus calves and shins.",
@@ -1291,7 +1291,7 @@
       "power": "Start with the jumps or fast stand-ups while fresh: rest fully and stop when you slow down.",
       "sport": "When you complete every set, add 2.5 kg (or a rep) next time."
     },
-    "intervalName": "Intervals",
+    "intervalName": "Intervals: {{exercise}}",
     "notes": {
       "library-plan": "Based on the ready-made plan {{plan}}.",
       "split-simplified": "Short sessions: switched to full body.",
