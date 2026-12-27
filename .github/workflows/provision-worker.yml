@@ -29,12 +29,22 @@ jobs:
 
           get_id() {
             local title="$1"
-            npx wrangler kv namespace list 2>/dev/null | node -e "
+            npx wrangler kv namespace list 2>/tmp/kv-list.err | node -e "
               const fs=require('fs');
-              const list=JSON.parse(fs.readFileSync(0,'utf8'));
+              const raw=fs.readFileSync(0,'utf8').trim();
+              if(!raw.startsWith('[')) process.exit(2);
+              const list=JSON.parse(raw);
               const item=list.find(x=>x.title===process.argv[1]);
               if(item) process.stdout.write(item.id);
-            " "$title"
+            " "$title" || {
+              local code=$?
+              if [ "$code" -eq 2 ]; then
+                echo "wrangler kv namespace list did not return JSON:" >&2
+                cat /tmp/kv-list.err >&2 || true
+                sed -n '1,5p' /tmp/kv-list.err >&2 || true
+              fi
+              return "$code"
+            }
           }
 
           create_or_get() {
