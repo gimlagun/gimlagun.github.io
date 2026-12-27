@@ -28,20 +28,21 @@ jobs:
           set -euo pipefail
 
           get_id() {
-            local title="$1"
+            local name="$1"
+            local prefixed="gimlagun-sync-${name}"
             npx wrangler kv namespace list 2>/tmp/kv-list.err | node -e "
               const fs=require('fs');
               const raw=fs.readFileSync(0,'utf8').trim();
               if(!raw.startsWith('[')) process.exit(2);
               const list=JSON.parse(raw);
-              const item=list.find(x=>x.title===process.argv[1]);
+              const names=new Set([process.argv[1], process.argv[2]]);
+              const item=list.find(x=>names.has(x.title));
               if(item) process.stdout.write(item.id);
-            " "$title" || {
+            " "$name" "$prefixed" || {
               local code=$?
               if [ "$code" -eq 2 ]; then
                 echo "wrangler kv namespace list did not return JSON:" >&2
                 cat /tmp/kv-list.err >&2 || true
-                sed -n '1,5p' /tmp/kv-list.err >&2 || true
               fi
               return "$code"
             }
@@ -49,23 +50,30 @@ jobs:
 
           create_or_get() {
             local name="$1"
-            local title="gimlagun-sync-${name}"
+            local flag="${2:-}"
             local id
-            id=$(get_id "$title")
+            id=$(get_id "$name")
             if [ -z "$id" ]; then
-              npx wrangler kv namespace create "$name" >/tmp/kv-create.txt 2>&1 || true
-              id=$(get_id "$title")
+              npx wrangler kv namespace create "$name" $flag >/tmp/kv-create.txt 2>&1 || true
+              id=$(get_id "$name")
             fi
             if [ -z "$id" ]; then
-              echo "Could not provision KV namespace $name" >&2
+              echo "Could not provision KV namespace $name $flag" >&2
               cat /tmp/kv-create.txt >&2 || true
+              npx wrangler kv namespace list >&2 || true
               exit 1
             fi
             echo "$id"
           }
 
           KV_ID=$(create_or_get SYNC_KV)
-          PREVIEW_ID=$(create_or_get SYNC_KV_preview)
+          PREVIEW_ID=$(get_id SYNC_KV_preview || true)
+          if [ -z "$PREVIEW_ID" ]; then
+            PREVIEW_ID=$(npx wrangler kv namespace create SYNC_KV --preview 2>/tmp/kv-preview.txt | node -e "const fs=require('fs');const s=fs.readFileSync(0,'utf8');const m=s.match(/id\s*=\s*\"([a-f0-9]+)\"/); if(m) process.stdout.write(m[1]);" || true)
+          fi
+          if [ -z "$PREVIEW_ID" ]; then
+            PREVIEW_ID="$KV_ID"
+          fi
 
           echo "kv_id=$KV_ID" >> "$GITHUB_OUTPUT"
           echo "preview_id=$PREVIEW_ID" >> "$GITHUB_OUTPUT"
