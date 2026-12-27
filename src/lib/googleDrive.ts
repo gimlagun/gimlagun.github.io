@@ -1,5 +1,3 @@
-const SCRIPT_URL = 'https://accounts.google.com/gsi/client'
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata'
 const FILE_NAME = 'gimlagun-sync.json'
 const FILES_URL = 'https://www.googleapis.com/drive/v3/files'
 const UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files'
@@ -7,27 +5,6 @@ const WRITE_FIELDS = 'id,md5Checksum'
 
 /** A token this close to expiring is not worth starting a sync with. */
 const EXPIRY_MARGIN_MS = 30_000
-
-type TokenResponse = {
-  access_token?: string
-  expires_in?: number | string
-  scope?: string
-  error?: string
-}
-
-type TokenClient = { requestAccessToken: (config?: { prompt?: string }) => void }
-
-type GoogleOauth2 = {
-  initTokenClient: (config: {
-    client_id: string
-    scope: string
-    callback: (response: TokenResponse) => void
-    error_callback?: (error: unknown) => void
-  }) => TokenClient
-  revoke: (token: string, done?: () => void) => void
-}
-
-type GoogleWindow = Window & { google?: { accounts?: { oauth2?: GoogleOauth2 } } }
 
 export type DriveFile = { id: string; md5: string }
 
@@ -41,136 +18,162 @@ export class DriveError extends Error {
   }
 }
 
-let token: { value: string; expiresAt: number } | null = null
-let scriptPromise: Promise<void> | null = null
-let client: { id: string; instance: TokenClient } | null = null
-let pendingAccess: Promise<'granted' | 'cancelled'> | null = null
-let settleAccess: ((result: 'granted' | 'cancelled') => void) | null = null
+let accessToken: { value: string; expiresAt: number } | null = null
+let sessionId: string | null = null
 
-function oauth2(): GoogleOauth2 | null {
-  return (window as GoogleWindow).google?.accounts?.oauth2 ?? null
+export function syncApiUrl(): string {
+  return (import.meta.env.VITE_SYNC_API_URL ?? '').replace(/\/$/, '')
 }
 
-/** Loads Google's script on demand. */
-export function loadGoogleScript(): Promise<void> {
-  if (oauth2()) {
-    return Promise.resolve()
+export function isConfigured(): boolean {
+  return syncApiUrl() !== ''
+}
+
+export function getSessionId(): string | null {
+  return sessionId
+}
+
+export function setSessionId(id: string | null): void {
+  sessionId = id
+  if (!id) {
+    accessToken = null
   }
-
-  scriptPromise ??= new Promise<void>((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = SCRIPT_URL
-    script.async = true
-    script.onload = () => resolve()
-    script.onerror = () => {
-      script.remove()
-      scriptPromise = null
-      reject(new DriveError('network'))
-    }
-    document.head.appendChild(script)
-  })
-
-  return scriptPromise
 }
 
 export function hasLiveToken(): boolean {
-  return token !== null && Date.now() < token.expiresAt - EXPIRY_MARGIN_MS
+  return accessToken !== null && Date.now() < accessToken.expiresAt - EXPIRY_MARGIN_MS
 }
 
-export function forgetToken(): void {
-  token = null
+export function forgetAccessToken(): void {
+  accessToken = null
 }
 
-/** Forgets the token and tells Google it is no longer needed. */
-export function revokeToken(): void {
-  const current = token
-  token = null
-  if (current) {
-    try {
-      oauth2()?.revoke(current.value, () => {})
-    } catch {
-      // The token expires by itself.
-    }
+/** Redirects the browser to the worker login flow. */
+export function beginLogin(returnTo: string): void {
+  const base = syncApiUrl()
+  if (!base) {
+    throw new DriveError('network')
   }
+  const url = new URL(`${base}/auth/login`)
+  url.searchParams.set('return_to', returnTo)
+  const target = url.toString()
+  const test = (window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate
+  if (test) {
+    test(target)
+    return
+  }
+  window.location.assign(target)
 }
 
-function onTokenResponse(response: TokenResponse): void {
-  const granted =
-    !response.error &&
-    typeof response.access_token === 'string' &&
-    (response.scope ?? '').split(' ').includes(SCOPE)
-
-  if (granted) {
-    token = {
-      value: response.access_token as string,
-      expiresAt: Date.now() + (Number(response.expires_in) || 3600) * 1000,
-    }
+async function refreshAccessToken(): Promise<void> {
+  if (!sessionId) {
+    throw new DriveError('needs-access')
   }
 
-  settleAccess?.(granted ? 'granted' : 'cancelled')
-}
-
-function tokenClient(clientId: string, api: GoogleOauth2): TokenClient {
-  if (client?.id !== clientId) {
-    client = {
-      id: clientId,
-      instance: api.initTokenClient({
-        client_id: clientId,
-        scope: SCOPE,
-        callback: onTokenResponse,
-        error_callback: () => settleAccess?.('cancelled'),
-      }),
-    }
-  }
-
-  return client.instance
-}
-
-/**
- * Asks the user for access. When the script is loaded the request starts synchronously, so call
- * this straight from a tap: browsers block a popup opened after an await. Resolves `cancelled`
- * when the popup is closed or the scope was not granted; rejects when the script cannot load.
- */
-export function requestAccess(clientId: string): Promise<'granted' | 'cancelled'> {
-  if (pendingAccess) {
-    return pendingAccess
-  }
-
-  const start = (api: GoogleOauth2) =>
-    new Promise<'granted' | 'cancelled'>((resolve) => {
-      settleAccess = resolve
-      tokenClient(clientId, api).requestAccessToken()
-    })
-
-  const api = oauth2()
-  const request = api ? start(api) : loadGoogleScript().then(() => start(oauth2() as GoogleOauth2))
-
-  pendingAccess = request.finally(() => {
-    pendingAccess = null
-    settleAccess = null
-  })
-
-  return pendingAccess
-}
-
-async function driveFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  if (!hasLiveToken() || !token) {
+  const base = syncApiUrl()
+  if (!base) {
     throw new DriveError('needs-access')
   }
 
   let response: Response
   try {
-    response = await fetch(url, {
-      ...init,
-      headers: { ...init.headers, Authorization: `Bearer ${token.value}` },
+    response = await fetch(`${base}/auth/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session: sessionId }),
     })
   } catch {
     throw new DriveError('network')
   }
 
   if (response.status === 401) {
-    forgetToken()
+    sessionId = null
+    accessToken = null
     throw new DriveError('needs-access')
+  }
+
+  if (!response.ok) {
+    throw new DriveError('network')
+  }
+
+  let body: { access_token?: unknown; expires_in?: unknown }
+  try {
+    body = (await response.json()) as { access_token?: unknown; expires_in?: unknown }
+  } catch {
+    throw new DriveError('network')
+  }
+
+  if (typeof body.access_token !== 'string') {
+    throw new DriveError('network')
+  }
+
+  accessToken = {
+    value: body.access_token,
+    expiresAt: Date.now() + (Number(body.expires_in) || 3600) * 1000,
+  }
+}
+
+async function ensureAccessToken(): Promise<string> {
+  if (hasLiveToken() && accessToken) {
+    return accessToken.value
+  }
+  await refreshAccessToken()
+  if (!accessToken) {
+    throw new DriveError('needs-access')
+  }
+  return accessToken.value
+}
+
+/** Tells the worker to revoke and delete the session. Best effort. */
+export async function logoutSession(): Promise<void> {
+  const current = sessionId
+  sessionId = null
+  accessToken = null
+  const base = syncApiUrl()
+  if (!current || !base) {
+    return
+  }
+
+  try {
+    await fetch(`${base}/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session: current }),
+    })
+  } catch {
+    // The session expires by itself.
+  }
+}
+
+async function driveFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const token = await ensureAccessToken()
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      ...init,
+      headers: { ...init.headers, Authorization: `Bearer ${token}` },
+    })
+  } catch {
+    throw new DriveError('network')
+  }
+
+  if (response.status === 401) {
+    forgetAccessToken()
+    // One retry with a refreshed token.
+    const retriedToken = await ensureAccessToken()
+    try {
+      response = await fetch(url, {
+        ...init,
+        headers: { ...init.headers, Authorization: `Bearer ${retriedToken}` },
+      })
+    } catch {
+      throw new DriveError('network')
+    }
+    if (response.status === 401) {
+      forgetAccessToken()
+      throw new DriveError('needs-access')
+    }
   }
 
   if (!response.ok) {
@@ -249,4 +252,34 @@ export async function updateFile(id: string, content: string): Promise<DriveFile
 
 export async function deleteFile(id: string): Promise<void> {
   await driveFetch(`${FILES_URL}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export type AuthCallback = { session: string | null; error: string | null }
+
+/** Reads the auth callback params left by the worker and cleans the URL. */
+export function consumeAuthCallback(): AuthCallback | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+  const hash = window.location.hash.startsWith('#')
+    ? window.location.hash.slice(1)
+    : window.location.hash
+  if (!hash) {
+    return null
+  }
+  const params = new URLSearchParams(hash)
+  const session = params.get('session')
+  const error = params.get('error')
+  if (!session && !error) {
+    return null
+  }
+
+  // Only clear auth params, preserve other hash uses (e.g. shared routine links).
+  params.delete('session')
+  params.delete('error')
+  const rest = params.toString()
+  const next = `${window.location.pathname}${window.location.search}${rest ? `#${rest}` : ''}`
+  window.history.replaceState(window.history.state, '', next)
+
+  return { session, error }
 }

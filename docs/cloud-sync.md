@@ -1,11 +1,14 @@
 # Cloud sync
 
-Optional sync of the user's data through **their own Google Drive**. There is no Gimlagun server:
-the browser talks to Google directly and stores one file in the app's hidden Drive folder
-(`appDataFolder`, scope `drive.appdata`), which no other app can read. `localStorage` stays the main
-copy, so the app never waits for the network.
+Optional sync of the user's data through **their own Google Drive**. The browser stores one file
+in the app's hidden Drive folder (`appDataFolder`, scope `drive.appdata`), which no other app can
+read. `localStorage` stays the main copy, so the app never waits for the network.
 
-The feature is off, and invisible, unless the build has `VITE_GOOGLE_CLIENT_ID`.
+A small Cloudflare Worker (`worker/`) handles Google sign-in and keeps the refresh token server-side;
+it returns short-lived access tokens to the browser. The browser still talks to Google Drive
+directly. The worker does not see or store training data.
+
+The feature is off, and invisible, unless the build has `VITE_SYNC_API_URL`.
 
 ## What is synced
 
@@ -71,13 +74,13 @@ all data. Deleting all data disconnects first, so it never empties the cloud cop
 
 ## Access
 
-Google Identity Services' token model. Browser-only apps get no refresh token, and access tokens are
-short-lived. The token is kept **in memory only**, so after a reload or once it expires, the state is
-`needs-access` until the user taps "Sync now". Never open the popup without a tap. The script is
-loaded only once the user opens the connect panel, or at start when already connected.
+Google OAuth Authorization Code + PKCE via the Gimlagun sync worker. The worker holds the Google
+client secret and refresh token (KV session). The browser keeps only an opaque session id (stored in
+sync state) and short-lived access tokens **in memory only**. This allows silent refresh, so
+background autosync works after reload when the session is valid.
 
-That is the normal state after every launch, so it is never shown as a problem. The user can tap in
-these places besides the card on `/data`; no other screen asks:
+If the session is missing/invalid, the state is `needs-access` and the user is sent to the worker
+login (redirect). The user can tap in these places besides the card on `/data`:
 
 - `SyncCloud`, in the header on phones, only while sync is on. Soft when nothing on this device is
   waiting, colorful when changes are `pending`, red after a failure (a tap then opens `/data`, which
@@ -94,10 +97,13 @@ these places besides the card on `/data`; no other screen asks:
 2. Configure the OAuth consent screen: external, scope `.../auth/drive.appdata`, homepage
    `https://gimlagun.github.io`, privacy link `https://gimlagun.github.io/privacy`, terms link
    `https://gimlagun.github.io/terms`. Publish it, or add test users.
-3. Create an OAuth client ID of type "Web application" with the JavaScript origins
-   `https://gimlagun.github.io` and `http://localhost:5173`.
-4. Local: `VITE_GOOGLE_CLIENT_ID=...` in `.env.local`. Production: the repository **variable**
-   `GOOGLE_CLIENT_ID`, read by `deploy.yml`. The ID is public, not a secret.
+3. Create an OAuth client ID of type "Web application". Add authorized redirect URIs for the worker
+   callback (`https://<worker>/auth/callback`, and `http://localhost:8787/auth/callback` for local
+   dev). Keep JavaScript origins for the web app.
+4. Provision the worker (see `worker/README.md`): create KV namespace, set `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET` as Worker secrets, deploy.
+5. Frontend: `VITE_SYNC_API_URL=https://<worker>` in `.env.local`. Production: repository variable
+   `SYNC_API_URL` (or the workflow default), read by `deploy.yml`. The URL is public, not a secret.
 
 ## Code
 
@@ -106,6 +112,7 @@ these places besides the card on `/data`; no other screen asks:
 | `src/lib/dataEvents.ts`                        | Tells mounted screens that stored data was replaced |
 | `src/lib/syncMerge.ts`                         | Hashing, meta and merging. Pure                     |
 | `src/lib/syncState.ts`                         | Persisted state (`gimlagun:sync`)                   |
-| `src/lib/googleDrive.ts`                       | Token and Drive REST calls                          |
+| `src/lib/googleDrive.ts`                       | Worker session/token and Drive REST calls           |
 | `src/lib/sync.ts`                              | The engine and its observable state                 |
 | `src/hooks/useSync.ts`, `src/components/sync/` | Interface                                           |
+| `worker/src/index.ts`                          | Cloudflare OAuth backend                            |

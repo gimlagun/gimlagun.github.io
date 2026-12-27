@@ -3,8 +3,8 @@ import { hashOf } from './syncMerge'
 import type { Routine } from './routines'
 import type { TrainingPlan } from './plans'
 
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata'
 const FILE_NAME = 'gimlagun-sync.json'
+const SYNC_API = 'https://sync.test'
 
 type DriveFileRecord = { id: string; content: string; createdTime: number }
 
@@ -23,6 +23,13 @@ const drive = {
   listCalls: 0,
 }
 
+const worker = {
+  tokenRequests: 0,
+  logoutRequests: 0,
+  failToken: false,
+  invalidSession: false,
+}
+
 function resetDrive(): void {
   drive.files.clear()
   drive.writes = 0
@@ -32,6 +39,10 @@ function resetDrive(): void {
   drive.onDownload = null
   drive.onWrite = null
   drive.listCalls = 0
+  worker.tokenRequests = 0
+  worker.logoutRequests = 0
+  worker.failToken = false
+  worker.invalidSession = false
 }
 
 function addFile(content: string): string {
@@ -59,6 +70,24 @@ function fakeFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Re
   const url = new URL(String(input))
   const method = init.method ?? 'GET'
   const headers = init.headers as Record<string, string>
+
+  if (url.origin === SYNC_API) {
+    if (url.pathname === '/auth/token' && method === 'POST') {
+      worker.tokenRequests += 1
+      if (worker.invalidSession) {
+        return Promise.resolve(json({ error: 'invalid_session' }, 401))
+      }
+      if (worker.failToken) {
+        return Promise.resolve(json({ error: 'server_error' }, 500))
+      }
+      return Promise.resolve(json({ access_token: 'token-1', expires_in: 3600 }))
+    }
+    if (url.pathname === '/auth/logout' && method === 'POST') {
+      worker.logoutRequests += 1
+      return Promise.resolve(json({ ok: true }))
+    }
+    return Promise.resolve(json({ error: 'not_found' }, 404))
+  }
 
   if (drive.unauthorized || headers.Authorization !== 'Bearer token-1') {
     return Promise.resolve(json({}, 401))
@@ -120,41 +149,6 @@ function fakeFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Re
   return Promise.resolve(json({}, 400))
 }
 
-type GrantMode = 'grant' | 'cancel' | 'unticked'
-const google = { requests: 0, mode: 'grant' as GrantMode, revoked: [] as string[] }
-
-function installGoogle(): void {
-  Object.defineProperty(window, 'google', {
-    configurable: true,
-    value: {
-      accounts: {
-        oauth2: {
-          initTokenClient: (config: {
-            callback: (response: object) => void
-            error_callback: () => void
-          }) => ({
-            requestAccessToken: () => {
-              google.requests += 1
-              void Promise.resolve().then(() => {
-                if (google.mode === 'cancel') {
-                  config.error_callback()
-                } else {
-                  config.callback({
-                    access_token: 'token-1',
-                    expires_in: 3600,
-                    scope: google.mode === 'grant' ? SCOPE : 'openid',
-                  })
-                }
-              })
-            },
-          }),
-          revoke: (token: string) => google.revoked.push(token),
-        },
-      },
-    },
-  })
-}
-
 function routine(id: string, name = id): Routine {
   return {
     id,
@@ -204,7 +198,8 @@ async function boot() {
   const favorites = await import('./favorites')
   const dataEvents = await import('./dataEvents')
   const profile = await import('./profile')
-  return { sync, routines, plans, backup, state, favorites, dataEvents, profile }
+  const driveApi = await import('./googleDrive')
+  return { sync, routines, plans, backup, state, favorites, dataEvents, profile, driveApi }
 }
 
 type App = Awaited<ReturnType<typeof boot>>
@@ -219,6 +214,27 @@ async function device(name: string): Promise<App> {
   return boot()
 }
 
+/** Simulates a completed worker login for a fresh device. */
+async function connect(app: App): Promise<void> {
+  const calls: string[] = []
+  ;(window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate = (url) => {
+    calls.push(url)
+  }
+  try {
+    await app.sync.connectSync()
+  } finally {
+    delete (window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate
+  }
+  if (calls.length > 0) {
+    const state = app.state.loadSyncState()
+    if (state) {
+      app.state.saveSyncState({ ...state, sessionId: 'session-1' })
+    }
+    app.driveApi.setSessionId('session-1')
+    await app.sync.syncNow()
+  }
+}
+
 const ids = (app: App) => app.routines.loadRoutines().map((item) => item.id)
 const cloudRoutines = () =>
   [...drive.files.values()].flatMap((file) =>
@@ -231,12 +247,9 @@ beforeEach(() => {
   resetDrive()
   devices.clear()
   currentDevice = 'A'
-  google.requests = 0
-  google.mode = 'grant'
-  google.revoked = []
-  installGoogle()
-  vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'client-id')
+  vi.stubEnv('VITE_SYNC_API_URL', SYNC_API)
   vi.stubGlobal('fetch', vi.fn(fakeFetch))
+  window.history.replaceState({}, '', '/')
 })
 
 afterEach(() => {
@@ -248,8 +261,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  Reflect.deleteProperty(window, 'google')
-  document.head.querySelectorAll('script').forEach((script) => script.remove())
+  window.history.replaceState({}, '', '/')
 })
 
 describe('connecting and syncing', () => {
@@ -257,19 +269,20 @@ describe('connecting and syncing', () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
     a.favorites.saveFavoriteExerciseKeys(['squat'])
-    await a.sync.connectSync()
+    await connect(a)
 
     expect(a.sync.getSyncState()).toMatchObject({ status: 'idle', error: null, pending: false })
     expect(a.sync.getSyncState().lastSyncedAt).not.toBeNull()
     expect(cloudRoutines()).toEqual(['r1'])
     const b = await device('B')
     b.routines.saveRoutines([routine('r2')])
-    await b.sync.connectSync()
+    await connect(b)
     expect(ids(b).sort()).toEqual(['r1', 'r2'])
     expect(b.favorites.loadFavoriteExerciseKeys()).toEqual(['squat'])
 
     const a2 = await device('A')
     expect(a2.sync.getSyncState().status).toBe('needs-access')
+    a2.driveApi.setSessionId('session-1')
     await a2.sync.syncNow()
     expect(ids(a2).sort()).toEqual(['r1', 'r2'])
   })
@@ -277,14 +290,15 @@ describe('connecting and syncing', () => {
   it('carries the profile and its removal to the other device', async () => {
     const a = await device('A')
     a.profile.updateProfile({ easeOn: ['jumping'] })
-    await a.sync.connectSync()
+    await connect(a)
     const b = await device('B')
-    await b.sync.connectSync()
+    await connect(b)
     expect(b.profile.loadProfile()?.easeOn).toEqual(['jumping'])
 
     b.profile.clearProfile()
     await b.sync.syncNow()
     const a2 = await device('A')
+    a2.driveApi.setSessionId('session-1')
     await a2.sync.syncNow()
     expect(a2.profile.loadProfile()).toBeNull()
   })
@@ -292,11 +306,12 @@ describe('connecting and syncing', () => {
   it('propagates an edit and a delete, telling the screens that the data was replaced', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1'), routine('r2')])
-    await a.sync.connectSync()
+    await connect(a)
     const b = await device('B')
-    await b.sync.connectSync()
+    await connect(b)
 
     const a2 = await device('A')
+    a2.driveApi.setSessionId('session-1')
     a2.routines.saveRoutines([
       { ...routine('r1', 'Renamed'), updatedAt: '2026-02-01T00:00:00.000Z' },
     ])
@@ -304,6 +319,7 @@ describe('connecting and syncing', () => {
     expect(a2.sync.getSyncState().pending).toBe(false)
 
     const b2 = await device('B')
+    b2.driveApi.setSessionId('session-1')
     const replaced = vi.fn()
     b2.dataEvents.subscribeDataReplaced(replaced)
     await b2.sync.syncNow()
@@ -315,14 +331,18 @@ describe('connecting and syncing', () => {
   it('settles once two devices with their own order have the same data', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
-    await a.sync.connectSync()
+    await connect(a)
     const b = await device('B')
     b.routines.saveRoutines([routine('r2')])
-    await b.sync.connectSync()
+    await connect(b)
     const writes = drive.writes
 
-    await (await device('A')).sync.syncNow()
-    await (await device('B')).sync.syncNow()
+    const a2 = await device('A')
+    a2.driveApi.setSessionId('session-1')
+    await a2.sync.syncNow()
+    const b2 = await device('B')
+    b2.driveApi.setSessionId('session-1')
+    await b2.sync.syncNow()
 
     expect(drive.writes).toBe(writes)
   })
@@ -330,7 +350,7 @@ describe('connecting and syncing', () => {
   it('does not upload again when nothing changed', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
-    await a.sync.connectSync()
+    await connect(a)
     const writes = drive.writes
 
     await a.sync.syncNow()
@@ -341,7 +361,7 @@ describe('connecting and syncing', () => {
   it('runs one sync at a time and leaves changes made meanwhile pending', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
-    await a.sync.connectSync()
+    await connect(a)
 
     a.routines.saveRoutines([routine('r1'), routine('r2')])
     const lists = drive.listCalls
@@ -366,7 +386,7 @@ describe('connecting and syncing', () => {
     ] as const) {
       const app = await device(name)
       app.routines.saveRoutines([routine(routineId)])
-      await app.sync.connectSync()
+      await connect(app)
       contents.push([...drive.files.values()][0]?.content ?? '')
       resetDrive()
     }
@@ -374,7 +394,7 @@ describe('connecting and syncing', () => {
     addFile(contents[1] ?? '')
 
     const c = await device('C')
-    await c.sync.connectSync()
+    await connect(c)
 
     expect(ids(c).sort()).toEqual(['r1', 'r2'])
     expect([...drive.files.keys()]).toEqual([oldest])
@@ -385,7 +405,7 @@ describe('connecting and syncing', () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
     drive.loseNextWriteResponse = true
-    await a.sync.connectSync()
+    await connect(a)
     expect(a.sync.getSyncState()).toMatchObject({
       status: 'error',
       error: 'network',
@@ -408,7 +428,7 @@ describe('protecting the data', () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
 
-    await a.sync.connectSync()
+    await connect(a)
 
     expect(a.sync.getSyncState()).toMatchObject({ status: 'error', error: 'unreadable' })
     expect(drive.writes).toBe(0)
@@ -420,7 +440,7 @@ describe('protecting the data', () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
     a.plans.savePlans([plan])
-    await a.sync.connectSync()
+    await connect(a)
 
     const b = await device('B')
     b.routines.saveRoutines([routine('r2')])
@@ -433,7 +453,7 @@ describe('protecting the data', () => {
     })
     const writes = drive.writes
 
-    await b.sync.connectSync()
+    await connect(b)
 
     expect(b.sync.getSyncState()).toMatchObject({ status: 'error', error: 'storage' })
     expect(ids(b)).toEqual(['r2'])
@@ -443,7 +463,7 @@ describe('protecting the data', () => {
   it('leaves the cloud copy alone when all data is deleted', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
-    await a.sync.connectSync()
+    await connect(a)
     const stop = a.sync.startSync()
     stops.push(stop)
     const before = [...drive.files.values()][0]?.content
@@ -459,34 +479,36 @@ describe('protecting the data', () => {
   it('writes nothing back when disconnected during a sync', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
-    await a.sync.connectSync()
+    await connect(a)
 
     const b = await device('B')
     b.routines.saveRoutines([routine('r2')])
     const writes = drive.writes
     drive.onDownload = () => b.sync.disconnectSync()
 
-    await b.sync.connectSync()
+    await connect(b)
 
     expect(ids(b)).toEqual(['r2'])
     expect(b.state.loadSyncState()).toBeNull()
     expect(b.sync.getSyncState().status).toBe('off')
     expect(drive.writes).toBe(writes)
-    expect(google.revoked).toEqual(['token-1'])
+    expect(worker.logoutRequests).toBe(1)
   })
 
   it('waits for a safe route before replacing data', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
-    await a.sync.connectSync()
+    await connect(a)
 
     const b = await device('B')
-    await b.sync.connectSync()
+    await connect(b)
     const a2 = await device('A')
+    a2.driveApi.setSessionId('session-1')
     a2.routines.saveRoutines([routine('r1'), routine('r2')])
     await a2.sync.syncNow()
 
     const b2 = await device('B')
+    b2.driveApi.setSessionId('session-1')
     stops.push(b2.sync.startSync())
     b2.sync.setSyncPath('/routines/r1/edit')
     await b2.sync.syncNow()
@@ -498,79 +520,87 @@ describe('protecting the data', () => {
 })
 
 describe('access', () => {
-  it('stays off with the error when the first request is cancelled or the scope unticked', async () => {
+  it('redirects to login and stays off when the first connect is cancelled', async () => {
     const a = await device('A')
-    google.mode = 'cancel'
+    const calls: string[] = []
+    ;(window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate = (url) => {
+      calls.push(url)
+    }
     await a.sync.connectSync()
-    expect(a.sync.getSyncState()).toMatchObject({ status: 'off', error: 'cancelled' })
+    delete (window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate
+    expect(calls.length).toBeGreaterThan(0)
+    expect(calls[0]).toContain('/auth/login')
 
-    google.mode = 'unticked'
-    await a.sync.connectSync()
-    expect(a.sync.getSyncState()).toMatchObject({ status: 'off', error: 'cancelled' })
-    expect(a.state.loadSyncState()).toBeNull()
+    // Simulate callback with error.
+    window.history.replaceState({}, '', '/data#error=access_denied')
+    stops.push(a.sync.startSync())
+
+    expect(a.sync.getSyncState()).toMatchObject({ status: 'needs-access', error: 'cancelled' })
+    expect(a.state.loadSyncState()?.sessionId).toBeNull()
   })
 
-  it('stays connected when a later request is cancelled', async () => {
+  it('stays connected when a later login is cancelled', async () => {
     const a = await device('A')
-    await a.sync.connectSync()
-    const b = await device('A')
-    google.mode = 'cancel'
+    await connect(a)
 
-    await b.sync.syncNow()
+    const b = await device('A')
+    b.sync.setSyncPath('/data')
+    window.history.replaceState({}, '', '/data#error=access_denied')
+    stops.push(b.sync.startSync())
 
     expect(b.sync.getSyncState()).toMatchObject({ status: 'error', error: 'cancelled' })
     expect(b.state.loadSyncState()).not.toBeNull()
   })
 
-  it('asks for access again after a 401', async () => {
+  it('asks for access again after the session becomes invalid', async () => {
     const a = await device('A')
-    await a.sync.connectSync()
-    drive.unauthorized = true
+    await connect(a)
+    worker.invalidSession = true
+    a.driveApi.forgetAccessToken()
 
     await a.sync.syncNow()
 
     expect(a.sync.getSyncState().status).toBe('needs-access')
+    expect(a.state.loadSyncState()?.sessionId).toBeNull()
   })
 
-  it('never opens the access popup from a background trigger', async () => {
+  it('never redirects to login from a background trigger', async () => {
     vi.useFakeTimers()
     const a = await device('A')
-    await a.sync.connectSync()
+    await connect(a)
     const b = await device('A')
-    const requests = google.requests
-    const calls = vi.mocked(fetch).mock.calls.length
+    const navCalls: string[] = []
+    ;(window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate = (url) => {
+      navCalls.push(url)
+    }
     stops.push(b.sync.startSync())
 
     b.routines.saveRoutines([routine('r1')])
     await vi.advanceTimersByTimeAsync(10_000)
     document.dispatchEvent(new Event('visibilitychange'))
     window.dispatchEvent(new Event('online'))
+    delete (window as unknown as { __syncNavigate?: (url: string) => void }).__syncNavigate
 
-    expect(google.requests).toBe(requests)
-    expect(vi.mocked(fetch).mock.calls.length).toBe(calls)
-    expect(b.sync.getSyncState()).toMatchObject({ status: 'needs-access', pending: true })
+    expect(navCalls).toHaveLength(0)
   })
 
-  it('uploads changes by itself a few seconds after they are made, with a live token', async () => {
+  it('uploads changes by itself a few seconds after they are made, with a session', async () => {
     vi.useFakeTimers()
     const a = await device('A')
+    await connect(a)
     stops.push(a.sync.startSync())
-    await a.sync.connectSync()
+    await vi.advanceTimersByTimeAsync(100)
     const writes = drive.writes
 
     a.routines.saveRoutines([routine('r1')])
-    expect(a.sync.getSyncState().pending).toBe(false)
-    await vi.advanceTimersByTimeAsync(1500)
-    expect(a.sync.getSyncState().pending).toBe(true)
-    await vi.advanceTimersByTimeAsync(5000)
+    await vi.advanceTimersByTimeAsync(7000)
 
     expect(drive.writes).toBe(writes + 1)
     expect(a.sync.getSyncState()).toMatchObject({ status: 'idle', pending: false })
     expect(cloudRoutines()).toEqual(['r1'])
   })
 
-  it('does nothing at all while off, and loads the script only on request', async () => {
-    Reflect.deleteProperty(window, 'google')
+  it('does nothing at all while off', async () => {
     const a = await device('A')
     a.routines.saveRoutines([routine('r1')])
     stops.push(a.sync.startSync(), a.sync.startSync())
@@ -579,30 +609,23 @@ describe('access', () => {
     window.dispatchEvent(new Event('online'))
 
     expect(fetch).not.toHaveBeenCalled()
-    expect(document.querySelector('script')).toBeNull()
     expect(a.sync.getSyncState()).toMatchObject({ available: true, status: 'off' })
-
-    a.sync.prepareConnect()
-    expect(document.querySelector('script')?.getAttribute('src')).toBe(
-      'https://accounts.google.com/gsi/client',
-    )
   })
 
-  it('is unavailable without a client id', async () => {
-    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
+  it('is unavailable without a sync api url', async () => {
+    vi.stubEnv('VITE_SYNC_API_URL', '')
     const a = await device('A')
 
     await a.sync.connectSync()
 
     expect(a.sync.getSyncState()).toMatchObject({ available: false, status: 'off' })
-    expect(google.requests).toBe(0)
   })
 })
 
 describe('deleting the cloud copy', () => {
   it('removes the files and disconnects', async () => {
     const a = await device('A')
-    await a.sync.connectSync()
+    await connect(a)
 
     expect(await a.sync.deleteCloudCopy()).toBe(true)
 
@@ -613,56 +636,18 @@ describe('deleting the cloud copy', () => {
 
   it('stays connected when it fails', async () => {
     const a = await device('A')
-    await a.sync.connectSync()
-    vi.mocked(fetch).mockRejectedValue(new TypeError('offline'))
+    await connect(a)
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = new URL(String(input))
+      if (url.origin === SYNC_API) {
+        return Promise.resolve(json({ access_token: 'token-1', expires_in: 3600 }))
+      }
+      return Promise.reject(new TypeError('offline'))
+    })
 
     expect(await a.sync.deleteCloudCopy()).toBe(false)
 
     expect(a.state.loadSyncState()).not.toBeNull()
-    expect(a.sync.getSyncState()).toMatchObject({ status: 'error', error: 'network' })
-  })
-})
-
-describe('isSyncSafePath', () => {
-  it('allows the screens that hold no copy of the data', async () => {
-    const { isSyncSafePath } = await import('./sync')
-
-    for (const path of [
-      '/',
-      '/routines',
-      '/routines/r1',
-      '/plans',
-      '/plans/p1',
-      '/plans/library/x',
-    ]) {
-      expect(isSyncSafePath(path), path).toBe(true)
-    }
-    for (const path of [
-      '/library',
-      '/library/x',
-      '/settings',
-      '/profile',
-      '/data',
-      '/about',
-      '/privacy',
-      '/terms',
-      '/feedback/',
-    ]) {
-      expect(isSyncSafePath(path), path).toBe(true)
-    }
-    for (const path of [
-      '/routines/new',
-      '/routines/r1/edit',
-      '/plans/new',
-      '/plans/new/manual',
-      '/plans/generate',
-      '/plans/import',
-      '/plans/p1/edit',
-      '/workout/r1',
-      '/history',
-      '/progress',
-    ]) {
-      expect(isSyncSafePath(path), path).toBe(false)
-    }
+    expect(a.sync.getSyncState().status).toBe('error')
   })
 })

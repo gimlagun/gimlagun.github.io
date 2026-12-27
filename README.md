@@ -99,7 +99,7 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
 Data lives in `localStorage`, which is scoped to the origin: each deployed URL starts empty, and
 the backup export/import on `/data` moves routines and history between origins or devices, and
 the optional Google Drive sync does it automatically. Its setup (a Google client ID passed as the
-`GOOGLE_CLIENT_ID` repository variable) is in [docs/cloud-sync.md](docs/cloud-sync.md).
+`SYNC_API_URL` repository variable) is in [docs/cloud-sync.md](docs/cloud-sync.md).
 
 ## Structure
 

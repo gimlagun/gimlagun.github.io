@@ -11,7 +11,7 @@ const UPDATED_ON = '2026-12-27'
 
 type Section = {
   key: 'device' | 'google' | 'usage' | 'hosting' | 'sharing' | 'delete' | 'contact'
-  paragraphs: readonly ('p1' | 'p2' | 'p3' | 'p4')[]
+  paragraphs: readonly ('p1' | 'p2' | 'p3' | 'p4' | 'p5')[]
   links?: readonly { key: string; href: string }[]
   /** Only true of builds with Google Drive sync. */
   syncOnly?: boolean
@@ -21,7 +21,7 @@ const sections: readonly Section[] = [
   { key: 'device', paragraphs: ['p1', 'p2'] },
   {
     key: 'google',
-    paragraphs: ['p1', 'p2', 'p3', 'p4'],
+    paragraphs: ['p1', 'p2', 'p3', 'p4', 'p5'],
     syncOnly: true,
     links: [
       {

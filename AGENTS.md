@@ -10,7 +10,7 @@ unless a feature clearly needs a server.
 
 The product is frontend only: no Gimlagun backend, accounts or database. App data is persisted in
 the user's browser through `src/lib/storage.ts`. The network features are optional sync with the
-user's own Google Drive (`docs/cloud-sync.md`), off unless the build has `VITE_GOOGLE_CLIENT_ID`,
+user's own Google Drive (`docs/cloud-sync.md`) via a small Cloudflare auth worker, off unless the build has `VITE_SYNC_API_URL`,
 and anonymous usage counts (`docs/usage-counts.md`), off unless it has `VITE_GOATCOUNTER_URL`. Never
 add anything to the counts that the privacy policy does not list.
 
@@ -140,7 +140,7 @@ src/
 - Keep the codebase clean: the app is pre-release, so do not add backward-compatibility shims or
   data migrations. Change stored data shapes and APIs directly.
 - Do not add a backend, auth or a database unless explicitly requested: the app is static and
-  local-first. Never store tokens or secrets (the sync access token stays in memory).
+  local-first. Never store secrets. Sync access tokens stay in memory; the opaque worker session id is stored locally for autosync and revoked on disconnect.
 - Do not edit `package-lock.json` by hand; change `package.json` and run `npm install`.
 - Do not commit `dist/`, `coverage/` or `node_modules/`.
 - Keep dependencies lean. Prefer platform APIs and existing packages over a new UI kit.

@@ -30,7 +30,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          VITE_SYNC_API_URL: ${{ vars.SYNC_API_URL || 'https://gimlagun-sync.inakiibarrola.workers.dev' }}
           VITE_GOATCOUNTER_URL: https://gimlagun.goatcounter.com/count
       # GitHub Pages has no SPA rewrites: serve index.html for unknown paths
       # so deep links like /history or /workout/:id survive a reload.

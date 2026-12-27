@@ -770,7 +770,8 @@
         "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin, ariketa gogokoenekin eta zure profilarekin (kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua barne). Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
         "p2": "Gimlagunek karpeta ezkutu hori bakarrik atzitu dezake. Ezin ditu zure Drive-ko beste fitxategiak ikusi, eta ez dizu izenik edo helbide elektronikorik eskatzen. Googlek ematen duen aldi baterako sarbide-gakoa memorian bakarrik egoten da, eta ez da inoiz gordetzen.",
         "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo IA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
-        "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne."
+        "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne.",
+        "p5": "Sinkronizazioa konektatuta mantentzeko, Cloudflare-n dagoen Gimlagunen zerbitzu txiki batek Google saio-hasiera kudeatzen du, eta zure Google sarbide-baimenari lotutako saio bat gordetzen du (freskatze-token bat). Ez ditu zure entrenamendu-datuak ikusten ez gordetzen. Deskonektatzean, saio hori ezabatzen da."
       },
       "usage": {
         "title": "Erabileraren zenbaketa",
@@ -792,7 +793,7 @@
       "delete": {
         "title": "Zure datuak ezabatzea",
         "p1": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zure profilarekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
-        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zure profilarekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera, baina zure Google Drive-ko kopia mantentzen du. Kopia hori ezabatzeko, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia, deskonektatu edo dena ezabatu aurretik. Gimlaguni sarbidea ken diezaiokezu zure Google kontuan ere. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, hobespenekin eta profilarekin batera. Zure Google Drive-ko kopia han ezabatu arte mantentzen da. Deskonektatzean, gailu honetako sarbidea eta sinkronizazio-saioa kentzen dira.",
         "p2": "Aplikazioa desinstalatzean edo nabigatzailez aldatzean zure datuak ez dira lekuz aldatzen. Gorde nahi badituzu, esportatu kopia bat lehenago."
       },
       "contact": {

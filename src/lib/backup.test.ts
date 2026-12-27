@@ -346,6 +346,7 @@ describe('deleteAllData and sync', () => {
   it('forgets the sync state', () => {
     saveSyncState({
       connected: true,
+      sessionId: 'session-1',
       meta: emptyMeta(),
       remote: null,
       dirty: false,

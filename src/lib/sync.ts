@@ -3,15 +3,17 @@ import { notifyDataReplaced } from './dataEvents'
 import { loadFavoriteExerciseKeys } from './favorites'
 import {
   DriveError,
+  beginLogin,
+  consumeAuthCallback,
   createFile,
   deleteFile,
   downloadFile,
-  forgetToken,
-  hasLiveToken,
+  forgetAccessToken,
+  getSessionId,
+  isConfigured,
   listFiles,
-  loadGoogleScript,
-  requestAccess,
-  revokeToken,
+  logoutSession,
+  setSessionId,
   updateFile,
   type DriveFile,
 } from './googleDrive'
@@ -45,7 +47,7 @@ import { isRecord } from './validators'
 export type SyncStatus = 'off' | 'idle' | 'syncing' | 'needs-access' | 'error'
 export type SyncError = 'cancelled' | 'network' | 'unreadable' | 'storage'
 export type SyncState = {
-  /** The build has a Google client id. */
+  /** The build has sync backend configured. */
   available: boolean
   status: SyncStatus
   error: SyncError | null
@@ -87,7 +89,6 @@ const listeners = new Set<() => void>()
 /** Bumped when sync is disconnected, so a run in flight knows it must write nothing. */
 let generation = 0
 let running: Promise<void> | null = null
-let connecting = false
 let waitingForSafePath = false
 let currentPath = typeof window === 'undefined' ? '/' : window.location.pathname
 let lastAttemptAt = 0
@@ -99,12 +100,8 @@ let syncTimer: ReturnType<typeof setTimeout> | undefined
 let starts = 0
 let detach: (() => void) | null = null
 
-function clientId(): string {
-  return import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
-}
-
 function isAvailable(): boolean {
-  return clientId() !== ''
+  return isConfigured()
 }
 
 function isOn(): boolean {
@@ -256,6 +253,18 @@ function parseFileText(text: string): SyncSnapshot | null {
   }
 }
 
+function hasSession(): boolean {
+  return getSessionId() !== null
+}
+
+function clearStoredSession(): void {
+  setSessionId(null)
+  const state = loadSyncState()
+  if (state?.sessionId) {
+    saveSyncState({ ...state, sessionId: null })
+  }
+}
+
 async function cycle(alive: () => boolean): Promise<Outcome> {
   touchNow()
   if (!loadSyncState()) {
@@ -399,6 +408,7 @@ async function withLock(manual: boolean, work: () => Promise<Outcome>): Promise<
 
 function showFailure(failure: unknown, manual: boolean): void {
   if (failure instanceof DriveError && failure.kind === 'needs-access') {
+    clearStoredSession()
     setStatus('needs-access')
   } else if (failure instanceof SyncFailure) {
     setStatus('error', failure.kind)
@@ -447,11 +457,11 @@ function runSync(manual: boolean): Promise<void> {
 
 /** A sync nobody tapped for: it never asks for access, and a missing token is only a status. */
 function backgroundTry(): void {
-  if (!isOn() || running || connecting) {
+  if (!isOn() || running) {
     return
   }
 
-  if (!hasLiveToken()) {
+  if (!hasSession()) {
     setStatus('needs-access')
     return
   }
@@ -473,20 +483,18 @@ function goOff(): void {
   clearTimeout(touchTimer)
   clearTimeout(syncTimer)
   waitingForSafePath = false
-  forgetToken()
+  forgetAccessToken()
+  setSessionId(null)
   setStatus('off')
 }
 
 function onSyncStateChanged(): void {
-  if (connecting) {
-    return
-  }
-
   const stored = loadSyncState()
   if (!stored && status !== 'off') {
     goOff()
   } else if (stored && status === 'off' && isAvailable()) {
-    setStatus('needs-access')
+    setSessionId(stored.sessionId)
+    setStatus(stored.sessionId ? 'idle' : 'needs-access')
   } else {
     publish()
   }
@@ -500,6 +508,10 @@ function onVisible(): void {
   if (loadSyncState()?.dirty || Date.now() - lastAttemptAt > RECENT_MS) {
     backgroundTry()
   }
+}
+
+function returnToUrl(): string {
+  return `${window.location.origin}${window.location.pathname}${window.location.search}`
 }
 
 function attach(): () => void {
@@ -529,12 +541,30 @@ function attach(): () => void {
   document.addEventListener('visibilitychange', onVisibility)
 
   if (isOn()) {
-    ensureInit()
-    touchNow()
-    if (!hasLiveToken() && status !== 'syncing') {
-      setStatus('needs-access', error)
+    const stored = loadSyncState()
+    if (stored) {
+      setSessionId(stored.sessionId)
     }
-    void loadGoogleScript().catch(() => {})
+    ensureInit()
+
+    const callback = consumeAuthCallback()
+    if (callback) {
+      if (callback.session && stored) {
+        setSessionId(callback.session)
+        saveSyncState({ ...stored, sessionId: callback.session })
+        touchNow()
+        void runSync(true)
+      } else if (callback.error) {
+        setStatus(stored?.sessionId ? 'error' : 'needs-access', 'cancelled')
+      }
+    } else {
+      touchNow()
+      if (!hasSession()) {
+        setStatus('needs-access', error)
+      } else {
+        backgroundTry()
+      }
+    }
   }
 
   return () => {
@@ -577,28 +607,12 @@ export function setSyncPath(pathname: string): void {
 }
 
 export function prepareConnect(): void {
-  if (isAvailable()) {
-    void loadGoogleScript().catch(() => {})
-  }
-}
-
-/** Asks for access straight from the tap. Returns whether it was granted. */
-async function askAccess(): Promise<boolean> {
-  setStatus('syncing')
-  try {
-    if ((await requestAccess(clientId())) === 'granted') {
-      return true
-    }
-    setStatus(isOn() ? 'error' : 'off', 'cancelled')
-  } catch {
-    setStatus(isOn() ? 'error' : 'off', 'network')
-  }
-  return false
+  // No-op: login is a redirect to the worker.
 }
 
 export async function connectSync(): Promise<void> {
   ensureInit()
-  if (!isAvailable() || connecting) {
+  if (!isAvailable()) {
     return
   }
 
@@ -606,31 +620,20 @@ export async function connectSync(): Promise<void> {
     return syncNow()
   }
 
-  connecting = true
-  let granted: boolean
-  try {
-    granted = await askAccess()
-    if (!granted) {
-      return
-    }
-
-    const stored = saveSyncState({
-      connected: true,
-      meta: emptyMeta(),
-      remote: null,
-      dirty: false,
-      lastSyncedAt: null,
-    })
-    if (!stored) {
-      revokeToken()
-      setStatus('off', 'storage')
-      return
-    }
-  } finally {
-    connecting = false
+  const stored = saveSyncState({
+    connected: true,
+    sessionId: null,
+    meta: emptyMeta(),
+    remote: null,
+    dirty: false,
+    lastSyncedAt: null,
+  })
+  if (!stored) {
+    setStatus('off', 'storage')
+    return
   }
 
-  await runSync(true)
+  beginLogin(returnToUrl())
 }
 
 export async function syncNow(): Promise<void> {
@@ -643,13 +646,12 @@ export async function syncNow(): Promise<void> {
     return running
   }
 
-  if (!hasLiveToken() && !(await askAccess())) {
+  if (!hasSession()) {
+    beginLogin(returnToUrl())
     return
   }
 
-  if (isOn()) {
-    await runSync(true)
-  }
+  await runSync(true)
 }
 
 export function disconnectSync(): void {
@@ -657,7 +659,7 @@ export function disconnectSync(): void {
   clearTimeout(touchTimer)
   clearTimeout(syncTimer)
   waitingForSafePath = false
-  revokeToken()
+  void logoutSession()
   clearSyncState()
   setStatus('off')
 }
@@ -668,7 +670,8 @@ export async function deleteCloudCopy(): Promise<boolean> {
     return false
   }
 
-  if (!hasLiveToken() && !(await askAccess())) {
+  if (!hasSession()) {
+    beginLogin(returnToUrl())
     return false
   }
 

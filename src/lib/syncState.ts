@@ -9,6 +9,8 @@ export type RemoteTag = { id: string; md5: string }
 
 export type StoredSync = {
   connected: true
+  /** Opaque worker session id (revocable server-side). Kept to allow silent autosync. */
+  sessionId: string | null
   meta: SyncMeta
   remote: RemoteTag | null
   /** Local changes the cloud file may not have yet. */
@@ -27,6 +29,7 @@ export function loadSyncState(): StoredSync | null {
   const remote = stored.remote
   if (
     !meta ||
+    !(stored.sessionId === null || typeof stored.sessionId === 'string') ||
     typeof stored.dirty !== 'boolean' ||
     !(stored.lastSyncedAt === null || typeof stored.lastSyncedAt === 'string') ||
     !(
@@ -39,6 +42,7 @@ export function loadSyncState(): StoredSync | null {
 
   return {
     connected: true,
+    sessionId: stored.sessionId,
     meta,
     remote: remote === null ? null : { id: String(remote.id), md5: String(remote.md5) },
     dirty: stored.dirty,

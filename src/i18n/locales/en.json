@@ -770,7 +770,8 @@
         "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results, favorite exercises and your profile (including sports, cardio outside the app, birth year and body weight) in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
         "p2": "Gimlagun can only access that hidden folder. It cannot see your other Drive files, and it does not ask for your name or email address. The temporary access key Google issues is kept in memory and is never saved.",
         "p3": "The data travels directly between your browser and Google. The people behind Gimlagun cannot see it, and it is not sold, used for ads or used to train AI. Google's own script is loaded when you set up sync and whenever you open the app with sync on, so Google receives data such as your IP address and may use its own cookies.",
-        "p4": "Gimlagun's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
+        "p4": "Gimlagun's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.",
+        "p5": "To keep sync connected, a small Gimlagun service on Cloudflare handles Google sign-in and stores a session linked to your Google access permission (a refresh token). It does not see or store your training data. Disconnecting removes that session."
       },
       "usage": {
         "title": "Usage counts",
@@ -792,7 +793,7 @@
       "delete": {
         "title": "Deleting your data",
         "p1": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, profile, drafts, answers in the generators and copies of data that could not be read. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
-        "p1Sync": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, profile, drafts, answers in the generators and copies of data that could not be read, but keeps the copy in your Google Drive. To delete that copy, use Delete cloud copy under Google Drive sync before you disconnect or delete everything. You can also withdraw Gimlagun's access in your Google account. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
+        "p1Sync": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, preferences and profile. The copy in your Google Drive stays until you delete it there. Disconnecting removes its access on this device and the sync session.",
         "p2": "Uninstalling the app or changing browser does not move your data. Export a backup first if you want to keep it."
       },
       "contact": {
