@@ -88,7 +88,7 @@ export function generateRoutine(
 
 ```
 request + context
-  1. resolve focus     "Surprise me" -> what the week lacks, or what was trained least recently
+  1. resolve focus     "Surprise me" -> what the week lacks, full body on few days, or what was trained least recently
   2. choose template   A or B variant, by the seed
   3. fill slots        pickExercise, as in plans, avoiding what was just trained
   4. prescribe         prescriptionFor, as in plans
@@ -121,9 +121,12 @@ that step: their snapshots prove it.
   - Cardio is easy, or conditioning when no region worked today or yesterday. It counts as done with 15 minutes in all, or with
     a session made mostly of circuits, intervals or an AMRAP. "Plenty" of cardio elsewhere counts too.
   - Simulated over 8 weeks of 45 minutes for general fitness, at home: with three days a week, 24% of the routines were cardio
-    or conditioning and 7% mobility; with four, 21% and 18%. With two days a week it is all strength.
+    or conditioning and 7% mobility; with four, 21% and 18%.
   - Mobility counts as done with a session of it; warm-ups do not count.
   - The app does not see walks or matches, so the line says what the routine adds, never what the user failed to do.
+- **Few training days** make it full body in four of five turns: up to four in the two weeks before today, with the whole body rested.
+  A split would train each muscle less than once a week, and the guideline is two. Simulated with two days a week, each region
+  worked 1.7 times a week. Without any history nothing changes.
 
 ### Fitting the time
 

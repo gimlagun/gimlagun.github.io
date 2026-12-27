@@ -199,6 +199,29 @@ function missingFocus(request: RoutineRequest, context: RoutineContext): Resolve
   return missing === 'cardio' && rested && rng.next() < 0.5 ? 'conditioning' : missing
 }
 
+/** Up to two days a week, over two weeks: a split would train each muscle less than once a week. */
+const FEW_FORTNIGHT_DAYS = 4
+/** How often 'auto' is then full body. */
+const FULL_BODY_SHARE = 0.8
+
+/** Whether the user trains on few days and has the whole body rested. */
+function suitsFullBody(recent: RecentTraining | undefined): boolean {
+  return (
+    recent?.fortnightDays !== undefined &&
+    recent.fortnightDays <= FEW_FORTNIGHT_DAYS &&
+    restDays('full-body', recent) > 1
+  )
+}
+
+/** Whether a surprise is full body because the user trains on few days, to say so. */
+export function surpriseCoversAll(
+  requested: RoutineFocus,
+  chosen: ResolvedFocus,
+  recent: RecentTraining | undefined,
+): boolean {
+  return requested === 'auto' && chosen === 'full-body' && suitsFullBody(recent)
+}
+
 /** What a surprise adds to the week, to say why it is no strength routine. */
 export function surpriseAdds(
   requested: RoutineFocus,
@@ -634,6 +657,12 @@ function build(request: RoutineRequest, context: RoutineContext) {
   const missing = missingFocus(request, context)
   if (missing) {
     return buildFocus(missing, request, context)
+  }
+  if (
+    suitsFullBody(context.recentTraining) &&
+    createRng(hashString(`whole:${context.seed}`)).next() < FULL_BODY_SHARE
+  ) {
+    return buildFocus('full-body', request, context)
   }
 
   // A stream of its own, so 'auto' builds the same routine as asking for the focus it lands on.

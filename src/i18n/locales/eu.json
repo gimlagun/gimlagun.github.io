@@ -1383,6 +1383,7 @@
       "changed": "Errutina berria: {{exercises}}.",
       "readyMade": "Prestatuta: {{name}}, {{time}}",
       "startOver": "Hasi berriro",
+      "coversAll": "Gorputz osoa lantzen duelako aukeratu da: egokia da saio gutxiko asteetarako.",
       "adds": {
         "cardio": "Azken egunetako indar-lanari kardio pixka bat gehitzeko aukeratu da.",
         "mobility": "Azken egunetako entrenamenduari mugikortasun pixka bat gehitzeko aukeratu da."

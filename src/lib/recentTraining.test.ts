@@ -96,6 +96,19 @@ describe('recentTraining', () => {
       ])
     const week = (...sessions: WorkoutSession[]) => recentTraining(sessions, now).week
 
+    it('counts the days of the two weeks before today, each once', () => {
+      const days = (...agos: number[]) =>
+        recentTraining(
+          agos.map((ago) => on(ago, [item('back-squat', day(ago))])),
+          now,
+        ).fortnightDays
+      expect(days(0, 1, 1, 5, 14, 15)).toBe(3)
+      expect(days(0)).toBe(0)
+      expect(days(40)).toBe(0)
+      expect(days()).toBeUndefined()
+      expect(recentTraining([cardio(2, 600)], now).fortnightDays).toBe(1)
+    })
+
     it('counts strength by days, seven of them', () => {
       const squat = (ago: number) => on(ago, [item('back-squat', day(ago))])
       expect(week(squat(0), squat(0), squat(6), squat(7))?.strengthDays).toBe(2)

@@ -18,7 +18,13 @@ export type TrainingWeek = {
  * Calendar days since the last real work, 0 being today; absent when there is none. The week is
  * absent when nothing was trained in it.
  */
-export type RecentTraining = Partial<Record<TrainedRegion, number>> & { week?: TrainingWeek }
+export type RecentTraining = Partial<Record<TrainedRegion, number>> & {
+  week?: TrainingWeek
+  /** Days with any training in the two weeks before today; absent when there never was any. */
+  fortnightDays?: number
+}
+
+const FORTNIGHT_DAYS = 14
 
 const WEEK_DAYS = 7
 /** Easy cardio in a week that counts as having had some: about two endings of a general routine. */
@@ -62,6 +68,27 @@ function sessionKind(session: WorkoutSession) {
     // A warm-up before a walk is not a mobility session.
     mobility: easy.length === 0 && done.length - working.length > done.length / 2,
   }
+}
+
+/** Today is left out, so a workout in the morning does not change what suits the user's weeks. */
+function fortnightDays(sessions: readonly WorkoutSession[], today: string): number | null {
+  const past = sessions.flatMap((session) => {
+    const days = daysBetween(localDateKey(new Date(session.finishedAt)), today)
+    const { cardioSeconds, conditioning, mobility } = sessionKind(session)
+    const trained =
+      cardioSeconds > 0 ||
+      conditioning ||
+      mobility ||
+      session.items.some(
+        (item) =>
+          workedRegion(item, session) &&
+          daysBetween(localDateKey(new Date(item.completedAt)), today) >= 0,
+      )
+    return trained && days >= 0 ? [days] : []
+  })
+  return past.length > 0
+    ? new Set(past.filter((days) => days > 0 && days <= FORTNIGHT_DAYS)).size
+    : null
 }
 
 function trainingWeek(sessions: readonly WorkoutSession[], today: string): TrainingWeek | null {
@@ -134,5 +161,10 @@ export function recentTraining(sessions: readonly WorkoutSession[], now: Date): 
   }
 
   const week = trainingWeek(sessions, today)
-  return week ? { ...recent, week } : recent
+  const days = fortnightDays(sessions, today)
+  return {
+    ...recent,
+    ...(week ? { week } : {}),
+    ...(days === null ? {} : { fortnightDays: days }),
+  }
 }

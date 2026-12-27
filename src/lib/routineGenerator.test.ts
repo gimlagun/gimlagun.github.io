@@ -48,6 +48,7 @@ import {
   routineGoalIds,
   routineMinutes,
   surpriseAdds,
+  surpriseCoversAll,
   surpriseReason,
   type RoutineContext,
   type RoutineRequest,
@@ -1188,6 +1189,32 @@ describe('surprise me after training', () => {
       expect(surpriseAdds('auto', 'pull')).toBeNull()
       expect(surpriseAdds('mobility', 'mobility')).toBeNull()
       expect(surpriseReason('auto', 'cardio', legs)).toBeNull()
+    })
+  })
+
+  describe('when the user trains on few days', () => {
+    const rested = { lower: 3, push: 4, pull: 7 }
+    const share = (recent: RoutineContext['recentTraining']) =>
+      focuses(recent).filter((focus) => focus === 'full-body').length / seeds.length
+
+    it('is mostly full body up to two days a week', () => {
+      for (const fortnightDays of [0, 4]) {
+        expect(share({ ...rested, fortnightDays })).toBeGreaterThan(0.6)
+      }
+      expect(share({ ...rested, fortnightDays: 4 })).toBeLessThan(1)
+      expect(focuses({ ...rested, fortnightDays: 5 })).toEqual(focuses(rested))
+    })
+
+    it('still leaves the work of yesterday to rest', () => {
+      expect(focuses({ ...legs, fortnightDays: 2 })).toEqual(focuses(legs))
+    })
+
+    it('says why, only for a surprise', () => {
+      const few = { ...rested, fortnightDays: 3 }
+      expect(surpriseCoversAll('auto', 'full-body', few)).toBe(true)
+      expect(surpriseCoversAll('auto', 'pull', few)).toBe(false)
+      expect(surpriseCoversAll('full-body', 'full-body', few)).toBe(false)
+      expect(surpriseCoversAll('auto', 'full-body', rested)).toBe(false)
     })
   })
 

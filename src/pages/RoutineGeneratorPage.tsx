@@ -48,6 +48,7 @@ import {
   type RoutineContext,
   type RoutineRequest,
   surpriseAdds,
+  surpriseCoversAll,
   surpriseReason,
   usesSports,
 } from '@/lib/routineGenerator'
@@ -241,7 +242,9 @@ export function RoutineGeneratorPage() {
     ? t(`routineGenerator.page.adds.${adds}`)
     : rested
       ? t(`routineGenerator.page.rested.${rested.region}.${rested.when}`)
-      : null
+      : surpriseCoversAll(options.focus, generated.focus, recent)
+        ? t('routineGenerator.page.coversAll')
+        : null
   const answers = answerSummary(options, t, language)
   const asksCardio = asksOtherCardio(options)
   const summary = [
