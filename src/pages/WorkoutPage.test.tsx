@@ -48,7 +48,7 @@ function setsRoutine(id: string, name: string, setDurationSeconds: number | null
         setDurationSeconds,
       },
     ],
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
@@ -476,7 +476,12 @@ function saveLibraryRoutine(id: string) {
     throw new Error('Missing library routine')
   }
   saveRoutines([
-    { ...first, ...createRoutineFromDefault(library, 'en'), id: 'library', libraryId: library.id },
+    {
+      ...first,
+      ...createRoutineFromDefault(library, 'en'),
+      id: 'library',
+      libraryRoutineId: library.id,
+    },
   ])
 }
 

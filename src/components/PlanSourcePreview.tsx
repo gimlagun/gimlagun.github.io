@@ -239,7 +239,7 @@ export function PlanSourcePreview({
         return []
       }
 
-      const routineId = byName.get(normalizeExerciseQuery(day.routineName))
+      const routineId = day.routineId ?? byName.get(normalizeExerciseQuery(day.routineName))
       return routineId ? [{ weekday: day.weekday, routineId }] : []
     })
 
@@ -348,7 +348,11 @@ export function PlanSourcePreview({
     )
   }
 
-  function routineFor(name: string) {
+  function routineFor(name: string, id?: string) {
+    if (id) {
+      return routines.find((routine) => routine.id === id)
+    }
+
     const normalized = normalizeExerciseQuery(name)
     return (
       compiled.routines.find((routine) => normalizeExerciseQuery(routine.name) === normalized) ??
@@ -426,13 +430,14 @@ export function PlanSourcePreview({
             const routineName = day?.routineName ?? null
             const sourceDay = source.days.find((entry) => entry.weekday === weekday)
             const swapKey = sourceDay ? planSwapKey(sourceDay) : null
-            const routine = routineName ? routineFor(routineName) : undefined
-            const created = routineName
-              ? compiled.routines.some(
-                  (entry) =>
-                    normalizeExerciseQuery(entry.name) === normalizeExerciseQuery(routineName),
-                )
-              : false
+            const routine = routineName ? routineFor(routineName, day?.routineId) : undefined
+            const created =
+              routineName && !day?.routineId
+                ? compiled.routines.some(
+                    (entry) =>
+                      normalizeExerciseQuery(entry.name) === normalizeExerciseQuery(routineName),
+                  )
+                : false
             const panelId = `${dayPanelId}-${weekday}`
             const isOpen = openDay === weekday
 

@@ -2,6 +2,7 @@ import { blockEntryLengths, blockExercises } from './blocks'
 import { readValidated } from './persistence'
 import { readRaw, removeStored, writeJson } from './storage'
 import { isActiveWorkout } from './validators'
+import { blocksChanged } from './libraryVersion'
 import type { ActiveWorkout, Routine, SessionLoads, SessionPlanContext } from './routines'
 import { createActiveWorkout } from './workoutClock'
 
@@ -145,6 +146,8 @@ export function openWorkout(
   if (
     stored?.routine.id === routineId &&
     stored.routine.updatedAt === saved.updatedAt &&
+    // The library may have changed its routine since, which is not an update by the user.
+    !blocksChanged(stored.routine.blocks, saved.blocks) &&
     JSON.stringify(stored.plan) === JSON.stringify(plan)
   ) {
     return stored

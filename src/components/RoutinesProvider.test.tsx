@@ -91,7 +91,7 @@ describe('a delete from another tab', () => {
     const timestamp = '2026-01-01T00:00:00.000Z'
     const dates = { createdAt: timestamp, updatedAt: timestamp }
     saveRoutines([
-      { id: 'r', name: 'Leg day', description: '', blocks: [], libraryId: null, ...dates },
+      { id: 'r', name: 'Leg day', description: '', blocks: [], libraryRoutineId: null, ...dates },
     ])
     savePlans([
       {

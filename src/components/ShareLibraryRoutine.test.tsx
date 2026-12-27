@@ -3,12 +3,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { PlansProvider } from '@/components/PlansProvider'
-import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
-import { saveLibraryDraft } from '@/lib/libraryVersion'
 import { LibraryRoutinePage } from '@/pages/LibraryRoutinePage'
 
 const url = `${window.location.origin}/library/push-day`
-const originalNote = /opens the original routine/
 
 function stubNavigator(values: { share?: unknown; clipboard?: unknown }) {
   for (const key of ['share', 'clipboard'] as const) {
@@ -45,7 +42,6 @@ describe('sharing a library routine', () => {
     press()
 
     await waitFor(() => expect(share).toHaveBeenCalledWith({ title: 'Push day', url }))
-    expect(screen.queryByText(originalNote)).not.toBeInTheDocument()
   })
 
   it('does not copy the link when the share sheet is closed', async () => {
@@ -75,19 +71,5 @@ describe('sharing a library routine', () => {
     press()
 
     expect(await screen.findByRole('textbox', { name: 'Link to the routine' })).toHaveValue(url)
-  })
-
-  it('says that the link leaves out the changes of the user', async () => {
-    const library = defaultRoutines.find((routine) => routine.id === 'push-day')
-    if (!library) {
-      throw new Error('Expected the push-day routine')
-    }
-    saveLibraryDraft('push-day', createRoutineFromDefault(library, 'en').blocks.slice(1))
-    stubNavigator({ share: vi.fn().mockResolvedValue(undefined) })
-    renderPage()
-    expect(screen.queryByText(originalNote)).not.toBeInTheDocument()
-    press()
-
-    expect(await screen.findByText(originalNote)).toBeInTheDocument()
   })
 })

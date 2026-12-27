@@ -31,7 +31,7 @@ const routine = (id: string, extra: Partial<Routine> = {}): Routine => ({
       exercise: createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') }),
     }),
   ],
-  libraryId: null,
+  libraryRoutineId: null,
   createdAt: stamp,
   updatedAt: stamp,
   ...extra,

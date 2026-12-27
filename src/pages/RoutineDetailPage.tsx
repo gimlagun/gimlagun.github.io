@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { LibraryRoutineBlocks } from '@/components/LibraryRoutineBlocks'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
+import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
 import { ShareRoutine } from '@/components/ShareRoutine'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
+import { isFromLibrary } from '@/lib/libraryVersion'
 import { plansUsingRoutine } from '@/lib/plans'
 import { isRecord } from '@/lib/validators'
 import { bottomBar, primaryButton, secondaryButton } from '@/lib/styles'
@@ -84,6 +87,7 @@ export function RoutineDetailPage() {
     navigate('/routines')
   }
 
+  const fromLibrary = isFromLibrary(routine)
   const canExportToGarmin = garminWorkoutSteps(routine, language).length > 0
 
   return (
@@ -121,7 +125,11 @@ export function RoutineDetailPage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
-        <SavedRoutineBlocks routine={routine} />
+        {fromLibrary ? (
+          <LibraryRoutineBlocks routine={routine} />
+        ) : (
+          <SavedRoutineBlocks routine={routine} />
+        )}
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 text-xs text-ink-muted">
@@ -144,14 +152,20 @@ export function RoutineDetailPage() {
         <Link to={`/workout/${routine.id}`} className={primaryButton}>
           {t('routines.start')}
         </Link>
-        <Link
-          to={`/routines/${routine.id}/edit`}
-          className={`${secondaryButton} gap-2 max-sm:w-11 max-sm:px-0`}
-        >
-          <EditIcon />
-          <span className="max-sm:sr-only">{t('routines.edit')}</span>
-        </Link>
-        <ShareRoutine routine={routine} />
+        {fromLibrary ? (
+          <ShareLibraryRoutine libraryId={routine.libraryRoutineId ?? ''} name={routine.name} />
+        ) : (
+          <>
+            <Link
+              to={`/routines/${routine.id}/edit`}
+              className={`${secondaryButton} gap-2 max-sm:w-11 max-sm:px-0`}
+            >
+              <EditIcon />
+              <span className="max-sm:sr-only">{t('routines.edit')}</span>
+            </Link>
+            <ShareRoutine routine={routine} />
+          </>
+        )}
       </div>
     </div>
   )

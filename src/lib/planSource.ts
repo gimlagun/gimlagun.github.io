@@ -1087,7 +1087,7 @@ export type ExerciseOverride = string | 'free'
 
 export type CompilePlanSourceOptions = {
   catalog: CatalogExercise[]
-  existingRoutines: (Pick<Routine, 'id' | 'name'> & { libraryId?: string | null })[]
+  existingRoutines: (Pick<Routine, 'id' | 'name'> & { libraryRoutineId?: string | null })[]
   today: string
   targetMinutes?: number | null
   exerciseOverrides?: Record<string, ExerciseOverride>
@@ -1104,7 +1104,8 @@ export type CompilePlanSourceOptions = {
 export type CompiledPlanSource = {
   /** New routines to create; routines reused by name are not included. */
   routines: RoutineInput[]
-  days: { weekday: number; routineName: string | null }[]
+  /** `routineId` is the user's library routine for the day, which may share its name with another. */
+  days: { weekday: number; routineName: string | null; routineId?: string }[]
   plan: Omit<TrainingPlanInput, 'days'>
   warnings: PlanImportWarning[]
   exercises: { query: string; resolution: ExerciseResolution }[]
@@ -1362,7 +1363,11 @@ export function compilePlanSource(
     }
 
     if (materialized.kind === 'existing') {
-      return { weekday: day.weekday, routineName: materialized.routine.name }
+      return {
+        weekday: day.weekday,
+        routineName: materialized.routine.name,
+        routineId: materialized.routine.id,
+      }
     }
 
     let routineName = materializedByLibraryId.get(day.library)

@@ -24,7 +24,7 @@ function squatRoutine(weightKg: number | null): Routine {
     name: 'R',
     description: '',
     blocks: [block],
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: EDITED,
     updatedAt: EDITED,
   }

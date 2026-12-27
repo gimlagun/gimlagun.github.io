@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import { AddBlock } from '@/components/editor/AddBlock'
 import { BlockCard } from '@/components/editor/BlockCard'
@@ -14,6 +14,7 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { blockSpecs, createSetsBlock, routineEstimatedSeconds, type BlockKind } from '@/lib/blocks'
 import { isRoutineDraft } from '@/lib/formDrafts'
 import { formatEstimate } from '@/lib/format'
+import { isFromLibrary } from '@/lib/libraryVersion'
 import { normalizeExerciseQuery, numberedName } from '@/lib/planSource'
 import { plansUsingRoutine } from '@/lib/plans'
 import {
@@ -78,6 +79,19 @@ function insertAt<T>(items: T[], index: number, item: T): T[] {
 }
 
 export function RoutineEditorPage() {
+  const { routineId } = useParams()
+  const { getRoutine } = useRoutines()
+  const routine = routineId ? getRoutine(routineId) : undefined
+
+  // An old link or a typed address: its page offers the copy instead.
+  return routine && isFromLibrary(routine) ? (
+    <Navigate to={`/routines/${routine.id}`} replace />
+  ) : (
+    <RoutineForm />
+  )
+}
+
+function RoutineForm() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()

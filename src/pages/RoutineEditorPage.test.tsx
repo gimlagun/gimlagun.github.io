@@ -48,7 +48,7 @@ function store(id: string, blocks: RoutineBlock[]) {
     name: id,
     description: '',
     blocks,
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: stamp,
     updatedAt: stamp,
   }
@@ -408,7 +408,7 @@ describe('editing a routine that plans use', () => {
   })
 
   it('saves as a new routine with a free name, leaving the original and the plan alone', () => {
-    const original = { ...store('Day', [squat]), libraryId: 'full-body-a' }
+    const original = store('Day', [squat])
     saveRoutines([original, store('Day 2', [squat])])
     savePlans([plan('one')])
     const view = open('/routines/Day/edit')
@@ -422,7 +422,7 @@ describe('editing a routine that plans use', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Train' })).toBeInTheDocument()
     const [first, , created] = loadRoutines()
     expect(first).toEqual(original)
-    expect(created).toMatchObject({ name: 'Day 3', description: 'Shorter', libraryId: null })
+    expect(created).toMatchObject({ name: 'Day 3', description: 'Shorter', libraryRoutineId: null })
     expect(loadPlans()).toEqual([plan('one')])
     view.unmount()
 

@@ -197,7 +197,7 @@ The fitting rules also work on a routine the user already has, next to "I don't 
 - Links: "Make me a routine" on the home next to "New routine", and in `StarterPicker`. The library shows
   it when a search finds nothing.
 
-The saved routine is a normal one, with `libraryId: null`. Names say what it is ("Upper body, 45 min")
+The saved routine is a normal one, with `libraryRoutineId: null`. Names say what it is ("Upper body, 45 min")
 and are numbered when taken.
 
 ## Quality

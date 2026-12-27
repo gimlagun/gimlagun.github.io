@@ -67,15 +67,15 @@ A plan day links to the live routine; plans never keep a copy of it.
   routine, Save and Cancel return to the plan, and on an active plan "Save a copy for this day"
   replaces the generic save-as-new: it points only that weekday at the numbered copy.
 - Active plan days also offer Swap on each exercise (`swapExercise`), which edits the shared routine
-  in place, with an Undo that only applies while the routine still holds what the swap wrote.
+  in place, with an Undo that only applies while the routine still holds what the swap wrote. A day
+  with a library routine offers "Make a copy" instead, which takes its place in that plan.
 
 ## Library routines
 
-A routine copied from the library keeps `libraryId`, the library routine it came
-from. It survives edits, renames and language changes: an edited copy is still
-the user's version of that library routine. `materializeLibraryRoutine(id,
-routines, language)` returns the user's copy when it exists, or a new
-`RoutineInput` built from the library. The plan editor offers library routines
+A routine added from the library has `libraryRoutineId`. It is read-only and follows
+the library, so plans that use it improve with it; a copy made to change it has null
+(`docs/routine-tailoring.md`). `materializeLibraryRoutine(id, routines, language)`
+returns the one in the user's list, or a new `RoutineInput` built from the library. The plan editor offers library routines
 directly and creates them only when the plan is saved.
 
 ## Ready-made plans
@@ -84,7 +84,9 @@ directly and creates them only when the plan is saved.
 each with goals, levels, suitable day counts and a rotation. Equipment, sports
 and the longest session are derived from the routines, never written by hand.
 They are listed on the Plans page and browsable at `/plans/library/:libraryPlanId`, where a weekday picker
-maps the rotation onto the week and saves through the same preview as an import.
+maps the rotation onto the week and saves through the same preview as an import, without exercise
+edits. The saved plan is the user's schedule: later changes to the rotation in the library do not reach
+it, while changes to its library routines do.
 
 ## Calendar semantics
 
@@ -210,7 +212,7 @@ The on-device plan generator, which produces the same plan source format without
 with the AI import and ready-made plans.
 
 A library day is materialized by the compiler: the plan stores the routine like any other, and
-reuses the user's copy when one has the same `libraryId`.
+reuses the one in the user's list with the same `libraryRoutineId`.
 
 ## Code map
 

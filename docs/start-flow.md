@@ -56,8 +56,7 @@ The user's routines and recent activity stay below the card once there are any.
 
 ## Choosing in the library
 
-A card describes the version Start opens (the user's copy, their unsaved changes, or the library's
-own): a still figure of its first exercise, the title, the levels and time, the first three
+A card describes the library routine, which Start opens as it is: a still figure of its first exercise, the title, the levels and time, the first three
 exercise names with "+N more", and the sport and equipment tags. Two lines of description join them
 from `sm` up; on a phone they would only repeat the names and lengthen the list. Figures load only
 once near the screen.
@@ -71,16 +70,14 @@ opening a routine and coming back. While the selection is exactly that set it do
 ## Starting from the library
 
 Start is the main action on library cards and pages. `useStartLibraryRoutine` saves the routine to
-the user's list, or reuses their copy, and opens the workout. On a card it starts the user's
-version: their copy, or the changes they left on the routine's page. "Save for later" stays on the
-routine's own page, where the exercises can be swapped first (`docs/routine-tailoring.md`).
+the user's list, unless it is there already, and opens the workout. "Save for later" and "Make a
+copy", the way to change it (`docs/routine-tailoring.md`), are on the routine's own page.
 
 ## Sharing a library routine
 
 **Share**, in the bottom bar of a library routine's page, hands its address (`/library/<id>`) to the
 share sheet, or copies it where there is none (`src/lib/shareLink.ts`). The link carries no user
-data: it always opens the library's own version, and pressing Share says so when the user has
-changed theirs. Whoever opens it can press Start right away.
+data. Whoever opens it can press Start right away.
 
 The build makes a page for every routine in `defaultRoutines` (`tools/libraryPages.ts`), so a new
 routine gets one by itself. It is `index.html` with the routine's name and description, in English,
@@ -97,7 +94,7 @@ after `#`, so nobody but the people with the link can read it.
 - **Weights** are left out. A routine that has any opens a small panel first, with "Include my
   weights" unticked.
 - **Opening it** shows a preview with Start and "Save to my routines". Nothing is stored before one
-  of them, and both make a copy with new ids and no `libraryId`. If the user already has a routine
+  of them, and both make a copy with new ids and no `libraryRoutineId`. If the user already has a routine
   with that name and those blocks, Start and Open use it instead.
 - **Reading it** treats the link as untrusted: size limits (also while unpacking), the storage
   validators, then the rules and ranges of the editor. A link is either _damaged_ or _unsupported_,

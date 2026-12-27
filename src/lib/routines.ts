@@ -119,10 +119,11 @@ export type Routine = {
   description: string
   blocks: RoutineBlock[]
   /**
-   * Library routine this copy came from, or null. It survives edits and
-   * renames, so the app can reuse the user's copy instead of matching names.
+   * The library routine this one is, or null for the user's own. The library owns its content, so
+   * it is read-only and always shown as the library has it now (`followLibrary`): only the weights
+   * stored here count. A copy the user makes to change it has null.
    */
-  libraryId: string | null
+  libraryRoutineId: string | null
   /** The user deleted it, but a plan still uses it: kept out of every list until none does. */
   planOnly?: true
   createdAt: string
@@ -131,7 +132,7 @@ export type Routine = {
 
 /** A routine's editable content. Library routines are created with their id. */
 export type RoutineInput = Pick<Routine, 'name' | 'description' | 'blocks'> & {
-  libraryId?: string | null
+  libraryRoutineId?: string | null
 }
 
 /** Live, editable state for one set while a workout is in progress. */

@@ -23,7 +23,7 @@ const legs = () => ({
       exercise: createExercise({ id: 'legs-ex', ref: catalogExerciseRef('goblet-squat') }),
     }),
   ],
-  libraryId: null,
+  libraryRoutineId: null,
   createdAt: stamp,
   updatedAt: stamp,
 })
@@ -97,6 +97,47 @@ describe('PlanSchedule swap', () => {
   it('offers no swap on an archived plan', () => {
     show('archived')
     expect(screen.queryByRole('button', { name: /^Swap/ })).toBeNull()
+  })
+})
+
+describe('PlanSchedule library routine', () => {
+  function Live() {
+    const current = usePlans().getPlan('base')
+    return current ? <PlanSchedule plan={current} sessions={[]} today="2026-01-07" /> : null
+  }
+
+  it('is changed through a copy, which takes its place on every day of the plan', () => {
+    saveRoutines([{ ...legs(), libraryRoutineId: 'full-body-a' }])
+    savePlans([
+      {
+        ...plan('active'),
+        days: [
+          { weekday: 1, routineId: 'legs' },
+          { weekday: 4, routineId: 'legs' },
+        ],
+      },
+    ])
+    render(
+      <MemoryRouter>
+        <RoutinesProvider>
+          <PlansProvider>
+            <Live />
+          </PlansProvider>
+        </RoutinesProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Monday/ }))
+    expect(screen.queryByRole('button', { name: /^Swap/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make a copy' }))
+
+    const copy = loadRoutines()[1]
+    expect(copy).toMatchObject({ name: 'Full body A 2', libraryRoutineId: null })
+    expect(loadPlans()[0]?.days.map((day) => day.routineId)).toEqual([copy?.id, copy?.id])
+    expect(screen.getByRole('status').textContent).toContain('Full body A 2 replaces Full body A')
+    expect(screen.getAllByRole('button', { name: /^Swap/ }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
   })
 })
 

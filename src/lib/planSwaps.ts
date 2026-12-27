@@ -62,8 +62,8 @@ export function withoutPlanSwaps(swaps: PlanSwaps, keys: readonly string[]): Pla
 }
 
 /**
- * The compiled plan with the swaps applied to the routines of their days. A ready-made day that
- * reuses the user's own copy leaves that copy alone: it gets a new routine under a numbered name.
+ * The compiled plan with the swaps applied to the routines of their days. A library routine and one
+ * the user already has are left alone: their day gets a copy under a numbered name.
  */
 export function applyPlanSwaps(
   compiled: CompiledPlanSource,
@@ -98,38 +98,45 @@ export function applyPlanSwaps(
     const apply = (blocks: RoutineInput['blocks']) =>
       list.reduce((current, edit) => editBlocks(current, edit), blocks)
 
-    const index = indexOf(day.routineName)
-    if (index >= 0) {
-      const routine = routines[index]
-      // Days sharing a routine share the swap; apply it once.
-      if (routine && !applied.has(key)) {
-        routines[index] = { ...routine, blocks: apply(routine.blocks) }
-        applied.add(key)
-      }
-      continue
-    }
-
-    const existing = existingRoutines.find(
-      (routine) =>
-        normalizeExerciseQuery(routine.name) === normalizeExerciseQuery(day.routineName ?? ''),
-    )
-    if (!existing) {
-      continue
-    }
-
     let copyName = copies.get(key)
     if (!copyName) {
-      copyName = copyNameOf(existing.name, (value) => taken.has(normalizeExerciseQuery(value)))
+      const index = day.routineId ? -1 : indexOf(day.routineName)
+      const created = routines[index]
+      if (created && !created.libraryRoutineId) {
+        // Days sharing a routine share the swap; apply it once.
+        if (!applied.has(key)) {
+          routines[index] = { ...created, blocks: apply(created.blocks) }
+          applied.add(key)
+        }
+        continue
+      }
+
+      const original =
+        created ??
+        existingRoutines.find((routine) =>
+          day.routineId
+            ? routine.id === day.routineId
+            : normalizeExerciseQuery(routine.name) ===
+              normalizeExerciseQuery(day.routineName ?? ''),
+        )
+      if (!original) {
+        continue
+      }
+
+      copyName = copyNameOf(original.name, (value) => taken.has(normalizeExerciseQuery(value)))
       taken.add(normalizeExerciseQuery(copyName))
       copies.set(key, copyName)
-      routines.push({
+      const copy: RoutineInput = {
         name: copyName,
-        description: existing.description,
-        blocks: apply(existing.blocks),
-        libraryId: null,
-      })
+        description: original.description,
+        blocks: apply(original.blocks),
+        libraryRoutineId: null,
+      }
+      // The copy takes the place of a library routine that only this day was going to add.
+      routines.splice(created ? index : routines.length, created ? 1 : 0, copy)
     }
     day.routineName = copyName
+    delete day.routineId
   }
 
   return { ...compiled, routines, days }

@@ -22,7 +22,7 @@ function store(blocks: RoutineBlock[]) {
     name: 'Day',
     description: '',
     blocks,
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: stamp,
     updatedAt: stamp,
   }

@@ -37,7 +37,7 @@ describe('PlanEditorPage', () => {
 
     const routines = loadRoutines()
     expect(routines).toHaveLength(1)
-    expect(routines[0]?.libraryId).toBe('full-body-a')
+    expect(routines[0]?.libraryRoutineId).toBe('full-body-a')
     expect(loadPlans()[0]?.days).toHaveLength(2)
     expect(loadPlans()[0]?.days.every((day) => day.routineId === routines[0]?.id)).toBe(true)
   })

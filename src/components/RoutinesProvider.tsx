@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { RoutinesContext } from '@/hooks/useRoutines'
+import { followLibrary } from '@/lib/libraryVersion'
 import {
   createId,
   listedRoutines,
@@ -17,7 +19,14 @@ import {
 export function RoutinesProvider({ children }: { children: ReactNode }) {
   /** Every stored routine, also those kept only for a plan. */
   const [routines, setRoutines] = useState<Routine[]>(loadRoutines)
-  const listed = useMemo(() => listedRoutines(routines), [routines])
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  // What storage holds of a library routine is only the user's part: the rest is read live.
+  const current = useMemo(
+    () => routines.map((routine) => followLibrary(routine, language)),
+    [routines, language],
+  )
+  const listed = useMemo(() => listedRoutines(current), [current])
   // Reads never write: unreadable entries stay in storage (and quarantine)
   // until the user actually changes something.
   const inStorage = useRef(new WeakSet([routines]))
@@ -48,7 +57,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
     const routine: Routine = {
       id: createId(),
       ...input,
-      libraryId: input.libraryId ?? null,
+      libraryRoutineId: input.libraryRoutineId ?? null,
       createdAt: timestamp,
       updatedAt: timestamp,
     }
@@ -90,7 +99,7 @@ export function RoutinesProvider({ children }: { children: ReactNode }) {
   }
 
   function getRoutine(id: string): Routine | undefined {
-    return routines.find((routine) => routine.id === id)
+    return current.find((routine) => routine.id === id)
   }
 
   return (

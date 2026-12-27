@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useCopyRoutine } from '@/hooks/useCopyRoutine'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
 import { exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
+import { isFromLibrary } from '@/lib/libraryVersion'
 import { formatDateKey } from '@/lib/locale'
 import {
   isoWeekday,
@@ -42,6 +44,7 @@ function PlanDayRow({
   move,
   onMove,
   onUndoMove,
+  onReplace,
 }: {
   plan: TrainingPlan
   weekIndex: number | null
@@ -54,10 +57,14 @@ function PlanDayRow({
   move: DayMove | null
   onMove: (from: number, to: number) => void
   onUndoMove: () => void
+  /** Puts another routine on every day of the plan that has this one. */
+  onReplace: (routineId: string, by: string) => void
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { getRoutine, updateRoutine } = useRoutines()
+  const copyRoutine = useCopyRoutine()
+  const [copied, setCopied] = useState<{ id: string; original: string } | null>(null)
   const [open, setOpen] = useState(false)
   const [swapping, setSwapping] = useState<{ blockIndex: number; exerciseIndex: number } | null>(
     null,
@@ -73,6 +80,7 @@ function PlanDayRow({
   const panelId = useId()
   const routineId = plan.days.find((day) => day.weekday === weekday)?.routineId ?? null
   const routine = routineId ? getRoutine(routineId) : undefined
+  const fromLibrary = routine !== undefined && isFromLibrary(routine)
   const swapTarget =
     routine && swapping
       ? (() => {
@@ -122,6 +130,18 @@ function PlanDayRow({
       blocks: undoable.previous,
     })
     setSwapped(null)
+    panelRef.current?.focus({ preventScroll: true })
+  }
+
+  /** The user's own copy takes the place of the library routine on every day of this plan. */
+  function copyForPlan() {
+    if (!routine) {
+      return
+    }
+
+    const copy = copyRoutine(routine)
+    onReplace(routine.id, copy.id)
+    setCopied({ id: copy.id, original: routine.name })
     panelRef.current?.focus({ preventScroll: true })
   }
 
@@ -203,12 +223,25 @@ function PlanDayRow({
           {routine ? (
             <>
               <RoutineStats routine={routine} />
+              {copied && copied.id === routine.id ? (
+                <p role="status" className="text-sm text-ink-muted">
+                  {t('plans.copied', { copy: routine.name, routine: copied.original })}
+                </p>
+              ) : null}
+              {fromLibrary && plan.status === 'active' ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
+                  <p className="min-w-0 flex-1 basis-60">{t('library.readOnly')}</p>
+                  <button type="button" onClick={copyForPlan} className={compactButton}>
+                    {t('library.makeCopy')}
+                  </button>
+                </div>
+              ) : null}
               {routine.blocks.map((block, blockIndex) => (
                 <Fragment key={block.id}>
                   <RoutineBlockSummary
                     block={block}
                     onSwap={
-                      plan.status === 'active'
+                      plan.status === 'active' && !fromLibrary
                         ? (exerciseIndex) => setSwapping({ blockIndex, exerciseIndex })
                         : undefined
                     }
@@ -249,12 +282,14 @@ function PlanDayRow({
                 <Link to={`/routines/${routine.id}`} className={compactButton}>
                   {t('plans.openRoutine')}
                 </Link>
-                <Link
-                  to={`/routines/${routine.id}/edit?plan=${plan.id}&weekday=${weekday}`}
-                  className={compactButton}
-                >
-                  {t('routines.edit')}
-                </Link>
+                {fromLibrary ? null : (
+                  <Link
+                    to={`/routines/${routine.id}/edit?plan=${plan.id}&weekday=${weekday}`}
+                    className={compactButton}
+                  >
+                    {t('routines.edit')}
+                  </Link>
+                )}
                 {plan.status === 'active' ? (
                   <select
                     value=""
@@ -339,6 +374,12 @@ export function PlanSchedule({
     })
   }
 
+  function replaceRoutine(routineId: string, by: string) {
+    writeDays(
+      plan.days.map((day) => (day.routineId === routineId ? { ...day, routineId: by } : day)),
+    )
+  }
+
   function move(from: number, to: number) {
     const written = moveDay(plan.days, from, to)
     if (written === plan.days) {
@@ -398,6 +439,7 @@ export function PlanSchedule({
               move={liveMove?.weekday === weekday ? liveMove : null}
               onMove={move}
               onUndoMove={undoMove}
+              onReplace={replaceRoutine}
             />
           )
         })}

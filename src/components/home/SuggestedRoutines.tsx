@@ -25,7 +25,7 @@ export function SuggestedRoutines() {
     plan.days.map((day) => (day.routineId ? getRoutine(day.routineId) : undefined)),
   )
   const excludeIds = new Set(
-    [...routines, ...planned].flatMap((routine) => routine?.libraryId ?? []),
+    [...routines, ...planned].flatMap((routine) => routine?.libraryRoutineId ?? []),
   )
   const suggestions = suggestedRoutines({ options, excludeIds, today })
 

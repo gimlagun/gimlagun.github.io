@@ -1,24 +1,9 @@
-import { createRoutineFromDefault, type DefaultRoutine } from '@/data/defaultRoutines'
+import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { equipmentIds, exerciseCatalogById, type EquipmentId } from '@/data/exercises'
 import { blockExercises } from './blocks'
-import { exerciseEquipment } from './exerciseRef'
-import {
-  isLibraryRoutineDraft,
-  loadFormDraft,
-  loadFormDraftsWithPrefix,
-  removeFormDraft,
-  saveFormDraft,
-} from './formDrafts'
-import type { Routine, RoutineBlock, RoutineInput } from './routines'
+import { exerciseCatalogId, exerciseEquipment } from './exerciseRef'
+import type { Exercise, Routine, RoutineBlock } from './routines'
 import { isRecord } from './validators'
-
-/** What the user has of a library routine: their copy, unsaved changes, or the library's own. */
-export type LibraryVersion =
-  | { kind: 'saved'; routine: Routine; changed: boolean }
-  | { kind: 'draft'; routine: RoutineInput; changed: true }
-  | { kind: 'original'; routine: RoutineInput; changed: false }
-
-const DRAFT_PREFIX = 'library-routine:'
 
 /**
  * Ids, weights and interval names are not what makes a routine a different one. Neither is the
@@ -58,50 +43,62 @@ export function blocksEquipment(blocks: RoutineBlock[]): EquipmentId[] {
   return equipmentIds.filter((id) => needed.has(id))
 }
 
-/** The unsaved blocks of every library routine that has them, by library id. */
-export function loadLibraryDrafts(): Map<string, RoutineBlock[]> {
-  return new Map(
-    [...loadFormDraftsWithPrefix(DRAFT_PREFIX, isLibraryRoutineDraft)].map(([id, draft]) => [
-      id,
-      draft.blocks,
-    ]),
-  )
-}
-
-export function loadLibraryDraft(libraryId: string): RoutineBlock[] | null {
-  return loadFormDraft(`${DRAFT_PREFIX}${libraryId}`, isLibraryRoutineDraft)?.blocks ?? null
-}
-
-export function saveLibraryDraft(libraryId: string, blocks: RoutineBlock[]): void {
-  saveFormDraft(`${DRAFT_PREFIX}${libraryId}`, { blocks })
-}
-
-export function removeLibraryDraft(libraryId: string): void {
-  removeFormDraft(`${DRAFT_PREFIX}${libraryId}`)
+/**
+ * Whether the library owns this routine, so the user can only copy it. One whose library routine no
+ * longer exists is the user's.
+ */
+export function isFromLibrary(routine: Pick<Routine, 'libraryRoutineId'>): boolean {
+  return Boolean(routine.libraryRoutineId && libraryRoutine(routine.libraryRoutineId))
 }
 
 /**
- * The one version of a library routine the user sees and starts. `routines` are the listed ones;
- * a saved copy wins over a draft.
+ * A stored routine as the app shows it: one from the library has the library's current name,
+ * description and blocks, with the weights the user saved for its exercises. Ids are the same on
+ * every read, so a workout can find its exercises again.
  */
-export function libraryVersion(
-  library: DefaultRoutine,
-  routines: readonly Routine[],
-  drafts: ReadonlyMap<string, RoutineBlock[]>,
-  language: string,
-): LibraryVersion {
-  const original = createRoutineFromDefault(library, language)
-  const copy = routines.find((routine) => routine.libraryId === library.id)
-  if (copy) {
-    return {
-      kind: 'saved',
-      routine: copy,
-      changed: blocksChanged(copy.blocks, original.blocks),
+export function followLibrary(stored: Routine, language: string): Routine {
+  const library = stored.libraryRoutineId ? libraryRoutine(stored.libraryRoutineId) : undefined
+  if (!library) {
+    return stored
+  }
+
+  // By exercise and not by place: the library may have moved, added or removed some.
+  const weights = new Map<string, (number | null)[]>()
+  for (const { ref, target } of stored.blocks.flatMap(blockExercises)) {
+    const id = exerciseCatalogId(ref)
+    if (id) {
+      weights.set(id, [...(weights.get(id) ?? []), target.weightKg])
     }
   }
 
-  const draft = drafts.get(library.id)
-  return draft
-    ? { kind: 'draft', routine: { ...original, blocks: draft }, changed: true }
-    : { kind: 'original', routine: original, changed: false }
+  const current = createRoutineFromDefault(library, language)
+  const follow = (exercise: Exercise, blockId: string, index: number): Exercise => {
+    const catalogId = exerciseCatalogId(exercise.ref) ?? ''
+    const weightKg = weights.get(catalogId)?.shift() ?? exercise.target.weightKg
+    return {
+      ...exercise,
+      id: `${blockId}:${index}:${catalogId}`,
+      target: { ...exercise.target, weightKg },
+    }
+  }
+
+  return {
+    ...stored,
+    name: current.name,
+    description: current.description,
+    blocks: current.blocks.map((block, blockIndex) => {
+      const id = `${library.id}:${blockIndex}`
+      if (block.kind === 'interval') {
+        return { ...block, id }
+      }
+      if (block.kind === 'sets') {
+        return { ...block, id, exercise: follow(block.exercise, id, 0) }
+      }
+      return {
+        ...block,
+        id,
+        exercises: block.exercises.map((exercise, index) => follow(exercise, id, index)),
+      }
+    }),
+  }
 }

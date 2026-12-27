@@ -125,7 +125,7 @@ describe('block registry', () => {
       name: 'Mixed',
       description: '',
       blocks: [blockSpecs.sets.create(), blockSpecs.interval.create(), blockSpecs.amrap.create()],
-      libraryId: null,
+      libraryRoutineId: null,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     }

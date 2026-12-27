@@ -343,14 +343,14 @@ describe('default routines library', () => {
 })
 
 describe('materializeLibraryRoutine', () => {
-  const copy = { id: 'mine', name: 'Mi cuerpo completo', libraryId: 'full-body-a' }
+  const copy = { id: 'mine', name: 'Mi cuerpo completo', libraryRoutineId: 'full-body-a' }
 
   it('builds a new routine with its library id when the user has no copy', () => {
     const result = materializeLibraryRoutine('full-body-a', [], 'es')
 
     expect(result?.kind).toBe('new')
     if (result?.kind === 'new') {
-      expect(result.routine.libraryId).toBe('full-body-a')
+      expect(result.routine.libraryRoutineId).toBe('full-body-a')
       expect(result.routine.name).toBe('Cuerpo completo A')
     }
   })
@@ -367,7 +367,11 @@ describe('materializeLibraryRoutine', () => {
 
   it('ignores copies of other library routines and unknown ids', () => {
     expect(
-      materializeLibraryRoutine('full-body-b', [{ ...copy, libraryId: 'full-body-a' }], 'en'),
+      materializeLibraryRoutine(
+        'full-body-b',
+        [{ ...copy, libraryRoutineId: 'full-body-a' }],
+        'en',
+      ),
     ).toMatchObject({ kind: 'new' })
     expect(materializeLibraryRoutine('nope', [copy], 'en')).toBeNull()
   })
@@ -376,7 +380,7 @@ describe('materializeLibraryRoutine', () => {
     const routine = defaultRoutines[0]
     expect(routine).toBeDefined()
     if (routine) {
-      expect(createRoutineFromDefault(routine, 'en').libraryId).toBe(routine.id)
+      expect(createRoutineFromDefault(routine, 'en').libraryRoutineId).toBe(routine.id)
     }
   })
 })

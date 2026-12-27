@@ -291,7 +291,7 @@ describe('library days', () => {
       'Full body A',
       'Bodyweight basics',
     ])
-    expect(compiled.routines.map((routine) => routine.libraryId)).toEqual([
+    expect(compiled.routines.map((routine) => routine.libraryRoutineId)).toEqual([
       'full-body-a',
       'bodyweight-basics',
     ])
@@ -305,7 +305,9 @@ describe('library days', () => {
   it('reuses the user copy with the same library id, even when renamed', () => {
     const compiled = compile(librarySource, {
       language: 'en',
-      existingRoutines: [{ id: 'mine', name: 'Mi cuerpo completo', libraryId: 'full-body-a' }],
+      existingRoutines: [
+        { id: 'mine', name: 'Mi cuerpo completo', libraryRoutineId: 'full-body-a' },
+      ],
     })
 
     expect(compiled.routines.map((routine) => routine.name)).toEqual(['Bodyweight basics'])

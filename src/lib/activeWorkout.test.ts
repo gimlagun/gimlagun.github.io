@@ -23,7 +23,7 @@ function routine(id: string, updatedAt = '2026-01-01T00:00:00.000Z'): Routine {
         sets: 2,
       }),
     ],
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt,
   }

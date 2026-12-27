@@ -154,9 +154,9 @@ export function isRoutine(value: unknown): value is Routine {
     Array.isArray(value.blocks) &&
     value.blocks.every(isRoutineBlock) &&
     // Tolerated when missing: data stored before library routines existed.
-    (value.libraryId === undefined ||
-      value.libraryId === null ||
-      typeof value.libraryId === 'string') &&
+    (value.libraryRoutineId === undefined ||
+      value.libraryRoutineId === null ||
+      typeof value.libraryRoutineId === 'string') &&
     (value.planOnly === undefined || value.planOnly === true) &&
     isTimestamp(value.createdAt) &&
     isTimestamp(value.updatedAt)

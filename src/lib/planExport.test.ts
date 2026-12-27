@@ -22,7 +22,7 @@ function routine(id: string, blocks: RoutineBlock[]): Routine {
     name: `Routine ${id}`,
     description: '',
     blocks,
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
@@ -179,7 +179,7 @@ describe('exportReview', () => {
     const swaps = { [`library:${library.id}`]: [{ blockIndex: 0, sets: 2 }] }
     const review = exportReview(source, applyPlanSwaps(compiled, source, swaps, []), swaps)
 
-    expect(review.days[1]).toEqual({ weekday: 3, routine: library.name.en })
+    expect(review.days[1]).toEqual({ weekday: 3, routine: `${library.name.en} 2` })
     expect(review.routines).toHaveLength(2)
   })
 })

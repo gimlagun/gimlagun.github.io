@@ -277,7 +277,7 @@ describe('generateRoutine', () => {
     const { routine } = generateRoutine(request({ focus: 'upper' }), context)
 
     expect(routine.name).toBe('Upper body, 45 min')
-    expect(routine.libraryId).toBeNull()
+    expect(routine.libraryRoutineId).toBeNull()
   })
 
   it('names a session that stays short by the time it takes', () => {

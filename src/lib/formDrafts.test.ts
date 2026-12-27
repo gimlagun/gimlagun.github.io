@@ -137,10 +137,10 @@ describe('plan preview drafts', () => {
   })
 
   it('rejects damaged library plan drafts', () => {
-    const draft = { weekdays: [1, 3], swaps: {}, name: null, startDate: null }
+    const draft = { weekdays: [1, 3], name: null, startDate: null }
     expect(isLibraryPlanDraft(draft)).toBe(true)
     expect(isLibraryPlanDraft({ ...draft, weekdays: [8] })).toBe(false)
     expect(isLibraryPlanDraft({ ...draft, weekdays: [] })).toBe(false)
-    expect(isLibraryPlanDraft({ ...draft, swaps: { a: 1 } })).toBe(false)
+    expect(isLibraryPlanDraft({ ...draft, startDate: 'soon' })).toBe(false)
   })
 })

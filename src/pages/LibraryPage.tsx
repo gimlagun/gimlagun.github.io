@@ -14,6 +14,7 @@ import {
 } from '@/data/exercises'
 import {
   defaultRoutineCategoryIds,
+  createRoutineFromDefault,
   defaultRoutineEstimatedMinutes,
   defaultRoutines,
   routineDurationId,
@@ -34,11 +35,9 @@ import {
   searchItems,
   toggleSelection,
 } from '@/lib/filter'
-import { routineEstimatedSeconds } from '@/lib/blocks'
 import { formatEstimate } from '@/lib/format'
 import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
 import { swapPreferences } from '@/lib/suggestions'
-import { blocksEquipment, libraryVersion, loadLibraryDrafts } from '@/lib/libraryVersion'
 import { chipClass, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 type LibraryFilters = {
@@ -129,16 +128,15 @@ export function LibraryPage() {
   const startRoutine = useStartLibraryRoutine()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { activePlans } = usePlans()
-  const [drafts] = useState(loadLibraryDrafts)
-  const versions = useMemo(
+  const blocksById = useMemo(
     () =>
       new Map(
         defaultRoutines.map((routine) => [
           routine.id,
-          libraryVersion(routine, savedRoutines, drafts, language),
+          createRoutineFromDefault(routine, language).blocks,
         ]),
       ),
-    [drafts, savedRoutines, language],
+    [language],
   )
   const [preset] = useState(() => equipmentPreset(swapPreferences(activePlans)?.equipment))
   const moreFiltersId = useId()
@@ -357,9 +355,8 @@ export function LibraryPage() {
             </h2>
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {routines.map((routine) => {
-                const saved = savedRoutines.find((item) => item.libraryId === routine.id)
-                const version = versions.get(routine.id)
-                const blocks = version?.routine.blocks ?? []
+                const saved = savedRoutines.find((item) => item.libraryRoutineId === routine.id)
+                const blocks = blocksById.get(routine.id) ?? []
                 const names = routineExerciseNames(blocks, language)
                 const figure = routineFigureId(blocks)
                 return (
@@ -384,18 +381,10 @@ export function LibraryPage() {
                           <p className="mt-1 text-xs font-medium text-ink-muted">
                             {routine.levels.map((id) => t(`library.levels.${id}`)).join(', ')} ·{' '}
                             <span>
-                              {formatEstimate(
-                                version
-                                  ? routineEstimatedSeconds(version.routine)
-                                  : defaultRoutineEstimatedMinutes(routine) * 60,
-                              )}
+                              {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
                             </span>
                           </p>
-                          {version?.changed ? (
-                            <p className="mt-1 text-xs font-semibold text-accent">
-                              {t('tailor.yourVersion')}
-                            </p>
-                          ) : saved ? (
+                          {saved ? (
                             <p className="mt-1 text-xs font-semibold text-accent">
                               {t('library.added')}
                             </p>
@@ -416,11 +405,7 @@ export function LibraryPage() {
                           ) : null}
                         </p>
                       ) : null}
-                      <LibraryRoutineTags
-                        routine={routine}
-                        levels={false}
-                        equipment={version?.changed ? blocksEquipment(blocks) : undefined}
-                      />
+                      <LibraryRoutineTags routine={routine} levels={false} />
                       <div className="mt-auto flex flex-wrap items-center gap-2">
                         <button
                           type="button"

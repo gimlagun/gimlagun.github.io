@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { loadPlans } from '@/lib/plans'
-import { blockExercises } from '@/lib/blocks'
-import { exerciseCatalogId } from '@/lib/exerciseRef'
-import { loadRoutines } from '@/lib/routines'
-import { swapExerciseNumber } from '@/test/swapHelpers'
+import { loadRoutines, saveRoutines } from '@/lib/routines'
 import { LibraryPlanPage } from './LibraryPlanPage'
 
 function renderPage(libraryPlanId: string) {
@@ -42,49 +39,43 @@ describe('LibraryPlanPage', () => {
     expect(loadPlans()[0]?.days).toHaveLength(3)
     const routines = loadRoutines()
     expect(routines).toHaveLength(2)
-    expect(routines.map((routine) => routine.libraryId).sort()).toEqual([
+    expect(routines.map((routine) => routine.libraryRoutineId).sort()).toEqual([
       'full-body-a',
       'full-body-b',
     ])
   })
 
-  it('saves a swap in a ready-made day', () => {
+  it('shows the exercises of a ready-made day without a way to change them', () => {
     renderPage('beginner-full-body')
     fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
-    const alternative = swapExerciseNumber()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
-
-    const ids = loadRoutines().flatMap((routine) =>
-      routine.blocks.flatMap(blockExercises).map((exercise) => exerciseCatalogId(exercise.ref)),
-    )
-    expect(ids).toContain(alternative)
-    expect(loadRoutines().map((routine) => routine.libraryId)).toContain('full-body-a')
+    expect(screen.queryByRole('button', { name: /^Swap / })).not.toBeInTheDocument()
+    expect(screen.getByText(/ready-made plan can't be changed here/)).toBeInTheDocument()
   })
 
-  it('leaves the existing copy of a ready-made routine as it is', () => {
+  it("uses the library routine even when one of the user's has its name", () => {
     const first = renderPage('beginner-full-body')
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
-    const before = loadRoutines()
     first.unmount()
+    const [linked] = loadRoutines()
+    if (!linked) {
+      throw new Error('Expected the routine')
+    }
+    saveRoutines([...loadRoutines(), { ...linked, id: 'namesake', libraryRoutineId: null }])
 
     renderPage('beginner-full-body')
-    fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
-    swapExerciseNumber()
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
-    const after = loadRoutines()
-    expect(after.slice(0, before.length)).toEqual(before)
-    const added = after.slice(before.length)
-    expect(added).toHaveLength(1)
-    expect(added[0]?.libraryId).toBeNull()
-    expect(added[0]?.name).toMatch(/ 2$/)
+    expect(loadRoutines()).toHaveLength(3)
+    for (const plan of loadPlans()) {
+      expect(plan.days.map((day) => day.routineId)).toContain(linked.id)
+      expect(plan.days.map((day) => day.routineId)).not.toContain('namesake')
+    }
   })
-  it('restores days, swap and name of a ready-made plan after leaving', () => {
+
+  it('restores days and name of a ready-made plan after leaving', () => {
     const first = renderPage('beginner-full-body')
     fireEvent.click(screen.getByRole('button', { name: 'Tue' }))
-    fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
-    const alternative = swapExerciseNumber()
     fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'My version' } })
     first.unmount()
 
@@ -99,10 +90,6 @@ describe('LibraryPlanPage', () => {
 
     expect(loadPlans()[0]?.name).toBe('My version')
     expect(loadPlans()[0]?.days).toHaveLength(3)
-    const ids = loadRoutines().flatMap((routine) =>
-      routine.blocks.flatMap(blockExercises).map((exercise) => exerciseCatalogId(exercise.ref)),
-    )
-    expect(ids).toContain(alternative)
     expect(window.localStorage.getItem('gimlagun:form-drafts')).toBeNull()
   })
 
@@ -113,7 +100,7 @@ describe('LibraryPlanPage', () => {
 
     window.localStorage.setItem(
       'gimlagun:form-drafts',
-      JSON.stringify({ 'library-plan:beginner-full-body': { weekdays: [], swaps: {} } }),
+      JSON.stringify({ 'library-plan:beginner-full-body': { weekdays: [] } }),
     )
     renderPage('beginner-full-body')
     expect(screen.queryByText('You have unsaved changes from last time.')).not.toBeInTheDocument()

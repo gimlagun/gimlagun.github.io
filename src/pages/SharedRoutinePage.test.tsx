@@ -21,7 +21,7 @@ function routineWith(weightKg: number | null): Routine {
     id: 'mine',
     name: 'Garage day',
     description: 'Quick one',
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
     blocks: [
@@ -78,7 +78,7 @@ describe('opening a shared routine', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save to my routines' }))
     expect(await screen.findByText('Added to your routines.')).toBeInTheDocument()
     expect(loadRoutines()).toHaveLength(1)
-    expect(loadRoutines()[0]).toMatchObject({ name: 'Garage day', libraryId: null })
+    expect(loadRoutines()[0]).toMatchObject({ name: 'Garage day', libraryRoutineId: null })
     expect(loadRoutines()[0]?.id).not.toBe('mine')
   })
 

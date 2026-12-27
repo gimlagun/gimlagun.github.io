@@ -38,7 +38,7 @@ function savedCopies(count: number): Routine[] {
   return defaultRoutines.slice(0, count).map((routine, index) => ({
     ...createRoutineFromDefault(routine, 'en'),
     id: `copy-${index}`,
-    libraryId: routine.id,
+    libraryRoutineId: routine.id,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
   }))

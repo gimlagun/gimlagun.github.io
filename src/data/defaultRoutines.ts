@@ -158,7 +158,7 @@ export function createRoutineFromDefault(routine: DefaultRoutine, language: stri
     name: localizedText(routine.name, language),
     description: `${localizedText(routine.description, language)} ${localizedText(routineCues[routine.cue], language)}`,
     blocks: routine.blocks.map((block) => buildBlock(block, language)),
-    libraryId: routine.id,
+    libraryRoutineId: routine.id,
   }
 }
 
@@ -171,7 +171,7 @@ export function libraryRoutine(id: string): DefaultRoutine | undefined {
  * The user's copy of a library routine, or a fresh one to create. Reuse is by
  * `libraryId`, never by name, so it survives language changes and renames.
  */
-export type LibraryRoutineRef = Pick<Routine, 'id' | 'name'> & { libraryId?: string | null }
+export type LibraryRoutineRef = Pick<Routine, 'id' | 'name'> & { libraryRoutineId?: string | null }
 
 export type LibraryRoutineMaterialization =
   { kind: 'existing'; routine: LibraryRoutineRef } | { kind: 'new'; routine: RoutineInput }
@@ -186,7 +186,7 @@ export function materializeLibraryRoutine(
     return null
   }
 
-  const existing = routines.find((routine) => routine.libraryId === id)
+  const existing = routines.find((routine) => routine.libraryRoutineId === id)
   if (existing) {
     return { kind: 'existing', routine: existing }
   }

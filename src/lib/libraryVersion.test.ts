@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
-import { saveFormDraft } from './formDrafts'
-import {
-  blocksChanged,
-  blocksEquipment,
-  libraryVersion,
-  loadLibraryDrafts,
-  saveLibraryDraft,
-} from './libraryVersion'
+import { createRoutineFromDefault, defaultRoutines, libraryRoutine } from '@/data/defaultRoutines'
+import { blockExercises } from './blocks'
+import { blocksChanged, blocksEquipment, followLibrary, isFromLibrary } from './libraryVersion'
 import type { IntervalBlock, Routine } from './routines'
 import { editBlocks, swapExercise } from './swapExercise'
 
@@ -24,7 +18,7 @@ function copyOf(blocks = createRoutineFromDefault(push, 'en').blocks): Routine {
     ...createRoutineFromDefault(push, 'en'),
     blocks,
     id: 'copy',
-    libraryId: 'push-day',
+    libraryRoutineId: 'push-day',
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
   }
@@ -32,34 +26,67 @@ function copyOf(blocks = createRoutineFromDefault(push, 'en').blocks): Routine {
 
 beforeEach(() => localStorage.clear())
 
-describe('libraryVersion', () => {
-  it('is the original without a copy or a draft', () => {
-    const version = libraryVersion(push, [], new Map(), 'en')
+describe('followLibrary', () => {
+  const current = createRoutineFromDefault(push, 'en')
 
-    expect(version.kind).toBe('original')
-    expect(version.changed).toBe(false)
+  it('shows the library as it is now, whatever was stored', () => {
+    const old = {
+      ...copyOf(editBlocks(current.blocks, { blockIndex: 0, sets: 1 }).slice(0, 1)),
+      name: 'Old name',
+    }
+    const shown = followLibrary(old, 'en')
+
+    expect(shown.name).toBe(current.name)
+    expect(shown.id).toBe(old.id)
+    expect(shown.updatedAt).toBe(old.updatedAt)
+    expect(blocksChanged(shown.blocks, current.blocks)).toBe(false)
   })
 
-  it('is the draft when there is one and no copy', () => {
-    const blocks = editBlocks(createRoutineFromDefault(push, 'en').blocks, {
-      blockIndex: 0,
-      sets: 2,
-    })
-    const version = libraryVersion(push, [], new Map([['push-day', blocks]]), 'en')
+  it('keeps the weights by exercise, also when the exercise has moved', () => {
+    const heavier = current.blocks.map((block, index) =>
+      block.kind === 'sets'
+        ? {
+            ...block,
+            exercise: {
+              ...block.exercise,
+              target: { ...block.exercise.target, weightKg: index + 10 },
+            },
+          }
+        : block,
+    )
+    const expected = heavier.flatMap(blockExercises).map(({ target }) => target.weightKg)
+    const shown = followLibrary(copyOf([...heavier].reverse()), 'en')
 
-    expect(version.kind).toBe('draft')
-    expect(version.changed).toBe(true)
-    expect(version.routine.blocks).toBe(blocks)
+    expect(shown.blocks.flatMap(blockExercises).map(({ target }) => target.weightKg)).toEqual(
+      expected,
+    )
   })
 
-  it('is the copy, which wins over a draft', () => {
-    const copy = copyOf()
-    const draft = editBlocks(copy.blocks, { blockIndex: 0, sets: 2 })
-    const version = libraryVersion(push, [copy], new Map([['push-day', draft]]), 'en')
+  it('gives the same, unique ids on every read', () => {
+    const first = followLibrary(copyOf(), 'en')
+    expect(followLibrary(copyOf(), 'en')).toEqual(first)
 
-    expect(version).toMatchObject({ kind: 'saved', routine: copy, changed: false })
+    for (const library of defaultRoutines) {
+      const { blocks } = followLibrary({ ...copyOf(), libraryRoutineId: library.id }, 'en')
+      const ids = blocks.flatMap((block) => [
+        block.id,
+        ...blockExercises(block).map(({ id }) => id),
+      ])
+      expect(new Set(ids).size).toBe(ids.length)
+    }
   })
 
+  it("leaves alone the user's own and those the library no longer has", () => {
+    for (const libraryRoutineId of [null, 'gone']) {
+      const own = { ...copyOf(current.blocks.slice(0, 1)), libraryRoutineId }
+      expect(followLibrary(own, 'en')).toBe(own)
+      expect(isFromLibrary(own)).toBe(false)
+    }
+    expect(isFromLibrary(copyOf())).toBe(true)
+  })
+})
+
+describe('comparing blocks', () => {
   it('ignores ids, weights and interval names, and sees swaps, sets, reps and removals', () => {
     const original = createRoutineFromDefault(push, 'en').blocks
     const heavier = original.map((block) =>
@@ -109,14 +136,5 @@ describe('libraryVersion', () => {
     expect(new Set(needed).size).toBe(needed.length)
     expect(needed).toContain('bodyweight')
     expect(blocksEquipment([])).toEqual([])
-  })
-
-  it('ignores a stored draft that is not valid', () => {
-    saveFormDraft('library-routine:push-day', { blocks: [{ kind: 'nothing' }] })
-    saveFormDraft('library-routine:full-body-a', { blocks: 'no' })
-    expect(loadLibraryDrafts().size).toBe(0)
-
-    saveLibraryDraft('push-day', createRoutineFromDefault(push, 'en').blocks)
-    expect([...loadLibraryDrafts().keys()]).toEqual(['push-day'])
   })
 })

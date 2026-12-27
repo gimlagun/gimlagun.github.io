@@ -53,6 +53,49 @@ describe('plan edits', () => {
     ).toBe(15)
   })
 
+  it('changes a library day through a copy, new or already in the list', () => {
+    const week: PlanSource = {
+      ...source,
+      days: [
+        { weekday: 1, library: 'full-body-a' },
+        { weekday: 4, library: 'full-body-a' },
+      ],
+      routines: [],
+    }
+    const compileWith = (existingRoutines: Routine[]) =>
+      compilePlanSource(week, {
+        catalog: exerciseCatalog,
+        existingRoutines,
+        today: '2030-01-01',
+        language: 'en',
+      })
+    const swaps = addPlanEdit({}, 'library:full-body-a', { blockIndex: 0, sets: 9 })
+
+    const fresh = compileWith([])
+    const [added] = fresh.routines
+    if (!added) {
+      throw new Error('Expected the library routine')
+    }
+    const linked: Routine = {
+      ...added,
+      id: 'linked',
+      libraryRoutineId: 'full-body-a',
+      createdAt: '2030-01-01T00:00:00.000Z',
+      updatedAt: '2030-01-01T00:00:00.000Z',
+    }
+
+    for (const existing of [[], [linked]]) {
+      const result = applyPlanSwaps(compileWith(existing), week, swaps, existing)
+      expect(result.routines).toHaveLength(1)
+      expect(result.routines[0]).toMatchObject({ name: 'Full body A 2', libraryRoutineId: null })
+      expect(result.routines[0]?.blocks[0]).toMatchObject({ sets: 9 })
+      expect(result.days).toEqual([
+        { weekday: 1, routineName: 'Full body A 2' },
+        { weekday: 4, routineName: 'Full body A 2' },
+      ])
+    }
+  })
+
   it('numbers a copy of a copy from the original name', () => {
     const own = (name: string): Routine => ({
       id: name,
@@ -61,7 +104,7 @@ describe('plan edits', () => {
       blocks: [
         createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef('push-up') }) }),
       ],
-      libraryId: null,
+      libraryRoutineId: null,
       createdAt: '2030-01-01T00:00:00.000Z',
       updatedAt: '2030-01-01T00:00:00.000Z',
     })

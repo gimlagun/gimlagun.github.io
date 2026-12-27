@@ -319,7 +319,7 @@ export function generateRoutine(
       }),
       description,
       blocks: fitted.map(({ block }) => toRoutineBlock(block)),
-      libraryId: null,
+      libraryRoutineId: null,
     },
     focus,
     notes: notes.filter(

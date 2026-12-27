@@ -366,14 +366,14 @@ lands first (see [Phases](#phases)).
 
 ### Provenance
 
-`Routine` gets `libraryId: string | null`. `createRoutineFromDefault` sets it, every other way of
-creating a routine sets `null`, and it survives edits: an edited copy is still the user's version
-of that library routine. Backup validation in `src/lib/backup.ts` accepts the field. The app is
+`Routine` gets `libraryRoutineId: string | null`. `createRoutineFromDefault` sets it, every other way of
+creating a routine sets `null`, a copy of a library routine included. One that has it is read-only and
+follows the library (`docs/routine-tailoring.md`). Backup validation in `src/lib/backup.ts` accepts the field. The app is
 pre-release, so the type changes directly.
 
-`libraryId` is what makes reuse reliable. Matching by name breaks as soon as the user switches
+`libraryRoutineId` is what makes reuse reliable. Matching by name breaks as soon as the user switches
 language, because library names are localized. One helper, `materializeLibraryRoutine(id,
-routines, language)`, returns the user's routine with that `libraryId`, or a new `RoutineInput`
+routines, language)`, returns the user's routine with that `libraryRoutineId`, or a new `RoutineInput`
 built from the library. The editor, the compiler and the Library page all use it.
 
 ### Plan editor
@@ -498,14 +498,14 @@ The preview is where the generator earns trust. It reuses the import preview and
 - **Weekly sets per muscle group:** for example "Quads 12 · Chest 9 · Triceps 7.5". Every set counts
   for each muscle by its `MuscleLevel` in the catalog: one set at high or very high, half at medium,
   nothing at low, for stretches or for cardio. Shows balance at a glance.
-- **Swap** on every exercise, for generated and ready-made days alike. It opens
+- **Swap** on every exercise, for generated and library days alike. It opens
   `ExerciseSwapPicker`: the closest `alternativeExercises` that fit the user's equipment, level cap
   and limitations first, then the rest of the catalog. A swap is not an edit of the source: swaps
   (`PlanSwaps`, `src/lib/planSwaps.ts`) are kept per source day (`routine:<name>` or
   `library:<id>`) and applied to the compiled plan by `applyPlanSwaps`, because library routines
   hold blocks a source can't express. Everything the preview shows and saves, including the weekly
-  sets, comes from the swapped plan. A day that reuses the user's own copy of a library routine
-  never changes it: the swap creates a new routine under a numbered name, without `libraryId`.
+  sets, comes from the swapped plan. A library day
+  never changes its routine: the swap creates a new one under a numbered name, without `libraryRoutineId`.
 - **Regenerate this day** (new seed for one day template on every press, retried until its
   exercises change) and **Regenerate week** (new seed). Both stay custom: a ready-made plan never
   comes back after choosing **Build a custom plan instead**. Regenerating a day drops the swaps of
@@ -523,7 +523,7 @@ Saving goes through `compilePlanSource` like an import: the routines are created
 plan. Generated routines and library copies are normal routines, editable in the routine editor
 afterwards. Generated routines are always created: when the user already has one with the same name,
 the new one gets a numbered name ("Full body A 2"). Library days still reuse the copy with the same
-`libraryId`.
+`libraryRoutineId`.
 
 **Amounts and removal.** In the preview (generator, refresh and ready-made pages, not the AI import)
 an opened exercise row has steppers for sets or rounds and for its target, and a quiet "Remove
@@ -611,9 +611,9 @@ The last generator options are also stored on their own (a `planGeneratorOptions
 
 ## Code map (planned)
 
-- `src/lib/routines.ts`: `Routine.libraryId`.
+- `src/lib/routines.ts`: `Routine.libraryRoutineId`.
 - `src/data/defaultRoutines.ts`: `materializeLibraryRoutine`; `createRoutineFromDefault` sets
-  `libraryId`.
+  `libraryRoutineId`.
 - `src/data/libraryPlans.ts`: ready-made plans and their derived equipment, sports and longest
   session.
 - `src/lib/planDays.ts`: maps a rotation onto picked weekdays (step 2), shared by ready-made plans
@@ -638,7 +638,7 @@ Library integration:
 
 - Every ready-made plan's rotation names existing library routines, its `dayCounts` are within
   1-7, and its routines suit every level it lists.
-- `materializeLibraryRoutine` reuses the copy with the same `libraryId`, also after a language
+- `materializeLibraryRoutine` reuses the copy with the same `libraryRoutineId`, also after a language
   change and a rename, and builds a new one otherwise.
 - Plan source: a `library` day validates, an unknown id gives `unknownLibraryRoutine` with
   suggestions, `routine` plus `library` is `invalidField`, and compiling creates one routine per
@@ -677,7 +677,7 @@ preset):
 
 ## Phases
 
-1. **Library in plans.** `Routine.libraryId`, `materializeLibraryRoutine`, the library group in the
+1. **Library in plans.** `Routine.libraryRoutineId`, `materializeLibraryRoutine`, the library group in the
    plan editor, `library` days in plan source and the library index in the AI brief. Small, and
    useful on its own.
 2. **Ready-made plans.** `libraryPlans.ts`, `planDays.ts`, the extracted `PlanSourcePreview`, the

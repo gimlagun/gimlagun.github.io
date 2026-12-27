@@ -27,7 +27,7 @@ export function PlanEditorPage() {
   const { routines, getRoutine, createRoutine } = useRoutines()
   const language = i18n.resolvedLanguage ?? i18n.language
   const availableLibrary = defaultRoutines.filter(
-    (routine) => !routines.some((userRoutine) => userRoutine.libraryId === routine.id),
+    (routine) => !routines.some((userRoutine) => userRoutine.libraryRoutineId === routine.id),
   )
 
   const existing = planId ? getPlan(planId) : undefined
@@ -75,7 +75,7 @@ export function PlanEditorPage() {
       return selectableRoutines.some((routine) => routine.id === choice) ? choice : ''
     }
 
-    return routines.find((routine) => routine.libraryId === libraryId)?.id ?? choice
+    return routines.find((routine) => routine.libraryRoutineId === libraryId)?.id ?? choice
   }
 
   function restoreDraft() {

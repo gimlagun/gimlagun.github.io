@@ -21,7 +21,7 @@ const routine = (id: string): Routine => ({
       exercise: createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') }),
     }),
   ],
-  libraryId: null,
+  libraryRoutineId: null,
   createdAt: stamp,
   updatedAt: stamp,
 })

@@ -120,7 +120,7 @@ describe('RoutineGeneratorPage', () => {
 
     const [routine, ...others] = loadRoutines()
     expect(others).toEqual([])
-    expect(routine?.libraryId).toBeNull()
+    expect(routine?.libraryRoutineId).toBeNull()
     expect(screen.getByTestId('location')).toHaveTextContent(`/workout/${routine?.id}`)
   })
 
@@ -318,7 +318,7 @@ describe('links to the routine generator', () => {
         name: 'Mine',
         description: '',
         blocks: [createSetsBlock()],
-        libraryId: null,
+        libraryRoutineId: null,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',
       },

@@ -21,7 +21,6 @@ import { isLibraryPlanDraft } from '@/lib/formDrafts'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { defaultWeekdays, mapRotation } from '@/lib/planDays'
 import type { PlanSource } from '@/lib/planSource'
-import { addPlanEdit, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
 import { hashString } from '@/lib/random'
 import { choiceChip, primaryButton } from '@/lib/styles'
 
@@ -32,8 +31,6 @@ export function LibraryPlanPage() {
   const { libraryPlanId } = useParams()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
-
-  const [swaps, setSwaps] = useState<PlanSwaps>({})
 
   const plan = libraryPlanId ? libraryPlanById(libraryPlanId) : undefined
   const [weekdays, setWeekdays] = useState<number[]>(() =>
@@ -47,7 +44,6 @@ export function LibraryPlanPage() {
     key: `library-plan:${libraryPlanId ?? ''}`,
     value: {
       weekdays,
-      swaps,
       name: planName,
       // A half-typed date must not cost the rest of the draft.
       startDate: isDateKey(startDate) ? startDate : null,
@@ -98,7 +94,6 @@ export function LibraryPlanPage() {
     }
 
     setWeekdays(offer.weekdays)
-    setSwaps(offer.swaps)
     setPlanName(offer.name)
     setStartDate(offer.startDate !== null && offer.startDate < today ? null : offer.startDate)
     draft.dismissOffer()
@@ -171,6 +166,7 @@ export function LibraryPlanPage() {
         <p className="text-xs text-ink-muted">
           {t('plans.planLongest', { minutes: longestMinutes })}
         </p>
+        <p className="text-sm text-ink-muted">{t('plans.planReadOnly')}</p>
       </section>
 
       <fieldset className="flex flex-col gap-3">
@@ -208,10 +204,6 @@ export function LibraryPlanPage() {
           draft.clear()
           navigate(`/plans/${planId}`)
         }}
-        swaps={swaps}
-        onEdit={(key, change) => setSwaps((previous) => addPlanEdit(previous, key, change))}
-        onUndoEdit={(key) => setSwaps((previous) => undoPlanEdit(previous, key))}
-        swapOptions={generatorOptions}
         renderDayAction={(_, day) =>
           'library' in day ? (
             <p className="text-xs text-ink-muted">

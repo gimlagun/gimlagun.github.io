@@ -47,7 +47,7 @@ function routine(id: string, name: string, catalogIds: string[], extra: Partial<
         }),
       }),
     ),
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt: stamp,
     updatedAt: stamp,
     ...extra,

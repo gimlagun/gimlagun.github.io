@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { isFromLibrary } from '@/lib/libraryVersion'
 import type { Routine } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 import { RoutineStats } from './RoutineStats'
@@ -76,13 +77,16 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
                 id={toolsId}
                 className="absolute right-0 z-10 mt-1 flex min-w-44 flex-col rounded-xl border border-line bg-surface-raised p-1 shadow-lg"
               >
-                <Link
-                  to={`/routines/${routine.id}/edit`}
-                  onClick={() => setToolsOpen(false)}
-                  className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors hover:bg-surface"
-                >
-                  {t('routines.edit')}
-                </Link>
+                {/* A library routine is changed through a copy, made on its page. */}
+                {isFromLibrary(routine) ? null : (
+                  <Link
+                    to={`/routines/${routine.id}/edit`}
+                    onClick={() => setToolsOpen(false)}
+                    className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors hover:bg-surface"
+                  >
+                    {t('routines.edit')}
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={() => {

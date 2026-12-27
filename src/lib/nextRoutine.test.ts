@@ -8,7 +8,7 @@ function routine(id: string, createdAt: string): Routine {
     name: id,
     description: '',
     blocks: [],
-    libraryId: null,
+    libraryRoutineId: null,
     createdAt,
     updatedAt: createdAt,
   }

@@ -1,42 +1,43 @@
 # Tailoring a routine
 
 Someone picks a routine because it looks good, _but_: no barbell, too many sets, a bad shoulder.
-They change it on the page where they read it, and Start is always ready. The routine editor stays for
+They change it on the page where they read it, after making a copy when it is the library's, and Start is
+always ready. The routine editor stays for
 building from scratch, reordering, timing and warm-ups.
 
 ## Rules
 
-1. **One version.** A library routine has exactly one version for the user, and every screen shows and
-   starts that same one:
-   - `saved`: their copy (`libraryId`), when they have one;
-   - `draft`: changes made on the library page and not saved yet;
-   - `original`: the library's.
-2. **Same tools as plans.** Swap on every exercise; steppers for sets or rounds and for the target;
-   Remove. All go through `editBlocks` (`src/lib/swapExercise.ts`), so a swap clears the old weight and
-   timed blocks keep their spare time.
-3. **No save decision.** On a library page Start saves the user's version and opens it; "Save for later"
-   only saves. A saved routine is written on every change.
+1. **Library routines are read-only.** The library owns their content, so it can improve them for
+   everybody. "Make a copy" gives the user a routine of their own (`libraryRoutineId: null`, numbered
+   name), which they can change and the library never touches again.
+2. **A library routine in the user's list follows the library.** Start and "Save for later" add it
+   as it is. Only the weights saved from a workout are the user's.
+3. **Same tools as plans.** On the user's own routines: Swap on every exercise; steppers for sets or
+   rounds and for the target; Remove. All go through `editBlocks` (`src/lib/swapExercise.ts`), so a swap
+   clears the old weight and timed blocks keep their spare time. Every change is written at once.
 4. **Everything can be undone.** Swap, Remove, the equipment and the adjust buttons show an Undo line, while
    the blocks still are what that change wrote.
 
 ## Code
 
-### `src/lib/libraryVersion.ts` (pure, plus the draft storage)
+### `src/lib/libraryVersion.ts` (pure)
 
-- `libraryVersion(library, routines, drafts, language)` returns
-  `{ kind: 'saved', routine, changed } | { kind: 'draft', routine, changed: true } | { kind: 'original', routine, changed: false }`.
-  `routine` is a `Routine` when saved and a `RoutineInput` otherwise. `routines` is the listed ones
-  (`useRoutines().routines`), like `materializeLibraryRoutine`.
-- `changed` for a saved copy: its blocks differ from the original's. Ids, weights (warm-ups too) and the
-  name of an interval block are ignored: training heavier is not a different routine, and the name
-  depends on the language the copy was made in.
+- `isFromLibrary(routine)`: the library owns it. A routine whose library routine was removed is the
+  user's, with the content last stored.
+- `followLibrary(stored, language)`: the library's current name, description and blocks, with the
+  stored weights matched by catalog exercise. Ids are the same on every read. `RoutinesProvider` applies
+  it to every routine it hands out and never writes the result, so sync sees no change when the library
+  does. A workout that has started keeps its own copy.
+- `blocksChanged(first, second)`: ignores ids, weights (warm-ups too) and the name of an interval block,
+  which depends on the language.
 - `blocksEquipment(blocks)`: the equipment the catalog exercises need, without repeats, in
-  `equipmentIds` order. Optional equipment counts when the exercise has a weight. It replaces the library's equipment tags when `changed`, so a routine without
-  its barbell lift does not ask for a barbell.
-- Drafts live in the form drafts (`src/lib/formDrafts.ts`) under `library-routine:<id>` as
-  `{ blocks: RoutineBlock[] }`, with a validator next to the others. `loadLibraryDrafts()` reads them
-  all once, by library id. They are applied, not offered: the page shows what the user left.
-  A draft equal to the original is removed. Saving or starting removes it.
+  `equipmentIds` order. Optional equipment counts when the exercise has a weight.
+
+### `src/components/LibraryRoutineBlocks.tsx`
+
+The blocks to read, a line that says why they cannot be changed, and "Make a copy"
+(`src/hooks/useCopyRoutine.ts`), which opens the copy. Used on the library page and on the page of a
+library routine in the user's list. `/routines/:id/edit` of a library routine goes to its page.
 
 ### `src/components/TailorBlocks.tsx`
 
@@ -51,21 +52,21 @@ null. Never the defaults: nobody gave those answers.
 
 ### `src/components/SavedRoutineBlocks.tsx`
 
-`TailorBlocks` over a saved routine, for its own page and for the library page of a saved routine. Writes
-with `updateRoutine`. It also shows:
+`TailorBlocks` over one of the user's own routines. Writes with `updateRoutine`. It also shows:
 
 - when active plans use the routine, that changes here change the plan too;
 - when a started workout runs on it, `editor.inProgressNotice`.
 
 ### Screens
 
-- **Library page of a routine:** name, description, stats and tags of the user's version. Start and "Save for later" (or "Open" when saved) are in a bottom
-  bar like the editor's (`data-bottom-bar`), so they are in reach after changing the last exercise.
-- **The user's routine:** the same blocks. Start, Edit and Share are in the bottom bar. The
-  Garmin export and Delete are quiet text buttons after the blocks.
-- **Library list:** a card shows the time and tags of the user's version, and "Your version" instead of
-  "Added" when it is changed.
-- **Start** anywhere (`useStartLibraryRoutine`) starts the user's version, drafts included.
+- **Library page of a routine:** Start, "Save for later" (or "Open" when it is in the list) and Share
+  are in a bottom bar like the editor's (`data-bottom-bar`).
+- **A routine in the user's list:** Start and Share are in the bottom bar, and Edit when it is the
+  user's own. The Garmin export and Delete are quiet text buttons after the blocks.
+- **A plan day** with a library routine offers "Make a copy" in place of Swap and Edit. The copy
+  replaces the routine on every day of that plan.
+- **Plan previews:** a ready-made plan has no exercise edits. In the generator and the AI review, editing
+  a library day makes a copy (`applyPlanSwaps`).
 
 ### Routine editor
 
