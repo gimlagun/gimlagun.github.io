@@ -46,6 +46,7 @@ import { loadSessions } from '@/lib/routines'
 import { loadStarterAnswers } from '@/lib/starter'
 import type { BlockEdit } from '@/lib/swapExercise'
 import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
 
 const GOALS = [
   'strength',
@@ -138,6 +139,9 @@ export function PlanGeneratorPage() {
   const [age] = useState(() => profileAge(loadProfile()))
   const sessions = useMemo(loadSessions, [])
   const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
+  const [maxRunSeconds] = useState(() =>
+    runLimitSeconds(longestRunSeconds(sessions, new Date()), loadProfile()?.sports ?? []),
+  )
   const performedCatalogIds = useMemo(
     () => [
       ...new Set(
@@ -187,6 +191,7 @@ export function PlanGeneratorPage() {
       performedCatalogIds: performedIdsFromSessions(),
       age,
       jumps,
+      maxRunSeconds,
       // Only a ready-made plan is matched to the library again.
       useLibrary: refreshConfig.custom !== true,
     })
@@ -281,6 +286,7 @@ export function PlanGeneratorPage() {
       performedCatalogIds,
       age,
       jumps,
+      maxRunSeconds,
       useLibrary,
     }
   }

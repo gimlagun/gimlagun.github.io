@@ -79,6 +79,7 @@ import {
 } from '@/lib/routines'
 import { routineEstimatedSeconds } from '@/lib/blocks'
 import { createRng, hashString, type Rng } from '@/lib/random'
+import { isRun, runLimitSeconds } from '@/lib/runs'
 
 export { easeOnAreaIds, experienceLevelIds, generatorGoalIds }
 export type { EaseOnArea, ExperienceLevel, GeneratorGoal }
@@ -116,6 +117,8 @@ export type GeneratorContext = {
   age?: number | null
   /** What the sessions say about jumps. Missing means none yet. */
   jumps?: JumpHistory
+  /** The longest run to suggest. Missing means that the user has not run lately. */
+  maxRunSeconds?: number
   /** False skips the ready-made plan match. */
   useLibrary: boolean
 }
@@ -1020,12 +1023,22 @@ export function finisherBlock(
 
 const STEADY_STEP_SECONDS = 5 * 60
 
+/** Who prepares for running runs, whatever the app has seen. */
+export function maxRunSeconds(
+  { sport }: Pick<GeneratorOptions, 'sport'>,
+  context: Pick<GeneratorContext, 'maxRunSeconds'>,
+): number {
+  return Math.max(context.maxRunSeconds ?? 0, runLimitSeconds(0, sport ? [sport] : []))
+}
+
 /** Steady cardio the answers allow, narrowed to what "go easy on" prefers when possible. */
 export function pickSteadyCardio(
   options: GeneratorOptions,
   context: GeneratorContext,
   rng: Rng,
   used: ReadonlySet<string>,
+  /** How long it would take: too long for a run leaves running out, when there is anything else. */
+  seconds = 0,
 ): CatalogExercise | null {
   const fitting = steadyCardioIds.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
@@ -1039,7 +1052,9 @@ export function pickSteadyCardio(
   const preferred = fitting.filter((entry) => preferredIds.includes(entry.id))
   const candidates = preferred.length > 0 ? preferred : fitting
   const unused = candidates.filter((entry) => !used.has(entry.id))
-  const pool = unused.length > 0 ? unused : candidates
+  const open = unused.length > 0 ? unused : candidates
+  const short = open.filter(({ id }) => !isRun(id) || seconds <= maxRunSeconds(options, context))
+  const pool = short.length > 0 ? short : open
 
   const scored = pool.map((entry) => ({
     entry,
@@ -1071,6 +1086,8 @@ function intervalEntries(
     context,
     rng,
     options.experience === 'beginner' ? used : notWalking,
+    // The whole day is in this movement, easy minutes included.
+    sessionBudgetSeconds(options.sessionMinutes),
   )
   if (!drawn) {
     return null
@@ -1373,7 +1390,7 @@ function routineDescription(
   const progression = context.t(
     key === 'mobility'
       ? 'routineGenerator.progression.mobility'
-      : `planGenerator.progression.${templateKey === 'easy-cardio' ? 'easyCardio' : options.goal}`,
+      : `planGenerator.progression.${templateKey !== 'easy-cardio' ? options.goal : exerciseIds.some(isRun) ? 'easyRun' : 'easyCardio'}`,
   )
   const assisted = exerciseIds.some((id) => exerciseCatalogById.get(id)?.assisted)
     ? context.t('planGenerator.progression.assisted')
@@ -1515,7 +1532,7 @@ export function addSteadyCardio(
   const movement = intervalExerciseId(fitted)
   const entry = movement
     ? (exerciseCatalogById.get(movement) ?? null)
-    : pickSteadyCardio(options, context, rng, used)
+    : pickSteadyCardio(options, context, rng, used, Math.min(budgetSeconds, maxSeconds))
   const steady = entry ? steadyBlock(entry, fitted, budgetSeconds, maxSeconds) : null
   if (entry && steady) {
     used.add(entry.id)

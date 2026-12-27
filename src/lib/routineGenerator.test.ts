@@ -825,14 +825,48 @@ describe('generateRoutine', () => {
       )
     })
 
-    it('leaves the long runs to those who run', () => {
-      const runs = (minutes: number, performedCatalogIds: string[] = []) =>
+    it('suggests no run past the limit, and says how to go longer', () => {
+      const made = (minutes: number, maxRunSeconds?: number) =>
         Array.from({ length: 20 }, (_, seed) =>
-          cardio({ minutes, equipment: [] }, seed + 1, { performedCatalogIds }),
-        ).some(({ routine }) => routine.blocks.flatMap(catalogIds).includes('running'))
-      expect(runs(45)).toBe(true)
+          cardio({ minutes, equipment: [] }, seed + 1, { maxRunSeconds }),
+        )
+      const runs = (...asked: Parameters<typeof made>) =>
+        made(...asked).filter(({ routine }) =>
+          routine.blocks.flatMap(catalogIds).includes('running'),
+        )
+      expect(runs(30)).not.toEqual([])
+      expect(runs(45)).toEqual([])
+      expect(runs(45, 40 * 60)).not.toEqual([])
+      expect(runs(60, 40 * 60)).toEqual([])
+      expect(runs(30)[0]?.routine.description).toContain('2 or 3 minutes')
+      expect(made(45)[0]?.routine.description).toContain('5 minutes')
+    })
+
+    it('offers no ready-made run past the limit either', () => {
+      const offered = (maxRunSeconds?: number) =>
+        [30, 45, 60].flatMap((minutes) =>
+          matchingLibraryRoutines(request({ focus: 'conditioning', minutes }), 9, {
+            maxRunSeconds,
+          }).map(({ id }) => id),
+        )
+      expect(offered()).not.toContain('tempo-run')
+      expect(offered(45 * 60)).toContain('tempo-run')
+    })
+
+    it('keeps interval days within the limit too', () => {
+      const runs = (minutes: number) =>
+        Array.from({ length: 30 }, (_, seed) =>
+          generateRoutine(request({ focus: 'conditioning', minutes, equipment: [] }), {
+            ...context,
+            seed,
+          }),
+        ).some(({ routine }) =>
+          routine.blocks.some(
+            (block) => block.kind === 'interval' && block.catalogId === 'running',
+          ),
+        )
+      expect(runs(30)).toBe(true)
       expect(runs(60)).toBe(false)
-      expect(runs(60, ['running'])).toBe(true)
     })
 
     it('has ready-made routines of one steady effort, which conditioning no longer offers', () => {

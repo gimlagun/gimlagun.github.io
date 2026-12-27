@@ -108,8 +108,8 @@ that step: their snapshots prove it.
   there is equipment. The catalog has one `core` pattern, so its slots use `focus` muscles and `onlyIds`.
 - **Conditioning** picks between the circuit and the intervals templates.
 - **Easy cardio** is one steady effort for the whole time, with no warm-up block: at a pace where you can still talk it is its own.
-  Balance work still comes before it when due. Over 45 minutes it only proposes running to those who have already run
-  in the app; the others get another movement. Plans cap the time by level, but here the user chose it.
+  Balance work still comes before it when due. A run stays within the [limit](#longest-run);
+  past it, it proposes another movement. Plans cap the time by level, but here the user chose it.
 - **Mobility** has three slots today, too few for 20 minutes. It becomes a circuit of holds and moves
   covering hips, ankles, spine and shoulders.
 - **Sport** has rules of its own: see [Sport focus](#sport-focus).
@@ -129,6 +129,16 @@ that step: their snapshots prove it.
     three, and 1.8 to 2.0 with four. It was 1.1 to 1.2 with three and four. Cardio or conditioning is 16 to 18% of the routines,
     and mobility 14 to 19%.
   - On consecutive days there may be nothing rested. Then it draws any strength focus, so some muscles work two days in a row.
+
+### Longest run
+
+`src/lib/runs.ts`, for routines and plans. A run is at most 10% longer than the longest of the last 30 days, in whole minutes: over that went with
+more injuries ([criterion 14](routine-criteria.md)). It starts at 30 minutes, or 45 when running is one of the user's sports, because the app
+does not see the runs outside it. Both starts, and using time for distance, are our choice.
+
+- When the time asked would pass it, easy cardio and interval days use another movement. Ready-made routines with more running are not offered.
+- The text of an easy run says to add 2 or 3 minutes; the other movements add 5.
+- What the user makes longer by hand is not limited, and neither are the ready-made plans.
 
 ### Fitting the time
 

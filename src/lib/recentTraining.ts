@@ -1,7 +1,12 @@
 import { exerciseCatalogById, muscleWork } from '@/data/exercises'
 import { targetSeconds } from '@/lib/blocks'
 import { daysBetween, localDateKey } from '@/lib/planProgress'
-import type { PerformedItem, RoutineBlock, WorkoutSession } from '@/lib/routines'
+import {
+  performedCatalogId,
+  type PerformedItem,
+  type RoutineBlock,
+  type WorkoutSession,
+} from '@/lib/routines'
 import { regionOf, type Region } from '@/lib/sessionFit'
 
 export type TrainedRegion = Exclude<Region, 'core'>
@@ -41,7 +46,7 @@ function isConditioning(block: RoutineBlock | undefined): boolean {
 /** What one session was, by what was done in it. */
 function sessionKind(session: WorkoutSession) {
   const done = session.items.flatMap((item) => {
-    const id = item.actual.value === 0 ? undefined : catalogIdOf(item, session)
+    const id = item.actual.value === 0 ? undefined : performedCatalogId(item, session)
     const exercise = id ? exerciseCatalogById.get(id) : undefined
     return exercise ? [{ item, exercise }] : []
   })
@@ -136,22 +141,13 @@ function trainingWeek(sessions: readonly WorkoutSession[], today: string): Train
 
 /** The region an item gave real work; null for a set logged with nothing done. */
 function workedRegion(item: PerformedItem, session: WorkoutSession): TrainedRegion | null {
-  const id = item.actual.value === 0 ? undefined : catalogIdOf(item, session)
+  const id = item.actual.value === 0 ? undefined : performedCatalogId(item, session)
   const exercise = id ? exerciseCatalogById.get(id) : undefined
   if (!exercise || !muscleWork(exercise).some(({ level }) => level >= 2)) {
     return null
   }
   const region = regionOf(exercise)
   return region === 'core' ? null : region
-}
-
-/** Interval items carry no catalog id of their own: their block in the prescription does. */
-function catalogIdOf(item: PerformedItem, session: WorkoutSession): string | undefined {
-  if (item.catalogId) {
-    return item.catalogId
-  }
-  const block = session.prescription.find((candidate) => candidate.id === item.blockId)
-  return block?.kind === 'interval' ? block.catalogId : undefined
 }
 
 export function recentTraining(sessions: readonly WorkoutSession[], now: Date): RecentTraining {

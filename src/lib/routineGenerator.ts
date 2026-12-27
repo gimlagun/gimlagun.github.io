@@ -3,6 +3,7 @@ import {
   defaultRoutines,
   type DefaultRoutine,
   type DefaultRoutineCategoryId,
+  createRoutineFromDefault,
 } from '@/data/defaultRoutines'
 import {
   exerciseCatalogById,
@@ -35,7 +36,7 @@ import {
   restedForJumps,
   withJumpLimits,
 } from '@/lib/jumps'
-import { exerciseTakesWarmup } from '@/lib/exerciseRef'
+import { exerciseTakesWarmup, exerciseCatalogId } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
   buildDayEntries,
@@ -49,10 +50,13 @@ import {
   type GeneratorContext,
   type GeneratorNote,
   type GeneratorOptions,
+  maxRunSeconds,
   pickSteadyCardio,
   estimateEntries,
 } from '@/lib/planGenerator'
+import { blockExercises, blockOccurrences, exerciseSeconds } from '@/lib/blocks'
 import { createRng, hashString, type Rng } from '@/lib/random'
+import { isRun } from '@/lib/runs'
 import type { RecentTraining, TrainedRegion } from '@/lib/recentTraining'
 import { catalogExerciseRef, type RoutineInput } from '@/lib/routines'
 import { estimatedMinutes } from '@/lib/format'
@@ -315,6 +319,7 @@ export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus):
 /** The plan progression texts that talk about weeks do not suit a routine that stands alone. */
 function progressionKey(
   focus: ResolvedFocus,
+  runs: boolean,
   flow: boolean,
   goal: GeneratorOptions['goal'],
 ): string {
@@ -322,7 +327,7 @@ function progressionKey(
     return 'routineGenerator.progression.mobility'
   }
   if (focus === 'cardio') {
-    return 'planGenerator.progression.easyCardio'
+    return `planGenerator.progression.${runs ? 'easyRun' : 'easyCardio'}`
   }
   return goal === 'strength' || goal === 'muscle' || goal === 'sport'
     ? `planGenerator.progression.${goal}`
@@ -548,8 +553,6 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
   return keepsSets && (!overBudget(built) || overBudget(plain)) ? built : plain
 }
 
-/** Past this, running is only for those who already run: a sudden long run is how runners get hurt. */
-const LONG_RUN_MINUTES = 45
 const CARDIO_STEP_SECONDS = 5 * 60
 
 /**
@@ -564,31 +567,32 @@ function easyCardio(
   used: Set<string>,
 ): BuiltEntry[] {
   const fitted = entries.filter(({ kind }) => kind === 'balance')
-  if (
-    options.sessionMinutes > LONG_RUN_MINUTES &&
-    !context.performedCatalogIds.includes('running')
-  ) {
-    used.add('running')
-  }
-  const exercise = pickSteadyCardio(options, context, rng, used)
-  if (!exercise) {
-    return fitted
-  }
-
-  // As long as the app shows the time that was asked: one movement needs little time in between.
-  const steady = (seconds: number): BuiltEntry => ({
+  const steady = (exercise: string, seconds: number): BuiltEntry => ({
     kind: 'steady',
-    block: { kind: 'sets', sets: 1, restSeconds: 0, exercise: exercise.id, seconds },
+    block: { kind: 'sets', sets: 1, restSeconds: 0, exercise, seconds },
   })
+  // As long as the app shows the time that was asked: one movement needs little time in between.
   let seconds = options.sessionMinutes * 60
   while (
     seconds > CARDIO_STEP_SECONDS &&
-    estimatedMinutes(estimateEntries([...fitted, steady(seconds)])) > options.sessionMinutes
+    estimatedMinutes(estimateEntries([...fitted, steady('walking', seconds)])) >
+      options.sessionMinutes
   ) {
     seconds -= CARDIO_STEP_SECONDS
   }
+
+  const exercise = pickSteadyCardio(options, context, rng, used, seconds)
+  if (!exercise) {
+    return fitted
+  }
   used.add(exercise.id)
-  return [...fitted, steady(seconds)]
+  return [
+    ...fitted,
+    steady(
+      exercise.id,
+      isRun(exercise.id) ? Math.min(seconds, maxRunSeconds(options, context)) : seconds,
+    ),
+  ]
 }
 
 function buildWith(
@@ -709,6 +713,7 @@ export function generateRoutine(
     : powerIds.some((id) => id in agilityDoses)
       ? 'agility'
       : 'power'
+  const runs = fitted.flatMap(({ block }) => blockExerciseIds(block)).some(isRun)
   const description = [
     context.t(
       fullBody && circuit
@@ -723,7 +728,7 @@ export function generateRoutine(
       ? context.t('routineGenerator.descriptions.easyCardio')
       : '',
     options.sport ? context.t('routineGenerator.descriptions.sportPrep') : '',
-    context.t(progressionKey(focus, isFlow(focus, request), options.goal)),
+    context.t(progressionKey(focus, runs, isFlow(focus, request), options.goal)),
     assisted ? context.t('planGenerator.progression.assisted') : '',
   ]
     .filter(Boolean)
@@ -793,6 +798,18 @@ function libraryExercises(routine: DefaultRoutine): CatalogExercise[] {
     .flatMap((id) => exerciseCatalogById.get(id) ?? [])
 }
 
+/** How long a library routine has the user running. */
+function libraryRunSeconds(routine: DefaultRoutine): number {
+  return createRoutineFromDefault(routine, 'en').blocks.reduce(
+    (sum, block) =>
+      sum +
+      blockExercises(block)
+        .filter(({ ref }) => isRun(exerciseCatalogId(ref)))
+        .reduce((total, run) => total + exerciseSeconds(run) * blockOccurrences(block), 0),
+    0,
+  )
+}
+
 /** What the exercises of a library routine train, or null when that is unclear. */
 function libraryFocus(routine: DefaultRoutine): ResolvedFocus | null {
   const exercises = libraryExercises(routine)
@@ -840,7 +857,7 @@ const goalCategories: Record<RoutineGoal, DefaultRoutineCategoryId[]> = {
 export function matchingLibraryRoutines(
   request: RoutineRequest,
   count = 1,
-  context: Pick<RoutineContext, 'age' | 'jumps'> = {},
+  context: Pick<RoutineContext, 'age' | 'jumps' | 'maxRunSeconds'> = {},
 ): DefaultRoutine[] {
   const { focus, goal, minutes, experience } = request
   // 'auto' has no focus until a routine is generated: ask with that one.
@@ -871,6 +888,7 @@ export function matchingLibraryRoutines(
         length <= minutes * 1.05 &&
         rank(routine) >= 0 &&
         libraryRoutineFitsOptions(routine, options) &&
+        libraryRunSeconds(routine) <= maxRunSeconds(options, context) &&
         (!balance || hasBalanceExercise(routine)) &&
         (sport
           ? routine.sports.includes(sport) &&

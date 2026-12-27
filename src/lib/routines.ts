@@ -200,6 +200,18 @@ export type WorkoutSession = {
   blockTimes?: Record<string, number>
 }
 
+/** Interval items carry no catalog id of their own: their block in the prescription does. */
+export function performedCatalogId(
+  item: PerformedItem,
+  session: WorkoutSession,
+): string | undefined {
+  if (item.catalogId) {
+    return item.catalogId
+  }
+  const block = session.prescription.find((candidate) => candidate.id === item.blockId)
+  return block?.kind === 'interval' ? block.catalogId : undefined
+}
+
 /** Weight picked per exercise id for this session, applied over the routine target. */
 export type SessionLoads = Record<string, number | null>
 

@@ -70,6 +70,7 @@ import {
 } from '@/lib/styles'
 import { suggestionPreferences } from '@/lib/suggestions'
 import { countEvent } from '@/lib/usage'
+import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
 
 const DRAFT_KEY = 'routine-generator'
 
@@ -101,6 +102,10 @@ export function RoutineGeneratorPage() {
   const [age] = useState(() => profileAge(loadProfile()))
   const [sports] = useState(() => loadProfile()?.sports ?? [])
   const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
+  const maxRunSeconds = useMemo(
+    () => runLimitSeconds(longestRunSeconds(sessions, new Date()), sports),
+    [sessions, sports],
+  )
   const context = useMemo(
     (): Omit<RoutineContext, 'seed'> => ({
       t: (key, params) => String(t(key, params as never)),
@@ -110,9 +115,10 @@ export function RoutineGeneratorPage() {
       recentTraining: recent,
       age,
       jumps,
+      maxRunSeconds,
       sports,
     }),
-    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps, sports],
+    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps, maxRunSeconds, sports],
   )
 
   const [options, setOptions] = useState((): RoutineGeneratorOptions => {
