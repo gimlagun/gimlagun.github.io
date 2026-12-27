@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiMessage } from '@/components/AiMessage'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
@@ -495,6 +496,9 @@ function PlanImportForm({
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
+        <BackLink to={plan ? `/plans/${plan.id}` : '/plans'}>
+          {plan ? t('plans.backToPlan') : t('plans.backToPlans')}
+        </BackLink>
         <h1
           ref={headingRef}
           tabIndex={-1}

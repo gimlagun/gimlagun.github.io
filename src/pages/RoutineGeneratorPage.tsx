@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import {
   BalancePicker,
@@ -284,9 +285,12 @@ export function RoutineGeneratorPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t('routineGenerator.page.title')}
-      </h1>
+      <header>
+        <BackLink to="/routines">{t('routines.backToRoutines')}</BackLink>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t('routineGenerator.page.title')}
+        </h1>
+      </header>
 
       <DraftNotice
         offered={false}

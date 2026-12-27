@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { LibraryRoutineBlocks } from '@/components/LibraryRoutineBlocks'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
@@ -118,6 +119,7 @@ export function RoutineDetailPage() {
         </div>
       ) : null}
       <header>
+        <BackLink to="/routines">{t('routines.backToRoutines')}</BackLink>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>
         {routine.description ? <p className="mt-2 text-ink-muted">{routine.description}</p> : null}
         <RoutineStats routine={routine} className="mt-2" />

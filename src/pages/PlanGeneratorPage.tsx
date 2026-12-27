@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
@@ -507,6 +508,7 @@ export function PlanGeneratorPage() {
   return (
     <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
+        <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
         <h1
           ref={headingRef}
           tabIndex={-1}

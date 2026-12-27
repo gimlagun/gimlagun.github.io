@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { SaveError } from '@/components/history/SaveError'
 import { NumberInput } from '@/components/NumberInput'
@@ -188,6 +188,7 @@ export function LogPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
+        <BackLink to="/progress">{t('log.backToProgress')}</BackLink>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('log.title')}</h1>
         <p className="text-ink-muted">{t('log.subtitle')}</p>
       </header>
@@ -397,10 +398,6 @@ export function LogPage() {
           </ol>
         )}
       </section>
-
-      <Link to="/progress" className={`${secondaryButton} self-start`}>
-        {t('log.backToProgress')}
-      </Link>
     </div>
   )
 }

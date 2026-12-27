@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
@@ -205,6 +206,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
 
   const heading = (
     <header className="flex flex-col gap-3">
+      <BackLink to={`/plans/${plan.id}`}>{t('plans.backToPlan')}</BackLink>
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
         {t('plans.refreshExercises')}
       </h1>

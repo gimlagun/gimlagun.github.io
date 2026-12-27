@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { AddBlock } from '@/components/editor/AddBlock'
 import { BlockCard } from '@/components/editor/BlockCard'
@@ -363,9 +364,14 @@ function RoutineForm() {
         noValidate
         className="flex max-w-3xl flex-col gap-8 pb-6 xl:max-w-none"
       >
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {existing ? t('editor.editTitle') : t('editor.newTitle')}
-        </h1>
+        <header>
+          <BackLink to={backPath}>
+            {origin ? t('plans.backToPlan') : t('routines.backToRoutines')}
+          </BackLink>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            {existing ? t('editor.editTitle') : t('editor.newTitle')}
+          </h1>
+        </header>
 
         {inProgress ? (
           <p

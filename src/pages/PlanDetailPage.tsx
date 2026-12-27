@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanSchedule } from '@/components/PlanSchedule'
 import { PlanWeekStrip } from '@/components/PlanWeekStrip'
@@ -57,6 +58,7 @@ export function PlanDetailPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-8 pb-6">
       <header className="flex flex-col gap-4">
+        <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{plan.name}</h1>

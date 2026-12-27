@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import {
   defaultRoutines,
@@ -165,6 +166,9 @@ export function PlanEditorPage() {
   return (
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6 pb-6">
       <header>
+        <BackLink to={existing ? `/plans/${existing.id}` : '/plans'}>
+          {existing ? t('plans.backToPlan') : t('plans.backToPlans')}
+        </BackLink>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {editing ? t('plans.editor.editTitle') : t('plans.editor.newTitle')}
         </h1>
