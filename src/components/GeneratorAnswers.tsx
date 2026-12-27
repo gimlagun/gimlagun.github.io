@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import { equipmentIds, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
   easeOnAreaIds,
   equipmentPresetIds,
@@ -86,6 +86,35 @@ export function EaseOnPicker({
             className={choiceChip(easeOn.includes(id))}
           >
             {t(`planGenerator.easeOnAreas.${id}`)}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export function SportsPicker({
+  sports,
+  onChange,
+}: {
+  sports: SportId[]
+  onChange: (sports: SportId[]) => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <p className="text-sm text-ink-muted">{t('profile.sportsHint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {sportIds.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={sports.includes(id)}
+            onClick={() => onChange(toggle(sports, id))}
+            className={choiceChip(sports.includes(id))}
+          >
+            {t(`catalog.sports.${id}`)}
           </button>
         ))}
       </div>

@@ -542,6 +542,23 @@ lost. Some still are. Measured on 2026-12-27 over 1080 strength routines per len
 - Sets, repetitions, rest and intervals do not depend on it.
 - Jumps have three more values: see [The jump ladder](#the-jump-ladder).
 
+### Sports
+
+The sports of the profile change how often the skill block of a general fitness routine is for agility or balance
+(`skillSharesBySport`, `skillShares`). Shares at 40:
+
+| Sports                       | Agility | Balance |
+| ---------------------------- | ------- | ------- |
+| None, or any other           | 25%     | 25%     |
+| Basketball, football, tennis | 40%     | 25%     |
+| Skiing                       | 40%     | 50%     |
+| Hiking, surfing              | 25%     | 50%     |
+
+- With several sports, the highest share of each counts. Age adds balance on top, up to every session at 65.
+- **The other answers win:** balance never stays never, and sore knees rule out agility.
+- Which sports need what comes from [routine-criteria.md](routine-criteria.md#sport-by-sport). The numbers are our choice.
+- Like the age, the sports go in the context and are never stored with the answers. No other routine or plan uses them.
+
 ## The jump ladder
 
 `src/lib/jumps.ts` decides how hard a jump may be. Why these steps: [routine-criteria.md](routine-criteria.md#the-jump-ladder).

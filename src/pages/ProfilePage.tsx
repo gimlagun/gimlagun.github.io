@@ -18,6 +18,7 @@ import {
   EaseOnPicker,
   EquipmentPicker,
   OtherCardioPicker,
+  SportsPicker,
 } from '@/components/GeneratorAnswers'
 import { ProfileNumberField } from '@/components/ProfileFields'
 
@@ -133,6 +134,10 @@ export function ProfilePage() {
         <fieldset className="flex flex-col gap-2">
           <legend className={legendClass}>{t('planGenerator.easeOn')}</legend>
           <EaseOnPicker easeOn={profile?.easeOn ?? []} onChange={(easeOn) => save({ easeOn })} />
+        </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className={legendClass}>{t('profile.sports')}</legend>
+          <SportsPicker sports={profile?.sports ?? []} onChange={(sports) => save({ sports })} />
         </fieldset>
         <fieldset className="flex flex-col gap-2">
           <legend className={legendClass}>{t('otherCardio.label')}</legend>

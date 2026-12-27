@@ -41,6 +41,7 @@ describe('profile', () => {
       easeOn: null,
       balance: null,
       otherCardio: null,
+      sports: null,
       birthYear: null,
       bodyWeightKg: null,
       updatedAt: new Date(0).toISOString(),
@@ -61,6 +62,15 @@ describe('profile', () => {
     updateProfile({ experience: 'advanced' })
     updateProfile({ experience: null })
     expect(loadProfile()).toBeNull()
+  })
+
+  it('keeps the sports it knows, and no sport is no answer', () => {
+    expect(readProfile({ sports: ['tennis', 'chess', 'running'] })?.sports).toEqual([
+      'running',
+      'tennis',
+    ])
+    expect(readProfile({ sports: [] })).toBeNull()
+    expect(readProfile({ sports: 'tennis' })).toBeNull()
   })
 
   it('takes an empty list as an answer', () => {

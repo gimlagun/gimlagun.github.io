@@ -212,6 +212,19 @@ describe('PlanGeneratorPage profile', () => {
     expect(pressed('Knees')).toBe(true)
   })
 
+  it('starts from the only sport of the profile, and from none when there are several', () => {
+    updateProfile({ sports: ['tennis'] })
+    const { unmount } = renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Support a sport' }))
+    expect(screen.getByRole('combobox', { name: 'Sport' })).toHaveValue('tennis')
+    unmount()
+
+    updateProfile({ sports: ['tennis', 'skiing'] })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Support a sport' }))
+    expect(screen.getByRole('combobox', { name: 'Sport' })).toHaveValue('')
+  })
+
   it('does not write the profile, and hides the line when the answers differ', () => {
     updateProfile({ experience: 'advanced' })
     renderPage()

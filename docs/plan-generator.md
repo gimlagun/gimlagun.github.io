@@ -62,7 +62,7 @@ Generated and ready-made plans are general fitness guidance, not professional ad
 | Balance work   | By age, always or never                                                    | By age          |
 
 An optional profile (`src/lib/profile.ts`) may hold the experience, equipment, "go easy on" and
-balance answers, which then stand in for these.
+balance answers, which then stand in for these. When it has exactly one sport, a sport plan starts with that one.
 
 Weekdays matter more than a count: users know which days they are busy. Days that aren't picked
 become rest days.

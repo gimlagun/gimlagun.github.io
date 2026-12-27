@@ -19,6 +19,7 @@ export function ProfileNote({
   easeOn,
   balance,
   otherCardio,
+  usesSports = false,
 }: {
   experience: ExperienceLevel
   equipment: EquipmentId[]
@@ -26,6 +27,8 @@ export function ProfileNote({
   balance?: boolean
   /** Null while not answered. Missing when it changes nothing, and then it is not mentioned. */
   otherCardio?: OtherCardio | null
+  /** Whether the profile's sports change anything here. If not, they are not mentioned. */
+  usesSports?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const { profile } = useProfile()
@@ -43,7 +46,11 @@ export function ProfileNote({
   const parts =
     profile && matches
       ? profileParts(
-          { ...profile, otherCardio: otherCardio === undefined ? null : profile.otherCardio },
+          {
+            ...profile,
+            otherCardio: otherCardio === undefined ? null : profile.otherCardio,
+            sports: usesSports ? profile.sports : null,
+          },
           t,
           language,
         )

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageDials, balanceShare } from './ageDials'
+import { ageDials, balanceShare, skillShares } from './ageDials'
 
 const percent = (age: number | null) => {
   const { power, balance } = ageDials(age)
@@ -57,5 +57,33 @@ describe('ageDials', () => {
     expect(balanceShare(true, 20, false)).toBe(1)
     expect(balanceShare(undefined, 20, false)).toBe(0)
     expect(balanceShare(undefined, 65, false)).toBe(1)
+  })
+})
+
+describe('skillShares', () => {
+  const percents = (...args: Parameters<typeof skillShares>) => {
+    const { agility, balance } = skillShares(...args)
+    return [agility, balance].map((share) => Math.round(share * 100))
+  }
+
+  it('takes the most that any of the sports asks for', () => {
+    expect(percents(undefined, 40)).toEqual([25, 25])
+    expect(percents(undefined, 40, ['running', 'yoga'])).toEqual([25, 25])
+    expect(percents(undefined, 40, ['tennis'])).toEqual([40, 25])
+    expect(percents(undefined, 40, ['skiing'])).toEqual([40, 50])
+    expect(percents(undefined, 40, ['football', 'hiking'])).toEqual([40, 50])
+  })
+
+  it('lets age add to the sport, little by little, and the answer decide', () => {
+    for (let age = 10; age < 110; age += 1) {
+      const [before, after] = [age, age + 1].map((at) => skillShares(undefined, at, ['surfing']))
+      const step = (after?.balance ?? 0) - (before?.balance ?? 0)
+      expect(step).toBeGreaterThanOrEqual(0)
+      expect(step).toBeLessThanOrEqual(0.0401)
+      expect(before?.balance).toBeGreaterThanOrEqual(skillShares(undefined, age).balance)
+    }
+    expect(percents(undefined, 65, ['surfing'])).toEqual([25, 100])
+    expect(percents(false, 70, ['skiing'])).toEqual([40, 0])
+    expect(percents(true, 20, ['tennis'])).toEqual([40, 100])
   })
 })

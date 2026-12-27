@@ -722,6 +722,8 @@
     "birthYear": "Jaiotze-urtea",
     "birthYearHint": "Errutinek potentzia- eta oreka-lana zein maiz dakarten eta jauziak zein leun hasten diren zehazten du. Pixkanaka aldatzen da.",
     "birthYearError": "Idatzi {{min}} eta {{max}} arteko urte bat.",
+    "sports": "Egiten dituzun kirolak",
+    "sportsHint": "Forma orokorreko errutinak haietara egokitzen dira: arintasun gehiago saskibaloirako, futbolerako, tenisarako eta eskirako, eta oreka gehiago mendi-ibilietarako, eskirako eta surferako.",
     "bodyWeight": "Gorputz-pisua ({{unit}})",
     "bodyWeightHint": "Aurrerapenean, barrarekin altxatzen duzuna zure pisuarekin alderatzen du.",
     "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat."
@@ -761,12 +763,12 @@
     "sections": {
       "device": {
         "title": "Zer gordetzen den zure gailuan",
-        "p1": "Errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak, oharrak, ariketa gogokoenak eta zure profila (maila, materiala, zerekin kontuz ibili, oreka-lana, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua) nabigatzaile honetan gordetzen dira, ezarpenekin, zirriborroekin eta martxan dagoen entrenamenduarekin batera.",
+        "p1": "Errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak, oharrak, ariketa gogokoenak eta zure profila (maila, materiala, zerekin kontuz ibili, oreka-lana, kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua) nabigatzaile honetan gordetzen dira, ezarpenekin, zirriborroekin eta martxan dagoen entrenamenduarekin batera.",
         "p2": "Horretarako, Gimlagunek nabigatzailearen biltegiratze lokala erabiltzen du, eta cache bat aplikazioa konexiorik gabe irekitzeko. Ez du cookie propiorik sortzen, eta ez du zure jarraipenik egiten."
       },
       "google": {
         "title": "Google Drive sinkronizazioa",
-        "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin, ariketa gogokoenekin eta zure profilarekin (aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua barne). Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
+        "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin, ariketa gogokoenekin eta zure profilarekin (kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua barne). Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
         "p2": "Gimlagunek karpeta ezkutu hori bakarrik atzitu dezake. Ezin ditu zure Drive-ko beste fitxategiak ikusi, eta ez dizu izenik edo helbide elektronikorik eskatzen. Googlek ematen duen aldi baterako sarbide-gakoa memorian bakarrik egoten da, eta ez da inoiz gordetzen.",
         "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo IA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
         "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne."
@@ -784,7 +786,7 @@
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
         "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan.",
-        "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
+        "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
       },

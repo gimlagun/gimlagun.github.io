@@ -1,4 +1,5 @@
-import { ageCurves, type AgeCurve } from '@/data/planTemplates'
+import type { SportId } from '@/data/exercises'
+import { AGILITY_SHARE, ageCurves, skillSharesBySport, type AgeCurve } from '@/data/planTemplates'
 
 export type AgeDials = Record<keyof typeof ageCurves, number>
 
@@ -34,4 +35,23 @@ export function balanceShare(
   }
   const dials = ageDials(age)
   return hasSkillBlock ? dials.balance : dials.balanceElsewhere
+}
+
+/** The shares of agility and balance in the skill block: the most that any of the sports asks for. */
+export function skillShares(
+  answer: boolean | undefined,
+  age: number | null | undefined,
+  sports: readonly SportId[] = [],
+): { agility: number; balance: number } {
+  const most = (key: 'agility' | 'balance', usual: number) =>
+    Math.max(usual, ...sports.map((id) => skillSharesBySport[id]?.[key] ?? 0))
+  const byAge = balanceShare(answer, age, true)
+  const usual = ageDials(null).balance
+
+  return {
+    agility: most('agility', AGILITY_SHARE),
+    // From the share of the sport at 40, age takes the same way up to every session.
+    balance:
+      answer === undefined ? 1 - ((1 - byAge) * (1 - most('balance', usual))) / (1 - usual) : byAge,
+  }
 }

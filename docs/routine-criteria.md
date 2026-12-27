@@ -259,14 +259,15 @@ Principles:
 
 ### What it has
 
-| Field        | Use now                                             | Should also                                                                    | Should not                                                                                                 |
-| ------------ | --------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Level        | Exercise difficulty, sets, exercises, cardio limits | Set the intervals. Say in its text that it is about training with weights      | Stand for cardio fitness: a runner can be new to the gym                                                   |
-| Equipment    | Filters exercises                                   | Nothing new                                                                    | -                                                                                                          |
-| Go easy on   | Avoids exercises                                    | Nothing new                                                                    | Be read as treatment                                                                                       |
-| Balance work | One balance exercise per session                    | Be suggested, not turned on, with sports that need ankles or landings [30, 34] | -                                                                                                          |
-| Birth year   | From 65, turns balance on and jumps off, once       | Work little by little, every year: [Age, gradually](#age-gradually)            | Make strength work lighter or shorter, or rule out intervals. Overrule what the user chose                 |
-| Body weight  | Strength ratio in Progress                          | Nothing in routines                                                            | Suggest weights, or compute BMI. Push-up variations can be ordered by load without knowing the weight [39] |
+| Field        | Use now                                                               | Should also                                                                      | Should not                                                                                                 |
+| ------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Level        | Exercise difficulty, sets, exercises, cardio limits                   | Set the intervals. Say in its text that it is about training with weights        | Stand for cardio fitness: a runner can be new to the gym                                                   |
+| Equipment    | Filters exercises                                                     | Nothing new                                                                      | -                                                                                                          |
+| Go easy on   | Avoids exercises                                                      | Nothing new                                                                      | Be read as treatment                                                                                       |
+| Balance work | One balance exercise per session                                      | _Built:_ comes up more often with hiking, skiing and surfing, unless it is never | -                                                                                                          |
+| Birth year   | From 65, turns balance on and jumps off, once                         | Work little by little, every year: [Age, gradually](#age-gradually)              | Make strength work lighter or shorter, or rule out intervals. Overrule what the user chose                 |
+| Sports       | Agility and balance in the skill block, and the sport of a sport plan | Be offered first when a routine has a sport as its focus                         | Change strength or muscle routines, or go into the AI prompt                                               |
+| Body weight  | Strength ratio in Progress                                            | Nothing in routines                                                              | Suggest weights, or compute BMI. Push-up variations can be ordered by load without knowing the weight [39] |
 
 How the answers shape the skill block:
 
@@ -426,7 +427,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    with the ladder.
 5. **Sport as a focus** in the routine generator, with `slotsBySport` and the skill block. It was already under
    "Later" in routine-generator.md.
-6. **Sports and cardio in the profile.** Best right after 1 and 5, which are what they feed.
+6. **Sports and cardio in the profile.** _Built:_ [the rules](routine-generator.md#sports). It came before 5, because the skill block already
+   uses the sports.
 7. **Easy cardio on its own**, as a choice under conditioning. Plans already have the template (`easy-cardio`).
 8. **Effort cues** in the descriptions: repetitions left (today only a hint next to the weights), and the talk test. Criteria 6 and 7. Copy only.
 9. **Slots for football, basketball and climbing**, rowing tags, and balance in the skiing slots.

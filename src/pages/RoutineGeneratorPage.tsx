@@ -47,6 +47,7 @@ import {
   type RoutineContext,
   type RoutineRequest,
   surpriseReason,
+  usesSports,
 } from '@/lib/routineGenerator'
 import {
   initialRoutineRequest,
@@ -88,6 +89,7 @@ export function RoutineGeneratorPage() {
   const [kept, setKept] = useState<RecentTraining | null>(draft ? (draft.recent ?? {}) : null)
   const recent = kept ?? latest
   const [age] = useState(() => profileAge(loadProfile()))
+  const [sports] = useState(() => loadProfile()?.sports ?? [])
   const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
   const context = useMemo(
     (): Omit<RoutineContext, 'seed'> => ({
@@ -98,8 +100,9 @@ export function RoutineGeneratorPage() {
       recentTraining: recent,
       age,
       jumps,
+      sports,
     }),
-    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps],
+    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps, sports],
   )
 
   const [options, setOptions] = useState((): RoutineGeneratorOptions => {
@@ -420,6 +423,8 @@ export function RoutineGeneratorPage() {
               equipment={options.equipment}
               easeOn={options.easeOn}
               balance={options.balance}
+              // What a surprise became, not what was asked.
+              usesSports={usesSports({ ...options, focus: generated.focus }, sports)}
               otherCardio={
                 asksOtherCardio({ focus: generated.focus, goal: options.goal })
                   ? (options.otherCardio ?? null)

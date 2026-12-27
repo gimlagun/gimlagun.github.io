@@ -4,21 +4,26 @@ import {
   type DefaultRoutine,
   type DefaultRoutineCategoryId,
 } from '@/data/defaultRoutines'
-import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/data/exercises'
 import {
-  AGILITY_SHARE,
+  exerciseCatalogById,
+  type CatalogExercise,
+  type EquipmentId,
+  type SportId,
+} from '@/data/exercises'
+import {
   agilityDoses,
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
   JUMP_SHARE,
   fitnessCardioSeconds,
   SKILL_BLOCK_MINUTES,
+  skillSharesBySport,
   standInIds,
   TWO_SKILL_BLOCKS_MINUTES,
   type DayTemplate,
   type OtherCardio,
 } from '@/data/planTemplates'
-import { ageDials, balanceShare } from '@/lib/ageDials'
+import { ageDials, balanceShare, skillShares } from '@/lib/ageDials'
 import {
   jumpStep,
   ladderStep,
@@ -85,6 +90,8 @@ export type RoutineRequest = {
 export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
   /** Steers 'auto' to what has rested longest. */
   recentTraining?: RecentTraining
+  /** From the profile: some ask for more agility or balance. */
+  sports?: readonly SportId[]
 }
 export type GeneratedRoutine = {
   routine: RoutineInput
@@ -243,14 +250,13 @@ function skillsFor(
   const hasSkillBlock =
     focus === 'full-body' && request.goal === 'fitness' && request.minutes >= SKILL_BLOCK_MINUTES
   const draw = createRng(hashString(`skill:${context.seed}`)).next()
-  const balance = draw >= 1 - balanceShare(request.balance, context.age, hasSkillBlock)
   if (!hasSkillBlock) {
     // Power serves strength too, before the main lift.
     const forStrength =
       focus === 'full-body' && request.goal === 'strength' && request.minutes >= SKILL_BLOCK_MINUTES
     return {
       power: forStrength && draw < ageDials(context.age).power,
-      balance,
+      balance: draw >= 1 - balanceShare(request.balance, context.age, false),
       agility: false,
     }
   }
@@ -258,10 +264,24 @@ function skillsFor(
   // Power has the low end of the draw up to its share at 40, then agility its own turns, and power
   // grows past them. Without balance work, power has the turns that nobody takes.
   const { power: share } = ageDials(context.age)
+  const shares = skillShares(request.balance, context.age, context.sports)
+  const balance = draw >= 1 - shares.balance
   const from = ageDials(null).power
-  const agility = draw >= from && draw < from + AGILITY_SHARE
-  const power = !agility && draw < share + AGILITY_SHARE
+  const agility = draw >= from && draw < from + shares.agility
+  const power = !agility && draw < share + shares.agility
   return { power: power || !(balance || agility), balance, agility }
+}
+
+/** Whether the sports of the profile change what the routine opens with. */
+export function usesSports(
+  request: Pick<RoutineRequest, 'focus' | 'goal' | 'minutes'>,
+  sports: readonly SportId[],
+): boolean {
+  return (
+    asksOtherCardio(request) &&
+    request.minutes >= SKILL_BLOCK_MINUTES &&
+    sports.some((id) => skillSharesBySport[id])
+  )
 }
 
 /** Whether the power block is one of jumps, in a stream of its own. */

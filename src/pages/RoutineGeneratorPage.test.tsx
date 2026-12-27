@@ -423,3 +423,21 @@ describe('RoutineGeneratorPage cardio outside the app', () => {
     expect(screen.queryByRole('button', { name: 'Plenty' })).not.toBeInTheDocument()
   })
 })
+
+describe('the sports of the profile', () => {
+  it('are named only when they shape the routine', () => {
+    updateProfile({ experience: 'beginner', sports: ['tennis'] })
+    renderPage()
+    const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+    press('General fitness')
+    press('45 min')
+    press('Full body')
+    expect(screen.getByText(/^For you:/)).toHaveTextContent('Tennis')
+    press('Upper body')
+    expect(screen.getByText(/^For you:/)).not.toHaveTextContent('Tennis')
+    press('Surprise me')
+    const fullBody = screen.queryByRole('heading', { name: /^Full body/ }) !== null
+    expect(/Tennis/.test(screen.getByText(/^For you:/).textContent ?? '')).toBe(fullBody)
+  })
+})

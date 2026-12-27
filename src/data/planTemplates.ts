@@ -788,6 +788,21 @@ export const ageCurves = {
   firstJumpStep: { from: { age: 40, value: 4 }, to: { age: 70, value: 1 } },
 } satisfies Record<string, AgeCurve>
 
+/**
+ * How often the skill block of a general fitness routine is for agility or balance, for the sports
+ * that need more than the usual quarter of each. Balance is the share at 40, and age adds to it.
+ * Why, and what is our choice: docs/routine-generator.md, "Sports".
+ */
+export const skillSharesBySport: Partial<Record<SportId, { agility?: number; balance?: number }>> =
+  {
+    basketball: { agility: 0.4 },
+    football: { agility: 0.4 },
+    tennis: { agility: 0.4 },
+    skiing: { agility: 0.4, balance: 0.5 },
+    hiking: { balance: 0.5 },
+    surfing: { balance: 0.5 },
+  }
+
 /** From this length on, power and balance have a block each. Below it, balance goes in the warm-up. */
 export const TWO_SKILL_BLOCKS_MINUTES = 60
 

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { SportId } from '@/data/exercises'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import en from '@/i18n/locales/en.json'
 import es from '@/i18n/locales/es.json'
@@ -426,6 +427,41 @@ describe('generateRoutine', () => {
         expect(agility, `${age}`).toBeGreaterThan(30)
         expect(agility, `${age}`).toBeLessThan(70)
         expect(withBalance > 0, `${age}`).toBe(age > 40)
+      }
+    })
+
+    it('has more agility and balance for the sports that need them', () => {
+      const turns = (sports: SportId[], overrides: Partial<RoutineRequest> = {}) => {
+        let agility = 0
+        let balance = 0
+        for (let seed = 1; seed <= 200; seed += 1) {
+          const { routine } = generateRoutine(request(overrides), { ...context, seed, sports })
+          const ids = routine.blocks.flatMap(catalogIds)
+          const skills = [isPower, isAgility].map((is) => routine.blocks.some(is))
+          const steady = ids.some((id) => balanceIds.includes(id))
+          expect(skills.includes(true) || steady, `${sports.join()} ${seed}`).toBe(true)
+          agility += skills[1] ? 1 : 0
+          balance += steady ? 1 : 0
+        }
+        return { agility, balance }
+      }
+      const usual = turns([])
+
+      expect(turns(['running', 'climbing'])).toEqual(usual)
+      const tennis = turns(['tennis'])
+      expect(tennis.agility).toBeGreaterThan(usual.agility + 10)
+      expect(tennis.balance).toBe(usual.balance)
+      const hiking = turns(['hiking'])
+      expect(hiking.balance).toBeGreaterThan(usual.balance + 25)
+      expect(hiking.agility).toBe(usual.agility)
+      expect(turns(['skiing'])).toEqual({ agility: tennis.agility, balance: hiking.balance })
+
+      expect(turns(['skiing'], { balance: false }).balance).toBe(0)
+      expect(turns(['skiing'], { easeOn: ['knees'] }).agility).toBe(0)
+      for (const goal of ['muscle', 'strength'] as const) {
+        const made = (sports: SportId[]) =>
+          generateRoutine(request({ goal }), { ...context, sports }).routine.blocks.map(catalogIds)
+        expect(made(['skiing'])).toEqual(made([]))
       }
     })
 

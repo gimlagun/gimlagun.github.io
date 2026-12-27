@@ -151,7 +151,10 @@ export function PlanGeneratorPage() {
   const favoriteKeys = useMemo(loadFavoriteExerciseKeys, [])
 
   const [goal, setGoal] = useState<GeneratorGoal>(initial?.goal ?? 'fitness')
-  const [sport, setSport] = useState<SportId | null>(initial?.sport ?? null)
+  const [sport, setSport] = useState<SportId | null>(() => {
+    const sports = refreshOptions ? null : loadProfile()?.sports
+    return (sports?.length === 1 ? sports[0] : initial?.sport) ?? null
+  })
   const [experience, setExperience] = useState<ExperienceLevel>(start.experience)
   const [weekdays, setWeekdays] = useState<number[]>(initial?.weekdays ?? [1, 3, 5])
   const [sessionMinutes, setSessionMinutes] = useState(

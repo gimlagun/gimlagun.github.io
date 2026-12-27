@@ -1,4 +1,4 @@
-import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import { equipmentIds, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
   easeOnAreaIds,
   experienceLevelIds,
@@ -21,6 +21,8 @@ export type ProfileAnswers = {
   /** Balance work always or never. Null goes by age. */
   balance: boolean | null
   otherCardio: OtherCardio | null
+  /** Never empty: no sport is the same as no answer. */
+  sports: SportId[] | null
   birthYear: number | null
   bodyWeightKg: number | null
 }
@@ -31,6 +33,7 @@ const NO_ANSWERS: ProfileAnswers = {
   easeOn: null,
   balance: null,
   otherCardio: null,
+  sports: null,
   birthYear: null,
   bodyWeightKg: null,
 }
@@ -52,6 +55,8 @@ export function readProfile(value: unknown): Profile | null {
   }
 
   const { equipment, easeOn } = value
+  const stored = Array.isArray(value.sports) ? value.sports : []
+  const sports = sportIds.filter((id) => stored.includes(id))
   const answers: ProfileAnswers = {
     experience: experienceLevelIds.find((id) => id === value.experience) ?? null,
     equipment: Array.isArray(equipment)
@@ -60,6 +65,7 @@ export function readProfile(value: unknown): Profile | null {
     easeOn: Array.isArray(easeOn) ? easeOnAreaIds.filter((id) => easeOn.includes(id)) : null,
     balance: typeof value.balance === 'boolean' ? value.balance : null,
     otherCardio: otherCardioIds.find((id) => id === value.otherCardio) ?? null,
+    sports: sports.length > 0 ? sports : null,
     birthYear: Number.isInteger(value.birthYear)
       ? numberWithin(value.birthYear, MIN_BIRTH_YEAR, new Date().getFullYear())
       : null,

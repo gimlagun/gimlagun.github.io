@@ -50,6 +50,18 @@ describe('ProfilePage', () => {
     expect(loadProfile()).toBeNull()
   })
 
+  it('saves several sports, and none left is no answer', () => {
+    renderPage()
+    fireEvent.click(button('Tennis'))
+    fireEvent.click(button('Skiing'))
+    expect(loadProfile()?.sports).toEqual(['tennis', 'skiing'])
+    expect(button('Tennis')).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(button('Tennis'))
+    fireEvent.click(button('Skiing'))
+    expect(loadProfile()).toBeNull()
+  })
+
   it('unsets the level when pressed again', () => {
     renderPage()
     fireEvent.click(button('Home'))
