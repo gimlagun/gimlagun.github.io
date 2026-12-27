@@ -200,7 +200,6 @@ export function SettingsPage() {
                   })}
                 </span>
               ) : null}
-              <span className="block">{t('settings.updateBody')}</span>
               <span role="status" className="block font-medium text-danger empty:hidden">
                 {updateState === 'failed' ? t('settings.updateFailed') : ''}
               </span>

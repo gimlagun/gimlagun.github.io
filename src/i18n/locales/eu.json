@@ -685,7 +685,6 @@
     "dataTitle": "Datuak eta segurtasun-kopia",
     "dataBody": "Zure datuak nabigatzaile honetan bakarrik gordetzen dira.",
     "updateTitle": "Aplikazioaren bertsioa",
-    "updateBody": "Deskargatu azken bertsioa eta birkargatu. Zure datuak gorde egiten dira.",
     "updateAction": "Eguneratu",
     "updating": "Eguneratzen…",
     "updateFailed": "Ezin izan da zerbitzariarekin konektatu. Egiaztatu konexioa eta saiatu berriro.",

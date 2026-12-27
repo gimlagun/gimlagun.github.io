@@ -685,7 +685,6 @@
     "dataTitle": "Data & backup",
     "dataBody": "Your data is stored only in this browser.",
     "updateTitle": "App version",
-    "updateBody": "Download the latest version and reload. Your data is kept.",
     "updateAction": "Update",
     "updating": "Updating…",
     "updateFailed": "Couldn't reach the server. Check your connection and try again.",
