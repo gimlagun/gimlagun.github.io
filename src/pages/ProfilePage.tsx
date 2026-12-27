@@ -14,7 +14,12 @@ import {
 } from '@/lib/profile'
 import { choiceChip, compactButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
-import { BalanceCheckbox, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import {
+  BalanceCheckbox,
+  EaseOnPicker,
+  EquipmentPicker,
+  OtherCardioPicker,
+} from '@/components/GeneratorAnswers'
 import { ProfileNumberField } from '@/components/ProfileFields'
 
 const legendClass = 'mb-2 text-sm font-semibold'
@@ -140,6 +145,13 @@ export function ProfilePage() {
         <fieldset className="flex flex-col gap-2">
           <legend className={legendClass}>{t('planGenerator.easeOn')}</legend>
           <EaseOnPicker easeOn={profile?.easeOn ?? []} onChange={(easeOn) => save({ easeOn })} />
+        </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className={legendClass}>{t('otherCardio.label')}</legend>
+          <OtherCardioPicker
+            value={profile?.otherCardio ?? null}
+            onChange={(otherCardio) => save({ otherCardio })}
+          />
         </fieldset>
         <BalanceCheckbox
           checked={profile?.balance ?? false}

@@ -40,6 +40,7 @@ describe('profile', () => {
       equipment: ['barbell'],
       easeOn: null,
       balance: null,
+      otherCardio: null,
       birthYear: null,
       bodyWeightKg: null,
       updatedAt: new Date(0).toISOString(),
@@ -95,6 +96,7 @@ describe('profile', () => {
       { bodyWeightKg: 401 },
       { bodyWeightKg: Number.NaN },
       { balance: 'yes' },
+      { otherCardio: 'loads' },
     ]) {
       expect(readProfile(garbage)).toBeNull()
     }
@@ -107,6 +109,7 @@ describe('birthYearPatch', () => {
     equipment: null,
     easeOn: ['knees' as const],
     balance: null,
+    otherCardio: null,
     birthYear,
     bodyWeightKg: null,
   })

@@ -74,6 +74,7 @@ export type RoutineRequest = {
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
   balance?: boolean // one balance exercise; missing means no
+  otherCardio?: 'little' | 'some' | 'plenty' // cardio outside the app; missing means not said
 }
 
 export function generateRoutine(
@@ -165,6 +166,19 @@ a full-body routine with that goal keeps time for easy cardio, at the end. The m
   which nobody can hold between rounds, and no carries. It has 3 to 5 exercises, always a leg, a push and a
   pull, and gives up the last ones when that lets it do another round.
 - The other focuses and goals, and weekly plans, do not change.
+
+**Cardio outside the app.** Whoever already runs or rides needs less of it here. The profile asks how much, and the
+generator page too, where the answer counts for that visit. Not answered means the whole amount, because the name
+promises cardio. The app does not guess it from history, which only has what was logged.
+
+| Answer                       | 20                      | 30    | 45     | 60     | 75     |
+| ---------------------------- | ----------------------- | ----- | ------ | ------ | ------ |
+| Little or none, not answered | Circuit                 | 5 min | 10 min | 15 min | 20 min |
+| Some                         | Circuit                 | 5 min | 5 min  | 10 min | 10 min |
+| Plenty                       | Straight sets, or pairs | None  | None   | None   | None   |
+
+"None" means that no time is kept: easy cardio still comes last if time is left, as in the other focuses. About half
+for "some" is our choice.
 
 Measured on 2026-12-27 over 324 routines per length (levels, equipment presets, sore areas, six seeds): all have
 their cardio or circuit. Before, none did up to 45 minutes. The cost is strength work, about 30%

@@ -261,6 +261,7 @@ describe('the profile', () => {
         equipment: null,
         easeOn: null,
         balance: null,
+        otherCardio: null,
         birthYear: null,
         bodyWeightKg: null,
         updatedAt,

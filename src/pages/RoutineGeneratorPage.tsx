@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
-import { BalanceCheckbox, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import {
+  BalanceCheckbox,
+  EaseOnPicker,
+  EquipmentPicker,
+  OtherCardioPicker,
+} from '@/components/GeneratorAnswers'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
@@ -27,10 +32,11 @@ import {
 } from '@/lib/formDrafts'
 import { blocksChanged } from '@/lib/libraryVersion'
 import { numberedName } from '@/lib/planSource'
-import { loadProfile, withProfile } from '@/lib/profile'
+import { loadProfile } from '@/lib/profile'
 import { recentTraining, type RecentTraining } from '@/lib/recentTraining'
 import {
   anotherSeed,
+  asksOtherCardio,
   generateRoutine,
   generatorOptions,
   matchingLibraryRoutines,
@@ -44,6 +50,7 @@ import {
 import {
   initialRoutineRequest,
   loadRoutineGeneratorOptions,
+  requestWithProfile,
   saveRoutineGeneratorOptions,
   type RoutineGeneratorOptions,
 } from '@/lib/routineGeneratorOptions'
@@ -98,7 +105,7 @@ export function RoutineGeneratorPage() {
     const profile = loadProfile()
     const stored = loadRoutineGeneratorOptions()
     if (stored) {
-      const remembered = withoutBalanceOff(withProfile(stored, profile))
+      const remembered = withoutBalanceOff(requestWithProfile(stored, profile))
       // A new visit does not repeat the last routine.
       const next = anotherSeed(remembered, { ...context, seed: remembered.seed })
       return { ...remembered, seed: next ?? remembered.seed }
@@ -106,7 +113,7 @@ export function RoutineGeneratorPage() {
 
     return {
       ...withoutBalanceOff(
-        withProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
+        requestWithProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
       ),
       seed: Math.floor(Math.random() * 2 ** 31),
     }
@@ -215,7 +222,14 @@ export function RoutineGeneratorPage() {
 
   const reason = surpriseReason(options.focus, generated.focus, recent)
   const answers = answerSummary(options, t, language)
-  const summary = [answers.equipment, answers.experience, answers.easeOn, answers.balance]
+  const asksCardio = asksOtherCardio(options)
+  const summary = [
+    answers.equipment,
+    answers.experience,
+    answers.easeOn,
+    answers.balance,
+    asksCardio && options.otherCardio ? t(`otherCardio.summary.${options.otherCardio}`) : null,
+  ]
     .filter(Boolean)
     .join(' · ')
   const hasGoal = options.focus !== 'conditioning' && options.focus !== 'mobility'
@@ -332,6 +346,15 @@ export function RoutineGeneratorPage() {
             <legend className={legendClass}>{t('planGenerator.easeOn')}</legend>
             <EaseOnPicker easeOn={options.easeOn} onChange={(easeOn) => answer({ easeOn })} />
           </fieldset>
+          {asksCardio ? (
+            <fieldset className="flex flex-col gap-2">
+              <legend className={legendClass}>{t('otherCardio.label')}</legend>
+              <OtherCardioPicker
+                value={options.otherCardio ?? null}
+                onChange={(otherCardio) => answer({ otherCardio: otherCardio ?? undefined })}
+              />
+            </fieldset>
+          ) : null}
           <BalanceCheckbox
             checked={options.balance ?? false}
             onChange={(balance) => answer({ balance })}
@@ -391,6 +414,11 @@ export function RoutineGeneratorPage() {
               equipment={options.equipment}
               easeOn={options.easeOn}
               balance={options.balance}
+              otherCardio={
+                asksOtherCardio({ focus: generated.focus, goal: options.goal })
+                  ? (options.otherCardio ?? null)
+                  : undefined
+              }
             />
             <RoutineStats routine={routine} />
             <p className="text-sm text-ink-muted">{routine.description}</p>

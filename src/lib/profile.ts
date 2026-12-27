@@ -2,8 +2,10 @@ import { equipmentIds, type EquipmentId } from '@/data/exercises'
 import {
   easeOnAreaIds,
   experienceLevelIds,
+  otherCardioIds,
   type EaseOnArea,
   type ExperienceLevel,
+  type OtherCardio,
 } from '@/data/planTemplates'
 import { readJson, removeStored, writeJson } from './storage'
 import { isRecord, isTimestamp } from './validators'
@@ -18,6 +20,7 @@ export type ProfileAnswers = {
   easeOn: EaseOnArea[] | null
   /** Whether routines include a balance exercise. */
   balance: boolean | null
+  otherCardio: OtherCardio | null
   birthYear: number | null
   bodyWeightKg: number | null
 }
@@ -27,6 +30,7 @@ const NO_ANSWERS: ProfileAnswers = {
   equipment: null,
   easeOn: null,
   balance: null,
+  otherCardio: null,
   birthYear: null,
   bodyWeightKg: null,
 }
@@ -58,6 +62,7 @@ export function readProfile(value: unknown): Profile | null {
       : null,
     easeOn: Array.isArray(easeOn) ? easeOnAreaIds.filter((id) => easeOn.includes(id)) : null,
     balance: typeof value.balance === 'boolean' ? value.balance : null,
+    otherCardio: otherCardioIds.find((id) => id === value.otherCardio) ?? null,
     birthYear: Number.isInteger(value.birthYear)
       ? numberWithin(value.birthYear, MIN_BIRTH_YEAR, new Date().getFullYear())
       : null,

@@ -1,6 +1,7 @@
 import { equipmentIds } from '@/data/exercises'
-import { easeOnAreaIds, experienceLevelIds } from '@/data/planTemplates'
+import { easeOnAreaIds, experienceLevelIds, otherCardioIds } from '@/data/planTemplates'
 import type { GeneratorOptions } from './planGenerator'
+import { withProfile, type ProfileAnswers } from './profile'
 import {
   routineFocusIds,
   routineGoalIds,
@@ -33,6 +34,7 @@ export function isRoutineGeneratorOptions(value: unknown): value is RoutineGener
     isListOf(equipmentIds, value.equipment) &&
     isListOf(easeOnAreaIds, value.easeOn) &&
     (value.balance === undefined || typeof value.balance === 'boolean') &&
+    (value.otherCardio === undefined || isOneOf(otherCardioIds, value.otherCardio)) &&
     typeof value.seed === 'number' &&
     Number.isSafeInteger(value.seed)
   )
@@ -50,6 +52,15 @@ export function saveRoutineGeneratorOptions(options: RoutineGeneratorOptions): v
 
 export function clearRoutineGeneratorOptions(): void {
   removeStored(OPTIONS_KEY)
+}
+
+/** `withProfile`, with the answers that only routines take. */
+export function requestWithProfile<T extends RoutineRequest>(
+  request: T,
+  profile: ProfileAnswers | null,
+): T {
+  const next = withProfile(request, profile)
+  return profile?.otherCardio ? { ...next, otherCardio: profile.otherCardio } : next
 }
 
 /** The answers to start from, out of what the app already knows about the user. */

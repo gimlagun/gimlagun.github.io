@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { EquipmentId } from '@/data/exercises'
-import type { EaseOnArea, ExperienceLevel } from '@/data/planTemplates'
+import type { EaseOnArea, ExperienceLevel, OtherCardio } from '@/data/planTemplates'
 import { useProfile } from '@/hooks/useProfile'
 import { profileParts } from './answerSummary'
 
@@ -18,11 +18,14 @@ export function ProfileNote({
   equipment,
   easeOn,
   balance = false,
+  otherCardio,
 }: {
   experience: ExperienceLevel
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
   balance?: boolean
+  /** Null while not answered. Missing when it changes nothing, and then it is not mentioned. */
+  otherCardio?: OtherCardio | null
 }) {
   const { t, i18n } = useTranslation()
   const { profile } = useProfile()
@@ -32,9 +35,19 @@ export function ProfileNote({
     (profile.experience === null || profile.experience === experience) &&
     (profile.equipment === null || sameSet(profile.equipment, equipment)) &&
     (profile.easeOn === null || sameSet(profile.easeOn, easeOn)) &&
-    (profile.balance === null || profile.balance === balance)
+    (profile.balance === null || profile.balance === balance) &&
+    (otherCardio === undefined ||
+      profile.otherCardio === null ||
+      profile.otherCardio === otherCardio)
   const language = i18n.resolvedLanguage ?? i18n.language
-  const parts = profile && matches ? profileParts(profile, t, language) : []
+  const parts =
+    profile && matches
+      ? profileParts(
+          { ...profile, otherCardio: otherCardio === undefined ? null : profile.otherCardio },
+          t,
+          language,
+        )
+      : []
 
   let text = ''
   let link = t('profile.title')

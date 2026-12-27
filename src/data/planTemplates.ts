@@ -686,11 +686,17 @@ export const powerPrescription = { sets: 3, reps: 5, repsPerSide: 3, restSeconds
 /** Explosive work that is safe enough when tired for conditioning circuits; other goals skip it. */
 export const jumpIds = ['jump-lunge', 'wall-ball', 'squat-jump']
 
+/** How much cardio the user already does outside the app. */
+export const otherCardioIds = ['little', 'some', 'plenty'] as const
+export type OtherCardio = (typeof otherCardioIds)[number]
+
 /**
  * Easy cardio that a full-body routine for general fitness keeps, in seconds by session length:
  * docs/routine-generator.md, "Cardio in general fitness". Weekly plans do not read it.
  */
-export function fitnessCardioSeconds(sessionMinutes: number): number {
+export function fitnessCardioSeconds(sessionMinutes: number, other?: OtherCardio): number {
+  if (other === 'plenty') return 0
+  if (other === 'some') return sessionMinutes < 30 ? 0 : sessionMinutes < 60 ? 5 * 60 : 10 * 60
   if (sessionMinutes < 30) return 0
   if (sessionMinutes < 45) return 5 * 60
   if (sessionMinutes < 60) return 10 * 60

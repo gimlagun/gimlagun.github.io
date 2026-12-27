@@ -408,7 +408,7 @@ reach the usage counts.
 Most valuable first. Each step can ship alone, with copy in en, es and eu.
 
 1. **Cardio in general fitness.** _Built:_ [the rules](routine-generator.md#cardio-in-general-fitness), with easy
-   cardio only, no intervals yet. Reserve the time in the table for full-body routines, and use a circuit at 20
+   cardio only, no intervals yet. The profile's cardio outside the app, from step 6, came with it. Reserve the time in the table for full-body routines, and use a circuit at 20
    minutes. Criteria 1 and 5. Changes the output of routines, not of plans.
 2. **Intervals by level**, with an easy start. Criterion 8. Shared with conditioning plans, so their snapshots change.
 3. **The skill block** in general fitness and strength routines, starting with power at step 0 and balance, which

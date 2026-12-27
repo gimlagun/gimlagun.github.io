@@ -40,6 +40,16 @@ describe('ProfilePage', () => {
     expect(button('Knees')).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('saves the cardio done elsewhere, and unsets it when pressed again', () => {
+    renderPage()
+    fireEvent.click(button('Plenty'))
+    expect(loadProfile()?.otherCardio).toBe('plenty')
+    expect(button('Plenty')).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(button('Plenty'))
+    expect(loadProfile()).toBeNull()
+  })
+
   it('unsets the level when pressed again', () => {
     renderPage()
     fireEvent.click(button('Home'))

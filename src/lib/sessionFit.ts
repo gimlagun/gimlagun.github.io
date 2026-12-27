@@ -7,13 +7,7 @@ import {
   type EquipmentId,
   type MuscleId,
 } from '@/data/exercises'
-import {
-  equipmentPresets,
-  fitnessCardioSeconds,
-  type DayTemplate,
-  type Slot,
-  type SlotRole,
-} from '@/data/planTemplates'
+import { equipmentPresets, type DayTemplate, type Slot, type SlotRole } from '@/data/planTemplates'
 import { minBlockLeadInSeconds, routineEstimatedSeconds } from '@/lib/blocks'
 import { estimatedMinutes } from '@/lib/format'
 import {
@@ -170,6 +164,8 @@ export type FitInput = {
   /** Exercises already taken; additions are added to it. */
   used: Set<string>
   notes: GeneratorNote[]
+  /** Easy cardio to keep time for at the end. Missing means none. */
+  cardioSeconds?: number
 }
 
 const roleRank: Record<SlotRole, number> = { main: 2, secondary: 1, accessory: 0 }
@@ -829,12 +825,9 @@ function balanceCircuit(
   return full ?? fullest ?? entries
 }
 
-/** The easy cardio a full-body routine for general fitness is built around. */
-function reserveCardio({ template, options, context, rng, used }: FitInput): BuiltEntry | null {
-  const seconds =
-    template.fullBody && options.goal === 'fitness'
-      ? fitnessCardioSeconds(options.sessionMinutes)
-      : 0
+/** The easy cardio the session is built around, when it asks for it. */
+function reserveCardio(input: FitInput): BuiltEntry | null {
+  const { options, context, rng, used, cardioSeconds: seconds = 0 } = input
   const exercise = seconds > 0 ? pickSteadyCardio(options, context, rng, used) : null
   if (!exercise) {
     return null

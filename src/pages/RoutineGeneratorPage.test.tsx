@@ -400,3 +400,26 @@ describe('RoutineGeneratorPage balance work', () => {
     expect(screen.getByText(/^For you:/)).not.toHaveTextContent('balance')
   })
 })
+
+describe('RoutineGeneratorPage cardio outside the app', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('starts from the profile and asks only where it counts', () => {
+    updateProfile({ otherCardio: 'plenty' })
+    renderPage()
+    press('Full body')
+    press('General fitness')
+    press('45 min')
+
+    expect(screen.getByRole('button', { name: 'Plenty' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/^For you:/)).toHaveTextContent('plenty of cardio outside the app')
+    expect(screen.queryByText(/ends with easy cardio/)).not.toBeInTheDocument()
+
+    press('Little or none')
+    expect(screen.getByText(/ends with easy cardio/)).toBeInTheDocument()
+    expect(loadProfile()?.otherCardio).toBe('plenty')
+
+    press('Build muscle')
+    expect(screen.queryByRole('button', { name: 'Plenty' })).not.toBeInTheDocument()
+  })
+})

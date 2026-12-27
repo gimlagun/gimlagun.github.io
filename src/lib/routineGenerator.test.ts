@@ -138,7 +138,12 @@ function fitProblems(
         continue
       }
       // The circuit of a short full-body routine follows rules of its own, tested below.
-      if (focus === 'full-body' && asked.goal === 'fitness' && asked.minutes === 20) {
+      if (
+        focus === 'full-body' &&
+        asked.goal === 'fitness' &&
+        asked.minutes === 20 &&
+        asked.otherCardio !== 'plenty'
+      ) {
         continue
       }
       // As accessories, so that only the rules about the two exercises apply.
@@ -328,6 +333,63 @@ describe('generateRoutine', () => {
       expect(text(20)).toContain('circuit')
       expect(text(45)).toContain('easy cardio')
       expect(text(45, 'muscle')).not.toContain('cardio')
+    })
+
+    it.each([
+      [30, 5],
+      [45, 5],
+      [60, 10],
+      [75, 10],
+    ])('keeps less of it in %i minutes for who does some elsewhere', (all, cardio) => {
+      const wrong = routines(all, { otherCardio: 'some' }).filter(
+        ({ routine }) => cardioSeconds(routine.blocks.at(-1)) < cardio * 60,
+      )
+      expect(wrong.map(({ label }) => label)).toEqual([])
+    })
+
+    it('keeps no time for it for who does plenty elsewhere', () => {
+      const plenty = { otherCardio: 'plenty' } as const
+      const cardio = [...routines(30, plenty), ...routines(45, plenty)].filter(({ routine }) =>
+        routine.blocks.some((block) => cardioSeconds(block) > 0),
+      )
+      const circuits = routines(20, plenty).filter(({ routine }) =>
+        routine.blocks
+          .slice(1)
+          .some((block) => block.kind === 'circuit' && block.exercises.length > 2),
+      )
+      expect([...cardio, ...circuits].map(({ label }) => label)).toEqual([])
+    })
+
+    it('keeps every rule of a full-body routine with any answer', () => {
+      const failures = (['some', 'plenty'] as const).flatMap((otherCardio) =>
+        experienceLevelIds.flatMap((experience) =>
+          routineMinutes.flatMap((minutes) =>
+            equipmentPresetIds.flatMap((preset) =>
+              [null, ...easeOnAreaIds].flatMap((area) =>
+                problems(
+                  request({
+                    otherCardio,
+                    experience,
+                    minutes,
+                    equipment: equipmentPresets[preset],
+                    easeOn: area ? [area] : [],
+                  }),
+                  2,
+                ).map((problem) => `${otherCardio} ${experience} ${minutes} ${preset} ${problem}`),
+              ),
+            ),
+          ),
+        ),
+      )
+      expect(failures).toEqual([])
+    })
+
+    it('changes nothing for the other goals', () => {
+      const blocks = (otherCardio?: 'plenty') =>
+        withoutIds(
+          generateRoutine(request({ goal: 'muscle', otherCardio }), context).routine.blocks,
+        )
+      expect(blocks('plenty')).toBe(blocks())
     })
 
     it('keeps strength and muscle without cardio', () => {

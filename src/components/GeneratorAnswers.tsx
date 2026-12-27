@@ -4,8 +4,10 @@ import {
   easeOnAreaIds,
   equipmentPresetIds,
   equipmentPresets,
+  otherCardioIds,
   presetForEquipment,
   type EaseOnArea,
+  type OtherCardio,
 } from '@/data/planTemplates'
 import { choiceChip } from '@/lib/styles'
 
@@ -84,6 +86,36 @@ export function EaseOnPicker({
             className={choiceChip(easeOn.includes(id))}
           >
             {t(`planGenerator.easeOnAreas.${id}`)}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export function OtherCardioPicker({
+  value,
+  onChange,
+}: {
+  value: OtherCardio | null
+  /** Null when the chosen one is pressed again. */
+  onChange: (value: OtherCardio | null) => void
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <p className="text-sm text-ink-muted">{t('otherCardio.hint')}</p>
+      <div className="flex flex-wrap gap-2">
+        {otherCardioIds.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={value === id}
+            onClick={() => onChange(value === id ? null : id)}
+            className={choiceChip(value === id)}
+          >
+            {t(`otherCardio.options.${id}`)}
           </button>
         ))}
       </div>

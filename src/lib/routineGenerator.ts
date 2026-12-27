@@ -8,8 +8,10 @@ import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/d
 import {
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
+  fitnessCardioSeconds,
   standInIds,
   type DayTemplate,
+  type OtherCardio,
 } from '@/data/planTemplates'
 import { exerciseTakesWarmup } from '@/lib/exerciseRef'
 import {
@@ -64,6 +66,8 @@ export type RoutineRequest = {
   easeOn: EaseOnArea[]
   /** Adds a balance exercise. Missing means no. */
   balance?: boolean
+  /** Cardio the user does elsewhere, which general fitness then needs less of. Missing: not said. */
+  otherCardio?: OtherCardio
 }
 export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
   /** Steers 'auto' to what has rested longest. */
@@ -203,14 +207,30 @@ function addWarmupSets(entries: BuiltEntry[], options: GeneratorOptions): BuiltE
   })
 }
 
+/** Whether the cardio done elsewhere changes the routine. 'auto' may turn out to be a full body. */
+export function asksOtherCardio({
+  focus,
+  goal,
+}: {
+  focus: RoutineFocus
+  goal: GeneratorOptions['goal']
+}): boolean {
+  return goal === 'fitness' && (focus === 'full-body' || focus === 'auto')
+}
+
 /** The template for a routine that stands alone, choosier than a week's about its exercises. */
-function routineTemplate(key: string, options: GeneratorOptions): DayTemplate {
+function routineTemplate(
+  key: string,
+  options: GeneratorOptions,
+  otherCardio: OtherCardio | undefined,
+): DayTemplate {
   const template = dayTemplates[key] as DayTemplate
   // A short session gets its cardio from the format: docs/routine-generator.md, "Cardio in general
   // fitness".
   const circuit =
     template.fullBody === true &&
     options.goal === 'fitness' &&
+    otherCardio !== 'plenty' &&
     options.sessionMinutes <= FITNESS_CIRCUIT_MINUTES
   return {
     ...template,
@@ -265,7 +285,7 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
   const generatorContext: GeneratorContext = { ...context, useLibrary: false }
   const rng = createRng(context.seed)
   const key = rng.pick(focusTemplates[focus]) as string
-  const template = routineTemplate(key, options)
+  const template = routineTemplate(key, options, request.otherCardio)
   const notes: GeneratorNote[] = []
   const used = new Set<string>()
   const entries = addWarmupSets(
@@ -280,6 +300,9 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
     rng,
     used,
     notes,
+    cardioSeconds: asksOtherCardio({ focus, goal: options.goal })
+      ? fitnessCardioSeconds(request.minutes, request.otherCardio)
+      : 0,
   })
 
   if (lacksFocus(focus, fitted)) {

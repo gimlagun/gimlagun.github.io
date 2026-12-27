@@ -50,6 +50,7 @@ export function profileParts(profile: ProfileAnswers, t: TFunction, language: st
     profile.equipment === null ? null : summary.equipment,
     summary.easeOn,
     summary.balance,
+    profile.otherCardio === null ? null : t(`otherCardio.summary.${profile.otherCardio}`),
   ].filter((part) => part !== null)
 }
 

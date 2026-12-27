@@ -727,6 +727,20 @@
     "bodyWeightError": "Enter a weight from {{min}} to {{max}} {{unit}}.",
     "switchedOn": "Added balance work and no jumping. You can change both."
   },
+  "otherCardio": {
+    "label": "Cardio outside the app",
+    "hint": "Brisk walks, runs, rides, matches. If you already do plenty, general fitness routines leave more time for strength.",
+    "options": {
+      "little": "Little or none",
+      "some": "Some",
+      "plenty": "Plenty"
+    },
+    "summary": {
+      "little": "little cardio outside the app",
+      "some": "some cardio outside the app",
+      "plenty": "plenty of cardio outside the app"
+    }
+  },
   "privacy": {
     "title": "Privacy policy",
     "updated": "Last updated: {{date}}",
@@ -735,12 +749,12 @@
     "sections": {
       "device": {
         "title": "What is stored on your device",
-        "p1": "Your routines, plans, workout history, logged results, notes, favorite exercises and your profile (level, equipment, what to go easy on, balance work, birth year and body weight) are saved in this browser, along with your settings, drafts and any workout in progress.",
+        "p1": "Your routines, plans, workout history, logged results, notes, favorite exercises and your profile (level, equipment, what to go easy on, balance work, cardio outside the app, birth year and body weight) are saved in this browser, along with your settings, drafts and any workout in progress.",
         "p2": "Gimlagun uses the browser's local storage for this, and a cache so the app opens offline. It sets no cookies of its own and does not track you."
       },
       "google": {
         "title": "Google Drive sync",
-        "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results, favorite exercises and your profile (including birth year and body weight) in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
+        "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results, favorite exercises and your profile (including cardio outside the app, birth year and body weight) in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
         "p2": "Gimlagun can only access that hidden folder. It cannot see your other Drive files, and it does not ask for your name or email address. The temporary access key Google issues is kept in memory and is never saved.",
         "p3": "The data travels directly between your browser and Google. The people behind Gimlagun cannot see it, and it is not sold, used for ads or used to train AI. Google's own script is loaded when you set up sync and whenever you open the app with sync on, so Google receives data such as your IP address and may use its own cookies.",
         "p4": "Gimlagun's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
@@ -758,7 +772,7 @@
       "sharing": {
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data and your profile. Where it goes is up to you.",
-        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. Your birth year and body weight are never added to the prompt.",
+        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. Your cardio outside the app, birth year and body weight are never added to the prompt.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
         "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },

@@ -35,6 +35,7 @@ describe('routineGeneratorOptions', () => {
     { experience: 'expert' },
     { equipment: ['anvil'] },
     { easeOn: 'knees' },
+    { otherCardio: 'loads' },
     { seed: 1.5 },
     { seed: undefined },
   ])('rejects %o', (bad) => {

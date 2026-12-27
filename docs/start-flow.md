@@ -115,7 +115,7 @@ today is one of the days.
 ## The optional profile
 
 Nobody has to fill it in. **Your profile** (`/profile`), the first row of Settings, holds level, equipment, what
-to go easy on, balance work, birth year and body weight (`src/lib/profile.ts`), each of them
+to go easy on, balance work, cardio outside the app, birth year and body weight (`src/lib/profile.ts`), each of them
 optional. The numbers are saved on blur or Enter. A birth year that reaches 65 switches balance work
 and no jumping on, once, and says so; both can be switched off again. A new visit to the routine,
 plan or AI import form starts from the last answers with the profile's answers over them; a plan
