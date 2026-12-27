@@ -1332,6 +1332,7 @@
   },
   "routineGenerator": {
     "name": "{{focus}}, {{minutes}} min",
+    "sportName": "Preparación: {{sport}}",
     "focus": {
       "auto": "Sorpréndeme",
       "full-body": "Cuerpo completo",
@@ -1341,7 +1342,8 @@
       "pull": "Tirón",
       "core": "Core",
       "conditioning": "Acondicionamiento",
-      "mobility": "Movilidad"
+      "mobility": "Movilidad",
+      "sport": "Deporte"
     },
     "descriptions": {
       "power": "Empieza con unas pocas repeticiones rápidas, antes de cansarte: tan rápido como puedas con control, y para cuando pierdas velocidad.",
@@ -1351,7 +1353,9 @@
       "fullBodyCircuit": "Un circuito de cuerpo completo con descansos cortos, para que el corazón también trabaje.",
       "easyCardio": "Termina con cardio suave, a un ritmo en el que aún podrías hablar.",
       "core": "Aguantes contra la extensión y el giro, más flexión de cadera o zona lumbar.",
-      "mobility": "Movimientos y posturas suaves para caderas, tobillos, columna y hombros."
+      "mobility": "Movimientos y posturas suaves para caderas, tobillos, columna y hombros.",
+      "sport": "Fuerza de cuerpo completo, con preferencia por los ejercicios que le van bien al deporte.",
+      "sportPrep": "Prepara tu cuerpo para el deporte, pero no sustituye la práctica. Si mañana tienes un partido o una sesión dura, déjala para otro día."
     },
     "progression": {
       "fitness": "Cuando todas las series te resulten fáciles, añade una repetición, hasta 15, y luego elige una variante más difícil.",

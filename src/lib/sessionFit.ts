@@ -770,7 +770,7 @@ function shortenMainRests(
   options: GeneratorOptions,
 ): BuiltEntry[] {
   let current = entries
-  if (options.goal !== 'strength') {
+  if (options.goal !== 'strength' && options.goal !== 'sport') {
     return current
   }
 
@@ -851,7 +851,7 @@ function reserveCardio(input: FitInput): BuiltEntry | null {
 function roomForSkill(entries: BuiltEntry[], most: number): BuiltEntry[] {
   let current = entries
   while (exerciseCount(current) > most) {
-    const spare = current.findLast(
+    const spares = current.filter(
       (entry) =>
         entry.kind === 'slot' &&
         entry.role === 'accessory' &&
@@ -861,6 +861,7 @@ function roomForSkill(entries: BuiltEntry[], most: number): BuiltEntry[] {
             current.some((other) => other !== entry && covers(other, region)),
         ),
     )
+    const spare = spares.findLast((entry) => !entry.keep) ?? spares.at(-1)
     if (!spare) {
       return current
     }
@@ -893,7 +894,10 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   // block on its own, that block's changeover grows by the lead-in.
   const kept = [...skill, ...(cardio ? [cardio] : [])]
   const budget = sessionBudget - meter.seconds(kept) - kept.length * minBlockLeadInSeconds
-  const capped = capVolume(inOrder(complete), meter)
+  // The skill block counts toward the muscle limit, but only the slots give way.
+  const capped = capVolume(inOrder([...skill, ...complete]), meter).filter(
+    (entry) => !skill.includes(entry),
+  )
   const paired = pairToFit(capped, budget, options, meter)
   // Whether it is over budget is only known after the rests have had their turn.
   const trimNotes: GeneratorNote[] = []

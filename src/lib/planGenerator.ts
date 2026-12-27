@@ -680,6 +680,10 @@ function powerBlock(
   context: GeneratorContext,
   rng: Rng,
   used: Set<string>,
+  { withJumps, dose }: { withJumps: boolean; dose: { sets: number; restSeconds: number } } = {
+    withJumps: true,
+    dose: powerPrescription,
+  },
 ): PlanSourceBlock | null {
   const except = [
     ...soreForPower(options),
@@ -707,7 +711,7 @@ function powerBlock(
     const most = Math.max(...scored.map(({ score }) => score))
     return scored.filter(({ score }) => score === most).map((item) => item.entry)
   }
-  const jumps = best(fittingJumps(options).filter(suitsSport))
+  const jumps = withJumps ? best(fittingJumps(options).filter(suitsSport)) : []
   const arms = onTheFloor.filter(({ id }) => sportSpecificPowerIds.includes(id))
   const entry = rng.pick([...jumps, ...best(jumps.length > 0 ? arms : onTheFloor)])
   if (!entry) {
@@ -715,11 +719,11 @@ function powerBlock(
   }
 
   used.add(entry.id)
-  const { sets, reps, repsPerSide, restSeconds } = powerPrescription
+  const { reps, repsPerSide } = powerPrescription
   return {
     kind: 'sets',
-    sets,
-    restSeconds,
+    sets: dose.sets,
+    restSeconds: dose.restSeconds,
     exercise: entry.id,
     reps: jumpReps(entry.id, context) ?? (entry.perSide ? repsPerSide : reps),
   }
@@ -736,7 +740,13 @@ function agilityBlock(
     const entry = exerciseCatalogById.get(id)
     return entry && exerciseFitsOptions(entry, options)
   })
-  const id = createRng(hashString(`agility:${context.seed}:${template.key}`)).pick(fitting)
+  const { sport } = options
+  const suiting = fitting.filter(
+    (id) => sport !== null && exerciseCatalogById.get(id)?.sports.includes(sport),
+  )
+  const id = createRng(hashString(`agility:${context.seed}:${template.key}`)).pick(
+    suiting.length > 0 ? suiting : fitting,
+  )
   if (!id) {
     return null
   }
@@ -762,25 +772,30 @@ function groundedPowerBlock(
   context: GeneratorContext,
   used: Set<string>,
 ): PlanSourceBlock | null {
+  const { sets: most, shortSets, shortBelowMinutes, restSeconds } = skillPower
+  const sets = options.sessionMinutes < shortBelowMinutes ? shortSets : most
+  const stream = createRng(hashString(`power:${context.seed}:${template.key}`))
+  if (options.goal === 'sport') {
+    const dose = { sets, restSeconds }
+    return powerBlock(options, context, stream, used, { withJumps: template.jumps === true, dose })
+  }
+
   const sore = soreForPower(options)
   const fitting = groundedPowerIds.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
     return entry && !sore.includes(id) && exerciseFitsOptions(entry, options) ? [entry] : []
   })
   const jumps = template.jumps ? fittingJumps(options) : []
-  const entry = createRng(hashString(`power:${context.seed}:${template.key}`)).pick(
-    jumps.length > 0 ? jumps : fitting,
-  )
+  const entry = stream.pick(jumps.length > 0 ? jumps : fitting)
   if (!entry) {
     return null
   }
 
   used.add(entry.id)
   const { reps, repsPerSide } = powerPrescription
-  const { sets, shortSets, shortBelowMinutes, restSeconds } = skillPower
   return {
     kind: 'sets',
-    sets: options.sessionMinutes < shortBelowMinutes ? shortSets : sets,
+    sets,
     restSeconds,
     exercise: entry.id,
     reps: jumpReps(entry.id, context) ?? (entry.perSide ? repsPerSide : reps),

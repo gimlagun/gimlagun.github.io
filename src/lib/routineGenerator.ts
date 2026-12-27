@@ -18,6 +18,8 @@ import {
   fitnessCardioSeconds,
   SKILL_BLOCK_MINUTES,
   skillSharesBySport,
+  jumpSports,
+  slotsBySport,
   standInIds,
   TWO_SKILL_BLOCKS_MINUTES,
   type DayTemplate,
@@ -68,6 +70,7 @@ export const routineFocusIds = [
   'core',
   'conditioning',
   'mobility',
+  'sport',
 ] as const
 export const routineGoalIds = ['strength', 'muscle', 'fitness'] as const
 export const routineMinutes = [20, 30, 45, 60, 75] as const
@@ -77,6 +80,8 @@ export type RoutineGoal = (typeof routineGoalIds)[number]
 
 export type RoutineRequest = {
   focus: RoutineFocus
+  /** What a 'sport' routine is for. The others do not read it. */
+  sport?: SportId
   goal: RoutineGoal
   minutes: number
   experience: ExperienceLevel
@@ -111,6 +116,23 @@ const focusTemplates: Record<ResolvedFocus, string[]> = {
   core: ['core'],
   conditioning: ['conditioning-circuit', 'conditioning-intervals'],
   mobility: ['mobility-flow'],
+  sport: ['sport'],
+}
+
+/** The page always names one; this is only for a request without it. */
+export const DEFAULT_SPORT: SportId = 'running'
+
+/** The sport to prepare for, or null for any other focus. */
+function sportOf(focus: RoutineFocus, request: RoutineRequest): SportId | null {
+  return focus === 'sport' ? (request.sport ?? DEFAULT_SPORT) : null
+}
+
+/** Yoga is a practice, not a sport to get strong for: docs/routine-criteria.md, "Sport by sport". */
+const flowSports: SportId[] = ['yoga']
+
+function isFlow(focus: RoutineFocus, request: RoutineRequest): boolean {
+  const sport = sportOf(focus, request)
+  return focus === 'mobility' || (sport !== null && flowSports.includes(sport))
 }
 
 const surpriseFocuses: ResolvedFocus[] = ['full-body', 'upper', 'lower', 'push', 'pull']
@@ -171,17 +193,22 @@ const descriptionKeys: Record<string, string> = {
   'conditioning-circuit': 'planGenerator.routineDescriptions.conditioningCircuit',
   'conditioning-intervals': 'planGenerator.routineDescriptions.conditioningIntervals',
   'mobility-flow': 'routineGenerator.descriptions.mobility',
+  sport: 'routineGenerator.descriptions.sport',
 }
 
 /** The answers as the plan generator takes them, also for changing the routine afterwards. */
 export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus): GeneratorOptions {
-  // Conditioning and mobility have no goal of their own to choose.
-  const goal =
-    focus === 'conditioning' ? 'conditioning' : focus === 'mobility' ? 'fitness' : request.goal
+  // Conditioning, mobility and a sport have no goal of their own to choose.
+  const flow = isFlow(focus, request)
+  const goal = flow
+    ? 'fitness'
+    : focus === 'conditioning' || focus === 'sport'
+      ? focus
+      : request.goal
 
   return {
     goal,
-    sport: null,
+    sport: flow ? null : sportOf(focus, request),
     experience: request.experience,
     weekdays: [1],
     sessionMinutes: request.minutes,
@@ -192,11 +219,11 @@ export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus):
 }
 
 /** The plan progression texts that talk about weeks do not suit a routine that stands alone. */
-function progressionKey(focus: ResolvedFocus, goal: GeneratorOptions['goal']): string {
-  if (focus === 'mobility') {
+function progressionKey(flow: boolean, goal: GeneratorOptions['goal']): string {
+  if (flow) {
     return 'routineGenerator.progression.mobility'
   }
-  return goal === 'strength' || goal === 'muscle'
+  return goal === 'strength' || goal === 'muscle' || goal === 'sport'
     ? `planGenerator.progression.${goal}`
     : `routineGenerator.progression.${goal}`
 }
@@ -250,6 +277,10 @@ function skillsFor(
   const hasSkillBlock =
     focus === 'full-body' && request.goal === 'fitness' && request.minutes >= SKILL_BLOCK_MINUTES
   const draw = createRng(hashString(`skill:${context.seed}`)).next()
+  const sport = sportOf(focus, request)
+  if (sport && !isFlow(focus, request)) {
+    return sportSkills(sport, draw, request, context)
+  }
   if (!hasSkillBlock) {
     // Power serves strength too, before the main lift.
     const forStrength =
@@ -272,6 +303,25 @@ function skillsFor(
   return { power: power || !(balance || agility), balance, agility }
 }
 
+/**
+ * A sport routine always opens with power, or with agility in its turns when the sport changes
+ * direction. Balance comes on top, more often for the sports that ask for it.
+ */
+function sportSkills(
+  sport: SportId,
+  draw: number,
+  request: RoutineRequest,
+  context: RoutineContext,
+): { power: boolean; balance: boolean; agility: boolean } {
+  const hasBlock = request.minutes >= SKILL_BLOCK_MINUTES
+  const own = hasBlock ? skillSharesBySport[sport] : undefined
+  const shares = skillShares(request.balance, context.age, [sport])
+  const balance = own ? shares.balance : balanceShare(request.balance, context.age, false)
+  const from = ageDials(null).power
+  const agility = own?.agility !== undefined && draw >= from && draw < from + shares.agility
+  return { power: hasBlock && !agility, balance: draw >= 1 - balance, agility }
+}
+
 /** Whether the sports of the profile change what the routine opens with. */
 export function usesSports(
   request: Pick<RoutineRequest, 'focus' | 'goal' | 'minutes'>,
@@ -285,11 +335,13 @@ export function usesSports(
 }
 
 /** Whether the power block is one of jumps, in a stream of its own. */
-function jumpsDue(request: RoutineRequest, context: RoutineContext): boolean {
+function jumpsDue(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext): boolean {
   return (
     jumpStep(request, context.age, context.jumps) > 0 &&
     restedForJumps(context.jumps) &&
-    createRng(hashString(`jumps:${context.seed}`)).next() < JUMP_SHARE
+    // The sports with jumps and landings train them every time.
+    (jumpSports.some((id) => id === sportOf(focus, request)) ||
+      createRng(hashString(`jumps:${context.seed}`)).next() < JUMP_SHARE)
   )
 }
 
@@ -299,7 +351,15 @@ function routineTemplate(
   options: GeneratorOptions,
   otherCardio: OtherCardio | undefined,
 ): DayTemplate {
-  const template = dayTemplates[key] as DayTemplate
+  const base = dayTemplates[key] as DayTemplate
+  const ownSlots = options.goal === 'sport' && options.sport ? slotsBySport[options.sport] : null
+  // Their slots leave out what the sport does not need: no region is added to them.
+  const template = {
+    ...base,
+    // Only for plans: here the skill block decides.
+    power: false,
+    ...(ownSlots ? { slots: ownSlots, fullBody: false } : {}),
+  }
   // A short session gets its cardio from the format: docs/routine-generator.md, "Cardio in general
   // fitness".
   const circuit =
@@ -372,7 +432,7 @@ function mainLiftSets(entries: readonly BuiltEntry[]): Map<string, number> {
 function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext) {
   const skills = skillsFor(focus, request, context)
   const built = buildWith(skills, focus, request, context)
-  if (request.goal !== 'strength' || !skills.power) {
+  if (focus !== 'full-body' || request.goal !== 'strength' || !skills.power) {
     return built
   }
 
@@ -397,11 +457,12 @@ function buildWith(
   )
   const generatorContext: GeneratorContext = { ...context, useLibrary: false }
   const rng = createRng(context.seed)
-  const key = rng.pick(focusTemplates[focus]) as string
+  const keys = isFlow(focus, request) ? focusTemplates.mobility : focusTemplates[focus]
+  const key = rng.pick(keys) as string
   const template = {
     ...routineTemplate(key, options, request.otherCardio),
     ...(skills.power || skills.agility
-      ? { groundedPower: true, jumps: jumpsDue(request, context), agility: skills.agility }
+      ? { groundedPower: true, jumps: jumpsDue(focus, request, context), agility: skills.agility }
       : {}),
     // Two blocks take too much of a short session from the strength work.
     ...((skills.power || skills.agility) &&
@@ -478,6 +539,7 @@ export function generateRoutine(
   // A session that stays short is named by what it takes, not by what was asked.
   const short = notes.find((note) => note.code === 'short-on-purpose')
   const fullBody = focus === 'full-body'
+  const sport = sportOf(focus, request)
   const power = fitted.find(({ kind }) => kind === 'power')
   const powerIds = power ? blockExerciseIds(power.block) : []
   const skillText = powerIds.some((id) => ladderStep(id) !== undefined)
@@ -489,14 +551,17 @@ export function generateRoutine(
     context.t(
       fullBody && circuit
         ? 'routineGenerator.descriptions.fullBodyCircuit'
-        : (descriptionKeys[key] as string),
+        : options.sport && slotsBySport[options.sport]
+          ? `planGenerator.routineDescriptions.${options.sport}`
+          : (descriptionKeys[key] as string),
     ),
     power ? context.t(`routineGenerator.descriptions.${skillText}`) : '',
     skills.balance ? context.t('routineGenerator.descriptions.balance') : '',
     fullBody && fitted.some(({ kind }) => kind === 'steady')
       ? context.t('routineGenerator.descriptions.easyCardio')
       : '',
-    context.t(progressionKey(focus, options.goal)),
+    options.sport ? context.t('routineGenerator.descriptions.sportPrep') : '',
+    context.t(progressionKey(isFlow(focus, request), options.goal)),
     assisted ? context.t('planGenerator.progression.assisted') : '',
   ]
     .filter(Boolean)
@@ -505,7 +570,9 @@ export function generateRoutine(
   return {
     routine: {
       name: context.t('routineGenerator.name', {
-        focus: context.t(`routineGenerator.focus.${focus}`),
+        focus: sport
+          ? context.t('routineGenerator.sportName', { sport: context.t(`catalog.sports.${sport}`) })
+          : context.t(`routineGenerator.focus.${focus}`),
         minutes: short ? Number(short.detail) : request.minutes,
       }),
       description,
@@ -618,8 +685,9 @@ export function matchingLibraryRoutines(
   }
   // Asked for only when every session has it: few of the library's do.
   const balance = balanceShare(request.balance, context.age, false) === 1
-  // Core, conditioning and mobility routines are not split by goal in the library.
-  const byGoal = focus !== 'core' && focus !== 'conditioning' && focus !== 'mobility'
+  const sport = sportOf(focus, request)
+  // Core, conditioning, mobility and sport routines are not split by goal in the library.
+  const byGoal = !['core', 'conditioning', 'mobility', 'sport'].includes(focus)
   const rank = (routine: DefaultRoutine) =>
     byGoal ? goalCategories[goal].indexOf(routine.category) : 0
   const distance = (routine: DefaultRoutine) =>
@@ -635,7 +703,11 @@ export function matchingLibraryRoutines(
         rank(routine) >= 0 &&
         libraryRoutineFitsOptions(routine, options) &&
         (!balance || hasBalanceExercise(routine)) &&
-        libraryFocus(routine) === focus
+        (sport
+          ? routine.sports.includes(sport) &&
+            // Preparing for a sport is not another session of it.
+            libraryFocus(routine) !== 'conditioning'
+          : libraryFocus(routine) === focus)
       )
     })
     .sort((a, b) => rank(a) - rank(b) || distance(a) - distance(b))

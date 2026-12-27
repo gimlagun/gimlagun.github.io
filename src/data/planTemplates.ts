@@ -555,6 +555,13 @@ export const dayTemplates: Record<string, DayTemplate> = {
     fullBody: true,
     power: true,
     slots: sportSlots,
+    extras: [
+      compound('lunge'),
+      compound('v-pull'),
+      compound('v-push'),
+      isolation('calves'),
+      isolation('rear-delts'),
+    ],
     finisher: null,
   },
   // Sport days beyond the two that carry power, or right next to one.
@@ -769,6 +776,12 @@ export const jumpClimb: Record<ExperienceLevel, { first: number; last: number }>
   intermediate: { first: 1, last: 3 },
   advanced: { first: 2, last: 4 },
 }
+
+/**
+ * Sports whose power is jumps whenever they are due, for the evidence on them or on landings. The
+ * others take turns as in `JUMP_SHARE`. Why: docs/routine-criteria.md, "Sport by sport".
+ */
+export const jumpSports: SportId[] = ['running', 'basketball', 'football', 'tennis']
 
 /** Of the skill blocks for power, how many are jumps, for who is ready for them. */
 export const JUMP_SHARE = 0.5

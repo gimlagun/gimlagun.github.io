@@ -36,6 +36,7 @@ describe('routineGeneratorOptions', () => {
     { equipment: ['anvil'] },
     { easeOn: 'knees' },
     { otherCardio: 'loads' },
+    { sport: 'chess' },
     { seed: 1.5 },
     { seed: undefined },
   ])('rejects %o', (bad) => {

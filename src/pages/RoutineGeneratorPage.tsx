@@ -15,7 +15,7 @@ import { answerSummary } from '@/components/answerSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
-import { localizedText } from '@/data/exercises'
+import { sportIds, type SportId, localizedText } from '@/data/exercises'
 import { experienceLevelIds } from '@/data/planTemplates'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -38,6 +38,7 @@ import { recentTraining, type RecentTraining } from '@/lib/recentTraining'
 import {
   anotherSeed,
   asksOtherCardio,
+  DEFAULT_SPORT,
   generateRoutine,
   generatorOptions,
   matchingLibraryRoutines,
@@ -57,7 +58,14 @@ import {
   type RoutineGeneratorOptions,
 } from '@/lib/routineGeneratorOptions'
 import type { Routine, RoutineBlock } from '@/lib/routines'
-import { bottomBar, choiceChip, compactButton, primaryButton, secondaryButton } from '@/lib/styles'
+import {
+  bottomBar,
+  choiceChip,
+  compactButton,
+  primaryButton,
+  secondaryButton,
+  inputField,
+} from '@/lib/styles'
 import { suggestionPreferences } from '@/lib/suggestions'
 import { countEvent } from '@/lib/usage'
 
@@ -238,7 +246,10 @@ export function RoutineGeneratorPage() {
   ]
     .filter(Boolean)
     .join(' · ')
-  const hasGoal = options.focus !== 'conditioning' && options.focus !== 'mobility'
+  const hasGoal = !['conditioning', 'mobility', 'sport'].includes(options.focus)
+  const sport = options.sport ?? sports[0] ?? DEFAULT_SPORT
+  // The user's own first.
+  const sportChoices = [...sports, ...sportIds.filter((id) => !sports.includes(id))]
   const statusText =
     status === 'no-other'
       ? t('routineGenerator.page.noOther')
@@ -272,13 +283,36 @@ export function RoutineGeneratorPage() {
               key={id}
               type="button"
               aria-pressed={options.focus === id}
-              onClick={() => (options.focus === id ? undefined : answer({ focus: id }))}
+              onClick={() =>
+                options.focus === id
+                  ? undefined
+                  : answer(id === 'sport' ? { focus: id, sport } : { focus: id })
+              }
               className={choiceChip(options.focus === id)}
             >
               {t(`routineGenerator.focus.${id}`)}
             </button>
           ))}
         </div>
+        {options.focus === 'sport' ? (
+          <div className="mt-3 flex flex-col gap-1.5 sm:max-w-xs">
+            <label htmlFor="routine-sport" className="text-sm font-medium">
+              {t('planGenerator.sport')}
+            </label>
+            <select
+              id="routine-sport"
+              value={sport}
+              onChange={(event) => answer({ sport: event.target.value as SportId })}
+              className={inputField}
+            >
+              {sportChoices.map((id) => (
+                <option key={id} value={id}>
+                  {t(`catalog.sports.${id}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
       </fieldset>
 
       <fieldset>

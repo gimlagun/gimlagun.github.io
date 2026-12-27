@@ -1332,6 +1332,7 @@
   },
   "routineGenerator": {
     "name": "{{focus}}, {{minutes}} min",
+    "sportName": "Prestaketa: {{sport}}",
     "focus": {
       "auto": "Harritu nazazu",
       "full-body": "Gorputz osoa",
@@ -1341,7 +1342,8 @@
       "pull": "Tiraketa",
       "core": "Corea",
       "conditioning": "Prestakuntza",
-      "mobility": "Mugikortasuna"
+      "mobility": "Mugikortasuna",
+      "sport": "Kirola"
     },
     "descriptions": {
       "power": "Errepikapen azkar gutxi batzuekin hasten da, indarberri zaudela: ahal bezain azkar, baina kontrolarekin, eta gelditu moteltzen zarenean.",
@@ -1351,7 +1353,9 @@
       "fullBodyCircuit": "Gorputz osoko zirkuitu bat, atseden laburrekin, bihotzak ere lan egin dezan.",
       "easyCardio": "Kardio arinarekin amaitzen da, oraindik hitz egiteko moduko erritmoan.",
       "core": "Bizkarra arkatzeari eta biratzeari eusteko lana, eta aldakaren flexioa edo gerrialdea.",
-      "mobility": "Mugimendu eta jarrera errazak aldaketarako, orkatiletarako, bizkarrezurrerako eta sorbaldetarako."
+      "mobility": "Mugimendu eta jarrera errazak aldaketarako, orkatiletarako, bizkarrezurrerako eta sorbaldetarako.",
+      "sport": "Gorputz osoko indarra, kirolari ondo datozkion ariketak lehenetsita.",
+      "sportPrep": "Gorputza kirolerako prestatzen du, baina ez du praktika ordezten. Bihar partida edo saio gogorra baduzu, utzi beste egun baterako."
     },
     "progression": {
       "fitness": "Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat, 15era arte, eta gero aukeratu aldaera zailago bat.",

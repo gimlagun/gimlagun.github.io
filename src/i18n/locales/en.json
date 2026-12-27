@@ -1332,6 +1332,7 @@
   },
   "routineGenerator": {
     "name": "{{focus}}, {{minutes}} min",
+    "sportName": "{{sport}} prep",
     "focus": {
       "auto": "Surprise me",
       "full-body": "Full body",
@@ -1341,7 +1342,8 @@
       "pull": "Pull",
       "core": "Core",
       "conditioning": "Conditioning",
-      "mobility": "Mobility"
+      "mobility": "Mobility",
+      "sport": "Sport"
     },
     "descriptions": {
       "power": "It opens with a few fast reps while you are fresh: as fast as you can with control, and stop when you slow down.",
@@ -1351,7 +1353,9 @@
       "fullBodyCircuit": "One full-body circuit with short rests, so your heart works too.",
       "easyCardio": "It ends with easy cardio, at a pace where you could still talk.",
       "core": "Holds against arching and twisting, plus hip flexion or lower-back work.",
-      "mobility": "Easy movements and holds for the hips, ankles, spine and shoulders."
+      "mobility": "Easy movements and holds for the hips, ankles, spine and shoulders.",
+      "sport": "Full-body strength, with a preference for exercises that suit the sport.",
+      "sportPrep": "It prepares your body for the sport and does not replace practice. Leave it for another day if you have a match or a hard session tomorrow."
     },
     "progression": {
       "fitness": "When every set feels easy, add a rep, up to 15, then pick a harder variation.",

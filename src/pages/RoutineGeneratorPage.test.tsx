@@ -441,3 +441,39 @@ describe('the sports of the profile', () => {
     expect(/Tennis/.test(screen.getByText(/^For you:/).textContent ?? '')).toBe(fullBody)
   })
 })
+
+describe('the sport focus', () => {
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+  const sport = () => screen.getByRole('combobox', { name: 'Sport' })
+
+  it('lists the sports of the profile first and starts from them', () => {
+    updateProfile({ sports: ['tennis', 'skiing'] })
+    renderPage()
+    expect(screen.queryByRole('combobox', { name: 'Sport' })).not.toBeInTheDocument()
+    press('Sport')
+
+    expect(sport()).toHaveValue('tennis')
+    const options = Array.from(sport().querySelectorAll('option'), ({ value }) => value)
+    expect(options.slice(0, 3)).toEqual(['tennis', 'skiing', 'running'])
+    expect(options).toHaveLength(13)
+    expect(screen.getByRole('heading', { name: /^Tennis prep/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Build muscle' })).not.toBeInTheDocument()
+
+    fireEvent.change(sport(), { target: { value: 'climbing' } })
+    expect(screen.getByRole('heading', { name: /^Climbing prep/ })).toBeInTheDocument()
+  })
+
+  it('remembers the sport, unless the profile names others', () => {
+    const { unmount } = renderPage()
+    press('Sport')
+    fireEvent.change(sport(), { target: { value: 'climbing' } })
+    unmount()
+    const again = renderPage()
+    expect(sport()).toHaveValue('climbing')
+    again.unmount()
+
+    updateProfile({ sports: ['skiing'] })
+    renderPage()
+    expect(sport()).toHaveValue('skiing')
+  })
+})

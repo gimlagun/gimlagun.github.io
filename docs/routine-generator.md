@@ -54,13 +54,13 @@ to 30 minutes at home, and nothing at all fits 75 minutes at home. That is where
 
 ### Answers
 
-| Question                   | Options                                                                        | Default                           |
-| -------------------------- | ------------------------------------------------------------------------------ | --------------------------------- |
-| Focus                      | Surprise me, full body, upper, lower, push, pull, core, conditioning, mobility | Surprise me                       |
-| Time                       | 20, 30, 45, 60, 75 minutes                                                     | Last answer, else the generator's |
-| Goal                       | Strength, muscle, general fitness; hidden for conditioning and mobility        | Last answer, else general fitness |
-| Equipment                  | The plan generator's presets, editable                                         | What the app already knows        |
-| Level, areas to go easy on | Folded, with a summary line                                                    | What the app already knows        |
+| Question                   | Options                                                                               | Default                           |
+| -------------------------- | ------------------------------------------------------------------------------------- | --------------------------------- |
+| Focus                      | Surprise me, full body, upper, lower, push, pull, core, conditioning, mobility, sport | Surprise me                       |
+| Time                       | 20, 30, 45, 60, 75 minutes                                                            | Last answer, else the generator's |
+| Goal                       | Strength, muscle, general fitness; hidden for conditioning, mobility and sport        | Last answer, else general fitness |
+| Equipment                  | The plan generator's presets, editable                                                | What the app already knows        |
+| Level, areas to go easy on | Folded, with a summary line                                                           | What the app already knows        |
 
 Only focus and time are asked up front. The known answers come from `suggestionPreferences`. They are
 stored under their own key, so a quick routine never changes the answers behind the user's plan.
@@ -68,6 +68,7 @@ stored under their own key, so a quick routine never changes the answers behind 
 ```ts
 export type RoutineRequest = {
   focus: RoutineFocus // 'auto' is resolved before generating
+  sport?: SportId // what a 'sport' routine is for
   goal: 'strength' | 'muscle' | 'fitness'
   minutes: number
   experience: ExperienceLevel
@@ -108,6 +109,7 @@ that step: their snapshots prove it.
 - **Conditioning** picks between the circuit and the intervals templates.
 - **Mobility** has three slots today, too few for 20 minutes. It becomes a circuit of holds and moves
   covering hips, ankles, spine and shoulders.
+- **Sport** has rules of its own: see [Sport focus](#sport-focus).
 - **Surprise me** scores each focus by the days since its muscles did real work (`muscleWork`, level 2 or
   more, from the sessions). Without history every focus is equally likely. History steers nothing else:
   whoever picks a focus means it. The page says why, in one line.
@@ -557,7 +559,29 @@ The sports of the profile change how often the skill block of a general fitness 
 - With several sports, the highest share of each counts. Age adds balance on top, up to every session at 65.
 - **The other answers win:** balance never stays never, and sore knees rule out agility.
 - Which sports need what comes from [routine-criteria.md](routine-criteria.md#sport-by-sport). The numbers are our choice.
-- Like the age, the sports go in the context and are never stored with the answers. No other routine or plan uses them.
+- Like the age, the sports go in the context and are never stored with the answers. No other routine or plan uses them, except that
+  the [sport focus](#sport-focus) lists them first.
+
+### Sport focus
+
+One routine that prepares the body for a sport. Why: [routine-criteria.md](routine-criteria.md#criteria-for-sport-sessions).
+
+- **The sport** is asked when the focus is chosen, with those of the profile first. A remembered sport stays, unless the profile
+  names others. The goal is not asked: sets, reps and rest are those of sport plans.
+- **The slots** are those of sport plans: `slotsBySport` for running, skiing and surfing, and the general ones for the rest. For those three no
+  leg, push or pull exercise is added when it is missing: their slots leave it out on purpose.
+- **From 30 minutes it opens with power** (`sportSkills`), from the exercises that suit the sport and in the dose of the skill block. The sports
+  with an agility share in `skillSharesBySport` have agility in those turns. Balance comes on top, by the same table for the sports in it, and by age for the
+  others.
+- **Jumps** come whenever they are due for `jumpSports` (running, basketball, football, tennis), and in half of the turns for the others.
+- **Yoga** is the mobility flow: a practice, not a sport to get strong for.
+- **Ready-made routines** of the sport are offered, but no conditioning: preparing for a sport is not another session of it.
+- **The text** says that it prepares and does not replace practice, and to leave it for another day before a match or a hard session. It never
+  promises fewer injuries.
+
+Measured on 2026-12-27 over 432 routines per sport and length: at 60 and 75 minutes some end early, and are named by the time they
+take (at 75, every beginner's: six exercises do not fill it). Too few exercises are tagged for some sports: fewer than two in a third or more of the
+20 and 30 minute routines for cycling, rowing and football, and in every one of any length for football beginners without equipment.
 
 ## The jump ladder
 
@@ -727,4 +751,3 @@ The prescriptions and splits come from the plan generator and have no recorded s
   no bench, my shoulder hurts" into a `RoutineRequest`, and the generator would do the rest: a prompt of a
   few lines, and nothing invented. Having the AI write the whole routine stays possible, since the plan
   format now holds every block kind.
-- **Sport focus**, reusing `slotsBySport`.

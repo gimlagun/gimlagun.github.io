@@ -1,4 +1,4 @@
-import { equipmentIds } from '@/data/exercises'
+import { equipmentIds, sportIds } from '@/data/exercises'
 import { easeOnAreaIds, experienceLevelIds, otherCardioIds } from '@/data/planTemplates'
 import type { GeneratorOptions } from './planGenerator'
 import { withProfile, type ProfileAnswers } from './profile'
@@ -28,6 +28,7 @@ export function isRoutineGeneratorOptions(value: unknown): value is RoutineGener
   return (
     isRecord(value) &&
     isOneOf(routineFocusIds, value.focus) &&
+    (value.sport === undefined || isOneOf(sportIds, value.sport)) &&
     isOneOf(routineGoalIds, value.goal) &&
     isOneOf<number>(routineMinutes, value.minutes) &&
     isOneOf(experienceLevelIds, value.experience) &&
@@ -60,7 +61,14 @@ export function requestWithProfile<T extends RoutineRequest>(
   profile: ProfileAnswers | null,
 ): T {
   const next = withProfile(request, profile)
-  return profile?.otherCardio ? { ...next, otherCardio: profile.otherCardio } : next
+  const sports = profile?.sports ?? []
+  // One of the profile's sports stays chosen; another gives way to them.
+  const sport = next.sport && !sports.includes(next.sport) ? sports[0] : undefined
+  return {
+    ...next,
+    ...(profile?.otherCardio ? { otherCardio: profile.otherCardio } : {}),
+    ...(sport ? { sport } : {}),
+  }
 }
 
 /** The answers to start from, out of what the app already knows about the user. */

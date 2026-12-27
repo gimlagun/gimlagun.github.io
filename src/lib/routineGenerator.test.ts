@@ -1,11 +1,10 @@
 // @vitest-environment node
-import type { SportId } from '@/data/exercises'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import en from '@/i18n/locales/en.json'
 import es from '@/i18n/locales/es.json'
 import eu from '@/i18n/locales/eu.json'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
-import { exerciseCatalogById } from '@/data/exercises'
+import { exerciseCatalogById, sportIds, type SportId } from '@/data/exercises'
 import {
   agilityDoses,
   equipmentPresetIds,
@@ -14,6 +13,7 @@ import {
   groundedPowerIds,
   jumpLadder,
   powerExcept,
+  powerIds,
   heavyLiftIds,
   limitationRules,
 } from '@/data/planTemplates'
@@ -50,6 +50,10 @@ import {
   type RoutineContext,
   type RoutineRequest,
 } from './routineGenerator'
+
+// These tests never wait for anything. Without a pause between them, the worker cannot answer the
+// runner for the length of the file, and the run fails with a timeout.
+afterEach(() => new Promise<void>((resolve) => setTimeout(resolve)))
 
 const missing = new Set<string>()
 
@@ -645,6 +649,95 @@ describe('generateRoutine', () => {
 
     expect(routine.name).toBe('Upper body, 45 min')
     expect(routine.libraryRoutineId).toBeNull()
+  })
+
+  describe('a sport', () => {
+    const forSport = (sport: SportId, overrides: Partial<RoutineRequest> = {}, seed = 1) =>
+      generateRoutine(request({ focus: 'sport', sport, ...overrides }), { ...context, seed })
+    const idsOf = (sport: SportId, overrides: Partial<RoutineRequest> = {}, seed = 1) =>
+      forSport(sport, overrides, seed).routine.blocks.map(catalogIds)
+    const others = sportIds.filter((id) => id !== 'yoga')
+
+    it.each(others)('keeps every answer for %s and opens with power or agility', (sport) => {
+      const failures: string[] = []
+      for (const experience of experienceLevelIds) {
+        for (const minutes of routineMinutes) {
+          for (const preset of equipmentPresetIds) {
+            for (const area of [null, ...easeOnAreaIds]) {
+              const asked = request({
+                focus: 'sport',
+                sport,
+                experience,
+                minutes,
+                equipment: equipmentPresets[preset],
+                easeOn: area ? [area] : [],
+              })
+              const found = problems(asked, 2)
+              const opens = idsOf(sport, asked, 2)
+                .slice(1, 3)
+                .some(
+                  ([id = '']) =>
+                    [...powerIds, ...Object.keys(agilityDoses)].includes(id) || id in jumpLadder,
+                )
+              if (minutes >= 30 && !opens) {
+                found.push('no skill')
+              }
+              if (found.length > 0) {
+                failures.push(`${experience} ${minutes} ${preset} ${area}: ${found}`)
+              }
+            }
+          }
+        }
+      }
+      expect(failures.slice(0, 10)).toEqual([])
+    })
+
+    it('has quick feet only for the sports that change direction, and never for sore knees', () => {
+      const agility = (sport: SportId, overrides: Partial<RoutineRequest> = {}) =>
+        Array.from({ length: 60 }, (_, index) => idsOf(sport, overrides, index + 1).flat()).filter(
+          (ids) => ids.some((id) => id in agilityDoses),
+        ).length
+      for (const sport of ['basketball', 'football', 'tennis', 'skiing'] as const) {
+        expect(agility(sport), sport).toBeGreaterThan(12)
+        expect(agility(sport, { easeOn: ['knees'] }), sport).toBe(0)
+      }
+      for (const sport of ['running', 'cycling', 'climbing', 'surfing'] as const) {
+        expect(agility(sport), sport).toBe(0)
+      }
+    })
+
+    it('does not depend on the goal, which it does not ask', () => {
+      for (const sport of ['running', 'tennis'] as const) {
+        expect(idsOf(sport, { goal: 'strength' })).toEqual(idsOf(sport, { goal: 'muscle' }))
+      }
+    })
+
+    it('is named after the sport and says that it is preparation', () => {
+      const { name, description } = forSport('tennis').routine
+      expect(name).toBe('Tennis prep, 45 min')
+      expect(description).toMatch(/does not replace practice.*match.*tomorrow/)
+      expect(description).not.toMatch(/injur/i)
+    })
+
+    it('is the mobility flow for yoga', () => {
+      expect(idsOf('yoga')).toEqual(
+        generateRoutine(request({ focus: 'mobility' }), context).routine.blocks.map(catalogIds),
+      )
+      expect(forSport('yoga').routine.description).not.toMatch(/match/)
+    })
+
+    it('offers ready-made routines of the sport, but no session of it', () => {
+      const offered = (sport: SportId, experience: RoutineRequest['experience']) =>
+        routineMinutes.flatMap((minutes) =>
+          matchingLibraryRoutines(request({ focus: 'sport', sport, experience, minutes }), 5),
+        )
+      const running = offered('running', 'intermediate')
+      expect(running.length).toBeGreaterThan(0)
+      for (const routine of running) {
+        expect(routine.sports).toContain('running')
+        expect(routine.category).not.toBe('conditioning')
+      }
+    })
   })
 
   it('names a session that stays short by the time it takes', () => {

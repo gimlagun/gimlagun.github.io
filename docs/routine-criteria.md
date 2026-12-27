@@ -425,8 +425,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    fix: work out the age when a routine is made, so that turning 65 is not missed. _The small fix is
    built_, and then the dials for power and balance: [the rules](routine-generator.md#age). Those for jumps came
    with the ladder.
-5. **Sport as a focus** in the routine generator, with `slotsBySport` and the skill block. It was already under
-   "Later" in routine-generator.md.
+5. **Sport as a focus** in the routine generator, with `slotsBySport` and the skill block. _Built:_
+   [the rules](routine-generator.md#sport-focus).
 6. **Sports and cardio in the profile.** _Built:_ [the rules](routine-generator.md#sports). It came before 5, because the skill block already
    uses the sports.
 7. **Easy cardio on its own**, as a choice under conditioning. Plans already have the template (`easy-cardio`).
