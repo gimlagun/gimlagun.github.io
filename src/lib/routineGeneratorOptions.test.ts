@@ -4,6 +4,7 @@ import {
   initialRoutineRequest,
   loadRoutineGeneratorOptions,
   saveRoutineGeneratorOptions,
+  withNextSeed,
   type RoutineGeneratorOptions,
 } from './routineGeneratorOptions'
 import { writeJson } from './storage'
@@ -28,6 +29,13 @@ describe('routineGeneratorOptions', () => {
     expect(loadRoutineGeneratorOptions()).toEqual(options)
   })
 
+  it('remembers the last three routines shown', () => {
+    const later = [8, 9, 10, 11].reduce(withNextSeed, options)
+    expect(later).toMatchObject({ seed: 11, earlier: [10, 9, 8] })
+    saveRoutineGeneratorOptions(later)
+    expect(loadRoutineGeneratorOptions()).toEqual(later)
+  })
+
   it.each([
     { focus: 'arms' },
     { goal: 'sport' },
@@ -38,6 +46,7 @@ describe('routineGeneratorOptions', () => {
     { otherCardio: 'loads' },
     { sport: 'chess' },
     { seed: 1.5 },
+    { earlier: ['7'] },
     { seed: undefined },
   ])('rejects %o', (bad) => {
     writeJson('routineGeneratorOptions', { ...options, ...bad })

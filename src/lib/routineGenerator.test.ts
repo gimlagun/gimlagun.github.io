@@ -1182,6 +1182,55 @@ describe('anotherSeed', () => {
     expect(before.filter((id) => after.includes(id)).length).toBeLessThanOrEqual(before.length / 2)
   })
 
+  it('keeps away from the routines before the one on screen', () => {
+    const asked = request({ focus: 'upper' })
+    const idsOf = (seed: number) =>
+      mainIds('upper', generateRoutine(asked, { ...context, seed }).routine.blocks)
+    const repeated = (remembers: boolean) => {
+      let count = 0
+      for (let start = 1; start <= 10; start += 1) {
+        const seeds = [start]
+        for (let press = 0; press < 5; press += 1) {
+          const [seed = start, ...earlier] = seeds
+          const next = anotherSeed(asked, { ...context, seed }, remembers ? { earlier } : {})
+          const seen = new Set(seeds.slice(0, 4).flatMap(idsOf))
+          count += idsOf(next ?? seed).filter((id) => seen.has(id)).length
+          seeds.unshift(next ?? seed)
+        }
+      }
+      return count
+    }
+    expect(repeated(true)).toBeLessThan(repeated(false))
+  })
+
+  it('moves "Surprise me" to another focus only when asked to', () => {
+    const asked = request({ focus: 'auto' })
+    const recentTraining = {
+      lower: 3,
+      push: 3,
+      pull: 3,
+      regionDays: { lower: 1, push: 1, pull: 1 },
+    }
+    const sameFocus = (varyFocus: boolean) =>
+      Array.from({ length: 30 }, (_, seed) => {
+        const now = { ...context, seed, recentTraining }
+        const next = anotherSeed(asked, now, { varyFocus })
+        return (
+          generateRoutine(asked, now).focus ===
+          generateRoutine(asked, { ...now, seed: next ?? seed }).focus
+        )
+      }).filter(Boolean).length
+    expect(sameFocus(true)).toBeLessThan(10)
+    expect(sameFocus(false)).toBeGreaterThan(sameFocus(true))
+  })
+
+  it('gives known exercises no preference', () => {
+    const asked = request({ focus: 'full-body' })
+    const blocks = (performedCatalogIds: string[]) =>
+      generateRoutine(asked, { ...context, performedCatalogIds }).routine.blocks.map(catalogIds)
+    expect(blocks(['barbell-row', 'inverted-row', 'push-up'])).toEqual(blocks([]))
+  })
+
   it('gives up when every routine would be the same', () => {
     // Without equipment there is hardly a pull to choose from, and the starred ones win every draw.
     const asked = request({ focus: 'pull', experience: 'beginner', equipment: [] })

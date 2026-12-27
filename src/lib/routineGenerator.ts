@@ -663,7 +663,8 @@ function buildWith(
     context,
   )
   const options = request.easyStart ? { ...limited, jumpStep: 0 } : limited
-  const generatorContext = { ...context, useLibrary: false }
+  // A plan builds on known exercises; one routine at a time, they would only come back every day.
+  const generatorContext = { ...context, performedCatalogIds: [], useLibrary: false }
   const rng = createRng(context.seed)
   const keys = isFlow(focus, request)
     ? focusTemplates.mobility
@@ -827,8 +828,12 @@ export function generateRoutine(
   }
 }
 
-/** Seeds to try before accepting that the answers leave no other exercises. */
+/** Seeds to choose from; when none of them changes enough, the answers leave no other exercises. */
 const ANOTHER_ATTEMPTS = 8
+/** How many routines before the one on screen the next one also keeps away from. */
+export const EARLIER_ROUTINES = 3
+/** What a focus shown every time weighs, next to 1 for having seen all of the exercises. */
+const SAME_FOCUS_WEIGHT = 0.5
 
 function mainExerciseIds(entries: readonly BuiltEntry[]): Set<string> {
   return new Set(
@@ -838,20 +843,43 @@ function mainExerciseIds(entries: readonly BuiltEntry[]): Set<string> {
   )
 }
 
-/** The next seed whose routine changes at least half of the exercises, or null when none does. */
-export function anotherSeed(request: RoutineRequest, context: RoutineContext): number | null {
-  const current = mainExerciseIds(build(request, context).fitted)
-
-  for (let attempt = 1; attempt <= ANOTHER_ATTEMPTS; attempt += 1) {
-    const seed = context.seed + attempt * 7919
-    const next = mainExerciseIds(build(request, { ...context, seed }).fitted)
-    const kept = [...current].filter((id) => next.has(id)).length
-    if (current.size > 0 && kept <= current.size / 2) {
-      return seed
-    }
+/**
+ * The next seed whose routine changes at least half of the exercises, or null when none does. Of
+ * those, the one with least from the `earlier` seeds. With `varyFocus`, 'auto' also moves away from
+ * the focuses just shown: whoever asks for another one has seen what suits the week best.
+ */
+export function anotherSeed(
+  request: RoutineRequest,
+  context: RoutineContext,
+  { earlier = [], varyFocus = false }: { earlier?: readonly number[]; varyFocus?: boolean } = {},
+): number | null {
+  const made = (seed: number) => {
+    const { focus, fitted } = build(request, { ...context, seed })
+    return { seed, focus, ids: mainExerciseIds(fitted) }
   }
+  const current = made(context.seed)
+  if (current.ids.size === 0) {
+    return null
+  }
+  const shown = [current, ...earlier.slice(0, EARLIER_ROUTINES).map(made)]
+  const seen = new Set(shown.flatMap(({ ids }) => [...ids]))
 
-  return null
+  const repeats = ({ focus, ids }: ReturnType<typeof made>) =>
+    [...ids].filter((id) => seen.has(id)).length / Math.max(1, ids.size) +
+    (varyFocus && request.focus === 'auto'
+      ? (SAME_FOCUS_WEIGHT * shown.filter((routine) => routine.focus === focus).length) /
+        shown.length
+      : 0)
+
+  const [best] = Array.from({ length: ANOTHER_ATTEMPTS }, (_, index) =>
+    made(context.seed + (index + 1) * 7919),
+  )
+    .filter(
+      ({ ids }) => [...current.ids].filter((id) => ids.has(id)).length <= current.ids.size / 2,
+    )
+    .map((routine) => ({ seed: routine.seed, score: repeats(routine) }))
+    .sort((a, b) => a.score - b.score)
+  return best?.seed ?? null
 }
 
 function libraryExercises(routine: DefaultRoutine): CatalogExercise[] {

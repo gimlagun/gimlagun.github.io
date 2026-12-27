@@ -57,6 +57,7 @@ import {
   loadRoutineGeneratorOptions,
   requestWithProfile,
   saveRoutineGeneratorOptions,
+  withNextSeed,
   type RoutineGeneratorOptions,
 } from '@/lib/routineGeneratorOptions'
 import type { Routine, RoutineBlock } from '@/lib/routines'
@@ -131,8 +132,12 @@ export function RoutineGeneratorPage() {
     if (stored) {
       const remembered = requestWithProfile(stored, profile)
       // A new visit does not repeat the last routine.
-      const next = anotherSeed(remembered, { ...context, seed: remembered.seed })
-      return { ...remembered, seed: next ?? remembered.seed }
+      const next = anotherSeed(
+        remembered,
+        { ...context, seed: remembered.seed },
+        { earlier: remembered.earlier },
+      )
+      return next === null ? remembered : withNextSeed(remembered, next)
     }
 
     return {
@@ -201,17 +206,21 @@ export function RoutineGeneratorPage() {
 
   function answer(patch: Partial<RoutineGeneratorOptions>) {
     if (mayDiscard()) {
-      show({ ...options, ...patch })
+      show({ ...options, earlier: [], ...patch })
       setStatus('none')
     }
   }
 
   function another() {
-    const seed = anotherSeed(asked, { ...context, seed: options.seed })
+    const seed = anotherSeed(
+      asked,
+      { ...context, seed: options.seed },
+      { earlier: options.earlier, varyFocus: true },
+    )
     if (seed === null) {
       setStatus('no-other')
     } else if (mayDiscard()) {
-      show({ ...options, seed })
+      show(withNextSeed(options, seed))
       setStatus('changed')
     }
   }

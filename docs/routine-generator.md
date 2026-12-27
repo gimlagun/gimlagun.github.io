@@ -286,7 +286,9 @@ EMOMs and ladders stay out of the first version. They suit conditioning, and the
 
 ### Another one
 
-A new seed, tried up to 8 times until at least half of the exercises change, like `regenerateDay`. The
+A new seed, the best of 8: at least half of the exercises change, and it has as little as possible from the three
+routines before, too (`anotherSeed`). "Surprise me" opens with the focus that suits the week and then moves away from
+the ones just shown. Unlike in plans, exercises done before get no preference: starred ones keep it. The
 last result of the same answers is remembered, so opening the page tomorrow does not repeat it. When
 the equipment leaves no other choice, the page says so and suggests swapping instead.
 

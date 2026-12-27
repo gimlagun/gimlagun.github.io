@@ -3,6 +3,7 @@ import { easeOnAreaIds, experienceLevelIds, otherCardioIds } from '@/data/planTe
 import type { GeneratorOptions } from './planGenerator'
 import { withProfile, type ProfileAnswers } from './profile'
 import {
+  EARLIER_ROUTINES,
   routineFocusIds,
   routineGoalIds,
   routineMinutes,
@@ -16,6 +17,8 @@ const OPTIONS_KEY = 'routineGeneratorOptions'
 /** The answers of the routine generator, with the seed of the last routine they gave. */
 export type RoutineGeneratorOptions = Omit<RoutineRequest, 'easyStart'> & {
   seed: number
+  /** Seeds of the routines shown before it for the same answers, the latest first. */
+  earlier?: number[]
   /** The answer about one break, by the day it began: the next one asks again. */
   comeback?: { since: string; easy: boolean }
 }
@@ -44,9 +47,22 @@ export function isRoutineGeneratorOptions(value: unknown): value is RoutineGener
       (isRecord(value.comeback) &&
         typeof value.comeback.since === 'string' &&
         typeof value.comeback.easy === 'boolean')) &&
-    typeof value.seed === 'number' &&
-    Number.isSafeInteger(value.seed)
+    Number.isSafeInteger(value.seed) &&
+    (value.earlier === undefined ||
+      (Array.isArray(value.earlier) && value.earlier.every(Number.isSafeInteger)))
   )
+}
+
+/** The answers with their next routine, which remembers the ones before it. */
+export function withNextSeed(
+  options: RoutineGeneratorOptions,
+  seed: number,
+): RoutineGeneratorOptions {
+  return {
+    ...options,
+    seed,
+    earlier: [options.seed, ...(options.earlier ?? [])].slice(0, EARLIER_ROUTINES),
+  }
 }
 
 /** The last answers, or null when there are none or they no longer parse. */
