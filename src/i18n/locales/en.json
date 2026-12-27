@@ -1351,6 +1351,8 @@
       "sport": "Sport"
     },
     "descriptions": {
+      "easyStart": "An easier start after your break: a lighter session without jumps. Use less weight than before.",
+      "walkAfter": "Walk the last part, at the same easy effort.",
       "power": "It opens with a few fast reps while you are fresh: as fast as you can with control, and stop when you slow down.",
       "jumps": "It opens with a few jumps while you are fresh: land softly and quietly, rest fully, and stop if your knees or shins complain.",
       "agility": "It opens with quick feet while you are fresh: short, fast bouts, always in control, with a full rest between them.",
@@ -1384,6 +1386,12 @@
       "changed": "New routine: {{exercises}}.",
       "readyMade": "Ready-made: {{name}}, {{time}}",
       "startOver": "Start over",
+      "comeback": {
+        "label": "Coming back after a break?",
+        "easier": "Start easier",
+        "usual": "As usual",
+        "hint": "Several weeks here had no workouts. If you trained elsewhere, choose “As usual”."
+      },
       "covers": "Chosen to work more muscles at once, so that each gets its turn about twice a week.",
       "adds": {
         "cardio": "Chosen to add some cardio to your strength work of the last few days.",

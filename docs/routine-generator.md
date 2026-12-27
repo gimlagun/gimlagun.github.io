@@ -136,9 +136,21 @@ that step: their snapshots prove it.
 more injuries ([criterion 14](routine-criteria.md)). It starts at 30 minutes, or 45 when running is one of the user's sports, because the app
 does not see the runs outside it. Both starts, and using time for distance, are our choice.
 
-- When the time asked would pass it, easy cardio and interval days use another movement. Ready-made routines with more running are not offered.
+- Who ran 20 minutes or more in one session of those days gets the run up to the limit and a walk for the rest, when the run is at
+  least half of the time. So the run grows a little each time, with no jump between the lengths offered.
+- Otherwise, when the time asked would pass it, easy cardio and interval days use another movement. Ready-made routines with more running are not offered.
 - The text of an easy run says to add 2 or 3 minutes; the other movements add 5.
 - What the user makes longer by hand is not limited, and neither are the ready-made plans.
+
+### Coming back after a break
+
+`src/lib/trainingBreak.ts`. After 28 days without a session, and for two weeks from the first one back, the page asks "Coming back after a
+break?". It starts easier until the user chooses "As usual", because the app does not see training elsewhere. The answer is kept for that break only.
+
+- One set or round less of everything, never below two, or one accessory less when all have two; the time in the name goes down with it. No jumps, intervals or AMRAP, and "Surprise me" has
+  no conditioning. The text says to use lighter weights, as the workout still fills in the last ones.
+- Easy cardio and mobility stay as they are, and no ready-made routine is offered in place of the lighter one.
+- Weekly plans do not ask yet. The days and the amounts are our choice.
 
 ### Fitting the time
 

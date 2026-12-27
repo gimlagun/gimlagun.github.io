@@ -390,7 +390,7 @@ The talk test does the job without data.
 | **Cardio outside the app**  | Little or none, some, plenty               | The share of cardio in general fitness, and whether "Surprise me" offers conditioning                                              |
 | **Active lately** (perhaps) | Regularly, or starting again after a break | First weeks: a set less and no hard intervals. Current activity is one of three things the ACSM looks at before hard exercise [41] |
 
-"Active lately" gets old quickly. Try history first: no session for a month could ask "Coming back after a
+_Built_ for routines, from history: [the rules](routine-generator.md#coming-back-after-a-break). "Active lately" gets old quickly. Try history first: no session for a month could ask "Coming back after a
 break?" on the generator page, with no profile field.
 
 ### What not to ask

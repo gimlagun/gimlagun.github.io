@@ -53,6 +53,7 @@ import {
   maxRunSeconds,
   pickSteadyCardio,
   estimateEntries,
+  sessionBudgetSeconds,
 } from '@/lib/planGenerator'
 import { blockExercises, blockOccurrences, exerciseSeconds } from '@/lib/blocks'
 import { createRng, hashString, type Rng } from '@/lib/random'
@@ -67,6 +68,7 @@ import {
   lastResortIds,
   regionOf,
   type Region,
+  FILL_TARGET,
 } from '@/lib/sessionFit'
 
 export const routineFocusIds = [
@@ -101,12 +103,16 @@ export type RoutineRequest = {
   balance?: boolean
   /** Cardio the user does elsewhere, which general fitness then needs less of. Missing: not said. */
   otherCardio?: OtherCardio
+  /** Back after a break: less work, and nothing hard or jumped. */
+  easyStart?: boolean
 }
 export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
   /** Steers 'auto' to what the week lacks, or else to what has rested longest. */
   recentTraining?: RecentTraining
   /** From the profile: some ask for more agility or balance. */
   sports?: readonly SportId[]
+  /** The longest of the last 30 days; missing or 0 when there was none. */
+  longestRunSeconds?: number
 }
 export type GeneratedRoutine = {
   routine: RoutineInput
@@ -200,7 +206,9 @@ function missingFocus(request: RoutineRequest, context: RoutineContext): Resolve
   }
   // Conditioning works the whole body hard, so only when all of it has rested.
   const rested = restDays('full-body', context.recentTraining) > 1
-  return missing === 'cardio' && rested && rng.next() < 0.5 ? 'conditioning' : missing
+  return missing === 'cardio' && rested && !request.easyStart && rng.next() < 0.5
+    ? 'conditioning'
+    : missing
 }
 
 /** The guideline: every muscle group on two days a week or more. */
@@ -443,6 +451,7 @@ export function usesSports(
 /** Whether the power block is one of jumps, in a stream of its own. */
 function jumpsDue(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext): boolean {
   return (
+    !request.easyStart &&
     jumpStep(request, context.age, context.jumps) > 0 &&
     restedForJumps(context.jumps) &&
     // The sports with jumps and landings train them every time.
@@ -554,6 +563,10 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
 }
 
 const CARDIO_STEP_SECONDS = 5 * 60
+/** A walk after a run is at least this long. */
+const LEAST_WALK_SECONDS = 5 * 60
+/** A run this long in the last 30 days makes the user a runner. */
+const RUNS_SECONDS = 20 * 60
 
 /**
  * One steady effort for the whole time. At an easy pace it is its own warm-up, so only balance work
@@ -562,7 +575,7 @@ const CARDIO_STEP_SECONDS = 5 * 60
 function easyCardio(
   entries: readonly BuiltEntry[],
   options: GeneratorOptions,
-  context: GeneratorContext,
+  context: RoutineContext & GeneratorContext,
   rng: Rng,
   used: Set<string>,
 ): BuiltEntry[] {
@@ -581,18 +594,62 @@ function easyCardio(
     seconds -= CARDIO_STEP_SECONDS
   }
 
-  const exercise = pickSteadyCardio(options, context, rng, used, seconds)
+  // Who runs, but not for so long yet, runs as far as the limit goes and walks the rest.
+  const limit = maxRunSeconds(options, context)
+  const run = Math.min(limit, seconds - LEAST_WALK_SECONDS)
+  const walksAfter =
+    limit < seconds && run >= seconds / 2 && (context.longestRunSeconds ?? 0) >= RUNS_SECONDS
+  const exercise = pickSteadyCardio(options, context, rng, used, walksAfter ? run : seconds)
   if (!exercise) {
     return fitted
   }
   used.add(exercise.id)
-  return [
-    ...fitted,
-    steady(
-      exercise.id,
-      isRun(exercise.id) ? Math.min(seconds, maxRunSeconds(options, context)) : seconds,
-    ),
-  ]
+  if (isRun(exercise.id) && walksAfter) {
+    used.add('walking')
+    return [...fitted, steady(exercise.id, run), steady('walking', seconds - run)]
+  }
+  return [...fitted, steady(exercise.id, isRun(exercise.id) ? Math.min(seconds, limit) : seconds)]
+}
+
+/** Whether the routine has sets to take away, for who comes back after a break. */
+function startsEasier(focus: ResolvedFocus, request: RoutineRequest): boolean {
+  return request.easyStart === true && focus !== 'cardio' && !isFlow(focus, request)
+}
+
+/** One set or round less of everything, down to two. A session cut short says how long it takes. */
+function lighten(
+  entries: readonly BuiltEntry[],
+  minutes: number,
+  notes: GeneratorNote[],
+): BuiltEntry[] {
+  let lighter = entries.map((entry): BuiltEntry => {
+    const { block } = entry
+    if (entry.kind !== 'slot' && entry.kind !== 'power') {
+      return entry
+    }
+    if (block.kind === 'sets' && block.sets > 2) {
+      return { ...entry, block: { ...block, sets: block.sets - 1 } }
+    }
+    return block.kind === 'circuit' && block.rounds > 2
+      ? { ...entry, block: { ...block, rounds: block.rounds - 1 } }
+      : entry
+  })
+  // Where nothing has a set to spare, the last accessory goes instead.
+  if (lighter.every((entry, index) => entry === entries[index])) {
+    const spare = lighter.findLast(({ kind, role }) => kind === 'slot' && role === 'accessory')
+    if (spare && lighter.filter(({ kind }) => kind === 'slot').length > 2) {
+      lighter = lighter.filter((entry) => entry !== spare)
+    }
+  }
+  const seconds = estimateEntries(lighter)
+  if (seconds < sessionBudgetSeconds(minutes) * FILL_TARGET) {
+    const known = notes.findIndex(({ code }) => code === 'short-on-purpose')
+    if (known >= 0) {
+      notes.splice(known, 1)
+    }
+    notes.push({ code: 'short-on-purpose', detail: String(estimatedMinutes(seconds)) })
+  }
+  return lighter
 }
 
 function buildWith(
@@ -601,16 +658,22 @@ function buildWith(
   request: RoutineRequest,
   context: RoutineContext,
 ) {
-  const options = withJumpLimits(
+  const limited = withJumpLimits(
     generatorOptions(skills.balance ? { ...request, balance: true } : request, focus),
     context,
   )
-  const generatorContext: GeneratorContext = { ...context, useLibrary: false }
+  const options = request.easyStart ? { ...limited, jumpStep: 0 } : limited
+  const generatorContext = { ...context, useLibrary: false }
   const rng = createRng(context.seed)
-  const keys = isFlow(focus, request) ? focusTemplates.mobility : focusTemplates[focus]
+  const keys = isFlow(focus, request)
+    ? focusTemplates.mobility
+    : focusTemplates[focus].filter(
+        (id) => !request.easyStart || dayTemplates[id]?.finisher !== 'interval',
+      )
   const key = rng.pick(keys) as string
   const template = {
     ...routineTemplate(key, options, request.otherCardio),
+    ...(request.easyStart ? { finisher: null } : {}),
     ...(skills.power || skills.agility
       ? { groundedPower: true, jumps: jumpsDue(focus, request, context), agility: skills.agility }
       : {}),
@@ -627,7 +690,7 @@ function buildWith(
     buildDayEntries(template, options, generatorContext, rng, used, notes),
     options,
   )
-  const fitted =
+  const full =
     focus === 'cardio'
       ? easyCardio(entries, options, generatorContext, rng, used)
       : fitSession({
@@ -642,6 +705,8 @@ function buildWith(
             ? fitnessCardioSeconds(request.minutes, request.otherCardio)
             : 0,
         })
+
+  const fitted = startsEasier(focus, request) ? lighten(full, request.minutes, notes) : full
 
   if (lacksFocus(focus, fitted)) {
     // It says what the dropped slots would, once.
@@ -714,7 +779,12 @@ export function generateRoutine(
       ? 'agility'
       : 'power'
   const runs = fitted.flatMap(({ block }) => blockExerciseIds(block)).some(isRun)
+  const walksAfter =
+    runs &&
+    focus === 'cardio' &&
+    fitted.some(({ block }) => blockExerciseIds(block).includes('walking'))
   const description = [
+    startsEasier(focus, request) ? context.t('routineGenerator.descriptions.easyStart') : '',
     context.t(
       fullBody && circuit
         ? 'routineGenerator.descriptions.fullBodyCircuit'
@@ -728,6 +798,7 @@ export function generateRoutine(
       ? context.t('routineGenerator.descriptions.easyCardio')
       : '',
     options.sport ? context.t('routineGenerator.descriptions.sportPrep') : '',
+    walksAfter ? context.t('routineGenerator.descriptions.walkAfter') : '',
     context.t(progressionKey(focus, runs, isFlow(focus, request), options.goal)),
     assisted ? context.t('planGenerator.progression.assisted') : '',
   ]
@@ -860,8 +931,9 @@ export function matchingLibraryRoutines(
   context: Pick<RoutineContext, 'age' | 'jumps' | 'maxRunSeconds'> = {},
 ): DefaultRoutine[] {
   const { focus, goal, minutes, experience } = request
-  // 'auto' has no focus until a routine is generated: ask with that one.
-  if (focus === 'auto') {
+  // 'auto' has no focus until a routine is generated: ask with that one. The library has no easier
+  // versions.
+  if (focus === 'auto' || startsEasier(focus, request)) {
     return []
   }
 

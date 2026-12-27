@@ -1351,6 +1351,8 @@
       "sport": "Deporte"
     },
     "descriptions": {
+      "easyStart": "Una vuelta más suave tras tu descanso: una sesión más ligera y sin saltos. Usa menos peso que antes.",
+      "walkAfter": "Haz la última parte caminando, con el mismo esfuerzo suave.",
       "power": "Empieza con unas pocas repeticiones rápidas, antes de cansarte: tan rápido como puedas con control, y para cuando pierdas velocidad.",
       "jumps": "Empieza con unos pocos saltos, antes de cansarte: aterriza suave y sin ruido, descansa del todo y para si se quejan las rodillas o las espinillas.",
       "agility": "Empieza con agilidad, antes de cansarte: tramos cortos de pies rápidos, siempre con control y con descanso completo entre ellos.",
@@ -1384,6 +1386,12 @@
       "changed": "Nueva rutina: {{exercises}}.",
       "readyMade": "Ya preparada: {{name}}, {{time}}",
       "startOver": "Empezar de nuevo",
+      "comeback": {
+        "label": "¿Vuelves después de un descanso?",
+        "easier": "Empezar más suave",
+        "usual": "Como siempre",
+        "hint": "Aquí hubo varias semanas sin entrenamientos. Si entrenaste por tu cuenta, elige «Como siempre»."
+      },
       "covers": "Elegida para trabajar más músculos a la vez, y que a cada uno le toque unas dos veces por semana.",
       "adds": {
         "cardio": "Elegida para añadir algo de cardio a tu trabajo de fuerza de los últimos días.",

@@ -1351,6 +1351,8 @@
       "sport": "Kirola"
     },
     "descriptions": {
+      "easyStart": "Hasiera lasaiagoa atsedenaldiaren ondoren: saio arinagoa, jauzirik gabe. Erabili lehen baino pisu gutxiago.",
+      "walkAfter": "Egin azken zatia oinez, ahalegin arin berarekin.",
       "power": "Errepikapen azkar gutxi batzuekin hasten da, indarberri zaudela: ahal bezain azkar, baina kontrolarekin, eta gelditu moteltzen zarenean.",
       "jumps": "Jauzi gutxi batzuekin hasten da, indarberri zaudela: hartu lurra leun eta zaratarik gabe, hartu atseden osoa, eta gelditu belaunek edo bernek min ematen badizute.",
       "agility": "Arintasunarekin hasten da, indarberri zaudela: oin azkarreko tarte laburrak, beti kontrolarekin eta tartean atseden osoa hartuta.",
@@ -1384,6 +1386,12 @@
       "changed": "Errutina berria: {{exercises}}.",
       "readyMade": "Prestatuta: {{name}}, {{time}}",
       "startOver": "Hasi berriro",
+      "comeback": {
+        "label": "Atsedenaldi baten ondoren itzultzen ari zara?",
+        "easier": "Lasaiago hasi",
+        "usual": "Beti bezala",
+        "hint": "Hemen zenbait aste izan dira entrenamendurik gabe. Beste nonbait entrenatu baduzu, aukeratu «Beti bezala»."
+      },
       "covers": "Gihar gehiago batera lantzeko aukeratu da, bakoitzari astean bi aldiz inguru egokitu dakion.",
       "adds": {
         "cardio": "Azken egunetako indar-lanari kardio pixka bat gehitzeko aukeratu da.",

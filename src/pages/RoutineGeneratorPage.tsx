@@ -46,7 +46,6 @@ import {
   routineGoalIds,
   routineMinutes,
   type RoutineContext,
-  type RoutineRequest,
   surpriseAdds,
   surpriseCovers,
   surpriseReason,
@@ -71,6 +70,7 @@ import {
 import { suggestionPreferences } from '@/lib/suggestions'
 import { countEvent } from '@/lib/usage'
 import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
+import { trainingBreak } from '@/lib/trainingBreak'
 
 const DRAFT_KEY = 'routine-generator'
 
@@ -102,10 +102,8 @@ export function RoutineGeneratorPage() {
   const [age] = useState(() => profileAge(loadProfile()))
   const [sports] = useState(() => loadProfile()?.sports ?? [])
   const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
-  const maxRunSeconds = useMemo(
-    () => runLimitSeconds(longestRunSeconds(sessions, new Date()), sports),
-    [sessions, sports],
-  )
+  const longestRun = useMemo(() => longestRunSeconds(sessions, new Date()), [sessions])
+  const comeback = useMemo(() => trainingBreak(sessions, new Date()), [sessions])
   const context = useMemo(
     (): Omit<RoutineContext, 'seed'> => ({
       t: (key, params) => String(t(key, params as never)),
@@ -115,10 +113,11 @@ export function RoutineGeneratorPage() {
       recentTraining: recent,
       age,
       jumps,
-      maxRunSeconds,
+      maxRunSeconds: runLimitSeconds(longestRun, sports),
+      longestRunSeconds: longestRun,
       sports,
     }),
-    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps, maxRunSeconds, sports],
+    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps, longestRun, sports],
   )
 
   const [options, setOptions] = useState((): RoutineGeneratorOptions => {
@@ -150,10 +149,15 @@ export function RoutineGeneratorPage() {
   const saved = useRef<Routine | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  // Easier until the user says that they kept training elsewhere.
+  const easyStart =
+    comeback !== null && !(options.comeback?.since === comeback.since && !options.comeback.easy)
+  const asked = useMemo(() => ({ ...options, easyStart }), [options, easyStart])
+
   // Made once per answers and seed: every call gives new ids, and blocks are told apart by them.
   const generated = useMemo(
-    () => generateRoutine(options, { ...context, seed: options.seed }),
-    [options, context],
+    () => generateRoutine(asked, { ...context, seed: asked.seed }),
+    [asked, context],
   )
   const preferences = useMemo(
     () => withJumpLimits(generatorOptions(options, generated.focus), { age, jumps }),
@@ -165,7 +169,7 @@ export function RoutineGeneratorPage() {
   const unavailable = generated.notes.find((note) => note.code === 'focus-unavailable')
   const readyMade = unavailable
     ? undefined
-    : matchingLibraryRoutines({ ...options, focus: generated.focus }, 1, context)[0]
+    : matchingLibraryRoutines({ ...asked, focus: generated.focus }, 1, context)[0]
 
   useEffect(() => {
     saveRoutineGeneratorOptions(options)
@@ -194,7 +198,7 @@ export function RoutineGeneratorPage() {
     setKept(null)
   }
 
-  function answer(patch: Partial<RoutineRequest>) {
+  function answer(patch: Partial<RoutineGeneratorOptions>) {
     if (mayDiscard()) {
       show({ ...options, ...patch })
       setStatus('none')
@@ -202,7 +206,7 @@ export function RoutineGeneratorPage() {
   }
 
   function another() {
-    const seed = anotherSeed(options, { ...context, seed: options.seed })
+    const seed = anotherSeed(asked, { ...context, seed: options.seed })
     if (seed === null) {
       setStatus('no-other')
     } else if (mayDiscard()) {
@@ -364,6 +368,30 @@ export function RoutineGeneratorPage() {
               </button>
             ))}
           </div>
+        </fieldset>
+      ) : null}
+
+      {comeback && !['cardio', 'mobility'].includes(options.focus) ? (
+        <fieldset>
+          <legend className={legendClass}>{t('routineGenerator.page.comeback.label')}</legend>
+          <div className="flex flex-wrap gap-2">
+            {([true, false] as const).map((easy) => (
+              <button
+                key={String(easy)}
+                type="button"
+                aria-pressed={easyStart === easy}
+                onClick={() =>
+                  easyStart === easy
+                    ? undefined
+                    : answer({ comeback: { since: comeback.since, easy } })
+                }
+                className={choiceChip(easyStart === easy)}
+              >
+                {t(`routineGenerator.page.comeback.${easy ? 'easier' : 'usual'}`)}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-ink-muted">{t('routineGenerator.page.comeback.hint')}</p>
         </fieldset>
       ) : null}
 

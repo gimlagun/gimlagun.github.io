@@ -224,10 +224,10 @@ describe('RoutineGeneratorPage', () => {
 describe('the reason for a surprise', () => {
   beforeEach(() => localStorage.clear())
 
-  function trainLegsYesterday() {
-    const yesterday = new Date()
-    yesterday.setDate(yesterday.getDate() - 1)
-    const at = yesterday.toISOString()
+  function trainLegs(daysAgo = 1) {
+    const day = new Date()
+    day.setDate(day.getDate() - daysAgo)
+    const at = day.toISOString()
     saveSessions([
       {
         id: 'session',
@@ -259,12 +259,37 @@ describe('the reason for a surprise', () => {
   const reason = 'Chosen because you trained legs yesterday.'
 
   it('is said when recent work steered the choice', () => {
-    trainLegsYesterday()
+    trainLegs()
     renderPage()
 
     expect(screen.getByText(reason)).toBeInTheDocument()
     press('Lower body')
     expect(screen.queryByText(reason)).not.toBeInTheDocument()
+  })
+
+  it('asks about a break, starts easier and remembers the answer', () => {
+    const label = 'Coming back after a break?'
+    trainLegs()
+    const first = renderPage()
+    expect(screen.queryByRole('group', { name: label })).not.toBeInTheDocument()
+    first.unmount()
+
+    localStorage.clear()
+    trainLegs(40)
+    const second = renderPage()
+    press('Full body')
+    expect(screen.getByRole('button', { name: 'Start easier' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByText(/An easier start after your break/)).toBeInTheDocument()
+    press('As usual')
+    expect(screen.queryByText(/An easier start after your break/)).not.toBeInTheDocument()
+    second.unmount()
+    renderPage()
+    expect(screen.getByRole('button', { name: 'As usual' })).toHaveAttribute('aria-pressed', 'true')
+    press('Mobility')
+    expect(screen.queryByRole('group', { name: label })).not.toBeInTheDocument()
   })
 
   it('is left out without history', () => {
@@ -278,7 +303,7 @@ describe('the reason for a surprise', () => {
     editRoutine()
     const name = routineName()
     first.unmount()
-    trainLegsYesterday()
+    trainLegs()
     renderPage()
 
     expect(routineName()).toBe(name)

@@ -14,7 +14,11 @@ import { isRecord } from './validators'
 const OPTIONS_KEY = 'routineGeneratorOptions'
 
 /** The answers of the routine generator, with the seed of the last routine they gave. */
-export type RoutineGeneratorOptions = RoutineRequest & { seed: number }
+export type RoutineGeneratorOptions = Omit<RoutineRequest, 'easyStart'> & {
+  seed: number
+  /** The answer about one break, by the day it began: the next one asks again. */
+  comeback?: { since: string; easy: boolean }
+}
 
 function isOneOf<T>(ids: readonly T[], value: unknown): value is T {
   return ids.some((id) => id === value)
@@ -36,6 +40,10 @@ export function isRoutineGeneratorOptions(value: unknown): value is RoutineGener
     isListOf(easeOnAreaIds, value.easeOn) &&
     (value.balance === undefined || typeof value.balance === 'boolean') &&
     (value.otherCardio === undefined || isOneOf(otherCardioIds, value.otherCardio)) &&
+    (value.comeback === undefined ||
+      (isRecord(value.comeback) &&
+        typeof value.comeback.since === 'string' &&
+        typeof value.comeback.easy === 'boolean')) &&
     typeof value.seed === 'number' &&
     Number.isSafeInteger(value.seed)
   )

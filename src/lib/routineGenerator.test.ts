@@ -842,6 +842,27 @@ describe('generateRoutine', () => {
       expect(made(45)[0]?.routine.description).toContain('5 minutes')
     })
 
+    it('has who already runs run up to the limit and walk the rest', () => {
+      const made = (minutes: number, longest: number) =>
+        Array.from({ length: 20 }, (_, seed) =>
+          cardio({ minutes, equipment: [] }, seed + 1, {
+            maxRunSeconds: 33 * 60,
+            longestRunSeconds: longest * 60,
+          }),
+        ).find(({ routine }) => routine.blocks.flatMap(catalogIds).includes('running'))
+      const result = made(45, 30)
+      const amounts = result?.routine.blocks.flatMap((block) =>
+        blockExercises(block).map(({ target }) => target.value / 60),
+      )
+      expect(result?.routine.blocks.flatMap(catalogIds)).toEqual(['running', 'walking'])
+      expect(amounts).toEqual([33, 7])
+      expect(estimatedMinutes(routineEstimatedSeconds(result!.routine))).toBe(45)
+      expect(result?.routine.description).toContain('Walk the last part')
+      // Too little running lately, or more walking than running.
+      expect(made(45, 10)).toBeUndefined()
+      expect(made(75, 30)).toBeUndefined()
+    })
+
     it('offers no ready-made run past the limit either', () => {
       const offered = (maxRunSeconds?: number) =>
         [30, 45, 60].flatMap((minutes) =>
@@ -879,6 +900,72 @@ describe('generateRoutine', () => {
         )
       expect(offered('cardio')).toContain('easy-cardio')
       expect(offered('conditioning')).not.toContain('easy-cardio')
+    })
+  })
+
+  describe('an easier start after a break', () => {
+    const setsOf = ({ routine }: ReturnType<typeof generateRoutine>) =>
+      routine.blocks
+        .slice(1)
+        .reduce(
+          (sum, block) =>
+            sum +
+            (block.kind === 'sets' ? block.sets : block.kind === 'circuit' ? block.rounds : 0),
+          0,
+        )
+    const made = (overrides: Partial<RoutineRequest>, seed: number) =>
+      generateRoutine(request(overrides), { ...context, seed })
+
+    it('has fewer sets, never more than three, and says so', () => {
+      let easySets = 0
+      let usualSets = 0
+      for (const goal of routineGoalIds) {
+        for (const focus of ['full-body', 'upper', 'lower', 'sport'] as const) {
+          for (let seed = 1; seed <= 6; seed += 1) {
+            const label = `${goal} ${focus} ${seed}`
+            const usual = made({ goal, focus }, seed)
+            const easier = made({ goal, focus, easyStart: true }, seed)
+            easySets += setsOf(easier)
+            usualSets += setsOf(usual)
+            // Not strictly less: without jumps the routine may be another one.
+            expect(setsOf(easier), label).toBeLessThanOrEqual(setsOf(usual))
+            for (const block of easier.routine.blocks) {
+              expect(block.kind === 'sets' ? block.sets : 0, label).toBeLessThanOrEqual(3)
+            }
+            expect(easier.routine.description, label).toContain('easier start')
+            expect(usual.routine.description, label).not.toContain('easier start')
+          }
+        }
+      }
+      expect(easySets).toBeLessThan(usualSets * 0.85)
+    })
+
+    it('has no intervals, AMRAP or jumps', () => {
+      for (const focus of ['conditioning', 'full-body', 'sport'] as const) {
+        for (let seed = 1; seed <= 20; seed += 1) {
+          const { routine } = made({ focus, easyStart: true, experience: 'advanced' }, seed)
+          expect(routine.blocks.map(({ kind }) => kind)).not.toContain('interval')
+          expect(routine.blocks.map(({ kind }) => kind)).not.toContain('amrap')
+          expect(routine.blocks.flatMap(catalogIds).filter((id) => id in jumpLadder)).toEqual([])
+        }
+      }
+    })
+
+    it('leaves easy cardio and mobility as they are', () => {
+      for (const focus of ['cardio', 'mobility'] as const) {
+        const [usual, easier] = [made({ focus }, 1), made({ focus, easyStart: true }, 1)]
+        expect(withoutIds(easier.routine.blocks)).toBe(withoutIds(usual.routine.blocks))
+        expect(easier.routine.description).toBe(usual.routine.description)
+      }
+    })
+
+    it('offers no ready-made routine, which would not be easier', () => {
+      const offered = (easyStart: boolean) =>
+        routineMinutes.flatMap((minutes) =>
+          matchingLibraryRoutines(request({ focus: 'full-body', minutes, easyStart }), 9),
+        )
+      expect(offered(false)).not.toEqual([])
+      expect(offered(true)).toEqual([])
     })
   })
 
