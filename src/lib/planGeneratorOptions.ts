@@ -46,6 +46,7 @@ export function loadGeneratorOptions(): GeneratorOptions | null {
     sessionMinutes,
     equipment,
     easeOn,
+    ...(typeof stored.balance === 'boolean' ? { balance: stored.balance } : {}),
   }
 }
 

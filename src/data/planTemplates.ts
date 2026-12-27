@@ -1123,3 +1123,9 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
     ],
   },
 }
+
+/** What a balance block draws from: docs/routine-generator.md, "Balance work". */
+export const balanceIds = ['tandem-stance', 'single-leg-balance', 'single-leg-reach', 'tree-pose']
+
+/** The still and easier ones, the only ones a beginner draws. */
+export const beginnerBalanceIds = ['tandem-stance', 'single-leg-balance']

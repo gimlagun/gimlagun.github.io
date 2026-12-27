@@ -16,8 +16,8 @@ add anything to the counts that the privacy policy does not list.
 
 ## Data and routes
 
-- `src/lib/profile.ts` is the optional user profile (level, equipment, go easy on): generators start from
-  it over the remembered answers and never write it: only its card in Settings does.
+- `src/lib/profile.ts` is the optional user profile (level, equipment, go easy on, balance work, birth year,
+  body weight): generators start from it over the remembered answers and never write it: only its card in Settings does.
 - `src/lib/routines.ts` defines the block-based `Routine`, `Exercise`/`Target`, `SetEntry` and
   `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
   localStorage directly. `src/lib/blocks.ts` is the per-kind registry (factories, entry keys,

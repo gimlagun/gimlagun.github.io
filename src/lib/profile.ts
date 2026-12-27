@@ -16,6 +16,30 @@ export type ProfileAnswers = {
   equipment: EquipmentId[] | null
   /** An empty list is an answer: nothing to go easy on. */
   easeOn: EaseOnArea[] | null
+  /** Whether routines include a balance exercise. */
+  balance: boolean | null
+  birthYear: number | null
+  bodyWeightKg: number | null
+}
+
+const NO_ANSWERS: ProfileAnswers = {
+  experience: null,
+  equipment: null,
+  easeOn: null,
+  balance: null,
+  birthYear: null,
+  bodyWeightKg: null,
+}
+
+export const MIN_BIRTH_YEAR = 1900
+export const MIN_BODY_WEIGHT_KG = 20
+export const MAX_BODY_WEIGHT_KG = 400
+
+/** From this age on, guidelines ask for balance work: docs/routine-generator.md, "Balance work". */
+const BALANCE_AGE = 65
+
+function numberWithin(value: unknown, min: number, max: number): number | null {
+  return typeof value === 'number' && value >= min && value <= max ? value : null
 }
 
 export type Profile = ProfileAnswers & { updatedAt: string }
@@ -33,6 +57,11 @@ export function readProfile(value: unknown): Profile | null {
       ? equipmentIds.filter((id) => equipment.includes(id))
       : null,
     easeOn: Array.isArray(easeOn) ? easeOnAreaIds.filter((id) => easeOn.includes(id)) : null,
+    balance: typeof value.balance === 'boolean' ? value.balance : null,
+    birthYear: Number.isInteger(value.birthYear)
+      ? numberWithin(value.birthYear, MIN_BIRTH_YEAR, new Date().getFullYear())
+      : null,
+    bodyWeightKg: numberWithin(value.bodyWeightKg, MIN_BODY_WEIGHT_KG, MAX_BODY_WEIGHT_KG),
   }
 
   return Object.values(answers).every((answer) => answer === null)
@@ -62,14 +91,33 @@ export function updateProfile(patch: Partial<ProfileAnswers>): boolean {
   const current = loadProfile()
   return storeProfile(
     readProfile({
-      experience: null,
-      equipment: null,
-      easeOn: null,
+      ...NO_ANSWERS,
       ...current,
       ...patch,
       updatedAt: new Date().toISOString(),
     }),
   )
+}
+
+/**
+ * The changes a new birth year brings. Reaching the age for balance work turns it on, and jumps off:
+ * both are answers the user sees and can take back, so it happens only once.
+ */
+export function birthYearPatch(
+  profile: ProfileAnswers | null,
+  birthYear: number | null,
+  currentYear = new Date().getFullYear(),
+): Partial<ProfileAnswers> {
+  const reaches = (year: number | null) => year !== null && currentYear - year >= BALANCE_AGE
+  if (!reaches(birthYear) || reaches(profile?.birthYear ?? null)) {
+    return { birthYear }
+  }
+
+  return {
+    birthYear,
+    balance: true,
+    easeOn: [...new Set<EaseOnArea>([...(profile?.easeOn ?? []), 'jumping'])],
+  }
 }
 
 export function clearProfile(): void {
@@ -78,10 +126,18 @@ export function clearProfile(): void {
 
 /** The options with the profile's answers over them. */
 export function withProfile<
-  T extends { experience: ExperienceLevel; equipment: EquipmentId[]; easeOn: EaseOnArea[] },
+  T extends {
+    experience: ExperienceLevel
+    equipment: EquipmentId[]
+    easeOn: EaseOnArea[]
+    balance?: boolean
+  },
 >(options: T, profile: ProfileAnswers | null): T {
+  const balance = profile?.balance ?? options.balance
+
   return {
     ...options,
+    ...(balance === undefined ? {} : { balance }),
     experience: profile?.experience ?? options.experience,
     equipment: [...(profile?.equipment ?? options.equipment)],
     easeOn: [...(profile?.easeOn ?? options.easeOn)],

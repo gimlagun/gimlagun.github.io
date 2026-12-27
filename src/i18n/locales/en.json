@@ -602,6 +602,7 @@
     "backToProgress": "Back to progress"
   },
   "progress": {
+    "bodyWeightRatio": "≈ {{ratio}} × your body weight",
     "title": "Exercise progress",
     "emptyTitle": "No progress yet",
     "emptyBody": "Finish a workout or log a result to start.",
@@ -716,7 +717,14 @@
     "clear": "Clear profile",
     "saveFailed": "Your profile could not be saved on this device.",
     "forYou": "For you:",
-    "link": "Profile"
+    "link": "Profile",
+    "birthYear": "Birth year",
+    "birthYearHint": "From 65, routines add balance work and leave out jumps.",
+    "birthYearError": "Enter a year from {{min}} to {{max}}.",
+    "bodyWeight": "Body weight ({{unit}})",
+    "bodyWeightHint": "Compares your barbell lifts with your weight in Progress.",
+    "bodyWeightError": "Enter a weight from {{min}} to {{max}} {{unit}}.",
+    "switchedOn": "Added balance work and no jumping. You can change both."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -726,12 +734,12 @@
     "sections": {
       "device": {
         "title": "What is stored on your device",
-        "p1": "Your routines, plans, workout history, logged results, notes, favorite exercises and your profile (level, equipment and areas to go easy on) are saved in this browser, along with your settings, drafts and any workout in progress.",
+        "p1": "Your routines, plans, workout history, logged results, notes, favorite exercises and your profile (level, equipment, what to go easy on, balance work, birth year and body weight) are saved in this browser, along with your settings, drafts and any workout in progress.",
         "p2": "Gimlagun uses the browser's local storage for this, and a cache so the app opens offline. It sets no cookies of its own and does not track you."
       },
       "google": {
         "title": "Google Drive sync",
-        "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results, favorite exercises and your profile in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
+        "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results, favorite exercises and your profile (including birth year and body weight) in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
         "p2": "Gimlagun can only access that hidden folder. It cannot see your other Drive files, and it does not ask for your name or email address. The temporary access key Google issues is kept in memory and is never saved.",
         "p3": "The data travels directly between your browser and Google. The people behind Gimlagun cannot see it, and it is not sold, used for ads or used to train AI. Google's own script is loaded when you set up sync and whenever you open the app with sync on, so Google receives data such as your IP address and may use its own cookies.",
         "p4": "Gimlagun's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
@@ -739,7 +747,7 @@
       "usage": {
         "title": "Usage counts",
         "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, and whether a routine comes from the library, the generator or your own. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
-        "p2": "The counts never include your routines, exercises, results, notes or anything you type. They carry no name and no user or device ID, set no cookies, and are not sold or used for ads.",
+        "p2": "The counts never include your routines, exercises, results, notes, profile or anything you type. They carry no name and no user or device ID, set no cookies, and are not sold or used for ads.",
         "p3": "GoatCounter, a service hosted in the European Union, does the counting and keeps totals. Your browser contacts it directly, so it receives your IP address, which it uses to work out your country. To avoid counting the same visit twice, it links your IP address and browser to a random ID, in memory only and for up to 8 hours. It says it does not store your IP address."
       },
       "hosting": {
@@ -749,7 +757,7 @@
       "sharing": {
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data and your profile. Where it goes is up to you.",
-        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies.",
+        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. Your birth year and body weight are never added to the prompt.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
         "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },
@@ -1029,6 +1037,7 @@
     "repeatSave": "Make it weekly"
   },
   "planImport": {
+    "balanceNote": "Balance work",
     "title": "Create with AI",
     "subtitle": "Tell your AI what you want, bring its answer back and review the plan.",
     "resumed": "Picked up where you left off.",
@@ -1157,6 +1166,7 @@
     "showChange": "Show the request"
   },
   "planGenerator": {
+    "balance": "Include balance work",
     "goals": {
       "strength": "Get stronger",
       "muscle": "Build muscle",
@@ -1313,6 +1323,7 @@
       "mobility": "Move slowly, breathe and stop before it hurts. Go a little further as it gets easier."
     },
     "page": {
+      "balance": "balance work",
       "title": "Make me a routine",
       "focus": "What to train",
       "time": "Time",

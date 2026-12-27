@@ -32,6 +32,7 @@ export function isRoutineGeneratorOptions(value: unknown): value is RoutineGener
     isOneOf(experienceLevelIds, value.experience) &&
     isListOf(equipmentIds, value.equipment) &&
     isListOf(easeOnAreaIds, value.easeOn) &&
+    (value.balance === undefined || typeof value.balance === 'boolean') &&
     typeof value.seed === 'number' &&
     Number.isSafeInteger(value.seed)
   )
@@ -53,7 +54,7 @@ export function clearRoutineGeneratorOptions(): void {
 
 /** The answers to start from, out of what the app already knows about the user. */
 export function initialRoutineRequest(known: GeneratorOptions): RoutineRequest {
-  const { goal, sessionMinutes, experience, equipment, easeOn } = known
+  const { goal, sessionMinutes, experience, equipment, easeOn, balance } = known
 
   return {
     focus: 'auto',
@@ -66,5 +67,6 @@ export function initialRoutineRequest(known: GeneratorOptions): RoutineRequest {
     experience,
     equipment: [...equipment],
     easeOn: [...easeOn],
+    ...(balance === undefined ? {} : { balance }),
   }
 }

@@ -80,6 +80,7 @@ function knownAnswers() {
         options?.equipment ??
         (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
       easeOn: options?.easeOn ?? [],
+      balance: options?.balance,
     },
     loadProfile(),
   )
@@ -203,6 +204,7 @@ function PlanImportForm({
       equipment: own?.equipment ?? answers.equipment,
       // These are about the user, not the plan: a newer one counts for an older plan too.
       easeOn: [...new Set([...(own?.easeOn ?? []), ...answers.easeOn])],
+      balance: plan?.generator?.options.balance === true || answers.balance === true,
     }
   })
 
@@ -218,11 +220,16 @@ function PlanImportForm({
   const [notes, setNotes] = useState(
     () =>
       restored?.notes ??
-      (known.easeOn.length > 0
-        ? `${t('planGenerator.easeOn')}: ${known.easeOn
-            .map((area) => t(`planGenerator.easeOnAreas.${area}`))
-            .join(', ')}`
-        : ''),
+      [
+        known.easeOn.length > 0
+          ? `${t('planGenerator.easeOn')}: ${known.easeOn
+              .map((area) => t(`planGenerator.easeOnAreas.${area}`))
+              .join(', ')}`
+          : null,
+        known.balance ? t('planImport.balanceNote') : null,
+      ]
+        .filter(Boolean)
+        .join('\n'),
   )
 
   const [includeTraining, setIncludeTraining] = useState(restored?.includeTraining ?? false)
@@ -347,6 +354,7 @@ function PlanImportForm({
       sessionMinutes,
       equipment,
       easeOn: known.easeOn,
+      ...(known.balance ? { balance: true } : {}),
     }),
     [experience, weekdays, sessionMinutes, equipment, known],
   )

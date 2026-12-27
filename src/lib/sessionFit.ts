@@ -160,19 +160,21 @@ export type FitInput = {
 
 const roleRank: Record<SlotRole, number> = { main: 2, secondary: 1, accessory: 0 }
 
-/** Warm-up, main, secondary, accessories, finisher, cardio. */
+/** Warm-up, balance, power, main, secondary, accessories, finisher, cardio. */
 function position(entry: BuiltEntry): number {
   switch (entry.kind) {
     case 'warmup':
       return 0
-    case 'power':
+    case 'balance':
       return 1
+    case 'power':
+      return 2
     case 'slot':
-      return 4 - roleRank[entry.role ?? 'accessory']
+      return 5 - roleRank[entry.role ?? 'accessory']
     case 'finisher':
-      return 5
-    default:
       return 6
+    default:
+      return 7
   }
 }
 
@@ -213,10 +215,12 @@ function overworks(meter: Meter, before: BuiltEntry[], after: BuiltEntry[]): boo
     .some(({ muscle, sets }) => sets > MAX_SETS_PER_MUSCLE && sets > (old.get(muscle) ?? 0))
 }
 
-/** Easy cardio is left out of the count: there is nothing to learn or set up. */
+/** Easy cardio and balance are left out of the count: there is nothing to learn or set up. */
 function exerciseCount(entries: readonly BuiltEntry[]): number {
   return entries
-    .filter((entry) => entry.kind !== 'warmup' && entry.kind !== 'steady')
+    .filter(
+      (entry) => entry.kind !== 'warmup' && entry.kind !== 'balance' && entry.kind !== 'steady',
+    )
     .reduce((sum, { block }) => sum + blockExerciseIds(block).length, 0)
 }
 

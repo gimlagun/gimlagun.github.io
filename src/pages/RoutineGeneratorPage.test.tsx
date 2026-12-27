@@ -371,3 +371,32 @@ describe('RoutineGeneratorPage profile', () => {
     expect(loadProfile()).toBeNull()
   })
 })
+
+describe('RoutineGeneratorPage balance work', () => {
+  beforeEach(() => localStorage.clear())
+
+  const box = () => screen.getByRole('checkbox', { name: 'Include balance work' })
+
+  it('starts from the profile, without writing it, and drops the option when off', () => {
+    updateProfile({ balance: true })
+    renderPage()
+
+    expect(box()).toBeChecked()
+    expect(loadRoutineGeneratorOptions()?.balance).toBe(true)
+    expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: balance work')
+
+    fireEvent.click(box())
+    expect(loadRoutineGeneratorOptions()).not.toHaveProperty('balance')
+    expect(loadProfile()?.balance).toBe(true)
+    expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
+  })
+
+  it('ignores a profile that says nothing about balance', () => {
+    updateProfile({ experience: 'beginner' })
+    renderPage()
+    fireEvent.click(box())
+
+    expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: Beginner')
+    expect(screen.getByText(/^For you:/)).not.toHaveTextContent('balance')
+  })
+})

@@ -195,7 +195,7 @@ describe('fitSession', () => {
     const rank = ({ kind, role }: BuiltEntry) =>
       kind === 'slot'
         ? { main: 1, secondary: 2, accessory: 3 }[role ?? 'accessory']
-        : { warmup: 0, power: 0, finisher: 4, steady: 5 }[kind]
+        : { warmup: 0, balance: 0, power: 0, finisher: 4, steady: 5 }[kind]
 
     for (const key of ['full-body-c', 'upper', 'lower', 'push', 'pull', 'core']) {
       for (const sessionMinutes of [20, 45, 75]) {

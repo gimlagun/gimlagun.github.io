@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { TrendChart } from '@/components/history/TrendChart'
 import { exerciseCatalogById } from '@/data/exercises'
+import { useProfile } from '@/hooks/useProfile'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import {
   loadFavoriteExerciseKeys,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/progression'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { loadSessions } from '@/lib/routines'
+import { strengthRatio } from '@/lib/strengthRatio'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
 
@@ -140,7 +142,9 @@ function ExerciseCard({
   onToggleFavorite,
   since,
   loggedIds,
+  bodyWeightKg,
 }: {
+  bodyWeightKg: number | null
   since: string
   loggedIds: ReadonlySet<string>
   exercise: ExerciseProgress
@@ -151,6 +155,7 @@ function ExerciseCard({
   const { t } = useTranslation()
   const weighted = exercise.bestOneRepMaxKg !== null
   const assisted = exercise.assisted && exercise.bestWeightKg !== null
+  const ratio = strengthRatio(exercise, bodyWeightKg)
   // Sessions come newest first; the trend reads left to right in time order. A
   // weighted exercise plots estimated maxes only, and an assisted one the least help, never
   // mixed with rep counts.
@@ -188,6 +193,16 @@ function ExerciseCard({
               <dd className="font-semibold tabular-nums">
                 {bestLabel(exercise.metric, assisted, exercise, unit)}
               </dd>
+              {ratio === null ? null : (
+                <dd className="text-xs text-ink-muted">
+                  {t('progress.bodyWeightRatio', {
+                    ratio: formatNumber(ratio, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    }),
+                  })}
+                </dd>
+              )}
             </div>
             {exercise.volumeKg > 0 ? (
               <div>
@@ -263,6 +278,7 @@ function ExerciseCard({
 export function ProgressPage() {
   const { t } = useTranslation()
   const unit = useWeightUnit()
+  const { profile } = useProfile()
   const [sessions, setSessions] = useState(() => loadSessions())
   const [loggedResults, setLoggedResults] = useState(() => loadLoggedResults())
   const [favorites, setFavorites] = useState(() => loadFavoriteExerciseKeys())
@@ -338,6 +354,7 @@ export function ProgressPage() {
         <ExerciseCard
           exercise={exercise}
           unit={unit}
+          bodyWeightKg={profile?.bodyWeightKg ?? null}
           since={since}
           loggedIds={loggedIds}
           isFavorite={favorites.includes(exercise.key)}

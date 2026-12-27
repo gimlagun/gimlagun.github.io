@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
-import { EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import { BalanceCheckbox, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
-import { answerSummary } from '@/components/answerSummary'
+import { answerSummary, withoutBalanceOff } from '@/components/answerSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
@@ -98,14 +98,16 @@ export function RoutineGeneratorPage() {
     const profile = loadProfile()
     const stored = loadRoutineGeneratorOptions()
     if (stored) {
-      const remembered = withProfile(stored, profile)
+      const remembered = withoutBalanceOff(withProfile(stored, profile))
       // A new visit does not repeat the last routine.
       const next = anotherSeed(remembered, { ...context, seed: remembered.seed })
       return { ...remembered, seed: next ?? remembered.seed }
     }
 
     return {
-      ...withProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
+      ...withoutBalanceOff(
+        withProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
+      ),
       seed: Math.floor(Math.random() * 2 ** 31),
     }
   })
@@ -165,7 +167,7 @@ export function RoutineGeneratorPage() {
 
   function answer(patch: Partial<RoutineRequest>) {
     if (mayDiscard()) {
-      show({ ...options, ...patch })
+      show(withoutBalanceOff({ ...options, ...patch }))
       setStatus('none')
     }
   }
@@ -213,7 +215,7 @@ export function RoutineGeneratorPage() {
 
   const reason = surpriseReason(options.focus, generated.focus, recent)
   const answers = answerSummary(options, t, language)
-  const summary = [answers.equipment, answers.experience, answers.easeOn]
+  const summary = [answers.equipment, answers.experience, answers.easeOn, answers.balance]
     .filter(Boolean)
     .join(' · ')
   const hasGoal = options.focus !== 'conditioning' && options.focus !== 'mobility'
@@ -330,6 +332,10 @@ export function RoutineGeneratorPage() {
             <legend className={legendClass}>{t('planGenerator.easeOn')}</legend>
             <EaseOnPicker easeOn={options.easeOn} onChange={(easeOn) => answer({ easeOn })} />
           </fieldset>
+          <BalanceCheckbox
+            checked={options.balance ?? false}
+            onChange={(balance) => answer({ balance })}
+          />
         </div>
       </details>
 
@@ -384,6 +390,7 @@ export function RoutineGeneratorPage() {
               experience={options.experience}
               equipment={options.equipment}
               easeOn={options.easeOn}
+              balance={options.balance}
             />
             <RoutineStats routine={routine} />
             <p className="text-sm text-ink-muted">{routine.description}</p>

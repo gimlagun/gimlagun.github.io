@@ -20,6 +20,8 @@ import {
 import {
   dayTemplates,
   defaultWarmupIds,
+  balanceIds,
+  beginnerBalanceIds,
   easeOnAreaIds,
   experienceLevelIds,
   finisherStations,
@@ -62,7 +64,7 @@ import {
   type RoutineBlock,
 } from '@/lib/routines'
 import { routineEstimatedSeconds } from '@/lib/blocks'
-import { createRng, type Rng } from '@/lib/random'
+import { createRng, hashString, type Rng } from '@/lib/random'
 
 export { easeOnAreaIds, experienceLevelIds, generatorGoalIds }
 export type { EaseOnArea, ExperienceLevel, GeneratorGoal }
@@ -78,6 +80,8 @@ export type GeneratorOptions = {
   /** Bodyweight is always implied. */
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
+  /** Adds a balance exercise to every training day. Missing means no. */
+  balance?: boolean
 }
 
 export type GeneratorContext = {
@@ -130,8 +134,12 @@ function normalizeOptions(options: GeneratorOptions): GeneratorOptions {
     .filter((weekday) => Number.isInteger(weekday) && weekday >= 1 && weekday <= 7)
     .sort((a, b) => a - b)
 
+  const { balance, ...rest } = options
+
   return {
-    ...options,
+    ...rest,
+    // Left out when off: callers hash the options.
+    ...(balance ? { balance } : {}),
     weekdays: weekdays.length > 0 ? weekdays : [1, 3, 5],
     equipment: [...new Set(options.equipment)],
     easeOn: [...new Set(options.easeOn)],
@@ -156,8 +164,22 @@ export function swapFitsOptions(
 ): boolean {
   return (
     exerciseFitsOptions(alternative, options) &&
+    // Balance work stays balance work, and nothing else turns into a second one.
+    (!options.balance ||
+      (balanceIds.includes(current.id)
+        ? balancePool(options).includes(alternative.id)
+        : !balanceIds.includes(alternative.id))) &&
     (!steadyCardioIds.includes(current.id) || steadyCardioIds.includes(alternative.id))
   )
+}
+
+function balancePool(options: GeneratorOptions): string[] {
+  return options.experience === 'beginner' ? beginnerBalanceIds : balanceIds
+}
+
+/** With balance work on, its exercises are for that block only, so a day has exactly one. */
+function isKeptForBalance(id: string, options: GeneratorOptions): boolean {
+  return options.balance === true && balanceIds.includes(id)
 }
 
 function isExcluded(entry: CatalogExercise, options: GeneratorOptions): boolean {
@@ -212,6 +234,10 @@ export function libraryRoutineFitsOptions(
   )
 }
 
+export function hasBalanceExercise(routine: DefaultRoutine): boolean {
+  return defaultRoutineCatalogIds(routine).some((id) => balanceIds.includes(id))
+}
+
 function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boolean {
   const equipment = availableEquipment(options.equipment)
 
@@ -224,6 +250,10 @@ function libraryPlanMatches(plan: LibraryPlan, options: GeneratorOptions): boole
   }
 
   if (!libraryPlanEquipment(plan).every((item) => equipment.has(item))) {
+    return false
+  }
+
+  if (options.balance && !libraryPlanRoutines(plan).every(hasBalanceExercise)) {
     return false
   }
 
@@ -331,6 +361,7 @@ function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number):
       entry.equipment.every((item) => equipment.has(item)) &&
       entry.level <= levelCap &&
       !isExcluded(entry, options) &&
+      !isKeptForBalance(entry.id, options) &&
       (slot.role === 'accessory' ||
         (entry.pattern !== 'isolation' &&
           entry.pattern !== 'mobility' &&
@@ -528,6 +559,7 @@ export function pickExercise(
         entry.level >= Math.max(1, cap - 1) &&
         entry.level <= Math.min(3, cap + 1) &&
         !isExcluded(entry, options) &&
+        !isKeptForBalance(entry.id, options) &&
         (slot.role === 'accessory' ||
           (entry.pattern !== 'isolation' &&
             entry.pattern !== 'mobility' &&
@@ -624,6 +656,44 @@ function powerBlock(
   }
 }
 
+/**
+ * The day's balance exercise, when asked for. It draws from a stream of its own, so the rest of the
+ * day comes out as it would without it.
+ */
+function balanceEntry(
+  template: DayTemplate,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  used: Set<string>,
+): BuiltEntry | null {
+  if (!options.balance) {
+    return null
+  }
+
+  const fitting = balancePool(options).flatMap((id) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry && exerciseFitsOptions(entry, options) ? [entry] : []
+  })
+  const unused = fitting.filter((entry) => !used.has(entry.id))
+  const rng = createRng(hashString(`balance:${context.seed}:${template.key}`))
+  const entry = rng.pick(unused.length > 0 ? unused : fitting)
+  if (!entry) {
+    return null
+  }
+
+  used.add(entry.id)
+  return {
+    kind: 'balance',
+    block: {
+      kind: 'sets',
+      sets: 2,
+      restSeconds: 30,
+      exercise: entry.id,
+      ...targetFor(entry, entry.defaultValue),
+    },
+  }
+}
+
 /** Per-side exercises count twice, so they get half the work to keep rounds near 2:30. */
 function warmupExercise(entry: CatalogExercise): PlanSourceExercise | null {
   if (entry.metric === 'time') {
@@ -649,6 +719,7 @@ function warmupBlock(
     return (
       entry !== undefined &&
       !ids.includes(id) &&
+      !isKeptForBalance(id, options) &&
       entry.equipment.every((item) => equipment.has(item)) &&
       !isExcluded(entry, options)
     )
@@ -673,7 +744,9 @@ function warmupBlock(
     }
   }
 
-  const exercises = ids.flatMap((id) => {
+  // In a short session the balance block takes the place of the last one, so fewer lifts are lost.
+  const kept = options.balance && options.sessionMinutes <= 30 ? ids.slice(0, 2) : ids
+  const exercises = kept.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
     const source = entry ? warmupExercise(entry) : null
     return source ? [source] : []
@@ -733,6 +806,7 @@ function flowCircuit(
   rng: Rng,
   used: Set<string>,
   notes: GeneratorNote[],
+  reserved: readonly BuiltEntry[],
 ): PlanSourceBlock {
   const exercises = template.slots.flatMap((slot) => {
     const entry = pickExercise(slot, options, context, rng, used, notes)
@@ -752,7 +826,8 @@ function flowCircuit(
     exercises: exercises.length > 0 ? exercises : [{ exercise: 'cat-cow' }],
   }
   const tooLong =
-    estimateEntries([{ kind: 'slot', block }]) > sessionBudgetSeconds(options.sessionMinutes)
+    estimateEntries([...reserved, { kind: 'slot', block }]) >
+    sessionBudgetSeconds(options.sessionMinutes)
 
   return tooLong ? { ...block, rounds: 1 } : block
 }
@@ -860,7 +935,7 @@ function steadyBlock(
 }
 
 export type BuiltEntry = {
-  kind: 'warmup' | 'power' | 'slot' | 'finisher' | 'steady'
+  kind: 'warmup' | 'balance' | 'power' | 'slot' | 'finisher' | 'steady'
   role?: SlotRole
   keep?: boolean
   block: PlanSourceBlock
@@ -930,6 +1005,21 @@ function reduceSets(entries: BuiltEntry[], role: SlotRole, minSets: number): boo
   return changed
 }
 
+/** A short session gives up the second balance set before it loses a lift. */
+function shortenBalance(entries: BuiltEntry[], budgetSeconds: number): boolean {
+  if (budgetSeconds > sessionBudgetSeconds(20)) {
+    return false
+  }
+
+  const entry = entries.find((item) => item.kind === 'balance')
+  if (entry?.block.kind !== 'sets' || entry.block.sets <= 1) {
+    return false
+  }
+
+  entry.block.sets = 1
+  return true
+}
+
 /**
  * Makes room for the power block without gutting the strength work: accessories go, then secondary
  * slots keep two sets and main lifts three. Null when the day has no power block or that is not
@@ -951,7 +1041,11 @@ function fitAroundPower(
     )
     if (lastAccessory >= 0) {
       current.splice(lastAccessory, 1)
-    } else if (!reduceSets(current, 'secondary', 2) && !reduceSets(current, 'main', 3)) {
+    } else if (
+      !shortenBalance(current, budgetSeconds) &&
+      !reduceSets(current, 'secondary', 2) &&
+      !reduceSets(current, 'main', 3)
+    ) {
       return null
     }
   }
@@ -970,7 +1064,10 @@ export function fitDay(
     return withPower
   }
 
-  const current = entries.filter((entry) => entry.kind !== 'power')
+  // Copied where it changes in place: the caller may still need the original.
+  const current = entries
+    .filter((entry) => entry.kind !== 'power')
+    .map((entry) => (entry.kind === 'balance' ? { ...entry, block: { ...entry.block } } : entry))
 
   while (estimateEntries(current) > budgetSeconds) {
     // On an interval-only day the finisher is the session, so it stays.
@@ -993,6 +1090,10 @@ export function fitDay(
     }
 
     if (reduceSets(current, 'secondary', 1)) {
+      continue
+    }
+
+    if (shortenBalance(current, budgetSeconds)) {
       continue
     }
 
@@ -1082,9 +1183,11 @@ export function buildDayEntries(
   notes: GeneratorNote[],
 ): BuiltEntry[] {
   // A mobility flow is its own warm-up.
+  const balance = balanceEntry(template, options, context, used)
+  const reserved = balance ? [balance] : []
   if (template.style === 'flow') {
-    const block = flowCircuit(template, options, context, rng, used, notes)
-    return [{ kind: 'slot', role: 'accessory', keep: true, block }]
+    const block = flowCircuit(template, options, context, rng, used, notes, reserved)
+    return [...reserved, { kind: 'slot', role: 'accessory', keep: true, block }]
   }
 
   const entries: BuiltEntry[] = []
@@ -1100,6 +1203,8 @@ export function buildDayEntries(
   for (const exercise of warmup.kind === 'circuit' ? warmup.exercises : []) {
     used.add(exercise.exercise)
   }
+  // Balance is best done fresh, before power and lifts.
+  entries.push(...reserved)
 
   // Picked before the slots, so they never repeat it.
   const power = template.power ? powerBlock(options, context, rng, used) : null

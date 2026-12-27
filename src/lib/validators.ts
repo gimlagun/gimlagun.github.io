@@ -226,6 +226,10 @@ export function isPlanGeneratorConfig(value: unknown): boolean {
   }
 
   const options = value.options
+  if (options.balance !== undefined && typeof options.balance !== 'boolean') {
+    return false
+  }
+
   return (
     generatorGoalIds.some((id) => id === options.goal) &&
     (options.sport === null || sportIds.some((id) => id === options.sport)) &&

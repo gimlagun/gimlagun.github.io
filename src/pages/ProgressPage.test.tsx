@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { saveLoggedResults } from '@/lib/loggedResults'
+import { updateProfile } from '@/lib/profile'
 import { saveSessions, type PerformedItem, type WorkoutSession } from '@/lib/routines'
 import { ProgressPage } from './ProgressPage'
 
@@ -130,5 +131,28 @@ describe('ProgressPage', () => {
     expect(screen.getByRole('heading', { name: 'Pull-up' })).toBeInTheDocument()
     expect(screen.getAllByText('2 sets').length).toBeGreaterThan(0)
     expect(screen.getAllByText('12').length).toBeGreaterThan(0)
+  })
+})
+
+describe('ProgressPage body weight', () => {
+  const lift = item({
+    catalogId: 'bench-press',
+    exerciseName: 'Bench press',
+    actual: { value: 1, weightKg: 100, rpe: null, durationSeconds: null },
+  })
+
+  beforeEach(() => saveSessions([session('s1', '2026-01-01T00:00:00.000Z', [lift])]))
+
+  it('shows a barbell lift in body weights', () => {
+    updateProfile({ bodyWeightKg: 80 })
+    renderPage()
+
+    expect(screen.getByText(/× your body weight/)).toHaveTextContent('≈ 1.3 × your body weight')
+  })
+
+  it('shows nothing without a body weight', () => {
+    renderPage()
+
+    expect(screen.queryByText(/your body weight/)).not.toBeInTheDocument()
   })
 })

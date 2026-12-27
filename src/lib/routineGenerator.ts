@@ -11,6 +11,7 @@ import {
   blockExerciseIds,
   buildDayEntries,
   canBeLoaded,
+  hasBalanceExercise,
   libraryRoutineFitsOptions,
   toRoutineBlock,
   type BuiltEntry,
@@ -49,6 +50,8 @@ export type RoutineRequest = {
   experience: ExperienceLevel
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
+  /** Adds a balance exercise. Missing means no. */
+  balance?: boolean
 }
 export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
   /** Steers 'auto' to what has rested longest. */
@@ -148,6 +151,8 @@ export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus):
     sessionMinutes: request.minutes,
     equipment: [...new Set(request.equipment)],
     easeOn: [...new Set(request.easeOn)],
+    // Left out when off: callers hash the options.
+    ...(request.balance ? { balance: true } : {}),
   }
 }
 
@@ -332,7 +337,7 @@ const ANOTHER_ATTEMPTS = 8
 function mainExerciseIds(entries: readonly BuiltEntry[]): Set<string> {
   return new Set(
     entries
-      .filter((entry) => entry.kind !== 'warmup')
+      .filter((entry) => entry.kind !== 'warmup' && entry.kind !== 'balance')
       .flatMap(({ block }) => blockExerciseIds(block)),
   )
 }
@@ -429,6 +434,7 @@ export function matchingLibraryRoutines(request: RoutineRequest, count = 1): Def
         length <= minutes * 1.05 &&
         rank(routine) >= 0 &&
         libraryRoutineFitsOptions(routine, options) &&
+        (!options.balance || hasBalanceExercise(routine)) &&
         libraryFocus(routine) === focus
       )
     })

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  birthYearPatch,
   clearProfile,
   loadProfile,
   readProfile,
@@ -38,6 +39,9 @@ describe('profile', () => {
       experience: null,
       equipment: ['barbell'],
       easeOn: null,
+      balance: null,
+      birthYear: null,
+      bodyWeightKg: null,
       updatedAt: new Date(0).toISOString(),
     })
     expect(readProfile({ experience: 'expert' })).toBeNull()
@@ -67,8 +71,57 @@ describe('profile', () => {
 
   it('puts only the given answers over the options', () => {
     expect(withProfile(options, null)).toEqual(options)
-    expect(withProfile(options, { experience: 'advanced', equipment: null, easeOn: null })).toEqual(
-      { ...options, experience: 'advanced' },
-    )
+    updateProfile({ experience: 'advanced' })
+    expect(withProfile(options, loadProfile())).toEqual({ ...options, experience: 'advanced' })
+  })
+
+  it('puts the balance answer over the options, and only when there is one', () => {
+    updateProfile({ balance: false })
+    expect(withProfile({ ...options, balance: true }, loadProfile()).balance).toBe(false)
+    expect('balance' in withProfile(options, null)).toBe(false)
+  })
+
+  it('keeps numbers within their ranges and drops the rest', () => {
+    const nextYear = new Date().getFullYear() + 1
+    const kept = readProfile({ birthYear: 1900, bodyWeightKg: 400, balance: true })
+
+    expect(kept).toMatchObject({ birthYear: 1900, bodyWeightKg: 400, balance: true })
+    for (const garbage of [
+      { birthYear: 1899 },
+      { birthYear: nextYear },
+      { birthYear: 1950.5 },
+      { birthYear: '1950' },
+      { bodyWeightKg: 19 },
+      { bodyWeightKg: 401 },
+      { bodyWeightKg: Number.NaN },
+      { balance: 'yes' },
+    ]) {
+      expect(readProfile(garbage)).toBeNull()
+    }
+  })
+})
+
+describe('birthYearPatch', () => {
+  const answers = (birthYear: number | null) => ({
+    experience: null,
+    equipment: null,
+    easeOn: ['knees' as const],
+    balance: null,
+    birthYear,
+    bodyWeightKg: null,
+  })
+
+  it('turns balance on and jumps off on reaching 65, keeping what was there', () => {
+    const patch = { birthYear: 1961, balance: true, easeOn: ['knees', 'jumping'] }
+
+    expect(birthYearPatch(answers(null), 1961, 2026)).toEqual(patch)
+    expect(birthYearPatch(answers(1990), 1961, 2026)).toEqual(patch)
+    expect(birthYearPatch(null, 1961, 2026)).toEqual({ ...patch, easeOn: ['jumping'] })
+  })
+
+  it('does it once, and not for younger or cleared years', () => {
+    expect(birthYearPatch(answers(1950), 1955, 2026)).toEqual({ birthYear: 1955 })
+    expect(birthYearPatch(null, 1962, 2026)).toEqual({ birthYear: 1962 })
+    expect(birthYearPatch(answers(1950), null, 2026)).toEqual({ birthYear: null })
   })
 })

@@ -59,9 +59,10 @@ Generated and ready-made plans are general fitness guidance, not professional ad
 | Session length | 20, 30, 45, 60 or 75 minutes                                               | 45              |
 | Equipment      | Presets (none, home, full gym) that can then be edited                     | Full gym        |
 | Go easy on     | Knees, lower back, shoulders, wrists, jumping (optional, multiple)         | None            |
+| Balance work   | On or off                                                                  | Off             |
 
-An optional profile (`src/lib/profile.ts`) may hold the experience, equipment and "go easy on"
-answers, which then stand in for these.
+An optional profile (`src/lib/profile.ts`) may hold the experience, equipment, "go easy on" and
+balance answers, which then stand in for these.
 
 Weekdays matter more than a count: users know which days they are busy. Days that aren't picked
 become rest days.
@@ -84,6 +85,7 @@ export type GeneratorOptions = {
   sessionMinutes: number
   equipment: EquipmentId[] // bodyweight is always implied
   easeOn: EaseOnArea[]
+  balance?: boolean // missing means no; left out when off
 }
 
 export type GeneratorContext = {
@@ -324,6 +326,11 @@ remove, in order (accessories marked `keep`, like a runner's calf work, only go 
 4. one set from each secondary slot,
 5. a secondary slot,
 6. one set from each main lift, never going below 2 sets.
+
+With balance work on, each day has one balance block right after the warm-up. It counts toward the time
+and is kept. In 20-minute sessions it drops to one set before a main or secondary exercise is removed.
+A ready-made plan matches only if each of its routines trains balance. See "Balance work" in
+[routine-generator.md](routine-generator.md#balance-work).
 
 A day with a power block first tries to keep it (`fitAroundPower`): accessories go, then secondary
 slots drop to 2 sets and main lifts to 3. If that is not enough, as in 30-minute sessions, the

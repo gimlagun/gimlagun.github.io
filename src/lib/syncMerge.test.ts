@@ -255,7 +255,17 @@ describe('readSyncMeta', () => {
 describe('the profile', () => {
   const profile = (experience: 'beginner' | 'advanced', updatedAt: string): SyncData => ({
     ...emptyData(),
-    profile: [{ experience, equipment: null, easeOn: null, updatedAt }],
+    profile: [
+      {
+        experience,
+        equipment: null,
+        easeOn: null,
+        balance: null,
+        birthYear: null,
+        bodyWeightKg: null,
+        updatedAt,
+      },
+    ],
   })
   const older = profile('beginner', '2026-01-01T00:00:00.000Z')
   const newer = profile('advanced', '2026-02-01T00:00:00.000Z')

@@ -11,6 +11,7 @@ import { loadPlans, savePlans } from '@/lib/plans'
 import { saveFavoriteExerciseKeys } from '@/lib/favorites'
 import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
 import { saveStarterAnswers } from '@/lib/starter'
+import { updateProfile } from '@/lib/profile'
 import { PlanImportPage } from './PlanImportPage'
 
 const DRAFTS = 'gimlagun:form-drafts'
@@ -498,5 +499,17 @@ describe('PlanImportPage', () => {
       'deadlift',
     ])
     expect(loadRoutines()).toHaveLength(2)
+  })
+})
+
+describe('PlanImportPage profile', () => {
+  it('asks for balance work in the notes, without birth year or weight', () => {
+    updateProfile({ balance: true, birthYear: 1950, bodyWeightKg: 83.4 })
+    renderPage()
+
+    const notes = screen.getByRole('textbox', { name: /notes/i })
+    expect(notes).toHaveValue('Balance work')
+    expect(document.body).not.toHaveTextContent('1950')
+    expect(document.body).not.toHaveTextContent('83.4')
   })
 })

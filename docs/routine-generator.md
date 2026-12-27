@@ -72,6 +72,7 @@ export type RoutineRequest = {
   experience: ExperienceLevel
   equipment: EquipmentId[]
   easeOn: EaseOnArea[]
+  balance?: boolean // one balance exercise; missing means no
 }
 
 export function generateRoutine(
@@ -414,6 +415,33 @@ jump lunges, jumping jacks, high knees, box shuffle, skater jumps, hop and hold,
 jump turns and the surf pop-up. Running, sprints and shuttles stay. Which exercises have jumps is our
 own reading of their instructions, not a source.
 
+## Balance work
+
+WHO's 2020 guidelines ask people of 65 and over for varied activity that emphasises functional balance
+and strength training on 3 or more days a week [37]. The profile turns balance work on at that age, and
+turns jumps off. Both can be changed back. Anyone else can turn balance work on too.
+
+With it on (`balance: true`), every routine and plan day gets one balance exercise:
+
+- right after the warm-up, because balance is best done fresh; in a mobility flow, before the circuit;
+- 2 sets at the catalog target, with 30 s rest;
+- drawn by the seed from `balanceIds` (tandem stance, single-leg balance, single-leg reach, tree pose);
+  beginners get only the first two;
+- the warm-up and the other slots never draw these exercises, so there is exactly one.
+
+It draws from a seeded stream of its own. With balance off, the output is the same as without the feature.
+
+It counts toward the time and is never removed. Accessories go first. In a 20-minute session it drops to
+one set before a main or secondary exercise is removed. It is not counted in the exercise limit, and "Another one"
+ignores it. A ready-made plan or library routine is offered only if it already trains balance.
+
+One block per session, its size, and turning jumps off by default at that age are our own choices, not
+from the guideline. Many older people can jump.
+
+In sessions of 30 minutes or less it takes the place of the third warm-up exercise, so fewer lifts are
+lost. Some still are. Measured on 2026-12-27 over 1080 strength routines per length: 128 lose a lift at
+20 minutes, 228 at 30 and 161 at 45.
+
 ## Warm-up sets
 
 Lighter sets before the working sets made little or no difference at loads
@@ -539,6 +567,9 @@ guideline [24] were read directly.
     author. It holds two dumbbells; one, with a hand on the wall, comes from search summaries only.
 36. Matthews M. Back extensions. 2026. [Legion](https://legionathletics.com/back-extensions/). Read: about three
     quarters. A certified trainer.
+37. Bull FC, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour.
+    _Br J Sports Med._ 2020;54(24):1451-1462. [PMC7719906](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/).
+    Read: the recommendation for older adults.
 
 The prescriptions and splits come from the plan generator and have no recorded source.
 
