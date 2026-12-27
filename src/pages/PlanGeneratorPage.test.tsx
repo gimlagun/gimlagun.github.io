@@ -8,6 +8,8 @@ import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
+import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
+import { loadProfile, updateProfile } from '@/lib/profile'
 import { saveStarterAnswers } from '@/lib/starter'
 import { swapExerciseNumber } from '@/test/swapHelpers'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
@@ -189,5 +191,44 @@ describe('PlanGeneratorPage', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(screen.getByRole('button', { name: 'Change answers' }))
     expect(scrollTo).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('PlanGeneratorPage profile', () => {
+  const pressed = (name: string) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
+
+  it('starts from the profile over the remembered answers', () => {
+    saveGeneratorOptions({ ...generatedPlan().generator!.options, experience: 'beginner' })
+    updateProfile({
+      experience: 'advanced',
+      equipment: ['bodyweight', 'wall', 'stairs'],
+      easeOn: ['knees'],
+    })
+    renderPage()
+
+    expect(pressed('Advanced')).toBe(true)
+    expect(pressed('None')).toBe(true)
+    expect(pressed('Knees')).toBe(true)
+  })
+
+  it('does not write the profile, and hides the line when the answers differ', () => {
+    updateProfile({ experience: 'advanced' })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Build muscle' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Beginner' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Generate plan' }))
+
+    expect(loadGeneratorOptions()?.experience).toBe('beginner')
+    expect(loadProfile()?.experience).toBe('advanced')
+    expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
+  })
+
+  it('says when the plan follows the profile', () => {
+    updateProfile({ experience: 'advanced' })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Generate plan' }))
+
+    expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: Advanced')
   })
 })

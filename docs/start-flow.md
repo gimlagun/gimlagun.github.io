@@ -115,6 +115,14 @@ When no plan is active, the summary asks **Repeat this every week?** The user pi
 with today's preselected. It creates a plan with that routine, and today's session counts when
 today is one of the days.
 
+## The optional profile
+
+Nobody has to fill it in. **Your profile**, the first card of Settings, holds level, equipment and
+what to go easy on (`src/lib/profile.ts`), each of them optional. A new visit to the routine, plan or
+AI import form starts from the last answers with the profile's answers over them; a plan being
+refreshed or changed and a restored draft keep their own. Changing an answer there counts for that
+visit only. The generators say "For you: …" while their answers are the profile's.
+
 ## Creating a plan
 
 "New plan" opens the generator. Ready-made plans, the AI import and the manual editor are links

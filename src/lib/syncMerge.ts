@@ -1,9 +1,11 @@
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
+import type { Profile } from './profile'
 import type { Routine, WorkoutSession } from './routines'
 import { isRecord } from './validators'
 
-export type SyncCollection = 'routines' | 'sessions' | 'plans' | 'loggedResults' | 'favorites'
+export type SyncCollection =
+  'routines' | 'sessions' | 'plans' | 'loggedResults' | 'favorites' | 'profile'
 
 /** Content hash, change time (ms) and whether the item was deleted. */
 export type ItemMeta = { h: string; t: number; d?: true }
@@ -16,6 +18,8 @@ export type SyncData = {
   loggedResults: LoggedResult[]
   /** Starred exercise keys; a favorite's id is its key. */
   favorites: string[]
+  /** The user's profile: no item or one. */
+  profile: Profile[]
 }
 
 export type SyncSnapshot = { data: SyncData; meta: SyncMeta }
@@ -28,6 +32,7 @@ export const SYNC_COLLECTIONS: readonly SyncCollection[] = [
   'plans',
   'loggedResults',
   'favorites',
+  'profile',
 ]
 
 /** cyrb53 over the JSON text: a small synchronous 53-bit hash, enough to tell edits apart. */
@@ -51,11 +56,11 @@ export function hashOf(value: unknown): string {
 }
 
 export function emptyMeta(): SyncMeta {
-  return { routines: {}, sessions: {}, plans: {}, loggedResults: {}, favorites: {} }
+  return { routines: {}, sessions: {}, plans: {}, loggedResults: {}, favorites: {}, profile: {} }
 }
 
 export function emptyData(): SyncData {
-  return { routines: [], sessions: [], plans: [], loggedResults: [], favorites: [] }
+  return { routines: [], sessions: [], plans: [], loggedResults: [], favorites: [], profile: [] }
 }
 
 function isItemMeta(value: unknown): value is ItemMeta {
@@ -75,7 +80,8 @@ export function readSyncMeta(value: unknown): SyncMeta | null {
 
   const meta = emptyMeta()
   for (const collection of SYNC_COLLECTIONS) {
-    const entries = value[collection]
+    // Files and states written before the profile was synced have no entry for it.
+    const entries = collection === 'profile' ? (value.profile ?? {}) : value[collection]
     if (!isRecord(entries) || !Object.values(entries).every(isItemMeta)) {
       return null
     }
@@ -157,6 +163,14 @@ const SPECS: { [C in SyncCollection]: Spec<SyncData[C][number]> } = {
     id: (item) => item,
     own: () => 0,
     updated: () => null,
+    created: () => 0,
+    order: 'local',
+    sortDate: () => 0,
+  },
+  profile: {
+    id: () => 'profile',
+    own: (item) => time(item.updatedAt),
+    updated: (item) => time(item.updatedAt),
     created: () => 0,
     order: 'local',
     sortDate: () => 0,
@@ -254,6 +268,7 @@ export function touchMeta(
       now,
       protectedIds.favorites,
     ),
+    profile: touchCollection(SPECS.profile, data.profile, meta.profile, now, protectedIds.profile),
   }
 
   return SYNC_COLLECTIONS.every((collection) => next[collection] === meta[collection]) ? meta : next
@@ -271,7 +286,8 @@ export function findProtectedIds(
   const result: ProtectedIds = {}
 
   for (const collection of SYNC_COLLECTIONS) {
-    if (collection === 'favorites') {
+    // Never quarantined: an answer that cannot be read is dropped on its own.
+    if (collection === 'favorites' || collection === 'profile') {
       continue
     }
 
@@ -409,6 +425,7 @@ export function mergeSync(
   const plans = merged('plans')
   const loggedResults = merged('loggedResults')
   const favorites = merged('favorites')
+  const profile = merged('profile')
 
   return {
     data: {
@@ -417,6 +434,7 @@ export function mergeSync(
       plans: plans.items as TrainingPlan[],
       loggedResults: loggedResults.items as LoggedResult[],
       favorites: favorites.items as string[],
+      profile: profile.items as Profile[],
     },
     meta: {
       routines: routines.meta,
@@ -424,6 +442,7 @@ export function mergeSync(
       plans: plans.meta,
       loggedResults: loggedResults.meta,
       favorites: favorites.meta,
+      profile: profile.meta,
     },
   }
 }

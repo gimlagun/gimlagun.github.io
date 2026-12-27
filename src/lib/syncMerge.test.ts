@@ -251,3 +251,42 @@ describe('readSyncMeta', () => {
     expect(readSyncMeta({ routines: {} })).toBeNull()
   })
 })
+
+describe('the profile', () => {
+  const profile = (experience: 'beginner' | 'advanced', updatedAt: string): SyncData => ({
+    ...emptyData(),
+    profile: [{ experience, equipment: null, easeOn: null, updatedAt }],
+  })
+  const older = profile('beginner', '2026-01-01T00:00:00.000Z')
+  const newer = profile('advanced', '2026-02-01T00:00:00.000Z')
+
+  it('keeps the newest edit, from either side', () => {
+    for (const [local, remote] of [
+      [older, newer],
+      [newer, older],
+    ] as const) {
+      const merged = mergeSync(snapshot(local), snapshot(remote), keep)
+
+      expect(merged.data.profile).toEqual(newer.profile)
+    }
+  })
+
+  it('leaves a tombstone when cleared', () => {
+    const before = snapshot(newer)
+    const cleared = snapshot(emptyData(), before.meta, T * 2)
+
+    expect(cleared.meta.profile.profile?.d).toBe(true)
+    expect(mergeSync(before, cleared, keep).data.profile).toEqual([])
+    expect(mergeSync(cleared, before, keep).data.profile).toEqual([])
+  })
+
+  it('accepts meta written before the profile was synced', () => {
+    const old: Partial<SyncMeta> = emptyMeta()
+    delete old.profile
+
+    expect(readSyncMeta(old)).toEqual(emptyMeta())
+    expect(readSyncMeta({ ...old, profile: 1 })).toBeNull()
+    delete old.routines
+    expect(readSyncMeta(old)).toBeNull()
+  })
+})

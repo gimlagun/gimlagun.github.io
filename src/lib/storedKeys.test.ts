@@ -11,6 +11,7 @@ const CLEARED = [
   'loggedResults',
   'planGeneratorOptions',
   'plans',
+  'profile',
   'quarantine',
   'routineGeneratorOptions',
   'routines',

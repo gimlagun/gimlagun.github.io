@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ProfileCard } from '@/components/ProfileCard'
 import { useHasVoice } from '@/hooks/useHasVoice'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useSync, useSyncMessage } from '@/hooks/useSync'
@@ -76,6 +77,8 @@ export function SettingsPage() {
       <header>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('settings.title')}</h1>
       </header>
+
+      <ProfileCard />
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>

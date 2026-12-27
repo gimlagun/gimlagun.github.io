@@ -706,6 +706,41 @@ describe('generatePlan properties', () => {
     }
   })
 
+  it('never makes anyone who is sparing jumping leave the floor', () => {
+    const jumping = new Set(limitationRules.jumping.excludeIds)
+
+    for (const goal of generatorGoalIds) {
+      for (const experience of experienceLevelIds) {
+        for (const equipment of Object.values(equipmentPresets)) {
+          for (const useLibrary of [false, true]) {
+            const { source } = generate(
+              {
+                goal,
+                sport: goal === 'sport' ? 'basketball' : null,
+                experience,
+                equipment,
+                easeOn: ['jumping'],
+              },
+              3,
+              useLibrary,
+            )
+            const ids = compiledRoutines(source).flatMap((routine) =>
+              routine.blocks.flatMap((block) =>
+                blockExercises(block).flatMap((item) => exerciseCatalogId(item.ref) ?? []),
+              ),
+            )
+
+            expect(ids.length).toBeGreaterThan(0)
+            expect(
+              ids.filter((id) => jumping.has(id)),
+              `${goal} ${experience}`,
+            ).toEqual([])
+          }
+        }
+      }
+    }
+  })
+
   it.each(['strength', 'muscle'] as const)(
     'builds the main lifts of a %s plan on heavy exercises',
     (goal) => {

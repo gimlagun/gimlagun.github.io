@@ -58,7 +58,10 @@ Generated and ready-made plans are general fitness guidance, not professional ad
 | Training days  | ISO weekdays picked on a week strip                                        | Mon, Wed, Fri   |
 | Session length | 20, 30, 45, 60 or 75 minutes                                               | 45              |
 | Equipment      | Presets (none, home, full gym) that can then be edited                     | Full gym        |
-| Go easy on     | Knees, lower back, shoulders, wrists (optional, multiple)                  | None            |
+| Go easy on     | Knees, lower back, shoulders, wrists, jumping (optional, multiple)         | None            |
+
+An optional profile (`src/lib/profile.ts`) may hold the experience, equipment and "go easy on"
+answers, which then stand in for these.
 
 Weekdays matter more than a count: users know which days they are busy. Days that aren't picked
 become rest days.
@@ -71,7 +74,7 @@ Equipment presets:
 
 ```ts
 export type GeneratorGoal = 'strength' | 'muscle' | 'fitness' | 'conditioning' | 'sport'
-export type EaseOnArea = 'knees' | 'lower-back' | 'shoulders' | 'wrists'
+export type EaseOnArea = 'knees' | 'lower-back' | 'shoulders' | 'wrists' | 'jumping'
 
 export type GeneratorOptions = {
   goal: GeneratorGoal
@@ -473,6 +476,8 @@ Rules in `planTemplates.ts`, by area, as explicit exercise id lists and pattern 
 - **Wrists:** no floor push-up variations (Hindu and plyometric included), reverse plank, sun
   salutation, surf pop-up or handstand work, no renegade rows or bodyweight triceps extensions, no front squats, prefer dumbbell and
   machine presses.
+
+- **Jumping:** every exercise with jumps, hops or both feet leaving or landing. Running stays.
 
 A test checks that every id in these lists exists in the catalog. A dedicated catalog tag
 (`stresses: Joint[]`) would be more precise, and is worth adding if these lists grow hard to

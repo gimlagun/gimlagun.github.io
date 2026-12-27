@@ -33,6 +33,7 @@ import {
 } from '@/lib/planPrompt'
 import type { TrainingPlan } from '@/lib/plans'
 import { addPlanEdit, applyPlanSwaps, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
+import { loadProfile, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import type { PlanAnswerFix } from '@/lib/planAnswer'
 import {
@@ -67,19 +68,26 @@ const WHOLE_PLAN_ERRORS = new Set<PlanSourceErrorCode>([
   'promptPasted',
 ])
 
-/** What the user already told the generator or the home, so nobody answers twice. */
+/** What the user already told the profile, the generator or the home, so nobody answers twice. */
 function knownAnswers() {
   const options = loadGeneratorOptions()
   const starter = options ? null : loadStarterAnswers()
 
+  const answers = withProfile(
+    {
+      experience: options?.experience ?? 'beginner',
+      equipment:
+        options?.equipment ??
+        (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
+      easeOn: options?.easeOn ?? [],
+    },
+    loadProfile(),
+  )
+
   return {
+    ...answers,
     weekdays: options?.weekdays ?? [1, 3, 5],
     sessionMinutes: options?.sessionMinutes ?? starter?.minutes ?? 45,
-    experience: options?.experience ?? 'beginner',
-    equipment:
-      options?.equipment ??
-      (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
-    easeOn: options?.easeOn ?? [],
   }
 }
 

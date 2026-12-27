@@ -14,6 +14,7 @@ import { loadSyncState, saveSyncState } from './syncState'
 import { emptyMeta } from './syncMerge'
 import { loadLoggedResults, saveLoggedResults, type LoggedResult } from './loggedResults'
 import { loadPlans, savePlans, type TrainingPlan } from './plans'
+import { clearProfile, loadProfile, updateProfile } from './profile'
 import {
   loadRoutines,
   loadSessions,
@@ -400,5 +401,34 @@ describe('sharing a backup', () => {
     expect(canShareBackup()).toBe(false)
     expect(await shareBackup(createBackup())).toBe('failed')
     expect(loadBackupStatus().lastBackupAt).toBeNull()
+  })
+})
+
+describe('the profile in a backup', () => {
+  const raw = () => JSON.parse(JSON.stringify(createBackup())) as Record<string, unknown>
+
+  it('round-trips', () => {
+    updateProfile({ experience: 'advanced', easeOn: ['jumping'] })
+    const stored = loadProfile()
+    const backup = parseBackup(JSON.stringify(createBackup()))
+    clearProfile()
+
+    expect(backup && storeBackup(backup)).toBe(true)
+    expect(loadProfile()).toEqual(stored)
+  })
+
+  it('is left alone by an older backup and removed by a null one', () => {
+    const older = raw()
+    delete older.profile
+    updateProfile({ experience: 'advanced' })
+
+    const read = parseBackup(JSON.stringify(older))
+    expect(read?.profile).toBeUndefined()
+    expect(read && storeBackup(read)).toBe(true)
+    expect(loadProfile()?.experience).toBe('advanced')
+
+    const empty = parseBackup(JSON.stringify({ ...older, profile: null }))
+    expect(empty && storeBackup(empty)).toBe(true)
+    expect(loadProfile()).toBeNull()
   })
 })

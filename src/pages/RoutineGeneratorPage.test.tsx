@@ -11,6 +11,7 @@ import {
   loadRoutineGeneratorOptions,
   saveRoutineGeneratorOptions,
 } from '@/lib/routineGeneratorOptions'
+import { loadProfile, updateProfile } from '@/lib/profile'
 import { loadRoutines, saveRoutines, saveSessions } from '@/lib/routines'
 import { LibraryPage } from './LibraryPage'
 import { RoutineGeneratorPage } from './RoutineGeneratorPage'
@@ -332,5 +333,41 @@ describe('links to the routine generator', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzzzz' } })
 
     expectLink()
+  })
+})
+
+describe('RoutineGeneratorPage profile', () => {
+  beforeEach(() => localStorage.clear())
+
+  const pressed = (name: string) =>
+    screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
+  const forYou = () => screen.queryByText(/^For you:/)
+
+  it('starts from the profile over the remembered answers', () => {
+    const { unmount } = renderPage()
+    press('Beginner')
+    unmount()
+    updateProfile({ experience: 'advanced', easeOn: ['knees'] })
+    renderPage()
+
+    expect(pressed('Advanced')).toBe(true)
+    expect(pressed('Knees')).toBe(true)
+    expect(forYou()).toHaveTextContent('For you: Advanced · go easy on: knees')
+  })
+
+  it('leaves the profile alone and hides the line when an answer changes', () => {
+    updateProfile({ experience: 'advanced' })
+    renderPage()
+    press('Beginner')
+
+    expect(loadProfile()?.experience).toBe('advanced')
+    expect(forYou()).not.toBeInTheDocument()
+  })
+
+  it('says nothing about the profile when there is none', () => {
+    renderPage()
+
+    expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
+    expect(loadProfile()).toBeNull()
   })
 })

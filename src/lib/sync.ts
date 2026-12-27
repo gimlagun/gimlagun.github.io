@@ -19,6 +19,7 @@ import { loadLoggedResults } from './loggedResults'
 import { readQuarantine } from './persistence'
 import { loadPlans } from './plans'
 import { loadRoutines, loadSessions } from './routines'
+import { loadProfile } from './profile'
 import { readAllRaw, restoreAllRaw, subscribeStorageWrites } from './storage'
 import {
   emptyMeta,
@@ -53,7 +54,14 @@ export type SyncState = {
   pending: boolean
 }
 
-const DATA_KEYS = new Set(['routines', 'sessions', 'plans', 'loggedResults', 'favoriteExercises'])
+const DATA_KEYS = new Set([
+  'routines',
+  'sessions',
+  'plans',
+  'loggedResults',
+  'favoriteExercises',
+  'profile',
+])
 const LOCK_NAME = 'gimlagun-sync'
 const TOUCH_DELAY_MS = 1000
 const SYNC_DELAY_MS = 5000
@@ -189,12 +197,15 @@ export function isSyncSafePath(pathname: string): boolean {
 }
 
 function readLocal(): SyncData {
+  const profile = loadProfile()
+
   return {
     routines: loadRoutines(),
     sessions: loadSessions(),
     plans: loadPlans(),
     loggedResults: loadLoggedResults(),
     favorites: loadFavoriteExerciseKeys(),
+    profile: profile ? [profile] : [],
   }
 }
 
@@ -233,7 +244,12 @@ function parseFileText(text: string): SyncSnapshot | null {
 
     const meta = readSyncMeta(file.meta)
     const backup = readBackup(file.data)
-    return meta && backup ? { meta, data: { ...backup, favorites: backup.favorites ?? [] } } : null
+    if (!meta || !backup) {
+      return null
+    }
+
+    const { favorites = [], profile } = backup
+    return { meta, data: { ...backup, favorites, profile: profile ? [profile] : [] } }
   } catch {
     return null
   }
@@ -359,7 +375,15 @@ async function cycle(alive: () => boolean): Promise<Outcome> {
 }
 
 function toBackup(data: SyncData): Backup {
-  return { app: 'gimlagun', version: BACKUP_VERSION, exportedAt: new Date().toISOString(), ...data }
+  const { profile, ...rest } = data
+
+  return {
+    app: 'gimlagun',
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    ...rest,
+    profile: profile[0] ?? null,
+  }
 }
 
 async function withLock(manual: boolean, work: () => Promise<Outcome>): Promise<Outcome> {

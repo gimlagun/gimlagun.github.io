@@ -420,7 +420,7 @@
     "dangerTitle": "Borrar todos los datos",
     "dangerBody": "Elimina tus datos de este dispositivo, incluido cualquier entrenamiento en curso. Tus ajustes se conservan. No se puede deshacer.",
     "dangerAction": "Borrar todo",
-    "dangerConfirm": "¿Borrar todos tus datos de este dispositivo? Se incluyen rutinas, planes, historial, resultados registrados, ejercicios favoritos, borradores, cualquier entrenamiento en curso, tus respuestas en los generadores y los datos ilegibles. Tus ajustes se conservan. No se puede deshacer.",
+    "dangerConfirm": "¿Borrar todos tus datos de este dispositivo? Se incluyen rutinas, planes, historial, resultados registrados, ejercicios favoritos, tu perfil, borradores, cualquier entrenamiento en curso, tus respuestas en los generadores y los datos ilegibles. Tus ajustes se conservan. No se puede deshacer.",
     "deleted": "Todos los datos borrados.",
     "fileDate": "Archivo guardado: {{date}}",
     "compareKind": "Datos",
@@ -710,6 +710,14 @@
     },
     "backup": "Gestionar datos y copia"
   },
+  "profile": {
+    "title": "Tu perfil",
+    "intro": "Opcional. Las rutinas y los planes nuevos parten de él.",
+    "clear": "Borrar perfil",
+    "saveFailed": "No se ha podido guardar tu perfil en este dispositivo.",
+    "forYou": "Para ti:",
+    "link": "Perfil"
+  },
   "privacy": {
     "title": "Política de privacidad",
     "updated": "Última actualización: {{date}}",
@@ -718,12 +726,12 @@
     "sections": {
       "device": {
         "title": "Qué se guarda en tu dispositivo",
-        "p1": "Tus rutinas, planes, historial de entrenos, resultados registrados, notas y ejercicios favoritos se guardan en este navegador, junto con tus ajustes, borradores y el entreno en curso.",
+        "p1": "Tus rutinas, planes, historial de entrenos, resultados registrados, notas, ejercicios favoritos y tu perfil (nivel, material y qué cuidar) se guardan en este navegador, junto con tus ajustes, borradores y el entreno en curso.",
         "p2": "Para ello, Gimlagun usa el almacenamiento local del navegador y una caché que permite abrir la app sin conexión. No crea cookies propias ni te rastrea."
       },
       "google": {
         "title": "Sincronización con Google Drive",
-        "p1": "La sincronización es opcional y está desactivada hasta que la conectas. Al hacerlo, tu navegador guarda un archivo con tus rutinas, planes, historial de entrenos, resultados registrados y ejercicios favoritos en una carpeta oculta de tu propio Google Drive. Solo se usa para mantener sincronizados tus dispositivos.",
+        "p1": "La sincronización es opcional y está desactivada hasta que la conectas. Al hacerlo, tu navegador guarda un archivo con tus rutinas, planes, historial de entrenos, resultados registrados, ejercicios favoritos y tu perfil en una carpeta oculta de tu propio Google Drive. Solo se usa para mantener sincronizados tus dispositivos.",
         "p2": "Gimlagun solo puede acceder a esa carpeta oculta. No puede ver el resto de tus archivos de Drive ni te pide el nombre o el correo. La clave de acceso temporal que emite Google se mantiene en memoria y nunca se guarda.",
         "p3": "Los datos viajan directamente entre tu navegador y Google. Quienes están detrás de Gimlagun no pueden verlos, y no se venden ni se usan para anuncios o para entrenar IA. El script de Google se carga al configurar la sincronización y cada vez que abres la app con ella activada, por lo que Google recibe datos como tu dirección IP y puede usar sus propias cookies.",
         "p4": "El uso y la transferencia que hace Gimlagun de la información recibida de las API de Google cumplen la Política de Datos de Usuario de los Servicios de las API de Google, incluidos los requisitos de uso limitado."
@@ -740,15 +748,15 @@
       },
       "sharing": {
         "title": "Cuando decides compartir",
-        "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento. Tú decides adónde va.",
+        "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento y tu perfil. Tú decides adónde va.",
         "p2": "Planes creados con IA: Gimlagun escribe un prompt con tu objetivo, experiencia, días de entreno, material y notas. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio.",
         "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud.",
         "p4": "Rutinas: el enlace que compartes contiene la propia rutina, con su nombre, descripción y ejercicios, y tus pesos si los incluyes. Cualquiera que tenga el enlace puede leerla. Al abrirlo, la rutina no se envía a ningún servidor."
       },
       "delete": {
         "title": "Eliminar tus datos",
-        "p1": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, junto con tus ejercicios favoritos, borradores, respuestas en los generadores y copias de datos que no se pudieron leer. Tus ajustes se conservan: idioma, tema, unidades y sonido. Para quitarlos, junto con cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
-        "p1Sync": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, junto con tus ejercicios favoritos, borradores, respuestas en los generadores y copias de datos que no se pudieron leer, pero conserva la copia de tu Google Drive. Para eliminar esa copia, usa Eliminar copia en la nube en Sincronización con Google Drive antes de desconectar o de borrar todo. También puedes retirar el acceso de Gimlagun en tu cuenta de Google. Tus ajustes se conservan: idioma, tema, unidades y sonido. Para quitarlos, junto con cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
+        "p1": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, junto con tus ejercicios favoritos, tu perfil, borradores, respuestas en los generadores y copias de datos que no se pudieron leer. Tus ajustes se conservan: idioma, tema, unidades y sonido. Para quitarlos, junto con cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
+        "p1Sync": "Borrar todo, en Datos y copia de seguridad, elimina tus datos de entrenamiento de este dispositivo, junto con tus ejercicios favoritos, tu perfil, borradores, respuestas en los generadores y copias de datos que no se pudieron leer, pero conserva la copia de tu Google Drive. Para eliminar esa copia, usa Eliminar copia en la nube en Sincronización con Google Drive antes de desconectar o de borrar todo. También puedes retirar el acceso de Gimlagun en tu cuenta de Google. Tus ajustes se conservan: idioma, tema, unidades y sonido. Para quitarlos, junto con cualquier otra cosa que haya guardado la app, borra los datos de este sitio en el navegador.",
         "p2": "Tus datos no se trasladan al desinstalar la app o cambiar de navegador. Si quieres conservarlos, exporta antes una copia."
       },
       "contact": {
@@ -1172,12 +1180,13 @@
       "full-gym": "Gimnasio completo"
     },
     "easeOn": "Cuidar",
-    "easeOnHint": "Evita algunos ejercicios para estas zonas. No es rehabilitación.",
+    "easeOnHint": "Evita algunos ejercicios en estos casos. No es rehabilitación.",
     "easeOnAreas": {
       "knees": "Rodillas",
       "lower-back": "Zona lumbar",
       "shoulders": "Hombros",
-      "wrists": "Muñecas"
+      "wrists": "Muñecas",
+      "jumping": "Sin saltos"
     },
     "generate": "Generar plan",
     "previewTitle": "Tu plan",
@@ -1261,7 +1270,7 @@
       "split-simplified": "Sesiones cortas: se ha cambiado a cuerpo completo.",
       "slot-level": "Sin coincidencia exacta para {{pattern}}; se usó un nivel cercano.",
       "slot-dropped": "Sin ejercicios de {{pattern}} para este material; se omitió.",
-      "limitation": "Se evitaron algunos ejercicios por {{area}}.",
+      "limitation": "Se evitaron algunos ejercicios ({{area}}).",
       "over-budget": "La sesión puede durar algo más de lo previsto.",
       "short-on-purpose": "Unos {{minutes}} minutos. Hoy añadir más aportaría poco.",
       "focus-unavailable": "{{focus}}: ningún ejercicio encaja con estas respuestas. Prueba otro enfoque o añade material."
@@ -1342,7 +1351,7 @@
     "offBody": "Opcional. Guarda una copia de tus datos en tu propio Google Drive y úsalos en otros dispositivos.",
     "connect": "Conectar Google Drive",
     "panelTitle": "Antes de conectar",
-    "panelWhat": "Qué se guarda: tus rutinas, planes, historial de entrenos, resultados registrados y ejercicios favoritos. Los ajustes y un entreno en curso se quedan en cada dispositivo.",
+    "panelWhat": "Qué se guarda: tus rutinas, planes, historial de entrenos, resultados registrados, ejercicios favoritos y tu perfil. Los ajustes y un entreno en curso se quedan en cada dispositivo.",
     "panelWhere": "Dónde: una carpeta oculta de tu propio Google Drive. Solo Gimlagun puede leerla y Gimlagun no tiene ningún servidor que la reciba.",
     "panelMerge": "La primera sincronización combina este dispositivo con lo que ya haya en la nube. No se borra nada.",
     "continue": "Continuar con Google",

@@ -408,6 +408,12 @@ harmful, and the screen keeps saying that this is not rehabilitation.
 - **Known cost:** with sore wrists and no equipment, the fist push-up is the only pushing exercise, and
   there is no overhead one. All the others put weight on a bent-back wrist.
 
+**Jumping** is for who would rather not, or cannot, leave the floor. It avoids jump rope and double
+unders, burpees (also with a pull-up), devil press, man maker, box, squat, broad, drop and pogo jumps,
+jump lunges, jumping jacks, high knees, box shuffle, skater jumps, hop and hold, A-skips, line hops,
+jump turns and the surf pop-up. Running, sprints and shuttles stay. Which exercises have jumps is our
+own reading of their instructions, not a source.
+
 ## Warm-up sets
 
 Lighter sets before the working sets made little or no difference at loads

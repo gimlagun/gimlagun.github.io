@@ -19,10 +19,12 @@ export function EquipmentPicker({
   equipment,
   onChange,
 }: {
-  equipment: EquipmentId[]
+  /** Null while not answered: no preset looks chosen. */
+  equipment: EquipmentId[] | null
   onChange: (equipment: EquipmentId[]) => void
 }) {
   const { t } = useTranslation()
+  const preset = equipment === null ? null : presetForEquipment(equipment)
 
   return (
     <>
@@ -31,9 +33,9 @@ export function EquipmentPicker({
           <button
             key={id}
             type="button"
-            aria-pressed={presetForEquipment(equipment) === id}
+            aria-pressed={preset === id}
             onClick={() => onChange([...equipmentPresets[id]])}
-            className={choiceChip(presetForEquipment(equipment) === id)}
+            className={choiceChip(preset === id)}
           >
             {t(`planGenerator.equipmentPresets.${id}`)}
           </button>
@@ -48,8 +50,8 @@ export function EquipmentPicker({
             <label key={id} className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
-                checked={equipment.includes(id)}
-                onChange={() => onChange(toggle(equipment, id))}
+                checked={equipment?.includes(id) ?? false}
+                onChange={() => onChange(toggle(equipment ?? [], id))}
               />
               {t(`catalog.equipment.${id}`)}
             </label>

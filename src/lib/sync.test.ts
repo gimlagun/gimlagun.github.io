@@ -203,7 +203,8 @@ async function boot() {
   const state = await import('./syncState')
   const favorites = await import('./favorites')
   const dataEvents = await import('./dataEvents')
-  return { sync, routines, plans, backup, state, favorites, dataEvents }
+  const profile = await import('./profile')
+  return { sync, routines, plans, backup, state, favorites, dataEvents, profile }
 }
 
 type App = Awaited<ReturnType<typeof boot>>
@@ -271,6 +272,21 @@ describe('connecting and syncing', () => {
     expect(a2.sync.getSyncState().status).toBe('needs-access')
     await a2.sync.syncNow()
     expect(ids(a2).sort()).toEqual(['r1', 'r2'])
+  })
+
+  it('carries the profile and its removal to the other device', async () => {
+    const a = await device('A')
+    a.profile.updateProfile({ easeOn: ['jumping'] })
+    await a.sync.connectSync()
+    const b = await device('B')
+    await b.sync.connectSync()
+    expect(b.profile.loadProfile()?.easeOn).toEqual(['jumping'])
+
+    b.profile.clearProfile()
+    await b.sync.syncNow()
+    const a2 = await device('A')
+    await a2.sync.syncNow()
+    expect(a2.profile.loadProfile()).toBeNull()
   })
 
   it('propagates an edit and a delete, telling the screens that the data was replaced', async () => {

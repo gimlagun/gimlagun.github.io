@@ -420,7 +420,7 @@
     "dangerTitle": "Delete all data",
     "dangerBody": "Removes your data from this device, including any workout in progress. Your settings are kept. This cannot be undone.",
     "dangerAction": "Delete everything",
-    "dangerConfirm": "Delete all your data on this device? This includes routines, plans, workout history, logged results, favorite exercises, drafts, any workout in progress, your answers in the generators and unreadable data. Your settings are kept. This cannot be undone.",
+    "dangerConfirm": "Delete all your data on this device? This includes routines, plans, workout history, logged results, favorite exercises, your profile, drafts, any workout in progress, your answers in the generators and unreadable data. Your settings are kept. This cannot be undone.",
     "deleted": "All data deleted.",
     "fileDate": "File saved {{date}}",
     "compareKind": "Data",
@@ -710,6 +710,14 @@
     },
     "backup": "Manage data & backup"
   },
+  "profile": {
+    "title": "Your profile",
+    "intro": "Optional. New routines and plans start from it.",
+    "clear": "Clear profile",
+    "saveFailed": "Your profile could not be saved on this device.",
+    "forYou": "For you:",
+    "link": "Profile"
+  },
   "privacy": {
     "title": "Privacy policy",
     "updated": "Last updated: {{date}}",
@@ -718,12 +726,12 @@
     "sections": {
       "device": {
         "title": "What is stored on your device",
-        "p1": "Your routines, plans, workout history, logged results, notes and favorite exercises are saved in this browser, along with your settings, drafts and any workout in progress.",
+        "p1": "Your routines, plans, workout history, logged results, notes, favorite exercises and your profile (level, equipment and areas to go easy on) are saved in this browser, along with your settings, drafts and any workout in progress.",
         "p2": "Gimlagun uses the browser's local storage for this, and a cache so the app opens offline. It sets no cookies of its own and does not track you."
       },
       "google": {
         "title": "Google Drive sync",
-        "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results and favorite exercises in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
+        "p1": "Sync is optional and off until you connect it. When you do, your browser saves a file with your routines, plans, workout history, logged results, favorite exercises and your profile in a hidden folder of your own Google Drive. It is used only to keep your devices in sync.",
         "p2": "Gimlagun can only access that hidden folder. It cannot see your other Drive files, and it does not ask for your name or email address. The temporary access key Google issues is kept in memory and is never saved.",
         "p3": "The data travels directly between your browser and Google. The people behind Gimlagun cannot see it, and it is not sold, used for ads or used to train AI. Google's own script is loaded when you set up sync and whenever you open the app with sync on, so Google receives data such as your IP address and may use its own cookies.",
         "p4": "Gimlagun's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
@@ -740,15 +748,15 @@
       },
       "sharing": {
         "title": "When you choose to share",
-        "p1": "Backups: the file you download or share contains your training data. Where it goes is up to you.",
+        "p1": "Backups: the file you download or share contains your training data and your profile. Where it goes is up to you.",
         "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
         "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },
       "delete": {
         "title": "Deleting your data",
-        "p1": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, drafts, answers in the generators and copies of data that could not be read. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
-        "p1Sync": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, drafts, answers in the generators and copies of data that could not be read, but keeps the copy in your Google Drive. To delete that copy, use Delete cloud copy under Google Drive sync before you disconnect or delete everything. You can also withdraw Gimlagun's access in your Google account. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
+        "p1": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, profile, drafts, answers in the generators and copies of data that could not be read. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
+        "p1Sync": "Delete everything, under Data & backup, removes your training data from this device, along with your favorite exercises, profile, drafts, answers in the generators and copies of data that could not be read, but keeps the copy in your Google Drive. To delete that copy, use Delete cloud copy under Google Drive sync before you disconnect or delete everything. You can also withdraw Gimlagun's access in your Google account. Your settings are kept: language, theme, units and sound. To remove those and anything else the app saved, clear this site's data in your browser.",
         "p2": "Uninstalling the app or changing browser does not move your data. Export a backup first if you want to keep it."
       },
       "contact": {
@@ -1172,12 +1180,13 @@
       "full-gym": "Full gym"
     },
     "easeOn": "Go easy on",
-    "easeOnHint": "Avoids some exercises for these areas. This is not rehabilitation.",
+    "easeOnHint": "Avoids some exercises for these. This is not rehabilitation.",
     "easeOnAreas": {
       "knees": "Knees",
       "lower-back": "Lower back",
       "shoulders": "Shoulders",
-      "wrists": "Wrists"
+      "wrists": "Wrists",
+      "jumping": "No jumping"
     },
     "generate": "Generate plan",
     "previewTitle": "Your plan",
@@ -1261,7 +1270,7 @@
       "split-simplified": "Short sessions: switched to full body.",
       "slot-level": "No exact match for {{pattern}}; used a nearby level.",
       "slot-dropped": "No {{pattern}} exercise for this equipment; left out.",
-      "limitation": "Some exercises were avoided for {{area}}.",
+      "limitation": "Some exercises were avoided ({{area}}).",
       "over-budget": "The session may run a little long.",
       "short-on-purpose": "About {{minutes}} minutes. More would add little today.",
       "focus-unavailable": "{{focus}}: no exercise fits these answers. Try another focus or add equipment."
@@ -1342,7 +1351,7 @@
     "offBody": "Optional. Keep a copy of your data in your own Google Drive and use it on other devices.",
     "connect": "Connect Google Drive",
     "panelTitle": "Before you connect",
-    "panelWhat": "What is stored: your routines, plans, workout history, logged results and favorite exercises. Settings and a workout in progress stay on each device.",
+    "panelWhat": "What is stored: your routines, plans, workout history, logged results, favorite exercises and your profile. Settings and a workout in progress stay on each device.",
     "panelWhere": "Where: a hidden folder in your own Google Drive. Only Gimlagun can read it, and Gimlagun has no server that receives it.",
     "panelMerge": "The first sync combines this device with what is already in the cloud. Nothing is deleted.",
     "continue": "Continue with Google",

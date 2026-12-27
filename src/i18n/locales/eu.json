@@ -420,7 +420,7 @@
     "dangerTitle": "Ezabatu datu guztiak",
     "dangerBody": "Zure datuak gailu honetatik ezabatzen ditu, martxan dagoen entrenamendua barne. Zure ezarpenak mantentzen dira. Ezin da desegin.",
     "dangerAction": "Ezabatu dena",
-    "dangerConfirm": "Gailu honetako zure datu guztiak ezabatu? Hauek ezabatuko dira: errutinak, planak, historiala, erregistratutako emaitzak, ariketa gogokoenak, zirriborroak, martxan dagoen entrenamendua, sortzaileetan emandako erantzunak eta irakurri ezin diren datuak. Zure ezarpenak mantentzen dira. Ezin da desegin.",
+    "dangerConfirm": "Gailu honetako zure datu guztiak ezabatu? Hauek ezabatuko dira: errutinak, planak, historiala, erregistratutako emaitzak, ariketa gogokoenak, zure profila, zirriborroak, martxan dagoen entrenamendua, sortzaileetan emandako erantzunak eta irakurri ezin diren datuak. Zure ezarpenak mantentzen dira. Ezin da desegin.",
     "deleted": "Datu guztiak ezabatu dira.",
     "fileDate": "Fitxategia noiz gordea: {{date}}",
     "compareKind": "Datuak",
@@ -710,6 +710,14 @@
     },
     "backup": "Kudeatu datuak eta kopia"
   },
+  "profile": {
+    "title": "Zure profila",
+    "intro": "Aukerakoa. Errutina eta plan berriak hortik abiatzen dira.",
+    "clear": "Ezabatu profila",
+    "saveFailed": "Ezin izan da zure profila gailu honetan gorde.",
+    "forYou": "Zuretzat:",
+    "link": "Profila"
+  },
   "privacy": {
     "title": "Pribatutasun-politika",
     "updated": "Azken eguneraketa: {{date}}",
@@ -718,12 +726,12 @@
     "sections": {
       "device": {
         "title": "Zer gordetzen den zure gailuan",
-        "p1": "Errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak, oharrak eta ariketa gogokoenak nabigatzaile honetan gordetzen dira, ezarpenekin, zirriborroekin eta martxan dagoen entrenamenduarekin batera.",
+        "p1": "Errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak, oharrak, ariketa gogokoenak eta zure profila (maila, materiala eta zerekin kontuz ibili) nabigatzaile honetan gordetzen dira, ezarpenekin, zirriborroekin eta martxan dagoen entrenamenduarekin batera.",
         "p2": "Horretarako, Gimlagunek nabigatzailearen biltegiratze lokala erabiltzen du, eta cache bat aplikazioa konexiorik gabe irekitzeko. Ez du cookie propiorik sortzen, eta ez du zure jarraipenik egiten."
       },
       "google": {
         "title": "Google Drive sinkronizazioa",
-        "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin eta ariketa gogokoenekin. Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
+        "p1": "Sinkronizazioa aukerakoa da, eta desaktibatuta dago zuk konektatu arte. Konektatzean, zure nabigatzaileak fitxategi bat gordetzen du zure Google Drive-ko karpeta ezkutu batean, errutinekin, planekin, entrenamendu-historialarekin, erregistratutako emaitzekin, ariketa gogokoenekin eta zure profilarekin. Zure gailuak sinkronizatuta edukitzeko bakarrik erabiltzen da.",
         "p2": "Gimlagunek karpeta ezkutu hori bakarrik atzitu dezake. Ezin ditu zure Drive-ko beste fitxategiak ikusi, eta ez dizu izenik edo helbide elektronikorik eskatzen. Googlek ematen duen aldi baterako sarbide-gakoa memorian bakarrik egoten da, eta ez da inoiz gordetzen.",
         "p3": "Datuak zuzenean doaz zure nabigatzailetik Googlera eta alderantziz. Gimlagunen atzean gaudenok ezin ditugu ikusi, eta ez dira saltzen, ezta iragarkietarako edo IA entrenatzeko erabiltzen ere. Googleren scripta sinkronizazioa konfiguratzean kargatzen da, bai eta sinkronizazioa aktibo dagoela aplikazioa irekitzen duzun bakoitzean ere. Beraz, Googlek zure IP helbidea eta antzeko datuak jasotzen ditu, eta bere cookieak erabil ditzake.",
         "p4": "Gimlagunek Googleren APIetatik jasotako informazioaren erabilerak eta transferentziak Google API Services User Data Policy betetzen dute, erabilera mugatuaren (Limited Use) baldintzak barne."
@@ -740,15 +748,15 @@
       },
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
-        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak ditu. Zuk erabakitzen duzu nora doan.",
+        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan.",
         "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
       },
       "delete": {
         "title": "Zure datuak ezabatzea",
-        "p1": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
-        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera, baina zure Google Drive-ko kopia mantentzen du. Kopia hori ezabatzeko, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia, deskonektatu edo dena ezabatu aurretik. Gimlaguni sarbidea ken diezaiokezu zure Google kontuan ere. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p1": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zure profilarekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
+        "p1Sync": "Datuak eta segurtasun-kopia ataleko Ezabatu dena aukerak zure entrenamendu-datuak ezabatzen ditu gailu honetatik, ariketa gogokoenekin, zure profilarekin, zirriborroekin, sortzaileetan emandako erantzunekin eta irakurri ezin izan diren datuen kopiekin batera, baina zure Google Drive-ko kopia mantentzen du. Kopia hori ezabatzeko, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia, deskonektatu edo dena ezabatu aurretik. Gimlaguni sarbidea ken diezaiokezu zure Google kontuan ere. Zure ezarpenak mantentzen dira: hizkuntza, gaia, unitateak eta soinua. Horiek eta aplikazioak gordetako beste guztia kentzeko, ezabatu gune honen datuak nabigatzailean.",
         "p2": "Aplikazioa desinstalatzean edo nabigatzailez aldatzean zure datuak ez dira lekuz aldatzen. Gorde nahi badituzu, esportatu kopia bat lehenago."
       },
       "contact": {
@@ -1172,12 +1180,13 @@
       "full-gym": "Gimnasio osoa"
     },
     "easeOn": "Kontuz ibili",
-    "easeOnHint": "Eremu hauetarako ariketa batzuk saihesten ditu. Ez da errehabilitazioa.",
+    "easeOnHint": "Kasu hauetarako ariketa batzuk saihesten ditu. Ez da errehabilitazioa.",
     "easeOnAreas": {
       "knees": "Belaunak",
       "lower-back": "Gerrialdea",
       "shoulders": "Sorbaldak",
-      "wrists": "Eskumuturrak"
+      "wrists": "Eskumuturrak",
+      "jumping": "Jauzirik gabe"
     },
     "generate": "Sortu plana",
     "previewTitle": "Zure plana",
@@ -1261,7 +1270,7 @@
       "split-simplified": "Saio laburrak: gorputz osora aldatu da.",
       "slot-level": "Ez zegoen ariketa zehatzik {{pattern}}-erako; antzeko maila bat erabili da.",
       "slot-dropped": "Ez dago ariketarik material honekin {{pattern}}-erako; zati hori alde batera utzi da.",
-      "limitation": "Ariketa batzuk saihestu dira {{area}} dela eta.",
+      "limitation": "Ariketa batzuk saihestu dira ({{area}}).",
       "over-budget": "Saioak uste baino luzeago iraun dezake.",
       "short-on-purpose": "{{minutes}} minutu inguru. Gehiago egiteak gutxi gehituko luke gaur.",
       "focus-unavailable": "{{focus}}: ez dago erantzun hauekin bat datorren ariketarik. Probatu beste zerbait entrenatzen edo gehitu materiala."
@@ -1342,7 +1351,7 @@
     "offBody": "Aukerakoa. Gorde zure datuen kopia bat zure Google Drive-n eta erabili beste gailuetan.",
     "connect": "Konektatu Google Drive",
     "panelTitle": "Konektatu aurretik",
-    "panelWhat": "Zer gordetzen da: errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak eta ariketa gogokoenak. Ezarpenak eta martxan dagoen entrenamendua gailu bakoitzean geratzen dira.",
+    "panelWhat": "Zer gordetzen da: errutinak, planak, entrenamendu-historiala, erregistratutako emaitzak, ariketa gogokoenak eta zure profila. Ezarpenak eta martxan dagoen entrenamendua gailu bakoitzean geratzen dira.",
     "panelWhere": "Non: zure Google Drive-ko karpeta ezkutu batean. Gimlagunek bakarrik irakur dezake, eta Gimlagunek ez du hori jasotzen duen zerbitzaririk.",
     "panelMerge": "Lehen sinkronizazioak gailu hau eta hodeian dagoena batzen ditu. Ez da ezer ezabatzen.",
     "continue": "Jarraitu Googlerekin",

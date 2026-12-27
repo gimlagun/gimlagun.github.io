@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
+import { ProfileNote } from '@/components/ProfileNote'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
@@ -37,6 +38,7 @@ import {
   withoutPlanSwaps,
   type PlanSwaps,
 } from '@/lib/planSwaps'
+import { loadProfile, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
@@ -113,6 +115,24 @@ export function PlanGeneratorPage() {
   // The home's answers fill in what the user has not said here yet.
   const [starter] = useState(() => (initial ? null : loadStarterAnswers()))
 
+  // The profile goes over what is remembered, but a refreshed plan keeps its own answers.
+  const [start] = useState(() => {
+    if (refreshOptions) {
+      return refreshOptions
+    }
+
+    return withProfile(
+      {
+        experience: saved?.experience ?? 'beginner',
+        equipment:
+          saved?.equipment ??
+          (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
+        easeOn: saved?.easeOn ?? [],
+      },
+      loadProfile(),
+    )
+  })
+
   const sessions = useMemo(loadSessions, [])
   const performedCatalogIds = useMemo(
     () => [
@@ -128,16 +148,13 @@ export function PlanGeneratorPage() {
 
   const [goal, setGoal] = useState<GeneratorGoal>(initial?.goal ?? 'fitness')
   const [sport, setSport] = useState<SportId | null>(initial?.sport ?? null)
-  const [experience, setExperience] = useState<ExperienceLevel>(initial?.experience ?? 'beginner')
+  const [experience, setExperience] = useState<ExperienceLevel>(start.experience)
   const [weekdays, setWeekdays] = useState<number[]>(initial?.weekdays ?? [1, 3, 5])
   const [sessionMinutes, setSessionMinutes] = useState(
     initial?.sessionMinutes ?? starter?.minutes ?? 45,
   )
-  const [equipment, setEquipment] = useState<EquipmentId[]>(
-    initial?.equipment ??
-      (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
-  )
-  const [easeOn, setEaseOn] = useState<EaseOnArea[]>(initial?.easeOn ?? [])
+  const [equipment, setEquipment] = useState<EquipmentId[]>(start.equipment)
+  const [easeOn, setEaseOn] = useState<EaseOnArea[]>(start.easeOn)
   const [generation, setGeneration] = useState(0)
   // Counts single-day changes, so every press uses a new seed.
   const [dayVariation, setDayVariation] = useState(0)
@@ -397,6 +414,12 @@ export function PlanGeneratorPage() {
         </header>
 
         {draftNotice}
+
+        <ProfileNote
+          experience={preview.options.experience}
+          equipment={preview.options.equipment}
+          easeOn={preview.options.easeOn}
+        />
 
         {refreshPlan ? (
           <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm text-ink-muted">

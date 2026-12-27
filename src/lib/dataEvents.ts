@@ -4,6 +4,7 @@ const WATCHED_KEYS = new Set([
   'gimlagun:plans',
   'gimlagun:loggedResults',
   'gimlagun:favoriteExercises',
+  'gimlagun:profile',
 ])
 
 const listeners = new Set<() => void>()

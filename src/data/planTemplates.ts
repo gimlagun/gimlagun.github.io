@@ -16,7 +16,7 @@ export const experienceLevelIds = ['beginner', 'intermediate', 'advanced'] as co
 export type ExperienceLevel = (typeof experienceLevelIds)[number]
 
 /** Areas the user asked to go easy on; optional, multiple. */
-export const easeOnAreaIds = ['knees', 'lower-back', 'shoulders', 'wrists'] as const
+export const easeOnAreaIds = ['knees', 'lower-back', 'shoulders', 'wrists', 'jumping'] as const
 
 export type EaseOnArea = (typeof easeOnAreaIds)[number]
 
@@ -1094,6 +1094,32 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'l-sit',
       'downward-dog',
       'clean',
+    ],
+  },
+  // Every exercise with jumps, hops or both feet leaving or landing. Running stays.
+  jumping: {
+    excludeIds: [
+      'box-jump',
+      'jump-lunge',
+      'burpee',
+      'burpee-pull-up',
+      'jump-rope',
+      'double-unders',
+      'jumping-jack',
+      'high-knees',
+      'box-shuffle',
+      'squat-jump',
+      'skater-jump',
+      'broad-jump',
+      'hop-and-hold',
+      'a-skip',
+      'pogo-jump',
+      'drop-jump',
+      'line-hop',
+      'jump-turn',
+      'devil-press',
+      'man-maker',
+      'surf-pop-up',
     ],
   },
 }

@@ -9,13 +9,17 @@ The feature is off, and invisible, unless the build has `VITE_GOOGLE_CLIENT_ID`.
 
 ## What is synced
 
-The contents of a `Backup` (`src/lib/backup.ts`): routines, plans, sessions, logged results and
-favorites. Theme, units, sounds, drafts and the workout in progress stay on each device.
+The contents of a `Backup` (`src/lib/backup.ts`): routines, plans, sessions, logged results,
+favorites and the profile. Theme, units, sounds, drafts and the workout in progress stay on each
+device.
+
+The profile is one item with the id `profile`. The newest edit wins as a whole, and clearing it
+leaves a tombstone. Meta written before it was synced has no `profile` entry, which reads as empty.
 
 ## Merging
 
 `src/lib/syncMerge.ts` is pure. Next to the data, every device keeps **meta**: one entry per item,
-by collection and id (a favorite's id is its key).
+by collection and id (a favorite's id is its key, the profile's is `profile`).
 
 ```ts
 type ItemMeta = { h: string; t: number; d?: true } // content hash, change time (ms), deleted

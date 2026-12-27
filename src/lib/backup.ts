@@ -16,6 +16,7 @@ import {
 } from './loggedResults'
 import { clearQuarantine } from './persistence'
 import { clearGeneratorOptions } from './planGeneratorOptions'
+import { clearProfile, loadProfile, readProfile, storeProfile, type Profile } from './profile'
 import { clearPlans, loadPlans, savePlans, type TrainingPlan } from './plans'
 import { clearRoutineGeneratorOptions } from './routineGeneratorOptions'
 import {
@@ -48,9 +49,11 @@ export type Backup = {
   loggedResults: LoggedResult[]
   /** Starred exercise keys. Missing on backups made before they were included. */
   favorites?: string[]
+  /** Null when there is no profile. Missing on backups made before it was included. */
+  profile?: Profile | null
 }
 
-export const BACKUP_VERSION = 5
+export const BACKUP_VERSION = 6
 
 export function createBackup(): Backup {
   return {
@@ -62,6 +65,7 @@ export function createBackup(): Backup {
     plans: loadPlans(),
     loggedResults: loadLoggedResults(),
     favorites: loadFavoriteExerciseKeys(),
+    profile: loadProfile(),
   }
 }
 
@@ -122,6 +126,7 @@ export function readBackup(value: unknown): Backup | null {
     ...(Array.isArray(candidate.favorites)
       ? { favorites: candidate.favorites.filter((key): key is string => typeof key === 'string') }
       : {}),
+    ...(candidate.profile !== undefined ? { profile: readProfile(candidate.profile) } : {}),
   }
 }
 
@@ -136,7 +141,8 @@ export function storeBackup(backup: Backup): boolean {
     saveSessions(backup.sessions) &&
     savePlans(backup.plans) &&
     saveLoggedResults(backup.loggedResults) &&
-    (!backup.favorites || saveFavoriteExerciseKeys(backup.favorites))
+    (!backup.favorites || saveFavoriteExerciseKeys(backup.favorites)) &&
+    (backup.profile === undefined || storeProfile(backup.profile))
 
   if (!stored) {
     restoreAllRaw(previous)
@@ -220,6 +226,7 @@ export function deleteAllData(): void {
   clearPlans()
   clearLoggedResults()
   clearFavoriteExerciseKeys()
+  clearProfile()
   clearGeneratorOptions()
   clearRoutineGeneratorOptions()
   clearStarterAnswers()

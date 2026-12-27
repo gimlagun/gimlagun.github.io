@@ -5,11 +5,13 @@ import { DraftNotice } from '@/components/DraftNotice'
 import { EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
+import { ProfileNote } from '@/components/ProfileNote'
+import { answerSummary } from '@/components/answerSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
-import { experienceLevelIds, presetForEquipment } from '@/data/planTemplates'
+import { experienceLevelIds } from '@/data/planTemplates'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
@@ -25,6 +27,7 @@ import {
 } from '@/lib/formDrafts'
 import { blocksChanged } from '@/lib/libraryVersion'
 import { numberedName } from '@/lib/planSource'
+import { loadProfile, withProfile } from '@/lib/profile'
 import { recentTraining, type RecentTraining } from '@/lib/recentTraining'
 import {
   anotherSeed,
@@ -92,15 +95,17 @@ export function RoutineGeneratorPage() {
       return draft.options
     }
 
-    const remembered = loadRoutineGeneratorOptions()
-    if (remembered) {
+    const profile = loadProfile()
+    const stored = loadRoutineGeneratorOptions()
+    if (stored) {
+      const remembered = withProfile(stored, profile)
       // A new visit does not repeat the last routine.
       const next = anotherSeed(remembered, { ...context, seed: remembered.seed })
       return { ...remembered, seed: next ?? remembered.seed }
     }
 
     return {
-      ...initialRoutineRequest(suggestionPreferences(activePlans)),
+      ...withProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
       seed: Math.floor(Math.random() * 2 ** 31),
     }
   })
@@ -207,18 +212,8 @@ export function RoutineGeneratorPage() {
   }
 
   const reason = surpriseReason(options.focus, generated.focus, recent)
-  const preset = presetForEquipment(options.equipment)
-  const summary = [
-    t(`routineGenerator.page.equipment.${preset ?? 'custom'}`),
-    t(`library.levels.${options.experience}`),
-    options.easeOn.length > 0
-      ? t('routineGenerator.page.easeOn', {
-          areas: options.easeOn
-            .map((id) => t(`planGenerator.easeOnAreas.${id}`).toLocaleLowerCase(language))
-            .join(', '),
-        })
-      : null,
-  ]
+  const answers = answerSummary(options, t, language)
+  const summary = [answers.equipment, answers.experience, answers.easeOn]
     .filter(Boolean)
     .join(' · ')
   const hasGoal = options.focus !== 'conditioning' && options.focus !== 'mobility'
@@ -385,6 +380,11 @@ export function RoutineGeneratorPage() {
                 {t(`routineGenerator.page.rested.${reason.region}.${reason.when}`)}
               </p>
             ) : null}
+            <ProfileNote
+              experience={options.experience}
+              equipment={options.equipment}
+              easeOn={options.easeOn}
+            />
             <RoutineStats routine={routine} />
             <p className="text-sm text-ink-muted">{routine.description}</p>
             <GeneratorNotes notes={generated.notes} />

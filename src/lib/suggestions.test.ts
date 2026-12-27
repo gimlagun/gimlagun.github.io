@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { limitationRules } from '@/data/planTemplates'
+import { equipmentForPreset, limitationRules } from '@/data/planTemplates'
 import type { GeneratorOptions } from './planGenerator'
 import { saveGeneratorOptions } from './planGeneratorOptions'
 import type { TrainingPlan } from './plans'
 import { addDays } from './planProgress'
+import { updateProfile } from './profile'
 import { saveStarterAnswers } from './starter'
-import { suggestedRoutines, suggestionPreferences } from './suggestions'
+import { suggestedRoutines, suggestionPreferences, swapPreferences } from './suggestions'
 
 const today = '2026-12-24'
 
@@ -89,5 +90,50 @@ describe('suggestionPreferences', () => {
       updatedAt: today,
     }
     expect(suggestionPreferences([plan])).toMatchObject({ sessionMinutes: 30 })
+  })
+})
+
+describe('with a profile', () => {
+  const planWith = (answers: GeneratorOptions) =>
+    ({ generator: { options: answers } }) as TrainingPlan
+
+  beforeEach(() => window.localStorage.clear())
+
+  it('puts its answers over what the suggestions know', () => {
+    updateProfile({ experience: 'advanced', easeOn: ['jumping'] })
+
+    expect(suggestionPreferences([])).toMatchObject({
+      experience: 'advanced',
+      easeOn: ['jumping'],
+    })
+    expect(suggestionPreferences([planWith(options())]).experience).toBe('advanced')
+  })
+
+  it('only adds sore areas to a plan when swapping', () => {
+    updateProfile({ experience: 'advanced', equipment: [], easeOn: ['knees', 'jumping'] })
+    const plan = options({ easeOn: ['wrists', 'knees'] })
+
+    expect(swapPreferences([planWith(plan)])).toEqual({
+      ...plan,
+      easeOn: ['wrists', 'knees', 'jumping'],
+    })
+  })
+
+  it('answers the swap picker from the profile alone, and not from nothing', () => {
+    expect(swapPreferences([])).toBeNull()
+
+    updateProfile({ easeOn: ['jumping'] })
+    expect(swapPreferences([], 'beginner')).toMatchObject({
+      experience: 'beginner',
+      equipment: equipmentForPreset('full-gym'),
+      easeOn: ['jumping'],
+    })
+  })
+
+  it('puts it over the generator answers when swapping', () => {
+    saveGeneratorOptions(options())
+    updateProfile({ experience: 'beginner' })
+
+    expect(swapPreferences([])).toEqual(options({ experience: 'beginner' }))
   })
 })
