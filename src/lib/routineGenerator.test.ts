@@ -137,6 +137,10 @@ function fitProblems(
       if (block.kind !== 'circuit') {
         continue
       }
+      // The circuit of a short full-body routine follows rules of its own, tested below.
+      if (focus === 'full-body' && asked.goal === 'fitness' && asked.minutes === 20) {
+        continue
+      }
       // As accessories, so that only the rules about the two exercises apply.
       const [a, b] = catalogIds(block).map((id) => ({ id, role: 'accessory' as const }))
       if (!a || !b || !canPair(a, b, 'fitness', asked.experience)) {
@@ -251,6 +255,89 @@ describe('generateRoutine', () => {
       }
     }
     expect(failures.slice(0, 10)).toEqual([])
+  })
+
+  describe('cardio in general fitness', () => {
+    /** Every level, equipment preset, sore area and three seeds, for one length. */
+    function routines(minutes: number, overrides: Partial<RoutineRequest> = {}) {
+      return experienceLevelIds.flatMap((experience) =>
+        equipmentPresetIds.flatMap((preset) =>
+          [null, ...easeOnAreaIds].flatMap((area) =>
+            [1, 2, 3].map((seed) => ({
+              label: `${experience} ${preset} ${area} ${seed}`,
+              ...generateRoutine(
+                request({
+                  minutes,
+                  experience,
+                  equipment: equipmentPresets[preset],
+                  easeOn: area ? [area] : [],
+                  ...overrides,
+                }),
+                { ...context, seed },
+              ),
+            })),
+          ),
+        ),
+      )
+    }
+    const cardioSeconds = (block: RoutineBlock | undefined) =>
+      block?.kind === 'sets' &&
+      exerciseCatalogById.get(catalogIds(block)[0] ?? '')?.pattern === 'cardio'
+        ? block.exercise.target.value
+        : 0
+
+    it.each([
+      [30, 5],
+      [45, 10],
+      [60, 15],
+      [75, 20],
+    ])(
+      'closes a full-body routine of %i minutes with at least %i of easy cardio',
+      (all, cardio) => {
+        const wrong = routines(all).filter(
+          ({ routine }) =>
+            cardioSeconds(routine.blocks.at(-1)) < cardio * 60 ||
+            routine.blocks.slice(0, -1).some((block) => cardioSeconds(block) > 0),
+        )
+        expect(wrong.map(({ label }) => label)).toEqual([])
+      },
+    )
+
+    it('makes a circuit of 20 minutes, with gear that can wait between rounds', () => {
+      const wrong = routines(20).filter(({ routine }) => {
+        const circuit = routine.blocks.at(-1)
+        const entries = circuit ? catalogIds(circuit).map((id) => exerciseCatalogById.get(id)) : []
+        return (
+          circuit?.kind !== 'circuit' ||
+          circuit.rounds < 2 ||
+          entries.length < 3 ||
+          entries.some(
+            (entry) =>
+              entry?.pattern === 'carry' ||
+              entry?.equipment.some((item) => ['barbell', 'cable', 'machine'].includes(item)),
+          )
+        )
+      })
+      expect(wrong.map(({ label }) => label)).toEqual([])
+    })
+
+    it('says so in the description', () => {
+      const text = (minutes: number, goal: RoutineRequest['goal'] = 'fitness') =>
+        generateRoutine(request({ minutes, goal }), context).routine.description
+
+      expect(text(20)).toContain('circuit')
+      expect(text(45)).toContain('easy cardio')
+      expect(text(45, 'muscle')).not.toContain('cardio')
+    })
+
+    it('keeps strength and muscle without cardio', () => {
+      for (const goal of ['strength', 'muscle'] as const) {
+        const found = routines(45, { goal }).filter(({ routine }) =>
+          routine.blocks.some((block) => cardioSeconds(block) > 0),
+        )
+        expect(found).toEqual([])
+      }
+    })
   })
 
   it('has its texts in every language, without speaking of weeks', () => {

@@ -686,6 +686,20 @@ export const powerPrescription = { sets: 3, reps: 5, repsPerSide: 3, restSeconds
 /** Explosive work that is safe enough when tired for conditioning circuits; other goals skip it. */
 export const jumpIds = ['jump-lunge', 'wall-ball', 'squat-jump']
 
+/**
+ * Easy cardio that a full-body routine for general fitness keeps, in seconds by session length:
+ * docs/routine-generator.md, "Cardio in general fitness". Weekly plans do not read it.
+ */
+export function fitnessCardioSeconds(sessionMinutes: number): number {
+  if (sessionMinutes < 30) return 0
+  if (sessionMinutes < 45) return 5 * 60
+  if (sessionMinutes < 60) return 10 * 60
+  return sessionMinutes < 75 ? 15 * 60 : 20 * 60
+}
+
+/** Up to this length there is no time for cardio of its own, so the strength work is a circuit. */
+export const FITNESS_CIRCUIT_MINUTES = 20
+
 /** Cardio that can be held at one easy pace for a long time, unlike sprints or jump rope. */
 export const steadyCardioIds = [
   'walking',

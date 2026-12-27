@@ -7,8 +7,14 @@ import {
   type EquipmentId,
   type MuscleId,
 } from '@/data/exercises'
-import { equipmentPresets, type DayTemplate, type Slot, type SlotRole } from '@/data/planTemplates'
-import { routineEstimatedSeconds } from '@/lib/blocks'
+import {
+  equipmentPresets,
+  fitnessCardioSeconds,
+  type DayTemplate,
+  type Slot,
+  type SlotRole,
+} from '@/data/planTemplates'
+import { minBlockLeadInSeconds, routineEstimatedSeconds } from '@/lib/blocks'
 import { estimatedMinutes } from '@/lib/format'
 import {
   blockExerciseIds,
@@ -101,6 +107,14 @@ function holdsTwoStations(a: CatalogExercise, b: CatalogExercise): boolean {
     heavy(entry) || entry.equipment.some((item) => otherStations.includes(item))
   return (heavy(a) && station(b)) || (heavy(b) && station(a))
 }
+
+/** What a circuit leaves alone: gear that cannot be held between rounds, and carries. */
+export const circuitExceptIds = exerciseCatalog
+  .filter(
+    (entry) =>
+      entry.pattern === 'carry' || entry.equipment.some((item) => heavyStations.includes(item)),
+  )
+  .map((entry) => entry.id)
 
 export type PairCandidate = { id: string; role: SlotRole }
 
@@ -375,6 +389,19 @@ function covers(entry: BuiltEntry, region: Region): boolean {
   )
 }
 
+/** Opens the day's circuit with one more exercise, so that it is never among the ones given up. */
+function withStation(entries: BuiltEntry[], source: PlanSourceBlock): BuiltEntry[] {
+  return entries.map((entry) => {
+    const { block } = entry
+    if (entry.kind !== 'slot' || block.kind !== 'circuit' || source.kind !== 'sets') {
+      return entry
+    }
+    const { exercise, reps, seconds, meters, calories } = source
+    const station = { exercise, reps, seconds, meters, calories }
+    return { ...entry, block: { ...block, exercises: [station, ...block.exercises] } }
+  })
+}
+
 /**
  * A full-body template asks for one direction of each movement. When the answers leave none of
  * it, the other direction stands in.
@@ -401,7 +428,10 @@ function completeRegions(input: FitInput): BuiltEntry[] {
     if (exercise) {
       used.add(exercise.id)
       const block = setsBlock(exercise, slot.role, options)
-      entries = [...entries, { kind: 'slot', role: slot.role, block }]
+      entries =
+        template.style === 'circuit'
+          ? withStation(entries, block)
+          : [...entries, { kind: 'slot', role: slot.role, block }]
     }
   }
 
@@ -610,6 +640,7 @@ function grow(
     if (
       options.goal !== 'fitness' ||
       flow ||
+      circuit ||
       ['lower', 'lower-b', 'core'].includes(template.key) ||
       current.some((entry) => entry.kind === 'finisher')
     ) {
@@ -633,7 +664,8 @@ function grow(
     : circuit || (options.goal === 'fitness' && !flow && template.key !== 'core')
       ? MAX_CARDIO_SECONDS
       : 0
-  let cardioId: string | null = null
+  const reserved = current.find((entry) => entry.kind === 'steady')
+  let cardioId = reserved ? (blockExerciseIds(reserved.block)[0] ?? null) : null
   const addCardio = (): BuiltEntry[] | null => {
     const steady = current.find((entry) => entry.kind === 'steady')
     const seconds =
@@ -664,6 +696,23 @@ function grow(
     }
     used.add(cardioId)
     return next
+  }
+
+  // Around reserved cardio there are few sets. None is left alone while there is room, and two
+  // accessories with one set each become one with two.
+  while (reserved) {
+    const second = addSet(2)
+    if (second) {
+      current = second
+      continue
+    }
+    const alone = current.filter(
+      (entry) => entry.role === 'accessory' && !entry.keep && setCount(entry.block) === 1,
+    )
+    if (alone.length < 2) {
+      break
+    }
+    current = current.filter((entry) => entry !== alone.at(-1))
   }
 
   while (meter.seconds(current) < budget * FILL_TARGET) {
@@ -740,16 +789,82 @@ function shortenMainRests(
   return current
 }
 
+/** Fewest stations of a short full-body circuit: a leg, a push and a pull, which its slots open with. */
+const MIN_STATIONS = 3
+
+/**
+ * Three rounds of four exercises are worth more than two of five: a circuit gives up its last
+ * stations when that lets it do another round, or fit at all.
+ */
+function balanceCircuit(
+  entries: BuiltEntry[],
+  budget: number,
+  { experience }: GeneratorOptions,
+): BuiltEntry[] {
+  const meter = createMeter()
+  const most = experience === 'beginner' ? 3 : 4
+  const versions = entries.flatMap((entry) => {
+    const { block } = entry
+    if (entry.kind !== 'slot' || block.kind !== 'circuit') {
+      return []
+    }
+    return Array.from(
+      { length: Math.max(1, block.exercises.length - MIN_STATIONS + 1) },
+      (_, drop) =>
+        Array.from({ length: most - 1 }, (__, index) => {
+          const exercises = block.exercises.slice(0, block.exercises.length - drop)
+          const next = { ...entry, block: { ...block, rounds: most - index, exercises } }
+          return entries.map((item) => (item === entry ? next : item))
+        }),
+    ).flat()
+  })
+  // Most stations first, and for each the most rounds first.
+  const fitting = versions.filter(
+    (next) =>
+      meter.seconds(next) <= budget &&
+      meter.volume(next).every(({ sets }) => sets <= MAX_SETS_PER_MUSCLE),
+  )
+  const full = fitting.find((next) => meter.seconds(next) >= budget * FILL_TARGET)
+  const fullest = [...fitting].sort((a, b) => meter.seconds(b) - meter.seconds(a))[0]
+  return full ?? fullest ?? entries
+}
+
+/** The easy cardio a full-body routine for general fitness is built around. */
+function reserveCardio({ template, options, context, rng, used }: FitInput): BuiltEntry | null {
+  const seconds =
+    template.fullBody && options.goal === 'fitness'
+      ? fitnessCardioSeconds(options.sessionMinutes)
+      : 0
+  const exercise = seconds > 0 ? pickSteadyCardio(options, context, rng, used) : null
+  if (!exercise) {
+    return null
+  }
+
+  used.add(exercise.id)
+  return {
+    kind: 'steady',
+    block: { kind: 'sets', sets: 1, restSeconds: 0, exercise: exercise.id, seconds },
+  }
+}
+
 /**
  * Fits one routine to its session: pairs before trimming when it is too long, adds useful work when
  * it is too short, and notes when it stays short.
  */
 export function fitSession(input: FitInput): BuiltEntry[] {
   const { template, options, notes } = input
-  const budget = sessionBudgetSeconds(options.sessionMinutes)
+  const sessionBudget = sessionBudgetSeconds(options.sessionMinutes)
   const meter = createMeter()
 
-  const capped = capVolume(inOrder(completeRegions(input)), meter)
+  const complete =
+    template.style === 'circuit' && template.fullBody
+      ? balanceCircuit(completeRegions(input), sessionBudget, options)
+      : completeRegions(input)
+  const cardio = reserveCardio(input)
+  // The rest of the session is fitted to the time that the cardio leaves. When it follows a timed
+  // block on its own, that block's changeover grows by the lead-in.
+  const budget = sessionBudget - (cardio ? meter.seconds([cardio]) + minBlockLeadInSeconds : 0)
+  const capped = capVolume(inOrder(complete), meter)
   const paired = pairToFit(capped, budget, options, meter)
   // Whether it is over budget is only known after the rests have had their turn.
   const trimNotes: GeneratorNote[] = []
@@ -762,10 +877,10 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   const removed = paired.filter(
     (entry) => entry.kind === 'slot' && !blockExerciseIds(entry.block).some((id) => kept.has(id)),
   )
-  const fitted = grow(input, trimmed, removed, budget)
+  const fitted = grow(input, cardio ? [...trimmed, cardio] : trimmed, removed, sessionBudget)
 
   const seconds = createMeter().seconds(fitted)
-  if (seconds < budget * FILL_TARGET) {
+  if (seconds < sessionBudget * FILL_TARGET) {
     notes.push({ code: 'short-on-purpose', detail: String(estimatedMinutes(seconds)) })
   }
 

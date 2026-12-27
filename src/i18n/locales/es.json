@@ -1317,6 +1317,8 @@
       "mobility": "Movilidad"
     },
     "descriptions": {
+      "fullBodyCircuit": "Un circuito de cuerpo completo con descansos cortos, para que el corazón también trabaje.",
+      "easyCardio": "Termina con cardio suave, a un ritmo en el que aún podrías hablar.",
       "core": "Aguantes contra la extensión y el giro, más flexión de cadera o zona lumbar.",
       "mobility": "Movimientos y posturas suaves para caderas, tobillos, columna y hombros."
     },

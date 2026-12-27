@@ -2,7 +2,8 @@
 
 Builds one routine on the device from a few answers: what to train, how long, with what. It reuses the
 engine of the plan generator ([plan-generator.md](plan-generator.md)), which already picks exercises,
-sets, reps and rest for a week.
+sets, reps and rest for a week. What a good routine is, beyond strength, and how the profile should shape it
+are in [routine-criteria.md](routine-criteria.md).
 
 **Status:** built: all five packages and the first round of step 6. Update this file in the same change as the code.
 
@@ -147,11 +148,33 @@ It stops at the first limit it meets, whatever the time left:
 
 A note then says: "About 50 minutes. More would add little today." The name uses those real minutes too.
 
+### Cardio in general fitness
+
+General fitness means strength and cardio ([routine-criteria.md](routine-criteria.md), criteria 1 and 5), so
+a full-body routine with that goal keeps time for easy cardio, at the end. The minutes are our choice, as data in
+`fitnessCardioSeconds`:
+
+| Session     | 20           | 30    | 45     | 60     | 75     |
+| ----------- | ------------ | ----- | ------ | ------ | ------ |
+| Easy cardio | As a circuit | 5 min | 10 min | 15 min | 20 min |
+
+- The strength work is fitted to the time that is left, with the rules above. Cardio may still grow when nothing
+  else can. No exercise is left with one set while there is room for a second, and two accessories with one set
+  each become one with two.
+- **At 20 minutes** the strength work is one circuit, for every level. It takes no barbell, cable or machine,
+  which nobody can hold between rounds, and no carries. It has 3 to 5 exercises, always a leg, a push and a
+  pull, and gives up the last ones when that lets it do another round.
+- The other focuses and goals, and weekly plans, do not change.
+
+Measured on 2026-12-27 over 324 routines per length (levels, equipment presets, sore areas, six seeds): all have
+their cardio or circuit. Before, none did up to 45 minutes. The cost is strength work, about 30%
+fewer sets: from 11 to 8 at 30 minutes, 15 to 11 at 45, 20 to 14 at 60 and 23 to 16 at 75.
+
 ### Pairs
 
 - Opposite movements only: push with pull, or a leg exercise with core or an upper-body accessory. Never
   two exercises for the same muscles.
-- Beginners pair only accessories.
+- Beginners pair only accessories, except in the circuit of a [short routine](#cardio-in-general-fitness).
 - Never the main lifts of a strength routine. In the others they are paired last.
 - Never a barbell, cable or machine with another of those, a bench or a bar: in a busy gym nobody can hold
   both. Carries are never paired.

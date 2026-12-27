@@ -68,7 +68,7 @@ const ladderRungRestSeconds = 30
 export const blockChangeoverSeconds = 60
 
 /** Shortest pause before a block that starts on its own, enough to see what comes next. */
-const minBlockLeadInSeconds = 10
+export const minBlockLeadInSeconds = 10
 
 /** Seconds of work a target asks for, assuming a pace when it is not timed. */
 export function targetSeconds(

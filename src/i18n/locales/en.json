@@ -1317,6 +1317,8 @@
       "mobility": "Mobility"
     },
     "descriptions": {
+      "fullBodyCircuit": "One full-body circuit with short rests, so your heart works too.",
+      "easyCardio": "It ends with easy cardio, at a pace where you could still talk.",
       "core": "Holds against arching and twisting, plus hip flexion or lower-back work.",
       "mobility": "Easy movements and holds for the hips, ankles, spine and shoulders."
     },

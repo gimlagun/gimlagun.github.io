@@ -5,7 +5,12 @@ import {
   type DefaultRoutineCategoryId,
 } from '@/data/defaultRoutines'
 import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/data/exercises'
-import { dayTemplates, standInIds, type DayTemplate } from '@/data/planTemplates'
+import {
+  dayTemplates,
+  FITNESS_CIRCUIT_MINUTES,
+  standInIds,
+  type DayTemplate,
+} from '@/data/planTemplates'
 import { exerciseTakesWarmup } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
@@ -24,7 +29,14 @@ import {
 import { createRng, hashString } from '@/lib/random'
 import type { RecentTraining, TrainedRegion } from '@/lib/recentTraining'
 import { catalogExerciseRef, type RoutineInput } from '@/lib/routines'
-import { drillIds, fitSession, lastResortIds, regionOf, type Region } from '@/lib/sessionFit'
+import {
+  circuitExceptIds,
+  drillIds,
+  fitSession,
+  lastResortIds,
+  regionOf,
+  type Region,
+} from '@/lib/sessionFit'
 
 export const routineFocusIds = [
   'auto',
@@ -194,14 +206,27 @@ function addWarmupSets(entries: BuiltEntry[], options: GeneratorOptions): BuiltE
 /** The template for a routine that stands alone, choosier than a week's about its exercises. */
 function routineTemplate(key: string, options: GeneratorOptions): DayTemplate {
   const template = dayTemplates[key] as DayTemplate
+  // A short session gets its cardio from the format: docs/routine-generator.md, "Cardio in general
+  // fitness".
+  const circuit =
+    template.fullBody === true &&
+    options.goal === 'fitness' &&
+    options.sessionMinutes <= FITNESS_CIRCUIT_MINUTES
   return {
     ...template,
-    slots: template.slots.map((slot) => ({
+    ...(circuit ? { style: 'circuit' as const } : {}),
+    slots: (circuit
+      ? template.slots.filter(({ patterns }) => !patterns.includes('carry'))
+      : template.slots
+    ).map((slot) => ({
       ...slot,
       lastResortIds: lastResortIds(slot.role, options),
-      // A drill is no lead at all: better a real push-up, with a note that it is a level up.
-      exceptIds:
-        slot.role === 'accessory' ? slot.exceptIds : [...(slot.exceptIds ?? []), ...drillIds],
+      exceptIds: [
+        ...(slot.exceptIds ?? []),
+        // A drill is no lead at all: better a real push-up, with a note that it is a level up.
+        ...(slot.role === 'accessory' ? [] : drillIds),
+        ...(circuit ? circuitExceptIds : []),
+      ],
     })),
   }
 }
@@ -264,12 +289,13 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
       focus,
       options,
       key,
+      circuit: template.style === 'circuit',
       fitted,
       notes: [...others, { code: 'focus-unavailable' as const, detail: focus }],
     }
   }
 
-  return { focus, options, key, fitted, notes }
+  return { focus, options, key, circuit: template.style === 'circuit', fitted, notes }
 }
 
 function build(request: RoutineRequest, context: RoutineContext) {
@@ -297,14 +323,22 @@ export function generateRoutine(
   request: RoutineRequest,
   context: RoutineContext,
 ): GeneratedRoutine {
-  const { focus, options, key, fitted, notes } = build(request, context)
+  const { focus, options, key, circuit, fitted, notes } = build(request, context)
   const assisted = fitted
     .flatMap(({ block }) => blockExerciseIds(block))
     .some((id) => exerciseCatalogById.get(id)?.assisted)
   // A session that stays short is named by what it takes, not by what was asked.
   const short = notes.find((note) => note.code === 'short-on-purpose')
+  const fullBody = focus === 'full-body'
   const description = [
-    context.t(descriptionKeys[key] as string),
+    context.t(
+      fullBody && circuit
+        ? 'routineGenerator.descriptions.fullBodyCircuit'
+        : (descriptionKeys[key] as string),
+    ),
+    fullBody && fitted.some(({ kind }) => kind === 'steady')
+      ? context.t('routineGenerator.descriptions.easyCardio')
+      : '',
     context.t(progressionKey(focus, options.goal)),
     assisted ? context.t('planGenerator.progression.assisted') : '',
   ]

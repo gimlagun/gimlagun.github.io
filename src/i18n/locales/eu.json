@@ -1317,6 +1317,8 @@
       "mobility": "Mugikortasuna"
     },
     "descriptions": {
+      "fullBodyCircuit": "Gorputz osoko zirkuitu bat, atseden laburrekin, bihotzak ere lan egin dezan.",
+      "easyCardio": "Kardio arinarekin amaitzen da, oraindik hitz egiteko moduko erritmoan.",
       "core": "Bizkarra arkatzeari eta biratzeari eusteko lana, eta aldakaren flexioa edo gerrialdea.",
       "mobility": "Mugimendu eta jarrera errazak aldaketarako, orkatiletarako, bizkarrezurrerako eta sorbaldetarako."
     },
