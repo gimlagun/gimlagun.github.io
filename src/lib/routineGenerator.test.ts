@@ -47,6 +47,7 @@ import {
   routineFocusIds,
   routineGoalIds,
   routineMinutes,
+  surpriseAdds,
   surpriseReason,
   type RoutineContext,
   type RoutineRequest,
@@ -1130,6 +1131,64 @@ describe('surprise me after training', () => {
 
   it('still gives a routine when everything was trained', () => {
     expect(focuses(all)).toEqual(focuses(undefined))
+  })
+
+  describe('when the week lacks something', () => {
+    const rested = { lower: 3, push: 3, pull: 3 }
+    const week = { strengthDays: 2, cardio: false, mobility: false }
+    const chosen = (recentTraining: RoutineContext['recentTraining'], more = {}) =>
+      seeds.map(
+        (seed) =>
+          generateRoutine(request({ focus: 'auto', ...more }), { ...context, seed, recentTraining })
+            .focus,
+      )
+    const others = ['cardio', 'conditioning', 'mobility']
+
+    it('offers cardio, and still strength now and then', () => {
+      const focuses = new Set(chosen({ ...rested, week }))
+      expect(focuses).toContain('cardio')
+      expect(focuses).toContain('conditioning')
+      expect(focuses).not.toContain('mobility')
+      expect([...focuses].some((focus) => !others.includes(focus))).toBe(true)
+    })
+
+    it('keeps the hard kind for a rested body', () => {
+      const focuses = chosen({ ...rested, lower: 1, week })
+      expect(focuses).toContain('cardio')
+      expect(focuses).not.toContain('conditioning')
+    })
+
+    it('offers mobility once there is cardio, here or elsewhere', () => {
+      for (const focuses of [
+        chosen({ ...rested, week: { ...week, cardio: true } }),
+        chosen({ ...rested, week }, { otherCardio: 'plenty' }),
+      ]) {
+        expect(focuses).toContain('mobility')
+        expect(focuses).not.toContain('cardio')
+        expect(focuses).not.toContain('conditioning')
+      }
+    })
+
+    it('puts strength first until the week has enough, which is more for strength and muscle', () => {
+      const plain = chosen(rested)
+      expect(chosen({ ...rested, week: { ...week, strengthDays: 1 } })).toEqual(plain)
+      expect(chosen({ ...rested, week: { ...week, cardio: true, mobility: true } })).toEqual(plain)
+      for (const goal of ['strength', 'muscle'] as const) {
+        expect(chosen({ ...rested, week }, { goal })).toEqual(chosen(rested, { goal }))
+        expect(chosen({ ...rested, week: { ...week, strengthDays: 3 } }, { goal })).toContain(
+          'cardio',
+        )
+      }
+    })
+
+    it('says what it adds, only for a surprise', () => {
+      expect(surpriseAdds('auto', 'cardio')).toBe('cardio')
+      expect(surpriseAdds('auto', 'conditioning')).toBe('cardio')
+      expect(surpriseAdds('auto', 'mobility')).toBe('mobility')
+      expect(surpriseAdds('auto', 'pull')).toBeNull()
+      expect(surpriseAdds('mobility', 'mobility')).toBeNull()
+      expect(surpriseReason('auto', 'cardio', legs)).toBeNull()
+    })
   })
 
   it('never changes an asked focus', () => {

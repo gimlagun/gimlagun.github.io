@@ -47,6 +47,7 @@ import {
   routineMinutes,
   type RoutineContext,
   type RoutineRequest,
+  surpriseAdds,
   surpriseReason,
   usesSports,
 } from '@/lib/routineGenerator'
@@ -234,7 +235,13 @@ export function RoutineGeneratorPage() {
     return created
   }
 
-  const reason = surpriseReason(options.focus, generated.focus, recent)
+  const adds = surpriseAdds(options.focus, generated.focus)
+  const rested = surpriseReason(options.focus, generated.focus, recent)
+  const reason = adds
+    ? t(`routineGenerator.page.adds.${adds}`)
+    : rested
+      ? t(`routineGenerator.page.rested.${rested.region}.${rested.when}`)
+      : null
   const answers = answerSummary(options, t, language)
   const asksCardio = asksOtherCardio(options)
   const summary = [
@@ -447,11 +454,7 @@ export function RoutineGeneratorPage() {
         </div>
         {unavailable ? null : (
           <>
-            {reason ? (
-              <p className="text-sm font-medium">
-                {t(`routineGenerator.page.rested.${reason.region}.${reason.when}`)}
-              </p>
-            ) : null}
+            {reason ? <p className="text-sm font-medium">{reason}</p> : null}
             <ProfileNote
               experience={options.experience}
               equipment={options.equipment}

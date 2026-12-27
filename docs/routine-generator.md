@@ -88,7 +88,7 @@ export function generateRoutine(
 
 ```
 request + context
-  1. resolve focus     "Surprise me" -> the focus that was trained least recently
+  1. resolve focus     "Surprise me" -> what the week lacks, or what was trained least recently
   2. choose template   A or B variant, by the seed
   3. fill slots        pickExercise, as in plans, avoiding what was just trained
   4. prescribe         prescriptionFor, as in plans
@@ -116,6 +116,14 @@ that step: their snapshots prove it.
 - **Surprise me** scores each focus by the days since its muscles did real work (`muscleWork`, level 2 or
   more, from the sessions). Without history every focus is equally likely. History steers nothing else:
   whoever picks a focus means it. The page says why, in one line.
+- **What the week lacks** comes before that, in two of three turns, so that "Another one" still leads to strength. After two
+  strength days in the last seven (three when the goal is strength or muscle), it offers cardio when there was none, and then mobility.
+  - Cardio is easy, or conditioning when no region worked today or yesterday. It counts as done with 15 minutes in all, or with
+    a session made mostly of circuits, intervals or an AMRAP. "Plenty" of cardio elsewhere counts too.
+  - Simulated over 8 weeks of 45 minutes for general fitness, at home: with three days a week, 24% of the routines were cardio
+    or conditioning and 7% mobility; with four, 21% and 18%. With two days a week it is all strength.
+  - Mobility counts as done with a session of it; warm-ups do not count.
+  - The app does not see walks or matches, so the line says what the routine adds, never what the user failed to do.
 
 ### Fitting the time
 

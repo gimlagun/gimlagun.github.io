@@ -99,7 +99,7 @@ export type RoutineRequest = {
   otherCardio?: OtherCardio
 }
 export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
-  /** Steers 'auto' to what has rested longest. */
+  /** Steers 'auto' to what the week lacks, or else to what has rested longest. */
   recentTraining?: RecentTraining
   /** From the profile: some ask for more agility or balance. */
   sports?: readonly SportId[]
@@ -165,13 +165,67 @@ function restDays(focus: ResolvedFocus, recent: RecentTraining | undefined): num
   return Math.min(RESTED_DAYS, ...days)
 }
 
+/** Strength days a week before 'auto' offers anything else: the guideline's two, or more for who wants strength. */
+const STRENGTH_DAYS_FIRST: Record<RoutineGoal, number> = { fitness: 2, strength: 3, muscle: 3 }
+/** How often it then does. Not always, so that "Another one" still leads to strength. */
+const MISSING_SHARE = 2 / 3
+
+type MissingQuality = 'cardio' | 'mobility'
+
+/** What the last week lacks, cardio first. Without enough strength, that comes before both. */
+function missingQuality(
+  request: Pick<RoutineRequest, 'goal' | 'otherCardio'>,
+  recent: RecentTraining | undefined,
+): MissingQuality | null {
+  const week = recent?.week
+  if (!week || week.strengthDays < STRENGTH_DAYS_FIRST[request.goal]) {
+    return null
+  }
+  if (!week.cardio && request.otherCardio !== 'plenty') {
+    return 'cardio'
+  }
+  return week.mobility ? null : 'mobility'
+}
+
+/** The focus that brings what the week lacks, in its turns. */
+function missingFocus(request: RoutineRequest, context: RoutineContext): ResolvedFocus | null {
+  const missing = missingQuality(request, context.recentTraining)
+  const rng = createRng(hashString(`missing:${context.seed}`))
+  if (!missing || rng.next() >= MISSING_SHARE) {
+    return null
+  }
+  // Conditioning works the whole body hard, so only when all of it has rested.
+  const rested = restDays('full-body', context.recentTraining) > 1
+  return missing === 'cardio' && rested && rng.next() < 0.5 ? 'conditioning' : missing
+}
+
+/** What a surprise adds to the week, to say why it is no strength routine. */
+export function surpriseAdds(
+  requested: RoutineFocus,
+  chosen: ResolvedFocus,
+): MissingQuality | null {
+  if (requested !== 'auto') {
+    return null
+  }
+  return chosen === 'mobility'
+    ? 'mobility'
+    : chosen === 'cardio' || chosen === 'conditioning'
+      ? 'cardio'
+      : null
+}
+
 /** The work of today or yesterday that 'auto' kept away from, to say why it chose as it did. */
 export function surpriseReason(
   requested: RoutineFocus,
   chosen: ResolvedFocus,
   recent: RecentTraining | undefined,
 ): { region: TrainedRegion; when: 'today' | 'yesterday' } | null {
-  if (requested !== 'auto' || !recent || restDays(chosen, recent) <= 1) {
+  if (
+    requested !== 'auto' ||
+    !surpriseRegions[chosen] ||
+    !recent ||
+    restDays(chosen, recent) <= 1
+  ) {
     return null
   }
 
@@ -575,6 +629,11 @@ function buildWith(
 function build(request: RoutineRequest, context: RoutineContext) {
   if (request.focus !== 'auto') {
     return buildFocus(request.focus, request, context)
+  }
+
+  const missing = missingFocus(request, context)
+  if (missing) {
+    return buildFocus(missing, request, context)
   }
 
   // A stream of its own, so 'auto' builds the same routine as asking for the focus it lands on.

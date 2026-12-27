@@ -1383,6 +1383,10 @@
       "changed": "Errutina berria: {{exercises}}.",
       "readyMade": "Prestatuta: {{name}}, {{time}}",
       "startOver": "Hasi berriro",
+      "adds": {
+        "cardio": "Azken egunetako indar-lanari kardio pixka bat gehitzeko aukeratu da.",
+        "mobility": "Azken egunetako entrenamenduari mugikortasun pixka bat gehitzeko aukeratu da."
+      },
       "rested": {
         "lower": {
           "today": "Gaur hankak landu dituzulako aukeratu da.",

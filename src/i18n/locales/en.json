@@ -1383,6 +1383,10 @@
       "changed": "New routine: {{exercises}}.",
       "readyMade": "Ready-made: {{name}}, {{time}}",
       "startOver": "Start over",
+      "adds": {
+        "cardio": "Chosen to add some cardio to your strength work of the last few days.",
+        "mobility": "Chosen to add some mobility to your training of the last few days."
+      },
       "rested": {
         "lower": {
           "today": "Chosen because you trained legs today.",

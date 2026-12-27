@@ -157,7 +157,7 @@ That is a 45-minute session, which has about 40 minutes of work. Our choice:
 | 10  | **Stretching is optional** in routines with weights                                           | Evidence: weights improved range of motion as much as stretching; body weight alone did not [13, 57]                                       | Yes. Without equipment, suggest the mobility focus  |
 | 11  | **A short routine is a real one.** Never present 20 minutes as second best                    | Evidence: one hard set, 2-3 times a week, still builds strength in trained men, though less [14]                                           | Yes                                                 |
 | 12  | **Variety without losing progress:** new exercises on request, same movements                 | Evidence, 21 trained men: random exercises gave similar gains and more motivation [15]                                                     | Yes: "Another one"                                  |
-| 13  | **"Surprise me" sees the whole of fitness**, cardio and mobility included                     | Our choice, from the table above                                                                                                           | **No:** only full body, upper, lower, push and pull |
+| 13  | **"Surprise me" sees the whole of fitness**, cardio and mobility included                     | Our choice, from the table above                                                                                                           | Yes, once the week has its strength                 |
 | 14  | **No sudden long runs.** A run should not be much longer than the longest of the last 30 days | Evidence, 5205 runners: over 10% longer went with more injuries [16]. It measured distance; using time is our choice                       | **No**                                              |
 
 ### How much cardio in a general fitness routine
@@ -433,7 +433,7 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
 8. **Effort cues** in the descriptions: repetitions left (today only a hint next to the weights), and the talk test. Criteria 6 and 7. Copy only. _Built,_ in routines and plans.
 9. **Slots for football, basketball and climbing**, rowing tags, and balance in the skiing slots. _Built,_ with more tags for the other
    sports, and balance for football and basketball too.
-10. **A wider "Surprise me"** that counts cardio and mobility from history. Criterion 13. Then a limit on run
+10. **A wider "Surprise me"** that counts cardio and mobility from history. Criterion 13. _Built:_ [the rules](routine-generator.md#focus). Then a limit on run
     length from history, criterion 14.
 
 ## Checks

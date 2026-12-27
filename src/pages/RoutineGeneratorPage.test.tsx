@@ -270,7 +270,7 @@ describe('the reason for a surprise', () => {
   it('is left out without history', () => {
     renderPage()
 
-    expect(screen.queryByText(/^Chosen because/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Chosen /)).not.toBeInTheDocument()
   })
 
   it('keeps the name of an edited routine after a later workout', () => {

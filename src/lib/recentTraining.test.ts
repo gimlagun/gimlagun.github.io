@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import { createCircuitBlock } from './blocks'
 import { recentTraining } from './recentTraining'
-import type { PerformedItem, WorkoutSession } from './routines'
+import { createExercise, type PerformedItem, type WorkoutSession } from './routines'
 
 const now = new Date(2026, 5, 15, 0, 10)
 
@@ -48,7 +49,7 @@ describe('recentTraining', () => {
       now,
     )
 
-    expect(recent).toEqual({ lower: 1 })
+    expect(recent).toMatchObject({ lower: 1 })
   })
 
   it('keeps the latest day of each region', () => {
@@ -60,7 +61,7 @@ describe('recentTraining', () => {
       now,
     )
 
-    expect(recent).toEqual({ push: 2 })
+    expect(recent).toMatchObject({ push: 2 })
   })
 
   it('ignores what was not performed, custom exercises and the future', () => {
@@ -77,6 +78,66 @@ describe('recentTraining', () => {
     )
 
     expect(recent).toEqual({})
+  })
+
+  describe('the week', () => {
+    const day = (ago: number) => new Date(2026, 5, 15 - ago, 0, 5)
+    const on = (
+      ago: number,
+      items: PerformedItem[],
+      prescription: WorkoutSession['prescription'] = [],
+    ) => ({ ...session(items, prescription), finishedAt: day(ago).toISOString() })
+    const cardio = (ago: number, seconds: number) =>
+      on(ago, [
+        {
+          ...item('walking', day(ago), seconds),
+          target: { metric: 'time', value: seconds, weightKg: null },
+        },
+      ])
+    const week = (...sessions: WorkoutSession[]) => recentTraining(sessions, now).week
+
+    it('counts strength by days, seven of them', () => {
+      const squat = (ago: number) => on(ago, [item('back-squat', day(ago))])
+      expect(week(squat(0), squat(0), squat(6), squat(7))?.strengthDays).toBe(2)
+      expect(week(squat(7))).toBeUndefined()
+    })
+
+    it('has cardio from a quarter of an hour in all', () => {
+      expect(week(cardio(1, 600))).toEqual({ strengthDays: 0, cardio: false, mobility: false })
+      expect(week(cardio(1, 600), cardio(3, 600))?.cardio).toBe(true)
+    })
+
+    it('counts a circuit of working exercises as cardio, but not a warm-up', () => {
+      const circuit = (ids: string[], id = 'block'): WorkoutSession['prescription'][number] => ({
+        ...createCircuitBlock({ exercises: ids.map(() => createExercise()) }),
+        id,
+      })
+      const moves = ['back-squat', 'push-up', 'inverted-row']
+      expect(
+        week(
+          on(
+            1,
+            moves.map((id) => item(id, day(1))),
+            [circuit(moves)],
+          ),
+        ),
+      ).toMatchObject({ strengthDays: 1, cardio: true })
+
+      const warmup = ['cat-cow', 'ankle-rock', 'wall-slide']
+      const lifts = Array.from({ length: 6 }, () => ({
+        ...item('back-squat', day(1)),
+        blockId: 'lifts',
+      }))
+      expect(
+        week(on(1, [...warmup.map((id) => item(id, day(1))), ...lifts], [circuit(warmup)])),
+      ).toEqual({ strengthDays: 1, cardio: false, mobility: false })
+    })
+
+    it('has mobility from a session of it, not from the warm-up of a walk', () => {
+      const moves = ['cat-cow', 'ankle-rock', 'wall-slide'].map((id) => item(id, day(1)))
+      expect(week(on(1, moves))?.mobility).toBe(true)
+      expect(week(on(1, [...moves, ...cardio(1, 1800).items]))?.mobility).toBe(false)
+    })
   })
 
   it('finds the exercise of an interval in the prescription', () => {
@@ -100,6 +161,6 @@ describe('recentTraining', () => {
       now,
     )
 
-    expect(recent).toEqual({ lower: 0 })
+    expect(recent).toMatchObject({ lower: 0 })
   })
 })
