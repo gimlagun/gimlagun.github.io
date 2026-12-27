@@ -1,0 +1,59 @@
+name: Deploy sync worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/deploy-worker.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Configure KV namespace id
+        if: ${{ vars.SYNC_KV_NAMESPACE_ID != '' }}
+        run: |
+          sed -i "s/id = \"00000000000000000000000000000000\"/id = \"${SYNC_KV_NAMESPACE_ID}\"/" wrangler.toml
+          if [ -n "${SYNC_KV_PREVIEW_ID}" ]; then
+            sed -i "s/preview_id = \"00000000000000000000000000000000\"/preview_id = \"${SYNC_KV_PREVIEW_ID}\"/" wrangler.toml
+          fi
+        env:
+          SYNC_KV_NAMESPACE_ID: ${{ vars.SYNC_KV_NAMESPACE_ID }}
+          SYNC_KV_PREVIEW_ID: ${{ vars.SYNC_KV_PREVIEW_ID }}
+
+      - name: Deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Sync Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            printf '%s' "$GOOGLE_CLIENT_ID" | npx wrangler secret put GOOGLE_CLIENT_ID
+            printf '%s' "$GOOGLE_CLIENT_SECRET" | npx wrangler secret put GOOGLE_CLIENT_SECRET
+          else
+            echo "Skipping secret sync (GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET not set)."
+          fi

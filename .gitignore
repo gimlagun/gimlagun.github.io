@@ -36,3 +36,8 @@ scripts/
 
 # Local reel generator (reels/README.md)
 reels/
+
+# Worker (Cloudflare)
+worker/node_modules
+worker/.dev.vars
+worker/.wrangler

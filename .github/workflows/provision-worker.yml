@@ -1,0 +1,93 @@
+name: Provision sync worker
+
+on:
+  workflow_dispatch:
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Provision KV namespace
+        id: kv
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+
+          get_id() {
+            local title="$1"
+            npx wrangler kv namespace list 2>/dev/null | node -e "
+              const fs=require('fs');
+              const list=JSON.parse(fs.readFileSync(0,'utf8'));
+              const item=list.find(x=>x.title===process.argv[1]);
+              if(item) process.stdout.write(item.id);
+            " "$title"
+          }
+
+          create_or_get() {
+            local name="$1"
+            local title="gimlagun-sync-${name}"
+            local id
+            id=$(get_id "$title")
+            if [ -z "$id" ]; then
+              npx wrangler kv namespace create "$name" >/tmp/kv-create.txt 2>&1 || true
+              id=$(get_id "$title")
+            fi
+            if [ -z "$id" ]; then
+              echo "Could not provision KV namespace $name" >&2
+              cat /tmp/kv-create.txt >&2 || true
+              exit 1
+            fi
+            echo "$id"
+          }
+
+          KV_ID=$(create_or_get SYNC_KV)
+          PREVIEW_ID=$(create_or_get SYNC_KV_preview)
+
+          echo "kv_id=$KV_ID" >> "$GITHUB_OUTPUT"
+          echo "preview_id=$PREVIEW_ID" >> "$GITHUB_OUTPUT"
+
+          sed -i "s/id = \"00000000000000000000000000000000\"/id = \"${KV_ID}\"/" wrangler.toml
+          sed -i "s/preview_id = \"00000000000000000000000000000000\"/preview_id = \"${PREVIEW_ID}\"/" wrangler.toml
+
+          {
+            echo "## Sync worker KV namespace"
+            echo
+            echo "Save this as the GitHub Actions repository variable \`SYNC_KV_NAMESPACE_ID\` so deploys use the same namespace:"
+            echo
+            echo "- \`SYNC_KV_NAMESPACE_ID\`: \`${KV_ID}\`"
+            echo "- \`SYNC_KV_PREVIEW_ID\`: \`${PREVIEW_ID}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Sync Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            printf '%s' "$GOOGLE_CLIENT_ID" | npx wrangler secret put GOOGLE_CLIENT_ID
+            printf '%s' "$GOOGLE_CLIENT_SECRET" | npx wrangler secret put GOOGLE_CLIENT_SECRET
+          else
+            echo "Skipping secret sync (GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET not set)."
+          fi

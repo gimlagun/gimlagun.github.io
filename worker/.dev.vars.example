@@ -1,0 +1,4 @@
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+ALLOWED_ORIGINS=http://localhost:5173,https://gimlagun.github.io
+DEFAULT_RETURN_TO=http://localhost:5173/data

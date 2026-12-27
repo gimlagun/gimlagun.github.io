@@ -1,0 +1,20 @@
+name = "gimlagun-sync"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+workers_dev = true
+
+[vars]
+# Comma-separated origins allowed to call the API and receive auth redirects.
+ALLOWED_ORIGINS = "https://gimlagun.github.io,http://localhost:5173"
+# Where to send the browser after a successful login when no return_to is given.
+DEFAULT_RETURN_TO = "https://gimlagun.github.io/data"
+
+# Set these as secrets (never commit them):
+#   wrangler secret put GOOGLE_CLIENT_ID
+#   wrangler secret put GOOGLE_CLIENT_SECRET
+
+[[kv_namespaces]]
+binding = "SYNC_KV"
+# Replace with the real KV namespace id after provisioning.
+id = "00000000000000000000000000000000"
+preview_id = "00000000000000000000000000000000"
