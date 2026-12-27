@@ -124,23 +124,20 @@ export function RoutineDetailPage() {
         <SavedRoutineBlocks routine={routine} />
       </section>
 
-      <div className="text-xs text-ink-muted">
-        <div className="flex flex-wrap items-center justify-between gap-x-4">
-          <button
-            type="button"
-            onClick={() => downloadGarminWorkout(routine, language)}
-            className={`${quietButton} hover:text-ink disabled:cursor-not-allowed disabled:opacity-40`}
-            disabled={!canExportToGarmin}
-          >
-            {t('routines.exportGarmin')}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 text-xs text-ink-muted">
+        <button
+          type="button"
+          onClick={() => downloadGarminWorkout(routine, language)}
+          className={`${quietButton} hover:text-ink disabled:cursor-not-allowed disabled:opacity-40`}
+          disabled={!canExportToGarmin}
+        >
+          {t('routines.exportGarmin')}
+        </button>
+        {routine.planOnly ? null : (
+          <button type="button" onClick={handleDelete} className={`${quietButton} text-danger`}>
+            {t('routines.delete')}
           </button>
-          {routine.planOnly ? null : (
-            <button type="button" onClick={handleDelete} className={`${quietButton} text-danger`}>
-              {t('routines.delete')}
-            </button>
-          )}
-        </div>
-        <p>{t('routines.exportGarminHint')}</p>
+        )}
       </div>
 
       <div data-bottom-bar className={bottomBar}>

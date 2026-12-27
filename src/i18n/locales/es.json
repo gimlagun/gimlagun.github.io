@@ -179,7 +179,6 @@
     "planOnlyNotice": "Esta rutina no está en tu lista. Solo se conserva porque la usa un plan.",
     "addToMine": "Añadir a mis rutinas",
     "exportGarmin": "Exportar a Garmin",
-    "exportGarminHint": "La exportación a Garmin es un archivo .fit para importar en Garmin Connect.",
     "recentTitle": "Actividad reciente",
     "viewAll": "Ver todo",
     "noSessions": "Los entrenamientos terminados aparecerán aquí.",

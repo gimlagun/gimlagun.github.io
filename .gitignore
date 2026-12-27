@@ -33,3 +33,6 @@ npm-debug.log*
 
 # Local dev tools (animation previews, debug helpers)
 scripts/
+
+# Local reel generator (reels/README.md)
+reels/
