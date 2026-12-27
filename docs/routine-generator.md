@@ -207,6 +207,9 @@ on. Why, and what comes next (jumps, agility, age): [routine-criteria.md](routin
 - Its time is kept before fitting the strength work, as for cardio. `fitDay` would drop it to keep three sets of the main
   lifts.
 - The description says which one it is and how to do it.
+- **Strength routines** (full body, 30 minutes or more) have power or jumps before the main lift, by the same share of [Age](#age), and
+  no agility. The main lifts come first: `buildFocus` also makes the routine without the block, and keeps that one when a main lift
+  would lose a set or the time would run over. Muscle routines have no block.
 
 Measured on 2026-12-27 over 216 routines per age, length and level, in strength sets for beginner, intermediate and
 advanced. None lost a leg, push or pull exercise to it. 6 of 648 at 30 minutes may run a little long, and say so.
@@ -217,6 +220,16 @@ advanced. None lost a leg, push or pull exercise to it. 6 of 648 at 30 minutes m
 | 40              | 6.3 / 7.2 / 7.5 | 8.5 / 8.9 / 9.1    | 10.3 / 13.5 / 14.5 |
 | 55              | 6.3 / 7.0 / 7.3 | 8.3 / 8.8 / 8.8    | 10.1 / 12.3 / 12.1 |
 | 70              | 6.1 / 6.9 / 7.2 | 8.1 / 8.7 / 8.5    | 10.0 / 11.8 / 11.3 |
+
+In strength routines, sets with the block and in the same routine without it, when power is due. What gives way is
+about one accessory, never the only leg, push or pull exercise. "Kept" is how often there was room.
+
+| Minutes | Sets with the block | Sets without it    | Kept             |
+| ------- | ------------------- | ------------------ | ---------------- |
+| 30      | 6.0 / 6.0 / 6.0     | 6.7 / 6.9 / 6.9    | 73 / 63 / 63%    |
+| 45      | 8.0 / 7.3 / 7.5     | 9.7 / 10.2 / 10.1  | 51 / 67 / 64%    |
+| 60      | 12.4 / 13.2 / 12.7  | 14.3 / 15.9 / 14.3 | 100 / 59 / 37%   |
+| 75      | 14.8 / 17.8 / 17.4  | 17.3 / 19.3 / 19.2 | 100 / 100 / 100% |
 
 ### Pairs
 

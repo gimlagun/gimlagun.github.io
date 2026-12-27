@@ -231,8 +231,8 @@ export function asksOtherCardio({
 }
 
 /**
- * What the skill block of a full-body routine for general fitness trains, and whether any other
- * routine has balance work. One draw for both: as the shares grow with age, the same seed only
+ * What the skill block of a full-body routine trains (for strength, only power), and whether any
+ * other routine has balance work. One draw for both: as the shares grow with age, the same seed only
  * gains. Why, and the shares: docs/routine-generator.md, "Skill block" and "Age".
  */
 function skillsFor(
@@ -245,7 +245,14 @@ function skillsFor(
   const draw = createRng(hashString(`skill:${context.seed}`)).next()
   const balance = draw >= 1 - balanceShare(request.balance, context.age, hasSkillBlock)
   if (!hasSkillBlock) {
-    return { power: false, balance, agility: false }
+    // Power serves strength too, before the main lift.
+    const forStrength =
+      focus === 'full-body' && request.goal === 'strength' && request.minutes >= SKILL_BLOCK_MINUTES
+    return {
+      power: forStrength && draw < ageDials(context.age).power,
+      balance,
+      agility: false,
+    }
   }
 
   // Power has the low end of the draw up to its share at 40, then agility its own turns, and power
@@ -328,8 +335,42 @@ function lacksFocus(
     })
 }
 
+function mainLiftSets(entries: readonly BuiltEntry[]): Map<string, number> {
+  const sets = new Map<string, number>()
+  for (const { role, block } of entries) {
+    if (role === 'main' && block.kind !== 'interval') {
+      const count = block.kind === 'sets' ? block.sets : 'rounds' in block ? (block.rounds ?? 0) : 0
+      for (const id of blockExerciseIds(block)) {
+        sets.set(id, (sets.get(id) ?? 0) + count)
+      }
+    }
+  }
+  return sets
+}
+
+/** In a strength routine the main lifts come first: power stays only when they keep every set. */
 function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext) {
   const skills = skillsFor(focus, request, context)
+  const built = buildWith(skills, focus, request, context)
+  if (request.goal !== 'strength' || !skills.power) {
+    return built
+  }
+
+  const plain = buildWith({ ...skills, power: false }, focus, request, context)
+  const sets = mainLiftSets(built.fitted)
+  const keepsSets = [...mainLiftSets(plain.fitted)].every(
+    ([id, count]) => (sets.get(id) ?? 0) >= count,
+  )
+  const overBudget = ({ notes }: typeof built) => notes.some(({ code }) => code === 'over-budget')
+  return keepsSets && (!overBudget(built) || overBudget(plain)) ? built : plain
+}
+
+function buildWith(
+  skills: ReturnType<typeof skillsFor>,
+  focus: ResolvedFocus,
+  request: RoutineRequest,
+  context: RoutineContext,
+) {
   const options = withJumpLimits(
     generatorOptions(skills.balance ? { ...request, balance: true } : request, focus),
     context,

@@ -376,9 +376,10 @@ describe('generateRoutine', () => {
     it('stays out of short sessions, other goals and other focuses', () => {
       const others: Partial<RoutineRequest>[] = [
         { minutes: 20 },
-        { goal: 'strength' },
+        { goal: 'strength', minutes: 20 },
         { goal: 'muscle' },
         { focus: 'lower' },
+        { focus: 'lower', goal: 'strength' },
       ]
       for (const overrides of others) {
         for (let seed = 1; seed <= 20; seed += 1) {
@@ -777,7 +778,11 @@ it('leads with a proper lift, a loaded one for strength and muscle, when the gym
               }
             }
           }
-          const [lead] = blocks[1] ? catalogIds(blocks[1]) : []
+          // Power comes before the main lift.
+          const [lead] = blocks
+            .slice(1)
+            .flatMap(catalogIds)
+            .filter((id) => !groundedPowerIds.includes(id) && !(id in jumpLadder))
           const equipment = exerciseCatalogById.get(lead ?? '')?.equipment ?? []
           // The reverse lunge is there for its optional dumbbells.
           const loaded =
