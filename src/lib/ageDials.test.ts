@@ -32,6 +32,26 @@ describe('ageDials', () => {
     }
   })
 
+  it('makes jumps start lower, climb slower and land less', () => {
+    const jumps = [40, 50, 60, 65, 70, 80].map((age) => {
+      const { landings, sessionsPerJumpStep, firstJumpStep } = ageDials(age)
+      return [Math.round(landings * 100), sessionsPerJumpStep, firstJumpStep]
+    })
+    expect(jumps).toEqual([
+      [100, 4, 4],
+      [92, 5, 3],
+      [76, 6, 2],
+      [68, 7, 1],
+      [60, 8, 1],
+      [60, 8, 1],
+    ])
+    for (let age = 10; age < 110; age += 1) {
+      const [before, after] = [ageDials(age), ageDials(age + 1)]
+      expect(before.firstJumpStep - after.firstJumpStep).toBeLessThanOrEqual(1)
+      expect(after.sessionsPerJumpStep - before.sessionsPerJumpStep).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('gives way to the answer', () => {
     expect(balanceShare(false, 90, true)).toBe(0)
     expect(balanceShare(true, 20, false)).toBe(1)

@@ -38,6 +38,7 @@ import {
   withoutPlanSwaps,
   type PlanSwaps,
 } from '@/lib/planSwaps'
+import { jumpHistory, withJumpLimits } from '@/lib/jumps'
 import { loadProfile, profileAge, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import { hashString } from '@/lib/random'
@@ -136,6 +137,7 @@ export function PlanGeneratorPage() {
 
   const [age] = useState(() => profileAge(loadProfile()))
   const sessions = useMemo(loadSessions, [])
+  const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
   const performedCatalogIds = useMemo(
     () => [
       ...new Set(
@@ -181,6 +183,7 @@ export function PlanGeneratorPage() {
       favoriteKeys: loadFavoriteExerciseKeys(),
       performedCatalogIds: performedIdsFromSessions(),
       age,
+      jumps,
       // Only a ready-made plan is matched to the library again.
       useLibrary: refreshConfig.custom !== true,
     })
@@ -274,6 +277,7 @@ export function PlanGeneratorPage() {
       favoriteKeys,
       performedCatalogIds,
       age,
+      jumps,
       useLibrary,
     }
   }
@@ -485,7 +489,7 @@ export function PlanGeneratorPage() {
           swaps={swaps}
           onEdit={edit}
           onUndoEdit={undoEdit}
-          swapOptions={preview.options}
+          swapOptions={withJumpLimits(preview.options, { age, jumps })}
         />
       </div>
     )

@@ -197,6 +197,7 @@ on. Why, and what comes next (jumps, agility, age): [routine-criteria.md](routin
   and kettlebell swing. 3 x 5 (3 per side) with 60 s of rest, and 2 sets below 45 minutes, where 3 ran over the time.
   A sore back leaves out the swing and the rotational throw, sore shoulders leave only the legs
   (`powerExcept`). Without equipment it is always the fast sit-to-stand.
+- **Half of the power blocks are jumps**, for who is ready for them: see [The jump ladder](#the-jump-ladder).
 - **Balance** is the block of [Balance work](#balance-work).
 - **It counts toward the exercise limit.** When the routine is full, the last accessory gives way, never the only leg, push
   or pull exercise (`roomForSkill`).
@@ -523,7 +524,36 @@ lost. Some still are. Measured on 2026-12-27 over 1080 strength routines per len
 - **The answer beats the age.** Always and never hold at any age.
 - The age goes in the context, not in the answers: it is worked out from the birth year for each routine and never stored.
 - Sets, repetitions, rest and intervals do not depend on it.
-- Entering a birth year of 65 or more still turns jumps off, once, until jumps go by steps.
+- Jumps have three more values: see [The jump ladder](#the-jump-ladder).
+
+## The jump ladder
+
+`src/lib/jumps.ts` decides how hard a jump may be. Why these steps: [routine-criteria.md](routine-criteria.md#the-jump-ladder).
+The steps are data (`jumpLadder`), and the numbers are our choice.
+
+| Step              | Exercises                                  | A set, up to 45                   |
+| ----------------- | ------------------------------------------ | --------------------------------- |
+| 0. No jump        | `groundedPowerIds`                         | 5, or 3 per side                  |
+| 1. Small bounces  | Pogo jumps; line hops and A-skips in slots | 10                                |
+| 2. Jump and stop  | Squat jump, box jump, hop and hold         | 5, or 3 per side                  |
+| 3. Travel or turn | Broad jump, skater jump, jump turn         | 5, or 6 skater jumps (3 per side) |
+| 4. Rebound        | Drop jump, jump lunge                      | 5, or 3 per side                  |
+
+- **The first step** is 0 for beginners, 1 for intermediate and 2 for advanced. The last one is 1, 3 and 4.
+- **Going up** takes 4 finished sessions on a step or above in the last 12 weeks (`jumpHistory`), 8 at 70. Who stops jumping
+  starts lower again.
+- **Age** also lowers the first step, to 1 at most from 70, and the repetitions, to 60%.
+- **Soreness:** the app does not ask how the knees felt. "Go easy on" jumping or knees means no jumps, and lower back
+  step 1 at most.
+- **Everywhere:** no generated routine, plan or automatic swap has a jump above the step (`withJumpLimits`, worked out each
+  time and never stored). The swap lists of the generators follow it too.
+- **Ready-made plans and routines** go by level and age, not by history (`readyMadeJumpStep`): their author chose the jumps for
+  a level.
+- **In a skill block:** 3 sets with 60 s of rest, 2 below 45 minutes. Never within a day of the last jumps, nor for a third time in seven
+  days.
+- **Sport plans** open their power days with a jump of the step, or with a throw or fast push-up if the sport uses it.
+- **Jump rope, jumping jacks, high knees and burpees** are cardio and not on the ladder. Only whoever starts from step 0 at
+  65 or more waits for them, until step 1.
 
 ## Warm-up sets
 

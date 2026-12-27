@@ -720,12 +720,11 @@
     "invite": "¿Siempre el mismo nivel y material?",
     "setUp": "Configura tu perfil",
     "birthYear": "Año de nacimiento",
-    "birthYearHint": "Ajusta cada cuánto llevan las rutinas trabajo de potencia y de equilibrio. Aumenta poco a poco.",
+    "birthYearHint": "Ajusta cada cuánto llevan las rutinas trabajo de potencia y de equilibrio, y con qué suavidad empiezan los saltos. Cambia poco a poco.",
     "birthYearError": "Escribe un año entre {{min}} y {{max}}.",
     "bodyWeight": "Peso corporal ({{unit}})",
     "bodyWeightHint": "Compara en Progreso tus levantamientos con barra con tu peso.",
-    "bodyWeightError": "Escribe un peso entre {{min}} y {{max}} {{unit}}.",
-    "switchedOn": "Se ha añadido «sin saltos». Puedes cambiarlo más abajo."
+    "bodyWeightError": "Escribe un peso entre {{min}} y {{max}} {{unit}}."
   },
   "otherCardio": {
     "label": "Cardio fuera de la app",
@@ -1300,7 +1299,7 @@
       "conditioning": "Intenta superar las rondas de la semana pasada.",
       "easyCardio": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
-      "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: descansa del todo y para cuando pierdas velocidad.",
+      "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: aterriza suave, descansa del todo y para cuando pierdas velocidad.",
       "sport": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez."
     },
     "intervalName": "Intervalos: {{exercise}}",
@@ -1344,6 +1343,7 @@
     },
     "descriptions": {
       "power": "Empieza con unas pocas repeticiones rápidas, antes de cansarte: tan rápido como puedas con control, y para cuando pierdas velocidad.",
+      "jumps": "Empieza con unos pocos saltos, antes de cansarte: aterriza suave y sin ruido, descansa del todo y para si se quejan las rodillas o las espinillas.",
       "balance": "Incluye trabajo de equilibrio, para mantenerte estable: ten algo cerca donde apoyarte.",
       "fullBodyCircuit": "Un circuito de cuerpo completo con descansos cortos, para que el corazón también trabaje.",
       "easyCardio": "Termina con cardio suave, a un ritmo en el que aún podrías hablar.",

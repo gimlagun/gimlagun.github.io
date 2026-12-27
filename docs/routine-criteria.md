@@ -413,7 +413,7 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
 2. **Intervals by level**, with an easy start. _Built:_ [the rules](plan-generator.md#intervals). Criterion 8. Shared with conditioning plans, so their snapshots change.
 3. **The skill block** in general fitness and strength routines, starting with power at step 0 and balance, which
    both exist in the engine (`powerBlock`, the balance block). _Built up to here,_ for general fitness:
-   [the rules](routine-generator.md#skill-block). Then the jump ladder, then agility. Before it (all done but step 1 of the ladder):
+   [the rules](routine-generator.md#skill-block). Then the jump ladder, _built too:_ [the rules](routine-generator.md#the-jump-ladder). Then agility. Before it, all done:
    - **Fast sit-to-stand asks for a bench**, though its text says "bench or chair". It is the only power exercise
      for beginners who do not jump and have no ball, so at home they get none. It should need no equipment.
    - **The rotational throw** is not in `powerIds`. It suits tennis, martial arts and surfing.
@@ -421,8 +421,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    - **Kettlebell swings** fill hinge slots with the sets of a slow lift. They belong in power or conditioning.
 4. **Age as a dial** instead of a switch: [Age, gradually](#age-gradually). It needs the skill block. Until then, a small
    fix: work out the age when a routine is made, so that turning 65 is not missed. _The small fix is
-   built_, and then the dials for power and balance: [the rules](routine-generator.md#age). Those for jumps wait for the
-   ladder.
+   built_, and then the dials for power and balance: [the rules](routine-generator.md#age). Those for jumps came
+   with the ladder.
 5. **Sport as a focus** in the routine generator, with `slotsBySport` and the skill block. It was already under
    "Later" in routine-generator.md.
 6. **Sports and cardio in the profile.** Best right after 1 and 5, which are what they feed.

@@ -44,7 +44,7 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
         {
           "exercises": [
             {
-              "exercise": "band-squat",
+              "exercise": "sit-to-stand",
               "reps": 12,
             },
             {
@@ -536,9 +536,9 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "rounds": 2,
         },
         {
-          "exercise": "broad-jump",
+          "exercise": "pogo-jump",
           "kind": "sets",
-          "reps": 5,
+          "reps": 10,
           "restSeconds": 90,
           "sets": 3,
         },
@@ -571,7 +571,7 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "sets": 2,
         },
       ],
-      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: rest fully and stop when you slow down. When you complete every set, add 2.5 kg (or a rep) next time.",
+      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down. When you complete every set, add 2.5 kg (or a rep) next time.",
       "name": "Sport strength",
     },
     {

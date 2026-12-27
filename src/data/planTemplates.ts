@@ -91,6 +91,8 @@ export type DayTemplate = {
   power?: boolean
   /** The power block is one of `groundedPowerIds` instead. */
   groundedPower?: boolean
+  /** With `groundedPower`: jumps instead, when one of the user's step fits. */
+  jumps?: boolean
   /** The balance exercise takes the place of the last one of the warm-up. */
   balanceInWarmup?: boolean
 }
@@ -724,15 +726,48 @@ export const skillPower = { sets: 3, shortSets: 2, shortBelowMinutes: 45, restSe
 /** From this length on, a full-body routine for general fitness has a skill block. */
 export const SKILL_BLOCK_MINUTES = 30
 
-/** A share of the sessions that moves in a straight line between two ages, flat outside them. */
-export type AgeCurve = { from: { age: number; share: number }; to: { age: number; share: number } }
+/**
+ * Jumps from the smallest bounce to rebounds, with the repetitions of a set for those a skill block
+ * draws. Jump rope, jumping jacks and the like are cardio, and not here. Why these steps:
+ * docs/routine-criteria.md, "The jump ladder".
+ */
+export const jumpLadder: Record<string, { step: number; reps?: number }> = {
+  'pogo-jump': { step: 1, reps: 10 },
+  'line-hop': { step: 1 },
+  'a-skip': { step: 1 },
+  'squat-jump': { step: 2, reps: 5 },
+  'box-jump': { step: 2, reps: 5 },
+  'hop-and-hold': { step: 2, reps: 3 },
+  'broad-jump': { step: 3, reps: 5 },
+  'skater-jump': { step: 3, reps: 6 },
+  'jump-turn': { step: 3, reps: 5 },
+  'drop-jump': { step: 4, reps: 5 },
+  'jump-lunge': { step: 4, reps: 3 },
+}
+
+/** The first step without a history of jumps, and the last one, for each level. */
+export const jumpClimb: Record<ExperienceLevel, { first: number; last: number }> = {
+  beginner: { first: 0, last: 1 },
+  intermediate: { first: 1, last: 3 },
+  advanced: { first: 2, last: 4 },
+}
+
+/** Of the skill blocks for power, how many are jumps, for who is ready for them. */
+export const JUMP_SHARE = 0.5
+
+/** A value that moves in a straight line between two ages, flat outside them. */
+export type AgeCurve = { from: { age: number; value: number }; to: { age: number; value: number } }
 
 /** Why these ages, and what is our choice: docs/routine-criteria.md, "Age, gradually". */
 export const ageCurves = {
-  power: { from: { age: 40, share: 0.5 }, to: { age: 70, share: 1 } },
-  balance: { from: { age: 40, share: 0.25 }, to: { age: 65, share: 1 } },
+  power: { from: { age: 40, value: 0.5 }, to: { age: 70, value: 1 } },
+  balance: { from: { age: 40, value: 0.25 }, to: { age: 65, value: 1 } },
   /** Sessions without a skill block: nothing until it starts to fade, and in all of them by 65. */
-  balanceElsewhere: { from: { age: 40, share: 0 }, to: { age: 65, share: 1 } },
+  balanceElsewhere: { from: { age: 40, value: 0 }, to: { age: 65, value: 1 } },
+  /** Of the repetitions in `jumpLadder`. */
+  landings: { from: { age: 45, value: 1 }, to: { age: 70, value: 0.6 } },
+  sessionsPerJumpStep: { from: { age: 45, value: 4 }, to: { age: 70, value: 8 } },
+  firstJumpStep: { from: { age: 40, value: 4 }, to: { age: 70, value: 1 } },
 } satisfies Record<string, AgeCurve>
 
 /** From this length on, power and balance have a block each. Below it, balance goes in the warm-up. */

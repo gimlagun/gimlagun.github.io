@@ -720,12 +720,11 @@
     "invite": "Beti maila eta material bera?",
     "setUp": "Osatu zure profila",
     "birthYear": "Jaiotze-urtea",
-    "birthYearHint": "Errutinek potentzia- eta oreka-lana zein maiz dakarten zehazten du. Pixkanaka handitzen da.",
+    "birthYearHint": "Errutinek potentzia- eta oreka-lana zein maiz dakarten eta jauziak zein leun hasten diren zehazten du. Pixkanaka aldatzen da.",
     "birthYearError": "Idatzi {{min}} eta {{max}} arteko urte bat.",
     "bodyWeight": "Gorputz-pisua ({{unit}})",
     "bodyWeightHint": "Aurrerapenean, barrarekin altxatzen duzuna zure pisuarekin alderatzen du.",
-    "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat.",
-    "switchedOn": "«Jauzirik gabe» gehitu da. Beherago alda dezakezu."
+    "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat."
   },
   "otherCardio": {
     "label": "Aplikaziotik kanpoko kardioa",
@@ -1300,7 +1299,7 @@
       "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
       "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
-      "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu atseden osoa eta gelditu abiadura galtzean.",
+      "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu lurra leun, hartu atseden osoa eta gelditu abiadura galtzean.",
       "sport": "Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
     },
     "intervalName": "Intervaloak: {{exercise}}",
@@ -1344,6 +1343,7 @@
     },
     "descriptions": {
       "power": "Errepikapen azkar gutxi batzuekin hasten da, indarberri zaudela: ahal bezain azkar, baina kontrolarekin, eta gelditu moteltzen zarenean.",
+      "jumps": "Jauzi gutxi batzuekin hasten da, indarberri zaudela: hartu lurra leun eta zaratarik gabe, hartu atseden osoa, eta gelditu belaunek edo bernek min ematen badizute.",
       "balance": "Oreka-lana du, egonkor mantentzeko: izan zerbait gertu, eusteko.",
       "fullBodyCircuit": "Gorputz osoko zirkuitu bat, atseden laburrekin, bihotzak ere lan egin dezan.",
       "easyCardio": "Kardio arinarekin amaitzen da, oraindik hitz egiteko moduko erritmoan.",

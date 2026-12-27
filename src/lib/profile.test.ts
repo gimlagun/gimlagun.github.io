@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  birthYearPatch,
   clearProfile,
   loadProfile,
   readProfile,
@@ -101,32 +100,6 @@ describe('profile', () => {
     ]) {
       expect(readProfile(garbage)).toBeNull()
     }
-  })
-})
-
-describe('birthYearPatch', () => {
-  const answers = (birthYear: number | null) => ({
-    experience: null,
-    equipment: null,
-    easeOn: ['knees' as const],
-    balance: null,
-    otherCardio: null,
-    birthYear,
-    bodyWeightKg: null,
-  })
-
-  it('turns jumps off on reaching 65, keeping what was there', () => {
-    const patch = { birthYear: 1961, easeOn: ['knees', 'jumping'] }
-
-    expect(birthYearPatch(answers(null), 1961, 2026)).toEqual(patch)
-    expect(birthYearPatch(answers(1990), 1961, 2026)).toEqual(patch)
-    expect(birthYearPatch(null, 1961, 2026)).toEqual({ ...patch, easeOn: ['jumping'] })
-  })
-
-  it('does it once, and not for younger or cleared years', () => {
-    expect(birthYearPatch(answers(1950), 1955, 2026)).toEqual({ birthYear: 1955 })
-    expect(birthYearPatch(null, 1962, 2026)).toEqual({ birthYear: 1962 })
-    expect(birthYearPatch(answers(1950), null, 2026)).toEqual({ birthYear: null })
   })
 })
 

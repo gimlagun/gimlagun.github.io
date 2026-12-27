@@ -13,11 +13,14 @@ import { isDateKey } from '@/lib/dateKey'
 import { exerciseCatalogId, exerciseName } from '@/lib/exerciseRef'
 import { isRefreshDraft } from '@/lib/formDrafts'
 import type { GeneratorOptions } from '@/lib/planGenerator'
+import { jumpHistory, withJumpLimits } from '@/lib/jumps'
+import { loadProfile, profileAge } from '@/lib/profile'
 import { planExerciseKey, refreshSwaps } from '@/lib/planRefresh'
 import { normalizeExerciseQuery, type PlanSource } from '@/lib/planSource'
 import { addPlanEdit, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import type { PlanGeneratorConfig, TrainingPlan } from '@/lib/plans'
+import { loadSessions } from '@/lib/routines'
 import type { Routine } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 import { editBlocks } from '@/lib/swapExercise'
@@ -125,10 +128,15 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
     }),
     [config, days],
   )
+  const [jumpContext] = useState(() => ({
+    age: profileAge(loadProfile()),
+    jumps: jumpHistory(loadSessions(), new Date()),
+  }))
+  const swapOptions = useMemo(() => withJumpLimits(options, jumpContext), [options, jumpContext])
 
   const swaps = useMemo(
-    () => refreshSwaps(routines, options, seed, kept),
-    [routines, options, seed, kept],
+    () => refreshSwaps(routines, swapOptions, seed, kept),
+    [routines, swapOptions, seed, kept],
   )
 
   // The exercises the refresh replaced, by day key and Exercise id (which survives edits).
@@ -267,7 +275,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
         swaps={appliedEdits}
         onEdit={(key, change) => setEdits((previous) => addPlanEdit(previous, key, change))}
         onUndoEdit={(key) => setEdits((previous) => undoPlanEdit(previous, key))}
-        swapOptions={options}
+        swapOptions={swapOptions}
         volume={<WeeklyVolume volume={volume} />}
         exerciseNote={(exercise, key) => {
           const change = replaced.get(`${key}|${exercise.id}`)

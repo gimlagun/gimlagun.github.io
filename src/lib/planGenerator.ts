@@ -31,6 +31,7 @@ import {
   INTERVAL_EASY_START_SECONDS,
   intervalsByLevel,
   jumpIds,
+  jumpLadder,
   limitationRules,
   noGearRowIds,
   powerExcept,
@@ -56,7 +57,8 @@ import {
   type Slot,
   type SlotRole,
 } from '@/data/planTemplates'
-import { balanceShare } from '@/lib/ageDials'
+import { ageDials, balanceShare } from '@/lib/ageDials'
+import { ladderStep, readyMadeJumpStep, withJumpLimits, type JumpHistory } from '@/lib/jumps'
 import { mapRotation } from '@/lib/planDays'
 import { buildSourceBlock, numberedName } from '@/lib/planSource'
 import type {
@@ -91,6 +93,10 @@ export type GeneratorOptions = {
   easeOn: EaseOnArea[]
   /** A balance exercise in every session or in none. Missing goes by age. */
   balance?: boolean
+  /** Worked out by `withJumpLimits` and never stored: no jump above this step of the ladder. */
+  jumpStep?: number
+  /** Worked out too: no long bouts of bouncing either. */
+  noImpact?: boolean
 }
 
 export type GeneratorContext = {
@@ -105,6 +111,8 @@ export type GeneratorContext = {
   performedCatalogIds: readonly string[]
   /** Sets how often balance comes up. Missing when the user gave no birth year. */
   age?: number | null
+  /** What the sessions say about jumps. Missing means none yet. */
+  jumps?: JumpHistory
   /** False skips the ready-made plan match. */
   useLibrary: boolean
 }
@@ -189,6 +197,13 @@ function isKeptForBalance(id: string, options: GeneratorOptions): boolean {
 }
 
 function isExcluded(entry: CatalogExercise, options: GeneratorOptions): boolean {
+  if (options.jumpStep !== undefined && (ladderStep(entry.id) ?? 0) > options.jumpStep) {
+    return true
+  }
+  if (options.noImpact && limitationRules.jumping.excludeIds.includes(entry.id)) {
+    return true
+  }
+
   for (const area of options.easeOn) {
     const rule = limitationRules[area]
     if (rule.excludeIds.includes(entry.id)) {
@@ -306,7 +321,8 @@ function matchLibraryPlan(
   context: GeneratorContext,
 ): LibraryPlan | null {
   const allBalance = balanceDays(options, context) === options.weekdays.length
-  const fitting = libraryPlans.filter((plan) => libraryPlanMatches(plan, options, allBalance))
+  const answers = { ...options, jumpStep: readyMadeJumpStep(options, context) }
+  const fitting = libraryPlans.filter((plan) => libraryPlanMatches(plan, answers, allBalance))
   if (fitting.length === 0) {
     return null
   }
@@ -635,7 +651,28 @@ function soreForPower(options: GeneratorOptions): string[] {
   return options.easeOn.flatMap((area) => powerExcept[area] ?? [])
 }
 
-/** One explosive exercise that suits the sport, in a few fast reps, the hardest the answers allow. */
+/** The repetitions of a jump, fewer landings with age. */
+function jumpReps(id: string, context: GeneratorContext): number | undefined {
+  const reps = jumpLadder[id]?.reps
+  return reps === undefined ? undefined : Math.round(reps * ageDials(context.age).landings)
+}
+
+/** The jumps for a power block that suit the answers, all from the highest step that has any. */
+function fittingJumps(options: GeneratorOptions): CatalogExercise[] {
+  const fitting = Object.entries(jumpLadder).flatMap(([id, { step, reps }]) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry && reps !== undefined && exerciseFitsOptions(entry, options)
+      ? [{ entry, step }]
+      : []
+  })
+  const highest = Math.max(...fitting.map(({ step }) => step))
+  return fitting.filter(({ step }) => step === highest).map(({ entry }) => entry)
+}
+
+/**
+ * One explosive exercise that suits the sport, in a few fast reps: a jump of the user's step, or
+ * what the sport does with the arms. Without either, power that stays on the floor.
+ */
 function powerBlock(
   options: GeneratorOptions,
   context: GeneratorContext,
@@ -646,22 +683,31 @@ function powerBlock(
     ...soreForPower(options),
     ...((options.sport && powerExceptBySport[options.sport]) ?? []),
   ]
-  const fitting = powerIds.flatMap((id) => {
+  const suitsSport = (entry: CatalogExercise) =>
+    !sportSpecificPowerIds.includes(entry.id) ||
+    (options.sport !== null && entry.sports.includes(options.sport))
+  const onTheFloor = powerIds.flatMap((id) => {
     const entry = exerciseCatalogById.get(id)
-    const suitsSport =
-      !sportSpecificPowerIds.includes(id) ||
-      (options.sport !== null && entry?.sports.includes(options.sport))
-    return entry && suitsSport && !except.includes(id) && exerciseFitsOptions(entry, options)
+    return entry &&
+      ladderStep(id) === undefined &&
+      suitsSport(entry) &&
+      !except.includes(id) &&
+      exerciseFitsOptions(entry, options)
       ? [entry]
       : []
   })
   const slot: Slot = { patterns: [], role: 'main' }
-  const scored = fitting.map((entry) => ({
-    entry,
-    score: scoreExercise(entry, slot, options, context),
-  }))
-  const best = Math.max(...scored.map(({ score }) => score))
-  const entry = rng.pick(scored.filter(({ score }) => score === best).map((item) => item.entry))
+  const best = (entries: CatalogExercise[]) => {
+    const scored = entries.map((entry) => ({
+      entry,
+      score: scoreExercise(entry, slot, options, context),
+    }))
+    const most = Math.max(...scored.map(({ score }) => score))
+    return scored.filter(({ score }) => score === most).map((item) => item.entry)
+  }
+  const jumps = best(fittingJumps(options).filter(suitsSport))
+  const arms = onTheFloor.filter(({ id }) => sportSpecificPowerIds.includes(id))
+  const entry = rng.pick([...jumps, ...best(jumps.length > 0 ? arms : onTheFloor)])
   if (!entry) {
     return null
   }
@@ -673,11 +719,11 @@ function powerBlock(
     sets,
     restSeconds,
     exercise: entry.id,
-    reps: entry.perSide ? repsPerSide : reps,
+    reps: jumpReps(entry.id, context) ?? (entry.perSide ? repsPerSide : reps),
   }
 }
 
-/** Fast work without jumps. It draws from a stream of its own, like the balance exercise. */
+/** Fast work without jumps, or a few when they are due. It draws from a stream of its own, like the balance exercise. */
 function groundedPowerBlock(
   template: DayTemplate,
   options: GeneratorOptions,
@@ -689,7 +735,10 @@ function groundedPowerBlock(
     const entry = exerciseCatalogById.get(id)
     return entry && !sore.includes(id) && exerciseFitsOptions(entry, options) ? [entry] : []
   })
-  const entry = createRng(hashString(`power:${context.seed}:${template.key}`)).pick(fitting)
+  const jumps = template.jumps ? fittingJumps(options) : []
+  const entry = createRng(hashString(`power:${context.seed}:${template.key}`)).pick(
+    jumps.length > 0 ? jumps : fitting,
+  )
   if (!entry) {
     return null
   }
@@ -702,7 +751,7 @@ function groundedPowerBlock(
     sets: options.sessionMinutes < shortBelowMinutes ? shortSets : sets,
     restSeconds,
     exercise: entry.id,
-    reps: entry.perSide ? repsPerSide : reps,
+    reps: jumpReps(entry.id, context) ?? (entry.perSide ? repsPerSide : reps),
   }
 }
 
@@ -1518,7 +1567,7 @@ export function generatePlan(
   rawOptions: GeneratorOptions,
   context: GeneratorContext,
 ): { source: PlanSource; notes: GeneratorNote[] } {
-  const options = normalizeOptions(rawOptions)
+  const options = withJumpLimits(normalizeOptions(rawOptions), context)
   const notes: GeneratorNote[] = []
 
   if (context.useLibrary) {

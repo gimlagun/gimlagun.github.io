@@ -120,14 +120,13 @@ describe('ProfilePage numbers', () => {
     expect(loadProfile()).toBeNull()
   })
 
-  it('switches no jumping on from 65, keeps the balance answer, and says so', () => {
+  it('changes no other answer with the birth year', () => {
     updateProfile({ balance: false })
     renderPage()
     type(field('Birth year'), '1950')
     fireEvent.blur(field('Birth year'))
 
-    expect(loadProfile()).toMatchObject({ balance: false, easeOn: ['jumping'] })
-    expect(screen.getByText(/^Added no jumping/)).toHaveAttribute('role', 'status')
+    expect(loadProfile()).toMatchObject({ birthYear: 1950, balance: false, easeOn: null })
   })
 
   it('follows the unit without changing the stored weight', () => {

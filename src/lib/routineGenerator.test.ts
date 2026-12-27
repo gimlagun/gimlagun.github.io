@@ -10,6 +10,7 @@ import {
   balanceIds,
   equipmentPresets,
   groundedPowerIds,
+  jumpLadder,
   powerExcept,
   heavyLiftIds,
   limitationRules,
@@ -123,7 +124,8 @@ function fitProblems(
       const [id] = catalogIds(block)
       return !(
         block.kind === 'sets' &&
-        (balanceIds.includes(id ?? '') || exerciseCatalogById.get(id ?? '')?.pattern === 'cardio')
+        (balanceIds.includes(id ?? '') ||
+          (exerciseCatalogById.get(id ?? '')?.pattern === 'cardio' && !jumpLadder[id ?? '']))
       )
     })
     if (working.flatMap(catalogIds).length > maxExercises(asked.experience)) {
@@ -272,7 +274,8 @@ describe('generateRoutine', () => {
     const idsAfterWarmup = (blocks: RoutineBlock[]) =>
       blocks.slice(1).map((block) => catalogIds(block))
     const isPower = (block: RoutineBlock | undefined) =>
-      block?.kind === 'sets' && groundedPowerIds.includes(catalogIds(block)[0] ?? '')
+      block?.kind === 'sets' &&
+      [...groundedPowerIds, ...Object.keys(jumpLadder)].includes(catalogIds(block)[0] ?? '')
     const isBalance = (block: RoutineBlock | undefined) =>
       block?.kind === 'sets' && balanceIds.includes(catalogIds(block)[0] ?? '')
 
@@ -384,7 +387,7 @@ describe('generateRoutine', () => {
         const { routine } = generateRoutine(request(), { ...context, seed })
         const opens = isPower(routine.blocks[1])
         power += opens ? 1 : 0
-        expect(routine.description).toContain(opens ? 'fast reps' : 'balance work')
+        expect(routine.description).toMatch(opens ? /fast reps|few jumps/ : /balance work/)
       }
       expect(power).toBeGreaterThan(200)
       expect(power).toBeLessThan(250)
@@ -416,6 +419,8 @@ describe('generateRoutine', () => {
     }
     const cardioSeconds = (block: RoutineBlock | undefined) =>
       block?.kind === 'sets' &&
+      // Small bounces are cardio in the catalog, but not here.
+      jumpLadder[catalogIds(block)[0] ?? ''] === undefined &&
       exerciseCatalogById.get(catalogIds(block)[0] ?? '')?.pattern === 'cardio'
         ? block.exercise.target.value
         : 0

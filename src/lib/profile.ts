@@ -39,9 +39,6 @@ export const MIN_BIRTH_YEAR = 1900
 export const MIN_BODY_WEIGHT_KG = 20
 export const MAX_BODY_WEIGHT_KG = 400
 
-/** Until jumps go by steps, generators could give anyone a hard one. */
-const NO_JUMPING_AGE = 65
-
 function numberWithin(value: unknown, min: number, max: number): number | null {
   return typeof value === 'number' && value >= min && value <= max ? value : null
 }
@@ -110,27 +107,6 @@ export function profileAge(
   currentYear = new Date().getFullYear(),
 ): number | null {
   return profile?.birthYear ? currentYear - profile.birthYear : null
-}
-
-/**
- * The changes a new birth year brings. One that reaches 65 turns jumps off: an answer the user sees
- * and can take back, so it happens only once.
- */
-export function birthYearPatch(
-  profile: ProfileAnswers | null,
-  birthYear: number | null,
-  currentYear = new Date().getFullYear(),
-): Partial<ProfileAnswers> {
-  const reaches = (year: number | null) =>
-    (profileAge({ birthYear: year }, currentYear) ?? 0) >= NO_JUMPING_AGE
-  if (!reaches(birthYear) || reaches(profile?.birthYear ?? null)) {
-    return { birthYear }
-  }
-
-  return {
-    birthYear,
-    easeOn: [...new Set<EaseOnArea>([...(profile?.easeOn ?? []), 'jumping'])],
-  }
 }
 
 export function clearProfile(): void {

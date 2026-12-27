@@ -6,7 +6,6 @@ import { useProfile } from '@/hooks/useProfile'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatNumber } from '@/lib/locale'
 import {
-  birthYearPatch,
   MAX_BODY_WEIGHT_KG,
   MIN_BIRTH_YEAR,
   MIN_BODY_WEIGHT_KG,
@@ -30,7 +29,6 @@ export function ProfilePage() {
   const unit = useWeightUnit()
   const { profile, update, clear } = useProfile()
   const [failed, setFailed] = useState(false)
-  const [switchedOn, setSwitchedOn] = useState(false)
   // Gives the number fields a fresh start when the profile is cleared.
   const [clears, setClears] = useState(0)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -45,9 +43,7 @@ export function ProfilePage() {
       return t('profile.birthYearError', { min: MIN_BIRTH_YEAR, max })
     }
 
-    const patch = birthYearPatch(profile, year)
-    setSwitchedOn(patch.easeOn !== undefined && !profile?.easeOn?.includes('jumping'))
-    save(patch)
+    save({ birthYear: year })
     return null
   }
 
@@ -69,7 +65,6 @@ export function ProfilePage() {
   function handleClear() {
     clear()
     setFailed(false)
-    setSwitchedOn(false)
     setClears((count) => count + 1)
     // The pressed button goes with the profile.
     headingRef.current?.focus({ preventScroll: true })
@@ -118,18 +113,13 @@ export function ProfilePage() {
           />
         </fieldset>
         <div key={clears} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <ProfileNumberField
-              label={t('profile.birthYear')}
-              hint={t('profile.birthYearHint')}
-              shown={String(profile?.birthYear ?? '')}
-              inputMode="numeric"
-              onCommit={saveBirthYear}
-            />
-            <p role="status" className="text-sm font-medium empty:hidden">
-              {switchedOn ? t('profile.switchedOn') : ''}
-            </p>
-          </div>
+          <ProfileNumberField
+            label={t('profile.birthYear')}
+            hint={t('profile.birthYearHint')}
+            shown={String(profile?.birthYear ?? '')}
+            inputMode="numeric"
+            onCommit={saveBirthYear}
+          />
           <ProfileNumberField
             // Another unit is another text for the same weight.
             key={unit}

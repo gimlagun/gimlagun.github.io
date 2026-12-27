@@ -31,6 +31,7 @@ import {
   saveFormDraft,
 } from '@/lib/formDrafts'
 import { blocksChanged } from '@/lib/libraryVersion'
+import { jumpHistory, withJumpLimits } from '@/lib/jumps'
 import { numberedName } from '@/lib/planSource'
 import { loadProfile, profileAge } from '@/lib/profile'
 import { recentTraining, type RecentTraining } from '@/lib/recentTraining'
@@ -87,6 +88,7 @@ export function RoutineGeneratorPage() {
   const [kept, setKept] = useState<RecentTraining | null>(draft ? (draft.recent ?? {}) : null)
   const recent = kept ?? latest
   const [age] = useState(() => profileAge(loadProfile()))
+  const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
   const context = useMemo(
     (): Omit<RoutineContext, 'seed'> => ({
       t: (key, params) => String(t(key, params as never)),
@@ -95,8 +97,9 @@ export function RoutineGeneratorPage() {
       performedCatalogIds,
       recentTraining: recent,
       age,
+      jumps,
     }),
-    [t, language, favoriteKeys, performedCatalogIds, recent, age],
+    [t, language, favoriteKeys, performedCatalogIds, recent, age, jumps],
   )
 
   const [options, setOptions] = useState((): RoutineGeneratorOptions => {
@@ -134,8 +137,8 @@ export function RoutineGeneratorPage() {
     [options, context],
   )
   const preferences = useMemo(
-    () => generatorOptions(options, generated.focus),
-    [options, generated.focus],
+    () => withJumpLimits(generatorOptions(options, generated.focus), { age, jumps }),
+    [options, generated.focus, age, jumps],
   )
   const blocks = edited ?? generated.routine.blocks
   const routine = { ...generated.routine, blocks }
@@ -143,7 +146,7 @@ export function RoutineGeneratorPage() {
   const unavailable = generated.notes.find((note) => note.code === 'focus-unavailable')
   const readyMade = unavailable
     ? undefined
-    : matchingLibraryRoutines({ ...options, focus: generated.focus }, 1, age)[0]
+    : matchingLibraryRoutines({ ...options, focus: generated.focus }, 1, context)[0]
 
   useEffect(() => {
     saveRoutineGeneratorOptions(options)

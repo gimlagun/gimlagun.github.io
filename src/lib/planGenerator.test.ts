@@ -1078,11 +1078,17 @@ describe('generatePlan properties', () => {
   })
 
   it('keeps the ski tuck and jump turns to the sports that use them', () => {
+    // Someone who already jumps: the others get there step by step.
+    const jumps = { steps: [3, 3, 3, 3], restDays: 5, lastWeek: 1 }
     const drawn = (overrides: Partial<GeneratorOptions>) =>
       new Set(
         Array.from({ length: 30 }, (_, seed) =>
           sourceExerciseIds(
-            generate({ sessionMinutes: 60, weekdays: [1, 3, 5, 6], ...overrides }, seed).source,
+            generatePlan(options({ sessionMinutes: 60, weekdays: [1, 3, 5, 6], ...overrides }), {
+              ...context,
+              seed,
+              jumps,
+            }).source,
           ),
         ).flat(),
       )

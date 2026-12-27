@@ -8,6 +8,7 @@ import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/d
 import {
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
+  JUMP_SHARE,
   fitnessCardioSeconds,
   SKILL_BLOCK_MINUTES,
   standInIds,
@@ -16,6 +17,13 @@ import {
   type OtherCardio,
 } from '@/data/planTemplates'
 import { ageDials, balanceShare } from '@/lib/ageDials'
+import {
+  jumpStep,
+  ladderStep,
+  readyMadeJumpStep,
+  restedForJumps,
+  withJumpLimits,
+} from '@/lib/jumps'
 import { exerciseTakesWarmup } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
@@ -243,6 +251,15 @@ function skillsFor(
   return { power: draw < Math.max(ageDials(context.age).power, spare), balance }
 }
 
+/** Whether the power block is one of jumps, in a stream of its own. */
+function jumpsDue(request: RoutineRequest, context: RoutineContext): boolean {
+  return (
+    jumpStep(request, context.age, context.jumps) > 0 &&
+    restedForJumps(context.jumps) &&
+    createRng(hashString(`jumps:${context.seed}`)).next() < JUMP_SHARE
+  )
+}
+
 /** The template for a routine that stands alone, choosier than a week's about its exercises. */
 function routineTemplate(
   key: string,
@@ -307,13 +324,16 @@ function lacksFocus(
 
 function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: RoutineContext) {
   const skills = skillsFor(focus, request, context)
-  const options = generatorOptions(skills.balance ? { ...request, balance: true } : request, focus)
+  const options = withJumpLimits(
+    generatorOptions(skills.balance ? { ...request, balance: true } : request, focus),
+    context,
+  )
   const generatorContext: GeneratorContext = { ...context, useLibrary: false }
   const rng = createRng(context.seed)
   const key = rng.pick(focusTemplates[focus]) as string
   const template = {
     ...routineTemplate(key, options, request.otherCardio),
-    ...(skills.power ? { groundedPower: true } : {}),
+    ...(skills.power ? { groundedPower: true, jumps: jumpsDue(request, context) } : {}),
     // Two blocks take too much of a short session from the strength work.
     ...(skills.power && skills.balance && request.minutes < TWO_SKILL_BLOCKS_MINUTES
       ? { balanceInWarmup: true }
@@ -387,15 +407,15 @@ export function generateRoutine(
   // A session that stays short is named by what it takes, not by what was asked.
   const short = notes.find((note) => note.code === 'short-on-purpose')
   const fullBody = focus === 'full-body'
+  const power = fitted.find(({ kind }) => kind === 'power')
+  const jumping = power && blockExerciseIds(power.block).some((id) => ladderStep(id) !== undefined)
   const description = [
     context.t(
       fullBody && circuit
         ? 'routineGenerator.descriptions.fullBodyCircuit'
         : (descriptionKeys[key] as string),
     ),
-    fitted.some(({ kind }) => kind === 'power')
-      ? context.t('routineGenerator.descriptions.power')
-      : '',
+    power ? context.t(`routineGenerator.descriptions.${jumping ? 'jumps' : 'power'}`) : '',
     skills.balance ? context.t('routineGenerator.descriptions.balance') : '',
     fullBody && fitted.some(({ kind }) => kind === 'steady')
       ? context.t('routineGenerator.descriptions.easyCardio')
@@ -508,7 +528,7 @@ const goalCategories: Record<RoutineGoal, DefaultRoutineCategoryId[]> = {
 export function matchingLibraryRoutines(
   request: RoutineRequest,
   count = 1,
-  age: number | null = null,
+  context: Pick<RoutineContext, 'age' | 'jumps'> = {},
 ): DefaultRoutine[] {
   const { focus, goal, minutes, experience } = request
   // 'auto' has no focus until a routine is generated: ask with that one.
@@ -516,9 +536,12 @@ export function matchingLibraryRoutines(
     return []
   }
 
-  const options = generatorOptions(request, focus)
+  const options = {
+    ...withJumpLimits(generatorOptions(request, focus), context),
+    jumpStep: readyMadeJumpStep(request, context),
+  }
   // Asked for only when every session has it: few of the library's do.
-  const balance = balanceShare(request.balance, age, false) === 1
+  const balance = balanceShare(request.balance, context.age, false) === 1
   // Core, conditioning and mobility routines are not split by goal in the library.
   const byGoal = focus !== 'core' && focus !== 'conditioning' && focus !== 'mobility'
   const rank = (routine: DefaultRoutine) =>
