@@ -229,7 +229,9 @@ describe('PlanImportPage', () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Paste the answer' }))
 
-    expect(await screen.findByRole('heading', { name: '3. Review and save' })).toHaveFocus()
+    const heading = await screen.findByRole('heading', { name: '3. Review and save' })
+    // The focus follows in an effect, which may run just after the heading appears.
+    await waitFor(() => expect(heading).toHaveFocus())
   })
 
   it('opens the text field when the clipboard cannot be read', async () => {
