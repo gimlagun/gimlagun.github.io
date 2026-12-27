@@ -48,7 +48,7 @@ import {
   routineGoalIds,
   routineMinutes,
   surpriseAdds,
-  surpriseCoversAll,
+  surpriseCovers,
   surpriseReason,
   type RoutineContext,
   type RoutineRequest,
@@ -1192,29 +1192,30 @@ describe('surprise me after training', () => {
     })
   })
 
-  describe('when the user trains on few days', () => {
+  describe('when the week has not worked every region twice', () => {
     const rested = { lower: 3, push: 4, pull: 7 }
-    const share = (recent: RoutineContext['recentTraining']) =>
-      focuses(recent).filter((focus) => focus === 'full-body').length / seeds.length
+    const once = { lower: 1, push: 1, pull: 0 }
+    const share = (focus: string, recent: RoutineContext['recentTraining']) =>
+      focuses(recent).filter((chosen) => chosen === focus).length / seeds.length
 
-    it('is mostly full body up to two days a week', () => {
-      for (const fortnightDays of [0, 4]) {
-        expect(share({ ...rested, fortnightDays })).toBeGreaterThan(0.6)
-      }
-      expect(share({ ...rested, fortnightDays: 4 })).toBeLessThan(1)
-      expect(focuses({ ...rested, fortnightDays: 5 })).toEqual(focuses(rested))
+    it('is mostly full body, or upper body when the legs worked yesterday', () => {
+      expect(share('full-body', { ...rested, regionDays: once })).toBeGreaterThan(0.6)
+      expect(share('full-body', { ...rested, regionDays: once })).toBeLessThan(1)
+      expect(share('upper', { ...legs, regionDays: once })).toBeGreaterThan(0.6)
     })
 
-    it('still leaves the work of yesterday to rest', () => {
-      expect(focuses({ ...legs, fortnightDays: 2 })).toEqual(focuses(legs))
+    it('chooses as always when only one region is behind, or none has rested', () => {
+      const one = { lower: 2, push: 2, pull: 1 }
+      expect(focuses({ ...rested, regionDays: one })).toEqual(focuses(rested))
+      expect(focuses({ ...all, regionDays: once })).toEqual(focuses(all))
     })
 
     it('says why, only for a surprise', () => {
-      const few = { ...rested, fortnightDays: 3 }
-      expect(surpriseCoversAll('auto', 'full-body', few)).toBe(true)
-      expect(surpriseCoversAll('auto', 'pull', few)).toBe(false)
-      expect(surpriseCoversAll('full-body', 'full-body', few)).toBe(false)
-      expect(surpriseCoversAll('auto', 'full-body', rested)).toBe(false)
+      const recent = { ...rested, regionDays: once }
+      expect(surpriseCovers('auto', 'full-body', recent)).toBe(true)
+      expect(surpriseCovers('auto', 'pull', recent)).toBe(false)
+      expect(surpriseCovers('full-body', 'full-body', recent)).toBe(false)
+      expect(surpriseCovers('auto', 'full-body', rested)).toBe(false)
     })
   })
 

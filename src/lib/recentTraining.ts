@@ -20,11 +20,9 @@ export type TrainingWeek = {
  */
 export type RecentTraining = Partial<Record<TrainedRegion, number>> & {
   week?: TrainingWeek
-  /** Days with any training in the two weeks before today; absent when there never was any. */
-  fortnightDays?: number
+  /** How many of the last seven days worked each region; absent when there never was any training. */
+  regionDays?: Record<TrainedRegion, number>
 }
-
-const FORTNIGHT_DAYS = 14
 
 const WEEK_DAYS = 7
 /** Easy cardio in a week that counts as having had some: about two endings of a general routine. */
@@ -70,24 +68,34 @@ function sessionKind(session: WorkoutSession) {
   }
 }
 
-/** Today is left out, so a workout in the morning does not change what suits the user's weeks. */
-function fortnightDays(sessions: readonly WorkoutSession[], today: string): number | null {
-  const past = sessions.flatMap((session) => {
-    const days = daysBetween(localDateKey(new Date(session.finishedAt)), today)
+/** Null when the user never trained, which is not the same as a week without training. */
+function regionDays(
+  sessions: readonly WorkoutSession[],
+  today: string,
+): Record<TrainedRegion, number> | null {
+  const worked = { lower: new Set<number>(), push: new Set<number>(), pull: new Set<number>() }
+  let trained = false
+
+  for (const session of sessions) {
+    if (daysBetween(localDateKey(new Date(session.finishedAt)), today) < 0) {
+      continue
+    }
     const { cardioSeconds, conditioning, mobility } = sessionKind(session)
-    const trained =
-      cardioSeconds > 0 ||
-      conditioning ||
-      mobility ||
-      session.items.some(
-        (item) =>
-          workedRegion(item, session) &&
-          daysBetween(localDateKey(new Date(item.completedAt)), today) >= 0,
-      )
-    return trained && days >= 0 ? [days] : []
-  })
-  return past.length > 0
-    ? new Set(past.filter((days) => days > 0 && days <= FORTNIGHT_DAYS)).size
+    trained ||= cardioSeconds > 0 || conditioning || mobility
+    for (const item of session.items) {
+      const region = workedRegion(item, session)
+      const days = daysBetween(localDateKey(new Date(item.completedAt)), today)
+      if (region && days >= 0) {
+        trained = true
+        if (days < WEEK_DAYS) {
+          worked[region].add(days)
+        }
+      }
+    }
+  }
+
+  return trained
+    ? { lower: worked.lower.size, push: worked.push.size, pull: worked.pull.size }
     : null
 }
 
@@ -161,10 +169,10 @@ export function recentTraining(sessions: readonly WorkoutSession[], now: Date): 
   }
 
   const week = trainingWeek(sessions, today)
-  const days = fortnightDays(sessions, today)
+  const days = regionDays(sessions, today)
   return {
     ...recent,
     ...(week ? { week } : {}),
-    ...(days === null ? {} : { fortnightDays: days }),
+    ...(days === null ? {} : { regionDays: days }),
   }
 }

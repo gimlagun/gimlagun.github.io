@@ -1383,7 +1383,7 @@
       "changed": "New routine: {{exercises}}.",
       "readyMade": "Ready-made: {{name}}, {{time}}",
       "startOver": "Start over",
-      "coversAll": "Chosen because it trains your whole body, which suits weeks with few sessions.",
+      "covers": "Chosen to work more muscles at once, so that each gets its turn about twice a week.",
       "adds": {
         "cardio": "Chosen to add some cardio to your strength work of the last few days.",
         "mobility": "Chosen to add some mobility to your training of the last few days."

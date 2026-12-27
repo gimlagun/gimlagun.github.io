@@ -1383,7 +1383,7 @@
       "changed": "Nueva rutina: {{exercises}}.",
       "readyMade": "Ya preparada: {{name}}, {{time}}",
       "startOver": "Empezar de nuevo",
-      "coversAll": "Elegida porque entrena todo el cuerpo, lo que va bien en semanas con pocas sesiones.",
+      "covers": "Elegida para trabajar más músculos a la vez, y que a cada uno le toque unas dos veces por semana.",
       "adds": {
         "cardio": "Elegida para añadir algo de cardio a tu trabajo de fuerza de los últimos días.",
         "mobility": "Elegida para añadir algo de movilidad a tu entrenamiento de los últimos días."

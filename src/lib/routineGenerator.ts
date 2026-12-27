@@ -199,27 +199,34 @@ function missingFocus(request: RoutineRequest, context: RoutineContext): Resolve
   return missing === 'cardio' && rested && rng.next() < 0.5 ? 'conditioning' : missing
 }
 
-/** Up to two days a week, over two weeks: a split would train each muscle less than once a week. */
-const FEW_FORTNIGHT_DAYS = 4
-/** How often 'auto' is then full body. */
-const FULL_BODY_SHARE = 0.8
+/** The guideline: every muscle group on two days a week or more. */
+const REGION_DAYS = 2
+/** How often 'auto' goes by it. Not always, so that "Another one" can change the focus. */
+const COVER_SHARE = 0.8
 
-/** Whether the user trains on few days and has the whole body rested. */
-function suitsFullBody(recent: RecentTraining | undefined): boolean {
-  return (
-    recent?.fortnightDays !== undefined &&
-    recent.fortnightDays <= FEW_FORTNIGHT_DAYS &&
-    restDays('full-body', recent) > 1
-  )
+/**
+ * The focus that works the most of what has had fewer than two days this week, without what worked
+ * today or yesterday. Null when that is one region, which the ordinary draw handles.
+ */
+function coveringFocus(recent: RecentTraining | undefined): 'full-body' | 'upper' | null {
+  const days = recent?.regionDays
+  if (!days) {
+    return null
+  }
+  const due = trainedRegions.filter((region) => days[region] < REGION_DAYS)
+  const covers = (focus: 'full-body' | 'upper') =>
+    restDays(focus, recent) > 1 &&
+    due.filter((region) => surpriseRegions[focus]?.includes(region)).length > 1
+  return covers('full-body') ? 'full-body' : covers('upper') ? 'upper' : null
 }
 
-/** Whether a surprise is full body because the user trains on few days, to say so. */
-export function surpriseCoversAll(
+/** Whether a surprise works several regions so that each has its two days, to say so. */
+export function surpriseCovers(
   requested: RoutineFocus,
   chosen: ResolvedFocus,
   recent: RecentTraining | undefined,
 ): boolean {
-  return requested === 'auto' && chosen === 'full-body' && suitsFullBody(recent)
+  return requested === 'auto' && chosen === coveringFocus(recent)
 }
 
 /** What a surprise adds to the week, to say why it is no strength routine. */
@@ -658,11 +665,13 @@ function build(request: RoutineRequest, context: RoutineContext) {
   if (missing) {
     return buildFocus(missing, request, context)
   }
-  if (
-    suitsFullBody(context.recentTraining) &&
-    createRng(hashString(`whole:${context.seed}`)).next() < FULL_BODY_SHARE
-  ) {
-    return buildFocus('full-body', request, context)
+  const covering = coveringFocus(context.recentTraining)
+  if (covering && createRng(hashString(`whole:${context.seed}`)).next() < COVER_SHARE) {
+    const built = buildFocus(covering, request, context)
+    // As below: nobody should be surprised with a stand-in alone.
+    if (!lacksFocus(covering, built.fitted, standInIds)) {
+      return built
+    }
   }
 
   // A stream of its own, so 'auto' builds the same routine as asking for the focus it lands on.
