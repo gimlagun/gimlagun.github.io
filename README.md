@@ -51,8 +51,8 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   client ID; see [docs/cloud-sync.md](docs/cloud-sync.md) for setup.
 - **Every screen** - responsive shell for phones, tablets and wall displays, installable via the
   web manifest.
-- **Settings** - light / dark / system theme override and language selection, remembered on the
-  device.
+- **Settings** - language, light / dark / system theme, weight unit and workout sounds, remembered on
+  the device.
 - **Feedback** - send a bug report or an idea; the app opens a prefilled GitHub issue.
 
 ## Getting started

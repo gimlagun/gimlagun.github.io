@@ -81,6 +81,9 @@ const RoutineGeneratorPage = lazy(() =>
     default: module.RoutineGeneratorPage,
   })),
 )
+const ProfilePage = lazy(() =>
+  import('@/pages/ProfilePage').then((module) => ({ default: module.ProfilePage })),
+)
 const SettingsPage = lazy(() =>
   import('@/pages/SettingsPage').then((module) => ({ default: module.SettingsPage })),
 )
@@ -152,6 +155,7 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/data" element={<DataPage />} />
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="*" element={<NotFoundPage />} />

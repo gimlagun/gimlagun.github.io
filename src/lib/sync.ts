@@ -177,6 +177,7 @@ export function isSyncSafePath(pathname: string): boolean {
         'plans',
         'library',
         'settings',
+        'profile',
         'data',
         'about',
         'privacy',

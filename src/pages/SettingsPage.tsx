@@ -1,15 +1,22 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { ProfileCard } from '@/components/ProfileCard'
+import {
+  SettingsAction,
+  SettingsChoice,
+  SettingsLink,
+  SettingsSection,
+  SettingsToggle,
+} from '@/components/SettingsRows'
+import { profileSummary } from '@/components/answerSummary'
 import { useHasVoice } from '@/hooks/useHasVoice'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
+import { useProfile } from '@/hooks/useProfile'
 import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { forceUpdate } from '@/lib/appUpdate'
 import { buildTime } from '@/lib/buildInfo'
 import { formatDate } from '@/lib/locale'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
 import { readVoiceEnabled, setVoiceEnabled, speak } from '@/lib/voice'
 import { syncNow } from '@/lib/sync'
@@ -17,10 +24,15 @@ import { cueMs, playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
 
 const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
+const unitOptions: { value: WeightUnit; label: string }[] = [
+  { value: 'kg', label: 'kg' },
+  { value: 'lb', label: 'lb' },
+]
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
+  const { profile } = useProfile()
   const hasVoice = useHasVoice(language)
   const { available, status: syncStatus, error: syncError } = useSync()
   const syncMessage = useSyncMessage()
@@ -72,163 +84,139 @@ export function SettingsPage() {
     }
   }
 
+  const profileHint = profile ? profileSummary(profile, t, language, unit) : ''
+
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('settings.title')}</h1>
       </header>
 
-      <ProfileCard unit={unit} />
-
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.dataTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">
-          {syncOn
-            ? t('sync.connectedBody')
-            : t(available ? 'settings.dataBodySync' : 'settings.dataBody')}
-        </p>
+      <SettingsSection>
+        <SettingsLink
+          to="/profile"
+          label={t('profile.title')}
+          hint={profileHint || t('profile.intro')}
+        />
+        <SettingsLink
+          to="/data"
+          label={t('settings.dataTitle')}
+          hint={
+            syncOn
+              ? t('sync.connectedBody')
+              : t(available ? 'settings.dataBodySync' : 'settings.dataBody')
+          }
+        />
         {syncOn ? (
-          <p
-            role="status"
-            className={`mt-3 text-sm font-medium ${syncError ? 'text-danger' : 'text-ink-muted'}`}
-          >
-            {syncMessage}
-          </p>
-        ) : null}
-        <div className="mt-4 flex flex-wrap gap-3">
-          {syncOn ? (
-            <button type="button" onClick={() => void syncNow()} className={primaryButton}>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+            <p
+              role="status"
+              className={`min-w-0 flex-1 basis-40 text-sm font-medium ${syncError ? 'text-danger' : 'text-ink-muted'}`}
+            >
+              {syncMessage}
+            </p>
+            <button type="button" onClick={() => void syncNow()} className={compactPrimaryButton}>
               {t('sync.syncNow')}
             </button>
-          ) : null}
-          <Link to="/data" className={secondaryButton}>
-            {t('settings.dataAction')}
-          </Link>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.appearanceTitle')}</h2>
-        <div className="mt-4 flex flex-col gap-1.5">
-          <label htmlFor="theme" className="text-sm font-medium">
-            {t('settings.theme')}
-          </label>
-          <select
-            id="theme"
-            value={theme}
-            onChange={(event) => handleThemeChange(event.target.value as ThemePreference)}
-            className={inputField}
-          >
-            {themeOptions.map((option) => (
-              <option key={option} value={option}>
-                {t(`settings.themes.${option}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.unitsTitle')}</h2>
-        <div className="mt-4 flex flex-col gap-1.5">
-          <label htmlFor="weight-unit" className="text-sm font-medium">
-            {t('settings.weightUnit')}
-          </label>
-          <select
-            id="weight-unit"
-            value={unit}
-            onChange={(event) => handleUnitChange(event.target.value as WeightUnit)}
-            className={inputField}
-          >
-            <option value="kg">kg</option>
-            <option value="lb">lb</option>
-          </select>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.soundTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('settings.soundBody')}</p>
-        <label className="mt-4 flex items-center gap-3 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={sound}
-            onChange={(event) => handleSoundChange(event.target.checked)}
-            className="size-5 accent-accent"
-          />
-          {t('settings.soundCues')}
-        </label>
-        {sound ? (
-          <label className="mt-3 flex items-center gap-3 text-sm font-medium">
-            <input
-              type="checkbox"
-              checked={voice && hasVoice}
-              disabled={!hasVoice}
-              onChange={(event) => handleVoiceChange(event.target.checked)}
-              className="size-5 accent-accent"
-            />
-            {t('voice.setting')}
-          </label>
-        ) : null}
-        {sound ? (
-          <p className="mt-1 text-sm text-ink-muted">
-            {hasVoice ? t('voice.settingHint') : t('voice.unavailable')}
-          </p>
-        ) : null}
-        {sound ? (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={handleSoundTest} className={secondaryButton}>
-              {t('settings.soundTest')}
-            </button>
-            <p className="text-sm text-ink-muted">{t('settings.soundTestHint')}</p>
           </div>
         ) : null}
-      </section>
+      </SettingsSection>
 
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.languageTitle')}</h2>
-        <div className="mt-4">
+      <SettingsSection title={t('settings.preferencesTitle')}>
+        <div className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 sm:px-5">
+          {/* The select brings its own label for screen readers. */}
+          <span aria-hidden="true" className="text-sm font-medium">
+            {t('common.language')}
+          </span>
           <LanguageSwitcher />
         </div>
-      </section>
+        <SettingsChoice
+          label={t('settings.theme')}
+          options={themeOptions.map((option) => ({
+            value: option,
+            label: t(`settings.themes.${option}`),
+          }))}
+          value={theme}
+          onChange={handleThemeChange}
+        />
+        <SettingsChoice
+          label={t('settings.weightUnit')}
+          options={unitOptions}
+          value={unit}
+          onChange={handleUnitChange}
+        />
+      </SettingsSection>
 
-      {canInstall ? (
-        <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">{t('settings.installTitle')}</h2>
-          <p className="mt-1 text-sm text-ink-muted">{t('settings.installBody')}</p>
+      <SettingsSection title={t('settings.soundTitle')}>
+        <SettingsToggle
+          label={t('settings.soundCues')}
+          hint={t('settings.soundBody')}
+          checked={sound}
+          onChange={handleSoundChange}
+        />
+        {sound ? (
+          <>
+            <SettingsToggle
+              label={t('voice.setting')}
+              hint={hasVoice ? t('voice.settingHint') : t('voice.unavailable')}
+              checked={voice && hasVoice}
+              disabled={!hasVoice}
+              onChange={handleVoiceChange}
+            />
+            <SettingsAction label={t('settings.soundTest')} hint={t('settings.soundTestHint')}>
+              <button
+                type="button"
+                aria-label={t('settings.soundTest')}
+                onClick={handleSoundTest}
+                className={compactButton}
+              >
+                {t('settings.soundTestAction')}
+              </button>
+            </SettingsAction>
+          </>
+        ) : null}
+      </SettingsSection>
+
+      <SettingsSection title={t('settings.appTitle')}>
+        {canInstall ? (
+          <SettingsAction label={t('settings.installTitle')} hint={t('settings.installBody')}>
+            <button
+              type="button"
+              onClick={() => void promptInstall()}
+              className={compactPrimaryButton}
+            >
+              {t('settings.installAction')}
+            </button>
+          </SettingsAction>
+        ) : null}
+        <SettingsAction
+          label={t('settings.updateTitle')}
+          hint={
+            <>
+              {buildTime ? (
+                <span className="block">
+                  {t('settings.buildTime', {
+                    date: formatDate(buildTime, { dateStyle: 'medium', timeStyle: 'short' }),
+                  })}
+                </span>
+              ) : null}
+              <span className="block">{t('settings.updateBody')}</span>
+              <span role="status" className="block font-medium text-danger empty:hidden">
+                {updateState === 'failed' ? t('settings.updateFailed') : ''}
+              </span>
+            </>
+          }
+        >
           <button
             type="button"
-            onClick={() => void promptInstall()}
-            className={`${primaryButton} mt-4`}
+            onClick={() => void handleUpdate()}
+            disabled={updateState === 'updating'}
+            className={compactButton}
           >
-            {t('settings.installAction')}
+            {t(updateState === 'updating' ? 'settings.updating' : 'settings.updateAction')}
           </button>
-        </section>
-      ) : null}
-
-      <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('settings.updateTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('settings.updateBody')}</p>
-        <button
-          type="button"
-          onClick={() => void handleUpdate()}
-          disabled={updateState === 'updating'}
-          className={`${secondaryButton} mt-4`}
-        >
-          {t(updateState === 'updating' ? 'settings.updating' : 'settings.updateAction')}
-        </button>
-        <p role="status" className="mt-2 text-sm text-ink-muted empty:hidden">
-          {updateState === 'failed' ? t('settings.updateFailed') : ''}
-        </p>
-      </section>
-
-      {buildTime ? (
-        <footer className="text-xs text-ink-muted">
-          {t('settings.buildTime', {
-            date: formatDate(buildTime, { dateStyle: 'medium', timeStyle: 'short' }),
-          })}
-        </footer>
-      ) : null}
+        </SettingsAction>
+      </SettingsSection>
     </div>
   )
 }

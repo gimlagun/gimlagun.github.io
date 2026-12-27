@@ -38,7 +38,7 @@ const navItems = [
   },
   {
     to: '/settings',
-    sections: ['/settings', '/data'],
+    sections: ['/settings', '/profile', '/data'],
     labelKey: 'nav.settings',
     Icon: SettingsIcon,
     iconOnly: true,

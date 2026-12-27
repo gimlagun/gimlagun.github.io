@@ -41,6 +41,7 @@ await Promise.all([
   import('@/pages/RoutineDetailPage'),
   import('@/pages/RoutineEditorPage'),
   import('@/pages/SettingsPage'),
+  import('@/pages/ProfilePage'),
   import('@/pages/WorkoutPage'),
 ])
 
@@ -480,10 +481,10 @@ describe('App', () => {
   it('overrides the theme from settings', async () => {
     await renderAt('/settings')
 
-    fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'dark' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }))
     expect(document.documentElement).toHaveClass('dark')
 
-    fireEvent.change(screen.getByLabelText('Theme'), { target: { value: 'light' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Light' }))
     expect(document.documentElement).not.toHaveClass('dark')
   })
 

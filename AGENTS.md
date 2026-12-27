@@ -17,7 +17,7 @@ add anything to the counts that the privacy policy does not list.
 ## Data and routes
 
 - `src/lib/profile.ts` is the optional user profile (level, equipment, go easy on, balance work, birth year,
-  body weight): generators start from it over the remembered answers and never write it: only its card in Settings does.
+  body weight): generators start from it over the remembered answers and never write it: only `/profile`, opened from Settings, does.
 - `src/lib/routines.ts` defines the block-based `Routine`, `Exercise`/`Target`, `SetEntry` and
   `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
   localStorage directly. `src/lib/blocks.ts` is the per-kind registry (factories, entry keys,
@@ -44,7 +44,7 @@ add anything to the counts that the privacy policy does not list.
   `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`,
   `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress`
   (per-exercise progress), `/about`, `/privacy` (privacy policy: keep it true when data handling
-  changes), `/terms`, `/settings` (appearance & language), `/data` (backup & data management),
+  changes), `/terms`, `/settings` (appearance, language, sound, app), `/profile` (the optional profile), `/data` (backup & data management),
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it unless
   Drive sync is on. Screens that keep a copy of stored data must refresh it on

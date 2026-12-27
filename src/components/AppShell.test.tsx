@@ -84,6 +84,7 @@ describe('app shell', { timeout: 20_000 }, () => {
   it.each([
     ['/log', 'Progress'],
     ['/data', 'Settings'],
+    ['/profile', 'Settings'],
     ['/library', 'Train'],
   ])('marks the section of %s', async (path, name) => {
     await renderAt(path)

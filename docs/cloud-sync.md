@@ -83,7 +83,7 @@ these places besides the card on `/data`; no other screen asks:
   waiting, colorful when changes are `pending`, red after a failure (a tap then opens `/data`, which
   explains it). A tap may come from a screen that is not a safe path, so its sync can end `idle` but
   postponed (step 3 above). Only a new `lastSyncedAt` means it finished.
-- The first card of Settings. From the `sm` breakpoint up the header has no room for the cloud, so the
+- The first card of Settings, below its link to `/data`. From the `sm` breakpoint up the header has no room for the cloud, so the
   Settings icon carries a dot instead, for pending changes and failures.
 - `BackupReminder` in Activity, after several workouts that are not synced. It opens `/data`, where
   the sync can finish.

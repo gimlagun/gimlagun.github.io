@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BackLink } from '@/components/BackLink'
 import { experienceLevelIds } from '@/data/planTemplates'
 import { useProfile } from '@/hooks/useProfile'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatNumber } from '@/lib/locale'
 import {
   birthYearPatch,
@@ -11,15 +13,16 @@ import {
   type ProfileAnswers,
 } from '@/lib/profile'
 import { choiceChip, compactButton } from '@/lib/styles'
-import { formatWeight, toDisplayWeight, toKilograms, type WeightUnit } from '@/lib/units'
-import { BalanceCheckbox, EaseOnPicker, EquipmentPicker } from './GeneratorAnswers'
-import { ProfileNumberField } from './ProfileFields'
+import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
+import { BalanceCheckbox, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import { ProfileNumberField } from '@/components/ProfileFields'
 
 const legendClass = 'mb-2 text-sm font-semibold'
 
 /** The optional answers new routines and plans start from. Saved at once. */
-export function ProfileCard({ unit }: { unit: WeightUnit }) {
+export function ProfilePage() {
   const { t } = useTranslation()
+  const unit = useWeightUnit()
   const { profile, update, clear } = useProfile()
   const [failed, setFailed] = useState(false)
   const [switchedOn, setSwitchedOn] = useState(false)
@@ -70,13 +73,20 @@ export function ProfileCard({ unit }: { unit: WeightUnit }) {
   }
 
   return (
-    <section id="profile" className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-      <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold">
-        {t('profile.title')}
-      </h2>
-      <p className="mt-1 text-sm text-ink-muted">{t('profile.intro')}</p>
+    <div className="flex max-w-3xl flex-col gap-6 pb-6">
+      <header>
+        <BackLink to="/settings">{t('data.backToSettings')}</BackLink>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
+          {t('profile.title')}
+        </h1>
+        <p className="mt-3 text-ink-muted">{t('profile.intro')}</p>
+      </header>
 
-      <div className="mt-4 flex flex-col gap-5">
+      <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <fieldset>
           <legend className={legendClass}>{t('planGenerator.experience')}</legend>
           <div className="flex flex-wrap gap-2">
@@ -138,15 +148,15 @@ export function ProfileCard({ unit }: { unit: WeightUnit }) {
       </div>
 
       {failed ? (
-        <p role="alert" className="mt-3 text-sm font-medium text-danger">
+        <p role="alert" className="text-sm font-medium text-danger">
           {t('profile.saveFailed')}
         </p>
       ) : null}
       {profile ? (
-        <button type="button" onClick={handleClear} className={`${compactButton} mt-4`}>
+        <button type="button" onClick={handleClear} className={`${compactButton} self-start`}>
           {t('profile.clear')}
         </button>
       ) : null}
-    </section>
+    </div>
   )
 }

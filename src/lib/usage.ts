@@ -34,6 +34,7 @@ export const usageScreens = [
   '/privacy',
   '/terms',
   '/settings',
+  '/profile',
   '/data',
   '/feedback',
 ] as const

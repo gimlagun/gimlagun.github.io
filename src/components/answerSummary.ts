@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { EquipmentId } from '@/data/exercises'
+import type { ProfileAnswers } from '@/lib/profile'
+import { formatWeight, type WeightUnit } from '@/lib/units'
 import { presetForEquipment, type EaseOnArea, type ExperienceLevel } from '@/data/planTemplates'
 
 /** The generators' shared answers in words. `easeOn` is null when there is nothing to name. */
@@ -28,6 +30,47 @@ export function answerSummary(
         : null,
     balance: answers.balance ? t('routineGenerator.page.balance') : null,
   }
+}
+
+/** The profile's answers that new routines and plans start from, in words. */
+export function profileParts(profile: ProfileAnswers, t: TFunction, language: string): string[] {
+  const summary = answerSummary(
+    {
+      experience: profile.experience ?? 'beginner',
+      equipment: profile.equipment ?? [],
+      easeOn: profile.easeOn ?? [],
+      balance: profile.balance ?? false,
+    },
+    t,
+    language,
+  )
+
+  return [
+    profile.experience === null ? null : summary.experience,
+    profile.equipment === null ? null : summary.equipment,
+    summary.easeOn,
+    summary.balance,
+  ].filter((part) => part !== null)
+}
+
+/** The profile in one line: its training answers or, without any, its numbers. May be empty. */
+export function profileSummary(
+  profile: ProfileAnswers,
+  t: TFunction,
+  language: string,
+  unit: WeightUnit,
+): string {
+  const parts = profileParts(profile, t, language)
+  if (parts.length === 0) {
+    if (profile.birthYear !== null) {
+      parts.push(`${t('profile.birthYear')}: ${profile.birthYear}`)
+    }
+    if (profile.bodyWeightKg !== null) {
+      parts.push(`${formatWeight(profile.bodyWeightKg, unit)} ${unit}`)
+    }
+  }
+
+  return parts.join(' · ')
 }
 
 /** The options without a `balance` that is off: the generators' seeds come from the options. */

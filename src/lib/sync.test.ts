@@ -641,6 +641,7 @@ describe('isSyncSafePath', () => {
       '/library',
       '/library/x',
       '/settings',
+      '/profile',
       '/data',
       '/about',
       '/privacy',

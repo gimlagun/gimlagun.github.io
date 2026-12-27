@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom'
 import type { EquipmentId } from '@/data/exercises'
 import type { EaseOnArea, ExperienceLevel } from '@/data/planTemplates'
 import { useProfile } from '@/hooks/useProfile'
-import { answerSummary } from './answerSummary'
+import { profileParts } from './answerSummary'
 
 function sameSet(a: readonly string[], b: readonly string[]): boolean {
   return a.every((item) => b.includes(item)) && b.every((item) => a.includes(item))
 }
 
-/** Says that a generator's answers are the profile's. Nothing without a profile or when they differ. */
+/**
+ * The way from a generator to the profile. Says when the answers are the profile's, and what a
+ * profile is for when there is none.
+ */
 export function ProfileNote({
   experience,
   equipment,
@@ -30,28 +33,25 @@ export function ProfileNote({
     (profile.equipment === null || sameSet(profile.equipment, equipment)) &&
     (profile.easeOn === null || sameSet(profile.easeOn, easeOn)) &&
     (profile.balance === null || profile.balance === balance)
-  if (!matches) {
-    return null
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const parts = profile && matches ? profileParts(profile, t, language) : []
+
+  let text = ''
+  let link = t('profile.title')
+  if (profile === null) {
+    text = t('profile.invite')
+    link = t('profile.setUp')
+  } else if (parts.length > 0) {
+    text = `${t('profile.forYou')} ${parts.join(' · ')}`
+    link = t('profile.link')
   }
 
-  const language = i18n.resolvedLanguage ?? i18n.language
-  const summary = answerSummary({ experience, equipment, easeOn, balance }, t, language)
-  const parts = [
-    profile.experience === null ? null : summary.experience,
-    profile.equipment === null ? null : summary.equipment,
-    profile.easeOn === null ? null : summary.easeOn,
-    profile.balance === null ? null : summary.balance,
-  ].filter(Boolean)
-
-  return parts.length > 0 ? (
+  return (
     <p className="text-sm text-ink-muted">
-      {t('profile.forYou')} {parts.join(' · ')}{' '}
-      <Link
-        to="/settings"
-        className="ml-1 font-medium text-accent underline-offset-4 hover:underline"
-      >
-        {t('profile.link')}
+      {text}{' '}
+      <Link to="/profile" className="font-medium text-accent underline-offset-4 hover:underline">
+        {link}
       </Link>
     </p>
-  ) : null
+  )
 }
