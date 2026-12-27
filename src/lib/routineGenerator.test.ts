@@ -327,11 +327,11 @@ describe('generateRoutine', () => {
       },
     )
 
-    it('puts balance in the warm-up when power is due too and time is short', () => {
+    it('puts balance in the warm-up when another block is due too and time is short', () => {
       for (const minutes of [30, 45, 60]) {
         let both = 0
         each({ minutes, balance: true }, (blocks, _, label) => {
-          const power = blocks.some(isPower)
+          const power = blocks.some((block) => isPower(block) || isAgility(block))
           const inWarmup = blocks[0]
             ? balanceIds.includes(catalogIds(blocks[0]).at(-1) ?? '')
             : false
@@ -355,18 +355,20 @@ describe('generateRoutine', () => {
       }
       for (const minutes of [30, 60]) {
         for (let seed = 1; seed <= 25; seed += 1) {
-          let [power, balance] = has(minutes, 38, seed)
+          let [power, balance, agility] = has(minutes, 38, seed)
           for (let age = 40; age <= 72; age += 2) {
             const [powerNow, balanceNow, agilityNow] = has(minutes, age, seed)
             const label = `${minutes} ${seed} ${age}`
             expect(powerNow || balanceNow || agilityNow, label).toBe(true)
-            expect(agilityNow && (powerNow || balanceNow), label).toBe(false)
+            expect(agilityNow && powerNow, label).toBe(false)
+            expect(agilityNow, label).toBe(agility)
             expect(powerNow || !power, label).toBe(true)
             expect(balanceNow || !balance, label).toBe(true)
             power = powerNow
             balance = balanceNow
+            agility = agilityNow
           }
-          expect([power, balance], `${minutes} ${seed}`).toEqual([true, true])
+          expect([power, balance], `${minutes} ${seed}`).toEqual([!agility, true])
         }
       }
     })
@@ -406,6 +408,24 @@ describe('generateRoutine', () => {
       expect(turns.power).toBeLessThan(230)
       expect(turns.balance).toBeGreaterThan(75)
       expect(turns.agility).toBeGreaterThan(75)
+    })
+
+    it('keeps a quarter of the turns for agility at any age, next to balance work', () => {
+      for (const age of [30, 50, 70]) {
+        let agility = 0
+        let withBalance = 0
+        for (let seed = 1; seed <= 200; seed += 1) {
+          const { routine } = generateRoutine(request(), { ...context, seed, age })
+          if (routine.blocks.some(isAgility)) {
+            agility += 1
+            const ids = routine.blocks.flatMap(catalogIds)
+            withBalance += ids.some((id) => balanceIds.includes(id)) ? 1 : 0
+          }
+        }
+        expect(agility, `${age}`).toBeGreaterThan(30)
+        expect(agility, `${age}`).toBeLessThan(70)
+        expect(withBalance > 0, `${age}`).toBe(age > 40)
+      }
     })
 
     it('gives the turns of balance to power when the user never wants it', () => {

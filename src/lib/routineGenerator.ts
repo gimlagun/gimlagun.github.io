@@ -6,6 +6,7 @@ import {
 } from '@/data/defaultRoutines'
 import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/data/exercises'
 import {
+  AGILITY_SHARE,
   agilityDoses,
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
@@ -247,9 +248,12 @@ function skillsFor(
     return { power: false, balance, agility: false }
   }
 
-  // Agility has the turns that both leave. Without balance work, power has those of balance.
-  const power = draw < ageDials(context.age).power
-  const agility = !power && !balance && draw < 1 - ageDials(null).balance
+  // Power has the low end of the draw up to its share at 40, then agility its own turns, and power
+  // grows past them. Without balance work, power has the turns that nobody takes.
+  const { power: share } = ageDials(context.age)
+  const from = ageDials(null).power
+  const agility = draw >= from && draw < from + AGILITY_SHARE
+  const power = !agility && draw < share + AGILITY_SHARE
   return { power: power || !(balance || agility), balance, agility }
 }
 
@@ -339,7 +343,9 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
       ? { groundedPower: true, jumps: jumpsDue(request, context), agility: skills.agility }
       : {}),
     // Two blocks take too much of a short session from the strength work.
-    ...(skills.power && skills.balance && request.minutes < TWO_SKILL_BLOCKS_MINUTES
+    ...((skills.power || skills.agility) &&
+    skills.balance &&
+    request.minutes < TWO_SKILL_BLOCKS_MINUTES
       ? { balanceInWarmup: true }
       : {}),
   }

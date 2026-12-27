@@ -191,11 +191,11 @@ on. Why, and what comes next (jumps, agility, age): [routine-criteria.md](routin
 
 - **They take turns**, by the shares of [Age](#age) and one draw from the seed, in a stream of its own (`skillsFor`).
   Power has the low end of the draw and balance the high end, so with age the same seed only gains.
-- **Every routine has at least one.** Agility has the turns that the other two leave: a quarter at 40, and none from about 45, when power
-  and balance need them all. With balance never, power has its turns. Sore knees rule out agility, and power has those too.
+- **Every routine has at least one.** Agility has a quarter of the turns at any age (`AGILITY_SHARE`), because it still helps past 60, so power
+  stops at three quarters, from 55. With balance never, power has its turns. Sore knees rule out agility, and power has those too.
 - **Agility** is one of `agilityDoses`: lateral shuffle or box shuffle for 15 s, or a shuttle run of 40 m from intermediate. 4 bouts
   with 45 s of rest, or 3 below 45 minutes and for beginners. It costs as many strength sets as power.
-- **Both due:** from 60 minutes each has a block. Below that, balance takes the place of the last warm-up exercise.
+- **Balance and another one due:** from 60 minutes each has a block. Below that, balance takes the place of the last warm-up exercise.
 - **Power** is one of `groundedPowerIds`, which nobody has to jump for: fast sit-to-stand, chest pass, rotational throw
   and kettlebell swing. 3 x 5 (3 per side) with 60 s of rest, and 2 sets below 45 minutes, where 3 ran over the time.
   A sore back leaves out the swing and the rotational throw, sore shoulders leave only the legs
@@ -521,7 +521,7 @@ lost. Some still are. Measured on 2026-12-27 over 1080 strength routines per len
 | Balance                | 25%      | 55% | 85% | 100% | 100% |
 | Balance, elsewhere     | 0%       | 40% | 80% | 100% | 100% |
 
-- The first two rows are for sessions with a skill block. **Elsewhere** is any other routine or plan day, where younger people
+- The first two rows are for sessions with a skill block, where agility takes a quarter: power reaches 75% there. **Elsewhere** is any other routine or plan day, where younger people
   see nothing new and everyone has balance by 65: WHO asks for it on 3 or more days a week from that age [37].
 - Without a birth year, the values are those of 40.
 - **The answer beats the age.** Always and never hold at any age.

@@ -732,6 +732,9 @@ export const agilityDoses: Record<string, { seconds?: number; meters?: number }>
   'shuttle-run': { meters: 40 },
 }
 
+/** Of the skill blocks, how many are agility. The same at any age: it still helps past 60. */
+export const AGILITY_SHARE = 0.25
+
 /** Rests long enough to be quick again. Beginners do the short one: never over three sets. */
 export const skillAgility = { sets: 4, shortSets: 3, shortBelowMinutes: 45, restSeconds: 45 }
 

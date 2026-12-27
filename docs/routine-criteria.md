@@ -135,7 +135,7 @@ That is a 45-minute session, which has about 40 minutes of work. Our choice:
 - **30 minutes or more:** one skill block. From 60 minutes, two are possible.
 - **After power or jumps**, the cardio is easy, not intervals (criterion 4).
 - **Which one:** what the sport asks for; then what is due, by how often [age](#age-gradually) calls for it and what
-  history shows; then the seed. Agility gets the turns that power and balance leave.
+  history shows; then the seed. Agility gets a quarter of the turns at any age.
 - **When power and balance are both due** and there is room for one block, balance takes the place of a warm-up
   exercise, as it already does in short sessions, and power gets the block.
 - **Goal strength:** power fits before the main lift. **Goal muscle:** no skill block unless the profile asks.
@@ -334,12 +334,12 @@ evidence above. **The exact numbers are our choice.**
 
 An example, three sessions a week of 45 minutes:
 
-| Age | A typical week                                                                               |
-| --- | -------------------------------------------------------------------------------------------- |
-| 30  | Power in one or two sessions, balance in one, agility in the turns left. Jumps by the ladder |
-| 50  | Power in two, balance in two, sometimes both. Fewer landings, a slower climb                 |
-| 60  | Power and balance in most sessions                                                           |
-| 70  | Both in every session. Jumps only from small bounces up, if the user wants them              |
+| Age | A typical week                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------ |
+| 30  | Power in one or two sessions, balance in one, agility in one of four. Jumps by the ladder                    |
+| 50  | Power in two, balance in two, sometimes both, agility in one of four. Fewer landings, a slower climb         |
+| 60  | Power or agility in every session, balance in most                                                           |
+| 70  | Balance in every session, next to power or agility. Jumps only from small bounces up, if the user wants them |
 
 The strength and the cardio of those four weeks are about the same: only the minutes of the blocks change.
 
