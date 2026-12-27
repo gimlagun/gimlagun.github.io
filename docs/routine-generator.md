@@ -568,20 +568,20 @@ One routine that prepares the body for a sport. Why: [routine-criteria.md](routi
 
 - **The sport** is asked when the focus is chosen, with those of the profile first. A remembered sport stays, unless the profile
   names others. The goal is not asked: sets, reps and rest are those of sport plans.
-- **The slots** are those of sport plans: `slotsBySport` for running, skiing and surfing, and the general ones for the rest. For those three no
-  leg, push or pull exercise is added when it is missing: their slots leave it out on purpose.
+- **The slots** are those of sport plans: `slotsBySport` for running, skiing, surfing, football, basketball and climbing, and the general ones for the rest. Except for climbing, a leg, push or pull
+  exercise that their slots leave out is not added: it is on purpose.
 - **From 30 minutes it opens with power** (`sportSkills`), from the exercises that suit the sport and in the dose of the skill block. The sports
-  with an agility share in `skillSharesBySport` have agility in those turns. Balance comes on top, by the same table for the sports in it, and by age for the
-  others.
+  with an agility share in `skillSharesBySport` have agility in those turns. Balance comes on top, always for
+  `balanceSports` (football, basketball and skiing), by the same table for the others in it, and by age for the rest. "Never" still wins.
 - **Jumps** come whenever they are due for `jumpSports` (running, basketball, football, tennis), and in half of the turns for the others.
 - **Yoga** is the mobility flow: a practice, not a sport to get strong for.
 - **Ready-made routines** of the sport are offered, but no conditioning: preparing for a sport is not another session of it.
 - **The text** says that it prepares and does not replace practice, and to leave it for another day before a match or a hard session. It never
   promises fewer injuries.
 
-Measured on 2026-12-27 over 432 routines per sport and length: at 60 and 75 minutes some end early, and are named by the time they
-take (at 75, every beginner's: six exercises do not fill it). Too few exercises are tagged for some sports: fewer than two in a third or more of the
-20 and 30 minute routines for cycling, rowing and football, and in every one of any length for football beginners without equipment.
+Measured on 2026-12-27 over 432 routines per sport and length. From 45 minutes nearly all have two or more exercises tagged for the sport;
+the thin ones are cycling (at 20 minutes over half have fewer, at 30 one in seven), hiking at 20 minutes, and yoga for beginners. At 60 and 75 minutes some
+end early, and are named by the time they take (at 75, every beginner's: six exercises do not fill it).
 
 ## The jump ladder
 

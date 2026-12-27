@@ -8,6 +8,7 @@ import {
   type EquipmentId,
 } from '@/data/exercises'
 import {
+  balanceIds,
   equipmentPresets,
   finisherStations,
   heavyLiftIds,
@@ -624,8 +625,9 @@ describe('generatePlan properties', () => {
       const sets = day(45).flatMap((block) => (block.kind === 'sets' ? [block] : []))
 
       expect(powerIds, experience).toContain(sets[0]?.exercise)
-      const strength = sets.slice(1, 5).map((block) => block.sets)
-      expect(strength, experience).toHaveLength(4)
+      expect(sets.length, experience).toBeGreaterThanOrEqual(5)
+      // The squat, the lunge and the hinge.
+      const strength = sets.slice(1, 4).map((block) => block.sets)
       expect(Math.min(...strength), experience).toBeGreaterThanOrEqual(2)
 
       const ids = blockExerciseIds({ name: '', blocks: day(30) })
@@ -1075,6 +1077,70 @@ describe('generatePlan properties', () => {
         }
       }
     }
+  })
+
+  it('gives football, basketball and climbing days what the sport asks for', () => {
+    const wanted = {
+      football: [
+        ['nordic-curl', 'sliding-leg-curl', 'leg-curl', 'hamstring-walkout'],
+        ['copenhagen-plank', 'hip-adduction-machine', 'cossack-squat', 'lateral-lunge'],
+      ],
+      basketball: [
+        ['ankle-eversion', 'single-leg-calf-raise', 'standing-calf-raise', 'seated-calf-raise'],
+      ],
+      climbing: [
+        ['external-rotation', 'y-t-w-raise', 'face-pull', 'band-pull-apart', 'reverse-snow-angel'],
+      ],
+    }
+    for (const [sport, lists] of Object.entries(wanted)) {
+      for (const experience of experiences) {
+        for (const equipment of equipmentSets) {
+          const { source, notes } = generate({
+            goal: 'sport',
+            sport: sport as GeneratorOptions['sport'],
+            experience,
+            equipment,
+            sessionMinutes: 60,
+          })
+          const label = `${sport}/${experience}/${equipment.length}eq`
+          expect(
+            notes.map(({ code }) => code),
+            label,
+          ).not.toContain('over-budget')
+          for (const routine of source.routines.filter(({ name }) => name.startsWith('Sport'))) {
+            const ids = blockExerciseIds({ name: '', blocks: routine.blocks.slice(1) })
+            // Without the machine, every hamstring exercise is above a beginner.
+            const found = lists.filter((list) => ids.some((id) => list.includes(id))).length
+            expect(found, label).toBeGreaterThanOrEqual(
+              experience !== 'beginner' || equipment.includes('machine') ? lists.length : 1,
+            )
+            expect(new Set(ids).size, label).toBe(ids.length)
+          }
+        }
+      }
+    }
+  })
+
+  it('puts balance in the warm-up of the sports that ask for it, and never against the user', () => {
+    const balance = (sport: GeneratorOptions['sport'], answer?: boolean) =>
+      generate({
+        goal: 'sport',
+        sport,
+        ...(answer === undefined ? {} : { balance: answer }),
+      }).source.routines.flatMap(({ name, blocks }) =>
+        name.startsWith('Sport')
+          ? [
+              blockExerciseIds({ name, blocks: blocks.slice(0, 1) }).some((id) =>
+                balanceIds.includes(id),
+              ),
+            ]
+          : [],
+      )
+    for (const sport of ['football', 'basketball', 'skiing'] as const) {
+      expect(balance(sport), sport).not.toContain(false)
+      expect(balance(sport, false), sport).not.toContain(true)
+    }
+    expect(balance('climbing')).not.toContain(true)
   })
 
   it('keeps the ski tuck and jump turns to the sports that use them', () => {

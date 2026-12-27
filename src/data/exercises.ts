@@ -864,7 +864,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri barra oinen erdiaren gainean duzula. Eraman aldakak atzera, tolestu belaunak bernek barra ukitu arte eta heldu hanken kanpoaldetik. Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik jarri arte. Jaitsi era berean, aldakak atzera lehenik. Ohiko akatsak: bizkarra biribiltzea, barra hanketatik urruntzea, tiratze bortitza egitea eta goian atzera makurtzea.',
     },
     muscles: { glutes: 4, 'lower-back': 4, hamstrings: 3, 'upper-back': 3, quads: 2, forearms: 2 },
-    sports: ['football', 'running', 'martial-arts'],
+    sports: ['football', 'running', 'martial-arts', 'rowing', 'cycling'],
   },
   {
     id: 'back-squat',
@@ -896,7 +896,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri barra goiko bizkarreko muskuluetan, ez lepoan. Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora. Hartu arnasa, estutu sabela eta jaitsi orpoen artean, belaunak oinen norabidean, izterrak ia horizontal egon arte. Bultzatu oin osoarekin zutitzeko. Ohiko akatsak: belaunak barrura erortzea, orpoak altxatzea eta behean bizkarra biribiltzea.',
     },
     muscles: { quads: 4, glutes: 3, adductors: 2, 'lower-back': 2, hamstrings: 1, abs: 1 },
-    sports: ['running', 'basketball', 'football', 'skiing'],
+    sports: [
+      'running',
+      'basketball',
+      'football',
+      'skiing',
+      'rowing',
+      'cycling',
+      'tennis',
+      'martial-arts',
+    ],
   },
   {
     id: 'front-squat',
@@ -928,7 +937,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri barra sorbalden aurrealdean, lepotik gertu, behatzak azpian eta ukondoak aurrera begira. Oinak sorbalden zabaleran. Estutu sabela, jaitsi zuzen bularra goian duzula eta igo oin osoarekin bultzatuz. Ohiko akatsa: ukondoak erortzen uztea, bizkarra biribildu eta barrak aurrera egiten baitu.',
     },
     muscles: { quads: 4, glutes: 3, 'upper-back': 2, adductors: 1, abs: 1 },
-    sports: ['basketball', 'skiing', 'football'],
+    sports: ['basketball', 'skiing', 'football', 'rowing', 'cycling'],
   },
   {
     id: 'romanian-deadlift',
@@ -964,7 +973,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik, barra izterren kontra, tolestu belaunak pixka bat eta mantendu horrela. Eraman aldakak atzera, haiekin ate bat itxiko bazenu bezala, eta irristatu barra hanketan behera bizkarra zuzen duzula, izterren atzealdea luzatzen sentitu arte, normalean belaunen azpian. Estutu gluteoak igotzeko. Ohiko akatsak: squat bihurtzea, bizkarra biribiltzea eta lurreraino iritsi nahi izatea.',
     },
     muscles: { hamstrings: 4, glutes: 4, 'lower-back': 2 },
-    sports: ['running', 'cycling', 'skiing'],
+    sports: ['running', 'cycling', 'skiing', 'rowing', 'football', 'basketball'],
   },
   {
     id: 'leg-press',
@@ -996,7 +1005,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eseri bizkarra eta aldakak euskarrian, oinak sorbalden zabaleran plataformaren erdian. Askatu segurtasuna, jaitsi poliki belaunak 90 gradu inguru tolestu arte eta bultzatu oin osoarekin hankak ia luzatu arte. Ohiko akatsak: orpoak altxatzea, belaunak barrura erortzea eta zentimetro gutxi batzuk bakarrik mugitzeko adina pisu jartzea.',
     },
     muscles: { quads: 4, glutes: 3, adductors: 1, hamstrings: 1 },
-    sports: ['basketball', 'skiing'],
+    sports: ['basketball', 'skiing', 'rowing', 'cycling'],
   },
   {
     id: 'walking-lunge',
@@ -1034,7 +1043,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eman urrats luze bat aurrera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte, atzekoa ia lurrean. Bultzatu aurreko oinarekin eta egin zuzenean hurrengo urratsa beste hankarekin. Mantendu bularra goian. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: aurreko belauna barrura erortzea eta soka baten gainean bezala ibiltzea; eduki oinak aldaken zabaleran.',
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
-    sports: ['running', 'hiking', 'tennis'],
+    sports: ['running', 'hiking', 'tennis', 'football', 'basketball'],
   },
   {
     id: 'bulgarian-split-squat',
@@ -1073,7 +1082,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri bankuaren aurrean, urrats luze batera, eta bermatu atzeko oinaren gainaldea bertan. Jaitsi zuzen aurreko izterra ia horizontal egon arte, aurreko oin osoa lurrean duzula, eta igo hanka horrekin. Amaitu errepikapenak eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: bankutik gertuegi jartzea, atzeko hankarekin bultzatzea eta aurreko belauna barrura erortzea.',
     },
     muscles: { quads: 4, glutes: 4, adductors: 1, hamstrings: 1 },
-    sports: ['running', 'basketball', 'tennis', 'skiing', 'surfing'],
+    sports: ['running', 'basketball', 'tennis', 'skiing', 'surfing', 'football', 'cycling'],
   },
   {
     id: 'overhead-press',
@@ -1558,7 +1567,17 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri ukondoak sorbalden azpian eta eraman oinak atzera gorputzak lerro zuzena egin arte. Estutu gluteoak, tenkatu sabela norbaitek ukitu behar balizu bezala eta jarraitu arnasa hartzen. Ohiko akatsak: aldakak eroritzea edo goregi edukitzea, eta arnasari eustea. Jarri belaunak lurrean errazteko.',
     },
     muscles: { abs: 2, obliques: 1 },
-    sports: ['running', 'swimming', 'martial-arts', 'climbing'],
+    sports: [
+      'running',
+      'swimming',
+      'martial-arts',
+      'climbing',
+      'rowing',
+      'football',
+      'cycling',
+      'hiking',
+      'basketball',
+    ],
   },
   {
     id: 'side-plank',
@@ -1591,7 +1610,19 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan alboz, ukondoa sorbaldaren azpian eta oinak elkarrekin. Altxatu aldakak gorputza burutik oinetara zuzen egon arte, eutsi arnasa hartuz eta aldatu aldea. Ohiko akatsak: aldakak erortzen uztea eta bularra lurrerantz biratzea.',
     },
     muscles: { obliques: 3, glutes: 1, abs: 1 },
-    sports: ['running', 'tennis', 'martial-arts', 'skiing', 'surfing'],
+    sports: [
+      'running',
+      'tennis',
+      'martial-arts',
+      'skiing',
+      'surfing',
+      'rowing',
+      'football',
+      'cycling',
+      'hiking',
+      'basketball',
+      'climbing',
+    ],
   },
   {
     id: 'hanging-leg-raise',
@@ -1660,7 +1691,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz gora, besoak sabairantz eta belaunak aldaken gainean tolestuta. Itsatsi gerrialdea lurrera. Bota arnasa beso bat buruaren atzera jaitsi eta kontrako hanka lurretik gertu luzatzen duzun bitartean, itzuli eta aldatu aldea. Ohiko akatsak: azkar egitea eta bizkarra arkuatzen uztea.',
     },
     muscles: { abs: 2, obliques: 1 },
-    sports: ['running', 'hiking'],
+    sports: ['running', 'hiking', 'rowing', 'cycling'],
   },
   {
     id: 'hollow-hold',
@@ -1692,7 +1723,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz gora eta itsatsi gerrialdea lurrera. Altxatu pixka bat sorbaldak eta hankak luzatuta, besoak belarrien ondoan edo gorputzaren alboetan, eta eutsi arnasa hartuz. Ohiko akatsa: hankak bizkarra arkuatzeraino jaistea; jaitsi bizkarra itsatsita mantentzen duzuneraino bakarrik.',
     },
     muscles: { abs: 3, 'hip-flexors': 2, quads: 1 },
-    sports: ['swimming', 'climbing', 'martial-arts'],
+    sports: ['swimming', 'climbing', 'martial-arts', 'rowing'],
   },
   {
     id: 'ab-wheel-rollout',
@@ -2277,7 +2308,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Oinak sorbaldak baino pixka bat zabalago eta behatz-puntak kanporantz. Jaitsi eroso zauden arte, orpoak lurrean eta ukondoekin belaunak leunki kanpora bultzatuz. Mantendu bularra goian eta hartu arnasa poliki. Ohiko akatsa: orpoak altxatzea; heldu ate-markoari edo jarri eskuoihal tolestu bat azpian.',
     },
     muscles: { adductors: 0, glutes: 0, ankles: 0, quads: 0 },
-    sports: ['basketball', 'skiing', 'hiking', 'surfing'],
+    sports: ['basketball', 'skiing', 'hiking', 'surfing', 'yoga'],
   },
   {
     id: 'pigeon-stretch',
@@ -2310,7 +2341,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lau hanketatik, eraman belaun bat eskumuturraren atzera, orpoa kontrako aldakatik gertu duzula. Irristatu beste hanka zuzen atzera eta utzi aldaka jaisten, kuxin baten gainean lurrera iristen ez bada. Makurtu aurrera, hartu arnasa, eutsi eta aldatu aldea. Ohiko akatsak: alde batera erortzea eta bernea zeharka jartzera behartzea; orpoa zenbat eta gorputzetik gertuago, orduan eta hobeto belaunarentzat.',
     },
     muscles: { glutes: 0, 'hip-flexors': 0 },
-    sports: ['running', 'cycling'],
+    sports: ['running', 'cycling', 'yoga'],
   },
   {
     id: 'cobra-press-up',
@@ -2638,7 +2669,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eseri zuzen, elkartu oin-zolak eta heldu orkatilei. Utzi belaunak beren pisuz erortzen. Gehiago sentitzeko, makurtu bularra aurrera bizkarra luze duzula. Hartu arnasa eta eutsi. Ohiko akatsak: belaunekin errebote egitea edo eskuekin bultzatzea.',
     },
     muscles: { adductors: 0, glutes: 0 },
-    sports: ['basketball', 'martial-arts', 'tennis'],
+    sports: ['basketball', 'martial-arts', 'tennis', 'yoga'],
   },
   {
     id: 'quad-stretch',
@@ -2873,7 +2904,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri zutik kettlebella urrats bat aurrerago duzula. Eraman aldakak atzera bizkarra zuzen, heldu eta kulunkatu izterren artera. Zutitu azkar gluteoak estutuz eta utzi pisua bakarrik igotzen bularreraino. Itxaron erortzeari eta eraman berriro aldakak atzera. Ohiko akatsak: besoekin igotzea, squata egitea aldakak atzera eraman beharrean, eta goian atzera makurtzea.',
     },
     muscles: { glutes: 3, hamstrings: 3, 'lower-back': 2, abs: 1 },
-    sports: ['running', 'martial-arts', 'football'],
+    sports: ['running', 'martial-arts', 'football', 'rowing'],
   },
   {
     id: 'thruster',
@@ -3401,7 +3432,17 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora. Eraman aldakak atzera eta behera, besoak aurrean orekarako eta bularra goian, izterrak ia horizontal egon arte. Bultzatu oin osoarekin igotzeko. Ez da ezer gertatzen belaunek behatzak gainditzen badituzte. Ohiko akatsak: orpoak altxatzea eta belaunak barrura erortzea.',
     },
     muscles: { quads: 2, glutes: 2, hamstrings: 1 },
-    sports: ['running', 'skiing', 'surfing'],
+    sports: [
+      'running',
+      'skiing',
+      'surfing',
+      'rowing',
+      'football',
+      'cycling',
+      'hiking',
+      'tennis',
+      'martial-arts',
+    ],
   },
   {
     id: 'pistol-squat',
@@ -3467,7 +3508,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz gora belaunak tolestuta eta oinak lau, aldaketatik gertu. Estutu sabela, bultzatu orpoekin eta igo aldakak belaunek, aldakek eta sorbaldek lerroa egin arte. Estutu gluteoak segundo batez eta jaitsi poliki. Erraza egiten zaizunean, jarri mankuerna bat aldaken gainean, toalla batekin, eta eutsi bi eskuekin. Ohiko akatsa: hainbeste igotzea non gerrialdea arkuatzen den.',
     },
     muscles: { glutes: 2, hamstrings: 1, 'lower-back': 1 },
-    sports: ['running', 'cycling'],
+    sports: ['running', 'cycling', 'rowing', 'hiking', 'martial-arts'],
   },
   {
     id: 'wall-sit',
@@ -3975,7 +4016,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri hanka baten gainean, belauna pixka bat tolestuta eta mankuerna kontrako eskuan. Eraman aldakak atzera eta makurtu hanka librea atzetik igotzen den bitartean, bizkarrarekin lerroan, izterraren atzealdea luzatzen sentitu arte. Itzuli gluteoa estutuz. Amaitu eta aldatu. Ohiko akatsak: bizkarra biribiltzea eta hanka librearen aldaka albora irekitzea.',
     },
     muscles: { hamstrings: 3, glutes: 3, 'lower-back': 1, abs: 1 },
-    sports: ['running', 'skiing', 'basketball', 'surfing'],
+    sports: ['running', 'skiing', 'basketball', 'surfing', 'football', 'cycling', 'martial-arts'],
   },
   {
     id: 'step-up',
@@ -4014,7 +4055,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri oin osoa kutxaren gainean. Makurtu pixka bat aurrera, bultzatu oin horrekin hanka luzatu arte eta jaitsi poliki hanka berarekin. Amaitu eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: lurreko oinarekin bultzada hartzea, azkar erortzea eta belauna barrura erortzea.',
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
-    sports: ['running', 'hiking', 'basketball', 'skiing'],
+    sports: ['running', 'hiking', 'basketball', 'skiing', 'football', 'cycling', 'climbing'],
   },
   {
     id: 'goblet-squat',
@@ -4046,7 +4087,18 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eutsi mankuernaren goiko muturrari bi eskuekin, bularraren kontra eta ukondoak behera. Oinak sorbaldak baino pixka bat zabalago eta behatz-puntak kanporantz. Jaitsi hanken artean bularra goian duzula, ukondoak belaunetatik gertu egon arte, eta bultzatu oin osoarekin. Ohiko akatsak: mankuerna bularretik urruntzea eta belaunak barrura erortzea.',
     },
     muscles: { quads: 3, glutes: 3, adductors: 2, abs: 1 },
-    sports: ['running', 'skiing', 'basketball', 'surfing'],
+    sports: [
+      'running',
+      'skiing',
+      'basketball',
+      'surfing',
+      'rowing',
+      'football',
+      'cycling',
+      'hiking',
+      'tennis',
+      'martial-arts',
+    ],
   },
   {
     id: 'decline-bench-press',
@@ -4588,7 +4640,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri kuxina aldaka-hezurren azpi-azpian libre makurtu ahal izateko, eta finkatu oinak. Gurutzatu besoak bularrean eta jaitsi enborra poliki. Igo lerro zuzena egin arte gluteoak estutuz, eta egin pausa. Erraza egiten zaizunean eta ondo kontrolatzen duzunean, eutsi mankuerna arin bati bularraren kontra. Ohiko akatsak: lerro zuzenetik gora igotzea eta bultzadaz egitea.',
     },
     muscles: { 'lower-back': 4, glutes: 3, hamstrings: 3 },
-    sports: ['running', 'hiking', 'surfing'],
+    sports: ['running', 'hiking', 'surfing', 'rowing'],
   },
   {
     id: 'dumbbell-shrug',
@@ -4995,7 +5047,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik, gorputza zuzen. Eman urrats luze bat atzera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte. Bultzatu aurreko oinarekin itzultzeko. Amaitu errepikapenak eta aldatu hanka. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: atzeko oina aurrekoaren lerroan jartzea, oreka galtzen baita, eta aurreko belauna barrura erortzea.',
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1, abs: 1 },
-    sports: ['running', 'basketball'],
+    sports: ['running', 'basketball', 'football', 'cycling', 'hiking', 'tennis'],
   },
   {
     id: 'lateral-lunge',
@@ -5034,7 +5086,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik oinak elkarrekin, eman urrats zabal bat albora. Eraman aldakak atzera eta tolestu belaun hori, behatzen gainean, beste hanka luzatuta eta oina lau dituzula. Bultzatu lurra itzultzeko. Amaitu eta aldatu aldea. Kontrolarekin sakon jaisten zarenean, eutsi mankuerna bati bularraren kontra. Ohiko akatsak: belauna bakarrik tolestea aldakak atzera eraman gabe eta orpoa altxatzea.',
     },
     muscles: { adductors: 3, quads: 3, glutes: 3 },
-    sports: ['martial-arts', 'tennis', 'skiing', 'surfing'],
+    sports: ['martial-arts', 'tennis', 'skiing', 'surfing', 'football'],
   },
   {
     id: 'arnold-press',
@@ -6994,7 +7046,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz gora oin bat lau aldaketatik gertu eta beste hanka luzatuta. Bultzatu orpoarekin eta igo aldakak sorbaldatik belaunera lerroa egin arte. Estutu gluteoa eta jaitsi poliki. Amaitu eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati lan egiten duen hankaren aldakaren gainean, toalla bat azpian duela. Ohiko akatsak: aldakaren alde bat erortzen uztea eta gerrialdea arkuatzea gehiago igotzeko.',
     },
     muscles: { glutes: 3, hamstrings: 2, abs: 1, 'lower-back': 1 },
-    sports: ['running', 'cycling'],
+    sports: ['running', 'cycling', 'rowing', 'football', 'hiking', 'basketball'],
   },
   {
     id: 'dumbbell-romanian-deadlift',
@@ -7030,7 +7082,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik, mankuernak izterren aurrean, tolestu belaunak pixka bat eta mantendu horrela. Eraman aldakak atzera, haiekin ate bat itxiko bazenu bezala, eta irristatu mankuernak hanketan behera bizkarra zuzen, izterren atzealdea luzatzen sentitu arte. Estutu gluteoak igotzeko. Ohiko akatsak: bizkarra biribiltzea, squata egitea eta pisuak aurrera urruntzea.',
     },
     muscles: { hamstrings: 4, glutes: 3, 'lower-back': 2, forearms: 1 },
-    sports: ['running', 'skiing', 'cycling'],
+    sports: ['running', 'skiing', 'cycling', 'rowing', 'football', 'hiking', 'basketball'],
   },
   {
     id: 'kettlebell-deadlift',
@@ -7066,7 +7118,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri kettlebella oinen artean, orkatilen parean, eta oinak aldaken zabaleran edo pixka bat zabalago. Eraman aldakak atzera, tolestu belaunak eta heldu. Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik egon arte. Jaitsi berdin. Ohiko akatsak: bizkarra biribiltzea eta besoekin altxatzea.',
     },
     muscles: { glutes: 3, hamstrings: 2, 'lower-back': 2, quads: 2, forearms: 1 },
-    sports: ['running', 'football', 'hiking'],
+    sports: ['running', 'football', 'hiking', 'rowing', 'cycling'],
   },
   {
     id: 'good-morning',
@@ -7102,7 +7154,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zapaldu banda oinak aldaken zabaleran eta pasatu beste muturra goiko bizkarretik, sorbaldetan helduta. Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen izterren atzealdea luzatzen sentitu arte. Estutu gluteoak zutitzeko. Ohiko akatsak: bizkarra biribiltzea eta squat bihurtzea.',
     },
     muscles: { hamstrings: 3, glutes: 3, 'lower-back': 3 },
-    sports: ['running', 'cycling', 'skiing'],
+    sports: ['running', 'cycling', 'skiing', 'rowing'],
   },
   {
     id: 'archer-push-up',
@@ -7310,7 +7362,19 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eman urrats luze bat aurrera eta geratu hor, oinak aldaken zabaleran eta atzeko orpoa altxatuta. Jaitsi zuzen atzeko belaunak lurra ia ukitu arte eta igo aurreko oinarekin bultzatuz. Amaitu eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: oinak lerro berean jartzea, urrats laburregia ematea eta aurreko belauna barrura erortzea.',
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
-    sports: ['running', 'tennis', 'skiing', 'surfing'],
+    sports: [
+      'running',
+      'tennis',
+      'skiing',
+      'surfing',
+      'rowing',
+      'football',
+      'cycling',
+      'hiking',
+      'martial-arts',
+      'basketball',
+      'climbing',
+    ],
   },
   {
     id: 'curtsy-lunge',
@@ -8718,7 +8782,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik, oinak oso zabal eta behatz-puntak pixka bat kanporantz. Eraman pisua alde batera eta jaitsi hanka horren gainera, bestea luzatuta eta haren behatz-puntak gorantz; bultzatu erdira itzultzeko eta aldatu. Kontrolarekin sakon jaisten zarenean, eutsi mankuerna arin bati bularraren kontra. Ohiko akatsak: tolestutako hankaren orpoa altxatzea eta bizkarra biribiltzea gehiago jaisteko.',
     },
     muscles: { quads: 3, glutes: 3, adductors: 3 },
-    sports: ['martial-arts', 'football', 'skiing', 'surfing'],
+    sports: ['martial-arts', 'football', 'skiing', 'surfing', 'tennis'],
   },
   {
     id: 'sliding-leg-curl',
@@ -8790,7 +8854,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Etzan ahoz gora belaunak tolestuta eta altxatu aldakak zubian. Eman urrats laburrak orpoekin aurrera, hankak ia luzatu arte, eta itzuli aldakak jaitsi gabe. Ohiko akatsak: oinak urrundu ahala aldakak hondoratzea eta gerrialdea arkuatzea.',
     },
     muscles: { hamstrings: 3, glutes: 2, 'lower-back': 1 },
-    sports: ['running', 'football', 'skiing'],
+    sports: ['running', 'football', 'skiing', 'rowing', 'cycling'],
   },
   {
     id: 'single-leg-calf-raise',
@@ -8828,7 +8892,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Zutik oin baten gainean, jarri eskua horman orekari eusteko. Igo ahal duzun gorena, egin pausa goian eta jaitsi orpoa poliki, mailaren azpitik baten gainean bazaude. Erraza egiten zaizunean, eutsi mankuerna bati lan egiten duen hankaren aldean, eta utzi beste eskua horman. Ohiko akatsak: errebote egitea eta oina kanporantz iraultzea.',
     },
     muscles: { calves: 4, ankles: 1 },
-    sports: ['running', 'basketball', 'hiking'],
+    sports: ['running', 'basketball', 'hiking', 'football', 'tennis'],
   },
   {
     id: 'tibialis-raise',
@@ -8964,7 +9028,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri mankuernak sorbaldetan, ukondoak aurrera eta esku-ahurrak elkarri begira. Oinak sorbalden zabaleran. Estutu sabela, jaitsi bularra goian eta belaunak oinen gainean, eta bultzatu oin osoarekin. Ohiko akatsak: ukondoak erortzen uztea, bizkarra biribiltzea eta orpoak altxatzea.',
     },
     muscles: { quads: 3, glutes: 3, abs: 2, 'upper-back': 1 },
-    sports: ['skiing', 'football', 'martial-arts'],
+    sports: ['skiing', 'football', 'martial-arts', 'rowing', 'cycling', 'basketball'],
   },
   {
     id: 'dumbbell-sumo-squat',

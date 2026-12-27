@@ -172,8 +172,10 @@ Goal overrides:
   become B days (`sport-b`), without it. A sport can bring its own slots (`slotsBySport`), and then
   needs its own text in `planGenerator.routineDescriptions`: running days swap the press for
   single-leg work and add calves and shins, skiing days add single-leg and sideways work and a wall
-  sit or tuck hold, with upper body last, and surfing days add a vertical pull, a pop-up, one
-  shoulder-care exercise and obliques work, with the press last.
+  sit or tuck hold, with upper body last, football days add hamstrings and inner thighs, basketball days calves or ankles, climbing
+  days a press, shoulder care and grip next to the pulls, and surfing days add a vertical pull, a pop-up, one
+  shoulder-care exercise and obliques work, with the press last. Football, basketball and skiing days (`balanceSports`) have a balance
+  exercise in the warm-up, unless the user never wants it; ready-made plans are not held to it.
 
 If the session length is too short for a split (under 30 minutes for anything but full body),
 fall back to full body and add a `split-simplified` note.

@@ -21,6 +21,7 @@ import {
   dayTemplates,
   defaultWarmupIds,
   balanceIds,
+  balanceSports,
   beginnerBalanceIds,
   easeOnAreaIds,
   experienceLevelIds,
@@ -1521,7 +1522,7 @@ export function addSteadyCardio(
 
 function buildDay(
   templateKey: string,
-  options: GeneratorOptions,
+  dayOptions: GeneratorOptions,
   context: GeneratorContext,
   rng: Rng,
   used: Set<string>,
@@ -1529,8 +1530,15 @@ function buildDay(
   weekTemplates: readonly string[],
 ): PlanSourceRoutine {
   const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
-  const sportSlots = descriptionKey(templateKey) === 'sport' ? sportDaySlots(options) : undefined
-  const template = sportSlots ? { ...base, slots: sportSlots } : base
+  const sportDay = descriptionKey(templateKey) === 'sport'
+  const sportSlots = sportDay ? sportDaySlots(dayOptions) : undefined
+  // Some sports ask for balance on every sport day. In the warm-up it takes no time from the lifts.
+  const balanceInWarmup =
+    sportDay &&
+    dayOptions.balance === undefined &&
+    balanceSports.some((sport) => sport === dayOptions.sport)
+  const options = balanceInWarmup ? { ...dayOptions, balance: true } : dayOptions
+  const template = { ...base, ...(sportSlots ? { slots: sportSlots } : {}), balanceInWarmup }
   // A day that has a B twin in the week is named "A".
   const hasTwin = weekTemplates.includes(`${templateKey}-b`)
   const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)

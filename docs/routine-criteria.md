@@ -215,18 +215,18 @@ follows the source when there is one; without a source it is our choice.
 | Sport        | Emphasis                                                        | Basis                                                                                     | Tagged | Own slots |
 | ------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------ | --------- |
 | Running      | Heavy legs, single-leg, calves, some jumps                      | Good for heavy and mixed work [17, 18]                                                    | 87     | Yes       |
-| Cycling      | Heavy legs, hinge, trunk                                        | Heavy strength helped performance; low certainty [19]                                     | 27     | No        |
+| Cycling      | Heavy legs, hinge, trunk                                        | Heavy strength helped performance; low certainty [19]                                     | 44     | No        |
 | Swimming     | Vertical pull, shoulder care, trunk, jumps for starts           | Helps; no method clearly better [21]                                                      | 80     | No        |
-| Rowing       | Legs and hinge first, then pull, trunk                          | Small effect on performance and leg strength, not on arm strength [20]                    | 37     | No        |
-| Hiking       | Step-downs, lunges, calves, carries, balance                    | Only the general effect of repeated lowering work [26]                                    | 35     | No        |
-| Climbing     | Pull, plus push and shoulder work to balance it, trunk, grip    | Grip matters [27]; strength work prevented shoulder and elbow injuries [28]               | 90     | No        |
-| Basketball   | Jumps and landings, squat, single-leg, ankle balance            | Jumps help speed, strength and balance [29]; balance work, 38% fewer ankle sprains [30]   | 88     | No        |
-| Football     | Hamstrings, adductors, single-leg, landings, ankle balance      | Good: [25, 30, 31]                                                                        | 58     | No        |
-| Tennis       | Sideways legs, rotation, shoulder care                          | Thin: an old review, and shoulder programs in other overhead sports [32, 33]              | 43     | No        |
+| Rowing       | Legs and hinge first, then pull, trunk                          | Small effect on performance and leg strength, not on arm strength [20]                    | 58     | No        |
+| Hiking       | Step-downs, lunges, calves, carries, balance                    | Only the general effect of repeated lowering work [26]                                    | 44     | No        |
+| Climbing     | Pull, plus push and shoulder work to balance it, trunk, grip    | Grip matters [27]; strength work prevented shoulder and elbow injuries [28]               | 93     | Yes       |
+| Basketball   | Jumps and landings, squat, single-leg, ankle balance            | Jumps help speed, strength and balance [29]; balance work, 38% fewer ankle sprains [30]   | 96     | Yes       |
+| Football     | Hamstrings, adductors, single-leg, landings, ankle balance      | Good: [25, 30, 31]                                                                        | 73     | Yes       |
+| Tennis       | Sideways legs, rotation, shoulder care                          | Thin: an old review, and shoulder programs in other overhead sports [32, 33]              | 49     | No        |
 | Skiing       | Leg strength and endurance, sideways work, balance, agility     | Weak balance and agility went with injuries, 117 skiers [34]; few prevention studies [35] | 65     | Yes       |
 | Surfing      | Vertical pull, pop-up, shoulder care, trunk                     | Heavy pull-ups and dips improved paddling in 5 weeks [36]                                 | 57     | Yes       |
-| Martial arts | Full-body strength, power, trunk; heavier for grapplers         | Strength helps [22]; grapplers stand out in force, strikers in speed [37]                 | 100    | No        |
-| Yoga         | Mobility, balance and holds: a practice, not a sport to prepare | No source found                                                                           | 17     | No        |
+| Martial arts | Full-body strength, power, trunk; heavier for grapplers         | Strength helps [22]; grapplers stand out in force, strikers in speed [37]                 | 106    | No        |
+| Yoga         | Mobility, balance and holds: a practice, not a sport to prepare | No source found                                                                           | 20     | No        |
 
 Which qualities each group needs on top of strength, in order. Our choice, from the table above:
 
@@ -240,13 +240,13 @@ Which qualities each group needs on top of strength, in order. Our choice, from 
 
 What follows from both tables:
 
-- **Next sports to give their own slots:** football, basketball and climbing. They have the most evidence that differs
+- **Football, basketball and climbing got their own slots** after the first three. They have the most evidence that differs
   from the generic template, and enough tagged exercises. Football and basketball can share most slots.
 - **Hiking and cycling** need few changes. Hiking wants step-downs and carries, cycling mainly legs.
-- **Rowing** is tagged mostly as pulling (22 of 37), with one hinge exercise and no squats. The evidence points
-  to the legs, so tag existing squats and hinges instead of adding exercises.
+- **Rowing** was tagged mostly as pulling (22 of 37), with one hinge exercise and no squats. The evidence points
+  to the legs, so existing squats and hinges were tagged instead of adding exercises.
 - **Yoga** should lead to the mobility flow and the yoga library routine, not to a strength day.
-- **Skiing** could use a balance exercise in its slots. It has none.
+- **Skiing** has balance work every time, like football and basketball.
 
 ## Using the profile
 
@@ -431,7 +431,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
    uses the sports.
 7. **Easy cardio on its own**, as a choice under conditioning. Plans already have the template (`easy-cardio`).
 8. **Effort cues** in the descriptions: repetitions left (today only a hint next to the weights), and the talk test. Criteria 6 and 7. Copy only.
-9. **Slots for football, basketball and climbing**, rowing tags, and balance in the skiing slots.
+9. **Slots for football, basketball and climbing**, rowing tags, and balance in the skiing slots. _Built,_ with more tags for the other
+   sports, and balance for football and basketball too.
 10. **A wider "Surprise me"** that counts cardio and mobility from history. Criterion 13. Then a limit on run
     length from history, criterion 14.
 

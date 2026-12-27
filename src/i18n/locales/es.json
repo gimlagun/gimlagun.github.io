@@ -1292,7 +1292,10 @@
       "sport": "Fuerza de cuerpo completo con un accesorio específico de tu deporte.",
       "running": "Fuerza para corredores: sentadilla, bisagra y trabajo a una pierna, más gemelos y tibiales.",
       "skiing": "Fuerza para esquiar: sentadilla, bisagra y trabajo a una pierna, más movimientos laterales e isométricos de pierna.",
-      "surfing": "Fuerza para surfear: tirón vertical, sentadilla y bisagra, más puestas en pie, cuidado de hombros y core."
+      "surfing": "Fuerza para surfear: tirón vertical, sentadilla y bisagra, más puestas en pie, cuidado de hombros y core.",
+      "football": "Fuerza para el fútbol: sentadilla, bisagra y trabajo a una pierna, más isquiotibiales y aductores.",
+      "basketball": "Fuerza para el baloncesto: sentadilla, bisagra y trabajo a una pierna, más un tirón, gemelos y tobillos.",
+      "climbing": "Fuerza para escalar: tirón, con empuje y cuidado de hombros para equilibrarlo, más piernas y agarre."
     },
     "progression": {
       "strength": "Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",

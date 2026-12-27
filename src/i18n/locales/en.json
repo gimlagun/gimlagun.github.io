@@ -1292,7 +1292,10 @@
       "sport": "Full-body strength with one sport-specific accessory.",
       "running": "Strength for runners: squat, hinge and single-leg work, plus calves and shins.",
       "skiing": "Strength for skiing: squat, hinge and single-leg work, plus sideways moves and leg holds.",
-      "surfing": "Strength for surfing: vertical pull, squat and hinge, plus pop-ups, shoulder care and core."
+      "surfing": "Strength for surfing: vertical pull, squat and hinge, plus pop-ups, shoulder care and core.",
+      "football": "Strength for football: squat, hinge and single-leg work, plus hamstrings and inner thighs.",
+      "basketball": "Strength for basketball: squat, hinge and single-leg work, plus a pull, calves and ankles.",
+      "climbing": "Strength for climbing: pulls, with presses and shoulder care to balance them, plus legs and grip."
     },
     "progression": {
       "strength": "When you complete every set, add 2.5 kg (or a rep) next time.",

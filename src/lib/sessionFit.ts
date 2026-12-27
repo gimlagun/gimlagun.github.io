@@ -900,9 +900,18 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   )
   const paired = pairToFit(capped, budget, options, meter)
   // Whether it is over budget is only known after the rests have had their turn.
-  const trimNotes: GeneratorNote[] = []
-  const cut = trimKeepingRegions(paired, template, budget, trimNotes)
-  const trimmed = evenOutSets(shortenMainRests(cut, budget, options), budget)
+  let trimNotes: GeneratorNote[] = []
+  const trim = (from: BuiltEntry[]) => {
+    trimNotes = []
+    const cut = trimKeepingRegions(from, template, budget, trimNotes)
+    return evenOutSets(shortenMainRests(cut, budget, options), budget)
+  }
+  // Trimming cannot take an accessory out of a pair: when it stays too long, they part again.
+  const single = structuredClone(capped)
+  let trimmed = trim(paired)
+  if (createMeter().seconds(trimmed) > budget) {
+    trimmed = trim(single)
+  }
   if (createMeter().seconds(trimmed) > budget) {
     notes.push(...trimNotes)
   }

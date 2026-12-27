@@ -14,6 +14,7 @@ import {
   agilityDoses,
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
+  fullBodySports,
   JUMP_SHARE,
   fitnessCardioSeconds,
   SKILL_BLOCK_MINUTES,
@@ -25,7 +26,7 @@ import {
   type DayTemplate,
   type OtherCardio,
 } from '@/data/planTemplates'
-import { ageDials, balanceShare, skillShares } from '@/lib/ageDials'
+import { ageDials, balanceShare, skillShares, sportBalanceShare } from '@/lib/ageDials'
 import {
   jumpStep,
   ladderStep,
@@ -316,7 +317,7 @@ function sportSkills(
   const hasBlock = request.minutes >= SKILL_BLOCK_MINUTES
   const own = hasBlock ? skillSharesBySport[sport] : undefined
   const shares = skillShares(request.balance, context.age, [sport])
-  const balance = own ? shares.balance : balanceShare(request.balance, context.age, false)
+  const balance = sportBalanceShare(sport, request.balance, context.age, hasBlock)
   const from = ageDials(null).power
   const agility = own?.agility !== undefined && draw >= from && draw < from + shares.agility
   return { power: hasBlock && !agility, balance: draw >= 1 - balance, agility }
@@ -358,7 +359,9 @@ function routineTemplate(
     ...base,
     // Only for plans: here the skill block decides.
     power: false,
-    ...(ownSlots ? { slots: ownSlots, fullBody: false } : {}),
+    ...(ownSlots
+      ? { slots: ownSlots, fullBody: fullBodySports.some((id) => id === options.sport) }
+      : {}),
   }
   // A short session gets its cardio from the format: docs/routine-generator.md, "Cardio in general
   // fitness".

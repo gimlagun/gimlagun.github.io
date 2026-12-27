@@ -706,6 +706,36 @@ describe('generateRoutine', () => {
       }
     })
 
+    it('has at least two exercises of the sport from 45 minutes, for every equipment', () => {
+      const few = others.flatMap((sport) =>
+        experienceLevelIds.flatMap((experience) =>
+          equipmentPresetIds.flatMap((preset) =>
+            [1, 2, 3].flatMap((seed) => {
+              const asked = { experience, equipment: equipmentPresets[preset] }
+              const tagged = idsOf(sport, asked, seed)
+                .flat()
+                .filter((id) => exerciseCatalogById.get(id)?.sports.includes(sport))
+              return tagged.length < 2 ? [`${sport} ${experience} ${preset} ${seed}`] : []
+            }),
+          ),
+        ),
+      )
+      expect(few).toEqual([])
+    })
+
+    it('always has balance for the sports that ask for it, unless the user never wants it', () => {
+      const has = (sport: SportId, overrides: Partial<RoutineRequest> = {}) =>
+        routineMinutes.map((minutes) =>
+          idsOf(sport, { minutes, ...overrides })
+            .flat()
+            .some((id) => balanceIds.includes(id)),
+        )
+      for (const sport of ['football', 'basketball', 'skiing'] as const) {
+        expect(has(sport), sport).not.toContain(false)
+        expect(has(sport, { balance: false }), sport).not.toContain(true)
+      }
+    })
+
     it('does not depend on the goal, which it does not ask', () => {
       for (const sport of ['running', 'tennis'] as const) {
         expect(idsOf(sport, { goal: 'strength' })).toEqual(idsOf(sport, { goal: 'muscle' }))

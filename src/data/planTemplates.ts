@@ -130,11 +130,39 @@ const surfShoulderCareIds = [
   'reverse-snow-angel',
 ]
 
+/** The back of the thigh working long or lowering slowly: what sprints ask of it. */
+const hamstringIds = ['nordic-curl', 'sliding-leg-curl', 'leg-curl', 'hamstring-walkout']
+
+/** The inner thigh, for kicks and changes of direction. */
+const adductorIds = ['copenhagen-plank', 'hip-adduction-machine', 'cossack-squat', 'lateral-lunge']
+
+/** Calves and the sides of the ankle, for jumps and landings. */
+const ankleIds = [
+  'ankle-eversion',
+  'single-leg-calf-raise',
+  'standing-calf-raise',
+  'seated-calf-raise',
+]
+
+/** Shoulder care for climbers: the muscles that balance all the pulling. */
+const climbShoulderCareIds = [
+  'external-rotation',
+  'y-t-w-raise',
+  'face-pull',
+  'band-pull-apart',
+  'reverse-snow-angel',
+]
+
+/** Holding on. Not hard finger work, which needs its own plan and rest. */
+const gripIds = ['dead-hang', 'farmer-carry', 'suitcase-carry', 'wrist-curl', 'reverse-wrist-curl']
+
 /**
  * Slots of the sport days for sports with needs of their own; the others use `sportSlots`.
  * Runners get single-leg, calf and shin work instead of a heavy press. Skiers get single-leg and
  * sideways work and a leg hold, and upper body only when there is time left. Surfers get vertical
- * pulling for the paddle, the pop-up, shoulder care and obliques, with the press last.
+ * pulling for the paddle, the pop-up, shoulder care and obliques, with the press last. Footballers
+ * get hamstrings and adductors, basketball players calves and ankles, and climbers a press and
+ * shoulder care against all the pulling, and grip.
  */
 export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
   running: [
@@ -161,6 +189,57 @@ export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
     { patterns: ['squat'], role: 'accessory', onlyIds: skiHoldIds, optional: true, keep: true },
     { patterns: ['core'], role: 'accessory' },
     { patterns: ['h-push', 'h-pull'], role: 'accessory' },
+  ],
+  football: [
+    { patterns: ['squat'], role: 'main' },
+    { patterns: ['hinge'], role: 'secondary', exceptIds: hamstringIds },
+    { patterns: ['lunge'], role: 'secondary', exceptIds: adductorIds },
+    {
+      patterns: ['isolation', 'hinge'],
+      role: 'accessory',
+      onlyIds: hamstringIds,
+      optional: true,
+      keep: true,
+    },
+    {
+      patterns: ['core', 'isolation', 'lunge'],
+      role: 'accessory',
+      onlyIds: adductorIds,
+      optional: true,
+      keep: true,
+    },
+    { patterns: ['h-push', 'h-pull'], role: 'accessory' },
+    { patterns: ['core'], role: 'accessory' },
+  ],
+  basketball: [
+    { patterns: ['squat'], role: 'main' },
+    { patterns: ['lunge'], role: 'secondary' },
+    { patterns: ['hinge'], role: 'secondary' },
+    { patterns: ['h-pull'], role: 'accessory', keep: true },
+    { patterns: ['isolation'], role: 'accessory', onlyIds: ankleIds, optional: true, keep: true },
+    { patterns: ['h-push', 'v-push'], role: 'accessory' },
+    { patterns: ['core'], role: 'accessory' },
+  ],
+  climbing: [
+    { patterns: ['v-pull'], role: 'main' },
+    { patterns: ['h-push'], role: 'main' },
+    { patterns: ['squat'], role: 'secondary' },
+    {
+      patterns: ['isolation', 'h-pull'],
+      role: 'accessory',
+      onlyIds: climbShoulderCareIds,
+      optional: true,
+      keep: true,
+    },
+    {
+      patterns: ['isolation', 'carry'],
+      role: 'accessory',
+      onlyIds: gripIds,
+      optional: true,
+      keep: true,
+    },
+    { patterns: ['h-pull'], role: 'accessory' },
+    { patterns: ['core'], role: 'accessory' },
   ],
   surfing: [
     { patterns: ['v-pull'], role: 'main' },
@@ -815,6 +894,15 @@ export const skillSharesBySport: Partial<Record<SportId, { agility?: number; bal
     hiking: { balance: 0.5 },
     surfing: { balance: 0.5 },
   }
+
+/** Sports with slots of their own that still want legs, a push and a pull in a short routine. */
+export const fullBodySports: SportId[] = ['climbing']
+
+/**
+ * Sports whose own routines and plan days always have balance work, unless the user never wants it:
+ * it went with fewer ankle sprains, and weak balance with ski injuries.
+ */
+export const balanceSports: SportId[] = ['basketball', 'football', 'skiing']
 
 /** From this length on, power and balance have a block each. Below it, balance goes in the warm-up. */
 export const TWO_SKILL_BLOCKS_MINUTES = 60

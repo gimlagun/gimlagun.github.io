@@ -1,5 +1,11 @@
 import type { SportId } from '@/data/exercises'
-import { AGILITY_SHARE, ageCurves, skillSharesBySport, type AgeCurve } from '@/data/planTemplates'
+import {
+  balanceSports,
+  AGILITY_SHARE,
+  ageCurves,
+  skillSharesBySport,
+  type AgeCurve,
+} from '@/data/planTemplates'
 
 export type AgeDials = Record<keyof typeof ageCurves, number>
 
@@ -35,6 +41,21 @@ export function balanceShare(
   }
   const dials = ageDials(age)
   return hasSkillBlock ? dials.balance : dials.balanceElsewhere
+}
+
+/** The same for a routine or plan day that prepares for a sport. */
+export function sportBalanceShare(
+  sport: SportId,
+  answer: boolean | undefined,
+  age: number | null | undefined,
+  hasSkillBlock: boolean,
+): number {
+  if (answer === undefined && balanceSports.includes(sport)) {
+    return 1
+  }
+  return hasSkillBlock && skillSharesBySport[sport]
+    ? skillShares(answer, age, [sport]).balance
+    : balanceShare(answer, age, false)
 }
 
 /** The shares of agility and balance in the skill block: the most that any of the sports asks for. */
