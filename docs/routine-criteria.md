@@ -413,7 +413,8 @@ Most valuable first. Each step can ship alone, with copy in en, es and eu.
 2. **Intervals by level**, with an easy start. _Built:_ [the rules](plan-generator.md#intervals). Criterion 8. Shared with conditioning plans, so their snapshots change.
 3. **The skill block** in general fitness and strength routines, starting with power at step 0 and balance, which
    both exist in the engine (`powerBlock`, the balance block). _Built up to here,_ for general fitness:
-   [the rules](routine-generator.md#skill-block). Then the jump ladder, _built too:_ [the rules](routine-generator.md#the-jump-ladder). Then agility. Before it, all done:
+   [the rules](routine-generator.md#skill-block). Then the jump ladder, _built too:_ [the rules](routine-generator.md#the-jump-ladder). Then agility,
+   _built_ in general fitness. Before it, all done:
    - **Fast sit-to-stand asks for a bench**, though its text says "bench or chair". It is the only power exercise
      for beginners who do not jump and have no ball, so at home they get none. It should need no equipment.
    - **The rotational throw** is not in `powerIds`. It suits tennis, martial arts and surfing.

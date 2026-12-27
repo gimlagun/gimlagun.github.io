@@ -206,7 +206,7 @@ describe('jumps in what the generators make', () => {
       })
     expect(new Set(jumping(40))).toEqual(new Set(['pogo-jump 3x10']))
     expect(new Set(jumping(70))).toEqual(new Set(['pogo-jump 3x6']))
-    expect(jumping(40).length).toBeGreaterThan(8)
+    expect(jumping(40).length).toBeGreaterThan(5)
     expect(jumping(40).length).toBeLessThan(24)
   })
 

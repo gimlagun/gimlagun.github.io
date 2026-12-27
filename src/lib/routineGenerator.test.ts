@@ -6,6 +6,7 @@ import eu from '@/i18n/locales/eu.json'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { exerciseCatalogById } from '@/data/exercises'
 import {
+  agilityDoses,
   equipmentPresetIds,
   balanceIds,
   equipmentPresets,
@@ -125,7 +126,8 @@ function fitProblems(
       return !(
         block.kind === 'sets' &&
         (balanceIds.includes(id ?? '') ||
-          (exerciseCatalogById.get(id ?? '')?.pattern === 'cardio' && !jumpLadder[id ?? '']))
+          (exerciseCatalogById.get(id ?? '')?.pattern === 'cardio' &&
+            !((id ?? '') in { ...jumpLadder, ...agilityDoses })))
       )
     })
     if (working.flatMap(catalogIds).length > maxExercises(asked.experience)) {
@@ -276,6 +278,8 @@ describe('generateRoutine', () => {
     const isPower = (block: RoutineBlock | undefined) =>
       block?.kind === 'sets' &&
       [...groundedPowerIds, ...Object.keys(jumpLadder)].includes(catalogIds(block)[0] ?? '')
+    const isAgility = (block: RoutineBlock | undefined) =>
+      block?.kind === 'sets' && (catalogIds(block)[0] ?? '') in agilityDoses
     const isBalance = (block: RoutineBlock | undefined) =>
       block?.kind === 'sets' && balanceIds.includes(catalogIds(block)[0] ?? '')
 
@@ -303,22 +307,23 @@ describe('generateRoutine', () => {
     }
 
     it.each([30, 45, 60, 75])(
-      'opens %i minutes with power or balance, right for the user',
+      'opens %i minutes with one skill block, right for the user',
       (all) => {
         const kinds = new Set<string>()
         each({ minutes: all }, (blocks, asked, label) => {
           const [, first, ...rest] = blocks
-          expect(isPower(first) || isBalance(first), label).toBe(true)
+          expect(isPower(first) || isBalance(first) || isAgility(first), label).toBe(true)
           expect(
-            rest.some((block) => isPower(block) || isBalance(block)),
+            rest.some((block) => isPower(block) || isBalance(block) || isAgility(block)),
             label,
           ).toBe(false)
-          kinds.add(isPower(first) ? 'power' : 'balance')
+          kinds.add(isPower(first) ? 'power' : isAgility(first) ? 'agility' : 'balance')
+          expect(isAgility(first) && asked.easeOn.includes('knees'), label).toBe(false)
           const [id = ''] = first ? catalogIds(first) : []
           const sore = asked.easeOn.flatMap((area) => powerExcept[area] ?? [])
           expect(sore, label).not.toContain(id)
         })
-        expect([...kinds].sort()).toEqual(['balance', 'power'])
+        expect([...kinds].sort()).toEqual(['agility', 'balance', 'power'])
       },
     )
 
@@ -342,15 +347,20 @@ describe('generateRoutine', () => {
       const has = (minutes: number, age: number, seed: number) => {
         const { routine } = generateRoutine(request({ minutes }), { ...context, seed, age })
         const ids = routine.blocks.flatMap(catalogIds)
-        return [routine.blocks.some(isPower), ids.some((id) => balanceIds.includes(id))]
+        return [
+          routine.blocks.some(isPower),
+          ids.some((id) => balanceIds.includes(id)),
+          routine.blocks.some(isAgility),
+        ]
       }
       for (const minutes of [30, 60]) {
         for (let seed = 1; seed <= 25; seed += 1) {
           let [power, balance] = has(minutes, 38, seed)
           for (let age = 40; age <= 72; age += 2) {
-            const [powerNow, balanceNow] = has(minutes, age, seed)
+            const [powerNow, balanceNow, agilityNow] = has(minutes, age, seed)
             const label = `${minutes} ${seed} ${age}`
-            expect(powerNow || balanceNow, label).toBe(true)
+            expect(powerNow || balanceNow || agilityNow, label).toBe(true)
+            expect(agilityNow && (powerNow || balanceNow), label).toBe(false)
             expect(powerNow || !power, label).toBe(true)
             expect(balanceNow || !balance, label).toBe(true)
             power = powerNow
@@ -381,16 +391,33 @@ describe('generateRoutine', () => {
       }
     })
 
-    it('brings balance in about one of four, and says which', () => {
-      let power = 0
-      for (let seed = 1; seed <= 300; seed += 1) {
+    it('shares the turns, half for power and a quarter each for the others, and says which', () => {
+      const turns = { power: 0, balance: 0, agility: 0 }
+      for (let seed = 1; seed <= 400; seed += 1) {
         const { routine } = generateRoutine(request(), { ...context, seed })
-        const opens = isPower(routine.blocks[1])
-        power += opens ? 1 : 0
-        expect(routine.description).toMatch(opens ? /fast reps|few jumps/ : /balance work/)
+        const first = routine.blocks[1]
+        const opens = isPower(first) ? 'power' : isAgility(first) ? 'agility' : 'balance'
+        turns[opens] += 1
+        expect(routine.description).toMatch(
+          { power: /fast reps|few jumps/, agility: /quick feet/, balance: /balance work/ }[opens],
+        )
       }
-      expect(power).toBeGreaterThan(200)
-      expect(power).toBeLessThan(250)
+      expect(turns.power).toBeGreaterThan(170)
+      expect(turns.power).toBeLessThan(230)
+      expect(turns.balance).toBeGreaterThan(75)
+      expect(turns.agility).toBeGreaterThan(75)
+    })
+
+    it('gives the turns of balance to power when the user never wants it', () => {
+      let agility = 0
+      for (let seed = 1; seed <= 200; seed += 1) {
+        const { routine } = generateRoutine(request({ balance: false }), { ...context, seed })
+        const first = routine.blocks[1]
+        expect(isPower(first) || isAgility(first)).toBe(true)
+        agility += isAgility(first) ? 1 : 0
+      }
+      expect(agility).toBeGreaterThan(30)
+      expect(agility).toBeLessThan(70)
     })
   })
 
@@ -419,8 +446,8 @@ describe('generateRoutine', () => {
     }
     const cardioSeconds = (block: RoutineBlock | undefined) =>
       block?.kind === 'sets' &&
-      // Small bounces are cardio in the catalog, but not here.
-      jumpLadder[catalogIds(block)[0] ?? ''] === undefined &&
+      // Small bounces and quick feet are cardio in the catalog, but not here.
+      !((catalogIds(block)[0] ?? '') in { ...jumpLadder, ...agilityDoses }) &&
       exerciseCatalogById.get(catalogIds(block)[0] ?? '')?.pattern === 'cardio'
         ? block.exercise.target.value
         : 0

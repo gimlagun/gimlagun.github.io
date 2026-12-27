@@ -6,6 +6,7 @@ import {
 } from '@/data/defaultRoutines'
 import { exerciseCatalogById, type CatalogExercise, type EquipmentId } from '@/data/exercises'
 import {
+  agilityDoses,
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
   JUMP_SHARE,
@@ -237,18 +238,19 @@ function skillsFor(
   focus: ResolvedFocus,
   request: RoutineRequest,
   context: RoutineContext,
-): { power: boolean; balance: boolean } {
+): { power: boolean; balance: boolean; agility: boolean } {
   const hasSkillBlock =
     focus === 'full-body' && request.goal === 'fitness' && request.minutes >= SKILL_BLOCK_MINUTES
   const draw = createRng(hashString(`skill:${context.seed}`)).next()
   const balance = draw >= 1 - balanceShare(request.balance, context.age, hasSkillBlock)
   if (!hasSkillBlock) {
-    return { power: false, balance }
+    return { power: false, balance, agility: false }
   }
 
-  // The turns that balance leaves at its lowest are for agility, which does not exist yet.
-  const spare = 1 - balanceShare(request.balance, null, hasSkillBlock)
-  return { power: draw < Math.max(ageDials(context.age).power, spare), balance }
+  // Agility has the turns that both leave. Without balance work, power has those of balance.
+  const power = draw < ageDials(context.age).power
+  const agility = !power && !balance && draw < 1 - ageDials(null).balance
+  return { power: power || !(balance || agility), balance, agility }
 }
 
 /** Whether the power block is one of jumps, in a stream of its own. */
@@ -333,7 +335,9 @@ function buildFocus(focus: ResolvedFocus, request: RoutineRequest, context: Rout
   const key = rng.pick(focusTemplates[focus]) as string
   const template = {
     ...routineTemplate(key, options, request.otherCardio),
-    ...(skills.power ? { groundedPower: true, jumps: jumpsDue(request, context) } : {}),
+    ...(skills.power || skills.agility
+      ? { groundedPower: true, jumps: jumpsDue(request, context), agility: skills.agility }
+      : {}),
     // Two blocks take too much of a short session from the strength work.
     ...(skills.power && skills.balance && request.minutes < TWO_SKILL_BLOCKS_MINUTES
       ? { balanceInWarmup: true }
@@ -408,14 +412,19 @@ export function generateRoutine(
   const short = notes.find((note) => note.code === 'short-on-purpose')
   const fullBody = focus === 'full-body'
   const power = fitted.find(({ kind }) => kind === 'power')
-  const jumping = power && blockExerciseIds(power.block).some((id) => ladderStep(id) !== undefined)
+  const powerIds = power ? blockExerciseIds(power.block) : []
+  const skillText = powerIds.some((id) => ladderStep(id) !== undefined)
+    ? 'jumps'
+    : powerIds.some((id) => id in agilityDoses)
+      ? 'agility'
+      : 'power'
   const description = [
     context.t(
       fullBody && circuit
         ? 'routineGenerator.descriptions.fullBodyCircuit'
         : (descriptionKeys[key] as string),
     ),
-    power ? context.t(`routineGenerator.descriptions.${jumping ? 'jumps' : 'power'}`) : '',
+    power ? context.t(`routineGenerator.descriptions.${skillText}`) : '',
     skills.balance ? context.t('routineGenerator.descriptions.balance') : '',
     fullBody && fitted.some(({ kind }) => kind === 'steady')
       ? context.t('routineGenerator.descriptions.easyCardio')

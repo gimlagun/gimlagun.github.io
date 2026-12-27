@@ -93,6 +93,8 @@ export type DayTemplate = {
   groundedPower?: boolean
   /** With `groundedPower`: jumps instead, when one of the user's step fits. */
   jumps?: boolean
+  /** With `groundedPower`: quick feet instead, when an exercise fits. */
+  agility?: boolean
   /** The balance exercise takes the place of the last one of the warm-up. */
   balanceInWarmup?: boolean
 }
@@ -719,6 +721,19 @@ export const powerExcept: Partial<Record<EaseOnArea, string[]>> = {
   'lower-back': ['medicine-ball-rotational-throw', 'kettlebell-swing'],
   shoulders: ['medicine-ball-chest-pass', 'medicine-ball-rotational-throw', 'kettlebell-swing'],
 }
+
+/**
+ * Quick feet and changes of direction, with one bout of each. Line hops are not here: a few bouts
+ * have more landings than the first step of `jumpLadder` allows.
+ */
+export const agilityDoses: Record<string, { seconds?: number; meters?: number }> = {
+  'lateral-shuffle': { seconds: 15 },
+  'box-shuffle': { seconds: 15 },
+  'shuttle-run': { meters: 40 },
+}
+
+/** Rests long enough to be quick again. Beginners do the short one: never over three sets. */
+export const skillAgility = { sets: 4, shortSets: 3, shortBelowMinutes: 45, restSeconds: 45 }
 
 /** Less than in a sport plan, whose power work is the point of the day. */
 export const skillPower = { sets: 3, shortSets: 2, shortBelowMinutes: 45, restSeconds: 60 }

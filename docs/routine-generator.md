@@ -186,12 +186,15 @@ fewer sets: from 11 to 8 at 30 minutes, 15 to 11 at 45, 20 to 14 at 60 and 23 to
 
 ### Skill block
 
-A full-body routine for general fitness opens with a short block of power or balance after the warm-up, from 30 minutes
+A full-body routine for general fitness opens with a short block of power, balance or agility after the warm-up, from 30 minutes
 on. Why, and what comes next (jumps, agility, age): [routine-criteria.md](routine-criteria.md#the-qualities).
 
 - **They take turns**, by the shares of [Age](#age) and one draw from the seed, in a stream of its own (`skillsFor`).
   Power has the low end of the draw and balance the high end, so with age the same seed only gains.
-- **Every routine has at least one.** Until agility exists, power takes its turns too: three of four at 40.
+- **Every routine has at least one.** Agility has the turns that the other two leave: a quarter at 40, and none from about 45, when power
+  and balance need them all. With balance never, power has its turns. Sore knees rule out agility, and power has those too.
+- **Agility** is one of `agilityDoses`: lateral shuffle or box shuffle for 15 s, or a shuttle run of 40 m from intermediate. 4 bouts
+  with 45 s of rest, or 3 below 45 minutes and for beginners. It costs as many strength sets as power.
 - **Both due:** from 60 minutes each has a block. Below that, balance takes the place of the last warm-up exercise.
 - **Power** is one of `groundedPowerIds`, which nobody has to jump for: fast sit-to-stand, chest pass, rotational throw
   and kettlebell swing. 3 x 5 (3 per side) with 60 s of rest, and 2 sets below 45 minutes, where 3 ran over the time.

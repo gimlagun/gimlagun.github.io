@@ -25,6 +25,7 @@ import {
   easeOnAreaIds,
   experienceLevelIds,
   finisherStations,
+  agilityDoses,
   groundedPowerIds,
   generatorGoalIds,
   heavyLiftIds,
@@ -41,6 +42,7 @@ import {
   prescriptionFor,
   rowingGear,
   SKILL_BLOCK_MINUTES,
+  skillAgility,
   skillPower,
   skillLiftIds,
   sportSpecificPowerIds,
@@ -723,6 +725,36 @@ function powerBlock(
   }
 }
 
+/** A few short bouts of quick feet, from a stream of its own. */
+function agilityBlock(
+  template: DayTemplate,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  used: Set<string>,
+): PlanSourceBlock | null {
+  const fitting = Object.keys(agilityDoses).filter((id) => {
+    const entry = exerciseCatalogById.get(id)
+    return entry && exerciseFitsOptions(entry, options)
+  })
+  const id = createRng(hashString(`agility:${context.seed}:${template.key}`)).pick(fitting)
+  if (!id) {
+    return null
+  }
+
+  used.add(id)
+  const { sets, shortSets, shortBelowMinutes, restSeconds } = skillAgility
+  return {
+    kind: 'sets',
+    sets:
+      options.experience === 'beginner' || options.sessionMinutes < shortBelowMinutes
+        ? shortSets
+        : sets,
+    restSeconds,
+    exercise: id,
+    ...agilityDoses[id],
+  }
+}
+
 /** Fast work without jumps, or a few when they are due. It draws from a stream of its own, like the balance exercise. */
 function groundedPowerBlock(
   template: DayTemplate,
@@ -1397,7 +1429,8 @@ export function buildDayEntries(
 
   // Picked before the slots, so they never repeat it.
   const power = template.groundedPower
-    ? groundedPowerBlock(template, options, context, used)
+    ? ((template.agility ? agilityBlock(template, options, context, used) : null) ??
+      groundedPowerBlock(template, options, context, used))
     : template.power
       ? powerBlock(options, context, rng, used)
       : null
