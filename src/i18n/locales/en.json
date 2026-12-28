@@ -124,7 +124,8 @@
       "elliptical": "Elliptical trainer",
       "pool": "Pool",
       "stairs": "Stairs",
-      "wall": "Wall"
+      "wall": "Wall",
+      "door": "Sturdy door"
     }
   },
   "home": {
@@ -1213,6 +1214,7 @@
     "minutes": "{{count}} min",
     "equipment": "Equipment",
     "editEquipment": "Edit equipment",
+    "doorHint": "Tick the door only if it is solid and opens away from you: your pull then keeps it shut. You also need two bed sheets.",
     "equipmentPresets": {
       "none": "None",
       "home": "Home",

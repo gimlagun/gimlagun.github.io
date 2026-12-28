@@ -28,8 +28,8 @@ export const equipmentPresetIds = ['none', 'home', 'full-gym'] as const
 export const equipmentPresets: Record<EquipmentPresetId, EquipmentId[]> = {
   none: ['bodyweight', 'wall', 'stairs'],
   home: ['bodyweight', 'wall', 'stairs', 'dumbbell', 'resistance-band', 'pull-up-bar', 'jump-rope'],
-  // Most gyms have no pool; whoever has one can tick it.
-  'full-gym': equipmentIds.filter((id) => id !== 'pool'),
+  // Most gyms have no pool, and nobody rows on a door there; whoever has one can tick it.
+  'full-gym': equipmentIds.filter((id) => id !== 'pool' && id !== 'door'),
 }
 
 export function equipmentForPreset(id: EquipmentPresetId): EquipmentId[] {
@@ -715,11 +715,8 @@ export const heavyLiftIds: Partial<Record<MovementPatternId, string[]>> = {
  */
 export const standInIds = ['fist-push-up']
 
-/** Harder without equipment, but a poor pick for whoever has weights or a bar to row with. */
-export const noGearRowIds = ['straight-leg-table-row']
-
-/** What rows better than a table. */
-export const rowingGear: readonly EquipmentId[] = [
+/** What rows better than a table or a door. */
+const rowingGear: readonly EquipmentId[] = [
   'barbell',
   'dumbbell',
   'kettlebell',
@@ -727,6 +724,26 @@ export const rowingGear: readonly EquipmentId[] = [
   'machine',
   'pull-up-bar',
 ]
+
+/** What trains a vertical pull better than a towel or a door. */
+export const pulldownGear: readonly EquipmentId[] = [
+  'pull-up-bar',
+  'resistance-band',
+  'cable',
+  'machine',
+]
+
+/** Good without equipment, but a poor pick for whoever has any of this gear for the same movement. */
+export const betterGear: ReadonlyMap<string, readonly EquipmentId[]> = new Map([
+  ['straight-leg-table-row', rowingGear],
+  ['door-row', rowingGear],
+  ['door-pulldown', pulldownGear],
+  ['raised-pike-push-up', ['barbell', 'dumbbell', 'kettlebell', 'machine', 'resistance-band']],
+  ['wall-push-up', ['barbell', 'dumbbell', 'bench', 'machine']],
+])
+
+/** Too easy for anyone past the first months. */
+export const beginnerIds = ['wall-push-up']
 
 /**
  * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12, and the ski
@@ -1303,6 +1320,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'handstand-push-up',
       'handstand-hold',
       'pike-push-up',
+      'raised-pike-push-up',
       'pike-hold',
       'upright-row',
       'crab-walk',
@@ -1334,6 +1352,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
     excludeIds: [
       'push-up',
       'incline-push-up',
+      'wall-push-up',
       'decline-push-up',
       'diamond-push-up',
       'archer-push-up',
@@ -1341,6 +1360,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'handstand-push-up',
       'handstand-hold',
       'pike-push-up',
+      'raised-pike-push-up',
       'front-squat',
       'plank-shoulder-tap',
       'crab-walk',

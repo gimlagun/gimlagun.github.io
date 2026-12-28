@@ -234,6 +234,10 @@ import { kettlebellFrontSquat } from './kettlebell-front-squat'
 import { kettlebellRow } from './kettlebell-row'
 import { nordicCurl } from './nordic-curl'
 import { tableRow } from './table-row'
+import { doorRow } from './door-row'
+import { doorPulldown } from './door-pulldown'
+import { wallPushUp } from './wall-push-up'
+import { raisedPikePushUp } from './raised-pike-push-up'
 import { straightLegTableRow } from './straight-leg-table-row'
 import { fistPushUp } from './fist-push-up'
 import { towelFloorPulldown } from './towel-floor-pulldown'
@@ -523,6 +527,10 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   kettlebellRow,
   nordicCurl,
   tableRow,
+  doorRow,
+  doorPulldown,
+  wallPushUp,
+  raisedPikePushUp,
   straightLegTableRow,
   fistPushUp,
   towelFloorPulldown,

@@ -161,6 +161,7 @@ const bodyweightEquipment = new Set<EquipmentId>([
   'box',
   'wall',
   'stairs',
+  'door',
 ])
 
 /** Label of the weight field in a workout, per load kind. */

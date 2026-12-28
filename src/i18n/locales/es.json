@@ -124,7 +124,8 @@
       "elliptical": "Bicicleta elíptica",
       "pool": "Piscina",
       "stairs": "Escaleras",
-      "wall": "Pared"
+      "wall": "Pared",
+      "door": "Puerta firme"
     }
   },
   "home": {
@@ -1213,6 +1214,7 @@
     "minutes": "{{count}} min",
     "equipment": "Material",
     "editEquipment": "Editar material",
+    "doorHint": "Marca la puerta solo si es maciza y se abre hacia el lado contrario al tuyo: así tu tirón la mantiene cerrada. También necesitas dos sábanas.",
     "equipmentPresets": {
       "none": "Ninguno",
       "home": "En casa",

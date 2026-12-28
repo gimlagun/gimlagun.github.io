@@ -18,6 +18,8 @@ import {
   type LibraryPlan,
 } from '@/data/libraryPlans'
 import {
+  beginnerIds,
+  betterGear,
   dayTemplates,
   defaultWarmupIds,
   balanceIds,
@@ -35,13 +37,11 @@ import {
   jumpIds,
   jumpLadder,
   limitationRules,
-  noGearRowIds,
   powerExcept,
   powerExceptBySport,
   powerIds,
   powerPrescription,
   prescriptionFor,
-  rowingGear,
   SKILL_BLOCK_MINUTES,
   skillAgility,
   skillPower,
@@ -471,8 +471,8 @@ export function isSkipped(
 
   return (
     skillLiftIds.includes(entry.id) ||
-    (noGearRowIds.includes(entry.id) &&
-      options.equipment.some((item) => rowingGear.includes(item))) ||
+    (beginnerIds.includes(entry.id) && options.experience !== 'beginner') ||
+    options.equipment.some((item) => betterGear.get(entry.id)?.includes(item)) ||
     isMisplacedJump(entry, options)
   )
 }

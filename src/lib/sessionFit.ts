@@ -7,7 +7,13 @@ import {
   type EquipmentId,
   type MuscleId,
 } from '@/data/exercises'
-import { equipmentPresets, type DayTemplate, type Slot, type SlotRole } from '@/data/planTemplates'
+import {
+  equipmentPresets,
+  pulldownGear,
+  type DayTemplate,
+  type Slot,
+  type SlotRole,
+} from '@/data/planTemplates'
 import { minBlockLeadInSeconds, routineEstimatedSeconds } from '@/lib/blocks'
 import { estimatedMinutes } from '@/lib/format'
 import {
@@ -492,9 +498,11 @@ const poorLeadIds = [
 ]
 const poorAccessoryIds = [...drillIds, 'cuban-press', 'crab-walk']
 
+/** Nothing here adds weight to an exercise. */
+const unloadedGear: readonly EquipmentId[] = [...equipmentPresets.none, 'door']
 /** What needs no more than this loads too little to lead a strength or muscle routine. */
 const unloadedIds = exerciseCatalog
-  .filter((entry) => entry.equipment.every((item) => equipmentPresets.none.includes(item)))
+  .filter((entry) => entry.equipment.every((item) => unloadedGear.includes(item)))
   .map((entry) => entry.id)
 // These two need a bench, but load no more than the others.
 /** Fine without weight, but done with dumbbells by whoever has them. */
@@ -516,9 +524,12 @@ export function lastResortIds(
     return poorAccessoryIds
   }
   // With nothing to load, putting every exercise last would say nothing about which is better.
-  const canLoad = equipment.some((item) => !equipmentPresets.none.includes(item))
+  const canLoad = equipment.some((item) => !unloadedGear.includes(item))
   if (!canLoad || (goal !== 'strength' && goal !== 'muscle')) {
-    return poorLeadIds
+    // Next to a door the towel is as good, so the two take turns.
+    return equipment.some((item) => pulldownGear.includes(item))
+      ? poorLeadIds
+      : poorLeadIds.filter((id) => id !== 'towel-floor-pulldown')
   }
   return equipment.includes('dumbbell')
     ? poorHeavyLeadIds.filter((id) => !dumbbellLungeIds.includes(id))

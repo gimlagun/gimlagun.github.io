@@ -389,20 +389,20 @@ Each can be committed alone and passes `/check`.
 ## Gaps without equipment
 
 Exercises that fit the `none` preset (`exerciseFitsOptions`), for beginner / intermediate / advanced,
-measured on 2026-12-26 after the additions below:
+measured on 2026-12-28 after the additions below. A door adds one horizontal and one vertical pull:
 
 | Pattern         | No sore area | Knees     | Lower back | Shoulders     | Wrists        |
 | --------------- | ------------ | --------- | ---------- | ------------- | ------------- |
 | Horizontal pull | 3 / 4 / 4    | same      | same       | same          | same          |
 | Vertical pull   | 1 / 1 / 1    | same      | same       | same          | same          |
-| Horizontal push | 3 / 6 / 9    | 2 / 5 / 8 | 3 / 6 / 9  | 3 / 5 / 7     | 0 / 1 / 1     |
-| Vertical push   | 1 / 3 / 4    | 1 / 3 / 4 | 1 / 3 / 4  | **0 / 0 / 0** | **0 / 0 / 0** |
+| Horizontal push | 4 / 7 / 10   | 3 / 6 / 9 | 4 / 7 / 10 | 4 / 6 / 8     | 0 / 1 / 1     |
+| Vertical push   | 1 / 4 / 5    | 1 / 4 / 5 | 1 / 4 / 5  | **0 / 0 / 0** | **0 / 0 / 0** |
 
 Added:
 
 - **Straight-leg table row**, level 2. Bent knees, straight legs and then raised feet is the order that
   coaches give [17, 18, 19]. A table can tip, so its text asks to test it first [18, 19]. It only stands in
-  for people without weights or a bar (`noGearRowIds`): the others have better rows.
+  for people without weights or a bar (`betterGear`): the others have better rows.
 - **Fist push-up**, level 2, for sore wrists. With a straight wrist the force goes through the joint
   differently, and two small studies favor it [13, 20]; a physiotherapist and a strength coach suggest it
   as long as it does not hurt [21, 22]. Daily knuckle push-ups once led to stress fractures in the hand
@@ -418,6 +418,15 @@ Added:
   weight. They fill lunge slots without equipment. With dumbbells nothing changes: `canBeLoaded` and
   `dumbbellLungeIds` keep them among the loaded lifts, and without any the reverse lunge is not a heavy
   lift and gets no warm-up sets.
+- **Door row and door pulldown**, level 1, with two knotted sheets shut in a door [38, 39]. They need the
+  `door` equipment, which no preset has: the door must be solid and open away from the user, so that the
+  pull keeps it shut [40]. The picker and both texts say so. Sitting with bent knees is our choice of start
+  for the pulldown; the source lies down with straight legs and bends them to make it easier [38]. Next to a
+  door the towel pulldown is no last resort, so the two take turns.
+- **Wall push-up**, level 1, only for beginners without weights [41]. It stays out for sore wrists, like the
+  incline push-up.
+- **Raised-feet pike push-up**, level 2, on a low step of the stairs [42, 43]. The level is our choice: one
+  source wants three sets of 8 to 12 on the floor first [43], and the text says to wait until those are easy.
 - The library routine `no-equipment-upper`: there was no upper-body routine without equipment.
 
 Left open, because no answer was good enough:
@@ -429,6 +438,9 @@ Left open, because no answer was good enough:
   it, and only one of the pages read explains it.
 - **A harder vertical pull, and any level 3 pull.** One coach makes the towel pulldown harder by staying on
   the toes; no second source was found.
+- **A second rear-delt and a second triceps exercise.** The Y-T-W raise and the bodyweight triceps extension
+  are the only ones in their slots, so they come back in most routines on the day after legs. A face pull on
+  the sheets [38] has one source. The wall walk was only read in search summaries.
 - **The "back widow"**, lying on the back and pushing the elbows into the floor, trains what the prone row
   does, and neither source gives it a level.
 
@@ -783,6 +795,19 @@ guideline [24] were read directly.
 37. Bull FC, et al. World Health Organization 2020 guidelines on physical activity and sedentary behaviour.
     _Br J Sports Med._ 2020;54(24):1451-1462. [PMC7719906](https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/).
     Read: the recommendation for older adults.
+38. Ethier J. The best at-home back workout.
+    [Built With Science](https://builtwithscience.com/workouts/best-at-home-back-workout/). Read in full.
+39. Back workout at home. [Coach](https://www.coachweb.com/back-workouts/8908/back-workout-at-home). Read: the
+    bed sheet row.
+40. TRX. How to get started with your suspension trainer.
+    [TRX](https://www.trxtraining.com/train/how-to-get-started-with-your-trx-suspension-trainer). Search summary
+    only: a door that opens away from you, and a hard pull to test it.
+41. Wall push-ups. [Healthline](https://www.healthline.com/health/fitness-exercise/wall-pushups). Read in full.
+42. CrossFit. The handstand push-up.
+    [CrossFit](https://crossfit.com/essentials/hspu-and-you-master-the-movement). Read: the version with the toes
+    on a box.
+43. Nail the handstand push-up. [Experience Life](https://experiencelife.lifetime.life/article/nail-the-handstand-pushup-with-this-4-phase-program/).
+    Read: the four phases.
 
 The prescriptions and splits come from the plan generator and have no recorded source.
 

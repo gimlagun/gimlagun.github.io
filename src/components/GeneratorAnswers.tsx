@@ -59,6 +59,7 @@ export function EquipmentPicker({
             </label>
           ))}
         </div>
+        <p className="mt-3 text-sm text-ink-muted">{t('planGenerator.doorHint')}</p>
       </details>
     </>
   )

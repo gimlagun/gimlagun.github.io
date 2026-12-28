@@ -124,7 +124,8 @@
       "elliptical": "Eliptikoa",
       "pool": "Igerilekua",
       "stairs": "Eskailerak",
-      "wall": "Horma"
+      "wall": "Horma",
+      "door": "Ate sendoa"
     }
   },
   "home": {
@@ -1213,6 +1214,7 @@
     "minutes": "{{count}} min",
     "equipment": "Materiala",
     "editEquipment": "Editatu materiala",
+    "doorHint": "Markatu atea trinkoa bada eta zure kontrako aldera irekitzen bada bakarrik: horrela zure tirakadak itxita edukiko du. Bi izara ere behar dituzu.",
     "equipmentPresets": {
       "none": "Bat ere ez",
       "home": "Etxean",

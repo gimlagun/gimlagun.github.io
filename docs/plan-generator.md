@@ -71,7 +71,7 @@ Equipment presets:
 
 - **None:** `bodyweight`, `wall`, `stairs`.
 - **Home:** None plus `dumbbell`, `resistance-band`, `pull-up-bar`, `jump-rope`.
-- **Full gym:** every `equipmentIds` entry except `pool`.
+- **Full gym:** every `equipmentIds` entry except `pool` and `door`. Whoever has them ticks them.
 
 ```ts
 export type GeneratorGoal = 'strength' | 'muscle' | 'fitness' | 'conditioning' | 'sport'
@@ -237,7 +237,8 @@ Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, 
 they suit a few quality reps, not straight sets of 8-12. The ski tuck hold and the surf
 pop-up are there too, so they never stand in for a squat or a push-up; a slot that names its
 exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way, and the
-straight-leg table row (`noGearRowIds`) does for whoever has weights or a bar. Slots also skip
+exercises of `betterGear` (straight-leg table row, door row and pulldown, raised-feet pike push-up, wall
+push-up) do for whoever has the gear listed there. The wall push-up (`beginnerIds`) is only for beginners. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass, rotational throw) and `jumpIds` (jump lunge,
 wall ball, squat jump, kettlebell swing); only conditioning circuits keep `jumpIds`. A starred exercise is never

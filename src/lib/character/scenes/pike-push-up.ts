@@ -11,7 +11,7 @@ const foot = both((side) => onToes({ ball: [0.36, side * HIP, 0], toward: 0 }, 4
 const [ax, , az] = foot.L.ankle
 
 /** The hips above two points at these distances. */
-function above(a: V3, fromA: number, b: V3, fromB: number): V3 {
+export function above(a: V3, fromA: number, b: V3, fromB: number): V3 {
   const [way, d] = [unit(sub(b, a)), Math.hypot(...sub(b, a))]
   const x = (fromA ** 2 - fromB ** 2 + d * d) / (2 * d)
   const h = Math.sqrt(Math.max(0, fromA ** 2 - x * x))

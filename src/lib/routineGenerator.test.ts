@@ -1099,6 +1099,50 @@ describe('rowing under a table', () => {
   })
 })
 
+describe('exercises for whoever has little equipment', () => {
+  const drawn = (
+    focus: 'push' | 'pull',
+    experience: RoutineRequest['experience'],
+    equipment: RoutineRequest['equipment'],
+  ) =>
+    Array.from({ length: 24 }, (_, seed) =>
+      generateRoutine(request({ focus, experience, equipment }), {
+        ...context,
+        seed,
+      }).routine.blocks.flatMap(catalogIds),
+    ).flat()
+  const { none } = equipmentPresets
+
+  it('uses the door only for whoever says there is one, in turns with the towel', () => {
+    expect(drawn('pull', 'beginner', none)).not.toContain('door-row')
+    expect(drawn('pull', 'beginner', none)).not.toContain('door-pulldown')
+
+    const withDoor = drawn('pull', 'beginner', [...none, 'door'])
+    for (const id of ['door-row', 'table-row', 'door-pulldown', 'towel-floor-pulldown']) {
+      expect(withDoor).toContain(id)
+    }
+  })
+
+  it('leaves the door alone with better gear at hand', () => {
+    const pulls = drawn('pull', 'beginner', [...equipmentPresets['full-gym'], 'door'])
+    expect(pulls).not.toContain('door-row')
+    expect(pulls).not.toContain('door-pulldown')
+  })
+
+  it('keeps the wall push-up for beginners without weights', () => {
+    expect(drawn('push', 'beginner', none)).toContain('wall-push-up')
+    expect(drawn('push', 'beginner', none)).toContain('push-up')
+    expect(drawn('push', 'beginner', equipmentPresets.home)).not.toContain('wall-push-up')
+    expect(drawn('push', 'intermediate', none)).not.toContain('wall-push-up')
+  })
+
+  it('raises the feet in the pike push-up from the intermediate level on', () => {
+    expect(drawn('push', 'beginner', none)).not.toContain('raised-pike-push-up')
+    expect(drawn('push', 'intermediate', none)).toContain('raised-pike-push-up')
+    expect(drawn('push', 'intermediate', none)).toContain('pike-push-up')
+  })
+})
+
 describe('warm-up sets', () => {
   const strength = (minutes: number, seed: number) =>
     generateRoutine(request({ goal: 'strength', minutes }), { ...context, seed }).routine.blocks
