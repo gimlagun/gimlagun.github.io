@@ -18,6 +18,7 @@ import {
   type LibraryPlan,
 } from '@/data/libraryPlans'
 import {
+  accessoryStandIns,
   beginnerIds,
   betterGear,
   dayTemplates,
@@ -385,12 +386,27 @@ function suitsSlot(entry: CatalogExercise, slot: Slot): boolean {
   )
 }
 
+/** Whether a press or a row fills the slot of a muscle that nothing at hand isolates. */
+function standsIn(entry: CatalogExercise, slot: Slot, options: GeneratorOptions): boolean {
+  const standIn = accessoryStandIns.get(entry.id)
+  return (
+    standIn !== undefined &&
+    isolates(slot) &&
+    !slot.onlyIds &&
+    !slot.exceptIds?.includes(entry.id) &&
+    slot.focus?.includes(standIn.muscle) === true &&
+    !options.equipment.some((item) => standIn.gear.includes(item))
+  )
+}
+
+const isolates = ({ patterns }: Slot) => patterns.length === 1 && patterns[0] === 'isolation'
+
 function candidatesFor(slot: Slot, options: GeneratorOptions, levelCap: number): CatalogExercise[] {
   const equipment = availableEquipment(options.equipment)
 
   return exerciseCatalog.filter(
     (entry) =>
-      suitsSlot(entry, slot) &&
+      (suitsSlot(entry, slot) || standsIn(entry, slot, options)) &&
       entry.equipment.every((item) => equipment.has(item)) &&
       entry.level <= levelCap &&
       !isExcluded(entry, options) &&
@@ -522,7 +538,7 @@ function levelScore(entry: CatalogExercise, slot: Slot, gap: number): number {
   if (gap < 0) {
     return gap === -1 ? 2 : 1
   }
-  if (gap === 0 || entry.pattern === 'isolation') {
+  if (gap === 0 || entry.pattern === 'isolation' || isolates(slot)) {
     return 6
   }
   if (slot.role === 'main') {

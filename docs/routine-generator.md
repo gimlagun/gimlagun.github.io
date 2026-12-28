@@ -427,6 +427,11 @@ Added:
   incline push-up.
 - **Raised-feet pike push-up**, level 2, on a low step of the stairs [42, 43]. The level is our choice: one
   source wants three sets of 8 to 12 on the floor first [43], and the text says to wait until those are easy.
+- **Floor dip**, level 1, for the triceps slot [45, 46]. It stays out for sore shoulders and wrists. The
+  bodyweight triceps extension on the wall went from level 2 to 1: the distance to the wall sets how hard it is.
+- **Stand-ins for the accessory slots** (`accessoryStandIns`): without the gear that isolates the muscle, the
+  diamond push-up also fills the triceps slot (it had the most triceps activity of eight exercises in a study
+  of 15 women [47]), and the prone row and reverse snow angel the rear-delt slot.
 - The library routine `no-equipment-upper`: there was no upper-body routine without equipment.
 
 Left open, because no answer was good enough:
@@ -438,9 +443,8 @@ Left open, because no answer was good enough:
   it, and only one of the pages read explains it.
 - **A harder vertical pull, and any level 3 pull.** One coach makes the towel pulldown harder by staying on
   the toes; no second source was found.
-- **A second rear-delt and a second triceps exercise.** The Y-T-W raise and the bodyweight triceps extension
-  are the only ones in their slots, so they come back in most routines on the day after legs. A face pull on
-  the sheets [38] has one source. The wall walk was only read in search summaries.
+- **A rear-delt fly or face pull on the door sheets.** One coach describes the fly [44], and no second source
+  was found. The wall walk was only read in search summaries.
 - **The "back widow"**, lying on the back and pushing the elbows into the floor, trains what the prone row
   does, and neither source gives it a level.
 
@@ -808,6 +812,16 @@ guideline [24] were read directly.
     on a box.
 43. Nail the handstand push-up. [Experience Life](https://experiencelife.lifetime.life/article/nail-the-handstand-pushup-with-this-4-phase-program/).
     Read: the four phases.
+44. Ethier J. The best shoulder workout at home. 2020.
+    [Built With Science](https://builtwithscience.com/best-shoulder-workout-at-home/). Read in full.
+45. Mazzo L. Triceps dips. 2024. [Peloton](https://www.onepeloton.com/blog/triceps-dips). Read in full. Quotes an
+    instructor and an exercise scientist.
+46. Yovino K. Bodyweight triceps exercises.
+    [Set For Set](https://www.setforset.com/blogs/news/bodyweight-triceps-exercises). Read in full. A certified
+    trainer.
+47. Boehler B, et al. Best triceps exercises. 2011.
+    [ACE](https://www.acefitness.org/certifiednewsarticle/1562/ace-study-identifies-best-triceps-exercises/). Read in
+    full. 15 women aged 20 to 24, paid for by ACE.
 
 The prescriptions and splits come from the plan generator and have no recorded source.
 

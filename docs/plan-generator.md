@@ -238,7 +238,7 @@ they suit a few quality reps, not straight sets of 8-12. The ski tuck hold and t
 pop-up are there too, so they never stand in for a squat or a push-up; a slot that names its
 exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way, and the
 exercises of `betterGear` (straight-leg table row, door row and pulldown, raised-feet pike push-up, wall
-push-up) do for whoever has the gear listed there. The wall push-up (`beginnerIds`) is only for beginners. Slots also skip
+push-up, floor dip) do for whoever has the gear listed there. The wall push-up (`beginnerIds`) is only for beginners. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass, rotational throw) and `jumpIds` (jump lunge,
 wall ball, squat jump, kettlebell swing); only conditioning circuits keep `jumpIds`. A starred exercise is never

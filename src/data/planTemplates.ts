@@ -733,6 +733,9 @@ export const pulldownGear: readonly EquipmentId[] = [
   'machine',
 ]
 
+/** What isolates the back of the shoulders. */
+const rearDeltGear: readonly EquipmentId[] = ['dumbbell', 'resistance-band', 'cable', 'machine']
+
 /** Good without equipment, but a poor pick for whoever has any of this gear for the same movement. */
 export const betterGear: ReadonlyMap<string, readonly EquipmentId[]> = new Map([
   ['straight-leg-table-row', rowingGear],
@@ -740,6 +743,20 @@ export const betterGear: ReadonlyMap<string, readonly EquipmentId[]> = new Map([
   ['door-pulldown', pulldownGear],
   ['raised-pike-push-up', ['barbell', 'dumbbell', 'kettlebell', 'machine', 'resistance-band']],
   ['wall-push-up', ['barbell', 'dumbbell', 'bench', 'machine']],
+  ['floor-dip', ['dumbbell', 'cable']],
+])
+
+/**
+ * Presses and rows that also fill the accessory slot of one muscle, for whoever has none of the gear
+ * that isolates it: without equipment those slots have one or two exercises of their own.
+ */
+export const accessoryStandIns: ReadonlyMap<
+  string,
+  { muscle: MuscleId; gear: readonly EquipmentId[] }
+> = new Map<string, { muscle: MuscleId; gear: readonly EquipmentId[] }>([
+  ['diamond-push-up', { muscle: 'triceps', gear: ['dumbbell', 'cable'] }],
+  ['prone-row', { muscle: 'rear-delts', gear: rearDeltGear }],
+  ['reverse-snow-angel', { muscle: 'rear-delts', gear: rearDeltGear }],
 ])
 
 /** Too easy for anyone past the first months. */
@@ -1317,6 +1334,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'chest-dip',
       'triceps-dip',
       'bench-dip',
+      'floor-dip',
       'handstand-push-up',
       'handstand-hold',
       'pike-push-up',
@@ -1378,6 +1396,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'scapular-push-up',
       'pike-hold',
       'bench-dip',
+      'floor-dip',
       'l-sit',
       'downward-dog',
       'clean',

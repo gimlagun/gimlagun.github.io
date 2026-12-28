@@ -1136,6 +1136,22 @@ describe('exercises for whoever has little equipment', () => {
     expect(drawn('push', 'intermediate', none)).not.toContain('wall-push-up')
   })
 
+  it('has more than one accessory for the triceps and the rear delts', () => {
+    const accessories = (focus: 'push' | 'pull', equipment: RoutineRequest['equipment']) =>
+      new Set(drawn(focus, 'intermediate', equipment))
+
+    const push = accessories('push', none)
+    for (const id of ['floor-dip', 'bodyweight-triceps-extension', 'diamond-push-up']) {
+      expect(push).toContain(id)
+    }
+    const pull = accessories('pull', none)
+    for (const id of ['y-t-w-raise', 'prone-row', 'reverse-snow-angel']) {
+      expect(pull).toContain(id)
+    }
+    expect(accessories('push', equipmentPresets.home)).not.toContain('floor-dip')
+    expect(accessories('pull', equipmentPresets.home)).not.toContain('reverse-snow-angel')
+  })
+
   it('raises the feet in the pike push-up from the intermediate level on', () => {
     expect(drawn('push', 'beginner', none)).not.toContain('raised-pike-push-up')
     expect(drawn('push', 'intermediate', none)).toContain('raised-pike-push-up')
