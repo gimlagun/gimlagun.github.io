@@ -140,7 +140,9 @@ describe('the installed app', () => {
     const path = await pathOf(routineWith(null))
     fireEvent.change(field, { target: { value: `Try this https://gimlagun.github.io${path}` } })
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    expect(await screen.findByRole('heading', { name: 'Garage day' })).toHaveFocus()
+    const heading = await screen.findByRole('heading', { name: 'Garage day' })
+    // The focus comes just after the heading.
+    await waitFor(() => expect(heading).toHaveFocus())
     expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument()
   })
 
