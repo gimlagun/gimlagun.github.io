@@ -536,6 +536,16 @@ export function lastResortIds(
     : poorHeavyLeadIds
 }
 
+/** Arm lifts face down on the floor. They feel alike, so a session has two at most. */
+const proneLiftIds = ['prone-row', 'reverse-snow-angel', 'y-t-w-raise']
+
+/** The other face-down lifts once two are in, except the starred ones. */
+function spareProneLifts(taken: ReadonlySet<string>, favorites: readonly string[]): string[] {
+  return proneLiftIds.filter((id) => taken.has(id)).length < 2
+    ? []
+    : proneLiftIds.filter((id) => !favorites.includes(id))
+}
+
 /** Variations of the isolation exercises already in, such as a second lateral raise. */
 function sameIsolation(taken: ReadonlySet<string>): string[] {
   return exerciseAlternativeGroups
@@ -590,7 +600,13 @@ function grow(
     }
     let slot: Slot | undefined
     while ((slot = extras.shift())) {
-      const except = [...(slot.exceptIds ?? []), ...used, ...drillIds, ...sameIsolation(used)]
+      const except = [
+        ...(slot.exceptIds ?? []),
+        ...used,
+        ...drillIds,
+        ...sameIsolation(used),
+        ...spareProneLifts(used, context.favoriteKeys),
+      ]
       const open = {
         ...slot,
         optional: true,

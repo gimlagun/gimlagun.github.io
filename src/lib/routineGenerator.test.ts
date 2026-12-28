@@ -1152,6 +1152,20 @@ describe('exercises for whoever has little equipment', () => {
     expect(accessories('pull', equipmentPresets.home)).not.toContain('reverse-snow-angel')
   })
 
+  it('never asks for three kinds of arm lifts face down', () => {
+    const lifts = ['prone-row', 'reverse-snow-angel', 'y-t-w-raise']
+    for (const minutes of [30, 45, 60]) {
+      for (let seed = 0; seed < 24; seed += 1) {
+        const { routine } = generateRoutine(
+          request({ focus: 'pull', experience: 'beginner', equipment: none, minutes }),
+          { ...context, seed },
+        )
+        const ids = new Set(routine.blocks.flatMap(catalogIds))
+        expect(lifts.filter((id) => ids.has(id)).length).toBeLessThan(3)
+      }
+    }
+  })
+
   it('raises the feet in the pike push-up from the intermediate level on', () => {
     expect(drawn('push', 'beginner', none)).not.toContain('raised-pike-push-up')
     expect(drawn('push', 'intermediate', none)).toContain('raised-pike-push-up')

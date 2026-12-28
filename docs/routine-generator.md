@@ -432,6 +432,8 @@ Added:
 - **Stand-ins for the accessory slots** (`accessoryStandIns`): without the gear that isolates the muscle, the
   diamond push-up also fills the triceps slot (it had the most triceps activity of eight exercises in a study
   of 15 women [47]), and the prone row and reverse snow angel the rear-delt slot.
+  A session has at most two of the prone row, the snow angel and the Y-T-W raise (`proneLiftIds`): all three
+  lift the arms face down. The time goes to core work, easy cardio or more sets.
 - The library routine `no-equipment-upper`: there was no upper-body routine without equipment.
 
 Left open, because no answer was good enough:
