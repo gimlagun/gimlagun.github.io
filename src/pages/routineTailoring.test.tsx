@@ -139,6 +139,39 @@ describe('a library routine', () => {
   })
 })
 
+describe('a copy of a saved routine', () => {
+  it('opens from its page, on its own and without what was undoable in the original', async () => {
+    saveRoutines([ownPushDay()])
+    renderAt('/routines/mine')
+    fireEvent.click(screen.getByRole('button', { name: "I don't have: Barbell" }))
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
+    const original = loadRoutines()[0]
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make a copy' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Push day 2' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+    expect(loadRoutines()[1]?.blocks).toEqual(original?.blocks)
+
+    fireEvent.click(screen.getByRole('button', { name: "I don't have: Bench" }))
+    expect(loadRoutines()[0]).toEqual(original)
+    expect(loadRoutines()[1]?.blocks).not.toEqual(original?.blocks)
+  })
+
+  it.each([
+    ['their own', ownPushDay],
+    ['from the library', savedPushDay],
+  ])('is made from the menu of the card of a routine %s', async (_, routine) => {
+    saveRoutines([routine()])
+    renderAt('/routines')
+    fireEvent.click(screen.getByRole('button', { name: 'More options · Push day' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Make a copy' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Push day 2' })).toBeInTheDocument()
+    expect(loadRoutines()).toHaveLength(2)
+    expect(loadRoutines()[1]?.libraryRoutineId).toBeNull()
+  })
+})
+
 describe("tailoring the user's routine", () => {
   it('writes a saved routine at once and undoes a removal exactly', () => {
     const copy = ownPushDay()

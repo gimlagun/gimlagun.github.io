@@ -14,7 +14,7 @@ development, tests and other builds count nothing.
   is `/not-found`.
 - **Events:** `workout-started`, `workout-finished`, and where a new routine comes from:
   `routine-library`, `routine-generated` or `routine-own` (written in the editor). Routines made
-  by a plan or an import are not counted.
+  by a plan or an import, and copies of the user's own, are not counted.
 - The site the visit came from (not the page) and the screen width. GoatCounter works out the
   country, language, browser and system from the request itself.
 

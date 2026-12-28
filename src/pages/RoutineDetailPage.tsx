@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
-import { CopyLibraryRoutine } from '@/components/CopyLibraryRoutine'
+import { CopyRoutine } from '@/components/CopyRoutine'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
@@ -131,7 +131,7 @@ export function RoutineDetailPage() {
         {fromLibrary ? (
           routine.blocks.map((block) => <RoutineBlockSummary key={block.id} block={block} />)
         ) : (
-          <SavedRoutineBlocks routine={routine} />
+          <SavedRoutineBlocks key={routine.id} routine={routine} />
         )}
       </section>
 
@@ -155,22 +155,20 @@ export function RoutineDetailPage() {
         <Link to={`/workout/${routine.id}`} className={primaryButton}>
           {t('routines.start')}
         </Link>
+        {fromLibrary ? null : (
+          <Link
+            to={`/routines/${routine.id}/edit`}
+            className={`${secondaryButton} gap-2 max-sm:w-11 max-sm:px-0`}
+          >
+            <EditIcon />
+            <span className="max-sm:sr-only">{t('routines.edit')}</span>
+          </Link>
+        )}
+        <CopyRoutine routine={routine} />
         {fromLibrary ? (
-          <>
-            <CopyLibraryRoutine routine={routine} />
-            <ShareLibraryRoutine libraryId={routine.libraryRoutineId ?? ''} name={routine.name} />
-          </>
+          <ShareLibraryRoutine libraryId={routine.libraryRoutineId ?? ''} name={routine.name} />
         ) : (
-          <>
-            <Link
-              to={`/routines/${routine.id}/edit`}
-              className={`${secondaryButton} gap-2 max-sm:w-11 max-sm:px-0`}
-            >
-              <EditIcon />
-              <span className="max-sm:sr-only">{t('routines.edit')}</span>
-            </Link>
-            <ShareRoutine routine={routine} />
-          </>
+          <ShareRoutine key={routine.id} routine={routine} />
         )}
       </div>
     </div>

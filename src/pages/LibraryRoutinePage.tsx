@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
-import { CopyLibraryRoutine } from '@/components/CopyLibraryRoutine'
+import { CopyRoutine } from '@/components/CopyRoutine'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
@@ -85,7 +85,7 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
             {t('library.add')}
           </button>
         )}
-        <CopyLibraryRoutine routine={shown} />
+        <CopyRoutine routine={shown} />
         <ShareLibraryRoutine libraryId={routine.id} name={shown.name} />
       </div>
     </div>

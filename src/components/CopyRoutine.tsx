@@ -5,10 +5,10 @@ import type { RoutineInput } from '@/lib/routines'
 import { secondaryButton } from '@/lib/styles'
 
 /**
- * Copies a library routine into one the user can change, and opens it. Made for the bottom bar, like
+ * Copies a routine, the library's or the user's, into a new one of the user, and opens it. Made for the bottom bar, like
  * `ShareLibraryRoutine`: on a phone only the icon shows.
  */
-export function CopyLibraryRoutine({ routine }: { routine: RoutineInput }) {
+export function CopyRoutine({ routine }: { routine: RoutineInput }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const copyRoutine = useCopyRoutine()

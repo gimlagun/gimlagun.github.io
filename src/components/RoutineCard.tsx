@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCopyRoutine } from '@/hooks/useCopyRoutine'
 import { isFromLibrary } from '@/lib/libraryVersion'
 import type { Routine } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
@@ -8,6 +9,8 @@ import { RoutineStats } from './RoutineStats'
 
 export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete: () => void }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const copyRoutine = useCopyRoutine()
   const [toolsOpen, setToolsOpen] = useState(false)
   const toolsRef = useRef<HTMLDivElement>(null)
   const toolsButtonRef = useRef<HTMLButtonElement>(null)
@@ -37,6 +40,12 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [toolsOpen])
+
+  function handleCopy() {
+    setToolsOpen(false)
+    const copy = copyRoutine(routine)
+    void navigate(`/routines/${copy.id}`, { state: { added: true } })
+  }
 
   const toolsId = `routine-tools-${routine.id}`
 
@@ -77,7 +86,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
                 id={toolsId}
                 className="absolute right-0 z-10 mt-1 flex min-w-44 flex-col rounded-xl border border-line bg-surface-raised p-1 shadow-lg"
               >
-                {/* A library routine is changed through a copy, made on its page. */}
+                {/* A library routine is changed through a copy. */}
                 {isFromLibrary(routine) ? null : (
                   <Link
                     to={`/routines/${routine.id}/edit`}
@@ -87,6 +96,13 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
                     {t('routines.edit')}
                   </Link>
                 )}
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="flex min-h-10 items-center rounded-lg px-3 text-left text-sm font-medium transition-colors hover:bg-surface"
+                >
+                  {t('library.makeCopy')}
+                </button>
                 <button
                   type="button"
                   onClick={() => {

@@ -33,10 +33,11 @@ building from scratch, reordering, timing and warm-ups.
 - `blocksEquipment(blocks)`: the equipment the catalog exercises need, without repeats, in
   `equipmentIds` order. Optional equipment counts when the exercise has a weight.
 
-### `src/components/CopyLibraryRoutine.tsx`
+### `src/components/CopyRoutine.tsx`
 
-"Make a copy" (`src/hooks/useCopyRoutine.ts`), which opens the copy. It is in the bottom bar of the
-library page and of the page of a library routine in the user's list, only an icon on a phone. `/routines/:id/edit` of a library routine goes to its page.
+"Make a copy" (`src/hooks/useCopyRoutine.ts`), which opens the copy. It works for any
+routine, the library's or the user's own, whose copy keeps its weights. It is in the bottom bar of the
+library page and of a saved routine's page, only an icon on a phone, and in the menu of the routine's card. `/routines/:id/edit` of a library routine goes to its page.
 
 ### `src/components/TailorBlocks.tsx`
 
@@ -60,8 +61,8 @@ null. Never the defaults: nobody gave those answers.
 
 - **Library page of a routine:** Start, "Save for later" (or "Open" when it is in the list), "Make a
   copy" and Share are in a bottom bar like the editor's (`data-bottom-bar`).
-- **A routine in the user's list:** Start and Share are in the bottom bar, with Edit when it is the
-  user's own and "Make a copy" when it is the library's. The Garmin export and Delete are quiet text buttons after the blocks.
+- **A routine in the user's list:** Start, "Make a copy" and Share are in the bottom bar, with Edit when
+  it is the user's own. The Garmin export and Delete are quiet text buttons after the blocks.
 - **A plan day** with a library routine offers "Make a copy" in place of Swap and Edit. The copy
   replaces the routine on every day of that plan.
 - **Plan previews:** a ready-made plan has no exercise edits. In the generator and the AI review, editing
