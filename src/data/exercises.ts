@@ -145,7 +145,8 @@ export type CatalogExercise = {
   /** The primary movement pattern, exactly one per exercise. */
   pattern: MovementPatternId
   /**
-   * False for a drill nobody loads, so no weight is asked for. Only needed where the rule in
+   * False for a drill nobody loads, or an easier variant (with a load, do the full one instead), so
+   * no weight is asked for. Only needed where the rule in
    * `exerciseTakesWeight` (equipment, plus unloaded mobility and cardio) would ask for one.
    */
   takesWeight?: false
@@ -3090,6 +3091,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     defaultValue: 15,
     equipment: ['bench'],
     pattern: 'h-push',
+    takesWeight: false,
     level: 1,
     name: { en: 'Incline push-up', es: 'Flexión inclinada', eu: 'Flexio inklinatua' },
     description: {

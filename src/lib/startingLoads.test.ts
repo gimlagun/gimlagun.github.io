@@ -71,6 +71,26 @@ describe('startingLoads', () => {
     })
   })
 
+  it('ignores a weight logged for an exercise that takes none', () => {
+    const routine = squatRoutine(null)
+    const block = createSetsBlock({
+      id: 'block',
+      exercise: {
+        id: 'incline',
+        ref: catalogExerciseRef('incline-push-up'),
+        perSide: false,
+        target: { metric: 'reps', value: 8, weightKg: null },
+      },
+    })
+    const source = done(AFTER, 'block', 8, 10)
+    const items = source.items.map((item) => ({
+      ...item,
+      exerciseName: 'Incline push-up',
+      catalogId: 'incline-push-up',
+    }))
+    expect(startingLoads({ ...routine, blocks: [block] }, [{ ...source, items }], 'en')).toEqual({})
+  })
+
   it('leaves the weight of a routine edited since', () => {
     expect(loads(60, done(BEFORE, 'block', 8, 50))).toEqual({})
     expect(loads(null, done(BEFORE, 'block', 8, 50))).toEqual({ squat: 50 })

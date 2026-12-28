@@ -59,6 +59,10 @@ describe('exercise refs', () => {
     expect(exerciseTakesWeight(catalogExerciseRef('dead-bug'), 4)).toBe(true)
   })
 
+  it('asks for no weight on an incline push-up: with a load, the push-up is the one to do', () => {
+    expect(exerciseTakesWeight(catalogExerciseRef('incline-push-up'))).toBe(false)
+  })
+
   it('takes warm-up sets only where there is a load to ramp up to', () => {
     for (const id of ['back-squat', 'leg-press', 'lat-pulldown', 'barbell-curl', 'pull-up']) {
       expect(exerciseTakesWarmup(catalogExerciseRef(id)), id).toBe(true)

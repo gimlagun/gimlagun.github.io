@@ -1,5 +1,5 @@
 import { blockExercises } from './blocks'
-import { catalogExercise } from './exerciseRef'
+import { catalogExercise, exerciseTakesWeight } from './exerciseRef'
 import { matchesExercise, type PerformanceSource } from './history'
 import { bestWeight } from './progression'
 import type { PerformedItem, Routine, SessionLoads } from './routines'
@@ -21,6 +21,10 @@ export function startingLoads(
   for (const block of routine.blocks) {
     for (const exercise of blockExercises(block)) {
       const { metric, value, weightKg } = exercise.target
+      // A weight logged before must not bring back a field the exercise does not have.
+      if (!exerciseTakesWeight(exercise.ref, weightKg)) {
+        continue
+      }
       const assisted = catalogExercise(exercise.ref)?.assisted ?? false
       const last = (accepts: (item: PerformedItem) => boolean) => {
         for (const { finishedAt, items } of latestFirst) {
