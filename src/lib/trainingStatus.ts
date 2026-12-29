@@ -1,18 +1,24 @@
-import { routineTotalSets } from './blocks'
+import { exerciseName } from './exerciseRef'
 import { formatDuration } from './format'
-import { blockRoundPhases, phaseCall, phaseLabel } from './roundPhases'
-import type { ActiveWorkout, RoutineBlock } from './routines'
-import { buildSteps, countDoneSets, isStepDone, type WorkoutStep } from './workout'
+import type { Run } from './runState'
 import {
-  activityRemaining,
-  activitySeconds,
-  blockSeconds,
-  currentBlock,
-  roundRestSeconds,
-  sessionRoutine,
-} from './workoutClock'
+  blockOfSegment,
+  currentSegment,
+  elapsedSeconds,
+  followingWork,
+  leadRemaining,
+  needsClock,
+  remainingSeconds,
+  runPhase,
+} from './runTimeline'
+import type { Segment } from './segment'
+import { countDoneSets, totalSets, workoutSteps, type Translate, type WorkoutStep } from './workout'
+import { blockKind } from './workoutStage'
 
-export type Translate = (key: string, options?: Record<string, unknown>) => string
+export type { Translate } from './workout'
+
+/** More names than this are noise: the kind of the block says enough. */
+const MAX_NAMES = 3
 
 /**
  * What the training bar says: a main line (the state and its time, or the exercise), a detail
@@ -28,9 +34,8 @@ export type TrainingStatus = {
 }
 
 /** The steps of the workout as it stands, which the status reads; build them once per change. */
-export function trainingSteps(workout: ActiveWorkout, t: Translate, language: string) {
-  const routine = sessionRoutine(workout)
-  return { routine, steps: buildSteps(routine, t, language) }
+export function trainingSteps(run: Run, t: Translate, language: string) {
+  return { steps: workoutSteps(run, language, t) }
 }
 
 /** "Squat · Set 3 / 5": the step with how many there are of it. */
@@ -39,132 +44,117 @@ function labelWithTotal(step: WorkoutStep, steps: WorkoutStep[]): string {
   return total > 1 ? `${step.label} / ${total}` : step.label
 }
 
-function blockStatus(
-  workout: ActiveWorkout,
-  block: RoutineBlock,
-  now: number,
-  t: Translate,
+/** What a stretch of work is called: its set, the exercises of a window, or the kind of block. */
+function workLabel(
+  run: Run,
+  segment: Segment,
   steps: WorkoutStep[],
+  t: Translate,
+  language: string,
 ): string {
-  const elapsed = activitySeconds(workout, now)
-  const left = activityRemaining(workout, now)
-  const time = (seconds: number) => formatDuration(Math.ceil(seconds))
-
-  if (block.kind === 'emom') {
-    const round = Math.min(block.rounds, Math.floor(elapsed / block.everySeconds) + 1)
-    return `${t('workout.emom')} ${round} / ${block.rounds} · ${time(block.everySeconds - (elapsed % block.everySeconds))}`
+  const block = blockOfSegment(run, segment)
+  if (block?.format.kind === 'amrap') {
+    return t('workout.amrap')
   }
-  if (block.kind === 'amrap') {
-    return `${t('workout.amrap')} ${time(left ?? 0)}`
-  }
-  if (block.kind === 'forTime') {
-    return `${t('workout.forTime')} ${formatDuration(elapsed)}`
-  }
-  if (block.kind === 'ladder') {
-    return `${t('workout.ladder')} ${formatDuration(elapsed)}`
+  if (block?.format.kind === 'forTime') {
+    return t('workout.forTime')
   }
 
-  // Distance intervals count up; their pace is the user's business.
-  const step = steps.find((item) => item.key === block.id && !item.autoComplete)
-  const name = block.kind === 'interval' && block.name ? block.name : (step?.label ?? '')
-  return `${name} · ${formatDuration(elapsed)}`
+  const [only, ...rest] = segment.logs
+  if (only && rest.length === 0) {
+    const step = steps.find((item) => item.key === only.exerciseId && item.index === only.index)
+    if (step) {
+      return step.label
+    }
+  }
+
+  const names = segment.exerciseIds.flatMap((id) => {
+    const exercise = block?.exercises.find((item) => item.id === id)
+    return exercise ? [exerciseName(exercise.ref, language)] : []
+  })
+  return names.length > 0 && names.length <= MAX_NAMES
+    ? names.join(' + ')
+    : ((block ? blockKind(block, t) : null) ?? names.join(' + '))
 }
 
-/** Blocks that wait for the user to press Start before their clock or timer runs. */
-function needsStart(block: RoutineBlock): boolean {
-  switch (block.kind) {
-    case 'emom':
-    case 'amrap':
-    case 'ladder':
-    case 'forTime':
-    case 'interval':
-      return true
-    case 'circuit':
-      return block.roundDurationSeconds !== null
-    case 'sets':
-      return block.setDurationSeconds !== null
-  }
-}
-
-/** Whether `step` waits for a tap on Start: its block has a clock, or it is a hold. */
-export function stepNeedsStart(block: RoutineBlock | undefined, step: WorkoutStep): boolean {
-  return block !== undefined && (needsStart(block) || step.timerCapable)
+/** The first step not done, for the bar to name when nothing says what is on. */
+function firstOpenStep(run: Run, steps: WorkoutStep[]): WorkoutStep | undefined {
+  return steps.find((step) => run.entries[step.key]?.[step.index]?.done !== true)
 }
 
 /** A line for the bar, per the state of the clock. */
 export function trainingStatus(
-  workout: ActiveWorkout,
-  routine: ActiveWorkout['routine'],
+  run: Run,
   steps: WorkoutStep[],
   now: number,
   t: Translate,
   language: string,
 ): TrainingStatus {
-  const { entries, activity } = workout
-  const clock = (blockId: string) => blockSeconds(workout, blockId, now)
-  const step = steps.find((item) => !isStepDone(item, entries, clock))
+  const phase = runPhase(run, now)
+  const current = currentSegment(run)
+  const time = (seconds: number | null) => formatDuration(Math.ceil(seconds ?? 0))
+  const paused = run.pausedAt !== null
+  const step = firstOpenStep(run, steps)
   const stepLabel = step?.label ?? t('workout.allDone')
-  const left = activityRemaining(workout, now)
-  const time = formatDuration(Math.ceil(left ?? 0))
-  const paused = workout.pausedAt !== null
+
+  // Work is about itself; a rest, a countdown or a setup leads to the work that follows.
+  const about =
+    current && current.role === 'work' && phase !== 'rest' ? current : followingWork(run)
+  const aboutLabel = about ? workLabel(run, about, steps, t, language) : stepLabel
+  const following = about && current ? followingWork(run) : null
 
   const base = {
     paused,
-    doneSets: countDoneSets(routine, entries),
-    totalSets: routineTotalSets(routine),
-    awaySets: workout.loggedAway?.sets.length ?? 0,
+    doneSets: countDoneSets(run),
+    totalSets: totalSets(run),
+    awaySets: run.loggedAway?.sets.length ?? 0,
   }
 
   let main: string
   let detail: string | null = null
-  if (paused) {
-    main = t('workout.paused')
-    detail = stepLabel
-  } else if (activity?.kind === 'rest') {
-    main = `${t('workout.rest')} ${time}`
-    detail = `${t('workout.next')}: ${stepLabel}`
-  } else if (activity?.kind === 'ready') {
-    const leadsTo = activity.then?.spec
-    const coming =
-      leadsTo?.kind === 'hold'
-        ? steps.find((item) => item.key === leadsTo.key && item.index === leadsTo.index)
-        : undefined
-    main = `${t('workout.getReady')} ${time}`
-    detail = coming?.label ?? stepLabel
-  } else if (activity?.kind === 'hold') {
-    const held = steps.find((item) => item.key === activity.key && item.index === activity.index)
-    main = `${time} · ${held?.label ?? stepLabel}`
-  } else if (activity?.kind === 'round' && roundRestSeconds(workout, now) !== null) {
-    // Done logged the round: the rest of its window, then the next set.
-    main = `${t('workout.rest')} ${formatDuration(Math.ceil(roundRestSeconds(workout, now) ?? 0))}`
-    detail = `${t('workout.next')}: ${stepLabel}`
-  } else if (activity?.kind === 'round') {
-    const block = routine.blocks.find((item) => item.id === activity.blockId)
-    const phases = block ? blockRoundPhases(block) : null
-    const call = phases ? phaseCall(phases, activitySeconds(workout, now)) : null
-    if (call?.kind === 'phase' && call.working) {
-      main = `${formatDuration(Math.ceil(call.secondsLeft))} · ${phaseLabel(call.phase, t, language)}`
-      detail = call.next ? `${t('workout.next')}: ${phaseLabel(call.next, t, language)}` : null
-    } else if (call?.kind === 'phase') {
-      // Changing over: the time to the next station, which keeps its own line to be read whole.
-      main = `${t('workout.getReady')} ${formatDuration(Math.ceil(call.secondsLeft))}`
-      detail = `${t('workout.next')}: ${phaseLabel(call.phase, t, language)}`
-    } else if (call?.kind === 'rest') {
-      main = `${t('workout.rest')} ${time}`
-    } else {
-      main = `${time} · ${stepLabel}`
-    }
-  } else if (activity?.kind === 'block') {
-    const block = routine.blocks.find((item) => item.id === activity.blockId)
-    main = block ? blockStatus(workout, block, now, t, steps) : stepLabel
-  } else if (!step) {
+  if (!current || phase === 'done') {
     main = stepLabel
+  } else if (paused) {
+    main = t('workout.paused')
+    detail = aboutLabel
+  } else if (phase === 'rest') {
+    main = `${t('workout.rest')} ${time(remainingSeconds(run, now))}`
+    detail = about ? `${t('workout.next')}: ${aboutLabel}` : null
+  } else if (phase === 'ready') {
+    main = `${t('workout.getReady')} ${time(leadRemaining(run, now) ?? remainingSeconds(run, now))}`
+    detail = aboutLabel
+  } else if (phase === 'waiting') {
+    // A clock or a setup waits for Start; a set of reps waits for the user's reps.
+    const needsStart = current.role !== 'work' || needsClock(current)
+    const open = about?.logs.find((log) => run.entries[log.exerciseId]?.[log.index]?.done !== true)
+    const openStep = open
+      ? steps.find((item) => item.key === open.exerciseId && item.index === open.index)
+      : undefined
+    main = needsStart
+      ? t('workout.readyFor', { name: aboutLabel })
+      : openStep
+        ? labelWithTotal(openStep, steps)
+        : aboutLabel
+  } else if (current.ends.by === 'clock') {
+    const block = blockOfSegment(run, current)
+    if (block?.format.kind === 'amrap') {
+      main = `${t('workout.amrap')} ${time(remainingSeconds(run, now))}`
+    } else {
+      main = `${time(remainingSeconds(run, now))} · ${aboutLabel}`
+      detail = following
+        ? `${t('workout.next')}: ${workLabel(run, following, steps, t, language)}`
+        : null
+    }
+  } else if (blockOfSegment(run, current)?.format.kind === 'forTime') {
+    main = `${t('workout.forTime')} ${formatDuration(elapsedSeconds(run, now))}`
+  } else if (current.stopwatch) {
+    main = `${aboutLabel} · ${formatDuration(elapsedSeconds(run, now))}`
   } else {
-    const block = currentBlock(workout, now)
-    // A block with its own clock waits for Start; a set of reps waits for the user's reps.
-    main = stepNeedsStart(block, step)
-      ? t('workout.readyFor', { name: step.label })
-      : labelWithTotal(step, steps)
+    const open = current.logs.find((log) => run.entries[log.exerciseId]?.[log.index]?.done !== true)
+    const openStep = open
+      ? steps.find((item) => item.key === open.exerciseId && item.index === open.index)
+      : undefined
+    main = openStep ? labelWithTotal(openStep, steps) : aboutLabel
   }
 
   return { main, detail, ...base }

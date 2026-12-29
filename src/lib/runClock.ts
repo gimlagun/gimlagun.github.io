@@ -902,7 +902,10 @@ export function toggleEntry(run: Run, now: number, exerciseId: string, index: nu
   return settle(keepsRunning(run, segment) ? setWorkDone(ticked) : ticked, at)
 }
 
-/** Corrects what a set says: reps, time, distance or weight. The set counts as confirmed. */
+/**
+ * Corrects what a set says: reps, time, distance or weight. A set that is done counts as
+ * confirmed; one still to do does not, so the clock logging it later says it was as planned.
+ */
 export function editEntry(
   run: Run,
   exerciseId: string,
@@ -914,7 +917,7 @@ export function editEntry(
     entries: patchEntry(run.entries, exerciseId, index, (entry) => ({
       ...entry,
       ...patch,
-      confirmed: true,
+      confirmed: entry.done ? true : entry.confirmed,
     })),
   }
 }
@@ -926,7 +929,7 @@ export function rateEntry(run: Run, exerciseId: string, index: number, rpe: numb
     entries: patchEntry(run.entries, exerciseId, index, (entry) => ({
       ...entry,
       rpe: entry.rpe === rpe ? null : rpe,
-      confirmed: true,
+      confirmed: entry.done ? true : entry.confirmed,
     })),
   }
 }

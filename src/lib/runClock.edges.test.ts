@@ -31,7 +31,7 @@ const blk = (id: string, format: Format, exercises: Exercise[]): Block =>
   createBlock(format, { id, exercises })
 const make = (blocks: Block[], readySeconds = 10): Run =>
   createRun(
-    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks },
+    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks, updatedAt: '' },
     { readySeconds },
   )
 const sets = (rounds: number): Format => ({

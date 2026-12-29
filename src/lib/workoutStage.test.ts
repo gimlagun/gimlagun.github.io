@@ -1,249 +1,304 @@
+// @vitest-environment node
+import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
+import type { Block, Exercise, Format, Sides, Target } from './blockModel'
+import { createBlock, createExercise, createTarget } from './blockHelpers'
+import { customExerciseRef } from './routines'
+import { advance, createRun, finishWork, pause, start, toggleEntry } from './runClock'
+import type { Run } from './runState'
+import { workoutSteps } from './workout'
 import {
-  createAmrapBlock,
-  createCircuitBlock,
-  createEmomBlock,
-  createIntervalBlock,
-  createSetsBlock,
-} from './blocks'
-import {
-  catalogExerciseRef,
-  createExercise,
-  customExerciseRef,
-  type ActiveWorkout,
-  type Metric,
-  type Routine,
-  type RoutineBlock,
-} from './routines'
-import { buildSteps, isStepDone } from './workout'
-import { trainingStatus } from './trainingStatus'
-import {
-  advance,
-  completeRound,
-  blockSeconds,
-  createActiveWorkout,
-  sessionRoutine,
-  startBlock,
-  startHold,
-  startTimedRound,
-  startWorkout,
-  toggleSet,
-} from './workoutClock'
-import { blockOfStep, hasFigures, timedRoundOf, workoutStage } from './workoutStage'
+  blockItems,
+  blockKind,
+  hasFigures,
+  stageEntryIndexes,
+  stageWords,
+  targetText,
+  workoutStage,
+} from './workoutStage'
 
-const T0 = 1_000_000
+const T = 1_000_000
+const at = (seconds: number) => T + seconds * 1000
 
-const exercise = (id: string, catalogId: string, metric: Metric, value: number, perSide = false) =>
+const t = ((key: string, options?: Record<string, unknown>) =>
+  options ? `${key} ${JSON.stringify(options)}` : key) as unknown as TFunction
+
+const ex = (
+  id: string,
+  options: { sides?: Sides; metric?: Target['metric']; value?: Target['value'] } = {},
+): Exercise =>
   createExercise({
     id,
-    ref: catalogExerciseRef(catalogId),
-    target: { metric, value, weightKg: null },
-    perSide,
+    ref: customExerciseRef(id),
+    sides: options.sides ?? 'together',
+    targets: [
+      createTarget({
+        metric: options.metric ?? 'reps',
+        value: options.value === undefined ? 10 : options.value,
+      }),
+    ],
   })
 
-function open(blocks: RoutineBlock[]): ActiveWorkout {
-  const routine: Routine = {
-    id: 'r',
-    name: 'Routine',
-    description: '',
-    blocks,
-    libraryRoutineId: null,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  }
-  return startWorkout({ ...createActiveWorkout(routine), readySeconds: 0 }, T0)
+const blk = (id: string, format: Format, exercises: Exercise[], extra: Partial<Block> = {}) =>
+  createBlock(format, { id, exercises, ...extra })
+
+const sets = (rounds: number, rest = 60): Format => ({
+  kind: 'untilDone',
+  rounds,
+  restBetweenExercises: 0,
+  restBetweenRounds: rest,
+})
+const timed = (rounds: number, workSeconds = 30, restSeconds = 10): Format => ({
+  kind: 'timed',
+  rounds,
+  workSeconds,
+  restSeconds,
+  restBetweenRounds: null,
+})
+const every = (rounds: number, seconds = 60): Format => ({
+  kind: 'every',
+  rounds,
+  seconds,
+  per: 'round',
+  restBetweenRounds: 0,
+})
+
+function make(blocks: Block[], ready = 0): Run {
+  return createRun(
+    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks, updatedAt: '' },
+    { readySeconds: ready },
+  )
 }
 
-/** The stage as the page works it out, `seconds` after the workout opened. */
-function stageAt(workout: ActiveWorkout, seconds: number) {
-  const now = T0 + seconds * 1000
-  const current = advance(workout, now, true).workout
-  const routine = sessionRoutine(current)
-  const steps = buildSteps(routine, (key) => key, 'en')
-  const left = steps.filter(
-    (step) => !isStepDone(step, current.entries, (id) => blockSeconds(current, id, now)),
-  )
-  const currentStep = left[0]
-  const block = currentStep ? blockOfStep(routine, currentStep) : null
-  const round = currentStep ? timedRoundOf(block, currentStep) : null
-  // Past the exercises that share the round.
-  const nextStep = left.find(
-    (step) => step !== currentStep && !(round && blockOfStep(routine, step) === block),
-  )
-  return workoutStage({
-    workout: current,
-    routine,
-    steps,
-    currentStep,
-    nextStep,
+const stageOf = (run: Run, seconds: number) =>
+  workoutStage({
+    run,
+    steps: workoutSteps(run, 'en', (key) => key),
     language: 'en',
-    now,
+    now: at(seconds),
   })
-}
 
-const figures = (stage: ReturnType<typeof stageAt>) => stage.items.map((item) => item.catalogId)
+const names = (stage: ReturnType<typeof stageOf>) => stage.items.map((item) => item.name)
 
 describe('workoutStage', () => {
-  const squats = createSetsBlock({
-    id: 'sets',
-    exercise: exercise('squat', 'back-squat', 'reps', 5),
-    sets: 2,
-    restSeconds: 60,
-  })
-  const rows = createSetsBlock({
-    id: 'rows',
-    exercise: exercise('row', 'barbell-row', 'reps', 8),
-    sets: 1,
-    restSeconds: 60,
-  })
-
   it('shows the exercise of the set, with no clock while the user counts', () => {
-    const stage = stageAt(open([squats]), 1)
-    expect(stage).toMatchObject({ state: 'now', clock: null, round: { number: 1, total: 2 } })
-    expect(figures(stage)).toEqual(['back-squat'])
+    const run = start(make([blk('a', sets(3), [ex('squat')])]), at(0))
+    const stage = stageOf(run, 5)
+    expect(stage).toMatchObject({
+      state: 'now',
+      round: { number: 1, total: 3 },
+      clock: null,
+      side: null,
+      step: { key: 'squat', index: 0 },
+    })
+    expect(names(stage)).toEqual(['squat'])
+    expect(stage.next?.items.map((item) => item.name)).toEqual(['squat'])
   })
 
   it('shows what comes next while resting, also when it is another exercise', () => {
-    let workout = toggleSet(open([squats, rows]), T0, 'squat', 0)
-    expect(stageAt(workout, 10)).toMatchObject({
+    let run = start(make([blk('a', sets(2), [ex('squat'), ex('row')])]), at(0))
+    run = finishWork(run, at(5))
+    expect(names(stageOf(run, 6))).toEqual(['row'])
+
+    const resting = start(make([blk('a', sets(2, 45), [ex('squat')])]), at(0))
+    const rest = stageOf(finishWork(resting, at(5)), 20)
+    expect(rest).toMatchObject({
       state: 'next',
-      clock: { kind: 'rest', seconds: 50, running: true },
       round: { number: 2, total: 2 },
+      clock: { kind: 'rest', seconds: 45 - 15, running: true },
     })
-
-    workout = toggleSet(workout, T0 + 20_000, 'squat', 1)
-    expect(figures(stageAt(workout, 30))).toEqual(['barbell-row'])
+    expect(names(rest)).toEqual(['squat'])
   })
 
-  it('follows a hold started out of turn', () => {
-    const plank = createSetsBlock({
-      id: 'holds',
-      exercise: exercise('plank', 'side-plank', 'time', 30, true),
-      sets: 1,
-    })
-    const stage = stageAt(startHold(open([squats, plank]), T0, 'plank', 1), 10)
-    expect(figures(stage)).toEqual(['side-plank'])
-    expect(stage).toMatchObject({ state: 'now', side: 'right', clock: { seconds: 20 } })
+  it('has nothing after the rest at the end', () => {
+    const run = start(make([blk('a', every(1, 60), [ex('squat')])]), at(0))
+    const done = finishWork(run, at(10))
+    const stage = stageOf(done, 20)
+    expect(stage.clock).toMatchObject({ kind: 'rest', seconds: 40 })
+    expect(stage.items).toEqual([])
+    expect(stage.state).toBe('next')
   })
 
-  it('goes with the clock through a called-out circuit: work, change, and the rest at the end', () => {
-    const circuit = createCircuitBlock({
-      id: 'circuit',
-      exercises: [
-        exercise('a', 'plank', 'time', 30),
-        exercise('b', 'side-plank', 'time', 20, true),
-      ],
-      rounds: 1,
-      restBetweenExercisesSeconds: 10,
-      restBetweenRoundsSeconds: 0,
-      roundDurationSeconds: 100,
-    })
-    const waiting = open([circuit, rows])
-    expect(stageAt(waiting, 5)).toMatchObject({
+  it('goes with a timed block station by station, and side by side', () => {
+    const run = start(
+      make([blk('t', timed(1, 30, 10), [ex('plank', { sides: 'inTurn' }), ex('squat')])]),
+      at(0),
+    )
+    const first = stageOf(run, 10)
+    expect(first).toMatchObject({
       state: 'now',
-      clock: { seconds: 100, running: false },
+      side: 'left',
+      clock: { kind: 'remaining', seconds: 20, running: true },
+    })
+    expect(names(first)).toEqual(['plank'])
+    expect(first.next?.side).toBe('right')
+
+    const change = stageOf(advance(run, at(31), true).run, 31)
+    expect(change).toMatchObject({
+      state: 'next',
+      side: 'right',
+      clock: { kind: 'getReady', seconds: 4 },
     })
 
-    const started = startTimedRound(waiting, T0)
-    // A short round leads in with a countdown.
-    const lead = started.activity?.kind === 'ready' ? started.activity.seconds : 0
-    expect(figures(stageAt(started, lead + 10))).toEqual(['plank'])
+    const right = stageOf(advance(run, at(40), true).run, 40)
+    expect(right).toMatchObject({
+      state: 'now',
+      side: 'right',
+      clock: { kind: 'remaining', seconds: 25 },
+    })
 
-    const change = stageAt(started, lead + 35)
-    expect(change).toMatchObject({ state: 'next', clock: { kind: 'getReady', seconds: 5 } })
-    expect(figures(change)).toEqual(['side-plank'])
-
-    expect(stageAt(started, lead + 45)).toMatchObject({ state: 'now', side: 'left' })
-    expect(stageAt(started, lead + 65)).toMatchObject({ state: 'now', side: 'right' })
-
-    const after = stageAt(started, lead + 85)
-    expect(after).toMatchObject({ state: 'next', clock: { kind: 'rest', seconds: 15 } })
-    expect(figures(after)).toEqual(['barbell-row'])
+    const rest = stageOf(advance(run, at(70), true).run, 70)
+    expect(rest).toMatchObject({ state: 'next', clock: { kind: 'rest', seconds: 5 } })
+    expect(names(rest)).toEqual(['squat'])
+    expect(rest.side).toBeNull()
   })
 
-  it('shows the whole list when the user picks the pace', () => {
-    const amrap = createAmrapBlock({
-      id: 'amrap',
-      exercises: [exercise('a', 'burpee', 'reps', 5), exercise('b', 'air-squat', 'reps', 15)],
-      durationSeconds: 300,
-    })
-    const stage = stageAt(startBlock(open([amrap]), T0, 'amrap'), 60)
-    expect(figures(stage)).toEqual(['burpee', 'air-squat'])
-    expect(stage.clock).toEqual({ kind: 'remaining', seconds: 240, running: true })
-  })
-
-  it('counts the minute of an EMOM, not the whole block', () => {
-    const emom = createEmomBlock({
-      id: 'emom',
-      exercises: [exercise('a', 'kettlebell-swing', 'reps', 15)],
-      rounds: 4,
-      everySeconds: 60,
-    })
-    expect(stageAt(startBlock(open([emom]), T0, 'emom'), 75)).toMatchObject({
-      round: { number: 2, total: 4 },
+  it('shows the exercises of a window, and its rest after Done', () => {
+    const run = start(make([blk('e', every(2, 60), [ex('a'), ex('b')])]), at(0))
+    const working = stageOf(run, 15)
+    expect(names(working)).toEqual(['a', 'b'])
+    expect(working).toMatchObject({
+      state: 'now',
+      round: { number: 1, total: 2 },
       clock: { kind: 'remaining', seconds: 45 },
     })
+
+    const rested = stageOf(finishWork(run, at(20)), 25)
+    expect(rested).toMatchObject({
+      state: 'next',
+      round: { number: 2, total: 2 },
+      clock: { kind: 'rest', seconds: 35 },
+    })
+    expect(names(rested)).toEqual(['a', 'b'])
   })
 
-  it('finds the figure of an interval by its link or by its name', () => {
-    const interval = (name: string, catalogId?: string) =>
-      figures(stageAt(open([createIntervalBlock({ id: 'i', name, catalogId })]), 1))
+  it('counts a countdown into work, about that work', () => {
+    const run = start(make([blk('t', timed(2, 30, 0), [ex('squat')])], 10), at(0))
+    // A setup comes first, which waits for Start; the press made it a countdown.
+    const stage = stageOf(run, 4)
+    expect(stage).toMatchObject({ state: 'next', clock: { kind: 'getReady', seconds: 6 } })
+    expect(names(stage)).toEqual(['squat'])
+  })
 
-    expect(interval('Squats', 'air-squat')).toEqual(['air-squat'])
-    expect(interval('Jump rope')).toEqual(['jump-rope'])
-    expect(interval('Hard minute')).toEqual([null])
+  it('shows the length of what waits for Start, not running', () => {
+    const run = make([blk('t', timed(2, 30, 0), [ex('squat')])], 10)
+    expect(stageOf(run, 0)).toMatchObject({
+      state: 'now',
+      clock: { kind: 'remaining', seconds: 30, running: false },
+    })
+  })
+
+  it('shows the whole list against the clock, with the time that ran', () => {
+    const run = start(
+      make([blk('f', { kind: 'forTime', rounds: 3, capSeconds: null }, [ex('a'), ex('b')])]),
+      at(0),
+    )
+    const stage = stageOf(run, 42.6)
+    expect(names(stage)).toEqual(['a', 'b'])
+    expect(stage).toMatchObject({ round: null, clock: { kind: 'elapsed', seconds: 42 } })
+    expect(stageWords(stage, t)).toEqual({ title: 'workout.forTime', detail: '' })
+    expect(stageEntryIndexes(stage)).toEqual([])
+  })
+
+  it('counts an AMRAP down', () => {
+    const run = start(make([blk('m', { kind: 'amrap', seconds: 300 }, [ex('a')])]), at(0))
+    const stage = stageOf(run, 100)
+    expect(stage).toMatchObject({
+      step: null,
+      round: null,
+      clock: { kind: 'remaining', seconds: 200 },
+    })
+    expect(stageWords(stage, t).detail).toBe('workout.amrap')
+  })
+
+  it('keeps the clock of a pause where it was', () => {
+    const run = pause(start(make([blk('t', timed(1, 30, 0), [ex('squat')])]), at(0)), at(10))
+    expect(stageOf(run, 100).clock).toMatchObject({ kind: 'remaining', seconds: 20 })
   })
 
   it('knows when there is nothing to show', () => {
-    const custom = createSetsBlock({
-      exercise: createExercise({ id: 'x', ref: customExerciseRef('My lift') }),
-    })
-    expect(hasFigures(stageAt(open([custom]), 1))).toBe(false)
-    expect(hasFigures(stageAt(open([squats]), 1))).toBe(true)
-
-    const done = stageAt(toggleSet(open([rows]), T0, 'row', 0), 1)
-    expect(done).toMatchObject({ state: 'done', items: [], clock: null })
-    expect(hasFigures(done)).toBe(false)
+    let run = start(make([blk('a', sets(1), [ex('squat')])]), at(0))
+    run = toggleEntry(run, at(5), 'squat', 0)
+    expect(stageOf(run, 6)).toMatchObject({ state: 'done', items: [], block: null, clock: null })
+    expect(stageWords(stageOf(run, 6), t).title).toBe('workout.allDone')
   })
 })
 
-describe('the rest after Done in a timed window', () => {
-  const window2 = createSetsBlock({
-    id: 'win',
-    exercise: exercise('squat', 'back-squat', 'reps', 10),
-    sets: 3,
-    restSeconds: 0,
-    setDurationSeconds: 120,
-  })
-
-  it('shows the coming set with rest colors and what is left of the window', () => {
-    const running = startTimedRound(open([window2]), T0)
-    expect(stageAt(running, 30)).toMatchObject({ state: 'now', clock: { kind: 'remaining' } })
-
-    const logged = completeRound(running, T0 + 30_000)
-    expect(stageAt(logged, 40)).toMatchObject({
-      state: 'next',
-      round: { number: 2, total: 3 },
-      clock: { kind: 'rest', seconds: 80, running: true },
-    })
-    // The window ends and the next set is under way, on time.
-    expect(stageAt(logged, 125)).toMatchObject({
-      state: 'now',
-      round: { number: 2, total: 3 },
-      clock: { kind: 'remaining', seconds: 115 },
+describe('what the stage says', () => {
+  it('names the exercise, with its side and set', () => {
+    const run = start(make([blk('a', sets(3), [ex('row', { sides: 'inTurn' })])]), at(0))
+    expect(stageWords(stageOf(run, 1), t)).toEqual({
+      title: 'row',
+      detail: 'workout.sides.left · workout.set 1 / 3',
     })
   })
 
-  it('tells the training bar that it rests, and what is next', () => {
-    const logged = completeRound(startTimedRound(open([window2]), T0), T0 + 30_000)
-    const now = T0 + 40_000
-    const routine = sessionRoutine(logged)
-    const steps = buildSteps(routine, (key) => key, 'en')
-    const status = (workout: ActiveWorkout) =>
-      trainingStatus(workout, routine, steps, now, (key) => key, 'en')
+  it('calls a station of a circuit by its name and the round', () => {
+    const run = start(make([blk('t', timed(2), [ex('a'), ex('b')])]), at(0))
+    expect(stageWords(stageOf(run, 1), t)).toEqual({ title: 'a', detail: 'workout.round 1 / 2' })
+  })
 
-    expect(status(logged)).toMatchObject({ main: 'workout.rest 1:20' })
-    expect(status(logged).detail).toContain('workout.next')
-    expect(status(startTimedRound(open([window2]), T0)).main).not.toContain('workout.rest')
+  it('lists the targets of the exercises of a block, with the figures there are', () => {
+    const block = blk('e', every(1), [ex('a'), ex('b')])
+    expect(blockItems(block, 'en').map((item) => item.name)).toEqual(['a', 'b'])
+    expect(hasFigures(stageOf(start(make([block]), at(0)), 1))).toBe(true)
+    expect(hasFigures(stageOf(start(make([blk('a', sets(1), [ex('x')])]), at(0)), 1))).toBe(false)
+  })
+
+  it('finds the entries the work covers for the one exercise on screen', () => {
+    const run = start(make([blk('a', sets(2), [ex('row', { sides: 'inTurn' })])]), at(0))
+    // Each side is a set of its own, with its own entry.
+    expect(stageEntryIndexes(stageOf(run, 1))).toEqual([0])
+    const window = start(make([blk('e', every(2), [ex('row', { sides: 'inTurn' })])]), at(0))
+    expect(stageEntryIndexes(stageOf(window, 1))).toEqual([0, 1])
+  })
+})
+
+describe('targetText', () => {
+  const unit = 'kg' as const
+  const tt = (target: Partial<Target>, options = {}, sides: Sides = 'together') =>
+    targetText(createExercise({ sides, targets: [createTarget(target)] }), t, unit, options)
+
+  it('writes a number, a range, an open amount and a weight', () => {
+    expect(tt({ value: 12 })).toBe('workout.repCount {"count":12}')
+    expect(tt({ value: { min: 8, max: 12 } })).toContain('8–12')
+    expect(tt({ value: { min: 5, max: null } }, { short: true })).toBe('×5+')
+    expect(tt({ value: null })).toBe('')
+    expect(tt({ metric: 'time', value: 30 })).toBe('30 s')
+    expect(tt({ value: 5, weightKg: 20 }, { short: true })).toBe('×5 · 20 kg')
+  })
+
+  it('says per side unless a side is being worked, and reads the round', () => {
+    expect(tt({ value: 5 }, {}, 'inTurn')).toContain('routines.perSide')
+    expect(tt({ value: 5 }, { side: 'left' }, 'inTurn')).not.toContain('routines.perSide')
+    const exercise = createExercise({
+      targets: [createTarget({ value: 10 }), createTarget({ value: 8 })],
+    })
+    expect(targetText(exercise, t, unit, { round: 1, short: true })).toBe('×8')
+    expect(targetText(exercise, t, unit, { hideValue: true })).toBe('')
+  })
+})
+
+describe('blockKind', () => {
+  const kindOf = (format: Format, count: number) =>
+    blockKind(
+      blk(
+        'b',
+        format,
+        Array.from({ length: count }, (_, index) => ex(`e${index}`)),
+      ),
+      (key) => key,
+    )
+
+  it('calls the sets of one exercise nothing, with or without a clock', () => {
+    expect([sets(3), timed(3), every(4, 90), every(10)].map((format) => kindOf(format, 1))).toEqual(
+      [null, null, null, null],
+    )
+  })
+
+  it('tells an EMOM from a circuit with a clock per round', () => {
+    expect(kindOf(every(10, 60), 2)).toBe('workout.emom')
+    expect(kindOf(every(3, 180), 2)).toBe('workout.circuit')
+    expect(kindOf(sets(3), 2)).toBe('workout.circuit')
   })
 })

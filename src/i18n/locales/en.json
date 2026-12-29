@@ -290,6 +290,7 @@
     "progress": "{{done}} / {{total}} sets",
     "set": "Set",
     "round": "Round",
+    "repeat": "Repeat",
     "sides": {
       "left": "L",
       "right": "R"
@@ -396,7 +397,8 @@
     "readyFor": "Ready: {{name}}",
     "loggedAway": "Sets logged while you were away: {{n}}",
     "repCount_one": "{{count}} rep",
-    "repCount_other": "{{count}} reps"
+    "repCount_other": "{{count}} reps",
+    "repsAmount": "{{amount}} reps"
   },
   "data": {
     "title": "Data & backup",
@@ -663,6 +665,11 @@
       "round": "last round"
     },
     "scheme": "{{reps}} reps",
+    "repRange": "{{min}} to {{max}} reps",
+    "repsOrMore": "{{min}} or more reps",
+    "asManyAsYouCan": "as many as you can",
+    "asLongAsYouCan": "as long as you can",
+    "newWeight": "change the weight",
     "perSide": "per side",
     "sides": {
       "left": "left side",

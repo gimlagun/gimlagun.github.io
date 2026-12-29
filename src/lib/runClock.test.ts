@@ -104,7 +104,7 @@ const forTime = (capSeconds: number | null = null, rounds = 1): Format => ({
 
 function make(blocks: Block[], ready = 10): Run {
   return createRun(
-    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks },
+    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks, updatedAt: '' },
     { readySeconds: ready },
   )
 }
@@ -181,6 +181,7 @@ describe('createRun', () => {
         name: 'R',
         description: '',
         libraryRoutineId: null,
+        updatedAt: '',
         blocks: [blk('a', sets(3), [ex('squat')])],
       },
       { readySeconds: 10, loads: { squat: [20, 30, 30] } },
@@ -710,13 +711,33 @@ describe('ticking by hand', () => {
     expect(state.startedAt).toBe(at(5))
   })
 
-  it('edits and rates a set, which confirms it; the same rating clears it', () => {
-    let state = make([blk('a', sets(1), [ex('squat')])])
+  it('edits and rates a set that is done, which confirms it; the same rating clears it', () => {
+    let state = toggleEntry(make([blk('a', sets(1), [ex('squat')])]), at(1), 'squat', 0)
+    state = { ...state, entries: { squat: [{ ...state.entries.squat![0]!, confirmed: false }] } }
     state = editEntry(state, 'squat', 0, { value: 12, weightKg: 50 })
     expect(state.entries.squat?.[0]).toMatchObject({ value: 12, weightKg: 50, confirmed: true })
     state = rateEntry(state, 'squat', 0, 8)
     expect(state.entries.squat?.[0]?.rpe).toBe(8)
     expect(rateEntry(state, 'squat', 0, 8).entries.squat?.[0]?.rpe).toBeNull()
+  })
+
+  it('does not count a set edited or rated before it is done as confirmed', () => {
+    let state = make([blk('a', every(1, 30), [ex('squat')])])
+    state = editEntry(state, 'squat', 0, { value: 12 })
+    state = rateEntry(state, 'squat', 0, 8)
+    expect(state.entries.squat?.[0]).toMatchObject({
+      value: 12,
+      rpe: 8,
+      done: false,
+      confirmed: false,
+    })
+    state = run(start(state, at(0)), 60)
+    expect(state.entries.squat?.[0]).toMatchObject({
+      value: 12,
+      rpe: 8,
+      done: true,
+      confirmed: false,
+    })
   })
 })
 

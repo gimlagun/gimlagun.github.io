@@ -1,600 +1,404 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import type { Block, Exercise, Format, Sides, Target } from './blockModel'
+import { createBlock, createExercise, createTarget, totalEntries } from './blockHelpers'
+import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
+import { summarizeSessions } from './history'
+import { customExerciseRef, type Routine } from './routines'
 import {
-  createAmrapBlock,
-  createCircuitBlock,
-  createEmomBlock,
-  createForTimeBlock,
-  createIntervalBlock,
-  createLadderBlock,
-  createSetsBlock,
-} from './blocks'
-import {
-  catalogExerciseRef,
-  createExercise,
-  customExerciseRef,
-  type Routine,
-  type RoutineBlock,
-  type SetEntry,
-} from './routines'
-import { exerciseName } from './exerciseRef'
+  addRound,
+  advance,
+  createRun,
+  editEntry,
+  finishWork,
+  rateEntry,
+  setLoad,
+  start,
+  toggleEntry,
+} from './runClock'
+import type { Run } from './runState'
+import { currentSegment, leadRemaining, remainingSeconds, runPhase } from './runTimeline'
+import { isWorkoutSession } from './validators'
 import {
   applySessionLoads,
   buildSession,
-  buildSteps,
+  changedLoads,
   countDoneSets,
-  initialEntries,
   isStepDone,
+  totalSets,
   unrunAmraps,
   workoutProgress,
+  workoutSteps,
 } from './workout'
 
+const T = 1_000_000
+const at = (seconds: number) => T + seconds * 1000
 const t = (key: string) => key
 
-function routineWith(blocks: RoutineBlock[]): Routine {
-  return {
-    id: 'routine-1',
-    name: 'Test routine',
-    description: '',
-    blocks,
-    libraryRoutineId: null,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  }
-}
-
-function entry(overrides: Partial<SetEntry> = {}): SetEntry {
-  return {
-    value: overrides.value ?? 10,
-    weightKg: overrides.weightKg ?? null,
-    done: overrides.done ?? false,
-    completedAt: overrides.completedAt ?? null,
-    side: overrides.side ?? null,
-    rpe: overrides.rpe ?? null,
-    durationSeconds: overrides.durationSeconds ?? null,
-  }
-}
-
-describe('initialEntries', () => {
-  it('seeds one entry per set with the prescribed target', () => {
-    const block = createSetsBlock({ sets: 2 })
-    const entries = initialEntries(routineWith([block]))
-
-    expect(entries[block.exercise.id]).toHaveLength(2)
-    expect(entries[block.exercise.id]?.[0]).toEqual({
-      value: block.exercise.target.value,
-      weightKg: block.exercise.target.weightKg,
-      done: false,
-      completedAt: null,
-      side: null,
-      rpe: null,
-      durationSeconds: null,
-      confirmed: false,
-    })
-  })
-
-  it('seeds one left and one right entry per set for per-side work', () => {
-    const block = createSetsBlock({
-      sets: 2,
-      exercise: createExercise({ perSide: true }),
-    })
-    const entries = initialEntries(routineWith([block]))
-
-    expect(entries[block.exercise.id]?.map((item) => item.side)).toEqual([
-      'left',
-      'right',
-      'left',
-      'right',
-    ])
-  })
-
-  it('keys interval rounds by block id and starts at the work value', () => {
-    const block = createIntervalBlock({ rounds: 3, work: { metric: 'distance', value: 400 } })
-    const entries = initialEntries(routineWith([block]))
-
-    expect(entries[block.id]).toHaveLength(3)
-    expect(entries[block.id]?.[0]?.value).toBe(400)
-  })
-
-  it('starts AMRAP with no rounds and EMOM with empty rounds', () => {
-    const amrap = createAmrapBlock()
-    const emom = createEmomBlock({ rounds: 4 })
-    const entries = initialEntries(routineWith([amrap, emom]))
-
-    expect(entries[amrap.id]).toEqual([])
-    expect(entries[emom.id]).toHaveLength(4)
-    expect(entries[emom.id]?.[0]?.value).toBeNull()
-  })
-
-  it('uses the ladder scheme as per-round targets', () => {
-    const block = createLadderBlock({ scheme: [21, 15, 9] })
-    const entries = initialEntries(routineWith([block]))
-
-    expect(entries[block.exercises[0]?.id ?? '']?.map((item) => item.value)).toEqual([21, 15, 9])
-  })
-
-  it('repeats the ladder scheme for each side', () => {
-    const block = createLadderBlock({
-      scheme: [21, 15],
-      exercises: [createExercise({ perSide: true })],
-    })
-    const entries = initialEntries(routineWith([block]))
-
-    expect(entries[block.exercises[0]?.id ?? '']?.map((item) => item.value)).toEqual([
-      21, 21, 15, 15,
-    ])
-  })
-
-  it('seeds circuit and for-time entries per exercise and round', () => {
-    const exercises = [createExercise(), createExercise()]
-    const circuit = createCircuitBlock({ exercises, rounds: 2 })
-    const forTime = createForTimeBlock({ exercises, rounds: 3 })
-    const entries = initialEntries(routineWith([circuit, forTime]))
-
-    for (const exercise of exercises) {
-      expect(entries[exercise.id]).toHaveLength(3)
-    }
-  })
-})
-
-describe('applySessionLoads', () => {
-  it('returns the routine untouched when no load is picked', () => {
-    const routine = routineWith([createSetsBlock()])
-    expect(applySessionLoads(routine, {})).toBe(routine)
-  })
-
-  it('overrides the prescribed weight per exercise across block kinds', () => {
-    const sets = createSetsBlock({
-      exercise: createExercise({ target: { metric: 'reps', value: 5, weightKg: 60 } }),
-    })
-    const circuitExercise = createExercise({
-      target: { metric: 'reps', value: 8, weightKg: 20 },
-    })
-    const circuit = createCircuitBlock({ exercises: [circuitExercise] })
-    const amrapExercise = createExercise({
-      target: { metric: 'reps', value: 10, weightKg: 12 },
-    })
-    const amrap = createAmrapBlock({ exercises: [amrapExercise] })
-
-    const loaded = applySessionLoads(routineWith([sets, circuit, amrap]), {
-      [sets.exercise.id]: 80,
-      [amrapExercise.id]: null,
-    })
-
-    const loadedSets = loaded.blocks[0]
-    expect(loadedSets?.kind === 'sets' ? loadedSets.exercise.target.weightKg : undefined).toBe(80)
-    const loadedCircuit = loaded.blocks[1]
-    expect(
-      loadedCircuit?.kind === 'circuit' ? loadedCircuit.exercises[0]?.target.weightKg : undefined,
-    ).toBe(20)
-    const loadedAmrap = loaded.blocks[2]
-    expect(
-      loadedAmrap?.kind === 'amrap' ? loadedAmrap.exercises[0]?.target.weightKg : undefined,
-    ).toBeNull()
-
-    // The source routine keeps its prescription.
-    expect(sets.exercise.target.weightKg).toBe(60)
-    expect(amrapExercise.target.weightKg).toBe(12)
-  })
-})
-
-describe('buildSteps', () => {
-  it('queues one step per set with the block rest', () => {
-    const block = createSetsBlock({
-      sets: 2,
-      restSeconds: 45,
-      exercise: createExercise({
-        ref: customExerciseRef('Plank'),
-        target: { metric: 'time', value: 30, weightKg: null },
+const ex = (
+  id: string,
+  options: {
+    sides?: Sides
+    metric?: Target['metric']
+    value?: Target['value']
+    targets?: Target[]
+    weightKg?: number | null
+    name?: string
+  } = {},
+): Exercise =>
+  createExercise({
+    id,
+    ref: customExerciseRef(options.name ?? id),
+    sides: options.sides ?? 'together',
+    targets: options.targets ?? [
+      createTarget({
+        metric: options.metric ?? 'reps',
+        value: options.value === undefined ? 10 : options.value,
+        weightKg: options.weightKg ?? null,
       }),
-    })
-    const steps = buildSteps(routineWith([block]), t, 'en')
+    ],
+  })
 
-    expect(steps).toHaveLength(2)
+const blk = (id: string, format: Format, exercises: Exercise[], extra: Partial<Block> = {}) =>
+  createBlock(format, { id, exercises, ...extra })
+
+const sets = (rounds: number, restBetweenRounds = 60): Format => ({
+  kind: 'untilDone',
+  rounds,
+  restBetweenExercises: 0,
+  restBetweenRounds,
+})
+const every = (rounds: number, seconds = 60): Format => ({
+  kind: 'every',
+  rounds,
+  seconds,
+  per: 'round',
+  restBetweenRounds: 0,
+})
+const amrap = (seconds: number): Format => ({ kind: 'amrap', seconds })
+const forTime = (rounds = 1): Format => ({ kind: 'forTime', rounds, capSeconds: null })
+
+function make(blocks: Block[], ready = 0): Run {
+  return createRun(
+    { id: 'r', name: 'Routine', description: '', libraryRoutineId: null, blocks, updatedAt: '' },
+    { readySeconds: ready },
+  )
+}
+
+describe('workoutSteps', () => {
+  it('lists one step per entry, in the order of the timeline, with its place', () => {
+    const run = make([
+      blk('a', sets(2), [ex('squat', { name: 'Squat' })]),
+      blk('b', { ...sets(2) }, [
+        ex('row', { sides: 'inTurn', name: 'Row' }),
+        ex('curl', { name: 'Curl' }),
+      ]),
+    ])
+    const steps = workoutSteps(run, 'en', t)
+
+    expect(steps.map((step) => `${step.key}:${step.index}`)).toEqual([
+      'squat:0',
+      'squat:1',
+      'row:0',
+      'row:1',
+      'curl:0',
+      'row:2',
+      'row:3',
+      'curl:1',
+    ])
     expect(steps[0]).toMatchObject({
-      key: block.exercise.id,
-      index: 0,
-      label: 'Plank · workout.set 1',
-      restAfterSeconds: 45,
-      timerCapable: true,
+      blockId: 'a',
+      repeat: 0,
+      round: 0,
+      side: null,
+      metric: 'reps',
+      targetValue: 10,
+      label: 'Squat · workout.set 1',
     })
-  })
-
-  it('queues left then right steps and rests only after the right side', () => {
-    const block = createSetsBlock({
-      sets: 2,
-      restSeconds: 45,
-      exercise: createExercise({ ref: customExerciseRef('Side plank'), perSide: true }),
+    expect(steps[2]).toMatchObject({
+      side: 'left',
+      round: 0,
+      label: 'Row · workout.sides.left · workout.round 1',
     })
-    const steps = buildSteps(routineWith([block]), t, 'en')
-
-    expect(steps.map((step) => step.index)).toEqual([0, 1, 2, 3])
-    expect(steps.map((step) => step.side)).toEqual(['left', 'right', 'left', 'right'])
-    expect(steps.map((step) => step.restAfterSeconds)).toEqual([0, 45, 0, 45])
-    expect(steps[0]?.label).toBe('Side plank · workout.sides.left · workout.set 1')
-    expect(steps[1]?.label).toBe('Side plank · workout.sides.right · workout.set 1')
+    expect(steps[5]).toMatchObject({ side: 'left', round: 1 })
   })
 
-  it('rests between exercises and between rounds in a circuit', () => {
-    const exercises = [
-      createExercise({ ref: customExerciseRef('A') }),
-      createExercise({ ref: customExerciseRef('B') }),
-    ]
-    const block = createCircuitBlock({
-      exercises,
-      rounds: 2,
-      restBetweenExercisesSeconds: 10,
-      restBetweenRoundsSeconds: 30,
-    })
-    const steps = buildSteps(routineWith([block]), t, 'en')
-
-    expect(steps.map((step) => step.restAfterSeconds)).toEqual([10, 30, 10, 30])
-  })
-
-  it('removes rest when a circuit has a round duration', () => {
-    const block = createCircuitBlock({ roundDurationSeconds: 180 })
-    const steps = buildSteps(routineWith([block]), t, 'en')
-
-    expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
-  })
-
-  it('removes rest when a set has a duration', () => {
-    const block = createSetsBlock({ setDurationSeconds: 30, restSeconds: 60 })
-    const steps = buildSteps(routineWith([block]), t, 'en')
-
-    expect(steps.every((step) => step.restAfterSeconds === 0)).toBe(true)
-  })
-
-  it('marks EMOM rounds as auto-completed and queues an AMRAP as one step', () => {
-    const emom = createEmomBlock({ rounds: 3 })
-    const amrap = createAmrapBlock()
-    const steps = buildSteps(routineWith([emom, amrap]), t, 'en')
-
+  it('says which repeat when a block repeats, and numbers the round within it', () => {
+    const run = make([
+      blk('a', sets(2), [ex('squat', { name: 'Squat' })], {
+        repeat: { times: 2, restSeconds: 30 },
+      }),
+    ])
+    const steps = workoutSteps(run, 'en', t)
     expect(steps).toHaveLength(4)
-    expect(steps.slice(0, 3).every((step) => step.autoComplete)).toBe(true)
-    expect(steps[3]).toMatchObject({ key: amrap.id, amrap: true })
+    expect(steps[2]).toMatchObject({ repeat: 1, round: 0, index: 2 })
+    expect(steps[2]?.label).toBe('Squat · workout.set 1 · workout.repeat 2')
+    expect(steps[0]?.label).toBe('Squat · workout.set 1 · workout.repeat 1')
+  })
+
+  it('has no step for an AMRAP, which logs rounds, and keeps ranges as the top number', () => {
+    const run = make([
+      blk('m', amrap(60), [ex('a')]),
+      blk('s', sets(1), [ex('b', { value: { min: 8, max: 12 } })]),
+    ])
+    const steps = workoutSteps(run, 'en', t)
+    expect(steps.map((step) => step.key)).toEqual(['b'])
+    expect(steps[0]).toMatchObject({ targetValue: 12, target: { value: { min: 8, max: 12 } } })
+  })
+
+  it('follows the order of the session, not of the routine', () => {
+    const run = { ...make([blk('a', sets(1), [ex('x')]), blk('b', sets(1), [ex('y')])]) }
+    expect(
+      workoutSteps({ ...run, blockOrder: ['b', 'a'] }, 'en', t).map((step) => step.key),
+    ).toEqual(['y', 'x'])
   })
 })
 
-describe('countDoneSets', () => {
-  it('counts done entries, weighting EMOM rounds by their exercises', () => {
-    const sets = createSetsBlock({ sets: 3 })
-    const emom = createEmomBlock({ rounds: 2, exercises: [createExercise(), createExercise()] })
-    const entries = {
-      [sets.exercise.id]: [entry({ done: true }), entry(), entry({ done: true })],
-      [emom.id]: [entry({ done: true }), entry()],
-    }
+describe('counting', () => {
+  const run = () =>
+    make([
+      blk('a', sets(2), [ex('x')]),
+      blk('m', amrap(60), [ex('y')]),
+      blk('e', every(2), [ex('p'), ex('q')]),
+    ])
 
-    expect(countDoneSets(routineWith([sets, emom]), entries)).toBe(4)
+  it('counts every entry as a set and the done ones', () => {
+    let state = run()
+    expect(totalSets(state)).toBe(6)
+    expect(countDoneSets(state)).toBe(0)
+    state = toggleEntry(state, at(1), 'x', 0)
+    state = toggleEntry(state, at(2), 'p', 1)
+    expect(countDoneSets(state)).toBe(2)
+    const [first] = workoutSteps(state, 'en', t)
+    expect(first && isStepDone(first, state)).toBe(true)
+  })
+
+  it('knows the AMRAPs nobody ran, and counts each as a unit of progress', () => {
+    let state = run()
+    expect(unrunAmraps(state)).toBe(1)
+    expect(workoutProgress(state)).toBe(0)
+
+    state = addRound(state, at(1), 'm:0:0:*:-:work')
+    expect(unrunAmraps(state)).toBe(0)
+
+    for (const [id, index] of [
+      ['x', 0],
+      ['x', 1],
+      ['p', 0],
+      ['p', 1],
+      ['q', 0],
+      ['q', 1],
+    ] as const) {
+      state = toggleEntry(state, at(2), id, index)
+    }
+    // Everything but the AMRAP, which is over only when its clock is or the user ends it.
+    expect(workoutProgress(state)).toBe(86)
+  })
+})
+
+describe('session loads', () => {
+  const routine: Routine = {
+    id: 'r',
+    name: 'R',
+    description: '',
+    libraryRoutineId: null,
+    blocks: [blk('a', sets(3), [ex('squat', { weightKg: 20 })])],
+    createdAt: '',
+    updatedAt: '',
+  }
+
+  it('applies loads target by target and leaves the rest alone', () => {
+    expect(applySessionLoads(routine, {})).toBe(routine)
+    const applied = applySessionLoads(routine, { squat: [20, 30, 30] })
+    expect(applied.blocks[0]?.exercises[0]?.targets.map((target) => target.weightKg)).toEqual([
+      20, 30, 30,
+    ])
+  })
+
+  it('finds the weights that changed, per round', () => {
+    let state = createRun({ ...routine, blocks: routine.blocks }, { readySeconds: 0 })
+    expect(changedLoads(state)).toEqual({})
+    state = setLoad(state, 'squat', 1, 30)
+    state = toggleEntry(state, at(1), 'squat', 1)
+    expect(changedLoads(state)).toEqual({ squat: [20, 30, 30] })
+
+    // What the user typed on a set done counts too.
+    state = toggleEntry(state, at(2), 'squat', 0)
+    state = editEntry(state, 'squat', 0, { weightKg: 25 })
+    expect(changedLoads(state).squat).toEqual([25, 30, 30])
   })
 })
 
 describe('buildSession', () => {
-  const startedAt = Date.parse('2026-01-01T10:00:00.000Z')
-  const finishedAt = Date.parse('2026-01-01T10:30:00.000Z')
-  const durationSeconds = 1800
+  it('keeps the sets that were done, as the session ran them', () => {
+    let state = make([blk('a', sets(3), [ex('squat', { weightKg: 20, name: 'Squat' })])])
+    state = start(state, at(0))
+    state = setLoad(state, 'squat', 1, 30)
+    state = toggleEntry(state, at(10), 'squat', 0)
+    state = toggleEntry(state, at(20), 'squat', 1)
+    state = editEntry(state, 'squat', 1, { value: 8 })
+    state = rateEntry(state, 'squat', 1, 9)
 
-  it('keeps only completed sets and takes the duration it is given', () => {
-    const block = createSetsBlock({
-      sets: 2,
-      exercise: createExercise({ ref: catalogExerciseRef('bench-press') }),
+    const session = buildSession({ run: state, now: at(100), language: 'en' })
+    expect(isWorkoutSession(session)).toBe(true)
+    expect(session).toMatchObject({
+      routineId: 'r',
+      routineName: 'Routine',
+      durationSeconds: 100,
+      startedAt: new Date(at(0)).toISOString(),
+      finishedAt: new Date(at(100)).toISOString(),
     })
-    const entries = {
-      [block.exercise.id]: [
-        entry({ value: 12, weightKg: 40, done: true, completedAt: startedAt }),
-        entry({ value: 10, weightKg: 40 }),
-      ],
-    }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.durationSeconds).toBe(1800)
-    expect(session.prescription).toEqual([block])
-    expect(session.items).toHaveLength(1)
-    expect(session.items[0]).toMatchObject({
-      blockId: block.id,
-      exerciseName: exerciseName(block.exercise.ref, 'en'),
-      catalogId: 'bench-press',
-      roundIndex: 0,
-      setIndex: 0,
-      actual: { value: 12, weightKg: 40 },
-      completedAt: new Date(startedAt).toISOString(),
-    })
-  })
-
-  it('logs each side as its own item', () => {
-    const block = createSetsBlock({
-      sets: 2,
-      exercise: createExercise({ ref: customExerciseRef('Split squat'), perSide: true }),
-    })
-    const entries = {
-      [block.exercise.id]: [
-        entry({ done: true, side: 'left' }),
-        entry({ done: true, side: 'right' }),
-        entry(),
-        entry(),
-      ],
-    }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.items.map((item) => [item.setIndex, item.side])).toEqual([
-      [0, 'left'],
-      [1, 'right'],
+    expect(session.prescription[0]?.exercises[0]?.targets.map((target) => target.weightKg)).toEqual(
+      [20, 30, 30],
+    )
+    expect(
+      session.items.map((item) => [item.roundIndex, item.setIndex, item.exerciseName]),
+    ).toEqual([
+      [0, 0, 'Squat'],
+      [1, 1, 'Squat'],
     ])
+    expect(session.items[1]).toMatchObject({
+      actual: { value: 8, weightKg: 30, rpe: 9, durationSeconds: null },
+      confirmed: true,
+      completedAt: new Date(at(20)).toISOString(),
+    })
+    expect(session.blockTimes).toBeUndefined()
   })
 
-  it('names interval items after the block and uses the work target', () => {
-    const block = createIntervalBlock({ name: '400 m repeats', rounds: 2 })
-    const entries = { [block.id]: [entry({ value: 65, done: true }), entry()] }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.items).toHaveLength(1)
-    expect(session.items[0]).toMatchObject({
-      exerciseName: '400 m repeats',
-      catalogId: null,
-      roundIndex: 0,
-      setIndex: 0,
-      target: { metric: block.work.metric, value: block.work.value, weightKg: null },
-    })
-  })
-
-  it('logs one item per exercise for each completed EMOM round', () => {
-    const exercises = [
-      createExercise({ ref: customExerciseRef('A') }),
-      createExercise({ ref: customExerciseRef('B') }),
-    ]
-    const block = createEmomBlock({ exercises, rounds: 2 })
-    const entries = { [block.id]: [entry({ done: true }), entry()] }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.items.map((item) => item.exerciseName)).toEqual(['A', 'B'])
-    expect(session.items.every((item) => item.roundIndex === 0 && item.setIndex === 0)).toBe(true)
-  })
-
-  it('logs one item per exercise and side for each completed EMOM round', () => {
-    const exercises = [
-      createExercise({ ref: customExerciseRef('A'), perSide: true }),
-      createExercise({ ref: customExerciseRef('B') }),
-    ]
-    const block = createEmomBlock({ exercises, rounds: 2 })
-    const entries = { [block.id]: [entry({ done: true }), entry()] }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.items.map((item) => [item.exerciseName, item.side])).toEqual([
-      ['A', 'left'],
-      ['A', 'right'],
-      ['B', null],
+  it('numbers items so that each side and each repeat is its own', () => {
+    let state = make([
+      blk('a', sets(2), [ex('row', { sides: 'inTurn' })], { repeat: { times: 2, restSeconds: 0 } }),
     ])
-  })
-
-  it('takes ladder targets from the scheme', () => {
-    const block = createLadderBlock({ scheme: [21, 15] })
-    const exercise = block.exercises[0]
-    const entries = {
-      [exercise?.id ?? '']: [entry(), entry({ value: 15, done: true })],
+    for (let index = 0; index < 8; index += 1) {
+      state = toggleEntry(state, at(index + 1), 'row', index)
     }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.items).toHaveLength(1)
-    expect(session.items[0]).toMatchObject({
-      roundIndex: 1,
-      setIndex: 1,
-      target: { ...exercise?.target, value: 15 },
-    })
-  })
-
-  it('uses the entry index as round index for circuits and for time', () => {
-    const circuit = createCircuitBlock({ rounds: 2 })
-    const forTime = createForTimeBlock({ rounds: 2 })
-    const entries = {
-      [circuit.exercises[0]?.id ?? '']: [entry(), entry({ done: true })],
-      [forTime.exercises[0]?.id ?? '']: [entry(), entry({ done: true })],
-    }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([circuit, forTime]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
-
-    expect(session.items.map((item) => [item.blockId, item.roundIndex])).toEqual([
-      [circuit.id, 1],
-      [forTime.id, 1],
+    const { items } = buildSession({ run: state, now: at(50), language: 'en' })
+    expect(items.map((item) => [item.roundIndex, item.setIndex, item.side])).toEqual([
+      [0, 0, 'left'],
+      [0, 1, 'right'],
+      [1, 2, 'left'],
+      [1, 3, 'right'],
+      [2, 4, 'left'],
+      [2, 5, 'right'],
+      [3, 6, 'left'],
+      [3, 7, 'right'],
     ])
+    expect(new Set(items.map((item) => `${item.roundIndex}-${item.setIndex}`)).size).toBe(8)
   })
 
-  it('logs AMRAP rounds for every exercise in the block', () => {
-    const exercises = [
-      createExercise({ ref: customExerciseRef('A') }),
-      createExercise({ ref: customExerciseRef('B') }),
-    ]
-    const block = createAmrapBlock({ exercises })
-    const entries = { [block.id]: [entry({ done: true }), entry({ done: true })] }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
+  it('keeps a value that was null when it was logged, and the range it was asked for', () => {
+    let state = make([blk('a', sets(1), [ex('a', { value: { min: 8, max: 12 } })])])
+    state = start(state, at(0))
+    state = toggleEntry(state, at(5), 'a', 0)
+    const [item] = buildSession({ run: state, now: at(9), language: 'en' }).items
+    expect(item?.target.value).toEqual({ min: 8, max: 12 })
+    expect(item?.actual.value).toBe(8)
 
-    expect(session.items).toHaveLength(4)
-    expect(session.items.map((item) => item.roundIndex)).toEqual([0, 0, 1, 1])
+    const open = make([blk('b', every(1, 30), [ex('b', { value: null })])])
+    const logged = advance(start(open, at(0)), at(30), true).run
+    const [away] = buildSession({ run: logged, now: at(31), language: 'en' }).items
+    expect(away).toMatchObject({ actual: { value: null }, confirmed: false })
   })
 
-  it('copies effort and elapsed time into the performed items', () => {
-    const block = createSetsBlock({ sets: 1 })
-    const entries = {
-      [block.exercise.id]: [entry({ done: true, rpe: 8, durationSeconds: 324 })],
-    }
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries,
-      startedAt,
-      plan: null,
-      language: 'en',
-      finishedAt,
-      durationSeconds,
-    })
+  it('logs the rounds of an AMRAP as items at the bottom of the amount', () => {
+    let state = make([
+      blk('m', amrap(60), [ex('a', { value: { min: 5, max: 10 } }), ex('b', { sides: 'inTurn' })]),
+    ])
+    state = start(state, at(0))
+    const segment = currentSegment(state)
+    if (!segment) throw new Error('no segment')
+    state = addRound(addRound(state, at(10), segment.id), at(20), segment.id)
 
-    expect(session.items[0]?.actual).toMatchObject({ rpe: 8, durationSeconds: 324 })
-    expect(session.notes).toBe('')
+    const { items } = buildSession({ run: state, now: at(30), language: 'en' })
+    expect(
+      items.map((item) => [item.exerciseName, item.roundIndex, item.setIndex, item.side]),
+    ).toEqual([
+      ['a', 0, 0, null],
+      ['b', 0, 0, 'left'],
+      ['b', 0, 1, 'right'],
+      ['a', 1, 0, null],
+      ['b', 1, 0, 'left'],
+      ['b', 1, 1, 'right'],
+    ])
+    expect(items[0]).toMatchObject({ actual: { value: 5 }, confirmed: true })
+  })
+
+  it('saves the time of each repeat of a for-time block', () => {
+    let state = make([blk('f', forTime(1), [ex('a')], { repeat: { times: 2, restSeconds: 30 } })])
+    state = start(state, at(0))
+    state = finishWork(advance(state, at(40), true).run, at(40))
+    state = advance(state, at(70), true).run
+    state = finishWork(advance(state, at(100), true).run, at(100))
+
+    const session = buildSession({ run: state, now: at(101), language: 'en' })
+    expect(session.blockTimes).toEqual({ f: [40, 30] })
+    expect(isWorkoutSession(session)).toBe(true)
   })
 })
 
-describe('buildSession block times', () => {
-  const startedAt = Date.parse('2026-01-01T10:00:00.000Z')
-  const finishedAt = Date.parse('2026-01-01T10:30:00.000Z')
-
-  function build(
-    blocks: RoutineBlock[],
-    entries: Record<string, SetEntry[]>,
-    seconds: Record<string, number>,
-  ) {
-    return buildSession({
-      blockSeconds: (id) => seconds[id] ?? 0,
-      routine: routineWith(blocks),
-      entries,
-      startedAt,
-      finishedAt,
-      durationSeconds: 1800,
-      plan: null,
-      language: 'en',
-    })
+describe('the library', () => {
+  /** Plays a run to its end as a user would: Start, Done on what ends with a tap, rounds in AMRAPs. */
+  function play(initial: Run): { state: Run; amrapItems: number } {
+    let state = initial
+    let second = 0
+    let amrapItems = 0
+    const counted = new Set<string>()
+    for (let step = 0; step < 20_000 && state.position; step += 1) {
+      const segment = currentSegment(state)
+      const phase = runPhase(state, at(second))
+      const block = segment && state.routine.blocks.find((item) => item.id === segment.blockId)
+      if (phase === 'waiting') {
+        state = start(state, at(second))
+      } else if (phase === 'work' && block?.format.kind === 'amrap' && segment) {
+        if (!counted.has(segment.id)) {
+          counted.add(segment.id)
+          state = addRound(addRound(state, at(second), segment.id), at(second), segment.id)
+          amrapItems +=
+            2 * block.exercises.reduce((sum, e) => sum + (e.sides === 'inTurn' ? 2 : 1), 0)
+        }
+        second += Math.max(1, Math.ceil(remainingSeconds(state, at(second)) ?? 1))
+      } else if (phase === 'work' && segment?.ends.by === 'user') {
+        second += 7
+        state = finishWork(advance(state, at(second), true).run, at(second))
+      } else {
+        second += Math.max(
+          1,
+          Math.ceil(leadRemaining(state, at(second)) ?? remainingSeconds(state, at(second)) ?? 1),
+        )
+      }
+      state = advance(state, at(second), true).run
+    }
+    return { state, amrapItems }
   }
 
-  it('stores the rounded time of a finished for-time block and ladder', () => {
-    const forTime = createForTimeBlock({ rounds: 2 })
-    const ladder = createLadderBlock({ scheme: [2, 1] })
-    const entries = initialEntries(routineWith([forTime, ladder]))
-    for (const list of Object.values(entries)) {
-      list.forEach((item) => {
-        item.done = true
-      })
+  it('builds a valid session from each of the 88 routines, with one item per entry', () => {
+    expect(defaultRoutines).toHaveLength(88)
+    for (const routine of defaultRoutines) {
+      const blocks = createRoutineFromDefault(routine, 'en').blocks
+      const { state, amrapItems } = play(make(blocks, 10))
+      expect(state.position, routine.id).toBeNull()
+
+      const session = buildSession({ run: state, now: at(100_000), language: 'en' })
+      expect(isWorkoutSession(session), routine.id).toBe(true)
+      const entries = totalEntries(session.prescription)
+      expect(totalSets(state), routine.id).toBe(entries)
+      expect(session.items, routine.id).toHaveLength(entries + amrapItems)
+      expect(countDoneSets(state), routine.id).toBe(entries)
+      expect(unrunAmraps(state), routine.id).toBe(0)
+
+      // No two items of an exercise look the same to the history.
+      const keys = session.items.map(
+        (item) => `${item.blockId}|${item.exerciseName}|${item.roundIndex}|${item.setIndex}`,
+      )
+      expect(new Set(keys).size, routine.id).toBe(keys.length)
+
+      const stats = summarizeSessions([session])
+      expect(stats.workouts).toBe(1)
+      expect(stats.totalSeconds).toBe(session.durationSeconds)
+      expect(stats.totalSeconds, routine.id).toBeGreaterThan(0)
+      expect(Number.isFinite(stats.volumeKg), routine.id).toBe(true)
+      expect(stats.volumeKg, routine.id).toBeGreaterThanOrEqual(0)
+      expect(stats.distanceMeters, routine.id).toBeGreaterThanOrEqual(0)
     }
-
-    const session = build([forTime, ladder], entries, { [forTime.id]: 754.6, [ladder.id]: 90 })
-
-    expect(session.blockTimes).toEqual({ [forTime.id]: 755, [ladder.id]: 90 })
-  })
-
-  it('stores nothing for unfinished blocks or blocks that never ran', () => {
-    const unfinished = createForTimeBlock({ rounds: 2 })
-    const neverRan = createLadderBlock({ scheme: [2, 1] })
-    const entries = initialEntries(routineWith([unfinished, neverRan]))
-    const first = entries[unfinished.exercises[0]?.id ?? '']?.[0]
-    if (first) {
-      first.done = true
-    }
-    for (const exercise of neverRan.exercises) {
-      entries[exercise.id]?.forEach((item) => {
-        item.done = true
-      })
-    }
-
-    const session = build([unfinished, neverRan], entries, { [unfinished.id]: 300 })
-
-    expect(session.blockTimes).toBeUndefined()
-    expect('blockTimes' in session).toBe(false)
-  })
-})
-
-describe('buildSession duration', () => {
-  it('is the training time it is given, not the span between start and finish', () => {
-    const block = createSetsBlock({ sets: 1 })
-    const session = buildSession({
-      blockSeconds: () => 0,
-      routine: routineWith([block]),
-      entries: { [block.exercise.id]: [entry({ done: true, completedAt: 5 })] },
-      startedAt: 0,
-      finishedAt: 3_600_000,
-      durationSeconds: 1500,
-      plan: null,
-      language: 'en',
-    })
-
-    expect(session.durationSeconds).toBe(1500)
-    expect(session.finishedAt).toBe(new Date(3_600_000).toISOString())
-  })
-})
-
-describe('AMRAP clocks', () => {
-  const amrap = createAmrapBlock({ durationSeconds: 300 })
-  const routine = routineWith([amrap])
-  const step = buildSteps(routine, t, 'en')[0]
-
-  it('read the seconds a block has run through one function', () => {
-    if (!step) {
-      throw new Error('No step')
-    }
-
-    expect(isStepDone(step, {}, () => 299)).toBe(false)
-    expect(isStepDone(step, {}, () => 300)).toBe(true)
-    expect(unrunAmraps(routine, { [amrap.id]: [] }, () => 10)).toBe(1)
-    expect(unrunAmraps(routine, { [amrap.id]: [] }, () => 300)).toBe(0)
-    expect(unrunAmraps(routine, { [amrap.id]: [entry()] }, () => 10)).toBe(0)
-    expect(workoutProgress(routine, () => 300, 0, 0)).toBe(100)
-    expect(workoutProgress(routine, () => 0, 0, 0)).toBe(0)
   })
 })

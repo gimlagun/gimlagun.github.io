@@ -60,6 +60,12 @@ export function createBlock(format: Format, overrides: Partial<Block> = {}): Blo
   }
 }
 
+/** Whether a block is the sets of one exercise, with or without a clock: they are called sets. */
+export function isSetsBlock(block: Block): boolean {
+  const { kind } = block.format
+  return block.exercises.length === 1 && kind !== 'amrap' && kind !== 'forTime'
+}
+
 /** Rounds of a format, or null for an amrap, whose rounds are open. */
 export function formatRounds(format: Format): number | null {
   return format.kind === 'amrap' ? null : format.rounds

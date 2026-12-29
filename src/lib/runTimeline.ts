@@ -17,7 +17,7 @@ export type CompiledRun = {
   blockById: Map<string, Block>
 }
 
-function withLoads(exercise: Exercise, weights: (number | null)[] | undefined): Exercise {
+export function withLoads(exercise: Exercise, weights: (number | null)[] | undefined): Exercise {
   if (!weights) {
     return exercise
   }

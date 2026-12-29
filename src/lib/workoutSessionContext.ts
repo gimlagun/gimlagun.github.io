@@ -9,7 +9,9 @@ import {
 import type { TrainingPlan } from '@/lib/plans'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { loadSessions } from '@/lib/routines'
-import type { ActiveWorkout, Routine, SessionPlanContext, WorkoutSession } from '@/lib/routines'
+import type { Routine, SessionPlanContext, WorkoutSession } from '@/lib/routines'
+import type { Run } from '@/lib/runState'
+import { runPhase } from '@/lib/runTimeline'
 import type { PerformanceSource } from '@/lib/history'
 
 export type AssignableSlot = {
@@ -23,7 +25,7 @@ export type AssignableSlot = {
 export type FinishedWorkout = {
   session: WorkoutSession
   /** Frozen at the moment of finishing: the time on the summary does not count. */
-  workout: ActiveWorkout
+  workout: Run
   wasPaused: boolean
 }
 
@@ -118,6 +120,7 @@ export function confirmFinish(
 }
 
 /** A rest or a countdown into work is running. */
-export function isResting(workout: ActiveWorkout): boolean {
-  return workout.activity?.kind === 'rest' || workout.activity?.kind === 'ready'
+export function isResting(run: Run, now: number): boolean {
+  const phase = runPhase(run, now)
+  return phase === 'rest' || phase === 'ready'
 }

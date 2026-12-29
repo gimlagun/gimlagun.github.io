@@ -290,6 +290,7 @@
     "progress": "{{done}} / {{total}} serie",
     "set": "Seriea",
     "round": "Erronda",
+    "repeat": "Itzulia",
     "sides": {
       "left": "Ez.",
       "right": "Es."
@@ -396,7 +397,8 @@
     "readyFor": "Prest: {{name}}",
     "loggedAway": "Kanpoan zinela erregistratutako serieak: {{n}}",
     "repCount_one": "Errepikapen {{count}}",
-    "repCount_other": "{{count}} errepikapen"
+    "repCount_other": "{{count}} errepikapen",
+    "repsAmount": "{{amount}} errepikapen"
   },
   "data": {
     "title": "Datuak eta segurtasun-kopia",
@@ -663,6 +665,11 @@
       "round": "azken erronda"
     },
     "scheme": "{{reps}} errepikapen",
+    "repRange": "{{min}} eta {{max}} errepikapen artean",
+    "repsOrMore": "{{min}} errepikapen edo gehiago",
+    "asManyAsYouCan": "ahal dituzun guztiak",
+    "asLongAsYouCan": "ahal duzun denbora guztian",
+    "newWeight": "aldatu pisua",
     "perSide": "alde bakoitzean",
     "sides": {
       "left": "ezkerreko aldea",

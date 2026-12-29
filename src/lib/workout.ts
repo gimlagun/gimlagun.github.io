@@ -1,370 +1,201 @@
+import i18n from '@/i18n'
+import type { Block, Exercise, Target } from './blockModel'
 import {
-  blockEntryKeys,
-  blockExercises,
-  blockOccurrences,
-  blockSideUnits,
-  entryOccurrence,
-  entryRestSeconds,
-  entrySide,
+  amountBottom,
+  amountTop,
+  entryPosition,
   exerciseSides,
-} from './blocks'
+  formatRounds,
+  isSetsBlock,
+  targetForRound,
+  totalEntries,
+} from './blockHelpers'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import {
   createId,
-  type Exercise,
   type Metric,
   type PerformedItem,
   type Routine,
-  type SessionLoads,
-  type SessionPlanContext,
-  type SetEntry,
   type Side,
   type WorkoutSession,
 } from './routines'
+import type { Run, RunEntry, RunLoads } from './runState'
+import {
+  runTimes,
+  segmentDone,
+  sessionBlocks,
+  sessionSeconds,
+  timelineOf,
+  withLoads,
+} from './runTimeline'
+
+export type Translate = (key: string, options?: Record<string, unknown>) => string
+
+const defaultTranslate: Translate = (key, options) => String(i18n.t(key, { ...options }))
 
 /**
- * The routine with the loads picked for this session applied over the
- * prescribed weights, so entries, steps, summaries and the saved session all
- * read one adjusted prescription. Exercises without a picked load keep theirs.
+ * The routine with the loads picked for this session applied over the prescribed weights, so a
+ * saved routine can keep them. Exercises without a picked load keep theirs.
  */
-export function applySessionLoads(routine: Routine, loads: SessionLoads): Routine {
+export function applySessionLoads(routine: Routine, loads: RunLoads): Routine {
   if (Object.keys(loads).length === 0) {
     return routine
   }
 
-  const withLoad = (exercise: Exercise): Exercise =>
-    exercise.id in loads
-      ? { ...exercise, target: { ...exercise.target, weightKg: loads[exercise.id] ?? null } }
-      : exercise
-
   return {
     ...routine,
-    blocks: routine.blocks.map((block) => {
-      if (block.kind === 'interval') {
-        return block
-      }
-
-      if (block.kind === 'sets') {
-        return { ...block, exercise: withLoad(block.exercise) }
-      }
-
-      return { ...block, exercises: block.exercises.map(withLoad) }
-    }),
+    blocks: routine.blocks.map((block) => ({
+      ...block,
+      exercises: block.exercises.map((exercise) => withLoads(exercise, loads[exercise.id])),
+    })),
   }
 }
 
-export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
-  const result: Record<string, SetEntry[]> = {}
-
-  for (const block of routine.blocks) {
-    if (block.kind === 'interval') {
-      result[block.id] = Array.from({ length: block.rounds }, () => ({
-        value: block.work.value,
-        weightKg: null,
-        done: false,
-        completedAt: null,
-        side: null,
-        rpe: null,
-        durationSeconds: null,
-        confirmed: false,
-      }))
-      continue
-    }
-
-    if (block.kind === 'amrap') {
-      result[block.id] = []
-      continue
-    }
-
-    if (block.kind === 'emom') {
-      result[block.id] = Array.from({ length: block.rounds }, () => ({
-        value: null,
-        weightKg: null,
-        done: false,
-        completedAt: null,
-        side: null,
-        rpe: null,
-        durationSeconds: null,
-        confirmed: false,
-      }))
-      continue
-    }
-
-    for (const exercise of blockExercises(block)) {
-      result[exercise.id] = Array.from(
-        { length: blockOccurrences(block) * exerciseSides(exercise) },
-        (_, index) => ({
-          value:
-            block.kind === 'ladder'
-              ? (block.scheme[entryOccurrence(exercise, index)] ?? exercise.target.value)
-              : exercise.target.value,
-          weightKg: exercise.target.weightKg,
-          done: false,
-          completedAt: null,
-          side: entrySide(exercise, index),
-          rpe: null,
-          durationSeconds: null,
-          confirmed: false,
-        }),
-      )
-    }
-  }
-
-  return result
-}
-
+/** One entry of the workout, in the order of the timeline: what the outline and the labels read. */
 export type WorkoutStep = {
+  /** The exercise id, which keys its entries. */
   key: string
+  /** Index among the entries of the exercise (`run.entries[key]`). */
   index: number
+  blockId: string
+  /** 0-based. */
+  repeat: number
+  /** 0-based. */
+  round: number
+  /** Side this step covers, when the exercise goes in turn. */
+  side: Side | null
   label: string
   metric: Metric
-  targetValue: number
+  /** What it asks for: its range or open amount, and its weight. */
+  target: Target
+  /** The number it asks for: the top of a range; null when open. */
+  targetValue: number | null
   weightKg: number | null
-  restAfterSeconds: number
-  timerCapable: boolean
-  /** Side this step covers, when the exercise is per side. */
-  side: Side | null
-  /** The block's own clock completes this step; no manual check. */
-  autoComplete?: boolean
-  /** A whole AMRAP block: it logs rounds and is over when its clock is. */
-  amrap?: boolean
 }
 
-function stepLabel(name: string, side: Side | null, context: string, t: (key: string) => string) {
-  return side ? `${name} · ${t(`workout.sides.${side}`)} · ${context}` : `${name} · ${context}`
-}
-
-/** Flat queue of steps for the "now / next" guidance, in routine order. */
-export function buildSteps(
-  routine: Routine,
-  t: (key: string) => string,
+/**
+ * The steps of the run in the order of its timeline, one per entry. An AMRAP has none: it logs
+ * rounds, not entries. With a repeat above 1 the label says which one it is.
+ */
+export function workoutSteps(
+  run: Run,
   language: string,
+  t: Translate = defaultTranslate,
 ): WorkoutStep[] {
+  const blockById = new Map(sessionBlocks(run).map((block) => [block.id, block]))
   const steps: WorkoutStep[] = []
+  const seen = new Set<string>()
 
-  for (const block of routine.blocks) {
-    switch (block.kind) {
-      case 'sets':
-        for (let index = 0; index < block.sets * exerciseSides(block.exercise); index += 1) {
-          const side = entrySide(block.exercise, index)
-          const setIndex = entryOccurrence(block.exercise, index)
+  for (const segment of timelineOf(run)) {
+    const block = blockById.get(segment.blockId)
+    if (segment.role !== 'work' || !block) {
+      continue
+    }
 
-          steps.push({
-            key: block.exercise.id,
-            index,
-            label: stepLabel(
-              exerciseName(block.exercise.ref, language),
-              side,
-              `${t('workout.set')} ${setIndex + 1}`,
-              t,
-            ),
-            metric: block.exercise.target.metric,
-            targetValue: block.exercise.target.value,
-            weightKg: block.exercise.target.weightKg,
-            restAfterSeconds: entryRestSeconds(block, block.exercise.id, index),
-            timerCapable: block.exercise.target.metric === 'time',
-            side,
-          })
-        }
-        break
-      case 'circuit':
-        for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
-          block.exercises.forEach((exercise) => {
-            const sides = exerciseSides(exercise)
+    for (const log of segment.logs) {
+      const key = `${log.exerciseId}:${log.index}`
+      const exercise = block.exercises.find((item) => item.id === log.exerciseId)
+      if (!exercise || seen.has(key)) {
+        continue
+      }
 
-            for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
-              steps.push({
-                key: exercise.id,
-                index: roundIndex * sides + sideIndex,
-                label: stepLabel(
-                  exerciseName(exercise.ref, language),
-                  entrySide(exercise, sideIndex),
-                  `${t('workout.round')} ${roundIndex + 1}`,
-                  t,
-                ),
-                metric: exercise.target.metric,
-                targetValue: exercise.target.value,
-                weightKg: exercise.target.weightKg,
-                restAfterSeconds: entryRestSeconds(
-                  block,
-                  exercise.id,
-                  roundIndex * sides + sideIndex,
-                ),
-                timerCapable: exercise.target.metric === 'time',
-                side: entrySide(exercise, sideIndex),
-              })
-            }
-          })
-        }
-        break
-      case 'interval':
-        for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
-          steps.push({
-            key: block.id,
-            index: roundIndex,
-            label: `${block.name} · ${t('workout.round')} ${roundIndex + 1}`,
-            metric: block.work.metric,
-            targetValue: block.work.value,
-            weightKg: null,
-            restAfterSeconds: block.restSeconds,
-            timerCapable: false,
-            side: null,
-          })
-        }
-        break
-      case 'emom':
-        for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
-          steps.push({
-            key: block.id,
-            index: roundIndex,
-            label: `${t('workout.emom')} · ${t('workout.round')} ${roundIndex + 1}`,
-            metric: 'time',
-            targetValue: block.everySeconds,
-            weightKg: null,
-            restAfterSeconds: 0,
-            timerCapable: false,
-            side: null,
-            autoComplete: true,
-          })
-        }
-        break
-      case 'ladder':
-        block.scheme.forEach((reps, roundIndex) => {
-          block.exercises.forEach((exercise) => {
-            const sides = exerciseSides(exercise)
-
-            for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
-              steps.push({
-                key: exercise.id,
-                index: roundIndex * sides + sideIndex,
-                label: stepLabel(
-                  exerciseName(exercise.ref, language),
-                  entrySide(exercise, sideIndex),
-                  `${t('workout.round')} ${roundIndex + 1}`,
-                  t,
-                ),
-                metric: exercise.target.metric,
-                targetValue: reps,
-                weightKg: exercise.target.weightKg,
-                restAfterSeconds: 0,
-                timerCapable: exercise.target.metric === 'time',
-                side: entrySide(exercise, sideIndex),
-              })
-            }
-          })
-        })
-        break
-      case 'forTime':
-        for (let roundIndex = 0; roundIndex < block.rounds; roundIndex += 1) {
-          block.exercises.forEach((exercise) => {
-            const sides = exerciseSides(exercise)
-
-            for (let sideIndex = 0; sideIndex < sides; sideIndex += 1) {
-              steps.push({
-                key: exercise.id,
-                index: roundIndex * sides + sideIndex,
-                label: stepLabel(
-                  exerciseName(exercise.ref, language),
-                  entrySide(exercise, sideIndex),
-                  `${t('workout.round')} ${roundIndex + 1}`,
-                  t,
-                ),
-                metric: exercise.target.metric,
-                targetValue: exercise.target.value,
-                weightKg: exercise.target.weightKg,
-                restAfterSeconds: 0,
-                timerCapable: exercise.target.metric === 'time',
-                side: entrySide(exercise, sideIndex),
-              })
-            }
-          })
-        }
-        break
-      case 'amrap':
-        steps.push({
-          key: block.id,
-          index: 0,
-          label: t('workout.amrap'),
-          metric: 'time',
-          targetValue: block.durationSeconds,
-          weightKg: null,
-          restAfterSeconds: 0,
-          timerCapable: false,
-          side: null,
-          amrap: true,
-        })
-        break
+      seen.add(key)
+      const { repeat, round, side } = entryPosition(block, exercise, log.index)
+      const target = targetForRound(exercise, round)
+      const sets = isSetsBlock(block)
+      steps.push({
+        key: exercise.id,
+        index: log.index,
+        blockId: block.id,
+        repeat,
+        round,
+        side,
+        label: [
+          exerciseName(exercise.ref, language),
+          side ? t(`workout.sides.${side}`) : null,
+          `${t(sets ? 'workout.set' : 'workout.round')} ${round + 1}`,
+          block.repeat.times > 1 ? `${t('workout.repeat')} ${repeat + 1}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        metric: target.metric,
+        target,
+        targetValue: amountTop(target.value),
+        weightKg: target.weightKg,
+      })
     }
   }
 
   return steps
 }
 
-/** Seconds a block's own clock has run, whether it is running or stopped. */
-export type BlockClock = (blockId: string) => number
-
-/** An AMRAP is over once its clock has run its whole duration, or the user ended it. */
-export function isStepDone(
-  step: WorkoutStep,
-  entries: Record<string, SetEntry[]>,
-  blockSeconds: BlockClock,
-): boolean {
-  if (step.amrap) {
-    return blockSeconds(step.key) >= step.targetValue
-  }
-
-  return entries[step.key]?.[step.index]?.done === true
+export function isStepDone(step: WorkoutStep, run: Run): boolean {
+  return run.entries[step.key]?.[step.index]?.done === true
 }
 
-/** AMRAP blocks nobody has run: no round logged and time still on the clock. */
-export function unrunAmraps(
-  routine: Routine,
-  entries: Record<string, SetEntry[]>,
-  blockSeconds: BlockClock,
-): number {
-  return routine.blocks.filter(
-    (block) =>
-      block.kind === 'amrap' &&
-      (entries[block.id]?.length ?? 0) === 0 &&
-      blockSeconds(block.id) < block.durationSeconds,
+function amrapSegments(run: Run) {
+  const blocks = sessionBlocks(run)
+  return timelineOf(run).filter(
+    (segment) =>
+      segment.role === 'work' &&
+      blocks.find((block) => block.id === segment.blockId)?.format.kind === 'amrap',
+  )
+}
+
+/** AMRAP work nobody has run: no round logged and time still on the clock. */
+export function unrunAmraps(run: Run): number {
+  return amrapSegments(run).filter(
+    (segment) => !run.amrapsOver.includes(segment.id) && (run.amrapRounds[segment.id] ?? 0) === 0,
   ).length
+}
+
+/** Sets ticked off so far: entries done. An AMRAP logs rounds and counts none. */
+export function countDoneSets(run: Run): number {
+  return Object.values(run.entries).reduce(
+    (sum, entries) => sum + entries.filter((entry) => entry.done).length,
+    0,
+  )
+}
+
+/** Sets the workout asks for: every entry of every block, repeats and sides included. */
+export function totalSets(run: Run): number {
+  return totalEntries(sessionBlocks(run))
 }
 
 /** Share of the workout done, in percent. Each AMRAP counts as one unit, over when its clock is. */
-export function workoutProgress(
-  routine: Routine,
-  blockSeconds: BlockClock,
-  doneSets: number,
-  totalSets: number,
-): number {
-  const amraps = routine.blocks.filter((block) => block.kind === 'amrap')
-  const amrapsDone = amraps.filter(
-    (block) => blockSeconds(block.id) >= block.durationSeconds,
-  ).length
-  const total = totalSets + amraps.length
-  const done = doneSets + amrapsDone
+export function workoutProgress(run: Run): number {
+  const amraps = amrapSegments(run)
+  const total = totalSets(run) + amraps.length
+  const done = countDoneSets(run) + amraps.filter((segment) => segmentDone(run, segment)).length
 
   // Never round up to 100 while something is still left.
   return total === 0 ? 0 : done >= total ? 100 : Math.min(99, Math.round((done / total) * 100))
 }
 
 /**
- * Weights used this session that differ from what the routine prescribes, per
- * exercise id: the last completed set of each exercise counts.
+ * Weights used this session that differ from what the routine prescribes, target by target: per
+ * round, the last set done counts, or the weight picked for the sets not done yet.
  */
-export function changedLoads(routine: Routine, entries: Record<string, SetEntry[]>): SessionLoads {
-  const changed: SessionLoads = {}
+export function changedLoads(run: Run): RunLoads {
+  const changed: RunLoads = {}
 
-  for (const block of routine.blocks) {
-    if (block.kind === 'interval') {
-      continue
-    }
+  for (const block of run.routine.blocks) {
+    for (const exercise of block.exercises) {
+      const entries = run.entries[exercise.id] ?? []
+      const rounds = Math.max(formatRounds(block.format) ?? 1, exercise.targets.length)
+      const weights = Array.from({ length: rounds }, (_, round) => {
+        const inRound = entries.filter(
+          (entry, index) =>
+            entry.weightKg !== null && entryPosition(block, exercise, index).round === round,
+        )
+        const done = inRound
+          .filter((entry) => entry.done)
+          .sort((a, b) => (a.completedAt ?? 0) - (b.completedAt ?? 0))
+        return (done.at(-1) ?? inRound[0])?.weightKg ?? targetForRound(exercise, round).weightKg
+      })
 
-    for (const exercise of blockExercises(block)) {
-      const done = (entries[exercise.id] ?? []).filter((entry) => entry.done)
-      const last = done.sort((a, b) => (a.completedAt ?? 0) - (b.completedAt ?? 0)).at(-1)
-      if (last && last.weightKg !== null && last.weightKg !== exercise.target.weightKg) {
-        changed[exercise.id] = last.weightKg
+      if (weights.some((weight, round) => weight !== targetForRound(exercise, round).weightKg)) {
+        changed[exercise.id] = weights
       }
     }
   }
@@ -372,200 +203,150 @@ export function changedLoads(routine: Routine, entries: Record<string, SetEntry[
   return changed
 }
 
-/** Sets ticked off so far, counting each EMOM round once per exercise in it. */
-export function countDoneSets(routine: Routine, entries: Record<string, SetEntry[]>): number {
-  return routine.blocks.reduce((sum, block) => {
-    if (block.kind === 'amrap') {
-      return sum
-    }
+const iso = (time: number): string => new Date(time).toISOString()
 
-    const done = blockEntryKeys(block).reduce(
-      (count, key) => count + (entries[key]?.filter((entry) => entry.done).length ?? 0),
-      0,
-    )
-
-    return sum + (block.kind === 'emom' ? done * blockSideUnits(block) : done)
-  }, 0)
+function item(
+  block: Block,
+  exercise: Exercise,
+  language: string,
+  numbering: { roundIndex: number; setIndex: number },
+  side: Side | null,
+  target: Target,
+  actual: PerformedItem['actual'],
+  completedAt: number,
+  confirmed: boolean,
+): PerformedItem {
+  return {
+    blockId: block.id,
+    exerciseName: exerciseName(exercise.ref, language),
+    catalogId: exerciseCatalogId(exercise.ref),
+    ...numbering,
+    side,
+    target,
+    actual,
+    completedAt: iso(completedAt),
+    confirmed,
+  }
 }
 
-/** The item carries `confirmed` only when its entry does. */
-function confirmedOf(entry: SetEntry): { confirmed?: boolean } {
-  return entry.confirmed === undefined ? {} : { confirmed: entry.confirmed }
+function entryItem(
+  block: Block,
+  exercise: Exercise,
+  index: number,
+  entry: RunEntry,
+  language: string,
+  now: number,
+): PerformedItem {
+  const { repeat, round, side } = entryPosition(block, exercise, index)
+  const rounds = formatRounds(block.format) ?? 0
+  return item(
+    block,
+    exercise,
+    language,
+    { roundIndex: repeat * rounds + round, setIndex: index },
+    side,
+    targetForRound(exercise, round),
+    {
+      value: entry.value,
+      weightKg: entry.weightKg,
+      rpe: entry.rpe,
+      durationSeconds: entry.durationSeconds,
+    },
+    entry.completedAt ?? now,
+    entry.confirmed,
+  )
 }
 
-/** Freezes a finished workout into a session, deriving items from the live entries. */
-export function buildSession({
-  routine,
-  entries,
-  startedAt,
-  finishedAt,
-  durationSeconds,
-  plan,
-  language,
-  blockSeconds,
-}: {
-  routine: Routine
-  entries: Record<string, SetEntry[]>
-  /** Seconds each block's own clock has run, read at the moment the workout finishes. */
-  blockSeconds: BlockClock
-  startedAt: number
-  finishedAt: number
-  /** Training time: the session clock, without pauses. */
-  durationSeconds: number
-  plan: SessionPlanContext | null
-  /** Language the exercise names are resolved in for the frozen snapshot. */
-  language: string
-}): WorkoutSession {
+/**
+ * The items of an AMRAP: for each round of each work segment, one per exercise and side, at the
+ * bottom of its amount. Rounds are counted on through the repeats of the block.
+ */
+function amrapItems(run: Run, block: Block, language: string, now: number): PerformedItem[] {
   const items: PerformedItem[] = []
-  const blockTimes: Record<string, number> = {}
-
-  for (const block of routine.blocks) {
-    if (block.kind === 'ladder' || block.kind === 'forTime') {
-      const keys = blockEntryKeys(block)
-      const finished = keys.every((key) => (entries[key] ?? []).every((entry) => entry.done))
-      const seconds = Math.round(blockSeconds(block.id))
-      if (finished && seconds > 0) {
-        blockTimes[block.id] = seconds
-      }
-    }
-
-    if (block.kind === 'interval') {
-      ;(entries[block.id] ?? []).forEach((entry, index) => {
-        if (!entry.done) {
-          return
-        }
-
-        items.push({
-          blockId: block.id,
-          exerciseName: block.name,
-          catalogId: null,
-          roundIndex: index,
-          setIndex: 0,
-          side: null,
-          target: { metric: block.work.metric, value: block.work.value, weightKg: null },
-          actual: {
-            value: entry.value,
-            weightKg: null,
-            rpe: entry.rpe,
-            durationSeconds: entry.durationSeconds,
-          },
-          completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
-          ...confirmedOf(entry),
-        })
-      })
-
+  let roundIndex = 0
+  for (const segment of timelineOf(run)) {
+    if (segment.role !== 'work' || segment.blockId !== block.id) {
       continue
     }
 
-    if (block.kind === 'amrap' || block.kind === 'emom') {
-      ;(entries[block.id] ?? []).forEach((entry, index) => {
-        if (!entry.done) {
-          return
-        }
-
-        for (const exercise of block.exercises) {
-          for (let sideIndex = 0; sideIndex < exerciseSides(exercise); sideIndex += 1) {
-            items.push({
-              blockId: block.id,
-              exerciseName: exerciseName(exercise.ref, language),
-              catalogId: exerciseCatalogId(exercise.ref),
-              roundIndex: index,
-              setIndex: sideIndex,
-              side: entrySide(exercise, sideIndex),
-              target: exercise.target,
-              actual: {
-                value: exercise.target.value,
-                weightKg: exercise.target.weightKg,
+    for (let round = 0; round < (run.amrapRounds[segment.id] ?? 0); round += 1) {
+      for (const exercise of block.exercises) {
+        const target = targetForRound(exercise, 0)
+        const sides: (Side | null)[] = exerciseSides(exercise) === 2 ? ['left', 'right'] : [null]
+        sides.forEach((side, setIndex) =>
+          items.push(
+            item(
+              block,
+              exercise,
+              language,
+              { roundIndex, setIndex },
+              side,
+              target,
+              {
+                value: amountBottom(target.value),
+                weightKg: target.weightKg,
                 rpe: null,
                 durationSeconds: null,
               },
-              completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
-              ...confirmedOf(entry),
-            })
-          }
-        }
-      })
-
-      continue
-    }
-
-    if (block.kind === 'ladder') {
-      for (const exercise of block.exercises) {
-        ;(entries[exercise.id] ?? []).forEach((entry, index) => {
-          if (!entry.done) {
-            return
-          }
-
-          const roundIndex = entryOccurrence(exercise, index)
-
-          items.push({
-            blockId: block.id,
-            exerciseName: exerciseName(exercise.ref, language),
-            catalogId: exerciseCatalogId(exercise.ref),
-            roundIndex,
-            setIndex: index,
-            side: entrySide(exercise, index),
-            target: {
-              ...exercise.target,
-              value: block.scheme[roundIndex] ?? exercise.target.value,
-            },
-            actual: {
-              value: entry.value,
-              weightKg: entry.weightKg,
-              rpe: entry.rpe,
-              durationSeconds: entry.durationSeconds,
-            },
-            completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
-            ...confirmedOf(entry),
-          })
-        })
+              now,
+              true,
+            ),
+          ),
+        )
       }
 
+      roundIndex += 1
+    }
+  }
+
+  return items
+}
+
+/**
+ * Freezes a finished workout into a session. The prescription is the blocks as the session ran
+ * them. Items are numbered as the old workouts were, so history shows them the same: `setIndex`
+ * is the index of the entry among those of its exercise and `roundIndex` the round counted on
+ * through the repeats; in an AMRAP `roundIndex` is the round done and `setIndex` the side.
+ */
+export function buildSession({
+  run,
+  now,
+  language,
+}: {
+  run: Run
+  now: number
+  /** Language the exercise names are resolved in for the frozen snapshot. */
+  language: string
+}): WorkoutSession {
+  const blocks = sessionBlocks(run)
+  const items: PerformedItem[] = []
+
+  for (const block of blocks) {
+    if (block.format.kind === 'amrap') {
+      items.push(...amrapItems(run, block, language, now))
       continue
     }
 
-    for (const exercise of blockExercises(block)) {
-      const blockEntries = entries[exercise.id] ?? []
-
-      blockEntries.forEach((entry, index) => {
-        if (!entry.done) {
-          return
+    for (const exercise of block.exercises) {
+      ;(run.entries[exercise.id] ?? []).forEach((entry, index) => {
+        if (entry.done) {
+          items.push(entryItem(block, exercise, index, entry, language, now))
         }
-
-        items.push({
-          blockId: block.id,
-          exerciseName: exerciseName(exercise.ref, language),
-          catalogId: exerciseCatalogId(exercise.ref),
-          roundIndex:
-            block.kind === 'circuit' || block.kind === 'forTime'
-              ? entryOccurrence(exercise, index)
-              : 0,
-          setIndex: index,
-          side: entrySide(exercise, index),
-          target: exercise.target,
-          actual: {
-            value: entry.value,
-            weightKg: entry.weightKg,
-            rpe: entry.rpe,
-            durationSeconds: entry.durationSeconds,
-          },
-          completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
-          ...confirmedOf(entry),
-        })
       })
     }
   }
 
+  const blockTimes = runTimes(run)
   return {
     id: createId(),
-    routineId: routine.id,
-    routineName: routine.name,
-    startedAt: new Date(startedAt).toISOString(),
-    finishedAt: new Date(finishedAt).toISOString(),
-    durationSeconds,
-    prescription: routine.blocks,
+    routineId: run.routine.id,
+    routineName: run.routine.name,
+    startedAt: iso(run.startedAt ?? now),
+    finishedAt: iso(now),
+    durationSeconds: sessionSeconds(run, now),
+    prescription: blocks,
     items,
-    plan,
+    plan: run.plan,
     notes: '',
     ...(Object.keys(blockTimes).length > 0 ? { blockTimes } : {}),
   }

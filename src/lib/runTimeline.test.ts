@@ -49,7 +49,7 @@ const sets = (rounds: number, rest = 60): Format => ({
 
 const make = (blocks: Block[], ready = 10, loads: Run['loads'] = {}) =>
   createRun(
-    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks },
+    { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks, updatedAt: '' },
     { readySeconds: ready, loads },
   )
 

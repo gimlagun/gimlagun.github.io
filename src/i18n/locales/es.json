@@ -290,6 +290,7 @@
     "progress": "{{done}} / {{total}} series",
     "set": "Serie",
     "round": "Ronda",
+    "repeat": "Vuelta",
     "sides": {
       "left": "Izq.",
       "right": "Der."
@@ -396,7 +397,8 @@
     "readyFor": "Listo: {{name}}",
     "loggedAway": "Series registradas mientras no estabas: {{n}}",
     "repCount_one": "{{count}} repetición",
-    "repCount_other": "{{count}} repeticiones"
+    "repCount_other": "{{count}} repeticiones",
+    "repsAmount": "{{amount}} repeticiones"
   },
   "data": {
     "title": "Datos y copia de seguridad",
@@ -663,6 +665,11 @@
       "round": "última ronda"
     },
     "scheme": "{{reps}} repeticiones",
+    "repRange": "de {{min}} a {{max}} repeticiones",
+    "repsOrMore": "{{min}} repeticiones o más",
+    "asManyAsYouCan": "todas las que puedas",
+    "asLongAsYouCan": "todo el tiempo que puedas",
+    "newWeight": "cambia el peso",
     "perSide": "por lado",
     "sides": {
       "left": "lado izquierdo",

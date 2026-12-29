@@ -55,7 +55,7 @@ const sets = (rounds: number, rest = 0): Format => ({
 function begun(blocks: Block[], ready = 0): Run {
   return start(
     createRun(
-      { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks },
+      { id: 'r', name: 'R', description: '', libraryRoutineId: null, blocks, updatedAt: '' },
       { readySeconds: ready },
     ),
     at(0),
