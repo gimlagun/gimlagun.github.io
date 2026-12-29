@@ -5,7 +5,7 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatTimeSpan } from '@/lib/format'
 import { MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
 import type { Block, Exercise } from '@/lib/blockModel'
-import { restAfterRound, targetForRound } from '@/lib/blockHelpers'
+import { restAfterRound, targetForRound, timedRoundSeconds } from '@/lib/blockHelpers'
 import { blockPreset } from '@/lib/blockPreset'
 import { exerciseAmount } from '@/lib/exerciseAmount'
 import {
@@ -38,7 +38,7 @@ function blockMeta(block: Block, t: (key: string) => string): string {
         `${t('routines.sets')}: ${blockSets(block)}`,
         // The window of a set, or the clock of a hold.
         format.kind === 'every' && time('setDuration', format.seconds),
-        format.kind === 'timed' && time('setDuration', format.workSeconds),
+        format.kind === 'timed' && time('setDuration', timedRoundSeconds(block)),
         format.kind === 'untilDone' && time('rest', format.restBetweenRounds),
         format.kind === 'every' && time('rest', format.restBetweenRounds),
         format.kind === 'timed' && time('rest', restAfterRound(format)),
@@ -47,6 +47,7 @@ function blockMeta(block: Block, t: (key: string) => string): string {
       return metaLine([
         rounds,
         format.kind === 'every' && time('roundDuration', format.seconds),
+        format.kind === 'timed' && time('roundDuration', timedRoundSeconds(block)),
         format.kind === 'untilDone' && time('restBetweenExercises', format.restBetweenExercises),
         format.kind === 'timed' && time('restBetweenExercises', format.restSeconds),
         format.kind !== 'amrap' &&

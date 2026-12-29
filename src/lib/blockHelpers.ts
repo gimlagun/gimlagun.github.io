@@ -71,6 +71,20 @@ export function formatRounds(format: Format): number | null {
   return format.kind === 'amrap' ? null : format.rounds
 }
 
+/** Seconds of one round of a `timed` block, without the rest after it. */
+export function timedRoundSeconds(block: Block): number {
+  const { format, exercises } = block
+  if (format.kind !== 'timed') {
+    return 0
+  }
+
+  const work = exercises.reduce((sum, exercise) => {
+    const sides = exerciseSides(exercise)
+    return sum + workSecondsOf(format, exercise) * sides + (sides - 1) * SIDE_CHANGE_SECONDS
+  }, 0)
+  return work + Math.max(0, exercises.length - 1) * format.restSeconds
+}
+
 /** The target of a round (0-based): its own, or the last one when there is a single target. */
 export function targetForRound(exercise: Exercise, round: number): Target {
   const targets = exercise.targets

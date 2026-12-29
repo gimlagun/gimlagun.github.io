@@ -25,6 +25,7 @@ import {
   normalizeTargets,
   restAfterRound,
   targetForRound,
+  timedRoundSeconds,
   workSecondsOf,
 } from './blockHelpers'
 import type { Format } from './blockModel'
@@ -51,6 +52,25 @@ describe('factories', () => {
 })
 
 describe('format helpers', () => {
+  it('adds up a round on the clock: own times, both sides, the change and the rests between', () => {
+    const format: Format = {
+      kind: 'timed',
+      rounds: 2,
+      workSeconds: 40,
+      restSeconds: 10,
+      restBetweenRounds: 5,
+    }
+    const exercises = [
+      createExercise(),
+      createExercise({ sides: 'inTurn', workSeconds: 20 }),
+      createExercise(),
+    ]
+
+    // 40 + 10 + (20 + 5 + 20) + 10 + 40, without the rest after the round.
+    expect(timedRoundSeconds(createBlock(format, { exercises }))).toBe(145)
+    expect(timedRoundSeconds(createBlock(untilDone(3, 60), { exercises }))).toBe(0)
+  })
+
   it('reads rounds and rests', () => {
     expect(formatRounds({ kind: 'amrap', seconds: 60 })).toBeNull()
     expect(formatRounds(untilDone(4, 0))).toBe(4)

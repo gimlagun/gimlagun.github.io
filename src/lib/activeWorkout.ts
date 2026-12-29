@@ -106,7 +106,9 @@ export function getConflictingWorkout(routineId: string): Run | null {
 /** The part of a routine a workout keeps: its own copy, taken when the workout opens. */
 export function toRunRoutine(routine: Routine): RunRoutine {
   const { id, name, description, libraryRoutineId, blocks, updatedAt } = routine
-  return { id, name, description, libraryRoutineId, blocks, updatedAt }
+  // Routines stored before the library existed lack its field, which a stored workout must have.
+  const library: string | null | undefined = libraryRoutineId
+  return { id, name, description, libraryRoutineId: library ?? null, blocks, updatedAt }
 }
 
 /**

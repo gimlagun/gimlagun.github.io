@@ -9,7 +9,7 @@ import {
 } from './activeWorkout'
 import { createBlock, createExercise, createTarget } from './blockHelpers'
 import { setReadySeconds } from './readySeconds'
-import { catalogExerciseRef, type Routine } from './routines'
+import { catalogExerciseRef, loadRoutines, type Routine } from './routines'
 import { start } from './runClock'
 import type { Run } from './runState'
 
@@ -79,6 +79,25 @@ describe('the store', () => {
     unsubscribe()
     clearActiveWorkout()
     expect(listener).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads back a workout of a routine stored before the library existed', () => {
+    const early: Partial<Routine> = routine('early')
+    delete early.libraryRoutineId
+    localStorage.setItem('gimlagun:routines', JSON.stringify([early]))
+    const [stored] = loadRoutines()
+    const workout = stored && openWorkout('early', stored, null)
+    if (!workout) {
+      throw new Error('Nothing opened')
+    }
+    setActiveWorkout(start(workout, 1000))
+    // Another page load knows only what storage has.
+    const raw = localStorage.getItem('gimlagun:active-workout') ?? ''
+    clearActiveWorkout()
+    localStorage.setItem('gimlagun:active-workout', raw)
+
+    expect(getActiveWorkout()?.routine.id).toBe('early')
+    localStorage.removeItem('gimlagun:routines')
   })
 
   it('drops a stored workout that does not fit its own routine', () => {
