@@ -9,7 +9,6 @@ import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
-import { blockExercises } from '@/lib/blocks'
 import { isDateKey } from '@/lib/dateKey'
 import { exerciseCatalogId, exerciseName } from '@/lib/exerciseRef'
 import { isRefreshDraft } from '@/lib/formDrafts'
@@ -146,7 +145,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
     routines.forEach((routine, index) => {
       for (const swap of swaps[index] ?? []) {
         const block = routine.blocks[swap.blockIndex]
-        const original = block ? blockExercises(block)[swap.exerciseIndex] : undefined
+        const original = block ? block.exercises[swap.exerciseIndex] : undefined
         if (original) {
           byId.set(`routine:${routine.name}|${original.id}`, {
             toCatalogId: swap.exerciseId,

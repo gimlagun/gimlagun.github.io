@@ -2,21 +2,22 @@
 import { describe, expect, it } from 'vitest'
 import { defaultRoutines, createRoutineFromDefault } from '@/data/defaultRoutines'
 import { exerciseCatalog } from '@/data/exercises'
-import { blockKindIds, createEmomBlock, createLadderBlock, createSetsBlock } from './blocks'
+import type { Block } from './blockModel'
+import {
+  createBlock,
+  createExercise,
+  createFormat,
+  createTarget,
+  formatKinds,
+} from './blockHelpers'
 import { blocksChanged } from './libraryVersion'
 import { exportPlan, exportReview, exportRoutine, withoutUnchangedRoutines } from './planExport'
 import { buildChangePrompt } from './planPrompt'
 import { compilePlanSource, parsePlanSource, type PlanSource } from './planSource'
 import { applyPlanSwaps } from './planSwaps'
-import {
-  catalogExerciseRef,
-  createExercise,
-  type Routine,
-  type RoutineBlock,
-  type RoutineInput,
-} from './routines'
+import { catalogExerciseRef, type Routine, type RoutineInput } from './routines'
 
-function routine(id: string, blocks: RoutineBlock[]): Routine {
+function routine(id: string, blocks: Block[]): Routine {
   return {
     id,
     name: `Routine ${id}`,
@@ -28,13 +29,13 @@ function routine(id: string, blocks: RoutineBlock[]): Routine {
   }
 }
 
-const squats = createSetsBlock({
-  exercise: createExercise({ ref: catalogExerciseRef('back-squat') }),
-  sets: 5,
-})
+const squats = createBlock(
+  { kind: 'untilDone', rounds: 5, restBetweenExercises: 0, restBetweenRounds: 90 },
+  { exercises: [createExercise({ ref: catalogExerciseRef('back-squat') })] },
+)
 
 /** A routine through the answer of an AI that repeats it as it is. */
-function roundTrip(original: RoutineInput): RoutineBlock[] {
+function roundTrip(original: RoutineInput): Block[] {
   const exported = exportRoutine(original)
   const parsed = parsePlanSource(
     JSON.stringify({
@@ -57,7 +58,7 @@ function roundTrip(original: RoutineInput): RoutineBlock[] {
 }
 
 /** Every value but the ids, which are new every time: weights and interval names count too. */
-const withoutIds = (blocks: RoutineBlock[]) =>
+const withoutIds = (blocks: Block[]) =>
   JSON.parse(
     JSON.stringify(blocks, (key, value: unknown) => (key === 'id' ? undefined : value)),
   ) as unknown
@@ -79,22 +80,44 @@ describe('exportRoutine', () => {
       (library) => createRoutineFromDefault(library, 'en').blocks,
     )
 
-    expect(new Set(blocks.map(({ kind }) => kind))).toEqual(new Set(blockKindIds))
-    expect(blocks.some((block) => block.kind === 'sets' && block.warmup.length > 0)).toBe(true)
+    expect(new Set(blocks.map(({ format }) => format.kind))).toEqual(new Set(formatKinds))
+    expect(blocks.some(({ exercises }) => exercises.some(({ warmup }) => warmup.length > 0))).toBe(
+      true,
+    )
   })
 
   it('gives the exercises of a ladder a target only when its unit is not the usual', () => {
     const exercise = (metric: 'reps' | 'calories') =>
       createExercise({
         ref: catalogExerciseRef('burpee'),
-        target: { metric, value: 15, weightKg: null },
+        targets: [21, 15, 9].map((value) => createTarget({ metric, value })),
       })
-    const ladder = createLadderBlock({ exercises: [exercise('reps'), exercise('calories')] })
+    const ladder = createBlock(
+      { kind: 'forTime', rounds: 3, capSeconds: null },
+      { exercises: [exercise('reps'), exercise('calories')] },
+    )
 
     expect(exportRoutine(routine('a', [ladder])).blocks[0]).toEqual({
       kind: 'ladder',
       scheme: [21, 15, 9],
-      exercises: [{ exercise: 'burpee' }, { exercise: 'burpee', calories: 15 }],
+      exercises: [{ exercise: 'burpee' }, { exercise: 'burpee', calories: 21 }],
+    })
+  })
+
+  it('is no ladder when the exercises climb different amounts', () => {
+    const exercise = (values: number[]) =>
+      createExercise({
+        ref: catalogExerciseRef('burpee'),
+        targets: values.map((value) => createTarget({ value })),
+      })
+    const block = createBlock(
+      { kind: 'forTime', rounds: 3, capSeconds: null },
+      { exercises: [exercise([21, 15, 9]), exercise([10, 8, 6])] },
+    )
+
+    expect(exportRoutine(routine('a', [block])).blocks[0]).toMatchObject({
+      kind: 'forTime',
+      exercises: [{ reps: 21 }, { reps: 10 }],
     })
   })
 })
@@ -112,7 +135,7 @@ describe('exportPlan', () => {
           { weekday: 5, routineId: 'a' },
         ],
       },
-      [routine('a', [squats, createEmomBlock()]), routine('b', [])],
+      [routine('a', [squats, createBlock(createFormat('every'))]), routine('b', [])],
     )
 
     expect(source.days).toEqual([

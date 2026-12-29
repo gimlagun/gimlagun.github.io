@@ -3,7 +3,6 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadPlans } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
@@ -122,7 +121,7 @@ describe('PlanGeneratorPage regenerating', () => {
     click('Save plan')
     const ids = loadRoutines()
       .slice(before)
-      .flatMap((routine) => routine.blocks.flatMap(blockExercises))
+      .flatMap((routine) => routine.blocks.flatMap((block) => block.exercises))
       .map((exercise) => exerciseCatalogId(exercise.ref))
     expect(ids).toContain(alternative)
   })

@@ -13,7 +13,7 @@ import {
   type GeneratorOptions,
 } from '@/lib/planGenerator'
 import { createRng } from '@/lib/random'
-import { routineEstimatedSeconds } from '@/lib/blocks'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { canPair, fitSession } from './sessionFit'
 
 const context: GeneratorContext = {
@@ -51,7 +51,7 @@ function fit(key: string, answers: GeneratorOptions, seed = 1) {
 }
 
 function seconds(entries: BuiltEntry[]): number {
-  return routineEstimatedSeconds({ blocks: entries.map(({ block }) => toRoutineBlock(block)) })
+  return routineEstimate(entries.map(({ block }) => toRoutineBlock(block)))
 }
 
 function exercises(entries: BuiltEntry[]): string[] {

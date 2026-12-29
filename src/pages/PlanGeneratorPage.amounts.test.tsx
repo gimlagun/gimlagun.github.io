@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { blockExercises } from '@/lib/blocks'
+import { blockSets } from '@/lib/swapExercise'
 import { loadRoutines } from '@/lib/routines'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
 
@@ -68,9 +68,8 @@ describe('plan preview amounts', () => {
     expect(
       loadRoutines().some((routine) => {
         const block = routine.blocks[0]
-        const amount =
-          block && 'sets' in block ? block.sets : block && 'rounds' in block ? block.rounds : 0
-        return amount === sets + 2 && block && blockExercises(block)[0]?.target.value === reps + 1
+        const amount = block ? blockSets(block) : 0
+        return amount === sets + 2 && block?.exercises[0]?.targets[0]?.value === reps + 1
       }),
     ).toBe(true)
   })
@@ -105,7 +104,9 @@ describe('plan preview amounts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     expect(
-      loadRoutines().some((routine) => routine.blocks.flatMap(blockExercises).length === count - 1),
+      loadRoutines().some(
+        (routine) => routine.blocks.flatMap((block) => block.exercises).length === count - 1,
+      ),
     ).toBe(true)
   })
 

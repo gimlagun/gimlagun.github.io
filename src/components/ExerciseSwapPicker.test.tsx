@@ -3,7 +3,8 @@ import { expect, it, vi } from 'vitest'
 import { alternativeExercises, exerciseCatalogById } from '@/data/exercises'
 import { equipmentPresets } from '@/data/planTemplates'
 import { swapFitsOptions, type GeneratorOptions } from '@/lib/planGenerator'
-import { catalogExerciseRef, createExercise } from '@/lib/routines'
+import { createExercise } from '@/lib/blockHelpers'
+import { catalogExerciseRef } from '@/lib/routines'
 import { ExerciseSwapPicker } from './ExerciseSwapPicker'
 
 const options: GeneratorOptions = {

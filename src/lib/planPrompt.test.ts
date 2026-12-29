@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import { equipmentIds, exerciseCatalog } from '@/data/exercises'
 import { defaultRoutines } from '@/data/defaultRoutines'
-import { blockKindIds } from './blocks'
 import {
   PLAN_SOURCE_SCHEMA_EXAMPLE,
   buildCatalogIndex,
@@ -11,6 +10,9 @@ import {
   buildRepairPrompt,
 } from './planPrompt'
 import { validatePlanSource, type PlanSourceError } from './planSource'
+
+/** The block kinds of the plan format, which the prompt explains. */
+const planBlockKinds = ['sets', 'circuit', 'interval', 'amrap', 'emom', 'ladder', 'forTime']
 
 describe('buildCatalogIndex', () => {
   it('lists doable exercises and always keeps bodyweight', () => {
@@ -184,7 +186,7 @@ describe('block kinds', () => {
     })
     const repair = buildRepairPrompt([], '')
 
-    for (const kind of blockKindIds) {
+    for (const kind of planBlockKinds) {
       expect(brief).toContain(`- "${kind}":`)
       expect(repair).toMatch(new RegExp(`block kinds: .*\\b${kind}\\b`))
     }

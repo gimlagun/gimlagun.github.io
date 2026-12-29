@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { limitationRules } from '@/data/planTemplates'
-import { createSetsBlock } from '@/lib/blocks'
+import { createBlock, createFormat } from '@/lib/blockHelpers'
 import { loadGeneratorOptions } from '@/lib/planGeneratorOptions'
 import {
   loadRoutineGeneratorOptions,
@@ -247,7 +247,7 @@ describe('the reason for a surprise', () => {
             roundIndex: 0,
             setIndex: 0,
             side: null,
-            target: { metric: 'reps', value: 8, weightKg: null },
+            target: { metric: 'reps', value: 8, weightKg: null, rpe: null },
             actual: { value: 8, weightKg: null, rpe: null, durationSeconds: null },
             completedAt: at,
           },
@@ -344,7 +344,7 @@ describe('links to the routine generator', () => {
         id: 'mine',
         name: 'Mine',
         description: '',
-        blocks: [createSetsBlock()],
+        blocks: [createBlock(createFormat('untilDone'))],
         libraryRoutineId: null,
         createdAt: '2026-01-01T00:00:00.000Z',
         updatedAt: '2026-01-01T00:00:00.000Z',

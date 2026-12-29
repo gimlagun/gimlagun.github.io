@@ -7,7 +7,9 @@ import {
   experienceLevelIds,
   generatorGoalIds,
 } from '@/data/planTemplates'
-import { blockEstimatedSeconds, blockExercises, routineEstimatedSeconds } from './blocks'
+import type { Block } from './blockModel'
+import { routineEstimate, blockEstimate } from './timeEstimate'
+import { isCircuit, isInterval, isSets, roundsOf } from '@/test/generatedBlocks'
 import { estimatedMinutes } from './format'
 import { isPlanGeneratorConfig } from './validators'
 import { exerciseCatalogId } from './exerciseRef'
@@ -31,7 +33,7 @@ import {
   type RoutineRequest,
 } from './routineGenerator'
 import { initialRoutineRequest, isRoutineGeneratorOptions } from './routineGeneratorOptions'
-import type { RoutineBlock, RoutineInput } from './routines'
+import type { RoutineInput } from './routines'
 
 const context = {
   seed: 7,
@@ -75,15 +77,13 @@ const compile = (source: PlanSource): RoutineInput[] =>
     language: 'en',
   }).routines
 
-const ids = (blocks: RoutineBlock[]): string[] =>
+const ids = (blocks: Block[]): string[] =>
   blocks.flatMap((block) =>
-    block.kind === 'interval'
-      ? []
-      : blockExercises(block).flatMap((item) => exerciseCatalogId(item.ref) ?? []),
+    isInterval(block) ? [] : block.exercises.flatMap((item) => exerciseCatalogId(item.ref) ?? []),
   )
 
 /** What is wrong with a day that should hold one balance block. */
-function problems(blocks: RoutineBlock[], experience: string, minutes: number): string[] {
+function problems(blocks: Block[], experience: string, minutes: number): string[] {
   const found: string[] = []
   const all = ids(blocks)
   const balance = all.filter((id) => balanceIds.includes(id))
@@ -94,14 +94,14 @@ function problems(blocks: RoutineBlock[], experience: string, minutes: number): 
     found.push(`hard ${balance.join()}`)
   }
   const block = blocks.find((item) => ids([item]).some((id) => balanceIds.includes(id)))
-  if (block?.kind === 'circuit' && block === blocks[0]) {
+  if (isCircuit(block) && block === blocks[0]) {
     // With a power block next to it, it is the last exercise of the warm-up.
     if (blocks.length < 3 || !balanceIds.includes(ids([block]).at(-1) ?? '')) {
       found.push('balance station')
     }
-  } else if (block?.kind !== 'sets' || block.sets > 2 || (minutes > 20 && block.sets !== 2)) {
+  } else if (!isSets(block) || roundsOf(block) > 2 || (minutes > 20 && roundsOf(block) !== 2)) {
     found.push('balance block')
-  } else if (blockEstimatedSeconds(block) <= 0) {
+  } else if (blockEstimate(block) <= 0) {
     found.push('no time')
   }
   return found
@@ -123,8 +123,8 @@ describe('balance work', () => {
             }
             if (
               (focus === 'cardio'
-                ? estimatedMinutes(routineEstimatedSeconds(routine)) > minutes
-                : routineEstimatedSeconds(routine) > sessionBudgetSeconds(minutes)) &&
+                ? estimatedMinutes(routineEstimate(routine.blocks)) > minutes
+                : routineEstimate(routine.blocks) > sessionBudgetSeconds(minutes)) &&
               !notes.some((note) => note.code === 'over-budget')
             ) {
               found.push('over budget')
@@ -160,10 +160,7 @@ describe('balance work', () => {
             const over = notes.some((note) => note.code === 'over-budget')
             for (const routine of compile(source)) {
               const found = problems(routine.blocks, experience, sessionMinutes)
-              if (
-                !over &&
-                routineEstimatedSeconds(routine) > sessionBudgetSeconds(sessionMinutes)
-              ) {
+              if (!over && routineEstimate(routine.blocks) > sessionBudgetSeconds(sessionMinutes)) {
                 found.push('over budget')
               }
               if (found.length > 0) {
@@ -292,7 +289,7 @@ describe('balance work', () => {
     }
     routines.forEach((routine, index) => {
       for (const swap of swaps[index] ?? []) {
-        const block = routine.blocks[swap.blockIndex] as RoutineBlock
+        const block = routine.blocks[swap.blockIndex] as Block
         const before = ids([block])[swap.exerciseIndex] ?? ''
         expect(balanceIds.includes(swap.exerciseId)).toBe(balanceIds.includes(before))
       }

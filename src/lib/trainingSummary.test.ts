@@ -13,7 +13,7 @@ function item(catalogId: string | null, value: number, weightKg: number | null):
     roundIndex: 0,
     setIndex: 0,
     side: null,
-    target: { metric: 'reps', value, weightKg },
+    target: { metric: 'reps', value, weightKg, rpe: null },
     actual: { value, weightKg, rpe: null, durationSeconds: null },
     completedAt: '2026-12-20T10:00:00.000Z',
   }

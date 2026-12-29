@@ -9,7 +9,7 @@ import {
   type EaseOnArea,
   type ExperienceLevel,
 } from '@/data/planTemplates'
-import { blockExercises } from './blocks'
+import { isInterval, isSets, roundsOf, workSeconds } from '@/test/generatedBlocks'
 import { exerciseCatalogId } from './exerciseRef'
 import { jumpHistory, jumpStep, ladderStep, restedForJumps, type JumpHistory } from './jumps'
 import { blockExerciseIds, generatePlan } from './planGenerator'
@@ -35,7 +35,7 @@ function session(daysAgo: number, ids: string[], value = 5): WorkoutSession {
       roundIndex: 0,
       setIndex: 0,
       side: null,
-      target: { metric: 'reps', value: 5, weightKg: null },
+      target: { metric: 'reps', value: 5, weightKg: null, rpe: null },
       actual: { value, weightKg: null, rpe: null, durationSeconds: null },
       completedAt: finishedAt,
     })),
@@ -143,9 +143,9 @@ describe('jumps in what the generators make', () => {
           { ...context, seed, age, jumps },
         )
         const ids = routine.blocks.flatMap((block) =>
-          block.kind === 'interval'
+          isInterval(block)
             ? []
-            : blockExercises(block).flatMap(({ ref }) => exerciseCatalogId(ref) ?? []),
+            : block.exercises.flatMap(({ ref }) => exerciseCatalogId(ref) ?? []),
         )
         expect(tooHigh(ids, most), `${focus} ${experience} ${easeOn} ${age}`).toEqual([])
       }
@@ -197,12 +197,13 @@ describe('jumps in what the generators make', () => {
       seeds.flatMap((seed) => {
         const { blocks, description } = routineFor({}, seed, age)
         const block = blocks[1]
-        const id = block?.kind === 'sets' ? exerciseCatalogId(block.exercise.ref) : null
-        if (block?.kind !== 'sets' || !id || !ladderStep(id)) {
+        const exercise = isSets(block) ? block.exercises[0] : undefined
+        const id = exercise ? exerciseCatalogId(exercise.ref) : null
+        if (!isSets(block) || !exercise || !id || !ladderStep(id)) {
           return []
         }
         expect(description).toContain('routineGenerator.descriptions.jumps')
-        return [`${id} ${block.sets}x${block.exercise.target.value}`]
+        return [`${id} ${roundsOf(block)}x${workSeconds(block)}`]
       })
     expect(new Set(jumping(40))).toEqual(
       new Set([
@@ -222,7 +223,8 @@ describe('jumps in what the generators make', () => {
     for (const seed of seeds) {
       const { blocks } = routineFor({}, seed, 40, { steps: [1], restDays: 1, lastWeek: 1 })
       const block = blocks[1]
-      const id = block?.kind === 'sets' ? exerciseCatalogId(block.exercise.ref) : null
+      const exercise = isSets(block) ? block.exercises[0] : undefined
+      const id = exercise ? exerciseCatalogId(exercise.ref) : null
       expect(ladderStep(id ?? '')).toBeUndefined()
     }
   })
@@ -237,8 +239,8 @@ describe('jumps in what the generators make', () => {
           jumps,
         ).blocks.some(
           (block) =>
-            block.kind !== 'interval' &&
-            blockExercises(block).some(({ ref }) =>
+            !isInterval(block) &&
+            block.exercises.some(({ ref }) =>
               ['jumping-jack', 'high-knees'].includes(exerciseCatalogId(ref) ?? ''),
             ),
         ),

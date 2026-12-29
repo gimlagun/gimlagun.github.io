@@ -1,9 +1,9 @@
 import { alternativeExercises, type CatalogExercise, type EquipmentId } from '@/data/exercises'
-import { blockExercises } from './blocks'
+import type { Exercise } from './blockModel'
 import { catalogExercise } from './exerciseRef'
 import { swapFitsOptions, type GeneratorOptions } from './planGenerator'
 import { createRng, hashString } from './random'
-import type { Exercise, Routine } from './routines'
+import type { Routine } from './routines'
 import type { ExerciseSwap } from './swapExercise'
 
 /** Names an exercise of a plan. A copied routine has the Exercise ids of the original. */
@@ -42,7 +42,7 @@ export function refreshSwaps(
   const used = new Set<string>()
   for (const routine of routines) {
     for (const block of routine.blocks) {
-      for (const exercise of blockExercises(block)) {
+      for (const exercise of block.exercises) {
         const entry = catalogExercise(exercise.ref)
         if (entry) {
           used.add(entry.id)
@@ -55,7 +55,7 @@ export function refreshSwaps(
 
   return routines.map((routine) =>
     routine.blocks.flatMap((block, blockIndex) =>
-      blockExercises(block).flatMap((exercise, exerciseIndex): ExerciseSwap[] => {
+      block.exercises.flatMap((exercise, exerciseIndex): ExerciseSwap[] => {
         const entry = catalogExercise(exercise.ref)
         if (!entry) {
           return []
@@ -64,7 +64,7 @@ export function refreshSwaps(
         const candidates = alternativeExercises(entry).filter(
           (alternative) =>
             !used.has(alternative.id) &&
-            alternative.metric === exercise.target.metric &&
+            alternative.metric === exercise.targets[0]?.metric &&
             swapFitsOptions(entry, alternative, options),
         )
         const similar = candidates.filter((alternative) => sameEquipment(entry, alternative))

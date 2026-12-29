@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { equipmentIds } from '@/data/exercises'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { blockExercises } from '@/lib/blocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
@@ -29,7 +28,7 @@ function renderPage(path = '/') {
 function catalogIdsInRoutines(): string[] {
   return loadRoutines().flatMap((routine) =>
     routine.blocks.flatMap((block) =>
-      blockExercises(block).flatMap((exercise) => {
+      block.exercises.flatMap((exercise) => {
         const id = exerciseCatalogId(exercise.ref)
         return id ? [id] : []
       }),

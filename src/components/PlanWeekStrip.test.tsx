@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { PlanWeekStrip } from './PlanWeekStrip'
 import { RoutinesProvider } from './RoutinesProvider'
 import type { TrainingPlan } from '@/lib/plans'
-import { saveRoutines, type Routine } from '@/lib/routines'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import { customExerciseRef, saveRoutines, type Routine } from '@/lib/routines'
 
 function routine(id: string, name: string): Routine {
   return {
@@ -12,20 +13,19 @@ function routine(id: string, name: string): Routine {
     name,
     description: '',
     blocks: [
-      {
-        id: `${id}-block`,
-        kind: 'sets',
-        warmup: [],
-        exercise: {
-          id: `${id}-exercise`,
-          ref: { source: 'custom', name: 'Squat', description: '' },
-          perSide: false,
-          target: { metric: 'reps', value: 5, weightKg: null },
+      createBlock(
+        { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 0 },
+        {
+          id: `${id}-block`,
+          exercises: [
+            createExercise({
+              id: `${id}-exercise`,
+              ref: customExerciseRef('Squat'),
+              targets: [createTarget({ value: 5 })],
+            }),
+          ],
         },
-        sets: 1,
-        restSeconds: 0,
-        setDurationSeconds: null,
-      },
+      ),
     ],
     libraryRoutineId: null,
     createdAt: '2026-01-01T00:00:00.000Z',

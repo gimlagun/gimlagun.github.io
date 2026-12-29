@@ -4,18 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { equipmentIds } from '@/data/exercises'
-import { blockExercises, createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import { exerciseCatalogId, exerciseName } from '@/lib/exerciseRef'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { refreshSwaps } from '@/lib/planRefresh'
-import {
-  catalogExerciseRef,
-  createExercise,
-  loadRoutines,
-  saveRoutines,
-  type Routine,
-} from '@/lib/routines'
+import { catalogExerciseRef, loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 import { readJson } from '@/lib/storage'
 import { PlanRefreshPage } from './PlanRefreshPage'
 
@@ -37,15 +31,18 @@ function routine(id: string, name: string, catalogIds: string[], extra: Partial<
     name,
     description: '',
     blocks: catalogIds.map((catalogId) =>
-      createSetsBlock({
-        sets: 4,
-        restSeconds: 90,
-        exercise: createExercise({
-          id: `${id}-${catalogId}`,
-          ref: catalogExerciseRef(catalogId),
-          target: { metric: 'reps', value: 6, weightKg: 60 },
-        }),
-      }),
+      createBlock(
+        { kind: 'untilDone', rounds: 4, restBetweenExercises: 0, restBetweenRounds: 90 },
+        {
+          exercises: [
+            createExercise({
+              id: `${id}-${catalogId}`,
+              ref: catalogExerciseRef(catalogId),
+              targets: [createTarget({ value: 6, weightKg: 60 })],
+            }),
+          ],
+        },
+      ),
     ),
     libraryRoutineId: null,
     createdAt: stamp,
@@ -99,7 +96,9 @@ function renderPage(planId = 'old-plan') {
 
 const catalogIds = (routines: Routine[]) =>
   routines.flatMap((entry) =>
-    entry.blocks.flatMap(blockExercises).map((exercise) => exerciseCatalogId(exercise.ref)),
+    entry.blocks
+      .flatMap((block) => block.exercises)
+      .map((exercise) => exerciseCatalogId(exercise.ref)),
   )
 
 const openDay = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }))
@@ -134,7 +133,7 @@ describe('PlanRefreshPage', () => {
     expect(fresh.map((entry) => entry.name)).toEqual(['Push day 2', 'Pull day 2'])
     for (const entry of fresh) {
       for (const block of entry.blocks) {
-        expect(block.kind === 'sets' && [block.sets, block.restSeconds]).toEqual([4, 90])
+        expect(block.format).toMatchObject({ rounds: 4, restBetweenRounds: 90 })
       }
     }
     const before = [...catalogIds([push(), pull()])]
@@ -171,8 +170,13 @@ describe('PlanRefreshPage', () => {
     save()
     const created = loadRoutines().find((entry) => entry.name === 'Push day 2')
     const first = created?.blocks[0]
-    expect(first?.kind === 'sets' && exerciseCatalogId(first.exercise.ref)).toBe('back-squat')
-    expect(first?.kind === 'sets' && first.exercise.target.weightKg).toBe(60)
+    expect(
+      first &&
+        exerciseCatalogId(
+          first.exercises[0]?.ref ?? { source: 'custom', name: '', description: '' },
+        ),
+    ).toBe('back-squat')
+    expect(first?.exercises[0]?.targets[0]?.weightKg).toBe(60)
     const rest = expectedSwaps(11, ['push:push-back-squat'])
     expect(catalogIds(created ? [created] : []).slice(1)).toEqual(
       catalogIds([push()])
@@ -194,7 +198,7 @@ describe('PlanRefreshPage', () => {
 
     const created = loadRoutines().find((entry) => entry.name === 'Push day 2')
     const block = created?.blocks[0]
-    expect(block?.kind === 'sets' && block.sets).toBe(5)
+    expect(block?.format).toMatchObject({ rounds: 5 })
     expect(catalogIds(created ? [created] : [])[0]).toBe(squat?.exerciseId)
   })
 

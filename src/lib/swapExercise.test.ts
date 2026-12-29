@@ -1,22 +1,32 @@
 import { describe, expect, it } from 'vitest'
-import { blockOnTheClock } from './blockClock'
-import { createCircuitBlock, createSetsBlock } from './blocks'
-import { catalogExerciseRef, createExercise } from './routines'
+import { circuitBlock, setsBlock } from '@/data/defaultRoutines/build'
+import { createBlock, createExercise, createTarget } from './blockHelpers'
+import type { Block } from './blockModel'
+import { catalogExerciseRef } from './routines'
 import { swapExercise } from './swapExercise'
 
 const reps = (id: string, weightKg: number | null = null) =>
   createExercise({
     ref: catalogExerciseRef(id),
-    target: { metric: 'reps', value: 8, weightKg },
+    targets: [createTarget({ metric: 'reps', value: 8, weightKg })],
   })
 
+const hold = (id: string, value = 30) =>
+  createExercise({
+    ref: catalogExerciseRef(id),
+    targets: [createTarget({ metric: 'time', value })],
+  })
+
+const untilDone = (exercises: ReturnType<typeof reps>[], rounds = 3): Block =>
+  createBlock(
+    { kind: 'untilDone', rounds, restBetweenExercises: 0, restBetweenRounds: 90 },
+    { exercises },
+  )
+
 describe('swapExercise', () => {
-  it('keeps the sets and reps but not the weights of the old lift', () => {
-    const block = createSetsBlock({
-      exercise: reps('back-squat', 60),
-      sets: 4,
-      warmup: [{ value: 5, weightKg: 40 }],
-    })
+  it('keeps the format, the rounds and the reps but not the weights of the old lift', () => {
+    const lift = { ...reps('back-squat', 60), warmup: [{ value: 5, weightKg: 40 }] }
+    const block = untilDone([lift], 4)
     const [next] = swapExercise([block], {
       blockIndex: 0,
       exerciseIndex: 0,
@@ -25,67 +35,128 @@ describe('swapExercise', () => {
 
     expect(next).toMatchObject({
       id: block.id,
-      sets: 4,
-      warmup: [{ value: 5, weightKg: null }],
-      exercise: {
-        ref: { source: 'catalog', catalogId: 'front-squat' },
-        target: { metric: 'reps', value: 8, weightKg: null },
-      },
+      format: block.format,
+      exercises: [
+        {
+          ref: { source: 'catalog', catalogId: 'front-squat' },
+          warmup: [{ value: 5, weightKg: null }],
+          targets: [{ metric: 'reps', value: 8, weightKg: null }],
+        },
+      ],
     })
+  })
+
+  it('clears the note, and changes every target of a pyramid but not the sides it gives', () => {
+    const block = untilDone([
+      {
+        ...reps('back-squat'),
+        note: '3 s down',
+        targets: [
+          createTarget({ value: 10, weightKg: 40 }),
+          createTarget({ value: 8, weightKg: 50, rpe: 8 }),
+          createTarget({ value: { min: 5, max: null }, weightKg: 60 }),
+        ],
+      },
+    ])
+    const [next] = swapExercise([block], { blockIndex: 0, exerciseIndex: 0, exerciseId: 'plank' })
+
+    expect(next?.exercises[0]).toMatchObject({ note: '' })
+    expect(next?.exercises[0]?.targets).toEqual([
+      expect.objectContaining({ metric: 'time', weightKg: null }),
+      expect.objectContaining({ metric: 'time', weightKg: null, rpe: 8 }),
+      expect.objectContaining({ metric: 'time', weightKg: null }),
+    ])
+    expect(new Set(next?.exercises[0]?.targets.map((target) => target.value)).size).toBe(1)
+  })
+
+  it('takes how the sides go from the new exercise', () => {
+    const block = untilDone([reps('back-squat')])
+    const next = swapExercise([block], {
+      blockIndex: 0,
+      exerciseIndex: 0,
+      exerciseId: 'side-plank',
+    })
+
+    expect(next[0]?.exercises[0]?.sides).toBe('inTurn')
   })
 
   it('drops the warm-up sets when the new exercise does not take them', () => {
-    const block = createSetsBlock({
-      exercise: reps('bench-press', 60),
-      warmup: [{ value: 5, weightKg: 40 }],
-    })
+    const block = untilDone([{ ...reps('bench-press', 60), warmup: [{ value: 5, weightKg: 40 }] }])
     const swap = { blockIndex: 0, exerciseIndex: 0, exerciseId: 'push-up' }
 
-    expect(swapExercise([block], swap)[0]).toMatchObject({ warmup: [] })
+    expect(swapExercise([block], swap)[0]?.exercises[0]?.warmup).toEqual([])
   })
 
   it('uses the new exercise’s own target when it is measured differently, and back', () => {
-    const block = blockOnTheClock(
-      createSetsBlock({ exercise: reps('back-squat'), sets: 3, restSeconds: 90 }),
-    )
+    const block = setsBlock(reps('back-squat'), 3, 90)
     const toHold = swapExercise([block], { blockIndex: 0, exerciseIndex: 0, exerciseId: 'plank' })
-    const hold = toHold[0]
-    if (hold?.kind !== 'sets') throw new Error('sets expected')
-    expect(hold.exercise.target.metric).toBe('time')
-    // A hold runs its own countdown, with the rest after it.
-    expect(hold.setDurationSeconds).toBe(hold.exercise.target.value)
-    expect(hold.restSeconds).toBeGreaterThanOrEqual(90)
+    const held = toHold[0]
+    if (held?.format.kind !== 'every' || block.format.kind !== 'every') {
+      throw new Error('every expected')
+    }
+    const [target] = held.exercises[0]?.targets ?? []
+    expect(target?.metric).toBe('time')
+    // The window keeps the rest and makes room for the new work.
+    expect(held.format.seconds - Number(target?.value)).toBeGreaterThanOrEqual(90)
+    expect(held.format.seconds % 15).toBe(0)
 
     const back = swapExercise(toHold, {
       blockIndex: 0,
       exerciseIndex: 0,
       exerciseId: 'back-squat',
     })[0]
-    if (back?.kind !== 'sets') throw new Error('sets expected')
-    expect(back.restSeconds).toBe(0)
-    expect(back.setDurationSeconds).toBeGreaterThan(90)
+    expect(back?.format).toMatchObject({ kind: 'every', rounds: 3, restBetweenRounds: 0 })
+    expect(back?.exercises[0]?.targets[0]?.metric).toBe('reps')
   })
 
   it('re-times the round of a circuit and changes only that exercise', () => {
-    const block = blockOnTheClock(
-      createCircuitBlock({
-        exercises: [reps('push-up'), reps('back-squat')],
-        rounds: 3,
-        restBetweenExercisesSeconds: 0,
-        restBetweenRoundsSeconds: 60,
-      }),
+    const block = circuitBlock([reps('push-up'), reps('back-squat')], 3, 0, 60)
+    const next = swapExercise([block], { blockIndex: 0, exerciseIndex: 1, exerciseId: 'plank' })[0]
+    if (block.format.kind !== 'every' || next?.format.kind !== 'every') {
+      throw new Error('every expected')
+    }
+
+    expect(next.exercises[0]).toEqual(block.exercises[0])
+    expect(next.exercises[1]?.ref).toMatchObject({ catalogId: 'plank' })
+    expect(next.format.rounds).toBe(3)
+    expect(next.format.seconds).toBeGreaterThan(60)
+  })
+
+  it('keeps a hold on the clock without an amount', () => {
+    const block = setsBlock(hold('plank', 40), 3, 60)
+    const next = swapExercise([block], {
+      blockIndex: 0,
+      exerciseIndex: 0,
+      exerciseId: 'dead-bug',
+    })[0]
+    const swapped = swapExercise([block], {
+      blockIndex: 0,
+      exerciseIndex: 0,
+      exerciseId: 'wall-sit',
+    })[0]
+
+    expect(block.format).toMatchObject({ kind: 'timed', workSeconds: 40 })
+    expect(next?.format).toEqual(block.format)
+    expect(next?.exercises[0]?.targets[0]).toMatchObject({ metric: 'reps' })
+    expect(swapped?.exercises[0]?.targets[0]).toMatchObject({ metric: 'time', value: null })
+  })
+
+  it('gives stations on the clock the time to change when the new one is a hold', () => {
+    const block = createBlock(
+      { kind: 'timed', rounds: 3, workSeconds: 30, restSeconds: 0, restBetweenRounds: null },
+      { exercises: [reps('push-up'), reps('back-squat')] },
     )
     const next = swapExercise([block], { blockIndex: 0, exerciseIndex: 1, exerciseId: 'plank' })[0]
-    if (block.kind !== 'circuit' || next?.kind !== 'circuit') throw new Error('circuit expected')
-    expect(next.exercises[0]).toEqual(block.exercises[0])
-    expect(next.restBetweenExercisesSeconds).toBe(10)
-    expect(next.restBetweenRoundsSeconds).toBe(0)
-    expect(next.roundDurationSeconds).toBeGreaterThan(60)
+
+    expect(next?.format).toMatchObject({ kind: 'timed', restSeconds: 10 })
   })
 
   it('ignores a swap that points nowhere', () => {
-    const blocks = [createSetsBlock({ exercise: reps('back-squat') })]
+    const blocks = [untilDone([reps('back-squat')])]
     expect(swapExercise(blocks, { blockIndex: 3, exerciseIndex: 0, exerciseId: 'plank' })).toBe(
+      blocks,
+    )
+    expect(swapExercise(blocks, { blockIndex: 0, exerciseIndex: 4, exerciseId: 'plank' })).toBe(
       blocks,
     )
     expect(swapExercise(blocks, { blockIndex: 0, exerciseIndex: 0, exerciseId: 'nope' })).toBe(

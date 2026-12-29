@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { alternativeExercises, equipmentIds, exerciseCatalogById } from '@/data/exercises'
-import { createSetsBlock } from './blocks'
+import { createBlock, createExercise, createFormat } from './blockHelpers'
 import { catalogExercise } from './exerciseRef'
 import type { GeneratorOptions } from './planGenerator'
 import { refreshSwaps } from './planRefresh'
-import { catalogExerciseRef, createExercise, customExerciseRef } from './routines'
+import { catalogExerciseRef, customExerciseRef } from './routines'
 
 const options: GeneratorOptions = {
   goal: 'strength',
@@ -20,7 +20,9 @@ function routineOf(catalogIds: string[], id = catalogIds.join()) {
   return {
     id,
     blocks: catalogIds.map((id) =>
-      createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef(id) }) }),
+      createBlock(createFormat('untilDone'), {
+        exercises: [createExercise({ ref: catalogExerciseRef(id) })],
+      }),
     ),
   }
 }
@@ -45,7 +47,7 @@ describe('refreshSwaps', () => {
     const current = new Set(
       routines.flatMap((routine) =>
         routine.blocks.flatMap((block) => {
-          const entry = block.kind === 'sets' ? catalogExercise(block.exercise.ref) : undefined
+          const entry = block.exercises[0] ? catalogExercise(block.exercises[0].ref) : undefined
           return entry ? [entry.id] : []
         }),
       ),
@@ -58,7 +60,7 @@ describe('refreshSwaps', () => {
     swaps.forEach((list, index) => {
       for (const swap of list) {
         const block = routines[index]?.blocks[swap.blockIndex]
-        const entry = block?.kind === 'sets' ? catalogExercise(block.exercise.ref) : undefined
+        const entry = block?.exercises[0] ? catalogExercise(block.exercises[0].ref) : undefined
         expect(entry ? alternativeExercises(entry).map((a) => a.id) : []).toContain(swap.exerciseId)
       }
     })
@@ -76,7 +78,7 @@ describe('refreshSwaps', () => {
   it('keeping an exercise changes only that one', () => {
     const all = refreshSwaps(routines, options, 11, [])
     const first = routines[0]?.blocks[0]
-    const keptId = first?.kind === 'sets' ? `${routines[0]?.id}:${first.exercise.id}` : ''
+    const keptId = first?.exercises[0] ? `${routines[0]?.id}:${first.exercises[0].id}` : ''
     const without = refreshSwaps(routines, options, 11, [keptId])
 
     expect(all[0]?.some((swap) => swap.blockIndex === 0)).toBe(true)
@@ -90,7 +92,11 @@ describe('refreshSwaps', () => {
   it('leaves custom exercises and routines with no candidate alone', () => {
     const custom = {
       id: 'custom',
-      blocks: [createSetsBlock({ exercise: createExercise({ ref: customExerciseRef('Odd') }) })],
+      blocks: [
+        createBlock(createFormat('untilDone'), {
+          exercises: [createExercise({ ref: customExerciseRef('Odd') })],
+        }),
+      ],
     }
     expect(refreshSwaps([custom], options, 1, [])).toEqual([[]])
     expect(refreshSwaps([{ id: 'empty', blocks: [] }], options, 1, [])).toEqual([[]])
@@ -102,7 +108,7 @@ describe('refreshSwaps', () => {
       for (const swap of refreshSwaps(week, options, seed, []).flat()) {
         const block = week[0]?.blocks[swap.blockIndex]
         expect(exerciseCatalogById.get(swap.exerciseId)?.metric).toBe(
-          block?.kind === 'sets' ? block.exercise.target.metric : null,
+          block?.exercises[0]?.targets[0]?.metric ?? null,
         )
       }
     }
@@ -112,7 +118,7 @@ describe('refreshSwaps', () => {
     const first = routineOf(['back-squat'], 'a')
     const week = [first, { ...first, id: 'b' }]
     const block = first.blocks[0]
-    const id = block?.kind === 'sets' ? block.exercise.id : ''
+    const id = block?.exercises[0]?.id ?? ''
     const [kept, copy] = refreshSwaps(week, options, 1, [`a:${id}`])
     expect(kept).toEqual([])
     expect(copy).toHaveLength(1)

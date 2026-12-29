@@ -7,11 +7,11 @@ import {
   jumpLadder,
 } from '@/data/planTemplates'
 import type * as AgeDials from './ageDials'
-import { blockExercises } from './blocks'
+import type { Block } from './blockModel'
+import { isInterval, isSets, roundsOf } from '@/test/generatedBlocks'
 import { exerciseCatalogId } from './exerciseRef'
 import { easeOnAreaIds, experienceLevelIds } from './planGenerator'
 import { generateRoutine, type RoutineRequest } from './routineGenerator'
-import type { RoutineBlock } from './routines'
 
 const dials = vi.hoisted(() => ({ power: true }))
 
@@ -27,11 +27,9 @@ vi.mock('./ageDials', async (importOriginal) => {
   }
 })
 
-const idsOf = (block: RoutineBlock) =>
-  block.kind === 'interval'
-    ? []
-    : blockExercises(block).map((exercise) => exerciseCatalogId(exercise.ref) ?? '')
-const isPower = (block: RoutineBlock) =>
+const idsOf = (block: Block) =>
+  isInterval(block) ? [] : block.exercises.map((exercise) => exerciseCatalogId(exercise.ref) ?? '')
+const isPower = (block: Block) =>
   idsOf(block).some((id) => groundedPowerIds.includes(id) || id in jumpLadder)
 
 function build(request: RoutineRequest, seed: number, power: boolean) {
@@ -73,8 +71,7 @@ describe('power in strength routines', () => {
 
               withPower += 1
               expect(at, label).toBe(1)
-              const setsOf = (block: RoutineBlock | undefined) =>
-                block && 'sets' in block ? block.sets : 0
+              const setsOf = (block: Block | undefined) => (isSets(block) ? roundsOf(block) : 0)
               const after = routine.blocks.slice(2)
               for (const block of plain.blocks.slice(1, 3)) {
                 const same = after.find((other) => idsOf(other)[0] === idsOf(block)[0])

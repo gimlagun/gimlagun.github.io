@@ -2,7 +2,8 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
-import { routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import { exerciseCount } from '@/lib/blockHelpers'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { formatEstimate } from '@/lib/format'
 import { formatDateKey } from '@/lib/locale'
 import { planWeek, planWeekIndex, type PlanSlotState } from '@/lib/planProgress'
@@ -70,8 +71,8 @@ export function PlanWeekStrip({
               </span>
               {routine ? (
                 <span className="text-xs text-ink-muted tabular-nums">
-                  {t('plans.exerciseCount', { count: routineExerciseCount(routine) })} ·{' '}
-                  {formatEstimate(routineEstimatedSeconds(routine))}
+                  {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
+                  {formatEstimate(routineEstimate(routine.blocks))}
                 </span>
               ) : null}
               <span className="text-xs text-ink-muted">{t(`planWeek.states.${slot.state}`)}</span>

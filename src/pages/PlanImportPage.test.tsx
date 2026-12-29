@@ -3,13 +3,13 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { blockExercises, createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise, createFormat } from '@/lib/blockHelpers'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { localDateKey } from '@/lib/planProgress'
 import { loadPlans, savePlans } from '@/lib/plans'
 import { saveFavoriteExerciseKeys } from '@/lib/favorites'
-import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
+import { catalogExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import { saveStarterAnswers } from '@/lib/starter'
 import { updateProfile } from '@/lib/profile'
 import { PlanImportPage } from './PlanImportPage'
@@ -319,7 +319,9 @@ describe('PlanImportPage', () => {
     const base = {
       description: '',
       blocks: [
-        createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef('deadlift') }) }),
+        createBlock(createFormat('untilDone'), {
+          exercises: [createExercise({ ref: catalogExerciseRef('deadlift') })],
+        }),
       ],
       libraryRoutineId: null,
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -477,8 +479,8 @@ describe('PlanImportPage', () => {
         name: 'Full Body A',
         description: '',
         blocks: [
-          createSetsBlock({
-            exercise: createExercise({ ref: catalogExerciseRef('goblet-squat') }),
+          createBlock(createFormat('untilDone'), {
+            exercises: [createExercise({ ref: catalogExerciseRef('goblet-squat') })],
           }),
         ],
         libraryRoutineId: null,
@@ -497,9 +499,7 @@ describe('PlanImportPage', () => {
     const created = loadRoutines().find((routine) => routine.name === 'Full body A 2')
     expect(loadPlans()[0]?.days).toEqual([{ weekday: 1, routineId: created?.id }])
     const first = created?.blocks[0]
-    expect(first && blockExercises(first).map(({ ref }) => exerciseCatalogId(ref))).toEqual([
-      'deadlift',
-    ])
+    expect(first?.exercises.map(({ ref }) => exerciseCatalogId(ref))).toEqual(['deadlift'])
     expect(loadRoutines()).toHaveLength(2)
   })
 })

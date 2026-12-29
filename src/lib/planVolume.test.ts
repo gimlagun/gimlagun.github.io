@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createSetsBlock } from './blocks'
+import { createBlock, createExercise } from './blockHelpers'
 import { weeklyMuscleVolume } from './planVolume'
-import { catalogExerciseRef, createExercise } from './routines'
+import { catalogExerciseRef } from './routines'
 
 function sets(id: string, count: number) {
-  return createSetsBlock({
-    sets: count,
-    exercise: createExercise({ ref: catalogExerciseRef(id) }),
-  })
+  return createBlock(
+    { kind: 'untilDone', rounds: count, restBetweenExercises: 0, restBetweenRounds: 90 },
+    { exercises: [createExercise({ ref: catalogExerciseRef(id) })] },
+  )
 }
 
 describe('weeklyMuscleVolume', () => {

@@ -27,7 +27,7 @@ const MIN_BETWEEN_EXERCISES_SECONDS = 10
 
 const atLeastOne = (value: number): number => Math.max(1, Math.round(value))
 
-const windowSeconds = (seconds: number): number =>
+export const windowSeconds = (seconds: number): number =>
   Math.ceil(seconds / WINDOW_STEP_SECONDS) * WINDOW_STEP_SECONDS
 
 const untimed = (target: Target): Target => ({ ...target, value: null })
@@ -56,8 +56,19 @@ function buildExercise(spec: DefaultExercise, overrides: Partial<Exercise> = {})
   })
 }
 
+/**
+ * Time to change exercises in a circuit. Above 0 the workout calls out each exercise by the
+ * clock, which holds need.
+ */
+export function stationChangeSeconds(exercises: Exercise[]): number {
+  return exercises.length > 1 &&
+    exercises.some((exercise) => exercise.targets.some((target) => target.metric === 'time'))
+    ? 10
+    : 0
+}
+
 /** Seconds a round of the exercises takes, with the time to move between them. */
-function roundSeconds(exercises: Exercise[], restBetweenExercises: number): number {
+export function roundSeconds(exercises: Exercise[], restBetweenExercises: number): number {
   return (
     exercises.reduce((sum, exercise) => sum + exerciseSeconds(exercise), 0) +
     Math.max(0, exercises.length - 1) *
@@ -65,42 +76,42 @@ function roundSeconds(exercises: Exercise[], restBetweenExercises: number): numb
   )
 }
 
-function buildSets(spec: Extract<DefaultBlock, { kind: 'sets' }>): Block {
-  const exercise = buildExercise(spec.exercise, {
-    warmup: (spec.warmup ?? []).map((set) => ({ value: set.value, weightKg: set.weightKg })),
-  })
-  const [target] = exercise.targets
+/**
+ * Sets of one exercise as a block. Without a `window`, work and rest share one that is sized here
+ * (or, for a hold, work keeps its own countdown); a single set of reps has no rest to share and
+ * stays with Done. With a `window`, that is the length of a set and `restSeconds` goes on top.
+ */
+export function setsBlock(
+  exercise: Exercise,
+  sets: number,
+  restSeconds: number,
+  window: number | null = null,
+): Block {
   const work = exerciseSeconds(exercise)
+  const rest = Math.max(0, restSeconds)
+  const rounds = atLeastOne(sets)
 
-  if (target?.metric === 'time') {
+  if (exercise.targets[0]?.metric === 'time') {
     // A hold keeps its own countdown: the work for each side, and the spare time as rest.
     const inTurn = exercise.sides === 'inTurn'
     const per = inTurn ? 2 : 1
-    const held = atLeastOne(work / per)
+    const length = window ?? work
+    const held = Math.min(atLeastOne(work / per), atLeastOne(length / per))
     return createBlock(
       {
         kind: 'timed',
-        rounds: atLeastOne(spec.sets),
+        rounds,
         workSeconds: held,
-        restSeconds: Math.max(
-          0,
-          work - held * per + spec.restSeconds - (inTurn ? SIDE_CHANGE_SECONDS : 0),
-        ),
+        restSeconds: Math.max(0, length - held * per + rest - (inTurn ? SIDE_CHANGE_SECONDS : 0)),
         restBetweenRounds: null,
       },
       { exercises: [{ ...exercise, targets: exercise.targets.map(untimed) }] },
     )
   }
 
-  if (spec.sets < 2) {
-    // A single set of reps has no rest to share.
+  if (window === null && sets < 2) {
     return createBlock(
-      {
-        kind: 'untilDone',
-        rounds: atLeastOne(spec.sets),
-        restBetweenExercises: 0,
-        restBetweenRounds: spec.restSeconds,
-      },
+      { kind: 'untilDone', rounds, restBetweenExercises: 0, restBetweenRounds: rest },
       { exercises: [exercise] },
     )
   }
@@ -108,13 +119,20 @@ function buildSets(spec: Extract<DefaultBlock, { kind: 'sets' }>): Block {
   return createBlock(
     {
       kind: 'every',
-      rounds: atLeastOne(spec.sets),
-      seconds: atLeastOne(windowSeconds(work + spec.restSeconds)),
+      rounds,
+      seconds: atLeastOne(window ?? windowSeconds(work + rest)),
       per: 'round',
-      restBetweenRounds: 0,
+      restBetweenRounds: window === null ? 0 : rest,
     },
     { exercises: [exercise] },
   )
+}
+
+function buildSets(spec: Extract<DefaultBlock, { kind: 'sets' }>): Block {
+  const exercise = buildExercise(spec.exercise, {
+    warmup: (spec.warmup ?? []).map((set) => ({ value: set.value, weightKg: set.weightKg })),
+  })
+  return setsBlock(exercise, spec.sets, spec.restSeconds)
 }
 
 type Phase = { endsAt: number }
@@ -124,7 +142,7 @@ type Phase = { endsAt: number }
  * 0: where each stretch of work ends, from the start of the round. A hold goes in two stretches
  * when the sides go in turn. Null when the window is too short for the work.
  */
-function roundPhases(exercises: Exercise[], change: number, window: number): Phase[] | null {
+export function roundPhases(exercises: Exercise[], change: number, window: number): Phase[] | null {
   const phases: Phase[] = []
   let at = 0
 
@@ -162,21 +180,31 @@ function mostCommon(values: number[]): number {
   return best
 }
 
-function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>): Block {
-  const exercises = spec.exercises.map((exercise) => buildExercise(exercise))
-  const window = windowSeconds(
-    roundSeconds(exercises, spec.restBetweenExercisesSeconds) + spec.restBetweenRoundsSeconds,
-  )
-  const phases = roundPhases(exercises, spec.restBetweenExercisesSeconds, window)
+/**
+ * A circuit as a block: every window is a round, with the rest inside it. Without a `window`, it
+ * is sized from the work and the rest between rounds; with one, the rest between rounds goes on
+ * top. Where the time to change stations is above 0, the workout calls out every station.
+ */
+export function circuitBlock(
+  exercises: Exercise[],
+  rounds: number,
+  restBetweenExercises: number,
+  restBetweenRounds: number,
+  window: number | null = null,
+): Block {
+  const length =
+    window ?? windowSeconds(roundSeconds(exercises, restBetweenExercises) + restBetweenRounds)
+  const extraRest = window === null ? 0 : Math.max(0, restBetweenRounds)
+  const phases = roundPhases(exercises, restBetweenExercises, length)
 
   if (!phases) {
     return createBlock(
       {
         kind: 'every',
-        rounds: atLeastOne(spec.rounds),
-        seconds: atLeastOne(window),
+        rounds: atLeastOne(rounds),
+        seconds: atLeastOne(length),
         per: 'round',
-        restBetweenRounds: 0,
+        restBetweenRounds: extraRest,
       },
       { exercises },
     )
@@ -188,15 +216,15 @@ function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>): Block {
   )
   const common = mostCommon(works)
   const changes = exercises.filter((exercise) => exercise.sides === 'inTurn').length
-  const spare = window - (phases[phases.length - 1]?.endsAt ?? 0)
+  const spare = length - (phases[phases.length - 1]?.endsAt ?? 0)
 
   return createBlock(
     {
       kind: 'timed',
-      rounds: atLeastOne(spec.rounds),
+      rounds: atLeastOne(rounds),
       workSeconds: common,
-      restSeconds: spec.restBetweenExercisesSeconds,
-      restBetweenRounds: Math.max(0, Math.round(spare) - SIDE_CHANGE_SECONDS * changes),
+      restSeconds: restBetweenExercises,
+      restBetweenRounds: Math.max(0, Math.round(spare) - SIDE_CHANGE_SECONDS * changes) + extraRest,
     },
     {
       exercises: exercises.map((exercise, index) => ({
@@ -207,6 +235,15 @@ function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>): Block {
         ),
       })),
     },
+  )
+}
+
+function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>): Block {
+  return circuitBlock(
+    spec.exercises.map((exercise) => buildExercise(exercise)),
+    spec.rounds,
+    spec.restBetweenExercisesSeconds,
+    spec.restBetweenRoundsSeconds,
   )
 }
 

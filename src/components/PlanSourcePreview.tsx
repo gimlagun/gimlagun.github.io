@@ -25,7 +25,9 @@ import { exerciseCatalog, exerciseCatalogById, localizedText } from '@/data/exer
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
-import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import type { Block, Exercise } from '@/lib/blockModel'
+import { exerciseCount } from '@/lib/blockHelpers'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { isDateKey } from '@/lib/dateKey'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import type { PlanAnswers, PlanGeneratorConfig } from '@/lib/plans'
@@ -41,7 +43,7 @@ import {
 } from '@/lib/planSource'
 import { applyPlanSwaps, NO_PLAN_SWAPS, planSwapKey, type PlanSwaps } from '@/lib/planSwaps'
 import { exerciseName } from '@/lib/exerciseRef'
-import type { Exercise, Routine, RoutineBlock } from '@/lib/routines'
+import type { Routine } from '@/lib/routines'
 import { compactButton, inputField, primaryButton } from '@/lib/styles'
 import type { BlockEdit } from '@/lib/swapExercise'
 
@@ -265,7 +267,7 @@ export function PlanSourcePreview({
 
   function editExercise(
     key: string,
-    routine: { name: string; blocks: RoutineBlock[] },
+    routine: { name: string; blocks: Block[] },
     blockIndex: number,
     exerciseIndex: number,
     edit: RowEdit,
@@ -281,7 +283,7 @@ export function PlanSourcePreview({
     }
 
     const block = routine.blocks[blockIndex]
-    const exercise = block ? blockExercises(block)[exerciseIndex] : undefined
+    const exercise = block ? block.exercises[exerciseIndex] : undefined
     onEdit?.(key, { blockIndex, exerciseIndex, remove: true })
     setRemoved({
       key,
@@ -300,7 +302,7 @@ export function PlanSourcePreview({
     key: string | null,
     panelId: string,
     index: number,
-    routine: { blocks: RoutineBlock[] },
+    routine: { blocks: Block[] },
     before: boolean,
   ): ReactNode {
     const edits = key ? swaps[key] : undefined
@@ -476,8 +478,8 @@ export function PlanSourcePreview({
                   <span className="flex items-center gap-2 text-xs text-ink-muted">
                     {routine ? (
                       <span className="tabular-nums">
-                        {t('plans.exerciseCount', { count: routineExerciseCount(routine) })} ·{' '}
-                        {formatEstimate(routineEstimatedSeconds(routine))}
+                        {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
+                        {formatEstimate(routineEstimate(routine.blocks))}
                       </span>
                     ) : null}
                     <Chevron open={isOpen} />
@@ -505,7 +507,7 @@ export function PlanSourcePreview({
                             {removalStatus(swapKey, panelId, blockIndex, routine, true)}
                             <RoutineBlockSummary
                               block={block}
-                              canRemove={routineExerciseCount(routine) > 1}
+                              canRemove={exerciseCount(routine.blocks) > 1}
                               noteFor={
                                 exerciseNote && swapKey
                                   ? (exercise) => exerciseNote(exercise, swapKey)
@@ -514,7 +516,7 @@ export function PlanSourcePreview({
                               onSwap={
                                 onEdit && swapKey
                                   ? (exerciseIndex) => {
-                                      const exercise = blockExercises(block)[exerciseIndex]
+                                      const exercise = block.exercises[exerciseIndex]
                                       if (exercise) {
                                         setSwapping({
                                           key: swapKey,

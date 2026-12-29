@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { useCopyRoutine } from '@/hooks/useCopyRoutine'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import type { Block } from '@/lib/blockModel'
+import { exerciseCount } from '@/lib/blockHelpers'
 import { exerciseName } from '@/lib/exerciseRef'
 import { formatEstimate } from '@/lib/format'
 import { isFromLibrary } from '@/lib/libraryVersion'
@@ -18,8 +19,9 @@ import {
 } from '@/lib/planProgress'
 import { moveDay } from '@/lib/planDays'
 import type { PlanDay, TrainingPlan } from '@/lib/plans'
-import type { RoutineBlock, WorkoutSession } from '@/lib/routines'
+import type { WorkoutSession } from '@/lib/routines'
 import { swapExercise } from '@/lib/swapExercise'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { Chevron } from './Chevron'
 import { ExerciseSwapPicker } from './ExerciseSwapPicker'
@@ -73,8 +75,8 @@ function PlanDayRow({
     message: string
     blockIndex: number
     routineId: string
-    previous: RoutineBlock[]
-    written: RoutineBlock[]
+    previous: Block[]
+    written: Block[]
   } | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
@@ -85,7 +87,7 @@ function PlanDayRow({
     routine && swapping
       ? (() => {
           const block = routine.blocks[swapping.blockIndex]
-          return block ? (blockExercises(block)[swapping.exerciseIndex] ?? null) : null
+          return block ? (block.exercises[swapping.exerciseIndex] ?? null) : null
         })()
       : null
   // The message only stands while the routine still holds what the swap wrote.
@@ -105,7 +107,7 @@ function PlanDayRow({
     const blocks = swapExercise(routine.blocks, { ...swapping, exerciseId })
     updateRoutine(routine.id, { name: routine.name, description: routine.description, blocks })
     const newBlock = blocks[swapping.blockIndex]
-    const swappedTo = newBlock ? blockExercises(newBlock)[swapping.exerciseIndex] : undefined
+    const swappedTo = newBlock ? newBlock.exercises[swapping.exerciseIndex] : undefined
     setSwapped({
       message: t('plans.swapped', {
         from: exerciseName(swapTarget.ref, language),
@@ -204,8 +206,8 @@ function PlanDayRow({
         <span className="flex items-center gap-2 text-xs text-ink-muted">
           {routine ? (
             <span className="tabular-nums">
-              {t('plans.exerciseCount', { count: routineExerciseCount(routine) })} ·{' '}
-              {formatEstimate(routineEstimatedSeconds(routine))}
+              {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
+              {formatEstimate(routineEstimate(routine.blocks))}
             </span>
           ) : null}
           <Chevron open={open} />

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { routineEstimatedSeconds, routineExerciseCount, routineTotalSets } from '@/lib/blocks'
+import { exerciseCount, totalEntries } from '@/lib/blockHelpers'
 import { formatEstimate } from '@/lib/format'
 import type { Routine } from '@/lib/routines'
+import { routineEstimate } from '@/lib/timeEstimate'
 
 /** One-line summary of a routine: exercises, sets and estimated time. */
 export function RoutineStats({
@@ -15,9 +16,9 @@ export function RoutineStats({
 
   return (
     <p className={`text-xs font-medium text-ink-muted ${className ?? ''}`}>
-      {t('routines.exercises')}: {routineExerciseCount(routine)} · {t('routines.sets')}:{' '}
-      {routineTotalSets(routine)} · {t('routines.estimatedTime')}:{' '}
-      {formatEstimate(routineEstimatedSeconds(routine))}
+      {t('routines.exercises')}: {exerciseCount(routine.blocks)} · {t('routines.sets')}:{' '}
+      {totalEntries(routine.blocks)} · {t('routines.estimatedTime')}:{' '}
+      {formatEstimate(routineEstimate(routine.blocks))}
     </p>
   )
 }

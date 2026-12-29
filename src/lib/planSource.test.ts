@@ -323,24 +323,25 @@ describe('compilePlanSource', () => {
     expect(compiled.routines).toHaveLength(2)
     const upper = at(compiled.routines, 0)
     expect(upper.name).toBe('Upper A')
-    expect(upper.blocks.map((block) => block.kind)).toEqual(['sets', 'circuit', 'interval'])
+    expect(upper.blocks.map((block) => block.format.kind)).toEqual(['every', 'every', 'timed'])
 
     const sets = at(upper.blocks, 0)
-    if (sets.kind !== 'sets') throw new Error('expected a sets block')
-    expect(exerciseCatalogId(sets.exercise.ref)).toBe('bench-press')
-    expect(sets.exercise.target).toEqual({ metric: 'reps', value: 8, weightKg: 60 })
+    expect(sets.exercises.map((exercise) => exerciseCatalogId(exercise.ref))).toEqual([
+      'bench-press',
+    ])
+    expect(at(sets.exercises, 0).targets).toEqual([
+      { metric: 'reps', value: 8, weightKg: 60, rpe: null },
+    ])
 
     const circuit = at(upper.blocks, 1)
-    if (circuit.kind !== 'circuit') throw new Error('expected a circuit block')
     expect(circuit.exercises.map((exercise) => exerciseCatalogId(exercise.ref))).toEqual([
       'push-up',
       'pull-up',
     ])
 
     const interval = at(upper.blocks, 2)
-    if (interval.kind !== 'interval') throw new Error('expected an interval block')
-    expect(interval.work).toEqual({ metric: 'time', value: 30 })
-    expect(interval.restSeconds).toBe(60)
+    expect(interval.format).toMatchObject({ kind: 'timed', workSeconds: 30, restSeconds: 60 })
+    expect(at(interval.exercises, 0).targets[0]).toMatchObject({ metric: 'time', value: null })
   })
 
   it('compiles timed sets, circuits and amrap blocks', () => {
@@ -378,19 +379,17 @@ describe('compilePlanSource', () => {
     })
 
     const blocks = at(compiled.routines, 0).blocks
-    expect(blocks.map((block) => block.kind)).toEqual(['sets', 'circuit', 'amrap'])
+    expect(blocks.map((block) => block.format.kind)).toEqual(['timed', 'every', 'amrap'])
 
+    // A hold keeps its work, and the rest of its window is the rest after it.
     const sets = at(blocks, 0)
-    if (sets.kind !== 'sets') throw new Error('expected a sets block')
-    expect(sets.setDurationSeconds).toBe(45)
+    expect(sets.format).toMatchObject({ workSeconds: 30, restSeconds: 105 })
 
     const circuit = at(blocks, 1)
-    if (circuit.kind !== 'circuit') throw new Error('expected a circuit block')
-    expect(circuit.roundDurationSeconds).toBe(120)
+    expect(circuit.format).toMatchObject({ seconds: 120, per: 'round' })
 
     const amrap = at(blocks, 2)
-    if (amrap.kind !== 'amrap') throw new Error('expected an amrap block')
-    expect(amrap.durationSeconds).toBe(120)
+    expect(amrap.format).toEqual({ kind: 'amrap', seconds: 120 })
     expect(amrap.exercises.map((exercise) => exerciseCatalogId(exercise.ref))).toEqual([
       'burpee',
       'air-squat',
@@ -430,18 +429,16 @@ describe('compilePlanSource', () => {
     })
 
     const [folded, explicit, noStation, station] = at(compiled.routines, 0).blocks
-    if (folded?.kind !== 'sets' || explicit?.kind !== 'sets') throw new Error('expected sets')
-    expect(folded.setDurationSeconds).toBeGreaterThan(0)
-    expect(folded.restSeconds).toBe(0)
-    expect(explicit.setDurationSeconds).toBe(40)
-    expect(explicit.restSeconds).toBe(90)
-
-    if (noStation?.kind !== 'circuit' || station?.kind !== 'circuit') {
-      throw new Error('expected circuits')
+    if (folded?.format.kind !== 'every' || explicit?.format.kind !== 'every') {
+      throw new Error('expected sets in windows')
     }
-    expect(noStation.restBetweenExercisesSeconds).toBe(0)
-    expect(noStation.roundDurationSeconds).toBeGreaterThan(0)
-    expect(station.restBetweenExercisesSeconds).toBe(10)
+    expect(folded.format.seconds).toBeGreaterThan(0)
+    expect(folded.format.restBetweenRounds).toBe(0)
+    expect(explicit.format.seconds).toBe(40)
+    expect(explicit.format.restBetweenRounds).toBe(90)
+
+    expect(noStation?.format).toMatchObject({ kind: 'every', per: 'round' })
+    expect(station?.format).toMatchObject({ kind: 'timed', restSeconds: 10 })
   })
 
   it('resizes the window when an exercise is swapped for a per-side one', () => {
@@ -457,8 +454,8 @@ describe('compilePlanSource', () => {
         ).blocks,
         0,
       )
-      if (block.kind !== 'sets') throw new Error('expected a sets block')
-      return block.setDurationSeconds ?? 0
+      if (block.format.kind !== 'every') throw new Error('expected a window')
+      return block.format.seconds
     }
 
     expect(windowOf('bulgarian-split-squat')).toBeGreaterThan(windowOf('back-squat'))
@@ -542,21 +539,33 @@ describe('compilePlanSource', () => {
     )
     const blocks = at(routines, 0).blocks
 
-    expect(blocks).toMatchObject([
-      {
-        warmup: [
-          { value: 8, weightKg: null },
-          { value: 5, weightKg: 40 },
-        ],
-      },
-      { warmup: [] },
-      { kind: 'emom', rounds: 10, everySeconds: 60 },
-      { kind: 'ladder', scheme: [21, 15, 9] },
-      { kind: 'forTime', rounds: 3, timeCapSeconds: null },
-      { kind: 'interval', catalogId: 'rowing' },
-      { kind: 'interval', name: 'Odd' },
+    expect(blocks.map((block) => block.format.kind)).toEqual([
+      'every',
+      'timed',
+      'every',
+      'forTime',
+      'forTime',
+      'timed',
+      'timed',
     ])
-    expect(at(blocks, 6)).not.toHaveProperty('catalogId')
+    expect(at(at(blocks, 0).exercises, 0).warmup).toEqual([
+      { value: 8, weightKg: null },
+      { value: 5, weightKg: 40 },
+    ])
+    expect(at(at(blocks, 1).exercises, 0).warmup).toEqual([])
+    expect(at(blocks, 2).format).toMatchObject({ rounds: 10, seconds: 60, per: 'round' })
+    expect(at(blocks, 3).format).toMatchObject({ rounds: 3, capSeconds: null })
+    expect(at(at(blocks, 3).exercises, 0).targets.map((target) => target.value)).toEqual([
+      21, 15, 9,
+    ])
+    expect(at(blocks, 4).format).toMatchObject({ rounds: 3, capSeconds: null })
+    // An interval names its exercise, and keeps a name the catalog does not know as free text.
+    expect(at(at(blocks, 5).exercises, 0).ref).toEqual({
+      source: 'catalog',
+      catalogId: 'rowing',
+      name: 'Easy',
+    })
+    expect(at(at(blocks, 6).exercises, 0).ref).toMatchObject({ source: 'custom', name: 'Odd' })
   })
 
   it('builds the plan metadata and day mapping', () => {
@@ -641,16 +650,14 @@ describe('compilePlanSource', () => {
     const unknown = compile(source)
     expect(unknown.warnings.map((warning) => warning.code)).toContain('unknownExercise')
     const unknownBlock = at(at(unknown.routines, 0).blocks, 0)
-    if (unknownBlock.kind !== 'sets') throw new Error('expected a sets block')
-    expect(exerciseCatalogId(unknownBlock.exercise.ref)).toBeNull()
+    expect(exerciseCatalogId(at(unknownBlock.exercises, 0).ref)).toBeNull()
 
     const mapped = compile(source, {
       exerciseOverrides: { 'Mystery press': 'bench-press' },
     })
     expect(mapped.warnings.map((warning) => warning.code)).not.toContain('unknownExercise')
     const mappedBlock = at(at(mapped.routines, 0).blocks, 0)
-    if (mappedBlock.kind !== 'sets') throw new Error('expected a sets block')
-    expect(exerciseCatalogId(mappedBlock.exercise.ref)).toBe('bench-press')
+    expect(exerciseCatalogId(at(mappedBlock.exercises, 0).ref)).toBe('bench-press')
 
     const free = compile(source, {
       exerciseOverrides: { 'Mystery press': 'free' },

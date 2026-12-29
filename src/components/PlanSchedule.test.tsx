@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { PlansProvider } from '@/components/PlansProvider'
 import { usePlans } from '@/hooks/usePlans'
-import { blockExercises, createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise } from '@/lib/blockHelpers'
 import { exerciseName } from '@/lib/exerciseRef'
 import type { TrainingPlan } from '@/lib/plans'
 import { loadPlans, savePlans } from '@/lib/plans'
-import { catalogExerciseRef, createExercise, loadRoutines, saveRoutines } from '@/lib/routines'
+import { catalogExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import { PlanSchedule } from './PlanSchedule'
 
 const stamp = '2026-01-01T00:00:00.000Z'
@@ -18,10 +18,13 @@ const legs = () => ({
   name: 'Legs',
   description: '',
   blocks: [
-    createSetsBlock({
-      id: 'legs-block',
-      exercise: createExercise({ id: 'legs-ex', ref: catalogExerciseRef('goblet-squat') }),
-    }),
+    createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      {
+        id: 'legs-block',
+        exercises: [createExercise({ id: 'legs-ex', ref: catalogExerciseRef('goblet-squat') })],
+      },
+    ),
   ],
   libraryRoutineId: null,
   createdAt: stamp,
@@ -56,7 +59,7 @@ function show(status: TrainingPlan['status']) {
 
 const stored = () => {
   const block = loadRoutines()[0]?.blocks[0]
-  const exercise = block ? blockExercises(block)[0] : undefined
+  const exercise = block ? block.exercises[0] : undefined
   return exercise ? exerciseName(exercise.ref, 'en') : ''
 }
 

@@ -1,29 +1,24 @@
 import {
   catalogExerciseRef,
-  createExercise,
   customExerciseRef,
-  type Exercise,
   type Metric,
   type Routine,
-  type RoutineBlock,
   type RoutineInput,
 } from './routines'
-import {
-  createAmrapBlock,
-  createCircuitBlock,
-  createEmomBlock,
-  createForTimeBlock,
-  createIntervalBlock,
-  createLadderBlock,
-  createSetsBlock,
-  routineEstimatedSeconds,
-} from './blocks'
+import type { Block, Exercise } from './blockModel'
+import { createBlock, createExercise, createTarget, normalizeTargets } from './blockHelpers'
+import { routineEstimate } from './timeEstimate'
+import { circuitBlock, setsBlock, stationChangeSeconds } from '@/data/defaultRoutines/build'
 import { isDateKey } from './dateKey'
-import { exerciseTakesWarmup } from './exerciseRef'
+import { exerciseTakesWarmup, namedCatalogRef, resolveSides } from './exerciseRef'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { isRecord } from './validators'
-import { blockOnTheClock, stationChangeSeconds } from './blockClock'
-import { exerciseCatalog, type CatalogExercise, type EquipmentId } from '@/data/exercises'
+import {
+  exerciseCatalog,
+  exerciseCatalogById,
+  type CatalogExercise,
+  type EquipmentId,
+} from '@/data/exercises'
 import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutines'
 import type { TrainingPlanInput } from './plans'
 import { estimatedMinutes } from './format'
@@ -230,6 +225,8 @@ function entryNameTokens(entry: CatalogExercise): ReadonlySet<string> {
   nameTokens.set(entry, tokens)
   return tokens
 }
+
+const atLeastOne = (value: number): number => Math.max(1, Math.round(value))
 
 function isPositiveNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0
@@ -1131,6 +1128,24 @@ function explicitTarget(exercise: PlanSourceExercise): { metric: Metric; value: 
   return null
 }
 
+/** The exercise of a source exercise whose `exercise` is a catalog id, or else free text. */
+export function exerciseFromSource(source: PlanSourceExercise): Exercise {
+  const entry = exerciseCatalogById.get(source.exercise)
+  const explicit = explicitTarget(source)
+  const ref = entry ? catalogExerciseRef(entry.id) : customExerciseRef(source.exercise)
+  return createExercise({
+    ref,
+    sides: resolveSides({ ref, sides: 'together' }),
+    targets: [
+      createTarget({
+        metric: explicit?.metric ?? entry?.metric ?? 'reps',
+        value: explicit?.value ?? entry?.defaultValue ?? 10,
+        weightKg: source.weightKg ?? null,
+      }),
+    ],
+  })
+}
+
 /** The name itself, or the first numbered variant ("Full body A 2") that is not taken. */
 export function numberedName(name: string, isTaken: (name: string) => boolean): string {
   let candidate = name
@@ -1148,79 +1163,119 @@ export function copyNameOf(name: string, isTaken: (name: string) => boolean): st
 }
 
 /**
- * One source block as a routine block, on the clock like the library routines. The source
- * lists work + rest; the window is sized here, so a swapped exercise resizes it.
+ * One source block as a block, on the clock like the library routines. The source lists work +
+ * rest; the window is sized here, so a swapped exercise resizes it.
  */
 export function buildSourceBlock(
   block: PlanSourceBlock,
   buildExercise: (source: PlanSourceExercise) => Exercise,
-): RoutineBlock {
+): Block {
   switch (block.kind) {
     case 'sets': {
       const exercise = buildExercise(block)
-      return blockOnTheClock(
-        createSetsBlock({
-          exercise,
+      return setsBlock(
+        {
+          ...exercise,
           warmup: exerciseTakesWarmup(exercise.ref)
             ? (block.warmup ?? []).map(({ reps, weightKg }) => ({
                 value: reps,
                 weightKg: weightKg ?? null,
               }))
             : [],
-          sets: block.sets,
-          restSeconds: block.restSeconds ?? 90,
-          setDurationSeconds: block.setDurationSeconds ?? null,
-        }),
+        },
+        block.sets,
+        block.restSeconds ?? 90,
+        block.setDurationSeconds ?? null,
       )
     }
     case 'circuit': {
       const exercises = block.exercises.map(buildExercise)
-      return blockOnTheClock(
-        createCircuitBlock({
-          exercises,
-          rounds: block.rounds,
-          restBetweenExercisesSeconds:
-            block.restBetweenExercisesSeconds ?? stationChangeSeconds(exercises),
-          restBetweenRoundsSeconds: block.restBetweenRoundsSeconds ?? 60,
-          roundDurationSeconds: block.roundDurationSeconds ?? null,
-        }),
+      return circuitBlock(
+        exercises,
+        block.rounds,
+        block.restBetweenExercisesSeconds ?? stationChangeSeconds(exercises),
+        block.restBetweenRoundsSeconds ?? 60,
+        block.roundDurationSeconds ?? null,
       )
     }
     case 'amrap':
-      return createAmrapBlock({
-        exercises: block.exercises.map(buildExercise),
-        durationSeconds: block.durationSeconds,
-      })
+      return createBlock(
+        { kind: 'amrap', seconds: atLeastOne(block.durationSeconds) },
+        { exercises: block.exercises.map(buildExercise) },
+      )
     case 'emom':
-      return createEmomBlock({
-        exercises: block.exercises.map(buildExercise),
-        rounds: block.rounds,
-        everySeconds: block.everySeconds,
-      })
-    case 'ladder':
-      return createLadderBlock({
-        exercises: block.exercises.map(buildExercise),
-        scheme: block.scheme,
-      })
+      return createBlock(
+        {
+          kind: 'every',
+          rounds: atLeastOne(block.rounds),
+          seconds: atLeastOne(block.everySeconds),
+          per: 'round',
+          restBetweenRounds: 0,
+        },
+        { exercises: block.exercises.map(buildExercise) },
+      )
+    case 'ladder': {
+      const rounds = block.scheme.length
+      return createBlock(
+        { kind: 'forTime', rounds, capSeconds: null },
+        {
+          exercises: block.exercises.map((source) => {
+            const exercise = buildExercise(source)
+            const [base] = exercise.targets
+            return normalizeTargets(
+              {
+                ...exercise,
+                targets: block.scheme.map((value) => createTarget({ ...base, value })),
+              },
+              rounds,
+            )
+          }),
+        },
+      )
+    }
     case 'forTime':
-      return createForTimeBlock({
-        exercises: block.exercises.map(buildExercise),
-        rounds: block.rounds,
-        timeCapSeconds: block.timeCapSeconds ?? null,
-      })
+      return createBlock(
+        {
+          kind: 'forTime',
+          rounds: atLeastOne(block.rounds),
+          capSeconds: block.timeCapSeconds ? atLeastOne(block.timeCapSeconds) : null,
+        },
+        { exercises: block.exercises.map(buildExercise) },
+      )
     case 'interval': {
       // It only picks the figure: one the catalog does not know is not worth a question.
       const shown = block.exercise ? resolveCatalogExercise(exerciseCatalog, block.exercise) : null
-      return createIntervalBlock({
-        name: block.name?.trim() ?? '',
-        ...(shown?.kind === 'matched' ? { catalogId: shown.entry.id } : {}),
-        rounds: block.rounds,
-        work:
-          block.workMeters !== undefined
-            ? { metric: 'distance', value: block.workMeters }
-            : { metric: 'time', value: block.workSeconds ?? 60 },
-        restSeconds: block.restSeconds ?? 0,
+      const name = block.name?.trim() ?? ''
+      const ref =
+        shown?.kind === 'matched' ? namedCatalogRef(shown.entry.id, name) : customExerciseRef(name)
+      const distance = block.workMeters !== undefined
+      const work = block.workSeconds ?? 60
+      const rest = Math.max(0, block.restSeconds ?? 0)
+      const exercise = createExercise({
+        ref,
+        targets: [
+          distance
+            ? createTarget({ metric: 'distance', value: Math.max(0, block.workMeters ?? 0) })
+            : createTarget({ metric: 'time', value: null }),
+        ],
       })
+      return createBlock(
+        distance
+          ? {
+              kind: 'untilDone',
+              rounds: atLeastOne(block.rounds),
+              restBetweenExercises: 0,
+              restBetweenRounds: rest,
+            }
+          : {
+              kind: 'timed',
+              rounds: atLeastOne(block.rounds),
+              workSeconds: atLeastOne(work),
+              restSeconds: rest,
+              restBetweenRounds: null,
+            },
+        { exercises: [exercise] },
+      )
     }
   }
 }
@@ -1306,10 +1361,11 @@ export function compilePlanSource(
     const metric = explicit?.metric ?? entry?.metric ?? 'reps'
     const value = explicit?.value ?? (entry && entry.metric === metric ? entry.defaultValue : 10)
 
+    const ref = entry ? catalogExerciseRef(entry.id) : customExerciseRef(sourceExercise.exercise)
     return createExercise({
-      ref: entry ? catalogExerciseRef(entry.id) : customExerciseRef(sourceExercise.exercise),
-      target: { metric, value, weightKg: sourceExercise.weightKg ?? null },
-      perSide: entry?.perSide ?? false,
+      ref,
+      sides: resolveSides({ ref, sides: 'together' }),
+      targets: [createTarget({ metric, value, weightKg: sourceExercise.weightKg ?? null })],
     })
   }
 
@@ -1327,13 +1383,13 @@ export function compilePlanSource(
 
     if (
       options.targetMinutes &&
-      routineEstimatedSeconds(routine) > options.targetMinutes * 60 * 1.2
+      routineEstimate(routine.blocks) > options.targetMinutes * 60 * 1.2
     ) {
       warnings.push({
         code: 'longSession',
         params: {
           routine: routine.name,
-          minutes: estimatedMinutes(routineEstimatedSeconds(routine)),
+          minutes: estimatedMinutes(routineEstimate(routine.blocks)),
         },
       })
     }
@@ -1376,7 +1432,7 @@ export function compilePlanSource(
       materializedByLibraryId.set(day.library, routineName)
       routines.push(materialized.routine)
 
-      const seconds = routineEstimatedSeconds(materialized.routine)
+      const seconds = routineEstimate(materialized.routine.blocks)
       if (options.targetMinutes && seconds > options.targetMinutes * 60 * 1.2) {
         warnings.push({
           code: 'longSession',

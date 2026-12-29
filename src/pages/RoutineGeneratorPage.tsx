@@ -21,7 +21,7 @@ import { experienceLevelIds } from '@/data/planTemplates'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
-import { blockExercises } from '@/lib/blocks'
+import type { Block } from '@/lib/blockModel'
 import { exerciseName } from '@/lib/exerciseRef'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { formatEstimate } from '@/lib/format'
@@ -60,7 +60,7 @@ import {
   withNextSeed,
   type RoutineGeneratorOptions,
 } from '@/lib/routineGeneratorOptions'
-import type { Routine, RoutineBlock } from '@/lib/routines'
+import type { Routine } from '@/lib/routines'
 import {
   bottomBar,
   choiceChip,
@@ -146,7 +146,7 @@ export function RoutineGeneratorPage() {
     }
   })
   /** The blocks once the user changed them; null while they are as generated. */
-  const [edited, setEdited] = useState<RoutineBlock[] | null>(draft?.blocks ?? null)
+  const [edited, setEdited] = useState<Block[] | null>(draft?.blocks ?? null)
   const [saveFailed, setSaveFailed] = useState(false)
   const [status, setStatus] = useState<'none' | 'changed' | 'no-other'>('none')
   // Gives TailorBlocks a fresh start when the edits are thrown away.
@@ -235,7 +235,7 @@ export function RoutineGeneratorPage() {
     }
   }
 
-  function changeBlocks(next: RoutineBlock[]) {
+  function changeBlocks(next: Block[]) {
     const changed = blocksChanged(next, generated.routine.blocks)
     setEdited(changed ? next : null)
     setKept(changed ? recent : null)
@@ -286,7 +286,7 @@ export function RoutineGeneratorPage() {
       : status === 'changed'
         ? t('routineGenerator.page.changed', {
             exercises: blocks
-              .flatMap(blockExercises)
+              .flatMap((block) => block.exercises)
               .map((exercise) => exerciseName(exercise.ref, language))
               .join(', '),
           })

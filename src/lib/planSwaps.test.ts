@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
-import { blockExercises, createSetsBlock } from './blocks'
+import { createBlock, createExercise, createFormat } from './blockHelpers'
 import { addPlanEdit, applyPlanSwaps, undoPlanEdit } from './planSwaps'
 import { compilePlanSource, type PlanSource } from './planSource'
-import { catalogExerciseRef, createExercise, type Routine } from './routines'
+import { catalogExerciseRef, type Routine } from './routines'
 
 const source: PlanSource = {
   planSourceVersion: 1,
@@ -47,10 +47,8 @@ describe('plan edits', () => {
 
     const [routine] = applyPlanSwaps(compiled, source, swaps, []).routines
     expect(routine?.blocks).toHaveLength(1)
-    expect(routine?.blocks[0]).toMatchObject({ kind: 'sets', sets: 5 })
-    expect(
-      blockExercises(routine?.blocks[0] ?? compiled.routines[0]!.blocks[0]!)[0]?.target.value,
-    ).toBe(15)
+    expect(routine?.blocks[0]?.format).toMatchObject({ rounds: 5 })
+    expect(routine?.blocks[0]?.exercises[0]?.targets[0]?.value).toBe(15)
   })
 
   it('changes a library day through a copy, new or already in the list', () => {
@@ -88,7 +86,7 @@ describe('plan edits', () => {
       const result = applyPlanSwaps(compileWith(existing), week, swaps, existing)
       expect(result.routines).toHaveLength(1)
       expect(result.routines[0]).toMatchObject({ name: 'Full body A 2', libraryRoutineId: null })
-      expect(result.routines[0]?.blocks[0]).toMatchObject({ sets: 9 })
+      expect(result.routines[0]?.blocks[0]).toMatchObject({ format: { rounds: 9 } })
       expect(result.days).toEqual([
         { weekday: 1, routineName: 'Full body A 2' },
         { weekday: 4, routineName: 'Full body A 2' },
@@ -102,7 +100,9 @@ describe('plan edits', () => {
       name,
       description: '',
       blocks: [
-        createSetsBlock({ exercise: createExercise({ ref: catalogExerciseRef('push-up') }) }),
+        createBlock(createFormat('untilDone'), {
+          exercises: [createExercise({ ref: catalogExerciseRef('push-up') })],
+        }),
       ],
       libraryRoutineId: null,
       createdAt: '2030-01-01T00:00:00.000Z',

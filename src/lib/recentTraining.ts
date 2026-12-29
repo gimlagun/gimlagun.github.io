@@ -1,12 +1,10 @@
 import { exerciseCatalogById, muscleWork } from '@/data/exercises'
-import { targetSeconds } from '@/lib/blocks'
+import type { Block, Exercise } from '@/lib/blockModel'
+import { amountTop } from '@/lib/blockHelpers'
+import { catalogExercise } from '@/lib/exerciseRef'
 import { daysBetween, localDateKey } from '@/lib/planProgress'
-import {
-  performedCatalogId,
-  type PerformedItem,
-  type RoutineBlock,
-  type WorkoutSession,
-} from '@/lib/routines'
+import type { PerformedItem, WorkoutSession } from '@/lib/routines'
+import { targetSeconds } from '@/lib/timeAmounts'
 import { regionOf, type Region } from '@/lib/sessionFit'
 
 export type TrainedRegion = Exclude<Region, 'core'>
@@ -33,20 +31,40 @@ const WEEK_DAYS = 7
 /** Easy cardio in a week that counts as having had some: about two endings of a general routine. */
 const WEEK_CARDIO_SECONDS = 15 * 60
 
-/** Formats that keep the heart up, whatever the exercises are. */
-function isConditioning(block: RoutineBlock | undefined): boolean {
-  return (
-    block?.kind === 'interval' ||
-    block?.kind === 'amrap' ||
-    block?.kind === 'forTime' ||
-    (block?.kind === 'circuit' && block.exercises.length >= 3)
-  )
+/** Cardio, or anything else worked for a time: holds and carries are strength work. */
+function isIntervalWork(exercise: Exercise): boolean {
+  const entry = catalogExercise(exercise.ref)
+  return !entry || entry.pattern === 'cardio' || entry.metric === 'reps'
+}
+
+/**
+ * Blocks that keep the heart up: against the clock, several exercises in a round, or intervals
+ * of one, with at least as much work as rest or a distance to cover.
+ */
+function isConditioning(block: Block | undefined): boolean {
+  if (!block) {
+    return false
+  }
+
+  const { format, exercises } = block
+  if (format.kind === 'amrap' || format.kind === 'forTime' || exercises.length >= 3) {
+    return true
+  }
+
+  const [only] = exercises
+  if (!only || exercises.length > 1 || !isIntervalWork(only)) {
+    return false
+  }
+
+  return format.kind === 'timed'
+    ? format.restSeconds <= format.workSeconds
+    : format.kind === 'untilDone' && only.targets.some(({ metric }) => metric === 'distance')
 }
 
 /** What one session was, by what was done in it. */
 function sessionKind(session: WorkoutSession) {
   const done = session.items.flatMap((item) => {
-    const id = item.actual.value === 0 ? undefined : performedCatalogId(item, session)
+    const id = item.actual.value === 0 ? undefined : item.catalogId
     const exercise = id ? exerciseCatalogById.get(id) : undefined
     return exercise ? [{ item, exercise }] : []
   })
@@ -62,7 +80,10 @@ function sessionKind(session: WorkoutSession) {
         sum +
         (item.actual.durationSeconds ??
           targetSeconds(
-            { ...item.target, value: item.actual.value ?? item.target.value },
+            {
+              metric: item.target.metric,
+              value: item.actual.value ?? amountTop(item.target.value) ?? 0,
+            },
             exercise.paceSecondsPerMeter,
           )),
       0,
@@ -88,7 +109,7 @@ function regionDays(
     const { cardioSeconds, conditioning, mobility } = sessionKind(session)
     trained ||= cardioSeconds > 0 || conditioning || mobility
     for (const item of session.items) {
-      const region = workedRegion(item, session)
+      const region = workedRegion(item)
       const days = daysBetween(localDateKey(new Date(item.completedAt)), today)
       if (region && days >= 0) {
         trained = true
@@ -123,7 +144,7 @@ function trainingWeek(sessions: readonly WorkoutSession[], today: string): Train
     trained ||= kind.cardioSeconds > 0 || kind.conditioning || kind.mobility
     for (const item of session.items) {
       const day = daysBetween(localDateKey(new Date(item.completedAt)), today)
-      if (day >= 0 && day < WEEK_DAYS && workedRegion(item, session)) {
+      if (day >= 0 && day < WEEK_DAYS && workedRegion(item)) {
         strengthDays.add(day)
         trained = true
       }
@@ -140,8 +161,8 @@ function trainingWeek(sessions: readonly WorkoutSession[], today: string): Train
 }
 
 /** The region an item gave real work; null for a set logged with nothing done. */
-function workedRegion(item: PerformedItem, session: WorkoutSession): TrainedRegion | null {
-  const id = item.actual.value === 0 ? undefined : performedCatalogId(item, session)
+function workedRegion(item: PerformedItem): TrainedRegion | null {
+  const id = item.actual.value === 0 ? undefined : item.catalogId
   const exercise = id ? exerciseCatalogById.get(id) : undefined
   if (!exercise || !muscleWork(exercise).some(({ level }) => level >= 2)) {
     return null
@@ -156,7 +177,7 @@ export function recentTraining(sessions: readonly WorkoutSession[], now: Date): 
 
   for (const session of sessions) {
     for (const item of session.items) {
-      const region = workedRegion(item, session)
+      const region = workedRegion(item)
       const days = daysBetween(localDateKey(new Date(item.completedAt)), today)
       if (region && days >= 0) {
         recent[region] = Math.min(days, recent[region] ?? days)

@@ -55,7 +55,9 @@ import {
   estimateEntries,
   sessionBudgetSeconds,
 } from '@/lib/planGenerator'
-import { blockExercises, blockOccurrences, exerciseSeconds } from '@/lib/blocks'
+import { exerciseSides, targetForRound, workSecondsOf } from '@/lib/blockHelpers'
+import type { Block, Exercise } from '@/lib/blockModel'
+import { amountSeconds } from '@/lib/timeAmounts'
 import { createRng, hashString, type Rng } from '@/lib/random'
 import { isRun } from '@/lib/runs'
 import type { RecentTraining, TrainedRegion } from '@/lib/recentTraining'
@@ -897,16 +899,30 @@ function libraryExercises(routine: DefaultRoutine): CatalogExercise[] {
     .flatMap((id) => exerciseCatalogById.get(id) ?? [])
 }
 
+/** Seconds an exercise is worked in a round: the clock's work time, or what its target asks. */
+function roundSeconds(block: Block, exercise: Exercise, round: number): number {
+  return block.format.kind === 'timed'
+    ? workSecondsOf(block.format, exercise) * exerciseSides(exercise)
+    : amountSeconds(exercise, targetForRound(exercise, round))
+}
+
 /** How long a library routine has the user running. */
 function libraryRunSeconds(routine: DefaultRoutine): number {
-  return createRoutineFromDefault(routine, 'en').blocks.reduce(
-    (sum, block) =>
+  return createRoutineFromDefault(routine, 'en').blocks.reduce((sum, block) => {
+    const rounds = block.format.kind === 'amrap' ? 0 : block.format.rounds
+    return (
       sum +
-      blockExercises(block)
+      block.exercises
         .filter(({ ref }) => isRun(exerciseCatalogId(ref)))
-        .reduce((total, run) => total + exerciseSeconds(run) * blockOccurrences(block), 0),
-    0,
-  )
+        .reduce((total, run) => {
+          let seconds = 0
+          for (let round = 0; round < rounds; round += 1) {
+            seconds += roundSeconds(block, run, round)
+          }
+          return total + seconds * block.repeat.times
+        }, 0)
+    )
+  }, 0)
 }
 
 /** What the exercises of a library routine train, or null when that is unclear. */

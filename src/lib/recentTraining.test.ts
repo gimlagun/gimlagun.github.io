@@ -1,8 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createCircuitBlock } from './blocks'
+import { createBlock, createExercise, createTarget } from './blockHelpers'
 import { recentTraining } from './recentTraining'
-import { createExercise, type PerformedItem, type WorkoutSession } from './routines'
+import {
+  catalogExerciseRef,
+  type Metric,
+  type PerformedItem,
+  type WorkoutSession,
+} from './routines'
 
 const now = new Date(2026, 5, 15, 0, 10)
 
@@ -18,7 +23,7 @@ function item(
     roundIndex: 0,
     setIndex: 0,
     side: null,
-    target: { metric: 'reps', value: 8, weightKg: null },
+    target: { metric: 'reps', value: 8, weightKg: null, rpe: null },
     actual: { value, weightKg: null, rpe: null, durationSeconds: null },
     completedAt: completedAt.toISOString(),
   }
@@ -91,7 +96,7 @@ describe('recentTraining', () => {
       on(ago, [
         {
           ...item('walking', day(ago), seconds),
-          target: { metric: 'time', value: seconds, weightKg: null },
+          target: { metric: 'time', value: seconds, weightKg: null, rpe: null },
         },
       ])
     const week = (...sessions: WorkoutSession[]) => recentTraining(sessions, now).week
@@ -123,7 +128,10 @@ describe('recentTraining', () => {
 
     it('counts a circuit of working exercises as cardio, but not a warm-up', () => {
       const circuit = (ids: string[], id = 'block'): WorkoutSession['prescription'][number] => ({
-        ...createCircuitBlock({ exercises: ids.map(() => createExercise()) }),
+        ...createBlock(
+          { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 60 },
+          { exercises: ids.map(() => createExercise()) },
+        ),
         id,
       })
       const moves = ['back-squat', 'push-up', 'inverted-row']
@@ -154,27 +162,85 @@ describe('recentTraining', () => {
     })
   })
 
-  it('finds the exercise of an interval in the prescription', () => {
+  it('reads the exercise from the item, whatever name it carries', () => {
     const recent = recentTraining(
-      [
-        session(
-          [item(null, now)],
-          [
-            {
-              id: 'block',
-              kind: 'interval',
-              name: 'Squats',
-              catalogId: 'back-squat',
-              rounds: 1,
-              work: { metric: 'time', value: 30 },
-              restSeconds: 0,
-            },
-          ],
-        ),
-      ],
+      [session([{ ...item('back-squat', now), exerciseName: 'Squats' }])],
       now,
     )
 
     expect(recent).toMatchObject({ lower: 0 })
+  })
+
+  it('counts work on the clock with as much work as rest, and amraps, as conditioning', () => {
+    const block = (format: Parameters<typeof createBlock>[0]) =>
+      createBlock(format, { id: 'block', exercises: [createExercise()] })
+    const moves = ['back-squat', 'push-up', 'inverted-row'].map((id) => item(id, now))
+    const week = (prescription: WorkoutSession['prescription']) =>
+      recentTraining([session(moves, prescription)], now).week?.cardio
+
+    expect(
+      week([
+        block({
+          kind: 'timed',
+          rounds: 8,
+          workSeconds: 20,
+          restSeconds: 10,
+          restBetweenRounds: null,
+        }),
+      ]),
+    ).toBe(true)
+    expect(week([block({ kind: 'amrap', seconds: 600 })])).toBe(true)
+    expect(
+      week([
+        block({
+          kind: 'timed',
+          rounds: 3,
+          workSeconds: 30,
+          restSeconds: 90,
+          restBetweenRounds: null,
+        }),
+      ]),
+    ).toBe(false)
+    expect(
+      week([
+        block({ kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 }),
+      ]),
+    ).toBe(false)
+  })
+
+  it('takes neither a hold nor a loaded carry as conditioning, but does take a run', () => {
+    const cardioOf = (id: string, format: Parameters<typeof createBlock>[0], metric: Metric) => {
+      const exercise = createExercise({
+        ref: catalogExerciseRef(id),
+        targets: [createTarget({ metric, value: metric === 'time' ? null : 40 })],
+      })
+      return recentTraining(
+        [
+          session(
+            [item('back-squat', now)],
+            [createBlock(format, { id: 'block', exercises: [exercise] })],
+          ),
+        ],
+        now,
+      ).week?.cardio
+    }
+    const timed = {
+      kind: 'timed',
+      rounds: 4,
+      workSeconds: 30,
+      restSeconds: 30,
+      restBetweenRounds: null,
+    } as const
+    const untilDone = {
+      kind: 'untilDone',
+      rounds: 4,
+      restBetweenExercises: 0,
+      restBetweenRounds: 60,
+    } as const
+
+    expect(cardioOf('plank', timed, 'time')).toBe(false)
+    expect(cardioOf('farmer-carry', untilDone, 'distance')).toBe(false)
+    expect(cardioOf('burpee', timed, 'time')).toBe(true)
+    expect(cardioOf('running', untilDone, 'distance')).toBe(true)
   })
 })

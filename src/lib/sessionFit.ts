@@ -14,7 +14,9 @@ import {
   type Slot,
   type SlotRole,
 } from '@/data/planTemplates'
-import { minBlockLeadInSeconds, routineEstimatedSeconds } from '@/lib/blocks'
+import { MIN_BLOCK_LEAD_IN_SECONDS } from '@/lib/blockFlow'
+import type { Block } from '@/lib/blockModel'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { estimatedMinutes } from '@/lib/format'
 import {
   blockExerciseIds,
@@ -37,7 +39,6 @@ import {
 import type { PlanSourceBlock } from '@/lib/planSource'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import type { Rng } from '@/lib/random'
-import type { RoutineBlock } from '@/lib/routines'
 
 /** Below this share of the budget a session is worth filling, or owning up to. */
 export const FILL_TARGET = 0.85
@@ -204,20 +205,19 @@ function inOrder(entries: readonly BuiltEntry[]): BuiltEntry[] {
  * meter must not outlive a change made to a block in place.
  */
 function createMeter() {
-  const converted = new WeakMap<PlanSourceBlock, RoutineBlock>()
+  const converted = new WeakMap<PlanSourceBlock, Block>()
   const blocks = (entries: readonly BuiltEntry[]) =>
     entries.map(({ block }) => {
-      let routineBlock = converted.get(block)
-      if (!routineBlock) {
-        routineBlock = toRoutineBlock(block)
-        converted.set(block, routineBlock)
+      let built = converted.get(block)
+      if (!built) {
+        built = toRoutineBlock(block)
+        converted.set(block, built)
       }
-      return routineBlock
+      return built
     })
 
   return {
-    seconds: (entries: readonly BuiltEntry[]) =>
-      routineEstimatedSeconds({ blocks: blocks(entries) }),
+    seconds: (entries: readonly BuiltEntry[]) => routineEstimate(blocks(entries)),
     volume: (entries: readonly BuiltEntry[]) => weeklyMuscleVolume([{ blocks: blocks(entries) }]),
   }
 }
@@ -921,7 +921,7 @@ export function fitSession(input: FitInput): BuiltEntry[] {
   // The rest of the session is fitted to the time that the cardio leaves. When it follows a timed
   // block on its own, that block's changeover grows by the lead-in.
   const kept = [...skill, ...(cardio ? [cardio] : [])]
-  const budget = sessionBudget - meter.seconds(kept) - kept.length * minBlockLeadInSeconds
+  const budget = sessionBudget - meter.seconds(kept) - kept.length * MIN_BLOCK_LEAD_IN_SECONDS
   // The skill block counts toward the muscle limit, but only the slots give way.
   const capped = capVolume(inOrder([...skill, ...complete]), meter).filter(
     (entry) => !skill.includes(entry),

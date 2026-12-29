@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { alternativeExercises } from '@/data/exercises'
 import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
 import { exerciseFitsOptions, swapFitsOptions, type GeneratorOptions } from '@/lib/planGenerator'
-import type { Exercise } from '@/lib/routines'
+import type { Exercise } from '@/lib/blockModel'
 import { ExerciseCatalogPicker } from './ExerciseCatalogPicker'
 
 /** Picks a replacement: the closest alternatives first, then the rest of the catalog. */

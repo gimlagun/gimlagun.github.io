@@ -64,21 +64,15 @@ import {
 import { ageDials, balanceShare } from '@/lib/ageDials'
 import { ladderStep, readyMadeJumpStep, withJumpLimits, type JumpHistory } from '@/lib/jumps'
 import { mapRotation } from '@/lib/planDays'
-import { buildSourceBlock, numberedName } from '@/lib/planSource'
+import { buildSourceBlock, exerciseFromSource, numberedName } from '@/lib/planSource'
 import type {
   PlanSource,
   PlanSourceBlock,
   PlanSourceExercise,
   PlanSourceRoutine,
 } from '@/lib/planSource'
-import {
-  catalogExerciseRef,
-  createExercise,
-  customExerciseRef,
-  type Exercise,
-  type RoutineBlock,
-} from '@/lib/routines'
-import { routineEstimatedSeconds } from '@/lib/blocks'
+import type { Block } from '@/lib/blockModel'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { createRng, hashString, type Rng } from '@/lib/random'
 import { isRun, runLimitSeconds } from '@/lib/runs'
 
@@ -1211,36 +1205,12 @@ export function blockExerciseIds(block: PlanSourceBlock): string[] {
     : block.exercises.map((exercise) => exercise.exercise)
 }
 
-function toExercise(source: PlanSourceExercise): Exercise {
-  const entry = exerciseCatalogById.get(source.exercise)
-  const explicit =
-    source.seconds !== undefined
-      ? { metric: 'time' as const, value: source.seconds }
-      : source.meters !== undefined
-        ? { metric: 'distance' as const, value: source.meters }
-        : source.calories !== undefined
-          ? { metric: 'calories' as const, value: source.calories }
-          : source.reps !== undefined
-            ? { metric: 'reps' as const, value: source.reps }
-            : null
-
-  return createExercise({
-    ref: entry ? catalogExerciseRef(entry.id) : customExerciseRef(source.exercise),
-    target: {
-      metric: explicit?.metric ?? entry?.metric ?? 'reps',
-      value: explicit?.value ?? entry?.defaultValue ?? 10,
-      weightKg: source.weightKg ?? null,
-    },
-    perSide: entry?.perSide ?? false,
-  })
-}
-
-export function toRoutineBlock(block: PlanSourceBlock): RoutineBlock {
-  return buildSourceBlock(block, toExercise)
+export function toRoutineBlock(block: PlanSourceBlock): Block {
+  return buildSourceBlock(block, exerciseFromSource)
 }
 
 export function estimateEntries(entries: readonly BuiltEntry[]): number {
-  return routineEstimatedSeconds({ blocks: entries.map((entry) => toRoutineBlock(entry.block)) })
+  return routineEstimate(entries.map((entry) => toRoutineBlock(entry.block)))
 }
 
 function reduceSets(entries: BuiltEntry[], role: SlotRole, minSets: number): boolean {

@@ -18,7 +18,17 @@ import {
   limitationRules,
   steadyCardioIds,
 } from '@/data/planTemplates'
-import { blockExercises, routineEstimatedSeconds } from '@/lib/blocks'
+import { isBlock } from '@/lib/blockValidation'
+import type { Block } from '@/lib/blockModel'
+import { routineEstimate } from '@/lib/timeEstimate'
+import {
+  isCircuit,
+  isInterval,
+  isSets,
+  kindOf,
+  roundsOf,
+  workSeconds,
+} from '@/test/generatedBlocks'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { estimatedMinutes } from '@/lib/format'
 import {
@@ -38,8 +48,6 @@ import {
   maxExercises,
   regionOf,
 } from '@/lib/sessionFit'
-import type { RoutineBlock } from '@/lib/routines'
-import { isRoutineBlock } from '@/lib/validators'
 import {
   anotherSeed,
   generateRoutine,
@@ -97,20 +105,20 @@ function request(overrides: Partial<RoutineRequest> = {}): RoutineRequest {
   }
 }
 
-function catalogIds(block: RoutineBlock): string[] {
-  if (block.kind === 'interval') {
+function catalogIds(block: Block): string[] {
+  if (isInterval(block)) {
     return []
   }
-  return blockExercises(block).flatMap((exercise) => exerciseCatalogId(exercise.ref) ?? [])
+  return block.exercises.flatMap((exercise) => exerciseCatalogId(exercise.ref) ?? [])
 }
 
 /** Blocks without their random ids. */
-function withoutIds(blocks: RoutineBlock[]): string {
+function withoutIds(blocks: Block[]): string {
   return JSON.stringify(blocks, (key, value: unknown) => (key === 'id' ? undefined : value))
 }
 
 /** The warm-up is the opening circuit, which a mobility flow does without. */
-function mainIds(focus: string, blocks: RoutineBlock[]): string[] {
+function mainIds(focus: string, blocks: Block[]): string[] {
   return blocks.slice(focus === 'mobility' ? 0 : 1).flatMap(catalogIds)
 }
 
@@ -118,7 +126,7 @@ function mainIds(focus: string, blocks: RoutineBlock[]): string[] {
 function fitProblems(
   asked: RoutineRequest,
   focus: string,
-  blocks: RoutineBlock[],
+  blocks: Block[],
   notes: GeneratorNote[],
 ): string[] {
   const found: string[] = []
@@ -132,7 +140,7 @@ function fitProblems(
     const working = blocks.slice(1).filter((block) => {
       const [id] = catalogIds(block)
       return !(
-        block.kind === 'sets' &&
+        isSets(block) &&
         (balanceIds.includes(id ?? '') ||
           (exerciseCatalogById.get(id ?? '')?.pattern === 'cardio' &&
             !((id ?? '') in { ...jumpLadder, ...agilityDoses })))
@@ -143,7 +151,7 @@ function fitProblems(
     }
   }
   for (const block of blocks) {
-    const count = block.kind === 'sets' ? block.sets : block.kind === 'circuit' ? block.rounds : 0
+    const count = isSets(block) || isCircuit(block) ? roundsOf(block) : 0
     // Only an advanced main lift starts past what growing allows.
     const most = beginner ? 3 : asked.experience === 'advanced' ? 5 : 4
     if (count > most) {
@@ -152,7 +160,7 @@ function fitProblems(
   }
   if (focus !== 'mobility' && focus !== 'conditioning') {
     for (const block of blocks.slice(1)) {
-      if (block.kind !== 'circuit') {
+      if (!isCircuit(block)) {
         continue
       }
       // The circuit of a short full-body routine follows rules of its own, tested below.
@@ -202,7 +210,7 @@ function problems(asked: RoutineRequest, seed: number): string[] {
   const { routine, focus, notes } = generateRoutine(asked, { ...context, seed })
   const available = new Set(['bodyweight', ...asked.equipment])
 
-  if (routine.blocks.length === 0 || !routine.blocks.every(isRoutineBlock)) {
+  if (routine.blocks.length === 0 || !routine.blocks.every(isBlock)) {
     found.push('invalid blocks')
   }
   for (const id of routine.blocks.flatMap(catalogIds)) {
@@ -228,7 +236,7 @@ function problems(asked: RoutineRequest, seed: number): string[] {
     found.push(`repeated ${main.join(' ')}`)
   }
   const budget = sessionBudgetSeconds(asked.minutes)
-  const seconds = routineEstimatedSeconds(routine)
+  const seconds = routineEstimate(routine.blocks)
   // Easy cardio has no changes of exercise to leave time for: it goes by the time the app shows.
   const over = focus === 'cardio' ? estimatedMinutes(seconds) > asked.minutes : seconds > budget
   if (over && !notes.some((note) => note.code === 'over-budget')) {
@@ -288,20 +296,19 @@ describe('generateRoutine', () => {
   )
 
   describe('skill block', () => {
-    const idsAfterWarmup = (blocks: RoutineBlock[]) =>
-      blocks.slice(1).map((block) => catalogIds(block))
-    const isPower = (block: RoutineBlock | undefined) =>
-      block?.kind === 'sets' &&
+    const idsAfterWarmup = (blocks: Block[]) => blocks.slice(1).map((block) => catalogIds(block))
+    const isPower = (block: Block | undefined) =>
+      isSets(block) &&
       [...groundedPowerIds, ...Object.keys(jumpLadder)].includes(catalogIds(block)[0] ?? '')
-    const isAgility = (block: RoutineBlock | undefined) =>
-      block?.kind === 'sets' && (catalogIds(block)[0] ?? '') in agilityDoses
-    const isBalance = (block: RoutineBlock | undefined) =>
-      block?.kind === 'sets' && balanceIds.includes(catalogIds(block)[0] ?? '')
+    const isAgility = (block: Block | undefined) =>
+      isSets(block) && (catalogIds(block)[0] ?? '') in agilityDoses
+    const isBalance = (block: Block | undefined) =>
+      isSets(block) && balanceIds.includes(catalogIds(block)[0] ?? '')
 
     /** Every level, equipment preset and sore area, over a few seeds. */
     function each(
       overrides: Partial<RoutineRequest>,
-      check: (blocks: RoutineBlock[], asked: RoutineRequest, label: string) => void,
+      check: (blocks: Block[], asked: RoutineRequest, label: string) => void,
     ) {
       for (const experience of experienceLevelIds) {
         for (const preset of equipmentPresetIds) {
@@ -515,12 +522,12 @@ describe('generateRoutine', () => {
         ),
       )
     }
-    const cardioSeconds = (block: RoutineBlock | undefined) =>
-      block?.kind === 'sets' &&
+    const cardioSeconds = (block: Block | undefined) =>
+      isSets(block) &&
       // Small bounces and quick feet are cardio in the catalog, but not here.
       !((catalogIds(block)[0] ?? '') in { ...jumpLadder, ...agilityDoses }) &&
       exerciseCatalogById.get(catalogIds(block)[0] ?? '')?.pattern === 'cardio'
-        ? block.exercise.target.value
+        ? workSeconds(block)
         : 0
 
     it.each([
@@ -545,8 +552,8 @@ describe('generateRoutine', () => {
         const circuit = routine.blocks.at(-1)
         const entries = circuit ? catalogIds(circuit).map((id) => exerciseCatalogById.get(id)) : []
         return (
-          circuit?.kind !== 'circuit' ||
-          circuit.rounds < 2 ||
+          !isCircuit(circuit) ||
+          roundsOf(circuit) < 2 ||
           entries.length < 3 ||
           entries.some(
             (entry) =>
@@ -585,9 +592,7 @@ describe('generateRoutine', () => {
         routine.blocks.some((block) => cardioSeconds(block) > 0),
       )
       const circuits = routines(20, plenty).filter(({ routine }) =>
-        routine.blocks
-          .slice(1)
-          .some((block) => block.kind === 'circuit' && block.exercises.length > 2),
+        routine.blocks.slice(1).some((block) => isCircuit(block) && block.exercises.length > 2),
       )
       expect([...cardio, ...circuits].map(({ label }) => label)).toEqual([])
     })
@@ -802,7 +807,7 @@ describe('generateRoutine', () => {
               const label = `${experience} ${preset} ${area} ${minutes}`
               expect(routine.blocks, label).toHaveLength(1)
               expect(steadyCardioIds, label).toContain(catalogIds(routine.blocks[0]!)[0])
-              expect(estimatedMinutes(routineEstimatedSeconds(routine)), label).toBe(minutes)
+              expect(estimatedMinutes(routineEstimate(routine.blocks)), label).toBe(minutes)
               expect(notes, label).toEqual([])
             }
           }
@@ -852,11 +857,11 @@ describe('generateRoutine', () => {
         ).find(({ routine }) => routine.blocks.flatMap(catalogIds).includes('running'))
       const result = made(45, 30)
       const amounts = result?.routine.blocks.flatMap((block) =>
-        blockExercises(block).map(({ target }) => target.value / 60),
+        isInterval(block) ? [] : [workSeconds(block) / 60],
       )
       expect(result?.routine.blocks.flatMap(catalogIds)).toEqual(['running', 'walking'])
       expect(amounts).toEqual([33, 7])
-      expect(estimatedMinutes(routineEstimatedSeconds(result!.routine))).toBe(45)
+      expect(estimatedMinutes(routineEstimate(result!.routine.blocks))).toBe(45)
       expect(result?.routine.description).toContain('Walk the last part')
       // Too little running lately, or more walking than running.
       expect(made(45, 10)).toBeUndefined()
@@ -883,7 +888,10 @@ describe('generateRoutine', () => {
           }),
         ).some(({ routine }) =>
           routine.blocks.some(
-            (block) => block.kind === 'interval' && block.catalogId === 'running',
+            (block) =>
+              isInterval(block) &&
+              block.exercises[0]?.ref.source === 'catalog' &&
+              block.exercises[0].ref.catalogId === 'running',
           ),
         )
       expect(runs(30)).toBe(true)
@@ -907,12 +915,7 @@ describe('generateRoutine', () => {
     const setsOf = ({ routine }: ReturnType<typeof generateRoutine>) =>
       routine.blocks
         .slice(1)
-        .reduce(
-          (sum, block) =>
-            sum +
-            (block.kind === 'sets' ? block.sets : block.kind === 'circuit' ? block.rounds : 0),
-          0,
-        )
+        .reduce((sum, block) => sum + (isSets(block) || isCircuit(block) ? roundsOf(block) : 0), 0)
     const made = (overrides: Partial<RoutineRequest>, seed: number) =>
       generateRoutine(request(overrides), { ...context, seed })
 
@@ -930,7 +933,7 @@ describe('generateRoutine', () => {
             // Not strictly less: without jumps the routine may be another one.
             expect(setsOf(easier), label).toBeLessThanOrEqual(setsOf(usual))
             for (const block of easier.routine.blocks) {
-              expect(block.kind === 'sets' ? block.sets : 0, label).toBeLessThanOrEqual(3)
+              expect(isSets(block) ? roundsOf(block) : 0, label).toBeLessThanOrEqual(3)
             }
             expect(easier.routine.description, label).toContain('easier start')
             expect(usual.routine.description, label).not.toContain('easier start')
@@ -944,8 +947,8 @@ describe('generateRoutine', () => {
       for (const focus of ['conditioning', 'full-body', 'sport'] as const) {
         for (let seed = 1; seed <= 20; seed += 1) {
           const { routine } = made({ focus, easyStart: true, experience: 'advanced' }, seed)
-          expect(routine.blocks.map(({ kind }) => kind)).not.toContain('interval')
-          expect(routine.blocks.map(({ kind }) => kind)).not.toContain('amrap')
+          expect(routine.blocks.map(kindOf)).not.toContain('interval')
+          expect(routine.blocks.map(kindOf)).not.toContain('amrap')
           expect(routine.blocks.flatMap(catalogIds).filter((id) => id in jumpLadder)).toEqual([])
         }
       }
@@ -985,7 +988,7 @@ describe('generateRoutine', () => {
     const { routine, notes } = generateRoutine(request({ focus: 'mobility', minutes: 75 }), context)
     const note = notes.find(({ code }) => code === 'short-on-purpose')
 
-    expect(note?.detail).toBe(String(estimatedMinutes(routineEstimatedSeconds(routine))))
+    expect(note?.detail).toBe(String(estimatedMinutes(routineEstimate(routine.blocks))))
     expect(routine.name).toBe(`Mobility, ${note?.detail} min`)
   })
 
@@ -995,7 +998,7 @@ describe('generateRoutine', () => {
     for (let seed = 1; seed <= 40; seed += 1) {
       focuses.add(generateRoutine(request({ focus: 'auto' }), { ...context, seed }).focus)
       const { routine } = generateRoutine(request({ focus: 'conditioning' }), { ...context, seed })
-      routine.blocks.forEach((block) => kinds.add(block.kind))
+      routine.blocks.forEach((block) => kinds.add(kindOf(block)))
     }
 
     expect([...focuses].sort()).toEqual(['full-body', 'lower', 'pull', 'push', 'upper'])
@@ -1016,10 +1019,10 @@ describe('generateRoutine', () => {
 })
 
 /** The working exercises that are not in a circuit, with their warm-up reps. */
-function warmups(blocks: RoutineBlock[]): [string, number[]][] {
+function warmups(blocks: Block[]): [string, number[]][] {
   return blocks.flatMap((block) =>
-    block.kind === 'sets' && block.warmup.length > 0
-      ? [[catalogIds(block)[0] ?? '', block.warmup.map((set) => set.value)]]
+    isSets(block) && block.exercises[0]?.warmup.length
+      ? [[catalogIds(block)[0] ?? '', block.exercises[0].warmup.map((set) => set.value)]]
       : [],
   )
 }
@@ -1186,8 +1189,8 @@ describe('warm-up sets', () => {
         expect(reps).toEqual([5, 3])
       }
       for (const block of blocks) {
-        if (block.kind === 'sets') {
-          expect(block.warmup.every((set) => set.weightKg === null)).toBe(true)
+        for (const exercise of block.exercises) {
+          expect(exercise.warmup.every((set) => set.weightKg === null)).toBe(true)
         }
       }
     }
@@ -1215,7 +1218,7 @@ it('leads with a proper lift, a loaded one for strength and muscle, when the gym
           const asked = request({ focus, goal, experience })
           const { blocks } = generateRoutine(asked, { ...context, seed }).routine
           // Finisher stations have their own table; no accessory would draw these either.
-          for (const block of blocks.slice(1).filter(({ kind }) => kind !== 'amrap')) {
+          for (const block of blocks.slice(1).filter((block) => block.format.kind !== 'amrap')) {
             for (const id of catalogIds(block)) {
               if (lastResortIds('main', { ...asked, goal: 'fitness' }).includes(id)) {
                 found.add(`${focus} ${goal} ${experience}: ${id}`)
