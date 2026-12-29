@@ -14,6 +14,7 @@ import {
   isSetsBlock,
   targetForRound,
 } from '@/lib/blockHelpers'
+import { exerciseAmount } from '@/lib/exerciseAmount'
 import { exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration, formatPace } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
@@ -109,6 +110,7 @@ function blockIsDone(run: Run, block: Block): boolean {
 function SetLine({
   item,
   metric,
+  planned,
   entry,
   label,
   title,
@@ -119,6 +121,8 @@ function SetLine({
 }: {
   item: StageItem
   metric: Metric
+  /** Seconds of a hold on the clock, which a set still to do does not have. */
+  planned: number | null
   entry: RunEntry
   /** "Set 1 · L": tells the set apart for screen readers. */
   label: string
@@ -132,12 +136,13 @@ function SetLine({
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const { exercise, name } = item
+  const value = entry.value ?? (entry.done ? null : planned)
   const work =
-    entry.value === null
+    value === null
       ? '–'
       : metric === 'reps' && entry.weightKg === null
-        ? t('workout.repCount', { count: entry.value })
-        : formatMetricValue(metric, entry.value)
+        ? t('workout.repCount', { count: value })
+        : formatMetricValue(metric, value)
   const time =
     entry.durationSeconds === null
       ? null
@@ -242,6 +247,7 @@ function BlockSets({
         metric={
           targetForRound(item.exercise, entryPosition(block, item.exercise, index).round).metric
         }
+        planned={block.format.kind === 'timed' ? exerciseAmount(block, item.exercise) : null}
         entry={entry}
         label={[occurrence, side].filter(Boolean).join(' · ')}
         title={[grouped ? item.name : occurrence, side].filter(Boolean).join(' · ')}

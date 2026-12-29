@@ -9,6 +9,7 @@ import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogById, localizedText } from '@/data/exercises'
 import { holdingNow, targetLine } from '@/components/workout/runView'
 import { isSetsBlock, targetForRound, workSecondsOf } from '@/lib/blockHelpers'
+import { blockPreset } from '@/lib/blockPreset'
 import { exerciseDescription, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
@@ -283,9 +284,9 @@ export function NowPanel({
     hideValue && varying
       ? varying.targets.map((target) => formatAmount(target.metric, target.value)).join(' · ')
       : null
-  // A station of a circuit says how long it lasts; a single exercise leaves that to the clock.
+  // A hold and a station of a circuit say how long they last; an interval leaves that to the clock.
   const stationSeconds =
-    timedWindow && exercise && block?.format.kind === 'timed' && block.exercises.length > 1
+    timedWindow && exercise && block?.format.kind === 'timed' && blockPreset(block) !== 'interval'
       ? workSecondsOf(block.format, exercise)
       : null
   // The time of a station is the window of the clock when its own amount is open.
@@ -340,7 +341,10 @@ export function NowPanel({
     kind !== 'amrap' &&
     items.length > 0 &&
     items.every((item) => item.target.metric !== 'time') &&
-    (segment.restInside || following?.role !== 'rest')
+    // Nothing is left of the last window: it ends with Done. Nor is the time to change sides.
+    following !== undefined &&
+    (segment.restInside ||
+      !(following?.role === 'rest' || (following?.role === 'ready' && !following.betweenBlocks)))
   const hasHowTo = items.some((item) => howToTexts(item, language).length > 0)
 
   // The −15 s and +15 s of a rest take the place beside the clock.

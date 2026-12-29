@@ -4,6 +4,7 @@ import { formatRounds, isSetsBlock, targetForRound } from './blockHelpers'
 import { blockPreset } from './blockPreset'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import { findExerciseAnimation } from './exerciseAnimation'
+import { withHoldTime } from './exerciseAmount'
 import { formatAmount } from './metrics'
 import type { Side } from './routines'
 import type { Run } from './runState'
@@ -92,7 +93,13 @@ function varies(exercise: Exercise): boolean {
   )
 }
 
-function exerciseItem(exercise: Exercise, round: number, language: string): StageItem {
+function exerciseItem(
+  block: Block,
+  prescribed: Exercise,
+  round: number,
+  language: string,
+): StageItem {
+  const exercise = withHoldTime(block, prescribed)
   return {
     id: exercise.id,
     name: exerciseName(exercise.ref, language),
@@ -105,13 +112,13 @@ function exerciseItem(exercise: Exercise, round: number, language: string): Stag
 
 /** Everything a block asks for, with what is needed to show it. */
 export function blockItems(block: Block, language: string): StageItem[] {
-  return block.exercises.map((exercise) => exerciseItem(exercise, 0, language))
+  return block.exercises.map((exercise) => exerciseItem(block, exercise, 0, language))
 }
 
 function itemsOf(block: Block, segment: Segment, language: string): StageItem[] {
   return segment.exerciseIds.flatMap((id) => {
     const exercise = block.exercises.find((item) => item.id === id)
-    return exercise ? [exerciseItem(exercise, segment.round, language)] : []
+    return exercise ? [exerciseItem(block, exercise, segment.round, language)] : []
   })
 }
 

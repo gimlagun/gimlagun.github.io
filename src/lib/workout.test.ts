@@ -286,6 +286,23 @@ describe('buildSession', () => {
     expect(new Set(items.map((item) => `${item.roundIndex}-${item.setIndex}`)).size).toBe(8)
   })
 
+  it('says how long a hold on the clock was asked for, by exercise', () => {
+    const format: Format = {
+      kind: 'timed',
+      rounds: 1,
+      workSeconds: 20,
+      restSeconds: 10,
+      restBetweenRounds: null,
+    }
+    const long = { ...ex('b', { metric: 'time', value: null }), workSeconds: 45 }
+    let state = make([blk('t', format, [ex('a', { metric: 'time', value: null }), long])])
+    state = toggleEntry(start(state, at(0)), at(5), 'a', 0)
+    state = toggleEntry(state, at(6), 'b', 0)
+
+    const { items } = buildSession({ run: state, now: at(9), language: 'en' })
+    expect(items.map((item) => item.target.value)).toEqual([20, 45])
+  })
+
   it('keeps a value that was null when it was logged, and the range it was asked for', () => {
     let state = make([blk('a', sets(1), [ex('a', { value: { min: 8, max: 12 } })])])
     state = start(state, at(0))

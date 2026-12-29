@@ -662,7 +662,10 @@ function settle(run: Run, at: number): Run {
   const target = firstWorkIndex(run)
   const there = compiled.timeline[target]
   if (!there) {
-    return current.role === 'work' && !isWaiting(position) ? run : { ...run, position: null }
+    // A window whose work is done has only rest left, and nothing comes after it.
+    return current.role === 'work' && !isWaiting(position) && !position.workDone
+      ? run
+      : { ...run, position: null }
   }
 
   const over =

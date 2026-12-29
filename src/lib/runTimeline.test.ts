@@ -192,7 +192,7 @@ describe('runPhase', () => {
     blk('a', sets(2, 30), [ex('squat')]),
     blk(
       'e',
-      { kind: 'every', rounds: 1, seconds: 60, per: 'round', restBetweenRounds: 0 },
+      { kind: 'every', rounds: 2, seconds: 60, per: 'round', restBetweenRounds: 0 },
       [ex('row')],
       { readySeconds: 0 },
     ),

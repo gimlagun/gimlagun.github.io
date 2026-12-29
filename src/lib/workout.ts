@@ -10,6 +10,7 @@ import {
   targetForRound,
   totalEntries,
 } from './blockHelpers'
+import { withClockTime } from './exerciseAmount'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import {
   createId,
@@ -245,7 +246,8 @@ function entryItem(
     language,
     { roundIndex: repeat * rounds + round, setIndex: index },
     side,
-    targetForRound(exercise, round),
+    // What was asked of a hold is the time of its clock, which the routine may change later.
+    targetForRound(withClockTime(block, exercise), round),
     {
       value: entry.value,
       weightKg: entry.weightKg,

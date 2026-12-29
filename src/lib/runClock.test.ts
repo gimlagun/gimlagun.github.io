@@ -454,6 +454,30 @@ describe('timed', () => {
   })
 })
 
+describe('the last work on a clock', () => {
+  it('ends the workout with Done, with no rest to wait for', () => {
+    for (const format of [every(2, 60), timed(2, 60, 0)]) {
+      const state = begun([blk('e', format, [ex('a')], { readySeconds: 0 })])
+      const first = finishWork(state, at(20))
+      expect(runPhase(first, at(20))).toBe('rest')
+      const last = finishWork(run(first, 61), at(80))
+      expect(last.position).toBeNull()
+      // Ticked by hand in the list it is the same.
+      expect(toggleEntry(run(first, 61), at(80), 'a', 1).position).toBeNull()
+      // Taking the tick back opens the set again.
+      expect(where(toggleEntry(last, at(85), 'a', 1))).toContain('waiting')
+    }
+  })
+
+  it('rests for what is left of the window when another block follows', () => {
+    const blocks = [
+      blk('e', every(1, 60), [ex('a')], { readySeconds: 0 }),
+      blk('f', every(1, 60), [ex('b')], { readySeconds: 0 }),
+    ]
+    expect(runPhase(finishWork(begun(blocks), at(20)), at(20))).toBe('rest')
+  })
+})
+
 describe('every', () => {
   const window = () => blk('e', every(3, 60), [ex('a')], { readySeconds: 0 })
 

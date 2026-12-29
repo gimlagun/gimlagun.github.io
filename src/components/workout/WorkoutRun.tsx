@@ -13,6 +13,7 @@ import { WorkoutHeader } from '@/components/workout/WorkoutHeader'
 import { holdingNow } from '@/components/workout/runView'
 import { formatTimeSpan } from '@/lib/format'
 import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { withHoldTime } from '@/lib/exerciseAmount'
 import { bestWeight } from '@/lib/progression'
 import { lastPerformedSets } from '@/lib/history'
 import { lastBlockTime } from '@/lib/blockTimes'
@@ -181,7 +182,7 @@ export function WorkoutRun({
       for (const exercise of block.exercises) {
         const takesWeight = exerciseTakesWeight(exercise.ref, exercise.targets[0]?.weightKg ?? null)
         if (takesWeight && !unique.has(exercise.id)) {
-          unique.set(exercise.id, exercise)
+          unique.set(exercise.id, withHoldTime(block, exercise))
         }
       }
     }

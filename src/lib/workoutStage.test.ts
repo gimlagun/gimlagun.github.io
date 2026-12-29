@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import type { Block, Exercise, Format, Sides, Target } from './blockModel'
 import { createBlock, createExercise, createTarget } from './blockHelpers'
-import { customExerciseRef } from './routines'
+import { catalogExerciseRef, customExerciseRef } from './routines'
 import { advance, createRun, finishWork, pause, start, toggleEntry } from './runClock'
 import type { Run } from './runState'
 import { workoutSteps } from './workout'
@@ -110,13 +110,24 @@ describe('workoutStage', () => {
     expect(names(rest)).toEqual(['squat'])
   })
 
-  it('has nothing after the rest at the end', () => {
+  it('is over as soon as the last window has its work done', () => {
     const run = start(make([blk('a', every(1, 60), [ex('squat')])]), at(0))
-    const done = finishWork(run, at(10))
-    const stage = stageOf(done, 20)
-    expect(stage.clock).toMatchObject({ kind: 'rest', seconds: 40 })
-    expect(stage.items).toEqual([])
-    expect(stage.state).toBe('next')
+    const stage = stageOf(finishWork(run, at(10)), 20)
+    expect(stage.state).toBe('done')
+    expect(stage.clock).toBeNull()
+  })
+
+  it('says how long a hold on the clock is, and leaves an interval to its clock', () => {
+    const open = { metric: 'time', value: null } as const
+    const valueOf = (id: string) => {
+      const block = blk('t', timed(3, 20, 10), [
+        createExercise({ ref: catalogExerciseRef(id), targets: [createTarget(open)] }),
+      ])
+      return blockItems(block, 'en')[0]?.target.value
+    }
+
+    expect(valueOf('copenhagen-plank')).toBe(20)
+    expect(valueOf('running')).toBeNull()
   })
 
   it('goes with a timed block station by station, and side by side', () => {
