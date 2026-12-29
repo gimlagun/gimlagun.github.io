@@ -5,29 +5,28 @@ import { exerciseCatalogById } from '@/data/exercises'
 import { SIDE_CHANGE_SECONDS, entryCount } from './blockHelpers'
 import { isBlock } from './blockValidation'
 import {
-  blockOccurrences,
-  blockTotalEntries,
   createAmrapBlock,
   createCircuitBlock,
   createEmomBlock,
+  createExercise,
   createForTimeBlock,
   createIntervalBlock,
   createLadderBlock,
   createSetsBlock,
-} from './blocks'
+} from './upgrade/oldFactories'
+import {
+  blockOccurrences,
+  blockTotalEntries,
+  type Exercise,
+  type RoutineBlock,
+} from './upgrade/oldModel'
 import {
   alternatingExerciseIds,
   convertBlock,
   convertBlocks,
   convertExercise,
 } from './convertBlocks'
-import {
-  catalogExerciseRef,
-  createExercise,
-  customExerciseRef,
-  type Exercise,
-  type RoutineBlock,
-} from './routines'
+import { catalogExerciseRef, customExerciseRef } from './routines'
 
 const exercise = (
   id: string,

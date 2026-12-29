@@ -7,18 +7,18 @@ import {
   createTarget,
   normalizeTargets,
 } from './blockHelpers'
-import { exerciseSeconds, exerciseSides as oldSides } from './blocks'
-import { blockRoundPhases } from './roundPhases'
+import { catalogExerciseRef, customExerciseRef } from './routines'
 import {
-  catalogExerciseRef,
-  customExerciseRef,
+  blockRoundPhases,
+  exerciseSeconds,
+  exerciseSides as oldSides,
   type CircuitBlock,
   type Exercise as OldExercise,
   type IntervalBlock,
   type LadderBlock,
   type RoutineBlock,
   type SetsBlock,
-} from './routines'
+} from './upgrade/oldModel'
 
 /** Catalog exercises that change side at every repetition: one set, one Done. */
 export const alternatingExerciseIds = ['jump-lunge', 'plank-shoulder-tap']
