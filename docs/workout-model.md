@@ -117,6 +117,15 @@ draft. Per-side work doubles `blockTotalEntries`, time estimates and session set
 - **Effort** is `rpe: number | null` (1-10) on `SetEntry` and `Actual`. The rest bar offers three
   quick chips (6 easy, 8 solid, 10 max); the exact value can be corrected in history. Tapping the
   selected chip clears it.
+- **Confirmed** is `confirmed?: boolean` on `SetEntry` and `PerformedItem` (missing on data from
+  before it existed; backups and sync carry it). It tells what the user or a clock that measured
+  stands behind from what the clock only logged as planned. New entries start `false`. It is `true`
+  when the user ticks the set (Done, or by hand in the full routine), corrects its value or weight,
+  or rates it; and when the clock logs work for time (a hold or a time interval) with the workout
+  page attended. It is `false` when the clock logs reps, distance or calories, or anything while
+  unattended. Unticking makes it `false`. `buildSession` copies it to the items (an EMOM or AMRAP
+  round to all its items; AMRAP rounds are tapped by the user, so `true`). History shows nothing
+  of it; the finish screen asks about the `false` ones.
 - **Cardio time** is `durationSeconds: number | null` on `SetEntry` and `Actual`. Completing a
   distance interval round stores the seconds its stopwatch ran, and the stopwatch starts again when
   the rest ends; pace is derived for display (`formatPace`), never stored.
@@ -178,6 +187,26 @@ header and footer (`data-workout-stage`, the `staged:` variant) and the screen i
   Start, Done, **Skip rest** while resting, Resume, or Finish workout. When the clock leads, it is
   Pause. Done never shows during a rest, so ending a rest cannot log a set by mistake, and a tap
   within half a second of the button changing does nothing.
+  - **Done in a timed window.** While a timed round (`round` activity) of a sets block with reps,
+    distance or calories runs, or of a circuit at the user's own pace (`blockRoundPhases` is
+    null), the button is Done, with Pause beside it. `completeRound` logs every entry of the round
+    (both sides, all exercises) as confirmed. The clock does not stop or change and the next round
+    starts when it was due, also when the page catches up after sleeping. Without a tap, the
+    round is logged as planned, `confirmed: false`, as before.
+  - **Stopping a hold early.** During a `hold`, and during a timed round of a sets block whose
+    target is time and not per side, Done logs the seconds held (rounded, at least 1, at most the
+    planned ones) as the value, with `durationSeconds` the same, confirmed. From a `hold` the rest
+    starts as planned; from a timed round the screen rests until the round ends plus its planned
+    rest, and the next round starts when it was due. Unticking puts the planned value back.
+    Per-side holds in a timed set and called-out circuits (rounds with phases) keep only Pause.
+  - **The rest after Done.** No state is stored for it: a running timed round whose entries are
+    all logged (`loggedRound`) is the rest. `workoutStage` then says `next` with the coming set
+    and a `rest` clock of what is left of the window (`roundRestSeconds`), the training bar says
+    "Rest" and what is next, and the main button is Pause alone (no Skip rest, no +/- 15 s). The
+    bar shows the effort chips and the fields of the set just done; a circuit round is one row too,
+    with one effort and one Undo for all, and Edit opens the fields of each exercise. There is no sound for Done itself; the warning before
+    the next round and the 3-2-1 stay. After Done in the last round of a block, the engine does at
+    the end of that round's clock what it always did.
 - **Panels.** The full routine (button at the top, with Finish workout and Discard) and the session
   loads take the screen while they are open: on a phone inside a browser there are barely 580px,
   too few to share. `NowStrip` then keeps the workout in one row above them, with the figure still
@@ -349,6 +378,18 @@ export type WorkoutSession = {
 `SessionPlanContext` is `{ planId, planName, weekIndex, weekday }`, copied into the session so
 history survives plan edits or deletion. Totals (sets done, volume, distance, rounds) are derived
 from `items`, never stored separately. See `docs/training-plans.md` for plans.
+
+## The finish screen
+
+`WorkoutSummary` asks "Did it go as planned?" when the saved session has items with
+`confirmed === false` (`ConfirmResults`): one row per exercise of a block, with its results such
+as "10 · 10 · 10 reps, 60 kg", a one-line help and the button "All as planned", which confirms
+them all. Each row has Edit, which opens the existing `SetFields` for each of its sets (amount and
+weight); correcting one confirms the row. The rows are the ones pending when the screen opened,
+so a row stays in place while it is corrected; up to six show, then "Show all". It never blocks
+Finish or leaving the page. Changes are saved to the stored session like the notes. When nothing
+is left, it says "Results confirmed" and takes the focus. Sessions from before `confirmed`
+existed have it missing and are never asked about.
 
 ## Logged results
 

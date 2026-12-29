@@ -55,6 +55,25 @@ const timed = routine('timed', [
     setDurationSeconds: 60,
   },
 ])
+const window2 = routine('window', [
+  {
+    ...squat,
+    sets: 2,
+    restSeconds: 0,
+    setDurationSeconds: 120,
+  },
+])
+const superset = routine('superset', [
+  {
+    id: 'ss',
+    kind: 'circuit',
+    exercises: [exercise('pull', 'Pull', 20), exercise('push', 'Push')],
+    rounds: 2,
+    restBetweenExercisesSeconds: 0,
+    restBetweenRoundsSeconds: 0,
+    roundDurationSeconds: 90,
+  },
+])
 const conditioning = routine('conditioning', [
   { ...squat, sets: 1 },
   { id: 'amrap', kind: 'amrap', durationSeconds: 300, exercises: [exercise('burpee', 'Burpee')] },
@@ -84,7 +103,7 @@ beforeEach(() => {
   confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
   // The countdown into work only gets in the way of the clock these tests watch.
   setReadySeconds(0)
-  saveRoutines([strength, conditioning, timed])
+  saveRoutines([strength, conditioning, timed, window2, superset])
 })
 
 afterEach(() => {
@@ -265,5 +284,104 @@ describe('before the workout starts', () => {
     advance(600)
     click('Done')
     expect(entry(0)?.done).toBe(true)
+  })
+})
+
+describe('Done in a timed window', () => {
+  it('logs the set, then rests for what is left of the window with the fields and chips', async () => {
+    await open('/workout/window')
+    click('Start')
+    advance(600)
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+
+    advance(30_000)
+    click('Done')
+
+    expect(entry(0)).toMatchObject({ done: true, confirmed: true })
+    expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Skip rest' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('Next')
+    expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('Squat · Set 2')
+    expect(screen.getByRole('button', { name: 'Easy' })).toBeInTheDocument()
+    click('Last set · Edit')
+    expect(screen.getByLabelText('Last set · Reps')).toBeInTheDocument()
+    click('Solid')
+    expect(entry(0)?.rpe).toBe(8)
+
+    advance(95_000)
+    expect(entry(1)?.done).toBe(false)
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+  })
+
+  it('logs a superset round together, to rate, correct or take back', async () => {
+    await open('/workout/superset')
+    click('Start')
+    advance(600)
+    click('Done')
+
+    expect(getActiveWorkout()?.entries.pull?.[0]).toMatchObject({ done: true, confirmed: true })
+    expect(getActiveWorkout()?.entries.push?.[0]).toMatchObject({ done: true, confirmed: true })
+    // One row for the round, so the clock and Pause stay in sight.
+    click('Easy')
+    expect(getActiveWorkout()?.entries.pull?.[0]?.rpe).toBe(6)
+    expect(getActiveWorkout()?.entries.push?.[0]?.rpe).toBe(6)
+    click('Round logged · Edit')
+    expect(screen.getByLabelText(/^Pull · Round 1.* · Reps$/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Push · Round 1.* · Reps$/)).toBeInTheDocument()
+
+    click('Round logged · Undo')
+    expect(getActiveWorkout()?.entries.pull?.[0]).toMatchObject({ done: false, confirmed: false })
+    expect(getActiveWorkout()?.entries.push?.[0]).toMatchObject({ done: false, confirmed: false })
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+  })
+
+  it('asks on the finish screen about sets the clock logged as planned', async () => {
+    await open('/workout/window')
+    click('Start')
+    advance(600)
+    advance(125_000)
+    advance(125_000)
+    expect(entry(1)).toMatchObject({ done: true, confirmed: false })
+    pressFinish()
+
+    expect(screen.getByRole('heading', { name: 'Did it go as planned?' })).toBeInTheDocument()
+    expect(screen.getByText(/5 · 5 reps, 60 kg/)).toBeInTheDocument()
+
+    click('Squat · Edit')
+    fireEvent.change(screen.getByLabelText('Squat 2 · Reps'), { target: { value: '4' } })
+    expect(loadSessions()[0]?.items.map((item) => [item.actual.value, item.confirmed])).toEqual([
+      [5, true],
+      [4, true],
+    ])
+    click('Squat · Close')
+    expect(screen.getByText('Results confirmed')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'All as planned' })).not.toBeInTheDocument()
+  })
+
+  it('confirms everything with All as planned', async () => {
+    await open('/workout/window')
+    click('Start')
+    advance(600)
+    advance(250_000)
+    pressFinish()
+    click('All as planned')
+
+    expect(screen.getByText('Results confirmed')).toHaveFocus()
+    expect(loadSessions()[0]?.items.map((item) => item.confirmed)).toEqual([true, true])
+  })
+
+  it('shows nothing to confirm when the user confirmed the sets', async () => {
+    await open('/workout/strength')
+    start()
+    click('Done')
+    advance(121_000)
+    click('Done')
+    advance(121_000)
+    click('Done')
+    pressFinish()
+
+    expect(screen.queryByText('Did it go as planned?')).not.toBeInTheDocument()
   })
 })

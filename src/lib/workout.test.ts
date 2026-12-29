@@ -69,6 +69,7 @@ describe('initialEntries', () => {
       side: null,
       rpe: null,
       durationSeconds: null,
+      confirmed: false,
     })
   })
 

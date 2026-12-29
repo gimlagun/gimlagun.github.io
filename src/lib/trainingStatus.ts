@@ -8,6 +8,7 @@ import {
   activitySeconds,
   blockSeconds,
   currentBlock,
+  roundRestSeconds,
   sessionRoutine,
 } from './workoutClock'
 
@@ -133,6 +134,10 @@ export function trainingStatus(
   } else if (activity?.kind === 'hold') {
     const held = steps.find((item) => item.key === activity.key && item.index === activity.index)
     main = `${time} · ${held?.label ?? stepLabel}`
+  } else if (activity?.kind === 'round' && roundRestSeconds(workout, now) !== null) {
+    // Done logged the round: the rest of its window, then the next set.
+    main = `${t('workout.rest')} ${formatDuration(Math.ceil(roundRestSeconds(workout, now) ?? 0))}`
+    detail = `${t('workout.next')}: ${stepLabel}`
   } else if (activity?.kind === 'round') {
     const block = routine.blocks.find((item) => item.id === activity.blockId)
     const phases = block ? blockRoundPhases(block) : null

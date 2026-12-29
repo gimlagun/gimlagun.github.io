@@ -189,7 +189,8 @@ function isPerformedItem(value: unknown): value is PerformedItem {
     (value.actual.weightKg === null || typeof value.actual.weightKg === 'number') &&
     (value.actual.rpe === null || typeof value.actual.rpe === 'number') &&
     (value.actual.durationSeconds === null || typeof value.actual.durationSeconds === 'number') &&
-    isTimestamp(value.completedAt)
+    isTimestamp(value.completedAt) &&
+    (value.confirmed === undefined || typeof value.confirmed === 'boolean')
   )
 }
 
@@ -359,7 +360,8 @@ function isSetEntry(value: unknown): value is SetEntry {
     (value.completedAt === null || typeof value.completedAt === 'number') &&
     (value.side === null || value.side === 'left' || value.side === 'right') &&
     (value.rpe === null || typeof value.rpe === 'number') &&
-    (value.durationSeconds === null || typeof value.durationSeconds === 'number')
+    (value.durationSeconds === null || typeof value.durationSeconds === 'number') &&
+    (value.confirmed === undefined || typeof value.confirmed === 'boolean')
   )
 }
 

@@ -287,6 +287,18 @@ function patchEntries(
   return { ...entries, [key]: (entries[key] ?? []).map(patch) }
 }
 
+/** Whether an entry of the block is work for time: a hold or a time interval. */
+function isTimeWork(block: RoutineBlock, key: string): boolean {
+  if (block.kind === 'interval') {
+    return block.work.metric === 'time'
+  }
+  if (block.kind === 'emom' || block.kind === 'amrap') {
+    return false
+  }
+
+  return blockExercises(block).find((exercise) => exercise.id === key)?.target.metric === 'time'
+}
+
 /**
  * Logs entries nobody has ticked. Done at `at`; sets logged while unattended are collected so
  * the user can take them back.
@@ -297,15 +309,19 @@ function logEntries(
   targets: { key: string; index: number }[],
   at: number,
   attended: boolean,
+  confirmed?: boolean,
 ): ActiveWorkout {
   let entries = workout.entries
   const logged: { key: string; index: number }[] = []
+  const block = findBlock(workout, blockId)
 
   for (const { key, index } of targets) {
     if (entries[key]?.[index]?.done === false) {
+      // The clock measures work for time when somebody is looking; it only plans the rest.
+      const sure = confirmed ?? (attended && block !== undefined && isTimeWork(block, key))
       entries = patchEntries(entries, key, (entry, entryIndex) =>
         entryIndex === index
-          ? { ...entry, done: true, completedAt: entry.completedAt ?? at }
+          ? { ...entry, done: true, completedAt: entry.completedAt ?? at, confirmed: sure }
           : entry,
       )
       logged.push({ key, index })
@@ -689,8 +705,8 @@ function unpause(workout: ActiveWorkout, now: number): ActiveWorkout {
 
 /**
  * Ends the pause. Work on the clock that was interrupted (a round, a hold or a block clock)
- * first gives time to get back into position, then goes on exactly where it stopped. A rest or
- * a countdown just goes on.
+ * first gives time to get back into position, then goes on exactly where it stopped. A rest, also
+ * the one after Done in a timed round, or a countdown just goes on.
  */
 export function resume(workout: ActiveWorkout, now: number): ActiveWorkout {
   const { activity, pausedAt } = workout
@@ -699,6 +715,7 @@ export function resume(workout: ActiveWorkout, now: number): ActiveWorkout {
     pausedAt === null ||
     seconds <= 0 ||
     !activity ||
+    loggedRound(workout) !== null ||
     (activity.kind !== 'round' && activity.kind !== 'hold' && activity.kind !== 'block')
   ) {
     return unpause(workout, now)
@@ -929,7 +946,8 @@ export function toggleSet(
               done: false,
               completedAt: null,
               durationSeconds: null,
-              value: untickedValue(block, item),
+              confirmed: false,
+              value: untickedValue(block, key, item),
             }
           : item,
       ),
@@ -961,6 +979,12 @@ export function toggleSet(
     duration = elapsed > 0 ? elapsed : null
   }
 
+  // A hold, or a timed round of a hold, stopped early counts the seconds held.
+  const held = heldSeconds(workout, block, key, index, now)
+  if (held !== null) {
+    duration = held
+  }
+
   const logged: ActiveWorkout = {
     ...workout,
     startedAt: workout.startedAt ?? now,
@@ -972,11 +996,17 @@ export function toggleSet(
             done: true,
             completedAt: now,
             durationSeconds: duration,
+            confirmed: true,
             // A time round cut short by its own countdown counts the seconds it ran.
             value:
-              interval?.work.metric === 'time' && activity?.kind === 'round' && ownClock && duration
-                ? duration
-                : item.value,
+              held !== null
+                ? held
+                : interval?.work.metric === 'time' &&
+                    activity?.kind === 'round' &&
+                    ownClock &&
+                    duration
+                  ? duration
+                  : item.value,
           }
         : item,
     ),
@@ -1014,6 +1044,42 @@ export function toggleSet(
     : { ...logged, activity: null, autoContinue: false }
 }
 
+/**
+ * Seconds a time target was held when it is stopped by hand: during its hold, or in its timed
+ * round (a set of one exercise, not per side). At least 1, and no more than planned. Null when
+ * nothing of the kind is running for this set.
+ */
+function heldSeconds(
+  workout: ActiveWorkout,
+  block: RoutineBlock,
+  key: string,
+  index: number,
+  now: number,
+): number | null {
+  const { activity } = workout
+  const entry = workout.entries[key]?.[index]
+  if (!activity || !entry) {
+    return null
+  }
+
+  const exercise = blockExercises(block).find((item) => item.id === key)
+  const own =
+    activity.kind === 'hold'
+      ? activity.key === key && activity.index === index
+      : activity.kind === 'round' &&
+        block.kind === 'sets' &&
+        exercise !== undefined &&
+        !exercise.perSide &&
+        activity.blockId === block.id &&
+        activity.roundIndex === entryOccurrence(exercise, index)
+  if (!own || exercise?.target.metric !== 'time') {
+    return null
+  }
+
+  const seconds = Math.max(1, Math.round(activitySeconds(workout, now)))
+  return entry.value === null ? seconds : Math.min(seconds, entry.value)
+}
+
 /** An interval round ended by hand while its own clock ran: on to the rest or next block. */
 function afterEarlyInterval(
   workout: ActiveWorkout,
@@ -1034,13 +1100,17 @@ function afterEarlyInterval(
 }
 
 /** The value of an entry once unticked: seconds its countdown logged go back to the target. */
-function untickedValue(block: RoutineBlock, entry: SetEntry): number | null {
-  const loggedByClock =
-    block.kind === 'interval' &&
-    block.work.metric === 'time' &&
-    entry.durationSeconds !== null &&
-    entry.value === entry.durationSeconds
-  return loggedByClock ? block.work.value : entry.value
+function untickedValue(block: RoutineBlock, key: string, entry: SetEntry): number | null {
+  if (entry.durationSeconds === null || entry.value !== entry.durationSeconds) {
+    return entry.value
+  }
+  if (block.kind === 'interval') {
+    return block.work.metric === 'time' ? block.work.value : entry.value
+  }
+
+  // A hold stopped early: the planned seconds come back.
+  const exercise = blockExercises(block).find((item) => item.id === key)
+  return exercise?.target.metric === 'time' ? exercise.target.value : entry.value
 }
 
 /** Logs everything left in a ladder or for-time block, as prescribed, and stops its clock. */
@@ -1067,6 +1137,7 @@ export function finishListBlock(
     blockId,
     targets,
     now,
+    true,
     true,
   )
 }
@@ -1141,6 +1212,7 @@ export function addRound(workout: ActiveWorkout, now: number, blockId: string): 
           side: null,
           rpe: null,
           durationSeconds: null,
+          confirmed: true,
         },
       ],
     },
@@ -1311,6 +1383,110 @@ export function restartRound(
     : workout
 }
 
+/** Whether a block's timed round can be ended with Done: not called out, not a per-side hold. */
+function roundTakesDone(block: RoutineBlock): boolean {
+  if (block.kind === 'sets') {
+    const { target, perSide } = block.exercise
+    return block.setDurationSeconds !== null && !(target.metric === 'time' && perSide)
+      ? blockRoundPhases(block) === null
+      : false
+  }
+
+  return (
+    block.kind === 'circuit' &&
+    block.roundDurationSeconds !== null &&
+    blockRoundPhases(block) === null
+  )
+}
+
+type RunningRound = { block: RoutineBlock; roundIndex: number }
+
+function runningRound(workout: ActiveWorkout): RunningRound | null {
+  const { activity } = workout
+  const block = activity?.kind === 'round' ? findBlock(workout, activity.blockId) : undefined
+  return activity?.kind === 'round' && block && roundTakesDone(block)
+    ? { block, roundIndex: activity.roundIndex }
+    : null
+}
+
+/** The timed round that Done can log now: running, with something in it not logged yet. */
+export function roundToConfirm(workout: ActiveWorkout): RunningRound | null {
+  const round = runningRound(workout)
+  return round &&
+    roundEntries(workout, round.block, round.roundIndex).some(
+      ({ key, index }) => workout.entries[key]?.[index]?.done === false,
+    )
+    ? round
+    : null
+}
+
+/**
+ * The timed round whose entries are all logged while its clock still runs: from Done until the
+ * window ends the screen rests. Derived, nothing is stored for it.
+ */
+export function loggedRound(workout: ActiveWorkout): (RunningRound & { keys: EntryRef[] }) | null {
+  const round = runningRound(workout)
+  const keys = round ? roundEntries(workout, round.block, round.roundIndex) : []
+  return round &&
+    keys.length > 0 &&
+    keys.every(({ key, index }) => workout.entries[key]?.[index]?.done)
+    ? { ...round, keys }
+    : null
+}
+
+type EntryRef = { key: string; index: number }
+
+/**
+ * Seconds of rest to show between Done and the end of the window: what is left of it, and for a
+ * hold stopped early the planned rest that follows, as the next round starts when it was due.
+ */
+export function roundRestSeconds(workout: ActiveWorkout, now: number): number | null {
+  const round = loggedRound(workout)
+  if (!round) {
+    return null
+  }
+
+  const left = activityRemaining(workout, now) ?? 0
+  const { block } = round
+  const rest =
+    block.kind === 'sets' &&
+    block.exercise.target.metric === 'time' &&
+    round.roundIndex + 1 < block.sets
+      ? block.restSeconds
+      : 0
+  return left + rest
+}
+
+/**
+ * Done in a timed round: logs everything the round covers as confirmed, as planned, and the
+ * seconds held for a hold. The clock goes on, and the next round starts when it was due.
+ */
+export function completeRound(workout: ActiveWorkout, now: number): ActiveWorkout {
+  const round = roundToConfirm(workout)
+  if (!round) {
+    return workout
+  }
+
+  const { block, roundIndex } = round
+  let entries = workout.entries
+  for (const { key, index } of roundEntries(workout, block, roundIndex)) {
+    const seconds = heldSeconds(workout, block, key, index, now)
+    entries = patchEntries(entries, key, (entry, entryIndex) =>
+      entryIndex === index && !entry.done
+        ? {
+            ...entry,
+            done: true,
+            completedAt: now,
+            confirmed: true,
+            ...(seconds === null ? {} : { value: seconds, durationSeconds: seconds }),
+          }
+        : entry,
+    )
+  }
+
+  return { ...workout, entries, loggedAway: null }
+}
+
 /** Corrects what a set says: reps, time, distance or weight. */
 export function editSet(
   workout: ActiveWorkout,
@@ -1321,7 +1497,9 @@ export function editSet(
   return {
     ...workout,
     entries: patchEntries(workout.entries, key, (entry, entryIndex) =>
-      entryIndex === index ? { ...entry, ...patch } : entry,
+      entryIndex === index
+        ? { ...entry, ...patch, ...(entry.done ? { confirmed: true } : {}) }
+        : entry,
     ),
   }
 }
@@ -1336,7 +1514,13 @@ export function rateSet(
   return {
     ...workout,
     entries: patchEntries(workout.entries, key, (entry, entryIndex) =>
-      entryIndex === index ? { ...entry, rpe: entry.rpe === rpe ? null : rpe } : entry,
+      entryIndex === index
+        ? {
+            ...entry,
+            rpe: entry.rpe === rpe ? null : rpe,
+            ...(entry.done ? { confirmed: true } : {}),
+          }
+        : entry,
     ),
   }
 }

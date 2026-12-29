@@ -20,8 +20,12 @@ const bigButton =
 
 /** The set logged last, which can still be rated, corrected or taken back. */
 export type LoggedSet = {
-  /** `${key}:${index}`, so each set gets its own closed editor. */
+  /** `${key}:${index}`; a new one starts with its editor closed. */
   id: string
+  key: string
+  index: number
+  /** Said over its fields when a round logged several sets at once; null for one. */
+  name: string | null
   entry: SetEntry
   metric: Metric
   exerciseRef: ExerciseRef | undefined
@@ -31,37 +35,44 @@ export type LoggedSet = {
 /** The one thing to press now. */
 export type MainAction = { label: string; onClick: () => void }
 
+/** One row, however many sets a round logged: the clock and the main button need the room. */
 function LastSetRow({
-  logged,
+  rows,
   resting,
   onRpe,
   onChange,
   onUndo,
 }: {
-  logged: LoggedSet
+  rows: [LoggedSet, ...LoggedSet[]]
   /** The effort is asked while the rest after the set runs. */
   resting: boolean
   onRpe: (rpe: number) => void
-  onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onChange: (row: LoggedSet, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
   onUndo: () => void
 }) {
   const { t } = useTranslation()
   const unit = useWeightUnit()
   const [editing, setEditing] = useState(false)
-  const { entry } = logged
-  const summary = [
-    entry.value === null ? null : formatMetricValue(logged.metric, entry.value),
-    entry.weightKg === null ? null : `${formatWeight(entry.weightKg, unit)} ${unit}`,
-  ]
-    .filter(Boolean)
-    .join(' × ')
+  const round = rows.length > 1
+  const title = t(round ? 'workout.roundLogged' : 'workout.setLogged')
+  const context = round ? title : t('workout.lastSet')
+  const summary = rows
+    .map(({ entry, metric }) =>
+      [
+        entry.value === null ? null : formatMetricValue(metric, entry.value),
+        entry.weightKg === null ? null : `${formatWeight(entry.weightKg, unit)} ${unit}`,
+      ]
+        .filter(Boolean)
+        .join(' × '),
+    )
+    .join(' · ')
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <p
         className={`min-w-0 truncate text-sm roomy:text-lg display:text-xl ${resting ? 'sr-only' : 'mr-auto'}`}
       >
-        <span className="font-semibold">{t('workout.setLogged')}</span>
+        <span className="font-semibold">{title}</span>
         <span className="text-ink-muted"> · {summary}</span>
       </p>
       {resting ? (
@@ -72,7 +83,7 @@ function LastSetRow({
           className="mr-auto flex gap-1"
         >
           {effortOptions.map((option) => {
-            const selected = entry.rpe === option.rpe
+            const selected = rows[0].entry.rpe === option.rpe
 
             return (
               <button
@@ -93,7 +104,7 @@ function LastSetRow({
           type="button"
           onClick={() => setEditing((value) => !value)}
           aria-expanded={editing}
-          aria-label={`${t('workout.lastSet')} · ${editing ? t('workout.closeEdit') : t('workout.editLogged')}`}
+          aria-label={`${context} · ${editing ? t('workout.closeEdit') : t('workout.editLogged')}`}
           className={stageButton}
         >
           {editing ? t('workout.closeEdit') : t('workout.editLogged')}
@@ -101,22 +112,29 @@ function LastSetRow({
         <button
           type="button"
           onClick={onUndo}
-          aria-label={`${t('workout.setLogged')} · ${t('workout.undoSet')}`}
+          aria-label={`${title} · ${t('workout.undoSet')}`}
           className={stageButton}
         >
           {t('workout.undoSet')}
         </button>
       </div>
       {editing ? (
-        <div className="basis-full">
-          <SetFields
-            context={t('workout.lastSet')}
-            metric={logged.metric}
-            entry={entry}
-            exerciseRef={logged.exerciseRef}
-            showWeight={logged.showWeight}
-            onChange={onChange}
-          />
+        <div
+          className={`flex basis-full flex-col gap-3 ${round ? 'max-h-[22dvh] overflow-y-auto display:max-h-[35dvh]' : ''}`}
+        >
+          {rows.map((row) => (
+            <div key={row.id} className="flex flex-col gap-1">
+              {row.name ? <p className="text-sm font-semibold">{row.name}</p> : null}
+              <SetFields
+                context={row.name ?? context}
+                metric={row.metric}
+                entry={row.entry}
+                exerciseRef={row.exerciseRef}
+                showWeight={row.showWeight}
+                onChange={(patch) => onChange(row, patch)}
+              />
+            </div>
+          ))}
         </div>
       ) : null}
     </div>
@@ -161,9 +179,11 @@ export function WorkoutBar({
   onPause: (() => void) | null
   /** A rest or a countdown is running. */
   resting: boolean
-  logged: LoggedSet | null
+  /** The set logged last; a round that logged several lists them all. */
+  logged: LoggedSet[]
   onRpe: (rpe: number) => void
-  onChangeLogged: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onChangeLogged: (row: LoggedSet, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  /** Takes back all of them. */
   onUndoLogged: () => void
   /** Takes back a block that was just finished in one tap; null when there is none. */
   onUndoBlock: (() => void) | null
@@ -173,6 +193,7 @@ export function WorkoutBar({
   error: string | null
 }) {
   const { t } = useTranslation()
+  const [first, ...others] = logged
 
   return (
     <div className="flex shrink-0 flex-col gap-2 border-t border-line px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] wide:pr-[max(1rem,env(safe-area-inset-right))] display:gap-4 display:px-8 display:py-4">
@@ -181,10 +202,10 @@ export function WorkoutBar({
           {error}
         </p>
       ) : null}
-      {logged ? (
+      {first ? (
         <LastSetRow
-          key={logged.id}
-          logged={logged}
+          key={first.id}
+          rows={[first, ...others]}
           resting={resting}
           onRpe={onRpe}
           onChange={onChangeLogged}

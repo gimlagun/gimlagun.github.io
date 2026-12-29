@@ -21,6 +21,7 @@ import {
   advance,
   blockSeconds,
   canDoLater,
+  completeRound,
   cancelActivity,
   createActiveWorkout,
   currentBlock,
@@ -30,12 +31,15 @@ import {
   endAmrap,
   finishListBlock,
   laterMove,
+  loggedRound,
   nowMove,
   pause,
   removeRound,
   resetBlock,
   restoreBlock,
   restartRound,
+  roundRestSeconds,
+  roundToConfirm,
   resume,
   sessionRoutine,
   sessionSeconds,
@@ -1597,5 +1601,271 @@ describe('time to get into position', () => {
     expect(once.events.at(-1)).toMatchObject({ type: 'rest-over' })
     expect(twice.events).toEqual([])
     expect(twice.workout).toEqual(once.workout)
+  })
+})
+
+describe('Done in a timed window', () => {
+  const repsSet = (overrides: Partial<Parameters<typeof createSetsBlock>[0]> = {}) =>
+    createSetsBlock({
+      id: 's',
+      exercise: ex('sa'),
+      sets: 3,
+      restSeconds: 0,
+      setDurationSeconds: 120,
+      ...overrides,
+    })
+  const entry = (workout: ActiveWorkout, key: string, index: number) =>
+    workout.entries[key]?.[index]
+
+  it('logs a timed set as confirmed and leaves the clock alone', () => {
+    const running = startTimedRound(started([repsSet()]), at(0))
+    expect(roundToConfirm(running)).not.toBeNull()
+    expect(loggedRound(running)).toBeNull()
+
+    const result = completeRound(running, at(50))
+
+    expect(entry(result, 'sa', 0)).toMatchObject({
+      done: true,
+      confirmed: true,
+      completedAt: at(50),
+    })
+    expect(result.activity).toEqual(running.activity)
+    expect(loggedRound(result)).not.toBeNull()
+    expect(roundToConfirm(result)).toBeNull()
+    expect(roundRestSeconds(result, at(50))).toBe(70)
+  })
+
+  it('goes on with that rest after a pause, without a countdown', () => {
+    const running = startTimedRound(started([repsSet()]), at(0))
+    const logged = { ...completeRound(running, at(50)), readySeconds: 10 }
+    const result = resume(pause(logged, at(60)), at(100))
+
+    expect(result.activity?.kind).toBe('round')
+    expect(roundRestSeconds(result, at(100))).toBe(60)
+  })
+
+  it('starts the next round when it was due', () => {
+    const logged = completeRound(startTimedRound(started([repsSet()]), at(0)), at(50))
+    const result = advance(logged, at(121), true)
+
+    expect(result.workout.activity).toMatchObject({
+      kind: 'round',
+      roundIndex: 1,
+      startedAt: at(120),
+    })
+    expect(entry(result.workout, 'sa', 0)?.confirmed).toBe(true)
+    expect(entry(result.workout, 'sa', 1)?.done).toBe(false)
+    expect(result.events.map((event) => event.type)).toEqual(['round-over'])
+  })
+
+  it('catches up after sleeping: Done set stays confirmed, the others are planned', () => {
+    const logged = completeRound(startTimedRound(started([repsSet()]), at(0)), at(50))
+    const result = advance(logged, at(250), false)
+
+    expect(entry(result.workout, 'sa', 0)).toMatchObject({ confirmed: true, completedAt: at(50) })
+    expect(entry(result.workout, 'sa', 1)).toMatchObject({ done: true, confirmed: false })
+    expect(result.workout.loggedAway?.sets).toEqual([{ key: 'sa', index: 1 }])
+    expect(result.workout.activity).toMatchObject({
+      kind: 'round',
+      roundIndex: 2,
+      startedAt: at(240),
+    })
+  })
+
+  it('logs a set as planned and unconfirmed when nobody taps Done', () => {
+    const result = advance(startTimedRound(started([repsSet()]), at(0)), at(121), true)
+
+    expect(entry(result.workout, 'sa', 0)).toMatchObject({ done: true, confirmed: false })
+  })
+
+  it('logs all exercises and sides of a superset round', () => {
+    const block = timedCircuit({
+      exercises: [ex('ca', { perSide: true }), ex('cb')],
+      rounds: 2,
+      roundDurationSeconds: 60,
+    })
+    const running = startTimedRound(started([block]), at(0))
+    const result = completeRound(running, at(20))
+
+    expect(result.entries.ca?.slice(0, 2).map((item) => [item.done, item.confirmed])).toEqual([
+      [true, true],
+      [true, true],
+    ])
+    expect(entry(result, 'cb', 0)).toMatchObject({ done: true, confirmed: true })
+    expect(entry(result, 'cb', 1)?.done).toBe(false)
+  })
+
+  it('ends the last round of a block at the end of its window, as today', () => {
+    const block = timedCircuit({ rounds: 1, roundDurationSeconds: 30 })
+    const next = createSetsBlock({ id: 'n', exercise: ex('na') })
+    const logged = completeRound(startTimedRound(started([block, next]), at(0)), at(10))
+    const early = advance(logged, at(29), true)
+    expect(early.workout.activity).toMatchObject({ kind: 'round' })
+
+    const result = advance(logged, at(30), true)
+    const plain = advance(startTimedRound(started([block, next]), at(0)), at(30), true)
+    expect(result.workout.activity).toEqual(plain.workout.activity)
+    expect(result.events.map((event) => [event.type, event.at])).toEqual([['round-over', at(30)]])
+  })
+
+  it('takes Done back with the tick, as confirmed false', () => {
+    const logged = completeRound(startTimedRound(started([repsSet()]), at(0)), at(50))
+    const result = toggleSet(logged, at(55), 'sa', 0)
+
+    expect(entry(result, 'sa', 0)).toMatchObject({ done: false, confirmed: false })
+    expect(result.activity).toEqual(logged.activity)
+  })
+
+  it('is not offered to called-out circuits', () => {
+    const timed = (id: string) => ex(id, { target: { metric: 'time', value: 20, weightKg: null } })
+    const block = createCircuitBlock({
+      id: 'c',
+      exercises: [timed('ca'), timed('cb')],
+      rounds: 1,
+      roundDurationSeconds: 60,
+      restBetweenExercisesSeconds: 10,
+    })
+    const running = startTimedRound(started([block]), at(0))
+
+    expect(roundToConfirm(running)).toBeNull()
+    expect(completeRound(running, at(5))).toBe(running)
+  })
+})
+
+describe('Stopping a hold early', () => {
+  const timeTarget = (value: number) => ({ metric: 'time' as const, value, weightKg: null })
+
+  it('logs the seconds held of a hold, confirmed, and rests as planned', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: ex('pl', { target: timeTarget(60) }),
+      sets: 2,
+      restSeconds: 30,
+    })
+    const holding = startHold(started([block]), at(0), 'pl', 0)
+    const result = toggleSet(holding, at(41.6), 'pl', 0)
+
+    expect(result.entries.pl?.[0]).toMatchObject({
+      done: true,
+      confirmed: true,
+      value: 42,
+      durationSeconds: 42,
+    })
+    expect(result.activity).toMatchObject({ kind: 'rest', seconds: 30, startedAt: at(41.6) })
+  })
+
+  it('logs at least one second', () => {
+    const block = createSetsBlock({ id: 's', exercise: ex('pl', { target: timeTarget(60) }) })
+    const result = toggleSet(startHold(started([block]), at(0), 'pl', 0), at(0.2), 'pl', 0)
+
+    expect(result.entries.pl?.[0]?.value).toBe(1)
+  })
+
+  it('puts the planned seconds back when unticked', () => {
+    const block = createSetsBlock({ id: 's', exercise: ex('pl', { target: timeTarget(60) }) })
+    const stopped = toggleSet(startHold(started([block]), at(0), 'pl', 0), at(20), 'pl', 0)
+    const result = toggleSet(stopped, at(25), 'pl', 0)
+
+    expect(result.entries.pl?.[0]).toMatchObject({
+      done: false,
+      confirmed: false,
+      value: 60,
+      durationSeconds: null,
+    })
+  })
+
+  it('confirms a hold that ends by itself only while attended', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: ex('pl', { target: timeTarget(30) }),
+      restSeconds: 0,
+    })
+    const holding = startHold(started([block]), at(0), 'pl', 0)
+
+    expect(advance(holding, at(31), true).workout.entries.pl?.[0]?.confirmed).toBe(true)
+    expect(advance(holding, at(31), false).workout.entries.pl?.[0]?.confirmed).toBe(false)
+  })
+
+  it('stops a timed round of a hold: seconds held, rest until the window and its rest end', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: ex('pl', { target: timeTarget(40) }),
+      sets: 2,
+      restSeconds: 20,
+      setDurationSeconds: 40,
+    })
+    const running = startTimedRound(started([block]), at(0))
+    const logged = completeRound(running, at(25))
+
+    expect(logged.entries.pl?.[0]).toMatchObject({ done: true, confirmed: true, value: 25 })
+    expect(roundRestSeconds(logged, at(25))).toBe(15 + 20)
+
+    const next = advance(logged, at(40), true).workout
+    expect(next.activity).toMatchObject({ kind: 'rest', seconds: 20, startedAt: at(40) })
+    expect(toggleSet(logged, at(30), 'pl', 0).entries.pl?.[0]?.value).toBe(40)
+  })
+
+  it('keeps only Pause for a per-side hold in a timed set', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: ex('pl', { perSide: true, target: timeTarget(20) }),
+      sets: 1,
+      setDurationSeconds: 50,
+    })
+
+    expect(roundToConfirm(startTimedRound(started([block]), at(0)))).toBeNull()
+  })
+
+  it('confirms a time interval measured while attended', () => {
+    const block = createIntervalBlock({
+      id: 'i',
+      rounds: 1,
+      work: { metric: 'time', value: 10 },
+      restSeconds: 0,
+    })
+    const workout = startTimedRound(started([block]), at(0))
+
+    expect(advance(workout, at(11), true).workout.entries.i?.[0]?.confirmed).toBe(true)
+    expect(advance(workout, at(11), false).workout.entries.i?.[0]?.confirmed).toBe(false)
+  })
+})
+
+describe('confirmed on entries and items', () => {
+  it('is true when the set is ticked, corrected or rated, and the session carries it', () => {
+    const block = createSetsBlock({ id: 's', exercise: ex('sa'), sets: 3, restSeconds: 0 })
+    let workout = started([block])
+    expect(workout.entries.sa?.every((item) => item.confirmed === false)).toBe(true)
+
+    workout = toggleSet(workout, at(1), 'sa', 0)
+    expect(workout.entries.sa?.[0]?.confirmed).toBe(true)
+    workout = toggleSet(workout, at(2), 'sa', 1)
+    workout = toggleSet(workout, at(3), 'sa', 1)
+    expect(workout.entries.sa?.[1]?.confirmed).toBe(false)
+
+    workout = toggleSet(workout, at(4), 'sa', 1)
+    workout = {
+      ...workout,
+      entries: {
+        ...workout.entries,
+        sa:
+          workout.entries.sa?.map((item, index) =>
+            index === 1 ? { ...item, confirmed: false } : item,
+          ) ?? [],
+      },
+    }
+    workout = editSet(workout, 'sa', 1, { value: 8 })
+    expect(workout.entries.sa?.[1]?.confirmed).toBe(true)
+
+    const session = buildSession({
+      routine: sessionRoutine(workout),
+      entries: workout.entries,
+      startedAt: T,
+      finishedAt: at(10),
+      durationSeconds: 10,
+      plan: null,
+      language: 'en',
+      blockSeconds: () => 0,
+    })
+    expect(session.items.map((item) => item.confirmed)).toEqual([true, true])
   })
 })

@@ -31,6 +31,26 @@ describe('isWorkoutSession block times', () => {
   })
 })
 
+describe('confirmed', () => {
+  const item = {
+    blockId: 'b',
+    exerciseName: 'Squat',
+    catalogId: null,
+    roundIndex: 0,
+    setIndex: 0,
+    side: null,
+    target: { metric: 'reps', value: 5, weightKg: null },
+    actual: { value: 5, weightKg: null, rpe: null, durationSeconds: null },
+    completedAt: '2026-01-01T10:30:00.000Z',
+  }
+
+  it('is optional on performed items and boolean when present', () => {
+    expect(isWorkoutSession({ ...base, items: [item] })).toBe(true)
+    expect(isWorkoutSession({ ...base, items: [{ ...item, confirmed: false }] })).toBe(true)
+    expect(isWorkoutSession({ ...base, items: [{ ...item, confirmed: 'yes' }] })).toBe(false)
+  })
+})
+
 describe('isRoutine planOnly', () => {
   const routine = {
     id: 'r',

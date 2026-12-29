@@ -13,7 +13,7 @@ import { blockRoundPhases, phaseCall, type RoundPhase } from './roundPhases'
 import type { ActiveWorkout, Exercise, Routine, RoutineBlock, Side } from './routines'
 import { formatWeight, type WeightUnit } from './units'
 import type { WorkoutStep } from './workout'
-import { activityRemaining, activitySeconds, blockSeconds } from './workoutClock'
+import { activityRemaining, activitySeconds, blockSeconds, roundRestSeconds } from './workoutClock'
 
 /** One moving figure on the workout screen, with what it stands for. */
 export type StageItem = {
@@ -298,6 +298,15 @@ export function workoutStage({
   }
 
   const left = Math.ceil(activityRemaining(workout, now) ?? 0)
+  // Done logged the round: its window is a rest now, and what comes is the next set.
+  const roundRest = roundRestSeconds(workout, now)
+  if (roundRest !== null) {
+    return {
+      ...about(step, block, 'next'),
+      clock: { kind: 'rest', seconds: Math.ceil(roundRest), running: true },
+    }
+  }
+
   if (activity?.kind === 'rest' || activity?.kind === 'ready') {
     return {
       ...about(step, block, 'next'),

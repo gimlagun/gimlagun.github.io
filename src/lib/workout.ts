@@ -66,6 +66,7 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
         side: null,
         rpe: null,
         durationSeconds: null,
+        confirmed: false,
       }))
       continue
     }
@@ -84,6 +85,7 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
         side: null,
         rpe: null,
         durationSeconds: null,
+        confirmed: false,
       }))
       continue
     }
@@ -102,6 +104,7 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
           side: entrySide(exercise, index),
           rpe: null,
           durationSeconds: null,
+          confirmed: false,
         }),
       )
     }
@@ -385,6 +388,11 @@ export function countDoneSets(routine: Routine, entries: Record<string, SetEntry
   }, 0)
 }
 
+/** The item carries `confirmed` only when its entry does. */
+function confirmedOf(entry: SetEntry): { confirmed?: boolean } {
+  return entry.confirmed === undefined ? {} : { confirmed: entry.confirmed }
+}
+
 /** Freezes a finished workout into a session, deriving items from the live entries. */
 export function buildSession({
   routine,
@@ -442,6 +450,7 @@ export function buildSession({
             durationSeconds: entry.durationSeconds,
           },
           completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
+          ...confirmedOf(entry),
         })
       })
 
@@ -471,6 +480,7 @@ export function buildSession({
                 durationSeconds: null,
               },
               completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
+              ...confirmedOf(entry),
             })
           }
         }
@@ -506,6 +516,7 @@ export function buildSession({
               durationSeconds: entry.durationSeconds,
             },
             completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
+            ...confirmedOf(entry),
           })
         })
       }
@@ -539,6 +550,7 @@ export function buildSession({
             durationSeconds: entry.durationSeconds,
           },
           completedAt: new Date(entry.completedAt ?? finishedAt).toISOString(),
+          ...confirmedOf(entry),
         })
       })
     }

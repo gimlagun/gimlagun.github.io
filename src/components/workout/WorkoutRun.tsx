@@ -8,7 +8,7 @@ import { NowStrip } from '@/components/workout/NowStrip'
 import { RoutineOutline, type OutlineActions } from '@/components/workout/RoutineOutline'
 import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { StageFigures } from '@/components/workout/StageFigures'
-import { WorkoutBar, type MainAction } from '@/components/workout/WorkoutBar'
+import { WorkoutBar, type LoggedSet, type MainAction } from '@/components/workout/WorkoutBar'
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader'
 import { formatTimeSpan } from '@/lib/format'
 import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
@@ -20,6 +20,7 @@ import {
   blockEquipment,
   blockExercises,
   blockIsEmpty,
+  entryOccurrence,
   routineTotalSets,
 } from '@/lib/blocks'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
@@ -39,12 +40,14 @@ import {
   blockSeconds,
   canDoLater,
   cancelActivity,
+  completeRound,
   doLater,
   editSet,
   endAmrap,
   finishListBlock,
   doNow,
   laterMove,
+  loggedRound,
   nowMove,
   pause,
   rateSet,
@@ -52,6 +55,8 @@ import {
   resetBlock,
   restartRound,
   restoreBlock,
+  roundRestSeconds,
+  roundToConfirm,
   resume,
   sessionRoutine,
   sessionSeconds,
@@ -125,6 +130,9 @@ export function WorkoutRun({
   )
   const blockClock = (blockId: string) => blockSeconds(workout, blockId, now)
   const resting = isResting(workout)
+  // Done in a timed round: its window is a rest for the sets that follow, on the same clock.
+  const roundDone = loggedRound(workout)
+  const restView = resting || roundDone !== null
   const paused = workout.pausedAt !== null
 
   // What a block finished in one tap looked like before, so a slip can be taken back.
@@ -137,6 +145,8 @@ export function WorkoutRun({
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
+  // The sets a Done in a timed round logged together.
+  const [lastRound, setLastRound] = useState<{ key: string; index: number }[] | null>(null)
   const [pastSessions] = useState(() => loadSessions())
   const [pastPerformance] = useState(loadPastPerformance)
   // What takes the screen from the figure for a moment. ?adjust opens the loads right away.
@@ -221,16 +231,21 @@ export function WorkoutRun({
   }, [])
 
   useEffect(() => {
-    if (!resting && focusWasInRestRef.current) {
+    if (!restView && focusWasInRestRef.current) {
       focusWasInRestRef.current = false
       if (document.activeElement === document.body || document.activeElement === null) {
         ;(actionRef.current ?? headingRef.current)?.focus()
       }
     }
-  }, [resting])
+  }, [restView])
 
   // The rest is announced when it starts and when it ends, never as a number ticking.
-  const restKey = resting && activity ? `${activity.kind}:${activity.startedAt}` : null
+  const restKey =
+    resting && activity
+      ? `${activity.kind}:${activity.startedAt}`
+      : roundDone && activity
+        ? `done:${activity.startedAt}`
+        : null
   const previousRestKeyRef = useRef(restKey)
   const restCancelledRef = useRef(false)
   useEffect(() => {
@@ -243,6 +258,8 @@ export function WorkoutRun({
       (activity?.kind === 'rest' || activity?.kind === 'ready')
     ) {
       setRestNews({ seconds: activity.seconds, ready: activity.kind === 'ready' })
+    } else if (restKey !== null && restKey !== previous && activity?.kind === 'round') {
+      setRestNews({ seconds: Math.ceil(roundRestSeconds(workout, Date.now()) ?? 0), ready: false })
     } else if (restKey === null && previous !== null) {
       // A countdown into work has no rest to be over: the work itself says so.
       setRestNews(restCancelledRef.current || previous.startsWith('ready') ? null : 'over')
@@ -250,7 +267,7 @@ export function WorkoutRun({
       // A tap on its way to Skip rest must not log the set that Done now stands for.
       lastDoneTapRef.current = Date.now()
     }
-  }, [restKey, activity])
+  }, [restKey, activity, workout])
 
   const restMessage = movedText
     ? movedText
@@ -349,6 +366,7 @@ export function WorkoutRun({
 
     setBlockUndo(null)
     if (done) {
+      setLastRound(null)
       setFinishError(null)
       setMoved(null)
       setLastDone({ key, index })
@@ -361,6 +379,14 @@ export function WorkoutRun({
         setLastDone(null)
       }
     }
+  }
+
+  /** Takes back the last set, or every set of a round that Done logged together. */
+  function undoLogged() {
+    for (const row of loggedRows) {
+      toggleEntry(row.key, row.index)
+    }
+    setLastRound(null)
   }
 
   function updateEntry(
@@ -441,6 +467,33 @@ export function WorkoutRun({
     const snapshot = blockUndo
     act((current, at) => restoreBlock(current, at, snapshot))
     setBlockUndo(null)
+  }
+
+  /** Done in a timed window: logs the round as it went, and the window goes on as a rest. */
+  function completeTimedRound() {
+    if (!freshTap()) {
+      return
+    }
+
+    primeSounds()
+    setMoved(null)
+    setBlockUndo(null)
+    setFinishError(null)
+    setLastDone(null)
+    const round = roundToConfirm(workout)
+    act((current, at) => completeRound(current, at))
+    setLastRound(
+      round
+        ? blockEntryKeys(round.block).flatMap((key) =>
+            (entries[key] ?? []).flatMap((_, index) => {
+              const exercise = blockExercises(round.block).find((item) => item.id === key)
+              return exercise && entryOccurrence(exercise, index) === round.roundIndex
+                ? [{ key, index }]
+                : []
+            }),
+          )
+        : null,
+    )
   }
 
   function completeStep(step: WorkoutStep) {
@@ -616,10 +669,13 @@ export function WorkoutRun({
   )
   const loggedEntry = lastDone ? entries[lastDone.key]?.[lastDone.index] : undefined
   const loggedExercise = exercises.find((exercise) => exercise.id === lastDone?.key)
-  const logged =
+  const logged: LoggedSet | null =
     lastDone && loggedStep && loggedEntry?.done
       ? {
           id: `${lastDone.key}:${lastDone.index}`,
+          key: lastDone.key,
+          index: lastDone.index,
+          name: null,
           entry: loggedEntry,
           metric: loggedStep.metric,
           exerciseRef: loggedExercise?.ref,
@@ -628,6 +684,27 @@ export function WorkoutRun({
             exerciseTakesWeight(loggedExercise.ref, loggedEntry.weightKg),
         }
       : null
+  // A Done in a timed round logged all its sets: each one can be corrected, the effort is for all.
+  const roundRows: LoggedSet[] = (lastRound ?? []).flatMap(({ key, index }) => {
+    const step = steps.find((item) => item.key === key && item.index === index)
+    const entry = entries[key]?.[index]
+    const exercise = exercises.find((item) => item.id === key)
+    return step && entry?.done
+      ? [
+          {
+            id: `${key}:${index}`,
+            key,
+            index,
+            name: lastRound && lastRound.length > 1 ? step.label : null,
+            entry,
+            metric: step.metric,
+            exerciseRef: exercise?.ref,
+            showWeight: exercise !== undefined && exerciseTakesWeight(exercise.ref, entry.weightKg),
+          },
+        ]
+      : []
+  })
+  const loggedRows = roundRows.length > 0 ? roundRows : logged ? [logged] : []
   // While the loads are being set up the current set is out of sight, so the main button starts
   // the workout instead of logging a set nobody has looked at.
   const settingUp = startedAt === null && showLoads
@@ -644,12 +721,12 @@ export function WorkoutRun({
     activity?.kind === 'round' &&
     activity.blockId === timedRound.blockId &&
     activity.roundIndex === timedRound.roundIndex
-  const roundIdle = timedRound !== null && !resting && !ownRound
+  const roundIdle = timedRound !== null && !restView && !ownRound
   // A block with its own clock does nothing until the user starts it, so there is time to set
   // it up.
   const blockIdle =
     timedRound === null &&
-    !resting &&
+    !restView &&
     currentBlock !== null &&
     !(activity?.kind === 'block' && activity.blockId === currentBlock.id) &&
     (currentBlock.kind === 'emom' ||
@@ -689,6 +766,10 @@ export function WorkoutRun({
       const held = stage.step
       return { label: t('workout.markDone'), onClick: () => completeStep(held) }
     }
+    // The window of a round that is logged: nothing to skip, the next round starts when due.
+    if (roundDone) {
+      return null
+    }
     if (resting) {
       return {
         label: activity?.kind === 'ready' ? t('workout.startNow') : t('workout.skipRest'),
@@ -717,6 +798,9 @@ export function WorkoutRun({
     }
     if (isListBlock(currentBlock)) {
       return { label: t('workout.finishBlock'), onClick: () => finishList(currentBlock) }
+    }
+    if (ownRound && roundToConfirm(workout)) {
+      return { label: t('workout.markDone'), onClick: completeTimedRound }
     }
     // A timed interval ends on its own; Done only cuts it short.
     if (currentStep.autoComplete || (timedRound && currentBlock.kind !== 'interval')) {
@@ -901,13 +985,23 @@ export function WorkoutRun({
             actionRef={actionRef}
             pauseRef={pauseRef}
             onPause={startedAt === null || paused ? null : pauseWorkout}
-            resting={resting && !paused}
-            logged={browsing ? null : logged}
+            resting={restView && !paused}
+            logged={browsing ? [] : loggedRows}
             onRpe={(rpe) =>
-              lastDone && act((current) => rateSet(current, lastDone.key, lastDone.index, rpe))
+              act((current) => {
+                // One rating for the whole round: all of them get it, or all lose it.
+                const clear = loggedRows[0]?.entry.rpe === rpe
+                return loggedRows.reduce(
+                  (next, row) =>
+                    (next.entries[row.key]?.[row.index]?.rpe === rpe) === clear
+                      ? rateSet(next, row.key, row.index, rpe)
+                      : next,
+                  current,
+                )
+              })
             }
-            onChangeLogged={(patch) => lastDone && updateEntry(lastDone.key, lastDone.index, patch)}
-            onUndoLogged={() => lastDone && toggleEntry(lastDone.key, lastDone.index)}
+            onChangeLogged={(row, patch) => updateEntry(row.key, row.index, patch)}
+            onUndoLogged={undoLogged}
             onUndoBlock={blockUndo && !browsing ? undoListBlock : null}
             action={
               action && {

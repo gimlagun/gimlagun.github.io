@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { SessionSets } from '@/components/SessionSets'
+import { ConfirmResults } from '@/components/workout/ConfirmResults'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { RepeatWeekly } from '@/components/workout/RepeatWeekly'
 import { usePlans } from '@/hooks/usePlans'
@@ -38,7 +39,7 @@ export function WorkoutSummary({
   onChange: (session: WorkoutSession) => void
   onBack: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { getPlan } = usePlans()
   const { getRoutine, updateRoutine, saveFailed } = useRoutines()
   const today = useToday()
@@ -72,11 +73,14 @@ export function WorkoutSummary({
     setLoadsSaved(true)
   }
 
-  /** The session is already saved, so notes update the stored record directly. */
-  function updateSessionNotes(notes: string) {
-    const next = { ...session, notes }
+  /** The session is already saved, so changes to it update the stored record directly. */
+  function updateSession(next: WorkoutSession) {
     onChange(next)
     saveSessions(loadSessions().map((item) => (item.id === next.id ? next : item)))
+  }
+
+  function updateSessionNotes(notes: string) {
+    updateSession({ ...session, notes })
   }
 
   /** Credits the saved session to one of the current week's open plan slots. */
@@ -141,6 +145,12 @@ export function WorkoutSummary({
         session={session}
         earlier={earlierSessions}
         className="flex w-full max-w-sm flex-col gap-1 text-left text-sm"
+      />
+
+      <ConfirmResults
+        session={session}
+        language={i18n.resolvedLanguage ?? i18n.language}
+        onChange={updateSession}
       />
 
       <label className="flex w-full max-w-md flex-col gap-1 text-left">

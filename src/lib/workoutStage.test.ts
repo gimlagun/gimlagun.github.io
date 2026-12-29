@@ -16,8 +16,10 @@ import {
   type RoutineBlock,
 } from './routines'
 import { buildSteps, isStepDone } from './workout'
+import { trainingStatus } from './trainingStatus'
 import {
   advance,
+  completeRound,
   blockSeconds,
   createActiveWorkout,
   sessionRoutine,
@@ -202,5 +204,46 @@ describe('workoutStage', () => {
     const done = stageAt(toggleSet(open([rows]), T0, 'row', 0), 1)
     expect(done).toMatchObject({ state: 'done', items: [], clock: null })
     expect(hasFigures(done)).toBe(false)
+  })
+})
+
+describe('the rest after Done in a timed window', () => {
+  const window2 = createSetsBlock({
+    id: 'win',
+    exercise: exercise('squat', 'back-squat', 'reps', 10),
+    sets: 3,
+    restSeconds: 0,
+    setDurationSeconds: 120,
+  })
+
+  it('shows the coming set with rest colors and what is left of the window', () => {
+    const running = startTimedRound(open([window2]), T0)
+    expect(stageAt(running, 30)).toMatchObject({ state: 'now', clock: { kind: 'remaining' } })
+
+    const logged = completeRound(running, T0 + 30_000)
+    expect(stageAt(logged, 40)).toMatchObject({
+      state: 'next',
+      round: { number: 2, total: 3 },
+      clock: { kind: 'rest', seconds: 80, running: true },
+    })
+    // The window ends and the next set is under way, on time.
+    expect(stageAt(logged, 125)).toMatchObject({
+      state: 'now',
+      round: { number: 2, total: 3 },
+      clock: { kind: 'remaining', seconds: 115 },
+    })
+  })
+
+  it('tells the training bar that it rests, and what is next', () => {
+    const logged = completeRound(startTimedRound(open([window2]), T0), T0 + 30_000)
+    const now = T0 + 40_000
+    const routine = sessionRoutine(logged)
+    const steps = buildSteps(routine, (key) => key, 'en')
+    const status = (workout: ActiveWorkout) =>
+      trainingStatus(workout, routine, steps, now, (key) => key, 'en')
+
+    expect(status(logged)).toMatchObject({ main: 'workout.rest 1:20' })
+    expect(status(logged).detail).toContain('workout.next')
+    expect(status(startTimedRound(open([window2]), T0)).main).not.toContain('workout.rest')
   })
 })

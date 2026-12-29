@@ -153,6 +153,11 @@ export type SetEntry = {
   rpe: number | null
   /** Elapsed time for distance work, in seconds, when the app timed it. */
   durationSeconds: number | null
+  /**
+   * Whether the user or a measured clock stands behind the result: false when the clock logged
+   * it as planned. Missing on entries from before this existed.
+   */
+  confirmed?: boolean
 }
 
 export type Actual = {
@@ -177,6 +182,8 @@ export type PerformedItem = {
   target: Target
   actual: Actual
   completedAt: string
+  /** As `SetEntry.confirmed`. Missing on sessions from before this existed. */
+  confirmed?: boolean
 }
 
 /** The plan slot a workout belongs to, frozen into the session for history. */
