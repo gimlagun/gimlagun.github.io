@@ -8,8 +8,7 @@ import { getActiveWorkout } from '@/lib/activeWorkout'
 import { subscribeNow } from '@/lib/nowClock'
 import { primeSounds } from '@/lib/sounds'
 import { primeVoice, stopSpeaking } from '@/lib/voice'
-import { playCountdown } from '@/lib/workoutCues'
-import { syncWorkout } from '@/lib/workoutRun'
+import { playCountdown, syncWorkout } from '@/lib/workoutRun'
 
 /**
  * The one thing that moves a workout in progress: it advances the clock, plays the cues and

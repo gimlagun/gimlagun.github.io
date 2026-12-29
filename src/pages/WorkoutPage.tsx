@@ -8,7 +8,6 @@ import { useToday } from '@/hooks/useToday'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { WorkoutRun } from '@/components/workout/WorkoutRun'
 import { WorkoutSummary } from '@/components/workout/WorkoutSummary'
-import { routineTotalSets } from '@/lib/blocks'
 import {
   clearActiveWorkout,
   getConflictingWorkout,
@@ -16,8 +15,8 @@ import {
   setActiveWorkout,
 } from '@/lib/activeWorkout'
 import { startingLoads } from '@/lib/startingLoads'
-import { buildSession, countDoneSets, unrunAmraps } from '@/lib/workout'
-import { blockSeconds, resume, sessionRoutine, sessionSeconds } from '@/lib/workoutClock'
+import { resume } from '@/lib/runClock'
+import { buildSession, countDoneSets, totalSets, unrunAmraps } from '@/lib/workout'
 import { countEvent } from '@/lib/usage'
 import { appendSession, loadSessions, saveSessions } from '@/lib/routines'
 import { primaryButton } from '@/lib/styles'
@@ -54,23 +53,17 @@ function WorkoutGate() {
   // Not advanced or stored: the user may still discard it. What is due is counted all the same.
   const now = Date.now()
   const running = conflict.routine
-  const loaded = sessionRoutine(conflict)
-  const seconds = (blockId: string) => blockSeconds(conflict, blockId, now)
-  const doneSets = countDoneSets(loaded, conflict.entries)
+  const doneSets = countDoneSets(conflict)
+  const setsAsked = totalSets(conflict)
+  const missingAmraps = unrunAmraps(conflict)
   const record = buildSession({
-    routine: loaded,
-    entries: conflict.entries,
-    startedAt: conflict.startedAt ?? now,
-    finishedAt: now,
-    durationSeconds: sessionSeconds(conflict, now),
-    plan: conflict.plan,
+    run: conflict,
+    now,
     language: i18n.resolvedLanguage ?? i18n.language,
-    blockSeconds: seconds,
   })
 
   function finishRunning() {
-    const missingAmraps = unrunAmraps(loaded, conflict?.entries ?? {}, seconds)
-    if (!confirmFinish(t, doneSets, routineTotalSets(loaded), missingAmraps)) {
+    if (!confirmFinish(t, doneSets, setsAsked, missingAmraps)) {
       return
     }
 

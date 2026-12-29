@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SetFields } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { blockExercises } from '@/lib/blocks'
 import { exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatMetricValue } from '@/lib/metrics'
-import type { PerformedItem, SetEntry, WorkoutSession } from '@/lib/routines'
+import type { PerformedItem, WorkoutSession } from '@/lib/routines'
+import type { RunEntry } from '@/lib/runState'
 import { compactPrimaryButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, type WeightUnit } from '@/lib/units'
 
@@ -14,6 +14,10 @@ import { formatWeight, type WeightUnit } from '@/lib/units'
 const VISIBLE_ROWS = 6
 
 type Row = { id: string; name: string; indexes: number[] }
+
+/** A set with no number is not confirmed until the user gives it one. */
+const isConfirmed = (item: PerformedItem | undefined): boolean =>
+  item?.confirmed !== false && item?.actual.value !== null
 
 /** One row per exercise of a block with sets the clock logged as planned, in session order. */
 function pendingRows(session: WorkoutSession): Row[] {
@@ -84,7 +88,7 @@ export function ConfirmResults({
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   const pending = rows.flatMap((row) => row.indexes)
-  const confirmed = pending.every((index) => session.items[index]?.confirmed !== false)
+  const confirmed = pending.every((index) => isConfirmed(session.items[index]))
   const settled = confirmed && editing === null
   const wasSettled = useRef(settled)
   useEffect(() => {
@@ -102,19 +106,18 @@ export function ConfirmResults({
   /** Confirms the sets, with one of them corrected when `edit` says so. */
   function confirm(
     indexes: number[],
-    edit?: { index: number; patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>> },
+    edit?: { index: number; patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>> },
   ) {
     onChange({
       ...session,
-      items: session.items.map((item, index) =>
-        indexes.includes(index)
-          ? {
-              ...item,
-              actual: edit?.index === index ? { ...item.actual, ...edit.patch } : item.actual,
-              confirmed: true,
-            }
-          : item,
-      ),
+      items: session.items.map((item, index) => {
+        if (!indexes.includes(index)) {
+          return item
+        }
+
+        const actual = edit?.index === index ? { ...item.actual, ...edit.patch } : item.actual
+        return { ...item, actual, confirmed: actual.value !== null }
+      }),
     })
   }
 
@@ -154,7 +157,7 @@ export function ConfirmResults({
             return item ? [item] : []
           })
           const open = editing === row.id
-          const done = items.every((item) => item.confirmed !== false)
+          const done = items.every((item) => isConfirmed(item))
 
           return (
             <li
@@ -239,7 +242,7 @@ export function ConfirmResults({
 }
 
 /** The fields edit a live entry: the item has the same numbers. */
-function entryOf(item: PerformedItem): SetEntry {
+function entryOf(item: PerformedItem): RunEntry {
   return {
     value: item.actual.value,
     weightKg: item.actual.weightKg,
@@ -248,6 +251,7 @@ function entryOf(item: PerformedItem): SetEntry {
     side: item.side,
     rpe: item.actual.rpe,
     durationSeconds: item.actual.durationSeconds,
+    confirmed: item.confirmed === true,
   }
 }
 
@@ -255,8 +259,7 @@ function entryOf(item: PerformedItem): SetEntry {
 function refOf(session: WorkoutSession, item: PerformedItem, language: string) {
   const block = session.prescription.find((candidate) => candidate.id === item.blockId)
   return block
-    ? blockExercises(block).find(
-        (exercise) => exerciseName(exercise.ref, language) === item.exerciseName,
-      )?.ref
+    ? block.exercises.find((exercise) => exerciseName(exercise.ref, language) === item.exerciseName)
+        ?.ref
     : undefined
 }

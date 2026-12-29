@@ -5,22 +5,32 @@ import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
 import { SetFields } from '@/components/workout/SetFields'
 import { useNow } from '@/hooks/useNow'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { blockEntryKeys, blockExercises, blockOccurrences, entryOccurrence } from '@/lib/blocks'
+import { targetLine } from '@/components/workout/runView'
+import type { Block } from '@/lib/blockModel'
+import {
+  blockOccurrences,
+  entryPosition,
+  formatRounds,
+  isSetsBlock,
+  targetForRound,
+} from '@/lib/blockHelpers'
 import { exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration, formatPace } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockPrescription } from '@/lib/routineForm'
-import type { ActiveWorkout, Metric, Routine, RoutineBlock, SetEntry } from '@/lib/routines'
+import type { Metric } from '@/lib/routines'
+import { nowMove } from '@/lib/runClock'
+import type { Run, RunEntry } from '@/lib/runState'
+import { segmentDone, timelineOf } from '@/lib/runTimeline'
 import { iconButton, stageButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
-import { blockIsDone, nowMove } from '@/lib/workoutClock'
-import { blockItems, targetText, type StageItem } from '@/lib/workoutStage'
+import { blockItems, blockKind, type StageItem } from '@/lib/workoutStage'
 
 /** What the full routine can ask of the workout; each one is an action of the user. */
 export type OutlineActions = {
   toggle: (key: string, index: number) => void
-  update: (key: string, index: number, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  update: (key: string, index: number, patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>) => void
   addRound: (blockId: string) => void
   undoRound: (blockId: string) => void
   /** Makes a block the current one and goes back to the figure. */
@@ -55,22 +65,44 @@ function Thumbnail({ item, moving }: { item: StageItem; moving: boolean }) {
   )
 }
 
+/** Rounds an AMRAP block logged, over all its repeats. */
+function amrapRoundsOf(run: Run, block: Block): number {
+  return timelineOf(run)
+    .filter((segment) => segment.blockId === block.id && segment.role === 'work')
+    .reduce((sum, segment) => sum + (run.amrapRounds[segment.id] ?? 0), 0)
+}
+
+/** The round of an entry counted through the repeats: the number the set or round is called by. */
+function occurrenceOf(block: Block, item: StageItem, index: number): number {
+  const { repeat, round } = entryPosition(block, item.exercise, index)
+  return repeat * (formatRounds(block.format) ?? 0) + round
+}
+
 /** Whole sets or rounds done, both sides and every exercise included, as the figure counts them. */
-function doneOccurrences(block: RoutineBlock, entries: ActiveWorkout['entries']): number {
-  if (block.kind === 'amrap') {
-    return entries[block.id]?.length ?? 0
+function doneOccurrences(run: Run, block: Block): number {
+  if (block.format.kind === 'amrap') {
+    return amrapRoundsOf(run, block)
   }
 
-  const exercises = new Map(blockExercises(block).map((exercise) => [exercise.id, exercise]))
   const pending = new Set(
-    blockEntryKeys(block).flatMap((key) => {
-      const exercise = exercises.get(key)
-      return (entries[key] ?? []).flatMap((entry, index) =>
-        entry.done ? [] : [exercise ? entryOccurrence(exercise, index) : index],
-      )
-    }),
+    block.exercises.flatMap((exercise) =>
+      (run.entries[exercise.id] ?? []).flatMap((entry, index) => {
+        if (entry.done) {
+          return []
+        }
+        const { repeat, round } = entryPosition(block, exercise, index)
+        return [repeat * (formatRounds(block.format) ?? 0) + round]
+      }),
+    ),
   )
   return blockOccurrences(block) - pending.size
+}
+
+/** Whether all the work of the block is over. */
+function blockIsDone(run: Run, block: Block): boolean {
+  return timelineOf(run)
+    .filter((segment) => segment.blockId === block.id && segment.role === 'work')
+    .every((segment) => segmentDone(run, segment))
 }
 
 /** One set in one line: what it says, a tick, and its fields only when they are asked for. */
@@ -87,7 +119,7 @@ function SetLine({
 }: {
   item: StageItem
   metric: Metric
-  entry: SetEntry
+  entry: RunEntry
   /** "Set 1 · L": tells the set apart for screen readers. */
   label: string
   /** What the line shows, which leaves out what its group already says. */
@@ -95,7 +127,7 @@ function SetLine({
   editing: boolean
   onEdit: () => void
   onToggle: () => void
-  onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onChange: (patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>) => void
 }) {
   const { t } = useTranslation()
   const unit = useWeightUnit()
@@ -176,9 +208,9 @@ function BlockSets({
   onDoNow,
   actions,
 }: {
-  block: RoutineBlock
+  block: Block
   items: StageItem[]
-  workout: ActiveWorkout
+  workout: Run
   done: boolean
   pastPerformance: PerformanceSource[]
   /** Null for the block under way and for finished ones. */
@@ -190,7 +222,7 @@ function BlockSets({
   const unit = useWeightUnit()
   const [editing, setEditing] = useState<string | null>(null)
   const grouped = items.length > 1
-  const rounds = block.kind === 'amrap' ? (workout.entries[block.id]?.length ?? 0) : 0
+  const rounds = block.format.kind === 'amrap' ? amrapRoundsOf(workout, block) : 0
 
   function line(item: StageItem, index: number) {
     const entry = workout.entries[item.id]?.[index]
@@ -199,8 +231,8 @@ function BlockSets({
     }
 
     const id = `${item.id}:${index}`
-    const number = item.exercise ? entryOccurrence(item.exercise, index) + 1 : index + 1
-    const occurrence = `${t(block.kind === 'sets' ? 'workout.set' : 'workout.round')} ${number}`
+    const number = occurrenceOf(block, item, index) + 1
+    const occurrence = `${t(isSetsBlock(block) ? 'workout.set' : 'workout.round')} ${number}`
     const side = entry.side ? t(`workout.sides.${entry.side}`) : null
 
     return (
@@ -208,7 +240,7 @@ function BlockSets({
         key={id}
         item={item}
         metric={
-          item.exercise?.target.metric ?? (block.kind === 'interval' ? block.work.metric : 'reps')
+          targetForRound(item.exercise, entryPosition(block, item.exercise, index).round).metric
         }
         entry={entry}
         label={[occurrence, side].filter(Boolean).join(' · ')}
@@ -221,9 +253,10 @@ function BlockSets({
     )
   }
 
-  // An AMRAP only counts rounds, and the clock logs those of an EMOM.
-  const listed = block.kind !== 'amrap' && block.kind !== 'emom'
+  // An AMRAP only counts rounds.
+  const listed = block.format.kind !== 'amrap'
   const note = 'text-sm text-ink-muted roomy:text-base display:text-xl'
+  const warmupOf = isSetsBlock(block) ? block.exercises[0] : undefined
 
   return (
     <div className="flex flex-col gap-2 pb-3 pl-2">
@@ -233,13 +266,13 @@ function BlockSets({
         </button>
       ) : null}
 
-      {block.kind === 'sets' && block.warmup.length > 0 && !done ? (
+      {warmupOf && warmupOf.warmup.length > 0 && !done ? (
         <p className={note}>
           <span className="font-medium">{t('workout.warmup')}:</span>{' '}
-          {block.warmup
+          {warmupOf.warmup
             .map((set) =>
               [
-                formatMetricValue(block.exercise.target.metric, set.value),
+                formatMetricValue(targetForRound(warmupOf, 0).metric, set.value),
                 set.weightKg === null ? null : `${formatWeight(set.weightKg, unit)} ${unit}`,
               ]
                 .filter(Boolean)
@@ -259,7 +292,7 @@ function BlockSets({
         ) : null,
       )}
 
-      {block.kind === 'amrap' && (done || rounds > 0) ? (
+      {block.format.kind === 'amrap' && (done || rounds > 0) ? (
         <div className="flex items-center gap-3">
           <span className="text-sm font-medium roomy:text-lg display:text-2xl">
             {t('workout.roundsDone')}
@@ -297,9 +330,7 @@ function BlockSets({
               <ul>
                 {items.flatMap((item) =>
                   (workout.entries[item.id] ?? []).map((_entry, index) =>
-                    item.exercise && entryOccurrence(item.exercise, index) === round
-                      ? line(item, index)
-                      : null,
+                    occurrenceOf(block, item, index) === round ? line(item, index) : null,
                   ),
                 )}
               </ul>
@@ -324,15 +355,15 @@ function BlockSets({
  */
 export function RoutineOutline({
   workout,
-  routine,
+  blocks,
   currentBlock,
   pastPerformance,
   actions,
 }: {
-  workout: ActiveWorkout
-  /** The routine as the session runs it. */
-  routine: Routine
-  currentBlock: RoutineBlock | null
+  workout: Run
+  /** The blocks as the session runs them. */
+  blocks: Block[]
+  currentBlock: Block | null
   pastPerformance: PerformanceSource[]
   actions: OutlineActions
 }) {
@@ -344,17 +375,17 @@ export function RoutineOutline({
 
   return (
     <ol className="flex flex-col gap-1 px-2 py-2 display:gap-2 display:px-6">
-      {routine.blocks.map((block) => {
+      {blocks.map((block) => {
         const items = blockItems(block, language)
-        const [single] = block.kind === 'sets' || block.kind === 'interval' ? items : []
+        const [single] = isSetsBlock(block) ? items : []
         const current = currentBlock?.id === block.id
-        const done = blockIsDone(workout, block, now)
+        const done = blockIsDone(workout, block)
         const expanded = open === block.id
-        const count = doneOccurrences(block, workout.entries)
+        const count = doneOccurrences(workout, block)
         const total = blockOccurrences(block)
         const prescription = [
           blockPrescription(block, unit, t),
-          single?.exercise?.perSide ? t('routines.perSide') : null,
+          single && single.exercise.sides !== 'together' ? t('routines.perSide') : null,
         ]
           .filter(Boolean)
           .join(' · ')
@@ -389,7 +420,7 @@ export function RoutineOutline({
                   ) : (
                     <>
                       <span className="flex flex-wrap items-baseline gap-x-2 pt-1">
-                        <span className={strong}>{t(`workout.${block.kind}`)}</span>
+                        <span className={strong}>{blockKind(block, t) ?? ''}</span>
                         <span className={small}>{prescription}</span>
                       </span>
                       {items.map((item) => (
@@ -399,8 +430,8 @@ export function RoutineOutline({
                             {item.name}{' '}
                             {item.exercise ? (
                               <span className="text-ink-muted tabular-nums">
-                                {targetText(item.exercise, t, unit, {
-                                  hideValue: block.kind === 'ladder',
+                                {targetLine(item.exercise, t, unit, {
+                                  hideValue: block.format.kind === 'forTime' && item.varies,
                                   short: true,
                                 })}
                               </span>
@@ -424,7 +455,7 @@ export function RoutineOutline({
                   <span className="sr-only">{t('workout.markDone')}</span>
                 ) : count > 0 || current ? (
                   <span className="shrink-0 text-base font-semibold text-accent tabular-nums roomy:text-xl display:text-3xl">
-                    {block.kind === 'amrap' ? count : `${count} / ${total}`}
+                    {block.format.kind === 'amrap' ? count : `${count} / ${total}`}
                   </span>
                 ) : null}
                 <svg

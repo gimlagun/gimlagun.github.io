@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { SetFields } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatMetricValue } from '@/lib/metrics'
-import type { ExerciseRef, Metric, SetEntry } from '@/lib/routines'
+import type { ExerciseRef, Metric } from '@/lib/routines'
+import type { RunEntry } from '@/lib/runState'
 import { stageButton, stagePrimaryButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 
@@ -26,7 +27,7 @@ export type LoggedSet = {
   index: number
   /** Said over its fields when a round logged several sets at once; null for one. */
   name: string | null
-  entry: SetEntry
+  entry: RunEntry
   metric: Metric
   exerciseRef: ExerciseRef | undefined
   showWeight: boolean
@@ -47,7 +48,7 @@ function LastSetRow({
   /** The effort is asked while the rest after the set runs. */
   resting: boolean
   onRpe: (rpe: number) => void
-  onChange: (row: LoggedSet, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onChange: (row: LoggedSet, patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>) => void
   onUndo: () => void
 }) {
   const { t } = useTranslation()
@@ -182,7 +183,7 @@ export function WorkoutBar({
   /** The set logged last; a round that logged several lists them all. */
   logged: LoggedSet[]
   onRpe: (rpe: number) => void
-  onChangeLogged: (row: LoggedSet, patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onChangeLogged: (row: LoggedSet, patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>) => void
   /** Takes back all of them. */
   onUndoLogged: () => void
   /** Takes back a block that was just finished in one tap; null when there is none. */

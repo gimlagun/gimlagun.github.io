@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { lastBlockTime, sessionBlockTimes } from '@/lib/blockTimes'
 import { formatDuration } from '@/lib/format'
 import type { WorkoutSession } from '@/lib/routines'
+import { blockKind } from '@/lib/workoutStage'
 
 /**
  * One line per timed block of a session: "For time · 12:34". With earlier sessions it adds
@@ -24,14 +25,18 @@ export function BlockTimesList({
 
   return (
     <ul className={className}>
-      {times.map(({ block, seconds }) => {
+      {times.map(({ block, seconds, times: all }) => {
         const last = earlier ? lastBlockTime(earlier, session.routineId, block) : null
         return (
           <li key={block.id}>
-            <span className="font-medium">
-              {t(block.kind === 'ladder' ? 'workout.ladder' : 'workout.forTime')}
-            </span>{' '}
-            · <span className="font-mono tabular-nums">{formatDuration(seconds)}</span>
+            <span className="font-medium">{blockKind(block, t)}</span> ·{' '}
+            <span className="font-mono tabular-nums">{formatDuration(seconds)}</span>
+            {all.length > 1 ? (
+              <span className="text-ink-muted">
+                {' '}
+                ({all.map((time) => formatDuration(time)).join(' · ')})
+              </span>
+            ) : null}
             {last !== null ? (
               <span className="text-ink-muted">
                 {' '}

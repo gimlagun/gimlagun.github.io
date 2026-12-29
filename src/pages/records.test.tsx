@@ -35,7 +35,7 @@ function session(id: string, finishedAt: string, weightKg = 40): WorkoutSession 
         roundIndex: 0,
         setIndex: 0,
         side: null,
-        target: { metric: 'reps', value: 10, weightKg },
+        target: { metric: 'reps', value: 10, weightKg, rpe: null },
         actual: { value: 10, weightKg, rpe: null, durationSeconds: null },
         completedAt: finishedAt,
       },

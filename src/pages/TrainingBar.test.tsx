@@ -5,17 +5,16 @@ import App from '@/App'
 import { clearActiveWorkout, getActiveWorkout, setActiveWorkout } from '@/lib/activeWorkout'
 import { announce } from '@/lib/announcements'
 import { applyBackup, createBackup } from '@/lib/backup'
-import { createAmrapBlock, createCircuitBlock, createEmomBlock } from '@/lib/blocks'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Block } from '@/lib/blockModel'
+import { convertBlocks } from '@/lib/convertBlocks'
 import { setReadySeconds } from '@/lib/readySeconds'
-import { catalogExerciseRef, createExercise, saveRoutines, type Routine } from '@/lib/routines'
-import type { ActiveWorkout, RoutineBlock } from '@/lib/routines'
-import {
-  createActiveWorkout,
-  pause,
-  startActivity,
-  startWorkout,
-  toggleSet,
-} from '@/lib/workoutClock'
+import { catalogExerciseRef, saveRoutines, type Routine } from '@/lib/routines'
+import { createRun, finishWork, pause, start, toggleEntry } from '@/lib/runClock'
+import type { Run } from '@/lib/runState'
+import { currentSegment } from '@/lib/runTimeline'
+import { toRunRoutine } from '@/lib/activeWorkout'
+import { createCircuitBlock, createExercise as createOldExercise } from '@/lib/upgrade/oldFactories'
 
 await import('@/pages/WorkoutPage')
 await import('@/pages/HistoryPage')
@@ -24,11 +23,12 @@ await import('@/pages/RoutineEditorPage')
 
 const T0 = Date.UTC(2026, 5, 1, 10, 0, 0)
 
-function routineOf(id: string, blocks: RoutineBlock[]): Routine {
+function routineOf(id: string, blocks: Block[]): Routine {
   return {
     id,
     name: id,
     description: '',
+    readySeconds: null,
     blocks,
     libraryRoutineId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -40,44 +40,50 @@ const lift = (id: string, name: string, metric: 'reps' | 'time' = 'reps', value 
   createExercise({
     id,
     ref: { source: 'custom', name, description: '' },
-    target: { metric, value, weightKg: null },
+    targets: [createTarget({ metric, value })],
   })
 
-const setsBlock = (id: string, name: string, metric: 'reps' | 'time' = 'reps'): RoutineBlock => ({
-  id: `${id}-block`,
-  kind: 'sets',
-  warmup: [],
-  exercise: lift(id, name, metric, metric === 'time' ? 20 : 5),
-  sets: 3,
-  restSeconds: 60,
-  setDurationSeconds: null,
-})
+const setsBlock = (id: string, name: string, metric: 'reps' | 'time' = 'reps'): Block =>
+  createBlock(
+    { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 60 },
+    { id: `${id}-block`, exercises: [lift(id, name, metric, metric === 'time' ? 20 : 5)] },
+  )
 
 const alpha = routineOf('alpha', [setsBlock('alpha-lift', 'Alpha lift')])
 const holds = routineOf('holds', [setsBlock('hold-lift', 'Hold lift', 'time')])
 const emom = routineOf('emom', [
-  createEmomBlock({ id: 'em', rounds: 8, everySeconds: 60, exercises: [lift('em-x', 'Swing')] }),
+  createBlock(
+    { kind: 'every', rounds: 8, seconds: 60, per: 'round', restBetweenRounds: 0 },
+    { id: 'em', exercises: [lift('em-x', 'Swing')] },
+  ),
 ])
 const amrap = routineOf('amrap', [
-  createAmrapBlock({ id: 'am', durationSeconds: 300, exercises: [lift('am-x', 'Burpee')] }),
+  createBlock({ kind: 'amrap', seconds: 300 }, { id: 'am', exercises: [lift('am-x', 'Burpee')] }),
 ])
-const circuit = createCircuitBlock({
-  id: 'circuit',
-  exercises: [createExercise({ id: 'ca', ref: catalogExerciseRef('push-up') })],
-  rounds: 2,
-  roundDurationSeconds: 30,
-  restBetweenRoundsSeconds: 10,
-  restBetweenExercisesSeconds: 0,
-})
+const [circuit] = convertBlocks([
+  createCircuitBlock({
+    id: 'circuit',
+    exercises: [createOldExercise({ id: 'ca', ref: catalogExerciseRef('push-up') })],
+    rounds: 2,
+    roundDurationSeconds: 30,
+    restBetweenRoundsSeconds: 10,
+    restBetweenExercisesSeconds: 0,
+  }),
+])
 // A timed block, then a set of reps that waits for the user.
-const mixed = routineOf('mixed', [circuit, setsBlock('mixed-lift', 'Mixed lift')])
+const mixed = routineOf('mixed', [
+  ...(circuit ? [circuit] : []),
+  setsBlock('mixed-lift', 'Mixed lift'),
+])
 
-function install(routine: Routine, build: (workout: ActiveWorkout) => ActiveWorkout = (w) => w) {
-  setActiveWorkout(build(startWorkout({ ...createActiveWorkout(routine), readySeconds: 0 }, T0)))
+/** The workout started at T0 with no countdown, then changed by `build`. */
+function install(routine: Routine, build: (workout: Run) => Run = (w) => w) {
+  const run = createRun(toRunRoutine(routine), { readySeconds: 0 })
+  setActiveWorkout(build(start(run, T0)))
 }
 
-const activity = (spec: Parameters<typeof startActivity>[2]) => (workout: ActiveWorkout) =>
-  startActivity(workout, T0, spec)
+/** The first set done at T0: a rest of 60 s begins. */
+const resting = (workout: Run) => finishWork(workout, T0)
 
 async function open(path: string) {
   const result = render(
@@ -133,16 +139,17 @@ describe('where the training bar shows', () => {
   })
 
   it('is not on the landing page, though the clock still runs there', async () => {
-    install(alpha, activity({ kind: 'rest', seconds: 60 }))
+    install(alpha, resting)
     await open('/')
     expect(bar()).not.toBeInTheDocument()
 
     advance(61_000)
-    expect(getActiveWorkout()?.activity).toBeNull()
+    const run = getActiveWorkout()
+    expect(run && currentSegment(run)?.role).toBe('work')
   })
 
   it('waits for the workout to start', async () => {
-    setActiveWorkout(createActiveWorkout(alpha))
+    setActiveWorkout(createRun(toRunRoutine(alpha), { readySeconds: 0 }))
     await open('/routines')
 
     expect(bar()).not.toBeInTheDocument()
@@ -173,64 +180,29 @@ describe('where the training bar shows', () => {
 describe('what the training bar says', () => {
   // The main line says the state and its time (or the exercise); the detail line under it
   // says what comes next, so a long name is never cut by the time.
-  const cases: [
-    string,
-    Routine,
-    (workout: ActiveWorkout) => ActiveWorkout,
-    number,
-    string,
-    string | null,
-  ][] = [
-    [
-      'a rest',
-      alpha,
-      activity({ kind: 'rest', seconds: 60 }),
-      18,
-      'Rest 0:42',
-      'Next: Alpha lift · Set 1',
-    ],
+  const cases: [string, Routine, (workout: Run) => Run, number, string, string | null][] = [
+    ['a rest', alpha, resting, 18, 'Rest 0:42', 'Next: Alpha lift · Set 2'],
     [
       'a countdown into work',
-      alpha,
-      activity({ kind: 'ready', seconds: 10, asked: false }),
+      holds,
+      () => start(createRun(toRunRoutine(holds), { readySeconds: 10 }), T0),
       2,
       'Get ready 0:08',
-      'Alpha lift · Set 1',
+      'Hold lift · Set 1',
     ],
-    [
-      'a hold',
-      holds,
-      activity({ kind: 'hold', key: 'hold-lift', index: 0, seconds: 20 }),
-      5,
-      '0:15 · Hold lift · Set 1',
-      null,
-    ],
-    [
-      'an EMOM',
-      emom,
-      activity({ kind: 'block', blockId: 'em', seconds: 480 }),
-      185,
-      'EMOM 4 / 8 · 0:55',
-      null,
-    ],
-    [
-      'an AMRAP',
-      amrap,
-      activity({ kind: 'block', blockId: 'am', seconds: 300 }),
-      50,
-      'AMRAP 4:10',
-      null,
-    ],
-    [
-      'a round of a timed block',
-      mixed,
-      activity({ kind: 'round', blockId: 'circuit', roundIndex: 0, seconds: 30 }),
-      12,
-      '0:18 · Push-up · Round 1',
-      null,
-    ],
+    ['a hold', holds, (workout) => workout, 5, '0:15 · Hold lift · Set 1', null],
+    ['an EMOM', emom, (workout) => workout, 185, '0:55 · Swing · Set 4', null],
+    ['an AMRAP', amrap, (workout) => workout, 50, 'AMRAP 4:10', null],
+    ['a round of a timed block', mixed, (workout) => workout, 12, '0:18 · Push-up · Set 1', null],
     ['a set of reps', alpha, (workout) => workout, 0, 'Alpha lift · Set 1 / 3', null],
-    ['a block that waits for Start', emom, (workout) => workout, 0, 'Ready: EMOM · Round 1', null],
+    [
+      'a block that waits for Start',
+      emom,
+      () => ({ ...createRun(toRunRoutine(emom), { readySeconds: 0 }), startedAt: T0 }),
+      0,
+      'Ready: Swing · Set 1',
+      null,
+    ],
     ['a pause', alpha, (workout) => pause(workout, T0 + 5000), 5, 'Paused', 'Alpha lift · Set 1'],
   ]
 
@@ -246,16 +218,16 @@ describe('what the training bar says', () => {
   })
 
   // A circuit called out station by station: squat 20 s, 10 s to change, lunge 20 s, rest.
-  const stations = routineOf('stations', [
+  const [stationBlock] = convertBlocks([
     createCircuitBlock({
       id: 'st',
       exercises: [
-        createExercise({
+        createOldExercise({
           id: 'sq',
           ref: { source: 'custom', name: 'Squat', description: '' },
           target: { metric: 'time', value: 20, weightKg: null },
         }),
-        createExercise({
+        createOldExercise({
           id: 'lu',
           ref: { source: 'custom', name: 'Lunge', description: '' },
           target: { metric: 'time', value: 20, weightKg: null },
@@ -267,15 +239,18 @@ describe('what the training bar says', () => {
       restBetweenExercisesSeconds: 10,
     }),
   ])
+  const stations = routineOf('stations', stationBlock ? [stationBlock] : [])
 
+  // The change of station is a rest of its own now, not a countdown.
   it.each([
-    ['working the first station', 5, '0:15 · Squat', 'Next: Lunge'],
-    ['changing over to the second', 25, 'Get ready 0:05', 'Next: Lunge'],
-    ['working the last station', 40, '0:10 · Lunge', null],
-    ['resting after the last', 55, 'Rest 0:05', null],
+    ['working the first station', 5, '0:15 · Squat · Round 1', 'Next: Lunge · Round 1'],
+    ['changing over to the second', 25, 'Rest 0:05', 'Next: Lunge · Round 1'],
+    ['working the last station', 40, '0:10 · Lunge · Round 1', null],
+    // The rest left of the round and the one between rounds are a single rest now: 20 s from 50.
+    ['resting after the last', 55, 'Rest 0:15', null],
   ])('follows the call-outs of a circuit while %s', async (_name, seconds, main, detail) => {
     saveRoutines([stations])
-    install(stations, activity({ kind: 'round', blockId: 'st', roundIndex: 0, seconds: 60 }))
+    install(stations)
     vi.setSystemTime(T0 + seconds * 1000)
     await open('/history')
 
@@ -287,7 +262,7 @@ describe('what the training bar says', () => {
 
   it('shows the same station as the round countdown on the workout page', async () => {
     saveRoutines([stations])
-    install(stations, activity({ kind: 'round', blockId: 'st', roundIndex: 0, seconds: 60 }))
+    install(stations)
     vi.setSystemTime(T0 + 25_000)
     await open('/workout/stations')
 
@@ -297,7 +272,7 @@ describe('what the training bar says', () => {
   })
 
   it('counts the sets done', async () => {
-    install(alpha, (workout) => toggleSet(workout, T0, 'alpha-lift', 0))
+    install(alpha, (workout) => toggleEntry(workout, T0, 'alpha-lift', 0))
     vi.setSystemTime(T0 + 500_000)
     await open('/history')
 
@@ -305,7 +280,7 @@ describe('what the training bar says', () => {
   })
 
   it('does not announce the ticking number', async () => {
-    install(alpha, activity({ kind: 'rest', seconds: 60 }))
+    install(alpha, resting)
     await open('/history')
     advance(10_000)
 
@@ -316,7 +291,7 @@ describe('what the training bar says', () => {
 
 describe('pausing from another screen', () => {
   it('freezes the rest, says so, and carries on from the same time after Resume', async () => {
-    install(alpha, activity({ kind: 'rest', seconds: 60 }))
+    install(alpha, resting)
     vi.setSystemTime(T0 + 18_000)
     await open('/history')
 
@@ -324,10 +299,11 @@ describe('pausing from another screen', () => {
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
     expect(live()).toContain('Paused')
     expect(inBar().getByText('Paused')).toBeInTheDocument()
-    expect(inBar().getByText('Alpha lift · Set 1')).toBeInTheDocument()
+    expect(inBar().getByText('Alpha lift · Set 2')).toBeInTheDocument()
 
     advance(15 * 60_000)
-    expect(getActiveWorkout()?.activity?.kind).toBe('rest')
+    const frozen = getActiveWorkout()
+    expect(frozen && currentSegment(frozen)?.role).toBe('rest')
 
     fireEvent.click(inBar().getByRole('button', { name: 'Resume' }))
     expect(getActiveWorkout()?.pausedAt).toBeNull()
@@ -363,7 +339,8 @@ describe('leaving the workout page', () => {
     expect(live()).toContain('Block finished')
 
     advance(300_000)
-    expect(getActiveWorkout()?.activity).toBeNull()
+    const waiting = getActiveWorkout()
+    expect(waiting && currentSegment(waiting)?.role).toBe('work')
     expect(done('mixed-lift')).toHaveLength(0)
     expect(inBar().getByRole('link')).toHaveTextContent('Sets logged while you were away: 2')
     expect(inBar().getByRole('link')).toHaveTextContent('Mixed lift · Set 1 / 3')
@@ -443,11 +420,12 @@ describe('several tabs', () => {
 
   it('does not tick in a tab that does not hold the lock, but its actions still work', async () => {
     mockLocks(false)
-    install(alpha, activity({ kind: 'rest', seconds: 60 }))
+    install(alpha, resting)
     await open('/history')
 
     advance(120_000)
-    expect(getActiveWorkout()?.activity?.kind).toBe('rest')
+    const idle = getActiveWorkout()
+    expect(idle && currentSegment(idle)?.role).toBe('rest')
 
     fireEvent.click(inBar().getByRole('button', { name: 'Pause' }))
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
@@ -455,11 +433,12 @@ describe('several tabs', () => {
 
   it('ticks in the tab that holds the lock', async () => {
     mockLocks(true)
-    install(alpha, activity({ kind: 'rest', seconds: 60 }))
+    install(alpha, resting)
     await open('/history')
 
     advance(61_000)
-    expect(getActiveWorkout()?.activity).toBeNull()
+    const ticked = getActiveWorkout()
+    expect(ticked && currentSegment(ticked)?.role).toBe('work')
   })
 
   it('takes the lock for an attended tab, and not for one away from the workout page', async () => {

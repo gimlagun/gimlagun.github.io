@@ -3,7 +3,8 @@ import { NumberInput } from '@/components/NumberInput'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseLoadKind, loadLabelKeys } from '@/lib/exerciseRef'
 import { MAX_TARGET_VALUE } from '@/lib/limits'
-import type { ExerciseRef, Metric, SetEntry } from '@/lib/routines'
+import type { ExerciseRef, Metric } from '@/lib/routines'
+import type { RunEntry } from '@/lib/runState'
 import { toDisplayWeight, toKilograms } from '@/lib/units'
 import { weightInputMax, weightInputStep } from '@/lib/weightInput'
 
@@ -19,6 +20,7 @@ export function StepperField({
   value,
   step,
   max,
+  required = false,
   onChange,
 }: {
   label: string
@@ -26,6 +28,8 @@ export function StepperField({
   value: number | null
   step: number
   max: number
+  /** The number is still to be given: the box asks for it. */
+  required?: boolean
   onChange: (value: number | null) => void
 }) {
   const { t } = useTranslation()
@@ -52,6 +56,8 @@ export function StepperField({
           value={value}
           onValueChange={onChange}
           aria-label={name}
+          aria-invalid={required && value === null ? true : undefined}
+          placeholder={required ? '?' : undefined}
           className="w-0 min-w-0 flex-1 bg-transparent text-center text-2xl font-semibold text-ink tabular-nums max-[360px]:text-xl roomy:text-4xl display:text-[3.5rem]"
         />
         <button
@@ -80,13 +86,13 @@ export function SetFields({
   /** Names the fields apart from the ones in the full routine. */
   context: string
   metric: Metric
-  entry: SetEntry
+  entry: RunEntry
   /** Labels the weight and sets its steps; none for an interval. */
   exerciseRef?: ExerciseRef
   /** False when a clock already decides the result, as in a timed hold. */
   showValue?: boolean
   showWeight: boolean
-  onChange: (patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>) => void
+  onChange: (patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>) => void
 }) {
   const { t } = useTranslation()
   const unit = useWeightUnit()
@@ -104,6 +110,7 @@ export function SetFields({
           value={entry.value}
           step={METRIC_STEPS[metric]}
           max={MAX_TARGET_VALUE}
+          required
           onChange={(value) => onChange({ value })}
         />
       ) : null}

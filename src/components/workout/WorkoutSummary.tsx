@@ -8,7 +8,6 @@ import { RepeatWeekly } from '@/components/workout/RepeatWeekly'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
-import { blockExercises } from '@/lib/blocks'
 import { formatDuration } from '@/lib/format'
 import { planNextSlot, planSlotContext } from '@/lib/planProgress'
 import {
@@ -51,11 +50,24 @@ export function WorkoutSummary({
 
   // Weights that differ from what the routine prescribed, for exercises it still has.
   const newLoads = useMemo(() => {
-    const changed = changedLoads(finished.workout.routine, finished.workout.entries)
-    const present = new Set(
-      savedRoutine?.blocks.flatMap((block) => blockExercises(block).map((item) => item.id)) ?? [],
+    const changed = changedLoads(finished.workout)
+    const present = new Map(
+      savedRoutine?.blocks.flatMap((block) =>
+        block.exercises.map((item) => [item.id, item] as const),
+      ) ?? [],
     )
-    return Object.fromEntries(Object.entries(changed).filter(([id]) => present.has(id)))
+    const loads: Record<string, (number | null)[]> = {}
+    for (const [id, weights] of Object.entries(changed)) {
+      const saved = present.get(id)
+      // A routine that asks for one weight takes the one the session ended with; otherwise the
+      // weights go target by target, and only when the routine has as many.
+      if (saved && saved.targets.length === 1) {
+        loads[id] = [weights.at(-1) ?? null]
+      } else if (saved && saved.targets.length === weights.length) {
+        loads[id] = weights
+      }
+    }
+    return loads
   }, [finished.workout, savedRoutine])
 
   /** Makes this session's weights the ones the routine prescribes from now on. */

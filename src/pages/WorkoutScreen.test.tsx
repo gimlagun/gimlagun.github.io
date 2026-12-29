@@ -5,28 +5,40 @@ import { pressFinish } from '@/test/routineMap'
 import App from '@/App'
 import { setReadySeconds } from '@/lib/readySeconds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
+import { toRunRoutine } from '@/lib/activeWorkout'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Block } from '@/lib/blockModel'
+import { convertBlocks } from '@/lib/convertBlocks'
 import {
   appendSession,
   loadRoutines,
   loadSessions,
   saveRoutines,
   type Routine,
-  type RoutineBlock,
 } from '@/lib/routines'
-import { buildSession, initialEntries } from '@/lib/workout'
+import { createRun } from '@/lib/runClock'
+import type { RoutineBlock } from '@/lib/upgrade/oldModel'
+import { buildSession } from '@/lib/workout'
 
 await import('@/pages/WorkoutPage')
 
+/** Routines are written in the shapes of the old block kinds and converted to the new model. */
 function routine(id: string, blocks: RoutineBlock[]): Routine {
   return {
     id,
     name: id,
     description: '',
-    blocks,
+    readySeconds: null,
+    blocks: convertBlocks(blocks),
     libraryRoutineId: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
+}
+
+/** A routine written with the blocks of the new model. */
+function routineWith(id: string, blocks: Block[]): Routine {
+  return { ...routine(id, []), blocks }
 }
 
 const exercise = (id: string, name: string, weightKg: number | null = null) => ({
@@ -233,20 +245,12 @@ describe('an AMRAP block', () => {
 
 describe('loads', () => {
   it('opens with last time, brings it back on request and can save it to the routine', async () => {
-    const entries = initialEntries(strength)
-    entries.squat = (entries.squat ?? []).map((set) => ({ ...set, done: true, weightKg: 80 }))
-    appendSession(
-      buildSession({
-        blockSeconds: () => 0,
-        routine: strength,
-        entries,
-        startedAt: Date.now(),
-        finishedAt: Date.now(),
-        durationSeconds: 0,
-        plan: null,
-        language: 'en',
-      }),
-    )
+    const run = createRun(toRunRoutine(strength), { readySeconds: 0 })
+    const entries = {
+      ...run.entries,
+      squat: (run.entries.squat ?? []).map((set) => ({ ...set, done: true, weightKg: 80 })),
+    }
+    appendSession(buildSession({ run: { ...run, entries }, now: Date.now(), language: 'en' }))
     await open('/workout/strength')
     const load = () => screen.getByRole('textbox', { name: /^Squat · Session loads/ })
     click('Session loads')
@@ -265,7 +269,7 @@ describe('loads', () => {
     click('Save new loads to the routine')
 
     const block = loadRoutines()[0]?.blocks[0]
-    expect(block?.kind === 'sets' ? block.exercise.target.weightKg : null).toBe(80)
+    expect(block?.exercises[0]?.targets[0]?.weightKg).toBe(80)
   })
 })
 
@@ -383,5 +387,89 @@ describe('Done in a timed window', () => {
     pressFinish()
 
     expect(screen.queryByText('Did it go as planned?')).not.toBeInTheDocument()
+  })
+})
+
+describe('sets on a clock', () => {
+  it('says which set comes next, not only the exercise', async () => {
+    saveRoutines([
+      routineWith('clocked', [
+        createBlock(
+          { kind: 'every', rounds: 4, seconds: 90, per: 'round', restBetweenRounds: 0 },
+          {
+            exercises: [
+              createExercise({ ref: { source: 'custom', name: 'Press', description: '' } }),
+            ],
+          },
+        ),
+      ]),
+    ])
+    await open('/workout/clocked')
+    click('Start')
+    advance(60_000)
+
+    expect(screen.getByText(/Next: Press · Set 2/)).toBeInTheDocument()
+  })
+})
+
+describe('what the new model allows', () => {
+  const planned = routineWith('planned', [
+    createBlock(
+      { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 60 },
+      {
+        id: 'planned-block',
+        repeat: { times: 2, restSeconds: 30 },
+        exercises: [
+          createExercise({
+            id: 'press',
+            ref: { source: 'custom', name: 'Press', description: '' },
+            note: '3 s down, pause at the bottom',
+            targets: [createTarget({ value: { min: 8, max: 12 } }), createTarget({ value: null })],
+          }),
+        ],
+      },
+    ),
+  ])
+
+  beforeEach(() => {
+    saveRoutines([planned])
+  })
+
+  it('shows a range, then an open target, with the note of the exercise under its name', async () => {
+    await open('/workout/planned')
+    start()
+
+    expect(now().getByText('8–12 reps')).toBeInTheDocument()
+    expect(now().getByText('3 s down, pause at the bottom')).toHaveAttribute(
+      'title',
+      '3 s down, pause at the bottom',
+    )
+
+    click('Done')
+    advance(600)
+    click('Skip rest')
+    expect(now().getByText('Max')).toBeInTheDocument()
+  })
+
+  it('counts the sets through the repeats', async () => {
+    await open('/workout/planned')
+    start()
+
+    expect(now().getByText(/Set 1 \/ 4/)).toBeInTheDocument()
+  })
+
+  it('asks for the number of an open set, which Done still logs', async () => {
+    await open('/workout/planned')
+    start()
+    click('Done')
+    advance(600)
+    click('Skip rest')
+    advance(600)
+
+    const field = screen.getByLabelText('Now · Reps')
+    expect(field).toHaveValue('')
+    fireEvent.change(field, { target: { value: '15' } })
+    click('Done')
+    expect(getActiveWorkout()?.entries.press?.[1]).toMatchObject({ done: true, value: 15 })
   })
 })

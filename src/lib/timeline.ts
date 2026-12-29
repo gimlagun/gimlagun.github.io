@@ -356,6 +356,23 @@ function compileBlock(
   }
 }
 
+/**
+ * The rest after the last set of a block that the user ends with Done: they asked for one after
+ * each set. On the clock, the change to the next block has its own time.
+ */
+function restBeforeNext(block: Block): Segment[] {
+  const { format, repeat, exercises } = block
+  return format.kind === 'untilDone'
+    ? restSegment(
+        block,
+        repeat.times - 1,
+        format.rounds - 1,
+        exercises[exercises.length - 1]?.id ?? null,
+        format.restBetweenRounds,
+      )
+    : []
+}
+
 /** The flat list of segments a routine's blocks play (`docs/workout-model-v2.md`). */
 export function compileTimeline(blocks: Block[], routineReadySeconds: number): Segment[] {
   const out: Segment[] = []
@@ -365,6 +382,9 @@ export function compileTimeline(blocks: Block[], routineReadySeconds: number): S
       continue
     }
 
+    if (previous) {
+      out.push(...restBeforeNext(previous))
+    }
     out.push(...compileBlock(block, previous, routineReadySeconds))
     previous = block
   }

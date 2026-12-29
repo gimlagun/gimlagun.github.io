@@ -206,12 +206,15 @@ describe('runPhase', () => {
     const resting = finishWork(working, at(5))
     expect(runPhase(resting, at(6))).toBe('rest')
     const second = finishWork(advance(resting, at(40), true).run, at(41))
-    expect(runPhase(second, at(41))).toBe('waiting')
-    expect(currentSegment(second)?.role).toBe('setup')
-    const window = start(second, at(50))
-    expect(runPhase(window, at(50))).toBe('work')
-    expect(runPhase(toggleEntry(window, at(60), 'row', 0), at(60))).toBe('rest')
-    expect(runPhase(advance(window, at(200), true).run, at(200))).toBe('done')
+    // The rest asked for after each set also comes before the next block.
+    expect(runPhase(second, at(41))).toBe('rest')
+    const setup = advance(second, at(110), true).run
+    expect(runPhase(setup, at(110))).toBe('waiting')
+    expect(currentSegment(setup)?.role).toBe('setup')
+    const window = start(setup, at(120))
+    expect(runPhase(window, at(120))).toBe('work')
+    expect(runPhase(toggleEntry(window, at(130), 'row', 0), at(130))).toBe('rest')
+    expect(runPhase(advance(window, at(270), true).run, at(270))).toBe('done')
   })
 })
 

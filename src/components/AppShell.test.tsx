@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
+import { createBlock, createExercise, createFormat, createTarget } from '@/lib/blockHelpers'
 import { createBackup, deleteAllData } from '@/lib/backup'
 import { loadPlans, savePlans } from '@/lib/plans'
 import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
@@ -10,21 +11,19 @@ const routine: Routine = {
   id: 'routine-1',
   name: 'Push day',
   description: '',
+  readySeconds: null,
   blocks: [
-    {
+    createBlock(createFormat('untilDone'), {
       id: 'block-1',
-      kind: 'sets',
-      warmup: [],
-      exercise: {
-        id: 'exercise-1',
-        ref: { source: 'custom', name: 'Bench press', description: '' },
-        perSide: false,
-        target: { metric: 'reps', value: 10, weightKg: null },
-      },
-      sets: 1,
-      restSeconds: 0,
-      setDurationSeconds: null,
-    },
+      exercises: [
+        createExercise({
+          id: 'exercise-1',
+          ref: { source: 'custom', name: 'Bench press', description: '' },
+          targets: [createTarget({ metric: 'reps', value: 10 })],
+        }),
+      ],
+      format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 0 },
+    }),
   ],
   libraryRoutineId: null,
   createdAt: '2026-01-01T00:00:00.000Z',

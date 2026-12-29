@@ -57,7 +57,7 @@ function workLabel(
     return t('workout.amrap')
   }
   if (block?.format.kind === 'forTime') {
-    return t('workout.forTime')
+    return blockKind(block, t) ?? t('workout.forTime')
   }
 
   const [only, ...rest] = segment.logs
@@ -146,7 +146,7 @@ export function trainingStatus(
         : null
     }
   } else if (blockOfSegment(run, current)?.format.kind === 'forTime') {
-    main = `${t('workout.forTime')} ${formatDuration(elapsedSeconds(run, now))}`
+    main = `${aboutLabel} ${formatDuration(elapsedSeconds(run, now))}`
   } else if (current.stopwatch) {
     main = `${aboutLabel} · ${formatDuration(elapsedSeconds(run, now))}`
   } else {

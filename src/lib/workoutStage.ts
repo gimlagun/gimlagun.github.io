@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { Block, Exercise, Target } from './blockModel'
 import { formatRounds, isSetsBlock, targetForRound } from './blockHelpers'
+import { blockPreset } from './blockPreset'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import { findExerciseAnimation } from './exerciseAnimation'
 import { formatAmount } from './metrics'
@@ -252,23 +253,22 @@ export function stageEntryIndexes({ segment, items }: Stage): number[] {
   return segment.logs.filter((log) => log.exerciseId === exercise.id).map((log) => log.index)
 }
 
-/** Exercises that share a window longer than this are a circuit on the clock, not an EMOM. */
-const MAX_EMOM_SECONDS = 60
-
 /** What a block is called when it is more than the sets of one exercise: null otherwise. */
 export function blockKind(block: Block, t: (key: string) => string): string | null {
-  switch (block.format.kind) {
+  switch (blockPreset(block)) {
     case 'amrap':
       return t('workout.amrap')
     case 'forTime':
       return t('workout.forTime')
-    default:
-      if (isSetsBlock(block)) {
-        return null
-      }
-      return block.format.kind === 'every' && block.format.seconds <= MAX_EMOM_SECONDS
-        ? t('workout.emom')
-        : t('workout.circuit')
+    case 'ladder':
+      return t('workout.ladder')
+    case 'emom':
+      return t('workout.emom')
+    case 'circuit':
+      return t('workout.circuit')
+    case 'sets':
+    case 'interval':
+      return null
   }
 }
 

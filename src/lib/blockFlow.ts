@@ -40,6 +40,26 @@ export function spareSeconds(block: Block): number {
   return Math.max(0, format.seconds - work)
 }
 
+function leadIn(previous: Block): number {
+  return Math.max(MIN_BLOCK_LEAD_IN_SECONDS, BLOCK_CHANGEOVER_SECONDS - spareSeconds(previous))
+}
+
+/**
+ * Intervals after intervals, such as an easy stretch and then a hard one: with the same exercise
+ * or one that the user named, there is nothing to set up between them.
+ */
+function continuesIntervals(previous: Block, next: Block): boolean {
+  const [from, ...others] = previous.exercises
+  const [to, ...more] = next.exercises
+  if (!from || !to || others.length > 0 || more.length > 0) {
+    return false
+  }
+
+  const timed = previous.format.kind === 'timed' && next.format.kind === 'timed'
+  const [before, after] = [catalogExercise(from.ref), catalogExercise(to.ref)]
+  return timed && (before ? before.id === after?.id : !after)
+}
+
 /** Seconds until `next` starts on its own after `previous`, or null when it waits for Start. */
 export function transitionSeconds(previous: Block, next: Block): number | null {
   if (!runsOnTheClock(previous) || !runsOnTheClock(next)) {
@@ -48,6 +68,10 @@ export function transitionSeconds(previous: Block, next: Block): number | null {
 
   if (next.exercises.some((exercise) => exercise.warmup.length > 0)) {
     return null
+  }
+
+  if (continuesIntervals(previous, next)) {
+    return leadIn(previous)
   }
 
   if (next.exercises.some((exercise) => !catalogExercise(exercise.ref))) {
@@ -62,7 +86,7 @@ export function transitionSeconds(previous: Block, next: Block): number | null {
     return null
   }
 
-  return Math.max(MIN_BLOCK_LEAD_IN_SECONDS, BLOCK_CHANGEOVER_SECONDS - spareSeconds(previous))
+  return leadIn(previous)
 }
 
 /** Seconds a block takes to hand over to the next one when it waits for Start. */

@@ -1,7 +1,7 @@
 import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
-import { sessionTotalSets } from '@/lib/blocks'
+import { totalEntries } from '@/lib/blockHelpers'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import type { Actual, PerformedItem, WorkoutSession } from '@/lib/routines'
@@ -72,7 +72,7 @@ export const SessionCard = memo(function SessionCard({
           <p>
             {t('routines.sessionSets', {
               done: session.items.length,
-              total: sessionTotalSets(session),
+              total: totalEntries(session.prescription),
             })}
           </p>
         </div>

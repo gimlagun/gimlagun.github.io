@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { sessionTotalSets } from '@/lib/blocks'
+import { totalEntries } from '@/lib/blockHelpers'
 import type { WorkoutSession } from '@/lib/routines'
 
 /**
@@ -8,7 +8,7 @@ import type { WorkoutSession } from '@/lib/routines'
  */
 export function SessionSets({ session }: { session: WorkoutSession }) {
   const { t } = useTranslation()
-  const hasOpenBlock = session.prescription.some((block) => block.kind === 'amrap')
+  const hasOpenBlock = session.prescription.some((block) => block.format.kind === 'amrap')
 
   if (hasOpenBlock) {
     return <>{t('routines.sessionSetsDone', { done: session.items.length })}</>
@@ -18,7 +18,7 @@ export function SessionSets({ session }: { session: WorkoutSession }) {
     <>
       {t('routines.sessionSets', {
         done: session.items.length,
-        total: sessionTotalSets(session),
+        total: totalEntries(session.prescription),
       })}
     </>
   )

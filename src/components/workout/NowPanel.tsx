@@ -7,18 +7,20 @@ import { StageIcon } from '@/components/workout/StageIcon'
 import type { SoundTool } from '@/hooks/useSoundTool'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseCatalogById, localizedText } from '@/data/exercises'
+import { holdingNow, targetLine } from '@/components/workout/runView'
+import { isSetsBlock, targetForRound, workSecondsOf } from '@/lib/blockHelpers'
 import { exerciseDescription, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
-import { formatMetricValue } from '@/lib/metrics'
-import type { ActiveWorkout, SetEntry } from '@/lib/routines'
+import { formatAmount, formatMetricValue } from '@/lib/metrics'
+import type { Run, RunEntry } from '@/lib/runState'
+import { timelineOf } from '@/lib/runTimeline'
 import { iconButton, stageButton, stageIconButton } from '@/lib/styles'
 import { formatWeight } from '@/lib/units'
 import {
   isListBlock,
   stageEntryIndexes,
   stageWords,
-  targetText,
   type Stage,
   type StageClock,
   type StageItem,
@@ -185,7 +187,7 @@ export function NowPanel({
 }: {
   stage: Stage
   headingRef: Ref<HTMLParagraphElement>
-  workout: ActiveWorkout
+  workout: Run
   /** The clocks are stopped. */
   paused: boolean
   resting: boolean
@@ -211,7 +213,7 @@ export function NowPanel({
   onChange: (
     key: string,
     indexes: number[],
-    patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
+    patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>,
   ) => void
 }) {
   const { t, i18n } = useTranslation()
@@ -228,90 +230,117 @@ export function NowPanel({
     }
   }, [showHowTo])
 
-  const { block, step, items, clock } = stage
+  const { block, step, items, clock, segment } = stage
   const single = items.length === 1 ? items[0] : undefined
   const exercise = single?.exercise ?? null
+  const round = segment?.round ?? 0
+  const kind = block?.format.kind
 
   const { title, detail } = stageWords(stage, t)
 
   // Sets the user counts are edited where they are logged; the clock logs the others. Before the
   // start the weights are set for the whole session, not for one set.
-  const holding = workout.activity?.kind === 'hold'
+  const holding = holdingNow(workout)
   const entry = step ? workout.entries[step.key]?.[step.index] : undefined
   const editable =
     onOpenLoads === null &&
     !holding &&
-    block !== null &&
-    (block.kind === 'sets'
-      ? block.setDurationSeconds === null
-      : block.kind === 'circuit'
-        ? block.roundDurationSeconds === null
-        : block.kind === 'interval' && block.work.metric === 'distance')
+    segment?.ends.by === 'user' &&
+    kind !== undefined &&
+    kind !== 'amrap' &&
+    kind !== 'forTime'
   const fields = editable && step && entry ? { step, entry } : null
 
   // A set the clock logs keeps its one line, which opens the same fields on request.
-  const timedIndexes = onOpenLoads === null && !holding && !fields ? stageEntryIndexes(stage) : []
+  const timedIndexes =
+    onOpenLoads === null && !holding && !fields && kind !== 'forTime'
+      ? stageEntryIndexes(stage)
+      : []
   const timedEntry =
     exercise && timedIndexes[0] !== undefined
       ? workout.entries[exercise.id]?.[timedIndexes[0]]
       : undefined
+  const timedMetric = exercise ? targetForRound(exercise, round).metric : 'reps'
   const timedFields =
     exercise && timedEntry
       ? {
           exercise,
           entry: timedEntry,
           // The clock runs on the time of a hold, so only its weight can change.
-          showValue: exercise.target.metric !== 'time',
+          showValue: timedMetric !== 'time',
           showWeight: exerciseTakesWeight(exercise.ref, timedEntry.weightKg),
         }
       : null
   const editableTarget =
     timedFields && (timedFields.showValue || timedFields.showWeight) ? timedFields : null
 
-  // The clock of a timed interval already says how long it is.
-  const timedInterval = block?.kind === 'interval' && block.work.metric === 'time'
+  // The clock of a timed window already says how long it is; a list that changes from round to
+  // round shows its amounts in a row instead of one of them.
+  const timedWindow = kind === 'timed' && timedMetric === 'time'
+  const hideValue = kind === 'forTime' && items.some((item) => item.varies)
+  const varying = block?.exercises.find((item) => item.targets.length > 1)
+  const scheme =
+    hideValue && varying
+      ? varying.targets.map((target) => formatAmount(target.metric, target.value)).join(' · ')
+      : null
+  // A station of a circuit says how long it lasts; a single exercise leaves that to the clock.
+  const stationSeconds =
+    timedWindow && exercise && block?.format.kind === 'timed' && block.exercises.length > 1
+      ? workSecondsOf(block.format, exercise)
+      : null
+  // The time of a station is the window of the clock when its own amount is open.
+  const shownValue = editableTarget?.entry.value ?? (timedMetric === 'time' ? stationSeconds : null)
+  // The fields start from the bottom of a range, so what is asked is said above them.
+  const askedAbove =
+    fields !== null && exercise && typeof targetForRound(exercise, round).value !== 'number'
   const targets = [
-    fields || editableTarget || holding
+    (fields && !askedAbove) || editableTarget || holding
       ? null
       : exercise
-        ? targetText(exercise, t, unit, {
-            side: stage.side,
-            hideValue: block?.kind === 'ladder',
-          }) || null
-        : single && block?.kind === 'interval' && !timedInterval
-          ? formatMetricValue(block.work.metric, block.work.value)
-          : null,
-    block?.kind === 'ladder' ? block.scheme.join(' · ') : null,
-    block?.kind === 'amrap' ? `${t('workout.roundsDone')}: ${amrapRounds}` : null,
-    block?.kind === 'forTime' ? `${t('workout.roundsDone')}: ${block.rounds}` : null,
+        ? [
+            stationSeconds === null ? null : formatMetricValue('time', stationSeconds),
+            targetLine(exercise, t, unit, {
+              side: stage.side,
+              round,
+              hideValue: hideValue || timedWindow,
+            }),
+          ]
+            .filter(Boolean)
+            .join(' · ') || null
+        : null,
+    scheme,
+    kind === 'amrap' ? `${t('workout.roundsDone')}: ${amrapRounds}` : null,
+    block?.format.kind === 'forTime' ? `${t('workout.roundsDone')}: ${block.format.rounds}` : null,
   ].filter((text) => text !== null)
 
   const warmup =
-    block?.kind === 'sets' &&
-    block.warmup.length > 0 &&
-    !workout.entries[block.exercise.id]?.some((item) => item.done)
-      ? block.warmup
+    block &&
+    isSetsBlock(block) &&
+    exercise &&
+    exercise.warmup.length > 0 &&
+    !workout.entries[exercise.id]?.some((item) => item.done)
+      ? exercise.warmup
           .map(
             (set) =>
-              `${formatMetricValue(block.exercise.target.metric, set.value)}${
+              `${formatMetricValue(targetForRound(exercise, 0).metric, set.value)}${
                 set.weightKg !== null ? ` × ${formatWeight(set.weightKg, unit)} ${unit}` : ''
               }`,
           )
           .join(' · ')
       : null
-  const sharedRound =
-    block?.kind === 'circuit' &&
-    block.roundDurationSeconds !== null &&
-    block.restBetweenRoundsSeconds === 0 &&
-    block.rounds > 1 &&
-    items.length > 1
+  // Counted by the user inside a window of the clock: what is left of it after Done is rest.
+  const following = (() => {
+    const line = timelineOf(workout)
+    return segment ? line[line.findIndex((item) => item.id === segment.id) + 1] : undefined
+  })()
   const selfPaced =
-    sharedRound ||
-    (block?.kind === 'sets' &&
-      block.setDurationSeconds !== null &&
-      block.restSeconds === 0 &&
-      block.sets > 1 &&
-      exercise?.target.metric === 'reps')
+    segment !== null &&
+    segment.role === 'work' &&
+    segment.ends.by === 'clock' &&
+    kind !== 'amrap' &&
+    items.length > 0 &&
+    items.every((item) => item.target.metric !== 'time') &&
+    (segment.restInside || following?.role !== 'rest')
   const hasHowTo = items.some((item) => howToTexts(item, language).length > 0)
 
   // The −15 s and +15 s of a rest take the place beside the clock.
@@ -383,6 +412,23 @@ export function NowPanel({
         </div>
       </div>
 
+      {items.some((item) => item.exercise.note !== '') ? (
+        <div className="flex shrink-0 flex-col gap-0.5">
+          {items.map((item) =>
+            item.exercise.note === '' ? null : (
+              <p
+                key={item.id}
+                title={item.exercise.note}
+                className="line-clamp-2 text-sm text-ink-muted roomy:text-lg display:text-2xl"
+              >
+                {items.length > 1 ? <span className="font-medium">{item.name}: </span> : null}
+                {item.exercise.note}
+              </p>
+            ),
+          )}
+        </div>
+      ) : null}
+
       {clock ? (
         <div className="shrink-0">
           <Clock
@@ -452,24 +498,26 @@ export function NowPanel({
           <EditableTarget
             id={`${editableTarget.exercise.id}:${timedIndexes.join()}`}
             text={
-              targetText(
+              targetLine(
                 {
                   ...editableTarget.exercise,
-                  target: {
-                    ...editableTarget.exercise.target,
-                    value: editableTarget.entry.value ?? 0,
-                    weightKg: editableTarget.entry.weightKg,
-                  },
+                  targets: [
+                    {
+                      ...targetForRound(editableTarget.exercise, round),
+                      value: shownValue,
+                      weightKg: editableTarget.entry.weightKg,
+                    },
+                  ],
                 },
                 t,
                 unit,
-                { side: stage.side, hideValue: editableTarget.entry.value === null },
+                { side: stage.side, hideValue: shownValue === null },
               ) || '–'
             }
           >
             <SetFields
               context={t('workout.now')}
-              metric={editableTarget.exercise.target.metric}
+              metric={timedMetric}
               entry={editableTarget.entry}
               exerciseRef={editableTarget.exercise.ref}
               showValue={editableTarget.showValue}
@@ -527,9 +575,9 @@ export function NowPanel({
         ) : null}
         {selfPaced ? <p className={note}>{t('workout.ownPace')}</p> : null}
         {isListBlock(block) ? <p className={note}>{t('workout.wholeList')}</p> : null}
-        {block?.kind === 'forTime' && block.timeCapSeconds ? (
+        {block?.format.kind === 'forTime' && block.format.capSeconds ? (
           <p className={note}>
-            {t('workout.timeCap')}: {formatDuration(block.timeCapSeconds)}
+            {t('workout.timeCap')}: {formatDuration(block.format.capSeconds)}
           </p>
         ) : null}
         {lastTime !== null ? (

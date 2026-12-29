@@ -14,7 +14,7 @@ function item(overrides: Partial<PerformedItem> = {}): PerformedItem {
     catalogId: 'pull-up',
     roundIndex: 0,
     setIndex: 0,
-    target: { metric: 'reps', value: 8, weightKg: null },
+    target: { metric: 'reps', value: 8, weightKg: null, rpe: null },
     actual: { value: 8, weightKg: null, rpe: null, durationSeconds: null },
     completedAt: '2026-01-01T00:00:00.000Z',
     ...overrides,

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { ExerciseFigure } from '@/components/ExerciseFigure'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { targetText, type Stage } from '@/lib/workoutStage'
+import { targetLine } from '@/components/workout/runView'
+import type { Stage } from '@/lib/workoutStage'
 
 /**
  * The moving figures of the workout screen. They never leave it: one fills the space, and a list
@@ -65,10 +66,19 @@ export function StageFigures({
             {item.name}
             {item.exercise ? (
               <span className="block font-semibold text-accent tabular-nums">
-                {targetText(item.exercise, t, unit, {
-                  hideValue: stage.block?.kind === 'ladder',
+                {targetLine(item.exercise, t, unit, {
+                  round: stage.segment?.round ?? 0,
+                  hideValue: stage.block?.format.kind === 'forTime' && item.varies,
                   short: true,
                 })}
+              </span>
+            ) : null}
+            {item.exercise.note ? (
+              <span
+                title={item.exercise.note}
+                className="block line-clamp-1 font-normal text-ink-muted"
+              >
+                {item.exercise.note}
               </span>
             ) : null}
           </p>

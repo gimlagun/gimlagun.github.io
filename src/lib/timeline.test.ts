@@ -117,6 +117,42 @@ describe('compileTimeline', () => {
     ])
   })
 
+  it('rests after the last set too when the user ends the sets and a block follows', () => {
+    const sets = (id: string) =>
+      block(id, { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 90 }, [
+        ex(id),
+      ])
+    expect(show([sets('row'), sets('dip')])).toEqual([
+      'work done row',
+      'rest 90',
+      'work done row',
+      'rest 90',
+      'work done dip',
+      'rest 90',
+      'work done dip',
+    ])
+  })
+
+  it('goes on by itself between intervals of one exercise, or of ones the user named', () => {
+    const interval = (id: string, exercise: Exercise) =>
+      block(
+        id,
+        { kind: 'timed', rounds: 1, workSeconds: 60, restSeconds: 0, restBetweenRounds: null },
+        [exercise],
+      )
+    const open = { metric: 'time', value: null } as const
+    const known = (id: string, catalogId: string) => ({
+      ...ex(id, open),
+      ref: catalogExerciseRef(catalogId),
+    })
+    const between = (from: Exercise, to: Exercise) =>
+      show([interval('a', from), interval('b', to)])[3]
+
+    expect(between(ex('easy', open), ex('hard', open))).toBe('ready 60 hard between')
+    expect(between(known('easy', 'rowing'), known('hard', 'rowing'))).toBe('ready 60 hard between')
+    expect(between(known('run', 'running'), ex('hard', open))).toBe('setup hard')
+  })
+
   it('puts a ready before a hold that follows work the user ended', () => {
     const hold = block(
       'b',

@@ -10,92 +10,73 @@ import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
 import { StageFigures } from '@/components/workout/StageFigures'
 import { WorkoutBar, type LoggedSet, type MainAction } from '@/components/workout/WorkoutBar'
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader'
+import { holdingNow } from '@/components/workout/runView'
 import { formatTimeSpan } from '@/lib/format'
 import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { bestWeight } from '@/lib/progression'
 import { lastPerformedSets } from '@/lib/history'
 import { lastBlockTime } from '@/lib/blockTimes'
-import {
-  blockEntryKeys,
-  blockEquipment,
-  blockExercises,
-  blockIsEmpty,
-  entryOccurrence,
-  routineTotalSets,
-} from '@/lib/blocks'
+import type { Exercise } from '@/lib/blockModel'
+import { blockEquipment } from '@/lib/blockFlow'
+import { blockIsEmpty } from '@/lib/blockHelpers'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
-import { phaseLabel } from '@/lib/roundPhases'
 import {
   buildSession,
-  buildSteps,
   countDoneSets,
-  isStepDone,
+  totalSets,
   unrunAmraps,
   workoutProgress,
+  workoutSteps,
   type WorkoutStep,
 } from '@/lib/workout'
 import {
   addRound,
   adjustRest,
-  blockSeconds,
-  canDoLater,
-  cancelActivity,
-  completeRound,
+  cancelWork,
   doLater,
-  editSet,
-  endAmrap,
-  finishListBlock,
   doNow,
+  editEntry,
+  endAmrap,
+  finishWork,
+  keepLoggedAway,
   laterMove,
-  loggedRound,
   nowMove,
   pause,
-  rateSet,
+  rateEntry,
   removeRound,
-  resetBlock,
-  restartRound,
-  restoreBlock,
-  roundRestSeconds,
-  roundToConfirm,
+  restartWork,
   resume,
-  sessionRoutine,
-  sessionSeconds,
   setLoad,
-  skipRest,
-  snapshotBlock,
-  startBlock,
-  startHold,
-  startTimedRound,
-  startWorkout,
-  toggleSet,
+  skip,
+  snapshotWork,
+  start,
+  toggleEntry as toggleRunEntry,
   undoDoLater,
-  keepLoggedAway,
+  undoFinish,
   undoLoggedAway,
-  type BlockSnapshot,
   type LaterMove,
-} from '@/lib/workoutClock'
+  type WorkSnapshot,
+} from '@/lib/runClock'
+import type { Run, RunEntry } from '@/lib/runState'
+import {
+  blockOfSegment,
+  currentSegment,
+  needsClock,
+  runPhase,
+  segmentDone,
+  sessionBlocks,
+  sessionSeconds,
+  timelineOf,
+} from '@/lib/runTimeline'
+import type { Segment } from '@/lib/segment'
 import { runAction } from '@/lib/workoutRun'
 import { announce } from '@/lib/announcements'
-import {
-  appendSession,
-  loadSessions,
-  type ActiveWorkout,
-  type Exercise,
-  type RoutineBlock,
-  type SetEntry,
-} from '@/lib/routines'
+import { appendSession, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, stageButton } from '@/lib/styles'
 import { useSoundTool } from '@/hooks/useSoundTool'
 import { primeSounds } from '@/lib/sounds'
 import { countEvent } from '@/lib/usage'
-import {
-  blockOfStep,
-  hasFigures,
-  isListBlock,
-  stepAfter,
-  timedRoundOf,
-  workoutStage,
-} from '@/lib/workoutStage'
+import { hasFigures, isListBlock, workoutStage, type StageNext } from '@/lib/workoutStage'
 import {
   confirmFinish,
   isResting,
@@ -106,12 +87,35 @@ import {
 /** Taps on Done closer together than this are one tap. */
 const DOUBLE_TAP_MS = 500
 
+/**
+ * What follows, in a few words. A station of the clock is called out by its name (and side); the
+ * rest by its one step, such as "Squat · Set 3", or by the names of what it holds.
+ */
+function nextText(
+  next: StageNext,
+  steps: WorkoutStep[],
+  t: (key: string) => string,
+  calledOut: boolean,
+): string {
+  const names = next.items.map((item) => item.name).join(' + ')
+  if (calledOut) {
+    return next.side ? `${names} · ${t(`workout.sides.${next.side}`)}` : names
+  }
+
+  const [only, ...rest] = next.segment.logs
+  const step =
+    only && rest.length === 0
+      ? steps.find((item) => item.key === only.exerciseId && item.index === only.index)
+      : undefined
+  return step?.label ?? names
+}
+
 export function WorkoutRun({
   workout,
   notes,
   onFinished,
 }: {
-  workout: ActiveWorkout
+  workout: Run
   notes: string
   onFinished: (finished: FinishedWorkout) => void
 }) {
@@ -121,22 +125,20 @@ export function WorkoutRun({
   const navigate = useNavigate()
   const now = useNow()
 
-  const { entries, activity, startedAt } = workout
-  const routine = useMemo(
-    () => sessionRoutine(workout),
-    // The routine as the session runs it: loads applied, blocks in session order.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [workout.routine, workout.loads, workout.blockOrder],
-  )
-  const blockClock = (blockId: string) => blockSeconds(workout, blockId, now)
-  const resting = isResting(workout)
-  // Done in a timed round: its window is a rest for the sets that follow, on the same clock.
-  const roundDone = loggedRound(workout)
-  const restView = resting || roundDone !== null
+  const { entries, startedAt } = workout
+  // The blocks as the session runs them: loads applied, in session order.
+  const blocks = sessionBlocks(workout)
+  const phase = runPhase(workout, now)
+  const current = currentSegment(workout)
+  // A rest or a countdown into work is running.
+  const restView = isResting(workout, now)
+  // Done in a window of the clock: what is left of it is rest, and there is nothing to skip.
+  const windowRest = phase === 'rest' && current?.role === 'work'
+  const resting = restView && !windowRest
   const paused = workout.pausedAt !== null
 
   // What a block finished in one tap looked like before, so a slip can be taken back.
-  const [blockUndo, setBlockUndo] = useState<BlockSnapshot | null>(null)
+  const [blockUndo, setBlockUndo] = useState<WorkSnapshot | null>(null)
   // A block just moved, until the next logged set or Start: it can be taken back.
   const [moved, setMoved] = useState<{ move: LaterMove; to: 'later' | 'now' } | null>(null)
   const movedText = moved
@@ -145,7 +147,7 @@ export function WorkoutRun({
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
-  // The sets a Done in a timed round logged together.
+  // The sets a Done in a timed window logged together.
   const [lastRound, setLastRound] = useState<{ key: string; index: number }[] | null>(null)
   const [pastSessions] = useState(() => loadSessions())
   const [pastPerformance] = useState(loadPastPerformance)
@@ -164,14 +166,20 @@ export function WorkoutRun({
   const focusWasInRestRef = useRef(false)
   const lastDoneTapRef = useRef(0)
 
-  const totalSets = useMemo(() => routineTotalSets(routine), [routine])
-  const doneSets = useMemo(() => countDoneSets(routine, entries), [routine, entries])
-  const steps = useMemo(() => buildSteps(routine, t, language), [routine, t, language])
+  const totalSetCount = totalSets(workout)
+  const doneSets = countDoneSets(workout)
+  const steps = useMemo(
+    () => workoutSteps(workout, language, (key, options) => String(t(key, { ...options }))),
+    // The steps follow the routine copy, its loads and the session order, not the clock.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [workout.routine, workout.loads, workout.blockOrder, language, t],
+  )
+  const stage = workoutStage({ run: workout, steps, language, now })
   const loadExercises = useMemo(() => {
     const unique = new Map<string, Exercise>()
-    for (const block of routine.blocks) {
-      for (const exercise of blockExercises(block)) {
-        const takesWeight = exerciseTakesWeight(exercise.ref, exercise.target.weightKg)
+    for (const block of blocks) {
+      for (const exercise of block.exercises) {
+        const takesWeight = exerciseTakesWeight(exercise.ref, exercise.targets[0]?.weightKg ?? null)
         if (takesWeight && !unique.has(exercise.id)) {
           unique.set(exercise.id, exercise)
         }
@@ -179,7 +187,8 @@ export function WorkoutRun({
     }
 
     return [...unique.values()]
-  }, [routine])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workout.routine, workout.loads, workout.blockOrder])
   const showLoads = panel === 'loads' && loadExercises.length > 0
   const lastLoads = useMemo(() => {
     const result: Record<string, number> = {}
@@ -194,14 +203,14 @@ export function WorkoutRun({
     }
     return result
   }, [loadExercises, pastPerformance, language])
-  const currentStep = steps.find((step) => !isStepDone(step, entries, blockClock))
   const soundTool = useSoundTool()
   const routineListRef = useRef<HTMLDivElement>(null)
   const loadsButtonRef = useRef<HTMLButtonElement>(null)
   const loadsHeadingRef = useRef<HTMLHeadingElement>(null)
 
   // The map opens where the user is, with what is done above it and what is left below.
-  const currentBlockId = currentStep ? blockOfStep(routine, currentStep)?.id : undefined
+  const currentBlock = stage.block
+  const currentBlockId = currentBlock?.id
   useEffect(() => {
     // Only the list scrolls: scrollIntoView would also move the page.
     const list = routineListRef.current
@@ -241,25 +250,19 @@ export function WorkoutRun({
 
   // The rest is announced when it starts and when it ends, never as a number ticking.
   const restKey =
-    resting && activity
-      ? `${activity.kind}:${activity.startedAt}`
-      : roundDone && activity
-        ? `done:${activity.startedAt}`
-        : null
+    restView && workout.position
+      ? `${phase === 'ready' ? 'ready' : 'rest'}:${workout.position.segmentId}`
+      : null
+  const restNowRef = useRef({ seconds: 0, ready: false })
+  restNowRef.current = { seconds: Math.ceil(stage.clock?.seconds ?? 0), ready: phase === 'ready' }
   const previousRestKeyRef = useRef(restKey)
   const restCancelledRef = useRef(false)
   useEffect(() => {
     const previous = previousRestKeyRef.current
     previousRestKeyRef.current = restKey
 
-    if (
-      restKey !== null &&
-      restKey !== previous &&
-      (activity?.kind === 'rest' || activity?.kind === 'ready')
-    ) {
-      setRestNews({ seconds: activity.seconds, ready: activity.kind === 'ready' })
-    } else if (restKey !== null && restKey !== previous && activity?.kind === 'round') {
-      setRestNews({ seconds: Math.ceil(roundRestSeconds(workout, Date.now()) ?? 0), ready: false })
+    if (restKey !== null && restKey !== previous) {
+      setRestNews({ ...restNowRef.current })
     } else if (restKey === null && previous !== null) {
       // A countdown into work has no rest to be over: the work itself says so.
       setRestNews(restCancelledRef.current || previous.startsWith('ready') ? null : 'over')
@@ -267,7 +270,7 @@ export function WorkoutRun({
       // A tap on its way to Skip rest must not log the set that Done now stands for.
       lastDoneTapRef.current = Date.now()
     }
-  }, [restKey, activity, workout])
+  }, [restKey])
 
   const restMessage = movedText
     ? movedText
@@ -276,8 +279,8 @@ export function WorkoutRun({
       : restNews === 'paused'
         ? t('workout.paused')
         : restNews === 'over'
-          ? currentStep
-            ? t('workout.restOver', { next: currentStep.label })
+          ? stage.step
+            ? t('workout.restOver', { next: stage.step.label })
             : t('workout.restOverDone')
           : restNews.ready
             ? `${t('workout.getReady')}, ${formatTimeSpan(restNews.seconds)}`
@@ -305,10 +308,10 @@ export function WorkoutRun({
     wasPausedRef.current = paused
   }, [paused])
 
-  const emptyRoutine = routine.blocks.length === 0 || routine.blocks.every(blockIsEmpty)
+  const emptyRoutine = blocks.length === 0 || blocks.every(blockIsEmpty)
 
   /** Lets the workout go a step further as the user asks for it. */
-  function act(change: (current: ActiveWorkout, at: number) => ActiveWorkout) {
+  function act(change: (current: Run, at: number) => Run) {
     return runAction(change)
   }
 
@@ -326,7 +329,7 @@ export function WorkoutRun({
   /** An interruption that is not training: both clocks stop until Resume. */
   function pauseWorkout() {
     focusFollowsRef.current = document.activeElement === pauseRef.current
-    act((current, at) => pause(current, at))
+    act((run, at) => pause(run, at))
     setRestNews('paused')
   }
 
@@ -335,7 +338,7 @@ export function WorkoutRun({
     lastDoneTapRef.current = Date.now()
     primeSounds()
     focusFollowsRef.current = document.activeElement === actionRef.current
-    act((current, at) => resume(current, at))
+    act((run, at) => resume(run, at))
     setRestNews(null)
   }
 
@@ -343,7 +346,7 @@ export function WorkoutRun({
   function undoAway() {
     ;(actionRef.current ?? headingRef.current)?.focus()
     setLastDone(null)
-    act((current) => undoLoggedAway(current))
+    act((run) => undoLoggedAway(run))
   }
 
   function dismissAway() {
@@ -351,17 +354,19 @@ export function WorkoutRun({
     if (document.activeElement?.closest('[data-away-notice]')) {
       ;(actionRef.current ?? headingRef.current)?.focus()
     }
-    act((current) => keepLoggedAway(current))
+    act((run) => keepLoggedAway(run))
   }
 
+  /** Start: the workout, a block that waits, or the clock of what is next. */
   function startClock() {
     setMoved(null)
-    act((current, at) => startWorkout(current, at))
+    setBlockUndo(null)
+    act((run, at) => start(run, at))
   }
 
   function toggleEntry(key: string, index: number) {
     const before = getActiveWorkout()
-    const after = act((current, at) => toggleSet(current, at, key, index))
+    const after = act((run, at) => toggleRunEntry(run, at, key, index))
     const done = after?.entries[key]?.[index]?.done === true
 
     setBlockUndo(null)
@@ -372,7 +377,7 @@ export function WorkoutRun({
       setLastDone({ key, index })
     } else {
       // The rest belonged to the set that was taken back: nothing to announce as over.
-      if (before && isResting(before) && after && !isResting(after)) {
+      if (before && isResting(before, Date.now()) && after && !isResting(after, Date.now())) {
         restCancelledRef.current = true
       }
       if (lastDone?.key === key && lastDone.index === index) {
@@ -392,34 +397,32 @@ export function WorkoutRun({
   function updateEntry(
     key: string,
     index: number,
-    patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
+    patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>,
   ) {
-    act((current) => editSet(current, key, index, patch))
+    act((run) => editEntry(run, key, index, patch))
   }
 
   /** Reps are the result of this set; a new weight also goes for the sets still to come. */
   function updateCurrent(
     key: string,
     indexes: number[],
-    patch: Partial<Pick<SetEntry, 'value' | 'weightKg'>>,
+    patch: Partial<Pick<RunEntry, 'value' | 'weightKg'>>,
   ) {
-    act((current) => {
-      const edited = indexes.reduce(
-        (workout, index) => editSet(workout, key, index, patch),
-        current,
-      )
-      return patch.weightKg === undefined ? edited : setLoad(edited, key, patch.weightKg)
+    const round = stage.segment?.round ?? 0
+    act((run) => {
+      const edited = indexes.reduce((next, index) => editEntry(next, key, index, patch), run)
+      return patch.weightKg === undefined ? edited : setLoad(edited, key, round, patch.weightKg)
     })
   }
 
-  /** Applies one load to an exercise for the session: target plus every set not done yet. */
+  /** Applies one load to an exercise for the session: its first target and what follows it. */
   function updateLoad(exerciseId: string, weightKg: number | null) {
-    act((current) => setLoad(current, exerciseId, weightKg))
+    act((run) => setLoad(run, exerciseId, 0, weightKg))
   }
 
   function adjustRestBy(seconds: number) {
     focusWasInRestRef.current = Boolean(document.activeElement?.closest('[data-rest-controls]'))
-    act((current, at) => adjustRest(current, at, seconds))
+    act((run, at) => adjustRest(run, at, seconds))
   }
 
   function skipRestNow() {
@@ -429,34 +432,55 @@ export function WorkoutRun({
 
     // The button may give way to Pause alone: the focus must not vanish with it.
     focusWasInRestRef.current = document.activeElement === actionRef.current
-    act((current, at) => skipRest(current, at))
+    act((run, at) => skip(run, at))
   }
 
-  function startTimedRoundNow() {
+  /** Starts the clock of what waits: a window, a round, a hold or a block. */
+  function startTimer() {
     primeSounds()
     lastDoneTapRef.current = Date.now()
-    setMoved(null)
-    setBlockUndo(null)
-    act((current, at) => startTimedRound(current, at))
+    startClock()
   }
 
-  /** Logs everything left in a ladder or for-time block, as prescribed. */
-  function finishList(block: RoutineBlock) {
+  /**
+   * Done: logs what the work on screen was and goes on. A for-time block logs all that is left,
+   * and its one tap can be taken back; a window or a round of the clock logs its sets together.
+   */
+  function markDone() {
     if (!freshTap()) {
       return
     }
 
     primeSounds()
     setMoved(null)
-    setLastDone(null)
+    setBlockUndo(null)
     setFinishError(null)
+    setLastDone(null)
+    setLastRound(null)
 
-    let snapshot: BlockSnapshot | null = null
-    act((current, at) => {
-      snapshot = snapshotBlock(current, at, block.id)
-      return finishListBlock(current, at, block.id)
+    const segment = currentSegment(workout)
+    const open = (segment?.logs ?? []).filter(
+      (log) => entries[log.exerciseId]?.[log.index]?.done !== true,
+    )
+    const list = isListBlock(stage.block)
+    let snapshot: WorkSnapshot | null = null
+    const after = act((run, at) => {
+      snapshot = list ? snapshotWork(run, at) : null
+      return finishWork(run, at)
     })
-    setBlockUndo(snapshot)
+    if (list) {
+      setBlockUndo(snapshot)
+      return
+    }
+
+    const logged = open
+      .filter((log) => after?.entries[log.exerciseId]?.[log.index]?.done === true)
+      .map((log) => ({ key: log.exerciseId, index: log.index }))
+    if (logged.length === 1) {
+      setLastDone(logged[0] ?? null)
+    } else if (logged.length > 1) {
+      setLastRound(logged)
+    }
   }
 
   function undoListBlock() {
@@ -465,73 +489,21 @@ export function WorkoutRun({
     }
 
     const snapshot = blockUndo
-    act((current, at) => restoreBlock(current, at, snapshot))
+    act((run, at) => undoFinish(run, at, snapshot))
     setBlockUndo(null)
   }
 
-  /** Done in a timed window: logs the round as it went, and the window goes on as a rest. */
-  function completeTimedRound() {
-    if (!freshTap()) {
-      return
-    }
-
-    primeSounds()
-    setMoved(null)
-    setBlockUndo(null)
-    setFinishError(null)
-    setLastDone(null)
-    const round = roundToConfirm(workout)
-    act((current, at) => completeRound(current, at))
-    setLastRound(
-      round
-        ? blockEntryKeys(round.block).flatMap((key) =>
-            (entries[key] ?? []).flatMap((_, index) => {
-              const exercise = blockExercises(round.block).find((item) => item.id === key)
-              return exercise && entryOccurrence(exercise, index) === round.roundIndex
-                ? [{ key, index }]
-                : []
-            }),
-          )
-        : null,
-    )
-  }
-
-  function completeStep(step: WorkoutStep) {
-    if (!freshTap()) {
-      return
-    }
-
-    primeSounds()
-    toggleEntry(step.key, step.index)
-  }
-
-  function startBlockClock(blockId: string) {
-    primeSounds()
-    lastDoneTapRef.current = Date.now()
-    setBlockUndo(null)
-    setMoved(null)
-    act((current, at) => startBlock(current, at, blockId))
-  }
-
-  function startSetHold(key: string, index: number) {
-    primeSounds()
-    lastDoneTapRef.current = Date.now()
-    setMoved(null)
-    act((current, at) => startHold(current, at, key, index))
-  }
-
-  /** Leaves the current block for the end of the session; whatever led into it is cancelled. */
   /** Moves a block and says so. The cancelled rest is no news: the move is. */
   function moveBlock(
     to: 'later' | 'now',
-    find: (current: ActiveWorkout, at: number) => LaterMove | null,
-    apply: (current: ActiveWorkout, at: number) => ActiveWorkout,
+    find: (run: Run, at: number) => LaterMove | null,
+    apply: (run: Run, at: number) => Run,
   ) {
-    const wasResting = isResting(workout)
+    const wasResting = isResting(workout, Date.now())
     let move: LaterMove | null = null
-    act((current, at) => {
-      move = find(current, at)
-      return apply(current, at)
+    act((run, at) => {
+      move = find(run, at)
+      return apply(run, at)
     })
 
     if (move) {
@@ -544,8 +516,8 @@ export function WorkoutRun({
   function doBlockNow(blockId: string) {
     moveBlock(
       'now',
-      (current, at) => nowMove(current, at, blockId),
-      (current, at) => doNow(current, at, blockId),
+      (run, at) => nowMove(run, at, blockId),
+      (run, at) => doNow(run, at, blockId),
     )
     // Its figure and its Start are on the stage.
     setPanel(null)
@@ -557,67 +529,64 @@ export function WorkoutRun({
     }
 
     setMoved(null)
-    act((current) => undoDoLater(current, moved.move))
+    act((run, at) => undoDoLater(run, at, moved.move))
     headingRef.current?.focus()
   }
 
   function cancelHold() {
-    act((current, at) =>
-      current.activity?.kind === 'hold' ? cancelActivity(current, at) : current,
+    act((run, at) => (holdingNow(run) ? cancelWork(run, at) : run))
+  }
+
+  /** The AMRAP work of a block that rounds are counted on: the one under way, else the last. */
+  function amrapSegment(blockId: string): Segment | undefined {
+    const own = timelineOf(workout).filter(
+      (segment) => segment.blockId === blockId && segment.role === 'work',
+    )
+    return (
+      own.find((segment) => segment.id === current?.id) ??
+      [...own].reverse().find((segment) => workout.amrapsOver.includes(segment.id)) ??
+      own[0]
     )
   }
 
   function addRoundTo(blockId: string) {
-    setMoved(null)
-    act((current, at) => addRound(current, at, blockId))
+    const segment = amrapSegment(blockId)
+    if (segment) {
+      setMoved(null)
+      act((run, at) => addRound(run, at, segment.id))
+    }
+  }
+
+  function undoRoundOf(blockId: string) {
+    const segment = amrapSegment(blockId)
+    if (segment) {
+      act((run) => removeRound(run, segment.id))
+    }
   }
 
   const outlineActions: OutlineActions = {
     toggle: toggleEntry,
     update: updateEntry,
     addRound: addRoundTo,
-    undoRound: (blockId) => act((current) => removeRound(current, blockId)),
+    undoRound: undoRoundOf,
     doNow: doBlockNow,
   }
 
   function finishWorkout() {
-    const current = act((value) => value)
-    if (!current) {
+    const run = act((value) => value)
+    if (!run) {
       return
     }
 
     const finishedAt = Date.now()
-    const loaded = sessionRoutine(current)
-    const record = {
-      ...buildSession({
-        routine: loaded,
-        entries: current.entries,
-        startedAt: current.startedAt ?? finishedAt,
-        finishedAt,
-        durationSeconds: sessionSeconds(current, finishedAt),
-        plan: current.plan,
-        language,
-        blockSeconds: (id) => blockSeconds(current, id, finishedAt),
-      }),
-      notes,
-    }
+    const record = { ...buildSession({ run, now: finishedAt, language }), notes }
 
     if (record.items.length === 0) {
       setFinishError(t('workout.finishEmpty'))
       return
     }
 
-    const missingAmraps = unrunAmraps(loaded, current.entries, (id) =>
-      blockSeconds(current, id, finishedAt),
-    )
-    if (
-      !confirmFinish(
-        t,
-        countDoneSets(loaded, current.entries),
-        routineTotalSets(loaded),
-        missingAmraps,
-      )
-    ) {
+    if (!confirmFinish(t, countDoneSets(run), totalSets(run), unrunAmraps(run))) {
       return
     }
 
@@ -631,8 +600,8 @@ export function WorkoutRun({
     // The summary counts as a pause, so going back does not credit the time spent there.
     onFinished({
       session: record,
-      workout: pause(current, finishedAt),
-      wasPaused: current.pausedAt !== null,
+      workout: pause(run, finishedAt),
+      wasPaused: run.pausedAt !== null,
     })
   }
 
@@ -640,30 +609,16 @@ export function WorkoutRun({
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
         <h1 className="text-2xl font-semibold">{t('workout.emptyTitle')}</h1>
-        <Link to={`/routines/${routine.id}/edit`} className={primaryButton}>
+        <Link to={`/routines/${workout.routine.id}/edit`} className={primaryButton}>
           {t('workout.editRoutine')}
         </Link>
       </div>
     )
   }
 
-  const progress = workoutProgress(routine, blockClock, doneSets, totalSets)
+  const progress = workoutProgress(workout)
 
-  const exercises = routine.blocks.flatMap((block) => blockExercises(block))
-  const currentBlock = currentStep ? blockOfStep(routine, currentStep) : null
-  const timedRound = currentStep ? timedRoundOf(currentBlock, currentStep) : null
-  const nextStep = stepAfter(routine, steps, currentStep, (step) =>
-    isStepDone(step, entries, blockClock),
-  )
-  const stage = workoutStage({
-    workout,
-    routine,
-    steps,
-    currentStep,
-    nextStep,
-    language,
-    now,
-  })
+  const exercises = blocks.flatMap((block) => block.exercises)
   const loggedStep = steps.find(
     (step) => step.key === lastDone?.key && step.index === lastDone.index,
   )
@@ -684,7 +639,7 @@ export function WorkoutRun({
             exerciseTakesWeight(loggedExercise.ref, loggedEntry.weightKg),
         }
       : null
-  // A Done in a timed round logged all its sets: each one can be corrected, the effort is for all.
+  // A Done in a timed window logged all its sets: each one can be corrected, the effort is for all.
   const roundRows: LoggedSet[] = (lastRound ?? []).flatMap(({ key, index }) => {
     const step = steps.find((item) => item.key === key && item.index === index)
     const entry = entries[key]?.[index]
@@ -716,26 +671,14 @@ export function WorkoutRun({
     startClock()
   }
 
-  const ownRound =
-    timedRound !== null &&
-    activity?.kind === 'round' &&
-    activity.blockId === timedRound.blockId &&
-    activity.roundIndex === timedRound.roundIndex
-  const roundIdle = timedRound !== null && !restView && !ownRound
-  // A block with its own clock does nothing until the user starts it, so there is time to set
-  // it up.
-  const blockIdle =
-    timedRound === null &&
-    !restView &&
-    currentBlock !== null &&
-    !(activity?.kind === 'block' && activity.blockId === currentBlock.id) &&
-    (currentBlock.kind === 'emom' ||
-      currentBlock.kind === 'amrap' ||
-      currentBlock.kind === 'interval' ||
-      isListBlock(currentBlock))
-  const waiting = roundIdle || blockIdle
+  // Something with a clock, or a setup, waits for Start: there is time to set it up.
+  const waiting =
+    phase === 'waiting' &&
+    current !== null &&
+    (current.role !== 'work' || needsClock(current)) &&
+    !current.restInside
   const blockBegun = currentBlock
-    ? blockEntryKeys(currentBlock).some((key) => entries[key]?.some((entry) => entry.done))
+    ? currentBlock.exercises.some((exercise) => entries[exercise.id]?.some((entry) => entry.done))
     : false
   const equipment =
     currentBlock && waiting && !blockBegun
@@ -743,105 +686,121 @@ export function WorkoutRun({
       : []
 
   const previousBlock = currentBlock
-    ? routine.blocks[routine.blocks.indexOf(currentBlock) - 1]
-    : routine.blocks.at(-1)
+    ? blocks[blocks.indexOf(currentBlock) - 1]
+    : blocks[blocks.length - 1]
+  const previousAmrapWork = previousBlock
+    ? timelineOf(workout).filter(
+        (segment) => segment.blockId === previousBlock.id && segment.role === 'work',
+      )
+    : []
   const endedAmrap: EndedAmrap | null =
-    previousBlock?.kind === 'amrap' &&
+    previousBlock?.format.kind === 'amrap' &&
     !blockBegun &&
-    blockClock(previousBlock.id) >= previousBlock.durationSeconds
-      ? { blockId: previousBlock.id, rounds: entries[previousBlock.id]?.length ?? 0 }
+    previousAmrapWork.every((segment) => segmentDone(workout, segment))
+      ? {
+          blockId: previousBlock.id,
+          rounds: previousAmrapWork.reduce(
+            (sum, segment) => sum + (workout.amrapRounds[segment.id] ?? 0),
+            0,
+          ),
+        }
       : null
 
-  const holding = activity?.kind === 'hold'
+  const holding = holdingNow(workout)
+  const kind = current?.role === 'work' ? stage.block?.format.kind : undefined
+  const running = current !== null && workout.position?.startedAt != null
 
   /** The one thing to press now, or null while the clock leads. */
   const action = ((): MainAction | null => {
     if (paused) {
       return { label: t('workout.resumeWorkout'), onClick: resumeWorkout }
     }
-    if (!currentStep || !currentBlock) {
+    if (stage.state === 'done' || !current) {
       return { label: t('workout.finish'), onClick: finishWorkout }
     }
-    if (holding && stage.step) {
-      const held = stage.step
-      return { label: t('workout.markDone'), onClick: () => completeStep(held) }
-    }
     // The window of a round that is logged: nothing to skip, the next round starts when due.
-    if (roundDone) {
+    if (windowRest) {
       return null
     }
-    if (resting) {
+    if (restView) {
       return {
-        label: activity?.kind === 'ready' ? t('workout.startNow') : t('workout.skipRest'),
+        label: phase === 'ready' ? t('workout.startNow') : t('workout.skipRest'),
         onClick: skipRestNow,
       }
     }
-
-    const holdIdle = currentStep.timerCapable && timedRound === null && !isListBlock(currentBlock)
-    if (settingUp || (startedAt === null && !waiting && !holdIdle)) {
+    if (settingUp) {
       return { label: t('workout.startWorkout'), onClick: startFromBar }
     }
-    if (roundIdle) {
-      return { label: t('workout.startTimer'), onClick: startTimedRoundNow }
+    if (phase === 'waiting') {
+      if (waiting) {
+        return { label: t('workout.startTimer'), onClick: startTimer }
+      }
+      // A set of reps waits for the user's tap, once the workout has begun.
+      return startedAt === null
+        ? { label: t('workout.startWorkout'), onClick: startFromBar }
+        : { label: t('workout.markDone'), onClick: markDone }
     }
-    if (blockIdle) {
-      return { label: t('workout.startTimer'), onClick: () => startBlockClock(currentBlock.id) }
-    }
-    if (holdIdle) {
+    if (kind === 'amrap') {
       return {
-        label: t('workout.startTimer'),
-        onClick: () => startSetHold(currentStep.key, currentStep.index),
+        label: t('workout.completeRound'),
+        onClick: () => stage.block && addRoundTo(stage.block.id),
       }
     }
-    if (currentBlock.kind === 'amrap') {
-      return { label: t('workout.completeRound'), onClick: () => addRoundTo(currentBlock.id) }
+    if (kind === 'forTime') {
+      return { label: t('workout.finishBlock'), onClick: markDone }
     }
-    if (isListBlock(currentBlock)) {
-      return { label: t('workout.finishBlock'), onClick: () => finishList(currentBlock) }
-    }
-    if (ownRound && roundToConfirm(workout)) {
-      return { label: t('workout.markDone'), onClick: completeTimedRound }
-    }
-    // A timed interval ends on its own; Done only cuts it short.
-    if (currentStep.autoComplete || (timedRound && currentBlock.kind !== 'interval')) {
-      return null
-    }
-    return { label: t('workout.markDone'), onClick: () => completeStep(currentStep) }
+    return { label: t('workout.markDone'), onClick: markDone }
   })()
 
-  const amrapRounds = currentBlock?.kind === 'amrap' ? (entries[currentBlock.id]?.length ?? 0) : 0
+  const amrapRounds = stage.segment ? (workout.amrapRounds[stage.segment.id] ?? 0) : 0
   const tools: Tool[] = []
   if (holding) {
     tools.push({ label: t('workout.stopTimer'), onClick: cancelHold })
   }
-  if (timedRound && ownRound) {
+  const onClockWork =
+    current?.role === 'work' &&
+    running &&
+    current.ends.by === 'clock' &&
+    kind !== 'amrap' &&
+    !holding
+  if (onClockWork) {
     tools.push({
       label: t('workout.restartRound'),
       icon: 'restart',
       onClick: () => {
         primeSounds()
         setMoved(null)
-        act((current, at) => restartRound(current, at, timedRound.blockId, timedRound.roundIndex))
+        act((run, at) => restartWork(run, at))
       },
     })
   }
-  if (currentBlock?.kind === 'amrap' && amrapRounds > 0) {
+  if (kind === 'amrap' && stage.block && amrapRounds > 0) {
+    const blockId = stage.block.id
     tools.push(
-      { label: t('workout.undoRound'), onClick: () => outlineActions.undoRound(currentBlock.id) },
+      { label: t('workout.undoRound'), onClick: () => undoRoundOf(blockId) },
       {
         label: t('workout.endAmrap'),
-        onClick: () => act((current) => endAmrap(current, currentBlock.id)),
+        onClick: () => {
+          const segment = amrapSegment(blockId)
+          if (segment) {
+            act((run, at) => endAmrap(run, at, segment.id))
+          }
+        },
       },
     )
   }
-  if (currentBlock && !timedRound && blockClock(currentBlock.id) > 0) {
+  if (
+    current?.role === 'work' &&
+    (kind === 'amrap' || kind === 'forTime') &&
+    (running || (workout.banked[current.id] ?? 0) > 0)
+  ) {
     tools.push({
       label: t('workout.resetTimer'),
       icon: 'restart',
-      onClick: () => act((current) => resetBlock(current, currentBlock.id)),
+      onClick: () => act((run, at) => restartWork(run, at)),
     })
   }
-  if (canDoLater(workout, now)) {
+  if (laterMove(workout, now)) {
     tools.push({
       label: t('workout.doLater'),
       onClick: () => moveBlock('later', laterMove, doLater),
@@ -859,14 +818,20 @@ export function WorkoutRun({
     ;(loadsButtonRef.current ?? headingRef.current)?.focus()
   }
 
-  const listTime = isListBlock(currentBlock)
-    ? lastBlockTime(pastSessions, workout.routine.id, currentBlock)
-    : null
+  const listTime =
+    currentBlock && isListBlock(currentBlock)
+      ? lastBlockTime(pastSessions, workout.routine.id, currentBlock)
+      : null
   // The screen already shows what follows a rest; the weights have nothing after them yet.
-  const nextLabel = stage.nextPhase
-    ? phaseLabel(stage.nextPhase, t, language)
-    : stage.state === 'now'
-      ? (nextStep?.label ?? null)
+  const nextBlock = stage.next ? blockOfSegment(workout, stage.next.segment) : undefined
+  const nextLabel =
+    stage.state === 'now' && stage.next
+      ? nextText(
+          stage.next,
+          steps,
+          (key) => t(key),
+          nextBlock?.format.kind === 'timed' && nextBlock.exercises.length > 1,
+        )
       : null
   const figures = hasFigures(stage)
   const browsing = showRoutine || showLoads
@@ -880,9 +845,9 @@ export function WorkoutRun({
       className="flex h-dvh min-h-80 w-full flex-col pt-[env(safe-area-inset-top)] wide:pl-[env(safe-area-inset-left)]"
     >
       <WorkoutHeader
-        name={routine.name}
+        name={workout.routine.name}
         doneSets={doneSets}
-        totalSets={totalSets}
+        totalSets={totalSetCount}
         progress={progress}
         elapsedSeconds={sessionSeconds(workout, now)}
         showRoutine={showRoutine}
@@ -951,7 +916,7 @@ export function WorkoutRun({
               <>
                 <RoutineOutline
                   workout={workout}
-                  routine={routine}
+                  blocks={blocks}
                   currentBlock={currentBlock}
                   pastPerformance={pastPerformance}
                   actions={outlineActions}
@@ -959,7 +924,7 @@ export function WorkoutRun({
                 {/* The end of the list is the end of the workout, also when it comes early. */}
                 <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2 pb-4">
                   {/* Once everything is done it is the main button instead. */}
-                  {currentStep || paused ? (
+                  {stage.state !== 'done' || paused ? (
                     <button type="button" onClick={finishWorkout} className={stageButton}>
                       {t('workout.finish')}
                     </button>
@@ -988,15 +953,15 @@ export function WorkoutRun({
             resting={restView && !paused}
             logged={browsing ? [] : loggedRows}
             onRpe={(rpe) =>
-              act((current) => {
+              act((run) => {
                 // One rating for the whole round: all of them get it, or all lose it.
                 const clear = loggedRows[0]?.entry.rpe === rpe
                 return loggedRows.reduce(
                   (next, row) =>
                     (next.entries[row.key]?.[row.index]?.rpe === rpe) === clear
-                      ? rateSet(next, row.key, row.index, rpe)
+                      ? rateEntry(next, row.key, row.index, rpe)
                       : next,
-                  current,
+                  run,
                 )
               })
             }

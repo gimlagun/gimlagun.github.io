@@ -101,7 +101,9 @@ describe('cueForRunChange', () => {
   })
 
   it('never says go for a block that waits for Start', () => {
-    const run = begun([holdTimed('s', 1), holdTimed('t', 2)])
+    const two = holdTimed('t', 2)
+    const next = { ...two, exercises: [...two.exercises, ...holdTimed('u', 1).exercises] }
+    const run = begun([holdTimed('s', 1), next])
     expect(cuesOf(run, 60)).toEqual(['40 turn'])
   })
 

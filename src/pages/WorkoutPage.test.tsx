@@ -5,15 +5,18 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { closeRoutine, openRoutine, pressFinish, tickSet } from '@/test/routineMap'
 import App from '@/App'
 import { setReadySeconds } from '@/lib/readySeconds'
+import { currentSegment, runPhase } from '@/lib/runTimeline'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
+import { convertBlocks } from '@/lib/convertBlocks'
 import {
   createAmrapBlock,
   createEmomBlock,
   createForTimeBlock,
   createIntervalBlock,
   createLadderBlock,
-} from '@/lib/blocks'
+} from '@/lib/upgrade/oldFactories'
+import type { IntervalWork, RoutineBlock } from '@/lib/upgrade/oldModel'
 import { setVoiceEnabled } from '@/lib/voice'
 import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { loadPlans, savePlans } from '@/lib/plans'
@@ -22,13 +25,32 @@ import {
   loadRoutines,
   loadSessions,
   saveRoutines,
-  type IntervalWork,
   type Routine,
 } from '@/lib/routines'
 
 await import('@/pages/WorkoutPage')
 
-function setsRoutine(id: string, name: string, setDurationSeconds: number | null = null): Routine {
+/** Routines are written in the shapes of the old block kinds and converted to the new model. */
+type OldRoutine = Omit<Routine, 'blocks'> & { blocks: RoutineBlock[] }
+
+/** Saves routines, converting the ones written with the old kinds of block. */
+function save(routines: (OldRoutine | Routine)[]) {
+  saveRoutines(
+    routines.map((item) => ({
+      ...item,
+      readySeconds: item.readySeconds ?? null,
+      blocks: item.blocks.some((block) => 'kind' in block)
+        ? convertBlocks(item.blocks as RoutineBlock[])
+        : (item.blocks as Routine['blocks']),
+    })),
+  )
+}
+
+function setsRoutine(
+  id: string,
+  name: string,
+  setDurationSeconds: number | null = null,
+): OldRoutine {
   return {
     id,
     name,
@@ -50,6 +72,7 @@ function setsRoutine(id: string, name: string, setDurationSeconds: number | null
       },
     ],
     libraryRoutineId: null,
+    readySeconds: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
@@ -60,7 +83,7 @@ const second = setsRoutine('b', 'Beta')
 const timed = setsRoutine('c', 'Timed', 40)
 
 /** Two sets of a 20 s hold with a 30 s rest between them. */
-const holds: Routine = {
+const holds: OldRoutine = {
   ...setsRoutine('h', 'Holds'),
   blocks: [
     {
@@ -124,6 +147,24 @@ function draftDone(): number {
     .filter((entry) => entry.done).length
 }
 
+/** What the clock is doing now: the phase of the workout, or null when there is none. */
+function phase() {
+  const run = getActiveWorkout()
+  return run ? runPhase(run, Date.now()) : null
+}
+
+/** Nothing runs on its own: the workout waits for Start, or for the user's reps and Done. */
+function idle(): boolean {
+  const run = getActiveWorkout()
+  const segment = run ? currentSegment(run) : null
+  return (
+    run !== null &&
+    segment !== null &&
+    (phase() === 'waiting' ||
+      (segment.role === 'work' && segment.ends.by === 'user' && !segment.stopwatch))
+  )
+}
+
 let confirm: MockInstance<typeof window.confirm>
 
 beforeEach(() => {
@@ -131,7 +172,7 @@ beforeEach(() => {
   confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
   // The countdown into work only gets in the way of the clock these tests watch.
   setReadySeconds(0)
-  saveRoutines([first, second, timed, holds])
+  save([first, second, timed, holds])
 })
 
 afterEach(() => {
@@ -254,7 +295,7 @@ describe('a workout already in progress', () => {
     const page = await open('/workout/a')
     click('Start workout')
     page.unmount()
-    saveRoutines([second])
+    save([second])
 
     await open('/routines')
     const bar = within(screen.getByRole('region', { name: 'Workout in progress' }))
@@ -338,7 +379,7 @@ describe('starting weights', () => {
     click('Session loads')
     expect(weights()[0]).toHaveValue('72.5')
     expect(screen.queryByRole('button', { name: /^Use last time/ })).toBeNull()
-    expect(loadRoutines()[0]?.blocks).toEqual(first.blocks)
+    expect(loadRoutines()[0]?.blocks).toEqual(convertBlocks(first.blocks))
     // The session keeps the weight it was set up with as its prescription.
     expect(loadSessions()[0]?.items[0]?.target.weightKg).toBe(72.5)
   })
@@ -350,7 +391,7 @@ describe('starting weights', () => {
       perSide: false,
       target: { metric: 'reps' as const, value: 10, weightKg: null },
     })
-    saveRoutines([
+    save([
       {
         ...first,
         blocks: [
@@ -478,7 +519,7 @@ function saveLibraryRoutine(id: string) {
   if (!library) {
     throw new Error('Missing library routine')
   }
-  saveRoutines([
+  save([
     {
       ...first,
       ...createRoutineFromDefault(library, 'en'),
@@ -524,7 +565,8 @@ describe('a library routine', () => {
     expect(heading()).toHaveTextContent('Side plank · L · Round 1 / 3')
     jump(20)
     expect(heading()).toHaveTextContent('Side plank · R · Round 1 / 3')
-    expect(draftDone()).toBe(0)
+    // Each exercise is logged when its own window ends, not when the round does.
+    expect(draftDone()).toBe(3)
   })
 
   it.each(['tabata-four', 'bodyweight-basics', 'rowing-500s', 'run-intervals', 'bike-intervals'])(
@@ -596,10 +638,15 @@ describe('a library routine', () => {
 
 describe('intervals', () => {
   function saveIntervals(work: IntervalWork) {
-    const interval = (id: string, name: string) =>
-      createIntervalBlock({ id, name, rounds: 3, work, restSeconds: 10 })
-    saveRoutines([
-      { ...first, id: 'intervals', blocks: [interval('i1', 'Squats'), interval('i2', 'Burpees')] },
+    // Catalog exercises with nothing to set up, so the next block follows by itself.
+    const interval = (id: string, name: string, catalogId: string) =>
+      createIntervalBlock({ id, name, catalogId, rounds: 3, work, restSeconds: 10 })
+    save([
+      {
+        ...first,
+        id: 'intervals',
+        blocks: [interval('i1', 'Squats', 'air-squat'), interval('i2', 'Burpees', 'burpee')],
+      },
     ])
   }
 
@@ -607,7 +654,7 @@ describe('intervals', () => {
     setReadySeconds(10)
     saveIntervals({ metric: 'time', value: 20 })
     await open('/workout/intervals')
-    expect(heading()).toHaveTextContent('Squats · Round 1 / 3')
+    expect(heading()).toHaveTextContent('Squats · Set 1 / 3')
 
     begin()
     advance(10_250)
@@ -623,7 +670,7 @@ describe('intervals', () => {
     expect(draftDone()).toBe(3)
 
     // Nothing to set up for the next block, so it follows after a minute.
-    expect(heading()).toHaveTextContent('Burpees · Round 1 / 3')
+    expect(heading()).toHaveTextContent('Burpees · Set 1 / 3')
     expect(screen.getByRole('region', { name: 'Get ready' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start now' })).toBeInTheDocument()
     advance(60_250)
@@ -640,7 +687,7 @@ describe('intervals', () => {
     advance(12_000)
     click('Done')
     expect(draftDone()).toBe(1)
-    expect(getActiveWorkout()?.entries.i1?.[0]?.durationSeconds).toBe(12)
+    expect(getActiveWorkout()?.entries['i1-exercise']?.[0]?.durationSeconds).toBe(12)
 
     advance(10_250)
     advance(20_250)
@@ -656,7 +703,7 @@ describe('intervals', () => {
 
     click('Done')
     expect(draftDone()).toBe(1)
-    expect(getActiveWorkout()?.entries.i1?.[0]?.durationSeconds).toBe(300)
+    expect(getActiveWorkout()?.entries['i1-exercise']?.[0]?.durationSeconds).toBe(300)
   })
 })
 
@@ -809,7 +856,7 @@ describe('a hold', () => {
     advance(5000)
     click('Stop')
 
-    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(idle()).toBe(true)
     advance(60_000)
     expect(draftDone()).toBe(0)
   })
@@ -817,7 +864,7 @@ describe('a hold', () => {
 
 describe('a distance interval', () => {
   it('times each round on its own: the rest never counts toward the next pace', async () => {
-    saveRoutines([
+    save([
       {
         ...first,
         id: 'run',
@@ -840,14 +887,14 @@ describe('a distance interval', () => {
     advance(200_000)
     click('Done')
 
-    const entries = getActiveWorkout()?.entries['run-block']
+    const entries = getActiveWorkout()?.entries['run-block-exercise']
     expect(entries?.map((item) => item.durationSeconds)).toEqual([300, 200, null])
   })
 })
 
 describe('the clock keeps its time', () => {
   it('while the page is closed: a reload finds what came due, and the next block waits', async () => {
-    saveRoutines([
+    save([
       {
         ...first,
         id: 'intervals',
@@ -879,8 +926,8 @@ describe('the clock keeps its time', () => {
     await open('/workout/intervals')
 
     expect(draftDone()).toBe(2)
-    expect(getActiveWorkout()?.activity).toBeNull()
-    expect(heading()).toHaveTextContent('Burpees · Round 1 / 2')
+    expect(idle()).toBe(true)
+    expect(heading()).toHaveTextContent('Burpees · Set 1 / 2')
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
   })
 
@@ -893,7 +940,7 @@ describe('the clock keeps its time', () => {
     vi.setSystemTime(Date.now() + 300_000)
     await open('/workout/a')
 
-    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(idle()).toBe(true)
     expect(screen.queryByRole('region', { name: 'Rest' })).not.toBeInTheDocument()
     expect(heading()).toHaveTextContent('Alpha lift · Set 2')
   })
@@ -960,13 +1007,16 @@ describe('cues', () => {
   it('stay silent for what ended while the page was closed', async () => {
     const page = await open('/workout/h')
     press('Start')
+    // Starting the hold sounds its own start; only what comes after is the question.
+    vibrate.mockClear()
     page.unmount()
 
     vi.setSystemTime(Date.now() + 100_000)
     await open('/workout/h')
     advance(1000)
 
-    expect(draftDone()).toBe(1)
+    // The rest ends on its own and the next hold begins by itself, so both are over by now.
+    expect(draftDone()).toBe(2)
     expect(vibrate).not.toHaveBeenCalled()
   })
 
@@ -990,7 +1040,7 @@ describe('the routine copy', () => {
   it('follows the saved routine until Start', async () => {
     const page = await open('/workout/a')
     page.unmount()
-    saveRoutines([{ ...first, name: 'Alpha 2', updatedAt: '2026-03-01T00:00:00.000Z' }])
+    save([{ ...first, name: 'Alpha 2', updatedAt: '2026-03-01T00:00:00.000Z' }])
 
     await open('/workout/a')
     expect(screen.getByRole('heading', { level: 1, name: 'Alpha 2' })).toBeInTheDocument()
@@ -999,7 +1049,7 @@ describe('the routine copy', () => {
   it('is all that counts after Start: editing the routine leaves the workout alone', async () => {
     await startAlpha()
     const [alpha] = [first]
-    saveRoutines([
+    save([
       {
         ...alpha,
         name: 'Alpha edited',
@@ -1017,7 +1067,7 @@ describe('the routine copy', () => {
 
   it('also works when the routine was deleted, and cannot save loads to it', async () => {
     await startAlpha()
-    saveRoutines([second])
+    save([second])
 
     await open('/workout/a')
     expect(screen.getByRole('heading', { level: 1, name: 'Alpha' })).toBeInTheDocument()
@@ -1032,7 +1082,7 @@ describe('the routine copy', () => {
 
   it('patches only the weights of the current routine when the loads are saved', async () => {
     await startAlpha()
-    saveRoutines([
+    save([
       {
         ...first,
         name: 'Alpha edited',
@@ -1053,8 +1103,8 @@ describe('the routine copy', () => {
     const saved = loadRoutines().find((routine) => routine.id === 'a')
     const block = saved?.blocks[0]
     expect(saved?.name).toBe('Alpha edited')
-    expect(block?.kind === 'sets' ? [block.sets, block.restSeconds] : null).toEqual([5, 45])
-    expect(block?.kind === 'sets' ? block.exercise.target.weightKg : null).toBe(72.5)
+    expect(block?.format).toMatchObject({ kind: 'untilDone', rounds: 5, restBetweenRounds: 45 })
+    expect(block?.exercises[0]?.targets[0]?.weightKg).toBe(72.5)
   })
 })
 
@@ -1168,7 +1218,7 @@ describe('pause', () => {
 
     tickSet(/alpha lift.*set 1/i)
     expect(draftDone()).toBe(1)
-    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(idle()).toBe(true)
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
   })
 
@@ -1236,19 +1286,15 @@ describe('pause', () => {
   })
 
   const blocks = {
-    'a time circuit': () => saveRoutines([{ ...first, id: 'x', blocks: timed.blocks }]),
+    'a time circuit': () => save([{ ...first, id: 'x', blocks: timed.blocks }]),
     'an AMRAP': () =>
-      saveRoutines([
-        { ...first, id: 'x', blocks: [createAmrapBlock({ id: 'am', durationSeconds: 300 })] },
-      ]),
+      save([{ ...first, id: 'x', blocks: [createAmrapBlock({ id: 'am', durationSeconds: 300 })] }]),
     'an EMOM': () =>
-      saveRoutines([{ ...first, id: 'x', blocks: [createEmomBlock({ id: 'em', rounds: 3 })] }]),
-    'a for time': () =>
-      saveRoutines([{ ...first, id: 'x', blocks: [createForTimeBlock({ id: 'ft' })] }]),
-    'a ladder': () =>
-      saveRoutines([{ ...first, id: 'x', blocks: [createLadderBlock({ id: 'la' })] }]),
+      save([{ ...first, id: 'x', blocks: [createEmomBlock({ id: 'em', rounds: 3 })] }]),
+    'a for time': () => save([{ ...first, id: 'x', blocks: [createForTimeBlock({ id: 'ft' })] }]),
+    'a ladder': () => save([{ ...first, id: 'x', blocks: [createLadderBlock({ id: 'la' })] }]),
     'time intervals': () =>
-      saveRoutines([
+      save([
         {
           ...first,
           id: 'x',
@@ -1258,7 +1304,7 @@ describe('pause', () => {
         },
       ]),
     'distance intervals': () =>
-      saveRoutines([
+      save([
         {
           ...first,
           id: 'x',
@@ -1267,7 +1313,7 @@ describe('pause', () => {
           ],
         },
       ]),
-    'holds in the full routine': () => saveRoutines([{ ...holds, id: 'x' }]),
+    'holds in the full routine': () => save([{ ...holds, id: 'x' }]),
   }
 
   it.each(Object.keys(blocks))('is the only Pause button, also with %s', async (name) => {
@@ -1288,7 +1334,10 @@ describe('pause', () => {
 
 describe('do later', () => {
   // Two blocks of three sets: Alpha first, then Beta.
-  const both: Routine = { ...setsRoutine('t', 'Both'), blocks: [...first.blocks, ...second.blocks] }
+  const both: OldRoutine = {
+    ...setsRoutine('t', 'Both'),
+    blocks: [...first.blocks, ...second.blocks],
+  }
   const doLater = () => screen.queryByRole('button', { name: 'Do later' })
 
   function order(): string[] {
@@ -1296,7 +1345,7 @@ describe('do later', () => {
   }
 
   beforeEach(() => {
-    saveRoutines([first, second, timed, holds, both])
+    save([first, second, timed, holds, both])
   })
 
   it('is not offered when the routine has one block', async () => {
@@ -1310,7 +1359,7 @@ describe('do later', () => {
     await open('/workout/t')
     start()
     click('Done')
-    expect(getActiveWorkout()?.activity?.kind).toBe('rest')
+    expect(phase()).toBe('rest')
 
     fireEvent.click(doLater() as HTMLElement)
 
@@ -1320,7 +1369,7 @@ describe('do later', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Moved to the end')
     expect(screen.getByText(/Moved to the end ·/)).toBeInTheDocument()
     // The rest that led to the block is gone; the done set stays done.
-    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(idle()).toBe(true)
     expect(draftDone()).toBe(1)
     // The full routine lists Beta first.
     openRoutine()
@@ -1407,7 +1456,7 @@ describe('do later', () => {
     expect(heading()).toHaveTextContent('Beta lift · Set 1')
     expect(heading()).toHaveFocus()
     expect(screen.getByRole('status')).toHaveTextContent('Moved up')
-    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(idle()).toBe(true)
     expect(draftDone()).toBe(1)
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
@@ -1428,7 +1477,7 @@ describe('do later', () => {
 
   it('is not offered while a block clock runs', async () => {
     const lift = first.blocks[0]?.kind === 'sets' ? first.blocks[0].exercise : undefined
-    const clocked: Routine = {
+    const clocked: OldRoutine = {
       ...both,
       id: 'k',
       blocks: [
@@ -1441,13 +1490,13 @@ describe('do later', () => {
         ...second.blocks,
       ],
     }
-    saveRoutines([clocked])
+    save([clocked])
     await open('/workout/k')
     start()
     expect(doLater()).toBeInTheDocument()
 
     fireEvent.click(screen.getAllByRole('button', { name: /^(Now · )?Start$/ })[0] as HTMLElement)
-    expect(getActiveWorkout()?.activity?.kind).toBe('block')
+    expect(phase()).toBe('work')
     expect(doLater()).not.toBeInTheDocument()
   })
 
@@ -1471,7 +1520,7 @@ describe('do later', () => {
     fireEvent.click(doLater() as HTMLElement)
 
     expect(getActiveWorkout()?.pausedAt).not.toBeNull()
-    expect(getActiveWorkout()?.activity).toBeNull()
+    expect(idle()).toBe(true)
     expect(order()).toEqual(['b-block', 'a-block'])
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
     expect(getActiveWorkout()?.pausedAt).toBeNull()
@@ -1493,7 +1542,7 @@ describe('do later', () => {
 })
 
 describe('block times', () => {
-  const timedRoutine: Routine = {
+  const timedRoutine: OldRoutine = {
     ...first,
     id: 'x',
     name: 'Chipper',
@@ -1510,10 +1559,10 @@ describe('block times', () => {
   }
 
   it('shows the time of a for-time block on the summary, then as last time', async () => {
-    saveRoutines([timedRoutine])
+    save([timedRoutine])
 
     const page = await runForTime(65)
-    const time = loadSessions()[0]?.blockTimes?.ft
+    const [time] = loadSessions()[0]?.blockTimes?.ft ?? []
     expect(time).toBeGreaterThanOrEqual(65)
     expect(time).toBeLessThan(75)
     const line = screen.getByText('For time', { selector: 'li span' }).closest('li')
@@ -1545,11 +1594,12 @@ describe('time to get into position', () => {
 
     expect(screen.getByRole('region', { name: 'Get ready' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start now' })).toBeInTheDocument()
-    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
+    expect(phase()).toBe('ready')
 
     advance(3000)
     press('Start now')
-    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold', seconds: 20 })
+    expect(phase()).toBe('work')
+    expect(getActiveWorkout()?.position?.seconds).toBe(20)
     expect(screen.queryByRole('region', { name: 'Get ready' })).not.toBeInTheDocument()
   })
 
@@ -1558,6 +1608,6 @@ describe('time to get into position', () => {
     await open('/workout/h')
     begin()
     advance(10_500)
-    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold' })
+    expect(phase()).toBe('work')
   })
 })

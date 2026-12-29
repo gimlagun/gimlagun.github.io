@@ -303,7 +303,7 @@ describe('get ready', () => {
   })
 
   it('waits at the setup of a block that needs one, and at the ready between blocks when it opens', () => {
-    const reps = blk('r', sets(1), [ex('squat')])
+    const reps = blk('r', sets(1, 0), [ex('squat')])
     const state = begun([
       reps,
       blk('t', timed(1, 20), [ex('hold', { metric: 'time', value: null })]),
@@ -314,7 +314,7 @@ describe('get ready', () => {
   })
 
   it('follows the session order, which the user can change', () => {
-    const state = begun([blk('a', sets(1), [ex('a1')]), blk('b', sets(1), [ex('b1')])])
+    const state = begun([blk('a', sets(1, 0), [ex('a1')]), blk('b', sets(1, 0), [ex('b1')])])
     const later = doLater(state, at(1))
     expect(where(later)).toBe('work b1')
     expect(where(finishWork(later, at(2)))).toBe('work a1')
@@ -798,7 +798,8 @@ describe('catching up', () => {
     const state = begun(
       [
         blk('a', timed(1, 20, 0), [ex('x', { metric: 'time', value: null })]),
-        blk('b', timed(1, 20, 0), [ex('y', { metric: 'time', value: null })]),
+        // Two exercises the catalog does not know: what they need is the user's to set up.
+        blk('b', timed(1, 20, 0), [ex('y', { metric: 'time', value: null }), ex('z')]),
       ],
       0,
     )
@@ -819,7 +820,8 @@ describe('catching up', () => {
     const state = begun(
       [
         blk('a', timed(1, 20, 0), [ex('x', { metric: 'time', value: null })]),
-        blk('b', timed(1, 20, 0), [ex('y', { metric: 'time', value: null })]),
+        // Two exercises the catalog does not know: what they need is the user's to set up.
+        blk('b', timed(1, 20, 0), [ex('y', { metric: 'time', value: null }), ex('z')]),
       ],
       0,
     )

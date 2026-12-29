@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { StepperField } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseLoadKind, exerciseName, loadLabelKeys } from '@/lib/exerciseRef'
-import { formatMetricValue } from '@/lib/metrics'
-import type { Exercise } from '@/lib/routines'
+import type { Exercise } from '@/lib/blockModel'
+import { targetForRound } from '@/lib/blockHelpers'
+import { formatAmount } from '@/lib/metrics'
 import { compactButton, stageButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
 import { weightInputMax, weightInputStep } from '@/lib/weightInput'
@@ -53,6 +54,8 @@ export function SessionLoadsPanel({
       <ul className="mt-2 flex flex-col divide-y divide-line">
         {exercises.map((exercise) => {
           const name = exerciseName(exercise.ref, language)
+          // One field per exercise: its first target. The sets that had the same weight follow.
+          const target = targetForRound(exercise, 0)
           const weightLabel = t(loadLabelKeys[exerciseLoadKind(exercise.ref)], { unit })
 
           return (
@@ -62,16 +65,16 @@ export function SessionLoadsPanel({
                   {name}
                 </p>
                 <p className="text-sm text-ink-muted display:text-xl">
-                  {exercise.target.metric === 'reps' && exercise.target.value !== null
-                    ? t('workout.repCount', { count: exercise.target.value })
-                    : formatMetricValue(exercise.target.metric, exercise.target.value)}
-                  {exercise.perSide ? ` (${t('routines.perSide')})` : ''}
+                  {target.metric === 'reps' && typeof target.value === 'number'
+                    ? t('workout.repCount', { count: target.value })
+                    : formatAmount(target.metric, target.value)}
+                  {exercise.sides !== 'together' ? ` (${t('routines.perSide')})` : ''}
                 </p>
                 {lastLoads[exercise.id] !== undefined ? (
                   <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium display:text-xl">
                     {t('workout.lastTime')} {formatWeight(lastLoads[exercise.id] ?? null, unit)}{' '}
                     {unit}
-                    {lastLoads[exercise.id] !== exercise.target.weightKg ? (
+                    {lastLoads[exercise.id] !== target.weightKg ? (
                       <button
                         type="button"
                         onClick={() => onChange(exercise.id, lastLoads[exercise.id] ?? null)}
@@ -88,7 +91,7 @@ export function SessionLoadsPanel({
                 <StepperField
                   label={weightLabel}
                   name={`${name} · ${t('workout.loads')} · ${weightLabel}`}
-                  value={toDisplayWeight(exercise.target.weightKg, unit)}
+                  value={toDisplayWeight(target.weightKg, unit)}
                   step={weightInputStep(exercise.ref, unit)}
                   max={weightInputMax(unit)}
                   onChange={(next) =>
