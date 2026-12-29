@@ -26,7 +26,7 @@ function withExercise(
   )
 }
 
-const withWeights = (exercise: Exercise, weightKg: number): Exercise => ({
+const withWeights = (exercise: Exercise, weightKg: number | null): Exercise => ({
   ...exercise,
   targets: exercise.targets.map((target) => ({ ...target, weightKg })),
 })
