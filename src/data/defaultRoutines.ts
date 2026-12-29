@@ -1,20 +1,13 @@
-import { routineEstimatedSeconds } from '@/lib/blocks'
-import { blockOnTheClock } from '@/lib/blockClock'
 import { estimatedMinutes } from '@/lib/format'
-import {
-  catalogExerciseRef,
-  createId,
-  type Exercise,
-  type Routine,
-  type RoutineBlock,
-  type RoutineInput,
-} from '@/lib/routines'
-import { exerciseCatalogById, localizedText } from './exercises'
+import type { Routine, RoutineInput } from '@/lib/routines'
+import { routineEstimate } from '@/lib/timeEstimate'
+import { localizedText } from './exercises'
+import { buildBlock } from './defaultRoutines/build'
 import { conditioningRoutines } from './defaultRoutines/conditioning'
 import { routineCues } from './defaultRoutines/cues'
 import { functionalRoutines } from './defaultRoutines/functional'
 import { hypertrophyRoutines } from './defaultRoutines/hypertrophy'
-import type { DefaultBlock, DefaultExercise, DefaultRoutine } from './defaultRoutines/model'
+import type { DefaultRoutine } from './defaultRoutines/model'
 import { strengthRoutines } from './defaultRoutines/strength'
 
 export {
@@ -63,94 +56,9 @@ export function defaultRoutineEstimatedMinutes(routine: DefaultRoutine): number 
     return cached
   }
 
-  const minutes = estimatedMinutes(routineEstimatedSeconds(createRoutineFromDefault(routine, 'en')))
+  const minutes = estimatedMinutes(routineEstimate(createRoutineFromDefault(routine, 'en').blocks))
   estimatedMinutesById.set(routine.id, minutes)
   return minutes
-}
-
-function buildExercise(spec: DefaultExercise): Exercise {
-  const catalog = exerciseCatalogById.get(spec.catalogId)
-
-  if (!catalog) {
-    throw new Error(`Unknown catalog exercise: ${spec.catalogId}`)
-  }
-
-  return {
-    id: createId(),
-    ref: catalogExerciseRef(catalog.id),
-    perSide: catalog.perSide ?? false,
-    target: {
-      metric: catalog.metric,
-      value: catalog.defaultValue,
-      weightKg: null,
-      ...spec.target,
-    },
-  }
-}
-
-function buildBlock(block: DefaultBlock, language: string): RoutineBlock {
-  switch (block.kind) {
-    case 'sets':
-      return blockOnTheClock({
-        id: createId(),
-        kind: 'sets',
-        exercise: buildExercise(block.exercise),
-        warmup: block.warmup ?? [],
-        sets: block.sets,
-        restSeconds: block.restSeconds,
-        setDurationSeconds: null,
-      })
-    case 'circuit':
-      return blockOnTheClock({
-        id: createId(),
-        kind: 'circuit',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
-        rounds: block.rounds,
-        restBetweenExercisesSeconds: block.restBetweenExercisesSeconds,
-        restBetweenRoundsSeconds: block.restBetweenRoundsSeconds,
-        roundDurationSeconds: null,
-      })
-    case 'interval':
-      return {
-        id: createId(),
-        kind: 'interval',
-        name: localizedText(block.name, language),
-        catalogId: block.catalogId,
-        rounds: block.rounds,
-        work: block.work,
-        restSeconds: block.restSeconds,
-      }
-    case 'amrap':
-      return {
-        id: createId(),
-        kind: 'amrap',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
-        durationSeconds: block.durationSeconds,
-      }
-    case 'emom':
-      return {
-        id: createId(),
-        kind: 'emom',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
-        rounds: block.rounds,
-        everySeconds: block.everySeconds,
-      }
-    case 'ladder':
-      return {
-        id: createId(),
-        kind: 'ladder',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
-        scheme: block.scheme,
-      }
-    case 'forTime':
-      return {
-        id: createId(),
-        kind: 'forTime',
-        exercises: block.exercises.map((exercise) => buildExercise(exercise)),
-        rounds: block.rounds,
-        timeCapSeconds: block.timeCapSeconds,
-      }
-  }
 }
 
 export function createRoutineFromDefault(routine: DefaultRoutine, language: string): RoutineInput {

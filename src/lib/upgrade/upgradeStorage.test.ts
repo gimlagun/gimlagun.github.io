@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { readQuarantine } from '../persistence'
+import { loadRoutines, loadSessions } from '../routines'
 import { readAllRaw, readRaw, writeJson } from '../storage'
-import type { StoredSession } from '../storedModel'
+import type { WorkoutSession as StoredSession } from '../routines'
+import { isRoutine as isStoredRoutine, isWorkoutSession as isStoredSession } from '../validators'
 import { loadSyncState, saveSyncState } from '../syncState'
 import { emptyData, emptyMeta, touchMeta, type SyncData } from '../syncMerge'
-import { createActiveWorkout } from '../workoutClock'
-import type { ActiveWorkout } from '../routines'
 import { finishedOn, libraryAsSaved, START } from './fixtures'
-import { isStoredRoutine, isStoredSession } from './storedValidation'
+import { createActiveWorkout } from './oldEngine'
+import type { ActiveWorkout } from './oldModel'
 import { upgradeRoutine, upgradeSession } from './upgradeRecords'
 import { upgradeStoredData } from './upgradeStorage'
 
@@ -22,6 +24,17 @@ const stored = (key: string): unknown[] => JSON.parse(readRaw(key) ?? 'null') as
 function storeOld() {
   writeJson('routines', routines)
   writeJson('sessions', sessions)
+}
+
+/** A full storage: it takes back what it held, and nothing else. */
+function refuseNewData(held: Record<string, string>) {
+  const original = window.localStorage.setItem.bind(window.localStorage)
+  vi.spyOn(window.localStorage, 'setItem').mockImplementation((key, value) => {
+    if (held[key.replace('gimlagun:', '')] !== value && key !== 'gimlagun:quarantine') {
+      throw new Error('quota')
+    }
+    original(key, value)
+  })
 }
 
 /** Counts every write that reaches the storage. */
@@ -101,6 +114,38 @@ describe('upgradeStoredData', () => {
 
     // Once storage takes it, the same data converts.
     expect(upgradeStoredData()).toBe('done')
+  })
+
+  it('still shows everything when the upgrade could not write, and sets nothing aside', () => {
+    storeOld()
+    const before = readAllRaw()
+    refuseNewData(before)
+
+    expect(upgradeStoredData()).toBe('failed')
+    expect(readAllRaw()).toEqual(before)
+
+    // Reading converts in memory, so the old records are listed all the same.
+    expect(loadRoutines().map((routine) => routine.id)).toEqual(routines.map(({ id }) => id))
+    expect(loadSessions().map((session) => session.id)).toEqual(sessions.map(({ id }) => id))
+    expect(loadRoutines().every((routine) => isStoredRoutine(routine))).toBe(true)
+    expect(loadSessions().every(isStoredSession)).toBe(true)
+    expect(loadSessions().flatMap((session) => session.items)).toHaveLength(
+      sessions.flatMap((session) => session.items).length,
+    )
+    expect(readQuarantine()).toEqual([])
+    expect(readAllRaw()).toEqual(before)
+  })
+
+  it('sets aside only what nothing can read, also when it could not write', () => {
+    const broken = { id: 'broken', blocks: 'nope' }
+    writeJson('routines', [broken, ...routines])
+    refuseNewData(readAllRaw())
+
+    expect(upgradeStoredData()).toBe('failed')
+    expect(loadRoutines()).toHaveLength(routines.length)
+    // The one nobody can read is kept apart, as it always was.
+    expect(readQuarantine()).toHaveLength(1)
+    expect(JSON.parse(readQuarantine()[0]?.raw ?? '[]')).toEqual([broken])
   })
 
   it('puts everything back when the sync state is refused, keeping the workout too', () => {

@@ -2,8 +2,8 @@ import type { Block, Target } from '../blockModel'
 import { createTarget } from '../blockHelpers'
 import { isBlock } from '../blockValidation'
 import { convertBlock } from '../convertBlocks'
-import type { StoredItem, StoredRoutine, StoredSession } from '../storedModel'
-import { isRecord } from '../validators'
+import type { PerformedItem, Routine, WorkoutSession } from '../routines'
+import { isPerformedItem, isRecord, isRoutine, isWorkoutSession } from '../validators'
 import {
   hasOldRoutineFields,
   hasOldSessionFields,
@@ -11,7 +11,6 @@ import {
   isOldBlockTimes,
   isOldItem,
 } from './oldModel'
-import { isStoredItem, isStoredRoutine, isStoredSession } from './storedValidation'
 
 /**
  * Stored routines and sessions from the old block model, brought to the new one
@@ -42,8 +41,8 @@ function upgradeBlocks(values: unknown[]): Block[] | null {
   return blocks
 }
 
-export function upgradeRoutine(value: unknown): StoredRoutine | null {
-  if (isStoredRoutine(value)) {
+export function upgradeRoutine(value: unknown): Routine | null {
+  if (isRoutine(value)) {
     return value
   }
   if (!isRecord(value) || !hasOldRoutineFields(value)) {
@@ -57,7 +56,7 @@ export function upgradeRoutine(value: unknown): StoredRoutine | null {
 
   // `blocks` exists already, so the other keys keep their place.
   const upgraded = { ...value, blocks }
-  return isStoredRoutine(upgraded) ? upgraded : null
+  return isRoutine(upgraded) ? upgraded : null
 }
 
 const notNegative = (value: number): number => Math.max(0, value)
@@ -71,9 +70,12 @@ function upgradeTarget(old: Record<string, unknown>): Target {
   })
 }
 
-function upgradeItem(value: unknown, intervalCatalogIds: Map<string, string>): StoredItem | null {
+function upgradeItem(
+  value: unknown,
+  intervalCatalogIds: Map<string, string>,
+): PerformedItem | null {
   // A target with an effort is already the new one: the old check would also take it.
-  const stored = isStoredItem(value)
+  const stored = isPerformedItem(value)
   if (!stored && !isOldItem(value)) {
     return null
   }
@@ -83,7 +85,7 @@ function upgradeItem(value: unknown, intervalCatalogIds: Map<string, string>): S
     ? item.target
     : upgradeTarget(item.target as unknown as Record<string, unknown>)
   const catalogId = item.catalogId ?? intervalCatalogIds.get(item.blockId) ?? null
-  return { ...item, catalogId, target } as unknown as StoredItem
+  return { ...item, catalogId, target } as unknown as PerformedItem
 }
 
 function upgradeBlockTimes(times: Record<string, unknown>): Record<string, number[]> {
@@ -95,8 +97,8 @@ function upgradeBlockTimes(times: Record<string, unknown>): Record<string, numbe
   )
 }
 
-export function upgradeSession(value: unknown): StoredSession | null {
-  if (isStoredSession(value)) {
+export function upgradeSession(value: unknown): WorkoutSession | null {
+  if (isWorkoutSession(value)) {
     return value
   }
   if (!isRecord(value) || !hasOldSessionFields(value)) {
@@ -116,7 +118,7 @@ export function upgradeSession(value: unknown): StoredSession | null {
     }
   }
 
-  const items: StoredItem[] = []
+  const items: PerformedItem[] = []
   for (const entry of value.items as unknown[]) {
     const item = upgradeItem(entry, intervalCatalogIds)
     if (!item) {
@@ -134,7 +136,7 @@ export function upgradeSession(value: unknown): StoredSession | null {
       ? { blockTimes: upgradeBlockTimes(times as Record<string, unknown>) }
       : {}),
   }
-  return isStoredSession(upgraded) ? upgraded : null
+  return isWorkoutSession(upgraded) ? upgraded : null
 }
 
 export type UpgradedList<T> = {

@@ -1,7 +1,16 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
+  assertNever,
   amountBottom,
+  blockIsEmpty,
+  blockOccurrences,
+  blockSideUnits,
+  blockTotalEntries,
+  createFormat,
+  exerciseCount,
+  formatKinds,
+  totalEntries,
   amountTop,
   bodySides,
   countedSets,
@@ -19,6 +28,7 @@ import {
   workSecondsOf,
 } from './blockHelpers'
 import type { Format } from './blockModel'
+import { isBlock } from './blockValidation'
 
 const untilDone = (rounds: number, restBetweenRounds: number): Format => ({
   kind: 'untilDone',
@@ -166,5 +176,56 @@ describe('countedSets', () => {
     const [a, b] = [createExercise(), createExercise()]
     expect(countedSets(createBlock(untilDone(4, 0), { exercises: [a, b] }), a)).toBe(4)
     expect(countedSets(createBlock({ kind: 'amrap', seconds: 60 }), a)).toBe(0)
+  })
+})
+
+describe('totals and labels of blocks', () => {
+  const inTurn = createExercise({ sides: 'inTurn' })
+  const together = createExercise()
+
+  it('creates a valid format of every kind, with the values a new block starts from', () => {
+    expect(formatKinds).toEqual(['untilDone', 'timed', 'every', 'amrap', 'forTime'])
+    for (const kind of formatKinds) {
+      expect(createFormat(kind).kind).toBe(kind)
+      expect(isBlock(createBlock(createFormat(kind)))).toBe(true)
+    }
+  })
+
+  it('counts the entries of a block: rounds, repeats and both sides', () => {
+    const block = createBlock(untilDone(3, 60), {
+      exercises: [together, inTurn],
+      repeat: { times: 2, restSeconds: 0 },
+    })
+    expect(blockOccurrences(block)).toBe(6)
+    expect(blockSideUnits(block)).toBe(3)
+    expect(blockTotalEntries(block)).toBe(6 + 12)
+    expect(blockTotalEntries(createBlock({ kind: 'amrap', seconds: 60 }))).toBe(0)
+    expect(blockOccurrences(createBlock({ kind: 'amrap', seconds: 60 }))).toBe(0)
+  })
+
+  it('totals a routine and a session from the same blocks', () => {
+    const blocks = [
+      createBlock(untilDone(3, 60), { exercises: [together] }),
+      createBlock({ kind: 'forTime', rounds: 2, capSeconds: null }, { exercises: [inTurn] }),
+      createBlock({ kind: 'amrap', seconds: 600 }),
+    ]
+    expect(totalEntries(blocks)).toBe(3 + 4)
+    expect(totalEntries([])).toBe(0)
+  })
+
+  it('knows an empty block and counts the exercises of all of them', () => {
+    expect(blockIsEmpty(createBlock(untilDone(1, 0), { exercises: [] }))).toBe(true)
+    expect(blockIsEmpty(createBlock(untilDone(1, 0)))).toBe(false)
+    expect(
+      exerciseCount([
+        createBlock(untilDone(1, 0), { exercises: [together, inTurn] }),
+        createBlock(untilDone(1, 0), { exercises: [] }),
+        createBlock(untilDone(1, 0)),
+      ]),
+    ).toBe(3)
+  })
+
+  it('refuses a case that cannot happen', () => {
+    expect(() => assertNever('tabata' as never)).toThrow('Unhandled case')
   })
 })

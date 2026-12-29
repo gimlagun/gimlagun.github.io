@@ -1,4 +1,3 @@
-import { exerciseCatalogById } from '@/data/exercises'
 import type { Block, Exercise, Format, Sides, Target } from './blockModel'
 import {
   SIDE_CHANGE_SECONDS,
@@ -7,7 +6,8 @@ import {
   createTarget,
   normalizeTargets,
 } from './blockHelpers'
-import { catalogExerciseRef, customExerciseRef } from './routines'
+import { alternatingExerciseIds, namedCatalogRef } from './exerciseRef'
+import { customExerciseRef } from './routines'
 import {
   blockRoundPhases,
   exerciseSeconds,
@@ -19,9 +19,6 @@ import {
   type RoutineBlock,
   type SetsBlock,
 } from './upgrade/oldModel'
-
-/** Catalog exercises that change side at every repetition: one set, one Done. */
-export const alternatingExerciseIds = ['jump-lunge', 'plank-shoulder-tap']
 
 function sidesOf(old: OldExercise): Sides {
   if (!old.perSide) {
@@ -197,19 +194,8 @@ function convertCircuit(old: CircuitBlock): Block {
   )
 }
 
-/** A catalog rename only when the stored name is not the catalog's own in any language. */
 function intervalRef(old: IntervalBlock): Exercise['ref'] {
-  if (!old.catalogId) {
-    return customExerciseRef(old.name)
-  }
-
-  const catalog = exerciseCatalogById.get(old.catalogId)
-  const name = old.name.trim()
-  const sameAsCatalog =
-    name === '' ||
-    (catalog !== undefined &&
-      Object.values(catalog.name).some((candidate) => candidate.trim() === name))
-  return catalogExerciseRef(old.catalogId, sameAsCatalog ? null : old.name)
+  return old.catalogId ? namedCatalogRef(old.catalogId, old.name) : customExerciseRef(old.name)
 }
 
 function convertInterval(old: IntervalBlock): Block {

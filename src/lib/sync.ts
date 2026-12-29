@@ -42,6 +42,7 @@ import {
   type RemoteTag,
   type StoredSync,
 } from './syncState'
+import { upgradeBackupValue } from './upgrade/upgradeBackup'
 import { isRecord } from './validators'
 
 export type SyncStatus = 'off' | 'idle' | 'syncing' | 'needs-access' | 'error'
@@ -235,7 +236,8 @@ function toFileText(meta: SyncMeta, data: SyncData): string {
 
 function parseFileText(text: string): SyncSnapshot | null {
   try {
-    const file: unknown = JSON.parse(text)
+    // A file written before the new blocks is converted whole, hashes of its items included.
+    const file = upgradeBackupValue(JSON.parse(text) as unknown)
     if (!isRecord(file) || file.app !== 'gimlagun' || file.kind !== 'sync' || file.version !== 1) {
       return null
     }

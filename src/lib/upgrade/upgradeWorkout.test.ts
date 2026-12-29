@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { buildSession } from '../workout'
-import { createActiveWorkout } from '../workoutClock'
-import type { ActiveWorkout, Routine } from '../routines'
-import { isStoredSession } from './storedValidation'
+import { isWorkoutSession as isStoredSession } from '../validators'
+import { buildSession, createActiveWorkout } from './oldEngine'
+import type { ActiveWorkout, Routine } from './oldModel'
 import {
   createAmrapBlock,
   createExercise,

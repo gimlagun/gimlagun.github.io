@@ -5,7 +5,8 @@ import {
   type EquipmentId,
   type MovementPatternId,
 } from '@/data/exercises'
-import type { Exercise, ExerciseRef } from './routines'
+import type { Exercise, Sides } from './blockModel'
+import { catalogExerciseRef, type ExerciseRef } from './routines'
 
 const normalizeName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase()
 
@@ -72,21 +73,44 @@ export function exerciseHasName(ref: ExerciseRef, language: string): boolean {
   return exerciseName(ref, language).trim() !== ''
 }
 
-/** Whether the target is per side. The catalog decides for its exercises, the user for free text. */
-export function exercisePerSide({ ref, perSide }: Pick<Exercise, 'ref' | 'perSide'>): boolean {
+/** Catalog exercises that change side at every repetition: one set, one Done. */
+export const alternatingExerciseIds = ['jump-lunge', 'plank-shoulder-tap']
+
+/** How the sides go. The catalog decides for its exercises, the user for free text. */
+export function resolveSides({ ref, sides }: Pick<Exercise, 'ref' | 'sides'>): Sides {
   const catalog = catalogExercise(ref)
-  return catalog ? (catalog.perSide ?? false) : perSide
+  if (!catalog) {
+    return sides
+  }
+  if (!catalog.perSide) {
+    return 'together'
+  }
+
+  return alternatingExerciseIds.includes(catalog.id) ? 'alternating' : 'inTurn'
 }
 
-/** What this exercise takes: what it needs, plus the optional gear when it has a weight. */
+/** What this exercise takes: what it needs, plus the optional gear when a target has a weight. */
 export function exerciseEquipment({
   ref,
-  target,
-}: Pick<Exercise, 'ref' | 'target'>): EquipmentId[] {
+  targets,
+}: Pick<Exercise, 'ref' | 'targets'>): EquipmentId[] {
   const catalog = catalogExercise(ref)
-  return catalog
-    ? [...catalog.equipment, ...(target.weightKg === null ? [] : (catalog.optionalEquipment ?? []))]
-    : []
+  const loaded = targets.some((target) => target.weightKg !== null)
+  return catalog ? [...catalog.equipment, ...(loaded ? (catalog.optionalEquipment ?? []) : [])] : []
+}
+
+/**
+ * The ref of a catalog exercise that carries a name of its own, such as a library interval. The
+ * name is a rename only when it is not the catalog's own in any language.
+ */
+export function namedCatalogRef(catalogId: string, name: string): ExerciseRef {
+  const catalog = exerciseCatalogById.get(catalogId)
+  const trimmed = name.trim()
+  const sameAsCatalog =
+    trimmed === '' ||
+    (catalog !== undefined &&
+      Object.values(catalog.name).some((candidate) => candidate.trim() === trimmed))
+  return catalogExerciseRef(catalogId, sameAsCatalog ? null : name)
 }
 
 /** How the load of an exercise reads, so the weight field can label itself. */

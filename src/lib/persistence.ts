@@ -100,10 +100,12 @@ export function readValidated<T>(
 }
 
 /**
- * Reads a stored JSON array, keeping the entries that match the current shape
- * and quarantining the ones that do not. One stale routine never hides the rest.
+ * Reads a stored JSON array through `upgrade`, which gives each value in the current shape, or
+ * null when nothing can read it. The values that are already current come back as they are, so
+ * reading stays cheap. The ones that cannot be read are quarantined: one stale routine never hides
+ * the rest.
  */
-export function readValidatedList<T>(key: string, isItem: (value: unknown) => value is T): T[] {
+export function readUpgradedList<T>(key: string, upgrade: (value: unknown) => T | null): T[] {
   const raw = readRaw(key)
   if (raw === null) {
     return []
@@ -124,17 +126,17 @@ export function readValidatedList<T>(key: string, isItem: (value: unknown) => va
   const invalid: unknown[] = []
 
   for (const item of parsed.value) {
-    let matches = false
+    let upgraded: T | null = null
     try {
-      matches = isItem(item)
+      upgraded = upgrade(item)
     } catch {
-      matches = false
+      upgraded = null
     }
 
-    if (matches) {
-      valid.push(item)
-    } else {
+    if (upgraded === null) {
       invalid.push(item)
+    } else {
+      valid.push(upgraded)
     }
   }
 
@@ -143,6 +145,11 @@ export function readValidatedList<T>(key: string, isItem: (value: unknown) => va
   }
 
   return valid
+}
+
+/** Reads a stored JSON array, keeping the entries that match the current shape. */
+export function readValidatedList<T>(key: string, isItem: (value: unknown) => value is T): T[] {
+  return readUpgradedList(key, (value) => (isItem(value) ? value : null))
 }
 
 function downloadJson(filename: string, value: unknown): void {

@@ -1,38 +1,36 @@
-import { blockEntryLengths, blockExercises } from './blocks'
+import { targetForRound } from './blockHelpers'
+import { blocksChanged } from './libraryVersion'
 import { readValidated } from './persistence'
+import { routineReadySeconds } from './readySeconds'
+import type { Routine, SessionPlanContext } from './routines'
+import { createRun } from './runClock'
+import type { Run, RunRoutine } from './runState'
+import { compiledRun } from './runTimeline'
 import { readRaw, removeStored, writeJson } from './storage'
 import { isActiveWorkout } from './validators'
-import { blocksChanged } from './libraryVersion'
-import type { ActiveWorkout, Routine, SessionLoads, SessionPlanContext } from './routines'
-import { routineReadySeconds } from './readySeconds'
-import { createActiveWorkout } from './workoutClock'
 
 const ACTIVE_WORKOUT_KEY = 'active-workout'
 
-type Snapshot = { raw: string | null; value: ActiveWorkout | null }
+type Snapshot = { raw: string | null; value: Run | null }
 
 /** What the last read of storage found, so an unchanged value keeps its identity. */
 let snapshot: Snapshot | null = null
 /** A write storage refused: the workout still lives here until storage changes under it. */
-let unsaved: { value: ActiveWorkout | null; rawBefore: string | null } | null = null
+let unsaved: { value: Run | null; rawBefore: string | null } | null = null
 const listeners = new Set<() => void>()
 
-/** A stored workout whose entries do not fit its own routine copy cannot be resumed. */
-function entriesFit(workout: ActiveWorkout): boolean {
-  return workout.routine.blocks.every((block) => {
-    if (block.kind === 'amrap') {
-      return Array.isArray(workout.entries[block.id])
-    }
+/**
+ * A stored workout is read as one only when its entries fit its own routine copy (`isActiveWorkout`)
+ * and its position is a segment of what that routine compiles to. Anything else cannot be resumed.
+ */
+function decode(value: unknown): Run | null {
+  if (!isActiveWorkout(value)) {
+    return null
+  }
 
-    return Object.entries(blockEntryLengths(block)).every(([key, length]) => {
-      const entries = workout.entries[key]
-      return Array.isArray(entries) && entries.length === length
-    })
-  })
-}
-
-function decode(value: unknown): ActiveWorkout | null {
-  return isActiveWorkout(value) && entriesFit(value) ? value : null
+  return value.position === null || compiledRun(value).indexOf.has(value.position.segmentId)
+    ? value
+    : null
 }
 
 function notify() {
@@ -45,7 +43,7 @@ function notify() {
  * The workout in progress, or null. The same object comes back until storage changes, so it can
  * be read with `useSyncExternalStore`.
  */
-export function getActiveWorkout(): ActiveWorkout | null {
+export function getActiveWorkout(): Run | null {
   const raw = readRaw(ACTIVE_WORKOUT_KEY)
 
   if (unsaved) {
@@ -65,7 +63,7 @@ export function getActiveWorkout(): ActiveWorkout | null {
 }
 
 /** Stores the workout and tells every screen. False when the browser refused to keep it. */
-export function setActiveWorkout(workout: ActiveWorkout): boolean {
+export function setActiveWorkout(workout: Run): boolean {
   const rawBefore = readRaw(ACTIVE_WORKOUT_KEY)
   const stored = writeJson(ACTIVE_WORKOUT_KEY, workout)
   unsaved = stored ? null : { value: workout, rawBefore }
@@ -100,25 +98,46 @@ export function subscribeActiveWorkout(listener: () => void): () => void {
  * started must be resumed, finished or discarded before a different routine may use it.
  * Unstarted drafts can be replaced freely.
  */
-export function getConflictingWorkout(routineId: string): ActiveWorkout | null {
+export function getConflictingWorkout(routineId: string): Run | null {
   const stored = getActiveWorkout()
   return stored && stored.startedAt !== null && stored.routine.id !== routineId ? stored : null
 }
 
-/** Loads picked in a draft, except where the edited routine now asks for another weight. */
-function keptLoads(draft: ActiveWorkout, saved: Routine): SessionLoads {
-  const weights = (routine: Routine) =>
-    new Map(
-      routine.blocks
-        .flatMap(blockExercises)
-        .map((exercise) => [exercise.id, exercise.target.weightKg]),
-    )
-  const before = weights(draft.routine)
-  const after = weights(saved)
+/** The part of a routine a workout keeps: its own copy, taken when the workout opens. */
+export function toRunRoutine(routine: Routine): RunRoutine {
+  const { id, name, description, libraryRoutineId, blocks, updatedAt } = routine
+  return { id, name, description, libraryRoutineId, blocks, updatedAt }
+}
 
-  return Object.fromEntries(
-    Object.entries(draft.loads).filter(([id]) => before.get(id) === after.get(id)),
-  )
+/**
+ * Loads picked in a draft, target by target, except where the edited routine now asks for another
+ * weight: that target follows the routine.
+ */
+function keptLoads(draft: Run, saved: Routine): Run['loads'] {
+  const exercises = (blocks: Routine['blocks']) =>
+    new Map(blocks.flatMap((block) => block.exercises).map((exercise) => [exercise.id, exercise]))
+  const before = exercises(draft.routine.blocks)
+  const after = exercises(saved.blocks)
+
+  const kept: Run['loads'] = {}
+  for (const [id, picked] of Object.entries(draft.loads)) {
+    const was = before.get(id)
+    const now = after.get(id)
+    if (!was || !now) {
+      continue
+    }
+
+    const weights = picked.map((weight, round) => {
+      const asked = targetForRound(now, round).weightKg
+      return targetForRound(was, round).weightKg === asked ? weight : asked
+    })
+    // What the routine asks for anyway is no pick at all.
+    if (weights.some((weight, round) => weight !== targetForRound(now, round).weightKg)) {
+      kept[id] = weights
+    }
+  }
+
+  return kept
 }
 
 /**
@@ -132,8 +151,8 @@ export function openWorkout(
   routineId: string,
   saved: Routine | undefined,
   plan: SessionPlanContext | null,
-  startLoads: SessionLoads = {},
-): ActiveWorkout | null {
+  startLoads: Run['loads'] = {},
+): Run | null {
   const stored = getActiveWorkout()
 
   if (stored?.routine.id === routineId && stored.startedAt !== null) {
@@ -144,6 +163,7 @@ export function openWorkout(
     return null
   }
 
+  const readySeconds = routineReadySeconds(saved)
   if (
     stored?.routine.id === routineId &&
     stored.routine.updatedAt === saved.updatedAt &&
@@ -152,26 +172,27 @@ export function openWorkout(
     JSON.stringify(stored.plan) === JSON.stringify(plan)
   ) {
     // The setting may have changed since the draft was made: only Start fixes it.
-    const readySeconds = routineReadySeconds(saved)
     if (stored.readySeconds === readySeconds) {
       return stored
     }
 
-    const refreshed = { ...stored, readySeconds }
+    const changed = { ...stored, readySeconds }
+    // The countdown is part of the timeline: when the position is not in it any more, start over.
+    const refreshed = decode(changed)
+      ? changed
+      : createRun(stored.routine, { readySeconds, plan, loads: stored.loads })
     setActiveWorkout(refreshed)
     return refreshed
   }
 
-  const draft: ActiveWorkout = {
-    ...createActiveWorkout(saved, {
-      plan,
-      loads: {
-        ...startLoads,
-        ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),
-      },
-    }),
-    readySeconds: routineReadySeconds(saved),
-  }
+  const draft = createRun(toRunRoutine(saved), {
+    readySeconds,
+    plan,
+    loads: {
+      ...startLoads,
+      ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),
+    },
+  })
   setActiveWorkout(draft)
   return draft
 }

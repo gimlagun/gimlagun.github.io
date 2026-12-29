@@ -44,7 +44,6 @@ import {
   sessionSeconds,
 } from './runTimeline'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
-import { convertBlocks } from './convertBlocks'
 import { customExerciseRef } from './routines'
 
 const T = 1_000_000
@@ -1245,7 +1244,7 @@ describe('the library', () => {
   it('plays each of the 88 routines from start to end, the same in one jump as in steps', () => {
     expect(defaultRoutines).toHaveLength(88)
     for (const routine of defaultRoutines) {
-      const blocks = convertBlocks(createRoutineFromDefault(routine, 'en').blocks)
+      const blocks = createRoutineFromDefault(routine, 'en').blocks
       const initial = make(blocks, 10)
       const played = play(initial)
       expect(played.state.position, routine.id).toBeNull()

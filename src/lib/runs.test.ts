@@ -27,7 +27,7 @@ function run(
       roundIndex: 0,
       setIndex,
       side: null,
-      target: { metric: 'time', value, weightKg: null },
+      target: { metric: 'time', value, weightKg: null, rpe: null },
       actual: { value, weightKg: null, rpe: null, durationSeconds: null, ...actual },
       completedAt: at,
     })),

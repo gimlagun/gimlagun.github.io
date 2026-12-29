@@ -1,4 +1,4 @@
-import type { IntervalWork, Target, WarmupSet } from '@/lib/routines'
+import type { Metric, WarmupSet } from '@/lib/routines'
 import type { EquipmentId, LocalizedText, SportId } from '../exercises'
 import type { RoutineCueId } from './cues'
 
@@ -15,9 +15,21 @@ export const routineLevelIds = ['beginner', 'intermediate', 'advanced'] as const
 
 export type RoutineLevelId = (typeof routineLevelIds)[number]
 
+/** What a library exercise asks for, over the catalog's own metric and value. */
+export type DefaultTarget = {
+  metric?: Metric
+  value?: number
+  weightKg?: number | null
+}
+
+export type IntervalWork = {
+  metric: 'time' | 'distance'
+  value: number
+}
+
 export type DefaultExercise = {
   catalogId: string
-  target?: Partial<Target>
+  target?: DefaultTarget
 }
 
 /**
@@ -80,7 +92,7 @@ export type DefaultRoutine = {
 }
 
 /** A catalog exercise with an optional target override. */
-export function ex(catalogId: string, target?: Partial<Target>): DefaultExercise {
+export function ex(catalogId: string, target?: DefaultTarget): DefaultExercise {
   return { catalogId, target }
 }
 

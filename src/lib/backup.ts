@@ -15,6 +15,7 @@ import {
   type LoggedResult,
 } from './loggedResults'
 import { clearQuarantine } from './persistence'
+import { upgradeBackupValue } from './upgrade/upgradeBackup'
 import { clearGeneratorOptions } from './planGeneratorOptions'
 import { clearProfile, loadProfile, readProfile, storeProfile, type Profile } from './profile'
 import { clearPlans, loadPlans, savePlans, type TrainingPlan } from './plans'
@@ -53,7 +54,8 @@ export type Backup = {
   profile?: Profile | null
 }
 
-export const BACKUP_VERSION = 6
+/** 7 holds the blocks of `docs/workout-model-v2.md`; older backups are read through the upgrade. */
+export const BACKUP_VERSION = 7
 
 export function createBackup(): Backup {
   return {
@@ -94,13 +96,17 @@ export function parseBackup(raw: string): Backup | null {
   }
 }
 
-/** Validates an already parsed value as a backup. */
-export function readBackup(value: unknown): Backup | null {
+/**
+ * Validates an already parsed value as a backup. One written with an older model of blocks is
+ * converted first.
+ */
+export function readBackup(parsed: unknown): Backup | null {
+  const value = upgradeBackupValue(parsed)
   if (!isRecord(value)) {
     return null
   }
 
-  const candidate = value as Record<string, unknown>
+  const candidate = value
   if (
     candidate.app !== 'gimlagun' ||
     !Array.isArray(candidate.routines) ||

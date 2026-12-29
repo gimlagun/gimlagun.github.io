@@ -1,29 +1,21 @@
 import type { EquipmentId } from '@/data/exercises'
 import type { Block } from './blockModel'
 import { targetForRound } from './blockHelpers'
-import { catalogExercise } from './exerciseRef'
+import { catalogExercise, exerciseEquipment } from './exerciseRef'
 import { amountSeconds } from './timeAmounts'
 
 /** Shortest countdown between two blocks that follow each other on their own. */
-const MIN_BLOCK_LEAD_IN_SECONDS = 10
+export const MIN_BLOCK_LEAD_IN_SECONDS = 10
 
 /** Time to change to the next block, which starts in what is left of this one's last window. */
-const BLOCK_CHANGEOVER_SECONDS = 60
+export const BLOCK_CHANGEOVER_SECONDS = 60
 
 /** Equipment that has to be loaded, or that is a different station for every exercise. */
 const SET_UP_EQUIPMENT: readonly EquipmentId[] = ['barbell', 'cable', 'machine']
 
 /** Catalog equipment of a block, without bodyweight; optional gear counts when it has a weight. */
 export function blockEquipment(block: Block): EquipmentId[] {
-  const equipment = block.exercises.flatMap((exercise) => {
-    const catalog = catalogExercise(exercise.ref)
-    if (!catalog) {
-      return []
-    }
-
-    const loaded = exercise.targets.some((target) => target.weightKg !== null)
-    return [...catalog.equipment, ...(loaded ? (catalog.optionalEquipment ?? []) : [])]
-  })
+  const equipment = block.exercises.flatMap(exerciseEquipment)
   return [...new Set(equipment)].filter((id) => id !== 'bodyweight')
 }
 

@@ -1,14 +1,20 @@
 import { exerciseCatalogById } from '@/data/exercises'
-import { blockExercises, isBlockKind } from './blocks'
+import { formatKinds } from './blockHelpers'
+import type { Block, Exercise, Target } from './blockModel'
+import { isBlock } from './blockValidation'
 import { routineFormError, sanitizeBlock } from './routineForm'
-import { createId, type Routine, type RoutineBlock } from './routines'
-import { isRecord, isRoutineBlock } from './validators'
+import { createId, type Routine } from './routines'
+import { upgradeSharedBlocks } from './upgrade/upgradeLink'
+import { isRecord } from './validators'
 
 /**
  * A routine inside a link: `/shared#r=<code>`. Browsers never send the part after `#`, so no
  * server sees it. The code is a version digit and the compressed routine (`docs/start-flow.md`).
+ * Format 2 holds the blocks of the model with `docs/workout-model-v2.md`, leaving out ids and
+ * every value that is the default; format 1, from before it, is read through the conversion.
  */
-const FORMAT = '1'
+const FORMAT = '2'
+const LEGACY_FORMAT = '1'
 const MAX_CODE_LENGTH = 16_000
 /** A short code can unpack into gigabytes, so unpacking stops here. */
 const MAX_BYTES = 64_000
@@ -66,13 +72,57 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0))
 }
 
-/** Whether any exercise or warm-up set has a weight, which a link leaves out unless asked. */
-export function hasWeights(blocks: RoutineBlock[]): boolean {
-  return blocks.some(
-    (block) =>
-      blockExercises(block).some((exercise) => exercise.target.weightKg !== null) ||
-      (block.kind === 'sets' && block.warmup.some((set) => set.weightKg !== null)),
+/** Whether any target or warm-up set has a weight, which a link leaves out unless asked. */
+export function hasWeights(blocks: Block[]): boolean {
+  return blocks.some((block) =>
+    block.exercises.some(
+      (exercise) =>
+        exercise.targets.some((target) => target.weightKg !== null) ||
+        exercise.warmup.some((set) => set.weightKg !== null),
+    ),
   )
+}
+
+function compactTarget(target: Target, includeWeights: boolean): Record<string, unknown> {
+  return {
+    metric: target.metric,
+    value: target.value,
+    ...(includeWeights && target.weightKg !== null ? { weightKg: target.weightKg } : {}),
+    ...(target.rpe !== null ? { rpe: target.rpe } : {}),
+  }
+}
+
+function compactExercise(exercise: Exercise, includeWeights: boolean): Record<string, unknown> {
+  const { ref } = exercise
+  return {
+    ref: ref.source === 'catalog' && ref.name === null ? { ...ref, name: undefined } : ref,
+    ...(exercise.sides !== 'together' ? { sides: exercise.sides } : {}),
+    ...(exercise.note !== '' ? { note: exercise.note } : {}),
+    ...(exercise.warmup.length > 0
+      ? {
+          warmup: exercise.warmup.map((set) => ({
+            value: set.value,
+            ...(includeWeights && set.weightKg !== null ? { weightKg: set.weightKg } : {}),
+          })),
+        }
+      : {}),
+    targets: exercise.targets.map((target) => compactTarget(target, includeWeights)),
+    ...(exercise.workSeconds !== null ? { workSeconds: exercise.workSeconds } : {}),
+  }
+}
+
+function compactBlock(block: Block, includeWeights: boolean): Record<string, unknown> {
+  const { format, repeat } = block
+  return {
+    exercises: block.exercises.map((exercise) => compactExercise(exercise, includeWeights)),
+    format:
+      (format.kind === 'timed' && format.restBetweenRounds === null) ||
+      (format.kind === 'forTime' && format.capSeconds === null)
+        ? { ...format, restBetweenRounds: undefined, capSeconds: undefined }
+        : format,
+    ...(repeat.times !== 1 || repeat.restSeconds !== 0 ? { repeat } : {}),
+    ...(block.readySeconds !== null ? { readySeconds: block.readySeconds } : {}),
+  }
 }
 
 /** The routine as the code of a link, or null when it is too long for one. */
@@ -80,9 +130,11 @@ export async function encodeRoutine(
   { name, description, blocks }: SharedRoutine,
   { includeWeights }: { includeWeights: boolean },
 ): Promise<string | null> {
-  const json = JSON.stringify({ name, description, blocks }, (key, value: unknown) =>
-    key === 'id' || (key === 'weightKg' && (value === null || !includeWeights)) ? undefined : value,
-  )
+  const json = JSON.stringify({
+    name,
+    description,
+    blocks: blocks.map((block) => compactBlock(block, includeWeights)),
+  })
   const bytes = new Uint8Array(new TextEncoder().encode(json))
   if (bytes.length > MAX_BYTES) {
     return null
@@ -96,10 +148,45 @@ export async function encodeRoutine(
 const withWeight = (value: unknown): unknown =>
   isRecord(value) ? { ...value, weightKg: value.weightKg ?? null } : value
 
-const completeExercise = (value: unknown): unknown =>
-  isRecord(value) ? { ...value, id: createId(), target: withWeight(value.target) } : value
+const completeRef = (value: unknown): unknown =>
+  isRecord(value) && value.source === 'catalog' ? { ...value, name: value.name ?? null } : value
 
-/** Puts back what the link leaves out: ids, always new, and missing weights. */
+const completeTarget = (value: unknown): unknown =>
+  isRecord(value) ? { ...(withWeight(value) as object), rpe: value.rpe ?? null } : value
+
+function completeExercise(value: unknown): unknown {
+  if (!isRecord(value)) {
+    return value
+  }
+
+  return {
+    ...value,
+    id: createId(),
+    ref: completeRef(value.ref),
+    sides: value.sides ?? 'together',
+    note: value.note ?? '',
+    warmup: Array.isArray(value.warmup) ? (value.warmup as unknown[]).map(withWeight) : [],
+    targets: Array.isArray(value.targets) ? value.targets.map(completeTarget) : value.targets,
+    workSeconds: value.workSeconds ?? null,
+  }
+}
+
+function completeFormat(value: unknown): unknown {
+  if (!isRecord(value)) {
+    return value
+  }
+
+  switch (value.kind) {
+    case 'timed':
+      return { ...value, restBetweenRounds: value.restBetweenRounds ?? null }
+    case 'forTime':
+      return { ...value, capSeconds: value.capSeconds ?? null }
+    default:
+      return value
+  }
+}
+
+/** Puts back what the link leaves out: ids, always new, and every default value. */
 function completeBlock(value: unknown): unknown {
   if (!isRecord(value)) {
     return value
@@ -108,10 +195,23 @@ function completeBlock(value: unknown): unknown {
   return {
     ...value,
     id: createId(),
-    ...('exercise' in value ? { exercise: completeExercise(value.exercise) } : {}),
-    ...(Array.isArray(value.exercises) ? { exercises: value.exercises.map(completeExercise) } : {}),
-    ...(Array.isArray(value.warmup) ? { warmup: value.warmup.map(withWeight) } : {}),
+    exercises: Array.isArray(value.exercises)
+      ? (value.exercises as unknown[]).map(completeExercise)
+      : value.exercises,
+    format: completeFormat(value.format),
+    repeat: value.repeat ?? { times: 1, restSeconds: 0 },
+    readySeconds: value.readySeconds ?? null,
   }
+}
+
+/** Whether a block names a format this version of the app does not have. */
+function hasUnknownFormat(value: unknown): boolean {
+  if (!isRecord(value) || !isRecord(value.format)) {
+    return false
+  }
+
+  const { kind } = value.format
+  return typeof kind === 'string' && !formatKinds.some((known) => known === kind)
 }
 
 /** Reads the code of a link. Anyone can write one, so it is held to the rules of the editor. */
@@ -119,13 +219,15 @@ export async function decodeRoutine(code: string): Promise<ReadRoutine> {
   if (code.length > MAX_CODE_LENGTH) {
     return { kind: 'damaged' }
   }
-  if (!code.startsWith(FORMAT)) {
+
+  const format = code.slice(0, 1)
+  if (format !== FORMAT && format !== LEGACY_FORMAT) {
     return { kind: /^\d/.test(code) ? 'unsupported' : 'damaged' }
   }
 
   let value: unknown
   try {
-    const packed = fromBase64Url(code.slice(FORMAT.length))
+    const packed = fromBase64Url(code.slice(1))
     const bytes = await pipe(packed, new DecompressionStream('deflate-raw'), MAX_BYTES)
     value = JSON.parse(new TextDecoder().decode(bytes))
   } catch {
@@ -141,20 +243,26 @@ export async function decodeRoutine(code: string): Promise<ReadRoutine> {
     return { kind: 'damaged' }
   }
 
-  const blocks: unknown[] = value.blocks.map(completeBlock)
-  if (
-    blocks.some(
-      (block) => isRecord(block) && typeof block.kind === 'string' && !isBlockKind(block.kind),
-    )
-  ) {
-    return { kind: 'unsupported' }
+  let blocks: unknown[]
+  if (format === LEGACY_FORMAT) {
+    const upgraded = upgradeSharedBlocks(value.blocks as unknown[])
+    if (!upgraded) {
+      return { kind: 'damaged' }
+    }
+    blocks = upgraded
+  } else {
+    blocks = value.blocks.map(completeBlock)
+    if (blocks.some(hasUnknownFormat)) {
+      return { kind: 'unsupported' }
+    }
   }
-  if (!blocks.every(isRoutineBlock)) {
+
+  if (!blocks.every(isBlock)) {
     return { kind: 'damaged' }
   }
   if (
     blocks
-      .flatMap(blockExercises)
+      .flatMap((block) => block.exercises)
       .some(({ ref }) => ref.source === 'catalog' && !exerciseCatalogById.has(ref.catalogId))
   ) {
     return { kind: 'unsupported' }

@@ -1,6 +1,7 @@
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import { exerciseKey, isAssistedKey } from './progression'
-import type { Exercise, PerformedItem, WorkoutSession } from './routines'
+import type { Exercise } from './blockModel'
+import type { PerformedItem, WorkoutSession } from './routines'
 
 export type LastPerformance = {
   finishedAt: string

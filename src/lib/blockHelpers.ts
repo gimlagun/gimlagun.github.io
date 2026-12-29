@@ -1,4 +1,4 @@
-import type { Amount, Block, Exercise, Format, Target } from './blockModel'
+import type { Amount, Block, Exercise, Format, FormatKind, Target } from './blockModel'
 import { createId, customExerciseRef, type Side } from './routines'
 
 /** Seconds to change sides on the clock, when the sides go in turn. */
@@ -21,6 +21,31 @@ export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
     targets: [createTarget()],
     workSeconds: null,
     ...overrides,
+  }
+}
+
+/** Every kind of format, in the order an editor offers them. */
+export const formatKinds: readonly FormatKind[] = [
+  'untilDone',
+  'timed',
+  'every',
+  'amrap',
+  'forTime',
+]
+
+/** A format of this kind with the values a new block starts from. */
+export function createFormat(kind: FormatKind): Format {
+  switch (kind) {
+    case 'untilDone':
+      return { kind, rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 }
+    case 'timed':
+      return { kind, rounds: 8, workSeconds: 20, restSeconds: 10, restBetweenRounds: null }
+    case 'every':
+      return { kind, rounds: 10, seconds: 60, per: 'round', restBetweenRounds: 0 }
+    case 'amrap':
+      return { kind, seconds: 720 }
+    case 'forTime':
+      return { kind, rounds: 1, capSeconds: null }
   }
 }
 
@@ -173,4 +198,39 @@ export function normalizeTargets(exercise: Exercise, rounds: number): Exercise {
   const targets = Array.from({ length: rounds }, (_, round) => targetForRound(exercise, round))
   const equal = targets.every((target) => sameTarget(target, targets[0] ?? first))
   return { ...exercise, targets: equal ? [first] : targets }
+}
+
+/** Entries of every exercise of the block: the sets to log, both sides and repeats included. */
+export function blockTotalEntries(block: Block): number {
+  return block.exercises.reduce((sum, exercise) => sum + entryCount(block, exercise), 0)
+}
+
+/** Entries of all the blocks. A session's total is that of its prescription. */
+export function totalEntries(blocks: readonly Block[]): number {
+  return blocks.reduce((sum, block) => sum + blockTotalEntries(block), 0)
+}
+
+/** Times the block goes through its exercises: rounds of every repeat; none in an amrap. */
+export function blockOccurrences(block: Block): number {
+  return (formatRounds(block.format) ?? 0) * block.repeat.times
+}
+
+/** Entries one round of the block logs: one per exercise, two for each that goes in turn. */
+export function blockSideUnits(block: Block): number {
+  return block.exercises.reduce((sum, exercise) => sum + exerciseSides(exercise), 0)
+}
+
+/** Whether the block has no exercise to do: an editor still filling it in. */
+export function blockIsEmpty(block: Pick<Block, 'exercises'>): boolean {
+  return block.exercises.length === 0
+}
+
+/** Exercises of all the blocks, as many times as they are listed. */
+export function exerciseCount(blocks: readonly Pick<Block, 'exercises'>[]): number {
+  return blocks.reduce((sum, block) => sum + block.exercises.length, 0)
+}
+
+/** Exhaustiveness guard: a new union member turns the call site into a type error. */
+export function assertNever(value: never): never {
+  throw new Error(`Unhandled case: ${JSON.stringify(value)}`)
 }

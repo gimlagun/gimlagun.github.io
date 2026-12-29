@@ -47,6 +47,8 @@ export type RunRoutine = {
   description: string
   libraryRoutineId: string | null
   blocks: Block[]
+  /** When the routine was last saved: a draft is stale once the saved routine moves on. */
+  updatedAt: string
 }
 
 export type Run = {

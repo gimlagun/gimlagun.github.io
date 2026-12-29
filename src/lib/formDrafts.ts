@@ -7,8 +7,10 @@ import type { GeneratorNote, GeneratorOptions } from './planGenerator'
 import { parsePlanSource, type ExerciseOverride, type PlanSource } from './planSource'
 import type { PlanSwaps } from './planSwaps'
 import { isRoutineGeneratorOptions, type RoutineGeneratorOptions } from './routineGeneratorOptions'
-import { isPlanGeneratorConfig, isReadySeconds, isRecord, isRoutineBlock } from './validators'
-import { createExercise, type RoutineBlock } from './routines'
+import { isBlock } from './blockValidation'
+import type { Block } from './blockModel'
+import { createExercise } from './blockHelpers'
+import { isPlanGeneratorConfig, isReadySeconds, isRecord } from './validators'
 
 const FORM_DRAFTS_KEY = 'form-drafts'
 
@@ -16,7 +18,7 @@ const FORM_DRAFTS_KEY = 'form-drafts'
 export type RoutineDraft = {
   name: string
   description: string
-  blocks: RoutineBlock[]
+  blocks: Block[]
   /** Seconds to get into position; null, or missing in an older draft, follows the setting. */
   readySeconds?: number | null
 }
@@ -114,19 +116,17 @@ export function clearFormDrafts(): void {
   removeStored(FORM_DRAFTS_KEY)
 }
 
-/** A block as the editor holds it: its lists may still be empty while it is being filled in. */
+/**
+ * A block as the editor holds it: its exercises may still be none while it is being filled in. A
+ * draft of an older version of the app does not match and is dropped without a word.
+ */
 function isDraftBlock(value: unknown): boolean {
   if (!isRecord(value)) {
     return false
   }
 
-  const isEmpty = (list: unknown) => Array.isArray(list) && list.length === 0
-
-  return isRoutineBlock({
-    ...value,
-    ...(isEmpty(value.exercises) ? { exercises: [createExercise()] } : {}),
-    ...(isEmpty(value.scheme) ? { scheme: [1] } : {}),
-  })
+  const isEmpty = Array.isArray(value.exercises) && value.exercises.length === 0
+  return isBlock({ ...value, ...(isEmpty ? { exercises: [createExercise()] } : {}) })
 }
 
 export function isRoutineDraft(value: unknown): value is RoutineDraft {
@@ -145,7 +145,7 @@ export function isRoutineDraft(value: unknown): value is RoutineDraft {
 /** The routine generator's result once the user changed it, with what it was made from. */
 export type RoutineGeneratorDraft = {
   options: RoutineGeneratorOptions
-  blocks: RoutineBlock[]
+  blocks: Block[]
   /** The history it was generated with: a later workout must not rename what was edited. */
   recent?: RecentTraining
 }
@@ -156,7 +156,7 @@ export function isRoutineGeneratorDraft(value: unknown): value is RoutineGenerat
     isRoutineGeneratorOptions(value.options) &&
     Array.isArray(value.blocks) &&
     value.blocks.length > 0 &&
-    value.blocks.every(isRoutineBlock) &&
+    value.blocks.every(isBlock) &&
     (value.recent === undefined || isRecord(value.recent))
   )
 }

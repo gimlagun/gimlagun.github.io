@@ -4,10 +4,10 @@ import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutine
 import type { Block, Format } from './blockModel'
 import { createBlock, createExercise, createTarget } from './blockHelpers'
 import { blockEquipment, spareSeconds, transitionSeconds } from './blockFlow'
-import { routineEstimatedSeconds } from './blocks'
-import { convertBlocks } from './convertBlocks'
 import { catalogExerciseRef, customExerciseRef } from './routines'
 import { amountSeconds, blockEstimate, routineEstimate } from './timeEstimate'
+import { defaultSecondsPerMeter, exerciseSeconds, targetSeconds } from './timeAmounts'
+import oldEstimates from './upgrade/oldLibraryEstimates.json'
 
 const custom = (id: string, metric: 'reps' | 'time' | 'distance' = 'reps', value = 10) =>
   createExercise({
@@ -36,6 +36,27 @@ describe('amountSeconds', () => {
     expect(amountSeconds(a, createTarget({ metric: 'time', value: null }))).toBe(30)
     expect(amountSeconds(a, createTarget({ metric: 'distance', value: null }))).toBeCloseTo(36)
     expect(amountSeconds(a, createTarget({ metric: 'calories', value: null }))).toBe(40)
+  })
+})
+
+describe('seconds of a target', () => {
+  it('reads time as it is, reps and calories at 4 s, and distance at a pace', () => {
+    expect(targetSeconds({ metric: 'time', value: 45 })).toBe(45)
+    expect(targetSeconds({ metric: 'reps', value: 10 })).toBe(40)
+    expect(targetSeconds({ metric: 'calories', value: 5 })).toBe(20)
+    expect(targetSeconds({ metric: 'distance', value: 1000 })).toBe(1000 * defaultSecondsPerMeter)
+    expect(targetSeconds({ metric: 'distance', value: 100 }, 0.2)).toBe(20)
+  })
+
+  it('is that of one set of an exercise at a round, both sides included', () => {
+    const exercise = createExercise({
+      ref: customExerciseRef('Row'),
+      sides: 'inTurn',
+      targets: [createTarget({ value: 5 }), createTarget({ value: 8 })],
+    })
+    expect(exerciseSeconds(exercise)).toBe(40)
+    expect(exerciseSeconds(exercise, 1)).toBe(64)
+    expect(exerciseSeconds(exercise, 7)).toBe(64)
   })
 })
 
@@ -165,10 +186,10 @@ describe('library estimates', () => {
   it('stay within a minute of the old model', () => {
     const differences: { id: string; old: number; next: number }[] = []
     for (const routine of defaultRoutines) {
-      const old = createRoutineFromDefault(routine, 'en').blocks
-      const oldSeconds = routineEstimatedSeconds({ blocks: old })
-      const next = routineEstimate(convertBlocks(old))
-      differences.push({ id: routine.id, old: oldSeconds, next })
+      // The estimate the old model gave, frozen before it went (`upgrade/oldLibraryEstimates.json`).
+      const old = (oldEstimates as Record<string, number>)[routine.id] ?? NaN
+      const next = routineEstimate(createRoutineFromDefault(routine, 'en').blocks)
+      differences.push({ id: routine.id, old, next })
     }
 
     expect(differences.length).toBe(88)

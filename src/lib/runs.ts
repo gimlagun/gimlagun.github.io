@@ -1,7 +1,8 @@
 import type { SportId } from '@/data/exercises'
-import { targetSeconds } from './blocks'
+import { targetSeconds } from './timeAmounts'
+import { amountTop } from './blockHelpers'
 import { daysBetween, localDateKey } from './planProgress'
-import { performedCatalogId, type WorkoutSession } from './routines'
+import type { WorkoutSession } from './routines'
 
 const RUNNING = 'running'
 
@@ -31,14 +32,17 @@ export function longestRunSeconds(sessions: readonly WorkoutSession[], now: Date
         return 0
       }
       return session.items
-        .filter((item) => isRun(performedCatalogId(item, session)))
+        .filter((item) => isRun(item.catalogId))
         .reduce(
           (sum, { actual, target }) =>
             sum +
             (actual.value === 0
               ? 0
               : (actual.durationSeconds ??
-                targetSeconds({ ...target, value: actual.value ?? target.value }))),
+                targetSeconds({
+                  metric: target.metric,
+                  value: actual.value ?? amountTop(target.value) ?? 0,
+                }))),
           0,
         )
     }),

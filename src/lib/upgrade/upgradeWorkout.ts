@@ -1,5 +1,5 @@
 import { exerciseCatalogId, exerciseName } from '../exerciseRef'
-import type { StoredSession } from '../storedModel'
+import type { WorkoutSession as UpgradedSession } from '../routines'
 import {
   blockEntryKeys,
   blockExercises,
@@ -190,7 +190,7 @@ function lastCompletion(workout: ActiveWorkout): number | null {
  * It ends at the last set done, and its length leaves out the pauses. The id comes from the
  * routine and the start, so doing it twice, on this device or another, gives the same session.
  */
-export function sessionFromOldWorkout(value: unknown, language = 'en'): StoredSession | null {
+export function sessionFromOldWorkout(value: unknown, language = 'en'): UpgradedSession | null {
   if (!isOldActiveWorkout(value) || value.startedAt === null) {
     return null
   }

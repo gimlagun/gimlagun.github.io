@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyData, emptyMeta, readSyncMeta, touchMeta, type SyncData } from '../syncMerge'
 import { finishedOn, libraryAsSaved } from './fixtures'
-import { isStoredRoutine, isStoredSession } from './storedValidation'
+import { isRoutine as isStoredRoutine, isWorkoutSession as isStoredSession } from '../validators'
 import { upgradeBackupValue, UPGRADED_BACKUP_VERSION } from './upgradeBackup'
 
 const parsed = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T

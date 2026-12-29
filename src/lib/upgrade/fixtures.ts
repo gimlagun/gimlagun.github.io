@@ -1,21 +1,18 @@
-import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
-import { blockExercises } from '../blocks'
-import type { Routine, SetEntry, WorkoutSession } from '../routines'
-import { buildSession, initialEntries } from '../workout'
+import { blockExercises, type Routine, type SetEntry, type WorkoutSession } from './oldModel'
+import { buildSession, initialEntries } from './oldEngine'
+import oldLibrary from './oldLibrary.json'
 
 /** Old data for the tests of the upgrade: the library as routines, and workouts finished on them. */
 
 export const START = Date.UTC(2025, 2, 1, 10, 0, 0)
 
-/** Every routine of the library, saved as a user's routine of the old model. */
-export function libraryAsSaved(language = 'en'): Routine[] {
-  return defaultRoutines.map((library, index) => ({
-    ...createRoutineFromDefault(library, language),
-    id: `saved-${library.id}`,
-    libraryRoutineId: index % 2 === 0 ? library.id : null,
-    createdAt: '2025-01-01T00:00:00.000Z',
-    updatedAt: '2025-02-01T00:00:00.000Z',
-  }))
+/**
+ * Every routine of the library as the old model had it, in English, saved as a user's routine
+ * (every other one still tied to the library). A frozen copy: the library itself no longer has
+ * old blocks.
+ */
+export function libraryAsSaved(): Routine[] {
+  return structuredClone(oldLibrary) as Routine[]
 }
 
 /** Every set of the routine done, one second apart, as `buildSession` freezes it. */

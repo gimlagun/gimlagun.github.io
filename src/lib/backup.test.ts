@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  BACKUP_VERSION,
   applyBackup,
   canShareBackup,
   createBackup,
@@ -9,7 +10,9 @@ import {
   storeBackup,
   type Backup,
 } from './backup'
+import { createBlock, createExercise, createTarget } from './blockHelpers'
 import { loadBackupStatus } from './backupStatus'
+import { finishedOn, libraryAsSaved } from './upgrade/fixtures'
 import { loadSyncState, saveSyncState } from './syncState'
 import { emptyMeta } from './syncMerge'
 import { loadLoggedResults, saveLoggedResults, type LoggedResult } from './loggedResults'
@@ -20,6 +23,7 @@ import {
   loadSessions,
   saveRoutines,
   saveSessions,
+  customExerciseRef,
   type Routine,
   type WorkoutSession,
 } from './routines'
@@ -28,62 +32,40 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
+const custom = (
+  id: string,
+  name: string,
+  metric: 'reps' | 'distance',
+  value: number,
+  kg: number | null = null,
+) =>
+  createExercise({
+    id,
+    ref: customExerciseRef(name),
+    targets: [createTarget({ metric, value, weightKg: kg })],
+  })
+
 const routine: Routine = {
   id: 'routine-1',
   name: 'Push day',
   description: '',
   blocks: [
-    {
-      id: 'block-1',
-      kind: 'sets',
-      warmup: [],
-      exercise: {
-        id: 'exercise-1',
-        ref: { source: 'custom', name: 'Bench press', description: '' },
-        perSide: false,
-        target: { metric: 'reps', value: 10, weightKg: 40 },
-      },
-      sets: 2,
-      restSeconds: 90,
-      setDurationSeconds: null,
-    },
-    {
-      id: 'block-2',
-      kind: 'circuit',
-      exercises: [
-        {
-          id: 'exercise-2',
-          ref: { source: 'custom', name: 'Kettlebell swing', description: '' },
-          perSide: false,
-          target: { metric: 'reps', value: 15, weightKg: 16 },
-        },
-      ],
-      rounds: 3,
-      restBetweenExercisesSeconds: 0,
-      restBetweenRoundsSeconds: 60,
-      roundDurationSeconds: null,
-    },
-    {
-      id: 'block-3',
-      kind: 'amrap',
-      exercises: [
-        {
-          id: 'exercise-3',
-          ref: { source: 'custom', name: 'Burpee', description: '' },
-          perSide: false,
-          target: { metric: 'reps', value: 10, weightKg: null },
-        },
-      ],
-      durationSeconds: 600,
-    },
-    {
-      id: 'block-4',
-      kind: 'interval',
-      name: '400 m repeats',
-      rounds: 4,
-      work: { metric: 'distance', value: 400 },
-      restSeconds: 60,
-    },
+    createBlock(
+      { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 90 },
+      { id: 'block-1', exercises: [custom('exercise-1', 'Bench press', 'reps', 10, 40)] },
+    ),
+    createBlock(
+      { kind: 'every', rounds: 3, seconds: 90, per: 'round', restBetweenRounds: 0 },
+      { id: 'block-2', exercises: [custom('exercise-2', 'Kettlebell swing', 'reps', 15, 16)] },
+    ),
+    createBlock(
+      { kind: 'amrap', seconds: 600 },
+      { id: 'block-3', exercises: [custom('exercise-3', 'Burpee', 'reps', 10)] },
+    ),
+    createBlock(
+      { kind: 'untilDone', rounds: 4, restBetweenExercises: 0, restBetweenRounds: 60 },
+      { id: 'block-4', exercises: [custom('exercise-4', '400 m repeats', 'distance', 400)] },
+    ),
   ],
   libraryRoutineId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -198,18 +180,18 @@ describe('backup', () => {
   })
 
   it('round-trips the block times of a session', () => {
-    const timedSession = { ...planSession, blockTimes: { 'block-1': 754 } }
+    const timedSession = { ...planSession, blockTimes: { 'block-1': [754, 760] } }
     saveSessions([timedSession, { ...planSession, id: 'session-2' }])
 
     const parsed = parseBackup(JSON.stringify(createBackup()))
 
-    expect(parsed?.sessions[0]?.blockTimes).toEqual({ 'block-1': 754 })
+    expect(parsed?.sessions[0]?.blockTimes).toEqual({ 'block-1': [754, 760] })
     expect(parsed?.sessions[1]?.blockTimes).toBeUndefined()
     expect(
       parseBackup(
         JSON.stringify({
           ...createBackup(),
-          sessions: [{ ...timedSession, blockTimes: { a: -1 } }],
+          sessions: [{ ...timedSession, blockTimes: { a: [-1] } }],
         }),
       ),
     ).toBeNull()
@@ -262,11 +244,11 @@ describe('backup', () => {
     ).toBeNull()
   })
 
-  it('rejects a sets block without the set duration field', () => {
+  it('rejects a block without its format', () => {
     const json = JSON.parse(JSON.stringify(routine)) as {
       blocks: Array<Record<string, unknown>>
     }
-    delete json.blocks[0]?.setDurationSeconds
+    delete json.blocks[0]?.format
 
     const backup = { ...createBackup(), routines: [json] }
     expect(parseBackup(JSON.stringify(backup))).toBeNull()
@@ -305,6 +287,57 @@ describe('backup', () => {
     expect(window.localStorage.getItem('gimlagun:routines')).toBeNull()
     expect(window.localStorage.getItem('gimlagun:plans')).toBeNull()
     expect(window.localStorage.getItem('gimlagun:loggedResults')).toBeNull()
+  })
+})
+
+describe('a backup from before the new blocks', () => {
+  const routines = libraryAsSaved().slice(0, 6)
+  const sessions = routines.slice(0, 3).map((saved) => finishedOn(saved))
+  const old = (version: number) => ({
+    app: 'gimlagun',
+    version,
+    exportedAt: '2026-01-01T00:00:00.000Z',
+    routines,
+    sessions,
+    plans: [],
+    loggedResults: [],
+  })
+
+  it('is version 7 now', () => {
+    expect(createBackup().version).toBe(7)
+    expect(BACKUP_VERSION).toBe(7)
+  })
+
+  it('is read through the conversion, losing nothing', () => {
+    const parsed = parseBackup(JSON.stringify(old(6)))
+
+    expect(parsed?.version).toBe(7)
+    expect(parsed?.routines.map((saved) => saved.id)).toEqual(routines.map((saved) => saved.id))
+    expect(parsed?.routines.map((saved) => saved.blocks.map((block) => block.id))).toEqual(
+      routines.map((saved) => saved.blocks.map((block) => block.id)),
+    )
+    expect(parsed?.sessions.map((session) => session.items.length)).toEqual(
+      sessions.map((session) => session.items.length),
+    )
+  })
+
+  it('is restored as blocks of the new model', () => {
+    const parsed = parseBackup(JSON.stringify(old(6)))
+    if (!parsed) {
+      throw new Error('not read')
+    }
+
+    expect(applyBackup(parsed)).toBe(true)
+    expect(loadRoutines().every((saved) => saved.blocks.every((block) => 'format' in block))).toBe(
+      true,
+    )
+    expect(loadSessions()).toHaveLength(sessions.length)
+  })
+
+  it('still refuses a file with a record nothing can read', () => {
+    expect(
+      parseBackup(JSON.stringify({ ...old(6), routines: [...routines, { nope: true }] })),
+    ).toBeNull()
   })
 })
 

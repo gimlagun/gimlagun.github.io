@@ -1,5 +1,6 @@
 import { formatTimeSpan } from './format'
 import { formatNumber } from './locale'
+import type { Amount } from './blockModel'
 import type { Metric } from './routines'
 
 export const metricOptions = [
@@ -29,4 +30,15 @@ export function formatMetricValue(metric: Metric, value: number | null): string 
     case 'calories':
       return `${formatNumber(value)} kcal`
   }
+}
+
+/** An amount as the user reads it: "10", "8–12", "5+", or "–" for as many as possible. */
+export function formatAmount(metric: Metric, value: Amount): string {
+  if (value === null || typeof value === 'number') {
+    return formatMetricValue(metric, value)
+  }
+
+  return value.max === null
+    ? `${formatMetricValue(metric, value.min)}+`
+    : `${formatMetricValue(metric, value.min)}–${formatMetricValue(metric, value.max)}`
 }

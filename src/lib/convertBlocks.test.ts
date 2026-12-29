@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { exerciseCatalogById } from '@/data/exercises'
 import { SIDE_CHANGE_SECONDS, entryCount } from './blockHelpers'
 import { isBlock } from './blockValidation'
@@ -20,13 +19,10 @@ import {
   type Exercise,
   type RoutineBlock,
 } from './upgrade/oldModel'
-import {
-  alternatingExerciseIds,
-  convertBlock,
-  convertBlocks,
-  convertExercise,
-} from './convertBlocks'
+import { alternatingExerciseIds } from './exerciseRef'
+import { convertBlock, convertBlocks, convertExercise } from './convertBlocks'
 import { catalogExerciseRef, customExerciseRef } from './routines'
+import { libraryAsSaved } from './upgrade/fixtures'
 
 const exercise = (
   id: string,
@@ -370,8 +366,9 @@ describe('determinism and the library', () => {
     expect(convertBlocks([old])).toEqual([convertBlock(old)])
   })
 
-  const blocks = defaultRoutines.flatMap((routine) =>
-    createRoutineFromDefault(routine, 'en').blocks.map((block) => ({ routine: routine.id, block })),
+  // The library as the old model had it, frozen (`upgrade/oldLibrary.json`).
+  const blocks = libraryAsSaved().flatMap((routine) =>
+    routine.blocks.map((block) => ({ routine: routine.id, block })),
   )
 
   it('converts every block of the library', () => {

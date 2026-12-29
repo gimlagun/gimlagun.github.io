@@ -14,10 +14,12 @@ import {
   type DefaultRoutine,
 } from './defaultRoutines'
 import { routineCueIds, routineCues } from './defaultRoutines/cues'
-import { blockChangeoverSeconds, blockEstimatedSeconds } from '@/lib/blocks'
+import { BLOCK_CHANGEOVER_SECONDS } from '@/lib/blockFlow'
+import { SIDE_CHANGE_SECONDS } from '@/lib/blockHelpers'
 import { exerciseName, exerciseTakesWarmup } from '@/lib/exerciseRef'
-import { blockRoundPhases } from '@/lib/roundPhases'
+import type { Block } from '@/lib/blockModel'
 import { catalogExerciseRef } from '@/lib/routines'
+import { blockEstimate } from '@/lib/timeEstimate'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
@@ -161,47 +163,59 @@ describe('default routines library', () => {
 
   it('runs every repeated set and round on the clock, with the rest inside', () => {
     for (const routine of defaultRoutines) {
-      for (const block of createRoutineFromDefault(routine, 'en').blocks) {
-        if (block.kind === 'circuit') {
-          expect(block.roundDurationSeconds, routine.id).toBeGreaterThan(0)
-          expect(block.restBetweenRoundsSeconds, routine.id).toBe(0)
-        } else if (
-          block.kind === 'sets' &&
-          (block.sets > 1 || block.exercise.target.metric === 'time')
-        ) {
-          expect(block.setDurationSeconds, routine.id).toBeGreaterThan(0)
-          if (block.exercise.target.metric !== 'time') {
-            expect(block.restSeconds, routine.id).toBe(0)
+      const built = createRoutineFromDefault(routine, 'en').blocks
+      routine.blocks.forEach((spec, index) => {
+        const { format } = built[index] ?? {}
+        const where = `${routine.id} ${index}`
+        if (spec.kind === 'circuit') {
+          // A window for each round, or the countdowns of its stations.
+          expect(['every', 'timed'], where).toContain(format?.kind)
+          if (format?.kind === 'every') {
+            expect(format.restBetweenRounds, where).toBe(0)
           }
-        } else if (block.kind === 'sets') {
-          expect(block.setDurationSeconds, routine.id).toBeNull()
+        } else if (
+          spec.kind === 'sets' &&
+          (spec.sets > 1 || spec.exercise.target?.metric === 'time')
+        ) {
+          const hold = exerciseCatalogById.get(spec.exercise.catalogId)?.metric === 'time'
+          const isTime = (spec.exercise.target?.metric ?? (hold ? 'time' : 'reps')) === 'time'
+          expect(format?.kind, where).toBe(isTime ? 'timed' : 'every')
+          if (format?.kind === 'every') {
+            expect(format.restBetweenRounds, where).toBe(0)
+          }
+        } else if (spec.kind === 'sets') {
+          expect(format?.kind, where).toBe('untilDone')
         }
-      }
+      })
     }
   })
 
   it('never needs a tap in the middle of a series', () => {
     for (const routine of defaultRoutines) {
-      for (const block of createRoutineFromDefault(routine, 'en').blocks) {
+      const built = createRoutineFromDefault(routine, 'en').blocks
+      routine.blocks.forEach((spec, index) => {
         // A distance interval waits for Done after every repeat; an EMOM starts them by the clock.
-        if (block.kind === 'interval') {
-          expect(block.work.metric, routine.id).toBe('time')
+        if (spec.kind === 'interval') {
+          expect(spec.work.metric, routine.id).toBe('time')
+          expect(built[index]?.format.kind, routine.id).toBe('timed')
         }
-      }
+      })
     }
   })
 
   it('counts every hold that shares a round with other exercises', () => {
     for (const routine of defaultRoutines) {
-      for (const block of createRoutineFromDefault(routine, 'en').blocks) {
+      const built = createRoutineFromDefault(routine, 'en').blocks
+      routine.blocks.forEach((spec, index) => {
+        const block = built[index]
         if (
-          block.kind === 'circuit' &&
-          (block.restBetweenExercisesSeconds > 0 ||
-            block.exercises.some((exercise) => exercise.target.metric === 'time'))
+          spec.kind === 'circuit' &&
+          (spec.restBetweenExercisesSeconds > 0 ||
+            block?.exercises.some((exercise) => exercise.targets[0]?.metric === 'time'))
         ) {
-          expect(blockRoundPhases(block), routine.id).not.toBeNull()
+          expect(block?.format.kind, routine.id).toBe('timed')
         }
-      }
+      })
     }
   })
 
@@ -254,16 +268,21 @@ describe('default routines library', () => {
     }
 
     // 10 reps × 4 s + 90 s of rest, rounded up to 15 s.
-    expect(blocksOf('full-body-a')[0]).toMatchObject({ setDurationSeconds: 135, restSeconds: 0 })
+    expect(blocksOf('full-body-a')[0]?.format).toMatchObject({
+      kind: 'every',
+      seconds: 135,
+      restBetweenRounds: 0,
+    })
     // Both sides of 8 reps + 60 s of rest.
-    expect(blocksOf('bodyweight-basics')[4]).toMatchObject({ setDurationSeconds: 135 })
+    expect(blocksOf('bodyweight-basics')[4]?.format).toMatchObject({ kind: 'every', seconds: 135 })
     // A hold keeps its own countdown and its rest.
-    expect(blocksOf('bodyweight-basics')[5]).toMatchObject({
-      setDurationSeconds: 30,
+    expect(blocksOf('bodyweight-basics')[5]?.format).toMatchObject({
+      kind: 'timed',
+      workSeconds: 30,
       restSeconds: 45,
     })
     // 6 × 4 × 3 exercises + both sides of the lunge + 3 × 10 s to change + 90 s of rest.
-    expect(blocksOf('dumbbell-complex')[0]).toMatchObject({ roundDurationSeconds: 240 })
+    expect(blocksOf('dumbbell-complex')[0]?.format).toMatchObject({ seconds: 240 })
   })
 
   it.each(['functional-upper', 'functional-lower'])('keeps %s to its time format', (id) => {
@@ -271,18 +290,21 @@ describe('default routines library', () => {
     const blocks = routine ? createRoutineFromDefault(routine, 'en').blocks : []
     const main = blocks.slice(1, -1)
 
-    expect(blocks.map((block) => block.kind)).toEqual([
+    expect(routine?.blocks.map((block) => block.kind)).toEqual([
       'circuit',
       ...Array<string>(6).fill('sets'),
       'amrap',
     ])
-    expect(blocks.slice(0, 1).map(blockEstimatedSeconds)).toEqual([600])
+    // Ten minutes of warm-up. The time to change sides, now on the clock, moves it by seconds.
+    expect(Math.abs(blockEstimate(blocks[0] as Block) - 600)).toBeLessThanOrEqual(20)
     for (const block of main) {
       // A hold ends with its work, so the minute to change exercises belongs to its six minutes.
-      const isHold = block.kind === 'sets' && block.exercise.target.metric === 'time'
-      expect(blockEstimatedSeconds(block) + (isHold ? blockChangeoverSeconds : 0)).toBe(360)
+      const isHold = block.exercises[0]?.targets[0]?.metric === 'time'
+      // Six minutes; a hold in turn gains the 5 s to change sides after its last round.
+      const minutes = blockEstimate(block) + (isHold ? BLOCK_CHANGEOVER_SECONDS : 0)
+      expect(Math.abs(minutes - 360)).toBeLessThanOrEqual(SIDE_CHANGE_SECONDS)
     }
-    expect(blocks.slice(-1).map(blockEstimatedSeconds)).toEqual([120])
+    expect(blocks.slice(-1).map(blockEstimate)).toEqual([120])
   })
 
   it('keeps warm-up sets on the main lifts', () => {
@@ -293,7 +315,7 @@ describe('default routines library', () => {
     }
 
     const block = createRoutineFromDefault(pushDay, 'en').blocks[0]
-    expect(block?.kind === 'sets' ? block.warmup.length : 0).toBeGreaterThan(0)
+    expect(block?.exercises[0]?.warmup.length ?? 0).toBeGreaterThan(0)
   })
 
   it('gives warm-up sets only to exercises that take them', () => {
@@ -336,7 +358,7 @@ describe('default routines library', () => {
     }
 
     expect(materialized.name).toBe('Día de empuje')
-    expect(firstBlock.kind === 'sets' ? exerciseName(firstBlock.exercise.ref, 'es') : null).toBe(
+    expect(firstBlock.exercises[0] ? exerciseName(firstBlock.exercises[0].ref, 'es') : null).toBe(
       'Press de banca',
     )
   })

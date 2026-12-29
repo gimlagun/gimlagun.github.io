@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyBackup, createBackup, deleteAllData } from './backup'
-import { createLadderBlock } from './blocks'
+import { createBlock, createFormat } from './blockHelpers'
+import { createSetsBlock as createOldSetsBlock } from './upgrade/oldFactories'
 import {
   isGeneratedPlanDraft,
   isLibraryPlanDraft,
@@ -35,12 +36,22 @@ describe('form drafts', () => {
   })
 
   it('accepts blocks that are not filled in yet', () => {
-    const block = { ...createLadderBlock(), scheme: [], exercises: [] }
+    const block = { ...createBlock(createFormat('forTime')), exercises: [] }
     // A draft from before the field existed.
     expect(isRoutineDraft({ name: '', description: '', blocks: [block] })).toBe(true)
     expect(isRoutineDraft({ name: '', description: '', readySeconds: null, blocks: [block] })).toBe(
       true,
     )
+  })
+
+  it('drops a draft made with the old blocks, without a word', () => {
+    const old = { name: 'Legs', description: '', blocks: [createOldSetsBlock()] }
+    saveFormDraft('routine:new', old)
+    expect(loadFormDraft('routine:new', isRoutineDraft)).toBeNull()
+
+    const block = createBlock(createFormat('amrap'))
+    saveFormDraft('routine:new', { ...old, blocks: [block] })
+    expect(loadFormDraft('routine:new', isRoutineDraft)).not.toBeNull()
   })
 
   it('goes away with the rest of the data', () => {

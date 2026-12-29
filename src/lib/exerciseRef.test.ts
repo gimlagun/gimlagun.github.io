@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { createExercise, createTarget } from './blockHelpers'
 import {
+  alternatingExerciseIds,
   catalogExercise,
+  exerciseEquipment,
+  namedCatalogRef,
+  resolveSides,
   exerciseCatalogId,
   exerciseDescription,
   exerciseLoadKind,
@@ -72,5 +77,52 @@ describe('exercise refs', () => {
     }
     expect(exerciseTakesWarmup(catalogExerciseRef('wrist-curl'))).toBe(false)
     expect(exerciseTakesWarmup(customExerciseRef('Custom move'))).toBe(true)
+  })
+})
+
+describe('sides', () => {
+  it('are decided by the catalog, and by the user only for free text', () => {
+    const sides = (ref: ReturnType<typeof catalogExerciseRef>, own: 'together' | 'inTurn') =>
+      resolveSides({ ref, sides: own })
+
+    expect(sides(catalogExerciseRef('push-up'), 'inTurn')).toBe('together')
+    expect(sides(catalogExerciseRef('side-plank'), 'together')).toBe('inTurn')
+    for (const id of alternatingExerciseIds) {
+      expect(sides(catalogExerciseRef(id), 'together')).toBe('alternating')
+    }
+    expect(sides(customExerciseRef('Custom move'), 'inTurn')).toBe('inTurn')
+    expect(sides(customExerciseRef('Custom move'), 'together')).toBe('together')
+  })
+})
+
+describe('equipment of an exercise', () => {
+  it('adds the optional gear when a target has a weight', () => {
+    const ref = catalogExerciseRef('push-up')
+    const entry = catalogExercise(ref)
+    const light = createExercise({ ref, targets: [createTarget()] })
+    const loaded = createExercise({
+      ref,
+      targets: [createTarget(), createTarget({ weightKg: 10 })],
+    })
+
+    expect(exerciseEquipment(light)).toEqual(entry?.equipment)
+    expect(exerciseEquipment(loaded)).toEqual([
+      ...(entry?.equipment ?? []),
+      ...(entry?.optionalEquipment ?? []),
+    ])
+    expect(exerciseEquipment(createExercise({ ref: customExerciseRef('Custom move') }))).toEqual([])
+  })
+})
+
+describe('a catalog exercise with a name of its own', () => {
+  it('is a rename only when the name is not the catalog one in any language', () => {
+    expect(namedCatalogRef('bench-press', 'Bench press')).toEqual(catalogExerciseRef('bench-press'))
+    expect(namedCatalogRef('bench-press', ' Press de banca ')).toEqual(
+      catalogExerciseRef('bench-press'),
+    )
+    expect(namedCatalogRef('bench-press', '')).toEqual(catalogExerciseRef('bench-press'))
+    expect(namedCatalogRef('bench-press', 'My press')).toEqual(
+      catalogExerciseRef('bench-press', 'My press'),
+    )
   })
 })

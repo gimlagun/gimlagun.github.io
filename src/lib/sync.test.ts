@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { hashOf } from './syncMerge'
+import { emptyData, emptyMeta, hashOf, touchMeta, type SyncData } from './syncMerge'
+import { finishedOn, libraryAsSaved } from './upgrade/fixtures'
 import type { Routine } from './routines'
 import type { TrainingPlan } from './plans'
 
@@ -418,6 +419,88 @@ describe('connecting and syncing', () => {
 
     expect(a.sync.getSyncState()).toMatchObject({ status: 'idle', pending: false })
     expect(drive.writes).toBe(writes)
+  })
+})
+
+describe('a cloud file from before the new blocks', () => {
+  const T0 = Date.UTC(2025, 3, 1)
+  const oldRoutines = libraryAsSaved().slice(0, 3)
+  const oldSessions = oldRoutines.slice(0, 2).map((saved) => finishedOn(saved))
+  const oldData = { ...emptyData(), routines: oldRoutines, sessions: oldSessions }
+  const oldMeta = touchMeta(emptyMeta(), oldData as unknown as SyncData, T0)
+
+  /** What the old app uploaded. */
+  const oldFile = () =>
+    JSON.stringify({
+      app: 'gimlagun',
+      kind: 'sync',
+      version: 1,
+      meta: oldMeta,
+      data: {
+        app: 'gimlagun',
+        version: 6,
+        exportedAt: '2025-04-01T00:00:00.000Z',
+        routines: oldRoutines,
+        sessions: oldSessions,
+        plans: [],
+        loggedResults: [],
+        favorites: [],
+        profile: null,
+      },
+    })
+
+  it('is read as it is: nothing is lost, and no item counts as an edit', async () => {
+    addFile(oldFile())
+    const a = await device('A')
+
+    // This device has the same data, written by the old app, and has synced it once.
+    window.localStorage.setItem('gimlagun:routines', JSON.stringify(oldRoutines))
+    window.localStorage.setItem('gimlagun:sessions', JSON.stringify(oldSessions))
+    a.state.saveSyncState({
+      connected: true,
+      sessionId: 'session-1',
+      meta: oldMeta,
+      remote: null,
+      dirty: false,
+      lastSyncedAt: '2025-04-01T00:00:00.000Z',
+    })
+    // What the app does when it starts.
+    const { upgradeStoredData } = await import('./upgrade/upgradeStorage')
+    expect(upgradeStoredData()).toBe('done')
+
+    a.driveApi.setSessionId('session-1')
+    await a.sync.syncNow()
+
+    expect(a.sync.getSyncState()).toMatchObject({ status: 'idle', error: null, pending: false })
+    expect(ids(a)).toEqual(oldRoutines.map((saved) => saved.id))
+    expect(a.routines.loadSessions().map((session) => session.id)).toEqual(
+      oldSessions.map((session) => session.id),
+    )
+    expect(
+      a.routines.loadRoutines().every((saved) => saved.blocks.every((b) => 'format' in b)),
+    ).toBe(true)
+    // The change times are those of the old file: nobody edited anything.
+    const meta = a.state.loadSyncState()?.meta
+    for (const saved of oldRoutines) {
+      expect(meta?.routines[saved.id]?.t).toBe(oldMeta.routines[saved.id]?.t)
+    }
+    for (const session of oldSessions) {
+      expect(meta?.sessions[session.id]?.t).toBe(oldMeta.sessions[session.id]?.t)
+    }
+    // What went up is the new model, and the same routines.
+    expect(cloudRoutines()).toEqual(ids(a))
+  })
+
+  it('is read by a device with nothing yet, which keeps the whole history', async () => {
+    addFile(oldFile())
+    const b = await device('B')
+    await connect(b)
+
+    expect(ids(b).sort()).toEqual(oldRoutines.map((saved) => saved.id).sort())
+    expect(b.routines.loadSessions()).toHaveLength(oldSessions.length)
+    expect(b.routines.loadSessions().flatMap((session) => session.items)).toHaveLength(
+      oldSessions.flatMap((session) => session.items).length,
+    )
   })
 })
 

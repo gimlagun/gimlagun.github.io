@@ -1,22 +1,13 @@
 import { equipmentIds, sportIds } from '@/data/exercises'
 import { easeOnAreaIds, experienceLevelIds, generatorGoalIds } from '@/data/planTemplates'
-import { isBlockKind, type BlockKind } from './blocks'
+import { entryCount, entryPosition } from './blockHelpers'
+import { isBlock } from './blockValidation'
 import { isDateKey } from './dateKey'
 import { isMetric } from './metrics'
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
-import type {
-  Activity,
-  ActivitySpec,
-  ActiveWorkout,
-  PerformedItem,
-  Routine,
-  RoutineBlock,
-  SessionLoads,
-  SessionPlanContext,
-  SetEntry,
-  WorkoutSession,
-} from './routines'
+import type { PerformedItem, Routine, SessionPlanContext, WorkoutSession } from './routines'
+import type { Position, Run, RunEntry, RunRoutine } from './runState'
 
 /**
  * Runtime shape checks for everything that crosses a boundary as `unknown`:
@@ -32,15 +23,33 @@ export function isTimestamp(value: unknown): value is string {
   return typeof value === 'string' && !Number.isNaN(new Date(value).getTime())
 }
 
-export function isTarget(value: unknown): boolean {
-  if (!isRecord(value)) {
-    return false
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value)
+
+function isAmount(value: unknown): boolean {
+  if (value === null) {
+    return true
+  }
+  if (isNumber(value)) {
+    return value >= 0
   }
 
   return (
+    isRecord(value) &&
+    isNumber(value.min) &&
+    value.min >= 0 &&
+    (value.max === null || (isNumber(value.max) && value.max >= value.min))
+  )
+}
+
+/** The target of an exercise or an item: one number, a range or as many as possible. */
+export function isTarget(value: unknown): boolean {
+  return (
+    isRecord(value) &&
     isMetric(value.metric) &&
-    typeof value.value === 'number' &&
-    (value.weightKg === null || typeof value.weightKg === 'number')
+    isAmount(value.value) &&
+    (value.weightKg === null || isNumber(value.weightKg)) &&
+    (value.rpe === null || (isNumber(value.rpe) && value.rpe >= 1 && value.rpe <= 10))
   )
 }
 
@@ -62,87 +71,6 @@ export function isExerciseRef(value: unknown): boolean {
   return false
 }
 
-function isWarmupSet(value: unknown): boolean {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  return (
-    typeof value.value === 'number' &&
-    (value.weightKg === null || typeof value.weightKg === 'number')
-  )
-}
-
-function isExercise(value: unknown): boolean {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  return (
-    typeof value.id === 'string' &&
-    isExerciseRef(value.ref) &&
-    typeof value.perSide === 'boolean' &&
-    isTarget(value.target)
-  )
-}
-
-function hasExercises(value: Record<string, unknown>): boolean {
-  return (
-    Array.isArray(value.exercises) &&
-    value.exercises.length > 0 &&
-    value.exercises.every(isExercise)
-  )
-}
-
-type BlockValidator = (value: Record<string, unknown>) => boolean
-
-/** One validator per kind: a new block kind fails the type check here instead of failing imports. */
-const blockValidators: Record<BlockKind, BlockValidator> = {
-  sets: (value) =>
-    typeof value.sets === 'number' &&
-    typeof value.restSeconds === 'number' &&
-    (value.setDurationSeconds === null || typeof value.setDurationSeconds === 'number') &&
-    Array.isArray(value.warmup) &&
-    value.warmup.every(isWarmupSet) &&
-    isExercise(value.exercise),
-  circuit: (value) =>
-    hasExercises(value) &&
-    typeof value.rounds === 'number' &&
-    typeof value.restBetweenExercisesSeconds === 'number' &&
-    typeof value.restBetweenRoundsSeconds === 'number' &&
-    (value.roundDurationSeconds === null || typeof value.roundDurationSeconds === 'number'),
-  interval: (value) =>
-    typeof value.name === 'string' &&
-    (value.catalogId === undefined || typeof value.catalogId === 'string') &&
-    typeof value.rounds === 'number' &&
-    isRecord(value.work) &&
-    (value.work.metric === 'time' || value.work.metric === 'distance') &&
-    typeof value.work.value === 'number' &&
-    typeof value.restSeconds === 'number',
-  emom: (value) =>
-    hasExercises(value) &&
-    typeof value.rounds === 'number' &&
-    typeof value.everySeconds === 'number',
-  amrap: (value) => hasExercises(value) && typeof value.durationSeconds === 'number',
-  ladder: (value) =>
-    hasExercises(value) &&
-    Array.isArray(value.scheme) &&
-    value.scheme.length > 0 &&
-    value.scheme.every((entry) => typeof entry === 'number'),
-  forTime: (value) =>
-    hasExercises(value) &&
-    typeof value.rounds === 'number' &&
-    (value.timeCapSeconds === null || typeof value.timeCapSeconds === 'number'),
-}
-
-export function isRoutineBlock(value: unknown): value is RoutineBlock {
-  if (!isRecord(value) || typeof value.id !== 'string' || !isBlockKind(value.kind)) {
-    return false
-  }
-
-  return blockValidators[value.kind](value)
-}
-
 /** Seconds to get into position: a finite number from 0 to 120. */
 export function isReadySeconds(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 120
@@ -158,7 +86,7 @@ export function isRoutine(value: unknown): value is Routine {
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
     Array.isArray(value.blocks) &&
-    value.blocks.every(isRoutineBlock) &&
+    value.blocks.every(isBlock) &&
     // Tolerated when missing: data stored before library routines existed.
     (value.libraryRoutineId === undefined ||
       value.libraryRoutineId === null ||
@@ -172,7 +100,8 @@ export function isRoutine(value: unknown): value is Routine {
   )
 }
 
-function isPerformedItem(value: unknown): value is PerformedItem {
+/** One completed item of a session: what was asked, what was done and when. */
+export function isPerformedItem(value: unknown): value is PerformedItem {
   if (!isRecord(value) || !isRecord(value.actual)) {
     return false
   }
@@ -329,7 +258,7 @@ export function isWorkoutSession(value: unknown): value is WorkoutSession {
     isTimestamp(value.finishedAt) &&
     typeof value.durationSeconds === 'number' &&
     Array.isArray(value.prescription) &&
-    value.prescription.every(isRoutineBlock) &&
+    value.prescription.every(isBlock) &&
     Array.isArray(value.items) &&
     value.items.every(isPerformedItem) &&
     typeof value.notes === 'string' &&
@@ -338,136 +267,137 @@ export function isWorkoutSession(value: unknown): value is WorkoutSession {
   )
 }
 
-function isBlockTimes(value: unknown): value is Record<string, number> {
+/** Whole seconds of each finished for-time block, one per repeat. */
+function isBlockTimes(value: unknown): boolean {
   return (
     isRecord(value) &&
     !Array.isArray(value) &&
     Object.values(value).every(
-      (seconds) => typeof seconds === 'number' && seconds >= 0 && Number.isFinite(seconds),
+      (times) =>
+        Array.isArray(times) && times.every((seconds) => isNumber(seconds) && seconds >= 0),
     )
   )
 }
 
-function isSetEntry(value: unknown): value is SetEntry {
-  if (!isRecord(value)) {
-    return false
-  }
+const isNullOr = (value: unknown, check: (value: unknown) => boolean): boolean =>
+  value === null || check(value)
 
-  return (
-    (value.value === null || typeof value.value === 'number') &&
-    (value.weightKg === null || typeof value.weightKg === 'number') &&
-    typeof value.done === 'boolean' &&
-    (value.completedAt === null || typeof value.completedAt === 'number') &&
-    (value.side === null || value.side === 'left' || value.side === 'right') &&
-    (value.rpe === null || typeof value.rpe === 'number') &&
-    (value.durationSeconds === null || typeof value.durationSeconds === 'number') &&
-    (value.confirmed === undefined || typeof value.confirmed === 'boolean')
-  )
-}
-
-function isSessionLoads(value: unknown): value is SessionLoads {
+function isRunEntry(value: unknown): value is RunEntry {
   return (
     isRecord(value) &&
-    Object.values(value).every((load) => load === null || typeof load === 'number')
+    isNullOr(value.value, isNumber) &&
+    isNullOr(value.weightKg, isNumber) &&
+    typeof value.done === 'boolean' &&
+    isNullOr(value.completedAt, isNumber) &&
+    (value.side === null || value.side === 'left' || value.side === 'right') &&
+    isNullOr(value.rpe, isNumber) &&
+    isNullOr(value.durationSeconds, isNumber) &&
+    typeof value.confirmed === 'boolean'
   )
 }
 
-/** Entries are stored per exercise (or block) id, one array of live sets each. */
-function isEntriesRecord(value: unknown): value is Record<string, SetEntry[]> {
+function isRecordOf(value: unknown, check: (item: unknown) => boolean): boolean {
+  return isRecord(value) && !Array.isArray(value) && Object.values(value).every(check)
+}
+
+function isPosition(value: unknown): value is Position {
   if (!isRecord(value)) {
     return false
   }
 
-  return Object.values(value).every(
-    (entries) => Array.isArray(entries) && entries.every(isSetEntry),
+  const lead = value.lead
+  return (
+    typeof value.segmentId === 'string' &&
+    isNullOr(value.startedAt, isNumber) &&
+    isNullOr(value.seconds, isNumber) &&
+    (lead === null ||
+      (isRecord(lead) &&
+        isNumber(lead.startedAt) &&
+        isNumber(lead.seconds) &&
+        isNumber(lead.elapsed) &&
+        lead.elapsed >= 0)) &&
+    typeof value.workDone === 'boolean' &&
+    typeof value.capCued === 'boolean'
   )
 }
 
-function isActivitySpec(value: unknown, nested = false): value is ActivitySpec {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  switch (value.kind) {
-    case 'rest':
-      return !nested && typeof value.seconds === 'number'
-    case 'ready':
-      return (
-        !nested &&
-        typeof value.seconds === 'number' &&
-        typeof value.asked === 'boolean' &&
-        (value.then === undefined ||
-          (isRecord(value.then) &&
-            isActivitySpec(value.then.spec, true) &&
-            typeof value.then.elapsed === 'number' &&
-            Number.isFinite(value.then.elapsed) &&
-            value.then.elapsed >= 0))
-      )
-    case 'hold':
-      return (
-        typeof value.key === 'string' &&
-        typeof value.index === 'number' &&
-        typeof value.seconds === 'number'
-      )
-    case 'round':
-      return (
-        typeof value.blockId === 'string' &&
-        typeof value.roundIndex === 'number' &&
-        typeof value.seconds === 'number' &&
-        (value.cued === undefined || typeof value.cued === 'number')
-      )
-    case 'block':
-      return (
-        typeof value.blockId === 'string' &&
-        (value.seconds === null || typeof value.seconds === 'number') &&
-        (value.capCued === undefined || typeof value.capCued === 'boolean') &&
-        (value.reported === undefined || typeof value.reported === 'number')
-      )
-    default:
-      return false
-  }
+function isRunRoutine(value: unknown): value is RunRoutine {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.description === 'string' &&
+    isNullOr(value.libraryRoutineId, (id) => typeof id === 'string') &&
+    Array.isArray(value.blocks) &&
+    value.blocks.every(isBlock) &&
+    isTimestamp(value.updatedAt)
+  )
 }
 
-function isActivity(value: unknown): value is Activity {
-  return isRecord(value) && typeof value.startedAt === 'number' && isActivitySpec(value)
-}
-
-function isLoggedAway(value: unknown): value is NonNullable<ActiveWorkout['loggedAway']> {
+function isLoggedAway(value: unknown): boolean {
   return (
     isRecord(value) &&
     typeof value.blockId === 'string' &&
     Array.isArray(value.sets) &&
     value.sets.every(
-      (set) => isRecord(set) && typeof set.key === 'string' && typeof set.index === 'number',
+      (set) => isRecord(set) && typeof set.exerciseId === 'string' && isNumber(set.index),
     )
   )
 }
 
-function isBlockElapsed(value: unknown): value is Record<string, number> {
-  return isRecord(value) && Object.values(value).every((seconds) => typeof seconds === 'number')
+/** Whether the entries have the sets the routine's own blocks ask for, each on its own side. */
+function entriesFit(routine: RunRoutine, entries: Record<string, RunEntry[]>): boolean {
+  const ids = new Set<string>()
+  for (const block of routine.blocks) {
+    for (const exercise of block.exercises) {
+      const list = entries[exercise.id]
+      if (
+        ids.has(exercise.id) ||
+        !Array.isArray(list) ||
+        list.length !== entryCount(block, exercise) ||
+        list.some((entry, index) => entry.side !== entryPosition(block, exercise, index).side)
+      ) {
+        return false
+      }
+      ids.add(exercise.id)
+    }
+  }
+
+  return Object.keys(entries).length === ids.size
 }
 
-export function isActiveWorkout(value: unknown): value is ActiveWorkout {
-  if (!isRecord(value) || !isRoutine(value.routine)) {
+/** A workout in progress: every field, with entries that fit its own copy of the routine. */
+export function isActiveWorkout(value: unknown): value is Run {
+  if (!isRecord(value) || !isRunRoutine(value.routine)) {
     return false
   }
 
-  const ids = value.routine.blocks.map((block) => block.id)
+  const { routine } = value
+  const ids = routine.blocks.map((block) => block.id)
+  const entries = value.entries
 
   return (
+    new Set(ids).size === ids.length &&
     Array.isArray(value.blockOrder) &&
     value.blockOrder.length === ids.length &&
+    new Set(value.blockOrder).size === ids.length &&
     value.blockOrder.every((id) => typeof id === 'string' && ids.includes(id)) &&
-    (value.startedAt === null || typeof value.startedAt === 'number') &&
-    (value.pausedAt === null || typeof value.pausedAt === 'number') &&
-    typeof value.pausedMs === 'number' &&
-    (value.activity === null || isActivity(value.activity)) &&
-    typeof value.autoContinue === 'boolean' &&
-    isBlockElapsed(value.blockElapsed) &&
-    (value.loggedAway === null || isLoggedAway(value.loggedAway)) &&
-    isEntriesRecord(value.entries) &&
-    isSessionLoads(value.loads) &&
-    (value.readySeconds === undefined || isReadySeconds(value.readySeconds)) &&
+    isReadySeconds(value.readySeconds) &&
+    isNullOr(value.startedAt, isNumber) &&
+    isNullOr(value.pausedAt, isNumber) &&
+    isNumber(value.pausedMs) &&
+    isNullOr(value.position, isPosition) &&
+    isRecordOf(entries, (list) => Array.isArray(list) && list.every(isRunEntry)) &&
+    entriesFit(routine, entries as Record<string, RunEntry[]>) &&
+    isRecordOf(value.amrapRounds, isNumber) &&
+    Array.isArray(value.amrapsOver) &&
+    value.amrapsOver.every((id) => typeof id === 'string') &&
+    isRecordOf(value.banked, isNumber) &&
+    isNullOr(value.loggedAway, isLoggedAway) &&
+    isRecordOf(
+      value.loads,
+      (weights) => Array.isArray(weights) && weights.every((weight) => isNullOr(weight, isNumber)),
+    ) &&
     (value.plan === null || isSessionPlanContext(value.plan))
   )
 }

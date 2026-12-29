@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { formatMetricValue, isMetric } from './metrics'
+import { formatAmount, formatMetricValue, isMetric } from './metrics'
 
 describe('metrics', () => {
   it('formats each metric with its unit', () => {
@@ -18,5 +18,15 @@ describe('metrics', () => {
   it('recognizes supported metrics', () => {
     expect(isMetric('time')).toBe(true)
     expect(isMetric('pace')).toBe(false)
+  })
+})
+
+describe('formatAmount', () => {
+  it('reads a number, a range, an open range and as many as possible', () => {
+    expect(formatAmount('reps', 10)).toBe('10')
+    expect(formatAmount('reps', { min: 8, max: 12 })).toBe('8–12')
+    expect(formatAmount('reps', { min: 5, max: null })).toBe('5+')
+    expect(formatAmount('time', { min: 30, max: 60 })).toBe('30 s–60 s')
+    expect(formatAmount('time', null)).toBe('–')
   })
 })

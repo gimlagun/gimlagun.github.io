@@ -5,10 +5,10 @@ import type { Block } from '../blockModel'
 import {
   catalogExerciseRef,
   customExerciseRef,
-  type Routine,
-  type WorkoutSession,
+  type Routine as StoredRoutine,
+  type WorkoutSession as StoredSession,
 } from '../routines'
-import type { StoredRoutine, StoredSession } from '../storedModel'
+import { isRoutine as isStoredRoutine, isWorkoutSession as isStoredSession } from '../validators'
 import { finishedOn, libraryAsSaved } from './fixtures'
 import {
   createAmrapBlock,
@@ -20,8 +20,13 @@ import {
   createLadderBlock,
   createSetsBlock,
 } from './oldFactories'
-import { isOldRoutine, isOldSession, type RoutineBlock } from './oldModel'
-import { isStoredRoutine, isStoredSession } from './storedValidation'
+import {
+  isOldRoutine,
+  isOldSession,
+  type Routine,
+  type RoutineBlock,
+  type WorkoutSession,
+} from './oldModel'
 import { upgradeList, upgradeRoutine, upgradeSession } from './upgradeRecords'
 
 const catalogId = [...exerciseCatalogById.keys()][0] ?? ''

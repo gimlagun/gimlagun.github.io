@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import type { Block, Exercise, Format, Sides, Target } from './blockModel'
 import { createBlock, createExercise, createTarget, entryCount } from './blockHelpers'
-import { convertBlocks } from './convertBlocks'
 import { catalogExerciseRef, customExerciseRef } from './routines'
 import type { Segment } from './segment'
 import { compileTimeline } from './timeline'
@@ -340,7 +339,7 @@ describe('compileTimeline', () => {
 
   it('gives every segment a unique id and logs every entry once for the library', () => {
     for (const routine of defaultRoutines) {
-      const blocks = convertBlocks(createRoutineFromDefault(routine, 'en').blocks)
+      const blocks = createRoutineFromDefault(routine, 'en').blocks
       const timeline = compileTimeline(blocks, 10)
       const ids = timeline.map((segment) => segment.id)
       expect(new Set(ids).size, routine.id).toBe(ids.length)

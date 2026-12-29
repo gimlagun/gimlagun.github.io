@@ -23,7 +23,7 @@ function item(
     roundIndex: 0,
     setIndex: 0,
     side: null,
-    target: { metric, value, weightKg },
+    target: { metric, value, weightKg, rpe: null },
     actual: { value, weightKg, rpe: null, durationSeconds: null },
     completedAt: '2026-01-01T00:00:00.000Z',
   }
