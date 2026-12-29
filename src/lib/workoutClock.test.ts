@@ -35,6 +35,7 @@ import {
   removeRound,
   resetBlock,
   restoreBlock,
+  restartRound,
   resume,
   sessionRoutine,
   sessionSeconds,
@@ -68,7 +69,7 @@ function started(blocks: RoutineBlock[], order?: string[]): ActiveWorkout {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
-  const workout = createActiveWorkout(routine)
+  const workout = { ...createActiveWorkout(routine), readySeconds: 0 }
   return { ...workout, startedAt: T, blockOrder: order ?? workout.blockOrder }
 }
 
@@ -173,7 +174,7 @@ describe('get ready', () => {
   })
 
   it('starts the work after Start even when nobody is looking', () => {
-    const workout = startTimedRound(started([leadIn]), at(0))
+    const workout = startTimedRound({ ...started([leadIn]), readySeconds: 10 }, at(0))
     expect(workout.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
 
     const result = advance(workout, at(12), false)
@@ -694,7 +695,7 @@ describe('timed interval ended early', () => {
     const lead = blockTransitionSeconds(first, second) ?? 0
     expect(lead).toBeGreaterThan(0)
 
-    let workout = started([first, second])
+    let workout: ActiveWorkout = { ...started([first, second]), readySeconds: 10 }
     workout = toggleSet(startTimedRound(workout, at(0)), at(0), 'i', 0)
     workout = advance(workout, at(100), true).workout
     workout = startActivity(workout, at(100), {
@@ -1371,5 +1372,230 @@ describe('doing a block later', () => {
       language: 'en',
     })
     expect(session.items.map((item) => item.blockId)).toEqual(['b', 'a'])
+  })
+})
+
+describe('time to get into position', () => {
+  const ready = (workout: ActiveWorkout, seconds = 10): ActiveWorkout => ({
+    ...workout,
+    readySeconds: seconds,
+  })
+  const longRounds = () => timedCircuit({ roundDurationSeconds: 300 })
+
+  it('leads into a timed round of any length, and into a restart', () => {
+    const workout = startTimedRound(ready(started([longRounds()])), at(0))
+    expect(workout.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
+
+    const running = advance(workout, at(12), false).workout
+    expect(running.activity).toMatchObject({ kind: 'round', startedAt: at(10), seconds: 300 })
+
+    const again = restartRound(running, at(100), 'c', 0)
+    expect(again.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
+  })
+
+  it('starts at once with 0', () => {
+    const workout = startTimedRound(ready(started([longRounds()]), 0), at(0))
+    expect(workout.activity).toMatchObject({ kind: 'round', startedAt: at(0) })
+  })
+
+  it('also leads into block clocks, and a block clock banks nothing until it runs', () => {
+    for (const block of [
+      createAmrapBlock({ id: 'a', exercises: [ex('aa')], durationSeconds: 600 }),
+      emom(),
+      createForTimeBlock({ id: 'f', exercises: [ex('fa')], rounds: 1, timeCapSeconds: null }),
+      createLadderBlock({ id: 'l', exercises: [ex('la')], scheme: [3, 2, 1] }),
+    ]) {
+      const workout = startBlock(ready(started([block])), at(0), block.id)
+      expect(workout.activity).toMatchObject({ kind: 'ready', asked: true })
+      const running = advance(workout, at(10), false).workout
+      expect(running.activity).toMatchObject({
+        kind: 'block',
+        blockId: block.id,
+        startedAt: at(10),
+      })
+    }
+  })
+
+  it('leads into a hold, which starts at the moment the countdown was due', () => {
+    const block = createSetsBlock({
+      id: 's',
+      exercise: ex('plank', { target: { metric: 'time', value: 30, weightKg: null } }),
+      sets: 2,
+      restSeconds: 0,
+    })
+    const workout = startHold(ready(started([block])), at(0), 'plank', 0)
+    expect(workout.activity).toMatchObject({ kind: 'ready', asked: true })
+
+    const result = advance(workout, at(12), false)
+    expect(result.workout.activity).toMatchObject({ kind: 'hold', startedAt: at(10), seconds: 30 })
+    expect(done(advance(result.workout, at(41), false).workout, 'plank')).toBe(1)
+  })
+
+  it('keeps the time between two blocks that follow on their own, also with 0', () => {
+    const first = timedCircuit({ rounds: 1 })
+    const second = emom()
+    const lead = blockTransitionSeconds(first, second) ?? 0
+    for (const seconds of [0, 10]) {
+      let workout = startTimedRound(ready(started([first, second]), seconds), at(0))
+      workout = advance(workout, at(seconds + 40), true).workout
+      expect(workout.activity).toMatchObject({ kind: 'ready', asked: false, seconds: lead })
+    }
+  })
+
+  it('never adds a countdown to a rest that ends by itself, nor to sets of reps', () => {
+    const rest = advance(startTimedRound(ready(started([timedCircuit()]), 0), at(0)), at(41), true)
+    expect(rest.workout.activity).toMatchObject({ kind: 'round', roundIndex: 1, startedAt: at(40) })
+
+    const sets = createSetsBlock({ id: 's', exercise: ex('sa'), sets: 2, restSeconds: 20 })
+    const ticked = toggleSet(ready(started([sets])), at(0), 'sa', 0)
+    expect(advance(ticked, at(30), true).workout.activity).toBeNull()
+  })
+
+  describe('Skip rest', () => {
+    function resting() {
+      const workout = startTimedRound(ready(started([timedCircuit()])), at(0))
+      return advance(workout, at(41), true).workout
+    }
+
+    it('turns a rest that leads into work into the countdown, at most the rest left', () => {
+      const atRest = resting()
+      expect(atRest.activity).toMatchObject({ kind: 'rest' })
+
+      const skipped = skipRest(atRest, at(40))
+      expect(skipped.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
+
+      const late = skipRest(atRest, at(45))
+      expect(late.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 5 })
+    })
+
+    it('is shorter when less of the rest is left', () => {
+      expect(skipRest(resting(), at(46)).activity).toMatchObject({ kind: 'ready', seconds: 4 })
+    })
+
+    it('starts the work at once when pressed during the countdown', () => {
+      const countdown = skipRest(resting(), at(42))
+      const now = skipRest(countdown, at(44))
+      const result = advance(now, at(44), true)
+      expect(result.workout.activity).toMatchObject({ kind: 'round', roundIndex: 1 })
+    })
+
+    it('ends the rest at once when nothing follows on the clock', () => {
+      const sets = createSetsBlock({ id: 's', exercise: ex('sa'), sets: 2, restSeconds: 60 })
+      const atRest = toggleSet(ready(started([sets])), at(0), 'sa', 0)
+      const result = advance(skipRest(atRest, at(5)), at(5), true)
+      expect(result.workout.activity).toBeNull()
+    })
+
+    it('ends the rest at once with 0', () => {
+      const atRest = advance(
+        startTimedRound(ready(started([timedCircuit()]), 0), at(0)),
+        at(31),
+        true,
+      ).workout
+      const result = advance(skipRest(atRest, at(35)), at(35), true)
+      expect(result.workout.activity).toMatchObject({ kind: 'round', roundIndex: 1 })
+    })
+  })
+
+  describe('Resume', () => {
+    it('goes through the countdown and then on exactly where a round stopped', () => {
+      let workout = startTimedRound(ready(started([longRounds()]), 0), at(0))
+      workout = ready(workout)
+      workout = pause(workout, at(100))
+      workout = resume(workout, at(160))
+      expect(workout.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
+
+      const result = advance(workout, at(175), false).workout
+      expect(result.activity).toMatchObject({ kind: 'round', startedAt: at(160 + 10 - 100) })
+      expect(activityRemaining(result, at(175))).toBe(300 - 100 - 5)
+    })
+
+    it('goes on from where a hold stopped', () => {
+      const block = createSetsBlock({
+        id: 's',
+        exercise: ex('plank', { target: { metric: 'time', value: 60, weightKg: null } }),
+        sets: 1,
+        restSeconds: 0,
+      })
+      let workout = startHold(ready(started([block]), 0), at(0), 'plank', 0)
+      workout = pause(ready(workout), at(20))
+      workout = resume(workout, at(50))
+      expect(workout.activity).toMatchObject({ kind: 'ready', asked: true })
+
+      const result = advance(workout, at(65), false).workout
+      expect(result.activity).toMatchObject({ kind: 'hold', startedAt: at(40) })
+      expect(activityRemaining(result, at(65))).toBe(35)
+    })
+
+    it('goes on from where a block clock stopped, counting down or up', () => {
+      for (const block of [
+        createAmrapBlock({ id: 'a', exercises: [ex('aa')], durationSeconds: 600 }),
+        createForTimeBlock({ id: 'f', exercises: [ex('fa')], rounds: 1, timeCapSeconds: null }),
+      ]) {
+        let workout = startBlock(ready(started([block]), 0), at(0), block.id)
+        workout = pause(ready(workout), at(30))
+        workout = resume(workout, at(100))
+        expect(workout.activity).toMatchObject({ kind: 'ready', asked: true })
+        // During the countdown the block keeps what it ran.
+        expect(blockSeconds(workout, block.id, at(105))).toBe(30)
+
+        const result = advance(workout, at(120), false).workout
+        expect(result.activity).toMatchObject({ kind: 'block', startedAt: at(110 - 30) })
+        expect(blockSeconds(result, block.id, at(120))).toBe(40)
+      }
+    })
+
+    it('just goes on after a rest or a countdown, and with 0', () => {
+      const rested = advance(
+        startTimedRound(ready(started([timedCircuit()])), at(0)),
+        at(41),
+        true,
+      ).workout
+      const paused = pause(rested, at(50))
+      expect(resume(paused, at(80)).activity).toMatchObject({ kind: 'rest', startedAt: at(70) })
+
+      const round = pause(startTimedRound(ready(started([longRounds()]), 0), at(0)), at(20))
+      expect(resume(round, at(30)).activity).toMatchObject({ kind: 'round', startedAt: at(10) })
+    })
+  })
+
+  describe('before a block clock', () => {
+    function counting() {
+      const block = createAmrapBlock({ id: 'a', exercises: [ex('aa')], durationSeconds: 600 })
+      const other = createSetsBlock({ id: 's', exercise: ex('sa'), sets: 2, restSeconds: 0 })
+      let workout = startBlock(ready(started([block, other]), 0), at(0), 'a')
+      workout = ready(stopped(workout))
+      return { workout, block }
+    }
+    const stopped = (workout: ActiveWorkout) => cancelActivity(workout, at(50))
+
+    it('keeps what the clock had run through the countdown, cancel, later, now and pause', () => {
+      const { workout } = counting()
+      expect(blockSeconds(workout, 'a', at(50))).toBe(50)
+
+      const waiting = startBlock(workout, at(60), 'a')
+      expect(waiting.activity).toMatchObject({ kind: 'ready' })
+      expect(blockSeconds(waiting, 'a', at(65))).toBe(50)
+
+      expect(blockSeconds(cancelActivity(waiting, at(65)), 'a', at(70))).toBe(50)
+      expect(canDoLater(waiting, at(65))).toBe(true)
+      expect(blockSeconds(doLater(waiting, at(65)), 'a', at(70))).toBe(50)
+      expect(blockSeconds(doNow(waiting, at(65), 's'), 'a', at(70))).toBe(50)
+
+      const paused = pause(waiting, at(65))
+      expect(blockSeconds(resume(paused, at(90)), 'a', at(92))).toBe(50)
+      const running = advance(resume(paused, at(90)), at(120), false).workout
+      expect(blockSeconds(running, 'a', at(120))).toBeGreaterThan(50)
+    })
+  })
+
+  it('applies each transition at the time it was due, and is idempotent', () => {
+    const workout = startTimedRound(ready(started([longRounds()])), at(0))
+    const once = advance(workout, at(500), false)
+    const twice = advance(once.workout, at(500), false)
+    expect(once.events[0]).toEqual({ type: 'ready-over', started: true, at: at(10) })
+    expect(once.events.at(-1)).toMatchObject({ type: 'rest-over' })
+    expect(twice.events).toEqual([])
+    expect(twice.workout).toEqual(once.workout)
   })
 })

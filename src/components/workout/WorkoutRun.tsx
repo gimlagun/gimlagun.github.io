@@ -145,7 +145,9 @@ export function WorkoutRun({
   )
   const showRoutine = panel === 'routine'
   // What screen readers hear about the rest; the ticking number stays silent.
-  const [restNews, setRestNews] = useState<{ seconds: number } | 'over' | 'paused' | null>(null)
+  const [restNews, setRestNews] = useState<
+    { seconds: number; ready: boolean } | 'over' | 'paused' | null
+  >(null)
   const actionRef = useRef<HTMLButtonElement>(null)
   const headingRef = useRef<HTMLParagraphElement>(null)
   const pauseRef = useRef<HTMLButtonElement>(null)
@@ -240,9 +242,10 @@ export function WorkoutRun({
       restKey !== previous &&
       (activity?.kind === 'rest' || activity?.kind === 'ready')
     ) {
-      setRestNews({ seconds: activity.seconds })
+      setRestNews({ seconds: activity.seconds, ready: activity.kind === 'ready' })
     } else if (restKey === null && previous !== null) {
-      setRestNews(restCancelledRef.current ? null : 'over')
+      // A countdown into work has no rest to be over: the work itself says so.
+      setRestNews(restCancelledRef.current || previous.startsWith('ready') ? null : 'over')
       restCancelledRef.current = false
       // A tap on its way to Skip rest must not log the set that Done now stands for.
       lastDoneTapRef.current = Date.now()
@@ -259,7 +262,9 @@ export function WorkoutRun({
           ? currentStep
             ? t('workout.restOver', { next: currentStep.label })
             : t('workout.restOverDone')
-          : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })
+          : restNews.ready
+            ? `${t('workout.getReady')}, ${formatTimeSpan(restNews.seconds)}`
+            : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })
   useEffect(() => {
     announce(restMessage)
   }, [restMessage, moved])

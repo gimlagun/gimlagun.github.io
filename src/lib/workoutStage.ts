@@ -276,7 +276,13 @@ export function workoutStage({
     activity?.kind === 'hold'
       ? steps.find((step) => step.key === activity.key && step.index === activity.index)
       : undefined
-  const step = held ?? currentStep
+  // A countdown into a hold is about that hold, which may not be the next set in order.
+  const leadsTo = activity?.kind === 'ready' ? activity.then?.spec : undefined
+  const coming =
+    leadsTo?.kind === 'hold'
+      ? steps.find((step) => step.key === leadsTo.key && step.index === leadsTo.index)
+      : undefined
+  const step = held ?? coming ?? currentStep
   const block = step ? blockOfStep(routine, step) : null
   if (!step || !block) {
     return {

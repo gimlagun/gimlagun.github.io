@@ -153,3 +153,41 @@ export function SettingsChoice<T extends string>({
     </div>
   )
 }
+
+/** One of several values in a select, with a line of help under the label. */
+export function SettingsSelect({
+  label,
+  hint,
+  options,
+  value,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  options: readonly { value: number; label: string }[]
+  value: number
+  onChange: (value: number) => void
+}) {
+  const id = useId()
+
+  return (
+    <div className={rowClass}>
+      <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
+        {hint ? <span className="text-sm text-ink-muted">{hint}</span> : null}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="min-h-11 shrink-0 rounded-xl border border-line-strong bg-surface px-3 text-sm font-medium"
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}

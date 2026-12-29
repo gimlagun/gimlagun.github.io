@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { WorkoutSession } from './routines'
-import { isRoutine, isTrainingPlan, isWorkoutSession } from './validators'
+import { createActiveWorkout } from './workoutClock'
+import { isActiveWorkout, isRoutine, isTrainingPlan, isWorkoutSession } from './validators'
 
 const base: WorkoutSession = {
   id: 's',
@@ -76,5 +77,63 @@ describe('isTrainingPlan answers', () => {
     for (const damaged of [{}, 'x', { ...answers, equipment: ['spaceship'] }]) {
       expect(isTrainingPlan({ ...plan, answers: damaged })).toBe(false)
     }
+  })
+})
+
+describe('isRoutine readySeconds', () => {
+  const routine = {
+    id: 'r',
+    name: 'R',
+    description: '',
+    blocks: [],
+    libraryRoutineId: null,
+    createdAt: '2026-01-01T10:00:00.000Z',
+    updatedAt: '2026-01-01T10:00:00.000Z',
+  }
+
+  it('is missing, null or a number from 0 to 120', () => {
+    for (const readySeconds of [undefined, null, 0, 5, 120]) {
+      expect(isRoutine({ ...routine, readySeconds })).toBe(true)
+    }
+    for (const readySeconds of [-1, 121, NaN, Infinity, '10', true]) {
+      expect(isRoutine({ ...routine, readySeconds })).toBe(false)
+    }
+  })
+})
+
+describe('isActiveWorkout ready', () => {
+  const workout = createActiveWorkout({
+    id: 'r',
+    name: 'R',
+    description: '',
+    blocks: [],
+    libraryRoutineId: null,
+    createdAt: '2026-01-01T10:00:00.000Z',
+    updatedAt: '2026-01-01T10:00:00.000Z',
+  })
+  const ready = (then: unknown) => ({
+    ...workout,
+    activity: { kind: 'ready', seconds: 10, asked: true, startedAt: 1, then },
+  })
+
+  it('accepts a workout without the field, and a countdown that leads somewhere', () => {
+    expect(isActiveWorkout(workout)).toBe(true)
+    expect(isActiveWorkout({ ...workout, readySeconds: 0 })).toBe(true)
+    expect(isActiveWorkout({ ...workout, readySeconds: -3 })).toBe(false)
+    expect(isActiveWorkout(ready(undefined))).toBe(true)
+    const spec = { kind: 'round', blockId: 'b', roundIndex: 0, seconds: 30 }
+    expect(isActiveWorkout(ready({ spec, elapsed: 12 }))).toBe(true)
+  })
+
+  it('rejects a countdown that leads into a rest, another countdown or nothing sound', () => {
+    const rest = { kind: 'rest', seconds: 5 }
+    expect(isActiveWorkout(ready({ spec: rest, elapsed: 0 }))).toBe(false)
+    expect(
+      isActiveWorkout(ready({ spec: { kind: 'ready', seconds: 1, asked: true }, elapsed: 0 })),
+    ).toBe(false)
+    const spec = { kind: 'hold', key: 'k', index: 0, seconds: 30 }
+    expect(isActiveWorkout(ready({ spec, elapsed: -1 }))).toBe(false)
+    expect(isActiveWorkout(ready({ spec }))).toBe(false)
+    expect(isActiveWorkout(ready({ spec: { kind: 'hold' }, elapsed: 0 }))).toBe(false)
   })
 })

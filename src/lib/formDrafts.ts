@@ -7,13 +7,19 @@ import type { GeneratorNote, GeneratorOptions } from './planGenerator'
 import { parsePlanSource, type ExerciseOverride, type PlanSource } from './planSource'
 import type { PlanSwaps } from './planSwaps'
 import { isRoutineGeneratorOptions, type RoutineGeneratorOptions } from './routineGeneratorOptions'
-import { isPlanGeneratorConfig, isRecord, isRoutineBlock } from './validators'
+import { isPlanGeneratorConfig, isReadySeconds, isRecord, isRoutineBlock } from './validators'
 import { createExercise, type RoutineBlock } from './routines'
 
 const FORM_DRAFTS_KEY = 'form-drafts'
 
 /** The unsaved content of the routine editor. */
-export type RoutineDraft = { name: string; description: string; blocks: RoutineBlock[] }
+export type RoutineDraft = {
+  name: string
+  description: string
+  blocks: RoutineBlock[]
+  /** Seconds to get into position; null, or missing in an older draft, follows the setting. */
+  readySeconds?: number | null
+}
 
 /** The unsaved content of the plan editor. Days map a weekday to a select value. */
 export type PlanDraft = {
@@ -128,6 +134,9 @@ export function isRoutineDraft(value: unknown): value is RoutineDraft {
     isRecord(value) &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
+    (value.readySeconds === undefined ||
+      value.readySeconds === null ||
+      isReadySeconds(value.readySeconds)) &&
     Array.isArray(value.blocks) &&
     value.blocks.every(isDraftBlock)
   )

@@ -6,6 +6,7 @@ import { clearActiveWorkout, getActiveWorkout, setActiveWorkout } from '@/lib/ac
 import { announce } from '@/lib/announcements'
 import { applyBackup, createBackup } from '@/lib/backup'
 import { createAmrapBlock, createCircuitBlock, createEmomBlock } from '@/lib/blocks'
+import { setReadySeconds } from '@/lib/readySeconds'
 import { catalogExerciseRef, createExercise, saveRoutines, type Routine } from '@/lib/routines'
 import type { ActiveWorkout, RoutineBlock } from '@/lib/routines'
 import {
@@ -72,7 +73,7 @@ const circuit = createCircuitBlock({
 const mixed = routineOf('mixed', [circuit, setsBlock('mixed-lift', 'Mixed lift')])
 
 function install(routine: Routine, build: (workout: ActiveWorkout) => ActiveWorkout = (w) => w) {
-  setActiveWorkout(build(startWorkout(createActiveWorkout(routine), T0)))
+  setActiveWorkout(build(startWorkout({ ...createActiveWorkout(routine), readySeconds: 0 }, T0)))
 }
 
 const activity = (spec: Parameters<typeof startActivity>[2]) => (workout: ActiveWorkout) =>
@@ -104,6 +105,8 @@ beforeEach(() => {
   vi.setSystemTime(T0)
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   saveRoutines([alpha, holds, emom, amrap, mixed])
+  // The countdown into work only gets in the way of the clock these tests watch.
+  setReadySeconds(0)
 })
 
 afterEach(() => {

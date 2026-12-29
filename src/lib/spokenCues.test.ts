@@ -51,15 +51,18 @@ const timedSets = (id: string, sets: number, restSeconds = 0) =>
   })
 
 function unstarted(blocks: RoutineBlock[]) {
-  return createActiveWorkout({
-    id: 'r',
-    name: 'R',
-    description: '',
-    blocks,
-    libraryRoutineId: null,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  })
+  return {
+    ...createActiveWorkout({
+      id: 'r',
+      name: 'R',
+      description: '',
+      blocks,
+      libraryRoutineId: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }),
+    readySeconds: 0,
+  }
 }
 
 const started = (blocks: RoutineBlock[]) => startWorkout(unstarted(blocks), T)
@@ -135,9 +138,9 @@ describe('the voice', () => {
         sets: 3,
         setDurationSeconds: 30,
       })
-      expect(say(block, (workout) => startTimedRound(workout, at(0)))).toEqual([
-        'First: Plank, set 1 of 3. Get ready',
-      ])
+      expect(
+        say(block, (workout) => startTimedRound({ ...workout, readySeconds: 10 }, at(0))),
+      ).toEqual(['First: Plank, set 1 of 3. Get ready'])
     })
 
     it('names the exercise of a hold or a clock that runs at once', () => {
@@ -281,7 +284,7 @@ describe('the voice', () => {
       setDurationSeconds: 40,
       restSeconds: 0,
     })
-    const workout = startTimedRound(started([block]), at(0))
+    const workout = startTimedRound({ ...started([block]), readySeconds: 10 }, at(0))
     expect(transcript(workout, 60)).toEqual(['30 Switch sides', '50 Workout complete'])
   })
 

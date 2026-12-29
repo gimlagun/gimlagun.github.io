@@ -11,6 +11,7 @@ import {
   createSetsBlock,
 } from '@/lib/blocks'
 import { MAX_SETS } from '@/lib/limits'
+import { setReadySeconds } from '@/lib/readySeconds'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import {
   catalogExerciseRef,
@@ -441,5 +442,43 @@ describe('editing a routine that plans use', () => {
     rename('Short day')
     click('Save as a new routine')
     expect(loadRoutines().map((routine) => routine.name)).toEqual(['Day', 'Short day'])
+  })
+})
+
+describe('routine editor time to get into position', () => {
+  const field = () => screen.getByLabelText('Time to get into position')
+
+  it('offers the setting as the default and saves the choice with the routine', () => {
+    setReadySeconds(15)
+    edit([squat])
+    expect(field()).toHaveValue('')
+    expect(screen.getByRole('option', { name: 'Default (15 s)' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Off' })).toBeInTheDocument()
+
+    fireEvent.change(field(), { target: { value: '0' } })
+    click(/save routine/i)
+    expect(loadRoutines()[0]?.readySeconds).toBe(0)
+  })
+
+  it('shows what the routine has, and following the setting again saves null', () => {
+    saveRoutines([{ ...store('Day', [squat]), readySeconds: 20 }])
+    open('/routines/Day/edit')
+    expect(field()).toHaveValue('20')
+
+    fireEvent.change(field(), { target: { value: '' } })
+    click(/save routine/i)
+    expect(loadRoutines()[0]?.readySeconds).toBeNull()
+  })
+
+  it('is part of the unsaved changes', () => {
+    edit([squat])
+    const before = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(before)
+    expect(before.defaultPrevented).toBe(false)
+
+    fireEvent.change(field(), { target: { value: '5' } })
+    const after = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(after)
+    expect(after.defaultPrevented).toBe(true)
   })
 })

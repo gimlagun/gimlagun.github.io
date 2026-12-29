@@ -4,6 +4,7 @@ import { readRaw, removeStored, writeJson } from './storage'
 import { isActiveWorkout } from './validators'
 import { blocksChanged } from './libraryVersion'
 import type { ActiveWorkout, Routine, SessionLoads, SessionPlanContext } from './routines'
+import { routineReadySeconds } from './readySeconds'
 import { createActiveWorkout } from './workoutClock'
 
 const ACTIVE_WORKOUT_KEY = 'active-workout'
@@ -150,16 +151,27 @@ export function openWorkout(
     !blocksChanged(stored.routine.blocks, saved.blocks) &&
     JSON.stringify(stored.plan) === JSON.stringify(plan)
   ) {
-    return stored
+    // The setting may have changed since the draft was made: only Start fixes it.
+    const readySeconds = routineReadySeconds(saved)
+    if (stored.readySeconds === readySeconds) {
+      return stored
+    }
+
+    const refreshed = { ...stored, readySeconds }
+    setActiveWorkout(refreshed)
+    return refreshed
   }
 
-  const draft = createActiveWorkout(saved, {
-    plan,
-    loads: {
-      ...startLoads,
-      ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),
-    },
-  })
+  const draft: ActiveWorkout = {
+    ...createActiveWorkout(saved, {
+      plan,
+      loads: {
+        ...startLoads,
+        ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),
+      },
+    }),
+    readySeconds: routineReadySeconds(saved),
+  }
   setActiveWorkout(draft)
   return draft
 }

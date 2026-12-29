@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { closeRoutine, openRoutine, pressFinish, tickSet } from '@/test/routineMap'
 import App from '@/App'
+import { setReadySeconds } from '@/lib/readySeconds'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
 import {
@@ -128,6 +129,8 @@ let confirm: MockInstance<typeof window.confirm>
 beforeEach(() => {
   vi.useFakeTimers()
   confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  // The countdown into work only gets in the way of the clock these tests watch.
+  setReadySeconds(0)
   saveRoutines([first, second, timed, holds])
 })
 
@@ -601,6 +604,7 @@ describe('intervals', () => {
   }
 
   it('run every timed round, rest and block after one Start', async () => {
+    setReadySeconds(10)
     saveIntervals({ metric: 'time', value: 20 })
     await open('/workout/intervals')
     expect(heading()).toHaveTextContent('Squats · Round 1 / 3')
@@ -628,6 +632,7 @@ describe('intervals', () => {
   })
 
   it('can end a timed round early and carry on', async () => {
+    setReadySeconds(10)
     saveIntervals({ metric: 'time', value: 20 })
     await open('/workout/intervals')
     begin()
@@ -1529,5 +1534,30 @@ describe('block times', () => {
     expect(loadSessions()).toHaveLength(2)
     const summaryLine = screen.getByText('For time', { selector: 'li span' }).closest('li')
     expect(summaryLine).toHaveTextContent(/^For time · 0:5\d · Last time 1:[0-1]\d$/)
+  })
+})
+
+describe('time to get into position', () => {
+  it('leads into a hold started from the screen, which Start now begins at once', async () => {
+    setReadySeconds(10)
+    await open('/workout/h')
+    begin()
+
+    expect(screen.getByRole('region', { name: 'Get ready' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start now' })).toBeInTheDocument()
+    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'ready', asked: true, seconds: 10 })
+
+    advance(3000)
+    press('Start now')
+    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold', seconds: 20 })
+    expect(screen.queryByRole('region', { name: 'Get ready' })).not.toBeInTheDocument()
+  })
+
+  it('starts the hold by itself when the countdown ends', async () => {
+    setReadySeconds(10)
+    await open('/workout/h')
+    begin()
+    advance(10_500)
+    expect(getActiveWorkout()?.activity).toMatchObject({ kind: 'hold' })
   })
 })

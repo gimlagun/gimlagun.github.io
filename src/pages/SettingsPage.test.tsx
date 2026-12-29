@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { notifyDataReplaced } from '@/lib/dataEvents'
 import { updateProfile } from '@/lib/profile'
+import { readReadySeconds } from '@/lib/readySeconds'
 import { readWeightUnit } from '@/lib/units'
 import { SettingsPage } from './SettingsPage'
 
@@ -81,5 +82,19 @@ describe('SettingsPage', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'lb' }))
     expect(readWeightUnit()).toBe('lb')
     expect(screen.getByRole('radio', { name: 'lb' })).toBeChecked()
+  })
+})
+
+describe('SettingsPage time to get into position', () => {
+  it('shows the current value and keeps the one picked', () => {
+    renderPage()
+    const select = screen.getByRole('combobox', { name: /Time to get into position/ })
+    expect(select).toHaveValue('10')
+    expect(screen.getByText(/Counts down after you press Start/)).toBeInTheDocument()
+
+    fireEvent.change(select, { target: { value: '0' } })
+    expect(readReadySeconds()).toBe(0)
+    expect(screen.getByRole('option', { name: 'Off' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '30 s' })).toBeInTheDocument()
   })
 })

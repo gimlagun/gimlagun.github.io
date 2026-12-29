@@ -6,6 +6,7 @@ import {
   SettingsChoice,
   SettingsLink,
   SettingsSection,
+  SettingsSelect,
   SettingsToggle,
 } from '@/components/SettingsRows'
 import { profileSummary } from '@/components/answerSummary'
@@ -21,6 +22,8 @@ import { readThemePreference, setThemePreference, type ThemePreference } from '@
 import { readVoiceEnabled, setVoiceEnabled, speak } from '@/lib/voice'
 import { syncNow } from '@/lib/sync'
 import { cueMs, playCue, primeSounds, readSoundEnabled, setSoundEnabled } from '@/lib/sounds'
+import { readReadySeconds, readySecondsOptions, setReadySeconds } from '@/lib/readySeconds'
+import { formatTimeSpan } from '@/lib/format'
 import { readWeightUnit, setWeightUnit, type WeightUnit } from '@/lib/units'
 
 const themeOptions: ThemePreference[] = ['system', 'light', 'dark']
@@ -41,6 +44,7 @@ export function SettingsPage() {
   const [unit, setUnit] = useState<WeightUnit>(readWeightUnit)
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
   const [voice, setVoice] = useState<boolean>(readVoiceEnabled)
+  const [ready, setReady] = useState<number>(readReadySeconds)
   const { canInstall, promptInstall } = useInstallPrompt()
   const [updateState, setUpdateState] = useState<'idle' | 'updating' | 'failed'>('idle')
 
@@ -74,6 +78,11 @@ export function SettingsPage() {
     if (enabled) {
       speak(t('voice.on'), language)
     }
+  }
+
+  function handleReadyChange(next: number) {
+    setReady(next)
+    setReadySeconds(next)
   }
 
   function handleSoundTest() {
@@ -175,6 +184,16 @@ export function SettingsPage() {
             </SettingsAction>
           </>
         ) : null}
+        <SettingsSelect
+          label={t('readySeconds.label')}
+          hint={t('readySeconds.hint')}
+          options={readySecondsOptions.map((seconds) => ({
+            value: seconds,
+            label: seconds === 0 ? t('readySeconds.off') : formatTimeSpan(seconds),
+          }))}
+          value={ready}
+          onChange={handleReadyChange}
+        />
       </SettingsSection>
 
       <SettingsSection title={t('settings.appTitle')}>

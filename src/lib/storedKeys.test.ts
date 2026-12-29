@@ -20,7 +20,7 @@ const CLEARED = [
   'sync',
 ]
 /** Settings of the device, not data about the user. */
-const KEPT = ['lang', 'sound', 'theme', 'units', 'voice']
+const KEPT = ['lang', 'ready-seconds', 'sound', 'theme', 'units', 'voice']
 
 const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], {
   query: '?raw',

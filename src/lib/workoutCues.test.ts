@@ -38,7 +38,7 @@ function started(blocks: RoutineBlock[]) {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
-  return startWorkout(createActiveWorkout(routine), T)
+  return startWorkout({ ...createActiveWorkout(routine), readySeconds: 0 }, T)
 }
 
 let vibrate: ReturnType<typeof vi.fn>
@@ -116,7 +116,7 @@ describe('cueForChange', () => {
       setDurationSeconds: 40,
       restSeconds: 0,
     })
-    const workout = startTimedRound(started([block]), at(0))
+    const workout = startTimedRound({ ...started([block]), readySeconds: 10 }, at(0))
     // Ten seconds of lead-in, then twenty on each side.
     expect(cuesOf(workout, 60)).toEqual(['10 start', '30 switch', '50 finish'])
   })

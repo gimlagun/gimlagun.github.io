@@ -21,7 +21,7 @@ function store(blocks: RoutineBlock[]) {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
-  setActiveWorkout(startWorkout(createActiveWorkout(routine), T))
+  setActiveWorkout(startWorkout({ ...createActiveWorkout(routine), readySeconds: 0 }, T))
 }
 
 const circuit = createCircuitBlock({

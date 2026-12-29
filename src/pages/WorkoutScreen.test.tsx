@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { pressFinish } from '@/test/routineMap'
 import App from '@/App'
+import { setReadySeconds } from '@/lib/readySeconds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import {
   appendSession,
@@ -81,6 +82,8 @@ let confirm: MockInstance<typeof window.confirm>
 beforeEach(() => {
   vi.useFakeTimers()
   confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  // The countdown into work only gets in the way of the clock these tests watch.
+  setReadySeconds(0)
   saveRoutines([strength, conditioning, timed])
 })
 

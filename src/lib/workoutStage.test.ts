@@ -49,7 +49,7 @@ function open(blocks: RoutineBlock[]): ActiveWorkout {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   }
-  return startWorkout(createActiveWorkout(routine), T0)
+  return startWorkout({ ...createActiveWorkout(routine), readySeconds: 0 }, T0)
 }
 
 /** The stage as the page works it out, `seconds` after the workout opened. */

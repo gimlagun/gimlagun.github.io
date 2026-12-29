@@ -9,6 +9,7 @@ import {
 } from './activeWorkout'
 import { createSetsBlock } from './blocks'
 import { catalogExerciseRef, createExercise, type ActiveWorkout, type Routine } from './routines'
+import { setReadySeconds } from './readySeconds'
 import { startWorkout } from './workoutClock'
 
 function routine(id: string, updatedAt = '2026-01-01T00:00:00.000Z'): Routine {
@@ -142,5 +143,26 @@ describe('openWorkout', () => {
 
   it('has nothing to open without a workout or a saved routine', () => {
     expect(openWorkout('a', undefined, null)).toBeNull()
+  })
+})
+
+describe('time to get into position', () => {
+  it('is taken from the routine or the setting when the draft opens', () => {
+    setReadySeconds(15)
+    expect(opened('a').readySeconds).toBe(15)
+
+    const own = openWorkout('b', { ...routine('b'), readySeconds: 0 }, null)
+    expect(own?.readySeconds).toBe(0)
+  })
+
+  it('follows the setting until Start, and is kept from then on', () => {
+    setReadySeconds(15)
+    opened('a')
+    setReadySeconds(5)
+    expect(opened('a').readySeconds).toBe(5)
+
+    setActiveWorkout(startWorkout(opened('a'), 1000))
+    setReadySeconds(30)
+    expect(opened('a').readySeconds).toBe(5)
   })
 })

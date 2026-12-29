@@ -11,13 +11,14 @@ import { useRoutines } from './useRoutines'
 export function useCopyRoutine(): (original: RoutineInput) => Routine {
   const { routines, createRoutine } = useRoutines()
 
-  return ({ name, description, blocks, libraryRoutineId = null }) => {
+  return ({ name, description, blocks, libraryRoutineId = null, readySeconds }) => {
     const taken = new Set([name, ...routines.map((item) => item.name)].map(normalizeExerciseQuery))
     const copy = createRoutine({
       name: copyNameOf(name, (value) => taken.has(normalizeExerciseQuery(value))),
       description,
       blocks,
       libraryRoutineId: null,
+      ...(readySeconds === undefined ? {} : { readySeconds }),
     })
     // A copy of the user's own routine comes from none of the counted places.
     if (isFromLibrary({ libraryRoutineId })) {

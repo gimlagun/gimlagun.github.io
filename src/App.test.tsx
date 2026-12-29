@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openRoutine, pressFinish, setTick, tickSet } from '@/test/routineMap'
 import App from './App'
 import i18n from './i18n'
+import { setReadySeconds } from '@/lib/readySeconds'
 import { setWeightUnit } from '@/lib/units'
 import { readSoundEnabled } from '@/lib/sounds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
@@ -361,6 +362,9 @@ function pressStart() {
 }
 
 describe('App', () => {
+  // The countdown into work only gets in the way of the clocks these tests watch.
+  beforeEach(() => setReadySeconds(0))
+
   it('presents the app on the public landing page', async () => {
     await renderAt('/')
 
@@ -599,6 +603,7 @@ describe('App', () => {
   })
 
   it('runs an interval workout with a work timer', async () => {
+    setReadySeconds(10)
     vi.useFakeTimers()
 
     try {
@@ -1308,6 +1313,7 @@ describe('App', () => {
   })
 
   it('keeps block timers across reloads', async () => {
+    setReadySeconds(10)
     vi.useFakeTimers()
 
     try {

@@ -217,8 +217,18 @@ prepare.**
   previous block did not use, for anything with a barbell, cable or machine, for warm-up sets, for
   custom exercises, and for blocks without a clock. While it waits, the screen names the
   equipment to set up. A `ready` activity is the countdown that leads into a block.
-- **Lead-in.** Start gives 10 s to get into position before work under two minutes that is timed to
-  the second (holds, intervals).
+- **Time to get into position.** `Routine.readySeconds` (missing or null follows the device setting
+  `ready-seconds`, default 10 s; 0 is off; `src/lib/readySeconds.ts`) is resolved into
+  `ActiveWorkout.readySeconds` when the workout opens, and kept from Start on. The engine only reads
+  `workout.readySeconds ?? DEFAULT_READY_SECONDS`, never storage. Every tap that starts a clock goes
+  through an asked `ready` first, whatever the length of the work: timed rounds and restarts,
+  intervals, AMRAP, EMOM, ladder, for time and holds. The work starts at the moment the countdown was
+  due. **Skip rest** over a rest that leads into a round or a clock becomes `ready` of the shorter
+  of the setting and the rest left; pressing it again (Start now) starts the work. Other rests end at
+  once. **Resume** after a pause puts a round, a hold or a block clock behind `ready` and goes on
+  exactly where it stopped; a paused rest or `ready` just goes on. A rest that ends by itself, sets
+  of reps and the countdown between blocks (`blockTransitionSeconds`, not asked) never get one.
+  It is not part of share links.
 - **Ladder and for time** are one list: one Start, then one "Finish block" that logs everything left
   as prescribed and can be undone. Single rounds can still be ticked in the full routine.
 - **AMRAP** rounds can be set after the clock runs out, until the next block begins.
@@ -383,8 +393,15 @@ export type ActiveWorkout = {
   entries: Record<string, SetEntry[]> // keyed per block kind, see the table above
   loads: SessionLoads // weight picked per exercise id, applied over the routine target
   plan: SessionPlanContext | null // kept with the workout across reloads
+  readySeconds?: number // time to get into position, resolved when the workout opens
 }
 ```
+
+`ready` carries `then?: { spec: ActivitySpec; elapsed: number }` when it leads into something other
+than the next round: the work to start (round, hold or block clock) and the seconds it had already
+run. A block clock keeps what it ran in `blockElapsed` during the countdown, so `blockSeconds`
+reads the same and nothing is lost if the countdown is cancelled, the block is done later, or the
+workout is paused, reloaded or finished.
 
 ### Two clocks
 
@@ -396,7 +413,7 @@ export type ActiveWorkout = {
 | Activity | What it is                                                                     | When it ends                                           |
 | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `rest`   | Rest after a set or round                                                      | The next timed round starts, or the user is waited for |
-| `ready`  | Countdown into work (`asked` when the user pressed Start)                      | The work starts; between blocks only if attended       |
+| `ready`  | Countdown into work (`asked` when the user pressed Start; `then` is the work)  | The work starts; between blocks only if attended       |
 | `hold`   | A timed set started with Start                                                 | The set is logged and its rest starts                  |
 | `round`  | A timed circuit round, timed set or time interval                              | It is logged, then rest, next round or next block      |
 | `block`  | AMRAP and EMOM countdown, or a stopwatch (distance interval, ladder, for time) | EMOM logs its rounds; AMRAP is marked as run           |

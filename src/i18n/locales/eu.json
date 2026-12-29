@@ -632,6 +632,12 @@
     },
     "noTrend": "Aldi honetan ez dago joera ikusteko adina emaitza."
   },
+  "readySeconds": {
+    "label": "Prestatzeko denbora",
+    "hint": "Atzerako kontaketa Hasi sakatu ondoren, erlojudun edozein ariketaren aurretik.",
+    "off": "Itxaronaldirik ez",
+    "default": "Lehenetsia ({{value}})"
+  },
   "voice": {
     "on": "Ahotsa aktibatuta",
     "setting": "Ahotsa",

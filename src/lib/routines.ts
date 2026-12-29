@@ -124,6 +124,11 @@ export type Routine = {
    * stored here count. A copy the user makes to change it has null.
    */
   libraryRoutineId: string | null
+  /**
+   * Seconds to get into position after a tap that starts a clock; 0 is off. Missing or null
+   * follows the setting (`routineReadySeconds`).
+   */
+  readySeconds?: number | null
   /** The user deleted it, but a plan still uses it: kept out of every list until none does. */
   planOnly?: true
   createdAt: string
@@ -133,6 +138,7 @@ export type Routine = {
 /** A routine's editable content. Library routines are created with their id. */
 export type RoutineInput = Pick<Routine, 'name' | 'description' | 'blocks'> & {
   libraryRoutineId?: string | null
+  readySeconds?: number | null
 }
 
 /** Live, editable state for one set while a workout is in progress. */
@@ -218,7 +224,14 @@ export type SessionLoads = Record<string, number | null>
 export type ActivitySpec =
   | { kind: 'rest'; seconds: number }
   // Countdown into work. `asked`: the user pressed Start; otherwise one block follows another.
-  | { kind: 'ready'; seconds: number; asked: boolean }
+  // `then` is the work it leads to when that is not simply the next round: `elapsed` is the
+  // seconds that work had already run, so it goes on from there.
+  | {
+      kind: 'ready'
+      seconds: number
+      asked: boolean
+      then?: { spec: ActivitySpec; elapsed: number }
+    }
   | { kind: 'hold'; key: string; index: number; seconds: number }
   // `cued` counts the phase cues already given, so each is announced once.
   | { kind: 'round'; blockId: string; roundIndex: number; seconds: number; cued?: number }
@@ -262,6 +275,8 @@ export type ActiveWorkout = {
   loads: SessionLoads
   /** Kept with the workout so resuming a plan workout never loses the slot. */
   plan: SessionPlanContext | null
+  /** Seconds to get into position before work on a clock; resolved when the workout is opened. */
+  readySeconds?: number
 }
 
 const ROUTINES_KEY = 'routines'

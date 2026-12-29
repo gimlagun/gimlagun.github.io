@@ -123,8 +123,13 @@ export function trainingStatus(
     main = `${t('workout.rest')} ${time}`
     detail = `${t('workout.next')}: ${stepLabel}`
   } else if (activity?.kind === 'ready') {
+    const leadsTo = activity.then?.spec
+    const coming =
+      leadsTo?.kind === 'hold'
+        ? steps.find((item) => item.key === leadsTo.key && item.index === leadsTo.index)
+        : undefined
     main = `${t('workout.getReady')} ${time}`
-    detail = stepLabel
+    detail = coming?.label ?? stepLabel
   } else if (activity?.kind === 'hold') {
     const held = steps.find((item) => item.key === activity.key && item.index === activity.index)
     main = `${time} · ${held?.label ?? stepLabel}`

@@ -7,6 +7,7 @@ import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
 import type {
   Activity,
+  ActivitySpec,
   ActiveWorkout,
   PerformedItem,
   Routine,
@@ -142,6 +143,11 @@ export function isRoutineBlock(value: unknown): value is RoutineBlock {
   return blockValidators[value.kind](value)
 }
 
+/** Seconds to get into position: a finite number from 0 to 120. */
+export function isReadySeconds(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 120
+}
+
 export function isRoutine(value: unknown): value is Routine {
   if (!isRecord(value)) {
     return false
@@ -158,6 +164,9 @@ export function isRoutine(value: unknown): value is Routine {
       value.libraryRoutineId === null ||
       typeof value.libraryRoutineId === 'string') &&
     (value.planOnly === undefined || value.planOnly === true) &&
+    (value.readySeconds === undefined ||
+      value.readySeconds === null ||
+      isReadySeconds(value.readySeconds)) &&
     isTimestamp(value.createdAt) &&
     isTimestamp(value.updatedAt)
   )
@@ -372,16 +381,26 @@ function isEntriesRecord(value: unknown): value is Record<string, SetEntry[]> {
   )
 }
 
-function isActivity(value: unknown): value is Activity {
-  if (!isRecord(value) || typeof value.startedAt !== 'number') {
+function isActivitySpec(value: unknown, nested = false): value is ActivitySpec {
+  if (!isRecord(value)) {
     return false
   }
 
   switch (value.kind) {
     case 'rest':
-      return typeof value.seconds === 'number'
+      return !nested && typeof value.seconds === 'number'
     case 'ready':
-      return typeof value.seconds === 'number' && typeof value.asked === 'boolean'
+      return (
+        !nested &&
+        typeof value.seconds === 'number' &&
+        typeof value.asked === 'boolean' &&
+        (value.then === undefined ||
+          (isRecord(value.then) &&
+            isActivitySpec(value.then.spec, true) &&
+            typeof value.then.elapsed === 'number' &&
+            Number.isFinite(value.then.elapsed) &&
+            value.then.elapsed >= 0))
+      )
     case 'hold':
       return (
         typeof value.key === 'string' &&
@@ -405,6 +424,10 @@ function isActivity(value: unknown): value is Activity {
     default:
       return false
   }
+}
+
+function isActivity(value: unknown): value is Activity {
+  return isRecord(value) && typeof value.startedAt === 'number' && isActivitySpec(value)
 }
 
 function isLoggedAway(value: unknown): value is NonNullable<ActiveWorkout['loggedAway']> {
@@ -442,6 +465,7 @@ export function isActiveWorkout(value: unknown): value is ActiveWorkout {
     (value.loggedAway === null || isLoggedAway(value.loggedAway)) &&
     isEntriesRecord(value.entries) &&
     isSessionLoads(value.loads) &&
+    (value.readySeconds === undefined || isReadySeconds(value.readySeconds)) &&
     (value.plan === null || isSessionPlanContext(value.plan))
   )
 }

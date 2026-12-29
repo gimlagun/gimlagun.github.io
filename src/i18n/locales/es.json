@@ -632,6 +632,12 @@
     },
     "noTrend": "No hay suficientes resultados en este periodo para ver la tendencia."
   },
+  "readySeconds": {
+    "label": "Tiempo para colocarte",
+    "hint": "Cuenta atrás después de pulsar Iniciar, antes de cualquier ejercicio con reloj.",
+    "off": "Sin espera",
+    "default": "Por defecto ({{value}})"
+  },
   "voice": {
     "on": "Voz activada",
     "setting": "Voz",

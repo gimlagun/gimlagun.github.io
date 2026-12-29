@@ -14,7 +14,8 @@ import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { blockSpecs, createSetsBlock, routineEstimatedSeconds, type BlockKind } from '@/lib/blocks'
 import { isRoutineDraft } from '@/lib/formDrafts'
-import { formatEstimate } from '@/lib/format'
+import { formatEstimate, formatTimeSpan } from '@/lib/format'
+import { readReadySeconds, readySecondsOptions } from '@/lib/readySeconds'
 import { isFromLibrary } from '@/lib/libraryVersion'
 import { normalizeExerciseQuery, numberedName } from '@/lib/planSource'
 import { plansUsingRoutine } from '@/lib/plans'
@@ -79,6 +80,13 @@ function insertAt<T>(items: T[], index: number, item: T): T[] {
   return [...items.slice(0, index), item, ...items.slice(index)]
 }
 
+/** The options of the setting, plus a value the routine already has that is not one of them. */
+function readyChoices(current: number | null): number[] {
+  return current === null || readySecondsOptions.includes(current)
+    ? readySecondsOptions
+    : [...readySecondsOptions, current].sort((a, b) => a - b)
+}
+
 export function RoutineEditorPage() {
   const { routineId } = useParams()
   const { getRoutine } = useRoutines()
@@ -119,6 +127,7 @@ function RoutineForm() {
 
   const [name, setName] = useState(existing?.name ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
+  const [readySeconds, setReadySeconds] = useState<number | null>(existing?.readySeconds ?? null)
   const [blocks, setBlocks] = useState<RoutineBlock[]>(
     existing && existing.blocks.length > 0 ? existing.blocks : [createSetsBlock()],
   )
@@ -131,7 +140,7 @@ function RoutineForm() {
 
   const draft = useFormDraft({
     key: `routine:${routineId ?? 'new'}`,
-    value: { name, description, blocks },
+    value: { name, description, blocks, readySeconds },
     isDraft: isRoutineDraft,
   })
   const { dirty } = draft
@@ -186,6 +195,7 @@ function RoutineForm() {
 
     setName(draft.offer.name)
     setDescription(draft.offer.description)
+    setReadySeconds(draft.offer.readySeconds ?? null)
     setBlocks(draft.offer.blocks)
     setOpenId(onlyBlockId(draft.offer.blocks))
     setRemoval(null)
@@ -300,6 +310,7 @@ function RoutineForm() {
       name: name.trim(),
       description: description.trim(),
       blocks: blocks.map(sanitizeBlock),
+      readySeconds,
     }
   }
 
@@ -430,6 +441,31 @@ function RoutineForm() {
                   placeholder={t('editor.descriptionPlaceholder')}
                   className={`${inputField} min-h-20 py-3`}
                 />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="routine-ready-seconds" className="text-sm font-medium">
+                  {t('readySeconds.label')}
+                </label>
+                <select
+                  id="routine-ready-seconds"
+                  value={readySeconds ?? ''}
+                  onChange={(event) =>
+                    setReadySeconds(event.target.value === '' ? null : Number(event.target.value))
+                  }
+                  className={inputField}
+                >
+                  <option value="">
+                    {t('readySeconds.default', {
+                      value: formatTimeSpan(readReadySeconds()),
+                    })}
+                  </option>
+                  {readyChoices(readySeconds).map((seconds) => (
+                    <option key={seconds} value={seconds}>
+                      {seconds === 0 ? t('readySeconds.off') : formatTimeSpan(seconds)}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 

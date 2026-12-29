@@ -632,6 +632,12 @@
     },
     "noTrend": "Not enough results in this period for a trend."
   },
+  "readySeconds": {
+    "label": "Time to get into position",
+    "hint": "Counts down after you press Start, before anything on a clock.",
+    "off": "Off",
+    "default": "Default ({{value}})"
+  },
   "voice": {
     "on": "Voice on",
     "setting": "Voice",

@@ -36,7 +36,11 @@ describe('form drafts', () => {
 
   it('accepts blocks that are not filled in yet', () => {
     const block = { ...createLadderBlock(), scheme: [], exercises: [] }
+    // A draft from before the field existed.
     expect(isRoutineDraft({ name: '', description: '', blocks: [block] })).toBe(true)
+    expect(isRoutineDraft({ name: '', description: '', readySeconds: null, blocks: [block] })).toBe(
+      true,
+    )
   })
 
   it('goes away with the rest of the data', () => {

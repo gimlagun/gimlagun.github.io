@@ -7,6 +7,7 @@ import {
   routineTotalSets,
 } from './blocks'
 import { blockRoundPhases } from './roundPhases'
+import { DEFAULT_READY_SECONDS } from './readySeconds'
 import type {
   Activity,
   ActiveWorkout,
@@ -27,12 +28,6 @@ import { applySessionLoads, countDoneSets, initialEntries, unrunAmraps } from '.
  * Two clocks: the session clock (training time, frozen by pause) and the activity clock (the
  * one thing happening now: a rest, a countdown, a hold, a round or a block's own clock).
  */
-
-/** Time to put the device down and get into position before work timed to the second. */
-export const LEAD_IN_SECONDS = 10
-
-/** Work shorter than this loses too much of itself to the way back from the screen. */
-const SHORT_WORK_SECONDS = 120
 
 /** Bounds the catch-up loop, so a corrupt state cannot hang the tab. */
 const MAX_TRANSITIONS = 10_000
@@ -237,17 +232,6 @@ export function hasWorkLeft(workout: ActiveWorkout, now: number): boolean {
   )
 }
 
-/** Whether a short round deserves a countdown first: the first exercise, or the interval. */
-function needsLeadIn(block: RoutineBlock, spec: RoundSpec): boolean {
-  const first = blockExercises(block)[0]
-  const seconds = first
-    ? first.target.metric === 'time'
-      ? first.target.value
-      : null
-    : spec.seconds
-  return seconds !== null && seconds < SHORT_WORK_SECONDS
-}
-
 /**
  * Seconds of lead-in into the block after `block`, or null when it waits for the user. A set
  * left undone further up comes first, so then nothing leads anywhere.
@@ -345,6 +329,32 @@ function logEntries(
 
 function rest(workout: ActiveWorkout, at: number, seconds: number): ActiveWorkout {
   return { ...workout, activity: { kind: 'rest', seconds, startedAt: at } }
+}
+
+/** Seconds to get into position before work on a clock; 0 starts it at once. */
+function readyLength(workout: ActiveWorkout): number {
+  return workout.readySeconds ?? DEFAULT_READY_SECONDS
+}
+
+/** The activity without its start: what it takes to begin it again. */
+function specOf(activity: Activity): ActivitySpec {
+  const { startedAt, ...spec } = activity
+  void startedAt
+  return spec
+}
+
+/** Starts the work `then` describes at `at`, as if it had already run for `then.elapsed`. */
+function launch(
+  workout: ActiveWorkout,
+  at: number,
+  then: { spec: ActivitySpec; elapsed: number },
+): ActiveWorkout {
+  const started = startActivity({ ...workout, activity: null }, at, then.spec)
+  const { activity } = started
+  // A block clock goes on from what it banked; the others from what they had run.
+  return activity && activity.kind !== 'block' && then.elapsed > 0
+    ? { ...started, activity: { ...activity, startedAt: activity.startedAt - then.elapsed * 1000 } }
+    : started
 }
 
 /** The work that follows on its own in the current block: a round, or a stopwatch or EMOM clock. */
@@ -548,9 +558,13 @@ function applyDue(
     case 'ready': {
       const started = activity.asked || attended
       events.push({ type: 'ready-over', started, at })
-      return started
-        ? startWork({ ...workout, activity: null }, at)
-        : { ...workout, activity: null, autoContinue: false }
+      if (!started) {
+        return { ...workout, activity: null, autoContinue: false }
+      }
+
+      return activity.then
+        ? launch(workout, at, activity.then)
+        : startWork({ ...workout, activity: null }, at)
     }
 
     case 'hold': {
@@ -657,7 +671,7 @@ export function pause(workout: ActiveWorkout, now: number): ActiveWorkout {
 }
 
 /** Ends the pause: the length of it is taken out of both clocks. */
-export function resume(workout: ActiveWorkout, now: number): ActiveWorkout {
+function unpause(workout: ActiveWorkout, now: number): ActiveWorkout {
   if (workout.pausedAt === null) {
     return workout
   }
@@ -674,6 +688,38 @@ export function resume(workout: ActiveWorkout, now: number): ActiveWorkout {
 }
 
 /**
+ * Ends the pause. Work on the clock that was interrupted (a round, a hold or a block clock)
+ * first gives time to get back into position, then goes on exactly where it stopped. A rest or
+ * a countdown just goes on.
+ */
+export function resume(workout: ActiveWorkout, now: number): ActiveWorkout {
+  const { activity, pausedAt } = workout
+  const seconds = readyLength(workout)
+  if (
+    pausedAt === null ||
+    seconds <= 0 ||
+    !activity ||
+    (activity.kind !== 'round' && activity.kind !== 'hold' && activity.kind !== 'block')
+  ) {
+    return unpause(workout, now)
+  }
+
+  // A block clock keeps what it ran in `blockElapsed`; the others carry it in the countdown.
+  const elapsed = activity.kind === 'block' ? 0 : activitySeconds(workout, now)
+  const stopped = stopActivity(workout, now)
+  return {
+    ...unpause(stopped, now),
+    activity: {
+      kind: 'ready',
+      seconds,
+      asked: true,
+      startedAt: now,
+      then: { spec: specOf(activity), elapsed },
+    },
+  }
+}
+
+/**
  * Starts an activity in place of the running one, resuming a pause. A block clock picks up
  * where it stopped. The offer to undo sets logged away is over.
  */
@@ -682,7 +728,7 @@ export function startActivity(
   now: number,
   spec: ActivitySpec,
 ): ActiveWorkout {
-  const started = stopActivity(startWorkout(resume(workout, now), now), now)
+  const started = stopActivity(startWorkout(unpause(workout, now), now), now)
   const common = { loggedAway: null }
 
   if (spec.kind === 'block') {
@@ -716,6 +762,16 @@ export function startActivity(
   }
 }
 
+/** A tap that starts a clock: after the time to get into position, unless that is off. */
+function startClocked(workout: ActiveWorkout, now: number, spec: ActivitySpec): ActiveWorkout {
+  const seconds = readyLength(workout)
+  return startActivity(
+    workout,
+    now,
+    seconds > 0 ? { kind: 'ready', seconds, asked: true, then: { spec, elapsed: 0 } } : spec,
+  )
+}
+
 /** Stops the running activity. A block clock keeps what it has run. */
 export function cancelActivity(workout: ActiveWorkout, now: number): ActiveWorkout {
   return stopActivity(workout, now)
@@ -741,14 +797,38 @@ export function adjustRest(
   return seconds === activity.seconds ? workout : { ...workout, activity: { ...activity, seconds } }
 }
 
-/** Ends a rest or countdown now; follow with `advance` to carry on from it. */
+/**
+ * Ends a rest or countdown now; follow with `advance` to carry on from it. A rest that leads
+ * into work on the clock becomes the time to get into position instead, no longer than the rest
+ * had left; pressing it again starts the work at once.
+ */
 export function skipRest(workout: ActiveWorkout, now: number): ActiveWorkout {
+  const { activity } = workout
+  const left = activityRemaining(workout, now) ?? 0
+  const seconds = Math.min(readyLength(workout), left)
+  if (activity?.kind === 'rest' && workout.autoContinue && seconds > 0) {
+    const at = clockNow(workout, now)
+    const next = startWork({ ...workout, activity: null }, at).activity
+    if (next && (next.kind === 'round' || next.kind === 'block')) {
+      return {
+        ...workout,
+        activity: {
+          kind: 'ready',
+          seconds,
+          asked: true,
+          startedAt: at,
+          then: { spec: specOf(next), elapsed: 0 },
+        },
+      }
+    }
+  }
+
   return adjustRest(workout, now, -Infinity)
 }
 
 /**
- * Start on a timed round of the current block: a short one leads in with a countdown first,
- * after which the work starts even if nobody is looking.
+ * Start on a timed round of the current block, after the time to get into position, when the
+ * work starts even if nobody is looking.
  */
 export function startTimedRound(workout: ActiveWorkout, now: number): ActiveWorkout {
   const block = currentBlock(workout, now)
@@ -758,13 +838,12 @@ export function startTimedRound(workout: ActiveWorkout, now: number): ActiveWork
     return workout
   }
 
-  return startActivity(
-    workout,
-    now,
-    needsLeadIn(block, spec)
-      ? { kind: 'ready', seconds: LEAD_IN_SECONDS, asked: true }
-      : { kind: 'round', blockId: block.id, roundIndex, seconds: spec.seconds },
-  )
+  return startClocked(workout, now, {
+    kind: 'round',
+    blockId: block.id,
+    roundIndex,
+    seconds: spec.seconds,
+  })
 }
 
 /** Starts the clock of a block: AMRAP and EMOM count down, the others count up. */
@@ -780,7 +859,7 @@ export function startBlock(workout: ActiveWorkout, now: number, blockId: string)
       : block.kind === 'amrap'
         ? block.durationSeconds
         : null
-  return startActivity(workout, now, { kind: 'block', blockId, seconds })
+  return startClocked(workout, now, { kind: 'block', blockId, seconds })
 }
 
 /** Forgets what a block's clock has run (Reset). */
@@ -808,7 +887,7 @@ export function startHold(
     return workout
   }
 
-  return startActivity(workout, now, { kind: 'hold', key, index, seconds })
+  return startClocked(workout, now, { kind: 'hold', key, index, seconds })
 }
 
 /**
@@ -1228,7 +1307,7 @@ export function restartRound(
   const block = findBlock(workout, blockId)
   const spec = block ? roundSpec(block) : null
   return block && spec
-    ? startActivity(workout, now, { kind: 'round', blockId, roundIndex, seconds: spec.seconds })
+    ? startClocked(workout, now, { kind: 'round', blockId, roundIndex, seconds: spec.seconds })
     : workout
 }
 
