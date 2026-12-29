@@ -3,20 +3,14 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { createCircuitBlock, createSetsBlock } from '@/lib/blocks'
-import {
-  catalogExerciseRef,
-  createExercise,
-  customExerciseRef,
-  loadRoutines,
-  saveRoutines,
-  type RoutineBlock,
-} from '@/lib/routines'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Block, Format } from '@/lib/blockModel'
+import { catalogExerciseRef, customExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import { RoutineEditorPage } from '@/pages/RoutineEditorPage'
 
 const stamp = '2026-01-01T00:00:00.000Z'
 
-function store(blocks: RoutineBlock[]) {
+function store(blocks: Block[]) {
   return {
     id: 'Day',
     name: 'Day',
@@ -28,7 +22,7 @@ function store(blocks: RoutineBlock[]) {
   }
 }
 
-function edit(blocks: RoutineBlock[]) {
+function edit(blocks: Block[]) {
   saveRoutines([store(blocks)])
   return render(
     <MemoryRouter initialEntries={['/routines/Day/edit']}>
@@ -56,8 +50,15 @@ function chooseFromCatalog(index: number, name: string) {
   fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(`^${name}`) }))
 }
 
+const untilDone = (rounds: number): Format => ({
+  kind: 'untilDone',
+  rounds,
+  restBetweenExercises: 0,
+  restBetweenRounds: 90,
+})
+
 /** The first block of the saved routine. */
-function savedBlock(): RoutineBlock {
+function savedBlock(): Block {
   const routine = loadRoutines().find((item) => item.id === 'Day')
   const block = routine?.blocks[0]
   if (!block) {
@@ -73,79 +74,83 @@ afterEach(() => {
 describe('routine editor: choosing a catalog exercise swaps it', () => {
   it('clears the weight and warm-up weights of a barbell lift swapped for a push-up', () => {
     edit([
-      createSetsBlock({
-        id: 'bench',
-        sets: 4,
-        setDurationSeconds: 165,
-        warmup: [
-          { value: 8, weightKg: 20 },
-          { value: 4, weightKg: 35 },
-        ],
-        exercise: createExercise({
-          id: 'bench-ex',
-          ref: catalogExerciseRef('bench-press'),
-          target: { metric: 'reps', value: 8, weightKg: 50 },
-        }),
-      }),
+      createBlock(
+        { kind: 'every', rounds: 4, seconds: 165, per: 'round', restBetweenRounds: 0 },
+        {
+          id: 'bench',
+          exercises: [
+            createExercise({
+              id: 'bench-ex',
+              ref: catalogExerciseRef('bench-press'),
+              targets: [createTarget({ value: 8, weightKg: 50 })],
+              warmup: [
+                { value: 8, weightKg: 20 },
+                { value: 4, weightKg: 35 },
+              ],
+            }),
+          ],
+        },
+      ),
     ])
 
     chooseFromCatalog(0, 'Push-up')
     fireEvent.click(screen.getByRole('button', { name: 'Save routine' }))
 
-    const block = savedBlock()
-    expect(block).toMatchObject({
-      kind: 'sets',
-      sets: 4,
-      warmup: [],
-      exercise: {
-        ref: { source: 'catalog', catalogId: 'push-up' },
-        target: { metric: 'reps', value: 8, weightKg: null },
-      },
+    expect(savedBlock()).toMatchObject({
+      format: { kind: 'every', rounds: 4, seconds: 165 },
+      exercises: [
+        {
+          ref: { source: 'catalog', catalogId: 'push-up' },
+          warmup: [],
+          targets: [{ metric: 'reps', value: 8, weightKg: null }],
+        },
+      ],
     })
   })
 
   it('clears the weight and warm-up weights when the swap keeps the same metric', () => {
     edit([
-      createSetsBlock({
+      createBlock(untilDone(4), {
         id: 'bench',
-        sets: 4,
-        warmup: [{ value: 8, weightKg: 20 }],
-        exercise: createExercise({
-          id: 'bench-ex',
-          ref: catalogExerciseRef('bench-press'),
-          target: { metric: 'reps', value: 8, weightKg: 50 },
-        }),
+        exercises: [
+          createExercise({
+            id: 'bench-ex',
+            ref: catalogExerciseRef('bench-press'),
+            targets: [createTarget({ value: 8, weightKg: 50 })],
+            warmup: [{ value: 8, weightKg: 20 }],
+          }),
+        ],
       }),
     ])
 
     chooseFromCatalog(0, 'Dumbbell bench press')
     fireEvent.click(screen.getByRole('button', { name: 'Save routine' }))
 
-    const block = savedBlock()
-    expect(block).toMatchObject({
-      kind: 'sets',
-      warmup: [{ value: 8, weightKg: null }],
-      exercise: {
-        ref: { source: 'catalog', catalogId: 'dumbbell-bench-press' },
-        target: { metric: 'reps', value: 8, weightKg: null },
-      },
+    expect(savedBlock()).toMatchObject({
+      exercises: [
+        {
+          ref: { source: 'catalog', catalogId: 'dumbbell-bench-press' },
+          warmup: [{ value: 8, weightKg: null }],
+          targets: [{ metric: 'reps', value: 8, weightKg: null }],
+        },
+      ],
     })
   })
 
   it('swaps only the exercise picked inside a circuit and clears its weight', () => {
     edit([
-      createCircuitBlock({
+      createBlock(untilDone(3), {
         id: 'round',
         exercises: [
           createExercise({
             id: 'press',
             ref: catalogExerciseRef('bench-press'),
-            target: { metric: 'reps', value: 10, weightKg: 40 },
+            targets: [createTarget({ value: 10, weightKg: 40 })],
           }),
           createExercise({
             id: 'row',
             ref: catalogExerciseRef('dumbbell-row'),
-            target: { metric: 'reps', value: 12, weightKg: 16 },
+            targets: [createTarget({ value: 12, weightKg: 16 })],
           }),
         ],
       }),
@@ -154,44 +159,33 @@ describe('routine editor: choosing a catalog exercise swaps it', () => {
     chooseFromCatalog(0, 'Push-up')
     fireEvent.click(screen.getByRole('button', { name: 'Save routine' }))
 
-    const block = savedBlock()
-    expect(block.kind).toBe('circuit')
-    if (block.kind !== 'circuit') {
-      return
-    }
-    expect(block.exercises).toMatchObject([
-      { id: 'press', ref: { catalogId: 'push-up' }, target: { value: 10, weightKg: null } },
-      {
-        id: 'row',
-        ref: { catalogId: 'dumbbell-row' },
-        target: { value: 12, weightKg: 16 },
-      },
+    expect(savedBlock().exercises).toMatchObject([
+      { id: 'press', ref: { catalogId: 'push-up' }, targets: [{ value: 10, weightKg: null }] },
+      { id: 'row', ref: { catalogId: 'dumbbell-row' }, targets: [{ value: 12, weightKg: 16 }] },
     ])
   })
 
   it('clears the weight of a free-text exercise replaced from the catalog', () => {
     edit([
-      createSetsBlock({
+      createBlock(untilDone(3), {
         id: 'mine',
-        sets: 3,
-        exercise: createExercise({
-          id: 'mine-ex',
-          ref: customExerciseRef('My lift'),
-          target: { metric: 'reps', value: 6, weightKg: 30 },
-        }),
+        exercises: [
+          createExercise({
+            id: 'mine-ex',
+            ref: customExerciseRef('My lift'),
+            targets: [createTarget({ value: 6, weightKg: 30 })],
+          }),
+        ],
       }),
     ])
 
     chooseFromCatalog(0, 'Push-up')
     fireEvent.click(screen.getByRole('button', { name: 'Save routine' }))
 
-    const block = savedBlock()
-    expect(block).toMatchObject({
-      kind: 'sets',
-      exercise: {
-        ref: { source: 'catalog', catalogId: 'push-up' },
-        target: { weightKg: null },
-      },
+    expect(savedBlock()).toMatchObject({
+      exercises: [
+        { ref: { source: 'catalog', catalogId: 'push-up' }, targets: [{ weightKg: null }] },
+      ],
     })
   })
 })

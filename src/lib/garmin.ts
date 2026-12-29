@@ -1,5 +1,17 @@
-import { assertNever, blockIsEmpty } from './blocks'
-import { exerciseDescription, exerciseName } from './exerciseRef'
+import type { Block, Exercise, Target } from './blockModel'
+import {
+  SIDE_CHANGE_SECONDS,
+  amountTop,
+  assertNever,
+  blockIsEmpty,
+  restAfterRound,
+  targetForRound,
+  workSecondsOf,
+} from './blockHelpers'
+import { blockPreset } from './blockPreset'
+import { isClockHold } from './editorBlock'
+import { exerciseAmount } from './exerciseAmount'
+import { exerciseDescription, exerciseName, resolveSides } from './exerciseRef'
 import {
   FitEncoder,
   fitBaseType,
@@ -8,14 +20,17 @@ import {
   type FitField,
   type FitValue,
 } from './fit'
-import { formatMetricValue } from './metrics'
-import type { Exercise, Routine, RoutineBlock, Side, Target } from './routines'
+import { formatAmount } from './metrics'
+import type { Routine, Side } from './routines'
 
 /** One step of a Garmin workout, in user units: seconds, meters, reps or kcal. */
-export type GarminDuration = {
-  type: 'time' | 'distance' | 'reps' | 'calories'
-  value: number
-}
+export type GarminDuration =
+  | {
+      type: 'time' | 'distance' | 'reps' | 'calories'
+      value: number
+    }
+  /** Goes on until the lap button is pressed: an amount that is as much as possible. */
+  | { type: 'open'; value: 0 }
 
 export type GarminStep =
   | {
@@ -28,16 +43,22 @@ export type GarminStep =
     }
   | { kind: 'repeat'; from: number; repetitions: number }
 
+/** What a target asks for as a step: the top of a range, and the lap button when it is open. */
 function durationFromTarget(target: Target): GarminDuration {
+  const value = amountTop(target.value)
+  if (value === null) {
+    return { type: 'open', value: 0 }
+  }
+
   switch (target.metric) {
     case 'reps':
-      return { type: 'reps', value: target.value }
+      return { type: 'reps', value }
     case 'time':
-      return { type: 'time', value: target.value }
+      return { type: 'time', value }
     case 'distance':
-      return { type: 'distance', value: target.value }
+      return { type: 'distance', value }
     case 'calories':
-      return { type: 'calories', value: target.value }
+      return { type: 'calories', value }
     default:
       return assertNever(target.metric)
   }
@@ -45,6 +66,7 @@ function durationFromTarget(target: Target): GarminDuration {
 
 function exerciseStep(
   exercise: Exercise,
+  target: Target,
   side: Side | null,
   language: string,
 ): Extract<GarminStep, { kind: 'step' }> {
@@ -53,19 +75,23 @@ function exerciseStep(
     kind: 'step',
     name: side ? `${name} · ${side === 'left' ? 'L' : 'R'}` : name,
     notes: exerciseDescription(exercise.ref, language) || undefined,
-    duration: durationFromTarget(exercise.target),
+    duration: durationFromTarget(target),
     intensity: 'active',
-    weightKg: exercise.target.weightKg,
+    weightKg: target.weightKg,
   }
 }
 
 /** One step per exercise, or one per side for unilateral work. */
-function exerciseSteps(exercise: Exercise, language: string): GarminStep[] {
-  if (!exercise.perSide) {
-    return [exerciseStep(exercise, null, language)]
+function exerciseSteps(exercise: Exercise, round: number, language: string): GarminStep[] {
+  const target = targetForRound(exercise, round)
+  if (resolveSides(exercise) === 'together') {
+    return [exerciseStep(exercise, target, null, language)]
   }
 
-  return [exerciseStep(exercise, 'left', language), exerciseStep(exercise, 'right', language)]
+  return [
+    exerciseStep(exercise, target, 'left', language),
+    exerciseStep(exercise, target, 'right', language),
+  ]
 }
 
 function restStep(seconds: number): GarminStep {
@@ -82,144 +108,167 @@ function repeatStep(from: number, repetitions: number): GarminStep {
 }
 
 /** What to do in a step that runs on time, which would not show the targets otherwise. */
-function exerciseNotes(exercises: Exercise[], language: string): string {
+function exerciseNotes(
+  block: Block,
+  exercises: Exercise[],
+  round: number,
+  language: string,
+): string {
   return exercises
-    .map(({ ref, target, perSide }) => {
-      const amount = formatMetricValue(target.metric, target.value)
-      return `${amount} ${exerciseName(ref, language)}${perSide ? ' (L/R)' : ''}`
+    .map((exercise) => {
+      const { metric, value } = targetForRound(exercise, round)
+      const name = exerciseName(exercise.ref, language)
+      // A hold on a clock is as long as the clock says.
+      const amount = isClockHold(block.format, exercise)
+        ? formatAmount('time', exerciseAmount(block, exercise))
+        : value === null
+          ? ''
+          : formatAmount(metric, value)
+      return `${amount ? `${amount} ` : ''}${name}${resolveSides(exercise) === 'together' ? '' : ' (L/R)'}`
     })
     .join(' · ')
+}
+
+/** A step of the clock, which ends by itself after `seconds`. */
+function clockStep(
+  name: string,
+  seconds: number,
+  rest: Pick<Extract<GarminStep, { kind: 'step' }>, 'notes' | 'weightKg'> = {},
+): Extract<GarminStep, { kind: 'step' }> {
+  return {
+    kind: 'step',
+    name,
+    duration: { type: 'time', value: seconds },
+    intensity: 'active',
+    ...rest,
+  }
+}
+
+/** A clock step for one exercise alone, which says what it is and what it is done with. */
+function singleClockStep(
+  block: Block,
+  exercise: Exercise,
+  round: number,
+  seconds: number,
+  language: string,
+): GarminStep {
+  return clockStep(exerciseNotes(block, [exercise], round, language), seconds, {
+    notes: exerciseDescription(exercise.ref, language) || undefined,
+    weightKg: targetForRound(exercise, round).weightKg,
+  })
+}
+
+/**
+ * The rounds of a block: its steps once and a repeat step, or each round on its own when the
+ * targets change by round, as a repeat step would do the same one every time.
+ */
+function roundSteps(
+  block: Block,
+  start: number,
+  rounds: number,
+  steps: (round: number) => GarminStep[],
+): GarminStep[] {
+  if (rounds <= 1) {
+    return steps(0)
+  }
+
+  return block.exercises.some((exercise) => exercise.targets.length > 1)
+    ? Array.from({ length: rounds }, (_, round) => steps(round)).flat()
+    : [...steps(0), repeatStep(start, rounds)]
+}
+
+/** The steps of the format, once. */
+function formatSteps(block: Block, start: number, language: string): GarminStep[] {
+  const { format, exercises } = block
+
+  switch (format.kind) {
+    case 'untilDone':
+      return roundSteps(block, start, format.rounds, (round) => {
+        const steps = exercises.flatMap((exercise, index) => [
+          ...exerciseSteps(exercise, round, language),
+          ...(index < exercises.length - 1 && format.restBetweenExercises > 0
+            ? [restStep(format.restBetweenExercises)]
+            : []),
+        ])
+        return format.restBetweenRounds > 0 ? [...steps, restStep(format.restBetweenRounds)] : steps
+      })
+    case 'timed':
+      return roundSteps(block, start, format.rounds, (round) => {
+        const steps = exercises.flatMap((exercise, index) => {
+          // Both sides in one step, as the clock changes between them.
+          const inTurn = resolveSides(exercise) === 'inTurn'
+          const seconds =
+            workSecondsOf(format, exercise) * (inTurn ? 2 : 1) + (inTurn ? SIDE_CHANGE_SECONDS : 0)
+          const work =
+            exercises.length === 1
+              ? singleClockStep(block, exercise, round, seconds, language)
+              : clockStep(exerciseNotes(block, [exercise], round, language), seconds)
+          return [
+            work,
+            ...(index < exercises.length - 1 && format.restSeconds > 0
+              ? [restStep(format.restSeconds)]
+              : []),
+          ]
+        })
+        const rest = restAfterRound(format)
+        return rest > 0 ? [...steps, restStep(rest)] : steps
+      })
+    case 'every':
+      return roundSteps(block, start, format.rounds, (round) => {
+        const emom = blockPreset(block) === 'emom'
+        const groups = format.per === 'round' ? [exercises] : exercises.map((item) => [item])
+        const windows = groups.map((group) => {
+          const [only] = group
+          if (emom) {
+            return clockStep('EMOM', format.seconds, {
+              notes: exerciseNotes(block, group, round, language),
+            })
+          }
+          return group.length === 1 && only
+            ? singleClockStep(block, only, round, format.seconds, language)
+            : clockStep(exerciseNotes(block, group, round, language), format.seconds)
+        })
+        return format.restBetweenRounds > 0
+          ? [...windows, restStep(format.restBetweenRounds)]
+          : windows
+      })
+    case 'amrap':
+      return [
+        clockStep('AMRAP', format.seconds, { notes: exerciseNotes(block, exercises, 0, language) }),
+      ]
+    case 'forTime':
+      return roundSteps(block, start, format.rounds, (round) =>
+        exercises.flatMap((exercise) => exerciseSteps(exercise, round, language)),
+      )
+    default:
+      return assertNever(format)
+  }
 }
 
 /**
  * Steps for one block. `start` is the block's first step index in the workout,
  * which repeat steps refer back to.
  */
-function blockSteps(block: RoutineBlock, start: number, language: string): GarminStep[] {
-  switch (block.kind) {
-    case 'sets': {
-      // The clock of a timed set covers both sides, so it is one step.
-      const steps: GarminStep[] =
-        block.setDurationSeconds !== null
-          ? [
-              {
-                ...exerciseStep(block.exercise, null, language),
-                name: exerciseNotes([block.exercise], language),
-                duration: { type: 'time', value: block.setDurationSeconds },
-              },
-            ]
-          : exerciseSteps(block.exercise, language)
-      if (block.restSeconds > 0) {
-        steps.push(restStep(block.restSeconds))
-      }
-      if (block.sets > 1) {
-        steps.push(repeatStep(start, block.sets))
-      }
-      return steps
-    }
-    case 'circuit': {
-      if (block.roundDurationSeconds !== null) {
-        const steps: GarminStep[] = [
-          {
-            kind: 'step',
-            name: exerciseNotes(block.exercises, language),
-            duration: { type: 'time', value: block.roundDurationSeconds },
-            intensity: 'active',
-          },
-        ]
-        if (block.restBetweenRoundsSeconds > 0) {
-          steps.push(restStep(block.restBetweenRoundsSeconds))
-        }
-        if (block.rounds > 1) {
-          steps.push(repeatStep(start, block.rounds))
-        }
-        return steps
-      }
-
-      const steps: GarminStep[] = []
-      block.exercises.forEach((exercise, index) => {
-        steps.push(...exerciseSteps(exercise, language))
-        const isLast = index === block.exercises.length - 1
-        if (!isLast && block.restBetweenExercisesSeconds > 0) {
-          steps.push(restStep(block.restBetweenExercisesSeconds))
-        }
-      })
-      if (block.restBetweenRoundsSeconds > 0) {
-        steps.push(restStep(block.restBetweenRoundsSeconds))
-      }
-      if (block.rounds > 1) {
-        steps.push(repeatStep(start, block.rounds))
-      }
-      return steps
-    }
-    case 'interval': {
-      const steps: GarminStep[] = [
-        {
-          kind: 'step',
-          name: block.name,
-          duration:
-            block.work.metric === 'time'
-              ? { type: 'time', value: block.work.value }
-              : { type: 'distance', value: block.work.value },
-          intensity: 'active',
-        },
-      ]
-      if (block.restSeconds > 0) {
-        steps.push(restStep(block.restSeconds))
-      }
-      if (block.rounds > 1) {
-        steps.push(repeatStep(start, block.rounds))
-      }
-      return steps
-    }
-    case 'amrap':
-      return [
-        {
-          kind: 'step',
-          name: 'AMRAP',
-          notes: exerciseNotes(block.exercises, language),
-          duration: { type: 'time', value: block.durationSeconds },
-          intensity: 'active',
-        },
-      ]
-    case 'emom': {
-      const steps: GarminStep[] = [
-        {
-          kind: 'step',
-          name: 'EMOM',
-          notes: exerciseNotes(block.exercises, language),
-          duration: { type: 'time', value: block.everySeconds },
-          intensity: 'active',
-        },
-      ]
-      if (block.rounds > 1) {
-        steps.push(repeatStep(start, block.rounds))
-      }
-      return steps
-    }
-    case 'ladder': {
-      const steps: GarminStep[] = []
-      for (const value of block.scheme) {
-        for (const exercise of block.exercises) {
-          steps.push(
-            ...exerciseSteps({ ...exercise, target: { ...exercise.target, value } }, language),
-          )
-        }
-      }
-      return steps
-    }
-    case 'forTime': {
-      const steps: GarminStep[] = block.exercises.flatMap((exercise) =>
-        exerciseSteps(exercise, language),
-      )
-      if (block.rounds > 1) {
-        steps.push(repeatStep(start, block.rounds))
-      }
-      return steps
-    }
-    default:
-      return assertNever(block)
+function blockSteps(block: Block, start: number, language: string): GarminStep[] {
+  const { times, restSeconds } = block.repeat
+  const once = formatSteps(block, start, language)
+  if (times <= 1) {
+    return once
   }
+
+  // Two repeat steps from the same step would not nest: every repeat is written out.
+  if (once.some((step) => step.kind === 'repeat')) {
+    const steps: GarminStep[] = []
+    for (let repeat = 0; repeat < times; repeat += 1) {
+      steps.push(...formatSteps(block, start + steps.length, language))
+      if (repeat < times - 1 && restSeconds > 0) {
+        steps.push(restStep(restSeconds))
+      }
+    }
+    return steps
+  }
+
+  return [...once, ...(restSeconds > 0 ? [restStep(restSeconds)] : []), repeatStep(start, times)]
 }
 
 /** Flattens a routine into Garmin workout steps, in order. */
@@ -280,6 +329,7 @@ const DURATION_TYPE = {
   time: 0,
   distance: 1,
   calories: 4,
+  open: 5,
   reps: 29,
 } as const
 
@@ -296,6 +346,8 @@ function durationValue(duration: GarminDuration): number {
     case 'reps':
     case 'calories':
       return duration.value
+    case 'open':
+      return 0
   }
 }
 

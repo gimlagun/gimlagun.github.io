@@ -5,7 +5,9 @@ import {
   type EquipmentId,
 } from '@/data/exercises'
 import { equipmentPresets, jumpIds, powerIds } from '@/data/planTemplates'
-import { blockExercises } from './blocks'
+import type { Block, Exercise } from './blockModel'
+import { amountTop, targetForRound } from './blockHelpers'
+import { blockPreset } from './blockPreset'
 import {
   catalogExercise,
   exerciseEquipment,
@@ -13,11 +15,11 @@ import {
   exerciseTakesWeight,
 } from './exerciseRef'
 import { swapFitsOptions, type GeneratorOptions } from './planGenerator'
-import { catalogExerciseRef, type Exercise, type RoutineBlock } from './routines'
-import { editBlocks } from './swapExercise'
+import { catalogExerciseRef } from './routines'
+import { blockSets, editBlocks } from './swapExercise'
 
 export type EquipmentReplacement = {
-  blocks: RoutineBlock[]
+  blocks: Block[]
   /** Catalog ids, in the order of the routine. */
   replaced: { from: string; to: string }[]
   /** Catalog ids that still need the equipment, because nothing suitable replaces them. */
@@ -44,7 +46,7 @@ function replacementFor(
   const candidates = alternativeExercises(current).filter(
     (entry) =>
       !used.has(entry.id) &&
-      entry.metric === exercise.target.metric &&
+      entry.metric === targetForRound(exercise, 0).metric &&
       entry.level <= current.level &&
       entry.equipment.every((id) => available.has(id)) &&
       (!explosiveIds.has(entry.id) || explosiveIds.has(current.id)) &&
@@ -64,7 +66,7 @@ function replacementFor(
  * five heavy squats are not five air squats.
  */
 export function withoutEquipment(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   missing: EquipmentId,
   {
     ruledOut = [],
@@ -77,12 +79,12 @@ export function withoutEquipment(
   },
 ): EquipmentReplacement {
   const entries = blocks.flatMap((block) =>
-    blockExercises(block).flatMap((exercise) => catalogExercise(exercise.ref) ?? []),
+    block.exercises.flatMap((exercise) => catalogExercise(exercise.ref) ?? []),
   )
   const available = new Set<EquipmentId>([
     ...equipmentPresets.none,
     ...owned,
-    ...blocks.flatMap(blockExercises).flatMap(exerciseEquipment),
+    ...blocks.flatMap((block) => block.exercises).flatMap(exerciseEquipment),
   ])
   for (const id of [missing, ...ruledOut]) {
     available.delete(id)
@@ -96,15 +98,16 @@ export function withoutEquipment(
   let next = blocks
 
   blocks.forEach((block, blockIndex) => {
-    if (block.kind === 'interval') {
-      const entry = block.catalogId ? exerciseCatalogById.get(block.catalogId) : undefined
+    if (blockPreset(block) === 'interval' && blockSets(block) !== 1) {
+      // Efforts repeated are one thing, and it stays as it is: a rope for 8 × 20 s has no stand-in.
+      const entry = block.exercises[0] ? catalogExercise(block.exercises[0].ref) : undefined
       if (entry && needsMissing(entry)) {
         kept.push(entry.id)
       }
       return
     }
 
-    blockExercises(block).forEach((exercise, exerciseIndex) => {
+    block.exercises.forEach((exercise, exerciseIndex) => {
       const current = catalogExercise(exercise.ref)
       if (!current) {
         return
@@ -129,7 +132,11 @@ export function withoutEquipment(
       }
 
       next = editBlocks(next, { blockIndex, exerciseIndex, exerciseId: entry.id })
-      if (isLoaded(current) && !isLoaded(entry) && entry.defaultValue > exercise.target.value) {
+      if (
+        isLoaded(current) &&
+        !isLoaded(entry) &&
+        entry.defaultValue > (amountTop(targetForRound(exercise, 0).value) ?? 0)
+      ) {
         next = editBlocks(next, { blockIndex, exerciseIndex, value: entry.defaultValue })
       }
       if (!before) {

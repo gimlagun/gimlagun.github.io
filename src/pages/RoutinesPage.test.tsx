@@ -3,11 +3,10 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { setActiveWorkout } from '@/lib/activeWorkout'
-import { createSetsBlock } from '@/lib/blocks'
+import { setActiveWorkout, toRunRoutine } from '@/lib/activeWorkout'
+import { createBlock, createExercise } from '@/lib/blockHelpers'
 import { savePlans, type TrainingPlan } from '@/lib/plans'
 import {
-  createExercise,
   customExerciseRef,
   loadRoutines,
   saveRoutines,
@@ -15,8 +14,8 @@ import {
   type Routine,
   type WorkoutSession,
 } from '@/lib/routines'
+import { createRun, start } from '@/lib/runClock'
 import { loadStarterAnswers } from '@/lib/starter'
-import { createActiveWorkout } from '@/lib/workoutClock'
 import { RoutinesPage } from './RoutinesPage'
 
 const stamp = '2026-12-01T10:00:00.000Z'
@@ -26,10 +25,13 @@ const routine = (id: string, extra: Partial<Routine> = {}): Routine => ({
   name: `${id} day`,
   description: '',
   blocks: [
-    createSetsBlock({
-      id: `${id}-block`,
-      exercise: createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') }),
-    }),
+    createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      {
+        id: `${id}-block`,
+        exercises: [createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') })],
+      },
+    ),
   ],
   libraryRoutineId: null,
   createdAt: stamp,
@@ -172,7 +174,7 @@ describe('home with routines', () => {
   it('suggests nothing else while a workout is in progress', () => {
     const saved = routine('push')
     saveRoutines([saved])
-    setActiveWorkout({ ...createActiveWorkout(saved), startedAt: NOW.getTime() })
+    setActiveWorkout(start(createRun(toRunRoutine(saved), { readySeconds: 0 }), NOW.getTime()))
     renderHome()
 
     expect(screen.queryByRole('heading', { name: 'Next workout' })).not.toBeInTheDocument()
@@ -214,7 +216,7 @@ describe('home suggestions', () => {
     const saved = routine('push')
     saveRoutines([saved])
     savePlans([plan([{ weekday: 4, routineId: 'push' }])])
-    setActiveWorkout({ ...createActiveWorkout(saved), startedAt: NOW.getTime() })
+    setActiveWorkout(start(createRun(toRunRoutine(saved), { readySeconds: 0 }), NOW.getTime()))
     renderHome()
 
     expect(heading()).not.toBeInTheDocument()

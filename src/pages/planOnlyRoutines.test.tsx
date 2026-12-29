@@ -3,16 +3,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise } from '@/lib/blockHelpers'
 import { notifyDataReplaced } from '@/lib/dataEvents'
 import { loadPlans, plansUsingRoutine, savePlans, type TrainingPlan } from '@/lib/plans'
-import {
-  createExercise,
-  customExerciseRef,
-  loadRoutines,
-  saveRoutines,
-  type Routine,
-} from '@/lib/routines'
+import { customExerciseRef, loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 import { writeJson } from '@/lib/storage'
 import { PlanDetailPage } from './PlanDetailPage'
 import { PlanEditorPage } from './PlanEditorPage'
@@ -28,10 +22,13 @@ const routine = (id: string, extra: Partial<Routine> = {}): Routine => ({
   name: `${id} day`,
   description: '',
   blocks: [
-    createSetsBlock({
-      id: `${id}-block`,
-      exercise: createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') }),
-    }),
+    createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      {
+        id: `${id}-block`,
+        exercises: [createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') })],
+      },
+    ),
   ],
   libraryRoutineId: null,
   createdAt: stamp,

@@ -1,14 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Chevron } from '@/components/Chevron'
-import { blockKindIds, type BlockKind } from '@/lib/blocks'
+import { blockPresets, type BlockPreset } from '@/lib/blockPreset'
 import { ADD_BLOCK_ID } from '@/lib/routineForm'
 import { secondaryButton } from '@/lib/styles'
 import { useFieldErrorProps } from './editorContext'
 import { FieldError } from './fields'
 
 /** Opens the list of block types, each with a line on what it is for. */
-export function AddBlock({ onAdd }: { onAdd: (kind: BlockKind) => void }) {
+export function AddBlock({ onAdd }: { onAdd: (preset: BlockPreset) => void }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const listId = useId()
@@ -53,7 +53,7 @@ export function AddBlock({ onAdd }: { onAdd: (kind: BlockKind) => void }) {
           aria-label={t('editor.blockType')}
           className="grid gap-2 sm:grid-cols-2"
         >
-          {blockKindIds.map((kind) => (
+          {blockPresets.map((kind) => (
             <li key={kind}>
               <button
                 type="button"

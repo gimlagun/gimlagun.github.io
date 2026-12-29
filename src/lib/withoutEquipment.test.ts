@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { createRoutineFromDefault, defaultRoutines, libraryRoutine } from '@/data/defaultRoutines'
 import { equipmentIds, exerciseCatalogById, type EquipmentId } from '@/data/exercises'
 import { jumpIds, powerIds } from '@/data/planTemplates'
-import { blockExercises } from './blocks'
+import type { Block } from './blockModel'
+import { blockPreset } from './blockPreset'
 import { exerciseCatalogId } from './exerciseRef'
 import { blocksEquipment } from './libraryVersion'
-import type { RoutineBlock, RoutineInput } from './routines'
+import type { RoutineInput } from './routines'
+import { blockSets } from './swapExercise'
 import { withoutEquipment } from './withoutEquipment'
 
 function routineOf(id: string): RoutineInput {
@@ -17,8 +19,8 @@ function routineOf(id: string): RoutineInput {
   return createRoutineFromDefault(library, 'en')
 }
 
-const catalogIds = (blocks: RoutineBlock[]) =>
-  blocks.flatMap(blockExercises).map((exercise) => exerciseCatalogId(exercise.ref))
+const catalogIds = (blocks: Block[]) =>
+  blocks.flatMap((block) => block.exercises).map((exercise) => exerciseCatalogId(exercise.ref))
 
 const none = { owned: [], options: null }
 const explosive = new Set<string>([...powerIds, ...jumpIds])
@@ -46,9 +48,9 @@ describe('withoutEquipment', () => {
 
     expect(result.replaced).toContainEqual({ from: 'back-squat', to: 'air-squat' })
     const exercise = result.blocks
-      .flatMap(blockExercises)
+      .flatMap((block) => block.exercises)
       .find((item) => exerciseCatalogId(item.ref) === 'air-squat')
-    expect(exercise?.target).toMatchObject({
+    expect(exercise?.targets[0]).toMatchObject({
       value: exerciseCatalogById.get('air-squat')?.defaultValue,
       weightKg: null,
     })
@@ -56,13 +58,13 @@ describe('withoutEquipment', () => {
 
   it('turns the bench press into the floor press and keeps the reps', () => {
     const { blocks } = routineOf('push-day')
-    const before = blocks.flatMap(blockExercises)[0]
+    const before = blocks.flatMap((block) => block.exercises)[0]
     const result = withoutEquipment(blocks, 'bench', none)
 
     expect(result.replaced).toContainEqual({ from: 'bench-press', to: 'floor-press' })
-    const after = result.blocks.flatMap(blockExercises)[0]
+    const after = result.blocks.flatMap((block) => block.exercises)[0]
     expect(after ? exerciseCatalogId(after.ref) : null).toBe('floor-press')
-    expect(after?.target.value).toBe(before?.target.value)
+    expect(after?.targets[0]?.value).toBe(before?.targets[0]?.value)
   })
 
   it('keeps the deadlift untouched when nothing replaces it', () => {
@@ -72,8 +74,8 @@ describe('withoutEquipment', () => {
     expect(result.kept).toContain('deadlift')
     expect(catalogIds(result.blocks)).toContain('deadlift')
     const index = catalogIds(blocks).indexOf('deadlift')
-    expect(result.blocks.flatMap(blockExercises)[index]).toEqual(
-      blocks.flatMap(blockExercises)[index],
+    expect(result.blocks.flatMap((block) => block.exercises)[index]).toEqual(
+      blocks.flatMap((block) => block.exercises)[index],
     )
   })
 
@@ -103,7 +105,7 @@ describe('withoutEquipment', () => {
   it('gives an exercise used twice the same replacement', () => {
     const { blocks } = routineOf('push-day')
     const first = blocks[0]
-    if (!first || first.kind !== 'sets') {
+    if (!first || blockPreset(first) !== 'sets') {
       throw new Error('push-day starts with sets')
     }
     const twice = [...blocks, { ...first, id: 'again' }]
@@ -115,30 +117,24 @@ describe('withoutEquipment', () => {
     expect(result.replaced.filter(({ from }) => from === 'bench-press')).toHaveLength(1)
   })
 
-  it('keeps an interval that needs the item', () => {
-    const interval = defaultRoutines
-      .map((library) => createRoutineFromDefault(library, 'en').blocks)
-      .flatMap((blocks) => blocks)
-      .find(
-        (block) =>
-          block.kind === 'interval' &&
-          block.catalogId != null &&
-          (exerciseCatalogById.get(block.catalogId)?.equipment ?? []).some(
-            (id) => id !== 'bodyweight',
-          ),
+  it('keeps efforts repeated that need the item', () => {
+    const firstId = (block: Block) =>
+      block.exercises[0] ? exerciseCatalogId(block.exercises[0].ref) : null
+    const needs = (block: Block) =>
+      (exerciseCatalogById.get(firstId(block) ?? '')?.equipment ?? []).find(
+        (id) => id !== 'bodyweight',
       )
-    if (!interval || interval.kind !== 'interval' || !interval.catalogId) {
+    const interval = defaultRoutines
+      .flatMap((library) => createRoutineFromDefault(library, 'en').blocks)
+      .find((block) => blockPreset(block) === 'interval' && blockSets(block) !== 1 && needs(block))
+    const catalogId = interval ? firstId(interval) : null
+    const needed = interval ? needs(interval) : undefined
+    if (!interval || !catalogId || !needed) {
       throw new Error('a library interval needs equipment')
-    }
-    const needed = exerciseCatalogById
-      .get(interval.catalogId)
-      ?.equipment.find((id) => id !== 'bodyweight')
-    if (!needed) {
-      throw new Error('the interval needs equipment')
     }
 
     const result = withoutEquipment([interval], needed, none)
-    expect(result.kept).toContain(interval.catalogId)
+    expect(result.kept).toContain(catalogId)
     expect(result.blocks[0]).toBe(interval)
   })
 
@@ -151,9 +147,9 @@ describe('withoutEquipment', () => {
     expect(result.replaced).toEqual([])
     expect(catalogIds(result.blocks)).toEqual(catalogIds(blocks))
     const raise = result.blocks
-      .flatMap(blockExercises)
+      .flatMap((block) => block.exercises)
       .find((item) => exerciseCatalogId(item.ref) === 'y-t-w-raise')
-    expect(raise?.target).toMatchObject({ value: 8, weightKg: null })
+    expect(raise?.targets[0]).toMatchObject({ value: 8, weightKg: null })
     expect(blocksEquipment(result.blocks)).not.toContain('dumbbell')
   })
 

@@ -10,14 +10,16 @@ import {
   type AdjustResult,
   type Adjustment,
 } from '@/lib/adjustRoutine'
-import { blockExercises, routineEstimatedSeconds, routineExerciseCount } from '@/lib/blocks'
+import type { Block } from '@/lib/blockModel'
+import { exerciseCount } from '@/lib/blockHelpers'
 import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
 import { estimatedMinutes, formatDistance, formatTimeSpan } from '@/lib/format'
 import { blocksEquipment } from '@/lib/libraryVersion'
-import { catalogExerciseRef, type ExerciseRef, type RoutineBlock } from '@/lib/routines'
+import { catalogExerciseRef, type ExerciseRef } from '@/lib/routines'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { swapPreferences } from '@/lib/suggestions'
 import { editBlocks, type BlockEdit } from '@/lib/swapExercise'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { chipClass, compactButton } from '@/lib/styles'
 import { withoutEquipment } from '@/lib/withoutEquipment'
 import { ExerciseSwapPicker } from './ExerciseSwapPicker'
@@ -76,8 +78,8 @@ type Change = {
   message: string
   /** Under the equipment or adjust buttons, or next to the block that changed. */
   anchor: 'equipment' | 'adjust' | { blockIndex: number }
-  previous: RoutineBlock[]
-  written: RoutineBlock[]
+  previous: Block[]
+  written: Block[]
   /** The equipment ruled out before the change, when it is part of what Undo restores. */
   previousMissing?: EquipmentId[]
   /** False when nothing changed. */
@@ -90,8 +92,7 @@ const sentence = (text: string, language: string) =>
 
 const directions: AdjustDirection[] = ['shorter', 'longer', 'easier', 'harder']
 
-const same = (first: RoutineBlock[], second: RoutineBlock[]) =>
-  JSON.stringify(first) === JSON.stringify(second)
+const same = (first: Block[], second: Block[]) => JSON.stringify(first) === JSON.stringify(second)
 
 /**
  * The blocks of a routine with the tools plans have: swap, sets, reps and removal. Controlled, so
@@ -105,8 +106,8 @@ export function TailorBlocks({
 }: {
   /** Names the routine in the removal message. */
   name: string
-  blocks: RoutineBlock[]
-  onChange: (blocks: RoutineBlock[]) => void
+  blocks: Block[]
+  onChange: (blocks: Block[]) => void
   /** The answers behind the routine, when it has its own; else the last ones given elsewhere. */
   preferences?: GeneratorOptions
 }) {
@@ -130,16 +131,14 @@ export function TailorBlocks({
 
   const swapTarget = (() => {
     const block = swapping ? blocks[swapping.blockIndex] : undefined
-    return swapping && block ? (blockExercises(block)[swapping.exerciseIndex] ?? null) : null
+    return swapping && block ? (block.exercises[swapping.exerciseIndex] ?? null) : null
   })()
   // The line only stands while the blocks still are what the change wrote.
   const current = change && same(blocks, change.written) ? change : null
   const undoable = current?.undoable ? current : null
   const needed = blocksEquipment(blocks).filter((id) => !equipmentPresets.none.includes(id))
   const hasCatalogWork = blocks.some((block) =>
-    block.kind === 'interval'
-      ? block.catalogId != null
-      : blockExercises(block).some((exercise) => catalogExercise(exercise.ref)),
+    block.exercises.some((exercise) => catalogExercise(exercise.ref)),
   )
 
   // The pressed button went with the change: the line takes the focus.
@@ -150,10 +149,7 @@ export function TailorBlocks({
     }
   }, [focusLine, current])
 
-  function apply(
-    edit: BlockEdit,
-    message: (before: RoutineBlock[], after: RoutineBlock[]) => string,
-  ) {
+  function apply(edit: BlockEdit, message: (before: Block[], after: Block[]) => string) {
     const next = editBlocks(blocks, edit)
     if (next === blocks) {
       return
@@ -177,7 +173,7 @@ export function TailorBlocks({
 
     const next = apply({ ...swapping, exerciseId }, (_, after) => {
       const block = after[swapping.blockIndex]
-      const to = block ? blockExercises(block)[swapping.exerciseIndex] : undefined
+      const to = block ? block.exercises[swapping.exerciseIndex] : undefined
       return t('tailor.swapped', {
         from: exerciseName(swapTarget.ref, language),
         to: to ? exerciseName(to.ref, language) : '',
@@ -190,7 +186,7 @@ export function TailorBlocks({
 
   function remove(blockIndex: number, exerciseIndex: number) {
     const block = blocks[blockIndex]
-    const exercise = block ? blockExercises(block)[exerciseIndex] : undefined
+    const exercise = block ? block.exercises[exerciseIndex] : undefined
     const next = apply({ blockIndex, exerciseIndex, remove: true }, () =>
       t('planImport.removed', {
         exercise: exercise ? exerciseName(exercise.ref, language) : '',
@@ -289,8 +285,8 @@ export function TailorBlocks({
   function adjustMessage(direction: AdjustDirection, result: AdjustResult): string {
     let changes: string
     if (direction === 'shorter' || direction === 'longer') {
-      const before = routineEstimatedSeconds({ blocks })
-      const after = routineEstimatedSeconds({ blocks: result.blocks })
+      const before = routineEstimate(blocks)
+      const after = routineEstimate(result.blocks)
       // The rounded figures of the stats, unless they hide the change.
       const rounded = estimatedMinutes(before) !== estimatedMinutes(after)
       const minutes = (seconds: number) =>
@@ -406,7 +402,7 @@ export function TailorBlocks({
           </div>
           {anchor === 'adjust' ? line : null}
           {/* An interval has no exercise to swap. */}
-          {blocks.some((block) => blockExercises(block).length > 0) ? (
+          {blocks.some((block) => block.exercises.length > 0) ? (
             <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>
           ) : null}
         </div>
@@ -416,7 +412,7 @@ export function TailorBlocks({
           {lineBefore === blockIndex ? line : null}
           <RoutineBlockSummary
             block={block}
-            canRemove={routineExerciseCount({ blocks }) > 1}
+            canRemove={exerciseCount(blocks) > 1}
             onSwap={(exerciseIndex) => setSwapping({ blockIndex, exerciseIndex })}
             onEdit={(exerciseIndex, edit) => {
               if ('remove' in edit) {

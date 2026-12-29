@@ -4,15 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AddRoutineLinks } from '@/components/home/AddRoutineLinks'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import { decodeRoutine, encodeRoutine, hasWeights, sharedRoutinePath } from '@/lib/routineLink'
-import {
-  createExercise,
-  customExerciseRef,
-  loadRoutines,
-  saveRoutines,
-  type Routine,
-} from '@/lib/routines'
+import { customExerciseRef, loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 import { RoutineDetailPage } from './RoutineDetailPage'
 import { SharedRoutinePage } from './SharedRoutinePage'
 
@@ -25,12 +19,17 @@ function routineWith(weightKg: number | null): Routine {
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',
     blocks: [
-      createSetsBlock({
-        exercise: createExercise({
-          ref: customExerciseRef('Sled push'),
-          target: { metric: 'reps', value: 8, weightKg },
-        }),
-      }),
+      createBlock(
+        { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+        {
+          exercises: [
+            createExercise({
+              ref: customExerciseRef('Sled push'),
+              targets: [createTarget({ value: 8, weightKg })],
+            }),
+          ],
+        },
+      ),
     ],
   }
 }
@@ -102,7 +101,7 @@ describe('opening a shared routine', () => {
   })
 
   it('explains a link that cannot be opened', async () => {
-    renderAt('/shared#r=2abc')
+    renderAt('/shared#r=3abc')
     expect(await screen.findByRole('alert')).toHaveTextContent(/Update the app/)
   })
 })

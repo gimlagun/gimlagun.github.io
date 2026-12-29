@@ -3,47 +3,62 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { clearActiveWorkout, setActiveWorkout } from '@/lib/activeWorkout'
-import {
-  createCircuitBlock,
-  createIntervalBlock,
-  createLadderBlock,
-  createSetsBlock,
-} from '@/lib/blocks'
+import { clearActiveWorkout, setActiveWorkout, toRunRoutine } from '@/lib/activeWorkout'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Block, Exercise, Format } from '@/lib/blockModel'
 import { MAX_SETS } from '@/lib/limits'
 import { setReadySeconds } from '@/lib/readySeconds'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
-import {
-  catalogExerciseRef,
-  createExercise,
-  customExerciseRef,
-  loadRoutines,
-  saveRoutines,
-  type RoutineBlock,
-} from '@/lib/routines'
-import { startWorkout, createActiveWorkout } from '@/lib/workoutClock'
+import { catalogExerciseRef, customExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
+import { createRun, start } from '@/lib/runClock'
 import { RoutineEditorPage } from './RoutineEditorPage'
 import { RoutinesPage } from './RoutinesPage'
 
 const named = (id: string, name: string) => createExercise({ id, ref: customExerciseRef(name) })
 
-const squat = createSetsBlock({
-  id: 'squat',
-  sets: 5,
-  exercise: {
-    ...named('squat-ex', 'Squat'),
-    target: { metric: 'reps', value: 3, weightKg: 60 },
-  },
+const untilDone = (rounds = 3): Format => ({
+  kind: 'untilDone',
+  rounds,
+  restBetweenExercises: 0,
+  restBetweenRounds: 90,
 })
-const circuit = createCircuitBlock({
+
+/** The sets of one exercise. */
+const setsOf = (id: string, exercise: Exercise, rounds = 3, overrides: Partial<Block> = {}) =>
+  createBlock(untilDone(rounds), { id, exercises: [exercise], ...overrides })
+
+const squat = setsOf(
+  'squat',
+  {
+    ...named('squat-ex', 'Squat'),
+    targets: [createTarget({ value: 3, weightKg: 60 })],
+  },
+  5,
+)
+const circuit = createBlock(untilDone(), {
   id: 'circuit',
   exercises: [named('swing', 'Swing'), named('burpee', 'Burpee')],
 })
-const intervals = createIntervalBlock({ id: 'intervals', name: 'Repeats' })
+/** Efforts on the clock: the block that used to be an interval. */
+const intervalOf = (name: string) =>
+  createBlock(
+    { kind: 'timed', rounds: 8, workSeconds: 20, restSeconds: 10, restBetweenRounds: null },
+    {
+      id: 'intervals',
+      exercises: [
+        createExercise({
+          id: 'repeat',
+          ref: customExerciseRef(name),
+          targets: [createTarget({ metric: 'time', value: null })],
+        }),
+      ],
+    },
+  )
+const intervals = intervalOf('Repeats')
 
 const stamp = '2026-01-01T00:00:00.000Z'
 
-function store(id: string, blocks: RoutineBlock[]) {
+function store(id: string, blocks: Block[]) {
   return {
     id,
     name: id,
@@ -71,7 +86,7 @@ function open(path: string) {
   )
 }
 
-function edit(blocks: RoutineBlock[] = [squat, circuit, intervals]) {
+function edit(blocks: Block[] = [squat, circuit, intervals]) {
   saveRoutines([store('Day', blocks)])
   return open('/routines/Day/edit')
 }
@@ -93,8 +108,7 @@ afterEach(() => {
 
 describe('routine editor blocks', () => {
   it('offers warm-up sets only for exercises that take them', () => {
-    const block = (id: string) =>
-      createSetsBlock({ id, exercise: createExercise({ ref: catalogExerciseRef(id) }) })
+    const block = (id: string) => setsOf(id, createExercise({ ref: catalogExerciseRef(id) }))
     edit([block('back-squat'), block('plank')])
 
     fireEvent.click(toggle('back-squat'))
@@ -103,14 +117,15 @@ describe('routine editor blocks', () => {
 
     fireEvent.click(toggle('plank'))
     expect(screen.getByLabelText('Exercise name')).toHaveValue('Plank')
-    click('More options')
-    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
     expect(screen.queryByText('Add warm-up set')).toBeNull()
   })
 
   it('asks about sides only for free-text exercises and follows the catalog otherwise', () => {
     const block = (id: string, perSide: boolean) =>
-      createSetsBlock({ id, exercise: createExercise({ ref: catalogExerciseRef(id), perSide }) })
+      setsOf(
+        id,
+        createExercise({ ref: catalogExerciseRef(id), sides: perSide ? 'inTurn' : 'together' }),
+      )
     edit([squat, block('bench-press', true), block('bulgarian-split-squat', false)])
 
     fireEvent.click(toggle('squat'))
@@ -120,7 +135,6 @@ describe('routine editor blocks', () => {
 
     fireEvent.click(toggle('bench-press'))
     click('More options')
-    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
     expect(screen.queryByLabelText('Per side')).toBeNull()
     expect(screen.queryByLabelText('Reps (per side)')).toBeNull()
 
@@ -129,14 +143,16 @@ describe('routine editor blocks', () => {
 
     click('Save routine')
     const saved = loadRoutines().find((routine) => routine.id === 'Day')
-    expect(
-      saved?.blocks.map((item) => (item.kind === 'sets' ? item.exercise.perSide : null)),
-    ).toEqual([true, false, true])
+    expect(saved?.blocks.map((item) => item.exercises[0]?.sides)).toEqual([
+      'inTurn',
+      'together',
+      'inTurn',
+    ])
   })
 
   it('has no More options for a catalog exercise inside a circuit', () => {
     edit([
-      createCircuitBlock({
+      createBlock(untilDone(), {
         id: 'round',
         exercises: [createExercise({ id: 'press', ref: catalogExerciseRef('bench-press') })],
       }),
@@ -160,7 +176,7 @@ describe('routine editor blocks', () => {
 
     fireEvent.click(toggle('intervals'))
     expect(toggle('squat')).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByLabelText('Interval name')).toHaveValue('Repeats')
+    expect(screen.getByLabelText('Exercise name')).toHaveValue('Repeats')
 
     view.unmount()
     open('/routines/Day/edit')
@@ -177,25 +193,26 @@ describe('routine editor blocks', () => {
 
   it('keeps rare fields under More options, open when one holds a value', () => {
     const view = edit([squat])
-    expect(screen.queryByLabelText('Set duration (s)')).toBeNull()
+    expect(screen.queryByLabelText('Per side')).toBeNull()
     click('More options')
-    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
+    expect(screen.getByLabelText('Per side')).toBeInTheDocument()
     view.unmount()
 
-    edit([{ ...squat, setDurationSeconds: 40 }])
-    fireEvent.change(screen.getByLabelText('Set duration (s)'), { target: { value: '' } })
-    expect(screen.getByLabelText('Set duration (s)')).toBeInTheDocument()
+    edit([setsOf('squat', { ...named('squat-ex', 'Squat'), sides: 'inTurn' })])
+    expect(screen.getByLabelText('Per side')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('Per side'))
+    expect(screen.getByLabelText('Per side')).toBeInTheDocument()
   })
 
   it('opens the invalid block, focuses its field and clears the error on change', () => {
-    edit([squat, circuit, { ...intervals, name: '' }])
+    edit([squat, circuit, intervalOf(' ')])
     click(/save routine/i)
 
-    const field = screen.getByLabelText('Interval name')
+    const field = screen.getByLabelText('Exercise name')
     expect(field).toHaveFocus()
     expect(field).toHaveAttribute('aria-invalid', 'true')
-    expect(field).toHaveAccessibleDescription('Give the interval a name.')
-    expect(screen.getByRole('alert')).toHaveTextContent('Interval 3: Give the interval a name.')
+    expect(field).toHaveAccessibleDescription('Every exercise needs a name.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Interval 3: Every exercise needs a name.')
 
     fireEvent.change(field, { target: { value: 'Sprints' } })
     expect(screen.queryByRole('alert')).toBeNull()
@@ -251,8 +268,8 @@ describe('routine editor blocks', () => {
     expect(toggle('circuit')).toHaveTextContent('Burpee')
     expect(toggle('circuit')).not.toHaveTextContent('Swing')
 
-    // The undo survives other edits and only puts the exercise back.
-    fireEvent.change(screen.getByLabelText('Rounds'), { target: { value: '7' } })
+    // The undo survives other edits and only puts the exercise back. One exercise left is sets.
+    fireEvent.change(screen.getByLabelText('Sets'), { target: { value: '7' } })
     click('Undo')
     expect(toggle('circuit')).toHaveTextContent('Rounds: 7Swing, Burpee')
     expect(screen.getAllByLabelText('Exercise name')[0]).toHaveFocus()
@@ -300,7 +317,7 @@ describe('a routine in progress', () => {
   it('says that changes apply from the next workout, and only for that routine', () => {
     const routine = store('One', [squat])
     saveRoutines([routine, store('Two', [circuit])])
-    setActiveWorkout(startWorkout(createActiveWorkout(routine), 1000))
+    setActiveWorkout(start(createRun(toRunRoutine(routine), { readySeconds: 0 }), 1000))
 
     const page = open('/routines/One/edit')
     expect(screen.getByText('Changes apply from your next workout')).toBeInTheDocument()
@@ -313,7 +330,7 @@ describe('a routine in progress', () => {
   it('stays quiet while the workout has not started', () => {
     const routine = store('One', [squat])
     saveRoutines([routine])
-    setActiveWorkout(createActiveWorkout(routine))
+    setActiveWorkout(createRun(toRunRoutine(routine), { readySeconds: 0 }))
 
     open('/routines/One/edit')
     expect(screen.queryByText('Changes apply from your next workout')).toBeNull()
@@ -338,22 +355,36 @@ describe('routine editor numbers', () => {
   it('saves decimal sets as a whole number that survives a reload', () => {
     const routines = saveWith('2,5')
     expect(routines).toHaveLength(1)
-    expect(routines[0]?.blocks[0]).toMatchObject({ sets: 3 })
+    expect(routines[0]?.blocks[0]).toMatchObject({ format: { rounds: 3 } })
   })
 
   it('does not lose the routine when Sets is typed as 1e999', () => {
     const routines = saveWith('1e999')
     expect(routines).toHaveLength(1)
-    expect(routines[0]?.blocks[0]).toMatchObject({ sets: 1 })
+    expect(routines[0]?.blocks[0]).toMatchObject({ format: { rounds: 1 } })
   })
 
   it('caps sets at the limit', () => {
     const routines = saveWith('1000000')
-    expect(routines[0]?.blocks[0]).toMatchObject({ sets: MAX_SETS })
+    expect(routines[0]?.blocks[0]).toMatchObject({ format: { rounds: MAX_SETS } })
   })
 
   it.each(['21,15,9', '21 15 9', '21-15-9'])('keeps typing the ladder steps %s', (typed) => {
-    edit([createLadderBlock({ id: 'lad', scheme: [21], exercises: [named('t', 'Thruster')] })])
+    edit([
+      createBlock(
+        { kind: 'forTime', rounds: 2, capSeconds: null },
+        {
+          id: 'lad',
+          exercises: [
+            createExercise({
+              id: 't',
+              ref: customExerciseRef('Thruster'),
+              targets: [createTarget({ value: 21 }), createTarget({ value: 15 })],
+            }),
+          ],
+        },
+      ),
+    ])
     openBlock('lad')
     const input = screen.getByLabelText('Scheme') as HTMLInputElement
     const separator = typed.replace(/[0-9]/g, '')[0] as string

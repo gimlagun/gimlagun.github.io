@@ -1,28 +1,18 @@
-import { blockExercises } from './blocks'
+import type { Block } from './blockModel'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
-import type { RoutineBlock } from './routines'
 
 /** The distinct exercise names of the blocks, in the order they come. */
-export function routineExerciseNames(blocks: RoutineBlock[], language: string): string[] {
+export function routineExerciseNames(blocks: Block[], language: string): string[] {
   const names = blocks.flatMap((block) =>
-    block.kind === 'interval'
-      ? [block.name]
-      : blockExercises(block).map((exercise) => exerciseName(exercise.ref, language)),
+    block.exercises.map((exercise) => exerciseName(exercise.ref, language)),
   )
   return [...new Set(names.filter((name) => name.trim() !== ''))]
 }
 
 /** The catalog exercise that stands for the routine: the first one the blocks have. */
-export function routineFigureId(blocks: RoutineBlock[]): string | null {
+export function routineFigureId(blocks: Block[]): string | null {
   for (const block of blocks) {
-    if (block.kind === 'interval') {
-      if (block.catalogId) {
-        return block.catalogId
-      }
-      continue
-    }
-
-    for (const exercise of blockExercises(block)) {
+    for (const exercise of block.exercises) {
       const id = exerciseCatalogId(exercise.ref)
       if (id) {
         return id

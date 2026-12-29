@@ -303,7 +303,7 @@ describe('PlanImportPage', () => {
     expect(message).toContain('"sets": 6')
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
-    expect(loadRoutines()[0]?.blocks[0]).toMatchObject({ kind: 'sets', sets: 6 })
+    expect(loadRoutines()[0]?.blocks[0]).toMatchObject({ format: { rounds: 6 } })
   })
 
   it('remembers the answers for the next plan', () => {

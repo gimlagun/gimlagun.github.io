@@ -8,7 +8,8 @@ import {
   blockTitle,
   blockToggleId,
 } from '@/lib/routineForm'
-import type { RoutineBlock } from '@/lib/routines'
+import type { Block } from '@/lib/blockModel'
+import { blockPreset } from '@/lib/blockPreset'
 import { dangerButton, iconButton } from '@/lib/styles'
 import { BlockFields } from './BlockFields'
 
@@ -23,18 +24,18 @@ export function BlockCard({
   onMove,
   onRemove,
 }: {
-  block: RoutineBlock
+  block: Block
   index: number
   count: number
   open: boolean
   onToggle: () => void
-  onChange: (block: RoutineBlock) => void
+  onChange: (block: Block) => void
   onMove: (direction: -1 | 1) => void
   onRemove: () => void
 }) {
   const { t, i18n } = useTranslation()
   const unit = useWeightUnit()
-  const legend = t(blockLegendKeys[block.kind], { number: index + 1 })
+  const legend = t(blockLegendKeys[blockPreset(block)], { number: index + 1 })
   const title = blockTitle(block, i18n.resolvedLanguage ?? i18n.language)
   // Every block has the same buttons, so their names say which block they act on.
   const label = title ? `${legend}, ${title}` : legend

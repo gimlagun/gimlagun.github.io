@@ -4,22 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { createRoutineFromDefault, defaultRoutines } from '@/data/defaultRoutines'
 import { equipmentPresets } from '@/data/planTemplates'
 import { adjustRoutine, type AdjustDirection, dumbbellHints } from './adjustRoutine'
-import {
-  blockExercises,
-  createAmrapBlock,
-  createCircuitBlock,
-  createEmomBlock,
-  createForTimeBlock,
-  createIntervalBlock,
-  createLadderBlock,
-  createSetsBlock,
-  routineEstimatedSeconds,
-} from './blocks'
+import type { Block, Format } from './blockModel'
+import { createBlock, createExercise, createTarget } from './blockHelpers'
+import { blockPreset } from './blockPreset'
+import { isBlock } from './blockValidation'
 import type { GeneratorOptions } from './planGenerator'
 import { weeklyMuscleVolume } from './planVolume'
-import { catalogExerciseRef, createExercise, type RoutineBlock } from './routines'
+import { catalogExerciseRef } from './routines'
 import { MAX_SETS_PER_MUSCLE } from './sessionFit'
-import { isRoutineBlock } from './validators'
+import { blockSets } from './swapExercise'
+import { routineEstimate } from './timeEstimate'
 
 const directions: AdjustDirection[] = ['shorter', 'longer', 'easier', 'harder']
 
@@ -36,38 +30,53 @@ const options: GeneratorOptions = {
 const exercise = (id: string, value = 10, weightKg: number | null = null) =>
   createExercise({
     ref: catalogExerciseRef(id),
-    target: { metric: 'reps', value, weightKg },
+    targets: [createTarget({ metric: 'reps', value, weightKg })],
   })
+
+const untilDone = (rounds: number, restBetweenRounds = 90): Format => ({
+  kind: 'untilDone',
+  rounds,
+  restBetweenExercises: 0,
+  restBetweenRounds,
+})
 
 const sets = (id: string, count = 3, value = 10, weightKg: number | null = null) =>
-  createSetsBlock({ exercise: exercise(id, value, weightKg), sets: count, restSeconds: 90 })
+  createBlock(untilDone(count), { exercises: [exercise(id, value, weightKg)] })
 
+/** One bout of easy cardio on the clock. */
 const cardio = (seconds: number) =>
-  createSetsBlock({
-    exercise: createExercise({
-      ref: catalogExerciseRef('running'),
-      target: { metric: 'time', value: seconds, weightKg: null },
-    }),
-    sets: 1,
-  })
-
-const ids = (blocks: RoutineBlock[]) =>
-  blocks.flatMap((block) =>
-    blockExercises(block).map(({ ref }) => (ref.source === 'catalog' ? ref.catalogId : ref.name)),
+  createBlock(
+    { kind: 'timed', rounds: 1, workSeconds: seconds, restSeconds: 0, restBetweenRounds: null },
+    {
+      exercises: [
+        createExercise({
+          ref: catalogExerciseRef('running'),
+          targets: [createTarget({ metric: 'time', value: null })],
+        }),
+      ],
+    },
   )
 
-const isUnit = (block: RoutineBlock) => !['sets', 'circuit'].includes(block.kind)
+const ids = (blocks: Block[]) =>
+  blocks.flatMap((block) =>
+    block.exercises.map(({ ref }) => (ref.source === 'catalog' ? ref.catalogId : ref.name)),
+  )
 
-const weights = (blocks: RoutineBlock[]) =>
+/** The blocks that change their rounds or their time, never their exercises. */
+const isUnit = (block: Block) =>
+  ['amrap', 'emom', 'ladder', 'forTime'].includes(blockPreset(block)) ||
+  (blockPreset(block) === 'interval' && blockSets(block) !== 1)
+
+const weights = (blocks: Block[]) =>
   new Map(
     blocks
-      .flatMap(blockExercises)
-      .map(({ ref, target }) => [JSON.stringify(ref), target.weightKg] as const),
+      .flatMap((block) => block.exercises)
+      .map(({ ref, targets }) => [JSON.stringify(ref), targets[0]?.weightKg] as const),
   )
 
 /** What holds after any press: valid blocks, limits, weights and unit blocks. */
-function check(before: RoutineBlock[], after: RoutineBlock[]) {
-  expect(after.every(isRoutineBlock)).toBe(true)
+function check(before: Block[], after: Block[]) {
+  expect(after.every(isBlock)).toBe(true)
   expect(after.length).toBeGreaterThan(0)
 
   const volume = new Map(
@@ -90,15 +99,23 @@ function check(before: RoutineBlock[], after: RoutineBlock[]) {
 
   for (const block of before.filter(isUnit)) {
     const now = after.find(({ id }) => id === block.id)
-    expect(now && blockExercises(now)).toEqual(blockExercises(block))
+    // The exercises stay; a ladder moves its amounts, which are its rounds.
+    expect(now?.exercises.map(({ id, ref }) => [id, ref])).toEqual(
+      block.exercises.map(({ id, ref }) => [id, ref]),
+    )
   }
   for (const block of after) {
     const old = before.find(({ id }) => id === block.id)
     // A swap may bring in an exercise that takes no warm-up, as anywhere else.
-    if (old?.kind === 'sets' && block.kind === 'sets' && ids([old])[0] === ids([block])[0]) {
-      expect(block.warmup.length).toBe(old.warmup.length)
-      if (block.sets < old.sets) {
-        expect(block.sets).toBeGreaterThanOrEqual(2)
+    if (
+      old &&
+      blockPreset(old) === 'sets' &&
+      blockPreset(block) === 'sets' &&
+      ids([old])[0] === ids([block])[0]
+    ) {
+      expect(block.exercises[0]?.warmup.length).toBe(old.exercises[0]?.warmup.length)
+      if ((blockSets(block) ?? 0) < (blockSets(old) ?? 0)) {
+        expect(blockSets(block)).toBeGreaterThanOrEqual(2)
       }
     }
   }
@@ -117,8 +134,7 @@ describe('adjustRoutine over the library', () => {
         }
         check(blocks, result.blocks)
         expect(result.changes.length).toBeGreaterThan(0)
-        const moved =
-          routineEstimatedSeconds({ blocks: result.blocks }) - routineEstimatedSeconds({ blocks })
+        const moved = routineEstimate(result.blocks) - routineEstimate(blocks)
         if (direction === 'shorter') {
           expect(moved, library.id).toBeLessThanOrEqual(-180)
         }
@@ -173,13 +189,12 @@ describe('shorter', () => {
     }
 
     expect(ids(blocks)).toEqual(['back-squat', 'bench-press', 'barbell-row'])
-    expect(blocks.every((block) => block.sets >= 2)).toBe(true)
+    expect(blocks.every((block) => (blockSets(block) ?? 0) >= 2)).toBe(true)
   })
 
   it('leaves the warm-up at the start alone', () => {
-    const warmup = createCircuitBlock({
+    const warmup = createBlock(untilDone(2), {
       exercises: [exercise('arm-circles'), exercise('cat-cow')],
-      rounds: 2,
     })
     const blocks = [warmup, sets('back-squat', 5), sets('bench-press', 5), sets('barbell-row', 5)]
 
@@ -190,7 +205,7 @@ describe('shorter', () => {
   it('takes easy cardio down in steps of five minutes', () => {
     const result = adjustRoutine([cardio(1800)], 'shorter', options)
 
-    expect(result?.blocks[0]).toMatchObject({ exercise: { target: { value: 1200 } } })
+    expect(result?.blocks[0]).toMatchObject({ format: { workSeconds: 1200 } })
   })
 })
 
@@ -199,7 +214,7 @@ describe('longer', () => {
     const blocks = [sets('back-squat', 3), sets('bench-press', 3), sets('barbell-row', 3)]
     const grown = adjustRoutine(blocks, 'longer', null)?.blocks
 
-    expect(grown?.map((block) => (block.kind === 'sets' ? block.sets : 0))).toEqual([4, 4, 4])
+    expect(grown?.map(blockSets)).toEqual([4, 4, 4])
     expect(adjustRoutine(blocks, 'longer', null)?.changes.map(({ type }) => type)).toEqual([
       'sets',
       'sets',
@@ -221,7 +236,7 @@ describe('longer', () => {
 })
 
 describe('harder and easier', () => {
-  const only = (block: RoutineBlock, direction: AdjustDirection) => {
+  const only = (block: Block, direction: AdjustDirection) => {
     const result = adjustRoutine([block], direction, options)
     return { change: result?.changes[0], block: result?.blocks[0] }
   }
@@ -232,12 +247,12 @@ describe('harder and easier', () => {
       delta: 1,
     })
     expect(only(sets('bench-press', 4, 10, 60), 'harder').block).toMatchObject({
-      sets: 4,
-      exercise: { target: { value: 12, weightKg: 60 } },
+      format: { rounds: 4 },
+      exercises: [{ targets: [{ value: 12, weightKg: 60 }] }],
     })
     const swapped = only(sets('push-up', 4, 15), 'harder')
     expect(swapped.change).toMatchObject({ type: 'swap' })
-    expect(swapped.block).toMatchObject({ exercise: { target: { value: 8 } } })
+    expect(swapped.block).toMatchObject({ exercises: [{ targets: [{ value: 8 }] }] })
   })
 
   it('keeps to the level of the answers, and to no advanced lifts without any', () => {
@@ -247,11 +262,11 @@ describe('harder and easier', () => {
     ] as const) {
       let blocks = [sets('push-up'), sets('dumbbell-floor-press')]
       for (let next = adjustRoutine(blocks, 'harder', preferences); next;) {
-        blocks = next.blocks as typeof blocks
+        blocks = next.blocks
         next = adjustRoutine(blocks, 'harder', preferences)
       }
       for (const block of blocks) {
-        expect(block.kind === 'sets' && block.sets).toBeLessThanOrEqual(most)
+        expect(blockSets(block)).toBeLessThanOrEqual(most)
         const [id = ''] = ids([block])
         expect(exerciseCatalogById.get(id)?.level).toBeLessThanOrEqual(highest)
       }
@@ -259,10 +274,10 @@ describe('harder and easier', () => {
   })
 
   it('takes a set, then reps, never below two sets or five reps', () => {
-    expect(only(sets('bench-press', 3), 'easier').block).toMatchObject({ sets: 2 })
+    expect(only(sets('bench-press', 3), 'easier').block).toMatchObject({ format: { rounds: 2 } })
     expect(only(sets('bench-press', 2, 8), 'easier').block).toMatchObject({
-      sets: 2,
-      exercise: { target: { value: 6 } },
+      format: { rounds: 2 },
+      exercises: [{ targets: [{ value: 6 }] }],
     })
     // One rep less is no step at all.
     expect(only(sets('bench-press', 2, 6), 'easier').change?.type).toBe('swap')
@@ -281,51 +296,93 @@ describe('harder and easier', () => {
     ] as const) {
       const result = adjustRoutine(blocks, direction, options)
       expect(result?.changes).toHaveLength(2)
-      expect(result?.blocks.map((block) => block.kind === 'sets' && block.sets)).toEqual([
-        count,
-        count,
-        3,
-        3,
-      ])
+      expect(result?.blocks.map(blockSets)).toEqual([count, count, 3, 3])
     }
   })
 
   it('changes a hold by about a fifth', () => {
-    const hold = createSetsBlock({
-      exercise: createExercise({
-        ref: catalogExerciseRef('side-plank'),
-        target: { metric: 'time', value: 30, weightKg: null },
-      }),
-      sets: 4,
-    })
+    // On the clock, a hold is as long as the work time of the block.
+    const hold = createBlock(
+      { kind: 'timed', rounds: 4, workSeconds: 30, restSeconds: 60, restBetweenRounds: null },
+      {
+        exercises: [
+          createExercise({
+            ref: catalogExerciseRef('side-plank'),
+            targets: [createTarget({ metric: 'time', value: null })],
+          }),
+        ],
+      },
+    )
 
     expect(only(hold, 'harder').change).toMatchObject({ type: 'amount', from: 30, to: 35 })
   })
 
   it('never swaps a renamed or custom exercise', () => {
     const renamed = sets('push-up', 4, 15)
-    renamed.exercise.ref = catalogExerciseRef('push-up', 'My push-up')
-    const custom = createSetsBlock({
-      exercise: createExercise({ ref: { source: 'custom', name: 'Sled', description: '' } }),
-      sets: 4,
+    const [first] = renamed.exercises
+    if (first) first.ref = catalogExerciseRef('push-up', 'My push-up')
+    const custom = createBlock(untilDone(4), {
+      exercises: [
+        createExercise({
+          ref: { source: 'custom', name: 'Sled', description: '' },
+          targets: [createTarget({ value: 15 })],
+        }),
+      ],
     })
-    custom.exercise.target.value = 15
 
     expect(adjustRoutine([renamed, custom], 'harder', options)).toBeNull()
   })
 
   it.each([
-    ['emom', createEmomBlock({ exercises: [exercise('burpee')], rounds: 10 })],
-    ['amrap', createAmrapBlock({ exercises: [exercise('burpee')], durationSeconds: 600 })],
-    ['ladder', createLadderBlock({ exercises: [exercise('burpee')], scheme: [21, 15, 9, 3] })],
-    ['forTime', createForTimeBlock({ exercises: [exercise('burpee')], rounds: 3 })],
-    ['interval', createIntervalBlock({ rounds: 8 })],
+    [
+      'emom',
+      createBlock(
+        { kind: 'every', rounds: 10, seconds: 60, per: 'round', restBetweenRounds: 0 },
+        { exercises: [exercise('burpee'), exercise('air-squat')] },
+      ),
+    ],
+    ['amrap', createBlock({ kind: 'amrap', seconds: 600 }, { exercises: [exercise('burpee')] })],
+    [
+      'ladder',
+      createBlock(
+        { kind: 'forTime', rounds: 4, capSeconds: null },
+        {
+          exercises: [
+            createExercise({
+              ref: catalogExerciseRef('burpee'),
+              targets: [21, 15, 9, 3].map((value) => createTarget({ value })),
+            }),
+          ],
+        },
+      ),
+    ],
+    [
+      'forTime',
+      createBlock(
+        { kind: 'forTime', rounds: 3, capSeconds: null },
+        { exercises: [exercise('burpee')] },
+      ),
+    ],
+    [
+      'interval',
+      createBlock(
+        { kind: 'timed', rounds: 8, workSeconds: 60, restSeconds: 60, restBetweenRounds: null },
+        {
+          exercises: [
+            createExercise({
+              ref: catalogExerciseRef('running'),
+              targets: [createTarget({ metric: 'time', value: null })],
+            }),
+          ],
+        },
+      ),
+    ],
   ])('changes only the rounds or time of an %s block', (_, block) => {
     for (const direction of ['easier', 'harder'] as const) {
       const after = only(block, direction).block
 
       expect(after).not.toEqual(block)
-      expect(after && blockExercises(after)).toEqual(blockExercises(block))
+      expect(after?.exercises.map(({ ref }) => ref)).toEqual(block.exercises.map(({ ref }) => ref))
     }
   })
 })

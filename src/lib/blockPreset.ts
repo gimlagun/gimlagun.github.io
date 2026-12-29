@@ -37,7 +37,8 @@ function isDistanceInterval(block: Block): boolean {
 
   const catalog = catalogExercise(exercise.ref)
   return (
-    exercise.targets[0]?.metric === 'distance' && (catalog === undefined || catalog.pattern === 'cardio')
+    exercise.targets[0]?.metric === 'distance' &&
+    (catalog === undefined || catalog.pattern === 'cardio')
   )
 }
 
@@ -69,9 +70,12 @@ export function createPresetBlock(preset: BlockPreset): Block {
         exercises: [createExercise(), createExercise()],
       })
     case 'interval':
-      return createBlock(createFormat('timed'), {
-        exercises: [createExercise({ targets: [createTarget({ metric: 'time', value: null })] })],
-      })
+      return createBlock(
+        { kind: 'timed', rounds: 8, workSeconds: 60, restSeconds: 60, restBetweenRounds: null },
+        {
+          exercises: [createExercise({ targets: [createTarget({ metric: 'time', value: null })] })],
+        },
+      )
     case 'amrap':
       return createBlock(createFormat('amrap'))
     case 'emom':
@@ -83,9 +87,7 @@ export function createPresetBlock(preset: BlockPreset): Block {
       return createBlock(
         { kind: 'forTime', rounds: scheme.length, capSeconds: null },
         {
-          exercises: [
-            createExercise({ targets: scheme.map((value) => createTarget({ value })) }),
-          ],
+          exercises: [createExercise({ targets: scheme.map((value) => createTarget({ value })) })],
         },
       )
     }

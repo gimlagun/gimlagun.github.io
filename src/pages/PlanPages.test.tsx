@@ -3,14 +3,19 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
 import { savePlans, loadPlans, type TrainingPlan } from '@/lib/plans'
-import { createSetsBlock } from '@/lib/blocks'
-import { createExercise, customExerciseRef, saveRoutines, type Routine } from '@/lib/routines'
+import { createBlock, createExercise } from '@/lib/blockHelpers'
+import { customExerciseRef, saveRoutines, type Routine } from '@/lib/routines'
 
 const routine: Routine = {
   id: 'legs',
   name: 'Leg day',
   description: '',
-  blocks: [createSetsBlock({ exercise: createExercise({ ref: customExerciseRef('Squat') }) })],
+  blocks: [
+    createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      { exercises: [createExercise({ ref: customExerciseRef('Squat') })] },
+    ),
+  ],
   libraryRoutineId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',

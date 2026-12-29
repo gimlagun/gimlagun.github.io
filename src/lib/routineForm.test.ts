@@ -298,6 +298,11 @@ describe('what a block says of itself', () => {
     ).toBe('8 × 20 s')
     expect(blockPrescription(block({ kind: 'amrap', seconds: 720 }), 'kg', t)).toBe('12 min')
     expect(blockPrescription(block(createFormat('forTime')), 'kg', t)).toBe('editor.rounds: 1')
-    expect(blockPrescription(block(createFormat('every')), 'kg', t)).toBe('10 × 1 min')
+    // Several exercises in a minute is an EMOM: it says its window. One exercise on a window
+    // is sets, and says its amount.
+    expect(
+      blockPrescription(block(createFormat('every'), [squat(), squat({ id: 'g' })]), 'kg', t),
+    ).toBe('10 × 1 min')
+    expect(blockPrescription(block(createFormat('every')), 'kg', t)).toBe('10 × 10')
   })
 })

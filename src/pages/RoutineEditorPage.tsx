@@ -12,7 +12,9 @@ import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { blockSpecs, createSetsBlock, routineEstimatedSeconds, type BlockKind } from '@/lib/blocks'
+import type { Block, Exercise } from '@/lib/blockModel'
+import { blockPreset, createPresetBlock, type BlockPreset } from '@/lib/blockPreset'
+import { routineEstimate } from '@/lib/timeEstimate'
 import { isRoutineDraft } from '@/lib/formDrafts'
 import { formatEstimate, formatTimeSpan } from '@/lib/format'
 import { readReadySeconds, readySecondsOptions } from '@/lib/readySeconds'
@@ -29,7 +31,7 @@ import {
   sanitizeBlock,
   type EditorError,
 } from '@/lib/routineForm'
-import type { Exercise, RoutineBlock, RoutineInput } from '@/lib/routines'
+import type { RoutineInput } from '@/lib/routines'
 import { bottomBar, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { countEvent } from '@/lib/usage'
 
@@ -40,7 +42,7 @@ type Removal = {
   messageKey: string
   blockId: string
   focusId: string
-  restore: (blocks: RoutineBlock[]) => RoutineBlock[]
+  restore: (blocks: Block[]) => Block[]
 }
 
 type FocusTarget = {
@@ -72,7 +74,7 @@ function focusTarget({ id, align, firstField }: FocusTarget) {
 }
 
 /** A single block starts open; with more, the summaries show the whole routine. */
-function onlyBlockId(blocks: RoutineBlock[]): string | null {
+function onlyBlockId(blocks: Block[]): string | null {
   return blocks.length === 1 ? (blocks[0]?.id ?? null) : null
 }
 
@@ -128,8 +130,8 @@ function RoutineForm() {
   const [name, setName] = useState(existing?.name ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
   const [readySeconds, setReadySeconds] = useState<number | null>(existing?.readySeconds ?? null)
-  const [blocks, setBlocks] = useState<RoutineBlock[]>(
-    existing && existing.blocks.length > 0 ? existing.blocks : [createSetsBlock()],
+  const [blocks, setBlocks] = useState<Block[]>(
+    existing && existing.blocks.length > 0 ? existing.blocks : [createPresetBlock('sets')],
   )
   const [error, setError] = useState<EditorError | null>(null)
   // Which block is open is not part of the draft, so it never makes the form dirty.
@@ -203,7 +205,7 @@ function RoutineForm() {
     draft.dismissOffer()
   }
 
-  function replaceBlock(next: RoutineBlock) {
+  function replaceBlock(next: Block) {
     setError(null)
     setBlocks((previous) => previous.map((block) => (block.id === next.id ? next : block)))
   }
@@ -232,8 +234,8 @@ function RoutineForm() {
     pendingFocus.current = { id: `${current.id}-${goesUp ? 'up' : 'down'}`, align: 'nearest' }
   }
 
-  function addBlock(kind: BlockKind) {
-    const block = blockSpecs[kind].create()
+  function addBlock(preset: BlockPreset) {
+    const block = createPresetBlock(preset)
     setError(null)
     setBlocks((previous) => [...previous, block])
     setOpenId(block.id)
@@ -246,7 +248,7 @@ function RoutineForm() {
     pendingFocus.current = { id: UNDO_ID, align: 'none' }
   }
 
-  function removeBlock(block: RoutineBlock) {
+  function removeBlock(block: Block) {
     const index = blocks.indexOf(block)
     setBlocks((previous) => previous.filter((item) => item.id !== block.id))
     showUndo({
@@ -259,17 +261,15 @@ function RoutineForm() {
 
   function removeExercise(blockId: string, exercise: Exercise) {
     const block = blocks.find((item) => item.id === blockId)
-    if (!block || !('exercises' in block)) {
+    if (!block) {
       return
     }
 
     const index = block.exercises.indexOf(exercise)
     const withExercises = (change: (exercises: Exercise[]) => Exercise[]) => {
-      return (current: RoutineBlock[]) =>
+      return (current: Block[]) =>
         current.map((item) =>
-          item.id === blockId && 'exercises' in item
-            ? { ...item, exercises: change(item.exercises) }
-            : item,
+          item.id === blockId ? { ...item, exercises: change(item.exercises) } : item,
         )
     }
 
@@ -475,8 +475,7 @@ function RoutineForm() {
                   {t('routines.blocksHeading')}
                 </h2>
                 <p className="text-xs font-medium text-ink-muted">
-                  {t('routines.estimatedTime')}:{' '}
-                  {formatEstimate(routineEstimatedSeconds({ blocks }))}
+                  {t('routines.estimatedTime')}: {formatEstimate(routineEstimate(blocks))}
                 </p>
               </div>
 
@@ -507,7 +506,7 @@ function RoutineForm() {
           {error ? (
             <p role="alert" className="w-full text-sm font-medium text-danger">
               {invalidBlock
-                ? `${t(blockLegendKeys[invalidBlock.kind], { number: invalidIndex + 1 })}: `
+                ? `${t(blockLegendKeys[blockPreset(invalidBlock)], { number: invalidIndex + 1 })}: `
                 : ''}
               {t(error.messageKey)}
             </p>

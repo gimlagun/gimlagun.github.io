@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { EditorError } from '@/lib/routineForm'
-import type { Exercise } from '@/lib/routines'
+import type { Exercise } from '@/lib/blockModel'
 
 export type EditorContextValue = {
   error: EditorError | null

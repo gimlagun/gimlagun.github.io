@@ -21,7 +21,12 @@ import {
   warmupByPattern,
   type ExperienceLevel,
 } from '@/data/planTemplates'
-import { blockExercises, blockOccurrences, routineEstimatedSeconds } from './blocks'
+import type { Block, Exercise } from './blockModel'
+import { targetForRound } from './blockHelpers'
+import { blockPreset } from './blockPreset'
+import { withRounds } from './blockRounds'
+import { schemeOf } from './editorBlock'
+import { exerciseAmount } from './exerciseAmount'
 import { catalogExercise, exerciseEquipment } from './exerciseRef'
 import {
   pickExercise,
@@ -32,15 +37,10 @@ import {
 } from './planGenerator'
 import { weeklyMuscleVolume } from './planVolume'
 import { createRng, hashString } from './random'
-import {
-  catalogExerciseRef,
-  type Exercise,
-  type ExerciseRef,
-  type Metric,
-  type RoutineBlock,
-} from './routines'
+import { catalogExerciseRef, type ExerciseRef, type Metric } from './routines'
 import { drillIds, MAX_SETS_PER_MUSCLE, maxExercises, regionOf, type Region } from './sessionFit'
-import { editBlocks } from './swapExercise'
+import { blockSets, editBlocks } from './swapExercise'
+import { routineEstimate } from './timeEstimate'
 
 export type AdjustDirection = 'shorter' | 'longer' | 'easier' | 'harder'
 
@@ -53,9 +53,9 @@ export type Adjustment =
   | { type: 'swap'; from: ExerciseRef; to: ExerciseRef }
   | { type: 'removed' | 'added'; refs: ExerciseRef[] }
 
-export type AdjustResult = { blocks: RoutineBlock[]; changes: Adjustment[] }
+export type AdjustResult = { blocks: Block[]; changes: Adjustment[] }
 
-type Step = { blocks: RoutineBlock[]; change: Adjustment }
+type Step = { blocks: Block[]; change: Adjustment }
 
 /** About 10 minutes, and no less than 3 for the press to be worth anything. */
 const TIME_STEP_SECONDS = 10 * 60
@@ -97,59 +97,68 @@ const explosiveIds: ReadonlySet<string> = new Set([...powerIds, ...jumpIds])
 type Role = 'main' | 'secondary' | 'accessory'
 const roleRank: Record<Role, number> = { main: 2, secondary: 1, accessory: 0 }
 
-function refsOf(block: RoutineBlock): ExerciseRef[] {
-  if (block.kind === 'interval') {
-    return [
-      block.catalogId
-        ? catalogExerciseRef(block.catalogId, block.name || null)
-        : { source: 'custom', name: block.name, description: '' },
-    ]
-  }
-  return blockExercises(block).map((exercise) => exercise.ref)
+function refsOf(block: Block): ExerciseRef[] {
+  return block.exercises.map((exercise) => exercise.ref)
 }
 
-function entriesOf(block: RoutineBlock): CatalogExercise[] {
-  if (block.kind === 'interval') {
-    const entry = block.catalogId ? exerciseCatalogById.get(block.catalogId) : undefined
-    return entry ? [entry] : []
-  }
-  return blockExercises(block).flatMap((exercise) => catalogExercise(exercise.ref) ?? [])
+function entriesOf(block: Block): CatalogExercise[] {
+  return block.exercises.flatMap((exercise) => catalogExercise(exercise.ref) ?? [])
 }
+
+/**
+ * Whether the block is one of these presets: what an adjustment treats alike. One bout of an
+ * interval is the work of one set, so `sets` covers it; efforts repeated are a unit of their own.
+ */
+const isPreset = (block: Block, ...presets: ReturnType<typeof blockPreset>[]) => {
+  const preset = blockPreset(block)
+  return presets.some(
+    (wanted) =>
+      wanted === preset || (wanted === 'sets' && preset === 'interval' && setCount(block) === 1),
+  )
+}
+
+/** Times the block's sets or rounds are done, as the stepper counts them. */
+const setCount = (block: Block): number => blockSets(block) ?? 0
 
 /** A single bout of cardio: a jog to warm up, a walk to cool down, or easy cardio as the work. */
-function singleCardioSeconds(block: RoutineBlock): number | null {
+function singleCardioSeconds(block: Block): number | null {
   const entries = entriesOf(block)
-  if (entries.length !== 1 || entries[0]?.pattern !== 'cardio') {
+  const [exercise] = block.exercises
+  if (
+    entries.length !== 1 ||
+    block.exercises.length !== 1 ||
+    !exercise ||
+    entries[0]?.pattern !== 'cardio' ||
+    !isPreset(block, 'sets', 'interval') ||
+    block.repeat.times !== 1 ||
+    block.format.kind === 'amrap' ||
+    block.format.kind === 'forTime' ||
+    block.format.rounds !== 1
+  ) {
     return null
   }
-  if (block.kind === 'sets' && block.sets === 1) {
-    return block.exercise.target.metric === 'time' ? block.exercise.target.value : 0
-  }
-  if (block.kind === 'interval' && block.rounds === 1) {
-    return block.work.metric === 'time' ? block.work.value : 0
-  }
-  return null
+  return targetForRound(exercise, 0).metric === 'time' ? (exerciseAmount(block, exercise) ?? 0) : 0
 }
 
-const isSteady = (block: RoutineBlock) => (singleCardioSeconds(block) ?? 0) >= STEADY_STEP_SECONDS
+const isSteady = (block: Block) => (singleCardioSeconds(block) ?? 0) >= STEADY_STEP_SECONDS
 
-function isWarmupLike(block: RoutineBlock): boolean {
+function isWarmupLike(block: Block): boolean {
   if (singleCardioSeconds(block) !== null) {
     return true
   }
-  if (block.kind !== 'sets' && block.kind !== 'circuit') {
+  if (!isPreset(block, 'sets', 'circuit')) {
     return false
   }
   const entries = entriesOf(block)
   return (
-    blockOccurrences(block) <= 2 &&
-    entries.length === blockExercises(block).length &&
+    setCount(block) <= 2 &&
+    entries.length === block.exercises.length &&
     entries.every((entry) => entry.pattern === 'mobility' || warmupIds.has(entry.id))
   )
 }
 
 /** Ids of the warm-up at the start and of a cool-down, which stay as they are. */
-function untouchable(blocks: RoutineBlock[]): Set<string> {
+function untouchable(blocks: Block[]): Set<string> {
   const end = blocks.findIndex((block) => !isWarmupLike(block))
   // A routine that is all warm-up moves, such as a mobility flow, is the work itself.
   if (end < 0) {
@@ -166,16 +175,16 @@ function untouchable(blocks: RoutineBlock[]): Set<string> {
   return kept
 }
 
-const isMobility = (block: RoutineBlock) => {
+const isMobility = (block: Block) => {
   const entries = entriesOf(block)
   return entries.length > 0 && entries.every((entry) => entry.pattern === 'mobility')
 }
 
 /** The first two loaded multi-joint exercises lead; without any load, the first two. */
-function mainIds(blocks: RoutineBlock[], frozen: ReadonlySet<string>): Set<string> {
+function mainIds(blocks: Block[], frozen: ReadonlySet<string>): Set<string> {
   const compounds = blocks
     .filter((block) => !frozen.has(block.id))
-    .flatMap(blockExercises)
+    .flatMap((block) => block.exercises)
     .flatMap((exercise) => {
       const entry = catalogExercise(exercise.ref)
       return entry && multiJoint.has(entry.pattern) ? [{ id: exercise.id, entry }] : []
@@ -195,8 +204,8 @@ function exerciseRole(exercise: Exercise, mains: ReadonlySet<string>): Role {
   return entry && accessoryPatterns.has(entry.pattern) ? 'accessory' : 'secondary'
 }
 
-function blockRole(block: RoutineBlock, mains: ReadonlySet<string>): Role {
-  const roles = blockExercises(block).map((exercise) => exerciseRole(exercise, mains))
+function blockRole(block: Block, mains: ReadonlySet<string>): Role {
+  const roles = block.exercises.map((exercise) => exerciseRole(exercise, mains))
   if (roles.includes('main')) {
     return 'main'
   }
@@ -204,7 +213,7 @@ function blockRole(block: RoutineBlock, mains: ReadonlySet<string>): Role {
 }
 
 /** Muscles the change pushes past the limit of a session. */
-function overworks(before: RoutineBlock[], after: RoutineBlock[]): boolean {
+function overworks(before: Block[], after: Block[]): boolean {
   const old = new Map(
     weeklyMuscleVolume([{ blocks: before }]).map(({ muscle, sets }) => [muscle, sets]),
   )
@@ -213,31 +222,37 @@ function overworks(before: RoutineBlock[], after: RoutineBlock[]): boolean {
   )
 }
 
-const replaceBlock = (blocks: RoutineBlock[], next: RoutineBlock) =>
+const replaceBlock = (blocks: Block[], next: Block) =>
   blocks.map((block) => (block.id === next.id ? next : block))
 
 /** One set of a sets block, or one round of a circuit, more or less. */
-function withCount(blocks: RoutineBlock[], block: RoutineBlock, delta: 1 | -1): Step | null {
-  if (block.kind !== 'sets' && block.kind !== 'circuit') {
+function withCount(blocks: Block[], block: Block, delta: 1 | -1): Step | null {
+  if (!isPreset(block, 'sets', 'circuit')) {
     return null
   }
-  const count = blockOccurrences(block)
-  const next = editBlocks(blocks, { blockIndex: blocks.indexOf(block), sets: count + delta })
+  const next = editBlocks(blocks, {
+    blockIndex: blocks.indexOf(block),
+    sets: setCount(block) + delta,
+  })
   if (next === blocks || (delta > 0 && overworks(blocks, next))) {
     return null
   }
   return {
     blocks: next,
-    change: { type: block.kind === 'sets' ? 'sets' : 'rounds', delta, refs: refsOf(block) },
+    change: {
+      type: isPreset(block, 'sets') ? 'sets' : 'rounds',
+      delta,
+      refs: refsOf(block),
+    },
   }
 }
 
-function setCap(block: RoutineBlock, experience: ExperienceLevel): number {
+function setCap(block: Block, experience: ExperienceLevel): number {
   if (isMobility(block)) {
     return 3
   }
   const cap = experience === 'beginner' ? 3 : 4
-  const core = block.kind === 'sets' && entriesOf(block)[0]?.pattern === 'core'
+  const core = isPreset(block, 'sets') && entriesOf(block)[0]?.pattern === 'core'
   return core && experience !== 'advanced' ? Math.min(cap, 3) : cap
 }
 
@@ -251,68 +266,102 @@ function longerScheme(scheme: number[]): number[] {
   return first > second ? [first + (first - second), ...scheme] : [...scheme, last]
 }
 
+/** A ladder one round longer or shorter: each exercise with a target per round follows its scheme. */
+function steppedLadder(block: Block, delta: 1 | -1): Block | null {
+  const rounds = blockSets(block) ?? 0
+  const ladder = block.exercises.filter((exercise) => exercise.targets.length > 1)
+  if (block.format.kind !== 'forTime' || ladder.some((exercise) => !schemeOf(exercise))) {
+    return null
+  }
+  const next = block.exercises.map((exercise) => {
+    const scheme = schemeOf(exercise)
+    if (!scheme || exercise.targets.length === 1) {
+      return exercise
+    }
+    const values = delta > 0 ? longerScheme(scheme) : scheme.slice(0, -1)
+    return {
+      ...exercise,
+      targets: values.map((value, round) => ({ ...targetForRound(exercise, round), value })),
+    }
+  })
+  return { ...block, format: { ...block.format, rounds: rounds + delta }, exercises: next }
+}
+
 /**
  * A block that is a unit (EMOM, ladder, AMRAP, for time, interval) changes its rounds or its time,
  * never its exercises. `amrapStep` is the change of an AMRAP's time, in seconds.
  */
 function unitStep(
-  blocks: RoutineBlock[],
-  block: RoutineBlock,
+  blocks: Block[],
+  block: Block,
   delta: 1 | -1,
   amrapStep: (seconds: number) => number,
 ): Step | null {
   const within = (value: number, min: number, max: number) =>
     delta > 0 ? value <= max : value >= min
   const refs = refsOf(block)
-  let next: RoutineBlock
+  const { format } = block
+  let next: Block | null
   let change: Adjustment = { type: 'rounds', delta, refs }
 
-  switch (block.kind) {
+  switch (blockPreset(block)) {
     case 'emom':
-      if (!within(block.rounds + delta, 2, 30)) return null
-      next = { ...block, rounds: block.rounds + delta }
+      if (format.kind !== 'every' || !within(format.rounds + delta, 2, 30)) return null
+      next = withRounds(block, format.rounds + delta)
       break
     case 'interval':
-      if (isSteady(block) || !within(block.rounds + delta, 2, 20)) return null
-      next = { ...block, rounds: block.rounds + delta }
+      if (
+        format.kind === 'amrap' ||
+        format.kind === 'forTime' ||
+        isSteady(block) ||
+        !within(format.rounds + delta, 2, 20)
+      )
+        return null
+      next = withRounds(block, format.rounds + delta)
       break
     case 'forTime': {
-      const rounds = block.rounds + delta
+      if (format.kind !== 'forTime') return null
+      const rounds = format.rounds + delta
       if (!within(rounds, 1, 8)) return null
-      const cap = block.timeCapSeconds
-      next = {
-        ...block,
+      const cap = format.capSeconds
+      next = withRounds(
+        {
+          ...block,
+          format: {
+            ...format,
+            capSeconds: cap === null ? null : Math.round((cap * rounds) / format.rounds / 30) * 30,
+          },
+        },
         rounds,
-        timeCapSeconds: cap === null ? null : Math.round((cap * rounds) / block.rounds / 30) * 30,
-      }
+      )
       break
     }
     case 'ladder': {
-      if (!within(block.scheme.length + delta, 3, 15)) return null
-      next = {
-        ...block,
-        scheme: delta > 0 ? longerScheme(block.scheme) : block.scheme.slice(0, -1),
-      }
+      if (!within((blockSets(block) ?? 0) + delta, 3, 15)) return null
+      next = steppedLadder(block, delta)
       break
     }
     case 'amrap': {
-      const seconds = block.durationSeconds + delta * amrapStep(block.durationSeconds)
+      if (format.kind !== 'amrap') return null
+      const seconds = format.seconds + delta * amrapStep(format.seconds)
       if (!within(seconds, 5 * 60, 30 * 60)) return null
-      next = { ...block, durationSeconds: seconds }
-      change = { type: 'duration', refs, from: block.durationSeconds, to: seconds }
+      next = { ...block, format: { ...format, seconds } }
+      change = { type: 'duration', refs, from: format.seconds, to: seconds }
       break
     }
     default:
       return null
   }
 
+  if (!next) return null
   const after = replaceBlock(blocks, next)
   return delta > 0 && overworks(blocks, after) ? null : { blocks: after, change }
 }
 
-function steadyStep(blocks: RoutineBlock[], block: RoutineBlock, delta: 1 | -1): Step | null {
+function steadyStep(blocks: Block[], block: Block, delta: 1 | -1): Step | null {
   const seconds = singleCardioSeconds(block)
-  if (seconds === null || seconds < STEADY_STEP_SECONDS) {
+  const [exercise] = block.exercises
+  if (seconds === null || seconds < STEADY_STEP_SECONDS || !exercise) {
     return null
   }
   const to = seconds + delta * STEADY_STEP_SECONDS
@@ -320,29 +369,30 @@ function steadyStep(blocks: RoutineBlock[], block: RoutineBlock, delta: 1 | -1):
   if (to < STEADY_STEP_SECONDS || (delta > 0 && to > max)) {
     return null
   }
-  let next: RoutineBlock | null = null
-  if (block.kind === 'interval') {
-    next = { ...block, work: { ...block.work, value: to } }
-  } else if (block.kind === 'sets') {
-    const target = { ...block.exercise.target, value: to }
+  const { format } = block
+  let next: Block
+  if (format.kind === 'timed') {
+    // The clock is the work: its length is the time.
+    next = { ...block, format: { ...format, workSeconds: to } }
+  } else {
     next = {
       ...block,
-      exercise: { ...block.exercise, target },
-      // A timed window is the hold itself.
-      setDurationSeconds: block.setDurationSeconds === null ? null : to,
+      exercises: [
+        { ...exercise, targets: exercise.targets.map((target) => ({ ...target, value: to })) },
+      ],
+      // A window around the work is the work itself.
+      format: format.kind === 'every' ? { ...format, seconds: to } : format,
     }
   }
-  return next
-    ? {
-        blocks: replaceBlock(blocks, next),
-        change: { type: 'duration', refs: refsOf(block), from: seconds, to },
-      }
-    : null
+  return {
+    blocks: replaceBlock(blocks, next),
+    change: { type: 'duration', refs: refsOf(block), from: seconds, to },
+  }
 }
 
 /** Whether a leg, a push or a pull would be lost in a routine that has all three. */
-function losesRegion(before: RoutineBlock[], after: RoutineBlock[]): boolean {
-  const regions = (blocks: RoutineBlock[]) =>
+function losesRegion(before: Block[], after: Block[]): boolean {
+  const regions = (blocks: Block[]) =>
     new Set<Region>(
       blocks
         .flatMap(entriesOf)
@@ -356,22 +406,22 @@ function losesRegion(before: RoutineBlock[], after: RoutineBlock[]): boolean {
 }
 
 /** The last accessory goes: the whole block, or one station of a longer circuit. */
-function dropAccessory(blocks: RoutineBlock[]): Step | null {
+function dropAccessory(blocks: Block[]): Step | null {
   const frozen = untouchable(blocks)
   const mains = mainIds(blocks, frozen)
   for (let index = blocks.length - 1; index >= 0; index -= 1) {
     const block = blocks[index]
-    if (!block || frozen.has(block.id) || (block.kind !== 'sets' && block.kind !== 'circuit')) {
+    if (!block || frozen.has(block.id) || !isPreset(block, 'sets', 'circuit')) {
       continue
     }
 
-    const exercises = blockExercises(block)
+    const { exercises } = block
     const expendable = exercises.map((exercise) => exerciseRole(exercise, mains) === 'accessory')
     const station = expendable.lastIndexOf(true)
     if (station < 0) {
       continue
     }
-    const whole = block.kind === 'sets' || (exercises.length <= 2 && expendable.every(Boolean))
+    const whole = isPreset(block, 'sets') || (exercises.length <= 2 && expendable.every(Boolean))
     // A pair with work that stays is left as it is: one station alone is no circuit.
     if (!whole && exercises.length <= 2) {
       continue
@@ -399,18 +449,17 @@ function first<T>(items: readonly T[], step: (item: T) => Step | null): Step | n
 }
 
 /** Cardio first, then one accessory, sets by importance from the bottom, rounds, more accessories. */
-function shorterStep(blocks: RoutineBlock[], dropped: boolean): Step | null {
+function shorterStep(blocks: Block[], dropped: boolean): Step | null {
   const frozen = untouchable(blocks)
   const mains = mainIds(blocks, frozen)
   const open = blocks.filter((block) => !frozen.has(block.id))
-  const lessSets = (role: Role, kind: 'sets' | 'circuit') =>
+  const lessSets = (role: Role, preset: 'sets' | 'circuit') =>
     first(
       open
-        .filter((block) => block.kind === kind && blockRole(block, mains) === role)
+        .filter((block) => isPreset(block, preset) && blockRole(block, mains) === role)
         .reverse()
-        .sort((a, b) => blockOccurrences(b) - blockOccurrences(a)),
-      (block) =>
-        blockOccurrences(block) > 2 && !isMobility(block) ? withCount(blocks, block, -1) : null,
+        .sort((a, b) => setCount(b) - setCount(a)),
+      (block) => (setCount(block) > 2 && !isMobility(block) ? withCount(blocks, block, -1) : null),
     )
 
   return (
@@ -424,8 +473,8 @@ function shorterStep(blocks: RoutineBlock[], dropped: boolean): Step | null {
     lessSets('main', 'circuit') ??
     // Mobility flows may go down to one round.
     first(
-      open.filter((block) => block.kind === 'circuit' && isMobility(block)),
-      (block) => (blockOccurrences(block) > 1 ? withCount(blocks, block, -1) : null),
+      open.filter((block) => isPreset(block, 'circuit') && isMobility(block)),
+      (block) => (setCount(block) > 1 ? withCount(blocks, block, -1) : null),
     ) ??
     first([...open].reverse(), (block) => unitStep(blocks, block, -1, () => 60)) ??
     dropAccessory(blocks)
@@ -433,11 +482,11 @@ function shorterStep(blocks: RoutineBlock[], dropped: boolean): Step | null {
 }
 
 /** One accessory for the muscle the routine trains least, picked as the generator would. */
-function addExercise(blocks: RoutineBlock[], options: GeneratorOptions): Step | null {
+function addExercise(blocks: Block[], options: GeneratorOptions): Step | null {
   const frozen = untouchable(blocks)
   const open = blocks.filter((block) => !frozen.has(block.id))
   const strength = open.filter(
-    (block) => block.kind === 'sets' && entriesOf(block).some((e) => multiJoint.has(e.pattern)),
+    (block) => isPreset(block, 'sets') && entriesOf(block).some((e) => multiJoint.has(e.pattern)),
   )
   const count = open
     .filter((block) => !isSteady(block))
@@ -507,9 +556,7 @@ function addExercise(blocks: RoutineBlock[], options: GeneratorOptions): Step | 
     // After the last strength work, before a finisher or cardio.
     const at = blocks.reduce(
       (last, block, index) =>
-        !frozen.has(block.id) &&
-        (block.kind === 'sets' || block.kind === 'circuit') &&
-        !isSteady(block)
+        !frozen.has(block.id) && isPreset(block, 'sets', 'circuit') && !isSteady(block)
           ? index + 1
           : last,
       blocks.length,
@@ -527,7 +574,7 @@ function addExercise(blocks: RoutineBlock[], options: GeneratorOptions): Step | 
 
 /** Sets before rounds, rounds before a new exercise, easy cardio last. */
 function longerStep(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   options: GeneratorOptions | null,
   given: Map<string, number>,
 ): Step | null {
@@ -535,17 +582,17 @@ function longerStep(
   const frozen = untouchable(blocks)
   const mains = mainIds(blocks, frozen)
   const open = blocks.filter((block) => !frozen.has(block.id) && !isSteady(block))
-  const more = (kind: 'sets' | 'circuit') =>
+  const more = (preset: 'sets' | 'circuit') =>
     first(
       open
-        .filter((block) => block.kind === kind)
+        .filter((block) => isPreset(block, preset))
         .sort(
           (a, b) =>
             (given.get(a.id) ?? 0) - (given.get(b.id) ?? 0) ||
             roleRank[blockRole(b, mains)] - roleRank[blockRole(a, mains)],
         ),
       (block) => {
-        if (blockOccurrences(block) >= setCap(block, experience)) {
+        if (setCount(block) >= setCap(block, experience)) {
           return null
         }
         const step = withCount(blocks, block, 1)
@@ -570,12 +617,12 @@ function longerStep(
 
 /** Applies steps until the time is reached, and returns the closest state that moved enough. */
 function adjustTime(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   direction: 'shorter' | 'longer',
   options: GeneratorOptions | null,
 ): AdjustResult | null {
   const sign = direction === 'shorter' ? -1 : 1
-  const start = routineEstimatedSeconds({ blocks })
+  const start = routineEstimate(blocks)
   const target = start + sign * TIME_STEP_SECONDS
   const changes: Adjustment[] = []
   const given = new Map<string, number>()
@@ -593,7 +640,7 @@ function adjustTime(
     dropped ||= step.change.type === 'removed'
     changes.push(step.change)
 
-    const seconds = routineEstimatedSeconds({ blocks: current })
+    const seconds = routineEstimate(current)
     const miss = Math.abs(seconds - target)
     if (sign * (seconds - start) >= MIN_TIME_CHANGE_SECONDS && (!best || miss < best.miss)) {
       best = { blocks: current, changes: [...changes], miss }
@@ -607,8 +654,12 @@ function adjustTime(
 }
 
 /** The next amount of a target one step up or down, or null at the end of its range. */
-function nextAmount(exercise: Exercise, delta: 1 | -1): number | null {
-  const { metric, value } = exercise.target
+function nextAmount(block: Block, exercise: Exercise, delta: 1 | -1): number | null {
+  const { metric } = targetForRound(exercise, 0)
+  const value = exerciseAmount(block, exercise)
+  if (value === null) {
+    return null
+  }
   if (metric === 'reps') {
     // Always the full step: nobody notices one rep.
     const next = value + delta * REP_STEP
@@ -628,7 +679,7 @@ function nextAmount(exercise: Exercise, delta: 1 | -1): number | null {
 
 /** An alternative of the same movement one level up or down that the answers allow. */
 function variation(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   exercise: Exercise,
   delta: 1 | -1,
   options: GeneratorOptions | null,
@@ -642,11 +693,11 @@ function variation(
   const atHand = new Set<EquipmentId>([
     ...equipmentPresets.none,
     ...taken.flatMap((entry) => entry.equipment),
-    ...blocks.flatMap(blockExercises).flatMap(exerciseEquipment),
+    ...blocks.flatMap((block) => block.exercises).flatMap(exerciseEquipment),
   ])
   const suits = (entry: CatalogExercise) =>
     entry.pattern === current.pattern &&
-    entry.metric === exercise.target.metric &&
+    entry.metric === targetForRound(exercise, 0).metric &&
     entry.level === current.level + delta &&
     !taken.some((other) => other.id === entry.id) &&
     !drillIds.includes(entry.id) &&
@@ -666,7 +717,7 @@ function variation(
   )
 }
 
-type Target = { block: RoutineBlock; exercise: Exercise; index: number; role: Role }
+type Candidate = { block: Block; exercise: Exercise; index: number; role: Role }
 
 /**
  * One step of effort: a set, else two reps (or a fifth of the time or distance), else a variation.
@@ -674,7 +725,7 @@ type Target = { block: RoutineBlock; exercise: Exercise; index: number; role: Ro
  * their turn in this press, and only the first step of a press may change a unit block.
  */
 function effortStep(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   delta: 1 | -1,
   options: GeneratorOptions | null,
   done: ReadonlySet<string>,
@@ -682,10 +733,10 @@ function effortStep(
   const experience = options?.experience ?? 'intermediate'
   const frozen = untouchable(blocks)
   const mains = mainIds(blocks, frozen)
-  const all: Target[] = blocks
-    .filter((block) => !frozen.has(block.id) && (block.kind === 'sets' || block.kind === 'circuit'))
+  const all: Candidate[] = blocks
+    .filter((block) => !frozen.has(block.id) && isPreset(block, 'sets', 'circuit'))
     .flatMap((block) =>
-      blockExercises(block).map((exercise, index) => ({
+      block.exercises.map((exercise, index) => ({
         block,
         exercise,
         index,
@@ -700,19 +751,18 @@ function effortStep(
     .filter(({ block }) => !done.has(block.id))
     .sort(
       (a, b) =>
-        roleRank[b.role] - roleRank[a.role] ||
-        delta * (blockOccurrences(a.block) - blockOccurrences(b.block)),
+        roleRank[b.role] - roleRank[a.role] || delta * (setCount(a.block) - setCount(b.block)),
     )
 
   const sets = first(work, ({ block, exercise }) => {
-    const count = blockOccurrences(block)
+    const count = setCount(block)
     const allowed = delta > 0 ? count < setCap(block, experience) : count > 2
     if (!allowed || singleCardioSeconds(block) !== null) {
       return null
     }
     // A station of a circuit is only worth naming with the others: the round holds them all.
     const step = withCount(blocks, block, delta)
-    return step && block.kind === 'sets'
+    return step && isPreset(block, 'sets')
       ? { ...step, change: { type: 'sets', delta, refs: [exercise.ref] } }
       : step
   })
@@ -720,7 +770,7 @@ function effortStep(
   return (
     sets ??
     first(work, ({ block, exercise, index }) => {
-      const value = nextAmount(exercise, delta)
+      const value = nextAmount(block, exercise, delta)
       if (value === null) {
         return null
       }
@@ -736,8 +786,8 @@ function effortStep(
             change: {
               type: 'amount',
               refs: [exercise.ref],
-              metric: exercise.target.metric,
-              from: exercise.target.value,
+              metric: targetForRound(exercise, 0).metric,
+              from: exerciseAmount(block, exercise) ?? 0,
               to: value,
             },
           }
@@ -754,9 +804,11 @@ function effortStep(
       })
       // The amount grew on the easier exercise: the harder one starts low again.
       const start =
-        exercise.target.metric === 'reps' ? HARDER_START_REPS : (entry.defaultValue ?? Infinity)
+        targetForRound(exercise, 0).metric === 'reps'
+          ? HARDER_START_REPS
+          : (entry.defaultValue ?? Infinity)
       const eased =
-        delta > 0 && exercise.target.value > start
+        delta > 0 && (exerciseAmount(block, exercise) ?? 0) > start
           ? editBlocks(next, {
               blockIndex: blocks.indexOf(block),
               exerciseIndex: index,
@@ -781,7 +833,7 @@ function effortStep(
  * Ids of the blocks that stay are kept, and weights are only cleared where a swap clears them.
  */
 export function adjustRoutine(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   direction: AdjustDirection,
   options: GeneratorOptions | null,
 ): AdjustResult | null {
@@ -810,13 +862,15 @@ export function adjustRoutine(
  * advice: the app never guesses a weight.
  */
 export function dumbbellHints(
-  blocks: RoutineBlock[],
+  blocks: Block[],
   options: GeneratorOptions | null,
   missing: readonly EquipmentId[] = [],
 ): ExerciseRef[] {
   const atHand = options
     ? options.equipment.includes('dumbbell')
-    : blocks.flatMap(blockExercises).some((item) => exerciseEquipment(item).includes('dumbbell'))
+    : blocks
+        .flatMap((block) => block.exercises)
+        .some((item) => exerciseEquipment(item).includes('dumbbell'))
   if (!atHand || missing.includes('dumbbell')) {
     return []
   }
@@ -827,18 +881,18 @@ export function dumbbellHints(
   for (const block of blocks) {
     if (
       frozen.has(block.id) ||
-      (block.kind !== 'sets' && block.kind !== 'circuit') ||
-      blockOccurrences(block) < setCap(block, experience)
+      !isPreset(block, 'sets', 'circuit') ||
+      setCount(block) < setCap(block, experience)
     ) {
       continue
     }
-    for (const exercise of blockExercises(block)) {
+    for (const exercise of block.exercises) {
       const entry = catalogExercise(exercise.ref)
       if (
         entry?.optionalEquipment?.includes('dumbbell') &&
         !explosiveIds.has(entry.id) &&
-        exercise.target.weightKg === null &&
-        nextAmount(exercise, 1) === null &&
+        exercise.targets.every((target) => target.weightKg === null) &&
+        nextAmount(block, exercise, 1) === null &&
         variation(blocks, exercise, 1, options) === null
       ) {
         hints.set(entry.id, exercise.ref)

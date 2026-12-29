@@ -9,7 +9,7 @@ import {
   workSecondsOf,
 } from './blockHelpers'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE } from './limits'
-import { exerciseTakesWarmup, resolveSides } from './exerciseRef'
+import { catalogExercise, exerciseTakesWarmup, resolveSides } from './exerciseRef'
 import { catalogExerciseRef } from './routines'
 
 /** One exercise replaced by another, by position: compiled blocks get new ids every time. */
@@ -60,13 +60,22 @@ function followingWork(before: Block, after: Block): Block {
   }
 }
 
+/** Work that lasts what the clock says, whatever the exercise: a hold is one because it is held. */
+function isTimedEffort(block: Block, exercise: Exercise): boolean {
+  const { metric, value } = targetForRound(exercise, 0)
+  const entry = catalogExercise(exercise.ref)
+  const hold = entry?.metric === 'time' && entry.pattern !== 'cardio'
+  return block.format.kind === 'timed' && metric === 'time' && value === null && !hold
+}
+
 /**
  * The same work with another exercise. The old weight and note say nothing about the new one,
  * and the amounts stay when the metric is the same: all the targets change, or none.
  */
 function swappedExercise(block: Block, current: Exercise, entry: CatalogExercise): Exercise {
   const ref = catalogExerciseRef(entry.id)
-  const sameMetric = targetForRound(current, 0).metric === entry.metric
+  const effort = isTimedEffort(block, current)
+  const sameMetric = effort || targetForRound(current, 0).metric === entry.metric
   // A hold on the clock has no amount: its window is the work.
   const value = (target: Target): Amount =>
     sameMetric
@@ -86,7 +95,7 @@ function swappedExercise(block: Block, current: Exercise, entry: CatalogExercise
       : [],
     targets: current.targets.map((target) => ({
       ...target,
-      metric: entry.metric,
+      metric: effort ? target.metric : entry.metric,
       value: value(target),
       weightKg: null,
     })),

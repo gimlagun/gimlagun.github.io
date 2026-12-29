@@ -3,9 +3,9 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
-import { createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise } from '@/lib/blockHelpers'
 import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
-import { createExercise, customExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
+import { customExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import type { Routine } from '@/lib/routines'
 import { RoutineEditorPage } from './RoutineEditorPage'
 
@@ -16,10 +16,13 @@ const routine = (id: string): Routine => ({
   name: `${id} day`,
   description: '',
   blocks: [
-    createSetsBlock({
-      id: `${id}-block`,
-      exercise: createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') }),
-    }),
+    createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      {
+        id: `${id}-block`,
+        exercises: [createExercise({ id: `${id}-ex`, ref: customExerciseRef('Squat') })],
+      },
+    ),
   ],
   libraryRoutineId: null,
   createdAt: stamp,

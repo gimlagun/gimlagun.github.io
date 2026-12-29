@@ -163,4 +163,27 @@ describe('swapExercise', () => {
       blocks,
     )
   })
+
+  it('keeps an effort on the clock as long as the clock says, with no reps to count', () => {
+    const effort = (id: string): Block =>
+      createBlock(
+        { kind: 'timed', rounds: 8, workSeconds: 20, restSeconds: 10, restBetweenRounds: null },
+        {
+          exercises: [
+            createExercise({
+              ref: catalogExerciseRef(id),
+              targets: [createTarget({ metric: 'time', value: null })],
+            }),
+          ],
+        },
+      )
+    const targetOf = (from: string, to: string) =>
+      swapExercise([effort(from)], { blockIndex: 0, exerciseIndex: 0, exerciseId: to })[0]
+        ?.exercises[0]?.targets[0]
+
+    expect(targetOf('running', 'burpee')).toMatchObject({ metric: 'time', value: null })
+    // A hold is held: what replaces it is counted.
+    expect(targetOf('plank', 'push-up')).toMatchObject({ metric: 'reps' })
+    expect(targetOf('plank', 'push-up')?.value).not.toBeNull()
+  })
 })

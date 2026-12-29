@@ -3,7 +3,8 @@ import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { plansUsingRoutine } from '@/lib/plans'
-import type { Routine, RoutineBlock } from '@/lib/routines'
+import type { Block } from '@/lib/blockModel'
+import type { Routine } from '@/lib/routines'
 import { TailorBlocks } from './TailorBlocks'
 
 /** The blocks of a saved routine, changed in place: every change is written at once. */
@@ -16,7 +17,7 @@ export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
   // A workout that has started runs on its own copy of the routine.
   const inProgress = active?.startedAt != null && active.routine.id === routine.id
 
-  function write(blocks: RoutineBlock[]) {
+  function write(blocks: Block[]) {
     updateRoutine(routine.id, {
       name: routine.name,
       description: routine.description,

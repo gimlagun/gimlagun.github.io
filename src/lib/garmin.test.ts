@@ -1,14 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import {
-  createCircuitBlock,
-  createIntervalBlock,
-  createLadderBlock,
-  createSetsBlock,
-} from '@/lib/blocks'
+import type { Block, Exercise, Format } from '@/lib/blockModel'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import { fitCrc16, fitTimestamp } from '@/lib/fit'
 import { encodeGarminWorkout, garminWorkoutFilename, garminWorkoutSteps } from '@/lib/garmin'
-import { createExercise, customExerciseRef, type Routine } from '@/lib/routines'
+import { customExerciseRef, type Routine } from '@/lib/routines'
 
 function routineWith(blocks: Routine['blocks']): Routine {
   return {
@@ -24,12 +20,20 @@ function routineWith(blocks: Routine['blocks']): Routine {
 
 const benchPress = createExercise({
   ref: customExerciseRef('Bench press', 'Pause at the chest.'),
-  target: { metric: 'reps', value: 8, weightKg: 60 },
+  targets: [createTarget({ metric: 'reps', value: 8, weightKg: 60 })],
 })
 
-const setsRoutine = routineWith([
-  createSetsBlock({ exercise: benchPress, sets: 3, restSeconds: 90 }),
-])
+const untilDone = (rounds: number, restBetweenRounds: number): Format => ({
+  kind: 'untilDone',
+  rounds,
+  restBetweenExercises: 0,
+  restBetweenRounds,
+})
+
+const blockOf = (format: Format, ...exercises: Exercise[]): Block =>
+  createBlock(format, { exercises })
+
+const setsRoutine = routineWith([blockOf(untilDone(3, 90), benchPress)])
 
 describe('garminWorkoutSteps', () => {
   it('turns a sets block into a set, a rest and a repeat step', () => {
@@ -54,8 +58,14 @@ describe('garminWorkoutSteps', () => {
 
   it('points repeat steps at the start of their own block', () => {
     const routine = routineWith([
-      createSetsBlock({ exercise: benchPress, sets: 2, restSeconds: 60 }),
-      createIntervalBlock({ rounds: 4, work: { metric: 'distance', value: 400 }, restSeconds: 60 }),
+      blockOf(untilDone(2, 60), benchPress),
+      blockOf(
+        untilDone(4, 60),
+        createExercise({
+          ref: customExerciseRef('Row'),
+          targets: [createTarget({ metric: 'distance', value: 400 })],
+        }),
+      ),
     ])
 
     const steps = garminWorkoutSteps(routine, 'en')
@@ -68,15 +78,14 @@ describe('garminWorkoutSteps', () => {
 
   it('exports one step per side for unilateral exercises', () => {
     const routine = routineWith([
-      createSetsBlock({
-        exercise: createExercise({
+      blockOf(
+        untilDone(2, 0),
+        createExercise({
           ref: customExerciseRef('Split squat'),
-          perSide: true,
-          target: { metric: 'reps', value: 8, weightKg: null },
+          sides: 'inTurn',
+          targets: [createTarget({ metric: 'reps', value: 8 })],
         }),
-        sets: 2,
-        restSeconds: 0,
-      }),
+      ),
     ])
 
     expect(garminWorkoutSteps(routine, 'en')).toEqual([
@@ -102,16 +111,14 @@ describe('garminWorkoutSteps', () => {
 
   it('exports a timed set as one step that names the target and covers both sides', () => {
     const routine = routineWith([
-      createSetsBlock({
-        exercise: createExercise({
+      blockOf(
+        { kind: 'every', rounds: 2, seconds: 135, per: 'round', restBetweenRounds: 0 },
+        createExercise({
           ref: customExerciseRef('Split squat'),
-          perSide: true,
-          target: { metric: 'reps', value: 8, weightKg: 10 },
+          sides: 'inTurn',
+          targets: [createTarget({ metric: 'reps', value: 8, weightKg: 10 })],
         }),
-        sets: 2,
-        restSeconds: 0,
-        setDurationSeconds: 135,
-      }),
+      ),
     ])
 
     expect(garminWorkoutSteps(routine, 'en')).toEqual([
@@ -128,7 +135,15 @@ describe('garminWorkoutSteps', () => {
   })
 
   it('gives each ladder rung its own reps', () => {
-    const routine = routineWith([createLadderBlock({ exercises: [benchPress], scheme: [5, 3] })])
+    const routine = routineWith([
+      blockOf(
+        { kind: 'forTime', rounds: 2, capSeconds: null },
+        {
+          ...benchPress,
+          targets: [5, 3].map((value) => createTarget({ metric: 'reps', value })),
+        },
+      ),
+    ])
 
     expect(garminWorkoutSteps(routine, 'en')).toMatchObject([
       { duration: { type: 'reps', value: 5 } },
@@ -138,11 +153,126 @@ describe('garminWorkoutSteps', () => {
 
   it('skips blocks with no exercises', () => {
     const routine = routineWith([
-      createSetsBlock({ exercise: createExercise(), sets: 1, restSeconds: 0 }),
-      createCircuitBlock({ exercises: [], rounds: 2 }),
+      blockOf(untilDone(1, 0), createExercise()),
+      blockOf(untilDone(2, 0)),
     ])
 
     expect(garminWorkoutSteps(routine, 'en')).toHaveLength(1)
+  })
+
+  it('exports the top of a range and the lap button for an open amount', () => {
+    const routine = routineWith([
+      blockOf(
+        untilDone(1, 0),
+        createExercise({
+          ref: customExerciseRef('Chin-up'),
+          targets: [createTarget({ value: { min: 5, max: 8 } })],
+        }),
+        createExercise({
+          ref: customExerciseRef('Plank'),
+          targets: [createTarget({ metric: 'time', value: null })],
+        }),
+        createExercise({
+          ref: customExerciseRef('Dip'),
+          targets: [createTarget({ value: { min: 5, max: null } })],
+        }),
+      ),
+    ])
+
+    expect(garminWorkoutSteps(routine, 'en')).toMatchObject([
+      { duration: { type: 'reps', value: 8 } },
+      { duration: { type: 'open', value: 0 } },
+      { duration: { type: 'reps', value: 5 } },
+    ])
+  })
+
+  it('writes a step for every round when the targets change by round', () => {
+    const routine = routineWith([
+      blockOf(untilDone(3, 120), {
+        ...benchPress,
+        targets: [
+          createTarget({ value: 5, weightKg: 80 }),
+          createTarget({ value: 3, weightKg: 90 }),
+          createTarget({ value: 1, weightKg: 100 }),
+        ],
+      }),
+    ])
+
+    const steps = garminWorkoutSteps(routine, 'en')
+    expect(steps.filter((step) => step.kind === 'repeat')).toEqual([])
+    expect(
+      steps.filter((step) => step.kind === 'step' && step.intensity === 'active'),
+    ).toMatchObject([
+      { duration: { type: 'reps', value: 5 }, weightKg: 80 },
+      { duration: { type: 'reps', value: 3 }, weightKg: 90 },
+      { duration: { type: 'reps', value: 1 }, weightKg: 100 },
+    ])
+  })
+
+  it('repeats a whole block with a repeat step after the rest between repeats', () => {
+    const routine = routineWith([
+      createBlock(untilDone(1, 0), {
+        exercises: [benchPress],
+        repeat: { times: 3, restSeconds: 45 },
+      }),
+    ])
+
+    expect(garminWorkoutSteps(routine, 'en')).toMatchObject([
+      { kind: 'step', duration: { type: 'reps' } },
+      { kind: 'step', intensity: 'rest', duration: { type: 'time', value: 45 } },
+      { kind: 'repeat', from: 0, repetitions: 3 },
+    ])
+  })
+
+  it('writes a block with rounds inside a repeat once for each repeat', () => {
+    const routine = routineWith([
+      createBlock(untilDone(2, 30), {
+        exercises: [benchPress],
+        repeat: { times: 2, restSeconds: 0 },
+      }),
+    ])
+
+    const steps = garminWorkoutSteps(routine, 'en')
+    expect(steps.filter((step) => step.kind === 'repeat')).toEqual([
+      { kind: 'repeat', from: 0, repetitions: 2 },
+      { kind: 'repeat', from: 3, repetitions: 2 },
+    ])
+  })
+
+  it('gives each station of a timed circuit its own step on the clock', () => {
+    const routine = routineWith([
+      blockOf(
+        { kind: 'timed', rounds: 2, workSeconds: 30, restSeconds: 10, restBetweenRounds: 60 },
+        createExercise({
+          ref: customExerciseRef('Plank'),
+          targets: [createTarget({ metric: 'time', value: null })],
+        }),
+        createExercise({ ref: customExerciseRef('Burpee'), workSeconds: 20 }),
+      ),
+    ])
+
+    expect(garminWorkoutSteps(routine, 'en')).toMatchObject([
+      { name: '30 s Plank', duration: { type: 'time', value: 30 } },
+      { intensity: 'rest', duration: { type: 'time', value: 10 } },
+      { name: '10 Burpee', duration: { type: 'time', value: 20 } },
+      { intensity: 'rest', duration: { type: 'time', value: 60 } },
+      { kind: 'repeat', from: 0, repetitions: 2 },
+    ])
+  })
+
+  it('names an EMOM, and the exercises it asks for in its notes', () => {
+    const routine = routineWith([
+      blockOf(
+        { kind: 'every', rounds: 5, seconds: 60, per: 'round', restBetweenRounds: 0 },
+        benchPress,
+        createExercise({ ref: customExerciseRef('Burpee') }),
+      ),
+    ])
+
+    expect(garminWorkoutSteps(routine, 'en')).toMatchObject([
+      { name: 'EMOM', notes: '8 Bench press · 10 Burpee', duration: { type: 'time', value: 60 } },
+      { kind: 'repeat', from: 0, repetitions: 5 },
+    ])
   })
 })
 
@@ -201,7 +331,13 @@ describe('fit encoding', () => {
 
   it('stores distance in centimeters', () => {
     const routine = routineWith([
-      createIntervalBlock({ rounds: 1, work: { metric: 'distance', value: 400 }, restSeconds: 0 }),
+      blockOf(
+        untilDone(1, 0),
+        createExercise({
+          ref: customExerciseRef('Row'),
+          targets: [createTarget({ metric: 'distance', value: 400 })],
+        }),
+      ),
     ])
 
     const steps = decodeFit(

@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openRoutine, pressFinish, setTick, tickSet } from '@/test/routineMap'
 import App from './App'
 import i18n from './i18n'
+import { convertBlocks } from '@/lib/convertBlocks'
+import { blockPreset } from '@/lib/blockPreset'
 import { setReadySeconds } from '@/lib/readySeconds'
+import type { Routine as OldRoutine } from '@/lib/upgrade/oldModel'
 import { setWeightUnit } from '@/lib/units'
 import { readSoundEnabled } from '@/lib/sounds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
@@ -80,7 +83,9 @@ function addBlock(kind: BlockKind) {
   fireEvent.click(types.getByText(i18n.t(`editor.blockKinds.${kind}`)))
 }
 
-const pushDay: Routine = {
+const fromOld = (old: OldRoutine): Routine => ({ ...old, blocks: convertBlocks(old.blocks) })
+
+const pushDay = fromOld({
   id: 'routine-1',
   name: 'Push day',
   description: '',
@@ -103,9 +108,9 @@ const pushDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
-}
+})
 
-const circuitDay: Routine = {
+const circuitDay = fromOld({
   id: 'routine-2',
   name: 'Circuit day',
   description: '',
@@ -136,9 +141,9 @@ const circuitDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-02T00:00:00.000Z',
   updatedAt: '2026-01-02T00:00:00.000Z',
-}
+})
 
-const intervalDay: Routine = {
+const intervalDay = fromOld({
   id: 'routine-3',
   name: 'Track day',
   description: '',
@@ -155,9 +160,9 @@ const intervalDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-03T00:00:00.000Z',
   updatedAt: '2026-01-03T00:00:00.000Z',
-}
+})
 
-const amrapDay: Routine = {
+const amrapDay = fromOld({
   id: 'routine-4',
   name: 'AMRAP day',
   description: '',
@@ -179,9 +184,9 @@ const amrapDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-04T00:00:00.000Z',
   updatedAt: '2026-01-04T00:00:00.000Z',
-}
+})
 
-const emomDay: Routine = {
+const emomDay = fromOld({
   id: 'routine-5',
   name: 'EMOM day',
   description: '',
@@ -210,9 +215,9 @@ const emomDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-05T00:00:00.000Z',
   updatedAt: '2026-01-05T00:00:00.000Z',
-}
+})
 
-const ladderDay: Routine = {
+const ladderDay = fromOld({
   id: 'routine-6',
   name: 'Ladder day',
   description: '',
@@ -234,9 +239,9 @@ const ladderDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-06T00:00:00.000Z',
   updatedAt: '2026-01-06T00:00:00.000Z',
-}
+})
 
-const forTimeDay: Routine = {
+const forTimeDay = fromOld({
   id: 'routine-7',
   name: 'For time day',
   description: '',
@@ -259,9 +264,9 @@ const forTimeDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-07T00:00:00.000Z',
   updatedAt: '2026-01-07T00:00:00.000Z',
-}
+})
 
-const restDay: Routine = {
+const restDay = fromOld({
   id: 'routine-8',
   name: 'Rest day',
   description: '',
@@ -284,9 +289,9 @@ const restDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-08T00:00:00.000Z',
   updatedAt: '2026-01-08T00:00:00.000Z',
-}
+})
 
-const timeDay: Routine = {
+const timeDay = fromOld({
   id: 'routine-9',
   name: 'Time day',
   description: '',
@@ -309,9 +314,9 @@ const timeDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-09T00:00:00.000Z',
   updatedAt: '2026-01-09T00:00:00.000Z',
-}
+})
 
-const timedSetDay: Routine = {
+const timedSetDay = fromOld({
   id: 'routine-10',
   name: 'Timed set day',
   description: '',
@@ -334,7 +339,7 @@ const timedSetDay: Routine = {
   libraryRoutineId: null,
   createdAt: '2026-01-10T00:00:00.000Z',
   updatedAt: '2026-01-10T00:00:00.000Z',
-}
+})
 
 function activePlan(): TrainingPlan {
   const today = localDateKey(new Date())
@@ -503,9 +508,7 @@ describe('App', () => {
 
     const firstBlock = loadRoutines()[0]?.blocks[0]
     expect(
-      firstBlock?.kind === 'sets' && firstBlock.exercise.ref.source === 'custom'
-        ? firstBlock.exercise.ref.name
-        : null,
+      firstBlock?.exercises[0]?.ref.source === 'custom' ? firstBlock.exercises[0].ref.name : null,
     ).toBe('Squat')
   })
 
@@ -531,9 +534,7 @@ describe('App', () => {
 
     expect(
       loadRoutines()[0]?.blocks.map((block) =>
-        block.kind === 'sets' && block.exercise.ref.source === 'custom'
-          ? block.exercise.ref.name
-          : '',
+        block.exercises[0]?.ref.source === 'custom' ? block.exercises[0].ref.name : '',
       ),
     ).toEqual(['Bench', 'Squat'])
   })
@@ -544,17 +545,21 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Full body' } })
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Swing' } })
     addBlock('circuit')
-    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Burpee' } })
+    // A new circuit starts with two blank exercises.
+    fireEvent.change(at(screen.getAllByLabelText('Exercise name'), 0), {
+      target: { value: 'Burpee' },
+    })
+    fireEvent.change(at(screen.getAllByLabelText('Exercise name'), 1), {
+      target: { value: 'Lunge' },
+    })
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     const saved = loadRoutines()[0]
-    expect(saved?.blocks.map((block) => block.kind)).toEqual(['sets', 'circuit'])
+    expect(saved?.blocks.map(blockPreset)).toEqual(['sets', 'circuit'])
 
     const circuit = saved?.blocks[1]
     expect(
-      circuit?.kind === 'circuit' && circuit.exercises[0]?.ref.source === 'custom'
-        ? circuit.exercises[0].ref.name
-        : null,
+      circuit?.exercises[0]?.ref.source === 'custom' ? circuit.exercises[0].ref.name : null,
     ).toBe('Burpee')
   })
 
@@ -594,12 +599,12 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: 'Track day' } })
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
     addBlock('interval')
-    fireEvent.change(screen.getByLabelText('Interval name'), {
+    fireEvent.change(screen.getByLabelText('Exercise name'), {
       target: { value: '400 m repeats' },
     })
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
-    expect(loadRoutines()[0]?.blocks.map((block) => block.kind)).toEqual(['sets', 'interval'])
+    expect(loadRoutines()[0]?.blocks.map(blockPreset)).toEqual(['sets', 'interval'])
   })
 
   it('runs an interval workout with a work timer', async () => {
@@ -644,7 +649,7 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Burpee' } })
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
-    expect(loadRoutines()[0]?.blocks.map((block) => block.kind)).toEqual(['sets', 'amrap'])
+    expect(loadRoutines()[0]?.blocks.map(blockPreset)).toEqual(['sets', 'amrap'])
   })
 
   it('counts AMRAP rounds', async () => {
@@ -781,7 +786,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /save routine/i }))
 
     const block = loadRoutines()[0]?.blocks[0]
-    expect(block?.kind === 'sets' ? block.exercise.ref : null).toEqual({
+    expect(block?.exercises[0]?.ref).toEqual({
       source: 'catalog',
       catalogId: 'bench-press',
       name: null,
@@ -823,9 +828,15 @@ describe('App', () => {
       saveRoutines([
         {
           ...pushDay,
-          blocks: pushDay.blocks.map((block) =>
-            block.kind === 'sets' ? { ...block, sets: 2, restSeconds: 60 } : block,
-          ),
+          blocks: pushDay.blocks.map((block) => ({
+            ...block,
+            format: {
+              kind: 'untilDone',
+              rounds: 2,
+              restBetweenExercises: 0,
+              restBetweenRounds: 60,
+            },
+          })),
         },
       ])
       await renderAt('/workout/routine-1')
@@ -897,7 +908,7 @@ describe('App', () => {
 
     fireEvent.change(load, { target: { value: '50' } })
 
-    expect(getActiveWorkout()?.loads).toEqual({ 'exercise-1': 50 })
+    expect(getActiveWorkout()?.loads).toEqual({ 'exercise-1': [50, 50] })
     // Setting loads up does not start the workout clock.
     expect(getActiveWorkout()?.startedAt).toBeNull()
     expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
@@ -1012,14 +1023,16 @@ describe('App', () => {
     fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Squat' } })
     addBlock('circuit')
 
-    fireEvent.change(screen.getByLabelText('Exercise name'), { target: { value: 'Lunge' } })
+    fireEvent.change(at(screen.getAllByLabelText('Exercise name'), 0), {
+      target: { value: 'Lunge' },
+    })
 
     fireEvent.click(screen.getByRole('button', { name: /remove block/i }))
     expect(screen.getByText('Block removed')).toBeInTheDocument()
     expect(screen.queryByLabelText('Exercise name')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /^undo$/i }))
-    expect(screen.getByLabelText('Exercise name')).toHaveValue('Lunge')
+    expect(at(screen.getAllByLabelText('Exercise name'), 0)).toHaveValue('Lunge')
   })
 
   it('guards unsaved editor changes', async () => {
@@ -1058,7 +1071,7 @@ describe('App', () => {
             roundIndex: 0,
             setIndex: 0,
             side: null,
-            target: { metric: 'reps', value: 10, weightKg: 40 },
+            target: { metric: 'reps', value: 10, weightKg: 40, rpe: null },
             actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-20T18:10:00.000Z',
           },
@@ -1410,7 +1423,7 @@ describe('App', () => {
             roundIndex: 0,
             setIndex: 0,
             side: null,
-            target: { metric: 'reps', value: 10, weightKg: 40 },
+            target: { metric: 'reps', value: 10, weightKg: 40, rpe: null },
             actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-20T18:10:00.000Z',
           },
@@ -1448,7 +1461,7 @@ describe('App', () => {
             roundIndex: 0,
             setIndex: 0,
             side: null,
-            target: { metric: 'reps', value: 10, weightKg: 40 },
+            target: { metric: 'reps', value: 10, weightKg: 40, rpe: null },
             actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-20T18:10:00.000Z',
           },
@@ -1493,7 +1506,7 @@ describe('App', () => {
             roundIndex: 0,
             setIndex: 0,
             side: null,
-            target: { metric: 'reps', value: 10, weightKg: 40 },
+            target: { metric: 'reps', value: 10, weightKg: 40, rpe: null },
             actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
             completedAt: '2026-12-18T18:10:00.000Z',
           },
@@ -1517,7 +1530,7 @@ describe('App', () => {
             roundIndex: 0,
             setIndex: 0,
             side: null,
-            target: { metric: 'reps', value: 8, weightKg: 45 },
+            target: { metric: 'reps', value: 8, weightKg: 45, rpe: null },
             actual: { value: 8, weightKg: 45, rpe: null, durationSeconds: null },
             completedAt: '2026-12-21T18:10:00.000Z',
           },

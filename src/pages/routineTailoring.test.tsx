@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
-import { blockExercises } from '@/lib/blocks'
+import { blockSets } from '@/lib/swapExercise'
 import { exerciseCatalogById } from '@/data/exercises'
 import { catalogExercise, exerciseCatalogId } from '@/lib/exerciseRef'
 import { savePlans, type TrainingPlan } from '@/lib/plans'
@@ -57,7 +57,7 @@ function savedPushDay(): Routine {
 }
 
 function catalogIds(routine: Pick<Routine, 'blocks'> | undefined): (string | null)[] {
-  return (routine?.blocks.flatMap(blockExercises) ?? []).map((exercise) =>
+  return (routine?.blocks.flatMap((block) => block.exercises) ?? []).map((exercise) =>
     exerciseCatalogId(exercise.ref),
   )
 }
@@ -119,15 +119,18 @@ describe('a library routine', () => {
   it('follows the library when it changes, with the weights of the user', () => {
     const stored = savedPushDay()
     const first = stored.blocks[0]
-    if (first?.kind !== 'sets') {
+    const [exercise] = first?.exercises ?? []
+    if (!first || !exercise || first.format.kind === 'amrap' || first.format.kind === 'forTime') {
       throw new Error('Expected the bench press')
     }
     // As if the library had only had this block, with one set, when it was added.
-    const target = { ...first.exercise.target, weightKg: 62.5 }
+    const targets = exercise.targets.map((target) => ({ ...target, weightKg: 62.5 }))
     const old = {
       ...stored,
       name: 'Old name',
-      blocks: [{ ...first, sets: 1, exercise: { ...first.exercise, target } }],
+      blocks: [
+        { ...first, format: { ...first.format, rounds: 1 }, exercises: [{ ...exercise, targets }] },
+      ],
     }
     saveRoutines([old])
     renderAt('/routines/mine')
@@ -194,7 +197,7 @@ describe("tailoring the user's routine", () => {
     fireEvent.click(screen.getByRole('button', { name: /^Bench press/ }))
     fireEvent.click(screen.getByRole('button', { name: /^More: Sets/ }))
     const block = loadRoutines()[0]?.blocks[0]
-    expect(block?.kind === 'sets' ? block.sets : 0).toBe(5)
+    expect(block ? blockSets(block) : 0).toBe(5)
 
     const before = loadRoutines()[0]?.blocks
     fireEvent.click(screen.getByRole('button', { name: 'Remove exercise' }))
@@ -207,7 +210,7 @@ describe("tailoring the user's routine", () => {
 
   describe('without a piece of equipment', () => {
     const needs = (routine: Pick<Routine, 'blocks'> | undefined, id: string) =>
-      (routine?.blocks.flatMap(blockExercises) ?? []).some((exercise) =>
+      (routine?.blocks.flatMap((block) => block.exercises) ?? []).some((exercise) =>
         catalogExercise(exercise.ref)?.equipment.includes(id as never),
       )
     const shownIds = () =>

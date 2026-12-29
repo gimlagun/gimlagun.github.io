@@ -97,6 +97,37 @@ export function OptionalNumberField({
   )
 }
 
+/** A value the form cannot edit as a number, as read-only text with the way to make it one. */
+export function ReadOnlyAmount({
+  id,
+  label,
+  text,
+  action,
+  onAction,
+}: {
+  id: string
+  label: string
+  text: string
+  action: string
+  onAction: () => void
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span id={`${id}-label`} className="text-sm font-medium">
+        {label}
+      </span>
+      <p
+        id={id}
+        aria-labelledby={`${id}-label`}
+        className="flex min-h-11 items-center text-sm text-ink-muted"
+      >
+        {text}
+      </p>
+      <LinkButton onClick={onAction}>{action}</LinkButton>
+    </div>
+  )
+}
+
 /** Rarely used fields. They show from the start when any of them holds a value. */
 export function MoreOptions({ inUse, children }: { inUse: boolean; children: ReactNode }) {
   const { t } = useTranslation()

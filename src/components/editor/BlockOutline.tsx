@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { blockPrescription, blockTitle } from '@/lib/routineForm'
-import type { RoutineBlock } from '@/lib/routines'
+import type { Block } from '@/lib/blockModel'
 
 /** The whole routine at a glance, beside the form when there is room. */
 export function BlockOutline({
@@ -9,7 +9,7 @@ export function BlockOutline({
   openId,
   onOpen,
 }: {
-  blocks: RoutineBlock[]
+  blocks: Block[]
   openId: string | null
   onOpen: (blockId: string) => void
 }) {

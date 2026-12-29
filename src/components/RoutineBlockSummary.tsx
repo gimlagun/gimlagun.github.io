@@ -4,11 +4,20 @@ import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatTimeSpan } from '@/lib/format'
 import { MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
-import { formatMetricValue } from '@/lib/metrics'
-import { blockExercises } from '@/lib/blocks'
-import { exerciseCatalogId, exerciseDescription, exerciseName } from '@/lib/exerciseRef'
-import type { Exercise, Metric, RoutineBlock, WarmupSet } from '@/lib/routines'
-import { formatWeight } from '@/lib/units'
+import type { Block, Exercise } from '@/lib/blockModel'
+import { restAfterRound, targetForRound } from '@/lib/blockHelpers'
+import { blockPreset } from '@/lib/blockPreset'
+import { exerciseAmount } from '@/lib/exerciseAmount'
+import {
+  exerciseCatalogId,
+  exerciseDescription,
+  exerciseName,
+  resolveSides,
+} from '@/lib/exerciseRef'
+import { formatAmount, formatMetricValue } from '@/lib/metrics'
+import type { Metric, WarmupSet } from '@/lib/routines'
+import { blockSets } from '@/lib/swapExercise'
+import { formatWeight, type WeightUnit } from '@/lib/units'
 import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
 
@@ -17,45 +26,62 @@ function metaLine(parts: Array<string | false>): string {
   return parts.filter((part): part is string => Boolean(part)).join(' · ')
 }
 
-function blockMeta(block: RoutineBlock, t: (key: string) => string): string {
-  switch (block.kind) {
+function blockMeta(block: Block, t: (key: string) => string): string {
+  const { format } = block
+  const time = (key: string, seconds: number) =>
+    seconds > 0 && `${t(`routines.blockMeta.${key}`)}: ${formatTimeSpan(seconds)}`
+  const rounds = `${t('routines.blockMeta.rounds')}: ${blockSets(block)}`
+
+  switch (blockPreset(block)) {
     case 'sets':
       return metaLine([
-        `${t('routines.sets')}: ${block.sets}`,
-        block.setDurationSeconds !== null &&
-          block.setDurationSeconds > 0 &&
-          `${t('routines.blockMeta.setDuration')}: ${formatTimeSpan(block.setDurationSeconds)}`,
-        block.restSeconds > 0 &&
-          `${t('routines.blockMeta.rest')}: ${formatTimeSpan(block.restSeconds)}`,
+        `${t('routines.sets')}: ${blockSets(block)}`,
+        // The window of a set, or the clock of a hold.
+        format.kind === 'every' && time('setDuration', format.seconds),
+        format.kind === 'timed' && time('setDuration', format.workSeconds),
+        format.kind === 'untilDone' && time('rest', format.restBetweenRounds),
+        format.kind === 'every' && time('rest', format.restBetweenRounds),
+        format.kind === 'timed' && time('rest', restAfterRound(format)),
       ])
     case 'circuit':
       return metaLine([
-        `${t('routines.blockMeta.rounds')}: ${block.rounds}`,
-        block.roundDurationSeconds !== null &&
-          block.roundDurationSeconds > 0 &&
-          `${t('routines.blockMeta.roundDuration')}: ${formatTimeSpan(block.roundDurationSeconds)}`,
-        block.restBetweenExercisesSeconds > 0 &&
-          `${t('routines.blockMeta.restBetweenExercises')}: ${formatTimeSpan(block.restBetweenExercisesSeconds)}`,
-        block.restBetweenRoundsSeconds > 0 &&
-          `${t('routines.blockMeta.restBetweenRounds')}: ${formatTimeSpan(block.restBetweenRoundsSeconds)}`,
+        rounds,
+        format.kind === 'every' && time('roundDuration', format.seconds),
+        format.kind === 'untilDone' && time('restBetweenExercises', format.restBetweenExercises),
+        format.kind === 'timed' && time('restBetweenExercises', format.restSeconds),
+        format.kind !== 'amrap' &&
+          format.kind !== 'forTime' &&
+          time('restBetweenRounds', restAfterRound(format)),
       ])
-    case 'interval':
+    case 'interval': {
+      const [only] = block.exercises
+      const work =
+        format.kind === 'timed'
+          ? formatAmount('time', format.workSeconds)
+          : only
+            ? formatAmount(targetForRound(only, 0).metric, targetForRound(only, 0).value)
+            : ''
       return metaLine([
-        `${block.rounds} × ${formatMetricValue(block.work.metric, block.work.value)}`,
-        block.restSeconds > 0 &&
-          `${t('routines.blockMeta.rest')}: ${formatTimeSpan(block.restSeconds)}`,
+        `${blockSets(block)} × ${work}`,
+        format.kind !== 'amrap' &&
+          format.kind !== 'forTime' &&
+          time('rest', restAfterRound(format)),
       ])
+    }
     case 'amrap':
-      return formatTimeSpan(block.durationSeconds)
+      return format.kind === 'amrap' ? formatTimeSpan(format.seconds) : ''
     case 'emom':
-      return `${block.rounds} × ${formatTimeSpan(block.everySeconds)}`
+      return format.kind === 'every' ? `${format.rounds} × ${formatTimeSpan(format.seconds)}` : ''
     case 'ladder':
-      return block.scheme.join(' · ')
+      return (block.exercises[0]?.targets ?? [])
+        .map((target) => formatAmount(target.metric, target.value))
+        .join(' · ')
     case 'forTime':
       return metaLine([
-        `${t('routines.blockMeta.rounds')}: ${block.rounds}`,
-        Boolean(block.timeCapSeconds) &&
-          `${t('workout.timeCap')}: ${formatTimeSpan(block.timeCapSeconds ?? 0)}`,
+        rounds,
+        format.kind === 'forTime' &&
+          Boolean(format.capSeconds) &&
+          `${t('workout.timeCap')}: ${formatTimeSpan(format.capSeconds ?? 0)}`,
       ])
   }
 }
@@ -85,17 +111,41 @@ export type ExerciseNote = { was: string; onKeep: () => void }
 export type RowEdit = { sets: number } | { value: number } | { remove: true }
 
 /** The sets or rounds a block repeats, when the block has them. */
-function blockAmount(block: RoutineBlock): { kind: 'sets' | 'rounds'; value: number } | null {
-  switch (block.kind) {
+function blockAmount(block: Block): { kind: 'sets' | 'rounds'; value: number } | null {
+  const value = blockSets(block)
+  switch (blockPreset(block)) {
     case 'sets':
-      return { kind: 'sets', value: block.sets }
+      return value === null ? null : { kind: 'sets', value }
     case 'circuit':
     case 'emom':
     case 'forTime':
-      return { kind: 'rounds', value: block.rounds }
+      return value === null ? null : { kind: 'rounds', value }
     default:
       return null
   }
+}
+
+/** What the exercise asks for, in a few words: one amount, or the amount of every round. */
+function exerciseAmountText(block: Block, exercise: Exercise, unit: WeightUnit): string {
+  const { targets } = exercise
+  const first = targetForRound(exercise, 0)
+  const held = block.format.kind === 'timed' && first.metric === 'time' && first.value === null
+  const text = (target: typeof first) =>
+    held
+      ? formatAmount('time', exerciseAmount(block, exercise))
+      : formatAmount(target.metric, target.value)
+
+  if (targets.length === 1) {
+    return text(first)
+  }
+
+  return targets
+    .map((target) =>
+      target.weightKg === null
+        ? text(target)
+        : `${text(target)} × ${formatWeight(target.weightKg, unit)}`,
+    )
+    .join(' · ')
 }
 
 function stepUp(metric: Metric | null, value: number): number {
@@ -178,7 +228,8 @@ function Stepper({
 /** One exercise line; expands into the full catalog details when available. */
 function ExerciseSummaryRow({
   exercise,
-  hideValue,
+  amountText,
+  stepValue,
   amount,
   warmup,
   onSwap,
@@ -189,8 +240,10 @@ function ExerciseSummaryRow({
   exercise: Exercise
   /** The ramp-up sets before the working ones; empty when the block has none. */
   warmup: WarmupSet[]
-  /** In a ladder the scheme sets the reps, not the target of the exercise. */
-  hideValue: boolean
+  /** What it asks for; null in a ladder, where the scheme sets the reps. */
+  amountText: string | null
+  /** The number the amount stepper moves; null when there is nothing to step. */
+  stepValue: number | null
   amount: ReturnType<typeof blockAmount>
   onSwap?: () => void
   onEdit?: (edit: RowEdit) => void
@@ -236,13 +289,15 @@ function ExerciseSummaryRow({
     </div>
   ) : null
 
+  const [first] = exercise.targets
+  const metric = first?.metric ?? 'reps'
+  const weightKg = exercise.targets.length === 1 ? (first?.weightKg ?? null) : null
   const target = (
     <span className="text-xs text-ink-muted">
       {metaLine([
-        !hideValue && formatMetricValue(exercise.target.metric, exercise.target.value),
-        exercise.perSide && t('routines.perSide'),
-        exercise.target.weightKg !== null &&
-          `${formatWeight(exercise.target.weightKg, unit)} ${unit}`,
+        amountText ?? false,
+        resolveSides(exercise) !== 'together' && t('routines.perSide'),
+        weightKg !== null && `${formatWeight(weightKg, unit)} ${unit}`,
       ])}
     </span>
   )
@@ -254,7 +309,7 @@ function ExerciseSummaryRow({
         {warmup
           .map((set) =>
             [
-              formatMetricValue(exercise.target.metric, set.value),
+              formatMetricValue(metric, set.value),
               set.weightKg === null ? null : `${formatWeight(set.weightKg, unit)} ${unit}`,
             ]
               .filter(Boolean)
@@ -338,13 +393,13 @@ function ExerciseSummaryRow({
                   onChange={(sets) => onEdit({ sets })}
                 />
               ) : null}
-              {hideValue ? null : (
+              {amountText === null || stepValue === null ? null : (
                 <Stepper
-                  label={t(`metrics.${exercise.target.metric}`)}
+                  label={t(`metrics.${metric}`)}
                   exercise={name}
-                  display={formatMetricValue(exercise.target.metric, exercise.target.value)}
-                  value={exercise.target.value}
-                  metric={exercise.target.metric}
+                  display={formatMetricValue(metric, stepValue)}
+                  value={stepValue}
+                  metric={metric}
                   max={MAX_TARGET_VALUE}
                   onChange={(value) => onEdit({ value })}
                 />
@@ -378,7 +433,7 @@ export function RoutineBlockSummary({
   canRemove = false,
   noteFor,
 }: {
-  block: RoutineBlock
+  block: Block
   /** Offers Swap on every exercise, by its index in the block. */
   onSwap?: (exerciseIndex: number) => void
   /** Offers the amounts and removal of an exercise, by its index in the block. */
@@ -389,13 +444,15 @@ export function RoutineBlockSummary({
   noteFor?: (exercise: Exercise) => ExerciseNote | null
 }) {
   const { t } = useTranslation()
-  const exercises = blockExercises(block)
+  const { exercises } = block
+  const unit = useWeightUnit()
+  const preset = blockPreset(block)
 
   return (
     <article className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-          {t(`editor.blockKinds.${block.kind}`)}
+          {t(`editor.blockKinds.${preset}`)}
         </h3>
         <span className="text-xs text-ink-muted tabular-nums">{blockMeta(block, t)}</span>
       </div>
@@ -406,9 +463,10 @@ export function RoutineBlockSummary({
             <ExerciseSummaryRow
               key={exercise.id}
               exercise={exercise}
-              hideValue={block.kind === 'ladder'}
+              amountText={preset === 'ladder' ? null : exerciseAmountText(block, exercise, unit)}
+              stepValue={exerciseAmount(block, exercise)}
               amount={blockAmount(block)}
-              warmup={block.kind === 'sets' ? block.warmup : []}
+              warmup={exercise.warmup}
               onSwap={onSwap ? () => onSwap(index) : undefined}
               onEdit={onEdit ? (edit) => onEdit(index, edit) : undefined}
               canRemove={canRemove}
@@ -416,8 +474,6 @@ export function RoutineBlockSummary({
             />
           ))}
         </ul>
-      ) : block.kind === 'interval' ? (
-        <p className="mt-2 text-sm font-medium">{block.name}</p>
       ) : null}
     </article>
   )

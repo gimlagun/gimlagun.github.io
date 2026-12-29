@@ -1,5 +1,12 @@
-import { assertNever, formatRounds, normalizeTargets, targetForRound } from './blockHelpers'
-import type { Amount, Block, Exercise, Format, FormatKind, Target } from './blockModel'
+import {
+  assertNever,
+  formatRounds,
+  normalizeTargets,
+  targetForRound,
+  workSecondsOf,
+} from './blockHelpers'
+import { blockPreset, type BlockPreset } from './blockPreset'
+import type { Amount, Block, Exercise, Format, Target } from './blockModel'
 import { exerciseHasName, exerciseName, exerciseTakesWarmup, resolveSides } from './exerciseRef'
 import { formatTimeSpan } from './format'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
@@ -22,12 +29,14 @@ export const exerciseNameId = (block: Pick<Block, 'id'>, exercise: Pick<Exercise
 export const exerciseTargetsId = (block: Pick<Block, 'id'>, exercise: Pick<Exercise, 'id'>) =>
   `${block.id}-${exercise.id}-targets`
 
-/** What a block is called in the editor, by the way its work ends. */
-export const blockLegendKeys: Record<FormatKind, string> = {
-  untilDone: 'editor.exerciseLegend',
-  timed: 'editor.intervalLegend',
-  every: 'editor.emomLegend',
+/** What a block is called in the editor, by its preset. */
+export const blockLegendKeys: Record<BlockPreset, string> = {
+  sets: 'editor.exerciseLegend',
+  circuit: 'editor.circuitLegend',
+  interval: 'editor.intervalLegend',
   amrap: 'editor.amrapLegend',
+  emom: 'editor.emomLegend',
+  ladder: 'editor.ladderLegend',
   forTime: 'editor.forTimeLegend',
 }
 
@@ -121,31 +130,48 @@ export function blockPrescription(
 ): string {
   const { format } = block
   const [only] = block.exercises
-  const single = block.exercises.length === 1 && only ? only : null
-  const first = single ? targetForRound(single, 0) : null
+  const first = only ? targetForRound(only, 0) : null
+  const rounds = format.kind === 'amrap' ? 0 : format.rounds
 
   const description = ((): string => {
-    switch (format.kind) {
-      case 'untilDone': {
-        if (!first || single?.targets.length !== 1) {
-          return `${t('editor.rounds')}: ${format.rounds}`
+    switch (blockPreset(block)) {
+      case 'sets': {
+        if (!only || !first) {
+          return `${t('editor.rounds')}: ${rounds}`
         }
 
-        const work = `${format.rounds} × ${formatAmount(first.metric, first.value)}`
-        return first.weightKg === null
-          ? work
-          : `${work} · ${formatWeight(first.weightKg, unit)} ${unit}`
+        // A hold on the clock has no amount of its own: the clock is its length.
+        const amount =
+          format.kind === 'timed' && first.metric === 'time' && first.value === null
+            ? formatAmount('time', workSecondsOf(format, only))
+            : formatAmount(first.metric, first.value)
+        const work = `${rounds} × ${amount}`
+        return only.targets.length === 1 && first.weightKg !== null
+          ? `${work} · ${formatWeight(first.weightKg, unit)} ${unit}`
+          : work
       }
-      case 'timed':
-        return `${format.rounds} × ${formatTimeSpan(format.workSeconds)}`
-      case 'every':
-        return `${format.rounds} × ${formatTimeSpan(format.seconds)}`
-      case 'amrap':
-        return formatTimeSpan(format.seconds)
+      case 'circuit':
       case 'forTime':
-        return `${t('editor.rounds')}: ${format.rounds}`
-      default:
-        return assertNever(format)
+        return `${t('editor.rounds')}: ${rounds}`
+      case 'interval': {
+        if (!first) {
+          return `${t('editor.rounds')}: ${rounds}`
+        }
+
+        return `${rounds} × ${
+          format.kind === 'timed'
+            ? formatAmount('time', format.workSeconds)
+            : formatAmount(first.metric, first.value)
+        }`
+      }
+      case 'amrap':
+        return format.kind === 'amrap' ? formatTimeSpan(format.seconds) : ''
+      case 'emom':
+        return format.kind === 'every' ? `${format.rounds} × ${formatTimeSpan(format.seconds)}` : ''
+      case 'ladder':
+        return (only?.targets ?? [])
+          .map((target) => formatAmount(target.metric, target.value))
+          .join(' · ')
     }
   })()
 

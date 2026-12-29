@@ -4,16 +4,17 @@ import { describe, expect, it } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { equipmentPresets } from '@/data/planTemplates'
-import { createSetsBlock } from '@/lib/blocks'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Block } from '@/lib/blockModel'
 import type { GeneratorOptions } from '@/lib/planGenerator'
-import { catalogExerciseRef, createExercise, type RoutineBlock } from '@/lib/routines'
+import { catalogExerciseRef } from '@/lib/routines'
 import { TailorBlocks } from './TailorBlocks'
 
 function Controlled({
   initial,
   preferences,
 }: {
-  initial: RoutineBlock[]
+  initial: Block[]
   preferences?: GeneratorOptions
 }) {
   const [blocks, setBlocks] = useState(initial)
@@ -21,13 +22,17 @@ function Controlled({
 }
 
 function renderBench(sets: number, reps: number, preferences?: GeneratorOptions) {
-  const block = createSetsBlock({
-    exercise: createExercise({
-      ref: catalogExerciseRef('bench-press', 'My bench'),
-      target: { metric: 'reps', value: reps, weightKg: 60 },
-    }),
-    sets,
-  })
+  const block = createBlock(
+    { kind: 'untilDone', rounds: sets, restBetweenExercises: 0, restBetweenRounds: 90 },
+    {
+      exercises: [
+        createExercise({
+          ref: catalogExerciseRef('bench-press', 'My bench'),
+          targets: [createTarget({ metric: 'reps', value: reps, weightKg: 60 })],
+        }),
+      ],
+    },
+  )
   render(
     <RoutinesProvider>
       <PlansProvider>
@@ -92,13 +97,20 @@ describe('TailorBlocks', () => {
   })
 
   it('shows the warm-up sets of an exercise', () => {
-    const block = {
-      ...createSetsBlock(),
-      warmup: [
-        { value: 5, weightKg: null },
-        { value: 3, weightKg: 40 },
-      ],
-    }
+    const block = createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      {
+        exercises: [
+          createExercise({
+            ref: catalogExerciseRef('bench-press'),
+            warmup: [
+              { value: 5, weightKg: null },
+              { value: 3, weightKg: 40 },
+            ],
+          }),
+        ],
+      },
+    )
     render(
       <RoutinesProvider>
         <PlansProvider>
@@ -112,13 +124,17 @@ describe('TailorBlocks', () => {
 })
 
 it('names what is ready for a light dumbbell when Harder runs out', () => {
-  const block = createSetsBlock({
-    exercise: createExercise({
-      ref: catalogExerciseRef('cossack-squat'),
-      target: { metric: 'reps', value: 13, weightKg: null },
-    }),
-    sets: 4,
-  })
+  const block = createBlock(
+    { kind: 'untilDone', rounds: 4, restBetweenExercises: 0, restBetweenRounds: 90 },
+    {
+      exercises: [
+        createExercise({
+          ref: catalogExerciseRef('cossack-squat'),
+          targets: [createTarget({ value: 13 })],
+        }),
+      ],
+    },
+  )
   const preferences: GeneratorOptions = {
     goal: 'fitness',
     sport: null,
