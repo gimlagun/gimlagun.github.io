@@ -1,0 +1,176 @@
+import type { Amount, Block, Exercise, Format, Target } from './blockModel'
+import { createId, customExerciseRef, type Side } from './routines'
+
+/** Seconds to change sides on the clock, when the sides go in turn. */
+export const SIDE_CHANGE_SECONDS = 5
+
+/** Below this rest between rounds, one exercise repeated is a single set. */
+const CLUSTER_REST_SECONDS = 30
+
+export function createTarget(overrides: Partial<Target> = {}): Target {
+  return { metric: 'reps', value: 10, weightKg: null, rpe: null, ...overrides }
+}
+
+export function createExercise(overrides: Partial<Exercise> = {}): Exercise {
+  return {
+    id: createId(),
+    ref: customExerciseRef(),
+    sides: 'together',
+    note: '',
+    warmup: [],
+    targets: [createTarget()],
+    workSeconds: null,
+    ...overrides,
+  }
+}
+
+export function createBlock(format: Format, overrides: Partial<Block> = {}): Block {
+  return {
+    id: createId(),
+    exercises: [createExercise()],
+    format,
+    repeat: { times: 1, restSeconds: 0 },
+    readySeconds: null,
+    ...overrides,
+  }
+}
+
+/** Rounds of a format, or null for an amrap, whose rounds are open. */
+export function formatRounds(format: Format): number | null {
+  return format.kind === 'amrap' ? null : format.rounds
+}
+
+/** The target of a round (0-based): its own, or the last one when there is a single target. */
+export function targetForRound(exercise: Exercise, round: number): Target {
+  const targets = exercise.targets
+  return targets[round] ?? targets[targets.length - 1] ?? createTarget()
+}
+
+/** Entries an exercise logs per round: two when the sides go in turn. */
+export function exerciseSides(exercise: Pick<Exercise, 'sides'>): number {
+  return exercise.sides === 'inTurn' ? 2 : 1
+}
+
+/** How many times the target is done in a set, for volume and time: two unless together. */
+export function bodySides(exercise: Pick<Exercise, 'sides'>): number {
+  return exercise.sides === 'together' ? 1 : 2
+}
+
+/** Entries of an exercise in the whole block, repeats included; none in an amrap. */
+export function entryCount(block: Block, exercise: Exercise): number {
+  const rounds = formatRounds(block.format)
+  return rounds === null ? 0 : block.repeat.times * rounds * exerciseSides(exercise)
+}
+
+export type EntryPosition = { repeat: number; round: number; side: Side | null }
+
+/** Where the entry at `index` of an exercise falls: ordered by repeat, then round, then side. */
+export function entryPosition(block: Block, exercise: Exercise, index: number): EntryPosition {
+  const rounds = formatRounds(block.format)
+  if (rounds === null) {
+    return { repeat: 0, round: index, side: null }
+  }
+
+  const sides = exerciseSides(exercise)
+  const perRepeat = rounds * sides
+  const inRepeat = index % perRepeat
+  return {
+    repeat: Math.floor(index / perRepeat),
+    round: Math.floor(inRepeat / sides),
+    side: sides === 2 ? (inRepeat % 2 === 0 ? 'left' : 'right') : null,
+  }
+}
+
+/** The inverse of `entryPosition`. */
+export function entryIndex(block: Block, exercise: Exercise, position: EntryPosition): number {
+  const rounds = formatRounds(block.format)
+  if (rounds === null) {
+    return position.round
+  }
+
+  const sides = exerciseSides(exercise)
+  return (
+    position.repeat * rounds * sides + position.round * sides + (position.side === 'right' ? 1 : 0)
+  )
+}
+
+/** The most an amount asks for: a number, the top of a range, or its minimum when it is open. */
+export function amountTop(value: Amount): number | null {
+  if (value === null || typeof value === 'number') {
+    return value
+  }
+
+  return value.max ?? value.min
+}
+
+/** The least an amount asks for: a number, or the bottom of a range. */
+export function amountBottom(value: Amount): number | null {
+  if (value === null || typeof value === 'number') {
+    return value
+  }
+
+  return value.min
+}
+
+/** Work seconds of an exercise in a timed format: its own, or the format's. */
+export function workSecondsOf(
+  format: Extract<Format, { kind: 'timed' }>,
+  exercise: Pick<Exercise, 'workSeconds'>,
+): number {
+  return exercise.workSeconds ?? format.workSeconds
+}
+
+/** Rest after the last exercise of a round. */
+export function restAfterRound(format: Format): number {
+  switch (format.kind) {
+    case 'timed':
+      return format.restBetweenRounds ?? format.restSeconds
+    case 'untilDone':
+    case 'every':
+      return format.restBetweenRounds
+    default:
+      return 0
+  }
+}
+
+/**
+ * Sets an exercise counts for totals and weekly volume: the rounds of every repeat. When one
+ * exercise is repeated with under 30 s of rest between rounds (`untilDone` or `timed`), the
+ * repeat is a single set. An amrap counts none. Sides are not multiplied here: use `bodySides`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- same for every exercise of a block today
+export function countedSets(block: Block, _exercise: Exercise): number {
+  const { format } = block
+  if (format.kind === 'amrap') {
+    return 0
+  }
+
+  const clustered =
+    (format.kind === 'untilDone' || format.kind === 'timed') &&
+    block.exercises.length === 1 &&
+    format.rounds > 1 &&
+    restAfterRound(format) < CLUSTER_REST_SECONDS
+
+  return (clustered ? 1 : format.rounds) * block.repeat.times
+}
+
+function sameTarget(a: Target, b: Target): boolean {
+  return (
+    a.metric === b.metric &&
+    a.weightKg === b.weightKg &&
+    a.rpe === b.rpe &&
+    JSON.stringify(a.value) === JSON.stringify(b.value)
+  )
+}
+
+/** Keeps one target or exactly `rounds`: cuts extra ones, repeats the last, collapses equal ones. */
+export function normalizeTargets(exercise: Exercise, rounds: number): Exercise {
+  const first = exercise.targets[0]
+  if (!first || exercise.targets.length === 1 || rounds <= 1) {
+    return exercise.targets.length === 1 ? exercise : { ...exercise, targets: first ? [first] : [] }
+  }
+
+  const targets = Array.from({ length: rounds }, (_, round) => targetForRound(exercise, round))
+  const equal = targets.every((target) => sameTarget(target, targets[0] ?? first))
+  return { ...exercise, targets: equal ? [first] : targets }
+}
