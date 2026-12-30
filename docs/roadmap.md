@@ -8,7 +8,7 @@ Releases small enough for one conversation each. Written on 2026-12-30. The reas
 | Release | What the user gets                                      | Needs  | State                    |
 | ------- | ------------------------------------------------------- | ------ | ------------------------ |
 | **L1**  | Suggests the next load or reps                          | -      | Live 2026-12-30, 8da0b7a |
-| **L2**  | What improved, on the finish screen                     | L1     | Free                     |
+| **L2**  | What improved, on the finish screen                     | L1     | Live 2026-12-30, 139eaf5 |
 | **L3**  | Add a set or swap an exercise during a workout          | F1     | Free                     |
 | **L4**  | A summary at the top of Progress                        | L2     | Free                     |
 | **L5**  | Take the history out as CSV                             | -      | Free                     |
