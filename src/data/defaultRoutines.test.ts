@@ -40,10 +40,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has eighty-nine routines with unique ids', () => {
+  it('has ninety-two routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(89)
+    expect(ids).toHaveLength(92)
     expect(new Set(ids).size).toBe(ids.length)
   })
 

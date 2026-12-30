@@ -354,6 +354,19 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Etxeko indarra eta kardio arina txandaka, surfean hasten direnentzat. Materialik gabe. Serie guztiak erraz egiten dituzunean, gehitu errepikapenak. Ez du ordezkatzen eroso igeri egiten jakitea.',
     },
   },
+  {
+    id: 'strong-and-fast',
+    goals: ['fitness'],
+    levels: ['intermediate'],
+    dayCounts: [3],
+    rotation: ['strength-and-jumps', 'upper-and-intervals', 'full-body-and-rotation'],
+    name: { en: 'Strong and fast', es: 'Fuerza y velocidad', eu: 'Indartsu eta azkar' },
+    description: {
+      en: 'Strength, jumps, intervals and easy cardio joined in one week: a strength day that opens with jumps, an upper-body day that ends with intervals and a full-body day with rotation. Leave a rest day between sessions if you can. When you complete every set, add a rep or a little weight next time.',
+      es: 'Fuerza, saltos, intervalos y cardio suave en una misma semana: un día de fuerza que empieza con saltos, uno de tren superior que acaba con intervalos y uno de cuerpo completo con rotación. Si puedes, deja un día de descanso entre sesiones. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Indarra, jauziak, intervaloak eta kardio arina aste berean: jauziekin hasten den indar-egun bat, intervaloekin amaitzen den goiko gorputzeko bat eta biraketak dituen gorputz osoko bat. Ahal baduzu, utzi atseden-egun bat saioen artean. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

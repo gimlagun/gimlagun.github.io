@@ -284,6 +284,12 @@ function hasCardio(plan: LibraryPlan): boolean {
   )
 }
 
+function hasIntervals(plan: LibraryPlan): boolean {
+  return libraryPlanRoutines(plan).some(({ blocks }) =>
+    blocks.some((block) => block.kind === 'interval' && block.rounds > 1),
+  )
+}
+
 function libraryPlanMatches(
   plan: LibraryPlan,
   options: GeneratorOptions,
@@ -309,6 +315,15 @@ function libraryPlanMatches(
 
   // General fitness means strength and cardio, whoever wrote the plan.
   if (joinsQualities(options) && options.otherCardio !== 'plenty' && !hasCardio(plan)) {
+    return false
+  }
+
+  // Whoever has cardio elsewhere gets no hard efforts here, as in a generated week.
+  if (
+    joinsQualities(options) &&
+    (options.otherCardio === 'some' || options.otherCardio === 'plenty') &&
+    hasIntervals(plan)
+  ) {
     return false
   }
 

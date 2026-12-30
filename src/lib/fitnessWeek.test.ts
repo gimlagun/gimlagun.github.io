@@ -277,6 +277,39 @@ describe('a general fitness week', () => {
     expect(readyMade({ goal: 'strength' })).toBe(true)
   })
 
+  it('offers "Strong and fast" to the right answers only', () => {
+    const answers = options({
+      experience: 'intermediate',
+      weekdays: [1, 3, 5],
+      sessionMinutes: 45,
+      equipment: [...equipmentPresets['full-gym']],
+    })
+    const offered = (
+      overrides: Partial<GeneratorOptions> = {},
+      extra: Partial<GeneratorContext> = {},
+    ) =>
+      generatePlan(
+        { ...answers, ...overrides },
+        { ...context, ...extra, useLibrary: true },
+      ).source.days.some((day) => 'library' in day && day.library === 'strength-and-jumps')
+
+    expect(offered()).toBe(true)
+    expect(offered({ otherCardio: 'little' })).toBe(true)
+    expect(offered({ sessionMinutes: 60 })).toBe(true)
+
+    expect(offered({ sessionMinutes: 30 })).toBe(false)
+    expect(offered({ weekdays: [1, 2, 4, 5] })).toBe(false)
+    expect(offered({ experience: 'beginner' })).toBe(false)
+    expect(offered({ goal: 'strength' })).toBe(false)
+    expect(offered({ equipment: [...equipmentPresets.home] })).toBe(false)
+    // Its hard efforts and its jumps are not for everyone.
+    expect(offered({ otherCardio: 'some' })).toBe(false)
+    expect(offered({ otherCardio: 'plenty' })).toBe(false)
+    expect(offered({ easeOn: ['jumping'] })).toBe(false)
+    expect(offered({ easeOn: ['knees'] })).toBe(false)
+    expect(offered({}, { age: 70 })).toBe(false)
+  })
+
   it('leaves the other goals and the 20-minute sessions alone', () => {
     const days = [{ weekday: 1, item: 'full-body-a' }]
     expect(fitnessWeek(days, options({ goal: 'muscle' }), context).size).toBe(0)

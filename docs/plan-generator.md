@@ -135,8 +135,8 @@ Before building anything, `generatePlan` looks for a [ready-made plan](#ready-ma
 - every routine only uses equipment the user has,
 - every routine's `defaultRoutineEstimatedMinutes` is within the session length,
 - for a sport goal, at least one routine is tagged with that sport,
-- for general fitness from 30 minutes, at least one routine has cardio, unless the user has plenty elsewhere. None of the
-  ready-made plans has it yet, so these answers get a generated plan,
+- for general fitness from 30 minutes, at least one routine has cardio, unless the user has plenty elsewhere, and none has
+  intervals when the user has some or plenty. Only "Strong and fast" has cardio, so most of these answers get a generated plan,
 - no exercise in it is excluded by the "go easy on" areas.
 
 Among the matches, plans that use weights win over band plans, and those over bodyweight ones, so gear the
@@ -498,29 +498,35 @@ export type LibraryPlan = {
 Equipment, sports and the longest session are derived from the routines, never written by hand,
 so they can't drift from the library. The first set, from routines that exist today:
 
-| Plan                      | Goals                     | Levels                 | Days | Rotation                                                     |
-| ------------------------- | ------------------------- | ---------------------- | ---- | ------------------------------------------------------------ |
-| Beginner full body        | Strength, fitness         | Beginner               | 2-3  | `full-body-a`, `full-body-b`                                 |
-| Barbell 5x5               | Strength                  | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`                           |
-| Big three                 | Strength                  | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`                     |
-| Upper / lower strength    | Strength                  | Intermediate           | 4    | `upper-strength`, `lower-strength`                           |
-| Upper / lower hypertrophy | Muscle                    | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`                     |
-| Push / pull / legs        | Muscle                    | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`                            |
-| Bodyweight start          | Fitness                   | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-basics-b`                   |
-| Machine start             | Muscle, fitness           | Beginner               | 2-3  | `machines-a`, `machines-b`                                   |
-| Move more                 | Conditioning              | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`                     |
-| One kettlebell            | Fitness                   | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics`                  |
-| Home dumbbells            | Muscle, fitness           | Intermediate           | 4    | `home-upper`, `home-lower`                                   |
-| Beginner upper / lower    | Strength, muscle, fitness | Beginner               | 4    | `beginner-upper`, `beginner-lower`                           |
-| One band, anywhere        | Fitness                   | Beginner, intermediate | 2-3  | `band-full-body-a`, `band-full-body-b`                       |
-| Strength for runners      | Sport (running)           | Intermediate           | 2    | `runner-strength-a`, `runner-strength-b`                     |
-| Heavy and volume          | Strength, muscle          | Advanced               | 4    | `upper-heavy`, `lower-heavy`, `upper-volume`, `lower-volume` |
-| Start running             | Sport (running)           | Beginner               | 3-4  | `walk-run`, `runner-strength-home`                           |
-| Run and strength          | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`              |
-| Ski preseason             | Sport (skiing)            | Intermediate           | 2-3  | `ski-strength`, `ski-leg-endurance`                          |
-| Get ready for the snow    | Sport (skiing)            | Beginner               | 3-4  | `ski-strength-home`, `easy-cardio`                           |
-| Surf training             | Sport (surfing)           | Intermediate           | 2-3  | `surf-strength`, `surf-endurance`                            |
-| Get ready for the waves   | Sport (surfing)           | Beginner               | 3-4  | `surf-strength-home`, `easy-cardio`                          |
+| Plan                      | Goals                     | Levels                 | Days | Rotation                                                              |
+| ------------------------- | ------------------------- | ---------------------- | ---- | --------------------------------------------------------------------- |
+| Beginner full body        | Strength, fitness         | Beginner               | 2-3  | `full-body-a`, `full-body-b`                                          |
+| Barbell 5x5               | Strength                  | Intermediate           | 3    | `strength-5x5-a`, `strength-5x5-b`                                    |
+| Big three                 | Strength                  | Intermediate, advanced | 3    | `squat-day`, `bench-day`, `deadlift-day`                              |
+| Upper / lower strength    | Strength                  | Intermediate           | 4    | `upper-strength`, `lower-strength`                                    |
+| Upper / lower hypertrophy | Muscle                    | Intermediate           | 4    | `upper-hypertrophy`, `lower-hypertrophy`                              |
+| Push / pull / legs        | Muscle                    | Intermediate           | 3, 6 | `push-day`, `pull-day`, `leg-day`                                     |
+| Bodyweight start          | Fitness                   | Beginner               | 2-3  | `bodyweight-basics`, `bodyweight-basics-b`                            |
+| Machine start             | Muscle, fitness           | Beginner               | 2-3  | `machines-a`, `machines-b`                                            |
+| Move more                 | Conditioning              | Beginner               | 2-4  | `low-impact-conditioning`, `easy-cardio`                              |
+| One kettlebell            | Fitness                   | Intermediate           | 2-3  | `kettlebell-full-body`, `kettlebell-basics`                           |
+| Home dumbbells            | Muscle, fitness           | Intermediate           | 4    | `home-upper`, `home-lower`                                            |
+| Strong and fast           | Fitness                   | Intermediate           | 3    | `strength-and-jumps`, `upper-and-intervals`, `full-body-and-rotation` |
+| Beginner upper / lower    | Strength, muscle, fitness | Beginner               | 4    | `beginner-upper`, `beginner-lower`                                    |
+| One band, anywhere        | Fitness                   | Beginner, intermediate | 2-3  | `band-full-body-a`, `band-full-body-b`                                |
+| Strength for runners      | Sport (running)           | Intermediate           | 2    | `runner-strength-a`, `runner-strength-b`                              |
+| Heavy and volume          | Strength, muscle          | Advanced               | 4    | `upper-heavy`, `lower-heavy`, `upper-volume`, `lower-volume`          |
+| Start running             | Sport (running)           | Beginner               | 3-4  | `walk-run`, `runner-strength-home`                                    |
+| Run and strength          | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`                       |
+| Ski preseason             | Sport (skiing)            | Intermediate           | 2-3  | `ski-strength`, `ski-leg-endurance`                                   |
+| Get ready for the snow    | Sport (skiing)            | Beginner               | 3-4  | `ski-strength-home`, `easy-cardio`                                    |
+| Surf training             | Sport (surfing)           | Intermediate           | 2-3  | `surf-strength`, `surf-endurance`                                     |
+| Get ready for the waves   | Sport (surfing)           | Beginner               | 3-4  | `surf-strength-home`, `easy-cardio`                                   |
+
+**"Strong and fast"** is the week of [General fitness](#general-fitness) written by hand, in sessions of 45 minutes: squat jumps (step 2 of
+the ladder, 15 landings) before the heavy lifts, 4 x 2 min on the bike after the upper-body day, and wood chops with easy cardio on
+the last one. It has one fast day, where a generated week has up to two. The jumps go first because power work wants
+fresh legs, the cardio last because it takes less from strength that way, and the chops after the heavy lifts because they tire the trunk.
 
 Each ready-made plan is also browsable on its own, in a **Plans** section of the Library at
 `/plans/library/:libraryPlanId`. The page shows the rotation with each routine's estimate and asks

@@ -1,4 +1,4 @@
-import { ex, type DefaultRoutine } from './model'
+import { ex, warmup, type DefaultRoutine } from './model'
 
 export const functionalRoutines: DefaultRoutine[] = [
   {
@@ -1047,6 +1047,171 @@ export const functionalRoutines: DefaultRoutine[] = [
           ex('air-squat', { value: 10 }),
         ],
         durationSeconds: 120,
+      },
+    ],
+  },
+  // The three days of the plan "Strong and fast", 45 minutes each. The shape of the week is the one of a
+  // generated general fitness plan: docs/plan-generator.md, "General fitness".
+  {
+    id: 'strength-and-jumps',
+    category: 'functional',
+    levels: ['intermediate'],
+    sports: [],
+    equipment: ['bodyweight', 'barbell', 'bench'],
+    name: { en: 'Strength and jumps', es: 'Fuerza y saltos', eu: 'Indarra eta jauziak' },
+    description: {
+      en: 'A short warm-up, a few squat jumps while you are fresh, then heavy squats, bench press and Romanian deadlifts. In the jumps, land softly, stand still before the next one and stop when you lose height.',
+      es: 'Un calentamiento corto, unas pocas sentadillas con salto antes de cansarte y después sentadilla, press de banca y peso muerto rumano pesados. En los saltos, cae suave, quédate quieto antes del siguiente y para cuando pierdas altura.',
+      eu: 'Beroketa laburra, jauzizko squat gutxi batzuk indarberri zaudela, eta gero squat, bankuko press eta pisu hil errumaniar astunak. Jauzietan, hartu lurra leun, geratu geldi hurrengoaren aurretik eta amaitu altuera galtzean.',
+    },
+    cue: 'strength',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('leg-swings', { value: 6 }),
+          ex('glute-bridge', { value: 10 }),
+          ex('air-squat', { value: 10 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 0,
+        restBetweenRoundsSeconds: 0,
+      },
+      { kind: 'sets', exercise: ex('squat-jump', { value: 5 }), sets: 3, restSeconds: 75 },
+      {
+        kind: 'sets',
+        exercise: ex('back-squat', { value: 6, weightKg: 60 }),
+        warmup: warmup([8, 20], [5, 40]),
+        sets: 3,
+        restSeconds: 150,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('bench-press', { value: 6, weightKg: 50 }),
+        warmup: warmup([8, 20], [5, 35]),
+        sets: 3,
+        restSeconds: 120,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('romanian-deadlift', { value: 8, weightKg: 50 }),
+        sets: 3,
+        restSeconds: 105,
+      },
+    ],
+  },
+  {
+    id: 'upper-and-intervals',
+    category: 'functional',
+    levels: ['intermediate'],
+    sports: [],
+    equipment: ['dumbbell', 'pull-up-bar', 'bench', 'bike'],
+    name: {
+      en: 'Upper body and intervals',
+      es: 'Tren superior e intervalos',
+      eu: 'Goiko gorputza eta intervaloak',
+    },
+    description: {
+      en: 'Presses and pulls for the upper body, then the bike: 3 easy minutes and 4 hard efforts of 2 minutes, with 2 minutes between them. Do not start flat out: the last effort should be as fast as the first.',
+      es: 'Empujes y tirones para el tren superior y después la bicicleta: 3 minutos suaves y 4 esfuerzos fuertes de 2 minutos, con 2 minutos entre ellos. No salgas a tope: el último debería ser tan rápido como el primero.',
+      eu: 'Goiko gorputzerako bultzadak eta tiraketak, eta gero bizikleta: 3 minutu lasai eta 2 minutuko 4 ahalegin gogor, tartean 2 minutu hartuta. Ez hasi abiadura bizian: azkenak lehenengoa bezain azkarra izan beharko luke.',
+    },
+    cue: 'hypertrophy',
+    blocks: [
+      {
+        kind: 'sets',
+        exercise: ex('dumbbell-shoulder-press', { value: 8, weightKg: 14 }),
+        warmup: warmup([8, 8]),
+        sets: 3,
+        restSeconds: 90,
+      },
+      { kind: 'sets', exercise: ex('pull-up', { value: 6 }), sets: 3, restSeconds: 105 },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('incline-dumbbell-press', { value: 10, weightKg: 16 }),
+          ex('chest-supported-row', { value: 10, weightKg: 16 }),
+        ],
+        rounds: 3,
+        restBetweenExercisesSeconds: 0,
+        restBetweenRoundsSeconds: 75,
+      },
+      {
+        kind: 'interval',
+        name: { en: 'Easy start', es: 'Inicio suave', eu: 'Hasiera lasaia' },
+        catalogId: 'cycling',
+        rounds: 1,
+        work: { metric: 'time', value: 180 },
+        restSeconds: 0,
+        pace: 'easy',
+      },
+      {
+        kind: 'interval',
+        name: {
+          en: '2 minutes, hard',
+          es: '2 minutos, fuerte',
+          eu: '2 minutu, gogor',
+        },
+        catalogId: 'cycling',
+        rounds: 4,
+        work: { metric: 'time', value: 120 },
+        restSeconds: 120,
+        pace: 'hard',
+      },
+    ],
+  },
+  {
+    id: 'full-body-and-rotation',
+    category: 'functional',
+    levels: ['intermediate'],
+    sports: [],
+    equipment: ['barbell', 'dumbbell', 'bench', 'bodyweight', 'cable', 'bike'],
+    name: {
+      en: 'Full body and rotation',
+      es: 'Cuerpo completo y rotación',
+      eu: 'Gorputz osoa eta biraketa',
+    },
+    description: {
+      en: 'Deadlifts, a press paired with lunges, a pull and wood chops, then 10 easy minutes on the bike. In the chops, turn with control and stop the set when you lose it.',
+      es: 'Peso muerto, un empuje alternado con zancadas, un tirón y leñador en polea, y después 10 minutos suaves en bicicleta. En el leñador, gira con control y termina la serie cuando lo pierdas.',
+      eu: 'Pisu hila, bultzada bat atzerako urratsekin txandakatuta, tiraketa bat eta egurra ebakitzea kablean, eta gero 10 minutu lasai bizikletan. Egurra ebakitzean, biratu kontrolarekin eta amaitu seriea kontrola galtzean.',
+    },
+    cue: 'hypertrophy',
+    blocks: [
+      {
+        kind: 'sets',
+        exercise: ex('deadlift', { value: 5, weightKg: 70 }),
+        warmup: warmup([8, 40], [5, 55]),
+        sets: 3,
+        restSeconds: 150,
+      },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('dumbbell-bench-press', { value: 10, weightKg: 16 }),
+          ex('reverse-lunge', { value: 8, weightKg: 10 }),
+        ],
+        rounds: 3,
+        restBetweenExercisesSeconds: 0,
+        restBetweenRoundsSeconds: 60,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('lat-pulldown', { value: 10, weightKg: 40 }),
+        sets: 3,
+        restSeconds: 75,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('wood-chop', { value: 10, weightKg: 10 }),
+        sets: 2,
+        restSeconds: 45,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('cycling', { metric: 'time', value: 600 }, 'easy'),
+        sets: 1,
+        restSeconds: 0,
       },
     ],
   },
