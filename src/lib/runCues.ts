@@ -13,7 +13,7 @@ import type { Cue } from './sounds'
 
 /**
  * The sounds of a workout over the timeline, read only from its segments and `runPhase`
- * (`docs/workout-model-v2.md`, "Cues"). Pure: playing them is up to the caller.
+ * (`docs/workout-model.md`, "Cues"). Pure: playing them is up to the caller.
  */
 
 /** An event older than this happened while nobody was looking: it is not worth a beep. */

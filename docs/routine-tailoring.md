@@ -14,7 +14,7 @@ building from scratch, reordering, timing and warm-ups.
    as it is. Only the weights saved from a workout are the user's.
 3. **Same tools as plans.** On the user's own routines: Swap on every exercise; steppers for sets or
    rounds and for the target; Remove. All go through `editBlocks` (`src/lib/swapExercise.ts`), so a swap
-   clears the old weight and timed blocks keep their spare time. Every change is written at once.
+   clears the old weight, and a window keeps its spare time. Every change is written at once.
 4. **Everything can be undone.** Swap, Remove, the equipment and the adjust buttons show an Undo line, while
    the blocks still are what that change wrote.
 
@@ -28,8 +28,8 @@ building from scratch, reordering, timing and warm-ups.
   stored weights matched by catalog exercise. Ids are the same on every read. `RoutinesProvider` applies
   it to every routine it hands out and never writes the result, so sync sees no change when the library
   does. A workout that has started keeps its own copy.
-- `blocksChanged(first, second)`: ignores ids, weights (warm-ups too) and the name of an interval block,
-  which depends on the language.
+- `blocksChanged(first, second)`: compares the blocks, ignoring ids, weights (warm-ups too) and the names
+  of catalog exercises, which depend on the language.
 - `blocksEquipment(blocks)`: the equipment the catalog exercises need, without repeats, in
   `equipmentIds` order. Optional equipment counts when the exercise has a weight.
 
@@ -71,8 +71,8 @@ null. Never the defaults: nobody gave those answers.
 ### Routine editor
 
 Choosing a catalog exercise in place of another one is a swap too: it goes through `swapExercise`, so
-the weight and the warm-up weights are cleared, reps stay when the metric is the same and the set
-duration follows. The picker shows the closest alternatives first. An empty or free-text exercise keeps
+the weight and the warm-up weights are cleared, amounts stay when the metric is the same, and a
+window follows the new work. The picker shows the closest alternatives first. An empty or free-text exercise keeps
 taking the catalog's default value; a free-text one also loses its weight.
 
 ## "I don't have this"

@@ -18,31 +18,30 @@ add anything to the counts that the privacy policy does not list.
 
 - `src/lib/profile.ts` is the optional user profile (level, equipment, go easy on, balance work, sports, birth year,
   body weight): generators start from it over the remembered answers and never write it: only `/profile`, opened from Settings, does.
-- `src/lib/routines.ts` defines the block-based `Routine`, `Exercise`/`Target`, `SetEntry` and
-  `WorkoutSession`/`PerformedItem` models plus load/save helpers. Components never touch
-  localStorage directly. `src/lib/blocks.ts` is the per-kind registry (factories, entry keys,
-  occurrences), `src/lib/activeWorkout.ts` persists the in-progress workout and
-  `src/lib/workoutClock.ts` is the pure workout clock and `src/lib/workout.ts` the step queue. The
+- `src/lib/routines.ts` defines `Routine`, `PerformedItem` and `WorkoutSession` plus load/save helpers.
+  The block types are in `src/lib/blockModel.ts`: a `Block` is exercises, a format and a repeat, and
+  names such as "sets" or "EMOM" are derived by `src/lib/blockPreset.ts`. Components never touch
+  localStorage directly. `src/lib/runState.ts` is the workout in progress, `src/lib/runClock.ts` the pure
+  engine over the segments of `src/lib/timeline.ts`, and `src/lib/activeWorkout.ts` persists it. The
   `WorkoutTicker` in `App` keeps a started workout going on every screen and `TrainingBar` in
-  `AppShell` shows it away from `/workout/*`. Read a running workout through `sessionRoutine`
-  (loads applied, blocks in session order after Do later), never `workout.routine`.
-  `docs/workout-model.md` describes the model and has
-  the checklist for adding a block kind. Training plans (`src/lib/plans.ts`,
-  `planProgress.ts`, `planSource.ts`, `planPrompt.ts`, `planGenerator.ts`, `planDays.ts`,
-  `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
-  `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and
-  `docs/plan-generator.md`. Tailoring a library routine or a saved one (swap, sets, reps, Undo, the
-  user's version) is described in `docs/routine-tailoring.md`.
+  `AppShell` shows it away from `/workout/*`. Read a running workout through `sessionBlocks(run)`
+  (loads applied, blocks in session order after Do later), never `run.routine.blocks`.
+  `docs/workout-model.md` describes the model and has the checklist for adding a format. Training plans
+  (`src/lib/plans.ts`, `planProgress.ts`, `planSource.ts`, `planPrompt.ts`, `planGenerator.ts`,
+  `planDays.ts`, `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
+  `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and `docs/plan-generator.md`.
+  Tailoring a library routine or a saved one (swap, sets, reps, Undo, the user's version) is described
+  in `docs/routine-tailoring.md`.
 - Exercise animations: every animated exercise shows the colored character of its file in
   `src/lib/character/scenes/`. Its flat movement data (`src/lib/exerciseAnimations/`) is not drawn, but
   it sets the length of the loop and some scenes are made from it. Read `docs/exercise-figures.md`
   before adding or changing one.
 - The first-run path (pick, train, repeat, plan) is described in `docs/start-flow.md`.
 - Routes: `/` (landing page), `/routines` (home: next workout, the user's routines, recent
-  activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
+  activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/:routineId`, `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
   `/plans/generate` (the way to create a plan, with links to the others), `/plans/new/manual`, `/plans/import`, `/plans/:planId`,
-  `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`,
-  `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress`
+  `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`, `/library/:routineId`,
+  `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress`, `/log` (results done outside the app, `docs/workout-model.md`)
   (per-exercise progress), `/about`, `/privacy` (privacy policy: keep it true when data handling
   changes), `/terms`, `/settings` (appearance, language, sound, app), `/profile` (the optional profile), `/data` (backup & data management),
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
@@ -137,8 +136,9 @@ src/
 
 ## Guardrails
 
-- Keep the codebase clean: the app is pre-release, so do not add backward-compatibility shims or
-  data migrations. Change stored data shapes and APIs directly.
+- Keep the codebase clean: do not add backward-compatibility shims. Stored data of the old block model
+  is converted once by `src/lib/upgrade/` (`docs/workout-model.md`, Existing data), the only code that
+  reads that shape. Do not add other migrations. Change other stored shapes and APIs directly.
 - Do not add a backend, auth or a database unless explicitly requested: the app is static and
   local-first. Never store secrets. Sync access tokens stay in memory; the opaque worker session id is stored locally for autosync and revoked on disconnect.
 - Do not edit `package-lock.json` by hand; change `package.json` and run `npm install`.

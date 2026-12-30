@@ -1,6 +1,6 @@
 import type { Side } from './routines'
 
-/** One stretch of a workout, from one change to the next (`docs/workout-model-v2.md`). */
+/** One stretch of a workout, from one change to the next (`docs/workout-model.md`, "Segments"). */
 export type SegmentRole =
   /** Waits for Start: there is a clock to start and something to prepare, or nobody to follow. */
   | 'setup'

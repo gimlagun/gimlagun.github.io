@@ -8,7 +8,7 @@ import { sessionFromOldWorkout } from './upgradeWorkout'
 
 /**
  * Brings what the device stores to the new block model, once, when the app starts and before
- * anything reads storage (`docs/workout-model-v2.md`, Existing data). Everything is written
+ * anything reads storage (`docs/workout-model.md`, "Existing data"). Everything is written
  * together or not at all: a refused write puts every value back. Values nothing can read stay
  * where they are, so the normal reading sets them aside later.
  */

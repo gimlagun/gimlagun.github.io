@@ -54,7 +54,7 @@ export type Backup = {
   profile?: Profile | null
 }
 
-/** 7 holds the blocks of `docs/workout-model-v2.md`; older backups are read through the upgrade. */
+/** 7 holds the blocks of `docs/workout-model.md`, "Existing data"; older backups are read through the upgrade. */
 export const BACKUP_VERSION = 7
 
 export function createBackup(): Backup {

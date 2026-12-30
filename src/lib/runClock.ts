@@ -26,7 +26,7 @@ export { runTimes } from './runTimeline'
 
 /**
  * The workout clock over the timeline: every transition of a workout in progress as pure
- * functions over its state (`docs/workout-model-v2.md`). Time is always an argument, so a phone
+ * functions over its state (`docs/workout-model.md`, "Running a workout"). Time is always an argument, so a phone
  * that slept through three rounds gets the same result as one that kept ticking. The module knows
  * nothing of React, storage or copy. Actions of the user return the new state and leave the
  * catching up to `advance`.

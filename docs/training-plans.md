@@ -123,7 +123,7 @@ above the save button. Any new plan surface, such as the generator, shows it too
 
 ## Session context
 
-`WorkoutSession` and `ActiveWorkout` carry
+`WorkoutSession` and the workout in progress (`Run` in `src/lib/runState.ts`) carry
 `plan: { planId, planName, weekIndex, weekday, date? } | null`. The context is validated from the workout
 URL (`?plan=&week=&weekday=`), kept in the active draft, and frozen into the session on finish.
 The plan name is copied so history does not depend on the plan still existing. An untagged
@@ -156,7 +156,7 @@ imports and validates the answer. No API keys or backend.
      days: [{ weekday, routine: string | null } | { weekday, library: string }],
      routines: [{
        name, description?,
-       blocks: PlanSourceBlock[] // every block kind of the app
+       blocks: PlanSourceBlock[] // the block kinds of the plan source
      }]
    }
    ```
@@ -186,11 +186,11 @@ imports and validates the answer. No API keys or backend.
    Plurals, hyphens and small words do not matter. Every other name is listed in the review with a
    first choice (`defaultExerciseChoices`): the same exercise without its equipment word, else the
    text as written. Similar exercises are only suggested. Nothing there blocks saving.
-5. **Compile** - `compilePlanSource` builds real blocks through the factories in `blocks.ts`,
+5. **Compile** - `compilePlanSource` builds real blocks with `buildSourceBlock` (`src/lib/planSource.ts`),
    creates a routine whose name is taken, by the user's list or a library day, under a numbered one
    ("Full body A 2"; only a refresh reuses by name, see `reuseByName`), estimates session time and warns about long sessions, empty
    routines or a plan without rest days. Sets and circuits without an explicit duration are put on
-   the clock like library routines (`src/lib/blockClock.ts`), and a circuit with a hold gets 10 s to
+   the clock like library routines (`setsBlock` and `circuitBlock` in `src/data/defaultRoutines/build.ts`), and a circuit with a hold gets 10 s to
    change exercises unless the source says otherwise. Saving creates the routines first and the plan last.
 
 6. **Change** - the review edits like the generator's (swap, amounts, remove, Undo) and can ask the AI

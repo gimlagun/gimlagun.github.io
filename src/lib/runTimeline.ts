@@ -5,7 +5,7 @@ import type { Segment } from './segment'
 import { compileTimeline } from './timeline'
 
 /**
- * Reading a workout in progress over the timeline (`docs/workout-model-v2.md`): pure functions of
+ * Reading a workout in progress over the timeline (`docs/workout-model.md`, "Running a workout"): pure functions of
  * the state and the time, which is always an argument.
  */
 

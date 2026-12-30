@@ -10,7 +10,7 @@ import { isRecord } from './validators'
 /**
  * A routine inside a link: `/shared#r=<code>`. Browsers never send the part after `#`, so no
  * server sees it. The code is a version digit and the compressed routine (`docs/start-flow.md`).
- * Format 2 holds the blocks of the model with `docs/workout-model-v2.md`, leaving out ids and
+ * Format 2 holds the blocks of the model with `docs/workout-model.md`, "The routine", leaving out ids and
  * every value that is the default; format 1, from before it, is read through the conversion.
  */
 const FORMAT = '2'

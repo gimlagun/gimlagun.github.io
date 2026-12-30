@@ -45,7 +45,7 @@ Generated and ready-made plans are general fitness guidance, not professional ad
   algorithm.
 - **Pure and seeded.** `generatePlan` has no React, storage or clock. The same options and seed
   always give the same plan, and regenerating means changing the seed.
-- **One time estimate.** Time fitting uses `routineEstimatedSeconds` from `src/lib/blocks.ts`, the
+- **One time estimate.** Time fitting uses `routineEstimate` from `src/lib/timeEstimate.ts`, the
   same number the app shows, so the generator and the UI never disagree.
 
 ## Inputs
@@ -278,11 +278,11 @@ advanced users do one set more on main lifts.
 | Sport        | 3 x 6, 120 s                                                      | 3 x 8, 90 s  | 2 x 12, 45 s |
 
 Time-based exercises (planks, holds, carries) keep their catalog metric and scale its default
-value instead of using reps. `perSide` exercises keep their flag. `weightKg` is never set: the
+value instead of using reps. Exercises that go in turn keep their `sides`. `weightKg` is never set: the
 workout opens with the last weight used (`startingLoads`), and the first session sets it.
 
 Prescriptions are written as work + rest, like the plan source. Compiling puts them on the clock
-(`buildSourceBlock` in `src/lib/planSource.ts`, rules in `src/lib/blockClock.ts`): one window per
+(`buildSourceBlock` in `src/lib/planSource.ts`, which uses `setsBlock` and `circuitBlock` in `src/data/defaultRoutines/build.ts`): one window per
 set or round holding work and rest, as for library routines. The window is sized at compile time, so
 swapping an exercise in the preview resizes it.
 
@@ -341,7 +341,7 @@ in `intervalsByLevel`.
 ### 6. Time fitting
 
 The budget is the session length minus a transition allowance (10%, at least 2 minutes). Build each
-routine at full size, estimate it with `routineEstimatedSeconds` over the blocks as compiled (on the
+routine at full size, estimate it with `routineEstimate` over the blocks as compiled (on the
 clock, through the same `buildSourceBlock`), and while it is over the budget
 remove, in order (accessories marked `keep`, like a runner's calf work, only go at the very end):
 
@@ -648,7 +648,7 @@ The last generator options are also stored on their own (a `planGeneratorOptions
   and the generator, plus the default weekday patterns.
 - `src/lib/planSource.ts`: `library` days, `unknownLibraryRoutine`, materialization in the
   compiler, `buildSourceBlock`.
-- `src/lib/blockClock.ts`: `blockOnTheClock` and `stationChangeSeconds`, shared with the library.
+- `src/data/defaultRoutines/build.ts`: `setsBlock`, `circuitBlock` and `stationChangeSeconds`, shared with the library.
 - `src/lib/planPrompt.ts`: the library index in the brief.
 - `src/pages/LibraryPlanPage.tsx`: route `/plans/library/:libraryPlanId`.
 - `src/data/planTemplates.ts`: splits, day templates, prescriptions, warm-up mapping, limitation

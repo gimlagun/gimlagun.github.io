@@ -2,8 +2,7 @@ import type { ExerciseRef, Metric, WarmupSet } from './routines'
 
 /**
  * The block of a routine: exercises plus a format, which says who ends the work
- * (`docs/workout-model-v2.md`). It is being built beside the block kinds of `routines.ts`, which it
- * will replace.
+ * (`docs/workout-model.md`, "The routine").
  */
 
 /**

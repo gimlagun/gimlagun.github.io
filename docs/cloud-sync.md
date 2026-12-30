@@ -55,6 +55,9 @@ that does not validate, or has another version, is an `unreadable` error and is 
 overwritten**. Drive allows two files with one name (two devices connecting at once): merge them all,
 write to the oldest, then delete the others.
 
+A file or an item written with the old block model is converted when it is read, and the converted data
+is uploaded on the next sync (`docs/workout-model.md`, Existing data). Converting does not count as an edit.
+
 ## A sync run
 
 Runs under `navigator.locks` (when available), so only one tab syncs.

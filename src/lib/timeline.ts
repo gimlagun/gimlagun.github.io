@@ -373,7 +373,7 @@ function restBeforeNext(block: Block): Segment[] {
     : []
 }
 
-/** The flat list of segments a routine's blocks play (`docs/workout-model-v2.md`). */
+/** The flat list of segments a routine's blocks play (`docs/workout-model.md`, "Segments"). */
 export function compileTimeline(blocks: Block[], routineReadySeconds: number): Segment[] {
   const out: Segment[] = []
   let previous: Block | null = null

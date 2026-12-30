@@ -5,7 +5,7 @@ import { upgradeList, upgradeRoutine, upgradeSession } from './upgradeRecords'
 
 /**
  * A backup, or a sync file, written with the old block model, read through the conversion
- * (`docs/workout-model-v2.md`, Existing data). Works on the parsed value, before the reader checks
+ * (`docs/workout-model.md`, "Existing data"). Works on the parsed value, before the reader checks
  * it. Items nothing can read stay as they are, so the reader refuses the file as it does today.
  */
 

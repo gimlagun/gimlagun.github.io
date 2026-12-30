@@ -2,8 +2,8 @@ import type { Block } from './blockModel'
 import type { SessionPlanContext, Side } from './routines'
 
 /**
- * The workout in progress over the timeline (`docs/workout-model-v2.md`). It will replace
- * `ActiveWorkout` of `routines.ts`. Times are epoch milliseconds, durations seconds.
+ * The workout in progress over the timeline (`docs/workout-model.md`, "Running a workout").
+ * Times are epoch milliseconds, durations seconds.
  */
 
 /** One set while the workout is in progress. */

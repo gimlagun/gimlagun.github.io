@@ -10,7 +10,7 @@ import {
 } from '../validators'
 
 /**
- * A frozen copy of the block model that stored data had before `docs/workout-model-v2.md`: the
+ * A frozen copy of the block model that stored data had (`docs/workout-model.md`, "Existing data"): the
  * types, the checks that read stored values as tolerantly as the app did, and the few helpers the
  * conversion needs. It stays as long as old data can be found (storage, backups, files in the
  * cloud, links). Nothing here changes: a fix belongs in the conversion.

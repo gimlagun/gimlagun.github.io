@@ -18,7 +18,7 @@ import { upgradeSession } from './upgradeRecords'
 
 /**
  * A workout in progress when the app updates is saved to history with the sets done, not converted
- * (`docs/workout-model-v2.md`, Existing data). It is what `buildSession` would have saved at the
+ * (`docs/workout-model.md`, "Existing data"). It is what `buildSession` would have saved at the
  * moment of the last set, reduced to the old model.
  */
 

@@ -14,7 +14,7 @@ import {
 
 /**
  * Stored routines and sessions from the old block model, brought to the new one
- * (`docs/workout-model-v2.md`, Existing data). Pure and deterministic: the same record gives the
+ * (`docs/workout-model.md`, "Existing data"). Pure and deterministic: the same record gives the
  * same JSON text on every device, because sync notices changes by content. A record already in
  * the new model comes back as the same object.
  */

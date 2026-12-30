@@ -90,7 +90,9 @@ in the preview tags chat apps read. Without it GitHub Pages would answer with it
 after `#`, so nobody but the people with the link can read it.
 
 - **The code** is a format digit and the name, description and blocks as compressed JSON in
-  base64url, without ids. Change the digit when older versions could not read a new format.
+  base64url, without ids. The digit is `2`, for the blocks of the current model. A link of format `1` is
+  read through the conversion (`docs/workout-model.md`, Existing data). Change the digit when older
+  versions could not read a new format.
 - **Weights** are left out. A routine that has any opens a small panel first, with "Include my
   weights" unticked.
 - **Opening it** shows a preview with Start and "Save to my routines". Nothing is stored before one
