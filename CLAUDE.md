@@ -25,8 +25,9 @@ source of truth for the project, stack and conventions, and is imported below.
 For work that needs several packages or releases. Every step re-reads the whole conversation, so long
 ones cost the most.
 
-- Agree the design and the plan with the strongest model first, and save them in `docs/` with the state
-  of each package, so a new conversation can go on from the file alone.
+- Agree the design and the plan with the strongest model first, and save them in
+  `../gimlagun-personas/planning/` (private, see Planned work in `AGENTS.md`) with the state of
+  each package, so a new conversation can go on from the file alone.
 - One conversation per release. When a release is live, update the plan and suggest starting a new
   conversation for the next one, and for unrelated small jobs.
 - When the user wants subagents, use the cheapest model that can do the job: Sonnet for code, Haiku for

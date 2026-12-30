@@ -16,8 +16,10 @@ add anything to the counts that the privacy policy does not list.
 
 ## Planned work
 
-`docs/roadmap.md` has the next releases, their state and how a session takes one. The designs behind them are in
-`docs/proposals/`: nothing there is built. Ideas without a release are in `docs/todo.md`.
+Plans are not in this repository, which is public. They are in the private `gimlagun-personas`, checked out next to
+this one: `../gimlagun-personas/planning/roadmap.md` has the next releases, their state and how a session takes one,
+`proposals/` the designs behind them, and `todo.md` the ideas without a release. `docs/` here only describes what is
+built. Write new plans and proposals there, and do not link to them from here.
 
 ## Data and routes
 

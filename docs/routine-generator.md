@@ -833,5 +833,4 @@ The prescriptions and splits come from the plan generator and have no recorded s
 
 - **Growing in plans too.** Long plan sessions have the same problem, but there the limit is the week:
   more work every day adds up. Needs a weekly limit per muscle first.
-- **Free text with the user's own AI:** changing, bringing in or creating a routine with a prompt. Designed in
-  [routine-ai.md](proposals/routine-ai.md), which also says why the AI does not just fill in this form.
+- **Free text with the user's own AI:** changing, bringing in or creating a routine with a prompt.

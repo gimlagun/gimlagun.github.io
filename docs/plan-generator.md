@@ -136,7 +136,7 @@ Before building anything, `generatePlan` looks for a [ready-made plan](#ready-ma
 - every routine's `defaultRoutineEstimatedMinutes` is within the session length,
 - for a sport goal, at least one routine is tagged with that sport,
 - for general fitness from 30 minutes, at least one routine has cardio, unless the user has plenty elsewhere. None of the
-  ready-made plans has it yet (release T4 of [the roadmap](roadmap.md)), so these answers get a generated plan,
+  ready-made plans has it yet, so these answers get a generated plan,
 - no exercise in it is excluded by the "go easy on" areas.
 
 Among the matches, plans that use weights win over band plans, and those over bodyweight ones, so gear the
