@@ -11,7 +11,7 @@ import { routineEstimate } from './timeEstimate'
 import { circuitBlock, setsBlock, stationChangeSeconds } from '@/data/defaultRoutines/build'
 import { isDateKey } from './dateKey'
 import { exerciseTakesWarmup, namedCatalogRef, resolveSides } from './exerciseRef'
-import { MAX_NOTE_LENGTH, MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
+import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { isRecord } from './validators'
 import {
   exerciseCatalog,
@@ -22,21 +22,32 @@ import {
 import { defaultRoutines, materializeLibraryRoutine } from '@/data/defaultRoutines'
 import type { TrainingPlanInput } from './plans'
 import { estimatedMinutes } from './format'
+import {
+  buildFormatBlock,
+  isNonNegativeNumber,
+  isPositiveInteger,
+  isPositiveNumber,
+  readCue,
+  validateFormatBlock,
+  validateWarmup,
+  type PlanFormatBlock,
+} from './planBlock'
 import { fixPlanAnswer, relaxJson, type PlanAnswerFix } from './planAnswer'
 import { isFollowUpPrompt, startsWithPlanBrief, withoutPromptExample } from './planPrompt'
 
 /**
- * The AI-facing plan format. It is deliberately small and versioned: the app
- * compiles it into routines and blocks, so the internal model can keep
- * evolving while prompts stay stable.
+ * The AI-facing plan format. It is versioned: the app compiles it into routines and blocks.
+ * Version 2, the one the prompts ask for, writes blocks as the model has them (`planBlock.ts`).
+ * Version 1 names them by `kind`: the generator writes it, and older answers still import. Each
+ * block is read by the field it has, so an answer that mixes both works too.
  */
-export type PlanSource = {
-  planSourceVersion: 1
+export type PlanSource<Block extends AnyPlanSourceBlock = AnyPlanSourceBlock> = {
+  planSourceVersion: 1 | 2
   name: string
   description?: string
   startDate?: string
   days: PlanSourceDay[]
-  routines: PlanSourceRoutine[]
+  routines: PlanSourceRoutine<Block>[]
 }
 
 /**
@@ -46,11 +57,13 @@ export type PlanSource = {
 export type PlanSourceDay =
   { weekday: number; routine: string | null } | { weekday: number; library: string }
 
-export type PlanSourceRoutine = {
+export type PlanSourceRoutine<Block extends AnyPlanSourceBlock = AnyPlanSourceBlock> = {
   name: string
   description?: string
-  blocks: PlanSourceBlock[]
+  blocks: Block[]
 }
+
+export type AnyPlanSourceBlock = PlanSourceBlock | PlanFormatBlock
 
 /** What goes with the work of an exercise: how hard it should feel, and a short cue. */
 export type PlanSourceCue = {
@@ -72,6 +85,7 @@ export type PlanSourceExercise = PlanSourceCue & {
 /** One ramp-up set. `reps` counts in the unit of the exercise, like the sets it leads to. */
 export type PlanSourceWarmupSet = { reps: number; weightKg?: number }
 
+/** A block of version 1. */
 export type PlanSourceBlock =
   | ({
       kind: 'sets'
@@ -235,18 +249,6 @@ function entryNameTokens(entry: CatalogExercise): ReadonlySet<string> {
 
 const atLeastOne = (value: number): number => Math.max(1, Math.round(value))
 
-function isPositiveNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0
-}
-
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return isPositiveNumber(value) && Number.isInteger(value)
-}
-
 function isAtMost(value: unknown, max: number): value is number {
   return typeof value === 'number' && value <= max
 }
@@ -395,15 +397,6 @@ export function locatePlanError(path: string, answer: string): PlanSourceLocatio
   }
 }
 
-/** The effort and the note, when they make sense: neither is worth refusing a plan for. */
-function readCue({ rpe, note }: Record<string, unknown>): PlanSourceCue {
-  const text = typeof note === 'string' ? note.trim().slice(0, MAX_NOTE_LENGTH) : ''
-  return {
-    ...(typeof rpe === 'number' && rpe >= 1 && rpe <= 10 ? { rpe: Math.round(rpe) } : {}),
-    ...(text ? { note: text } : {}),
-  }
-}
-
 function validateExercise(
   value: Record<string, unknown>,
   path: string,
@@ -472,44 +465,18 @@ function validateExercises(
   })
 }
 
-function validateWarmup(
-  value: unknown,
-  path: string,
-  errors: PlanSourceError[],
-): PlanSourceWarmupSet[] {
-  if (!Array.isArray(value) || value.length > MAX_SETS) {
-    errors.push({ code: 'invalidField', path })
-    return []
-  }
-
-  return value.flatMap((set: unknown, index) => {
-    if (!isRecord(set)) {
-      errors.push({ code: 'invalidField', path: `${path}[${index}]` })
-      return []
-    }
-
-    const { reps, weightKg } = set
-    if (!isNonNegativeNumber(reps) || reps > MAX_TARGET_VALUE) {
-      errors.push({ code: 'invalidField', path: `${path}[${index}].reps` })
-      return []
-    }
-    if (weightKg !== undefined && (!isNonNegativeNumber(weightKg) || weightKg > MAX_WEIGHT_KG)) {
-      errors.push({ code: 'invalidField', path: `${path}[${index}].weightKg` })
-      return []
-    }
-
-    return { reps, weightKg }
-  })
-}
-
 function validateBlock(
   value: unknown,
   path: string,
   errors: PlanSourceError[],
-): PlanSourceBlock | null {
+): AnyPlanSourceBlock | null {
   if (!isRecord(value)) {
     errors.push({ code: 'invalidField', path })
     return null
+  }
+
+  if (value.format !== undefined) {
+    return validateFormatBlock(value, path, errors)
   }
 
   const errorCount = errors.length
@@ -760,7 +727,7 @@ function validateRoutines(value: unknown, errors: PlanSourceError[]): PlanSource
       errors.push({ code: 'invalidField', path: `${path}.description` })
     }
 
-    const blocks: PlanSourceBlock[] = []
+    const blocks: AnyPlanSourceBlock[] = []
     if (!Array.isArray(entry.blocks) || entry.blocks.length === 0) {
       errors.push({ code: 'missingField', path: `${path}.blocks` })
     } else {
@@ -860,7 +827,8 @@ export function validatePlanSource(
 
   const errors: PlanSourceError[] = []
 
-  if (value.planSourceVersion !== 1) {
+  const version = value.planSourceVersion
+  if (version !== 1 && version !== 2) {
     errors.push({ code: 'invalidVersion', path: 'planSourceVersion' })
   }
 
@@ -908,7 +876,7 @@ export function validatePlanSource(
   return {
     ok: true,
     source: {
-      planSourceVersion: 1,
+      planSourceVersion: version === 2 ? 2 : 1,
       name: (value.name as string).trim(),
       description: value.description as string | undefined,
       startDate: value.startDate as string | undefined,
@@ -1040,11 +1008,13 @@ export function defaultExerciseChoices(
 ): Record<string, ExerciseOverride> {
   const queries = source.routines.flatMap((routine) =>
     routine.blocks.flatMap((block) =>
-      block.kind === 'sets'
-        ? [block.exercise]
-        : block.kind === 'interval'
-          ? []
-          : block.exercises.map(({ exercise }) => exercise),
+      'format' in block
+        ? block.exercises.map(({ exercise }) => exercise)
+        : block.kind === 'sets'
+          ? [block.exercise]
+          : block.kind === 'interval'
+            ? []
+            : block.exercises.map(({ exercise }) => exercise),
     ),
   )
 
@@ -1183,7 +1153,7 @@ export function copyNameOf(name: string, isTaken: (name: string) => boolean): st
 }
 
 /**
- * One source block as a block, on the clock like the library routines. The source lists work +
+ * One block of version 1 as a block, on the clock like the library routines. The source lists work +
  * rest; the window is sized here, so a swapped exercise resizes it.
  */
 export function buildSourceBlock(
@@ -1410,7 +1380,11 @@ export function compilePlanSource(
     const routine: RoutineInput = {
       name: renamed.get(normalizeExerciseQuery(sourceRoutine.name)) ?? sourceRoutine.name,
       description: sourceRoutine.description?.trim() ?? '',
-      blocks: sourceRoutine.blocks.map((block) => buildSourceBlock(block, buildExercise)),
+      blocks: sourceRoutine.blocks.map((block) =>
+        'format' in block
+          ? buildFormatBlock(block, resolve)
+          : buildSourceBlock(block, buildExercise),
+      ),
     }
     routines.push(routine)
 

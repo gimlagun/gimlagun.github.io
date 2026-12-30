@@ -15,7 +15,7 @@ import { exportPlan, exportReview, exportRoutine, withoutUnchangedRoutines } fro
 import { buildChangePrompt } from './planPrompt'
 import { compilePlanSource, parsePlanSource, type PlanSource } from './planSource'
 import { applyPlanSwaps } from './planSwaps'
-import { catalogExerciseRef, type Routine, type RoutineInput } from './routines'
+import { catalogExerciseRef, customExerciseRef, type Routine, type RoutineInput } from './routines'
 
 function routine(id: string, blocks: Block[]): Routine {
   return {
@@ -89,7 +89,7 @@ describe('exportRoutine', () => {
       },
     )
     const exported = exportRoutine(routine('a', [block]))
-    expect(exported.blocks[0]).toMatchObject({ note: '3 s down', rpe: 8 })
+    expect(exported.blocks[0]).toMatchObject({ exercises: [{ note: '3 s down', rpe: 8 }] })
     expect(roundTrip(routine('a', [block]))[0]?.exercises[0]).toMatchObject({
       note: '3 s down',
       targets: [{ value: 5, rpe: 8 }],
@@ -118,38 +118,100 @@ describe('exportRoutine', () => {
     )
   })
 
-  it('gives the exercises of a ladder a target only when its unit is not the usual', () => {
-    const exercise = (metric: 'reps' | 'calories') =>
-      createExercise({
-        ref: catalogExerciseRef('burpee'),
-        targets: [21, 15, 9].map((value) => createTarget({ metric, value })),
-      })
-    const ladder = createBlock(
-      { kind: 'forTime', rounds: 3, capSeconds: null },
-      { exercises: [exercise('reps'), exercise('calories')] },
-    )
+  it('loses nothing of a block: ranges, a target per round, repeats, sides and times', () => {
+    const blocks: Block[] = [
+      createBlock(
+        { kind: 'untilDone', rounds: 3, restBetweenExercises: 20, restBetweenRounds: 120 },
+        {
+          exercises: [
+            createExercise({
+              ref: catalogExerciseRef('back-squat', 'My squat'),
+              note: 'Belt',
+              warmup: [
+                { value: 5, weightKg: 40 },
+                { value: 3, weightKg: null },
+              ],
+              targets: [
+                createTarget({ value: 8, weightKg: 60, rpe: 7 }),
+                createTarget({ value: { min: 6, max: 8 }, weightKg: null, rpe: null }),
+                createTarget({ value: { min: 5, max: null }, weightKg: 70.5, rpe: 9 }),
+              ],
+            }),
+            createExercise({
+              ref: customExerciseRef('Rope pull'),
+              sides: 'inTurn',
+              targets: [createTarget({ value: null })],
+            }),
+          ],
+          repeat: { times: 2, restSeconds: 180 },
+          readySeconds: 0,
+        },
+      ),
+      createBlock(
+        { kind: 'timed', rounds: 2, workSeconds: 40, restSeconds: 20, restBetweenRounds: 0 },
+        {
+          exercises: [
+            createExercise({
+              ref: catalogExerciseRef('plank'),
+              workSeconds: 50,
+              targets: [createTarget({ metric: 'time', value: null })],
+            }),
+            createExercise({
+              ref: catalogExerciseRef('push-up'),
+              targets: [createTarget({ value: null }), createTarget({ value: 10 })],
+            }),
+          ],
+        },
+      ),
+      createBlock(
+        { kind: 'every', rounds: 5, seconds: 60, per: 'exercise', restBetweenRounds: 30 },
+        {
+          exercises: [
+            createExercise({
+              ref: catalogExerciseRef('burpee'),
+              targets: [createTarget({ metric: 'calories', value: { min: 10, max: 12 } })],
+            }),
+          ],
+        },
+      ),
+      createBlock(
+        { kind: 'forTime', rounds: 3, capSeconds: 600 },
+        {
+          exercises: [
+            [21, 15, 9],
+            [10, 8, 6],
+          ].map((values) =>
+            createExercise({
+              ref: catalogExerciseRef('burpee'),
+              targets: values.map((value) => createTarget({ value })),
+            }),
+          ),
+        },
+      ),
+    ]
 
-    expect(exportRoutine(routine('a', [ladder])).blocks[0]).toEqual({
-      kind: 'ladder',
-      scheme: [21, 15, 9],
-      exercises: [{ exercise: 'burpee' }, { exercise: 'burpee', calories: 21 }],
-    })
+    expect(withoutIds(roundTrip(routine('a', blocks)))).toEqual(withoutIds(blocks))
   })
 
-  it('is no ladder when the exercises climb different amounts', () => {
-    const exercise = (values: number[]) =>
-      createExercise({
-        ref: catalogExerciseRef('burpee'),
-        targets: values.map((value) => createTarget({ value })),
-      })
-    const block = createBlock(
-      { kind: 'forTime', rounds: 3, capSeconds: null },
-      { exercises: [exercise([21, 15, 9]), exercise([10, 8, 6])] },
-    )
+  it('writes amounts as short text', () => {
+    const block = createBlock(createFormat('untilDone'), {
+      exercises: [
+        createExercise({
+          ref: catalogExerciseRef('back-squat'),
+          targets: [
+            createTarget({ value: 8 }),
+            createTarget({ value: { min: 6, max: 8 } }),
+            createTarget({ value: null }),
+          ],
+        }),
+      ],
+    })
 
-    expect(exportRoutine(routine('a', [block])).blocks[0]).toMatchObject({
-      kind: 'forTime',
-      exercises: [{ reps: 21 }, { reps: 10 }],
+    expect(exportRoutine(routine('a', [block])).blocks[0]).toEqual({
+      format: 'untilDone',
+      rounds: 3,
+      restBetweenRoundsSeconds: 90,
+      exercises: [{ exercise: 'back-squat', reps: [8, '6-8', 'max'] }],
     })
   })
 })
@@ -193,7 +255,7 @@ describe('withoutUnchangedRoutines', () => {
       },
       [routine('a', [squats]), routine('b', [squats]), routine('c', [])],
     )
-    const text = JSON.stringify(current).replace(/("name":"Routine b".*?"sets":)5/, '$13')
+    const text = JSON.stringify(current).replace(/("name":"Routine b".*?"rounds":)5/, '$13')
     const parsed = parsePlanSource(text, { existingRoutineNames: ['Routine c'] })
     if (!parsed.ok) throw new Error(JSON.stringify(parsed.errors))
 
@@ -227,7 +289,10 @@ describe('exportReview', () => {
 
     expect(review.days).toEqual(source.days)
     expect(review.routines).toHaveLength(1)
-    expect(review.routines[0]?.blocks[0]).toMatchObject({ exercise: 'deadlift', sets: 3, reps: 5 })
+    expect(review.routines[0]?.blocks[0]).toMatchObject({
+      rounds: 3,
+      exercises: [{ exercise: 'deadlift', reps: 5 }],
+    })
   })
 
   it('writes out a library day the user edited', () => {
@@ -260,7 +325,7 @@ describe('buildChangePrompt', () => {
 
     expect(prompt).toContain('Shorter')
     expect(prompt).toContain('back-squat')
-    expect(prompt).toContain('hold the work and the rest after it together')
+    expect(prompt).toContain('holds the work and the rest after it together')
     expect(parsePlanSource(prompt)).toEqual({
       ok: false,
       errors: [{ code: 'promptPasted', path: '' }],

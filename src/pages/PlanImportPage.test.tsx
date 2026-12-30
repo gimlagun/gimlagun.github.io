@@ -300,7 +300,7 @@ describe('PlanImportPage', () => {
     expect(screen.getByRole('button', { name: 'Copy the request' })).toBeEnabled()
     const message = screen.getByLabelText<HTMLTextAreaElement>('Show the request').value
     expect(message).toContain('Shorter Mondays')
-    expect(message).toContain('"sets": 6')
+    expect(message).toContain('"rounds": 6')
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
     expect(loadRoutines()[0]?.blocks[0]).toMatchObject({ format: { rounds: 6 } })

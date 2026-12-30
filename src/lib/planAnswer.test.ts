@@ -129,9 +129,7 @@ describe('fixPlanAnswer', () => {
       withBlock({ sets: 3, reps: 0, seconds: 30, weightKg: null, restSeconds: null }),
     )
     expect(source.routines[0]?.blocks[0]).toMatchObject({ seconds: 30 })
-    expect(
-      source.routines[0]?.blocks[0]?.kind === 'sets' && source.routines[0].blocks[0].reps,
-    ).toBe(undefined)
+    expect(source.routines[0]?.blocks[0]).toHaveProperty('reps', undefined)
   })
 
   it('reads a day without a routine as rest, and a missing version or list as the only one', () => {

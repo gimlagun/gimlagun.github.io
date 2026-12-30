@@ -1320,7 +1320,11 @@
       "warmup": "warm-up sets",
       "everySeconds": "time for each round",
       "timeCapSeconds": "time cap",
-      "scheme": "ladder scheme"
+      "scheme": "ladder scheme",
+      "format": "format of the block",
+      "per": "clock for each round or exercise",
+      "repeat": "repeats of the block",
+      "readySeconds": "time to get ready"
     },
     "trainingDays": "Training days",
     "includeTraining": "Include my recent training",

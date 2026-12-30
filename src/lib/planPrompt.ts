@@ -6,6 +6,7 @@ import {
 } from '@/data/exercises'
 import { defaultRoutineEstimatedMinutes, defaultRoutines } from '@/data/defaultRoutines'
 import type { Metric } from '@/lib/routines'
+import { DEFAULT_REST_SECONDS } from './planBlock'
 import type { PlanSource, PlanSourceError } from './planSource'
 
 /** Metric suffixes for the compact default target: a bare number means reps. */
@@ -31,7 +32,7 @@ export type PlanBriefOptions = {
 }
 
 export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
-  "planSourceVersion": 1,
+  "planSourceVersion": 2,
   "name": "Full body",
   "description": "Three sessions a week that repeat until the plan is archived.",
   "days": [
@@ -42,20 +43,28 @@ export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
   "routines": [
     {
       "name": "Full body",
-      "description": "Ten-minute warmup, 6-minute blocks and a 2-minute AMRAP finisher.",
+      "description": "Warmup, strength and a short finisher.",
       "blocks": [
-        { "kind": "circuit", "rounds": 2, "roundDurationSeconds": 300, "restBetweenRoundsSeconds": 0, "exercises": [
-          { "exercise": "arm-circles", "reps": 10 },
-          { "exercise": "cat-cow", "reps": 10 },
-          { "exercise": "deep-squat-hold", "seconds": 30 }
+        { "format": "timed", "rounds": 2, "workSeconds": 30, "restSeconds": 10, "exercises": [
+          { "exercise": "arm-circles" },
+          { "exercise": "cat-cow", "reps": 8 },
+          { "exercise": "deep-squat-hold", "workSeconds": 45 }
         ]},
-        { "kind": "sets", "exercise": "push-up", "sets": 4, "reps": 10, "restSeconds": 60 },
-        { "kind": "circuit", "rounds": 3, "roundDurationSeconds": 120, "restBetweenRoundsSeconds": 0, "exercises": [
-          { "exercise": "air-squat", "reps": 15 },
+        { "format": "every", "rounds": 3, "restSeconds": 90, "exercises": [
+          { "exercise": "push-up", "reps": "8-12", "rpe": 8, "note": "3 s down" }
+        ]},
+        { "format": "untilDone", "rounds": 3, "restBetweenExercisesSeconds": 15, "restBetweenRoundsSeconds": 60, "exercises": [
+          { "exercise": "air-squat", "reps": [20, 15, "10+"] },
           { "exercise": "plank", "seconds": 30 }
         ]},
-        { "kind": "interval", "name": "Running", "rounds": 6, "workSeconds": 60, "restSeconds": 0 },
-        { "kind": "amrap", "durationSeconds": 120, "exercises": [
+        { "format": "timed", "rounds": 4, "workSeconds": 30, "restSeconds": 30, "repeat": { "times": 2, "restSeconds": 120 }, "exercises": [
+          { "exercise": "running", "rpe": 8 }
+        ]},
+        { "format": "forTime", "rounds": 3, "timeCapSeconds": 300, "exercises": [
+          { "exercise": "burpee", "reps": [9, 6, 3] },
+          { "exercise": "air-squat", "reps": [9, 6, 3] }
+        ]},
+        { "format": "amrap", "durationSeconds": 240, "exercises": [
           { "exercise": "burpee", "reps": 5 },
           { "exercise": "air-squat", "reps": 10 }
         ]}
@@ -191,7 +200,7 @@ How to answer
 - If the athlete asks for changes later, answer with both parts again and the whole plan, not only what changed.
 
 JSON rules
-- planSourceVersion must be 1.
+- planSourceVersion must be 2.
 - weekdays use ISO numbering (1 = Monday ... 7 = Sunday); at most one entry per weekday. Train on the athlete's training days unless the notes ask for something else.
 - A day is { "weekday": n, "routine": "name" } for one of your routines, { "weekday": n, "routine": null } for rest, or { "weekday": n, "library": "id" } for a library routine. Never give both routine and library.
 - Omit rest days, or list them explicitly.
@@ -199,45 +208,49 @@ JSON rules
 - Routine names must be unique. "days", "routines" and every routine's "blocks" must not be empty.
 - For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
 - Give at most one of reps, seconds, meters or calories per exercise; omit it to use the catalog default.
-- weightKg and restSeconds are optional numbers. Only set weightKg when the notes or the recent training give a load for that exercise, and fit it to the reps you ask for; otherwise omit it.
-- rpe and note are optional, in an exercise or an interval. rpe is the target effort from 1 to 10 (8 means about 2 reps in reserve). note is one short cue shown while training, such as "3 s down", in the language of the plan. Keep the ones a routine already has.
+- That amount is a number, or one of these texts: "8-10" (a range), "8+" (at least 8) or "max" (as many, or as long, as possible). When it changes from round to round, write a list with exactly one value per round, such as "reps": [12, 10, "8+"]. weightKg and rpe can be lists too. An amrap takes no lists.
+- Only set weightKg when the notes or the recent training give a load for that exercise, and fit it to the reps you ask for; otherwise omit it.
+- rpe and note are optional. rpe is the target effort from 1 to 10 (8 means about 2 reps in reserve). note is one short cue shown while training, such as "3 s down", in the language of the plan. Keep the ones a routine already has.
+- warmup is optional, in an exercise: ramp-up sets before the first one, such as [{ "reps": 5, "weightKg": 20 }], only for heavy lifts; their weightKg follows the same rule as the exercise's.
 
-Block semantics
-- "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work. The app runs the sets on a clock, with the work and its rest in one window per set. setDurationSeconds is optional and replaces that clock: each set is capped at that time, which is how a single exercise is made to last an exact time. When you set it, restSeconds is added after each set. warmup is optional: ramp-up sets before the first one, such as [{ "reps": 5, "weightKg": 20 }], only for heavy lifts; their weightKg follows the same rule as the exercise's.
-- "circuit": exercises repeated for N rounds. restBetweenRoundsSeconds defaults to 60. restBetweenExercisesSeconds defaults to 10 when the round has an exercise in seconds, so the app can call out each exercise, and to 0 otherwise. The app runs the rounds on a clock too. roundDurationSeconds is optional and replaces it: each round is capped at that time, which is how a block is made to last an exact time. It must cover the work of the whole round plus the time between exercises.
-- "interval": cardio only, with no exercise list. "name" is the activity (for example "Running"). It is N rounds of workSeconds or workMeters, with restSeconds between rounds (default 0). Use workSeconds: with workMeters the athlete has to tap after every repeat, so use it only when the notes ask for distances. "exercise" is optional: the catalog id of the activity, so the app can show it.
-- "amrap": as many rounds as possible of the listed exercises in durationSeconds. Use it for AMRAP finishers.
-- "emom": the listed exercises start again every everySeconds (60 for every minute), for N rounds. What is left of each window is the rest, so the work must fit with time to spare.
-- "ladder": the listed exercises, with the reps of each round in "scheme" (for example [21, 15, 9]). Give its exercises no target of their own.
-- "forTime": N rounds of the listed exercises as fast as possible, with an optional timeCapSeconds. Like the ladder, it is hard: use them only when they suit the goal and the experience.
+Blocks
+Every block has a "format", which says who ends the work, and a list of "exercises", with one exercise or several. A round goes through all of them once.
+- "every": work starts again on a clock, for N rounds, and what is left of each window is the rest. Give restSeconds, and the app makes a window with room for the work and that rest; or give everySeconds to set the window yourself (60 for an EMOM), without restSeconds: the work must then fit with time to spare. per is "round" (the default: a window holds the whole round) or "exercise" (each exercise has its own window). Use it for sets of reps, with one exercise, a superset or a circuit.
+- "timed": the clock ends the work and the rest, for N rounds of workSeconds and restSeconds (default 0). Use it for holds, cardio intervals and stations by time. An exercise here needs no amount: the work is the time. It may have its own workSeconds. restBetweenRoundsSeconds is optional and replaces the rest after the last exercise of a round.
+- "untilDone": the athlete taps Done after each exercise, for N rounds. restBetweenExercisesSeconds defaults to 0 and restBetweenRoundsSeconds to ${DEFAULT_REST_SECONDS}. Use it for distances, "max" sets and very heavy lifts, where nobody knows how long the work takes.
+- "amrap": as many rounds as possible of the exercises in durationSeconds.
+- "forTime": N rounds as fast as possible, with an optional timeCapSeconds. A ladder is this format with lists, such as "rounds": 3 and "reps": [21, 15, 9]. It is hard: use it only when it suits the goal and the experience.
+- "repeat" is optional in any block: { "times": 2, "restSeconds": 180 } does the whole block twice with 3 minutes in between.
+- readySeconds, time to get into position, is only for the blocks that already have it.
+- For cardio, use the catalog id of the activity. "name" is optional and gives an exercise of the catalog another name, such as "Easy run".
 - If the notes ask for no rest, set every rest field to 0.
 
 Timing
 - Estimate work as 4 seconds per rep or calorie, 0.36 seconds per meter (6:00 min/km) and the given seconds for time targets; double it for exercises done on each side. Add rest, and about 60 seconds to change between blocks.
-- sets: sets x work + (sets - 1) x restSeconds; the work is setDurationSeconds when set.
-- circuit: rounds x round time + (rounds - 1) x restBetweenRoundsSeconds; the round time is roundDurationSeconds when set, otherwise the exercises plus rest between them.
-- interval: rounds x work + (rounds - 1) x restSeconds. amrap: durationSeconds. emom: rounds x everySeconds.
-- ladder: the work of every round + 30 s between rounds. forTime: timeCapSeconds when set, otherwise rounds x work.
+- every: rounds x everySeconds; without it, the window is the work + 10 s to change between exercises + restSeconds.
+- timed: rounds x (work + rest of every exercise). untilDone: rounds x work, plus the rests.
+- amrap: durationSeconds. forTime: timeCapSeconds when set, otherwise the work of every round.
+- For a range, count its top. repeat multiplies the block and adds its rest.
 - Each warmup set adds its work + 75 s.
 - Keep the warmup, every block and the finisher within the target session length, leaving a few minutes for transitions. Finishing early is fine.
 - When the notes fix a block duration, make the block add up to it and never exceed it.
-- Always give a target when the catalog default is longer than the block (for example a 5000 m run or a 60 s plank inside a 6-minute block).
+- Always give a target when the catalog default is longer than the block (for example a 5000 m run inside a 6-minute block).
 
 Hands-free flow
-- The athlete should not have to touch the phone in the middle of a series, only between blocks that need equipment set up.
+- The athlete should not have to touch the phone in the middle of a series, only between blocks that need equipment set up: prefer every and timed to untilDone.
 - Put blocks that use the same equipment next to each other when the training allows it.
 - Never change the load of a barbell inside a block with several exercises.
-- Prescribe easy cardio in seconds, not meters or calories.
+- Prescribe easy cardio by time, not in meters or calories: one timed round.
 
 Plan rules
 - A plan is one weekly schedule that repeats until the athlete archives it; there is no per-week variation. Describe progression in the plan or routine descriptions.
 - Follow the notes' structure exactly when it gives one: one block per requested part, in the requested order and with the requested durations.
-- If the notes ask for a warmup, make it the first block (a circuit of mobility exercises) and count its time.
+- If the notes ask for a warmup, make it the first block (several mobility exercises) and count its time.
 - Put the finisher last.
 - With 6-7 training days, make at least one day light (mobility or recovery).
-- There is no per-side field: for "each side" work use one entry with the per-side target and write "each side" in the routine description.
+- For work on each side, use one entry with the target of one side: the app knows which exercises of the catalog go by sides. For a free-text exercise, add "perSide": true.
 
-JSON shape (values are illustrative: use the athlete's days and session length; translate names and descriptions to the requested language)
+JSON shape (it shows every format, not a good session. The values are illustrative: use the athlete's days and session length; translate names and descriptions to the requested language)
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}
 
 Library routines (id | name | levels | minutes | equipment)
@@ -274,7 +287,7 @@ ${
     : '- Write in full every routine the current plan defines, also those that stay the same.'
 }
 - A day may name a routine that the current plan does not define: it is in the app. Keep it by name, or replace it with a new routine.
-- In the current plan, setDurationSeconds and roundDurationSeconds of work in reps, meters or calories hold the work and the rest after it together: restSeconds 0 or restBetweenRoundsSeconds 0 next to them does not mean there is no rest, so do not add any. When you change the target or the exercises, change that window by the same time. A set in seconds is the exception: its setDurationSeconds is the work and restSeconds the rest.
+- everySeconds holds the work and the rest after it together. When you change the target or the exercises of such a block, change it by the same time.
 
 Current plan
 ${JSON.stringify(plan, null, 1)}
@@ -295,15 +308,15 @@ Errors
 ${lines.join('\n')}
 
 Format reminder
-- planSourceVersion must be 1.
+- planSourceVersion must be 2.
 - weekdays are ISO numbers 1..7, at most one entry each.
 - every routine referenced by a day must exist in "routines"; routine names are unique.
-- block kinds: sets, circuit, interval, amrap, emom, ladder, forTime.
-- sets setDurationSeconds and circuit roundDurationSeconds cap each round and may already hold its rest, so restSeconds 0 next to them can be right; amrap has durationSeconds and exercises.
-- emom has rounds, everySeconds and exercises; ladder has scheme (a list of whole numbers) and exercises; forTime has rounds, exercises and an optional timeCapSeconds.
-- warmup, only in sets, is a list of { "reps": n, "weightKg": n }; weightKg is optional.
-- at most one of reps, seconds, meters, calories per exercise.
-- rpe (1 to 10) and note (a short text) are optional in an exercise or an interval.
+- every block has a "format" and "exercises". Formats: untilDone, timed, every, amrap, forTime.
+- every has rounds and one of everySeconds and restSeconds; timed has rounds, workSeconds and restSeconds; untilDone has rounds, restBetweenExercisesSeconds and restBetweenRoundsSeconds; amrap has durationSeconds; forTime has rounds and an optional timeCapSeconds.
+- repeat is optional: { "times": n, "restSeconds": n }.
+- at most one of reps, seconds, meters, calories per exercise: a number, "8-10", "8+" or "max", or a list with exactly one of them per round. An amrap takes no lists, and the seconds of timed are its workSeconds.
+- weightKg and rpe (1 to 10) are numbers, or a list with one per round. note is a short text.
+- warmup, in an exercise, is a list of { "reps": n, "weightKg": n }; weightKg is optional.
 
 Expected shape
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}

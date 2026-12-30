@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import { formatKinds } from './blockHelpers'
 import { equipmentIds, exerciseCatalog } from '@/data/exercises'
 import { defaultRoutines } from '@/data/defaultRoutines'
 import {
@@ -10,9 +11,6 @@ import {
   buildRepairPrompt,
 } from './planPrompt'
 import { validatePlanSource, type PlanSourceError } from './planSource'
-
-/** The block kinds of the plan format, which the prompt explains. */
-const planBlockKinds = ['sets', 'circuit', 'interval', 'amrap', 'emom', 'ladder', 'forTime']
 
 describe('buildCatalogIndex', () => {
   it('lists doable exercises and always keeps bodyweight', () => {
@@ -102,9 +100,8 @@ describe('buildPlanBrief', () => {
       outputLanguage: 'en',
     })
 
-    expect(brief).toContain('roundDurationSeconds')
-    expect(brief).toContain('"kind": "amrap"')
-    expect(brief).toContain('restSeconds is the rest between sets; it defaults to 90')
+    expect(brief).toContain('"format": "amrap"')
+    expect(brief).toContain('restBetweenRoundsSeconds to 90')
     expect(brief).toContain('set every rest field to 0')
     expect(brief).toContain('4 seconds per rep or calorie')
     expect(brief).toContain('no per-week variation')
@@ -144,8 +141,7 @@ describe('buildPlanBrief', () => {
     })
 
     expect(brief).toContain('Hands-free flow')
-    expect(brief).toContain('one window per set')
-    expect(brief).toContain('tap after every repeat')
+    expect(brief).toContain('prefer every and timed to untilDone')
   })
 
   it('ships an example that the importer accepts and that fits any equipment', () => {
@@ -173,8 +169,8 @@ describe('buildPlanBrief', () => {
   })
 })
 
-describe('block kinds', () => {
-  it('are all explained in the plan and repair prompts', () => {
+describe('block formats', () => {
+  it('are all explained in the plan and repair prompts, with an example', () => {
     const brief = buildPlanBrief({
       goal: '',
       weekdays: [1],
@@ -186,11 +182,12 @@ describe('block kinds', () => {
     })
     const repair = buildRepairPrompt([], '')
 
-    for (const kind of planBlockKinds) {
-      expect(brief).toContain(`- "${kind}":`)
-      expect(repair).toMatch(new RegExp(`block kinds: .*\\b${kind}\\b`))
+    for (const format of formatKinds) {
+      expect(brief).toContain(`- "${format}":`)
+      expect(repair).toMatch(new RegExp(`Formats: .*\\b${format}\\b`))
+      expect(PLAN_SOURCE_SCHEMA_EXAMPLE).toContain(`"format": "${format}"`)
     }
-    for (const field of ['warmup', 'everySeconds', 'scheme', 'timeCapSeconds']) {
+    for (const field of ['warmup', 'everySeconds', 'timeCapSeconds', 'repeat', '"8-10"', '"max"']) {
       expect(brief).toContain(field)
       expect(repair).toContain(field)
     }

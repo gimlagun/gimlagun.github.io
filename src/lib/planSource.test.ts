@@ -110,7 +110,7 @@ describe('parsePlanSource', () => {
   })
 
   it('reports structural errors', () => {
-    expect(errorCodes({ ...validSource, planSourceVersion: 2 })).toContain('invalidVersion')
+    expect(errorCodes({ ...validSource, planSourceVersion: 3 })).toContain('invalidVersion')
     expect(
       errorCodes({
         ...validSource,

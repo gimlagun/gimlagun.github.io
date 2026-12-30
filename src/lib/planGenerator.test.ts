@@ -29,8 +29,9 @@ import { catalogExercise, exerciseCatalogId } from '@/lib/exerciseRef'
 import {
   compilePlanSource,
   validatePlanSource,
-  type PlanSource,
-  type PlanSourceRoutine,
+  type PlanSource as AnyPlanSource,
+  type PlanSourceBlock,
+  type PlanSourceRoutine as AnyPlanSourceRoutine,
 } from '@/lib/planSource'
 import {
   canBeLoaded,
@@ -69,6 +70,10 @@ const context: GeneratorContext = {
   performedCatalogIds: [],
   useLibrary: false,
 }
+
+// The generator writes version 1 of the plan source.
+type PlanSource = AnyPlanSource<PlanSourceBlock>
+type PlanSourceRoutine = AnyPlanSourceRoutine<PlanSourceBlock>
 
 function options(overrides: Partial<GeneratorOptions> = {}): GeneratorOptions {
   return {

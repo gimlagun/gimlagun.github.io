@@ -644,20 +644,17 @@ Plan sources compile with the same functions (see Plan source and export).
 
 ## Plan source and export
 
-The AI-facing plan source (`src/lib/planSource.ts`, version 1 only) still names blocks with the old kinds:
-`sets`, `circuit`, `interval`, `amrap`, `emom`, `ladder`, `forTime`. `buildSourceBlock` compiles them. `sets`
-and `circuit` go through `setsBlock` and `circuitBlock`, so they are on the clock.
+The AI-facing plan source writes a block as the model has it (`src/lib/planBlock.ts`, version 2), with ranges, a target
+per round and repeats. `docs/training-plans.md` describes the format. `src/lib/planExport.ts` writes routines and plans
+in it. It leaves out:
 
-`src/lib/planExport.ts` writes blocks back as the closest form that builds the same block. The compact format
-**cannot say**:
+- the description of a free-text exercise;
+- the routine's own ready time (a block's is kept);
+- a metric that changes from round to round: all take the first one's.
 
-- a range or an open amount: it writes the top, or the catalog's default for an open amount;
-- a target per round: it writes the first round's target, except a ladder's scheme;
-- the sides of a free-text exercise, or `alternating`: catalog exercises get theirs from the catalog;
-- a block's ready time, or the routine's ready time;
-- a repeat's rest: a repeat is written as the block copied, and the rest is lost;
-- an `every` window per exercise, or the work time of one exercise inside a timed block;
-- the effort of every round but the first. Notes are kept.
+The plan generator still writes version 1 (`src/lib/planSource.ts`), which names blocks by kind: `sets`, `circuit`,
+`interval`, `amrap`, `emom`, `ladder`, `forTime`. `buildSourceBlock` compiles them. `sets` and `circuit` go through
+`setsBlock` and `circuitBlock`, so they are on the clock.
 
 ## Time estimate
 
@@ -744,7 +741,7 @@ number becomes a list with one value per repeat.
   (reading a run), `src/lib/runCues.ts` (cues), `src/lib/blockFlow.ts` (changing blocks),
   `src/lib/runChanges.ts` (sets and swaps during a workout), `src/lib/workoutRun.ts` (actions and ticks), `src/lib/activeWorkout.ts` (store and opening),
   `src/lib/workout.ts` (sessions and loads), `src/lib/workoutStage.ts` (the screen's figures and clock).
-- Estimate and plans: `src/lib/timeEstimate.ts`, `src/lib/planSource.ts`, `src/lib/planExport.ts`,
+- Estimate and plans: `src/lib/timeEstimate.ts`, `src/lib/planSource.ts`, `src/lib/planBlock.ts`, `src/lib/planExport.ts`,
   `src/data/defaultRoutines/build.ts`.
 - Editor: `src/pages/RoutineEditorPage.tsx`, `src/components/editor/`, `src/lib/editorBlock.ts`,
   `src/lib/routineForm.ts`.
@@ -769,8 +766,8 @@ number becomes a list with one value per repeat.
    `src/i18n/locales/{en,es,eu}.json` under `editor.blockKinds` and `editor.blockHints`.
 7. Add the editor fields in `src/components/editor/BlockFields.tsx`, and the cleanup in `sanitizeFormat`
    (`src/lib/routineForm.ts`).
-8. Decide what the compact plan format writes for it (`src/lib/planExport.ts`). Say in the code what it cannot
-   say.
+8. Add it to version 2 of the plan source (`src/lib/planBlock.ts`: type, fields, build and export) and to the prompt
+   (`src/lib/planPrompt.ts`), with an example.
 9. Test it in `blockValidation`, `timeline`, `runClock`, `timeEstimate` and `BlockFields`.
 
 To add a **starting point** only, do steps 6 and 7 for the editor. It is a format that already exists.

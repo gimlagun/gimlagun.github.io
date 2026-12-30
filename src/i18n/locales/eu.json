@@ -1320,7 +1320,11 @@
       "warmup": "berotze-serieak",
       "everySeconds": "txanda bakoitzeko denbora",
       "timeCapSeconds": "denbora-muga",
-      "scheme": "eskaileraren eskema"
+      "scheme": "eskaileraren eskema",
+      "format": "blokearen formatua",
+      "per": "erlojua txandako edo ariketako",
+      "repeat": "blokearen errepikapenak",
+      "readySeconds": "prestatzeko denbora"
     },
     "trainingDays": "Entrenamendu egunak",
     "includeTraining": "Sartu nire azken entrenamenduak",

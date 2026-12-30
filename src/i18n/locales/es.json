@@ -1320,7 +1320,11 @@
       "warmup": "series de calentamiento",
       "everySeconds": "tiempo de cada ronda",
       "timeCapSeconds": "límite de tiempo",
-      "scheme": "esquema de la escalera"
+      "scheme": "esquema de la escalera",
+      "format": "formato del bloque",
+      "per": "reloj por ronda o por ejercicio",
+      "repeat": "repeticiones del bloque",
+      "readySeconds": "tiempo para prepararse"
     },
     "trainingDays": "Días de entreno",
     "includeTraining": "Incluir mis entrenos recientes",

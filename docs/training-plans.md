@@ -151,12 +151,12 @@ imports and validates the answer. No API keys or backend.
 
    ```ts
    {
-     planSourceVersion: 1,
+     planSourceVersion: 2,
      name, description?, startDate?,
      days: [{ weekday, routine: string | null } | { weekday, library: string }],
      routines: [{
        name, description?,
-       blocks: PlanSourceBlock[] // the block kinds of the plan source
+       blocks: PlanFormatBlock[] // the model's blocks (src/lib/planBlock.ts)
      }]
    }
    ```
@@ -167,44 +167,57 @@ imports and validates the answer. No API keys or backend.
    value is a normal field error. When an answer holds several JSON objects, the last one with
    `planSourceVersion` is used, so a whole copied chat gives its newest plan.
 
-   Each exercise has `exercise` (catalog id or name), at most one of `reps`, `seconds`,
-   `meters`, `calories`, and optional `weightKg`. A circuit may cap each round with
-   `roundDurationSeconds`, and an `amrap` block has `durationSeconds` plus exercises. `emom` has
-   `rounds` and `everySeconds`, `forTime` has `rounds` and an optional `timeCapSeconds`, and `ladder`
-   has a `scheme`; its exercises need no target. `sets` may have `warmup: [{ reps, weightKg? }]`,
-   ignored on an exercise that takes none, and an `interval` the catalog id of its `exercise`, which
-   only picks the figure. These are additive to v1, so answers from older prompts still import.
+   **Version 2** (`src/lib/planBlock.ts`) is the one the prompts ask for. A block has the `format` of the
+   model (`docs/workout-model.md`), its `exercises` and an optional `repeat`:
+
+   | Format      | Fields, besides `rounds`                                                                   |
+   | ----------- | ------------------------------------------------------------------------------------------ |
+   | `untilDone` | `restBetweenExercisesSeconds` (0), `restBetweenRoundsSeconds` (90)                         |
+   | `timed`     | `workSeconds`, `restSeconds` (0), `restBetweenRoundsSeconds`                               |
+   | `every`     | `everySeconds` or `restSeconds`, `per` (`round` or `exercise`), `restBetweenRoundsSeconds` |
+   | `amrap`     | `durationSeconds`, and no `rounds`                                                         |
+   | `forTime`   | `timeCapSeconds`                                                                           |
+   - An exercise has `exercise` (catalog id or name) and at most one of `reps`, `seconds`, `meters` and
+     `calories`: a number, `"8-10"`, `"8+"` or `"max"`. Optional: `weightKg`, `rpe`, `note`, `warmup`, `name` (a
+     name of its own for a catalog exercise), `workSeconds` (in `timed`) and `perSide` (free text).
+   - A list gives one value per round, in the amount, `weightKg` and `rpe`: `"reps": [12, 10, "8+"]`. Its length
+     must be the number of rounds. An `amrap` takes none.
+   - `every` with `restSeconds` lets the app size the window, for the longest round. Models get sums wrong.
+   - In `timed`, an exercise without an amount works for the time of the format.
+
+   **Version 1** names its blocks by `kind` (`sets`, `circuit`, `interval`, `amrap`, `emom`, `ladder`, `forTime`), with
+   one number per target. The plan generator writes it, and answers from older prompts still import. Each block is
+   read by the field it has, `format` or `kind`, so an answer that mixes them imports too.
 
 3. **Parse** - `parsePlanSource` accepts bare JSON, a fenced block or the first balanced object in
    prose. It validates structure, unique ISO weekdays, positive numbers, routine references
    (against the source or the user's routines), duplicate routine names and conflicting metrics.
    Slips with one sensible reading are put right first (`src/lib/planAnswer.ts`): curly quotes,
-   comments, trailing commas, numbers written as text, empty fields. A range such as "8-10" becomes
-   its low end and the review says so. A pasted prompt is recognized, so its example plan is never
-   imported. Errors are structured (`{ code, path, detail }`) and can be turned into a repair prompt.
+   comments, trailing commas, numbers written as text, empty fields. A range stays one in an amount of
+   version 2; anywhere else "8-10" becomes its low end and the review says so. A pasted prompt is
+   recognized, so its example plan is never imported. Errors are structured (`{ code, path, detail }`) and can be turned into a repair prompt.
 4. **Resolve** - exercise queries match by exact id, then normalized name in en/es/eu.
    Plurals, hyphens and small words do not matter. Every other name is listed in the review with a
    first choice (`defaultExerciseChoices`): the same exercise without its equipment word, else the
    text as written. Similar exercises are only suggested. Nothing there blocks saving.
-5. **Compile** - `compilePlanSource` builds real blocks with `buildSourceBlock` (`src/lib/planSource.ts`),
+5. **Compile** - `compilePlanSource` builds real blocks with `buildFormatBlock` (version 2) or `buildSourceBlock` (version 1),
    creates a routine whose name is taken, by the user's list or a library day, under a numbered one
    ("Full body A 2"; only a refresh reuses by name, see `reuseByName`), estimates session time and warns about long sessions, empty
-   routines or a plan without rest days. Sets and circuits without an explicit duration are put on
+   routines or a plan without rest days. In version 1, sets and circuits without an explicit duration are put on
    the clock like library routines (`setsBlock` and `circuitBlock` in `src/data/defaultRoutines/build.ts`), and a circuit with a hold gets 10 s to
    change exercises unless the source says otherwise. Saving creates the routines first and the plan last.
 
 6. **Change** - the review edits like the generator's (swap, amounts, remove, Undo) and can ask the AI
    for a change: `buildChangePrompt` sends the plan as the review shows it, with the whole brief, so a
    new chat works too. **Change with AI** on a plan's page (`/plans/import?change=<planId>`) does the
-   same for a saved plan. `src/lib/planExport.ts` writes routines as plan source, and every library
-   routine survives the way there and back. The rename of an exercise and the details of a free-text
-   one do not. The prompt says that a timed set or round holds its rest too. Routines the answer does not change
+   same for a saved plan. `src/lib/planExport.ts` writes routines as version 2, which loses only
+   the description of a free-text exercise and the routine's own time to get ready. The prompt says that a window of `every` holds its rest too. Routines the answer does not change
    are reused, changed ones get a numbered name, and saving archives the old plan. The form starts
    from the plan's own answers (`generator` or `answers`), plus any newer area to go easy on. The
    goal and notes are not stored on the plan, since it travels in backups and sync.
 
-The plan source format is versioned (`planSourceVersion`), so new block kinds can be added
-without breaking old prompts.
+The plan source format is versioned (`planSourceVersion`), so it can change without breaking
+older answers.
 
 The on-device plan generator, which produces the same plan source format without an AI, lives in
 [plan-generator.md](plan-generator.md): `src/lib/planGenerator.ts` seeds its choices from
@@ -221,6 +234,7 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
 - `src/lib/planPrompt.ts` - brief, catalog index, change and repair prompts.
 - `src/lib/planAnswer.ts` - slips of an AI answer put right before validating it.
+- `src/lib/planBlock.ts` - blocks of version 2: types, checks, to the model and back.
 - `src/lib/planExport.ts` - plans and routines written back as plan source.
 - `src/lib/trainingSummary.ts` - recent training for the prompt, when the user adds it.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.

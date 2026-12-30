@@ -57,9 +57,9 @@ function options(overrides: Partial<GeneratorOptions> = {}): GeneratorOptions {
   }
 }
 
-type Day = PlanSourceRoutine & { weekday: number }
+type Day = PlanSourceRoutine<PlanSourceBlock> & { weekday: number }
 
-function weekOf(source: PlanSource): Day[] {
+function weekOf(source: PlanSource<PlanSourceBlock>): Day[] {
   return source.days.flatMap((day) => {
     const name = 'routine' in day ? day.routine : null
     const routine = source.routines.find((item) => item.name === name)

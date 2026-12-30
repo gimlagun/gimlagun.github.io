@@ -150,7 +150,7 @@ type Phase = { endsAt: number }
  * 0: where each stretch of work ends, from the start of the round. A hold goes in two stretches
  * when the sides go in turn. Null when the window is too short for the work.
  */
-export function roundPhases(exercises: Exercise[], change: number, window: number): Phase[] | null {
+function roundPhases(exercises: Exercise[], change: number, window: number): Phase[] | null {
   const phases: Phase[] = []
   let at = 0
 

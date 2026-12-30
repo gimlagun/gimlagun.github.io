@@ -1777,7 +1777,7 @@ function buildDay(
   weekTemplates: readonly string[],
   turnsTrunk: boolean,
   fitnessDay: FitnessDay | undefined,
-): PlanSourceRoutine {
+): PlanSourceRoutine<PlanSourceBlock> {
   const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
   const sportDay = descriptionKey(templateKey) === 'sport'
   const sportSlots = sportDay ? sportDaySlots(dayOptions) : undefined
@@ -1887,7 +1887,7 @@ function balanceTemplates(
 export function generatePlan(
   rawOptions: GeneratorOptions,
   context: GeneratorContext,
-): { source: PlanSource; notes: GeneratorNote[] } {
+): { source: PlanSource<PlanSourceBlock>; notes: GeneratorNote[] } {
   const options = withJumpLimits(normalizeOptions(rawOptions), context)
   const notes: GeneratorNote[] = []
 
@@ -1918,8 +1918,8 @@ export function generatePlan(
   const turnsTrunk = trunkTurnTemplate(weekTemplates, options)
   const joined = fitnessWeek(mapped, options, context)
   const used = new Set<string>()
-  const routines: PlanSourceRoutine[] = []
-  const routineByTemplate = new Map<string, PlanSourceRoutine>()
+  const routines: PlanSourceRoutine<PlanSourceBlock>[] = []
+  const routineByTemplate = new Map<string, PlanSourceRoutine<PlanSourceBlock>>()
 
   const days = mapped.map(({ weekday, item }) => {
     let routine = routineByTemplate.get(item)
