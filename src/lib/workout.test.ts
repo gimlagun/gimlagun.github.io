@@ -24,7 +24,6 @@ import {
   buildSession,
   changedLoads,
   countDoneSets,
-  isStepDone,
   totalSets,
   unrunAmraps,
   workoutProgress,
@@ -169,8 +168,6 @@ describe('counting', () => {
     state = toggleEntry(state, at(1), 'x', 0)
     state = toggleEntry(state, at(2), 'p', 1)
     expect(countDoneSets(state)).toBe(2)
-    const [first] = workoutSteps(state, 'en', t)
-    expect(first && isStepDone(first, state)).toBe(true)
   })
 
   it('knows the AMRAPs nobody ran, and counts each as a unit of progress', () => {

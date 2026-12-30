@@ -130,10 +130,6 @@ export function workoutSteps(
   return steps
 }
 
-export function isStepDone(step: WorkoutStep, run: Run): boolean {
-  return run.entries[step.key]?.[step.index]?.done === true
-}
-
 function amrapSegments(run: Run) {
   const blocks = sessionBlocks(run)
   return timelineOf(run).filter(
