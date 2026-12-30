@@ -14,6 +14,7 @@ import { estimatedMinutes } from './format'
 import { isPlanGeneratorConfig } from './validators'
 import { exerciseCatalogId } from './exerciseRef'
 import {
+  blockExerciseIds,
   generatePlan,
   hasBalanceExercise,
   regenerateDay,
@@ -231,7 +232,8 @@ describe('balance work', () => {
         source.routines
           .filter((routine) =>
             routine.blocks.some(
-              (block) => block.kind === 'sets' && balanceIds.includes(block.exercise),
+              // On a day that opens with power it is part of the warm-up.
+              (block) => blockExerciseIds(block).some((id) => balanceIds.includes(id)),
             ),
           )
           .map(({ name }) => name),

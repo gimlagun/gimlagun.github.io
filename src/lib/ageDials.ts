@@ -76,3 +76,22 @@ export function skillShares(
       answer === undefined ? 1 - ((1 - byAge) * (1 - most('balance', usual))) / (1 - usual) : byAge,
   }
 }
+
+/**
+ * What a session of general fitness opens with, from one draw: as the shares grow with age, the same
+ * seed only gains. Power has the low end of the draw up to its share at 40, then agility its own
+ * turns, and power grows past them. Without balance work, power has the turns that nobody takes.
+ */
+export function fitnessSkills(
+  draw: number,
+  answer: boolean | undefined,
+  age: number | null | undefined,
+  sports?: readonly SportId[],
+): { power: boolean; balance: boolean; agility: boolean } {
+  const shares = skillShares(answer, age, sports)
+  const balance = draw >= 1 - shares.balance
+  const from = ageDials(null).power
+  const agility = draw >= from && draw < from + shares.agility
+  const power = !agility && draw < ageDials(age).power + shares.agility
+  return { power: power || !(balance || agility), balance, agility }
+}

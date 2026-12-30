@@ -836,7 +836,7 @@
   },
   "otherCardio": {
     "label": "Cardio outside the app",
-    "hint": "Brisk walks, runs, rides, matches. If you already do plenty, general fitness routines leave more time for strength.",
+    "hint": "Brisk walks, runs, rides, matches. If you already do plenty, general fitness leaves more time for strength.",
     "options": {
       "little": "Little or none",
       "some": "Some",
@@ -1354,6 +1354,7 @@
       "sport": "Sport strength plan"
     },
     "planDescription": "{{days}} training days a week.",
+    "fitnessDescription": "Strength and cardio, with a few fast moves while you are fresh. {{days}} training days a week.",
     "routines": {
       "full-body-a": "Full body A",
       "full-body-b": "Full body B",
@@ -1396,6 +1397,7 @@
       "mobility": "Easy movements for the hips, spine and shoulders.",
       "conditioningCircuit": "A strength circuit, with an AMRAP to finish when time allows. Keep a pace where you can only say a few words, without losing your technique.",
       "conditioningIntervals": "Start easy, then go hard: a few words at most. Go easy between efforts, and keep to easy cardio while time allows.",
+      "closingIntervals": "It ends with intervals: a few easy minutes, then hard efforts where you can say a few words at most, going easy between them.",
       "easyCardio": "Easy cardio at one steady pace, to build your aerobic base and recover.",
       "sport": "Full-body strength with one sport-specific accessory.",
       "running": "Strength for runners: squat, hinge and single-leg work, plus calves and shins.",

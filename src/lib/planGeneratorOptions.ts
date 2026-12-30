@@ -1,5 +1,10 @@
 import { equipmentIds, sportIds } from '@/data/exercises'
-import { easeOnAreaIds, experienceLevelIds, generatorGoalIds } from '@/data/planTemplates'
+import {
+  easeOnAreaIds,
+  experienceLevelIds,
+  generatorGoalIds,
+  otherCardioIds,
+} from '@/data/planTemplates'
 import type { GeneratorOptions } from './planGenerator'
 import { readJson, removeStored, writeJson } from './storage'
 
@@ -37,6 +42,7 @@ export function loadGeneratorOptions(): GeneratorOptions | null {
     ? stored.easeOn.filter((item) => easeOnAreaIds.some((id) => id === item))
     : []
   const sport = sportIds.find((id) => id === stored.sport) ?? null
+  const otherCardio = otherCardioIds.find((id) => id === stored.otherCardio)
 
   return {
     goal,
@@ -47,6 +53,7 @@ export function loadGeneratorOptions(): GeneratorOptions | null {
     equipment,
     easeOn,
     ...(typeof stored.balance === 'boolean' ? { balance: stored.balance } : {}),
+    ...(otherCardio ? { otherCardio } : {}),
   }
 }
 

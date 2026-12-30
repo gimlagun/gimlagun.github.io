@@ -42,6 +42,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('PlanGeneratorPage regenerating', () => {
   it('changes the exercises of a day on every press', () => {
     open()
+    click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
 
@@ -57,6 +58,7 @@ describe('PlanGeneratorPage regenerating', () => {
 
   it('stays custom when the week is regenerated or the saved plan refreshed', () => {
     const first = open()
+    click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
     click('Regenerate week')
@@ -77,6 +79,7 @@ describe('PlanGeneratorPage regenerating', () => {
 
   it('never reuses the routines of an earlier plan', () => {
     const first = open()
+    click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
     click('Save plan')
@@ -102,6 +105,7 @@ describe('PlanGeneratorPage regenerating', () => {
 
   it('saves a swap in a renamed routine', () => {
     const first = open()
+    click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
     click('Save plan')
@@ -109,6 +113,7 @@ describe('PlanGeneratorPage regenerating', () => {
     first.unmount()
 
     open()
+    click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
     mondayExercises()

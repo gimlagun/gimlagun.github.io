@@ -26,10 +26,11 @@ import {
  * change sides on the clock, makes the fitting choose differently on purpose. Cases with a renegade
  * row, a cossack squat, a 90/90 switch or a lunge to press were taken again when their sides began
  * to alternate, and those with core work or intervals that changed when loaded trunk turns began to suit any
- * level, a week with two core slots got one for rotation, and intermediates got 4 x 2 min.
+ * level, a week with two core slots got one for rotation, and intermediates got 4 x 2 min. The general
+ * fitness plans were taken again when their weeks got cardio and power.
  */
 const PLAN_HASHES =
-  '44945e6e,9218db14,5f61b5e3,daad54b6,ffb0f939,c16890e6,,95e06c83,383cf47,98eb552a,a76d79ac,d67a8851,b5fb6eac,eac9706d,a9df6d6c,75dcc739,29b548d7,24d37b69,9e67b5f2,a03f7e8,658d6563,b4be524c,4c019d8,,61669045,1b715c36,c5e3eeb9,c9f06499,e2cd7aad,ec9238a5,4e3aa257,5fac02d,44665c8c,6aa5392d,41acc428,5c60f3de,6e170440,402aeac7,6b35569d,c26b3d8c,174f98fe,db674c85,9e3fcd75,b638086a,93405af0,,1409326e,bd711843,95d7699,3985311c,6a46c22b,de33fa2e,ee5967c6,5d7bdb6e,af27faa7,c0838ca9,d6f64bae,67787eab,d9c7c7e2,ded4a872,a207812e,349d1b4c,c5ee86ca,53703c8a,418195,1119ac86,2e846cbc,,e1675e91,fe19f55b,25623bbb,a38e404b,d06643a5,bc1eb251,74a57bc9,557b906b,c9505344,40ac9e6c,fab7cef3,5a2c7524,9237ff5c,e77a40b5,7ce512f,6b6eb7e4,bc9b6d5d,308cf21a,feb79c78,c0e76e0a,99b5ef52,91bf2fac,6c73b352,7562e392,b0d305ea,454fd7ef,8f4a545e,c9f27e42,e71281ae,ed098fb8,2cdb9da6,13aea6ad,c6b33af5,c207c523,79f4ba18,b5ff90c2,81f25602,d6955362,84ac52cd,1cc89bc4,f37c6bb7,bdca5c3c,7d8c5f6d,f3a4da7e,8c213ccd,d1eec8c9,a30932f2,8c2e0622,2b34e6c5,efb0e45e,af9a26d6,6d51acab'.split(
+  '44945e6e,9218db14,545a5d64,daad54b6,ffb0f939,c16890e6,,7913e66e,383cf47,98eb552a,a76d79ac,d67a8851,b5fb6eac,eac9706d,a9df6d6c,75dcc739,29b548d7,16900bf7,9e67b5f2,a03f7e8,658d6563,b4be524c,4d6fb2a8,,61669045,1b715c36,c5e3eeb9,70035068,e2cd7aad,ec9238a5,4e3aa257,5fac02d,ac11d1e8,6aa5392d,41acc428,5c60f3de,6e170440,1f83804,6b35569d,c26b3d8c,174f98fe,db674c85,89fd11c3,b638086a,93405af0,,1409326e,472641cd,95d7699,3985311c,6a46c22b,de33fa2e,251af60f,5d7bdb6e,af27faa7,c0838ca9,d6f64bae,67787eab,d9c7c7e2,ded4a872,a207812e,349d1b4c,83ad3faf,53703c8a,418195,1119ac86,2e846cbc,,e1675e91,fe19f55b,25623bbb,a38e404b,836ee447,bc1eb251,74a57bc9,557b906b,c9505344,31027f91,fab7cef3,5a2c7524,9237ff5c,e77a40b5,7ce512f,6b6eb7e4,bc9b6d5d,308cf21a,feb79c78,902313b4,99b5ef52,91bf2fac,6c73b352,7562e392,b0d305ea,454fd7ef,8f4a545e,c9f27e42,e71281ae,c069685b,2cdb9da6,13aea6ad,c6b33af5,c207c523,6f142453,b5ff90c2,81f25602,d6955362,84ac52cd,a638f560,f37c6bb7,bdca5c3c,7d8c5f6d,f3a4da7e,73cf1e29,d1eec8c9,a30932f2,8c2e0622,2b34e6c5,15f74acd,af9a26d6,6d51acab'.split(
     ',',
   )
 

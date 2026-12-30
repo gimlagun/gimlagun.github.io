@@ -986,7 +986,8 @@ export type OtherCardio = (typeof otherCardioIds)[number]
 
 /**
  * Easy cardio that a full-body routine for general fitness keeps, in seconds by session length:
- * docs/routine-generator.md, "Cardio in general fitness". Weekly plans do not read it.
+ * docs/routine-generator.md, "Cardio in general fitness". Its weekly plans keep it on the days
+ * without power: docs/plan-generator.md, "General fitness".
  */
 export function fitnessCardioSeconds(sessionMinutes: number, other?: OtherCardio): number {
   if (other === 'plenty') return 0

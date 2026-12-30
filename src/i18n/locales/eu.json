@@ -836,7 +836,7 @@
   },
   "otherCardio": {
     "label": "Aplikaziotik kanpoko kardioa",
-    "hint": "Bizkor ibiltzea, korrika, bizikleta, partidak. Dagoeneko asko egiten baduzu, forma orokorreko errutinek denbora gehiago uzten diote indarrari.",
+    "hint": "Bizkor ibiltzea, korrika, bizikleta, partidak. Dagoeneko asko egiten baduzu, forma orokorreko entrenamenduek denbora gehiago uzten diote indarrari.",
     "options": {
       "little": "Gutxi edo batere ez",
       "some": "Pixka bat",
@@ -1354,6 +1354,7 @@
       "sport": "Kirol indar plana"
     },
     "planDescription": "{{days}} entrenamendu egun astean.",
+    "fitnessDescription": "Indarra eta kardioa, eta mugimendu azkar batzuk nekatu aurretik. {{days}} entrenamendu egun astean.",
     "routines": {
       "full-body-a": "Gorputz osoa A",
       "full-body-b": "Gorputz osoa B",
@@ -1396,6 +1397,7 @@
       "mobility": "Mugimendu errazak aldaketarako, bizkarrezurrerako eta sorbaldetarako.",
       "conditioningCircuit": "Indar zirkuitua, denborak uzten badu AMRAP batekin amaituta. Eutsi hitz gutxi batzuk bakarrik esateko moduko erritmoari, teknika galdu gabe.",
       "conditioningIntervals": "Hasi lasai, eta gero estutu: hitz gutxi batzuk esateko moduan, gehienez. Lasaitu ahaleginen artean eta, denborak uzten badu, jarraitu kardio arinarekin.",
+      "closingIntervals": "Intervaloekin amaitzen da: minutu lasai batzuk, eta gero ahalegin gogorrak, gehienez hitz gutxi batzuk esateko modukoak, tartean lasaituz.",
       "easyCardio": "Kardio arina erritmo egonkorrean, oinarri aerobikoa sortzeko eta errekuperatzeko.",
       "sport": "Gorputz osoko indarra, zure kirolerako eranskin zehatz batekin.",
       "running": "Indarra korrikalarientzat: squata, aldaka-tolestura eta hanka bakarreko lana, eta bikiak eta tibialak.",

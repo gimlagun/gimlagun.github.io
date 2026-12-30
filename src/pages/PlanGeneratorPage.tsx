@@ -7,7 +7,12 @@ import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
-import { BalancePicker, EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import {
+  BalancePicker,
+  EaseOnPicker,
+  EquipmentPicker,
+  OtherCardioPicker,
+} from '@/components/GeneratorAnswers'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { exerciseCatalog, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
@@ -39,6 +44,7 @@ import {
   withoutPlanSwaps,
   type PlanSwaps,
 } from '@/lib/planSwaps'
+import { joinsQualities, weekUsesSports } from '@/lib/fitnessWeek'
 import { jumpHistory, withJumpLimits } from '@/lib/jumps'
 import { loadProfile, profileAge, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
@@ -139,6 +145,7 @@ export function PlanGeneratorPage() {
 
   const [age] = useState(() => profileAge(loadProfile()))
   const sessions = useMemo(loadSessions, [])
+  const [sports] = useState(() => loadProfile()?.sports ?? [])
   const jumps = useMemo(() => jumpHistory(sessions, new Date()), [sessions])
   const [maxRunSeconds] = useState(() =>
     runLimitSeconds(longestRunSeconds(sessions, new Date()), loadProfile()?.sports ?? []),
@@ -168,6 +175,12 @@ export function PlanGeneratorPage() {
   const [equipment, setEquipment] = useState<EquipmentId[]>(start.equipment)
   const [easeOn, setEaseOn] = useState<EaseOnArea[]>(start.easeOn)
   const [balance, setBalance] = useState(start.balance)
+  const [otherCardio, setOtherCardio] = useState(
+    () =>
+      (refreshOptions ? undefined : loadProfile()?.otherCardio) ??
+      initial?.otherCardio ??
+      undefined,
+  )
   const [generation, setGeneration] = useState(0)
   // Counts single-day changes, so every press uses a new seed.
   const [dayVariation, setDayVariation] = useState(0)
@@ -192,6 +205,7 @@ export function PlanGeneratorPage() {
       performedCatalogIds: performedIdsFromSessions(),
       age,
       jumps,
+      sports,
       maxRunSeconds,
       // Only a ready-made plan is matched to the library again.
       useLibrary: refreshConfig.custom !== true,
@@ -209,6 +223,7 @@ export function PlanGeneratorPage() {
     equipment,
     easeOn,
     ...(balance === undefined ? {} : { balance }),
+    ...(otherCardio ? { otherCardio } : {}),
   }
 
   // The preview is only worth keeping when the same answers would not give it back.
@@ -249,6 +264,7 @@ export function PlanGeneratorPage() {
     setEquipment(offer.options.equipment)
     setEaseOn(offer.options.easeOn)
     setBalance(offer.options.balance)
+    setOtherCardio(offer.options.otherCardio)
     setSwaps(offer.swaps)
     setGeneration(offer.generation)
     setDayVariation(offer.dayVariation)
@@ -287,6 +303,7 @@ export function PlanGeneratorPage() {
       performedCatalogIds,
       age,
       jumps,
+      sports,
       maxRunSeconds,
       useLibrary,
     }
@@ -441,6 +458,10 @@ export function PlanGeneratorPage() {
           equipment={preview.options.equipment}
           easeOn={preview.options.easeOn}
           balance={preview.options.balance}
+          otherCardio={
+            joinsQualities(preview.options) ? (preview.options.otherCardio ?? null) : undefined
+          }
+          usesSports={weekUsesSports(preview.options, sports)}
         />
 
         {refreshPlan ? (
@@ -648,6 +669,16 @@ export function PlanGeneratorPage() {
           onChange={(value) => setBalance(value ?? undefined)}
         />
       </fieldset>
+
+      {joinsQualities({ goal, sessionMinutes }) ? (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="text-xl font-semibold tracking-tight">{t('otherCardio.label')}</legend>
+          <OtherCardioPicker
+            value={otherCardio ?? null}
+            onChange={(value) => setOtherCardio(value ?? undefined)}
+          />
+        </fieldset>
+      ) : null}
 
       <PlanDisclaimer />
 

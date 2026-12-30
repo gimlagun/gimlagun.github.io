@@ -12,7 +12,6 @@ import {
   type SportId,
 } from '@/data/exercises'
 import {
-  agilityDoses,
   dayTemplates,
   FITNESS_CIRCUIT_MINUTES,
   fullBodySports,
@@ -28,14 +27,14 @@ import {
   type OtherCardio,
   steadyCardioIds,
 } from '@/data/planTemplates'
-import { ageDials, balanceShare, skillShares, sportBalanceShare } from '@/lib/ageDials'
 import {
-  jumpStep,
-  ladderStep,
-  readyMadeJumpStep,
-  restedForJumps,
-  withJumpLimits,
-} from '@/lib/jumps'
+  ageDials,
+  balanceShare,
+  fitnessSkills,
+  skillShares,
+  sportBalanceShare,
+} from '@/lib/ageDials'
+import { jumpStep, readyMadeJumpStep, restedForJumps, withJumpLimits } from '@/lib/jumps'
 import { exerciseTakesWarmup, exerciseCatalogId } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
@@ -55,6 +54,7 @@ import {
   pickSteadyCardio,
   estimateEntries,
   sessionBudgetSeconds,
+  skillTextKey,
 } from '@/lib/planGenerator'
 import { exerciseSides, targetForRound, workSecondsOf } from '@/lib/blockHelpers'
 import type { Block, Exercise } from '@/lib/blockModel'
@@ -112,8 +112,6 @@ export type RoutineRequest = {
 export type RoutineContext = Omit<GeneratorContext, 'useLibrary'> & {
   /** Steers 'auto' to what the week lacks, or else to what has rested longest. */
   recentTraining?: RecentTraining
-  /** From the profile: some ask for more agility or balance. */
-  sports?: readonly SportId[]
   /** The longest of the last 30 days; missing or 0 when there was none. */
   longestRunSeconds?: number
 }
@@ -409,15 +407,7 @@ function skillsFor(
     }
   }
 
-  // Power has the low end of the draw up to its share at 40, then agility its own turns, and power
-  // grows past them. Without balance work, power has the turns that nobody takes.
-  const { power: share } = ageDials(context.age)
-  const shares = skillShares(request.balance, context.age, context.sports)
-  const balance = draw >= 1 - shares.balance
-  const from = ageDials(null).power
-  const agility = draw >= from && draw < from + shares.agility
-  const power = !agility && draw < share + shares.agility
-  return { power: power || !(balance || agility), balance, agility }
+  return fitnessSkills(draw, request.balance, context.age, context.sports)
 }
 
 /**
@@ -777,11 +767,6 @@ export function generateRoutine(
   const sport = sportOf(focus, request)
   const power = fitted.find(({ kind }) => kind === 'power')
   const powerIds = power ? blockExerciseIds(power.block) : []
-  const skillText = powerIds.some((id) => ladderStep(id) !== undefined)
-    ? 'jumps'
-    : powerIds.some((id) => id in agilityDoses)
-      ? 'agility'
-      : 'power'
   const runs = fitted.flatMap(({ block }) => blockExerciseIds(block)).some(isRun)
   const walksAfter =
     runs &&
@@ -796,7 +781,7 @@ export function generateRoutine(
           ? `planGenerator.routineDescriptions.${options.sport}`
           : (descriptionKeys[key] as string),
     ),
-    power ? context.t(`routineGenerator.descriptions.${skillText}`) : '',
+    power ? context.t(skillTextKey(powerIds)) : '',
     skills.balance ? context.t('routineGenerator.descriptions.balance') : '',
     fullBody && fitted.some(({ kind }) => kind === 'steady')
       ? context.t('routineGenerator.descriptions.easyCardio')

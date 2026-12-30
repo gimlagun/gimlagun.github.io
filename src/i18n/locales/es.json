@@ -836,7 +836,7 @@
   },
   "otherCardio": {
     "label": "Cardio fuera de la app",
-    "hint": "Caminar a paso ligero, correr, bici, partidos. Si ya haces bastante, las rutinas de forma general dejan más tiempo para la fuerza.",
+    "hint": "Caminar a paso ligero, correr, bici, partidos. Si ya haces bastante, los entrenamientos de forma general dejan más tiempo para la fuerza.",
     "options": {
       "little": "Poco o nada",
       "some": "Algo",
@@ -1354,6 +1354,7 @@
       "sport": "Plan de fuerza para tu deporte"
     },
     "planDescription": "{{days}} días de entrenamiento por semana.",
+    "fitnessDescription": "Fuerza y cardio, con algo de trabajo rápido antes de cansarte. {{days}} días de entrenamiento por semana.",
     "routines": {
       "full-body-a": "Cuerpo completo A",
       "full-body-b": "Cuerpo completo B",
@@ -1396,6 +1397,7 @@
       "mobility": "Movimientos suaves para caderas, columna y hombros.",
       "conditioningCircuit": "Un circuito de fuerza, con un AMRAP final si hay tiempo. Ve a un ritmo en el que solo puedas decir unas pocas palabras, sin perder la técnica.",
       "conditioningIntervals": "Empieza suave y luego aprieta: que solo puedas decir unas pocas palabras. Afloja entre esfuerzos y, si hay tiempo, sigue con cardio suave.",
+      "closingIntervals": "Termina con intervalos: unos minutos suaves y luego esfuerzos intensos, en los que solo puedas decir unas pocas palabras, aflojando entre uno y otro.",
       "easyCardio": "Cardio suave a ritmo constante, para crear base aeróbica y recuperar.",
       "sport": "Fuerza de cuerpo completo con un accesorio específico de tu deporte.",
       "running": "Fuerza para corredores: sentadilla, bisagra y trabajo a una pierna, más gemelos y tibiales.",

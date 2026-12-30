@@ -60,6 +60,7 @@ Generated and ready-made plans are general fitness guidance, not professional ad
 | Equipment      | Presets (none, home, full gym) that can then be edited                     | Full gym        |
 | Go easy on     | Knees, lower back, shoulders, wrists, jumping (optional, multiple)         | None            |
 | Balance work   | By age, always or never                                                    | By age          |
+| Other cardio   | Little, some or plenty outside the app; only for general fitness           | Not answered    |
 
 An optional profile (`src/lib/profile.ts`) may hold the experience, equipment, "go easy on" and
 balance answers, which then stand in for these. When it has exactly one sport, a sport plan starts with that one.
@@ -86,6 +87,7 @@ export type GeneratorOptions = {
   equipment: EquipmentId[] // bodyweight is always implied
   easeOn: EaseOnArea[]
   balance?: boolean // always or never; missing goes by age
+  otherCardio?: 'little' | 'some' | 'plenty' // cardio outside the app; missing means not said
 }
 
 export type GeneratorContext = {
@@ -133,6 +135,8 @@ Before building anything, `generatePlan` looks for a [ready-made plan](#ready-ma
 - every routine only uses equipment the user has,
 - every routine's `defaultRoutineEstimatedMinutes` is within the session length,
 - for a sport goal, at least one routine is tagged with that sport,
+- for general fitness from 30 minutes, at least one routine has cardio, unless the user has plenty elsewhere. None of the
+  ready-made plans has it yet (release T4 of [the roadmap](roadmap.md)), so these answers get a generated plan,
 - no exercise in it is excluded by the "go easy on" areas.
 
 Among the matches, plans that use weights win over band plans, and those over bodyweight ones, so gear the
@@ -176,6 +180,8 @@ Goal overrides:
   days a press, shoulder care and grip next to the pulls, and surfing days add a vertical pull, a pop-up, one
   shoulder-care exercise and obliques work, with the press last. Football, basketball and skiing days (`balanceSports`) have a balance
   exercise in the warm-up, unless the user never wants it; ready-made plans are not held to it.
+
+- **General fitness** keeps the split of the table and adds to it: see [General fitness](#general-fitness).
 
 If the session length is too short for a split (under 30 minutes for anything but full body),
 fall back to full body and add a `split-simplified` note.
@@ -348,6 +354,37 @@ in `intervalsByLevel`.
   first level, so the others get it only when nothing else fits the answers.
 - The text says how hard: "a few words at most". From efforts of 2 minutes (`LONG_EFFORT_SECONDS`) it adds how to pace them: not
   flat out from the start, the last as fast as the first, and hardly a word by the end.
+
+### General fitness
+
+From 30 minutes, a general fitness plan joins strength, cardio and power, because that is what the name promises
+([routine-criteria.md](routine-criteria.md), criterion 1). `fitnessWeek` (`src/lib/fitnessWeek.ts`) decides what each routine of
+the week adds to its strength work:
+
+- **Power, jumps or quick feet** open up to two leg or full-body days, as far apart as the week allows and never back to back, Sunday
+  and Monday included. A week of two or more days keeps one day without. The block is the one of single routines
+  ([skill block](routine-generator.md#skill-block)): same exercises, doses, jump ladder and share of agility. With two such days,
+  the draws are half a turn apart, so one has jumps at most and they differ. Balance keeps its own days, and below 60 minutes it
+  moves into the warm-up of a day that opens with power.
+- **Easy cardio** closes the other days, for the minutes of `fitnessCardioSeconds`. A day with power has some only when time is left.
+  The mobility day has none.
+- **Intervals** close one upper-body day instead, the farthest from leg work: from intermediate, three days and 45 minutes, and not for who has
+  some or plenty of cardio elsewhere. They start with 3 easy minutes, as the body is warm, and take the longest efforts
+  that fit (see [Intervals](#intervals)). When only walking is left, the day has easy cardio.
+- **The only day of a week** has both power and cardio. If it runs over, as it can in 30 minutes, power goes.
+- The strength work is fitted to the time that is left, with the steps below.
+
+Strength and muscle plans do not change, nor do 20-minute sessions. Measured on 2026-12-30, before and after, in weekly sets of leg, push and
+pull exercises for beginner, intermediate and advanced (30 plans each, over the equipment presets). Sessions used to end
+well before the time asked, so most of the cardio took nothing from strength:
+
+| Minutes | Three days                     | Four days                      |
+| ------- | ------------------------------ | ------------------------------ |
+| 30      | 24 / 21 / 25, now 24 / 21 / 23 | 28 / 39 / 40, now 27 / 31 / 30 |
+| 45      | 24 / 21 / 25, now 24 / 21 / 24 | 28 / 43 / 49, now 28 / 37 / 39 |
+| 60      | 24 / 21 / 25, now the same     | 28 / 43 / 49, now 28 / 43 / 48 |
+
+All of them have cardio and power, and every full-body day keeps a leg, a push and a pull exercise. `src/lib/fitnessWeek.test.ts` checks it.
 
 ### 6. Time fitting
 

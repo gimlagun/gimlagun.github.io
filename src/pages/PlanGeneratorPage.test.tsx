@@ -256,4 +256,27 @@ describe('PlanGeneratorPage balance work', () => {
     expect(loadProfile()?.balance).toBe(true)
     expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
   })
+
+  it('asks about cardio elsewhere only where it counts, starting from the profile', () => {
+    updateProfile({ otherCardio: 'plenty' })
+    renderPage()
+    const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+
+    expect(screen.getByRole('button', { name: 'Plenty' })).toHaveAttribute('aria-pressed', 'true')
+    press('Build muscle')
+    expect(screen.queryByRole('button', { name: 'Plenty' })).not.toBeInTheDocument()
+    press('General fitness')
+    press('20 min')
+    expect(screen.queryByRole('button', { name: 'Plenty' })).not.toBeInTheDocument()
+
+    press('45 min')
+    press('Little or none')
+    press('Generate plan')
+    expect(loadGeneratorOptions()?.otherCardio).toBe('little')
+    expect(loadProfile()?.otherCardio).toBe('plenty')
+
+    press('Save plan')
+    expect(loadPlans()[0]?.description).toMatch(/^Strength and cardio/)
+    expect(loadPlans()[0]?.generator?.options.otherCardio).toBe('little')
+  })
 })

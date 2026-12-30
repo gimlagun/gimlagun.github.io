@@ -1,5 +1,10 @@
 import { equipmentIds, sportIds } from '@/data/exercises'
-import { easeOnAreaIds, experienceLevelIds, generatorGoalIds } from '@/data/planTemplates'
+import {
+  easeOnAreaIds,
+  experienceLevelIds,
+  generatorGoalIds,
+  otherCardioIds,
+} from '@/data/planTemplates'
 import { entryCount, entryPosition } from './blockHelpers'
 import { isBlock } from './blockValidation'
 import { isDateKey } from './dateKey'
@@ -166,6 +171,13 @@ export function isPlanGeneratorConfig(value: unknown): boolean {
 
   const options = value.options
   if (options.balance !== undefined && typeof options.balance !== 'boolean') {
+    return false
+  }
+
+  if (
+    options.otherCardio !== undefined &&
+    !otherCardioIds.some((id) => id === options.otherCardio)
+  ) {
     return false
   }
 

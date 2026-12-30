@@ -400,7 +400,11 @@ function PlanImportForm({
   /** The next plan, here or in the generator, starts from these answers. */
   function rememberAnswers() {
     const last = loadGeneratorOptions()
-    saveGeneratorOptions({ ...swapOptions, ...(last && { goal: last.goal, sport: last.sport }) })
+    saveGeneratorOptions({
+      ...swapOptions,
+      ...(last && { goal: last.goal, sport: last.sport }),
+      ...(last?.otherCardio ? { otherCardio: last.otherCardio } : {}),
+    })
   }
 
   /** Another answer is another plan: the errors and the review of the previous one go. */

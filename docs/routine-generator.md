@@ -205,7 +205,8 @@ a full-body routine with that goal keeps time for easy cardio, at the end. The m
 - **At 20 minutes** the strength work is one circuit, for every level. It takes no barbell, cable or machine,
   which nobody can hold between rounds, and no carries. It has 3 to 5 exercises, always a leg, a push and a
   pull, and gives up the last ones when that lets it do another round.
-- The other focuses and goals, and weekly plans, do not change.
+- The other focuses and goals do not change. Weekly plans have their own rules:
+  [General fitness](plan-generator.md#general-fitness).
 
 **Cardio outside the app.** Whoever already runs or rides needs less of it here. The profile asks how much, and the
 generator page too, where the answer counts for that visit. Not answered means the whole amount, because the name

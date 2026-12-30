@@ -28,6 +28,7 @@ import {
   beginnerBalanceIds,
   easeOnAreaIds,
   experienceLevelIds,
+  fitnessCardioSeconds,
   finisherStations,
   agilityDoses,
   groundedPowerIds,
@@ -54,6 +55,7 @@ import {
   sportSpecificPowerIds,
   slotsBySport,
   splitFor,
+  TWO_SKILL_BLOCKS_MINUTES,
   steadyCardioForExperienced,
   steadyCardioIds,
   warmupByPattern,
@@ -62,6 +64,7 @@ import {
   type ExperienceLevel,
   type GeneratorGoal,
   type IntervalPrescription,
+  type OtherCardio,
   type Slot,
   type SlotRole,
 } from '@/data/planTemplates'
@@ -76,6 +79,8 @@ import type {
   PlanSourceRoutine,
 } from '@/lib/planSource'
 import type { Block } from '@/lib/blockModel'
+import { MIN_BLOCK_LEAD_IN_SECONDS } from '@/lib/blockFlow'
+import { fitnessWeek, joinsQualities, weekdayGap, type FitnessDay } from '@/lib/fitnessWeek'
 import { routineEstimate } from '@/lib/timeEstimate'
 import { createRng, hashString, type Rng } from '@/lib/random'
 import { isRun, runLimitSeconds } from '@/lib/runs'
@@ -96,6 +101,8 @@ export type GeneratorOptions = {
   easeOn: EaseOnArea[]
   /** A balance exercise in every session or in none. Missing goes by age. */
   balance?: boolean
+  /** Cardio the user does elsewhere, which general fitness then needs less of. Missing: not said. */
+  otherCardio?: OtherCardio
   /** Worked out by `withJumpLimits` and never stored: no jump above this step of the ladder. */
   jumpStep?: number
   /** Worked out too: no long bouts of bouncing either. */
@@ -114,6 +121,8 @@ export type GeneratorContext = {
   performedCatalogIds: readonly string[]
   /** Sets how often balance comes up. Missing when the user gave no birth year. */
   age?: number | null
+  /** From the profile: some ask for more agility or balance. */
+  sports?: readonly SportId[]
   /** What the sessions say about jumps. Missing means none yet. */
   jumps?: JumpHistory
   /** The longest run to suggest. Missing means that the user has not run lately. */
@@ -264,6 +273,17 @@ export function hasBalanceExercise(routine: DefaultRoutine): boolean {
   return defaultRoutineCatalogIds(routine).some((id) => balanceIds.includes(id))
 }
 
+/** Whether some of its days have cardio: one steady effort, or intervals. */
+function hasCardio(plan: LibraryPlan): boolean {
+  return libraryPlanRoutines(plan).some(({ blocks }) =>
+    blocks.some(
+      (block) =>
+        block.kind === 'interval' ||
+        (block.kind === 'sets' && steadyCardioIds.includes(block.exercise.catalogId)),
+    ),
+  )
+}
+
 function libraryPlanMatches(
   plan: LibraryPlan,
   options: GeneratorOptions,
@@ -284,6 +304,11 @@ function libraryPlanMatches(
   }
 
   if (allBalance && !libraryPlanRoutines(plan).every(hasBalanceExercise)) {
+    return false
+  }
+
+  // General fitness means strength and cardio, whoever wrote the plan.
+  if (joinsQualities(options) && options.otherCardio !== 'plenty' && !hasCardio(plan)) {
     return false
   }
 
@@ -826,7 +851,10 @@ function groundedPowerBlock(
     return entry && !sore.includes(id) && exerciseFitsOptions(entry, options) ? [entry] : []
   })
   const jumps = template.jumps ? fittingJumps(options) : []
-  const entry = stream.pick(jumps.length > 0 ? jumps : fitting)
+  const open = jumps.length > 0 ? jumps : fitting
+  // Another day of the week may have taken one.
+  const unused = open.filter(({ id }) => !used.has(id))
+  const entry = stream.pick(unused.length > 0 ? unused : open)
   if (!entry) {
     return null
   }
@@ -1105,6 +1133,27 @@ export function pickSteadyCardio(
 /** Fewest rounds worth calling intervals, when little time is left. */
 const MIN_INTERVAL_ROUNDS = 4
 
+/** The hard efforts for the level, the longest first, then with fewer rounds. */
+function intervalVersions(
+  exercise: CatalogExercise,
+  options: GeneratorOptions,
+  context: GeneratorContext,
+): BuiltEntry[] {
+  const name = context.t('planGenerator.intervalName', {
+    exercise: localizedText(exercise.name, context.language).toLocaleLowerCase(context.language),
+  })
+  const prescriptions = intervalsByLevel[options.experience]
+  const last = prescriptions.at(-1) as IntervalPrescription
+  const shorter = Array.from({ length: last.rounds - MIN_INTERVAL_ROUNDS }, (_, index) => ({
+    ...last,
+    rounds: last.rounds - 1 - index,
+  }))
+  return [...prescriptions, ...shorter].map((prescription) => ({
+    kind: 'finisher',
+    block: { kind: 'interval', name, exercise: exercise.id, ...prescription },
+  }))
+}
+
 /**
  * What an interval day is made of: easy minutes, then hard efforts, all in one movement. Flat
  * walking is no hard effort past the first level, so there it is only for who can do nothing else.
@@ -1129,9 +1178,6 @@ function intervalEntries(
     return null
   }
 
-  const name = context.t('planGenerator.intervalName', {
-    exercise: localizedText(drawn.name, context.language).toLocaleLowerCase(context.language),
-  })
   const easy: BuiltEntry = {
     kind: 'warmup',
     block: {
@@ -1142,16 +1188,7 @@ function intervalEntries(
       seconds: INTERVAL_EASY_START_SECONDS,
     },
   }
-  const prescriptions = intervalsByLevel[options.experience]
-  const last = prescriptions.at(-1) as IntervalPrescription
-  const shorter = Array.from({ length: last.rounds - MIN_INTERVAL_ROUNDS }, (_, index) => ({
-    ...last,
-    rounds: last.rounds - 1 - index,
-  }))
-  const versions = [...prescriptions, ...shorter].map((prescription): BuiltEntry => ({
-    kind: 'finisher',
-    block: { kind: 'interval', name, exercise: drawn.id, ...prescription },
-  }))
+  const versions = intervalVersions(drawn, options, context)
   const budget = sessionBudgetSeconds(options.sessionMinutes)
   const hard =
     versions.find((entry) => estimateEntries([easy, ...before, entry]) <= budget) ??
@@ -1401,12 +1438,22 @@ export function effortTexts(
   ].filter(Boolean)
 }
 
+/** What an opening block of power, jumps or quick feet is for, and how to do it. */
+export function skillTextKey(ids: readonly string[]): string {
+  const kind = ids.some((id) => ladderStep(id) !== undefined)
+    ? 'jumps'
+    : ids.some((id) => id in agilityDoses)
+      ? 'agility'
+      : 'power'
+  return `routineGenerator.descriptions.${kind}`
+}
+
 function routineDescription(
   templateKey: string,
   options: GeneratorOptions,
   context: GeneratorContext,
   blocks: readonly PlanSourceBlock[],
-  hasPower: boolean,
+  power: string,
 ): string {
   const exerciseIds = blocks.flatMap(blockExerciseIds)
   const key = descriptionKey(templateKey)
@@ -1420,13 +1467,19 @@ function routineDescription(
       ? 'routineGenerator.progression.mobility'
       : `planGenerator.progression.${templateKey !== 'easy-cardio' ? options.goal : exerciseIds.some(isRun) ? 'easyRun' : 'easyCardio'}`,
   )
+  // A strength day of general fitness also says how to do its cardio.
+  const closing = !joinsQualities(options)
+    ? []
+    : blocks.some(({ kind }) => kind === 'interval')
+      ? [context.t('planGenerator.routineDescriptions.closingIntervals')]
+      : exerciseIds.some((id) => steadyCardioIds.includes(id))
+        ? [context.t('routineGenerator.descriptions.easyCardio')]
+        : []
   const assisted = exerciseIds.some((id) => exerciseCatalogById.get(id)?.assisted)
     ? context.t('planGenerator.progression.assisted')
     : ''
 
-  const power = hasPower ? context.t('planGenerator.progression.power') : ''
-
-  return [base, power, ...effortTexts(blocks, context.t), progression, assisted]
+  return [base, power, ...closing, ...effortTexts(blocks, context.t), progression, assisted]
     .filter(Boolean)
     .join(' ')
 }
@@ -1596,6 +1649,90 @@ function trunkTurnTemplate(week: readonly string[], options: GeneratorOptions): 
   return withCore.length > 1 ? (withCore.at(-1) ?? null) : null
 }
 
+/** Easy minutes before intervals that follow the strength work, when the body is warm already. */
+const CLOSING_EASY_START_SECONDS = 3 * 60
+
+function steadyEntry(exercise: string, seconds: number): BuiltEntry {
+  return { kind: 'steady', block: { kind: 'sets', sets: 1, restSeconds: 0, exercise, seconds } }
+}
+
+/**
+ * Intervals to close a strength day, the longest first. Empty when the answers leave nothing to go
+ * hard on: flat walking is not, and the user may not be ready to run for so long.
+ */
+function closingIntervals(
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  rng: Rng,
+  used: ReadonlySet<string>,
+): BuiltEntry[][] {
+  const drawn = pickSteadyCardio(options, context, rng, new Set([...used, 'walking']))
+  return !drawn || drawn.id === 'walking'
+    ? []
+    : intervalVersions(drawn, options, context).map((hard) => [
+        steadyEntry(drawn.id, CLOSING_EASY_START_SECONDS),
+        hard,
+      ])
+}
+
+/**
+ * Fits the strength work of a general fitness day to the time that its opening block and its cardio
+ * leave. A day without cardio of its own takes some when there is time left.
+ */
+function fitFitnessDay(
+  day: FitnessDay,
+  entries: readonly BuiltEntry[],
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  used: Set<string>,
+  notes: GeneratorNote[],
+): BuiltEntry[] {
+  const budget = sessionBudgetSeconds(options.sessionMinutes)
+  const cardioSeconds = fitnessCardioSeconds(options.sessionMinutes, options.otherCardio)
+  // A stream of its own, so the strength work comes out the same with and without cardio.
+  const rng = createRng(hashString(`cardio:${context.seed}:${[...used].join()}`))
+  const power = entries.filter(({ kind }) => kind === 'power')
+  const intervals = day.cardio === 'intervals' ? closingIntervals(options, context, rng, used) : []
+  const easy =
+    cardioSeconds > 0 && intervals.length === 0
+      ? pickSteadyCardio(options, context, rng, used, cardioSeconds)
+      : null
+  const shortest = intervals[intervalsByLevel[options.experience].length - 1]
+  const closing = shortest ?? (easy && day.cardio ? [steadyEntry(easy.id, cardioSeconds)] : [])
+
+  const fitAround = (kept: BuiltEntry[], fitNotes: GeneratorNote[]) =>
+    fitDay(
+      // fitDay lowers set counts in place.
+      structuredClone(entries.filter(({ kind }) => kind !== 'power')),
+      budget - estimateEntries(kept) - kept.length * MIN_BLOCK_LEAD_IN_SECONDS,
+      fitNotes,
+    )
+  let opening = power
+  const tooLong: GeneratorNote[] = []
+  let strength = fitAround([...opening, ...closing], tooLong)
+  // The only short day of a week cannot hold everything: strength and cardio come first.
+  if (tooLong.length > 0) {
+    opening = []
+    strength = fitAround(closing, notes)
+  }
+  const lifts = strength.findIndex(({ kind }) => kind === 'slot')
+  const at = lifts < 0 ? strength.length : lifts
+  const fitted = [...strength.slice(0, at), ...opening, ...strength.slice(at)]
+
+  const longest = intervals.find((version) => estimateEntries([...fitted, ...version]) <= budget)
+  fitted.push(...(longest ?? closing))
+  if (easy && closing.length === 0) {
+    const spare = steadyBlock(easy, fitted, budget, cardioSeconds)
+    if (spare) {
+      fitted.push({ kind: 'steady', block: spare })
+    }
+  }
+  for (const id of fitted.flatMap(({ block }) => blockExerciseIds(block))) {
+    used.add(id)
+  }
+  return fitted
+}
+
 function buildDay(
   templateKey: string,
   dayOptions: GeneratorOptions,
@@ -1605,6 +1742,7 @@ function buildDay(
   notes: GeneratorNote[],
   weekTemplates: readonly string[],
   turnsTrunk: boolean,
+  fitnessDay: FitnessDay | undefined,
 ): PlanSourceRoutine {
   const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
   const sportDay = descriptionKey(templateKey) === 'sport'
@@ -1616,19 +1754,28 @@ function buildDay(
     balanceSports.some((sport) => sport === dayOptions.sport)
   const options = balanceInWarmup ? { ...dayOptions, balance: true } : dayOptions
   const slots = sportSlots ?? base.slots
-  const template = {
+  const skill = fitnessDay?.skill
+  const template: DayTemplate = {
     ...base,
     slots: turnsTrunk ? withTrunkTurn(slots, options) : slots,
-    balanceInWarmup,
+    // Two blocks before the lifts take too much of a short session.
+    balanceInWarmup:
+      balanceInWarmup || (skill != null && options.sessionMinutes < TWO_SKILL_BLOCKS_MINUTES),
+    ...(skill ? { groundedPower: true, ...skill } : {}),
   }
   // A day that has a B twin in the week is named "A".
   const hasTwin = weekTemplates.includes(`${templateKey}-b`)
   const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)
   const entries = buildDayEntries(template, options, context, rng, used, notes)
-  const fitted = fitDay(entries, sessionBudgetSeconds(options.sessionMinutes), notes)
+  const fitted = fitnessDay
+    ? fitFitnessDay(fitnessDay, entries, options, context, used, notes)
+    : fitDay(entries, sessionBudgetSeconds(options.sessionMinutes), notes)
   addSteadyCardio(template, fitted, options, context, rng, used)
 
   const blocks = fitted.map(({ block }) => block)
+  const powerIds = fitted.flatMap(({ kind, block }) =>
+    kind === 'power' ? blockExerciseIds(block) : [],
+  )
 
   return {
     name,
@@ -1637,7 +1784,9 @@ function buildDay(
       options,
       context,
       blocks,
-      fitted.some((entry) => entry.kind === 'power'),
+      powerIds.length === 0
+        ? ''
+        : context.t(fitnessDay ? skillTextKey(powerIds) : 'planGenerator.progression.power'),
     ),
     blocks,
   }
@@ -1656,7 +1805,7 @@ function spreadPowerDays(
 
   weekdays.forEach((first, index) => {
     for (const second of weekdays.slice(index + 1)) {
-      const gap = Math.min(second - first, 7 - (second - first))
+      const gap = weekdayGap(first, second)
       if (gap > widest) {
         widest = gap
         kept = [first, second]
@@ -1733,6 +1882,7 @@ export function generatePlan(
   const weekTemplates = mapped.map(({ item }) => item)
   const withBalance = balanceTemplates(weekTemplates, options, context)
   const turnsTrunk = trunkTurnTemplate(weekTemplates, options)
+  const joined = fitnessWeek(mapped, options, context)
   const used = new Set<string>()
   const routines: PlanSourceRoutine[] = []
   const routineByTemplate = new Map<string, PlanSourceRoutine>()
@@ -1750,6 +1900,7 @@ export function generatePlan(
         notes,
         weekTemplates,
         item === turnsTrunk,
+        joined.get(item),
       )
       routineByTemplate.set(item, routine)
       routines.push(routine)
@@ -1769,7 +1920,12 @@ export function generatePlan(
     source: {
       planSourceVersion: 1,
       name: context.t(`planGenerator.planNames.${options.goal}`),
-      description: context.t('planGenerator.planDescription', { days: options.weekdays.length }),
+      description: context.t(
+        joinsQualities(options) && options.otherCardio !== 'plenty'
+          ? 'planGenerator.fitnessDescription'
+          : 'planGenerator.planDescription',
+        { days: options.weekdays.length },
+      ),
       days,
       routines,
     },

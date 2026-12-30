@@ -116,6 +116,19 @@ function available(equipment: readonly EquipmentId[]): Set<EquipmentId> {
   return new Set<EquipmentId>(['bodyweight', ...equipment])
 }
 
+/** Without the block that opens a day fast: its throws and jumps are no strength work. */
+function withoutPower(source: PlanSource): PlanSource {
+  return {
+    ...source,
+    routines: source.routines.map((routine) => ({
+      ...routine,
+      blocks: routine.blocks.filter(
+        (block) => block.kind !== 'sets' || !powerIds.includes(block.exercise),
+      ),
+    })),
+  }
+}
+
 function patternSets(source: PlanSource, patterns: string[]): number {
   return compiledRoutines(source).reduce(
     (total, routine) =>
@@ -287,8 +300,9 @@ describe('generatePlan properties', () => {
       for (const experience of experiences) {
         for (const dayCount of dayCounts) {
           const { source } = generate({ goal, experience, weekdays: dayCounts.slice(0, dayCount) })
-          const push = patternSets(source, ['h-push', 'v-push'])
-          const pull = patternSets(source, ['h-pull', 'v-pull'])
+          const strength = withoutPower(source)
+          const push = patternSets(strength, ['h-push', 'v-push'])
+          const pull = patternSets(strength, ['h-pull', 'v-pull'])
 
           expect(pull, `${goal}/${experience}/${dayCount}d`).toBeGreaterThanOrEqual(push)
         }
@@ -490,8 +504,10 @@ describe('generatePlan properties', () => {
 
     it('takes one of two core slots or more, and leaves a single one open', () => {
       const coreIds = (weekdays: number[], seed: number) =>
-        generate({ experience: 'intermediate', sessionMinutes: 60, weekdays }, seed)
-          .source.routines.map((routine) =>
+        withoutPower(
+          generate({ experience: 'intermediate', sessionMinutes: 60, weekdays }, seed).source,
+        )
+          .routines.map((routine) =>
             blockExerciseIds({ ...routine, blocks: routine.blocks.slice(1) }).filter(
               (id) => exerciseCatalogById.get(id)?.pattern === 'core',
             ),
@@ -663,8 +679,13 @@ describe('generatePlan properties', () => {
                 seed,
               )
               const blocks = source.routines.flatMap((routine) =>
-                // The power block of a sport day comes right after the warm-up.
-                goal === 'sport' ? [routine.blocks[0], ...routine.blocks.slice(2)] : routine.blocks,
+                // The power block of a sport day comes right after the warm-up. In general fitness
+                // there may be balance work before it, but never a lift.
+                goal === 'sport'
+                  ? [routine.blocks[0], ...routine.blocks.slice(2)]
+                  : goal === 'fitness'
+                    ? routine.blocks.slice(3)
+                    : routine.blocks,
               )
               const ids = blocks.flatMap((block) =>
                 block ? blockExerciseIds({ name: '', blocks: [block] }) : [],
@@ -879,7 +900,10 @@ describe('generatePlan properties', () => {
   it('gives carries a sensible target', () => {
     let seen = 0
     for (let seed = 1; seed <= 20; seed += 1) {
-      const { source } = generate({ weekdays: [1, 2], experience: 'intermediate' }, seed)
+      const { source } = generate(
+        { weekdays: [1, 2], experience: 'intermediate', sessionMinutes: 75 },
+        seed,
+      )
       for (const block of source.routines.flatMap((routine) => routine.blocks)) {
         if (block.kind === 'sets' && exerciseCatalogById.get(block.exercise)?.pattern === 'carry') {
           seen += 1
@@ -1063,7 +1087,8 @@ describe('generatePlan properties', () => {
     const libraryIds = (equipment: EquipmentId[], experience: 'beginner' | 'intermediate') =>
       new Set(
         Array.from({ length: 20 }, (_, seed) =>
-          generate({ goal: 'fitness', experience, equipment }, seed, true),
+          // None of these has cardio, so they are for who does it elsewhere.
+          generate({ goal: 'fitness', experience, equipment, otherCardio: 'plenty' }, seed, true),
         ).flatMap(({ source }) =>
           source.days.map((day) => ('library' in day ? day.library : 'generated')),
         ),
