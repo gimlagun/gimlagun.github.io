@@ -17,6 +17,7 @@ import {
   type CompiledPlanSource,
   type PlanSource,
   type PlanSourceBlock,
+  type PlanSourceCue,
   type PlanSourceDay,
   type PlanSourceExercise,
   type PlanSourceRoutine,
@@ -33,9 +34,18 @@ const METRIC_FIELDS = {
   calories: 'calories',
 } as const satisfies Record<Metric, keyof PlanSourceExercise>
 
+/** The effort of the first round and the note, which the compact format has for each exercise. */
+function exportCue(exercise: Exercise): PlanSourceCue {
+  const { rpe } = targetForRound(exercise, 0)
+  return {
+    ...(rpe === null ? {} : { rpe }),
+    ...(exercise.note === '' ? {} : { note: exercise.note }),
+  }
+}
+
 /**
  * What the compact format cannot say, and what is written instead: a range or an open amount is
- * its top or the catalog's default, one target per round is the first, a note, an effort, how the
+ * its top or the catalog's default, one target per round is the first, how the
  * sides go for a free-text exercise, getting ready and a rest between repeats are left out, and
  * a repeat is the block written that many times. Several exercises that the user ends with Done
  * come back on the clock, as every routine written this way has always done.
@@ -51,6 +61,7 @@ function exportExercise(exercise: Exercise, format: Format): PlanSourceExercise 
     exercise: exerciseCatalogId(exercise.ref) ?? exerciseName(exercise.ref, 'en'),
     ...(value === null ? {} : { [METRIC_FIELDS[target.metric]]: value }),
     ...(target.weightKg === null ? {} : { weightKg: target.weightKg }),
+    ...exportCue(exercise),
   }
 }
 
@@ -138,6 +149,7 @@ function candidates(block: Block): PlanSourceBlock[] {
           ? { workMeters: list[0]?.meters ?? 0 }
           : { workSeconds: format.kind === 'timed' ? workSecondsOf(format, single) : 0 }),
         restSeconds: intervalRest,
+        ...exportCue(single),
       }
       // Rounds of distance to cover, with Done, are an interval first.
       found.splice(metric === 'distance' && format.rounds > 1 ? 0 : found.length, 0, interval)

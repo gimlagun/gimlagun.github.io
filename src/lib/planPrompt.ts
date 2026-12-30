@@ -200,6 +200,7 @@ JSON rules
 - For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
 - Give at most one of reps, seconds, meters or calories per exercise; omit it to use the catalog default.
 - weightKg and restSeconds are optional numbers. Only set weightKg when the notes or the recent training give a load for that exercise, and fit it to the reps you ask for; otherwise omit it.
+- rpe and note are optional, in an exercise or an interval. rpe is the target effort from 1 to 10 (8 means about 2 reps in reserve). note is one short cue shown while training, such as "3 s down", in the language of the plan. Keep the ones a routine already has.
 
 Block semantics
 - "sets": one exercise repeated for N sets. restSeconds is the rest between sets; it defaults to 90, so write restSeconds: 0 for continuous work. The app runs the sets on a clock, with the work and its rest in one window per set. setDurationSeconds is optional and replaces that clock: each set is capped at that time, which is how a single exercise is made to last an exact time. When you set it, restSeconds is added after each set. warmup is optional: ramp-up sets before the first one, such as [{ "reps": 5, "weightKg": 20 }], only for heavy lifts; their weightKg follows the same rule as the exercise's.
@@ -302,6 +303,7 @@ Format reminder
 - emom has rounds, everySeconds and exercises; ladder has scheme (a list of whole numbers) and exercises; forTime has rounds, exercises and an optional timeCapSeconds.
 - warmup, only in sets, is a list of { "reps": n, "weightKg": n }; weightKg is optional.
 - at most one of reps, seconds, meters, calories per exercise.
+- rpe (1 to 10) and note (a short text) are optional in an exercise or an interval.
 
 Expected shape
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}

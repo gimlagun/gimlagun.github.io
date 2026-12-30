@@ -14,6 +14,7 @@ const NUMBER_UNITS: Record<string, readonly string[]> = {
   meters: ['m', 'meters', 'metres'],
   calories: ['cal', 'cals', 'kcal', 'calories'],
   weightKg: ['kg'],
+  rpe: [],
   restSeconds: ['s', 'sec', 'secs', 'seconds'],
   setDurationSeconds: ['s', 'sec', 'secs', 'seconds'],
   roundDurationSeconds: ['s', 'sec', 'secs', 'seconds'],

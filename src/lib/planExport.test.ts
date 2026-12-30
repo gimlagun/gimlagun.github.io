@@ -75,6 +75,38 @@ describe('exportRoutine', () => {
     },
   )
 
+  it('keeps the note and the effort of an exercise, and drops the ones that make no sense', () => {
+    const block = createBlock(
+      { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+      {
+        exercises: [
+          createExercise({
+            ref: catalogExerciseRef('back-squat'),
+            note: '3 s down',
+            targets: [createTarget({ value: 5, rpe: 8 })],
+          }),
+        ],
+      },
+    )
+    const exported = exportRoutine(routine('a', [block]))
+    expect(exported.blocks[0]).toMatchObject({ note: '3 s down', rpe: 8 })
+    expect(roundTrip(routine('a', [block]))[0]?.exercises[0]).toMatchObject({
+      note: '3 s down',
+      targets: [{ value: 5, rpe: 8 }],
+    })
+
+    const odd = { kind: 'sets', exercise: 'back-squat', sets: 3, rpe: 40, note: 7 }
+    const parsed = parsePlanSource(
+      JSON.stringify({
+        planSourceVersion: 1,
+        name: 'x',
+        days: [{ weekday: 1, routine: 'a' }],
+        routines: [{ name: 'a', blocks: [odd] }],
+      }),
+    )
+    expect(parsed.ok && parsed.source.routines[0]?.blocks[0]).not.toHaveProperty('rpe')
+  })
+
   it('covers every kind of block and warm-up sets', () => {
     const blocks = defaultRoutines.flatMap(
       (library) => createRoutineFromDefault(library, 'en').blocks,

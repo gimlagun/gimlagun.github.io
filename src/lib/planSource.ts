@@ -11,7 +11,7 @@ import { routineEstimate } from './timeEstimate'
 import { circuitBlock, setsBlock, stationChangeSeconds } from '@/data/defaultRoutines/build'
 import { isDateKey } from './dateKey'
 import { exerciseTakesWarmup, namedCatalogRef, resolveSides } from './exerciseRef'
-import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
+import { MAX_NOTE_LENGTH, MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { isRecord } from './validators'
 import {
   exerciseCatalog,
@@ -52,7 +52,14 @@ export type PlanSourceRoutine = {
   blocks: PlanSourceBlock[]
 }
 
-export type PlanSourceExercise = {
+/** What goes with the work of an exercise: how hard it should feel, and a short cue. */
+export type PlanSourceCue = {
+  /** Target effort, from 1 to 10. */
+  rpe?: number
+  note?: string
+}
+
+export type PlanSourceExercise = PlanSourceCue & {
   /** Catalog id or a catalog name; free text is kept but flagged. */
   exercise: string
   reps?: number
@@ -83,7 +90,7 @@ export type PlanSourceBlock =
       /** Caps each round at this many seconds, so a block can last an exact time. */
       roundDurationSeconds?: number
     }
-  | {
+  | (PlanSourceCue & {
       kind: 'interval'
       name?: string
       /** Catalog exercise the name stands for, so the workout can show it. */
@@ -92,7 +99,7 @@ export type PlanSourceBlock =
       workSeconds?: number
       workMeters?: number
       restSeconds?: number
-    }
+    })
   | {
       kind: 'amrap'
       durationSeconds: number
@@ -388,6 +395,15 @@ export function locatePlanError(path: string, answer: string): PlanSourceLocatio
   }
 }
 
+/** The effort and the note, when they make sense: neither is worth refusing a plan for. */
+function readCue({ rpe, note }: Record<string, unknown>): PlanSourceCue {
+  const text = typeof note === 'string' ? note.trim().slice(0, MAX_NOTE_LENGTH) : ''
+  return {
+    ...(typeof rpe === 'number' && rpe >= 1 && rpe <= 10 ? { rpe: Math.round(rpe) } : {}),
+    ...(text ? { note: text } : {}),
+  }
+}
+
 function validateExercise(
   value: Record<string, unknown>,
   path: string,
@@ -432,6 +448,7 @@ function validateExercise(
     meters: value.meters as number | undefined,
     calories: value.calories as number | undefined,
     weightKg: value.weightKg as number | undefined,
+    ...readCue(value),
   }
 }
 
@@ -614,6 +631,7 @@ function validateBlock(
       workSeconds: value.workSeconds as number | undefined,
       workMeters: value.workMeters as number | undefined,
       restSeconds: value.restSeconds as number | undefined,
+      ...readCue(value),
     }
   }
 
@@ -1141,8 +1159,10 @@ export function exerciseFromSource(source: PlanSourceExercise): Exercise {
         metric: explicit?.metric ?? entry?.metric ?? 'reps',
         value: explicit?.value ?? entry?.defaultValue ?? 10,
         weightKg: source.weightKg ?? null,
+        rpe: source.rpe ?? null,
       }),
     ],
+    note: source.note ?? '',
   })
 }
 
@@ -1255,9 +1275,14 @@ export function buildSourceBlock(
         ref,
         targets: [
           distance
-            ? createTarget({ metric: 'distance', value: Math.max(0, block.workMeters ?? 0) })
-            : createTarget({ metric: 'time', value: null }),
+            ? createTarget({
+                metric: 'distance',
+                value: Math.max(0, block.workMeters ?? 0),
+                rpe: block.rpe ?? null,
+              })
+            : createTarget({ metric: 'time', value: null, rpe: block.rpe ?? null }),
         ],
+        note: block.note ?? '',
       })
       return createBlock(
         distance
@@ -1365,7 +1390,15 @@ export function compilePlanSource(
     return createExercise({
       ref,
       sides: resolveSides({ ref, sides: 'together' }),
-      targets: [createTarget({ metric, value, weightKg: sourceExercise.weightKg ?? null })],
+      targets: [
+        createTarget({
+          metric,
+          value,
+          weightKg: sourceExercise.weightKg ?? null,
+          rpe: sourceExercise.rpe ?? null,
+        }),
+      ],
+      note: sourceExercise.note ?? '',
     })
   }
 

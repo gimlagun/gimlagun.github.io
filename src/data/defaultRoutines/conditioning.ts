@@ -243,7 +243,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('rowing', { metric: 'time', value: 300 }),
+        exercise: ex('rowing', { metric: 'time', value: 300 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
@@ -258,7 +258,12 @@ export const conditioningRoutines: DefaultRoutine[] = [
         exercises: [ex('thruster', { weightKg: 40 }), ex('pull-up')],
         scheme: [21, 15, 9],
       },
-      { kind: 'emom', exercises: [ex('rowing', { value: 500 })], rounds: 4, everySeconds: 255 },
+      {
+        kind: 'emom',
+        exercises: [ex('rowing', { value: 500 }, 'hard')],
+        rounds: 4,
+        everySeconds: 255,
+      },
     ],
   },
   {
@@ -310,14 +315,19 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('rowing', { metric: 'time', value: 300 }),
+        exercise: ex('rowing', { metric: 'time', value: 300 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
-      { kind: 'emom', exercises: [ex('rowing', { value: 500 })], rounds: 5, everySeconds: 225 },
+      {
+        kind: 'emom',
+        exercises: [ex('rowing', { value: 500 }, 'hard')],
+        rounds: 5,
+        everySeconds: 225,
+      },
       {
         kind: 'sets',
-        exercise: ex('rowing', { metric: 'time', value: 300 }),
+        exercise: ex('rowing', { metric: 'time', value: 300 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
@@ -344,6 +354,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
         rounds: 1,
         work: { metric: 'time', value: 600 },
         restSeconds: 0,
+        pace: 'easy',
       },
       {
         kind: 'interval',
@@ -356,6 +367,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
         rounds: 4,
         work: { metric: 'time', value: 300 },
         restSeconds: 180,
+        pace: 'hard',
       },
       {
         kind: 'interval',
@@ -364,6 +376,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
         rounds: 1,
         work: { metric: 'time', value: 300 },
         restSeconds: 0,
+        pace: 'easy',
       },
     ],
   },
@@ -384,9 +397,9 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('rowing', { metric: 'time', value: 240 }),
-          ex('assault-bike', { metric: 'time', value: 120 }),
-          ex('elliptical', { value: 120 }),
+          ex('rowing', { metric: 'time', value: 240 }, 'steady'),
+          ex('assault-bike', { metric: 'time', value: 120 }, 'steady'),
+          ex('elliptical', { value: 120 }, 'steady'),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 30,
@@ -410,14 +423,19 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 720 }),
+        exercise: ex('running', { metric: 'time', value: 720 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
-      { kind: 'emom', exercises: [ex('running', { value: 400 })], rounds: 8, everySeconds: 210 },
+      {
+        kind: 'emom',
+        exercises: [ex('running', { value: 400 }, 'hard')],
+        rounds: 8,
+        everySeconds: 210,
+      },
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 360 }),
+        exercise: ex('running', { metric: 'time', value: 360 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
@@ -446,7 +464,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('running', { metric: 'time', value: 60 }),
+          ex('running', { metric: 'time', value: 60 }, 'easy'),
           ex('walking', { metric: 'time', value: 90 }),
         ],
         rounds: 8,
@@ -477,7 +495,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 1800 }),
+        exercise: ex('running', { metric: 'time', value: 1800 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
@@ -499,19 +517,19 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 480 }),
+        exercise: ex('running', { metric: 'time', value: 480 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 600 }),
+        exercise: ex('running', { metric: 'time', value: 600 }, 'tempo'),
         sets: 2,
         restSeconds: 120,
       },
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 300 }),
+        exercise: ex('running', { metric: 'time', value: 300 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
@@ -533,14 +551,19 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 600 }),
+        exercise: ex('running', { metric: 'time', value: 600 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
-      { kind: 'sets', exercise: ex('hill-sprint', { value: 40 }), sets: 8, restSeconds: 90 },
       {
         kind: 'sets',
-        exercise: ex('running', { metric: 'time', value: 300 }),
+        exercise: ex('hill-sprint', { value: 40 }, 'sprint'),
+        sets: 8,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('running', { metric: 'time', value: 300 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },
@@ -566,7 +589,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('walking', { metric: 'time', value: 1800 }),
+        exercise: ex('walking', { metric: 'time', value: 1800 }, 'easy'),
         sets: 1,
         restSeconds: 0,
       },

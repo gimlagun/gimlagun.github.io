@@ -1,6 +1,7 @@
 import type { Metric, WarmupSet } from '@/lib/routines'
 import type { EquipmentId, LocalizedText, SportId } from '../exercises'
 import type { RoutineCueId } from './cues'
+import type { PaceId } from './paces'
 
 export const defaultRoutineCategoryIds = [
   'strength',
@@ -30,6 +31,8 @@ export type IntervalWork = {
 export type DefaultExercise = {
   catalogId: string
   target?: DefaultTarget
+  /** How hard it goes: its note and its target effort. */
+  pace?: PaceId
 }
 
 /**
@@ -64,6 +67,7 @@ export type DefaultBlock =
       rounds: number
       work: IntervalWork
       restSeconds: number
+      pace?: PaceId
     }
   | { kind: 'amrap'; exercises: DefaultExercise[]; durationSeconds: number }
   | { kind: 'emom'; exercises: DefaultExercise[]; rounds: number; everySeconds: number }
@@ -92,8 +96,8 @@ export type DefaultRoutine = {
 }
 
 /** A catalog exercise with an optional target override. */
-export function ex(catalogId: string, target?: DefaultTarget): DefaultExercise {
-  return { catalogId, target }
+export function ex(catalogId: string, target?: DefaultTarget, pace?: PaceId): DefaultExercise {
+  return { catalogId, target, ...(pace ? { pace } : {}) }
 }
 
 /** Ramp-up sets for a main lift: `[reps, kg]` pairs. */

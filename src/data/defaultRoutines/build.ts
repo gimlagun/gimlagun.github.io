@@ -11,6 +11,7 @@ import { catalogExerciseRef, createId } from '@/lib/routines'
 import { exerciseSeconds } from '@/lib/timeAmounts'
 import { exerciseCatalogById, localizedText } from '../exercises'
 import type { DefaultBlock, DefaultExercise } from './model'
+import { paces } from './paces'
 
 /**
  * The blocks of a library routine. The data files write sets and circuits with the work and rest
@@ -32,7 +33,11 @@ export const windowSeconds = (seconds: number): number =>
 
 const untimed = (target: Target): Target => ({ ...target, value: null })
 
-function buildExercise(spec: DefaultExercise, overrides: Partial<Exercise> = {}): Exercise {
+function buildExercise(
+  spec: DefaultExercise,
+  language: string,
+  overrides: Partial<Exercise> = {},
+): Exercise {
   const catalog = exerciseCatalogById.get(spec.catalogId)
 
   if (!catalog) {
@@ -40,15 +45,18 @@ function buildExercise(spec: DefaultExercise, overrides: Partial<Exercise> = {})
   }
 
   const ref = catalogExerciseRef(catalog.id)
+  const pace = spec.pace ? paces[spec.pace] : null
   return createExercise({
     id: createId(),
     ref,
+    note: pace ? localizedText(pace.note, language) : '',
     sides: resolveSides({ ref, sides: 'together' }),
     targets: [
       createTarget({
         metric: catalog.metric,
         value: catalog.defaultValue,
         weightKg: null,
+        rpe: pace?.rpe ?? null,
         ...spec.target,
       }),
     ],
@@ -128,8 +136,8 @@ export function setsBlock(
   )
 }
 
-function buildSets(spec: Extract<DefaultBlock, { kind: 'sets' }>): Block {
-  const exercise = buildExercise(spec.exercise, {
+function buildSets(spec: Extract<DefaultBlock, { kind: 'sets' }>, language: string): Block {
+  const exercise = buildExercise(spec.exercise, language, {
     warmup: (spec.warmup ?? []).map((set) => ({ value: set.value, weightKg: set.weightKg })),
   })
   return setsBlock(exercise, spec.sets, spec.restSeconds)
@@ -238,9 +246,9 @@ export function circuitBlock(
   )
 }
 
-function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>): Block {
+function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>, language: string): Block {
   return circuitBlock(
-    spec.exercises.map((exercise) => buildExercise(exercise)),
+    spec.exercises.map((exercise) => buildExercise(exercise, language)),
     spec.rounds,
     spec.restBetweenExercisesSeconds,
     spec.restBetweenRoundsSeconds,
@@ -250,16 +258,22 @@ function buildCircuit(spec: Extract<DefaultBlock, { kind: 'circuit' }>): Block {
 export function buildBlock(block: DefaultBlock, language: string): Block {
   switch (block.kind) {
     case 'sets':
-      return buildSets(block)
+      return buildSets(block, language)
     case 'circuit':
-      return buildCircuit(block)
+      return buildCircuit(block, language)
     case 'interval': {
       const time = block.work.metric === 'time'
+      const pace = block.pace ? paces[block.pace] : null
       const exercise = createExercise({
         id: createId(),
         ref: namedCatalogRef(block.catalogId, localizedText(block.name, language)),
+        note: pace ? localizedText(pace.note, language) : '',
         targets: [
-          createTarget({ metric: block.work.metric, value: time ? null : block.work.value }),
+          createTarget({
+            metric: block.work.metric,
+            value: time ? null : block.work.value,
+            rpe: pace?.rpe ?? null,
+          }),
         ],
       })
       return createBlock(
@@ -283,7 +297,7 @@ export function buildBlock(block: DefaultBlock, language: string): Block {
     case 'amrap':
       return createBlock(
         { kind: 'amrap', seconds: atLeastOne(block.durationSeconds) },
-        { exercises: block.exercises.map((exercise) => buildExercise(exercise)) },
+        { exercises: block.exercises.map((exercise) => buildExercise(exercise, language)) },
       )
     case 'emom':
       return createBlock(
@@ -294,7 +308,7 @@ export function buildBlock(block: DefaultBlock, language: string): Block {
           per: 'round',
           restBetweenRounds: 0,
         },
-        { exercises: block.exercises.map((exercise) => buildExercise(exercise)) },
+        { exercises: block.exercises.map((exercise) => buildExercise(exercise, language)) },
       )
     case 'ladder': {
       const rounds = block.scheme.length
@@ -302,7 +316,7 @@ export function buildBlock(block: DefaultBlock, language: string): Block {
         { kind: 'forTime', rounds, capSeconds: null },
         {
           exercises: block.exercises.map((spec) => {
-            const exercise = buildExercise(spec)
+            const exercise = buildExercise(spec, language)
             const [base] = exercise.targets
             return normalizeTargets(
               {
@@ -322,7 +336,7 @@ export function buildBlock(block: DefaultBlock, language: string): Block {
           rounds: atLeastOne(block.rounds),
           capSeconds: block.timeCapSeconds ? atLeastOne(block.timeCapSeconds) : null,
         },
-        { exercises: block.exercises.map((exercise) => buildExercise(exercise)) },
+        { exercises: block.exercises.map((exercise) => buildExercise(exercise, language)) },
       )
   }
 }
