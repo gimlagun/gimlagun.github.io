@@ -451,14 +451,11 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: /good to start with/i })).toBeInTheDocument()
   })
 
-  it('keeps the routine tools collapsed and links to the loads setup', async () => {
+  it('keeps the routine tools collapsed and starts from one button', async () => {
     saveRoutines([pushDay])
     await renderAt('/routines')
 
-    expect(screen.getByRole('link', { name: /adjust loads/i })).toHaveAttribute(
-      'href',
-      '/workout/routine-1?adjust=1',
-    )
+    expect(screen.queryByRole('link', { name: /adjust loads/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^edit$/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^delete$/i })).not.toBeInTheDocument()
 
@@ -901,9 +898,9 @@ describe('App', () => {
     saveRoutines([pushDay])
     await renderAt('/workout/routine-1')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Session loads' }))
-    expect(screen.getByRole('heading', { name: 'Session loads' })).toHaveFocus()
-    const load = screen.getByRole('textbox', { name: /bench press · session loads · weight/i })
+    fireEvent.click(screen.getByRole('button', { name: 'Weights for today Bench press 40 kg' }))
+    expect(screen.getByRole('heading', { name: 'Weights for today' })).toHaveFocus()
+    const load = screen.getByRole('textbox', { name: /bench press · weights for today · weight/i })
     expect(load).toHaveValue('40')
 
     fireEvent.change(load, { target: { value: '50' } })
@@ -913,8 +910,11 @@ describe('App', () => {
     expect(getActiveWorkout()?.startedAt).toBeNull()
     expect(screen.getAllByText('0:00').length).toBeGreaterThan(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hide loads' }))
-    expect(screen.getByRole('button', { name: 'Session loads' })).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }))
+    // The row says the weight the workout will use.
+    expect(
+      screen.getByRole('button', { name: 'Weights for today Bench press 50 kg' }),
+    ).toHaveFocus()
     expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('50 kg')
     setTick(/bench press.*set 1/i)
     expect(
@@ -952,7 +952,9 @@ describe('App', () => {
     ])
     await renderAt('/workout/routine-1')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Session loads 1 suggestion' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Weights for today 1 suggestion Bench press 40 kg' }),
+    )
     expect(screen.getByText(/all 2 sets of 10 last time/i)).toHaveTextContent('try 42.5 kg')
     const weights = () => getActiveWorkout()?.entries['exercise-1']?.map((entry) => entry.weightKg)
     expect(weights()).toEqual([40, 40])
@@ -985,15 +987,16 @@ describe('App', () => {
 
   it('leaves the session loads for the figure when the workout starts', async () => {
     saveRoutines([pushDay])
-    await renderAt('/workout/routine-1?adjust=1')
+    await renderAt('/workout/routine-1')
+    fireEvent.click(screen.getByRole('button', { name: /^Weights for today/ }))
 
     // While the loads have the screen, the workout goes on in one row above them.
     expect(screen.getByRole('region', { name: 'Now' })).toHaveTextContent('Bench press · Set 1 / 2')
 
     fireEvent.click(screen.getByRole('button', { name: 'Start workout' }))
 
-    expect(screen.queryByRole('heading', { name: 'Session loads' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Session loads' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Weights for today' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Weights for today/ })).not.toBeInTheDocument()
     // Single sets can still be adjusted during the workout.
     expect(screen.getByRole('textbox', { name: 'Now · Weight (kg)' })).toBeInTheDocument()
   })

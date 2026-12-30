@@ -252,8 +252,8 @@ describe('loads', () => {
     }
     appendSession(buildSession({ run: { ...run, entries }, now: Date.now(), language: 'en' }))
     await open('/workout/strength')
-    const load = () => screen.getByRole('textbox', { name: /^Squat · Session loads/ })
-    click('Session loads')
+    const load = () => screen.getByRole('textbox', { name: /^Squat · Weights for today/ })
+    click(/^Weights for today/)
 
     expect(load()).toHaveValue('80')
     expect(screen.queryByRole('button', { name: 'Use last time · Squat' })).toBeNull()

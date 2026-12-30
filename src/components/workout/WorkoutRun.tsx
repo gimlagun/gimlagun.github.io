@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useNow } from '@/hooks/useNow'
 import { usePlans } from '@/hooks/usePlans'
 import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
@@ -14,8 +14,9 @@ import { WorkoutBar, type LoggedSet, type MainAction } from '@/components/workou
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader'
 import { holdingNow } from '@/components/workout/runView'
 import { formatTimeSpan } from '@/lib/format'
+import { formatWeight } from '@/lib/units'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
 import { acceptStep, declineStep, followsStep, nextSteps } from '@/lib/nextStep'
 import { withHoldTime } from '@/lib/exerciseAmount'
 import { bestWeight } from '@/lib/progression'
@@ -130,7 +131,6 @@ export function WorkoutRun({
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const now = useNow()
 
@@ -169,10 +169,8 @@ export function WorkoutRun({
   const [lastRound, setLastRound] = useState<{ key: string; index: number }[] | null>(null)
   const [pastSessions] = useState(() => loadSessions())
   const [pastPerformance] = useState(loadPastPerformance)
-  // What takes the screen from the figure for a moment. ?adjust opens the loads right away.
-  const [panel, setPanel] = useState<'routine' | 'loads' | null>(
-    searchParams.get('adjust') === '1' ? 'loads' : null,
-  )
+  // What takes the screen from the figure for a moment.
+  const [panel, setPanel] = useState<'routine' | 'loads' | null>(null)
   const showRoutine = panel === 'routine'
   // What screen readers hear about the rest; the ticking number stays silent.
   const [restNews, setRestNews] = useState<
@@ -214,6 +212,24 @@ export function WorkoutRun({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workout.routine, workout.loads, workout.blockOrder, suggestions])
   const showLoads = panel === 'loads' && loadExercises.length > 0
+  // The weights the workout will use, in one line. The same exercise in two blocks says it once.
+  const weightSummary = useMemo(() => {
+    const parts = loadExercises.flatMap((exercise) => {
+      const weights = exercise.targets.flatMap(({ weightKg }) =>
+        weightKg === null ? [] : [formatWeight(weightKg, unit)],
+      )
+      if (weights.length === 0) {
+        return []
+      }
+
+      const weight = `${[...new Set(weights)].join(' / ')} ${unit}`
+      const assisted = exerciseLoadKind(exercise.ref) === 'assistance'
+      return `${exerciseName(exercise.ref, language)} ${
+        assisted ? t('workout.nextStep.help', { weight }) : weight
+      }`
+    })
+    return [...new Set(parts)].join(' · ')
+  }, [loadExercises, language, unit, t])
   const lastLoads = useMemo(() => {
     const result: Record<string, number> = {}
     for (const exercise of loadExercises) {
@@ -915,10 +931,11 @@ export function WorkoutRun({
     currentBlock && isListBlock(currentBlock)
       ? lastBlockTime(pastSessions, workout.routine.id, currentBlock)
       : null
-  // The screen already shows what follows a rest; the weights have nothing after them yet.
+  // The screen already shows what follows a rest; the weights have nothing after them yet. Before
+  // the start, the room goes to the weights for today.
   const nextBlock = stage.next ? blockOfSegment(workout, stage.next.segment) : undefined
   const nextLabel =
-    stage.state === 'now' && stage.next
+    startedAt !== null && stage.state === 'now' && stage.next
       ? nextText(
           stage.next,
           steps,
@@ -928,6 +945,20 @@ export function WorkoutRun({
       : null
   const figures = hasFigures(stage)
   const browsing = showRoutine || showLoads
+  const weightsShown = startedAt === null && loadExercises.length > 0
+  // The least the figures keep above the numbers. Before the start they give way on a small phone,
+  // so that the row with the weights is in sight; three or more need two rows with their names.
+  const figureRows = browsing
+    ? 'grid-rows-[minmax(0,1fr)]'
+    : !weightsShown
+      ? stage.items.length > 1
+        ? 'grid-rows-[minmax(46%,1fr)_minmax(0,auto)]'
+        : 'grid-rows-[minmax(34%,1fr)_minmax(0,auto)]'
+      : stage.items.length > 2
+        ? 'grid-rows-[minmax(40%,1fr)_minmax(0,auto)]'
+        : stage.items.length === 2
+          ? 'grid-rows-[minmax(33%,1fr)_minmax(0,auto)]'
+          : 'grid-rows-[minmax(27%,1fr)_minmax(0,auto)]'
 
   // One screen that never scrolls: the figure and the clock are always in sight, whether the
   // device is on the floor or on the wall. A panel takes the room it needs, and the workout goes
@@ -953,7 +984,7 @@ export function WorkoutRun({
       <div
         className={`grid min-h-0 flex-1 ${
           figures
-            ? `${browsing ? 'grid-rows-[minmax(0,1fr)]' : stage.items.length > 1 ? 'grid-rows-[minmax(46%,1fr)_minmax(0,auto)]' : 'grid-rows-[minmax(34%,1fr)_minmax(0,auto)]'} wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)]`
+            ? `${figureRows} wide:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)]`
             : 'mx-auto w-full max-w-5xl grid-rows-[minmax(0,1fr)]'
         }`}
       >
@@ -972,12 +1003,13 @@ export function WorkoutRun({
               paused={paused}
               resting={resting}
               loadsButtonRef={loadsButtonRef}
+              weightSummary={weightSummary}
               suggestionCount={
                 Object.entries(suggestions).filter(
                   ([id, step]) => step.kind !== 'same' && !followsStep(workout, id, step),
                 ).length
               }
-              onOpenLoads={startedAt === null && loadExercises.length > 0 ? openLoads : null}
+              onOpenLoads={weightsShown ? openLoads : null}
               amrapRounds={amrapRounds}
               equipment={equipment}
               endedAmrap={endedAmrap}

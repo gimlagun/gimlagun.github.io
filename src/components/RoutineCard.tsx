@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useCopyRoutine } from '@/hooks/useCopyRoutine'
 import { isFromLibrary } from '@/lib/libraryVersion'
 import type { Routine } from '@/lib/routines'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton } from '@/lib/styles'
 import { RoutineStats } from './RoutineStats'
 
 export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete: () => void }) {
@@ -131,9 +131,6 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <Link to={`/workout/${routine.id}`} className={primaryButton}>
           {t('routines.start')}
-        </Link>
-        <Link to={`/workout/${routine.id}?adjust=1`} className={secondaryButton}>
-          {t('routines.adjustLoads')}
         </Link>
       </div>
     </article>

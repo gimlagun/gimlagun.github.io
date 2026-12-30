@@ -170,6 +170,7 @@ export function NowPanel({
   paused,
   resting,
   loadsButtonRef,
+  weightSummary,
   suggestionCount,
   onOpenLoads,
   amrapRounds,
@@ -192,7 +193,9 @@ export function NowPanel({
   paused: boolean
   resting: boolean
   loadsButtonRef: Ref<HTMLButtonElement>
-  /** Exercises with a load or reps to try, waiting inside the session loads. */
+  /** The weights that are set, for the row that opens them; empty when none is. */
+  weightSummary: string
+  /** Exercises with a load or reps to try, waiting inside the weights for today. */
   suggestionCount: number
   /** Opens the weights of the session; null once it runs or when nothing takes a weight. */
   onOpenLoads: (() => void) | null
@@ -550,14 +553,25 @@ export function NowPanel({
             ref={loadsButtonRef}
             type="button"
             onClick={onOpenLoads}
-            className={`${stageButton} w-full max-w-3xl gap-3`}
+            className={`flex min-h-14 w-full max-w-3xl shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-left text-base leading-tight transition-colors roomy:min-h-16 roomy:px-5 roomy:text-lg display:min-h-24 display:px-6 display:text-2xl ${
+              suggestionCount > 0
+                ? 'border-accent bg-accent-soft'
+                : 'border-line hover:bg-surface-raised'
+            }`}
           >
-            <span className="mr-auto">{t('workout.loads')}</span>
-            {suggestionCount > 0 ? (
-              <span className="text-accent">
-                {t('workout.nextStep.count', { count: suggestionCount })}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="font-semibold">{t('workout.loads')}</span>{' '}
+                {suggestionCount > 0 ? (
+                  <span className="text-xs font-semibold text-accent min-[360px]:text-sm roomy:text-base display:text-xl">
+                    {t('workout.nextStep.count', { count: suggestionCount })}
+                  </span>
+                ) : null}
+              </span>{' '}
+              <span className="truncate text-ink-muted">
+                {weightSummary || t('workout.noLoads')}
               </span>
-            ) : null}
+            </span>
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"

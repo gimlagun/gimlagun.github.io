@@ -8,6 +8,8 @@ import { setReadySeconds } from '@/lib/readySeconds'
 import { currentSegment, runPhase } from '@/lib/runTimeline'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Exercise } from '@/lib/blockModel'
 import { convertBlocks } from '@/lib/convertBlocks'
 import {
   createAmrapBlock,
@@ -365,11 +367,11 @@ describe('assigning a finished workout to a plan slot', () => {
 })
 
 describe('starting weights', () => {
-  const weights = () => screen.queryAllByRole('textbox', { name: / · Session loads · / })
+  const weights = () => screen.queryAllByRole('textbox', { name: / · Weights for today · / })
 
   it('opens with the weight used last time', async () => {
     const page = await open('/workout/a')
-    click('Session loads')
+    click(/^Weights for today/)
     fireEvent.change(weights()[0] as HTMLElement, { target: { value: '72.5' } })
     start()
     click('Done')
@@ -377,7 +379,7 @@ describe('starting weights', () => {
     page.unmount()
 
     await open('/workout/a')
-    click('Session loads')
+    click(/^Weights for today/)
     expect(weights()[0]).toHaveValue('72.5')
     expect(screen.queryByRole('button', { name: /^Use last time/ })).toBeNull()
     expect(loadRoutines()[0]?.blocks).toEqual(convertBlocks(first.blocks))
@@ -404,9 +406,71 @@ describe('starting weights', () => {
     ])
     await open('/workout/a')
 
-    click('Session loads')
+    click(/^Weights for today/)
     expect(weights()).toHaveLength(1)
     expect(weights()[0]).toHaveAccessibleName(/^Goblet squat/)
+  })
+
+  const lift = (id: string, catalogId: string, weights: (number | null)[]) =>
+    createExercise({
+      id,
+      ref: catalogExerciseRef(catalogId),
+      targets: weights.map((weightKg) => createTarget({ value: 10, weightKg })),
+    })
+  const saveLifts = (...exercises: Exercise[]) =>
+    saveRoutines([
+      {
+        ...first,
+        blocks: [
+          createBlock(
+            { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 60 },
+            { id: 'lifts', exercises },
+          ),
+        ],
+      },
+    ])
+
+  it('says every weight that is set before the start, and leaves the empty ones out', async () => {
+    saveLifts(
+      lift('push', 'push-up', [null]),
+      lift('squat', 'goblet-squat', [16, 20, 20]),
+      lift('bench', 'bench-press', [40]),
+    )
+    await open('/workout/a')
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Weights for today Goblet squat 16 / 20 kg · Bench press 40 kg',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('closes bodyweight exercises below, and keeps a field in place while it is typed', async () => {
+    saveLifts(lift('push', 'push-up', [null]), lift('squat', 'goblet-squat', [16]))
+    await open('/workout/a')
+    click(/^Weights for today/)
+
+    const group = screen.getByText('Add weight to bodyweight exercises').closest('details')
+    expect(group).not.toHaveAttribute('open')
+    const added = within(group as HTMLElement).getByRole('textbox', { hidden: true })
+    fireEvent.change(added, { target: { value: '5' } })
+    expect(group).toContainElement(added)
+    expect(added).toHaveValue('5')
+
+    click('Done')
+    expect(
+      screen.getByRole('button', { name: /Push-up 5 kg · Goblet squat 16 kg$/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('opens the bodyweight exercises when there is nothing else', async () => {
+    saveLifts(lift('push', 'push-up', [null]))
+    await open('/workout/a')
+    click('Weights for today Add weight if you need it')
+
+    expect(
+      screen.getByText('Add weight to bodyweight exercises').closest('details'),
+    ).toHaveAttribute('open')
   })
 })
 

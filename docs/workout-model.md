@@ -475,7 +475,16 @@ row has + and − for its rounds. There are no clocks or Start buttons here.
 
 ## Session loads
 
-Before Start, the workout screen lists every exercise with a weight field, so a load is set once. `loads`
+Before Start, a row of the workout screen, "Weights for today", says the weights the workout will use and opens a panel with every
+exercise that has a weight field, so a load is set once. It is the only way in, and it goes away with Start.
+
+- The row shows only weights that are set, for every round when they differ. It has the accent background only with suggestions waiting.
+- Before Start the bottom bar leaves out "Next" and the figures keep less of the height (`figureRows` in `WorkoutRun`), so that the
+  whole row is in sight on a phone of 320 x 568.
+- In the panel, bodyweight exercises with no added weight and no suggestion are closed below the others. They are open when there is
+  nothing else. The lists are decided when the panel opens, so a field never moves while it is used.
+
+`loads`
 holds one weight per target. `sessionBlocks` applies them, so the adjusted prescription flows through the
 entries, the steps, the summary and the saved session.
 
@@ -488,7 +497,7 @@ entries, the steps, the summary and the saved session.
 ### The next load
 
 `nextSteps` (`src/lib/nextStep.ts`) reads the last time each block was done and says what to try now. The panel shows it with
-its reason, and "Use" takes it (`acceptStep`). Undo goes back (`declineStep`). **No load changes without a tap.** The button that
+its reason, and "Use" takes it (`acceptStep`). Undo goes back (`declineStep`). **No load changes without a tap.** The row that
 opens the panel says how many suggestions there are.
 
 | Last time                                                       | Suggests                                                      |
