@@ -9,7 +9,15 @@ import { muscleVolume, type MuscleVolume } from './planVolume'
 import { exerciseKey } from './progression'
 import type { PerformedItem, WorkoutSession } from './routines'
 
+export type WeekWorkouts = {
+  /** Date key. */
+  monday: string
+  workouts: number
+}
+
 export type ProgressSummary = {
+  /** The last weeks, oldest first and ending with this one. Empty when there is only this one. */
+  weeks: WeekWorkouts[]
   /** Finished since Monday. */
   workouts: number
   totalSeconds: number
@@ -20,6 +28,7 @@ export type ProgressSummary = {
 
 const RECENT_DAYS = 30
 const MAX_RECORDS = 3
+const MAX_WEEKS = 8
 
 type DoneSets = { key: string; blockId: string; sets: number }
 
@@ -58,6 +67,35 @@ function sessionSets({ items, prescription }: WorkoutSession): DoneSets[] {
   })
 }
 
+/**
+ * Workouts of each of the last weeks, from Monday. It starts no earlier than the first workout, and
+ * says nothing until there is an earlier week to look at.
+ */
+export function workoutsPerWeek(
+  sessions: readonly WorkoutSession[],
+  today: string,
+): WeekWorkouts[] {
+  const thisMonday = addDays(today, 1 - isoWeekday(today))
+  const perWeek = new Map<string, number>()
+  for (const { finishedAt } of sessions) {
+    const day = localDateKey(new Date(finishedAt))
+    const monday = addDays(day, 1 - isoWeekday(day))
+    perWeek.set(monday, (perWeek.get(monday) ?? 0) + 1)
+  }
+
+  const mondays = Array.from({ length: MAX_WEEKS }, (_, index) =>
+    addDays(thisMonday, (index + 1 - MAX_WEEKS) * 7),
+  )
+  if (!mondays.some((monday) => monday < thisMonday && perWeek.has(monday))) {
+    return []
+  }
+
+  const known = [...perWeek.keys()]
+  return mondays
+    .filter((monday) => known.some((week) => week <= monday))
+    .map((monday) => ({ monday, workouts: perWeek.get(monday) ?? 0 }))
+}
+
 /** What the top of Progress says, or null when there is nothing to say. `today` is a date key. */
 export function progressSummary(
   sessions: readonly WorkoutSession[],
@@ -92,8 +130,9 @@ export function progressSummary(
     new Date(`${addDays(today, -RECENT_DAYS)}T00:00:00`),
   ).slice(0, MAX_RECORDS)
 
+  const weeks = workoutsPerWeek(sessions, today)
   const { workouts, totalSeconds } = summarizeSessions(week)
-  return workouts > 0 || volume.length > 0 || records.length > 0
-    ? { workouts, totalSeconds, volume, records }
+  return weeks.length > 0 || workouts > 0 || volume.length > 0 || records.length > 0
+    ? { weeks, workouts, totalSeconds, volume, records }
     : null
 }

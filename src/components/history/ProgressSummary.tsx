@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
+import { WeekBars } from './WeekBars'
 import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exercisePath } from '@/lib/exercisePath'
@@ -35,7 +36,7 @@ function recordText({ record }: RecentRecord, t: TFunction, unit: WeightUnit): s
   }
 }
 
-/** The top of Progress: this week and the latest records. Nothing at all when both are empty. */
+/** The top of Progress: the last weeks, this one and the latest records. Nothing at all when all are empty. */
 export function ProgressSummary({
   sessions,
   loggedResults,
@@ -56,33 +57,36 @@ export function ProgressSummary({
     return null
   }
 
-  const { workouts, totalSeconds, volume, records } = summary
+  const { weeks, workouts, totalSeconds, volume, records } = summary
+  const trainedThisWeek = workouts > 0 || volume.length > 0
   return (
     <div className="flex flex-col gap-4 lg:flex-row">
-      {workouts > 0 || volume.length > 0 ? (
-        <section
-          aria-labelledby="this-week"
-          className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
-        >
-          <h2 id="this-week" className="text-lg font-semibold tracking-tight">
-            {t('progress.thisWeek')}
-          </h2>
-          {workouts > 0 ? (
-            <dl className="flex flex-wrap gap-x-8 gap-y-2">
-              <div>
-                <dt className="text-xs font-medium text-ink-muted">{t('history.workouts')}</dt>
-                <dd className="text-xl font-semibold tabular-nums">{formatNumber(workouts)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-ink-muted">{t('history.time')}</dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                  {formatDuration(totalSeconds)}
-                </dd>
-              </div>
-            </dl>
+      {weeks.length > 0 || trainedThisWeek ? (
+        <div className="flex min-w-0 flex-1 flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+          {weeks.length > 0 ? <WeekBars weeks={weeks} /> : null}
+          {trainedThisWeek ? (
+            <section aria-labelledby="this-week" className="flex flex-col gap-4">
+              <h2 id="this-week" className="text-lg font-semibold tracking-tight">
+                {t('progress.thisWeek')}
+              </h2>
+              {workouts > 0 ? (
+                <dl className="flex flex-wrap gap-x-8 gap-y-2">
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">{t('history.workouts')}</dt>
+                    <dd className="text-xl font-semibold tabular-nums">{formatNumber(workouts)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium text-ink-muted">{t('history.time')}</dt>
+                    <dd className="text-xl font-semibold tabular-nums">
+                      {formatDuration(totalSeconds)}
+                    </dd>
+                  </div>
+                </dl>
+              ) : null}
+              <WeeklyVolume volume={volume} folded />
+            </section>
           ) : null}
-          <WeeklyVolume volume={volume} folded />
-        </section>
+        </div>
       ) : null}
       {records.length > 0 ? (
         <section

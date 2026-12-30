@@ -710,6 +710,10 @@
     "emptyTitle": "No progress yet",
     "emptyBody": "Finish a workout or log a result to start.",
     "thisWeek": "This week",
+    "workoutsPerWeek": "Workouts per week",
+    "weekOf": "Week of {{date}}",
+    "weekWorkouts_one": "{{week}}: {{count}} workout",
+    "weekWorkouts_other": "{{week}}: {{count}} workouts",
     "recentRecords": "Recent records",
     "logResult": "Log a result",
     "csv": {

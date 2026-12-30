@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createBlock, createExercise } from './blockHelpers'
 import type { Block, UntilDoneFormat } from './blockModel'
 import type { LoggedResult } from './loggedResults'
-import { progressSummary } from './progressSummary'
+import { progressSummary, workoutsPerWeek } from './progressSummary'
 import { catalogExerciseRef, type PerformedItem, type Side, type WorkoutSession } from './routines'
 
 // A Wednesday: the week goes from the 5th to the 11th.
@@ -80,7 +80,44 @@ describe('progressSummary', () => {
     )
     expect(summary).toMatchObject({ workouts: 2, totalSeconds: 3600 })
     expect(progressSummary([session('2026-01-05', bench)], [], '2026-01-11')?.workouts).toBe(1)
-    expect(progressSummary([session('2026-01-05', bench)], [], '2026-01-12')).toBeNull()
+    expect(progressSummary([session('2026-01-05', bench)], [], '2026-01-12')?.workouts).toBe(0)
+  })
+
+  describe('the last weeks', () => {
+    const perWeek = (days: string[], date = today) =>
+      workoutsPerWeek(
+        days.map((day) => session(day, [])),
+        date,
+      ).map(({ workouts }) => workouts)
+
+    it('says nothing until there is an earlier week', () => {
+      expect(perWeek([])).toEqual([])
+      expect(perWeek(['2026-01-05', '2026-01-07'])).toEqual([])
+    })
+
+    it('starts at the first workout, and leaves a gap for an empty week', () => {
+      expect(
+        workoutsPerWeek(
+          ['2025-12-22', '2025-12-28', '2026-01-05'].map((day) => session(day, [])),
+          today,
+        ),
+      ).toEqual([
+        { monday: '2025-12-22', workouts: 2 },
+        { monday: '2025-12-29', workouts: 0 },
+        { monday: '2026-01-05', workouts: 1 },
+      ])
+    })
+
+    it('has last week to show on a Monday', () => {
+      expect(perWeek(['2026-01-05', '2026-01-07'], '2026-01-12')).toEqual([2, 0])
+      expect(progressSummary([session('2026-01-07', [])], [], '2026-01-12')?.weeks).toHaveLength(2)
+    })
+
+    it('goes back eight weeks, this one included', () => {
+      // The Monday of the oldest week, and the Sunday before it.
+      expect(perWeek(['2025-11-16', '2025-11-17'])).toEqual([1, 0, 0, 0, 0, 0, 0, 0])
+      expect(perWeek(['2025-11-16', '2026-01-05'])).toEqual([])
+    })
   })
 
   it('counts the sets that were done, not the planned ones', () => {

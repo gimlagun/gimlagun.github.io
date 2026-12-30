@@ -330,13 +330,19 @@ describe('ProgressPage summary', () => {
     ])
   }
 
-  it('starts with this week and the recent records', () => {
+  it('starts with the last weeks, this one and the recent records', () => {
     saveSessions([lift(0, 65), lift(14, 60), lift(21, 55)])
     renderPage()
 
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['This week', 'Recent records', 'Exercises'])
+    ).toEqual(['Workouts per week', 'This week', 'Recent records', 'Exercises'])
+    const weeks = within(screen.getByRole('region', { name: 'Workouts per week' }))
+    expect(weeks.getAllByRole('listitem').map((week) => week.textContent)).toEqual([
+      expect.stringMatching(/^Week of .+: 1 workout$/),
+      expect.stringMatching(/^Week of .+: 1 workout$/),
+      'This week: 1 workout',
+    ])
     const records = screen.getByRole('region', { name: 'Recent records' })
     expect(records).toHaveTextContent('Bench press · 65 kg')
     expect(within(records).getByRole('link')).toHaveAttribute('href', '/progress/bench-press')

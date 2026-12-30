@@ -710,6 +710,10 @@
     "emptyTitle": "Oraindik ez dago aurrerapenik",
     "emptyBody": "Amaitu entrenamendu bat edo erregistratu emaitza bat hasteko.",
     "thisWeek": "Aste honetan",
+    "workoutsPerWeek": "Entrenamenduak asteka",
+    "weekOf": "Astea, {{date}}",
+    "weekWorkouts_one": "{{week}}: entrenamendu {{count}}",
+    "weekWorkouts_other": "{{week}}: {{count}} entrenamendu",
     "recentRecords": "Azken markak",
     "logResult": "Erregistratu emaitza",
     "csv": {

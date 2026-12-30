@@ -710,6 +710,10 @@
     "emptyTitle": "Aún no hay progreso",
     "emptyBody": "Termina un entrenamiento o registra un resultado para empezar.",
     "thisWeek": "Esta semana",
+    "workoutsPerWeek": "Entrenamientos por semana",
+    "weekOf": "Semana del {{date}}",
+    "weekWorkouts_one": "{{week}}: {{count}} entrenamiento",
+    "weekWorkouts_other": "{{week}}: {{count}} entrenamientos",
     "recentRecords": "Récords recientes",
     "logResult": "Registrar resultado",
     "csv": {

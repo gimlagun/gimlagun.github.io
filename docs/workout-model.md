@@ -559,6 +559,9 @@ there is no box, and it never says that something went worse.
 `progressSummary` (`src/lib/progressSummary.ts`) feeds the top of `/progress` (`ProgressSummary`). Each part shows only when it has
 something to say, and an empty week is never mentioned.
 
+- **The last weeks** (`workoutsPerWeek`, `WeekBars`): a bar with the workouts of each of the last 8 weeks, this one included and marked. It
+  starts at the first workout, and appears once there is an earlier week with one. An empty week is a gap, and screen readers get the
+  other weeks as a list with their dates. No streaks and no goals, on purpose.
 - **This week**, from Monday: workouts, their time and, behind one tap, the sets done for each muscle. Sets count as in a plan (`countedSets`), so a
   cluster is one set and an AMRAP none, but never more than were done. The two sides of a set count once. Logged results add
   sets, not workouts.
