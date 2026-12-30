@@ -1209,6 +1209,42 @@
       "makeBody": "Plan batek esaten dizu zer datorren gero. Erantzun galdera batzuei zurea izateko.",
       "follow": "Jarraitu {{plan}}",
       "make": "Sortu plan bat"
+    },
+    "check": {
+      "title": "Hobetzen duzun ikusi nahi duzu?",
+      "intro": "Aukerakoa da. Aukeratu proba bat orain, eta errepikatu lau aste barru. Pisuek erakusten ez dutena erakusten du.",
+      "tests": {
+        "jump": "Jauzirik luzeena",
+        "run": "12 minutu korrika",
+        "walk": "12 minutu oinez",
+        "row": "12 minutu arraunean",
+        "bike": "12 minutu bizikletan"
+      },
+      "jumpPractice": "Praktikatu lehenago: bizpahiru egun desberdinetan, egin hiru jauzi lasai berotu ondoren. Hasieran azkar hobetzen da, mugimendua ikaste hutsagatik. Neurtu beste egun batean.",
+      "jumpPracticeAgain": "Aspaldian jauzirik egin ez baduzu, egin lehenago hiru jauzi lasai beste egun batean. Neurtu aurreko aldiko zoru berean eta oinetako berekin.",
+      "jumpHow": "Berotu. Egin hiru jauzi bi oinekin, minutu bateko atsedenarekin tartean, eta lurreratu erori gabe. Neurtu oin-punten marratik orpo hurbileneraino, eta idatzi onena.",
+      "distanceHow": "Berotu. Gero, egin 12 minutu amaierara arte eutsi diezaiokezun erritmorik azkarrenean, eta idatzi distantzia. Erabili bi aldietan makina bera doikuntza berekin, edo ibilbide lau bera.",
+      "safety": "Egin atseden hartuta, ez entrenatu ondoren. Gelditu zerbaitek min ematen badizu, zorabiatzen bazara edo bularrean estutasuna sentitzen baduzu.",
+      "bestJump": "Jauzirik onena (cm)",
+      "distance": "Distantzia (m)",
+      "range": "Idatzi {{min}} eta {{max}} arteko zenbaki bat.",
+      "first": "Lehenengoa",
+      "second": "Bigarrena",
+      "again": "Errepikatzeko eguna: {{date}} edo geroago.",
+      "change": {
+        "more": "Lehen aldian baino {{amount}} gehiago.",
+        "same": "Lehen aldian bezala, gutxi gorabehera.",
+        "less": "Lehen aldian baino {{amount}} gutxiago."
+      },
+      "varies": "Loak, nekeak eta lekuak emaitza aldatzen dute egun batetik bestera. Bi emaitza pista bat dira, ez froga bat.",
+      "correct": "Zuzendu edo ezabatu emaitza bat",
+      "other": "Aukeratu beste proba bat",
+      "no": "Ez, eskerrik asko",
+      "label": "Ikusi zure aurrerapena",
+      "homeOffer": "Hobetzen duzun ikusi nahi duzu? Proba labur bat orain, eta berriro lau aste barru.",
+      "homeFirst": "{{test}}: idatzi zure lehen emaitza prest zaudenean.",
+      "homeSecond": "{{test}}: lau aste igaro dira. Errepikatuko duzu?",
+      "see": "Ikusi nola"
     }
   },
   "planImport": {

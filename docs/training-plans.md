@@ -22,6 +22,8 @@ export type TrainingPlan = {
   generator: { options: GeneratorOptions; seed: number; custom?: boolean } | null
   /** Experience, minutes, equipment and areas to go easy on behind a plan made with AI. */
   answers?: PlanAnswers | null
+  /** The check chosen to see how the plan goes. Null after a no, missing while not answered. */
+  check?: PlanCheck | null
   createdAt: string
   updatedAt: string
 }
@@ -109,6 +111,24 @@ another", with the minutes, main muscles and last time of each of the others.
 After a workout, `PlanAfterWorkout` says what comes next when it counts for the plan in use. Without a plan in use it offers one
 (`src/lib/planOffer.ts`): a saved plan with that routine, else the ready-made plan with it that suits the known answers,
 followed in one tap, else a link to the generator. With another plan in use it says nothing.
+
+## Seeing that it worked
+
+Weights show their own progress; jumping and endurance do not. So a plan can go with one optional check
+(`src/lib/planCheck.ts`), done at its start and again four weeks later: the longest of three jumps, or the distance in 12
+minutes running, walking, rowing or on a bike.
+
+- **Who is offered what:** no jump for beginners, for an unknown level or for somebody who goes easy on knees or jumps. The
+  others follow `limitationRules` and the equipment too (`availableChecks`).
+- **Where:** `PlanCheckCard` on the plan's page. `PlanCheckNote`, a line under the next workout on the home, appears only from the
+  first workout on and in the first two weeks of the plan, and again when it is time to repeat, after at least four workouts.
+- **One "No, thanks" ends it** for that plan (`check: null`). It never blocks a workout, and a waiting plan asks for nothing.
+- **Results are logged results** (`docs/workout-model.md`), and the plan keeps only their ids: one deleted on `/log` is asked for again. They
+  have a name of their own and no catalog id, because the history of "Broad jump" is in repetitions and that of "Running" in
+  distances of any length. The name is in the language of that day, so a change of language starts another line in Progress; the plan
+  still compares both.
+- **A small difference is "about the same"**, a lower result is said without a judgment, and nothing says that the plan caused it. The limits
+  and their sources are in "Checking a plan" of `docs/routine-criteria.md`.
 
 ## Disclaimer
 
@@ -218,6 +238,7 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 
 - `src/lib/plans.ts` - model and storage.
 - `src/lib/planOrder.ts` - what comes next, the counts and when to suggest rest.
+- `src/lib/planCheck.ts`, `src/hooks/usePlanCheck.ts`, `src/components/PlanCheckCard.tsx`, `home/PlanCheckNote.tsx` - the check.
 - `src/lib/planOffer.ts` - the plan offered after a workout.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
 - `src/lib/planPrompt.ts` - brief, catalog index, change and repair prompts.

@@ -1,6 +1,7 @@
 import { readValidatedList } from './persistence'
 import { removeStored, writeJson } from './storage'
 import { isTrainingPlan } from './validators'
+import type { PlanCheck } from './planCheck'
 import type { GeneratorOptions } from './planGenerator'
 
 /** The answers and seed a generated plan came from, for Refresh. */
@@ -40,6 +41,8 @@ export type TrainingPlan = {
   generator: PlanGeneratorConfig | null
   /** The answers behind a plan made with AI; generated plans keep theirs in `generator`. */
   answers?: PlanAnswers | null
+  /** The check chosen to see how the plan goes. Null after a no, missing while not answered. */
+  check?: PlanCheck | null
   createdAt: string
   updatedAt: string
 }
@@ -50,6 +53,7 @@ export type TrainingPlanInput = Pick<
 > & {
   generator?: PlanGeneratorConfig | null
   answers?: PlanAnswers | null
+  check?: PlanCheck | null
 }
 
 const PLANS_KEY = 'plans'

@@ -9,6 +9,7 @@ import { entryCount, entryPosition } from './blockHelpers'
 import { isBlock } from './blockValidation'
 import { isDateKey } from './dateKey'
 import { isMetric } from './metrics'
+import { checkTestIds } from './planCheck'
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
 import type { PerformedItem, Routine, WorkoutSession } from './routines'
@@ -183,6 +184,15 @@ function isIdList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((id) => typeof id === 'string')
 }
 
+function isPlanCheck(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    checkTestIds.some((id) => id === value.test) &&
+    Array.isArray(value.resultIds) &&
+    value.resultIds.every((id) => typeof id === 'string')
+  )
+}
+
 export function isTrainingPlan(value: unknown): value is TrainingPlan {
   if (!isRecord(value)) {
     return false
@@ -201,6 +211,7 @@ export function isTrainingPlan(value: unknown): value is TrainingPlan {
     (value.generator === null || isPlanGeneratorConfig(value.generator)) &&
     // Missing on plans that were not made with AI.
     (value.answers === undefined || value.answers === null || isPlanAnswers(value.answers)) &&
+    (value.check === undefined || value.check === null || isPlanCheck(value.check)) &&
     isTimestamp(value.createdAt) &&
     isTimestamp(value.updatedAt)
   )

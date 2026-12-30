@@ -35,6 +35,8 @@ on the user's situation; the first match wins:
 | Routines, no plan, something finished today | Done today, and the next routine with a quieter Start |
 | Routines, no plan                           | The next routine, **Start**                           |
 
+- **`PlanCheckNote`**, one line under `PlanNextCard` about the plan's optional check ("Seeing that it worked" in
+  `docs/training-plans.md`), never before the first workout.
 - **`StarterPicker`** asks for equipment and time, both preselected, so there are matches before
   the first tap. `starterRoutines` (`src/lib/starter.ts`) ranks the library: close to the time,
   beginner first, no sport-specific routines. The answers are stored under `starter` and prefill

@@ -1209,6 +1209,42 @@
       "makeBody": "A plan tells you what comes next. Answer a few questions to get yours.",
       "follow": "Follow {{plan}}",
       "make": "Make a plan"
+    },
+    "check": {
+      "title": "See if you improve?",
+      "intro": "Optional. Choose one check now and repeat it after four weeks. It shows what the weights can't.",
+      "tests": {
+        "jump": "Longest jump",
+        "run": "12-minute run",
+        "walk": "12-minute walk",
+        "row": "12-minute row",
+        "bike": "12-minute bike ride"
+      },
+      "jumpPractice": "Practice first: on two or three different days, do three easy jumps after warming up. You improve quickly at first just by learning the movement. Then measure on another day.",
+      "jumpPracticeAgain": "If you haven't jumped lately, do three easy jumps on another day first. Measure on the same floor and in the same shoes as last time.",
+      "jumpHow": "Warm up. Do three jumps with both feet, resting a minute between them, and land without falling. Measure from the line at your toes to the nearest heel, and write down the best one.",
+      "distanceHow": "Warm up. Then go for 12 minutes at the fastest pace you can keep to the end, and write down the distance. Use the same machine and settings, or the same flat route, both times.",
+      "safety": "Do it rested, not after a workout. Stop if something hurts, you feel dizzy or your chest feels tight.",
+      "bestJump": "Best jump (cm)",
+      "distance": "Distance (m)",
+      "range": "Write a number between {{min}} and {{max}}.",
+      "first": "First",
+      "second": "Second",
+      "again": "Repeat it from {{date}}.",
+      "change": {
+        "more": "{{amount}} more than the first time.",
+        "same": "About the same as the first time.",
+        "less": "{{amount}} less than the first time."
+      },
+      "varies": "Sleep, tiredness and the place change a result from day to day. Two results are a clue, not proof.",
+      "correct": "Correct or delete a result",
+      "other": "Choose another check",
+      "no": "No, thanks",
+      "label": "Check your progress",
+      "homeOffer": "Want to see if you improve? One short check now, and again in four weeks.",
+      "homeFirst": "{{test}}: write down your first result when you are ready.",
+      "homeSecond": "{{test}}: four weeks have passed. Repeat it?",
+      "see": "See how"
     }
   },
   "planImport": {

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
+import { PlanCheckCard } from '@/components/PlanCheckCard'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanRoutines } from '@/components/PlanRoutines'
 import { PlanNextCard } from '@/components/home/PlanNextCard'
@@ -80,6 +81,8 @@ export function PlanDetailPage() {
           </button>
         </div>
       )}
+
+      <PlanCheckCard key={plan.id} plan={plan} current={current} />
 
       <dl className="grid grid-cols-2 gap-3">
         <Stat label={t('plans.doneLabel')} value={String(done)} />

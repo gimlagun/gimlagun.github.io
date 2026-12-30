@@ -563,6 +563,20 @@ For the property tests, next to those in [routine-generator.md](routine-generato
 For reading a routine by hand, one question each: Does it do what its name says? Is the order right? Could this
 person do every exercise? Would they know how hard to go? Is there anything here only to fill time?
 
+## Checking a plan
+
+What a user can measure alone, and how much it moves from one day to another (looked up on 2026-12-30). How it works is in
+"Seeing that it worked" of `docs/training-plans.md`.
+
+- **Jump:** in [410 adults](https://doi.org/10.1002/ejsc.12182) the second standing long jump was 12 cm longer than the first, only by having done it
+  before, and a change had to pass 29 cm to be a real one (90% confidence). In 66 of the study who first practiced on three alternate days,
+  that was about 1 cm. Hence the practice jumps. We take less than **10 cm** for no change: a judgment between the two figures, since
+  nobody watches a user's practice or tape.
+- **12 minutes:** in [15 trained amateur runners](https://www.elsevier.es/en-revista-revista-andaluza-medicina-del-deporte-284-articulo-reliability-accuracy-cooper-s-test-in-S1888754616300132)
+  the distance moved by 52 m (1.7%) in two days. We found no figure for untrained people, or for a fixed time walking, rowing or on a bike, and
+  pacing takes practice, so the limit is **5%**, also a judgment.
+- **Four weeks** between both was the user's choice over six: less time for a change to pass the limits, but sooner to see.
+
 ## How the current state was measured
 
 `generateRoutine` on 2026-12-27, goal general fitness, no history or favorites.

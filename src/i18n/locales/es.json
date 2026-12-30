@@ -1209,6 +1209,42 @@
       "makeBody": "Un plan te dice qué toca después. Responde unas preguntas y tendrás el tuyo.",
       "follow": "Seguir {{plan}}",
       "make": "Crear un plan"
+    },
+    "check": {
+      "title": "¿Quieres ver si mejoras?",
+      "intro": "Es opcional. Elige una prueba ahora y repítela dentro de cuatro semanas. Muestra lo que los pesos no enseñan.",
+      "tests": {
+        "jump": "Salto más largo",
+        "run": "Correr 12 minutos",
+        "walk": "Caminar 12 minutos",
+        "row": "Remar 12 minutos",
+        "bike": "12 minutos en bici"
+      },
+      "jumpPractice": "Practica antes: en dos o tres días distintos, haz tres saltos suaves después de calentar. Al principio se mejora rápido solo por aprender el gesto. Mide otro día.",
+      "jumpPracticeAgain": "Si llevas tiempo sin saltar, haz antes tres saltos suaves otro día. Mide en el mismo suelo y con el mismo calzado que la otra vez.",
+      "jumpHow": "Calienta. Haz tres saltos con los dos pies, con un minuto de descanso entre ellos, y cae sin perder el equilibrio. Mide desde la línea de las puntas de los pies hasta el talón más cercano y apunta el mejor.",
+      "distanceHow": "Calienta. Después, haz 12 minutos al ritmo más rápido que puedas mantener hasta el final y apunta la distancia. Usa las dos veces la misma máquina con los mismos ajustes, o el mismo recorrido llano.",
+      "safety": "Hazla con descanso, no después de entrenar. Para si algo te duele, te mareas o notas presión en el pecho.",
+      "bestJump": "Mejor salto (cm)",
+      "distance": "Distancia (m)",
+      "range": "Escribe un número entre {{min}} y {{max}}.",
+      "first": "Primera",
+      "second": "Segunda",
+      "again": "Repítela a partir del {{date}}.",
+      "change": {
+        "more": "{{amount}} más que la primera vez.",
+        "same": "Más o menos igual que la primera vez.",
+        "less": "{{amount}} menos que la primera vez."
+      },
+      "varies": "El sueño, el cansancio y el lugar cambian el resultado de un día a otro. Dos resultados son una pista, no una prueba.",
+      "correct": "Corregir o eliminar un resultado",
+      "other": "Elegir otra prueba",
+      "no": "No, gracias",
+      "label": "Comprueba tu progreso",
+      "homeOffer": "¿Quieres ver si mejoras? Una prueba corta ahora y otra vez dentro de cuatro semanas.",
+      "homeFirst": "{{test}}: apunta tu primer resultado cuando te venga bien.",
+      "homeSecond": "{{test}}: han pasado cuatro semanas. ¿La repites?",
+      "see": "Ver cómo"
     }
   },
   "planImport": {

@@ -12,6 +12,7 @@ import { plansUsingRoutine } from '@/lib/plans'
 import { inputField } from '@/lib/styles'
 import { AddRoutineLinks } from '@/components/home/AddRoutineLinks'
 import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
+import { PlanCheckNote } from '@/components/home/PlanCheckNote'
 import { PlanNextCard } from '@/components/home/PlanNextCard'
 import { StarterPicker } from '@/components/home/StarterPicker'
 import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
@@ -121,7 +122,14 @@ export function RoutinesPage() {
     <div className="flex flex-col gap-10 pb-6">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('home.title')}</h1>
 
-      {inProgress ? null : currentPlan ? <PlanNextCard plan={currentPlan} /> : <NextWorkoutCard />}
+      {inProgress ? null : currentPlan ? (
+        <div className="flex flex-col gap-4">
+          <PlanNextCard plan={currentPlan} />
+          <PlanCheckNote plan={currentPlan} />
+        </div>
+      ) : (
+        <NextWorkoutCard />
+      )}
 
       {inProgress ? null : <SuggestedRoutines />}
 
