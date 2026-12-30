@@ -542,6 +542,9 @@ so they can't drift from the library. The first set, from routines that exist to
 | Surf training               | Sport (surfing)           | Intermediate           | 2-3  | `surf-strength`, `surf-endurance`                                     |
 | Get ready for the waves     | Sport (surfing)           | Beginner               | 3-4  | `surf-strength-home`, `easy-cardio`                                   |
 | Strong for padel and tennis | Sport (tennis, padel)     | Intermediate           | 2    | `racket-strength`, `racket-strength-home`                             |
+| Strong for swimming         | Sport (swimming)          | Intermediate           | 2    | `swim-strength`, `swim-strength-home`                                 |
+| Strong for cycling          | Sport (cycling)           | Intermediate           | 2    | `cycling-strength`, `cycling-strength-home`                           |
+| Strong for hiking           | Sport (hiking)            | Intermediate           | 2    | `hiking-strength`, `hiking-strength-home`                             |
 
 **"Strong and fast"** is the week of [General fitness](#general-fitness) written by hand, in sessions of 45 minutes: squat jumps (step 2 of
 the ladder, 15 landings) before the heavy lifts, 4 x 2 min on the bike after the upper-body day, and wood chops with easy cardio on

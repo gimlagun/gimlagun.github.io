@@ -1359,6 +1359,19 @@ describe('generatePlan properties', () => {
     }
   })
 
+  it('gives swimmers, cyclists and hikers a ready-made plan on two days', () => {
+    const days = (sport: 'swimming' | 'cycling' | 'hiking') =>
+      generate(
+        { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, weekdays: [1, 4] },
+        42,
+        true,
+      ).source.days.map((day) => ('library' in day ? day.library : 'generated'))
+
+    expect(days('swimming')).toEqual(['swim-strength', 'swim-strength-home'])
+    expect(days('cycling')).toEqual(['cycling-strength', 'cycling-strength-home'])
+    expect(days('hiking')).toEqual(['hiking-strength', 'hiking-strength-home'])
+  })
+
   it('gives skiers a ready-made preseason plan', () => {
     const libraryDays = (overrides: Partial<GeneratorOptions>) =>
       generate({ goal: 'sport', sport: 'skiing', ...overrides }, 42, true).source.days.map((day) =>

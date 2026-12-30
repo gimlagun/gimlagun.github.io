@@ -384,6 +384,57 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Bi indar-egun padelean edo tenisean jokatzen dutenentzat: bata gimnasioan eta bestea, laburragoa, etxean. Jarri partidarik gabeko egunetan, eta ez partida baten aurrekoan. Partida asko dituzun astean, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
     },
   },
+  {
+    id: 'swim-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['swim-strength', 'swim-strength-home'],
+    name: {
+      en: 'Strong for swimming',
+      es: 'Fuerte para nadar',
+      eu: 'Indartsu igeri egiteko',
+    },
+    description: {
+      en: 'Two strength days for people who already swim: one at the gym and a shorter one at home. Put them on days without a hard swim, or after swimming. In a week with a lot of swimming, do only the first. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para quien ya nada: uno en el gimnasio y otro más corto en casa. Ponlos en días sin una sesión dura en el agua, o después de nadar. En una semana con mucha natación, haz solo el primero. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun dagoeneko igeri egiten dutenentzat: bata gimnasioan eta bestea, laburragoa, etxean. Jarri uretan saio gogorrik ez duzun egunetan, edo igeri egin ondoren. Igeriketa asko duzun astean, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'ride-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['cycling-strength', 'cycling-strength-home'],
+    name: {
+      en: 'Strong for cycling',
+      es: 'Fuerte para la bici',
+      eu: 'Indartsu bizikletarako',
+    },
+    description: {
+      en: 'Two strength days for people who already ride: a heavy one at the gym and a shorter one at home. Put them on days without a hard ride, and not the day before one. In the weeks when you ride the most, do only the first. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para quien ya monta en bici: uno con cargas altas en el gimnasio y otro más corto en casa. Ponlos en días sin una salida dura, y no el día antes de una. En las semanas con más bici, haz solo el primero. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun dagoeneko bizikletan ibiltzen direnentzat: astuna gimnasioan eta laburragoa etxean. Jarri irteera gogorrik gabeko egunetan, eta ez horrelako baten aurrekoan. Bizikletan gehien zabiltzan asteetan, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'hike-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['hiking-strength', 'hiking-strength-home'],
+    name: {
+      en: 'Strong for hiking',
+      es: 'Fuerte para el monte',
+      eu: 'Indartsu mendirako',
+    },
+    description: {
+      en: 'Two strength days to prepare for long hikes: one at the gym and a shorter one at home. Start six to eight weeks before a big one, keep walking on other days, and leave the last days before it without strength. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para preparar rutas largas: uno en el gimnasio y otro más corto en casa. Empieza de seis a ocho semanas antes de una grande, sigue caminando otros días y deja los últimos días antes de ella sin fuerza. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun ibilaldi luzeak prestatzeko: bata gimnasioan eta bestea, laburragoa, etxean. Hasi ibilaldi handi bat baino sei edo zortzi aste lehenago, jarraitu beste egunetan oinez, eta utzi haren aurreko azken egunak indar-lanik gabe. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

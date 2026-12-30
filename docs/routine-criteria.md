@@ -254,7 +254,8 @@ What follows from both tables:
 
 - **Football, basketball and climbing got their own slots** after the first three. They have the most evidence that differs
   from the generic template, and enough tagged exercises. Football and basketball can share most slots.
-- **Hiking and cycling** need few changes. Hiking wants step-downs and carries, cycling mainly legs.
+- **Hiking and cycling** need few changes in the generators. Hiking wants step-downs and carries, cycling mainly legs. The library has
+  [routines for them](#swimming-cycling-and-hiking).
 - **Rowing** was tagged mostly as pulling (22 of 37), with one hinge exercise and no squats. The evidence points
   to the legs, so existing squats and hinges were tagged instead of adding exercises.
 - **Yoga** should lead to the mobility flow and the yoga library routine, not to a strength day.
@@ -280,6 +281,24 @@ same: moving sideways, turning the trunk and hitting overhead. What the sources 
 What is our choice: the order and doses, jumps when they are due (as in tennis, by the steps of [the jump ladder](#the-jump-ladder)), agility in the
 same share as the other court sports, and no balance on every session. Short sessions make the sideways work a main lift, or the time limit drops it, and beginners do no
 row, or it takes the place of the trunk. The routines have no jumps in them and say to leave them for another day before a match.
+
+### Swimming, cycling and hiking
+
+Each has a gym routine and one for home without equipment: `swim-strength`, `cycling-strength` and `hiking-strength`, and the same names with
+`-home`. A two-day plan for intermediates joins each pair. They are the strength that supports the sport: no pool or bike sessions. The generators
+keep their general slots for these sports. Read as abstracts or search summaries on 2026-12-30:
+
+- **Cycling: heavy, few repetitions, long rests.** Work at 80% of the maximum or more improved efficiency and performance, with low certainty, and
+  neither how often nor for how long made a clear difference [19]. So the gym day has heavy squats and hinges, and a one-leg lift because
+  coaches ask for it. The home routine cannot be that heavy: it uses one leg at a time, and nobody has shown that it improves cycling.
+- **Swimming: pull, shoulder care, and the rest of the body.** No method is clearly better [21]. Strength for the muscles that turn the
+  arm out and pull the shoulder blades back, with stretching, went with less shoulder pain in competitive swimmers, but the studies are weak [90, 91]. U.S.
+  Masters Swimming advises against copying the stroke in the gym, and the text says so. There are no jumps: they help starts, and few of our users dive from a block.
+- **Hiking: going down.** Nobody has tested a strength program for hikers, as far as we found. After 30 minutes of downhill walking, nine people of about 72 were
+  still weaker and less steady two days later [92], and a repeat of the same kind of work does less damage [26]. So the lowering is slow, and the plan starts six
+  to eight weeks before, as guides for hikers advise. Ankles are a common injury in hikers [93], so there is balance work and calves; that it helps them is our reasoning.
+
+The order, doses and choice of exercises are ours.
 
 ### Skiing during the season
 
@@ -735,3 +754,11 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
     [doi](https://doi.org/10.23736/S0022-4707.23.15221-2). A survey. Read as an abstract.
 89. Paulauskas R, et al. Padel vs. tennis doubles. _Front Sports Act Living._ 2025;7:1540424.
     [PMC12213881](https://pmc.ncbi.nlm.nih.gov/articles/PMC12213881/). Read as an abstract.
+90. Yoma M, et al. Exercise therapy, shoulder pain and its risk factors in competitive swimmers. _J Sport Rehabil._ 2022;31:617-628.
+    [doi](https://doi.org/10.1123/jsr.2021-0403). A scoping review of 14 studies. Read as an abstract.
+91. Tavares N, et al. Therapeutic exercise and risk factors related to swimmer's shoulder. _Eur J Investig Health Psychol Educ._ 2022;12:601-615.
+    [PMC9222170](https://pmc.ncbi.nlm.nih.gov/articles/PMC9222170/). 11 articles. Read as an abstract.
+92. Hill MW, et al. Delayed impairment following downhill compared to level walking in older people. _Front Physiol._ 2020;11:544559.
+    [PMC7609421](https://pmc.ncbi.nlm.nih.gov/articles/PMC7609421/). 19 people, 9 of them downhill. Read as an abstract.
+93. Braybrook PJ, et al. Types and anatomical locations of injuries among mountain bikers and hikers. _PLoS One._ 2023;18:e0285614.
+    [PMC10468092](https://pmc.ncbi.nlm.nih.gov/articles/PMC10468092/). Read as a search summary.

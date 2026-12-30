@@ -40,10 +40,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has ninety-six routines with unique ids', () => {
+  it('has a hundred and two routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(96)
+    expect(ids).toHaveLength(102)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -111,6 +111,52 @@ describe('default routines library', () => {
       for (const language of languages) {
         expect(routine.description[language]).not.toMatch(/injur|lesion|lesión/i)
       }
+    }
+  })
+
+  it('has a gym and a home strength routine for swimming, cycling and hiking', () => {
+    const wanted = {
+      'swim-strength': {
+        pull: ['lat-pulldown', 'towel-floor-pulldown'],
+        shoulder: ['side-lying-external-rotation', 'y-t-w-raise'],
+        legs: ['goblet-squat', 'air-squat'],
+        trunk: ['side-plank'],
+      },
+      'cycling-strength': {
+        squat: ['back-squat', 'air-squat'],
+        oneLeg: ['bulgarian-split-squat', 'split-squat'],
+        hinge: ['romanian-deadlift', 'hamstring-walkout'],
+        trunk: ['side-plank'],
+      },
+      'hiking-strength': {
+        lowering: ['step-down', 'reverse-lunge'],
+        hinge: ['dumbbell-romanian-deadlift', 'single-leg-glute-bridge'],
+        calves: ['single-leg-calf-raise'],
+        balance: ['single-leg-balance', 'single-leg-reach'],
+        trunk: ['suitcase-carry', 'side-plank'],
+      },
+    }
+
+    for (const [gym, qualities] of Object.entries(wanted)) {
+      for (const id of [gym, `${gym}-home`]) {
+        const routine = libraryRoutine(id)
+        expect(routine, id).toBeDefined()
+        const ids = routine ? routineCatalogIds(routine) : []
+        for (const [quality, options] of Object.entries(qualities)) {
+          expect(
+            options.some((option) => ids.includes(option)),
+            `${id}: ${quality}`,
+          ).toBe(true)
+        }
+        for (const language of languages) {
+          expect(routine?.description[language]).not.toMatch(/injur|lesion|lesión/i)
+        }
+      }
+      const home = libraryRoutine(`${gym}-home`)
+      expect(
+        home?.equipment.every((item) => ['bodyweight', 'wall'].includes(item)),
+        gym,
+      ).toBe(true)
     }
   })
 
