@@ -136,6 +136,52 @@ const trials: Trial[] = [
     ],
   },
   {
+    id: 'chin',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('chin-over-bar-hold', 'time', 10),
+    language: 'es',
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 14, name: 'held' },
+      { at: 37, do: 'howTo', name: 'how-to' },
+    ],
+  },
+  {
+    id: 'split',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('split-squat-hold', 'time', 15, true),
+    language: 'eu',
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 14, name: 'held' },
+      { at: 34, name: 'second-side' },
+      { at: 37, do: 'howTo', name: 'how-to' },
+    ],
+  },
+  {
+    id: 'calf',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('calf-raise-hold', 'time', 15),
+    language: 'eu',
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 14, name: 'held' },
+      { at: 37, do: 'howTo', name: 'how-to' },
+    ],
+  },
+  {
+    id: 'bridge',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('single-leg-bridge-hold', 'time', 15, true),
+    language: 'es',
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 14, name: 'held' },
+      { at: 34, name: 'second-side' },
+      { at: 37, do: 'howTo', name: 'how-to' },
+    ],
+  },
+  {
     id: 'wall',
     format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
     exercise: exercise('wall-chest-stretch', 'time', 15, true),

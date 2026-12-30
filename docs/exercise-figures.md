@@ -157,7 +157,7 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
 - Stretches: `stretched` in `stretches.ts` is a slow way in, a long hold and the way out. `headFollows` lets the
   neck bend with `face`, `palmsOn` lays open hands on a wall, and `pikeOver` and `leanOver` keep the arms and
   the back straight over hands on the floor.
-- Ankles: `onStep` in `ankles.ts` stands on the edge of a step with the heels free, and `kneeToWall` takes a knee
+- Ankles: `onStep` in `ankles.ts` stands on the edge of a step with the heels free, or on the floor from `LEVEL` up, and `kneeToWall` takes a knee
   over the toes to a wall. `standingUp` in `chairs.ts` stands up from a seat and sits down again.
 - Carries: `carried` in `carries.ts` walks with short, steady steps (`CARRY`) and still weights; a hand that
   holds nothing swings. `bellInHand` is a kettlebell in the left hand and `carryChecks` has the checks.
@@ -267,6 +267,9 @@ The band walk goes to the left all loop long, and the mirrored picture to the ri
 text says (`alternatingExerciseIds`).
 
 `both` keeps the picture as drawn on either side. A loop asked for the other side is mirrored from its start.
+
+A hold that is an exercise with repetitions stopped at one point needs no movement of its own: `stoppedAt` in
+`stretches.ts` takes the scene, the loop time to stop at and how much it gives way (`split-squat-hold.ts`).
 
 A hold must breathe: a pose that stands still is a photograph for as long as the hold lasts. `alive` in
 `stretches.ts` lets any pose give way a little and come back, once per `work`, about 4 s in a workout. A test

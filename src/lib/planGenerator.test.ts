@@ -1189,9 +1189,11 @@ describe('generatePlan properties', () => {
             for (const routine of source.routines.filter(({ name }) => name.startsWith('Sport'))) {
               const ids = blockExerciseIds({ name: '', blocks: routine.blocks.slice(1) })
               expect(ids.filter((id) => lateral.includes(id)).length, label).toBe(1)
-              expect(ids.filter((id) => ['wall-sit', 'tuck-hold'].includes(id)).length, label).toBe(
-                1,
-              )
+              expect(
+                ids.filter((id) => ['wall-sit', 'tuck-hold', 'split-squat-hold'].includes(id))
+                  .length,
+                label,
+              ).toBe(1)
               expect(new Set(ids).size, label).toBe(ids.length)
               expect(routine.description, label).toContain('Strength for skiing')
               if (sessionMinutes === 60) {
@@ -1215,7 +1217,13 @@ describe('generatePlan properties', () => {
         ['copenhagen-plank', 'hip-adduction-machine', 'cossack-squat', 'lateral-lunge'],
       ],
       basketball: [
-        ['ankle-eversion', 'single-leg-calf-raise', 'standing-calf-raise', 'seated-calf-raise'],
+        [
+          'ankle-eversion',
+          'single-leg-calf-raise',
+          'standing-calf-raise',
+          'seated-calf-raise',
+          'calf-raise-hold',
+        ],
       ],
       climbing: [
         ['external-rotation', 'y-t-w-raise', 'face-pull', 'band-pull-apart', 'reverse-snow-angel'],

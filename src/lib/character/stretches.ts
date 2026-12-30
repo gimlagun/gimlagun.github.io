@@ -2,7 +2,7 @@
 import { add, bend, RAD, sub, type Body, type Side, type V3 } from './body'
 import { ease } from './keys'
 import { SPINE, withHead } from './poses'
-import type { CharacterScene, Part } from './scene'
+import { heldDuring, type CharacterScene, type Part } from './scene'
 
 /** Slowly in, a long hold and out again: 0 is before the stretch and 1 in it. */
 export const stretched = (t: number, [into, out]: readonly [number, number] = [0.34, 0.76]) =>
@@ -24,6 +24,20 @@ export const breath = (t: number, from: number, to: number, times = 2) =>
  * the figure would be a photograph for as long as a workout holds it. */
 export const alive = (into: number, t: number, [from, to]: Part, share = 0.06) =>
   into - share * breath(t, from, to, 1)
+
+/** An exercise with repetitions stopped at the loop time `at`: the way there from its start, a long hold that
+ * breathes, and back. For loops of 144 frames. */
+export const stoppedAt = (repeated: CharacterScene, at: number, share: number): CharacterScene => {
+  const hold: Part = [0.26, 0.76]
+  const into = (t: number) => alive(stretched(t, [0.24, 0.78]), t, hold, share)
+  return {
+    ...repeated,
+    reps: undefined,
+    body: (t) => repeated.body(at * into(t)),
+    still: 0.5,
+    parts: heldDuring(hold, 4),
+  }
+}
 
 /** The neck bends along with `face`: the head hangs, or looks up, whatever the chest does. */
 export const headFollows = (scene: CharacterScene): CharacterScene =>

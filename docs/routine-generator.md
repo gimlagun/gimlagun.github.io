@@ -347,7 +347,7 @@ a cautious decision, not a finding. When a rule changes, change its row here in 
 | At most 8 exercises, 6 for beginners                        | Our choice. Older guidelines used 8 to 10 [1]                                                                                                                                    |
 | Avoid what was trained in the last two days                 | Our choice, and only a preference: none of the sources gave a recovery time. Frequency matters little when the weekly work is the same [1, 2]                                    |
 
-**Lead lifts.** Some good exercises make a poor lead: pike holds, renegade rows, towel pulldowns, thrusters.
+**Lead lifts.** Some good exercises make a poor lead: pike holds, the holds of `stillHoldIds`, renegade rows, towel pulldowns, thrusters.
 In a one-day routine the main and secondary slots take them only when nothing else fits; the stations of a
 conditioning circuit are free to use them. In strength and
 muscle, the same goes for exercises without equipment when there is something to load. This is our choice,

@@ -9,6 +9,7 @@ import {
 } from '@/data/exercises'
 import {
   equipmentPresets,
+  stillHoldIds,
   pulldownGear,
   type DayTemplate,
   type Slot,
@@ -481,6 +482,7 @@ export const drillIds = ['scapular-push-up', 'scapular-pull-up']
  */
 const poorLeadIds = [
   ...drillIds,
+  ...stillHoldIds,
   'pike-hold',
   'renegade-row',
   'bird-dog-row',

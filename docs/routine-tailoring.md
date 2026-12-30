@@ -133,6 +133,9 @@ about as hard and differ in their aim. An exercise is in one family at most.
   the muscle-up is a skill. Step-ups, step-downs and lunges are other movements, not steps toward a pistol squat. The hip
   thrust is a loaded lift. The one-arm inverted row is far harder than the inverted row, with nothing between them in the catalog.
 
+- **Holds** are not steps of a family: seconds and repetitions do not compare. The chin-over-bar, split squat, calf raise and
+  single-leg bridge holds are in the alternative groups of the exercise they stop, so a swap offers them.
+
 What the order rests on, read on 2026-12-30:
 
 - **Push-ups:** wall, incline, knees, floor, decline, diamond, pseudo planche and archer come in that order in
@@ -151,6 +154,17 @@ What the order rests on, read on 2026-12-30:
   before lying and bent before straight legs, on split squat, Bulgarian and then pistol, and on pike, raised feet and
   handstand. They do not agree on the shrimp squat: its step, next to the pistol, is our judgment.
 - **Glute bridges:** our judgment. One leg lifts what two did.
+
+## Holds: where the times come from
+
+Read on 2026-12-30. The starting times suit someone new to each hold; none of these guides is a study of beginners.
+
+| Hold              | Starts with | What it rests on                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chin over bar     | 10 s        | [Tom's Guide](https://www.tomsguide.com/wellness/fitness/no-pull-ups-try-the-flexed-arm-hang-to-strengthen-your-biceps-shoulders-and-back-instead) goes from 10 to 45 s, starts from a box and puts it before negatives, so it is level 1 like them. [StrongFirst](https://www.strongfirst.com/progress-first-pull/) uses the underhand grip, easier on the shoulders, and warns about the elbows |
+| Split squat       | 20 s a side | [SAPT](https://sarah-walls-u4jl.squarespace.com/blog/2011/09/30/breaking-down-the-split-squat-iso-hold) teaches the position to beginners with it, 5 to 15 s at a time, with an upright shin. Other guides, read only in search summaries, start between 10 and 30 s                                                                                                                              |
+| Calf raise        | 30 s        | [Kinetic Revolution](https://kinetic-revolution.com/isometric-calf-raise-for-achilles-tendinopathy) holds 45 s halfway up for a sore Achilles tendon. 30 s and the full height for healthy legs are our judgment                                                                                                                                                                                  |
+| Single-leg bridge | 20 s a side | [Catalyst Athletics](https://catalystathletics.com/exercise/742/Single-Leg-Glute-Bridge-Hold/) does 5 to 15 s to warm up and 10 to 30 s as work, with the hips level                                                                                                                                                                                                                              |
 
 ## Not covered
 

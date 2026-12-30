@@ -176,7 +176,7 @@ Goal overrides:
   become B days (`sport-b`), without it. A sport can bring its own slots (`slotsBySport`), and then
   needs its own text in `planGenerator.routineDescriptions`: running days swap the press for
   single-leg work and add calves and shins, skiing days add single-leg and sideways work and a wall
-  sit or tuck hold, with upper body last, football days add hamstrings and inner thighs, basketball days calves or ankles, climbing
+  sit, tuck hold or split squat hold, with upper body last, football days add hamstrings and inner thighs, basketball days calves or ankles, climbing
   days a press, shoulder care and grip next to the pulls, and surfing days add a vertical pull, a pop-up, one
   shoulder-care exercise and obliques work, with the press last. Football, basketball and skiing days (`balanceSports`) have a balance
   exercise in the warm-up, unless the user never wants it; ready-made plans are not held to it.
@@ -244,7 +244,9 @@ candidates.
 Every slot, in every goal, also skips `skillLiftIds` (snatch, clean, muscle-up, Turkish get-up, ...):
 they suit a few quality reps, not straight sets of 8-12. The ski tuck hold and the surf
 pop-up are there too, so they never stand in for a squat or a push-up; a slot that names its
-exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way, and the
+exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way. So do the chin-over-bar,
+split squat, calf raise and single-leg bridge holds (`stillHoldIds`), which are no substitute for the repetitions: ski days name the
+split squat hold and basketball days the calf raise one, and elsewhere they come before repeating an exercise of the week. The
 exercises of `betterGear` (straight-leg table row, door row and pulldown, raised-feet pike push-up, wall
 and knee push-up, floor dip) do for whoever has the gear listed there. The wall and knee push-ups (`beginnerIds`) are only for beginners. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, snap down, drop and hold, fast sit-to-stand, plyometric push-up,

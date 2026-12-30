@@ -239,6 +239,10 @@ import { doorRow } from './door-row'
 import { doorPulldown } from './door-pulldown'
 import { wallPushUp } from './wall-push-up'
 import { kneePushUp } from './knee-push-up'
+import { chinOverBarHold } from './chin-over-bar-hold'
+import { splitSquatHold } from './split-squat-hold'
+import { calfRaiseHold } from './calf-raise-hold'
+import { singleLegBridgeHold } from './single-leg-bridge-hold'
 import { raisedPikePushUp } from './raised-pike-push-up'
 import { straightLegTableRow } from './straight-leg-table-row'
 import { fistPushUp } from './fist-push-up'
@@ -536,6 +540,10 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   doorPulldown,
   wallPushUp,
   kneePushUp,
+  chinOverBarHold,
+  splitSquatHold,
+  calfRaiseHold,
+  singleLegBridgeHold,
   raisedPikePushUp,
   straightLegTableRow,
   fistPushUp,

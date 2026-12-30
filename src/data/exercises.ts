@@ -301,6 +301,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
   ['inverted-row', 'one-arm-inverted-row', 'table-row', 'straight-leg-table-row', 'door-row'],
   ['straight-arm-pulldown', 'lat-pulldown'],
   ['scapular-pull-up', 'pull-up'],
+  ['chin-over-bar-hold', 'negative-pull-up', 'chin-up', 'band-assisted-pull-up', 'dead-hang'],
   // Hinge
   [
     'deadlift',
@@ -315,6 +316,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'staggered-dumbbell-romanian-deadlift',
   ],
   ['hip-thrust', 'glute-bridge', 'single-leg-glute-bridge'],
+  ['single-leg-bridge-hold', 'single-leg-glute-bridge', 'glute-bridge', 'reverse-plank'],
   ['back-extension', 'glute-bridge', 'single-leg-glute-bridge'],
   ['superman', 'back-extension', 'bird-dog', 'reverse-plank'],
   // Squats
@@ -364,7 +366,8 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
   ['fast-sit-to-stand', 'sit-to-stand'],
   ['leg-extension', 'hack-squat'],
   ['leg-extension', 'reverse-nordic'],
-  ['wall-sit', 'tuck-hold'],
+  ['wall-sit', 'tuck-hold', 'split-squat-hold'],
+  ['split-squat-hold', 'split-squat'],
   [
     'leg-curl',
     'romanian-deadlift',
@@ -373,7 +376,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'sliding-leg-curl',
     'hamstring-walkout',
   ],
-  ['standing-calf-raise', 'seated-calf-raise', 'single-leg-calf-raise'],
+  ['standing-calf-raise', 'seated-calf-raise', 'single-leg-calf-raise', 'calf-raise-hold'],
   ['hip-abduction-machine', 'lateral-band-walk', 'clamshell'],
   ['hip-adduction-machine', 'copenhagen-plank'],
   // Shoulders
@@ -18118,6 +18121,341 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     muscles: { chest: 2, triceps: 2, 'front-delts': 1 },
     sports: ['basketball', 'martial-arts'],
+  },
+  {
+    id: 'chin-over-bar-hold',
+    category: 'back',
+    metric: 'time',
+    defaultValue: 10,
+    equipment: ['pull-up-bar'],
+    pattern: 'v-pull',
+    level: 1,
+    name: {
+      en: 'Chin-over-bar hold',
+      es: 'Isométrico con la barbilla sobre la barra',
+      eu: 'Eustea kokotsa barraren gainean',
+    },
+    description: {
+      en: 'Hold the top of a chin-up, with the arms bent and the chin over the bar.',
+      es: 'Aguanta arriba en una dominada supina, con los brazos doblados y la barbilla por encima de la barra.',
+      eu: 'Eutsi dominada supinuaren goialdean, besoak tolestuta eta kokotsa barraren gainetik.',
+    },
+    benefits: {
+      en: 'Builds the strength of the top of a pull-up before you can do one, and the bent-arm strength of climbing.',
+      es: 'Da la fuerza de la parte alta de la dominada antes de que te salga una, y la de aguantar con los brazos doblados al escalar.',
+      eu: 'Dominadaren goialdeko indarra ematen du lehenengoa atera aurretik, eta eskaladan besoak tolestuta eusteko indarra.',
+    },
+    risks: {
+      en: 'It works the elbows hard: keep the holds short at first, and stop if the inside of the elbow hurts. Have a box under your feet so that you never drop from the bar.',
+      es: 'Exige mucho a los codos: al principio aguanta poco tiempo, y para si te duele la parte interior del codo. Ten un cajón bajo los pies para no dejarte caer de la barra.',
+      eu: 'Ukondoei asko eskatzen die: hasieran eutsi denbora gutxiz, eta gelditu ukondoaren barrualdeak min ematen badizu. Izan kaxa bat oinen azpian, barratik behera ez erortzeko.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Stand on a box and hold the bar at shoulder width or a little closer, palms facing you.',
+          es: 'Súbete a un cajón y agarra la barra al ancho de los hombros o algo más cerrado, con las palmas hacia ti.',
+          eu: 'Igo kaxa batera eta heldu barrari sorbalden zabaleran edo pixka bat estuago, esku-ahurrak zuri begira.',
+        },
+        {
+          en: 'With the chin already over the bar, pull the shoulders down, bring the elbows close to the body and lift the feet off the box.',
+          es: 'Con la barbilla ya por encima de la barra, baja los hombros, pega los codos al cuerpo y levanta los pies del cajón.',
+          eu: 'Kokotsa jada barraren gainetik duzula, jaitsi sorbaldak, hurbildu ukondoak gorputzera eta altxatu oinak kaxatik.',
+        },
+        {
+          en: 'Hold still with the belly tight and keep breathing.',
+          es: 'Aguanta quieto con el abdomen apretado y sin dejar de respirar.',
+          eu: 'Eutsi geldi sabela estututa, arnasa hartzeari utzi gabe.',
+        },
+        {
+          en: 'When the chin starts to drop, put the feet back on the box.',
+          es: 'Cuando la barbilla empiece a bajar, vuelve a apoyar los pies en el cajón.',
+          eu: 'Kokotsa jaisten hasten denean, jarri berriro oinak kaxaren gainean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Stretching the neck to keep the chin up while the body sinks.',
+          es: 'Estirar el cuello para mantener la barbilla arriba mientras el cuerpo baja.',
+          eu: 'Lepoa luzatzea kokotsa goian edukitzeko, gorputza jaisten den bitartean.',
+        },
+        {
+          en: 'Letting the shoulders rise to the ears.',
+          es: 'Dejar que los hombros suban hacia las orejas.',
+          eu: 'Sorbaldak belarrietara igotzen uztea.',
+        },
+        {
+          en: 'Holding the breath.',
+          es: 'Aguantar la respiración.',
+          eu: 'Arnasari eustea.',
+        },
+      ],
+      options: [
+        {
+          en: 'If it is too hard, leave one foot lightly on the box.',
+          es: 'Si te cuesta demasiado, deja un pie apoyado con suavidad en el cajón.',
+          eu: 'Zailegia bada, utzi oin bat kaxaren gainean arin bermatuta.',
+        },
+        {
+          en: 'When 30 seconds are easy, lower yourself slowly at the end instead of stepping on the box.',
+          es: 'Cuando 30 segundos sean fáciles, termina bajando despacio en vez de pisar el cajón.',
+          eu: '30 segundo errazak direnean, amaitu poliki jaitsiz, kaxa zapaldu ordez.',
+        },
+      ],
+    },
+    muscles: { lats: 3, biceps: 3, 'upper-back': 2, forearms: 2 },
+    sports: ['climbing', 'martial-arts'],
+  },
+  {
+    id: 'split-squat-hold',
+    perSide: true,
+    category: 'legs',
+    metric: 'time',
+    defaultValue: 20,
+    equipment: ['bodyweight'],
+    optionalEquipment: ['dumbbell'],
+    pattern: 'lunge',
+    level: 1,
+    name: {
+      en: 'Split squat hold',
+      es: 'Sentadilla dividida isométrica',
+      eu: 'Squat zatitu isometrikoa',
+    },
+    description: {
+      en: 'Hold the bottom of a split squat, with the back knee just above the floor.',
+      es: 'Aguanta abajo en una sentadilla dividida, con la rodilla de atrás justo por encima del suelo.',
+      eu: 'Eutsi squat zatituaren behealdean, atzeko belauna lurretik gertu, ukitu gabe.',
+    },
+    benefits: {
+      en: 'Most of the load is on one leg, unlike a wall sit. It also teaches the low position of a lunge without moving.',
+      es: 'Casi toda la carga va a una pierna, a diferencia de la sentadilla en pared. Además enseña la posición baja de la zancada sin moverte.',
+      eu: 'Karga gehiena hanka batek hartzen du, hormako eserlekuan ez bezala. Gainera, aurrerapausoaren posizio baxua irakasten du, mugitu gabe.',
+    },
+    risks: {
+      en: 'Low risk; the burning in the thigh is normal. Hold higher if the front knee hurts, and put a mat under the back knee.',
+      es: 'Riesgo bajo; el ardor en el muslo es normal. Quédate más arriba si te duele la rodilla de delante, y pon una esterilla bajo la de atrás.',
+      eu: 'Arrisku txikia; izterreko erredura normala da. Geratu gorago aurreko belaunak min ematen badizu, eta jarri esterilla bat atzekoaren azpian.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Take a long step forward and stay there, with the feet hip-width apart and the back heel lifted.',
+          es: 'Da un paso largo adelante y quédate ahí, con los pies al ancho de la cadera y el talón de atrás levantado.',
+          eu: 'Eman urrats luze bat aurrera eta geratu hor, oinak aldaken zabaleran eta atzeko orpoa altxatuta.',
+        },
+        {
+          en: 'Lower straight down until the back knee almost touches the floor and the front shin is close to upright.',
+          es: 'Baja recto hasta que la rodilla de atrás casi toque el suelo y la espinilla de delante quede casi vertical.',
+          eu: 'Jaitsi zuzen atzeko belaunak lurra ia ukitu arte, aurreko bernezurra ia bertikal duzula.',
+        },
+        {
+          en: 'Hold still, with the weight on the whole front foot, and breathe.',
+          es: 'Aguanta quieto, con el peso en todo el pie de delante, y respira.',
+          eu: 'Eutsi geldi, pisua aurreko oin osoan duzula, eta hartu arnasa.',
+        },
+        {
+          en: 'Push through the front foot to come up, and switch legs.',
+          es: 'Empuja con el pie de delante para subir y cambia de pierna.',
+          eu: 'Bultzatu aurreko oinarekin igotzeko, eta aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the front knee fall inward: keep it over the toes.',
+          es: 'Meter la rodilla de delante hacia dentro: mantenla en línea con los dedos del pie.',
+          eu: 'Aurreko belauna barrura erortzea: mantendu oin-puntaren lerroan.',
+        },
+        {
+          en: 'Resting the back knee on the floor or the hands on the thigh.',
+          es: 'Apoyar la rodilla de atrás en el suelo o las manos en el muslo.',
+          eu: 'Atzeko belauna lurrean edo eskuak izterrean bermatzea.',
+        },
+        {
+          en: 'Lifting the front heel.',
+          es: 'Levantar el talón de delante.',
+          eu: 'Aurreko orpoa altxatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'If you cannot keep the position, hold halfway down.',
+          es: 'Si no puedes mantener la posición, aguanta a media bajada.',
+          eu: 'Posizioari ezin badiozu eutsi, geratu erdibidean.',
+        },
+        {
+          en: 'When 45 seconds are easy, hold a dumbbell in each hand at your sides.',
+          es: 'Cuando 45 segundos sean fáciles, lleva una mancuerna en cada mano a los lados.',
+          eu: '45 segundo errazak direnean, eutsi mankuerna bati esku bakoitzean, alboetan.',
+        },
+      ],
+    },
+    muscles: { quads: 3, glutes: 2, adductors: 1, hamstrings: 1 },
+    sports: ['skiing', 'surfing', 'climbing', 'martial-arts', 'tennis'],
+  },
+  {
+    id: 'calf-raise-hold',
+    category: 'legs',
+    metric: 'time',
+    defaultValue: 30,
+    equipment: ['bodyweight'],
+    pattern: 'isolation',
+    level: 1,
+    name: {
+      en: 'Calf raise hold',
+      es: 'Elevación de talones isométrica',
+      eu: 'Orpo-igoera isometrikoa',
+    },
+    description: {
+      en: 'Stand on the balls of the feet with the heels high, and stay there.',
+      es: 'Ponte de puntillas con los talones bien altos y quédate ahí.',
+      eu: 'Jarri behatz-puntetan orpoak ondo altxatuta, eta geratu hor.',
+    },
+    benefits: {
+      en: 'Trains the calves to stay firm for longer, as running and jumping ask, without equipment or movement.',
+      es: 'Entrena los gemelos para seguir firmes más tiempo, como piden correr y saltar, sin material ni movimiento.',
+      eu: 'Bikiak denbora luzeagoz irmo eusteko lantzen ditu, korrika egiteak eta jauziek eskatzen duten bezala, materialik eta mugimendurik gabe.',
+    },
+    risks: {
+      en: 'Very low risk. If the Achilles tendon is sore, hold halfway up, and see a physiotherapist if it does not get better.',
+      es: 'Riesgo muy bajo. Si tienes molestias en el tendón de Aquiles, quédate a media altura, y consulta a un fisioterapeuta si no mejora.',
+      eu: 'Arrisku oso txikia. Akilesen tendoian mina baduzu, geratu erdi bidean, eta joan fisioterapeutarengana hobetzen ez bada.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Stand with the feet hip-width apart and a hand on a wall for balance.',
+          es: 'Ponte de pie con los pies al ancho de la cadera y una mano en la pared para no perder el equilibrio.',
+          eu: 'Jarri zutik oinak aldaken zabaleran, esku bat horman orekari eusteko.',
+        },
+        {
+          en: 'Rise as high as you can, with straight knees and the weight on the ball of the big toe.',
+          es: 'Sube todo lo que puedas, con las rodillas estiradas y el peso en la base del dedo gordo.',
+          eu: 'Igo ahal duzun guztia, belaunak luzatuta eta pisua behatz lodiaren oinarrian.',
+        },
+        {
+          en: 'Stay at the same height and breathe. Lower the heels slowly to finish.',
+          es: 'Mantén la misma altura y respira. Baja los talones despacio para terminar.',
+          eu: 'Mantendu altuera bera eta hartu arnasa. Jaitsi orpoak poliki amaitzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the heels sink little by little.',
+          es: 'Dejar que los talones bajen poco a poco.',
+          eu: 'Orpoak pixkanaka jaisten uztea.',
+        },
+        {
+          en: 'Rolling onto the outside of the feet.',
+          es: 'Cargar el peso en el borde exterior de los pies.',
+          eu: 'Pisua oinen kanpoko ertzera eramatea.',
+        },
+        {
+          en: 'Leaning on the wall.',
+          es: 'Echar el peso contra la pared.',
+          eu: 'Horman bermatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'When 45 seconds are easy, do it on one leg, the same time on each.',
+          es: 'Cuando 45 segundos sean fáciles, hazlo a una pierna, el mismo tiempo con cada una.',
+          eu: '45 segundo errazak direnean, egin hanka bakarrarekin, denbora bera bakoitzarekin.',
+        },
+        {
+          en: 'Bend the knees a little to work the deep part of the calf more.',
+          es: 'Dobla un poco las rodillas para trabajar más la parte profunda de la pantorrilla.',
+          eu: 'Tolestu belaunak pixka bat bernako muskulu sakona gehiago lantzeko.',
+        },
+      ],
+    },
+    muscles: { calves: 3 },
+    sports: ['running', 'basketball', 'hiking', 'climbing'],
+  },
+  {
+    id: 'single-leg-bridge-hold',
+    perSide: true,
+    category: 'legs',
+    metric: 'time',
+    defaultValue: 20,
+    equipment: ['bodyweight'],
+    optionalEquipment: ['dumbbell'],
+    pattern: 'hinge',
+    level: 1,
+    name: {
+      en: 'Single-leg bridge hold',
+      es: 'Puente de glúteo isométrico a una pierna',
+      eu: 'Gluteo-zubi isometrikoa hanka bakarrarekin',
+    },
+    description: {
+      en: 'Lying on the back, hold the hips up with one foot on the floor and the other leg straight.',
+      es: 'Tumbado boca arriba, aguanta con la cadera arriba, un pie en el suelo y la otra pierna estirada.',
+      eu: 'Ahoz gora etzanda, eutsi aldakak goian, oin bat lurrean eta beste hanka luzatuta dituzula.',
+    },
+    benefits: {
+      en: 'Trains the glutes and the back of the thigh one side at a time, and teaches the hips to stay level, as in running.',
+      es: 'Entrena los glúteos y la parte trasera del muslo de un lado cada vez, y enseña a mantener la cadera nivelada, como al correr.',
+      eu: 'Gluteoak eta izterraren atzealdea aldeka lantzen ditu, eta aldakak maila berean mantentzen irakasten du, korrika egitean bezala.',
+    },
+    risks: {
+      en: 'Very low risk. If the back of the thigh cramps, bring the foot closer to the hips.',
+      es: 'Riesgo muy bajo. Si te da un calambre detrás del muslo, acerca el pie a la cadera.',
+      eu: 'Arrisku oso txikia. Izterraren atzealdean karranpa izanez gero, hurbildu oina aldaketara.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Lie on your back with one foot flat close to the hips and the other leg straight.',
+          es: 'Túmbate boca arriba con un pie plano cerca de la cadera y la otra pierna estirada.',
+          eu: 'Etzan ahoz gora oin bat lau aldaketatik gertu eta beste hanka luzatuta.',
+        },
+        {
+          en: 'Push through the heel and lift the hips until the body and the straight leg make one line.',
+          es: 'Empuja con el talón y sube la cadera hasta que el cuerpo y la pierna estirada formen una línea.',
+          eu: 'Bultzatu orpoarekin eta igo aldakak gorputzak eta hanka luzatuak lerro bat egin arte.',
+        },
+        {
+          en: 'Squeeze the glute, keep both sides of the hips at the same height and breathe.',
+          es: 'Aprieta el glúteo, mantén los dos lados de la cadera a la misma altura y respira.',
+          eu: 'Estutu gluteoa, mantendu aldakaren bi aldeak altuera berean eta hartu arnasa.',
+        },
+        {
+          en: 'Lower slowly and switch legs.',
+          es: 'Baja despacio y cambia de pierna.',
+          eu: 'Jaitsi poliki eta aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the side of the straight leg drop.',
+          es: 'Dejar caer el lado de la pierna estirada.',
+          eu: 'Hanka luzatuaren aldea erortzen uztea.',
+        },
+        {
+          en: 'Arching the lower back to go higher.',
+          es: 'Arquear la zona lumbar para subir más.',
+          eu: 'Gerrialdea arkuatzea gehiago igotzeko.',
+        },
+      ],
+      options: [
+        {
+          en: 'If it is too hard, hold with both feet on the floor.',
+          es: 'Si te cuesta demasiado, aguanta con los dos pies en el suelo.',
+          eu: 'Zailegia bada, eutsi bi oinak lurrean dituzula.',
+        },
+        {
+          en: 'Move the foot further from the hips to work the back of the thigh more.',
+          es: 'Aleja el pie de la cadera para trabajar más la parte trasera del muslo.',
+          eu: 'Urrundu oina aldaketatik izterraren atzealdea gehiago lantzeko.',
+        },
+        {
+          en: 'When 30 seconds are easy, hold a dumbbell on the hip of the working leg, over a towel.',
+          es: 'Cuando 30 segundos sean fáciles, sujeta una mancuerna sobre la cadera de la pierna que trabaja, con una toalla debajo.',
+          eu: '30 segundo errazak direnean, eutsi mankuerna bati lan egiten duen hankaren aldakaren gainean, toalla bat azpian duela.',
+        },
+      ],
+    },
+    muscles: { glutes: 3, hamstrings: 2, abs: 1, 'lower-back': 1 },
+    sports: ['running', 'cycling', 'football', 'hiking'],
   },
   {
     id: 'raised-pike-push-up',

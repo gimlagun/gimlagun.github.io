@@ -16,9 +16,12 @@ export const STEP = 0.135
 const BALLS = -0.1
 export const step: Gear = { ...plyoBox(BALLS - 0.06, 0.24, STEP), name: 'step' }
 
-/** On straight legs, from heels below the step at 0 to as high as they go at 1. */
-export function onStep(up: number, out = 0.1) {
-  const on = sides((_, k) => onToes(spot(k, BALLS, { z: STEP, out, toesOut: 3 }), -17 + 62 * up))
+/** The share of the way up of `onStep` at which the feet are level. */
+export const LEVEL = 17 / 62
+/** On straight legs, from heels below the step at 0 to as high as they go at 1. `top` is the height under the
+ * balls of the feet: 0 is the floor, where it starts at `LEVEL`. */
+export function onStep(up: number, out = 0.1, top = STEP) {
+  const on = sides((_, k) => onToes(spot(k, BALLS, { z: top, out, toesOut: 3 }), -17 + 62 * up))
   const x = BALLS + 0.035 - 0.03 * up
   const { ankle } = on.R
   const long = thigh + shin - 0.004

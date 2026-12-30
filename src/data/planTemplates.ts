@@ -118,7 +118,7 @@ const skiLateralIds = [
 ]
 
 /** Long isometric leg work, like holding a turn. */
-const skiHoldIds = ['wall-sit', 'tuck-hold']
+const skiHoldIds = ['wall-sit', 'tuck-hold', 'split-squat-hold']
 
 /** Shoulder care for surfers, the muscles that paddle all day. Isolation moves and light rows. */
 const surfShoulderCareIds = [
@@ -142,6 +142,7 @@ const ankleIds = [
   'single-leg-calf-raise',
   'standing-calf-raise',
   'seated-calf-raise',
+  'calf-raise-hold',
 ]
 
 /** Shoulder care for climbers: the muscles that balance all the pulling. */
@@ -186,7 +187,13 @@ export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
       optional: true,
       keep: true,
     },
-    { patterns: ['squat'], role: 'accessory', onlyIds: skiHoldIds, optional: true, keep: true },
+    {
+      patterns: ['squat', 'lunge'],
+      role: 'accessory',
+      onlyIds: skiHoldIds,
+      optional: true,
+      keep: true,
+    },
     { patterns: ['core'], role: 'accessory' },
     { patterns: ['h-push', 'h-pull'], role: 'accessory' },
   ],
@@ -273,7 +280,13 @@ const shortSkiSlots: Slot[] = [
   { patterns: ['squat'], role: 'main', exceptIds: skiHoldIds },
   { patterns: ['lunge'], role: 'main', exceptIds: ['pistol-squat', 'shrimp-squat'] },
   { patterns: ['hinge'], role: 'secondary' },
-  { patterns: ['squat'], role: 'accessory', onlyIds: skiHoldIds, optional: true, keep: true },
+  {
+    patterns: ['squat', 'lunge'],
+    role: 'accessory',
+    onlyIds: skiHoldIds,
+    optional: true,
+    keep: true,
+  },
   { patterns: ['core'], role: 'accessory' },
 ]
 
@@ -796,14 +809,23 @@ export const accessoryStandIns: ReadonlyMap<
 /** Too easy for anyone past the first months. */
 export const beginnerIds = ['wall-push-up', 'knee-push-up']
 
+/** An exercise held still: no substitute for its repetitions, and no lead of a session. */
+export const stillHoldIds = [
+  'chin-over-bar-hold',
+  'split-squat-hold',
+  'calf-raise-hold',
+  'single-leg-bridge-hold',
+]
+
 /**
  * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12, and the ski
  * tuck and the surf pop-up, which are no substitute for a squat or a push-up. Slots skip them
  * unless they name them (`onlyIds`) or nothing else is left; a starred exercise is never skipped.
- * `standInIds` wait in the same way.
+ * `standInIds` and `stillHoldIds` wait in the same way.
  */
 export const skillLiftIds = [
   ...standInIds,
+  ...stillHoldIds,
   'snatch',
   'clean',
   'kettlebell-clean-and-jerk',
@@ -1370,6 +1392,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       hinge: [
         'glute-bridge',
         'single-leg-glute-bridge',
+        'single-leg-bridge-hold',
         'hip-thrust',
         'back-extension',
         'hamstring-walkout',
