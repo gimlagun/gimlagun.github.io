@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { ProgressSummary } from '@/components/history/ProgressSummary'
 import { TrendChart } from '@/components/history/TrendChart'
 import { exerciseCatalogById } from '@/data/exercises'
 import { useProfile } from '@/hooks/useProfile'
@@ -383,6 +384,7 @@ export function ProgressPage() {
         </section>
       ) : (
         <div className="flex flex-col gap-4">
+          <ProgressSummary sessions={sessions} loggedResults={loggedResults} />
           <label className="flex items-center gap-2 self-end text-sm">
             <span className="font-medium">{t('progress.period')}</span>
             <select

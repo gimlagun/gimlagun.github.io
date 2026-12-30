@@ -156,3 +156,34 @@ describe('ProgressPage body weight', () => {
     expect(screen.queryByText(/your body weight/)).not.toBeInTheDocument()
   })
 })
+
+describe('ProgressPage summary', () => {
+  const lift = (daysAgo: number, weightKg: number) => {
+    const at = new Date(Date.now() - daysAgo * 86_400_000).toISOString()
+    return session(`s${daysAgo}`, at, [
+      item({
+        catalogId: 'bench-press',
+        exerciseName: 'Bench press',
+        actual: { value: 5, weightKg, rpe: null, durationSeconds: null },
+        confirmed: true,
+      }),
+    ])
+  }
+
+  it('starts with this week and the recent records', () => {
+    saveSessions([lift(0, 65), lift(14, 60), lift(21, 55)])
+    renderPage()
+
+    expect(cardNames().slice(0, 2)).toEqual(['This week', 'Recent records'])
+    const records = screen.getByRole('region', { name: 'Recent records' })
+    expect(records).toHaveTextContent('Bench press · 65 kg')
+    expect(screen.getByRole('region', { name: 'This week' })).toHaveTextContent('Chest · 1')
+  })
+
+  it('shows no summary when nothing is recent', () => {
+    saveSessions([lift(60, 60)])
+    renderPage()
+
+    expect(cardNames()).toEqual(['Bench press'])
+  })
+})

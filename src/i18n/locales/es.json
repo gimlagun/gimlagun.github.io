@@ -708,6 +708,8 @@
     "title": "Progreso por ejercicio",
     "emptyTitle": "Aún no hay progreso",
     "emptyBody": "Termina un entrenamiento o registra un resultado para empezar.",
+    "thisWeek": "Esta semana",
+    "recentRecords": "Récords recientes",
     "logResult": "Registrar resultado",
     "best": "Mejor",
     "estimatedOneRepMax": "1RM est.",

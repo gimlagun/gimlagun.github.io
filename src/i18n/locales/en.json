@@ -708,6 +708,8 @@
     "title": "Exercise progress",
     "emptyTitle": "No progress yet",
     "emptyBody": "Finish a workout or log a result to start.",
+    "thisWeek": "This week",
+    "recentRecords": "Recent records",
     "logResult": "Log a result",
     "best": "Best",
     "estimatedOneRepMax": "Est. 1RM",

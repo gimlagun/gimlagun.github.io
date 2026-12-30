@@ -1,0 +1,111 @@
+import { useMemo } from 'react'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
+import { WeeklyVolume } from '@/components/WeeklyVolume'
+import { useToday } from '@/hooks/useToday'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { formatDuration } from '@/lib/format'
+import type { RecentRecord } from '@/lib/improvements'
+import { formatDate, formatNumber } from '@/lib/locale'
+import type { LoggedResult } from '@/lib/loggedResults'
+import { formatMetricValue } from '@/lib/metrics'
+import { progressSummary } from '@/lib/progressSummary'
+import type { WorkoutSession } from '@/lib/routines'
+import { toDisplayWeight, type WeightUnit } from '@/lib/units'
+
+function recordText({ record }: RecentRecord, t: TFunction, unit: WeightUnit): string {
+  if (record.kind === 'recordAmount') {
+    return record.metric === 'reps'
+      ? t('workout.repCount', { count: record.amount })
+      : formatMetricValue(record.metric, record.amount)
+  }
+
+  const kg = record.weightKg
+  const weight = `${formatNumber(toDisplayWeight(kg, unit) ?? kg, { maximumFractionDigits: 1 })} ${unit}`
+  switch (record.kind) {
+    case 'recordWeight':
+      return weight
+    case 'recordHelp':
+      return t('workout.nextStep.help', { weight })
+    case 'recordMax':
+      return `${t('progress.estimatedOneRepMax')} ${weight}`
+  }
+}
+
+/** The top of Progress: this week and the latest records. Nothing at all when both are empty. */
+export function ProgressSummary({
+  sessions,
+  loggedResults,
+}: {
+  sessions: WorkoutSession[]
+  loggedResults: LoggedResult[]
+}) {
+  const { t } = useTranslation()
+  const unit = useWeightUnit()
+  const today = useToday()
+  const summary = useMemo(
+    () => progressSummary(sessions, loggedResults, today),
+    [sessions, loggedResults, today],
+  )
+
+  if (!summary) {
+    return null
+  }
+
+  const { workouts, totalSeconds, volume, records } = summary
+  return (
+    <div className="flex flex-col gap-4 lg:flex-row">
+      {workouts > 0 || volume.length > 0 ? (
+        <section
+          aria-labelledby="this-week"
+          className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
+        >
+          <h2 id="this-week" className="text-lg font-semibold tracking-tight">
+            {t('progress.thisWeek')}
+          </h2>
+          {workouts > 0 ? (
+            <dl className="flex flex-wrap gap-x-8 gap-y-2">
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">{t('history.workouts')}</dt>
+                <dd className="text-xl font-semibold tabular-nums">{formatNumber(workouts)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-ink-muted">{t('history.time')}</dt>
+                <dd className="text-xl font-semibold tabular-nums">
+                  {formatDuration(totalSeconds)}
+                </dd>
+              </div>
+            </dl>
+          ) : null}
+          <WeeklyVolume volume={volume} />
+        </section>
+      ) : null}
+      {records.length > 0 ? (
+        <section
+          aria-labelledby="recent-records"
+          className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl bg-accent-soft p-5 sm:p-6"
+        >
+          <h2 id="recent-records" className="text-lg font-semibold tracking-tight">
+            {t('progress.recentRecords')}
+          </h2>
+          <ul className="flex flex-col gap-2 text-sm">
+            {records.map((item) => (
+              <li
+                key={item.record.key}
+                className="flex flex-wrap items-baseline justify-between gap-x-3"
+              >
+                <span className="min-w-0 break-words">
+                  <span className="font-semibold">{item.record.name}</span> ·{' '}
+                  {recordText(item, t, unit)}
+                </span>
+                <span className="text-xs text-ink-muted">
+                  {formatDate(item.finishedAt, { day: 'numeric', month: 'short' })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  )
+}

@@ -32,6 +32,12 @@ const ROUNDING_KG = 0.1
 /** With fewer earlier times, beating them all is just doing better than last time. */
 const TIMES_FOR_RECORD = 2
 
+/** Stretches are not trained with more of them, and cardio has its pace and its own times. */
+function canImprove(key: string): boolean {
+  const pattern = exerciseCatalogById.get(key)?.pattern
+  return pattern !== 'mobility' && pattern !== 'cardio'
+}
+
 type DoneItem = PerformedItem & { actual: { value: number } }
 
 function isDone(item: PerformedItem): item is DoneItem {
@@ -86,7 +92,7 @@ function amountAt(items: readonly DoneItem[], weightKg: number | null, assisted:
   return Math.min(...totals.values())
 }
 
-type Found = Improvement | null
+type ImprovementRecord = Extract<Improvement, { kind: `record${string}` }>
 
 function findRecord(
   key: string,
@@ -95,7 +101,7 @@ function findRecord(
   now: readonly DoneItem[],
   /** The sets of each earlier time, confirmed or not: a doubtful one is still a mark to beat. */
   before: readonly DoneItem[][],
-): Found {
+): ImprovementRecord | null {
   const assisted = isAssistedKey(key)
   const weightKg = topWeight(now, assisted)
   const weighted = before.filter((items) => topWeight(items, assisted) !== null)
@@ -136,7 +142,7 @@ function compareWithLast(
   now: readonly DoneItem[],
   last: readonly DoneItem[],
   sameRoutine: boolean,
-): Found {
+): Improvement | null {
   const assisted = isAssistedKey(key)
   const weightKg = topWeight(now, assisted)
   const lastWeight = topWeight(last, assisted)
@@ -192,11 +198,9 @@ export function sessionImprovements(
     .map((source) => ({ source, groups: groupByExercise(source.items) }))
 
   const found = [...groupByExercise(session.items)].flatMap(([key, items]): Improvement[] => {
-    // Stretches are not trained with more of them, and cardio has its pace and its own times.
-    const pattern = exerciseCatalogById.get(key)?.pattern
     const now = items.filter(isDone).filter(({ confirmed }) => confirmed === true)
     const [first] = now
-    if (!first || pattern === 'mobility' || pattern === 'cardio') {
+    if (!first || !canImprove(key)) {
       return []
     }
 
@@ -241,4 +245,56 @@ export function sessionImprovements(
   const rank = ({ kind }: Improvement) =>
     kind.startsWith('record') ? 0 : kind === 'amount' ? 2 : 1
   return found.sort((a, b) => rank(a) - rank(b)).slice(0, MAX_IMPROVEMENTS)
+}
+
+export type RecentRecord = { record: ImprovementRecord; finishedAt: string }
+
+/**
+ * The records set from `since` on, the newest first and one per exercise. When the best of an
+ * exercise is in doubt it has none, so that this never contradicts its best on `/progress`.
+ */
+export function recentRecords(results: readonly EarlierResults[], since: Date): RecentRecord[] {
+  const times = new Map<string, { finishedAt: string; items: PerformedItem[] }[]>()
+  const byDate = [...results].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
+  for (const { finishedAt, items } of byDate) {
+    for (const [key, group] of groupByExercise(items)) {
+      times.set(key, [...(times.get(key) ?? []), { finishedAt, items: group }])
+    }
+  }
+
+  const start = since.toISOString()
+  return [...times]
+    .flatMap(([key, all]): RecentRecord[] => {
+      const latest = all.at(-1)?.items[0]
+      if (!latest || !canImprove(key)) {
+        return []
+      }
+
+      const { metric } = latest.target
+      const done = all
+        .map(({ finishedAt, items }) => ({
+          finishedAt,
+          items: items.filter(isDone).filter(({ target }) => target.metric === metric),
+        }))
+        .filter(({ items }) => items.length > 0)
+
+      for (let index = done.length - 1; index >= 0; index -= 1) {
+        const time = done[index]
+        if (!time || time.finishedAt < start) {
+          return []
+        }
+
+        const before = done.slice(0, index).map(({ items }) => items)
+        const recordOf = (items: readonly DoneItem[]) =>
+          findRecord(key, latest.exerciseName, metric, items, before)
+        // The last time that beat the others holds the best, confirmed or not.
+        if (recordOf(time.items)) {
+          const confirmed = time.items.filter((item) => item.confirmed === true)
+          const record = confirmed.length > 0 ? recordOf(confirmed) : null
+          return record ? [{ record, finishedAt: time.finishedAt }] : []
+        }
+      }
+      return []
+    })
+    .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
 }

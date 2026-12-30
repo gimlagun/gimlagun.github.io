@@ -545,6 +545,17 @@ there is no box, and it never says that something went worse.
   block is in `BlockTimesList`.
 - **Logged results** count as earlier times, and as confirmed.
 
+### The summary of Progress
+
+`progressSummary` (`src/lib/progressSummary.ts`) feeds the top of `/progress` (`ProgressSummary`). Each part shows only when it has
+something to say, and an empty week is never mentioned.
+
+- **This week**, from Monday: workouts, their time and the sets done for each muscle. Sets count as in a plan (`countedSets`), so a
+  cluster is one set and an AMRAP none, but never more than were done. The two sides of a set count once. Logged results add
+  sets, not workouts.
+- **Recent records:** up to three from the last 30 days, the newest of each exercise, with the rules of What improved
+  (`recentRecords`). An exercise whose best is a set in doubt has none.
+
 ## Logged results
 
 Exercises done outside the app are recorded by hand on `/log`. They are stored apart from workout sessions

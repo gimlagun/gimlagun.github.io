@@ -708,6 +708,8 @@
     "title": "Ariketen aurrerapena",
     "emptyTitle": "Oraindik ez dago aurrerapenik",
     "emptyBody": "Amaitu entrenamendu bat edo erregistratu emaitza bat hasteko.",
+    "thisWeek": "Aste honetan",
+    "recentRecords": "Azken markak",
     "logResult": "Erregistratu emaitza",
     "best": "Onena",
     "estimatedOneRepMax": "1RM estim.",
