@@ -13,7 +13,7 @@ Releases small enough for one conversation each. Written on 2026-12-30. The reas
 | **L4**  | A summary at the top of Progress                        | L2     | Free                     |
 | **L5**  | Take the history out as CSV                             | -      | Free                     |
 | **T1**  | Squat jump that stops at each landing, safer jump doses | -      | Live 2026-12-30, 9e1fff5 |
-| **T2**  | Rotation for advanced users, longer intervals           | T1     | Free                     |
+| **T2**  | Rotation for advanced users, longer intervals           | T1     | Live 2026-12-30, 0b504a7 |
 | **T3**  | Cardio and power in general fitness plans               | T2     | Free                     |
 | **T4**  | A ready-made plan that joins everything                 | T3     | Free                     |
 | **F1**  | The character performs the set, in three exercises      | -      | Free                     |
@@ -235,7 +235,7 @@ its place in the generator lists, and `limitationRules`.
   2. **Side-lying external rotation** (dumbbell, per side, level 1). The isolated rotator cuff exercises only list a band today, and
      `cuban-press`, the closest with dumbbells, is one that `docs/routine-generator.md` avoids. Consider it for the swaps of
      `external-rotation` and the shoulder-care lists.
-- **Done when:** the count of T2 is above 0% for advanced users at home with a band.
+- **Done when:** advanced users at home with a band get the chop too. T2 already gives them the Pallof press, which only needs a band.
 
 ## AI (A)
 
