@@ -107,6 +107,19 @@ const sportSlots: Slot[] = [
   { patterns: ['core'], role: 'accessory' },
 ]
 
+/** The trunk turning, resisting a turn, or held from the side. */
+export const rotationAndSideIds = [
+  'side-plank',
+  'pallof-press',
+  'wood-chop',
+  'band-wood-chop',
+  'half-kneeling-lift',
+  'russian-twist',
+  'plank-shoulder-tap',
+  'copenhagen-plank',
+  'saxon-side-bend',
+]
+
 /** Sideways leg work for skiers. The focus of its slot favors the lunges over the band and floor. */
 const skiLateralIds = [
   'lateral-lunge',
@@ -146,8 +159,8 @@ const ankleIds = [
   'calf-raise-hold',
 ]
 
-/** Shoulder care for climbers: the muscles that balance all the pulling. */
-const climbShoulderCareIds = [
+/** Shoulder care against a lot of pulling or hitting: the back of the shoulder. */
+const shoulderCareIds = [
   'external-rotation',
   'side-lying-external-rotation',
   'y-t-w-raise',
@@ -156,8 +169,85 @@ const climbShoulderCareIds = [
   'reverse-snow-angel',
 ]
 
+/** Sideways leg work for the court. The focus of its slot favors the lunges over the band and floor. */
+const courtLateralIds = ['lateral-lunge', 'cossack-squat', 'lateral-band-walk', 'clamshell']
+
+/** Calves, and the forearms that hold the racket: with the elbow, where padel players get sore. */
+const racketTendonIds = [
+  'single-leg-calf-raise',
+  'standing-calf-raise',
+  'seated-calf-raise',
+  'calf-raise-hold',
+  'reverse-wrist-curl',
+]
+
 /** Holding on. Not hard finger work, which needs its own plan and rest. */
 const gripIds = ['dead-hang', 'farmer-carry', 'suitcase-carry', 'wrist-curl', 'reverse-wrist-curl']
+
+const courtLateral: Omit<Slot, 'role'> = {
+  patterns: ['lunge', 'isolation'],
+  focus: ['adductors', 'glutes', 'quads'],
+  onlyIds: courtLateralIds,
+}
+
+const shoulderCareSlot: Slot = {
+  patterns: ['isolation', 'h-pull'],
+  role: 'accessory',
+  onlyIds: shoulderCareIds,
+  optional: true,
+  keep: true,
+}
+
+const trunkSideSlot: Slot = {
+  patterns: ['core'],
+  role: 'accessory',
+  onlyIds: rotationAndSideIds,
+  keep: true,
+}
+
+const racketTendonSlot: Slot = {
+  patterns: ['isolation'],
+  role: 'accessory',
+  onlyIds: racketTendonIds,
+  optional: true,
+}
+
+/**
+ * Padel and tennis ask for much the same: sideways legs, a trunk that turns, and shoulder care. Why, and
+ * how thin the evidence is: docs/routine-criteria.md, "Padel and tennis".
+ */
+const racketSlots: Slot[] = [
+  { patterns: ['squat'], role: 'main' },
+  { patterns: ['hinge'], role: 'secondary' },
+  { ...courtLateral, role: 'secondary' },
+  shoulderCareSlot,
+  trunkSideSlot,
+  racketTendonSlot,
+  { patterns: ['h-pull'], role: 'accessory' },
+]
+
+/**
+ * For beginners, who do fewer exercises: a row would take the place of the trunk, because a session
+ * protects its only pull. Shoulder care works the upper back too. The hinge comes after the sideways
+ * work, so that a short session gives it up first.
+ */
+const beginnerRacketSlots: Slot[] = [
+  { patterns: ['squat'], role: 'main' },
+  { ...courtLateral, role: 'secondary' },
+  { patterns: ['hinge'], role: 'secondary' },
+  shoulderCareSlot,
+  trunkSideSlot,
+  racketTendonSlot,
+]
+
+/** Short sessions drop what is not a main lift, so here the sideways work is one, as for skiers. */
+const shortRacketSlots: Slot[] = [
+  { patterns: ['squat'], role: 'main' },
+  { ...courtLateral, role: 'main' },
+  shoulderCareSlot,
+  trunkSideSlot,
+  { patterns: ['hinge'], role: 'secondary' },
+]
 
 /**
  * Slots of the sport days for sports with needs of their own; the others use `sportSlots`.
@@ -165,9 +255,11 @@ const gripIds = ['dead-hang', 'farmer-carry', 'suitcase-carry', 'wrist-curl', 'r
  * sideways work and a leg hold, and upper body only when there is time left. Surfers get vertical
  * pulling for the paddle, the pop-up, shoulder care and obliques, with the press last. Footballers
  * get hamstrings and adductors, basketball players calves and ankles, and climbers a press and
- * shoulder care against all the pulling, and grip.
+ * shoulder care against all the pulling, and grip. Padel and tennis share `racketSlots`.
  */
 export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
+  tennis: racketSlots,
+  padel: racketSlots,
   running: [
     { patterns: ['squat'], role: 'main' },
     { patterns: ['hinge'], role: 'secondary' },
@@ -233,13 +325,7 @@ export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
     { patterns: ['v-pull'], role: 'main' },
     { patterns: ['h-push'], role: 'main' },
     { patterns: ['squat'], role: 'secondary' },
-    {
-      patterns: ['isolation', 'h-pull'],
-      role: 'accessory',
-      onlyIds: climbShoulderCareIds,
-      optional: true,
-      keep: true,
-    },
+    shoulderCareSlot,
     {
       patterns: ['isolation', 'carry'],
       role: 'accessory',
@@ -298,6 +384,12 @@ export function sportSlotsFor(
   sessionMinutes: number,
   experience: ExperienceLevel,
 ): Slot[] | undefined {
+  if (sport === 'padel' || sport === 'tennis') {
+    if (experience === 'beginner') {
+      return beginnerRacketSlots
+    }
+    return sessionMinutes < 45 ? shortRacketSlots : racketSlots
+  }
   return sport === 'skiing' && sessionMinutes < 30 && experience !== 'beginner'
     ? shortSkiSlots
     : slotsBySport[sport]
@@ -314,18 +406,6 @@ const antiExtensionIds = [
   'hollow-body-rock',
   'ab-wheel-rollout',
   'bear-crawl',
-]
-
-export const rotationAndSideIds = [
-  'side-plank',
-  'pallof-press',
-  'wood-chop',
-  'band-wood-chop',
-  'half-kneeling-lift',
-  'russian-twist',
-  'plank-shoulder-tap',
-  'copenhagen-plank',
-  'saxon-side-bend',
 ]
 
 /**
@@ -964,7 +1044,7 @@ export const jumpClimb: Record<ExperienceLevel, { first: number; last: number }>
  * Sports whose power is jumps whenever they are due, for the evidence on them or on landings. The
  * others take turns as in `JUMP_SHARE`. Why: docs/routine-criteria.md, "Sport by sport".
  */
-export const jumpSports: SportId[] = ['running', 'basketball', 'football', 'tennis']
+export const jumpSports: SportId[] = ['running', 'basketball', 'football', 'tennis', 'padel']
 
 /** Of the skill blocks for power, how many are jumps, for who is ready for them. */
 export const JUMP_SHARE = 0.5
@@ -994,6 +1074,7 @@ export const skillSharesBySport: Partial<Record<SportId, { agility?: number; bal
     basketball: { agility: 0.4 },
     football: { agility: 0.4 },
     tennis: { agility: 0.4 },
+    padel: { agility: 0.4 },
     skiing: { agility: 0.4, balance: 0.5 },
     hiking: { balance: 0.5 },
     surfing: { balance: 0.5 },

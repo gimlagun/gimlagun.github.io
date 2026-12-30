@@ -105,6 +105,7 @@
       "basketball": "Basketball",
       "football": "Football",
       "tennis": "Tennis",
+      "padel": "Padel",
       "skiing": "Skiing",
       "surfing": "Surfing",
       "martial-arts": "Martial arts",
@@ -872,7 +873,7 @@
     "birthYearHint": "Sets how often routines bring power and balance work, and how gently jumps start. It changes little by little.",
     "birthYearError": "Enter a year from {{min}} to {{max}}.",
     "sports": "Sports you do",
-    "sportsHint": "General fitness routines adapt to them: more agility for basketball, football, tennis and skiing, and more balance for hiking, skiing and surfing.",
+    "sportsHint": "General fitness routines adapt to them: more agility for basketball, football, tennis, padel and skiing, and more balance for hiking, skiing and surfing.",
     "bodyWeight": "Body weight ({{unit}})",
     "bodyWeightHint": "Compares your barbell lifts with your weight in Progress.",
     "bodyWeightError": "Enter a weight from {{min}} to {{max}} {{unit}}."
@@ -1489,6 +1490,8 @@
       "skiing": "Strength for skiing: squat, hinge and single-leg work, plus sideways moves and leg holds.",
       "surfing": "Strength for surfing: vertical pull, squat and hinge, plus pop-ups, shoulder care and core.",
       "football": "Strength for football: squat, hinge and single-leg work, plus hamstrings and inner thighs.",
+      "tennis": "Strength for tennis: legs, also sideways, and shoulder care, plus trunk, calves and forearms when time allows.",
+      "padel": "Strength for padel: legs, also sideways, and shoulder care, plus trunk, calves and forearms when time allows.",
       "basketball": "Strength for basketball: squat, hinge and single-leg work, plus a pull, calves and ankles.",
       "climbing": "Strength for climbing: pulls, with presses and shoulder care to balance them, plus legs and grip."
     },

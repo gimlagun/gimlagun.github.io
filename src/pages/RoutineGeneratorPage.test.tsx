@@ -482,7 +482,7 @@ describe('the sport focus', () => {
     expect(sport()).toHaveValue('tennis')
     const options = Array.from(sport().querySelectorAll('option'), ({ value }) => value)
     expect(options.slice(0, 3)).toEqual(['tennis', 'skiing', 'running'])
-    expect(options).toHaveLength(13)
+    expect(options).toHaveLength(14)
     expect(screen.getByRole('heading', { name: /^Tennis prep/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Build muscle' })).not.toBeInTheDocument()
 

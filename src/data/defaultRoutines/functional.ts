@@ -1280,4 +1280,57 @@ export const functionalRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'racket-strength-home',
+    category: 'functional',
+    levels: ['beginner', 'intermediate'],
+    sports: ['tennis', 'padel'],
+    equipment: ['bodyweight'],
+    name: {
+      en: 'Padel and tennis strength at home',
+      es: 'Fuerza para pádel y tenis en casa',
+      eu: 'Padelerako eta tenisarako indarra etxean',
+    },
+    description: {
+      en: 'Strength for padel and tennis with no equipment and no jumps: upper back and hips to warm up, quick side steps, then squats, lateral lunges and single-leg bridges, shoulder care, and calves, side planks and push-ups to finish. The side steps need about three free meters. Not the day before a match.',
+      es: 'Fuerza para pádel y tenis sin material y sin saltos: espalda alta y cadera para calentar, desplazamientos laterales rápidos, después sentadillas, zancada lateral y puente a una pierna, cuidado de hombros, y gemelos, plancha lateral y flexiones para terminar. Para los desplazamientos necesitas unos tres metros libres. No la hagas el día antes de un partido.',
+      eu: 'Padelerako eta tenisarako indarra materialik eta jauzirik gabe: bizkar goialdea eta aldaka berotzeko, alboko urrats azkarrak, ondoren squatak, alboko aurrerapausoak eta hanka bakarreko zubia, sorbaldak zaintzeko lana, eta bikiak, alboko ohola eta flexioak amaitzeko. Alboko urratsetarako hiru bat metro libre behar dituzu. Ez egin partida baten aurreko egunean.',
+    },
+    cue: 'control',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [ex('thoracic-rotation', { value: 6 }), ex('hip-90-90-switch', { value: 5 })],
+        rounds: 1,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 15,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('lateral-shuffle', { metric: 'time', value: 15 }),
+        sets: 3,
+        restSeconds: 45,
+      },
+      { kind: 'sets', exercise: ex('air-squat', { value: 12 }), sets: 3, restSeconds: 45 },
+      { kind: 'sets', exercise: ex('lateral-lunge', { value: 8 }), sets: 2, restSeconds: 45 },
+      {
+        kind: 'sets',
+        exercise: ex('single-leg-glute-bridge', { value: 10 }),
+        sets: 2,
+        restSeconds: 45,
+      },
+      { kind: 'sets', exercise: ex('y-t-w-raise', { value: 6 }), sets: 2, restSeconds: 45 },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('single-leg-calf-raise', { value: 10 }),
+          ex('side-plank', { value: 20 }),
+          ex('push-up', { value: 8 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
 ]

@@ -19,6 +19,8 @@ const audiences = [
   },
   { labelKey: 'landing.audience.quick', search: 'duration=quick' },
   { labelKey: 'catalog.sports.running', search: 'sport=running' },
+  { labelKey: 'catalog.sports.padel', search: 'sport=padel' },
+  { labelKey: 'catalog.sports.tennis', search: 'sport=tennis' },
   { labelKey: 'catalog.sports.skiing', search: 'sport=skiing' },
   { labelKey: 'catalog.sports.surfing', search: 'sport=surfing' },
   { labelKey: 'catalog.sports.yoga', search: 'sport=yoga' },

@@ -15,7 +15,7 @@ text says so.
    fitness has no cardio at all at 20, 30 or 45 minutes (0 of 200 at each length).
 2. **Conditioning ignores the level.** Everyone gets the same 6 x 30 s hard, 30 s easy.
 3. **Sports only exist in weekly plans.** Nobody can ask for one session for their sport today, and 10 of the
-   13 sports share one generic template.
+   13 sports there were then shared one generic template.
 4. **Power, balance, jumps and agility are missing from one-off routines**, though the catalog has the exercises.
    One short skill block per session, taking turns, would cover them. See [The qualities](#the-qualities).
 5. **The profile should learn two things:** which sports the user does, and whether they already do cardio
@@ -223,31 +223,32 @@ should say so.
 "Tagged" counts catalog exercises on 2026-12-27. "Own" means its own slots in `slotsBySport`. The emphasis
 follows the source when there is one; without a source it is our choice.
 
-| Sport        | Emphasis                                                        | Basis                                                                                                                                                                | Tagged | Own slots |
-| ------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
-| Running      | Heavy legs, single-leg, calves, some jumps                      | Good for heavy and mixed work [17, 18]                                                                                                                               | 87     | Yes       |
-| Cycling      | Heavy legs, hinge, trunk                                        | Heavy strength helped performance; low certainty [19]                                                                                                                | 44     | No        |
-| Swimming     | Vertical pull, shoulder care, trunk, jumps for starts           | Helps; no method clearly better [21]                                                                                                                                 | 80     | No        |
-| Rowing       | Legs and hinge first, then pull, trunk                          | Small effect on performance and leg strength, not on arm strength [20]                                                                                               | 58     | No        |
-| Hiking       | Step-downs, lunges, calves, carries, balance                    | Only the general effect of repeated lowering work [26]                                                                                                               | 44     | No        |
-| Climbing     | Pull, plus push and shoulder work to balance it, trunk, grip    | Grip matters [27]; strength work prevented shoulder and elbow injuries [28]                                                                                          | 93     | Yes       |
-| Basketball   | Jumps and landings, squat, single-leg, ankle balance            | Jumps help speed, strength and balance [29]; balance work, 38% fewer ankle sprains [30]                                                                              | 96     | Yes       |
-| Football     | Hamstrings, adductors, single-leg, landings, ankle balance      | Good: [25, 30, 31]                                                                                                                                                   | 73     | Yes       |
-| Tennis       | Sideways legs, rotation, shoulder care                          | Thin: an old review, and shoulder programs in other overhead sports [32, 33]                                                                                         | 49     | No        |
-| Skiing       | Leg strength and endurance, sideways work, balance, agility     | Weak balance and agility went with injuries, 117 skiers [34]; a review of 30 studies up to 2011 found no advice on exercise [35]; programs for young racers [81, 82] | 65     | Yes       |
-| Surfing      | Vertical pull, pop-up, shoulder care, trunk                     | Heavy pull-ups and dips improved paddling in 5 weeks [36]                                                                                                            | 57     | Yes       |
-| Martial arts | Full-body strength, power, trunk; heavier for grapplers         | Strength helps [22]; grapplers stand out in force, strikers in speed [37]                                                                                            | 106    | No        |
-| Yoga         | Mobility, balance and holds: a practice, not a sport to prepare | No source found                                                                                                                                                      | 20     | No        |
+| Sport        | Emphasis                                                        | Basis                                                                                                                                                                | Tagged | Own slots   |
+| ------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------- |
+| Running      | Heavy legs, single-leg, calves, some jumps                      | Good for heavy and mixed work [17, 18]                                                                                                                               | 87     | Yes         |
+| Cycling      | Heavy legs, hinge, trunk                                        | Heavy strength helped performance; low certainty [19]                                                                                                                | 44     | No          |
+| Swimming     | Vertical pull, shoulder care, trunk, jumps for starts           | Helps; no method clearly better [21]                                                                                                                                 | 80     | No          |
+| Rowing       | Legs and hinge first, then pull, trunk                          | Small effect on performance and leg strength, not on arm strength [20]                                                                                               | 58     | No          |
+| Hiking       | Step-downs, lunges, calves, carries, balance                    | Only the general effect of repeated lowering work [26]                                                                                                               | 44     | No          |
+| Climbing     | Pull, plus push and shoulder work to balance it, trunk, grip    | Grip matters [27]; strength work prevented shoulder and elbow injuries [28]                                                                                          | 93     | Yes         |
+| Basketball   | Jumps and landings, squat, single-leg, ankle balance            | Jumps help speed, strength and balance [29]; balance work, 38% fewer ankle sprains [30]                                                                              | 96     | Yes         |
+| Football     | Hamstrings, adductors, single-leg, landings, ankle balance      | Good: [25, 30, 31]                                                                                                                                                   | 73     | Yes         |
+| Tennis       | Sideways legs, rotation, shoulder care                          | Strength training made serves a little faster [84]; a program without supervision did not lower injuries [85]. Shoulder programs in other overhead sports [32, 33]   | 70     | Yes, shared |
+| Padel        | As tennis, plus calves and forearms                             | Thin: small trials [86], and surveys of what gets hurt [87, 88]                                                                                                      | 63     | Yes, shared |
+| Skiing       | Leg strength and endurance, sideways work, balance, agility     | Weak balance and agility went with injuries, 117 skiers [34]; a review of 30 studies up to 2011 found no advice on exercise [35]; programs for young racers [81, 82] | 65     | Yes         |
+| Surfing      | Vertical pull, pop-up, shoulder care, trunk                     | Heavy pull-ups and dips improved paddling in 5 weeks [36]                                                                                                            | 57     | Yes         |
+| Martial arts | Full-body strength, power, trunk; heavier for grapplers         | Strength helps [22]; grapplers stand out in force, strikers in speed [37]                                                                                            | 106    | No          |
+| Yoga         | Mobility, balance and holds: a practice, not a sport to prepare | No source found                                                                                                                                                      | 20     | No          |
 
 Which qualities each group needs on top of strength, in order. Our choice, from the table above:
 
-| Group                                | Sports                             | Qualities                                                |
-| ------------------------------------ | ---------------------------------- | -------------------------------------------------------- |
-| Steady endurance                     | Running, cycling, swimming, rowing | Power, a few jumps for runners. Endurance is their sport |
-| Long days outside                    | Hiking, skiing, surfing            | Muscular endurance, balance, then power                  |
-| Court and field                      | Basketball, football, tennis       | Landing and jumps, agility, balance, intervals           |
-| Strength for its weight, or fighting | Climbing, martial arts             | Pulling endurance and grip; power and intervals          |
-| Movement practice                    | Yoga                               | Mobility, balance                                        |
+| Group                                | Sports                              | Qualities                                                |
+| ------------------------------------ | ----------------------------------- | -------------------------------------------------------- |
+| Steady endurance                     | Running, cycling, swimming, rowing  | Power, a few jumps for runners. Endurance is their sport |
+| Long days outside                    | Hiking, skiing, surfing             | Muscular endurance, balance, then power                  |
+| Court and field                      | Basketball, football, tennis, padel | Landing and jumps, agility, balance, intervals           |
+| Strength for its weight, or fighting | Climbing, martial arts              | Pulling endurance and grip; power and intervals          |
+| Movement practice                    | Yoga                                | Mobility, balance                                        |
 
 What follows from both tables:
 
@@ -258,6 +259,27 @@ What follows from both tables:
   to the legs, so existing squats and hinges were tagged instead of adding exercises.
 - **Yoga** should lead to the mobility flow and the yoga library routine, not to a strength day.
 - **Skiing** has balance work every time, like football and basketball.
+
+### Padel and tennis
+
+They share their slots (`racketSlots`) and the two library routines, `racket-strength` (gym) and `racket-strength-home`, because they ask for much the
+same: moving sideways, turning the trunk and hitting overhead. What the sources say, read as abstracts on 2026-12-30:
+
+- **Strength training helps tennis a little.** Over 16 trials, strength work made serves faster (a small effect), and mixed training somewhat more.
+  Core work alone did not [84]. That is why the trunk is one exercise here, and the legs come first.
+- **We cannot promise fewer injuries, and there is a trial that says so.** 579 adult tennis players followed a program of exercises without
+  supervision, or their usual routine: 37% and 38% were injured [85]. Few followed it well.
+- **Padel has very little of its own.** One trial of 24 trained men found that 8 weeks of strength and power exercises improved jumping, bench press,
+  stroke speed and turning, with no group left without training to compare [86].
+- **What gets hurt in padel** is the elbow first, then the knee, shoulder and lower back, in eight studies of 2022 people [87]. In 127 Italian
+  players for fun, the lower leg and Achilles tendon came first, then the elbow [88]. So there is a slot for calves or forearms. That training them helps
+  is our reasoning, not a finding.
+- **Where they differ:** in simulated matches of eight men, tennis doubles had more distance, more speed and more sprints, and padel more and longer rallies, with a
+  similar heart rate [89]. So sprints are tagged for tennis only.
+
+What is our choice: the order and doses, jumps when they are due (as in tennis, by the steps of [the jump ladder](#the-jump-ladder)), agility in the
+same share as the other court sports, and no balance on every session. Short sessions make the sideways work a main lift, or the time limit drops it, and beginners do no
+row, or it takes the place of the trunk. The routines have no jumps in them and say to leave them for another day before a match.
 
 ### Skiing during the season
 
@@ -701,3 +723,15 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
     Act Living._ 2020;2:11. [PMC7739649](https://pmc.ncbi.nlm.nih.gov/articles/PMC7739649/). Read as an abstract.
 83. Spörri J, et al. International Ski and Snowboard Federation consensus statement on training and testing. _BMJ Open Sport
     Exerc Med._ 2025;11:e002623. [doi](https://doi.org/10.1136/bmjsem-2025-002623). Expert opinion, on competitors.
+84. Deng N, et al. Strength and conditioning interventions and serve speed in tennis. _Front Physiol._ 2025;15:1469965.
+    [PMC11747802](https://pmc.ncbi.nlm.nih.gov/articles/PMC11747802/). Read as an abstract.
+85. Pas HIMFL, et al. Effectiveness of an e-health tennis-specific injury prevention programme. _Br J Sports Med._
+    2020;54:1036-1041. [doi](https://doi.org/10.1136/bjsports-2019-101142). Read as an abstract.
+86. Sáez de Villarreal E, et al. Comparison of two 8-week training interventions on the athletic performance of padel players.
+    _Kinesiology._ 2023;55:38-48. [doi](https://doi.org/10.26582/k.55.1.5). Read as an abstract.
+87. Dahmen J, et al. Incidence, prevalence and nature of injuries in padel. _BMJ Open Sport Exerc Med._ 2023;9:e001607.
+    [PMC10277135](https://pmc.ncbi.nlm.nih.gov/articles/PMC10277135/). Read as an abstract.
+88. Thomas E, et al. Injuries in Italian recreational padel players. _J Sports Med Phys Fitness._ 2023;63:1324-1330.
+    [doi](https://doi.org/10.23736/S0022-4707.23.15221-2). A survey. Read as an abstract.
+89. Paulauskas R, et al. Padel vs. tennis doubles. _Front Sports Act Living._ 2025;7:1540424.
+    [PMC12213881](https://pmc.ncbi.nlm.nih.gov/articles/PMC12213881/). Read as an abstract.

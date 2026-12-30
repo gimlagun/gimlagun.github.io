@@ -614,12 +614,12 @@ lost. Some still are. Measured on 2026-12-27 over 1080 strength routines per len
 The sports of the profile change how often the skill block of a general fitness routine is for agility or balance
 (`skillSharesBySport`, `skillShares`). Shares at 40:
 
-| Sports                       | Agility | Balance |
-| ---------------------------- | ------- | ------- |
-| None, or any other           | 25%     | 25%     |
-| Basketball, football, tennis | 40%     | 25%     |
-| Skiing                       | 40%     | 50%     |
-| Hiking, surfing              | 25%     | 50%     |
+| Sports                              | Agility | Balance |
+| ----------------------------------- | ------- | ------- |
+| None, or any other                  | 25%     | 25%     |
+| Basketball, football, tennis, padel | 40%     | 25%     |
+| Skiing                              | 40%     | 50%     |
+| Hiking, surfing                     | 25%     | 50%     |
 
 - With several sports, the highest share of each counts. Age adds balance on top, up to every session at 65.
 - **The other answers win:** balance never stays never, and sore knees rule out agility.
@@ -633,12 +633,12 @@ One routine that prepares the body for a sport. Why: [routine-criteria.md](routi
 
 - **The sport** is asked when the focus is chosen, with those of the profile first. A remembered sport stays, unless the profile
   names others. The goal is not asked: sets, reps and rest are those of sport plans.
-- **The slots** are those of sport plans: `slotsBySport` for running, skiing, surfing, football, basketball and climbing, and the general ones for the rest. Except for climbing, a leg, push or pull
+- **The slots** are those of sport plans: `slotsBySport` for running, skiing, surfing, football, basketball, climbing, tennis and padel, and the general ones for the rest. Except for climbing, a leg, push or pull
   exercise that their slots leave out is not added: it is on purpose.
 - **From 30 minutes it opens with power** (`sportSkills`), from the exercises that suit the sport and in the dose of the skill block. The sports
   with an agility share in `skillSharesBySport` have agility in those turns. Balance comes on top, always for
   `balanceSports` (football, basketball and skiing), by the same table for the others in it, and by age for the rest. "Never" still wins.
-- **Jumps** come whenever they are due for `jumpSports` (running, basketball, football, tennis), and in half of the turns for the others.
+- **Jumps** come whenever they are due for `jumpSports` (running, basketball, football, tennis, padel), and in half of the turns for the others.
 - **Yoga** is the mobility flow: a practice, not a sport to get strong for.
 - **Ready-made routines** of the sport are offered, but no conditioning: preparing for a sport is not another session of it.
 - **The text** says that it prepares and does not replace practice, and to leave it for another day before a match or a hard session. It never

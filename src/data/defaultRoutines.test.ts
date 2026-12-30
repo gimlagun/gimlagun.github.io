@@ -40,10 +40,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has ninety-four routines with unique ids', () => {
+  it('has ninety-six routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(94)
+    expect(ids).toHaveLength(96)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -84,6 +84,32 @@ describe('default routines library', () => {
       ).toBe(['ski-strength', 'ski-leg-endurance'].includes(routine.id))
       if (routine.id.startsWith('ski-season')) {
         expect(defaultRoutineEstimatedMinutes(routine), routine.id).toBeLessThanOrEqual(25)
+      }
+    }
+  })
+
+  it('covers what padel and tennis ask for, without jumps', () => {
+    const racket = defaultRoutines.filter(({ sports }) => sports.includes('padel'))
+    const wanted = {
+      sideways: ['lateral-lunge'],
+      hinge: ['dumbbell-romanian-deadlift', 'single-leg-glute-bridge'],
+      shoulder: ['side-lying-external-rotation', 'y-t-w-raise'],
+      calves: ['single-leg-calf-raise'],
+      trunk: ['wood-chop', 'side-plank'],
+    }
+
+    expect(racket.map(({ id }) => id).sort()).toEqual(['racket-strength', 'racket-strength-home'])
+    for (const routine of racket) {
+      expect(routine.sports).toContain('tennis')
+      const ids = routineCatalogIds(routine)
+      for (const [quality, options] of Object.entries(wanted)) {
+        expect(
+          options.some((id) => ids.includes(id)),
+          `${routine.id}: ${quality}`,
+        ).toBe(true)
+      }
+      for (const language of languages) {
+        expect(routine.description[language]).not.toMatch(/injur|lesion|lesión/i)
       }
     }
   })

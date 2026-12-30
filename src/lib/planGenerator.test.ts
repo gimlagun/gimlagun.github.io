@@ -1345,6 +1345,20 @@ describe('generatePlan properties', () => {
     }
   })
 
+  it('gives padel and tennis players a ready-made plan on two days', () => {
+    const days = (sport: 'padel' | 'tennis', weekdays: GeneratorOptions['weekdays']) =>
+      generate(
+        { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, weekdays },
+        42,
+        true,
+      ).source.days.map((day) => ('library' in day ? day.library : 'generated'))
+
+    for (const sport of ['padel', 'tennis'] as const) {
+      expect(days(sport, [1, 4])).toEqual(['racket-strength', 'racket-strength-home'])
+      expect(days(sport, [1, 3, 5])).not.toContain('racket-strength')
+    }
+  })
+
   it('gives skiers a ready-made preseason plan', () => {
     const libraryDays = (overrides: Partial<GeneratorOptions>) =>
       generate({ goal: 'sport', sport: 'skiing', ...overrides }, 42, true).source.days.map((day) =>

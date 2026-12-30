@@ -811,4 +811,81 @@ export const strengthRoutines: DefaultRoutine[] = [
       },
     ],
   },
+  {
+    id: 'racket-strength',
+    category: 'strength',
+    levels: ['intermediate'],
+    sports: ['tennis', 'padel'],
+    equipment: ['bodyweight', 'wall', 'dumbbell', 'medicine-ball', 'bench', 'cable'],
+    name: {
+      en: 'Padel and tennis strength',
+      es: 'Fuerza para pádel y tenis',
+      eu: 'Padelerako eta tenisarako indarra',
+    },
+    description: {
+      en: 'Strength for padel and tennis at the gym: upper back and hips to warm up, ball throws against the wall while you are fresh, then goblet squats, Romanian deadlifts and lateral lunges, and rows, shoulder care, calves, forearms and wood chops to finish. Train both sides, also the one without the racket. Not the day before a match.',
+      es: 'Fuerza para pádel y tenis en el gimnasio: espalda alta y cadera para calentar, lanzamientos de balón contra la pared con energía al principio, después sentadilla goblet, peso muerto rumano y zancada lateral, y remo, cuidado de hombros, gemelos, antebrazos y leñador para terminar. Trabaja los dos lados, también el que no lleva la pala o la raqueta. No la hagas el día antes de un partido.',
+      eu: 'Padelerako eta tenisarako indarra gimnasioan: bizkar goialdea eta aldaka berotzeko, baloi-jaurtiketak hormaren kontra indarberri zaudela, ondoren goblet squata, pisu hil errumaniarra eta alboko aurrerapausoak, eta arrauna, sorbaldak zaintzeko lana, bikiak, besaurreak eta egurra ebakitzea amaitzeko. Landu bi aldeak, baita palarik edo erraketarik gabekoa ere. Ez egin partida baten aurreko egunean.',
+    },
+    cue: 'learn',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [ex('thoracic-rotation', { value: 6 }), ex('hip-90-90-switch', { value: 5 })],
+        rounds: 1,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 15,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('medicine-ball-rotational-throw', { value: 4, weightKg: 3 }),
+        sets: 3,
+        restSeconds: 60,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('goblet-squat', { value: 8, weightKg: 16 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('dumbbell-romanian-deadlift', { value: 8, weightKg: 14 }),
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('lateral-lunge', { value: 8, weightKg: 8 }),
+        sets: 2,
+        restSeconds: 60,
+      },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('single-arm-dumbbell-row', { value: 10, weightKg: 14 }),
+          ex('side-lying-external-rotation', { value: 12, weightKg: 2 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 45,
+      },
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('single-leg-calf-raise', { value: 10 }),
+          ex('reverse-wrist-curl', { value: 12, weightKg: 3 }),
+        ],
+        rounds: 2,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 30,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('wood-chop', { value: 10, weightKg: 10 }),
+        sets: 2,
+        restSeconds: 45,
+      },
+    ],
+  },
 ]

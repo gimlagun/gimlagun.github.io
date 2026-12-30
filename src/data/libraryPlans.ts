@@ -367,6 +367,23 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Indarra, jauziak, intervaloak eta kardio arina aste berean: jauziekin hasten den indar-egun bat, intervaloekin amaitzen den goiko gorputzeko bat eta biraketak dituen gorputz osoko bat. Ahal baduzu, utzi atseden-egun bat saioen artean. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
     },
   },
+  {
+    id: 'padel-and-tennis',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['racket-strength', 'racket-strength-home'],
+    name: {
+      en: 'Strong for padel and tennis',
+      es: 'Fuerte para el pádel y el tenis',
+      eu: 'Indartsu padelerako eta tenisarako',
+    },
+    description: {
+      en: 'Two strength days for people who play padel or tennis: one at the gym and a shorter one at home. Put them on days without a match, and not the day before one. In a week with many matches, do only the first. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para quien juega al pádel o al tenis: uno en el gimnasio y otro más corto en casa. Ponlos en días sin partido, y no el día antes de uno. En una semana con muchos partidos, haz solo el primero. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun padelean edo tenisean jokatzen dutenentzat: bata gimnasioan eta bestea, laburragoa, etxean. Jarri partidarik gabeko egunetan, eta ez partida baten aurrekoan. Partida asko dituzun astean, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

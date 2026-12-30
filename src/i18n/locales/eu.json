@@ -105,6 +105,7 @@
       "basketball": "Saskibaloia",
       "football": "Futbola",
       "tennis": "Tenisa",
+      "padel": "Padela",
       "skiing": "Eskia",
       "surfing": "Surfa",
       "martial-arts": "Arte martzialak",
@@ -872,7 +873,7 @@
     "birthYearHint": "Errutinek potentzia- eta oreka-lana zein maiz dakarten eta jauziak zein leun hasten diren zehazten du. Pixkanaka aldatzen da.",
     "birthYearError": "Idatzi {{min}} eta {{max}} arteko urte bat.",
     "sports": "Egiten dituzun kirolak",
-    "sportsHint": "Forma orokorreko errutinak haietara egokitzen dira: arintasun gehiago saskibaloirako, futbolerako, tenisarako eta eskirako, eta oreka gehiago mendi-ibilietarako, eskirako eta surferako.",
+    "sportsHint": "Forma orokorreko errutinak haietara egokitzen dira: arintasun gehiago saskibaloirako, futbolerako, tenisarako, padelerako eta eskirako, eta oreka gehiago mendi-ibilietarako, eskirako eta surferako.",
     "bodyWeight": "Gorputz-pisua ({{unit}})",
     "bodyWeightHint": "Aurrerapenean, barrarekin altxatzen duzuna zure pisuarekin alderatzen du.",
     "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat."
@@ -1489,6 +1490,8 @@
       "skiing": "Eskirako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta alboko mugimenduak eta hanken lan isometrikoa.",
       "surfing": "Surferako indarra: tiraketa bertikala, squata eta aldaka-tolestura, eta surfeko zutitzeak, sorbaldak zaintzeko lana eta core-a.",
       "football": "Futbolerako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta iskiotibialak eta aduktoreak.",
+      "tennis": "Tenisarako indarra: hankak, alboetara ere bai, eta sorbaldak zaintzeko lana, eta enborra, bikiak eta besaurreak denborarik badago.",
+      "padel": "Padelerako indarra: hankak, alboetara ere bai, eta sorbaldak zaintzeko lana, eta enborra, bikiak eta besaurreak denborarik badago.",
       "basketball": "Saskibaloirako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta tiraketa bat, bikiak eta orkatilak.",
       "climbing": "Eskaladarako indarra: tiraketa, orekatzeko bultzada eta sorbaldak zaintzeko lana, eta hankak eta heltze-indarra."
     },

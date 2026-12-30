@@ -32,10 +32,11 @@ import {
  * each side for half the time. Those with two variants of a family in one session, and those that can draw the knee
  * push-up, were when the families came. Two ski and basketball plans were when the split squat hold and the calf
  * raise hold joined their lists, and two without equipment that now get a hold instead of a repeated exercise. Those
- * whose core work is drawn again were when the band chop came, for whoever has a band and no cable.
+ * whose core work is drawn again were when the band chop came, for whoever has a band and no cable. The four tennis
+ * plans were when tennis got slots of its own, with padel.
  */
 const PLAN_HASHES =
-  '4441ef03,9218db14,545a5d64,74f562b,76fa92d0,117431b1,,131e1af3,b637948,98eb552a,a76d79ac,d67a8851,b5fb6eac,eac9706d,1a6250d9,75dcc739,ef6cd97b,16900bf7,9e67b5f2,151b3ff3,1c9e08b0,b4be524c,f686795e,,61669045,8c942fed,c5e3eeb9,bb4ea351,e2cd7aad,f5d36f4a,4e3aa257,75dc17a8,ac11d1e8,6aa5392d,41acc428,14c7b3f3,aab05d01,31822853,3b81acc3,c26b3d8c,7441be43,db674c85,81833d55,79ceb124,93405af0,,be49b192,78ca6f9f,97d96d98,3985311c,7cf312b5,cafcc827,d885c6b6,c46678cc,86414679,124e19e9,d6f64bae,67787eab,c9a7de2b,e3a13da8,a207812e,654d9f1b,83ad3faf,8cb70fe5,e2d5cdaa,1119ac86,2e846cbc,,6b1723d6,e85a6626,6b5b20e8,a38e404b,836ee447,e7d0ec4c,74a57bc9,557b906b,be7b74c7,31027f91,bb6cf90d,5a2c7524,9237ff5c,e77a40b5,7fe032c2,6b6eb7e4,bc9b6d5d,b940cb5b,2897c4d3,902313b4,99b5ef52,91bf2fac,6c73b352,7562e392,b0d305ea,496670b6,7761ce0d,c9f27e42,926b461b,30bf0950,2cdb9da6,c61ceb8,3ac94b0d,c207c523,ffb622fa,b5ff90c2,5b41f286,d6955362,963a218d,a638f560,f37c6bb7,bdca5c3c,7d8c5f6d,f3a4da7e,73cf1e29,d6bc94d0,c80a24f,8c2e0622,8e119a18,15f74acd,af9a26d6,6d51acab'.split(
+  '4441ef03,9218db14,545a5d64,74f562b,76fa92d0,117431b1,,131e1af3,b637948,98eb552a,a76d79ac,d67a8851,b5fb6eac,eac9706d,1a6250d9,75dcc739,ef6cd97b,16900bf7,9e67b5f2,151b3ff3,1c9e08b0,b4be524c,f686795e,,61669045,8c942fed,c5e3eeb9,bb4ea351,e2cd7aad,d71d2077,4e3aa257,75dc17a8,ac11d1e8,6aa5392d,41acc428,14c7b3f3,aab05d01,31822853,3b81acc3,c26b3d8c,7441be43,db674c85,81833d55,79ceb124,9ea1b18,,be49b192,78ca6f9f,97d96d98,3985311c,7cf312b5,cafcc827,d885c6b6,c46678cc,86414679,124e19e9,d6f64bae,67787eab,c9a7de2b,8d6da491,a207812e,654d9f1b,83ad3faf,8cb70fe5,e2d5cdaa,1119ac86,2e846cbc,,6b1723d6,e85a6626,6b5b20e8,a38e404b,836ee447,e7d0ec4c,74a57bc9,557b906b,be7b74c7,31027f91,bb6cf90d,5a2c7524,9237ff5c,e77a40b5,7fe032c2,6b6eb7e4,bc9b6d5d,b940cb5b,2897c4d3,902313b4,99b5ef52,91bf2fac,6c73b352,7562e392,b0d305ea,496670b6,248f8adb,c9f27e42,926b461b,30bf0950,2cdb9da6,c61ceb8,3ac94b0d,c207c523,ffb622fa,b5ff90c2,5b41f286,d6955362,963a218d,a638f560,f37c6bb7,bdca5c3c,7d8c5f6d,f3a4da7e,73cf1e29,d6bc94d0,c80a24f,8c2e0622,8e119a18,15f74acd,af9a26d6,6d51acab'.split(
     ',',
   )
 
@@ -77,6 +78,9 @@ const weekdaySets = [[1, 3, 5], [1, 2, 4, 5], [2, 4], [1, 2, 3, 4, 5, 6], [1, 3,
 
 const CASES = 240
 
+/** Those there were when the hashes were taken: a new sport must not move every case. */
+const sports = sportIds.filter((id) => id !== 'padel')
+
 /** The plans and the routines asked for, from one sequence. */
 function cases() {
   const { next, pick } = sampler()
@@ -84,7 +88,7 @@ function cases() {
     const goal = generatorGoalIds[index % generatorGoalIds.length] as GeneratorOptions['goal']
     const options: GeneratorOptions = {
       goal,
-      sport: goal === 'sport' ? pick(sportIds) : null,
+      sport: goal === 'sport' ? pick(sports) : null,
       experience: pick(experienceLevelIds),
       weekdays: pick(weekdaySets),
       sessionMinutes: pick([20, 30, 45, 60, 75, 90]),
@@ -97,7 +101,7 @@ function cases() {
   const routines = Array.from({ length: CASES }, (_, index) => {
     const request: RoutineRequest = {
       focus: routineFocusIds[index % routineFocusIds.length] as RoutineRequest['focus'],
-      sport: pick(sportIds),
+      sport: pick(sports),
       goal: pick(routineGoalIds),
       minutes: pick([20, 30, 45, 60, 75]),
       experience: pick(experienceLevelIds),

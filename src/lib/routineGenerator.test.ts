@@ -712,7 +712,7 @@ describe('generateRoutine', () => {
         Array.from({ length: 60 }, (_, index) => idsOf(sport, overrides, index + 1).flat()).filter(
           (ids) => ids.some((id) => id in agilityDoses),
         ).length
-      for (const sport of ['basketball', 'football', 'tennis', 'skiing'] as const) {
+      for (const sport of ['basketball', 'football', 'tennis', 'padel', 'skiing'] as const) {
         expect(agility(sport), sport).toBeGreaterThan(12)
         expect(agility(sport, { easeOn: ['knees'] }), sport).toBe(0)
       }
@@ -772,6 +772,48 @@ describe('generateRoutine', () => {
         ),
       )
       expect(without).toEqual([])
+    })
+
+    it('has sideways legs and shoulder care for padel, also in short sessions', () => {
+      const lateral = ['lateral-lunge', 'cossack-squat', 'lateral-band-walk', 'clamshell']
+      const care = [
+        'external-rotation',
+        'side-lying-external-rotation',
+        'y-t-w-raise',
+        'face-pull',
+        'band-pull-apart',
+        'reverse-snow-angel',
+      ]
+      const without = experienceLevelIds.flatMap((experience) =>
+        ([20, 30, 45] as const).flatMap((minutes) =>
+          equipmentPresetIds.flatMap((preset) => {
+            const seeds = Array.from({ length: 10 }, (_, index) => index + 1)
+            const share = (wanted: string[]) =>
+              seeds.filter((seed) =>
+                idsOf('padel', { experience, minutes, equipment: equipmentPresets[preset] }, seed)
+                  .slice(1)
+                  .flat()
+                  .some((id) => wanted.includes(id)),
+              ).length / seeds.length
+            return share(lateral) >= 0.9 && share(care) >= 0.7
+              ? []
+              : [`${experience} ${minutes} ${preset}: ${share(lateral)} ${share(care)}`]
+          }),
+        ),
+      )
+      expect(without).toEqual([])
+    })
+
+    it('gives beginners a trunk exercise for padel, which a row used to push out', () => {
+      for (const minutes of [20, 30, 45, 60] as const) {
+        for (let seed = 1; seed <= 20; seed += 1) {
+          const ids = idsOf('padel', { experience: 'beginner', minutes }, seed).slice(1).flat()
+          expect(
+            ids.some((id) => exerciseCatalogById.get(id)?.pattern === 'core'),
+            `${minutes} ${seed}`,
+          ).toBe(true)
+        }
+      }
     })
 
     it('does not depend on the goal, which it does not ask', () => {

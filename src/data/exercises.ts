@@ -51,6 +51,7 @@ export const sportIds = [
   'basketball',
   'football',
   'tennis',
+  'padel',
   'skiing',
   'surfing',
   'martial-arts',
@@ -1300,6 +1301,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       'cycling',
       'tennis',
       'martial-arts',
+      'padel',
     ],
   },
   {
@@ -1420,7 +1422,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { hamstrings: 4, glutes: 4, 'lower-back': 2 },
-    sports: ['running', 'cycling', 'skiing', 'rowing', 'football', 'basketball'],
+    sports: ['running', 'cycling', 'skiing', 'rowing', 'football', 'basketball', 'tennis', 'padel'],
   },
   {
     id: 'leg-press',
@@ -1544,7 +1546,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
-    sports: ['running', 'hiking', 'tennis', 'football', 'basketball'],
+    sports: ['running', 'hiking', 'tennis', 'football', 'basketball', 'padel'],
   },
   {
     id: 'bulgarian-split-squat',
@@ -1621,7 +1623,16 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 4, glutes: 4, adductors: 1, hamstrings: 1 },
-    sports: ['running', 'basketball', 'tennis', 'skiing', 'surfing', 'football', 'cycling'],
+    sports: [
+      'running',
+      'basketball',
+      'tennis',
+      'skiing',
+      'surfing',
+      'football',
+      'cycling',
+      'padel',
+    ],
   },
   {
     id: 'overhead-press',
@@ -1888,7 +1899,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rear-delts': 4, 'upper-back': 2 },
-    sports: ['swimming', 'tennis', 'rowing'],
+    sports: ['swimming', 'tennis', 'rowing', 'padel'],
   },
   {
     id: 'face-pull',
@@ -1947,7 +1958,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rear-delts': 3, 'rotator-cuff': 2, 'upper-back': 2 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
   {
     id: 'barbell-curl',
@@ -2478,6 +2489,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       'hiking',
       'basketball',
       'climbing',
+      'padel',
     ],
   },
   {
@@ -2927,7 +2939,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 2, ankles: 2, forearms: 1 },
-    sports: ['running', 'basketball', 'tennis'],
+    sports: ['running', 'basketball', 'tennis', 'padel'],
   },
   {
     id: 'assault-bike',
@@ -3269,7 +3281,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'upper-back': 0, obliques: 0 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
   {
     id: 'hamstring-stretch',
@@ -3379,7 +3391,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rotator-cuff': 0, 'front-delts': 0, 'side-delts': 0 },
-    sports: ['swimming', 'climbing', 'tennis', 'surfing'],
+    sports: ['swimming', 'climbing', 'tennis', 'surfing', 'padel'],
   },
   {
     id: 'inchworm',
@@ -3498,7 +3510,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { ankles: 0, calves: 0 },
-    sports: ['running', 'basketball', 'skiing'],
+    sports: ['running', 'basketball', 'skiing', 'tennis', 'padel'],
   },
   {
     id: 'hip-90-90-switch',
@@ -3563,7 +3575,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { glutes: 0, 'hip-flexors': 0, adductors: 0 },
-    sports: ['tennis', 'basketball', 'martial-arts', 'surfing'],
+    sports: ['tennis', 'basketball', 'martial-arts', 'surfing', 'padel'],
   },
   {
     id: 'deep-squat-hold',
@@ -3797,7 +3809,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rotator-cuff': 0, 'upper-back': 0, 'front-delts': 0 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
   {
     id: 'childs-pose',
@@ -4373,7 +4385,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rear-delts': 0, 'rotator-cuff': 0 },
-    sports: ['swimming', 'tennis'],
+    sports: ['swimming', 'tennis', 'padel'],
   },
   {
     id: 'wrist-stretch',
@@ -4550,7 +4562,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 0, hamstrings: 0 },
-    sports: ['running', 'basketball', 'hiking'],
+    sports: ['running', 'basketball', 'hiking', 'tennis', 'padel'],
   },
   {
     id: 'burpee',
@@ -5653,6 +5665,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       'hiking',
       'tennis',
       'martial-arts',
+      'padel',
     ],
   },
   {
@@ -5902,7 +5915,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rear-delts': 2, 'upper-back': 2, 'rotator-cuff': 1 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
   {
     id: 'external-rotation',
@@ -5966,7 +5979,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rotator-cuff': 4, 'rear-delts': 1, 'upper-back': 1 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
   {
     id: 'y-t-w-raise',
@@ -6031,7 +6044,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rear-delts': 2, 'upper-back': 2, 'rotator-cuff': 2 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
   {
     id: 'bottoms-up-carry',
@@ -6154,7 +6167,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'upper-back': 0, 'rotator-cuff': 0, 'front-delts': 0 },
-    sports: ['swimming', 'tennis', 'climbing'],
+    sports: ['swimming', 'tennis', 'climbing', 'padel'],
   },
   {
     id: 'scapular-push-up',
@@ -6331,7 +6344,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { adductors: 4, obliques: 2, abs: 1 },
-    sports: ['football', 'running', 'tennis', 'skiing'],
+    sports: ['football', 'running', 'tennis', 'skiing', 'padel'],
   },
   {
     id: 'pallof-press',
@@ -6390,7 +6403,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { obliques: 2, abs: 2 },
-    sports: ['running', 'tennis', 'basketball', 'skiing', 'surfing'],
+    sports: ['running', 'tennis', 'basketball', 'skiing', 'surfing', 'padel'],
   },
   {
     id: 'bear-crawl',
@@ -6702,7 +6715,17 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { hamstrings: 3, glutes: 3, 'lower-back': 1, abs: 1 },
-    sports: ['running', 'skiing', 'basketball', 'surfing', 'football', 'cycling', 'martial-arts'],
+    sports: [
+      'running',
+      'skiing',
+      'basketball',
+      'surfing',
+      'football',
+      'cycling',
+      'martial-arts',
+      'tennis',
+      'padel',
+    ],
   },
   {
     id: 'step-up',
@@ -6848,6 +6871,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       'hiking',
       'tennis',
       'martial-arts',
+      'padel',
     ],
   },
   {
@@ -7489,7 +7513,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'upper-back': 4, lats: 3, biceps: 2, 'rear-delts': 2 },
-    sports: ['rowing', 'swimming', 'surfing'],
+    sports: ['rowing', 'swimming', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'straight-arm-pulldown',
@@ -7614,7 +7638,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { lats: 4, 'upper-back': 3, biceps: 2, 'rear-delts': 2 },
-    sports: ['climbing', 'rowing', 'surfing'],
+    sports: ['climbing', 'rowing', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'rack-pull',
@@ -7870,7 +7894,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
-    sports: ['rowing', 'tennis', 'surfing'],
+    sports: ['rowing', 'tennis', 'surfing', 'padel'],
   },
   {
     id: 'chest-supported-row',
@@ -8165,7 +8189,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 4 },
-    sports: ['running', 'hiking'],
+    sports: ['running', 'hiking', 'tennis', 'padel'],
   },
   {
     id: 'seated-calf-raise',
@@ -8217,7 +8241,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 3 },
-    sports: ['running', 'hiking'],
+    sports: ['running', 'hiking', 'tennis', 'padel'],
   },
   {
     id: 'sumo-deadlift',
@@ -8426,7 +8450,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1, abs: 1 },
-    sports: ['running', 'basketball', 'football', 'cycling', 'hiking', 'tennis'],
+    sports: ['running', 'basketball', 'football', 'cycling', 'hiking', 'tennis', 'padel'],
   },
   {
     id: 'lateral-lunge',
@@ -8498,7 +8522,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { adductors: 3, quads: 3, glutes: 3 },
-    sports: ['martial-arts', 'tennis', 'skiing', 'surfing', 'football'],
+    sports: ['martial-arts', 'tennis', 'skiing', 'surfing', 'football', 'padel'],
   },
   {
     id: 'arnold-press',
@@ -8874,7 +8898,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       'front-delts': 1,
       'side-delts': 1,
     },
-    sports: ['swimming', 'tennis'],
+    sports: ['swimming', 'tennis', 'padel'],
   },
   {
     id: 'lean-away-lateral-raise',
@@ -9176,7 +9200,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { forearms: 3, biceps: 2 },
-    sports: ['climbing', 'tennis'],
+    sports: ['climbing', 'tennis', 'padel'],
   },
   {
     id: 'close-grip-bench-press',
@@ -9411,7 +9435,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { forearms: 4 },
-    sports: ['climbing', 'tennis'],
+    sports: ['climbing', 'tennis', 'padel'],
   },
   {
     id: 'spider-curl',
@@ -9645,7 +9669,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { obliques: 3, abs: 2 },
-    sports: ['martial-arts', 'tennis', 'skiing', 'surfing'],
+    sports: ['martial-arts', 'tennis', 'skiing', 'surfing', 'padel'],
   },
   {
     id: 'hanging-windshield-wiper',
@@ -9825,7 +9849,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { obliques: 3, abs: 2 },
-    sports: ['tennis', 'martial-arts', 'skiing', 'surfing'],
+    sports: ['tennis', 'martial-arts', 'skiing', 'surfing', 'padel'],
   },
   {
     id: 'reverse-crunch',
@@ -10321,7 +10345,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 1, calves: 1, glutes: 1 },
-    sports: ['football', 'tennis', 'skiing'],
+    sports: ['football', 'tennis', 'skiing', 'padel'],
   },
   {
     id: 'medicine-ball-slam',
@@ -10441,7 +10465,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { chest: 0, 'front-delts': 0 },
-    sports: ['swimming', 'tennis', 'surfing'],
+    sports: ['swimming', 'tennis', 'surfing', 'padel'],
   },
   {
     id: 'band-hamstring-stretch',
@@ -11885,7 +11909,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { glutes: 3, hamstrings: 2, abs: 1, 'lower-back': 1 },
-    sports: ['running', 'cycling', 'rowing', 'football', 'hiking', 'basketball'],
+    sports: ['running', 'cycling', 'rowing', 'football', 'hiking', 'basketball', 'tennis', 'padel'],
   },
   {
     id: 'dumbbell-romanian-deadlift',
@@ -11952,7 +11976,17 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { hamstrings: 4, glutes: 3, 'lower-back': 2, forearms: 1 },
-    sports: ['running', 'skiing', 'cycling', 'rowing', 'football', 'hiking', 'basketball'],
+    sports: [
+      'running',
+      'skiing',
+      'cycling',
+      'rowing',
+      'football',
+      'hiking',
+      'basketball',
+      'tennis',
+      'padel',
+    ],
   },
   {
     id: 'kettlebell-deadlift',
@@ -12458,6 +12492,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       'martial-arts',
       'basketball',
       'climbing',
+      'padel',
     ],
   },
   {
@@ -12517,7 +12552,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { glutes: 3, quads: 3, adductors: 1 },
-    sports: ['tennis', 'basketball', 'skiing'],
+    sports: ['tennis', 'basketball', 'skiing', 'padel'],
   },
   {
     id: 'shrimp-squat',
@@ -13129,7 +13164,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { glutes: 2, quads: 1 },
-    sports: ['running', 'football', 'basketball', 'skiing'],
+    sports: ['running', 'football', 'basketball', 'skiing', 'tennis', 'padel'],
   },
   {
     id: 'kettlebell-halo',
@@ -13524,7 +13559,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { obliques: 3, abs: 2, 'front-delts': 1, glutes: 1 },
-    sports: ['tennis', 'martial-arts', 'swimming', 'surfing'],
+    sports: ['tennis', 'martial-arts', 'swimming', 'surfing', 'padel'],
   },
   {
     id: 'medicine-ball-rotational-throw',
@@ -13582,7 +13617,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { obliques: 3, abs: 2, glutes: 1, 'front-delts': 1 },
-    sports: ['tennis', 'martial-arts', 'basketball', 'skiing', 'surfing'],
+    sports: ['tennis', 'martial-arts', 'basketball', 'skiing', 'surfing', 'padel'],
   },
   {
     id: 'walking',
@@ -14211,7 +14246,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { adductors: 4 },
-    sports: ['football', 'skiing', 'martial-arts'],
+    sports: ['football', 'skiing', 'martial-arts', 'tennis', 'padel'],
   },
   {
     id: 'band-squat',
@@ -14688,7 +14723,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'upper-back': 2, 'rear-delts': 2, 'lower-back': 1, 'rotator-cuff': 1 },
-    sports: ['swimming', 'climbing', 'rowing', 'surfing'],
+    sports: ['swimming', 'climbing', 'rowing', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'squat-jump',
@@ -14769,7 +14804,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 2, glutes: 2, calves: 2 },
-    sports: ['basketball', 'football', 'skiing', 'surfing'],
+    sports: ['basketball', 'football', 'skiing', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'cossack-squat',
@@ -14831,7 +14866,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 3, glutes: 3, adductors: 3 },
-    sports: ['martial-arts', 'football', 'skiing', 'surfing', 'tennis'],
+    sports: ['martial-arts', 'football', 'skiing', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'sliding-leg-curl',
@@ -15013,7 +15048,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 4, ankles: 1 },
-    sports: ['running', 'basketball', 'hiking', 'football', 'tennis'],
+    sports: ['running', 'basketball', 'hiking', 'football', 'tennis', 'padel'],
   },
   {
     id: 'tibialis-raise',
@@ -15728,7 +15763,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { glutes: 2, quads: 2, calves: 1, adductors: 1 },
-    sports: ['skiing', 'football', 'basketball', 'surfing'],
+    sports: ['skiing', 'football', 'basketball', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'shadow-boxing',
@@ -16004,7 +16039,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 2, quads: 2, glutes: 2, ankles: 1 },
-    sports: ['basketball', 'football', 'running', 'skiing', 'surfing'],
+    sports: ['basketball', 'football', 'running', 'skiing', 'surfing', 'tennis', 'padel'],
   },
   {
     id: 'broad-jump',
@@ -16334,7 +16369,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 3, glutes: 2, hamstrings: 2, calves: 2, adductors: 1 },
-    sports: ['basketball', 'football', 'tennis'],
+    sports: ['basketball', 'football', 'tennis', 'padel'],
   },
   {
     id: 'lateral-shuffle',
@@ -16396,7 +16431,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { glutes: 2, quads: 2, calves: 1, adductors: 1 },
-    sports: ['basketball', 'tennis', 'football', 'skiing'],
+    sports: ['basketball', 'tennis', 'football', 'skiing', 'padel'],
   },
   {
     id: 'a-skip',
@@ -16503,7 +16538,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 3, ankles: 2, quads: 1 },
-    sports: ['running', 'basketball', 'football', 'tennis'],
+    sports: ['running', 'basketball', 'football', 'tennis', 'padel'],
   },
   {
     id: 'snap-down',
@@ -16577,7 +16612,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 2, glutes: 2, calves: 1, ankles: 1 },
-    sports: ['basketball', 'football', 'skiing', 'running'],
+    sports: ['basketball', 'football', 'skiing', 'running', 'tennis', 'padel'],
   },
   {
     id: 'depth-drop',
@@ -16924,7 +16959,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { forearms: 4 },
-    sports: ['tennis', 'climbing', 'martial-arts'],
+    sports: ['tennis', 'climbing', 'martial-arts', 'padel'],
   },
   {
     id: 'internal-rotation',
@@ -16978,7 +17013,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rotator-cuff': 4, chest: 1, lats: 1 },
-    sports: ['swimming', 'tennis', 'climbing', 'martial-arts', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'martial-arts', 'surfing', 'padel'],
   },
   {
     id: 'clamshell',
@@ -17539,7 +17574,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 2, quads: 2, glutes: 1, adductors: 1, ankles: 1 },
-    sports: ['skiing', 'football', 'basketball', 'tennis'],
+    sports: ['skiing', 'football', 'basketball', 'tennis', 'padel'],
   },
   {
     id: 'tuck-hold',
@@ -18290,7 +18325,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { quads: 3, glutes: 2, adductors: 1, hamstrings: 1 },
-    sports: ['skiing', 'surfing', 'climbing', 'martial-arts', 'tennis'],
+    sports: ['skiing', 'surfing', 'climbing', 'martial-arts', 'tennis', 'padel'],
   },
   {
     id: 'calf-raise-hold',
@@ -18369,7 +18404,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { calves: 3 },
-    sports: ['running', 'basketball', 'hiking', 'climbing'],
+    sports: ['running', 'basketball', 'hiking', 'climbing', 'tennis', 'padel'],
   },
   {
     id: 'single-leg-bridge-hold',
@@ -18812,7 +18847,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { obliques: 3, abs: 2 },
-    sports: ['tennis', 'martial-arts', 'skiing', 'surfing'],
+    sports: ['tennis', 'martial-arts', 'skiing', 'surfing', 'padel'],
   },
   {
     id: 'side-lying-external-rotation',
@@ -18888,7 +18923,7 @@ export const exerciseCatalog: CatalogExercise[] = [
       ],
     },
     muscles: { 'rotator-cuff': 4, 'rear-delts': 1 },
-    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
+    sports: ['swimming', 'tennis', 'climbing', 'surfing', 'padel'],
   },
 ]
 

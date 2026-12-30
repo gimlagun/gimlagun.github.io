@@ -105,6 +105,7 @@
       "basketball": "Baloncesto",
       "football": "Fútbol",
       "tennis": "Tenis",
+      "padel": "Pádel",
       "skiing": "Esquí",
       "surfing": "Surf",
       "martial-arts": "Artes marciales",
@@ -872,7 +873,7 @@
     "birthYearHint": "Ajusta cada cuánto llevan las rutinas trabajo de potencia y de equilibrio, y con qué suavidad empiezan los saltos. Cambia poco a poco.",
     "birthYearError": "Escribe un año entre {{min}} y {{max}}.",
     "sports": "Deportes que practicas",
-    "sportsHint": "Las rutinas de forma general se adaptan a ellos: más agilidad para baloncesto, fútbol, tenis y esquí, y más equilibrio para senderismo, esquí y surf.",
+    "sportsHint": "Las rutinas de forma general se adaptan a ellos: más agilidad para baloncesto, fútbol, tenis, pádel y esquí, y más equilibrio para senderismo, esquí y surf.",
     "bodyWeight": "Peso corporal ({{unit}})",
     "bodyWeightHint": "Compara en Progreso tus levantamientos con barra con tu peso.",
     "bodyWeightError": "Escribe un peso entre {{min}} y {{max}} {{unit}}."
@@ -1489,6 +1490,8 @@
       "skiing": "Fuerza para esquiar: sentadilla, bisagra y trabajo a una pierna, más movimientos laterales e isométricos de pierna.",
       "surfing": "Fuerza para surfear: tirón vertical, sentadilla y bisagra, más puestas en pie, cuidado de hombros y core.",
       "football": "Fuerza para el fútbol: sentadilla, bisagra y trabajo a una pierna, más isquiotibiales y aductores.",
+      "tennis": "Fuerza para el tenis: piernas, también hacia los lados, y cuidado de hombros, más tronco, gemelos y antebrazos si hay tiempo.",
+      "padel": "Fuerza para el pádel: piernas, también hacia los lados, y cuidado de hombros, más tronco, gemelos y antebrazos si hay tiempo.",
       "basketball": "Fuerza para el baloncesto: sentadilla, bisagra y trabajo a una pierna, más un tirón, gemelos y tobillos.",
       "climbing": "Fuerza para escalar: tirón, con empuje y cuidado de hombros para equilibrarlo, más piernas y agarre."
     },
