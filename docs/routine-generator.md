@@ -654,7 +654,7 @@ The steps are data (`jumpLadder`), and the numbers are our choice.
 | 1. Small bounces  | Pogo jumps, line hops, A-skips           | 10, or 5 s or 10 m                |
 | 2. Jump and stop  | Squat jump, box jump, hop and hold       | 5, or 3 per side                  |
 | 3. Travel or turn | Broad, skater and banded jump, jump turn | 5, 6 skater jumps or 4 with bands |
-| 4. Rebound        | Drop jump, jump lunge                    | 5, or 3 per side                  |
+| 4. Rebound        | Drop jump, jump lunge                    | 3, per side for the lunge         |
 
 - **The first step** is 0 for beginners and 2 for the others. The last one is 1, 3 and 4.
 - **Variety:** a skill block draws from the user's step and the one below it, so the same jump does not come every time.
@@ -667,7 +667,7 @@ The steps are data (`jumpLadder`), and the numbers are our choice.
   time and never stored). The swap lists of the generators follow it too.
 - **Ready-made plans and routines** go by level and age, not by history (`readyMadeJumpStep`): their author chose the jumps for
   a level.
-- **In a skill block:** 3 sets with 60 s of rest, 2 below 45 minutes. Never within a day of the last jumps, nor for a third time in seven
+- **In a skill block:** 3 sets with 60 s of rest (90 s for the drop jump, `restSeconds` in the ladder), 2 below 45 minutes. Never within a day of the last jumps, nor for a third time in seven
   days.
 - **Sport plans** open their power days with a jump of the step, or with a throw or fast push-up if the sport uses it.
 - **Jump rope, jumping jacks, high knees and burpees** are cardio and not on the ladder. Only whoever starts from step 0 at

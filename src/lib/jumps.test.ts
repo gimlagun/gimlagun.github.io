@@ -15,6 +15,7 @@ import { jumpHistory, jumpStep, ladderStep, restedForJumps, type JumpHistory } f
 import { blockExerciseIds, generatePlan } from './planGenerator'
 import { generateRoutine, routineFocusIds, type RoutineRequest } from './routineGenerator'
 import type { WorkoutSession } from './routines'
+import { exerciseSeconds } from './timeAmounts'
 
 const now = new Date(2026, 5, 20, 12)
 
@@ -217,6 +218,33 @@ describe('jumps in what the generators make', () => {
     expect(new Set(jumping(70))).toEqual(new Set(['pogo-jump 3x6', 'line-hop 3x3', 'a-skip 3x6']))
     expect(jumping(40).length).toBeGreaterThan(5)
     expect(jumping(40).length).toBeLessThan(24)
+  })
+
+  it('rest longer after a drop jump, which has fewer repetitions', () => {
+    const doses = new Set(
+      seeds.flatMap((seed) => {
+        const { blocks } = routineFor(
+          { experience: 'advanced', equipment: [...equipmentIds] },
+          seed,
+          40,
+          history(3, 3, 3, 3, 3, 3, 3, 3),
+        )
+        const block = blocks[1]
+        const exercise = isSets(block) ? block.exercises[0] : undefined
+        const id = exercise ? exerciseCatalogId(exercise.ref) : null
+        if (!isSets(block) || block.format.kind !== 'every' || !exercise || !id) {
+          return []
+        }
+        // The window holds the work and the rest, rounded up a little.
+        const rest = block.format.seconds - exerciseSeconds(exercise)
+        return ladderStep(id)
+          ? [`${id} ${roundsOf(block)}x${workSeconds(block)} ${rest >= 90 ? 'long' : 'usual'}`]
+          : []
+      }),
+    )
+    expect(doses).toContain('drop-jump 3x3 long')
+    expect(doses).toContain('jump-lunge 3x3 usual')
+    expect([...doses].filter((dose) => dose.endsWith('long'))).toEqual(['drop-jump 3x3 long'])
   })
 
   it('wait a day after the last ones', () => {

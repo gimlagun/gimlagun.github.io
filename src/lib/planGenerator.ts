@@ -686,6 +686,11 @@ function jumpDose(
   return jump.reps === undefined ? undefined : { reps: less(jump.reps) }
 }
 
+/** The rest of the block, or the longer one that a hard jump asks for. */
+function powerRest(id: string, usual: number): number {
+  return Math.max(usual, jumpLadder[id]?.restSeconds ?? 0)
+}
+
 /** The jumps that suit the answers, from the highest step that has any and the one below, for variety. */
 function fittingJumps(options: GeneratorOptions): CatalogExercise[] {
   const fitting = Object.entries(jumpLadder).flatMap(([id, { step }]) => {
@@ -749,7 +754,7 @@ function powerBlock(
   return {
     kind: 'sets',
     sets: dose.sets,
-    restSeconds: dose.restSeconds,
+    restSeconds: powerRest(entry.id, dose.restSeconds),
     exercise: entry.id,
     ...(jumpDose(entry.id, context) ?? { reps: entry.perSide ? repsPerSide : reps }),
   }
@@ -822,7 +827,7 @@ function groundedPowerBlock(
   return {
     kind: 'sets',
     sets,
-    restSeconds,
+    restSeconds: powerRest(entry.id, restSeconds),
     exercise: entry.id,
     ...(jumpDose(entry.id, context) ?? { reps: entry.perSide ? repsPerSide : reps }),
   }

@@ -868,11 +868,12 @@ export const SKILL_BLOCK_MINUTES = 30
 /**
  * Jumps from the smallest bounce to rebounds, with the dose of a set in a skill block: about 10 to 15
  * landings on the first step, fewer after it. Jump rope, jumping jacks and the like are cardio, and not here. Why these steps:
- * docs/routine-criteria.md, "The jump ladder".
+ * docs/routine-criteria.md, "The jump ladder". `restSeconds` is for a jump that needs a longer rest than
+ * the block gives.
  */
 export const jumpLadder: Record<
   string,
-  { step: number; reps?: number; seconds?: number; meters?: number }
+  { step: number; reps?: number; seconds?: number; meters?: number; restSeconds?: number }
 > = {
   'pogo-jump': { step: 1, reps: 10 },
   'line-hop': { step: 1, seconds: 5 },
@@ -884,7 +885,7 @@ export const jumpLadder: Record<
   'skater-jump': { step: 3, reps: 6 },
   'jump-turn': { step: 3, reps: 5 },
   'banded-squat-jump': { step: 3, reps: 4 },
-  'drop-jump': { step: 4, reps: 5 },
+  'drop-jump': { step: 4, reps: 3, restSeconds: 90 },
   'jump-lunge': { step: 4, reps: 3 },
 }
 

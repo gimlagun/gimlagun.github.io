@@ -117,6 +117,9 @@ Exercises already in the catalog. Landings per session are our choice, and low o
 
 - Level alone does not prove that someone can jump: a strong lifter may never have. So without a history of jumps
   nobody starts above step 2, where every landing stops, with 3 sets of 5 at most. Beginners start without jumps.
+- **Stopping is part of step 2.** The texts and figures of its exercises hold each landing before the next jump. Chained squat
+  jumps are only for circuits, once every landing is quiet. The skater jump, on step 3, is held for 2 s first too.
+- **The drop jump has the smallest dose:** 3 repetitions with 90 s of rest. It lands twice in each one, the first time from a height.
 - Go up one step after about four sessions without soreness in knees, shins or Achilles. Never add landings and a
   step together.
 - **Age is not a ban.** In 12 trials of 289 people, with average ages of 58 to 79, no study reported more injuries from

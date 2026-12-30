@@ -297,7 +297,7 @@ swapping an exercise in the preview resizes it.
   lasts about 5 minutes, or half that in short sessions. Interval days start with easy cardio instead: see
   [Intervals](#intervals).
 - **Power:** up to two days of a sport plan open with one exercise from `powerIds` after the warm-up:
-  3 x 5 (3 per side) with 90 s of rest, at any level. It takes a jump of the user's step on
+  3 x 5 (3 per side) with 90 s of rest, at any level, or the dose of the jump on the ladder. It takes a jump of the user's step on
   [the jump ladder](routine-generator.md#the-jump-ladder), so beginners start with the fast sit-to-stand, which any chair will do for. The plyometric push-up,
   the medicine ball chest pass, the rotational throw and the jump turn (`sportSpecificPowerIds`) are only for the sports
   they are tagged with, like basketball, martial arts or skiing (skiing leaves out the
