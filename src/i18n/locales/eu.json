@@ -1015,10 +1015,10 @@
     "fallback": "Ireki berriro"
   },
   "landing": {
-    "eyebrow": "Gimnasio eta kirolerako errutinen jarraipena",
+    "eyebrow": "Gimnasiorako eta zure kirolerako",
     "subtitle": "Aukeratu zer material eta zenbat denbora duzun. Sakatu Hasi, eta Gimlagunek entrenamenduan gidatuko zaitu, seriez serie.",
     "cta": "Ireki Gimlagun",
-    "ctaHint": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira.",
+    "ctaHint": "Doan, konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira.",
     "preview": {
       "title": "Sakatu Hasi. Gainerakoa berak esango dizu.",
       "body": "Irudi animatu batek ariketa bakoitza erakusten du. Erlojuak eta soinuek noiz lan egin, noiz atseden hartu eta zer datorren esaten dizute, mugikorra utzi eta entrenatu dezazun.",
@@ -1035,15 +1035,15 @@
       "title": "Lehen entrenamendutik ohiturara",
       "start": {
         "title": "Jakingo duzu zer egin",
-        "body": "Zure mailarako, materialerako eta denborarako prest dauden errutinak. Ariketa bakoitzak argibide argiak ditu."
+        "body": "Zure kirol, maila, material eta denborarako prest dauden errutinak. Ariketa bakoitzak argibide argiak ditu."
       },
       "repeat": {
         "title": "Errepikatu astero",
-        "body": "Gustatu zaizu? Aukeratu egunak eta zure plana izango da. Edo erantzun galdera batzuei eta izan aste osoa prest."
+        "body": "Gustatu zaizu? Aukeratu egunak eta zure plana izango da. Edo erantzun galdera batzuei eta izan zure kirolerako aste osoa prest."
       },
       "progress": {
         "title": "Ikusi nola hobetzen duzun",
-        "body": "Gimlagunek zure pisuak eta errepikapenak gogoratzen ditu, azken aldian egindakoa erakusten dizu eta ariketa bakoitzaren bilakaera marrazten du."
+        "body": "Gimlagunek pisuak eta errepikapenak gogoratzen ditu, hurrengoan zer probatu eta zergatik esaten dizu, eta ariketa bakoitzaren bilakaera marrazten du."
       }
     },
     "own": {
@@ -1054,7 +1054,7 @@
     },
     "finalTitle": "Prest zure lehen entrenamendurako?",
     "finalCta": "Hasi entrenatzen",
-    "ctaHintSync": "Konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira, zure Google Drive-rekin aukerako sinkronizazioarekin."
+    "ctaHintSync": "Doan, konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan geratzen dira eta, nahi baduzu, zure Google Drive-n ere bai."
   },
   "notFound": {
     "title": "Ez da pantaila aurkitu",

@@ -14,8 +14,9 @@ starts paused for people who prefer reduced motion. "Open Gimlagun" in the heade
 who already use the app.
 
 Then come three promises (know what to do, make it weekly, see progress), links to the library
-filtered for who the visitor is, and a section for people who bring their own training. Format names
-such as AMRAP belong only in that last one: they put beginners off.
+filtered for who the visitor is, and a section for people who bring their own training. The links name
+only sports with routines written for them, not those that only have general routines with their tag.
+Format names such as AMRAP belong only in the last section: they put beginners off.
 
 `public/share.png` is the picture shown when the link is shared; the tags are in `index.html`. Library
 routines have their own: the build (`tools/libraryPages.ts`) writes `library/<id>.html` with the tags

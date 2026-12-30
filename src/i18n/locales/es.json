@@ -1015,10 +1015,10 @@
     "fallback": "Abrirlo de nuevo"
   },
   "landing": {
-    "eyebrow": "Registro de rutinas para gimnasio y deporte",
+    "eyebrow": "Entrenamientos para el gimnasio y tu deporte",
     "subtitle": "Elige qué material tienes y cuánto tiempo. Pulsa Empezar y Gimlagun te guía por el entrenamiento, serie a serie.",
     "cta": "Abrir Gimlagun",
-    "ctaHint": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo.",
+    "ctaHint": "Gratis y sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo.",
     "preview": {
       "title": "Pulsa Empezar. Lo demás te lo va diciendo.",
       "body": "Una figura animada muestra cada ejercicio. El reloj y los sonidos te dicen cuándo trabajar, cuándo descansar y qué viene después, para que dejes el móvil y entrenes.",
@@ -1035,15 +1035,15 @@
       "title": "Del primer entrenamiento al hábito",
       "start": {
         "title": "Sabrás qué hacer",
-        "body": "Rutinas preparadas para tu nivel, tu material y tu tiempo. Cada ejercicio tiene instrucciones claras."
+        "body": "Rutinas preparadas para tu deporte, tu nivel, tu material y tu tiempo. Cada ejercicio tiene instrucciones claras."
       },
       "repeat": {
         "title": "Repítelo cada semana",
-        "body": "¿Te ha gustado? Elige los días y será tu plan. O responde unas preguntas y ten la semana entera."
+        "body": "¿Te ha gustado? Elige los días y será tu plan. O responde unas preguntas y ten la semana entera para tu deporte."
       },
       "progress": {
         "title": "Verás cómo mejoras",
-        "body": "Gimlagun recuerda tus pesos y repeticiones, te enseña lo que hiciste la última vez y dibuja la evolución de cada ejercicio."
+        "body": "Gimlagun recuerda tus pesos y repeticiones, te sugiere qué probar ahora y por qué, y dibuja la evolución de cada ejercicio."
       }
     },
     "own": {
@@ -1054,7 +1054,7 @@
     },
     "finalTitle": "¿Empezamos con tu primer entrenamiento?",
     "finalCta": "Empezar a entrenar",
-    "ctaHintSync": "Sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo, con sincronización opcional con tu propio Google Drive."
+    "ctaHintSync": "Gratis y sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo, con sincronización opcional con tu propio Google Drive."
   },
   "notFound": {
     "title": "Pantalla no encontrada",

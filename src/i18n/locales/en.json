@@ -1015,10 +1015,10 @@
     "fallback": "Open it again"
   },
   "landing": {
-    "eyebrow": "Gym & sport routine tracker",
+    "eyebrow": "Workouts for the gym and your sport",
     "subtitle": "Choose what you have and how much time. Press Start, and Gimlagun leads you through the workout, set by set.",
     "cta": "Open Gimlagun",
-    "ctaHint": "No account. Works offline. Your data stays on your device.",
+    "ctaHint": "Free, no account. Works offline. Your data stays on your device.",
     "preview": {
       "title": "Press Start. It tells you the rest.",
       "body": "An animated figure shows each exercise. The clock and sounds tell you when to work, when to rest and what comes next, so you can put the phone down and train.",
@@ -1035,15 +1035,15 @@
       "title": "From the first workout to a habit",
       "start": {
         "title": "Know what to do",
-        "body": "Ready-made routines for your level, equipment and time. Every exercise comes with clear instructions."
+        "body": "Ready-made routines for your sport, level, equipment and time. Every exercise has clear instructions."
       },
       "repeat": {
         "title": "Make it weekly",
-        "body": "Liked a workout? Pick your days and it becomes your plan. Or answer a few questions and get a full week."
+        "body": "Liked a workout? Pick your days and it becomes your plan. Or answer a few questions and get a full week for your sport."
       },
       "progress": {
         "title": "See yourself improve",
-        "body": "Gimlagun remembers your weights and reps, shows what you did last time and charts each exercise."
+        "body": "Gimlagun remembers your weights and reps, suggests what to try next and why, and charts each exercise."
       }
     },
     "own": {
@@ -1054,7 +1054,7 @@
     },
     "finalTitle": "Ready for your first workout?",
     "finalCta": "Start training",
-    "ctaHintSync": "No account needed. Works offline. Your data stays on your device, with optional sync to your own Google Drive."
+    "ctaHintSync": "Free, no account. Works offline. Your data stays on your device, with optional sync to your own Google Drive."
   },
   "notFound": {
     "title": "Screen not found",

@@ -19,9 +19,9 @@ const audiences = [
   },
   { labelKey: 'landing.audience.quick', search: 'duration=quick' },
   { labelKey: 'catalog.sports.running', search: 'sport=running' },
-  { labelKey: 'catalog.sports.climbing', search: 'sport=climbing' },
   { labelKey: 'catalog.sports.skiing', search: 'sport=skiing' },
   { labelKey: 'catalog.sports.surfing', search: 'sport=surfing' },
+  { labelKey: 'catalog.sports.yoga', search: 'sport=yoga' },
 ] as const
 
 export function LandingPage() {
