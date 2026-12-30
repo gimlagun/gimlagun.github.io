@@ -11,11 +11,10 @@ import { ShareIcon, ShareResult } from './ShareParts'
 export function ShareLibraryRoutine({ libraryId, name }: { libraryId: string; name: string }) {
   const { t } = useTranslation()
   const [result, setResult] = useState<'copied' | 'failed' | null>(null)
-  const url = libraryRoutineUrl(libraryId)
 
   async function handleShare() {
     setResult(null)
-    const outcome = await shareLink(name, url)
+    const outcome = await shareLink(name, libraryRoutineUrl(libraryId))
     setResult(outcome === 'copied' || outcome === 'failed' ? outcome : null)
   }
 
@@ -29,7 +28,7 @@ export function ShareLibraryRoutine({ libraryId, name }: { libraryId: string; na
         <ShareIcon />
         <span className="max-sm:sr-only">{t('library.share')}</span>
       </button>
-      <ShareResult result={result} url={url} />
+      <ShareResult result={result} url={result ? libraryRoutineUrl(libraryId) : ''} />
     </>
   )
 }

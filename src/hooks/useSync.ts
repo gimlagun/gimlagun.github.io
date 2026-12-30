@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { getSyncState, subscribeSync, type SyncState } from '@/lib/sync'
 
 export function useSync(): SyncState {
-  return useSyncExternalStore(subscribeSync, getSyncState)
+  return useSyncExternalStore(subscribeSync, getSyncState, getSyncState)
 }
 
 /** What the user should notice about sync. A closed Google window is not a failure to report. */

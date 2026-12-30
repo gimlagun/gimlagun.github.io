@@ -1,9 +1,9 @@
 // Checks what search engines get: every address of the sitemap answers with its own title, description
-// and canonical address. Then opens some pages in Chrome, online and offline.
+// and canonical address, and its content. Then opens some pages in Chrome, online and offline.
 //   npm run build && npm run preview -- --port 5231     (in another terminal)
 //   npx vite-node tools/trial/search.ts <folder> [http://localhost:5231 or https://gimlagun.github.io]
 import { mkdirSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { withChrome } from '../figures/chrome'
 
@@ -25,7 +25,15 @@ for (const path of paths) {
   const title = html.match(/<title>(.*)<\/title>/)?.[1] ?? ''
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
   const described = /name="description"\s+content="[^"]+"/.test(html)
-  if (answer.status !== 200 || titles.has(title) || canonical !== site + path || !described) {
+  // The home has none: its HTML also opens every other screen.
+  const written = path === '/' || /<div data-static>.*<h1[ >]/s.test(html)
+  if (
+    answer.status !== 200 ||
+    titles.has(title) ||
+    canonical !== site + path ||
+    !described ||
+    !written
+  ) {
     wrong += 1
     console.log(`WRONG ${path}: ${answer.status}, "${title}", ${canonical}`)
   }
@@ -35,7 +43,7 @@ console.log(`${paths.length} addresses in the sitemap, ${wrong} wrong`)
 
 const out = resolve(folder)
 mkdirSync(out, { recursive: true })
-await withChrome(out, async ({ send, open }) => {
+await withChrome(out, async ({ send, open, save }) => {
   const evaluate = async (expression: string): Promise<unknown> => {
     const { result } = await send<{ result: { value: unknown } }>('Runtime.evaluate', {
       expression,
@@ -57,6 +65,75 @@ await withChrome(out, async ({ send, open }) => {
       console.log(`${label} ${path}: ${seen}`)
     }
   }
+
+  // Without JavaScript, a page can be read and its picture shows how.
+  const sizes = [
+    [320, 568],
+    [1920, 1080],
+  ] as const
+  const size = (width: number, height: number) =>
+    send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width < 600,
+    })
+  await send('Emulation.setScriptExecutionDisabled', { value: true })
+  for (const [width, height] of sizes) {
+    await size(width, height)
+    for (const path of ['/library/full-body-a', '/plans/library/big-three', '/library', '/plans']) {
+      await open(base + path)
+      const seen = await evaluate(`[
+        document.querySelector('h1')?.textContent ?? 'NO HEADING',
+        document.querySelectorAll('main a').length + ' links',
+        document.documentElement.scrollWidth > innerWidth ? 'TOO WIDE' : 'fits',
+      ].join(', ')`)
+      console.log(`no JavaScript, ${width} ${path}: ${seen}`)
+      await save(join(out, `static${path.replaceAll('/', '-')}-${width}.png`))
+    }
+  }
+  await send('Emulation.setScriptExecutionDisabled', { value: false })
+
+  // On a slow phone, what is on screen while the app starts: one line for each change.
+  await size(320, 568)
+  await send('Network.enable')
+  await send('Network.setBypassServiceWorker', { bypass: true })
+  await send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 150,
+    downloadThroughput: 400_000,
+    uploadThroughput: 100_000,
+  })
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      window.seen = []
+      const look = () => {
+        const heading = document.querySelector('h1')
+        const box = heading?.getBoundingClientRect()
+        const now = (heading?.checkVisibility() ? heading.textContent + ' at ' + Math.round(box.top) : 'no heading')
+          + (heading?.closest('[data-static]') ? ' (HTML)' : heading ? ' (app)' : '')
+          + (document.querySelector('main [role=status]')?.textContent === 'Loading…' ? ' LOADING' : '')
+        if (now !== window.seen.at(-1)) window.seen.push(now)
+        requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    })()`,
+  })
+  for (const language of ['en', 'es']) {
+    await evaluate(`localStorage.setItem('gimlagun:lang', '"${language}"')`)
+    for (const path of ['/library/full-body-a', '/plans', '/library']) {
+      await open(base + path)
+      await new Promise((done) => setTimeout(done, 2500))
+      console.log(`slow, ${language} ${path}: ${await evaluate("window.seen.join(' > ')")}`)
+    }
+  }
+  await evaluate("localStorage.removeItem('gimlagun:lang')")
+  await send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  })
 
   // Search engines never have the service worker, which answers every address with index.html.
   await send('Network.enable')

@@ -172,6 +172,12 @@
     min-height: 100dvh;
   }
 
+  /* The HTML of a public page before the app starts: its links work, its controls not yet. */
+  [data-static] :is(button, input, select, textarea) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
   ::selection {
     background-color: var(--accent);
     color: var(--accent-ink);

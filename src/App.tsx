@@ -17,12 +17,10 @@ import { UsageCounter } from '@/components/UsageCounter'
 import { WorkoutAnnouncer } from '@/components/workout/WorkoutAnnouncer'
 import { WorkoutTicker } from '@/components/workout/WorkoutTicker'
 import { LandingPage } from '@/pages/LandingPage'
+import { publicRoutes } from '@/pages/publicRoutes'
 import { RoutinesPage } from '@/pages/RoutinesPage'
 
 // The landing and routines home ship in the entry chunk; every other screen loads on demand.
-const AboutPage = lazy(() =>
-  import('@/pages/AboutPage').then((module) => ({ default: module.AboutPage })),
-)
 const DataPage = lazy(() =>
   import('@/pages/DataPage').then((module) => ({ default: module.DataPage })),
 )
@@ -36,15 +34,6 @@ const FeedbackPage = lazy(() =>
 )
 const HistoryPage = lazy(() =>
   import('@/pages/HistoryPage').then((module) => ({ default: module.HistoryPage })),
-)
-const LibraryPage = lazy(() =>
-  import('@/pages/LibraryPage').then((module) => ({ default: module.LibraryPage })),
-)
-const LibraryPlanPage = lazy(() =>
-  import('@/pages/LibraryPlanPage').then((module) => ({ default: module.LibraryPlanPage })),
-)
-const LibraryRoutinePage = lazy(() =>
-  import('@/pages/LibraryRoutinePage').then((module) => ({ default: module.LibraryRoutinePage })),
 )
 const LogPage = lazy(() =>
   import('@/pages/LogPage').then((module) => ({ default: module.LogPage })),
@@ -66,12 +55,6 @@ const PlanRefreshPage = lazy(() =>
 )
 const PlanImportPage = lazy(() =>
   import('@/pages/PlanImportPage').then((module) => ({ default: module.PlanImportPage })),
-)
-const PlansPage = lazy(() =>
-  import('@/pages/PlansPage').then((module) => ({ default: module.PlansPage })),
-)
-const PrivacyPage = lazy(() =>
-  import('@/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })),
 )
 const ProgressPage = lazy(() =>
   import('@/pages/ProgressPage').then((module) => ({ default: module.ProgressPage })),
@@ -98,9 +81,6 @@ const SettingsPage = lazy(() =>
 )
 const SharedRoutinePage = lazy(() =>
   import('@/pages/SharedRoutinePage').then((module) => ({ default: module.SharedRoutinePage })),
-)
-const TermsPage = lazy(() =>
-  import('@/pages/TermsPage').then((module) => ({ default: module.TermsPage })),
 )
 const WorkoutPage = lazy(() =>
   import('@/pages/WorkoutPage').then((module) => ({ default: module.WorkoutPage })),
@@ -141,6 +121,9 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          {publicRoutes.map(({ path, Page }) => (
+            <Route key={path} path={path} element={<Page />} />
+          ))}
           <Route path="/routines" element={<RoutinesPage />} />
           <Route path="/routines/new" element={<RoutineEditorPage />} />
           <Route path="/routines/generate" element={<RoutineGeneratorPage />} />
@@ -148,24 +131,17 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
           <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
           <Route path="/workout/:routineId" element={<WorkoutPage />} />
-          <Route path="/plans" element={<PlansPage />} />
           <Route path="/plans/new/manual" element={<PlanEditorPage />} />
           <Route path="/plans/generate" element={<PlanGeneratorPage />} />
           <Route path="/plans/import" element={<PlanImportPage />} />
-          <Route path="/plans/library/:libraryPlanId" element={<LibraryPlanPage />} />
           <Route path="/plans/:planId" element={<PlanDetailPage />} />
           <Route path="/plans/:planId/edit" element={<PlanEditorPage />} />
           <Route path="/plans/:planId/refresh" element={<PlanRefreshPage />} />
-          <Route path="/library" element={<LibraryPage />} />
-          <Route path="/library/:routineId" element={<LibraryRoutinePage />} />
           <Route path="/shared" element={<SharedRoutinePage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/progress/:exerciseSlug" element={<ExerciseProgressPage />} />
           <Route path="/log" element={<LogPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/data" element={<DataPage />} />

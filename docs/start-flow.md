@@ -89,7 +89,7 @@ data. Whoever opens it can press Start right away.
 
 The build makes a page for every routine in `defaultRoutines` (`tools/publicPages.ts`), so a new
 routine gets one by itself. It is `index.html` with the routine's name and description, in English,
-in the title and the preview tags that search engines and chat apps read. Without it GitHub Pages
+in the title and the preview tags that search engines and chat apps read, and with the page itself. Without it GitHub Pages
 would answer with its 404 page. Ready-made plans and the other public pages get one too (`README.md`,
 Deployment).
 

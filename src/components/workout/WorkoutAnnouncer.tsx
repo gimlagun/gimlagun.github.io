@@ -26,7 +26,7 @@ function ledByUser(run: Run, now: number): boolean {
  */
 export function WorkoutAnnouncer() {
   const { t } = useTranslation()
-  const message = useSyncExternalStore(subscribeAnnouncement, getAnnouncement)
+  const message = useSyncExternalStore(subscribeAnnouncement, getAnnouncement, getAnnouncement)
   const onWorkoutPage = useMatch('/workout/:routineId') !== null
 
   useEffect(() => {

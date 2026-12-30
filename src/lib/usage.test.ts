@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import appSource from '@/App.tsx?raw'
+import { publicRoutes } from '@/pages/publicRoutes'
 import type * as Usage from './usage'
 
 const ENDPOINT = 'https://example.test/count'
@@ -80,7 +81,10 @@ describe('usage counts', () => {
   })
 
   it('knows every route of the app', () => {
-    const routes = [...appSource.matchAll(/<Route path="([^"*]+)"/g)].map((match) => match[1])
+    const routes = [
+      ...publicRoutes.map(({ path }) => path),
+      ...[...appSource.matchAll(/<Route path="([^"*]+)"/g)].map((match) => match[1]),
+    ]
 
     expect(routes.length).toBeGreaterThan(20)
     expect([...usage.usageScreens].sort()).toEqual([...routes].sort())

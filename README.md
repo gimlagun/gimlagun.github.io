@@ -100,6 +100,11 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
   canonical address, and `sitemap.xml` from the same list (`publicPages` in `tools/publicPages.ts`).
   New library routines and ready-made plans get theirs by themselves; add any other public page
   there. Personal screens such as `/history` stay out.
+- Those pages have their content in the HTML too, so they can be read without JavaScript. It is the app
+  itself, drawn at build time in English for someone new (`tools/prerender.tsx`), and stays on screen
+  until the app can show the same page (`src/main.tsx`). People who get the app in another language do not
+  see it. Whatever these pages show at first must therefore render without `window`; the build fails
+  otherwise. The home is left out, because offline its HTML opens every screen.
 - `public/robots.txt` points to the sitemap, and `public/google*.html` proves to Google Search Console
   who owns the site: keep both. The site's address is in `tools/publicPages.ts`, `index.html` and
   `robots.txt`.
