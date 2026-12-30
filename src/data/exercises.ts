@@ -342,11 +342,13 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'banded-squat-jump',
     'broad-jump',
     'box-jump',
+    'depth-drop',
     'drop-jump',
     'jump-turn',
     'jump-lunge',
     'fast-sit-to-stand',
   ],
+  ['snap-down', 'depth-drop', 'hop-and-hold', 'squat-jump'],
   ['fast-sit-to-stand', 'sit-to-stand'],
   ['leg-extension', 'hack-squat'],
   ['leg-extension', 'reverse-nordic'],
@@ -16486,6 +16488,148 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     muscles: { calves: 3, ankles: 2, quads: 1 },
     sports: ['running', 'basketball', 'football', 'tennis'],
+  },
+  {
+    id: 'snap-down',
+    category: 'legs',
+    metric: 'reps',
+    defaultValue: 5,
+    equipment: ['bodyweight'],
+    pattern: 'squat',
+    level: 1,
+    name: {
+      en: 'Snap down',
+      es: 'Bajada rápida con pausa',
+      eu: 'Jaitsiera azkarra eta geldialdia',
+    },
+    description: {
+      en: 'From tall on your toes, drop fast into a shallow squat and stop still, without jumping.',
+      es: 'De puntillas y bien estirado, baja rápido a una sentadilla corta y quédate quieto, sin saltar.',
+      eu: 'Behatz puntetan eta luze, jaitsi azkar squat labur batera eta gelditu, jauzirik egin gabe.',
+    },
+    benefits: {
+      en: 'Teaches the landing before you jump: the legs learn to brake together and hold.',
+      es: 'Enseña la caída antes de saltar: las piernas aprenden a frenar a la vez y aguantar.',
+      eu: 'Lurreratzea irakasten du jauzi egin aurretik: hankek batera balaztatzen eta eusten ikasten dute.',
+    },
+    risks: {
+      en: 'It is gentle, but the stop still loads the knees and ankles: go less deep or slower if they hurt.',
+      es: 'Es suave, pero el frenazo carga rodillas y tobillos: baja menos o más despacio si te duelen.',
+      eu: 'Leuna da, baina balaztatzeak belaunak eta orkatilak kargatzen ditu: jaitsi gutxiago edo mantsoago min badute.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Stand with the feet at hip width. Rise onto your toes and reach up with both arms.',
+          es: 'De pie, con los pies al ancho de la cadera. Ponte de puntillas y estira los dos brazos hacia arriba.',
+          eu: 'Zutik, oinak aldaken zabaleran. Jarri behatz puntetan eta luzatu bi besoak gora.',
+        },
+        {
+          en: 'Drop as fast as you can into a quarter squat, throwing the arms down and back. Do not jump first.',
+          es: 'Baja lo más rápido que puedas a un cuarto de sentadilla, llevando los brazos abajo y atrás. No saltes antes.',
+          eu: 'Jaitsi ahalik eta azkarren squat laurden batera, besoak behera eta atzera botaz. Ez egin jauzirik aurretik.',
+        },
+        {
+          en: 'Stop with the whole feet on the floor, the hips back, the chest up and the knees over the toes.',
+          es: 'Frena con los pies enteros en el suelo, la cadera atrás, el pecho alto y las rodillas alineadas con los dedos.',
+          eu: 'Gelditu oin osoak lurrean, aldakak atzean, bularra gora eta belaunak behatzekin lerrokatuta.',
+        },
+        {
+          en: 'Hold still for 2 s, stand up and start again.',
+          es: 'Aguanta quieto 2 s, ponte de pie y vuelve a empezar.',
+          eu: 'Eutsi geldi 2 s, zutitu eta hasi berriro.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Staying on the toes, which leaves you off balance: bring the heels down.',
+          es: 'Quedarte de puntillas, que te desequilibra: apoya los talones.',
+          eu: 'Behatz puntetan geratzea, oreka galarazten dizuna: jarri orpoak lurrean.',
+        },
+      ],
+      options: [
+        {
+          en: 'Easier: leave the arms down and drop more slowly.',
+          es: 'Más fácil: deja los brazos abajo y baja más despacio.',
+          eu: 'Errazago: utzi besoak behean eta jaitsi mantsoago.',
+        },
+      ],
+    },
+    muscles: { quads: 2, glutes: 2, calves: 1, ankles: 1 },
+    sports: ['basketball', 'football', 'skiing', 'running'],
+  },
+  {
+    id: 'depth-drop',
+    category: 'legs',
+    metric: 'reps',
+    defaultValue: 4,
+    equipment: ['box'],
+    pattern: 'squat',
+    level: 2,
+    name: { en: 'Drop and hold', es: 'Caída con pausa', eu: 'Erorketa eta geldialdia' },
+    description: {
+      en: 'Step off a low box, land on both feet and hold still. Coaches call it a depth drop.',
+      es: 'Baja de un cajón bajo con un paso, cae con los dos pies y quédate quieto. También se conoce como depth drop.',
+      eu: 'Atera kutxa baxu batetik urrats batekin, lurreratu bi oinekin eta gelditu. Depth drop izenez ere ezagutzen da.',
+    },
+    benefits: {
+      en: 'Trains the legs to brake a fall, which every harder jump asks for.',
+      es: 'Entrena las piernas para frenar una caída, algo que piden todos los saltos más difíciles.',
+      eu: 'Hankak erorketa bat balaztatzeko lantzen ditu, jauzi zailago guztiek eskatzen dutena.',
+    },
+    risks: {
+      en: 'The higher the box, the harder the landing on knees and ankles. Start at 20-30 cm; if you sink deep or the heels slam, use a lower one.',
+      es: 'Cuanto más alto el cajón, más dura la caída para rodillas y tobillos. Empieza con 20-30 cm; si te hundes mucho o los talones golpean, usa uno más bajo.',
+      eu: 'Zenbat eta kutxa altuagoa, orduan eta lurreratze gogorragoa belaun eta orkatiletarako. Hasi 20-30 cm-rekin; asko hondoratzen bazara edo orpoek kolpea hartzen badute, erabili baxuagoa.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Stand tall at the front edge of a steady box, 20-30 cm high to start.',
+          es: 'De pie en el borde delantero de un cajón estable, de 20-30 cm para empezar.',
+          eu: 'Zutik, kutxa egonkor baten aurreko ertzean, 20-30 cm-koa hasteko.',
+        },
+        {
+          en: 'Put one foot forward and let yourself drop. Step off, do not jump off.',
+          es: 'Adelanta un pie y déjate caer. Sal con un paso, sin saltar.',
+          eu: 'Eraman oin bat aurrera eta utzi zure burua erortzen. Atera urrats batekin, jauzirik egin gabe.',
+        },
+        {
+          en: 'Land on both feet at once, the balls first and then the heels, with the hips back and the knees bent and over the toes.',
+          es: 'Cae con los dos pies a la vez, primero la parte delantera y luego los talones, con la cadera atrás y las rodillas dobladas y alineadas con los dedos.',
+          eu: 'Lurreratu bi oinekin batera, lehenik aurrealdea eta gero orpoak, aldakak atzean eta belaunak tolestuta eta behatzekin lerrokatuta.',
+        },
+        {
+          en: 'Hold still for 2-3 s without taking a step. Then stand up and step back onto the box.',
+          es: 'Aguanta quieto 2-3 s sin dar ningún paso. Después ponte de pie y vuelve a subir andando.',
+          eu: 'Eutsi geldi 2-3 s urratsik eman gabe. Gero zutitu eta igo berriro kutxara oinez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with stiff legs.',
+          es: 'Caer con las piernas rígidas.',
+          eu: 'Hankak zurrun lurreratzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Leading with the same foot every time: change it from one rep to the next.',
+          es: 'Salir siempre con el mismo pie: cambia en cada repetición.',
+          eu: 'Beti oin berarekin ateratzea: aldatu errepikapen bakoitzean.',
+        },
+      ],
+    },
+    muscles: { quads: 3, glutes: 2, calves: 2, ankles: 1 },
+    sports: ['basketball', 'football', 'skiing', 'running'],
   },
   {
     id: 'drop-jump',

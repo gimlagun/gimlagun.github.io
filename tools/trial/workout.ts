@@ -116,6 +116,31 @@ const trials: Trial[] = [
       { at: 22, name: 'still-held' },
     ],
   },
+  {
+    id: 'snap',
+    format: every(45),
+    exercise: exercise('snap-down', 'reps', 5),
+    language: 'es',
+    steps: [
+      { at: 11.1, name: 'tall' },
+      { at: 13, name: 'held' },
+      { at: 16, do: 'howTo', name: 'how-to' },
+      { at: 18, do: 'details', name: 'details' },
+    ],
+  },
+  {
+    id: 'drop',
+    format: every(60),
+    exercise: exercise('depth-drop', 'reps', 4),
+    language: 'eu',
+    steps: [
+      { at: 10.6, name: 'on-the-box' },
+      { at: 13, name: 'held' },
+      { at: 17, name: 'climbing' },
+      { at: 20, do: 'howTo', name: 'how-to' },
+      { at: 22, do: 'details', name: 'details' },
+    ],
+  },
   ...(['en', 'es', 'eu'] as const).map((language): Trial => ({
     id: `texts-${language}`,
     format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
@@ -228,7 +253,7 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
        localStorage.setItem('gimlagun:lang', '${JSON.stringify(trial.language ?? 'en')}')`,
     )
     await open(`${base}/workout/trial`)
-    await tap(chrome, '^(start|empezar|hasi)')
+    await tap(chrome, '^(start|iniciar|empezar|hasi)')
     const started = Date.now()
     for (const step of trial.steps) {
       await wait(started + step.at * 1000 - Date.now())

@@ -136,6 +136,8 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   to land on and `half` mirrors a jump that goes back the same way. `walking` steps both feet with the
   weight over the one that stands, `opening` and `standing` turn round on the spot, `stepping` moves one foot.
   Put the top of a jump on a 24th of the loop, where the size of the picture is measured.
+- Drops from a box, in `drops.ts`: `stepOff` and `fall` leave the box, `climbBack(from)` turns round and climbs up again from
+  a chosen frame, and `plantedAround` has their checks. The scene adds what happens on the floor (`drop-jump.ts`, `depth-drop.ts`).
 - Lifts from the floor to the shoulders and overhead, in `cleans.ts`: `timeline` writes keys by frame, slow phases
   dense and fast ones sparse. `pulling` is the pull on straight arms, `under` a body under the weight, also on its
   toes, and `elbowsRound` turns the elbows over evenly. `liftedBar` goes from the palms to the front of the shoulders.

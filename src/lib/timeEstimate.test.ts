@@ -187,7 +187,11 @@ describe('library estimates', () => {
     const differences: { id: string; old: number; next: number }[] = []
     for (const routine of defaultRoutines) {
       // The estimate the old model gave, frozen before it went (`upgrade/oldLibraryEstimates.json`).
-      const old = (oldEstimates as Record<string, number>)[routine.id] ?? NaN
+      const old = (oldEstimates as Record<string, number>)[routine.id]
+      if (old === undefined) {
+        // Made since then, so there is nothing to compare it with.
+        continue
+      }
       const next = routineEstimate(createRoutineFromDefault(routine, 'en').blocks)
       differences.push({ id: routine.id, old, next })
     }

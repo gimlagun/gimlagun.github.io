@@ -194,8 +194,8 @@ describe('jumps in what the generators make', () => {
   const seeds = Array.from({ length: 40 }, (_, index) => index)
 
   it('take some of the power blocks, with few landings and fewer with age', () => {
-    const jumping = (age: number) =>
-      seeds.flatMap((seed) => {
+    const jumping = (age: number, count = seeds.length) =>
+      Array.from({ length: count }, (_, seed) => seed).flatMap((seed) => {
         const { blocks, description } = routineFor({}, seed, age)
         const block = blocks[1]
         const exercise = isSets(block) ? block.exercises[0] : undefined
@@ -206,16 +206,19 @@ describe('jumps in what the generators make', () => {
         expect(description).toContain('routineGenerator.descriptions.jumps')
         return [`${id} ${roundsOf(block)}x${workSeconds(block)}`]
       })
-    expect(new Set(jumping(40))).toEqual(
+    expect(new Set(jumping(40, 160))).toEqual(
       new Set([
         'pogo-jump 3x10',
         'line-hop 3x5',
         'a-skip 3x10',
+        'snap-down 3x5',
         'squat-jump 3x5',
         'hop-and-hold 3x3',
       ]),
     )
-    expect(new Set(jumping(70))).toEqual(new Set(['pogo-jump 3x6', 'line-hop 3x3', 'a-skip 3x6']))
+    expect(new Set(jumping(70, 160))).toEqual(
+      new Set(['pogo-jump 3x6', 'line-hop 3x3', 'a-skip 3x6', 'snap-down 3x3']),
+    )
     expect(jumping(40).length).toBeGreaterThan(5)
     expect(jumping(40).length).toBeLessThan(24)
   })
@@ -245,6 +248,29 @@ describe('jumps in what the generators make', () => {
     expect(doses).toContain('drop-jump 3x3 long')
     expect(doses).toContain('jump-lunge 3x3 usual')
     expect([...doses].filter((dose) => dose.endsWith('long'))).toEqual(['drop-jump 3x3 long'])
+  })
+
+  it('teach beginners to land once they are ready to jump, and drop nobody without a box', () => {
+    const jumpsOf = (extra: Partial<RoutineRequest>, jumps?: JumpHistory) =>
+      new Set(
+        Array.from({ length: 120 }, (_, seed) => {
+          const block = routineFor(extra, seed, 40, jumps).blocks[1]
+          const exercise = isSets(block) ? block.exercises[0] : undefined
+          return exercise ? exerciseCatalogId(exercise.ref) : null
+        }),
+      )
+    const bare = equipmentPresets.none
+    const ready = history(0, 0, 0, 0)
+    expect(jumpsOf({ experience: 'beginner', equipment: bare }, ready)).toContain('snap-down')
+    expect(jumpsOf({ experience: 'beginner', equipment: bare })).not.toContain('snap-down')
+    const everything = [...equipmentIds]
+    expect(jumpsOf({ equipment: everything })).toContain('depth-drop')
+    expect(jumpsOf({ equipment: everything.filter((id) => id !== 'box') })).not.toContain(
+      'depth-drop',
+    )
+    expect(jumpsOf({ experience: 'beginner', equipment: everything }, ready)).not.toContain(
+      'depth-drop',
+    )
   })
 
   it('wait a day after the last ones', () => {

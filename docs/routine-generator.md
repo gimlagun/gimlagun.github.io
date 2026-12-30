@@ -559,7 +559,7 @@ harmful, and the screen keeps saying that this is not rehabilitation.
 
 **Jumping** is for who would rather not, or cannot, leave the floor. It avoids jump rope and double
 unders, burpees (also with a pull-up), devil press, man maker, box, squat, broad, drop and pogo jumps,
-jump lunges, jumping jacks, high knees, box shuffle, skater jumps, hop and hold, A-skips, line hops,
+jump lunges, jumping jacks, high knees, box shuffle, skater jumps, hop and hold, snap down, drop and hold, A-skips, line hops,
 jump turns and the surf pop-up. Running, sprints and shuttles stay. Which exercises have jumps is our
 own reading of their instructions, not a source.
 
@@ -650,13 +650,13 @@ end early, and are named by the time they take (at 75, every beginner's: six exe
 `src/lib/jumps.ts` decides how hard a jump may be. Why these steps: [routine-criteria.md](routine-criteria.md#the-jump-ladder).
 The steps are data (`jumpLadder`), and the numbers are our choice.
 
-| Step              | Exercises                                | A set, up to 45                   |
-| ----------------- | ---------------------------------------- | --------------------------------- |
-| 0. No jump        | `groundedPowerIds`                       | 5, or 3 per side                  |
-| 1. Small bounces  | Pogo jumps, line hops, A-skips           | 10, or 5 s or 10 m                |
-| 2. Jump and stop  | Squat jump, box jump, hop and hold       | 5, or 3 per side                  |
-| 3. Travel or turn | Broad, skater and banded jump, jump turn | 5, 6 skater jumps or 4 with bands |
-| 4. Rebound        | Drop jump, jump lunge                    | 3, per side for the lunge         |
+| Step              | Exercises                                         | A set, up to 45                   |
+| ----------------- | ------------------------------------------------- | --------------------------------- |
+| 0. No jump        | `groundedPowerIds`                                | 5, or 3 per side                  |
+| 1. Small bounces  | Pogo jumps, line hops, A-skips, snap down         | 10, 5 snap downs, or 5 s or 10 m  |
+| 2. Jump and stop  | Squat jump, box jump, hop and hold, drop and hold | 5, 4 drops, or 3 per side         |
+| 3. Travel or turn | Broad, skater and banded jump, jump turn          | 5, 6 skater jumps or 4 with bands |
+| 4. Rebound        | Drop jump, jump lunge                             | 3, per side for the lunge         |
 
 - **The first step** is 0 for beginners and 2 for the others. The last one is 1, 3 and 4.
 - **Variety:** a skill block draws from the user's step and the one below it, so the same jump does not come every time.

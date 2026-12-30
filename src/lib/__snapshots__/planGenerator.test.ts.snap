@@ -284,10 +284,10 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "rounds": 2,
         },
         {
-          "exercise": "line-hop",
+          "exercise": "a-skip",
           "kind": "sets",
+          "meters": 10,
           "restSeconds": 60,
-          "seconds": 5,
           "sets": 3,
         },
         {

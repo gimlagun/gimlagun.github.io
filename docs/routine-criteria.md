@@ -107,18 +107,23 @@ What the sources add:
 
 Exercises already in the catalog. Landings per session are our choice, and low on purpose.
 
-| Step             | Exercises                                                | Landings | Who starts here                           |
-| ---------------- | -------------------------------------------------------- | -------- | ----------------------------------------- |
-| 0. Fast, no jump | Fast sit-to-stand, chest pass, rotational throw, swing   | None     | Jumps off, sore knees, or new to training |
-| 1. Small bounces | Pogo jumps, line hops, A-skips, jump rope in short bouts | 20-40    | Beginners who are happy to jump           |
-| 2. Jump and stop | Squat jump, box jump, hop and hold                       | 15-30    | Intermediate                              |
-| 3. Travel, turn  | Broad jump, skater jump, banded jump, jump turn          | 20-40    | Intermediate, after step 2                |
-| 4. Rebound       | Drop jump, jump lunge, plyometric push-up                | 15-30    | Advanced only                             |
+| Step             | Exercises                                                           | Landings | Who starts here                           |
+| ---------------- | ------------------------------------------------------------------- | -------- | ----------------------------------------- |
+| 0. Fast, no jump | Fast sit-to-stand, chest pass, rotational throw, swing              | None     | Jumps off, sore knees, or new to training |
+| 1. Small bounces | Pogo jumps, line hops, A-skips, snap down, jump rope in short bouts | 20-40    | Beginners who are happy to jump           |
+| 2. Jump and stop | Squat jump, box jump, hop and hold, drop and hold                   | 15-30    | Intermediate                              |
+| 3. Travel, turn  | Broad jump, skater jump, banded jump, jump turn                     | 20-40    | Intermediate, after step 2                |
+| 4. Rebound       | Drop jump, jump lunge, plyometric push-up                           | 15-30    | Advanced only                             |
 
 - Level alone does not prove that someone can jump: a strong lifter may never have. So without a history of jumps
   nobody starts above step 2, where every landing stops, with 3 sets of 5 at most. Beginners start without jumps.
 - **Stopping is part of step 2.** The texts and figures of its exercises hold each landing before the next jump. Chained squat
   jumps are only for circuits, once every landing is quiet. The skater jump, on step 3, is held for 2 s first too.
+- **Landing is learned before jumping.** The snap down, on step 1, is a landing without a jump and without equipment: from the toes, fast into
+  a quarter squat, and still. The drop and hold (depth drop), on step 2, is the same from a box, so only for who has one. Coaching articles put
+  the snap down first and the low drop next. The starting height, 20-30 cm, is at or below the 30-40 cm they start from, because our users train alone.
+- **"Jump and land"** is the ready-made routine in that order: snap down, small bounces, drop, jump up, jump for distance. It has 59 landings, 20 of them
+  small bounces, and does not reach the drop jump: its users are still learning to land.
 - **The drop jump has the smallest dose:** 3 repetitions with 90 s of rest. It lands twice in each one, the first time from a height.
 - Go up one step after about four sessions without soreness in knees, shins or Achilles. Never add landings and a
   step together.

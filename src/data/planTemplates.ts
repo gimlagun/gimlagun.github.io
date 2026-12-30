@@ -809,6 +809,8 @@ export const powerIds = [
   'broad-jump',
   'hop-and-hold',
   'fast-sit-to-stand',
+  'snap-down',
+  'depth-drop',
   'drop-jump',
   'jump-turn',
   'plyometric-push-up',
@@ -875,7 +877,7 @@ export const skillPower = { sets: 3, shortSets: 2, shortBelowMinutes: 45, restSe
 export const SKILL_BLOCK_MINUTES = 30
 
 /**
- * Jumps from the smallest bounce to rebounds, with the dose of a set in a skill block: about 10 to 15
+ * Jumps from the smallest bounce, and the landing without one, to rebounds, with the dose of a set in a skill block: about 10 to 15
  * landings on the first step, fewer after it. Jump rope, jumping jacks and the like are cardio, and not here. Why these steps:
  * docs/routine-criteria.md, "The jump ladder". `restSeconds` is for a jump that needs a longer rest than
  * the block gives.
@@ -887,9 +889,11 @@ export const jumpLadder: Record<
   'pogo-jump': { step: 1, reps: 10 },
   'line-hop': { step: 1, seconds: 5 },
   'a-skip': { step: 1, meters: 10 },
+  'snap-down': { step: 1, reps: 5 },
   'squat-jump': { step: 2, reps: 5 },
   'box-jump': { step: 2, reps: 5 },
   'hop-and-hold': { step: 2, reps: 3 },
+  'depth-drop': { step: 2, reps: 4 },
   'broad-jump': { step: 3, reps: 5 },
   'skater-jump': { step: 3, reps: 6 },
   'jump-turn': { step: 3, reps: 5 },
@@ -1301,6 +1305,8 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'lateral-shuffle',
       'a-skip',
       'pogo-jump',
+      'snap-down',
+      'depth-drop',
       'drop-jump',
       'line-hop',
       'jump-turn',
@@ -1438,6 +1444,8 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'hop-and-hold',
       'a-skip',
       'pogo-jump',
+      'snap-down',
+      'depth-drop',
       'drop-jump',
       'line-hop',
       'jump-turn',

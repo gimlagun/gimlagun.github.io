@@ -245,7 +245,7 @@ pop-up are there too, so they never stand in for a squat or a push-up; a slot th
 exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way, and the
 exercises of `betterGear` (straight-leg table row, door row and pulldown, raised-feet pike push-up, wall
 push-up, floor dip) do for whoever has the gear listed there. The wall push-up (`beginnerIds`) is only for beginners. Slots also skip
-`powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, fast sit-to-stand, plyometric push-up,
+`powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, snap down, drop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass, rotational throw) and `jumpIds` (jump lunge,
 wall ball, squat jump, kettlebell swing); only conditioning circuits keep `jumpIds`. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused

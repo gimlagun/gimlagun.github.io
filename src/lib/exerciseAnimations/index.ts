@@ -275,6 +275,8 @@ import { lateralShuffle } from './lateral-shuffle'
 import { aSkip } from './a-skip'
 import { pogoJump } from './pogo-jump'
 import { dropJump } from './drop-jump'
+import { depthDrop } from './depth-drop'
+import { snapDown } from './snap-down'
 import { plyometricPushUp } from './plyometric-push-up'
 import { medicineBallChestPass } from './medicine-ball-chest-pass'
 import { deadHang } from './dead-hang'
@@ -569,6 +571,8 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   aSkip,
   pogoJump,
   dropJump,
+  depthDrop,
+  snapDown,
   plyometricPushUp,
   medicineBallChestPass,
   deadHang,
