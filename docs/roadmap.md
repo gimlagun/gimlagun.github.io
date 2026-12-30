@@ -21,7 +21,7 @@ Releases small enough for one conversation each. Written on 2026-12-30. The reas
 | **F3**  | The character changes sides                             | F2     | Free                     |
 | **F4**  | The right number of repetitions, and the special cases  | F3     | Free                     |
 | **F5**  | Fix the single-arm dumbbell row animation               | -      | Free                     |
-| **C1**  | Easier and harder push-ups, in order                    | -      | Free                     |
+| **C1**  | Easier and harder push-ups, in order                    | -      | Live 2026-12-30, b73c814 |
 | **C2**  | The same for other families                             | C1     | Free                     |
 | **C3**  | Learn to land: two exercises and a routine              | T1, F1 | Free                     |
 | **C4**  | Four holds                                              | F2     | Free                     |
