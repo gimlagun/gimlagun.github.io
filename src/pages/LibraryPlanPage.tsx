@@ -19,6 +19,7 @@ import { isLibraryPlanDraft } from '@/lib/formDrafts'
 import { libraryPlanConfig, libraryPlanTimes } from '@/lib/planOffer'
 import type { PlanSource } from '@/lib/planSource'
 import { primaryButton } from '@/lib/styles'
+import { countEvent } from '@/lib/usage'
 
 export function LibraryPlanPage() {
   const { t, i18n } = useTranslation()
@@ -149,6 +150,7 @@ export function LibraryPlanPage() {
         onNameChange={setPlanName}
         onSaved={(planId) => {
           draft.clear()
+          countEvent('plan-library')
           navigate(`/plans/${planId}`)
         }}
         renderDayAction={(_, day) =>

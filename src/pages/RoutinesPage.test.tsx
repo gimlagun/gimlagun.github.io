@@ -106,6 +106,21 @@ describe('home first run', () => {
     expect(loadRoutines()).toHaveLength(1)
   })
 
+  it('asks what brings you here below the matches, until the first workout', () => {
+    const question = () => screen.queryByRole('heading', { name: 'What brings you here?' })
+    const view = renderHome()
+    const starts = screen.getAllByRole('button', { name: /^Start / })
+    expect(
+      (starts.at(-1) as HTMLElement).compareDocumentPosition(question() as HTMLElement) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    view.unmount()
+    saveSessions([session('legs', '2026-12-23T10:00:00.000Z')])
+    renderHome()
+    expect(question()).not.toBeInTheDocument()
+  })
+
   it('changes the matches with the chips and remembers the answers', () => {
     const view = renderHome()
     const names = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)

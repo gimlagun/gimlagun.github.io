@@ -5,7 +5,20 @@ import { matchPath } from 'react-router-dom'
  * in step with the "Usage counts" section of the privacy policy.
  */
 export type UsageEvent =
-  'workout-started' | 'workout-finished' | 'routine-library' | 'routine-generated' | 'routine-own'
+  | 'workout-started'
+  | 'workout-finished'
+  | 'routine-library'
+  | 'routine-generated'
+  | 'routine-own'
+  | 'plan-library'
+  | 'plan-generated'
+  | 'plan-imported'
+  | 'plan-own'
+  | 'reason-sport'
+  | 'reason-gym'
+  | 'reason-home'
+  | 'reason-log'
+  | 'reason-other'
 
 /** Every route of `App`, fixed addresses before the ones with an id. */
 export const usageScreens = [

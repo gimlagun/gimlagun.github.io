@@ -53,6 +53,7 @@ import { loadSessions } from '@/lib/routines'
 import { loadStarterAnswers } from '@/lib/starter'
 import type { BlockEdit } from '@/lib/swapExercise'
 import { choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { countEvent } from '@/lib/usage'
 import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
 
 const GOALS = [
@@ -451,6 +452,9 @@ export function PlanGeneratorPage() {
           onNameChange={setPlanName}
           onSaved={(planId) => {
             draft.clear()
+            if (!refreshPlan) {
+              countEvent(isLibraryPlan ? 'plan-library' : 'plan-generated')
+            }
             navigate(`/plans/${planId}`)
           }}
           targetMinutes={preview.options.sessionMinutes}

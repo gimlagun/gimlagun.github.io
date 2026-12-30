@@ -15,6 +15,11 @@ development, tests and other builds count nothing.
 - **Events:** `workout-started`, `workout-finished`, and where a new routine comes from:
   `routine-library`, `routine-generated` or `routine-own` (written in the editor). Routines made
   by a plan or an import, and copies of the user's own, are not counted.
+- **Where a new plan comes from:** `plan-library` (also from the offer after a workout), `plan-generated`,
+  `plan-imported` or `plan-own` (the editor). Refreshing or changing a plan the user has is not counted.
+- **What brings people here:** `reason-sport`, `reason-gym`, `reason-home`, `reason-log` or
+  `reason-other`, when somebody answers the optional question on the first-run home
+  (`docs/start-flow.md`). The sport chosen afterwards is not counted.
 - The site the visit came from (not the page) and the screen width. GoatCounter works out the
   country, language, browser and system from the request itself.
 
@@ -33,5 +38,6 @@ sends the full address and the tab title, which here can be the name of a user's
 ## Reading the numbers
 
 Totals are not linked to each other, so compare them (`workout-finished` / `workout-started`) rather
-than look for a person's path. Offline use and blockers are not counted. Going back from the summary
+than look for a person's path. They cannot tell whether the people who gave an answer finished a
+workout: do not add an identifier to find out. Offline use and blockers are not counted. Going back from the summary
 and finishing again counts as two finished workouts.

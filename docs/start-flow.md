@@ -39,6 +39,12 @@ on the user's situation; the first match wins:
   the first tap. `starterRoutines` (`src/lib/starter.ts`) ranks the library: close to the time,
   beginner first, no sport-specific routines. The answers are stored under `starter` and prefill
   the plan generator until it has answers of its own.
+- **What brings you here?** (`VisitReasonQuestion`, `src/lib/visitReason.ts`): an optional question below the
+  `StarterPicker` of the first-run home, not on the landing page. Each answer leads somewhere: a sport
+  (`sportsWithRoutines`, the list the landing page also uses) or the gym or short workouts at home to the library with
+  filters, own training to the editor, and anything else to the whole library. It is gone once answered
+  or after the first workout. Only the fact that it was answered is stored (`visit-reason-answered`); the answer
+  is counted (`docs/usage-counts.md`).
 - **Next routine without a plan** (`src/lib/nextRoutine.ts`): one saved since the last workout,
   otherwise the one done longest ago.
 - **With a plan**: the next session waits for the user, on whatever day. "Choose another" opens the others, and after enough

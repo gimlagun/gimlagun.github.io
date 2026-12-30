@@ -18,6 +18,7 @@ const CLEARED = [
   'sessions',
   'starter',
   'sync',
+  'visit-reason-answered',
 ]
 /** Settings of the device, not data about the user. */
 const KEPT = ['lang', 'ready-seconds', 'sound', 'theme', 'units', 'voice']

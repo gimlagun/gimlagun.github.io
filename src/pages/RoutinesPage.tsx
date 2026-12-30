@@ -15,6 +15,7 @@ import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
 import { PlanNextCard } from '@/components/home/PlanNextCard'
 import { StarterPicker } from '@/components/home/StarterPicker'
 import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
+import { VisitReasonQuestion } from '@/components/home/VisitReasonQuestion'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
 
@@ -110,6 +111,7 @@ export function RoutinesPage() {
           {t('home.starterTitle')}
         </h1>
         <StarterPicker />
+        {sessions.length === 0 ? <VisitReasonQuestion /> : null}
         {recent}
       </div>
     )

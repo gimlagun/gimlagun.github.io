@@ -32,6 +32,7 @@ import {
   type WorkoutSession,
 } from './routines'
 import { clearStarterAnswers } from './starter'
+import { clearVisitReason } from './visitReason'
 import {
   isLoggedResult,
   isRecord,
@@ -229,6 +230,7 @@ export function deleteAllData(): void {
   clearGeneratorOptions()
   clearRoutineGeneratorOptions()
   clearStarterAnswers()
+  clearVisitReason()
   clearBackupStatus()
   clearActiveWorkout()
   clearFormDrafts()

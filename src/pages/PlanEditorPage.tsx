@@ -16,6 +16,7 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { isPlanDraft } from '@/lib/formDrafts'
 import type { TrainingPlanInput } from '@/lib/plans'
 import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { countEvent } from '@/lib/usage'
 
 export function PlanEditorPage() {
   const { t, i18n } = useTranslation()
@@ -151,6 +152,7 @@ export function PlanEditorPage() {
       navigate(`/plans/${existing.id}`)
     } else {
       const created = createPlan(input)
+      countEvent('plan-own')
       navigate(`/plans/${created.id}`)
     }
   }

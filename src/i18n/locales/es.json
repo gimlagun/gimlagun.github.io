@@ -161,7 +161,19 @@
     "neverDone": "Aún sin hacer",
     "startWorkout": "Empezar un entrenamiento",
     "startRoutine": "Empezar {{routine}}",
-    "suggestionsTitle": "¿Te apetece otra cosa?"
+    "suggestionsTitle": "¿Te apetece otra cosa?",
+    "reason": {
+      "title": "¿Qué te trae por aquí?",
+      "hint": "Solo si quieres responder. Te lleva a algo que encaje y suma uno a un total anónimo.",
+      "sportTitle": "¿Qué deporte?",
+      "answers": {
+        "sport": "Ponerme en forma para mis deportes",
+        "gym": "Empezar en el gimnasio",
+        "home": "Entrenos cortos en casa",
+        "log": "Apuntar mis propios entrenos",
+        "other": "Otra cosa"
+      }
+    }
   },
   "routines": {
     "title": "Tus rutinas",
@@ -925,7 +937,7 @@
       },
       "usage": {
         "title": "Recuento de uso",
-        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, y si una rutina viene de la biblioteca, del generador o es tuya. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
+        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, si una rutina viene de la biblioteca, del generador o es tuya, y si un plan nuevo viene de la biblioteca, del generador, de una importación o es tuyo. Si respondes a la pregunta opcional «¿Qué te trae por aquí?», también se cuenta la respuesta que eliges, pero no el deporte. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
         "p2": "Los recuentos nunca incluyen tus rutinas, ejercicios, resultados, notas, perfil ni nada de lo que escribes. No llevan tu nombre ni ningún identificador de usuario o dispositivo, no crean cookies, y no se venden ni se usan para anuncios.",
         "p3": "El recuento lo hace GoatCounter, un servicio alojado en la Unión Europea que guarda totales. Tu navegador se conecta directamente con él, así que recibe tu dirección IP, que usa para saber tu país. Para no contar dos veces la misma visita, asocia tu dirección IP y tu navegador a un identificador aleatorio, solo en memoria y durante un máximo de 8 horas. Según GoatCounter, tu dirección IP no se guarda."
       },

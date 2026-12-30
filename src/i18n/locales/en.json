@@ -161,7 +161,19 @@
     "neverDone": "Not done yet",
     "startWorkout": "Start a workout",
     "startRoutine": "Start {{routine}}",
-    "suggestionsTitle": "Fancy something else?"
+    "suggestionsTitle": "Fancy something else?",
+    "reason": {
+      "title": "What brings you here?",
+      "hint": "Only if you want to answer. It takes you to something that fits, and adds one to an anonymous total.",
+      "sportTitle": "Which sport?",
+      "answers": {
+        "sport": "Get fit for my sports",
+        "gym": "Start at the gym",
+        "home": "Short workouts at home",
+        "log": "Log my own training",
+        "other": "Something else"
+      }
+    }
   },
   "routines": {
     "title": "Your routines",
@@ -925,7 +937,7 @@
       },
       "usage": {
         "title": "Usage counts",
-        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, and whether a routine comes from the library, the generator or your own. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
+        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, whether a routine comes from the library, the generator or your own, and whether a new plan comes from the library, the generator, an import or your own. If you answer the optional question \"What brings you here?\", the answer you choose is counted too, but not the sport. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
         "p2": "The counts never include your routines, exercises, results, notes, profile or anything you type. They carry no name and no user or device ID, set no cookies, and are not sold or used for ads.",
         "p3": "GoatCounter, a service hosted in the European Union, does the counting and keeps totals. Your browser contacts it directly, so it receives your IP address, which it uses to work out your country. To avoid counting the same visit twice, it links your IP address and browser to a random ID, in memory only and for up to 8 hours. It says it does not store your IP address."
       },

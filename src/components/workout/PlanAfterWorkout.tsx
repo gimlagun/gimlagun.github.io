@@ -16,6 +16,7 @@ import type { TrainingPlan } from '@/lib/plans'
 import { loadSessions, type Routine } from '@/lib/routines'
 import { compactPrimaryButton, secondaryButton } from '@/lib/styles'
 import { suggestionPreferences } from '@/lib/suggestions'
+import { countEvent } from '@/lib/usage'
 
 /**
  * What comes after a workout: the next session of the plan it counts for or, without a plan, one to
@@ -65,6 +66,7 @@ export function PlanAfterWorkout({ routine }: { routine: Routine }) {
         timesPerWeek,
         generator: libraryPlanConfig(plan, timesPerWeek),
       })
+      countEvent('plan-library')
     }
   }
 

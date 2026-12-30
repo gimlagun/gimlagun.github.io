@@ -161,7 +161,19 @@
     "neverDone": "Oraindik egin gabe",
     "startWorkout": "Hasi entrenamendu bat",
     "startRoutine": "Hasi {{routine}}",
-    "suggestionsTitle": "Beste zerbait egin nahi?"
+    "suggestionsTitle": "Beste zerbait egin nahi?",
+    "reason": {
+      "title": "Zerk zakartza hona?",
+      "hint": "Nahi baduzu bakarrik erantzun. Egokitzen zaizun zerbaitera eramaten zaitu, eta bat gehitzen dio guztizko anonimo bati.",
+      "sportTitle": "Zein kirol?",
+      "answers": {
+        "sport": "Nire kiroletarako sasoian jarri",
+        "gym": "Gimnasioan hasi",
+        "home": "Entrenamendu laburrak etxean",
+        "log": "Nire entrenamenduak apuntatu",
+        "other": "Beste zerbait"
+      }
+    }
   },
   "routines": {
     "title": "Zure errutinak",
@@ -925,7 +937,7 @@
       },
       "usage": {
         "title": "Erabileraren zenbaketa",
-        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa edo zurea den ere. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
+        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
         "p2": "Zenbaketek ez dute inoiz jasotzen zure errutinarik, ariketarik, emaitzarik, oharrik, profilik, ezta idazten duzun ezer ere. Ez daramate zure izenik, ezta erabiltzailearen edo gailuaren identifikatzailerik ere, ez dute cookierik sortzen, eta ez dira saltzen edo iragarkietarako erabiltzen.",
         "p3": "GoatCounterrek egiten du zenbaketa: Europar Batasunean ostatatutako zerbitzua da, eta guztizkoak gordetzen ditu. Zure nabigatzailea zuzenean konektatzen da harekin; beraz, zure IP helbidea jasotzen du, eta zure herrialdea jakiteko erabiltzen du. Bisita bera bi aldiz ez zenbatzeko, zure IP helbidea eta nabigatzailea ausazko identifikatzaile batekin lotzen ditu, memorian bakarrik eta gehienez 8 orduz. GoatCounterren arabera, zure IP helbidea ez da gordetzen."
       },

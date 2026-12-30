@@ -1,0 +1,14 @@
+import type { SportId } from './exercises'
+
+/** Sports with routines written for them, not those that only have general routines with their tag. */
+export const sportsWithRoutines = [
+  'running',
+  'cycling',
+  'swimming',
+  'hiking',
+  'padel',
+  'tennis',
+  'skiing',
+  'surfing',
+  'yoga',
+] as const satisfies readonly SportId[]

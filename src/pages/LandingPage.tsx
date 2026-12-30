@@ -4,6 +4,7 @@ import { StarterPicker } from '@/components/home/StarterPicker'
 import { WorkoutPreview } from '@/components/landing/WorkoutPreview'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { equipmentPresets } from '@/data/planTemplates'
+import { sportsWithRoutines } from '@/data/sportsWithRoutines'
 import { useSync } from '@/hooks/useSync'
 import { useThemeSync } from '@/hooks/useThemeSync'
 import { primaryButton, secondaryButton } from '@/lib/styles'
@@ -18,15 +19,9 @@ const audiences = [
     search: `equipment=${equipmentPresets.none.join(',')}`,
   },
   { labelKey: 'landing.audience.quick', search: 'duration=quick' },
-  { labelKey: 'catalog.sports.running', search: 'sport=running' },
-  { labelKey: 'catalog.sports.cycling', search: 'sport=cycling' },
-  { labelKey: 'catalog.sports.swimming', search: 'sport=swimming' },
-  { labelKey: 'catalog.sports.hiking', search: 'sport=hiking' },
-  { labelKey: 'catalog.sports.padel', search: 'sport=padel' },
-  { labelKey: 'catalog.sports.tennis', search: 'sport=tennis' },
-  { labelKey: 'catalog.sports.skiing', search: 'sport=skiing' },
-  { labelKey: 'catalog.sports.surfing', search: 'sport=surfing' },
-  { labelKey: 'catalog.sports.yoga', search: 'sport=yoga' },
+  ...sportsWithRoutines.map(
+    (sport) => ({ labelKey: `catalog.sports.${sport}`, search: `sport=${sport}` }) as const,
+  ),
 ] as const
 
 export function LandingPage() {

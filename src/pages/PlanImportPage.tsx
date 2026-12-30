@@ -42,6 +42,7 @@ import {
   type PlanSourceErrorCode,
 } from '@/lib/planSource'
 import { compactButton, inputField, primaryButton } from '@/lib/styles'
+import { countEvent } from '@/lib/usage'
 import { buildTrainingSummary } from '@/lib/trainingSummary'
 
 const DRAFT_KEY = 'plan-import'
@@ -618,6 +619,7 @@ function PlanImportForm({
             draft.clear()
             if (!plan) {
               rememberAnswers()
+              countEvent('plan-imported')
             }
             navigate(`/plans/${planId}`)
           }}
