@@ -9,7 +9,7 @@ import { blockPreset, type BlockPreset } from './blockPreset'
 import type { Amount, Block, Exercise, Format, Target } from './blockModel'
 import { exerciseHasName, exerciseName, exerciseTakesWarmup, resolveSides } from './exerciseRef'
 import { formatTimeSpan } from './format'
-import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
+import { MAX_NOTE_LENGTH, MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
 import { formatAmount } from './metrics'
 import { formatWeight, type WeightUnit } from './units'
 
@@ -28,6 +28,13 @@ export const exerciseNameId = (block: Pick<Block, 'id'>, exercise: Pick<Exercise
 /** The first amount of an exercise, where its targets are written. */
 export const exerciseTargetsId = (block: Pick<Block, 'id'>, exercise: Pick<Exercise, 'id'>) =>
   `${block.id}-${exercise.id}-targets`
+
+/** The amount of an exercise in a round, where a range that is backwards is flagged. */
+export const exerciseAmountId = (
+  block: Pick<Block, 'id'>,
+  exercise: Pick<Exercise, 'id'>,
+  round = 0,
+) => `${block.id}-${exercise.id}-target${round > 0 ? `-${round}` : ''}`
 
 /** What a block is called in the editor, by its preset. */
 export const blockLegendKeys: Record<BlockPreset, string> = {
@@ -81,8 +88,18 @@ function blockError(block: Block, language: string, seen: Set<string>): EditorEr
       return error(exerciseTargetsId(block, exercise), 'editor.errorTargets')
     }
 
-    if (exercise.targets.some((target) => isRangeBackwards(target.value))) {
-      return error(exerciseTargetsId(block, exercise), 'editor.errorRange')
+    const backwards = exercise.targets.findIndex((target) => isRangeBackwards(target.value))
+    if (backwards >= 0) {
+      // The ladder and the interval ask for their amounts in fields of the block.
+      const preset = blockPreset(block)
+      return error(
+        preset === 'ladder'
+          ? `${block.id}-scheme`
+          : preset === 'interval'
+            ? `${block.id}-work-value`
+            : exerciseAmountId(block, exercise, backwards),
+        'editor.errorRange',
+      )
     }
   }
 
@@ -132,6 +149,8 @@ export function blockPrescription(
   const [only] = block.exercises
   const first = only ? targetForRound(only, 0) : null
   const rounds = format.kind === 'amrap' ? 0 : format.rounds
+  const amountText = ({ metric, value }: Target) =>
+    value === null ? t('workout.openTarget') : formatAmount(metric, value)
 
   const description = ((): string => {
     switch (blockPreset(block)) {
@@ -140,11 +159,17 @@ export function blockPrescription(
           return `${t('editor.rounds')}: ${rounds}`
         }
 
+        // Sets that ask for different amounts are listed: "3 × 8" would be true of one of them.
+        const amounts = only.targets.map(amountText)
+        if (new Set(amounts).size > 1) {
+          return amounts.join(' · ')
+        }
+
         // A hold on the clock has no amount of its own: the clock is its length.
         const amount =
           format.kind === 'timed' && first.metric === 'time' && first.value === null
             ? formatAmount('time', workSecondsOf(format, only))
-            : formatAmount(first.metric, first.value)
+            : amountText(first)
         const work = `${rounds} × ${amount}`
         return only.targets.length === 1 && first.weightKg !== null
           ? `${work} · ${formatWeight(first.weightKg, unit)} ${unit}`
@@ -236,7 +261,7 @@ function sanitizeExercise(exercise: Exercise, format: Format): Exercise {
     ...exercise,
     ref,
     sides: resolveSides(exercise),
-    note: exercise.note.trim(),
+    note: exercise.note.trim().slice(0, MAX_NOTE_LENGTH),
     warmup: exerciseTakesWarmup(exercise.ref)
       ? exercise.warmup.slice(0, MAX_SETS).map((set) => ({
           value: whole(set.value, 0, MAX_TARGET_VALUE),

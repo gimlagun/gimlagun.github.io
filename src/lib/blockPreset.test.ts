@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createBlock, createExercise, createTarget } from './blockHelpers'
 import type { Exercise, Format } from './blockModel'
-import { blockPreset, blockPresets, createPresetBlock } from './blockPreset'
+import { isBlock } from './blockValidation'
+import { blockPreset, blockPresets, createPresetBlock, startingPoints } from './blockPreset'
 import { catalogExerciseRef, customExerciseRef } from './routines'
 
 const untilDone: Format = {
@@ -122,5 +123,64 @@ describe('createPresetBlock', () => {
       'readySeconds',
       'repeat',
     ])
+  })
+})
+
+describe('starting points', () => {
+  it('offers the presets and three more, in the order of the editor', () => {
+    expect(startingPoints).toEqual([
+      'sets',
+      'superset',
+      'circuit',
+      'interval',
+      'tabata',
+      'hiit',
+      'emom',
+      'amrap',
+      'forTime',
+      'ladder',
+    ])
+  })
+
+  it.each(startingPoints)('starts a valid block from %s', (point) => {
+    expect(isBlock(createPresetBlock(point))).toBe(true)
+  })
+
+  it('reads the new ones as the preset they resemble', () => {
+    expect(blockPreset(createPresetBlock('superset'))).toBe('circuit')
+    expect(blockPreset(createPresetBlock('tabata'))).toBe('interval')
+    expect(blockPreset(createPresetBlock('hiit'))).toBe('circuit')
+  })
+
+  it('fills in the superset, the tabata and the hiit', () => {
+    const superset = createPresetBlock('superset')
+    expect(superset.exercises).toHaveLength(2)
+    expect(superset.format).toEqual({
+      kind: 'untilDone',
+      rounds: 3,
+      restBetweenExercises: 0,
+      restBetweenRounds: 90,
+    })
+
+    const tabata = createPresetBlock('tabata')
+    expect(tabata.format).toMatchObject({
+      kind: 'timed',
+      rounds: 8,
+      workSeconds: 20,
+      restSeconds: 10,
+    })
+    expect(tabata.exercises).toHaveLength(1)
+    expect(tabata.exercises[0]?.targets[0]).toMatchObject({ metric: 'time', value: null })
+
+    const hiit = createPresetBlock('hiit')
+    expect(hiit.format).toEqual({
+      kind: 'timed',
+      rounds: 3,
+      workSeconds: 40,
+      restSeconds: 20,
+      restBetweenRounds: 60,
+    })
+    expect(hiit.exercises).toHaveLength(3)
+    expect(hiit.exercises.every((exercise) => exercise.targets[0]?.value === null)).toBe(true)
   })
 })

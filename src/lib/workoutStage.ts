@@ -310,7 +310,7 @@ export function hasFigures({ items }: Stage): boolean {
   )
 }
 
-/** "12 reps · 16 kg": what an exercise asks for in a round, in one line. */
+/** "12 reps · 16 kg · RPE 8": what an exercise asks for in a round, in one line. */
 export function targetText(
   exercise: Exercise,
   t: TFunction,
@@ -331,7 +331,7 @@ export function targetText(
     short?: boolean
   } = {},
 ): string {
-  const { metric, value, weightKg } = targetForRound(exercise, round)
+  const { metric, value, weightKg, rpe } = targetForRound(exercise, round)
   const amount = formatAmount(metric, value)
   const text =
     value === null
@@ -348,6 +348,7 @@ export function targetText(
     hideValue ? null : text,
     exercise.sides !== 'together' && side === null ? t('routines.perSide') : null,
     weightKg === null ? null : `${formatWeight(weightKg, unit)} ${unit}`,
+    rpe === null || short ? null : t('workout.targetEffort', { value: rpe }),
   ]
     .filter(Boolean)
     .join(' · ')

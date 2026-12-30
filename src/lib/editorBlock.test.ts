@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { createBlock, createExercise, createTarget } from './blockHelpers'
-import type { Block, Exercise, Format } from './blockModel'
+import type { Amount, Block, Exercise, Format } from './blockModel'
 import { withRounds } from './blockRounds'
 import {
+  amountKind,
+  type AmountKind,
   intervalWork,
   isClockHold,
   numberFor,
   schemeOf,
   setsRest,
   withIntervalWork,
+  withAmountKind,
   withMetric,
   withNumber,
   withOwnPace,
@@ -227,5 +230,53 @@ describe('rounds', () => {
 
     const amrap = createBlock({ kind: 'amrap', seconds: 600 })
     expect(withRounds(amrap, 4)).toBe(amrap)
+  })
+})
+
+describe('amount kinds', () => {
+  const squat = createExercise({ ref: customExerciseRef('Squat') })
+  const kind = (value: Amount, to: AmountKind, metric: 'reps' | 'time' = 'reps') =>
+    withAmountKind(squat, metric, value, to)
+
+  it('tells the four kinds apart', () => {
+    expect(amountKind(10)).toBe('exact')
+    expect(amountKind({ min: 8, max: 12 })).toBe('range')
+    expect(amountKind({ min: 5, max: null })).toBe('atLeast')
+    expect(amountKind(null)).toBe('open')
+  })
+
+  it('makes an exact amount of the top of a range, the start of an at least, or a default', () => {
+    expect(kind({ min: 8, max: 12 }, 'exact')).toBe(12)
+    expect(kind({ min: 5, max: null }, 'exact')).toBe(5)
+    expect(kind(null, 'exact')).toBe(10)
+    expect(kind(7, 'exact')).toBe(7)
+  })
+
+  it('makes a range from a number: 8 to 10 for reps, else the number twice', () => {
+    expect(kind(10, 'range')).toEqual({ min: 8, max: 10 })
+    expect(kind(1, 'range')).toEqual({ min: 1, max: 1 })
+    expect(kind(40, 'range', 'time')).toEqual({ min: 40, max: 40 })
+    expect(kind(null, 'range')).toEqual({ min: 8, max: 10 })
+    expect(kind({ min: 5, max: null }, 'range')).toEqual({ min: 5, max: 5 })
+    expect(kind({ min: 8, max: 12 }, 'range')).toEqual({ min: 8, max: 12 })
+  })
+
+  it('makes an at least and an open amount', () => {
+    expect(kind(10, 'atLeast')).toEqual({ min: 10, max: null })
+    expect(kind({ min: 8, max: 12 }, 'atLeast')).toEqual({ min: 8, max: null })
+    expect(kind(null, 'atLeast')).toEqual({ min: 10, max: null })
+    expect(kind(10, 'open')).toBeNull()
+    expect(kind({ min: 8, max: null }, 'open')).toBeNull()
+  })
+
+  it('never makes a range that ends below its start or reps below one', () => {
+    for (const value of [1, 2, 3, 10, 100, null, { min: 1, max: 4 }, { min: 9, max: null }]) {
+      const range = kind(value, 'range')
+      expect(range).toEqual(expect.objectContaining({ min: expect.any(Number) }))
+      if (typeof range === 'object' && range !== null && range.max !== null) {
+        expect(range.min).toBeLessThanOrEqual(range.max)
+        expect(range.min).toBeGreaterThanOrEqual(1)
+      }
+    }
   })
 })

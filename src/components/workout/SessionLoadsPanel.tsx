@@ -67,7 +67,9 @@ export function SessionLoadsPanel({
                 <p className="text-sm text-ink-muted display:text-xl">
                   {target.metric === 'reps' && typeof target.value === 'number'
                     ? t('workout.repCount', { count: target.value })
-                    : formatAmount(target.metric, target.value)}
+                    : target.value === null && target.metric === 'reps'
+                      ? t('workout.openTarget')
+                      : formatAmount(target.metric, target.value)}
                   {exercise.sides !== 'together' ? ` (${t('routines.perSide')})` : ''}
                 </p>
                 {lastLoads[exercise.id] !== undefined ? (

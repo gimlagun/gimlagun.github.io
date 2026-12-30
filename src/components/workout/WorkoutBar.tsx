@@ -66,6 +66,7 @@ function LastSetRow({
         .filter(Boolean)
         .join(' × '),
     )
+    .filter(Boolean)
     .join(' · ')
 
   return (
@@ -74,7 +75,7 @@ function LastSetRow({
         className={`min-w-0 truncate text-sm roomy:text-lg display:text-xl ${resting ? 'sr-only' : 'mr-auto'}`}
       >
         <span className="font-semibold">{title}</span>
-        <span className="text-ink-muted"> · {summary}</span>
+        {summary ? <span className="text-ink-muted"> · {summary}</span> : null}
       </p>
       {resting ? (
         <div

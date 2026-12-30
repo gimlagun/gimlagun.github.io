@@ -5,6 +5,7 @@ import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import type { Block, Format } from '@/lib/blockModel'
+import { createPresetBlock } from '@/lib/blockPreset'
 import { catalogExerciseRef, customExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import { RoutineEditorPage } from '@/pages/RoutineEditorPage'
 
@@ -130,7 +131,7 @@ describe('BlockFields keeps what it does not show', () => {
     })
   })
 
-  it('shows a range as text and makes it a number only when asked', () => {
+  it('edits a range in two fields and makes it a number only when asked', () => {
     const block = full()
     const [exercise] = block.exercises
     if (!exercise) throw new Error('no exercise')
@@ -138,17 +139,57 @@ describe('BlockFields keeps what it does not show', () => {
     exercise.warmup = []
     edit([block])
 
-    expect(screen.queryByRole('textbox', { name: 'Reps' })).toBeNull()
-    expect(screen.getByLabelText('Reps')).toHaveTextContent('8–12')
+    expect(screen.getByLabelText('Reps, from')).toHaveValue('8')
+    expect(screen.getByLabelText('Reps, to')).toHaveValue('12')
+    // The kind is in More options, which opens by itself when it is not exact.
+    expect(screen.getByLabelText('Amount')).toHaveValue('range')
 
     fireEvent.change(screen.getByLabelText('Sets'), { target: { value: '5' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Use a number' }))
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: 'exact' } })
 
     expect(screen.getByLabelText('Reps')).toHaveValue('12')
     expect(saved()).toMatchObject({
       format: { rounds: 5 },
       exercises: [{ targets: [{ value: 12, weightKg: 60, rpe: 8 }] }],
     })
+  })
+
+  // The full block has an effort and a note, so More options is open.
+  it('saves a changed range', () => {
+    edit([full()])
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: 'range' } })
+    fireEvent.change(screen.getByLabelText('Reps, from'), { target: { value: '6' } })
+    fireEvent.change(screen.getByLabelText('Reps, to'), { target: { value: '10' } })
+    expect(saved().exercises[0]?.targets[0]?.value).toEqual({ min: 6, max: 10 })
+  })
+
+  it('saves an at least amount', () => {
+    edit([full()])
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: 'atLeast' } })
+    fireEvent.change(screen.getByLabelText('Reps, at least'), { target: { value: '7' } })
+    expect(saved().exercises[0]?.targets[0]?.value).toEqual({ min: 7, max: null })
+  })
+
+  it('saves an open amount', () => {
+    edit([full()])
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: 'open' } })
+    expect(screen.getByText('Max')).toBeInTheDocument()
+    expect(saved().exercises[0]?.targets[0]?.value).toBeNull()
+  })
+
+  it('does not rewrite the other field of a range that is backwards while it is typed', () => {
+    const block = full()
+    const [exercise] = block.exercises
+    if (!exercise) throw new Error('no exercise')
+    exercise.targets = [createTarget({ value: { min: 6, max: 10 } })]
+    edit([block])
+
+    fireEvent.change(screen.getByLabelText('Reps, from'), { target: { value: '12' } })
+    expect(screen.getByLabelText('Reps, to')).toHaveValue('10')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save routine' }))
+    expect(screen.getByText('A range cannot end below where it starts.')).toBeInTheDocument()
+    expect(document.getElementById('b-e-target')).toBe(screen.getByLabelText('Reps, from'))
   })
 
   it('keeps a range as it is when only something else changes', () => {
@@ -284,5 +325,22 @@ describe('an interval that takes an exercise of the catalog', () => {
       ref: { catalogId: 'burpee' },
       targets: [{ metric: 'time', value: null }],
     })
+  })
+})
+
+describe('a station of a hiit that takes an exercise of the catalog', () => {
+  it('stays on the clock with an open time', () => {
+    const hiit = createPresetBlock('hiit')
+    edit([{ ...hiit, id: 'h' }])
+    const [choose] = screen.getAllByRole('button', { name: 'Choose from catalog' })
+    if (!choose) throw new Error('expected a catalog button')
+    fireEvent.click(choose)
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Burpee' } })
+    const [burpee] = screen.getAllByRole('button', { name: /^Burpee/ })
+    if (!burpee) throw new Error('expected the catalog to list it')
+    fireEvent.click(burpee)
+
+    expect(screen.getAllByLabelText('Exercise name')[0]).toHaveValue('Burpee')
+    expect(screen.getAllByLabelText('Type')[0]).toHaveValue('time')
   })
 })

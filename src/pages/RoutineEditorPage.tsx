@@ -13,7 +13,7 @@ import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import type { Block, Exercise } from '@/lib/blockModel'
-import { blockPreset, createPresetBlock, type BlockPreset } from '@/lib/blockPreset'
+import { blockPreset, createPresetBlock, type StartingPoint } from '@/lib/blockPreset'
 import { routineEstimate } from '@/lib/timeEstimate'
 import { isRoutineDraft } from '@/lib/formDrafts'
 import { formatEstimate, formatTimeSpan } from '@/lib/format'
@@ -234,7 +234,7 @@ function RoutineForm() {
     pendingFocus.current = { id: `${current.id}-${goesUp ? 'up' : 'down'}`, align: 'nearest' }
   }
 
-  function addBlock(preset: BlockPreset) {
+  function addBlock(preset: StartingPoint) {
     const block = createPresetBlock(preset)
     setError(null)
     setBlocks((previous) => [...previous, block])

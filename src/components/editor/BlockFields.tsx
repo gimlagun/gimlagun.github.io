@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { Block } from '@/lib/blockModel'
 import { targetForRound } from '@/lib/blockHelpers'
 import { blockPreset } from '@/lib/blockPreset'
-import { withRounds } from '@/lib/blockRounds'
 import {
+  blockOptionsInUse,
   intervalWork,
   numberFor,
   schemeOf,
@@ -24,12 +24,15 @@ import { CircuitFields } from './CircuitFields'
 import { ExerciseFields } from './ExerciseFields'
 import { ExerciseListEditor } from './ExerciseListEditor'
 import { FieldError, NumberField, OptionalNumberField, ReadOnlyAmount } from './fields'
+import { RepeatFields } from './RepeatFields'
 import { SetsFields } from './SetsFields'
+import { useRounds } from './useRounds'
 
 /** One effort by time or distance, repeated with rest in between. */
 function IntervalFields({ block, onChange }: { block: Block; onChange: (next: Block) => void }) {
   const { t } = useTranslation()
   const { format } = block
+  const setRounds = useRounds(block, onChange)
   const [exercise] = block.exercises
   if (!exercise || (format.kind !== 'timed' && format.kind !== 'untilDone')) {
     return <ExerciseListEditor block={block} onChange={onChange} />
@@ -50,84 +53,87 @@ function IntervalFields({ block, onChange }: { block: Block; onChange: (next: Bl
         fields="none"
         onChange={(next) => onChange({ ...block, exercises: [next] })}
         onSwap={(exerciseId) => onChange(swapBlockExercise(block, 0, exerciseId))}
-      />
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${block.id}-work-metric`} className="text-sm font-medium">
-            {t('editor.metric')}
-          </label>
-          <select
-            id={`${block.id}-work-metric`}
-            value={work}
-            onChange={(event) =>
-              onChange(
-                withIntervalWork(block, event.target.value === 'distance' ? 'distance' : 'time'),
-              )
-            }
-            className={inputField}
-          >
-            {(['time', 'distance'] as const satisfies readonly IntervalWork[]).map((metric) => (
-              <option key={metric} value={metric}>
-                {t(`metrics.${metric}`)}
-              </option>
-            ))}
-          </select>
+        options={<RepeatFields block={block} onChange={onChange} />}
+        optionsInUse={blockOptionsInUse(block)}
+      >
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={`${block.id}-work-metric`} className="text-sm font-medium">
+              {t('editor.metric')}
+            </label>
+            <select
+              id={`${block.id}-work-metric`}
+              value={work}
+              onChange={(event) =>
+                onChange(
+                  withIntervalWork(block, event.target.value === 'distance' ? 'distance' : 'time'),
+                )
+              }
+              className={inputField}
+            >
+              {(['time', 'distance'] as const satisfies readonly IntervalWork[]).map((metric) => (
+                <option key={metric} value={metric}>
+                  {t(`metrics.${metric}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {format.kind === 'timed' ? (
+            <NumberField
+              id={`${block.id}-work-value`}
+              label={t('editor.workSeconds')}
+              value={format.workSeconds}
+              min={1}
+              max={MAX_SECONDS}
+              onChange={(workSeconds) => onChange({ ...block, format: { ...format, workSeconds } })}
+            />
+          ) : distance !== null ? (
+            <NumberField
+              id={`${block.id}-work-value`}
+              label={t('metrics.distance')}
+              value={distance}
+              min={1}
+              max={MAX_TARGET_VALUE}
+              onChange={(value) =>
+                onChange({
+                  ...block,
+                  exercises: [{ ...exercise, targets: [{ ...first, value }] }],
+                })
+              }
+            />
+          ) : (
+            <ReadOnlyAmount
+              id={`${block.id}-work-value`}
+              label={t('metrics.distance')}
+              text={exercise.targets
+                .map((target) => formatAmount(target.metric, target.value))
+                .join(' · ')}
+              action={t(exercise.targets.length > 1 ? 'editor.sameEveryRound' : 'editor.useNumber')}
+              onAction={() => onChange({ ...block, exercises: [withNumber(exercise)] })}
+            />
+          )}
+          <FieldError fieldId={`${block.id}-work-value`} />
         </div>
-        {format.kind === 'timed' ? (
-          <NumberField
-            id={`${block.id}-work-value`}
-            label={t('editor.workSeconds')}
-            value={format.workSeconds}
-            min={1}
-            max={MAX_SECONDS}
-            onChange={(workSeconds) => onChange({ ...block, format: { ...format, workSeconds } })}
-          />
-        ) : distance !== null ? (
-          <NumberField
-            id={`${block.id}-work-value`}
-            label={t('metrics.distance')}
-            value={distance}
-            min={1}
-            max={MAX_TARGET_VALUE}
-            onChange={(value) =>
-              onChange({
-                ...block,
-                exercises: [{ ...exercise, targets: [{ ...first, value }] }],
-              })
-            }
-          />
-        ) : (
-          <ReadOnlyAmount
-            id={`${block.id}-work-value`}
-            label={t('metrics.distance')}
-            text={exercise.targets
-              .map((target) => formatAmount(target.metric, target.value))
-              .join(' · ')}
-            action={t(exercise.targets.length > 1 ? 'editor.sameEveryRound' : 'editor.useNumber')}
-            onAction={() => onChange({ ...block, exercises: [withNumber(exercise)] })}
-          />
-        )}
-      </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <NumberField
-          id={`${block.id}-rounds`}
-          label={t('editor.rounds')}
-          value={format.rounds}
-          min={1}
-          max={MAX_SETS}
-          onChange={(rounds) => onChange(withRounds(block, rounds))}
-        />
-        <NumberField
-          id={`${block.id}-rest`}
-          label={t('editor.rest')}
-          value={rest}
-          min={0}
-          max={MAX_SECONDS}
-          onChange={(seconds) => onChange({ ...block, format: withSetsRest(format, seconds) })}
-        />
-      </div>
+        <div className="grid grid-cols-2 gap-3">
+          <NumberField
+            id={`${block.id}-rounds`}
+            label={t('editor.rounds')}
+            value={format.rounds}
+            min={1}
+            max={MAX_SETS}
+            onChange={setRounds}
+          />
+          <NumberField
+            id={`${block.id}-rest`}
+            label={t('editor.rest')}
+            value={rest}
+            min={0}
+            max={MAX_SECONDS}
+            onChange={(seconds) => onChange({ ...block, format: withSetsRest(format, seconds) })}
+          />
+        </div>
+      </ExerciseFields>
     </>
   )
 }
@@ -148,7 +154,7 @@ function AmrapFields({ block, onChange }: { block: Block; onChange: (next: Block
           onChange={(seconds) => onChange({ ...block, format: { ...format, seconds } })}
         />
       ) : null}
-      <ExerciseListEditor block={block} onChange={onChange} />
+      <ExerciseListEditor block={block} onChange={onChange} repeat />
     </>
   )
 }
@@ -156,6 +162,7 @@ function AmrapFields({ block, onChange }: { block: Block; onChange: (next: Block
 function ForTimeFields({ block, onChange }: { block: Block; onChange: (next: Block) => void }) {
   const { t } = useTranslation()
   const { format } = block
+  const setRounds = useRounds(block, onChange)
 
   return (
     <>
@@ -167,7 +174,7 @@ function ForTimeFields({ block, onChange }: { block: Block; onChange: (next: Blo
             value={format.rounds}
             min={1}
             max={MAX_SETS}
-            onChange={(rounds) => onChange(withRounds(block, rounds))}
+            onChange={setRounds}
           />
           <OptionalNumberField
             id={`${block.id}-cap`}

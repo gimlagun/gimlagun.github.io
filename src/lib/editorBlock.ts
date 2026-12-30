@@ -1,6 +1,6 @@
 import { roundSeconds, windowSeconds } from '@/data/defaultRoutines/build'
 import type { Amount, Block, Exercise, Format, Target } from './blockModel'
-import { amountTop, restAfterRound, targetForRound } from './blockHelpers'
+import { amountBottom, amountTop, restAfterRound, targetForRound } from './blockHelpers'
 import { catalogExercise } from './exerciseRef'
 import { exerciseSeconds } from './timeAmounts'
 import type { Metric } from './routines'
@@ -42,6 +42,59 @@ export function withNumber(exercise: Exercise): Exercise {
   return {
     ...exercise,
     targets: [{ ...first, value: numberFor(exercise, first.metric, first.value) }],
+  }
+}
+
+/** How an amount is asked for: exactly, between two numbers, from a number up, or as many as can be. */
+export type AmountKind = 'exact' | 'range' | 'atLeast' | 'open'
+
+export function amountKind(value: Amount): AmountKind {
+  if (value === null) {
+    return 'open'
+  }
+
+  if (typeof value === 'number') {
+    return 'exact'
+  }
+
+  return value.max === null ? 'atLeast' : 'range'
+}
+
+/**
+ * The amount of another kind, starting from the one it replaces: a range gives its top as a number
+ * and an open amount starts from the exercise's usual one. Never a range that ends below its start.
+ */
+export function withAmountKind(
+  exercise: Pick<Exercise, 'ref'>,
+  metric: Metric,
+  value: Amount,
+  kind: AmountKind,
+): Amount {
+  if (kind === 'open') {
+    return null
+  }
+
+  if (amountKind(value) === kind) {
+    return value
+  }
+
+  switch (kind) {
+    case 'exact':
+      return numberFor(exercise, metric, value)
+    case 'atLeast': {
+      const base = amountBottom(value)
+      return { min: base ?? numberFor(exercise, metric, value), max: null }
+    }
+    case 'range': {
+      const top = numberFor(exercise, metric, value)
+      const bottom =
+        typeof value === 'object' && value !== null
+          ? value.min
+          : metric === 'reps'
+            ? Math.max(1, Math.round(top * 0.8))
+            : top
+      return { min: Math.min(bottom, top), max: top }
+    }
   }
 }
 
@@ -238,4 +291,11 @@ export function withOwnPace(block: Block): Block {
 export function swapBlockExercise(block: Block, exerciseIndex: number, exerciseId: string): Block {
   const [next] = swapExercise([block], { blockIndex: 0, exerciseIndex, exerciseId })
   return next ?? block
+}
+
+/** Whether the block repeats or gives each exercise its own window, so its options show open. */
+export function blockOptionsInUse(block: Block): boolean {
+  return (
+    block.repeat.times > 1 || (block.format.kind === 'every' && block.format.per === 'exercise')
+  )
 }

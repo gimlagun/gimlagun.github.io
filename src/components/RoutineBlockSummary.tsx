@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
@@ -126,25 +127,44 @@ function blockAmount(block: Block): { kind: 'sets' | 'rounds'; value: number } |
   }
 }
 
+/** Whether every round asks for the same effort, or none. */
+function sameEffort(exercise: Exercise): boolean {
+  return exercise.targets.every((target) => target.rpe === exercise.targets[0]?.rpe)
+}
+
 /** What the exercise asks for, in a few words: one amount, or the amount of every round. */
-function exerciseAmountText(block: Block, exercise: Exercise, unit: WeightUnit): string {
+function exerciseAmountText(
+  block: Block,
+  exercise: Exercise,
+  unit: WeightUnit,
+  t: TFunction,
+): string {
   const { targets } = exercise
   const first = targetForRound(exercise, 0)
   const held = block.format.kind === 'timed' && first.metric === 'time' && first.value === null
   const text = (target: typeof first) =>
     held
       ? formatAmount('time', exerciseAmount(block, exercise))
-      : formatAmount(target.metric, target.value)
+      : target.value === null
+        ? t('workout.openTarget')
+        : formatAmount(target.metric, target.value)
 
   if (targets.length === 1) {
     return text(first)
   }
 
+  // The effort is said once when it is the same in every round, else with its round.
+  const effort = (target: typeof first) =>
+    sameEffort(exercise) || target.rpe === null
+      ? ''
+      : ` (${t('workout.targetEffort', { value: target.rpe })})`
+
   return targets
-    .map((target) =>
-      target.weightKg === null
-        ? text(target)
-        : `${text(target)} × ${formatWeight(target.weightKg, unit)}`,
+    .map(
+      (target) =>
+        (target.weightKg === null
+          ? text(target)
+          : `${text(target)} × ${formatWeight(target.weightKg, unit)} ${unit}`) + effort(target),
     )
     .join(' · ')
 }
@@ -293,12 +313,14 @@ function ExerciseSummaryRow({
   const [first] = exercise.targets
   const metric = first?.metric ?? 'reps'
   const weightKg = exercise.targets.length === 1 ? (first?.weightKg ?? null) : null
+  const effort = sameEffort(exercise) ? (first?.rpe ?? null) : null
   const target = (
     <span className="text-xs text-ink-muted">
       {metaLine([
         amountText ?? false,
         resolveSides(exercise) !== 'together' && t('routines.perSide'),
         weightKg !== null && `${formatWeight(weightKg, unit)} ${unit}`,
+        effort !== null && t('workout.targetEffort', { value: effort }),
       ])}
     </span>
   )
@@ -319,6 +341,10 @@ function ExerciseSummaryRow({
           .join(' · ')}
       </p>
     ) : null
+
+  const exerciseNote = exercise.note ? (
+    <p className="text-xs break-words text-ink-muted">{exercise.note}</p>
+  ) : null
 
   const swapLabel = t('planImport.swapExercise', { exercise: name })
   const swap = onSwap ? (
@@ -344,6 +370,7 @@ function ExerciseSummaryRow({
           </span>
         </div>
         {warmupLine}
+        {exerciseNote}
         {noteLine}
       </li>
     )
@@ -375,6 +402,7 @@ function ExerciseSummaryRow({
         {swap}
       </div>
       {warmupLine}
+      {exerciseNote}
       {noteLine}
       {open ? (
         <div
@@ -464,7 +492,7 @@ export function RoutineBlockSummary({
             <ExerciseSummaryRow
               key={exercise.id}
               exercise={exercise}
-              amountText={preset === 'ladder' ? null : exerciseAmountText(block, exercise, unit)}
+              amountText={preset === 'ladder' ? null : exerciseAmountText(block, exercise, unit, t)}
               stepValue={exerciseAmount(block, exercise)}
               amount={blockAmount(block)}
               warmup={exercise.warmup}

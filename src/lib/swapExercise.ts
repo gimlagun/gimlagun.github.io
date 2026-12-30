@@ -61,7 +61,7 @@ function followingWork(before: Block, after: Block): Block {
 }
 
 /** Work that lasts what the clock says, whatever the exercise: a hold is one because it is held. */
-function isTimedEffort(block: Block, exercise: Exercise): boolean {
+export function isTimedEffort(block: Block, exercise: Exercise): boolean {
   const { metric, value } = targetForRound(exercise, 0)
   const entry = catalogExercise(exercise.ref)
   const hold = entry?.metric === 'time' && entry.pattern !== 'cardio'

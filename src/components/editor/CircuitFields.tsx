@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next'
 import type { Block } from '@/lib/blockModel'
 import { restAfterRound } from '@/lib/blockHelpers'
 import { blockPreset } from '@/lib/blockPreset'
-import { withRounds } from '@/lib/blockRounds'
 import { withOwnPace, withRoundClock } from '@/lib/editorBlock'
 import { MAX_SECONDS, MAX_SETS } from '@/lib/limits'
 import { ExerciseListEditor } from './ExerciseListEditor'
 import { LinkButton, NumberField, OptionalNumberField } from './fields'
+import { useRounds } from './useRounds'
 
 /** Several exercises in a row, repeated for rounds: at the user's pace, or by the clock. */
 export function CircuitFields({
@@ -18,6 +18,7 @@ export function CircuitFields({
 }) {
   const { t } = useTranslation()
   const { format } = block
+  const setRounds = useRounds(block, onChange)
   if (format.kind === 'amrap' || format.kind === 'forTime') {
     return <ExerciseListEditor block={block} onChange={onChange} />
   }
@@ -29,7 +30,7 @@ export function CircuitFields({
       value={format.rounds}
       min={1}
       max={MAX_SETS}
-      onChange={(next) => onChange(withRounds(block, next))}
+      onChange={setRounds}
     />
   )
 
@@ -62,7 +63,7 @@ export function CircuitFields({
         <LinkButton onClick={() => onChange(withRoundClock(block))}>
           {t('editor.timeEachRound')}
         </LinkButton>
-        <ExerciseListEditor block={block} onChange={onChange} />
+        <ExerciseListEditor block={block} onChange={onChange} repeat />
       </>
     )
   }
@@ -96,7 +97,7 @@ export function CircuitFields({
           />
         </div>
         <LinkButton onClick={() => onChange(withOwnPace(block))}>{t('editor.ownPace')}</LinkButton>
-        <ExerciseListEditor block={block} onChange={onChange} />
+        <ExerciseListEditor block={block} onChange={onChange} repeat />
       </>
     )
   }
@@ -135,6 +136,7 @@ export function CircuitFields({
       <ExerciseListEditor
         block={block}
         onChange={onChange}
+        repeat
         extra={(exercise) => (
           <OptionalNumberField
             id={`${block.id}-${exercise.id}-work`}

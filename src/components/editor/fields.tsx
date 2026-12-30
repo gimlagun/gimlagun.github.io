@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Chevron } from '@/components/Chevron'
 import { NumberInput } from '@/components/NumberInput'
 import { inputField } from '@/lib/styles'
-import { useEditor } from './editorContext'
+import { useEditor, useFieldErrorProps } from './editorContext'
 
 /** Text button with a full-height touch target that keeps its row compact. */
 export function LinkButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
@@ -37,6 +37,7 @@ export function NumberField({
   min,
   max,
   onChange,
+  ariaLabel,
 }: {
   id: string
   label: string
@@ -44,7 +45,11 @@ export function NumberField({
   min?: number
   max: number
   onChange: (value: number) => void
+  /** A name that tells it from the same field of another row. */
+  ariaLabel?: string
 }) {
+  const errorProps = useFieldErrorProps(id)
+
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
@@ -52,6 +57,8 @@ export function NumberField({
       </label>
       <NumberInput
         id={id}
+        aria-label={ariaLabel}
+        {...errorProps}
         inputMode="numeric"
         min={min}
         max={max}

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Block } from '@/lib/blockModel'
-import { withRounds } from '@/lib/blockRounds'
 import {
+  blockOptionsInUse,
   setsRest,
   swapBlockExercise,
   withRestMode,
@@ -14,11 +14,14 @@ import { inputField } from '@/lib/styles'
 import { ExerciseFields } from './ExerciseFields'
 import { ExerciseListEditor } from './ExerciseListEditor'
 import { NumberField } from './fields'
+import { RepeatFields } from './RepeatFields'
+import { useRounds } from './useRounds'
 
 /** The sets of one exercise: how many, and how it rests between them. */
 export function SetsFields({ block, onChange }: { block: Block; onChange: (next: Block) => void }) {
   const { t } = useTranslation()
   const { format } = block
+  const setRounds = useRounds(block, onChange)
   const [exercise] = block.exercises
   // A rest on top of the clock of each set is rare: it shows when the block came with one.
   const [extraRest] = useState(format.kind === 'every' && format.restBetweenRounds > 0)
@@ -44,6 +47,8 @@ export function SetsFields({ block, onChange }: { block: Block; onChange: (next:
       exercise={exercise}
       idPrefix={`${block.id}-${exercise.id}`}
       warmup
+      options={<RepeatFields block={block} onChange={onChange} />}
+      optionsInUse={blockOptionsInUse(block)}
       onChange={(next) => onChange({ ...block, exercises: [next] })}
       onSwap={(exerciseId) => onChange(swapBlockExercise(block, 0, exerciseId))}
     >
@@ -54,7 +59,7 @@ export function SetsFields({ block, onChange }: { block: Block; onChange: (next:
           value={format.rounds}
           min={1}
           max={MAX_SETS}
-          onChange={(rounds) => onChange(withRounds(block, rounds))}
+          onChange={setRounds}
         />
         {format.kind === 'timed' ? (
           <>

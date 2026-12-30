@@ -279,6 +279,14 @@ describe('targetText', () => {
     expect(tt({ value: 5, weightKg: 20 }, { short: true })).toBe('×5 · 20 kg')
   })
 
+  it('adds the target effort after the weight, but not under a small figure', () => {
+    expect(tt({ value: 5, weightKg: 20, rpe: 8 })).toBe(
+      'workout.repCount {"count":5} · 20 kg · workout.targetEffort {"value":8}',
+    )
+    expect(tt({ value: 5, rpe: 8 }, { short: true })).toBe('×5')
+    expect(tt({ value: 5 })).not.toContain('targetEffort')
+  })
+
   it('says per side unless a side is being worked, and reads the round', () => {
     expect(tt({ value: 5 }, {}, 'inTurn')).toContain('routines.perSide')
     expect(tt({ value: 5 }, { side: 'left' }, 'inTurn')).not.toContain('routines.perSide')

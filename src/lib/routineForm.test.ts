@@ -10,6 +10,7 @@ import {
   blockPrescription,
   blockTitle,
   exerciseNameId,
+  exerciseAmountId,
   exerciseTargetsId,
   routineFormError,
   sanitizeBlock,
@@ -82,7 +83,7 @@ describe('routineFormError', () => {
     expect(routineFormError(form([block(untilDone(3), [range(6, 6)])]), 'en')).toBeNull()
     expect(routineFormError(form([block(untilDone(3), [range(5, null)])]), 'en')).toBeNull()
     expect(routineFormError(form([block(untilDone(3), [range(10, 6)])]), 'en')).toEqual({
-      fieldId: exerciseTargetsId({ id: 'b' }, { id: 'e' }),
+      fieldId: exerciseAmountId({ id: 'b' }, { id: 'e' }),
       blockId: 'b',
       messageKey: 'editor.errorRange',
     })
@@ -279,6 +280,9 @@ describe('what a block says of itself', () => {
         t,
       ),
     ).toBe('3 × 8–12')
+    const differing = [8, { min: 6, max: null }, null].map((value) => createTarget({ value }))
+    const text = blockPrescription(block(untilDone(3), [squat({ targets: differing })]), 'kg', t)
+    expect(text).toBe('8 · 6+ · workout.openTarget')
     expect(blockPrescription(block(untilDone(3), [squat(), squat({ id: 'g' })]), 'kg', t)).toBe(
       'editor.rounds: 3',
     )

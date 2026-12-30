@@ -231,7 +231,7 @@ describe('routine editor blocks', () => {
     edit()
     click('Add block')
     const types = screen.getByRole('list', { name: 'Block type' })
-    expect(within(types).getAllByRole('button')).toHaveLength(7)
+    expect(within(types).getAllByRole('button')).toHaveLength(10)
     expect(within(types).getAllByRole('button')[0]).toHaveFocus()
 
     fireEvent.keyDown(types, { key: 'Escape' })

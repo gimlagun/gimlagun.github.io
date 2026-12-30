@@ -19,6 +19,26 @@ export const blockPresets: readonly BlockPreset[] = [
   'forTime',
 ]
 
+/**
+ * What an editor offers to start a block from. The extra ones are starting points only: they are
+ * never stored or worked out from a block, which reads as the preset it resembles.
+ */
+export type StartingPoint = BlockPreset | 'superset' | 'tabata' | 'hiit'
+
+/** The starting points in the order an editor offers them. */
+export const startingPoints: readonly StartingPoint[] = [
+  'sets',
+  'superset',
+  'circuit',
+  'interval',
+  'tabata',
+  'hiit',
+  'emom',
+  'amrap',
+  'forTime',
+  'ladder',
+]
+
 /** Longest window that makes several exercises an EMOM: any more is a circuit on a timer. */
 const MAX_EMOM_SECONDS = 60
 
@@ -61,8 +81,25 @@ export function blockPreset(block: Block): BlockPreset {
 }
 
 /** A new block as an editor offers it: the format and the exercises a preset starts from. */
-export function createPresetBlock(preset: BlockPreset): Block {
+export function createPresetBlock(preset: StartingPoint): Block {
   switch (preset) {
+    case 'superset':
+      return createBlock(createFormat('untilDone'), {
+        exercises: [createExercise(), createExercise()],
+      })
+    case 'tabata':
+      return createBlock(createFormat('timed'), {
+        exercises: [createExercise({ targets: [createTarget({ metric: 'time', value: null })] })],
+      })
+    case 'hiit':
+      return createBlock(
+        { kind: 'timed', rounds: 3, workSeconds: 40, restSeconds: 20, restBetweenRounds: 60 },
+        {
+          exercises: Array.from({ length: 3 }, () =>
+            createExercise({ targets: [createTarget({ metric: 'time', value: null })] }),
+          ),
+        },
+      )
     case 'sets':
       return createBlock(createFormat('untilDone'))
     case 'circuit':
