@@ -488,6 +488,7 @@
         "max": "Serie bat mugan egin zenuen azken aldian",
         "break": "Atsedenaldi luze baten ondoren"
       },
+      "elsewhere": "{{reason}}, beste errutina batean",
       "weight": "{{weight}}",
       "help": "{{weight}} laguntza",
       "load": "probatu {{weight}}",

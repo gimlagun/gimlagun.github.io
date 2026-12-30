@@ -8,6 +8,7 @@ import {
   type Routine,
   type WorkoutSession,
 } from './routines'
+import type { PerformanceSource } from './history'
 import { createRun } from './runClock'
 import { sessionBlocks } from './runTimeline'
 import { toDisplayWeight, type WeightUnit } from './units'
@@ -101,8 +102,8 @@ function session(
 const suggest = (
   routine: Routine,
   sessions: WorkoutSession[],
-  { unit = 'kg' as WeightUnit, now = NOW } = {},
-) => nextSteps(routine, sessions, { language: 'en', unit, now }).x
+  { unit = 'kg' as WeightUnit, now = NOW, logged = [] as PerformanceSource[] } = {},
+) => nextSteps(routine, sessions, { logged, language: 'en', unit, now }).x
 
 /** The suggestion after one session. */
 const after = (setup: Setup, reps: number[], done: Done, options?: { unit?: WeightUnit }) => {
@@ -126,6 +127,7 @@ describe('nextSteps: fixed reps', () => {
     const routine = routineOf({ weightKg: 60 })
     const steps = (reps: number[]) =>
       nextSteps(routine, [session(routine, day(10), reps, { weights: 60 })], {
+        logged: [],
         language: 'en',
         unit: 'kg',
         now: NOW,
@@ -333,6 +335,101 @@ describe('nextSteps: after a break', () => {
   })
 })
 
+describe('nextSteps: the same exercise in another routine', () => {
+  /** The same exercise in a routine of its own, with other ids. */
+  const elsewhere = (setup?: Setup): Routine => {
+    const routine = routineOf(setup)
+    const blocks = routine.blocks.map((block) => ({ ...block, id: 'other-block' }))
+    return { ...routine, id: 'other', blocks }
+  }
+  const done = (date: number, reps = [10, 10, 10], setup?: Setup, weights: number | null = 40) =>
+    session(elsewhere(setup), day(date), reps, { weights })
+
+  it('suggests from the same sets and reps, and says where from', () => {
+    expect(suggest(routineOf(), [done(18)])).toMatchObject({
+      kind: 'load',
+      weights: [42.5, 42.5, 42.5],
+      elsewhere: true,
+    })
+    const own = session(routineOf(), day(18), [10, 10, 10], { weights: 40 })
+    expect(suggest(routineOf(), [own])).toMatchObject({ elsewhere: false })
+    // Another block of this same routine.
+    expect(suggest(routineOf(), [{ ...done(18), routineId: 'r' }])).toMatchObject({
+      kind: 'load',
+      elsewhere: false,
+    })
+  })
+
+  it('says nothing from other reps, other sets or a set added', () => {
+    expect(suggest(routineOf({ value: 5 }), [done(18)])).toBeUndefined()
+    expect(suggest(routineOf({ value: { min: 8, max: 12 } }), [done(18)])).toBeUndefined()
+    const four = { format: { ...setsOf3, rounds: 4 } as Format }
+    expect(suggest(routineOf(four), [done(18)])).toBeUndefined()
+    expect(suggest(routineOf(), [done(18, [10, 10, 10, 10], four)])).toBeUndefined()
+    expect(suggest(routineOf(), [done(18, [10, 10, 10, 10])])).toBeUndefined()
+  })
+
+  it('says nothing from a circuit, or from one side at a time against both', () => {
+    const circuit = done(18)
+    const prescription = circuit.prescription.map((block) => ({
+      ...block,
+      exercises: [...block.exercises, createExercise({ id: 'y' })],
+    }))
+    expect(suggest(routineOf(), [{ ...circuit, prescription }])).toBeUndefined()
+    const id = 'bulgarian-split-squat'
+    const six = { id, format: { ...setsOf3, rounds: 6 } as Format }
+    const sides = [done(18, [10, 10, 10, 10, 10, 10], { id, sides: 'inTurn' })]
+    expect(suggest(routineOf(six), sides)).toBeUndefined()
+    expect(suggest(routineOf({ id, sides: 'inTurn' }), sides)).toMatchObject({ kind: 'load' })
+  })
+
+  it('stays after a missed set, and goes lighter after three in that block', () => {
+    const miss = (date: number) => done(date, [10, 9, 8], undefined, 60)
+    expect(suggest(routineOf(), [miss(18)])).toMatchObject({ kind: 'same', reason: 'missed' })
+    expect(suggest(routineOf(), [miss(14), miss(16), miss(18)])).toMatchObject({
+      kind: 'lighter',
+      weights: [55, 55, 55],
+    })
+  })
+
+  it('never suggests more after a break', () => {
+    const now = new Date('2026-02-20T10:00:00.000Z')
+    expect(suggest(routineOf(), [done(18)], { now })).toMatchObject({
+      kind: 'same',
+      reason: 'break',
+    })
+  })
+
+  it('takes help away on assisted exercises', () => {
+    const assisted = { id: 'assisted-pull-up-machine' }
+    expect(suggest(routineOf(assisted), [done(18, [10, 10, 10], assisted, 20)])).toMatchObject({
+      kind: 'load',
+      weights: [17.5, 17.5, 17.5],
+      elsewhere: true,
+    })
+  })
+
+  it('goes by what this block did, even when the other is newer', () => {
+    const own = session(routineOf(), day(12), [10, 10, 10], { weights: 30 })
+    expect(suggest(routineOf(), [own, done(18)])).toMatchObject({ weights: [32.5, 32.5, 32.5] })
+    const unsure = session(routineOf(), day(12), [10, 10, 10], { weights: 30, confirmed: false })
+    expect(suggest(routineOf(), [unsure, done(18)])).toBeUndefined()
+  })
+
+  it('leaves a weight the user wrote, whenever that was', () => {
+    expect(suggest(routineOf({ weightKg: 50 }), [done(18)])).toBeUndefined()
+    expect(suggest(routineOf({ weightKg: 40 }), [done(18)])).toMatchObject({ kind: 'load' })
+  })
+
+  it('does not look past the last time, logged by hand or not', () => {
+    const heavier = done(19, [5, 5, 5], { value: 5 }, 60)
+    expect(suggest(routineOf(), [done(18), heavier])).toBeUndefined()
+    const logged = (date: number) => [{ finishedAt: day(date), items: heavier.items }]
+    expect(suggest(routineOf(), [done(18)], { logged: logged(19) })).toBeUndefined()
+    expect(suggest(routineOf(), [done(18)], { logged: logged(17) })).toMatchObject({ kind: 'load' })
+  })
+})
+
 describe('taking a suggestion', () => {
   const start = (routine: Routine, weightKg: number | null) =>
     createRun(
@@ -351,7 +448,17 @@ describe('taking a suggestion', () => {
     expect(followsStep(taken, 'x', step)).toBe(true)
     expect(taken.entries.x?.map(({ weightKg }) => weightKg)).toEqual([42.5, 42.5, 42.5])
     expect(sessionBlocks(taken)[0]?.exercises[0]?.targets[0]?.weightKg).toBe(42.5)
-    const left = declineStep(taken, 'x', step)
+    const left = declineStep(taken, 'x', step, [40])
+    expect(left.entries).toEqual(run.entries)
+  })
+
+  it('goes back to a workout that opened with no weight', () => {
+    const routine = routineOf()
+    const step = suggest(routine, [session(routine, day(18), [10, 10, 10], { weights: 40 })])
+    if (!step) throw new Error('no suggestion')
+
+    const run = start(routine, null)
+    const left = declineStep(acceptStep(run, 'x', step), 'x', step, [null])
     expect(left.entries).toEqual(run.entries)
   })
 
@@ -365,6 +472,6 @@ describe('taking a suggestion', () => {
     expect(taken.entries.x?.map(({ value }) => value)).toEqual([12, 11, 10])
     expect(taken.entries.x?.every(({ confirmed }) => !confirmed)).toBe(true)
     expect(sessionBlocks(taken)[0]?.exercises[0]?.targets[0]?.value).toEqual({ min: 8, max: 12 })
-    expect(declineStep(taken, 'x', step).entries).toEqual(run.entries)
+    expect(declineStep(taken, 'x', step, [40]).entries).toEqual(run.entries)
   })
 })

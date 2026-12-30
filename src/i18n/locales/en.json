@@ -488,6 +488,7 @@
         "max": "You rated a set as max last time",
         "break": "After a break"
       },
+      "elsewhere": "{{reason}}, in another routine",
       "weight": "{{weight}}",
       "help": "{{weight}} of help",
       "load": "try {{weight}}",

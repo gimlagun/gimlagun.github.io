@@ -19,8 +19,9 @@ import { BREAK_DAYS, trainingBreak } from './trainingBreak'
 import { toDisplayWeight, toKilograms, type WeightUnit } from './units'
 
 /**
- * What to try this time, from the last time this block was done (`docs/workout-model.md`, "The next
- * load"). It is only ever offered: nothing changes until the user accepts it.
+ * What to try this time, from the last time this block was done, or the same sets of the exercise
+ * elsewhere when it never was (`docs/workout-model.md`, "The next load"). It is only ever offered:
+ * nothing changes until the user accepts it.
  */
 export type NextStep = {
   /**
@@ -37,6 +38,8 @@ export type NextStep = {
   reps: number[] | null
   /** Sets of the last time, one for both sides, and their reps when they were all the same. */
   last: { sets: number; reps: number | null }
+  /** The last time was in another routine. */
+  elsewhere: boolean
 }
 
 /** A step over this share of the weight is too much at once: more reps come first. */
@@ -155,25 +158,83 @@ function readLast(block: Block, exercise: Exercise, items: readonly PerformedIte
 const sameWeights = (a: readonly (number | null)[], b: readonly (number | null)[]) =>
   a.length === b.length && a.every((weight, round) => weight === b[round])
 
+type Time = { finishedAt: string; items: PerformedItem[] }
+
+/** The times an exercise was done in a block, the latest first. */
+function timesInBlock(
+  blockId: string,
+  exercise: Exercise,
+  latestFirst: readonly WorkoutSession[],
+  language: string,
+): Time[] {
+  return latestFirst.flatMap(({ finishedAt, items }) => {
+    const own = items.filter(
+      (item) => item.blockId === blockId && matchesExercise(item, exercise, language),
+    )
+    return own.length > 0 ? [{ finishedAt, items: own }] : []
+  })
+}
+
+/**
+ * For a block that was never done: the times of the block where the exercise was done last, when it
+ * asked for the same sets and reps. A weight for 3 x 5 says little about 3 x 12, so with anything
+ * else, a result logged by hand included, there is nothing to go by. It does not look further back.
+ */
+function timesElsewhere(
+  block: Block,
+  exercise: Exercise,
+  latestFirst: readonly WorkoutSession[],
+  logged: readonly PerformanceSource[],
+  language: string,
+): { times: Time[]; routineId: string } | null {
+  const isExercise = (item: PerformedItem) => matchesExercise(item, exercise, language)
+  const session = latestFirst.find(({ items }) => items.some(isExercise))
+  if (
+    !session ||
+    logged.some(
+      ({ finishedAt, items }) => finishedAt > session.finishedAt && items.some(isExercise),
+    )
+  ) {
+    return null
+  }
+
+  const items = session.items.filter(isExercise)
+  const past = session.prescription.find(({ id }) => id === items[0]?.blockId)
+  if (
+    !past ||
+    items.some(({ blockId }) => blockId !== past.id) ||
+    items.length !== entryCount(block, exercise) ||
+    !isStraightSets(past) ||
+    past.exercises[0]?.sides !== exercise.sides
+  ) {
+    return null
+  }
+  return {
+    times: timesInBlock(past.id, exercise, latestFirst, language),
+    routineId: session.routineId,
+  }
+}
+
 /** The step for one exercise, or null when there is nothing to say: the last weight, as always. */
 function nextStep(
   block: Block,
   exercise: Exercise,
-  latestFirst: readonly PerformanceSource[],
+  times: readonly Time[],
   {
-    editedAt,
-    language,
+    writtenWins,
+    elsewhere,
     unit,
     now,
     onBreak,
-  }: { editedAt: string; language: string; unit: WeightUnit; now: Date; onBreak: boolean },
+  }: {
+    /** Whether a weight in the routine counts more than one lifted at this time. */
+    writtenWins: (finishedAt: string) => boolean
+    elsewhere: boolean
+    unit: WeightUnit
+    now: Date
+    onBreak: boolean
+  },
 ): NextStep | null {
-  const times = latestFirst.flatMap(({ finishedAt, items }) => {
-    const own = items.filter(
-      (item) => item.blockId === block.id && matchesExercise(item, exercise, language),
-    )
-    return own.length > 0 ? [{ finishedAt, items: own }] : []
-  })
   const latest = times[0]
   const last = latest && readLast(block, exercise, latest.items)
   if (!latest || !last) {
@@ -181,9 +242,9 @@ function nextStep(
   }
 
   const { rounds, weights: from } = last
-  // The user has asked for another weight since: that is the one to try.
+  // The user has asked for another weight: that is the one to try.
   if (
-    editedAt > latest.finishedAt &&
+    writtenWins(latest.finishedAt) &&
     from.some((weight, round) => {
       const asked = targetForRound(exercise, round).weightKg
       return asked !== null && asked !== weight
@@ -199,6 +260,7 @@ function nextStep(
     weights: from,
     reps: null,
     last: { sets: rounds.length, reps: repsDone.size === 1 ? (rounds[0]?.reps ?? null) : null },
+    elsewhere,
   }
   const stay = (reason: NextStep['reason']): NextStep | null =>
     loaded ? { ...base, kind: 'same', reason } : null
@@ -290,24 +352,50 @@ function nextStep(
 
 /** What to try in each exercise of the routine, by exercise id. Exercises with nothing to say are out. */
 export function nextSteps(
-  routine: Pick<Routine, 'blocks' | 'updatedAt'>,
+  routine: Pick<Routine, 'id' | 'blocks' | 'updatedAt'>,
   sessions: readonly WorkoutSession[],
-  { language, unit, now }: { language: string; unit: WeightUnit; now: Date },
-): Record<string, NextStep> {
-  const latestFirst = [...sessions].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
-  const context = {
-    editedAt: routine.updatedAt,
+  {
+    logged,
     language,
     unit,
     now,
-    onBreak: trainingBreak(sessions, now) !== null,
+  }: {
+    /** Results logged by hand. Sessions among them do no harm. */
+    logged: readonly PerformanceSource[]
+    language: string
+    unit: WeightUnit
+    now: Date
+  },
+): Record<string, NextStep> {
+  const latestFirst = [...sessions].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt))
+  const context = { unit, now, onBreak: trainingBreak(sessions, now) !== null }
+
+  const stepFor = (block: Block, exercise: Exercise): NextStep | null => {
+    const own = timesInBlock(block.id, exercise, latestFirst, language)
+    if (own.length > 0) {
+      return nextStep(block, exercise, own, {
+        ...context,
+        writtenWins: (finishedAt) => routine.updatedAt > finishedAt,
+        elsewhere: false,
+      })
+    }
+
+    const other = timesElsewhere(block, exercise, latestFirst, logged, language)
+    return (
+      other &&
+      nextStep(block, exercise, other.times, {
+        ...context,
+        // It was written for this block, and the other one knows nothing about it.
+        writtenWins: () => true,
+        elsewhere: other.routineId !== routine.id,
+      })
+    )
   }
 
   const steps: Record<string, NextStep> = {}
   for (const block of routine.blocks) {
     const exercise = block.exercises[0]
-    const step =
-      exercise && isStraightSets(block) ? nextStep(block, exercise, latestFirst, context) : null
+    const step = exercise && isStraightSets(block) ? stepFor(block, exercise) : null
     if (exercise && step) {
       steps[exercise.id] = step
     }
@@ -347,10 +435,12 @@ export function followsStep(run: Run, exerciseId: string, step: NextStep): boole
   )
 }
 
+/** No weights at all for an exercise done without them, so that its loads are left alone. */
+const loadedOnly = (weights: NextStep['weights']) =>
+  weights.some((weight) => weight !== null) ? weights : []
+
 function withStep(run: Run, id: string, weights: NextStep['from'], reps: NextStep['reps']): Run {
-  const loaded = weights.some((weight) => weight !== null)
-    ? weights.reduce<Run>((next, weight, round) => setLoad(next, id, round, weight), run)
-    : run
+  const loaded = weights.reduce<Run>((next, weight, round) => setLoad(next, id, round, weight), run)
   return entrySets(run, id).reduce(
     (next, { entry, index, set, target }) =>
       entry.done
@@ -362,10 +452,20 @@ function withStep(run: Run, id: string, weights: NextStep['from'], reps: NextSte
 
 /** Sets the workout up as the suggestion says. */
 export function acceptStep(run: Run, exerciseId: string, step: NextStep): Run {
-  return withStep(run, exerciseId, step.weights, step.reps)
+  return withStep(run, exerciseId, loadedOnly(step.weights), step.reps)
 }
 
-/** Back to the weights of the last time and the planned reps. */
-export function declineStep(run: Run, exerciseId: string, step: NextStep): Run {
-  return withStep(run, exerciseId, step.from, null)
+/**
+ * Back to the planned reps and the weights the workout opened with (`startingLoads`), one per target
+ * of the exercise. They are not always those of the last time, when that was in another routine.
+ */
+export function declineStep(
+  run: Run,
+  exerciseId: string,
+  step: NextStep,
+  opening: readonly (number | null)[],
+): Run {
+  // One target stands for every round.
+  const weights = step.weights.map((_, at) => opening[opening.length === 1 ? 0 : at] ?? null)
+  return withStep(run, exerciseId, loadedOnly(step.weights).length > 0 ? weights : [], null)
 }

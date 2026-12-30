@@ -488,6 +488,7 @@
         "max": "Marcaste una serie al límite la última vez",
         "break": "Después de un descanso largo"
       },
+      "elsewhere": "{{reason}}, en otra rutina",
       "weight": "{{weight}}",
       "help": "{{weight}} de ayuda",
       "load": "prueba con {{weight}}",

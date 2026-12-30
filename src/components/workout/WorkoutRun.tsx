@@ -17,7 +17,7 @@ import { formatTimeSpan } from '@/lib/format'
 import { formatWeight } from '@/lib/units'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseLoadKind, exerciseName, exerciseTakesWeight } from '@/lib/exerciseRef'
-import { acceptStep, declineStep, followsStep, nextSteps } from '@/lib/nextStep'
+import { acceptStep, declineStep, followsStep, nextSteps, type NextStep } from '@/lib/nextStep'
 import { withHoldTime } from '@/lib/exerciseAmount'
 import { bestWeight } from '@/lib/progression'
 import { lastPerformedSets } from '@/lib/history'
@@ -194,8 +194,14 @@ export function WorkoutRun({
   const unit = useWeightUnit()
   // From the saved weights, not the ones picked here: taking a suggestion must not make another.
   const suggestions = useMemo(
-    () => nextSteps(workout.routine, pastSessions, { language, unit, now: new Date() }),
-    [workout.routine, pastSessions, language, unit],
+    () =>
+      nextSteps(workout.routine, pastSessions, {
+        logged: pastPerformance,
+        language,
+        unit,
+        now: new Date(),
+      }),
+    [workout.routine, pastSessions, pastPerformance, language, unit],
   )
   const loadExercises = useMemo(() => {
     const unique = new Map<string, Exercise>()
@@ -576,6 +582,16 @@ export function WorkoutRun({
     setBlockUndo(null)
     forgetMoves()
     act((run, at) => changeSets(run, at, blockId, change))
+  }
+
+  function declineSuggestion(id: string, step: NextStep) {
+    const { routine } = workout
+    const exercise = routine.blocks.flatMap((block) => block.exercises).find((e) => e.id === id)
+    const opening =
+      startingLoads(routine, pastPerformance, language)[id] ??
+      exercise?.targets.map(({ weightKg }) => weightKg) ??
+      []
+    act((run) => declineStep(run, id, step, opening))
   }
 
   /** Another exercise for what is left of one, with the weight of the last time. */
@@ -1034,7 +1050,7 @@ export function WorkoutRun({
               suggestions={suggestions}
               isAccepted={(id, step) => followsStep(workout, id, step)}
               onAccept={(id, step) => act((run) => acceptStep(run, id, step))}
-              onDecline={(id, step) => act((run) => declineStep(run, id, step))}
+              onDecline={declineSuggestion}
               headingRef={loadsHeadingRef}
               onClose={closeLoads}
               onChange={updateLoad}

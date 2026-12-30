@@ -439,7 +439,9 @@ from the catalog, because the source references catalog ids.
 
 The plan repeats every week and has no week count, so progression is a rule in each routine's
 description rather than data. The workout prefills the last weights and suggests the next step
-(`docs/workout-model.md`, "The next load"), so the texts name no amount:
+(`docs/workout-model.md`, "The next load"), so the texts name no amount. The suggestion also follows a lift into a new plan when
+the sets and reps are the same. Over 100 seeds for each goal, level and 2 to 4 days of 45 minutes, a new week with the same answers
+repeats 80% of its loaded lifts like that in a full gym and 88% at home. "Refresh exercises" repeats 5% and 11%, since it is there to change them:
 
 - Strength, muscle and sport: "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try".
 - Fitness: the same, plus "Without a weight, add reps up to 15, then pick a harder variation".

@@ -496,7 +496,7 @@ entries, the steps, the summary and the saved session.
 
 ### The next load
 
-`nextSteps` (`src/lib/nextStep.ts`) reads the last time each block was done and says what to try now. The panel shows it with
+`nextSteps` (`src/lib/nextStep.ts`) reads the last time each block was done, or the same sets in another routine, and says what to try now. The panel shows it with
 its reason, and "Use" takes it (`acceptStep`). Undo goes back (`declineStep`). **No load changes without a tap.** The row that
 opens the panel says how many suggestions there are.
 
@@ -509,9 +509,14 @@ opens the panel says how many suggestions there are.
 | Four weeks or more ago, or just back from a break               | Nothing more: the same weight, or lighter (`trainingBreak`)   |
 | A set not logged or not confirmed, or a target that has changed | Nothing. It does not look further back                        |
 
-- **Which sets.** One exercise in reps, in `untilDone` or in `every` with windows over 60 s, compared with the same block only.
+- **Which sets.** One exercise in reps, in `untilDone` or in `every` with windows over 60 s, compared with the same block when it has been done.
   Circuits, AMRAPs and EMOMs are limited by the clock. Jumps, power, mobility and cardio are left out. Both sides must get there.
-- **A weight the user has written** in the routine since then wins: there is no suggestion.
+- **A block never done** (`timesElsewhere`), as in a new plan, goes by the last time the exercise was done anywhere, and the reason
+  says "in another routine". Only when that was in one block of straight sets with **the same sets, reps and sides**: 3 x 5 and
+  3 x 12 do not share a weight. With anything else, a result logged by hand or an added set included, there is no suggestion and
+  the starting weight is as always. The three misses are counted in that other block. Once a block has a time of its own, only that counts.
+- **A weight the user has written** in the routine since then wins: there is no suggestion. In a block never done it wins whenever it was written.
+- **Undo** goes back to the weight the workout opened with.
 - **The step** (`weightStep`) is 2.5 kg or 5 lb. Dumbbells go by 2 kg or 5 lb, and kettlebells by 4 kg or 9 lb.
 - **A large step**, over 15% of the weight, waits for 5 reps over a fixed target. A range has asked for more reps already.
 - **Assisted exercises** go the other way, and never down to no help.

@@ -41,10 +41,15 @@ export function NextStepRow({
   ].join(' · ')
 
   const { sets, reps: lastReps } = step.last
-  const reason =
+  const lastTime =
     step.reason === 'complete' && lastReps !== null
       ? t('workout.nextStep.allSets', { count: sets, reps: lastReps })
       : t(`workout.nextStep.reasons.${step.reason}`)
+  // After a break, the break is the reason, wherever the last time was.
+  const reason =
+    step.elsewhere && step.reason !== 'break'
+      ? t('workout.nextStep.elsewhere', { reason: lastTime })
+      : lastTime
   const action =
     step.reason === 'break'
       ? t('workout.nextStep.afterBreak', { weight })

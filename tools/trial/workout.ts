@@ -7,10 +7,10 @@
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
-import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import { amountTop, createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import type { Exercise, Format } from '@/lib/blockModel'
 import { exerciseName } from '@/lib/exerciseRef'
-import { catalogExerciseRef } from '@/lib/routines'
+import { catalogExerciseRef, type WorkoutSession } from '@/lib/routines'
 import { withChrome, type Chrome } from '../figures/chrome'
 
 /** `howTo` opens the instructions in the workout; `details` the same exercise in its routine. */
@@ -29,6 +29,8 @@ type Trial = {
   also?: Exercise
   /** The app speaks English unless a trial says otherwise. */
   language?: 'es' | 'eu'
+  /** The same sets done yesterday in another routine, at this weight: the weights are shown before Start. */
+  doneElsewhereAt?: number
   steps: Step[]
 }
 
@@ -49,6 +51,14 @@ const every = (seconds: number): Format => ({
 
 /** Seconds count from the tap on Start: the countdown takes the first 10. */
 const trials: Trial[] = [
+  ...(['es', 'eu'] as const).map((language): Trial => ({
+    id: `next-load-${language}`,
+    format: { kind: 'untilDone', rounds: 3, restBetweenExercises: 0, restBetweenRounds: 90 },
+    exercise: exercise('back-squat', 'reps', 10),
+    language,
+    doneElsewhereAt: 40,
+    steps: [],
+  })),
   {
     id: 'hold',
     format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
@@ -382,6 +392,42 @@ const observe = (chrome: Chrome) =>
     })()`,
   )
 
+function sessionsOf({ format, exercise, doneElsewhereAt }: Trial): WorkoutSession[] {
+  if (doneElsewhereAt === undefined || !('rounds' in format)) return []
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString()
+  const target = exercise.targets[0] ?? createTarget()
+  return [
+    {
+      id: 'past',
+      routineId: 'other',
+      routineName: 'Other',
+      startedAt: yesterday,
+      finishedAt: yesterday,
+      durationSeconds: 600,
+      prescription: [createBlock(format, { id: 'other-block', exercises: [exercise] })],
+      items: Array.from({ length: format.rounds }, (_, index) => ({
+        blockId: 'other-block',
+        exerciseName: exerciseName(exercise.ref, 'en'),
+        catalogId: exercise.ref.source === 'catalog' ? exercise.ref.catalogId : null,
+        roundIndex: index,
+        setIndex: index,
+        side: null,
+        target,
+        actual: {
+          value: amountTop(target.value),
+          weightKg: doneElsewhereAt,
+          rpe: null,
+          durationSeconds: null,
+        },
+        completedAt: yesterday,
+        confirmed: true,
+      })),
+      plan: null,
+      notes: '',
+    },
+  ]
+}
+
 async function run(trial: Trial, size: (typeof sizes)[number]) {
   const name = `${trial.id}-${size.width}`
   const own = join(resolve(folder), name)
@@ -415,9 +461,17 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
       // The folder may hold the browser of an earlier trial, with its workout still going.
       `localStorage.clear();
        localStorage.setItem('gimlagun:routines', ${JSON.stringify(JSON.stringify([routine]))});
+       localStorage.setItem('gimlagun:sessions', ${JSON.stringify(JSON.stringify(sessionsOf(trial)))});
        localStorage.setItem('gimlagun:lang', '${JSON.stringify(trial.language ?? 'en')}')`,
     )
     await open(`${base}/workout/trial`)
+    if (trial.doneElsewhereAt !== undefined) {
+      await tap(chrome, '^(weights for today|pesos|gaurko)')
+      await wait(500)
+      await save(join(resolve(folder), `${name}-weights.png`))
+      console.log(`${name} weights: ${await observe(chrome)}`)
+      return
+    }
     await tap(chrome, '^(start|iniciar|empezar|hasi)')
     const started = Date.now()
     for (const step of trial.steps) {
