@@ -452,7 +452,31 @@
     "loggedAway": "Kanpoan zinela erregistratutako serieak: {{n}}",
     "repCount_one": "Errepikapen {{count}}",
     "repCount_other": "{{count}} errepikapen",
-    "repsAmount": "{{amount}} errepikapen"
+    "repsAmount": "{{amount}} errepikapen",
+    "nextStep": {
+      "count_one": "Iradokizun {{count}}",
+      "count_other": "{{count}} iradokizun",
+      "allSets_one": "{{reps}} errepikapeneko serie {{count}} azken aldian",
+      "allSets_other": "{{reps}} errepikapeneko {{count}} serieak azken aldian",
+      "reasons": {
+        "complete": "Serie guztiak osorik azken aldian",
+        "inRange": "Serie guztiak tartearen barruan azken aldian",
+        "missed": "Errepikapenak falta izan ziren azken aldian",
+        "missedAgain": "Errepikapenak falta izan dira hiru aldiz jarraian",
+        "max": "Serie bat mugan egin zenuen azken aldian",
+        "break": "Atsedenaldi luze baten ondoren"
+      },
+      "weight": "{{weight}}",
+      "help": "{{weight}} laguntza",
+      "load": "probatu {{weight}}",
+      "reps": "probatu {{reps}}",
+      "repsAt": "probatu {{reps}}, {{weight}}",
+      "lighter": "egin arinago, {{weight}}",
+      "same": "jarraitu berdin, {{weight}}",
+      "afterBreak": "jarraitu berdin, {{weight}}, edo egin arinago",
+      "useFor": "Erabili iradokizuna · {{name}}",
+      "undoFor": "Desegin iradokizuna · {{name}}"
+    }
   },
   "data": {
     "title": "Datuak eta segurtasun-kopia",
@@ -1371,15 +1395,15 @@
       "climbing": "Eskaladarako indarra: tiraketa, orekatzeko bultzada eta sorbaldak zaintzeko lana, eta hankak eta heltze-indarra."
     },
     "progression": {
-      "strength": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
-      "muscle": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan.",
-      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Gehitu errepikapen bat serie bakoitzean astero, 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "strength": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
+      "muscle": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
+      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
       "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
       "easyRun": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 2 edo 3 minutu: hankek denbora behar dute luzeago korrika egitera ohitzeko.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
       "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu lurra leun, hartu atseden osoa eta gelditu abiadura galtzean.",
-      "sport": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo 2,5 kg (edo errepikapen bat) hurrengoan."
+      "sport": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu."
     },
     "intervalName": "Intervaloak: {{exercise}}",
     "notes": {
@@ -1438,7 +1462,7 @@
       "sportPrep": "Gorputza kirolerako prestatzen du, baina ez du praktika ordezten. Bihar partida edo saio gogorra baduzu, utzi beste egun baterako."
     },
     "progression": {
-      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat, 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Hurrengoan, saiatu denbora berean gehiago egiten.",
       "mobility": "Mugitu poliki, hartu arnasa eta gelditu min egin baino lehen. Errazagoa egin ahala, joan pixka bat urrunago."
     },

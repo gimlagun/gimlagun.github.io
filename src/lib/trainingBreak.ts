@@ -2,7 +2,7 @@ import { daysBetween, localDateKey } from './planProgress'
 import type { WorkoutSession } from './routines'
 
 /** This long without a session is a break. */
-const BREAK_DAYS = 28
+export const BREAK_DAYS = 28
 /** The start stays easier for this long after the first session back. */
 const RETURN_DAYS = 14
 

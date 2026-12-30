@@ -373,11 +373,11 @@ Plan and routine names ("Upper A", "Full body B") and descriptions come from i18
 from the catalog, because the source references catalog ids.
 
 The plan repeats every week and has no week count, so progression is a rule in each routine's
-description rather than data. The workout already prefills the last values, so the user only needs
-to know when to increase them:
+description rather than data. The workout prefills the last weights and suggests the next step
+(`docs/workout-model.md`, "The next load"), so the texts name no amount:
 
-- Strength, muscle and sport: "Stop each set with 2 or 3 reps left in you. When you complete every set, add 2.5 kg (or a rep) next time".
-- Fitness: "Stop each set with 2 or 3 reps left in you. Add a rep per set each week, up to 15, then pick a harder variation".
+- Strength, muscle and sport: "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try".
+- Fitness: the same, plus "Without a weight, add reps up to 15, then pick a harder variation".
 - Conditioning: "Try to beat last week's rounds". Its circuit also says to keep a pace where you can only say a few words.
 - Mobility days: the text of the mobility routine, with no weight or repetitions to add.
 - Easy cardio days: "Keep a pace where you could still talk. When it feels easy, add 5 minutes".

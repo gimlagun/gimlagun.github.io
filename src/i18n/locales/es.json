@@ -452,7 +452,31 @@
     "loggedAway": "Series registradas mientras no estabas: {{n}}",
     "repCount_one": "{{count}} repetición",
     "repCount_other": "{{count}} repeticiones",
-    "repsAmount": "{{amount}} repeticiones"
+    "repsAmount": "{{amount}} repeticiones",
+    "nextStep": {
+      "count_one": "{{count}} sugerencia",
+      "count_other": "{{count}} sugerencias",
+      "allSets_one": "{{count}} serie de {{reps}} la última vez",
+      "allSets_other": "Las {{count}} series de {{reps}} la última vez",
+      "reasons": {
+        "complete": "Todas las series completas la última vez",
+        "inRange": "Todas las series dentro del rango la última vez",
+        "missed": "Faltaron repeticiones la última vez",
+        "missedAgain": "Faltaron repeticiones tres veces seguidas",
+        "max": "Marcaste una serie al límite la última vez",
+        "break": "Después de un descanso largo"
+      },
+      "weight": "{{weight}}",
+      "help": "{{weight}} de ayuda",
+      "load": "prueba con {{weight}}",
+      "reps": "prueba con {{reps}}",
+      "repsAt": "prueba {{reps}} con {{weight}}",
+      "lighter": "hazlo más ligero, con {{weight}}",
+      "same": "sigue con {{weight}}",
+      "afterBreak": "sigue con {{weight}}, o hazlo más ligero",
+      "useFor": "Usar la sugerencia · {{name}}",
+      "undoFor": "Deshacer la sugerencia · {{name}}"
+    }
   },
   "data": {
     "title": "Datos y copia de seguridad",
@@ -1371,15 +1395,15 @@
       "climbing": "Fuerza para escalar: tirón, con empuje y cuidado de hombros para equilibrarlo, más piernas y agarre."
     },
     "progression": {
-      "strength": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",
-      "muscle": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez.",
-      "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Añade una repetición por serie cada semana, hasta 15, y luego elige una variante más difícil.",
+      "strength": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
+      "muscle": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
+      "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
       "conditioning": "Intenta superar las rondas de la semana pasada.",
       "easyCardio": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.",
       "easyRun": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 2 o 3 minutos: las piernas necesitan tiempo para acostumbrarse a correr más.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
       "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: aterriza suave, descansa del todo y para cuando pierdas velocidad.",
-      "sport": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube 2,5 kg (o una repetición) la próxima vez."
+      "sport": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar."
     },
     "intervalName": "Intervalos: {{exercise}}",
     "notes": {
@@ -1438,7 +1462,7 @@
       "sportPrep": "Prepara tu cuerpo para el deporte, pero no sustituye la práctica. Si mañana tienes un partido o una sesión dura, déjala para otro día."
     },
     "progression": {
-      "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando todas las series te resulten fáciles, añade una repetición, hasta 15, y luego elige una variante más difícil.",
+      "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
       "conditioning": "La próxima vez, intenta hacer más en el mismo tiempo.",
       "mobility": "Muévete despacio, respira y para antes de que duela. Llega un poco más lejos cuando te resulte fácil."
     },

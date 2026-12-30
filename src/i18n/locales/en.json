@@ -452,7 +452,31 @@
     "loggedAway": "Sets logged while you were away: {{n}}",
     "repCount_one": "{{count}} rep",
     "repCount_other": "{{count}} reps",
-    "repsAmount": "{{amount}} reps"
+    "repsAmount": "{{amount}} reps",
+    "nextStep": {
+      "count_one": "{{count}} suggestion",
+      "count_other": "{{count}} suggestions",
+      "allSets_one": "{{count}} set of {{reps}} last time",
+      "allSets_other": "All {{count}} sets of {{reps}} last time",
+      "reasons": {
+        "complete": "Every set complete last time",
+        "inRange": "Every set in the range last time",
+        "missed": "Some reps missing last time",
+        "missedAgain": "Reps missing three times in a row",
+        "max": "You rated a set as max last time",
+        "break": "After a break"
+      },
+      "weight": "{{weight}}",
+      "help": "{{weight}} of help",
+      "load": "try {{weight}}",
+      "reps": "try {{reps}}",
+      "repsAt": "try {{reps}} with {{weight}}",
+      "lighter": "go lighter, {{weight}}",
+      "same": "stay at {{weight}}",
+      "afterBreak": "no more than {{weight}}, or go lighter",
+      "useFor": "Use the suggestion · {{name}}",
+      "undoFor": "Undo the suggestion · {{name}}"
+    }
   },
   "data": {
     "title": "Data & backup",
@@ -1371,15 +1395,15 @@
       "climbing": "Strength for climbing: pulls, with presses and shoulder care to balance them, plus legs and grip."
     },
     "progression": {
-      "strength": "Stop each set with 2 or 3 reps left in you. When you complete every set, add 2.5 kg (or a rep) next time.",
-      "muscle": "Stop each set with 2 or 3 reps left in you. When you complete every set, add 2.5 kg (or a rep) next time.",
-      "fitness": "Stop each set with 2 or 3 reps left in you. Add a rep per set each week, up to 15, then pick a harder variation.",
+      "strength": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "muscle": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "fitness": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
       "conditioning": "Try to beat last week's rounds.",
       "easyCardio": "Keep a pace where you could still talk. When it feels easy, add 5 minutes.",
       "easyRun": "Keep a pace where you could still talk. When it feels easy, add 2 or 3 minutes: legs need time to get used to longer runs.",
       "assisted": "On the assisted machine the weight is help: lower it instead of adding weight.",
       "power": "Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down.",
-      "sport": "Stop each set with 2 or 3 reps left in you. When you complete every set, add 2.5 kg (or a rep) next time."
+      "sport": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try."
     },
     "intervalName": "Intervals: {{exercise}}",
     "notes": {
@@ -1438,7 +1462,7 @@
       "sportPrep": "It prepares your body for the sport and does not replace practice. Leave it for another day if you have a match or a hard session tomorrow."
     },
     "progression": {
-      "fitness": "Stop each set with 2 or 3 reps left in you. When every set feels easy, add a rep, up to 15, then pick a harder variation.",
+      "fitness": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
       "conditioning": "Next time, try to get more done in the same time.",
       "mobility": "Move slowly, breathe and stop before it hurts. Go a little further as it gets easier."
     },

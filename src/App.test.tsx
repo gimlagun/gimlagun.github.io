@@ -922,6 +922,47 @@ describe('App', () => {
     ).toHaveLength(2)
   })
 
+  it('offers the next load with its reason, and changes nothing until it is taken', async () => {
+    saveRoutines([pushDay])
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString()
+    saveSessions([
+      {
+        id: 'session-next',
+        routineId: 'routine-1',
+        routineName: 'Push day',
+        startedAt: yesterday,
+        finishedAt: yesterday,
+        durationSeconds: 600,
+        prescription: pushDay.blocks,
+        items: [0, 1].map((setIndex) => ({
+          blockId: 'block-1',
+          exerciseName: 'Bench press',
+          catalogId: 'bench-press',
+          roundIndex: setIndex,
+          setIndex,
+          side: null,
+          target: { metric: 'reps', value: 10, weightKg: 40, rpe: null },
+          actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
+          completedAt: yesterday,
+          confirmed: true,
+        })),
+        plan: null,
+        notes: '',
+      },
+    ])
+    await renderAt('/workout/routine-1')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Session loads 1 suggestion' }))
+    expect(screen.getByText(/all 2 sets of 10 last time/i)).toHaveTextContent('try 42.5 kg')
+    const weights = () => getActiveWorkout()?.entries['exercise-1']?.map((entry) => entry.weightKg)
+    expect(weights()).toEqual([40, 40])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use the suggestion · Bench press' }))
+    expect(weights()).toEqual([42.5, 42.5])
+    fireEvent.click(screen.getByRole('button', { name: 'Undo the suggestion · Bench press' }))
+    expect(weights()).toEqual([40, 40])
+  })
+
   it('starts the workout clock on demand or with the first set', async () => {
     vi.useFakeTimers()
 

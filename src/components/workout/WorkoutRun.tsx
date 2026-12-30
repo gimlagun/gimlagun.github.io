@@ -12,7 +12,9 @@ import { WorkoutBar, type LoggedSet, type MainAction } from '@/components/workou
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader'
 import { holdingNow } from '@/components/workout/runView'
 import { formatTimeSpan } from '@/lib/format'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exerciseLoadKind, exerciseTakesWeight } from '@/lib/exerciseRef'
+import { acceptStep, declineStep, followsStep, nextSteps } from '@/lib/nextStep'
 import { withHoldTime } from '@/lib/exerciseAmount'
 import { bestWeight } from '@/lib/progression'
 import { lastPerformedSets } from '@/lib/history'
@@ -176,12 +178,18 @@ export function WorkoutRun({
     [workout.routine, workout.loads, workout.blockOrder, language, t],
   )
   const stage = workoutStage({ run: workout, steps, language, now })
+  const unit = useWeightUnit()
+  // From the saved weights, not the ones picked here: taking a suggestion must not make another.
+  const suggestions = useMemo(
+    () => nextSteps(workout.routine, pastSessions, { language, unit, now: new Date() }),
+    [workout.routine, pastSessions, language, unit],
+  )
   const loadExercises = useMemo(() => {
     const unique = new Map<string, Exercise>()
     for (const block of blocks) {
       for (const exercise of block.exercises) {
         const takesWeight = exerciseTakesWeight(exercise.ref, exercise.targets[0]?.weightKg ?? null)
-        if (takesWeight && !unique.has(exercise.id)) {
+        if ((takesWeight || suggestions[exercise.id]) && !unique.has(exercise.id)) {
           unique.set(exercise.id, withHoldTime(block, exercise))
         }
       }
@@ -189,7 +197,7 @@ export function WorkoutRun({
 
     return [...unique.values()]
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workout.routine, workout.loads, workout.blockOrder])
+  }, [workout.routine, workout.loads, workout.blockOrder, suggestions])
   const showLoads = panel === 'loads' && loadExercises.length > 0
   const lastLoads = useMemo(() => {
     const result: Record<string, number> = {}
@@ -880,6 +888,11 @@ export function WorkoutRun({
               paused={paused}
               resting={resting}
               loadsButtonRef={loadsButtonRef}
+              suggestionCount={
+                Object.entries(suggestions).filter(
+                  ([id, step]) => step.kind !== 'same' && !followsStep(workout, id, step),
+                ).length
+              }
               onOpenLoads={startedAt === null && loadExercises.length > 0 ? openLoads : null}
               amrapRounds={amrapRounds}
               equipment={equipment}
@@ -902,6 +915,10 @@ export function WorkoutRun({
             <SessionLoadsPanel
               exercises={loadExercises}
               lastLoads={lastLoads}
+              suggestions={suggestions}
+              isAccepted={(id, step) => followsStep(workout, id, step)}
+              onAccept={(id, step) => act((run) => acceptStep(run, id, step))}
+              onDecline={(id, step) => act((run) => declineStep(run, id, step))}
               headingRef={loadsHeadingRef}
               onClose={closeLoads}
               onChange={updateLoad}

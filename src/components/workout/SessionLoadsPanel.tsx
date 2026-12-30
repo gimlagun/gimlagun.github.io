@@ -1,11 +1,18 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { NextStepRow } from '@/components/workout/NextStepRow'
 import { StepperField } from '@/components/workout/SetFields'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { exerciseLoadKind, exerciseName, loadLabelKeys } from '@/lib/exerciseRef'
+import {
+  exerciseLoadKind,
+  exerciseName,
+  exerciseTakesWeight,
+  loadLabelKeys,
+} from '@/lib/exerciseRef'
 import type { Exercise } from '@/lib/blockModel'
 import { targetForRound } from '@/lib/blockHelpers'
 import { formatAmount } from '@/lib/metrics'
+import type { NextStep } from '@/lib/nextStep'
 import { compactButton, stageButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
 import { weightInputMax, weightInputStep } from '@/lib/weightInput'
@@ -14,6 +21,10 @@ import { weightInputMax, weightInputStep } from '@/lib/weightInput'
 export function SessionLoadsPanel({
   exercises,
   lastLoads,
+  suggestions,
+  isAccepted,
+  onAccept,
+  onDecline,
   headingRef,
   onClose,
   onChange,
@@ -21,6 +32,11 @@ export function SessionLoadsPanel({
   exercises: Exercise[]
   /** Heaviest weight of the previous time, per exercise id. */
   lastLoads: Record<string, number>
+  /** What to try this time, per exercise id. */
+  suggestions: Record<string, NextStep>
+  isAccepted: (exerciseId: string, step: NextStep) => boolean
+  onAccept: (exerciseId: string, step: NextStep) => void
+  onDecline: (exerciseId: string, step: NextStep) => void
   headingRef: Ref<HTMLHeadingElement>
   onClose: () => void
   onChange: (exerciseId: string, weightKg: number | null) => void
@@ -56,51 +72,67 @@ export function SessionLoadsPanel({
           const name = exerciseName(exercise.ref, language)
           // One field per exercise: its first target. The sets that had the same weight follow.
           const target = targetForRound(exercise, 0)
+          const suggestion = suggestions[exercise.id]
+          const accepted = suggestion !== undefined && isAccepted(exercise.id, suggestion)
           const weightLabel = t(loadLabelKeys[exerciseLoadKind(exercise.ref)], { unit })
 
           return (
-            <li key={exercise.id} className="flex items-center justify-between gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-base leading-tight font-medium roomy:text-lg display:text-3xl">
-                  {name}
-                </p>
-                <p className="text-sm text-ink-muted display:text-xl">
-                  {target.metric === 'reps' && typeof target.value === 'number'
-                    ? t('workout.repCount', { count: target.value })
-                    : target.value === null && target.metric === 'reps'
-                      ? t('workout.openTarget')
-                      : formatAmount(target.metric, target.value)}
-                  {exercise.sides !== 'together' ? ` (${t('routines.perSide')})` : ''}
-                </p>
-                {lastLoads[exercise.id] !== undefined ? (
-                  <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium display:text-xl">
-                    {t('workout.lastTime')} {formatWeight(lastLoads[exercise.id] ?? null, unit)}{' '}
-                    {unit}
-                    {lastLoads[exercise.id] !== target.weightKg ? (
-                      <button
-                        type="button"
-                        onClick={() => onChange(exercise.id, lastLoads[exercise.id] ?? null)}
-                        aria-label={t('workout.useLastFor', { name })}
-                        className={compactButton}
-                      >
-                        {t('workout.useLast')}
-                      </button>
-                    ) : null}
+            <li key={exercise.id} className="py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base leading-tight font-medium roomy:text-lg display:text-3xl">
+                    {name}
                   </p>
+                  <p className="text-sm text-ink-muted display:text-xl">
+                    {target.metric === 'reps' && typeof target.value === 'number'
+                      ? t('workout.repCount', { count: target.value })
+                      : target.value === null && target.metric === 'reps'
+                        ? t('workout.openTarget')
+                        : formatAmount(target.metric, target.value)}
+                    {exercise.sides !== 'together' ? ` (${t('routines.perSide')})` : ''}
+                  </p>
+                  {lastLoads[exercise.id] !== undefined ? (
+                    <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium display:text-xl">
+                      {t('workout.lastTime')} {formatWeight(lastLoads[exercise.id] ?? null, unit)}{' '}
+                      {unit}
+                      {lastLoads[exercise.id] !== target.weightKg && !accepted ? (
+                        <button
+                          type="button"
+                          onClick={() => onChange(exercise.id, lastLoads[exercise.id] ?? null)}
+                          aria-label={t('workout.useLastFor', { name })}
+                          className={compactButton}
+                        >
+                          {t('workout.useLast')}
+                        </button>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </div>
+                {exerciseTakesWeight(exercise.ref, target.weightKg) ? (
+                  <div className="flex w-40 shrink-0 roomy:w-56 display:w-80">
+                    <StepperField
+                      label={weightLabel}
+                      name={`${name} · ${t('workout.loads')} · ${weightLabel}`}
+                      value={toDisplayWeight(target.weightKg, unit)}
+                      step={weightInputStep(exercise.ref, unit)}
+                      max={weightInputMax(unit)}
+                      onChange={(next) =>
+                        onChange(exercise.id, next === null ? null : (toKilograms(next, unit) ?? 0))
+                      }
+                    />
+                  </div>
                 ) : null}
               </div>
-              <div className="flex w-40 shrink-0 roomy:w-56 display:w-80">
-                <StepperField
-                  label={weightLabel}
-                  name={`${name} · ${t('workout.loads')} · ${weightLabel}`}
-                  value={toDisplayWeight(target.weightKg, unit)}
-                  step={weightInputStep(exercise.ref, unit)}
-                  max={weightInputMax(unit)}
-                  onChange={(next) =>
-                    onChange(exercise.id, next === null ? null : (toKilograms(next, unit) ?? 0))
-                  }
+              {suggestion ? (
+                <NextStepRow
+                  step={suggestion}
+                  name={name}
+                  assisted={exerciseLoadKind(exercise.ref) === 'assistance'}
+                  accepted={accepted}
+                  onAccept={() => onAccept(exercise.id, suggestion)}
+                  onDecline={() => onDecline(exercise.id, suggestion)}
                 />
-              </div>
+              ) : null}
             </li>
           )
         })}

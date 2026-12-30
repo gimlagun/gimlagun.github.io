@@ -172,6 +172,7 @@ export function NowPanel({
   paused,
   resting,
   loadsButtonRef,
+  suggestionCount,
   onOpenLoads,
   amrapRounds,
   equipment,
@@ -193,6 +194,8 @@ export function NowPanel({
   paused: boolean
   resting: boolean
   loadsButtonRef: Ref<HTMLButtonElement>
+  /** Exercises with a load or reps to try, waiting inside the session loads. */
+  suggestionCount: number
   /** Opens the weights of the session; null once it runs or when nothing takes a weight. */
   onOpenLoads: (() => void) | null
   /** Rounds of the AMRAP on screen. */
@@ -552,6 +555,11 @@ export function NowPanel({
             className={`${stageButton} w-full max-w-3xl gap-3`}
           >
             <span className="mr-auto">{t('workout.loads')}</span>
+            {suggestionCount > 0 ? (
+              <span className="text-accent">
+                {t('workout.nextStep.count', { count: suggestionCount })}
+              </span>
+            ) : null}
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"

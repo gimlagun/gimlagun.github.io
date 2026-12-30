@@ -449,6 +449,34 @@ entries, the steps, the summary and the saved session.
 - After finishing, weights that differ from the routine can be saved (`changedLoads`, offered by
   `WorkoutSummary`). They patch the current saved routine by exercise id and target.
 
+### The next load
+
+`nextSteps` (`src/lib/nextStep.ts`) reads the last time each block was done and says what to try now. The panel shows it with
+its reason, and "Use" takes it (`acceptStep`). Undo goes back (`declineStep`). **No load changes without a tap.** The button that
+opens the panel says how many suggestions there are.
+
+| Last time                                                       | Suggests                                                      |
+| --------------------------------------------------------------- | ------------------------------------------------------------- |
+| Every set at the target, or at the top of the range             | One step more, with the reps back at the target or the bottom |
+| Every set in the range, not all at the top                      | The same weight, one more rep in each set under the top       |
+| Reps missed, or a set rated max                                 | The same weight                                               |
+| Reps missed the last three times, at the same weight            | About 10% less, in whole steps                                |
+| Four weeks or more ago, or just back from a break               | Nothing more: the same weight, or lighter (`trainingBreak`)   |
+| A set not logged or not confirmed, or a target that has changed | Nothing. It does not look further back                        |
+
+- **Which sets.** One exercise in reps, in `untilDone` or in `every` with windows over 60 s, compared with the same block only.
+  Circuits, AMRAPs and EMOMs are limited by the clock. Jumps, power, mobility and cardio are left out. Both sides must get there.
+- **A weight the user has written** in the routine since then wins: there is no suggestion.
+- **The step** (`weightStep`) is 2.5 kg or 5 lb. Dumbbells go by 2 kg or 5 lb, and kettlebells by 4 kg or 9 lb.
+- **A large step**, over 15% of the weight, waits for 5 reps over a fixed target. A range has asked for more reps already.
+- **Assisted exercises** go the other way, and never down to no help.
+- **Without a weight** it suggests reps, up to 15. Exercises with no weight field appear in the panel only when they have a suggestion.
+- **Reps taken** go to the entries, not to the target. So the next time is still compared with what the routine asks for.
+
+The ACSM advises 2 to 10% more once the lifter can do one or two reps over the target
+([2009](https://pubmed.ncbi.nlm.nih.gov/19204579/)). Three misses and 10% less is the rule of
+[StrongLifts](https://support.stronglifts.com/article/71-increments). The 15%, the 5 extra reps and the steps are our choice.
+
 ## Finishing and history
 
 `buildSession` (`src/lib/workout.ts`) freezes a finished run into a `WorkoutSession`. `prescription` is the
