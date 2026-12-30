@@ -41,3 +41,7 @@ reels/
 worker/node_modules
 worker/.dev.vars
 worker/.wrangler
+
+# Local 3D assets for the reels
+/assets/
+/*.hdr

@@ -19,3 +19,20 @@ source of truth for the project, stack and conventions, and is imported below.
   working on the plan generator.
 - Never hardcode user-facing copy: update `src/i18n/locales/{en,es,eu}.json` together (English is
   the reference catalog).
+
+## Big changes: keep the cost down
+
+For work that needs several packages or releases. Every step re-reads the whole conversation, so long
+ones cost the most.
+
+- Agree the design and the plan with the strongest model first, and save them in `docs/` with the state
+  of each package, so a new conversation can go on from the file alone.
+- One conversation per release. When a release is live, update the plan and suggest starting a new
+  conversation for the next one, and for unrelated small jobs.
+- When the user wants subagents, use the cheapest model that can do the job: Sonnet for code, Haiku for
+  docs and mechanical edits. Suggest a cheaper model for releases and cleanup too.
+- Keep packages small: one area, with the files to read and the decisions already made in the brief.
+  Split a package that would need more than about 150,000 tokens of context.
+- The lead reviews the diff, not whole files again, and finishes a review before starting other work.
+- Tests do not replace a browser trial at 320px and 1920px before a release. Reuse one script kept in the
+  repository instead of writing a new one each time.

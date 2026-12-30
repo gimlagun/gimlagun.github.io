@@ -831,7 +831,5 @@ The prescriptions and splits come from the plan generator and have no recorded s
 
 - **Growing in plans too.** Long plan sessions have the same problem, but there the limit is the week:
   more work every day adds up. Needs a weekly limit per muscle first.
-- **Free text with the user's own AI**, only if the form proves too narrow. The AI would turn "30 minutes,
-  no bench, my shoulder hurts" into a `RoutineRequest`, and the generator would do the rest: a prompt of a
-  few lines, and nothing invented. Having the AI write the whole routine stays possible, since the plan
-  format now holds every block kind.
+- **Free text with the user's own AI:** changing, bringing in or creating a routine with a prompt. Designed in
+  [routine-ai.md](proposals/routine-ai.md), which also says why the AI does not just fill in this form.

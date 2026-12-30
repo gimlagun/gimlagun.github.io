@@ -14,6 +14,11 @@ user's own Google Drive (`docs/cloud-sync.md`) via a small Cloudflare auth worke
 and anonymous usage counts (`docs/usage-counts.md`), off unless it has `VITE_GOATCOUNTER_URL`. Never
 add anything to the counts that the privacy policy does not list.
 
+## Planned work
+
+`docs/roadmap.md` has the next releases, their state and how a session takes one. The designs behind them are in
+`docs/proposals/`: nothing there is built. Ideas without a release are in `docs/todo.md`.
+
 ## Data and routes
 
 - `src/lib/profile.ts` is the optional user profile (level, equipment, go easy on, balance work, sports, birth year,
