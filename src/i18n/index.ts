@@ -41,9 +41,19 @@ function configuredLanguage(): Language {
   return stored && isSupported(stored) ? stored : preferredLanguage(navigator.languages)
 }
 
+/**
+ * The document language and the manifest, which holds the texts of the install dialog and of the
+ * icon's shortcuts. A manifest has one language, so there are three, for one and the same app.
+ */
 function syncDocumentLanguage(language: string): void {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language
+    document
+      .querySelector('link[rel="manifest"]')
+      ?.setAttribute(
+        'href',
+        language === 'en' ? '/manifest.webmanifest' : `/manifest.${language}.webmanifest`,
+      )
   }
 }
 

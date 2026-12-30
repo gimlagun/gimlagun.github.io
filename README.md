@@ -114,7 +114,7 @@ the optional Google Drive sync does it automatically. Its setup (a Google client
 ```
 .
 ├── docs/                   workout model design notes
-├── public/                 static assets (icon, web manifest)
+├── public/                 static assets (icons, a web manifest per language)
 ├── src/
 │   ├── components/         shared UI (AppShell, LanguageSwitcher, RoutineCard, ...)
 │   ├── data/               exercise catalog and default routines library

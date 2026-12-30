@@ -118,6 +118,18 @@ after `#`, so nobody but the people with the link can read it.
 app. So only the installed app (`isStandalone`) offers **Paste a link** on the home, which takes
 links to shared and library routines. In Safari the preview has a hint with "Copy link".
 
+**Its icon, shortcuts and install dialog** come from the manifests in `public/`: one for each language, because a manifest
+has only one. `src/i18n/index.ts` points the page to the one in use. They are the same app: all have the `id` `/routines`,
+which is what browsers worked out before there was one, so never change it. `tools/manifests.test.ts` keeps them equal but for
+their texts. An installed app may take days to show a change, and Chrome on a computer keeps the icon it has.
+
+- **Shortcuts**, on a long press of the icon (a right click on a computer; iPhones have none): workout for today, log a
+  result and progress. Android shows three at most.
+- **An app that is already open** is not loaded again (`focus-existing`), so a workout goes on. `AppLaunches` opens the
+  screen of the shortcut or link. The icon on its own changes nothing.
+- **The pictures** in `public/icons` and `public/screenshots` are drawn by `tools/installPictures.ts`. Run it again when the
+  logo or one of those screens changes.
+
 ## After a workout
 
 The summary says what comes next in the plan. Without a plan in use it offers to follow one in a tap: "Next time: Full body

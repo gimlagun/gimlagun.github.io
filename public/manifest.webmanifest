@@ -1,17 +1,72 @@
 {
+  "id": "/routines",
+  "lang": "en",
   "name": "Gimlagun",
   "short_name": "Gimlagun",
-  "description": "A responsive web app for phones, tablets and displays.",
+  "description": "Workouts for the gym and your sport. Press Start, follow along and see what to lift next. Free, no account, works offline.",
   "start_url": "./routines",
+  "scope": "./",
   "display": "standalone",
+  "launch_handler": { "client_mode": "focus-existing" },
   "background_color": "#f9f9fb",
   "theme_color": "#f9f9fb",
+  "categories": ["fitness", "health", "sports"],
   "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Workout for today",
+      "url": "./routines/generate",
+      "icons": [{ "src": "icons/shortcut-workout.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Log a result",
+      "url": "./log",
+      "icons": [{ "src": "icons/shortcut-log.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Progress",
+      "url": "./progress",
+      "icons": [{ "src": "icons/shortcut-progress.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/workout-en.png",
+      "sizes": "824x1648",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "A workout, step by step"
+    },
+    {
+      "src": "screenshots/routine-en.png",
+      "sizes": "824x1648",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "What is in a routine"
+    },
+    {
+      "src": "screenshots/progress-en.png",
+      "sizes": "824x1648",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "How your exercises are going"
+    },
+    {
+      "src": "screenshots/workout-wide-en.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "A workout, step by step"
     }
   ]
 }

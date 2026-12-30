@@ -42,4 +42,15 @@ describe('starting language', () => {
     const { default: i18n } = await import('@/i18n')
     expect(i18n.language).toBe('eu')
   })
+  it('points to the manifest in its language, also after a change', async () => {
+    const link = document.createElement('link')
+    link.rel = 'manifest'
+    document.head.append(link)
+
+    const { default: i18n } = await import('@/i18n')
+    expect(link.getAttribute('href')).toBe('/manifest.es.webmanifest')
+    await i18n.changeLanguage('en')
+    expect(link.getAttribute('href')).toBe('/manifest.webmanifest')
+    link.remove()
+  })
 })

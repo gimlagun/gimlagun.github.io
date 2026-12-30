@@ -6,7 +6,7 @@ declare module 'node:child_process' {
 declare module 'node:fs' {
   export function existsSync(path: string): boolean
   export function mkdirSync(path: string, options: { recursive: true }): void
-  export function readFileSync(path: string, encoding: 'utf8'): string
+  export function readFileSync(path: string, encoding: 'utf8' | 'base64'): string
   export function writeFileSync(path: string, data: string | Uint8Array): void
 }
 declare module 'node:path' {

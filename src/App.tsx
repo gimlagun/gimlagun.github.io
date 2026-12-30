@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import { AppLaunches } from '@/components/AppLaunches'
 import { AppErrorBoundary, PageErrorBoundary } from '@/components/AppErrorBoundary'
 import { AppShell } from '@/components/AppShell'
 import { PlansProvider } from '@/components/PlansProvider'
@@ -190,6 +191,7 @@ export default function App() {
   return (
     <AppErrorBoundary>
       <ScrollToTop />
+      <AppLaunches />
       {/* Above both branches, so no navigation stops the clock or the announcements. */}
       <WorkoutTicker />
       <SyncRunner />
