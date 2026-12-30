@@ -3,7 +3,7 @@
 What is left of two studies by the user in Claude Docs, _Gimlagun as an exercise logger_ (2026-12-28) and _Gimlagun and its
 competitors_ (2026-12-27), compared with the code on 2026-12-30.
 
-**Status:** real results on clocked sets and the next load (L1) are live, the rest is not built. Planned as releases L2 to L5 of [the roadmap](../roadmap.md).
+**Status:** real results on clocked sets, the next load (L1) and what improved (L2) are live, the rest is not built. Planned as releases L3 to L5 of [the roadmap](../roadmap.md).
 
 ## Conclusion
 
@@ -18,7 +18,7 @@ studies, **suggesting the next load**: "The next load" in [the workout model](..
 | A list of open sets on the finish screen    | **Live.** `ConfirmResults`: "All as planned", or edit each one                 |
 | Rep ranges                                  | **Live** in the model and the editor                                           |
 | Next load or reps                           | **Live.** `nextSteps`, offered before Start                                    |
-| What improved, on the finish screen         | Missing, except for the times of for-time blocks                               |
+| What improved, on the finish screen         | **Live.** `sessionImprovements`, once the sets are confirmed                   |
 | Adding a set or swapping an exercise midway | Missing                                                                        |
 | A summary at the top of Progress            | Missing                                                                        |
 | CSV export, import from other apps, plates  | Missing                                                                        |
@@ -34,8 +34,6 @@ another prompt would get in the way of a hands-free workout.
 
 ## The rest
 
-- **What improved:** compare with the last session of the same exercises, and name new records. Say nothing when there is nothing
-  good to say. Compare confirmed sets only.
 - **Changes midway:** add a set first, then swap an exercise. Both change `run.routine`, the copy that belongs to the workout, and never the saved
   routine unless the user asks.
 - **Progress summary:** workouts this week, recent bests, sets per muscle. `src/lib/planVolume.ts` already counts sets per muscle for plans.

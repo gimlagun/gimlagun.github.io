@@ -453,6 +453,17 @@
     "repCount_one": "Errepikapen {{count}}",
     "repCount_other": "{{count}} errepikapen",
     "repsAmount": "{{amount}} errepikapen",
+    "improved": {
+      "title": "Zer hobetu den",
+      "recordWeight": "Marka berria: {{weight}}",
+      "recordHelp": "Marka berria: {{weight}} laguntza bakarrik",
+      "recordMax": "Marka berria: {{weight}}, 1RM estimatua",
+      "recordAmount": "Marka berria: {{amount}} serie batean",
+      "weight": "{{weight}}, azken aldian baino {{change}} gehiago",
+      "help": "{{weight}} laguntza, azken aldian baino {{change}} gutxiago",
+      "amount": "Azken aldian baino {{amount}} gehiago",
+      "amountPerSide": "Azken aldian baino {{amount}} gehiago alde bakoitzean"
+    },
     "nextStep": {
       "count_one": "Iradokizun {{count}}",
       "count_other": "{{count}} iradokizun",

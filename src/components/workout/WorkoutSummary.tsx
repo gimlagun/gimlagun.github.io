@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom'
 import { SessionSets } from '@/components/SessionSets'
 import { ConfirmResults } from '@/components/workout/ConfirmResults'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
+import { ImprovementsList } from '@/components/workout/ImprovementsList'
 import { RepeatWeekly } from '@/components/workout/RepeatWeekly'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
 import { formatDuration } from '@/lib/format'
+import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { planNextSlot, planSlotContext } from '@/lib/planProgress'
 import {
   loadSessions,
@@ -47,6 +49,14 @@ export function WorkoutSummary({
   const [loadsSaved, setLoadsSaved] = useState(false)
   // Read once: the session just saved is left out, so "last time" is an earlier one.
   const [earlierSessions] = useState(() => loadSessions().filter((item) => item.id !== session.id))
+  // Written down by the user, so their numbers are as good as confirmed ones.
+  const [earlierResults] = useState(() => [
+    ...earlierSessions,
+    ...loadLoggedResults().map((result) => ({
+      finishedAt: result.performedAt,
+      items: loggedResultItems(result).map((item) => ({ ...item, confirmed: true })),
+    })),
+  ])
 
   // Weights that differ from what the routine prescribed, for exercises it still has.
   const newLoads = useMemo(() => {
@@ -164,6 +174,9 @@ export function WorkoutSummary({
         language={i18n.resolvedLanguage ?? i18n.language}
         onChange={updateSession}
       />
+
+      {/* Under the results: correcting one changes this list, and must not move the fields. */}
+      <ImprovementsList session={session} earlier={earlierResults} />
 
       <label className="flex w-full max-w-md flex-col gap-1 text-left">
         <span className="text-sm font-medium">{t('workout.sessionNotes')}</span>

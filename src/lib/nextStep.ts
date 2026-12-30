@@ -53,7 +53,8 @@ const MAX_EFFORT = 10
 /** Windows up to this long are an EMOM: the clock is the limit, not strength. */
 const EMOM_SECONDS = 60
 
-const explosiveIds: ReadonlySet<string> = new Set([...powerIds, ...jumpIds])
+/** Fast work: more reps are not the aim. */
+export const explosiveIds: ReadonlySet<string> = new Set([...powerIds, ...jumpIds])
 
 /** The usual jump to the next weight in a gym, in the unit on display. */
 export function weightStep(ref: ExerciseRef, unit: WeightUnit): number {

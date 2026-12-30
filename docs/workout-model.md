@@ -489,6 +489,26 @@ planned" confirms them all, and each row has Edit. It never blocks Finish. Finis
 an AMRAP are missing, and it never saves an empty session. "Back to workout" removes the saved session and
 restores the workout without the time spent there.
 
+### What improved
+
+`sessionImprovements` (`src/lib/improvements.ts`) gives the finish screen up to three lines, one per exercise
+(`ImprovementsList`). It reads the session as it is now, so confirming or correcting a set changes them. With nothing good to say
+there is no box, and it never says that something went worse.
+
+| Line       | When                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| New record | Better than every earlier time, with at least two: heaviest weight, least help, or estimated 1RM. Without a weight, the most in one set |
+| Weight     | Heavier than the last time, or less help                                                                                                |
+| Amount     | The same weight, and more reps or time in total. With two sides, the weaker one decides                                                 |
+
+- **Only confirmed sets** count as an improvement. If the last time has a set in doubt, there is no comparison, and it does not
+  look further back. Old sessions, from before `confirmed`, are in doubt too.
+- **A record must beat doubtful sets as well,** so that it never contradicts the best on `/progress`.
+- **More sets** are better only in the same block of the same routine. Elsewhere the number of sets must be equal.
+- **Left out:** stretches and cardio, and more reps of jumps and power, where speed matters and not the count. The time of a for-time
+  block is in `BlockTimesList`.
+- **Logged results** count as earlier times, and as confirmed.
+
 ## Logged results
 
 Exercises done outside the app are recorded by hand on `/log`. They are stored apart from workout sessions

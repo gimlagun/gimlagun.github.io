@@ -453,6 +453,17 @@
     "repCount_one": "{{count}} rep",
     "repCount_other": "{{count}} reps",
     "repsAmount": "{{amount}} reps",
+    "improved": {
+      "title": "What improved",
+      "recordWeight": "New record: {{weight}}",
+      "recordHelp": "New record: only {{weight}} of help",
+      "recordMax": "New record: {{weight}} estimated 1RM",
+      "recordAmount": "New record: {{amount}} in one set",
+      "weight": "{{weight}}, {{change}} more than last time",
+      "help": "{{weight}} of help, {{change}} less than last time",
+      "amount": "{{amount}} more than last time",
+      "amountPerSide": "{{amount}} more per side than last time"
+    },
     "nextStep": {
       "count_one": "{{count}} suggestion",
       "count_other": "{{count}} suggestions",

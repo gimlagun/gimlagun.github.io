@@ -453,6 +453,17 @@
     "repCount_one": "{{count}} repetición",
     "repCount_other": "{{count}} repeticiones",
     "repsAmount": "{{amount}} repeticiones",
+    "improved": {
+      "title": "Lo que ha mejorado",
+      "recordWeight": "Nuevo récord: {{weight}}",
+      "recordHelp": "Nuevo récord: solo {{weight}} de ayuda",
+      "recordMax": "Nuevo récord: {{weight}} de 1RM estimado",
+      "recordAmount": "Nuevo récord: {{amount}} en una serie",
+      "weight": "{{weight}}, {{change}} más que la última vez",
+      "help": "{{weight}} de ayuda, {{change}} menos que la última vez",
+      "amount": "{{amount}} más que la última vez",
+      "amountPerSide": "{{amount}} más por lado que la última vez"
+    },
     "nextStep": {
       "count_one": "{{count}} sugerencia",
       "count_other": "{{count}} sugerencias",

@@ -376,6 +376,51 @@ describe('Done in a timed window', () => {
     expect(loadSessions()[0]?.items.map((item) => item.confirmed)).toEqual([true, true])
   })
 
+  it('says what improved, and follows the results as they are corrected', async () => {
+    const lastWeek = '2026-01-02T10:00:00.000Z'
+    appendSession({
+      id: 'last-week',
+      routineId: 'window',
+      routineName: 'window',
+      startedAt: lastWeek,
+      finishedAt: lastWeek,
+      durationSeconds: 240,
+      prescription: window2.blocks,
+      items: [0, 1].map((setIndex) => ({
+        blockId: 'squat-block',
+        exerciseName: 'Squat',
+        catalogId: null,
+        roundIndex: setIndex,
+        setIndex,
+        side: null,
+        target: createTarget({ metric: 'reps', value: 5, weightKg: 57.5 }),
+        actual: { value: 5, weightKg: 57.5, rpe: null, durationSeconds: null },
+        completedAt: lastWeek,
+        confirmed: true,
+      })),
+      plan: null,
+      notes: '',
+    })
+    await open('/workout/window')
+    click('Start')
+    advance(600)
+    advance(250_000)
+    pressFinish()
+
+    const improved = () => screen.queryByRole('region', { name: 'What improved' })
+    const correct = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Squat 2 · Reps'), { target: { value } })
+
+    click('Squat · Edit')
+    correct('8')
+    expect(improved()).toHaveTextContent('Squat · 3 reps more than last time (57.5 kg)')
+    // The same as the last time, or worse: no box and no comment.
+    correct('5')
+    expect(improved()).not.toBeInTheDocument()
+    correct('4')
+    expect(improved()).not.toBeInTheDocument()
+  })
+
   it('shows nothing to confirm when the user confirmed the sets', async () => {
     await open('/workout/strength')
     start()
