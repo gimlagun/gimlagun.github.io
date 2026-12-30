@@ -31,17 +31,7 @@ npm-debug.log*
 *.local
 *.tsbuildinfo
 
-# Local dev tools (animation previews, debug helpers)
-scripts/
-
-# Local reel generator (reels/README.md)
-reels/
-
 # Worker (Cloudflare)
 worker/node_modules
 worker/.dev.vars
 worker/.wrangler
-
-# Local 3D assets for the reels
-/assets/
-/*.hdr
