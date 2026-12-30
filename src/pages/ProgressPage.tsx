@@ -11,6 +11,7 @@ import {
   saveFavoriteExerciseKeys,
   toggleFavoriteExerciseKey,
 } from '@/lib/favorites'
+import { downloadHistoryCsv } from '@/lib/historyCsv'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
@@ -369,9 +370,20 @@ export function ProgressPage() {
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('progress.title')}</h1>
-        <Link to="/log" className={exercises.length === 0 ? secondaryButton : primaryButton}>
-          {t('progress.logResult')}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/log" className={exercises.length === 0 ? secondaryButton : primaryButton}>
+            {t('progress.logResult')}
+          </Link>
+          {exercises.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => downloadHistoryCsv(sessions, loggedResults, unit)}
+              className={secondaryButton}
+            >
+              {t('progress.csv.action')}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       {exercises.length === 0 ? (

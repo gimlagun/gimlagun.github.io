@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { loadBackupStatus } from '@/lib/backupStatus'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { saveLoggedResults } from '@/lib/loggedResults'
 import { updateProfile } from '@/lib/profile'
@@ -58,6 +59,7 @@ describe('ProgressPage', () => {
       '/routines',
     )
     expect(screen.getByRole('link', { name: 'Log a result' })).toHaveAttribute('href', '/log')
+    expect(screen.queryByRole('button', { name: 'Download CSV' })).not.toBeInTheDocument()
   })
 
   beforeEach(() => {
@@ -68,6 +70,26 @@ describe('ProgressPage', () => {
         item({ catalogId: 'push-up', exerciseName: 'Push-up' }),
       ]),
     ])
+  })
+
+  it('downloads the history, which does not count as a backup', () => {
+    const createObjectURL = vi.fn(() => 'blob:history')
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
+    const names: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download)
+    })
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }))
+    click.mockRestore()
+    vi.unstubAllGlobals()
+
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    expect(names).toEqual([expect.stringMatching(/^gimlagun-history-\d{4}-\d\d-\d\d\.csv$/)])
+    expect(loadBackupStatus().lastBackupAt).toBeNull()
   })
 
   it('collapses exercises without a trend into "Other exercises"', () => {

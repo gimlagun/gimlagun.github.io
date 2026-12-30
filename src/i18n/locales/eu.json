@@ -543,25 +543,6 @@
     "introSync": "Dena nabigatzaile honetan gordetzen da. Zure Google Drive-n ere gorde dezakezu kopia bat, eta esportatu kopia bat gunearen datuak ezabatu edo gailuz aldatu aurretik.",
     "shareAction": "Partekatu kopia",
     "shareFailed": "Ezin izan da kopia partekatu. Saiatu Deskargatu kopia erabiliz.",
-    "csv": {
-      "title": "Historiala kalkulu-orri gisa",
-      "body": "CSV fitxategi bat, serie bakoitzeko errenkada batekin, kalkulu-orri baterako edo beste aplikazio batzuetarako. Ez da segurtasun-kopia bat: Gimlagunek ezin du inportatu.",
-      "action": "Deskargatu CSV",
-      "yes": "Bai",
-      "no": "Ez",
-      "sides": {
-        "left": "Ezkerra",
-        "right": "Eskuina"
-      },
-      "columns": {
-        "finishedAt": "Amaiera-ordua",
-        "workout": "Entrenamendua",
-        "plan": "Plana",
-        "exercise": "Ariketa",
-        "side": "Aldea",
-        "confirmed": "Baieztatuta"
-      }
-    },
     "importSynced": "Google Drive sinkronizazioa aktibo dago: hemengo datuak ordezkatzean, sinkronizatutako beste gailuetakoak ere ordezkatuko dira.",
     "dangerSynced": "Zure Google Drive-ko kopia mantentzen da, eta gailu honetan sinkronizazioa desaktibatzen da. Hura ere ezabatu nahi baduzu, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia."
   },
@@ -730,6 +711,23 @@
     "thisWeek": "Aste honetan",
     "recentRecords": "Azken markak",
     "logResult": "Erregistratu emaitza",
+    "csv": {
+      "action": "Deskargatu CSV",
+      "yes": "Bai",
+      "no": "Ez",
+      "sides": {
+        "left": "Ezkerra",
+        "right": "Eskuina"
+      },
+      "columns": {
+        "finishedAt": "Amaiera-ordua",
+        "workout": "Entrenamendua",
+        "plan": "Plana",
+        "exercise": "Ariketa",
+        "side": "Aldea",
+        "confirmed": "Baieztatuta"
+      }
+    },
     "best": "Onena",
     "estimatedOneRepMax": "1RM estim.",
     "leastAssistance": "Laguntza txikiena",

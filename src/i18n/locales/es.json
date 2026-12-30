@@ -543,25 +543,6 @@
     "introSync": "Todo se guarda en este navegador. También puedes guardar una copia en tu propio Google Drive y exportar una copia antes de borrar los datos del sitio o cambiar de dispositivo.",
     "shareAction": "Compartir copia",
     "shareFailed": "No se pudo compartir la copia. Prueba con Descargar copia.",
-    "csv": {
-      "title": "Historial como hoja de cálculo",
-      "body": "Un archivo CSV con una fila por serie, para una hoja de cálculo u otras apps. No es una copia de seguridad: Gimlagun no puede importarlo.",
-      "action": "Descargar CSV",
-      "yes": "Sí",
-      "no": "No",
-      "sides": {
-        "left": "Izquierdo",
-        "right": "Derecho"
-      },
-      "columns": {
-        "finishedAt": "Hora de fin",
-        "workout": "Entrenamiento",
-        "plan": "Plan",
-        "exercise": "Ejercicio",
-        "side": "Lado",
-        "confirmed": "Confirmado"
-      }
-    },
     "importSynced": "La sincronización con Google Drive está activa: reemplazar los datos aquí también los reemplazará en tus otros dispositivos sincronizados.",
     "dangerSynced": "La copia de tu Google Drive se conserva y la sincronización se desactiva en este dispositivo. Si quieres borrarla también, usa Eliminar copia en la nube en Sincronización con Google Drive."
   },
@@ -730,6 +711,23 @@
     "thisWeek": "Esta semana",
     "recentRecords": "Récords recientes",
     "logResult": "Registrar resultado",
+    "csv": {
+      "action": "Descargar CSV",
+      "yes": "Sí",
+      "no": "No",
+      "sides": {
+        "left": "Izquierdo",
+        "right": "Derecho"
+      },
+      "columns": {
+        "finishedAt": "Hora de fin",
+        "workout": "Entrenamiento",
+        "plan": "Plan",
+        "exercise": "Ejercicio",
+        "side": "Lado",
+        "confirmed": "Confirmado"
+      }
+    },
     "best": "Mejor",
     "estimatedOneRepMax": "1RM est.",
     "leastAssistance": "Menor ayuda",

@@ -52,12 +52,12 @@ function header(unit: WeightUnit): string[] {
   const { t } = i18n
   return [
     t('log.date'),
-    t('data.csv.columns.finishedAt'),
-    t('data.csv.columns.workout'),
-    t('data.csv.columns.plan'),
-    t('data.csv.columns.exercise'),
+    t('progress.csv.columns.finishedAt'),
+    t('progress.csv.columns.workout'),
+    t('progress.csv.columns.plan'),
+    t('progress.csv.columns.exercise'),
     t('workout.set'),
-    t('data.csv.columns.side'),
+    t('progress.csv.columns.side'),
     t('metrics.reps'),
     t('metrics.time'),
     t('metrics.distance'),
@@ -65,7 +65,7 @@ function header(unit: WeightUnit): string[] {
     t('workout.weightLabel', { unit }),
     t('workout.assistanceLabel', { unit }),
     t('history.rpe'),
-    t('data.csv.columns.confirmed'),
+    t('progress.csv.columns.confirmed'),
     t('history.sessionNotes'),
   ]
 }
@@ -93,7 +93,7 @@ function sourceRows(source: Source, unit: WeightUnit): Cell[][] {
       source.plan,
       item.exerciseName,
       set,
-      item.side && t(`data.csv.sides.${item.side}`),
+      item.side && t(`progress.csv.sides.${item.side}`),
       metric === 'reps' ? value : null,
       metric === 'time' ? value : durationSeconds,
       metric === 'distance' ? value : null,
@@ -102,7 +102,9 @@ function sourceRows(source: Source, unit: WeightUnit): Cell[][] {
       assisted ? weight : null,
       rpe,
       // Empty on sessions from before this was known.
-      item.confirmed === undefined ? null : t(item.confirmed ? 'data.csv.yes' : 'data.csv.no'),
+      item.confirmed === undefined
+        ? null
+        : t(item.confirmed ? 'progress.csv.yes' : 'progress.csv.no'),
       source.note,
     ]
   })

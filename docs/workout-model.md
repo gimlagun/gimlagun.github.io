@@ -558,7 +558,7 @@ something to say, and an empty week is never mentioned.
 
 ### The history file
 
-`historyCsv` (`src/lib/historyCsv.ts`) writes the sessions and the logged results as CSV, one row per set and oldest first. `/data`
+`historyCsv` (`src/lib/historyCsv.ts`) writes the sessions and the logged results as CSV, one row per set and oldest first. `/progress`
 offers it once there is a history. It only goes out: it is not a backup, and nothing imports it.
 
 - **Language:** headings, sides and the separator follow the app. Where decimals take a comma (Spanish and Basque), cells are separated by

@@ -543,25 +543,6 @@
     "introSync": "Everything is stored in this browser. You can also keep a copy in your own Google Drive, and export a backup before clearing site data or changing device.",
     "shareAction": "Share backup",
     "shareFailed": "The backup could not be shared. Try Download backup instead.",
-    "csv": {
-      "title": "History as a spreadsheet",
-      "body": "A CSV file with one row per set, for a spreadsheet or other apps. It is not a backup: Gimlagun cannot import it.",
-      "action": "Download CSV",
-      "yes": "Yes",
-      "no": "No",
-      "sides": {
-        "left": "Left",
-        "right": "Right"
-      },
-      "columns": {
-        "finishedAt": "Finished at",
-        "workout": "Workout",
-        "plan": "Plan",
-        "exercise": "Exercise",
-        "side": "Side",
-        "confirmed": "Confirmed"
-      }
-    },
     "importSynced": "Google Drive sync is on: replacing the data here will also replace it on your other synced devices.",
     "dangerSynced": "The copy in your Google Drive stays, and sync is turned off on this device. Delete the cloud copy under Google Drive sync if you want it gone too."
   },
@@ -730,6 +711,23 @@
     "thisWeek": "This week",
     "recentRecords": "Recent records",
     "logResult": "Log a result",
+    "csv": {
+      "action": "Download CSV",
+      "yes": "Yes",
+      "no": "No",
+      "sides": {
+        "left": "Left",
+        "right": "Right"
+      },
+      "columns": {
+        "finishedAt": "Finished at",
+        "workout": "Workout",
+        "plan": "Plan",
+        "exercise": "Exercise",
+        "side": "Side",
+        "confirmed": "Confirmed"
+      }
+    },
     "best": "Best",
     "estimatedOneRepMax": "Est. 1RM",
     "leastAssistance": "Least assistance",
