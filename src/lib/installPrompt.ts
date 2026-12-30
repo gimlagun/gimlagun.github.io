@@ -36,6 +36,11 @@ export function isBrowserBesideApp(): boolean {
   return 'standalone' in navigator && !isStandalone()
 }
 
+/** The other way round: the installed app on an iPhone, where a link opens a browser without its data. */
+export function isAppBesideBrowser(): boolean {
+  return 'standalone' in navigator && isStandalone()
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (event) => {
     // Keep the browser's own mini-infobar from competing with the app's button.

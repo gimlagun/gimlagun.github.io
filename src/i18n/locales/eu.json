@@ -957,7 +957,7 @@
       },
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
-        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan. Historialaren fitxategiak (CSV) zure entrenamenduak eta erregistratutako emaitzak ditu, zure oharrekin.",
+        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan. Historialaren fitxategiak (CSV) zure entrenamenduak eta erregistratutako emaitzak ditu, zure oharrekin. Egutegi-fitxategiak entrenatzeko aukeratu dituzun egunak eta ordua ditu, eta aplikaziorako esteka bat. Lineako egutegi batera gehitzen baduzu, zerbitzu horren pribatutasun-politika aplikatzen da.",
         "p2": "IArekin sortutako planak eta aldatutako errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, asteko saio kopuruarekin, materialarekin eta oharrekin. Errutina edo plan bat aldatzeko, promptak zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
@@ -1245,6 +1245,20 @@
       "homeFirst": "{{test}}: idatzi zure lehen emaitza prest zaudenean.",
       "homeSecond": "{{test}}: lau aste igaro dira. Errepikatuko duzu?",
       "see": "Ikusi nola"
+    },
+    "calendar": {
+      "title": "Gehitu zure egutegira",
+      "intro": "Aukeratu noiz entrenatu nahi duzun. Astero errepikatzen den gertaera bat duen fitxategia jasoko duzu, 30 minutu lehenago abisatzen dizuna. Ireki ezazu zure egutegira gehitzeko.",
+      "days": "Egunak",
+      "time": "Ordua",
+      "later": "Egutegiak ez ditu aplikazioko aldaketak jarraitzen. Egunak aldatzen badituzu edo plana uzten baduzu, aldatu edo ezabatu gertaera han. Fitxategia berriro gehitzen baduzu, ezabatu lehenago aurreko gertaera, bi aldiz ez izateko.",
+      "save": "Gorde egutegi-fitxategia",
+      "share": "Partekatu fitxategia",
+      "event": "Entrenamendua",
+      "eventBody": "Gimlagunek esaten dizu zein saio datorren.",
+      "incomplete": "Aukeratu gutxienez egun bat eta ordu bat.",
+      "saved": "Fitxategia gorde da. Ireki ezazu zure entrenamendu-egunak egutegira gehitzeko.",
+      "shareFailed": "Ezin izan da fitxategia partekatu. Gorde ezazu."
     }
   },
   "planImport": {

@@ -957,7 +957,7 @@
       },
       "sharing": {
         "title": "Cuando decides compartir",
-        "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento y tu perfil. Tú decides adónde va. El archivo del historial (CSV) contiene tus entrenos y resultados registrados, con tus notas.",
+        "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento y tu perfil. Tú decides adónde va. El archivo del historial (CSV) contiene tus entrenos y resultados registrados, con tus notas. El archivo de calendario tiene los días y la hora que has elegido para entrenar y un enlace a la app. Si lo añades a un calendario en línea, se aplica la política de privacidad de ese servicio.",
         "p2": "Planes creados y rutinas cambiadas con IA: para un plan, Gimlagun escribe un prompt con tu objetivo, experiencia, veces por semana, material y notas. Para cambiar una rutina o un plan, el prompt lleva tu petición y esa rutina o ese plan: nombres, descripciones, ejercicios, notas y pesos. Para una rutina lleva también tu experiencia, la duración de la sesión, tu material y las zonas que quieres cuidar. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
         "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud.",
         "p4": "Rutinas: el enlace que compartes contiene la propia rutina, con su nombre, descripción y ejercicios, y tus pesos si los incluyes. Cualquiera que tenga el enlace puede leerla. Al abrirlo, la rutina no se envía a ningún servidor."
@@ -1245,6 +1245,20 @@
       "homeFirst": "{{test}}: apunta tu primer resultado cuando te venga bien.",
       "homeSecond": "{{test}}: han pasado cuatro semanas. ¿La repites?",
       "see": "Ver cómo"
+    },
+    "calendar": {
+      "title": "Añadir a tu calendario",
+      "intro": "Elige cuándo quieres entrenar. Recibirás un archivo con un evento que se repite cada semana y te avisa 30 minutos antes. Ábrelo para añadirlo a tu calendario.",
+      "days": "Días",
+      "time": "Hora",
+      "later": "El calendario no sigue los cambios de la app. Si cambias de días o dejas el plan, cambia o borra el evento allí. Si vuelves a añadir el archivo, borra antes el evento anterior para no tenerlo dos veces.",
+      "save": "Guardar archivo",
+      "share": "Compartir archivo",
+      "event": "Entrenamiento",
+      "eventBody": "Gimlagun te dice qué sesión toca.",
+      "incomplete": "Elige al menos un día y una hora.",
+      "saved": "Archivo guardado. Ábrelo para añadir tus días de entrenamiento al calendario.",
+      "shareFailed": "No se ha podido compartir el archivo. Guárdalo en su lugar."
     }
   },
   "planImport": {

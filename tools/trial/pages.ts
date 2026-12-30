@@ -1,16 +1,17 @@
 // Photographs pages of the app at 320 and 1920 px in the three languages, and says which are too wide.
 //   npm run build && npm run preview -- --port 5231     (in another terminal)
-//   npx vite-node tools/trial/pages.ts <folder> /plans,/library/full-body-a [http://localhost:5231] [data.json]
-// The data is an object with what the app has stored, such as { "sessions": [...] }.
+//   npx vite-node tools/trial/pages.ts <folder> /plans,/library/full-body-a [http://localhost:5231] [data.json] [selector]
+// The data is an object with what the app has stored, such as { "sessions": [...] }. What the selector finds
+// is pressed before the picture, to open a panel.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { withChrome } from '../figures/chrome'
 
-const [folder, paths, base = 'http://localhost:5231', data] = process.argv.slice(2)
+const [folder, paths, base = 'http://localhost:5231', data, selector] = process.argv.slice(2)
 if (!folder || !paths) {
   throw new Error(
-    'Usage: vite-node tools/trial/pages.ts <folder> <path,path> [address] [data.json]',
+    'Usage: vite-node tools/trial/pages.ts <folder> <path,path> [address] [data.json] [selector]',
   )
 }
 
@@ -51,6 +52,10 @@ await withChrome(out, async ({ send, open, save }) => {
           }
         }
         await new Promise((done) => setTimeout(done, 500))
+        if (selector) {
+          await evaluate(`document.querySelector(${JSON.stringify(selector)})?.click()`)
+          await new Promise((done) => setTimeout(done, 300))
+        }
         const page = await evaluate<{ height: number; wide: boolean; title: string }>(`(() => {
           const { scrollWidth, clientWidth, scrollHeight } = document.documentElement
           return {

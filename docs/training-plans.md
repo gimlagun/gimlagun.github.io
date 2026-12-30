@@ -130,6 +130,20 @@ minutes running, walking, rowing or on a bike.
 - **A small difference is "about the same"**, a lower result is said without a judgment, and nothing says that the plan caused it. The limits
   and their sources are in "Checking a plan" of `docs/routine-criteria.md`.
 
+## Training days in the calendar
+
+`PlanCalendar`, on the page of the plan in use, saves an `.ics` file (`src/lib/planCalendar.ts`) with one "Training" event that
+repeats every week. It is the only reminder there can be without a server.
+
+- **The plan keeps no days.** They are chosen there and then, starting from `defaultWeekdays`, and are not stored. The event does not
+  name a session, because the next one depends on what was done: its link opens the home, which says it.
+- The event lasts as long as the longest session, begins on the first chosen day whose time is still to come, has no end date and no time
+  zone, so 18:00 stays 18:00 all year and when traveling.
+- **Taken again:** the `UID` comes from the plan and `SEQUENCE` grows, so a calendar may update the event it has. Not all of them do,
+  so the screen says to delete the earlier one. The calendar never follows later changes to the plan, and the screen says that too.
+- The installed app on an iPhone leaves the link out: it would open Safari, which has none of the app's data.
+- Sharing the file is offered only where the browser takes it.
+
 ## Disclaimer
 
 Plans are general guidance, not professional advice. `src/components/PlanDisclaimer.tsx` (copy
@@ -239,6 +253,7 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 - `src/lib/plans.ts` - model and storage.
 - `src/lib/planOrder.ts` - what comes next, the counts and when to suggest rest.
 - `src/lib/planCheck.ts`, `src/hooks/usePlanCheck.ts`, `src/components/PlanCheckCard.tsx`, `home/PlanCheckNote.tsx` - the check.
+- `src/lib/planCalendar.ts`, `src/components/PlanCalendar.tsx` - training days as a calendar file.
 - `src/lib/planOffer.ts` - the plan offered after a workout.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
 - `src/lib/planPrompt.ts` - brief, catalog index, change and repair prompts.

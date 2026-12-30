@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
+import { PlanCalendar } from '@/components/PlanCalendar'
 import { PlanCheckCard } from '@/components/PlanCheckCard'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PlanRoutines } from '@/components/PlanRoutines'
@@ -90,6 +91,8 @@ export function PlanDetailPage() {
       </dl>
 
       <PlanRoutines plan={plan} current={current} sessions={sessions} today={today} />
+
+      {current ? <PlanCalendar key={plan.id} plan={plan} /> : null}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-6">
         <Link to={`/plans/${plan.id}/edit`} className={secondaryButton}>
