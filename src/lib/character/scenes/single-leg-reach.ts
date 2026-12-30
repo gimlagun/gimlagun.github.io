@@ -11,7 +11,7 @@ const keys = reach.keys.map((key) =>
 
 export const scene = converted(
   { ...reach, keys },
-  { camera: { yaw: 32, pitch: 9 }, still: 0.24, hints: { handsOut: 0.2 } },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.24, shows: 'right', hints: { handsOut: 0.2 } },
 )
 
 export const checks: SceneChecks = {

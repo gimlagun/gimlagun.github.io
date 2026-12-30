@@ -87,7 +87,7 @@ const movement: Movement = {
 const REST = unit([0.75, 0.45, -0.5])
 const ACROSS = unit(cross(REST, [0, 0, 1]))
 const { inHand } = layers(camera)
-const moved = authored(movement, { camera, still: 0.5 })
+const moved = authored(movement, { camera, still: 0.5, shows: 'left' })
 
 export const scene: CharacterScene = {
   ...moved,

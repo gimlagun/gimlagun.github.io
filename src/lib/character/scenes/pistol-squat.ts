@@ -35,7 +35,7 @@ const keys = squats({
 
 export const scene = authored(
   { handsOnChest: true, keys },
-  { camera: { yaw: 35, pitch: 9 }, still: 0.5 },
+  { camera: { yaw: 35, pitch: 9 }, still: 0.5, shows: 'left' },
 )
 
 export const checks: SceneChecks = { planted: [{ point: 'footL' }], holds: [] }

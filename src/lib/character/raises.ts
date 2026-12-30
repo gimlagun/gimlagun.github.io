@@ -136,7 +136,7 @@ export function rotation(from: number, to: number, anchor: number, still: number
         ]
       },
     },
-    { camera: ROTATION, still },
+    { camera: ROTATION, still, shows: 'left' },
   )
 }
 

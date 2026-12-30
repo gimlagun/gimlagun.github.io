@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { exerciseCatalog } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
+import { alternatingExerciseIds } from '@/lib/exerciseRef'
 import type { Body, V3 } from './body'
 import { FRAMES_PER_SECOND, performanceAt, poseNow, type Task } from './performance'
 import type { CharacterScene } from './scene'
@@ -247,6 +248,35 @@ const continuous = [
 ]
 /** Several positions that share the time: they need more than one `work`. */
 const severalPositions = ['neck-isometric', 'neck-stretch', 'wrist-stretch']
+
+it('says which side it shows for every exercise done on each side, and for no other', () => {
+  const wrong = exerciseCatalog
+    .filter(({ id, perSide = false }) => {
+      const scene = findCharacterScene(id)
+      return scene !== undefined && perSide !== (scene.shows !== undefined)
+    })
+    .map(({ id }) => id)
+  expect(wrong).toEqual([])
+})
+
+it('shows both sides of the exercises that change side at each repetition', () => {
+  const oneSided = alternatingExerciseIds.filter((id) => findCharacterScene(id)?.shows !== 'both')
+  expect(oneSided).toEqual([])
+})
+
+describe('a hold whose loop does both sides: supine twist', () => {
+  const { at } = subject('supine-twist')
+
+  it('stays on the side of the work, and mirrors it for the other', () => {
+    for (const [side, flipped] of [
+      ['right', false],
+      ['left', true],
+    ] as const) {
+      const poses = frames(0, 20).map((s) => at(work({ side, metric: 'time', value: 20 }), s))
+      expect(poses.every((pose) => pose.t < 0.5 && pose.flipped === flipped)).toBe(true)
+    }
+  })
+})
 
 it('has the parts of every exercise that is held for a time', () => {
   const looping = exerciseCatalog

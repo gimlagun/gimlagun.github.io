@@ -62,6 +62,7 @@ const movement: Movement = {
 export const scene = authored(movement, {
   camera: { yaw: 28, pitch: 24 },
   still: 0.48,
+  shows: 'right',
 })
 
 export const checks: SceneChecks = {

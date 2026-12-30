@@ -84,6 +84,7 @@ const keys = dense(24, step, 0.5).map((key) => turned(key, 90, { handsOnChest: t
 export const scene = authored(bothSides({ handsOnChest: true, keys, gear: band }, 90), {
   camera: { yaw: 14, pitch: 9 },
   still: 0.22,
+  shows: 'both',
 })
 
 export const checks: SceneChecks = {

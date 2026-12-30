@@ -78,7 +78,12 @@ const movement: Movement = {
   ],
 }
 
-export const scene = authored(movement, { camera: { yaw: 8, pitch: 6 }, still: 0.34, wall: -1.42 })
+export const scene = authored(movement, {
+  camera: { yaw: 8, pitch: 6 },
+  still: 0.34,
+  shows: 'left',
+  wall: -1.42,
+})
 
 export const checks: SceneChecks = {
   planted: [{ point: 'ankleR' }, { point: 'ballL' }],

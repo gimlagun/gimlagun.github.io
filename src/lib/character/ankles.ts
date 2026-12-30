@@ -117,7 +117,7 @@ export function kneeToWall({ band = false } = {}): CharacterScene {
       ),
       gear: (body) => [wall, ...(band ? pulled(body) : [])],
     },
-    { camera: { yaw: 26, pitch: 9 }, still: 0.48 },
+    { camera: { yaw: 26, pitch: 9 }, still: 0.48, shows: 'left' },
   )
   return palmsOn(scene, ['L', 'R'])
 }

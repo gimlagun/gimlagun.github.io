@@ -46,7 +46,11 @@ const down = jump
   .map(({ t, hip, front, back, swing }) => key(0.5 - t, hip, back, front, -swing))
 const movement = bothSides({ handsOnChest: true, onBall: ['L', 'R'], keys: [...up, ...down] })
 
-export const scene = authored(movement, { camera: { yaw: 32, pitch: 9 }, still: 0.01 })
+export const scene = authored(movement, {
+  camera: { yaw: 32, pitch: 9 },
+  still: 0.01,
+  shows: 'both',
+})
 
 export const checks: SceneChecks = {
   planted: [

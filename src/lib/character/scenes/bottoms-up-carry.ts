@@ -5,6 +5,7 @@ import { bellInHand, carried, carryChecks } from '../carries'
 // from the side, or it would hide the face.
 const camera = { yaw: 14, pitch: 8 }
 export const scene = carried({
+  shows: 'left',
   hands: { L: [0.24, 0.23, 0.04] },
   elbows: { L: [-0.6, -0.1, -1] },
   face: { yaw: 16 },

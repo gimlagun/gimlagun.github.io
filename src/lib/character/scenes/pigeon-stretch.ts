@@ -64,7 +64,7 @@ export const scene = headFollows(
         }
       }),
     },
-    { camera: { yaw: 22, pitch: 18 }, still: 0.6, parts: heldDuring(HOLD, 4) },
+    { camera: { yaw: 22, pitch: 18 }, still: 0.6, shows: 'left', parts: heldDuring(HOLD, 4) },
   ),
 )
 

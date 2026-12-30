@@ -66,7 +66,7 @@ export const scene = holding(
         [114, 138, (u) => pull(0.36 + 0.64 * soft(u))],
       ]),
     },
-    { camera, still: 0.4 },
+    { camera, still: 0.4, shows: 'left' },
   ),
   (body) => heldDumbbell(camera, body, 'L'),
 )

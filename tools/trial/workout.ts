@@ -120,6 +120,26 @@ const trials: Trial[] = [
       { at: 5, name: 'countdown' },
       { at: 14, name: 'held' },
       { at: 22, name: 'still-held' },
+      { at: 34, name: 'second-side' },
+    ],
+  },
+  {
+    id: 'wall',
+    format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('wall-chest-stretch', 'time', 15, true),
+    steps: [
+      { at: 14, name: 'first-side' },
+      { at: 34, name: 'second-side' },
+    ],
+  },
+  {
+    id: 'loop-sides',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('kettlebell-press', 'reps', 8, true),
+    steps: [
+      { at: 2, name: 'left' },
+      { at: 4, tap: ['^done'], name: 'right' },
+      { at: 6, tap: ['^done'], name: 'rest' },
     ],
   },
   {

@@ -56,7 +56,11 @@ const over = (t: number): Omit<Key, 't'> => {
 }
 const movement = bothSides({ handsOnChest: true, keys: dense(24, over, 0.5) }, 90)
 
-export const scene = authored(movement, { camera: { yaw: 12, pitch: 9 }, still: 0.235 })
+export const scene = authored(movement, {
+  camera: { yaw: 12, pitch: 9 },
+  still: 0.235,
+  shows: 'both',
+})
 
 export const checks: SceneChecks = {
   planted: [

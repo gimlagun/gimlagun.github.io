@@ -38,7 +38,7 @@ const leaning = authored(
     }),
     gear: () => [{ ...wallPanel(WALL, 1, 1.75), name: 'wall' }],
   },
-  { camera: { yaw: 26, pitch: 8 }, still: 0.58, parts: heldDuring(HOLD, 4) },
+  { camera: { yaw: 26, pitch: 8 }, still: 0.58, shows: 'left', parts: heldDuring(HOLD, 4) },
 )
 export const scene = palmsOn(leaning, ['L', 'R'])
 

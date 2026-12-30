@@ -42,6 +42,8 @@ type Load = {
   face?: Pose['face']
   gear: (body: Body) => Gear[]
   camera?: Camera
+  /** The side of the weight, for a carry in one hand. */
+  shows?: CharacterScene['shows']
 }
 export function carried({
   hands,
@@ -49,6 +51,7 @@ export function carried({
   face,
   gear,
   camera = CARRY_CAMERA,
+  shows,
 }: Load): CharacterScene {
   const walk = strider(CARRY)
   const body = flowing(
@@ -70,6 +73,7 @@ export function carried({
     },
     camera,
     still: 0.04,
+    shows,
   }
 }
 

@@ -15,6 +15,7 @@ export const scene: CharacterScene = {
   body: (t) => ({ ...pose(heldUp(t), 0.006 * breathing(t)), gear: bench }),
   camera: { yaw: -14, pitch: 17 },
   still: 0.5,
+  shows: 'left',
   parts: heldDuring([0.25, 0.75], 4),
 }
 

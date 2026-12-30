@@ -23,7 +23,11 @@ const movement: Movement = {
   gear: () => lowBar(bar, GRIP + 0.05, false),
 }
 
-export const scene = authored(movement, { camera: { yaw: 38, pitch: 27 }, still: 0.42 })
+export const scene = authored(movement, {
+  camera: { yaw: 38, pitch: 27 },
+  still: 0.42,
+  shows: 'right',
+})
 
 export const checks: SceneChecks = {
   planted: [{ point: 'heelL' }, { point: 'heelR' }, { point: 'handL', on: 'torso' }],

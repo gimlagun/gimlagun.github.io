@@ -61,7 +61,7 @@ export const scene = authored(
     }),
     gear: () => [sideWall(WALL)],
   },
-  { camera: { yaw: 38, pitch: 8 }, still: 0.6, parts: heldDuring(HOLD, 4) },
+  { camera: { yaw: 38, pitch: 8 }, still: 0.6, shows: 'right', parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

@@ -69,7 +69,7 @@ export const scene = authored(
       },
     ],
   },
-  { camera: { yaw: 32, pitch: 9 }, still: 0.5 },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.5, shows: 'right' },
 )
 
 export const checks: SceneChecks = {

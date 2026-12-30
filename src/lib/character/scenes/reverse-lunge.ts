@@ -34,7 +34,11 @@ const movement: Movement = {
   gear: dumbbells(),
 }
 
-export const scene = authored(movement, { camera: { yaw: 32, pitch: 9 }, still: 0.44 })
+export const scene = authored(movement, {
+  camera: { yaw: 32, pitch: 9 },
+  still: 0.44,
+  shows: 'left',
+})
 
 export const checks: SceneChecks = {
   planted: [

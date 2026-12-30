@@ -10372,9 +10372,10 @@ export const exerciseCatalog: CatalogExercise[] = [
   },
   {
     id: 'wall-chest-stretch',
+    perSide: true,
     category: 'mobility',
     metric: 'time',
-    defaultValue: 30,
+    defaultValue: 15,
     equipment: ['wall'],
     pattern: 'mobility',
     level: 1,
@@ -10411,9 +10412,9 @@ export const exerciseCatalog: CatalogExercise[] = [
           eu: 'Eman urrats bat aurrera eta biratu bularra poliki beste aldera luzaketa sentitu arte.',
         },
         {
-          en: 'Breathe and hold for half of the time, then change arms.',
-          es: 'Respira, aguanta la mitad del tiempo y cambia de brazo.',
-          eu: 'Hartu arnasa, eutsi denboraren erdian eta aldatu besoa.',
+          en: 'Breathe and hold, then change arms.',
+          es: 'Respira, aguanta y cambia de brazo.',
+          eu: 'Hartu arnasa, eutsi eta aldatu besoa.',
         },
       ],
       mistakes: [

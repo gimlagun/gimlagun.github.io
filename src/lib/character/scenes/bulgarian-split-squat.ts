@@ -14,6 +14,7 @@ export const scene = converted(
   {
     camera: { yaw: 32, pitch: 10 },
     still: 0.5,
+    shows: 'left',
     hints: { handsOut: 0.2, benchAcross: { from: 0.33, to: 0.63, top: 0.413 } },
   },
 )

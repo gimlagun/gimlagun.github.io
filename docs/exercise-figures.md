@@ -37,6 +37,7 @@ npx vite-node tools/figures/check.ts <ids>              # findings
 npx vite-node tools/figures/pictures.ts <folder> <ids>  # one PNG per exercise, and the findings
 npx vite-node tools/figures/order.ts <ids>              # parts that jump in front of each other
 npx vite-node tools/figures/page.ts <file.html> <ids>   # moving figures in one page, for people
+npx vite-node tools/figures/sides.ts <folder> all       # per-side scenes: left limbs red, right blue
 npx vite-node tools/figures/coverage.ts                 # done, convertible and blocked
 npx vitest run src/lib/character -t <id>                # the tests of one exercise
 ```
@@ -232,11 +233,27 @@ A scene says what it has to in three optional fields, next to `still`:
   takes. It repeats without a seam, so it must end as it starts, and `enter` must start where `exit` ends. A
   test checks both. The times are usually the stops of the scene's `tempo`. `heldDuring([from, to], seconds)` in
   `scene.ts` makes them for a loop that gets in, holds and gets out once; `[0, 1]` is a hold that never leaves
-  its position. `supine-twist` holds the first of the two sides of its loop.
+  its position. `supine-twist` holds the first of the two sides of its loop, the one it `shows`.
 - `reps`: repetitions in one loop. Write it also when it is 1: there is no default, because an exercise that
   alternates has 2.
 - `shows`: the side that works or is stretched, as the workout names it, or `both`. The other side is the mirror
-  image of the picture. No test can tell whether it is right: look at it.
+  image of the picture. Every per-side exercise says it, which a test checks. No test can tell whether it is
+  right: look at it with `tools/figures/sides.ts`. See "Which side it shows".
+
+### Which side it shows
+
+`shows` is the side that works or is stretched, whatever limb moves the most:
+
+- Lunges, squats and hinges: the leg that carries the weight, which is the front one in a split stance. Balance on
+  one leg: the leg that stands. Leg swings and hip circles: the leg that swings.
+- Presses, rows, raises and carries: the arm with the weight. Bird dog: the arm.
+- Hip flexor and couch stretch: the kneeling leg. Side bend: the side with the arm up.
+- Side plank: the side on the floor. Copenhagen plank: the top leg, whose inner thigh works.
+- Turning against a cable or band, and the throw: the side the turn starts from, next to the pulley or where the
+  ball is held. Supine twist and halo: the side they go to.
+- Tandem stance and warrior II: the front leg.
+
+`both` keeps the picture as drawn on either side. A loop asked for the other side is mirrored from its start.
 
 A hold must breathe: a pose that stands still is a photograph for as long as the hold lasts. `alive` in
 `stretches.ts` lets any pose give way a little and come back, once per `work`, about 4 s in a workout. A test

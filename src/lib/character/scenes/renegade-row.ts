@@ -51,7 +51,9 @@ const movement: Movement = bothSides({
   gear: (body): Gear[] => dumbbells()(body),
 })
 
-export const scene = inFists(authored(movement, { camera: { yaw: 35, pitch: 14 }, still: 0.2 }))
+export const scene = inFists(
+  authored(movement, { camera: { yaw: 35, pitch: 14 }, still: 0.2, shows: 'both' }),
+)
 
 export const checks: SceneChecks = {
   planted: [

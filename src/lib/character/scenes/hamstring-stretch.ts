@@ -51,7 +51,7 @@ export const scene = authored(
       ),
     ),
   },
-  { camera: { yaw: 30, pitch: 8 }, still: 0.5, parts: heldDuring(HOLD, 4) },
+  { camera: { yaw: 30, pitch: 8 }, still: 0.5, shows: 'left', parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

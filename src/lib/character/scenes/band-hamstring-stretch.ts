@@ -48,7 +48,7 @@ export const scene = authored(
     }),
     gear: band,
   },
-  { camera: { yaw: 26, pitch: 14 }, still: 0.55, parts: heldDuring(HOLD, 4) },
+  { camera: { yaw: 26, pitch: 14 }, still: 0.55, shows: 'right', parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

@@ -759,7 +759,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         exercises: [
           ex('neck-stretch', { value: 30 }),
           ex('cross-body-shoulder-stretch', { value: 30 }),
-          ex('wall-chest-stretch', { value: 30 }),
+          ex('wall-chest-stretch', { value: 15 }),
           ex('calf-stretch', { value: 30 }),
           ex('quad-stretch', { value: 30 }),
           ex('hip-flexor-stretch', { value: 45 }),

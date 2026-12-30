@@ -62,7 +62,7 @@ export const scene = authored(
     },
     90,
   ),
-  { camera, still: 0.26 },
+  { camera, still: 0.26, shows: 'both' },
 )
 
 export const checks: SceneChecks = {

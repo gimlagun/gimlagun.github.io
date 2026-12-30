@@ -42,7 +42,7 @@ const standing = authored(
     }),
     gear: () => [{ ...wallPanel(WALL, 1, 1.75), name: 'wall' }],
   },
-  { camera: { yaw: 30, pitch: 8 }, still: 0.5, parts: heldDuring(HOLD, 4) },
+  { camera: { yaw: 30, pitch: 8 }, still: 0.5, shows: 'left', parts: heldDuring(HOLD, 4) },
 )
 export const scene = palmsOn(standing, ['R'])
 

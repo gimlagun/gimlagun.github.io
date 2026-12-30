@@ -49,7 +49,7 @@ export const scene = holding(
         [126, 126, () => racked()],
       ]),
     },
-    { camera, still: 0.33 },
+    { camera, still: 0.33, shows: 'left' },
   ),
   (body) => cleanedBell(camera, body, 'L'),
 )

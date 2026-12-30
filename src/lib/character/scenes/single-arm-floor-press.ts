@@ -25,7 +25,7 @@ const movement: Movement = {
 }
 
 export const scene = onBench(
-  authored(movement, { camera: { yaw: 40, pitch: 28 }, still: 0.25 }),
+  authored(movement, { camera: { yaw: 40, pitch: 28 }, still: 0.25, shows: 'right' }),
   [],
 )
 
