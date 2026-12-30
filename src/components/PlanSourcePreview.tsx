@@ -19,9 +19,9 @@ import {
   type RowEdit,
 } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
-import { ExerciseCatalogPicker } from '@/components/ExerciseCatalogPicker'
 import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
-import { exerciseCatalog, exerciseCatalogById, localizedText } from '@/data/exercises'
+import { UnknownExercises } from '@/components/UnknownExercises'
+import { exerciseCatalog } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useToday } from '@/hooks/useToday'
@@ -36,7 +36,6 @@ import {
   compilePlanSource,
   normalizeExerciseQuery,
   resolveCatalogExercise,
-  suggestCatalogExercises,
   type ExerciseOverride,
   type PlanSource,
   type PlanSourceDay,
@@ -207,17 +206,10 @@ export function PlanSourcePreview({
   const exerciseRows = useMemo(
     () =>
       base.exercises
-        .map((row) => ({ ...row, base: resolveCatalogExercise(exerciseCatalog, row.query) }))
-        .filter((row) => row.base.kind !== 'matched'),
+        .map(({ query }) => query)
+        .filter((query) => resolveCatalogExercise(exerciseCatalog, query).kind !== 'matched'),
     [base],
   )
-
-  /** The AI's name of the exercise being looked up in the whole catalog. */
-  const [searching, setSearching] = useState<string | null>(null)
-
-  function setOverride(query: string, override: ExerciseOverride) {
-    onExerciseOverridesChange?.({ ...overrides, [query]: override })
-  }
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -575,75 +567,13 @@ export function PlanSourcePreview({
         </ul>
       ) : null}
 
-      {exerciseRows.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">{t('planImport.exercisesTitle')}</h3>
-          <ul className="flex flex-col gap-2">
-            {exerciseRows.map((row) => {
-              const choice = overrides[row.query] ?? 'free'
-              const chosen = exerciseCatalogById.get(choice)
-              const suggestions =
-                row.base.kind === 'ambiguous'
-                  ? row.base.candidates
-                  : suggestCatalogExercises(exerciseCatalog, row.query)
-              const candidates =
-                chosen && !suggestions.includes(chosen) ? [chosen, ...suggestions] : suggestions
-
-              return (
-                <li
-                  key={row.query}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{row.query}</p>
-                    <p className="text-xs text-ink-muted">
-                      {chosen ? t('planImport.matchedHint') : t('planImport.unknownHint')}
-                    </p>
-                  </div>
-                  <div className="flex w-full items-center gap-2 sm:w-auto">
-                    <select
-                      aria-label={t('planImport.chooseExercise', { exercise: row.query })}
-                      value={choice}
-                      onChange={(event) =>
-                        setOverride(row.query, event.target.value as ExerciseOverride)
-                      }
-                      className={`${inputField} min-w-0 flex-1 sm:w-64 sm:flex-none`}
-                    >
-                      {candidates.map((candidate) => (
-                        <option key={candidate.id} value={candidate.id}>
-                          {localizedText(candidate.name, language)}
-                        </option>
-                      ))}
-                      <option value="free">{t('planImport.keepFreeText')}</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => setSearching(row.query)}
-                      aria-label={t('planImport.searchExercise', { exercise: row.query })}
-                      className={compactButton}
-                    >
-                      {t('planImport.search')}
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ) : null}
+      <UnknownExercises
+        names={exerciseRows}
+        choices={overrides}
+        onChoose={(query, choice) => onExerciseOverridesChange?.({ ...overrides, [query]: choice })}
+      />
 
       <PlanDisclaimer />
-
-      <ExerciseCatalogPicker
-        open={searching !== null}
-        title={searching ? t('planImport.chooseExercise', { exercise: searching }) : undefined}
-        onClose={() => setSearching(null)}
-        onSelect={(entry) => {
-          if (searching) {
-            setOverride(searching, entry.id)
-          }
-        }}
-      />
 
       <ExerciseSwapPicker
         exercise={swapping?.exercise ?? null}

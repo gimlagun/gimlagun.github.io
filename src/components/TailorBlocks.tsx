@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { equipmentPresets } from '@/data/planTemplates'
 import type { EquipmentId } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
@@ -103,6 +104,7 @@ export function TailorBlocks({
   blocks,
   onChange,
   preferences,
+  aiPath,
 }: {
   /** Names the routine in the removal message. */
   name: string
@@ -110,6 +112,8 @@ export function TailorBlocks({
   onChange: (blocks: Block[]) => void
   /** The answers behind the routine, when it has its own; else the last ones given elsewhere. */
   preferences?: GeneratorOptions
+  /** Where an AI can change the routine; left out when it is not saved. */
+  aiPath?: string
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -406,6 +410,14 @@ export function TailorBlocks({
           {/* An interval has no exercise to swap. */}
           {blocks.some((block) => block.exercises.length > 0) ? (
             <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>
+          ) : null}
+          {aiPath ? (
+            <Link
+              to={aiPath}
+              className="inline-flex min-h-11 w-fit items-center text-sm font-medium underline underline-offset-4"
+            >
+              {t('tailor.askAi')}
+            </Link>
           ) : null}
         </div>
       </details>

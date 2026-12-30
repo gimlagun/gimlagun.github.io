@@ -118,6 +118,29 @@ whole press and a line that says what changed, or that nothing more can. The rul
 `docs/routine-generator.md`. Like swaps, they follow the `preferences` of the routine (the generator page
 passes its answers), else the last answers given elsewhere. Without a known level they assume intermediate.
 
+## Change with AI
+
+For what the buttons cannot express: "supersets, but keep my squats heavy". Same method as plans
+([training-plans.md](training-plans.md#ai-assisted-creation)): the app writes a prompt, the user runs it in their own AI and
+the app checks the answer. The page is `/routines/import` (`src/pages/RoutineImportPage.tsx`), with `?change=<routineId>` or
+`?library=<libraryId>`. Its links come after the app's own tools: at the end of Customize, and under the blocks of a
+library routine. A generated routine has to be saved first.
+
+- **Prompt** (`src/lib/routinePrompt.ts`): the request, the routine as JSON, level, minutes, equipment and areas to go easy
+  on. The rules of the format are constants of `src/lib/planPrompt.ts`, shared with plans. The catalog index always has the
+  routine's own exercises, whatever equipment is ticked. The app asks for no sums, and forbids invented loads.
+- **Answer** (`src/lib/routineSource.ts`): `{ routineSourceVersion: 1, name, description?, blocks }`, with the blocks of
+  version 2 of the plan source. A plan pasted here is told apart, and so is a routine pasted as a plan.
+- **What did not change stays:** a block of the answer that builds the same as an original one is replaced by the original,
+  so nothing the format leaves out is lost. The user's own exercises keep their description in blocks that did change.
+- **Review:** the app works out what was added, removed or changed and the minutes, never the AI. Notes that do not block:
+  over 20% longer than asked, equipment not listed, areas to go easy on, and weights the routine did not have. Then
+  `TailorBlocks`. Choosing another exercise for an unknown name builds the blocks again, so it asks before undoing edits.
+- **Saving** updates the user's own routine or gives a new one; a library routine only gives a new one.
+
+When a prompt changes, try it again in real assistants. On 2026-12-30, "without a barbell", "30 minutes with supersets", "no jumps, my
+knees hurt" and "more fun" were imported at the first try from Claude Sonnet and Haiku, without a change nobody asked for.
+
 ## Families
 
 `exerciseFamilies` (`src/data/exercises.ts`) puts the variants of an exercise in steps from easy to hard,

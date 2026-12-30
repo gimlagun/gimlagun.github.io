@@ -129,7 +129,17 @@ export function RoutineDetailPage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
         {fromLibrary ? (
-          routine.blocks.map((block) => <RoutineBlockSummary key={block.id} block={block} />)
+          <>
+            {routine.blocks.map((block) => (
+              <RoutineBlockSummary key={block.id} block={block} />
+            ))}
+            <Link
+              to={`/routines/import?change=${encodeURIComponent(routine.id)}`}
+              className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+            >
+              {t('library.changeWithAi')}
+            </Link>
+          </>
         ) : (
           <SavedRoutineBlocks key={routine.id} routine={routine} />
         )}

@@ -598,7 +598,8 @@
       "hypertrophy": "Hipertrofia",
       "conditioning": "Acondicionamiento",
       "functional": "Funcional"
-    }
+    },
+    "changeWithAi": "Cambiarla con IA"
   },
   "sharedRoutine": {
     "title": "Rutina compartida",
@@ -650,7 +651,8 @@
       "longer": "Esta rutina no puede alargarse mucho más. Más trabajo aportaría poco hoy.",
       "easier": "Esta rutina no puede ser más fácil. Puedes cambiar o quitar ejercicios más abajo.",
       "harder": "Aquí esta rutina no puede ser más difícil. Sube el peso cuando las series te resulten fáciles."
-    }
+    },
+    "askAi": "¿Otra cosa? Cámbiala con IA"
   },
   "history": {
     "title": "Actividad",
@@ -934,7 +936,7 @@
       "sharing": {
         "title": "Cuando decides compartir",
         "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento y tu perfil. Tú decides adónde va. El archivo del historial (CSV) contiene tus entrenos y resultados registrados, con tus notas.",
-        "p2": "Planes creados con IA: Gimlagun escribe un prompt con tu objetivo, experiencia, días de entreno, material y notas. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
+        "p2": "Planes creados y rutinas cambiadas con IA: para un plan, Gimlagun escribe un prompt con tu objetivo, experiencia, días de entreno, material y notas. Para cambiar una rutina o un plan, el prompt lleva tu petición y esa rutina o ese plan: nombres, descripciones, ejercicios, notas y pesos. Para una rutina lleva también tu experiencia, la duración de la sesión, tu material y las zonas que quieres cuidar. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
         "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud.",
         "p4": "Rutinas: el enlace que compartes contiene la propia rutina, con su nombre, descripción y ejercicios, y tus pesos si los incluyes. Cualquiera que tenga el enlace puede leerla. Al abrirlo, la rutina no se envía a ningún servidor."
       },
@@ -977,8 +979,8 @@
       },
       "thirdParties": {
         "title": "Otros servicios",
-        "body": "GoatCounter cuenta el uso de forma anónima. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo.",
-        "bodySync": "GoatCounter cuenta el uso de forma anónima. La sincronización con Google Drive es opcional y usa tu propia cuenta de Google. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan creado con IA antes de seguirlo."
+        "body": "GoatCounter cuenta el uso de forma anónima. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes y rutinas al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan o rutina con IA antes de seguirlos.",
+        "bodySync": "GoatCounter cuenta el uso de forma anónima. La sincronización con Google Drive es opcional y usa tu propia cuenta de Google. Los comentarios se envían a través de GitHub y puedes llevar los prompts de planes y rutinas al servicio de IA que elijas. Esos servicios tienen sus propias condiciones. Revisa cualquier plan o rutina con IA antes de seguirlos."
       },
       "use": {
         "title": "Uso aceptable",
@@ -1258,7 +1260,8 @@
       "conflictingMetric": "tiene más de un objetivo, como repeticiones y segundos.",
       "emptyPlan": "El plan no tiene días de entrenamiento.",
       "incomplete": "El plan está cortado o dañado. Vuelve a copiar la respuesta entera o pide a tu IA que la repita.",
-      "promptPasted": "Esto es el prompt, no la respuesta. Envíaselo a tu IA y copia lo que conteste."
+      "promptPasted": "Esto es el prompt, no la respuesta. Envíaselo a tu IA y copia lo que conteste.",
+      "isRoutine": "Esto es una rutina, no un plan. Para cambiar una rutina, ábrela y elige Cambiar con IA."
     },
     "previewTitle": "Revisar y guardar",
     "planName": "Nombre del plan",
@@ -1347,6 +1350,43 @@
     "askBody": "Edítalo aquí arriba o pide un cambio a tu IA. El mensaje incluye el plan tal como lo ves.",
     "copyChange": "Copiar la petición",
     "showChange": "Ver la petición"
+  },
+  "routineImport": {
+    "notice": "Di lo que quieres con tus palabras. Aquí revisas la nueva versión de {{routine}} antes de guardarla.",
+    "noticeLibrary": "Di lo que quieres con tus palabras. La nueva versión de {{routine}} se guarda como una rutina tuya.",
+    "placeholder": "Pásala a superseries, mantén pesadas las sentadillas, acaba con core...",
+    "examplesLabel": "Ejemplos",
+    "examples": {
+      "supersets": "Que quepa en 30 minutos con superseries",
+      "quiet": "Sin ruido y sin saltos",
+      "back": "Más espalda y menos pecho",
+      "circuit": "Convierte el final en un circuito"
+    },
+    "answers": "Nivel, equipamiento y zonas que cuidar",
+    "privacy": "El mensaje incluye esta rutina: su nombre, descripción, ejercicios, notas y pesos. Solo sale de la app cuando lo pegas o lo compartes.",
+    "previewAction": "Previsualizar rutina",
+    "errorsTitle": "Hay que corregir la rutina",
+    "errors": {
+      "invalidJson": "No hay ninguna rutina en este texto. Copia la respuesta entera de la IA y pégala otra vez.",
+      "incomplete": "La rutina está cortada o dañada. Copia otra vez la respuesta entera o pide a tu IA que la repita.",
+      "isPlan": "Esto es un plan entero, no una rutina. Tráelo donde se crean los planes con IA."
+    },
+    "openPlans": "Crear un plan con IA",
+    "name": "Nombre de la rutina",
+    "changesTitle": "Qué cambia",
+    "added": "Añadido: {{exercises}}",
+    "removed": "Quitado: {{exercises}}",
+    "changed": "Cambiado: {{exercises}}",
+    "onlyBlocks": "Los mismos ejercicios, con otros bloques, orden o descansos.",
+    "nothing": "Los ejercicios se quedan como estaban.",
+    "tooLong": "Puede durar unos {{minutes}} min, y pediste {{asked}}.",
+    "equipment": "No está en tu equipamiento: {{equipment}}.",
+    "sore": "Carga una zona que quieres cuidar: {{exercises}}.",
+    "newWeights": "Revisa el peso de estos ejercicios, la rutina no lo tenía: {{exercises}}.",
+    "fixesTitle": "La IA dio un rango. La rutina empieza por el valor más bajo:",
+    "save": "Guardar cambios",
+    "saveNew": "Guardar como rutina nueva",
+    "choiceResets": "Esto deshace los cambios que has hecho en la revisión. ¿Continuar?"
   },
   "planGenerator": {
     "goals": {

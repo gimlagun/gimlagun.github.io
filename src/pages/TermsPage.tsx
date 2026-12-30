@@ -7,7 +7,7 @@ import { formatDateKey } from '@/lib/locale'
 import { secondaryButton } from '@/lib/styles'
 
 /** Change it whenever the meaning of the terms changes. */
-const UPDATED_ON = '2026-12-26'
+const UPDATED_ON = '2026-12-30'
 
 const sectionKeys = [
   'service',

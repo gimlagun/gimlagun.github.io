@@ -62,6 +62,12 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
         {shown.blocks.map((block) => (
           <RoutineBlockSummary key={block.id} block={block} />
         ))}
+        <Link
+          to={`/routines/import?library=${routine.id}`}
+          className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+        >
+          {t('library.changeWithAi')}
+        </Link>
       </section>
 
       <div data-bottom-bar className={`${bottomBar} max-sm:gap-2`}>

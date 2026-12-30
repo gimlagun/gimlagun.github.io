@@ -598,7 +598,8 @@
       "hypertrophy": "Hypertrophy",
       "conditioning": "Conditioning",
       "functional": "Functional"
-    }
+    },
+    "changeWithAi": "Change it with AI"
   },
   "sharedRoutine": {
     "title": "Shared routine",
@@ -650,7 +651,8 @@
       "longer": "This routine cannot get much longer. More would add little today.",
       "easier": "This routine cannot get easier. You can swap or remove exercises below.",
       "harder": "This routine cannot get harder here. Add weight when the sets feel easy."
-    }
+    },
+    "askAi": "Something else? Change it with AI"
   },
   "history": {
     "title": "Activity",
@@ -934,7 +936,7 @@
       "sharing": {
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data and your profile. Where it goes is up to you. The history file (CSV) contains your workouts and logged results, with your notes.",
-        "p2": "Plans created with AI: Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. The sports in your profile, cardio outside the app, birth year and body weight are never added to the prompt.",
+        "p2": "Plans created and routines changed with AI: for a plan, Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. To change a routine or a plan, the prompt has your request and that routine or plan: its names, descriptions, exercises, notes and weights. For a routine it also has your experience, session length, equipment and the areas to go easy on. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. The sports in your profile, cardio outside the app, birth year and body weight are never added to the prompt.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
         "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },
@@ -977,8 +979,8 @@
       },
       "thirdParties": {
         "title": "Other services",
-        "body": "GoatCounter counts anonymous usage. Feedback goes through GitHub, and you can take plan prompts to an AI service of your choice. Those services have their own terms. Check any AI-created plan before following it.",
-        "bodySync": "GoatCounter counts anonymous usage. Google Drive sync is optional and uses your own Google account. Feedback goes through GitHub, and you can take plan prompts to an AI service of your choice. Those services have their own terms. Check any AI-created plan before following it."
+        "body": "GoatCounter counts anonymous usage. Feedback goes through GitHub, and you can take prompts for plans and routines to an AI service of your choice. Those services have their own terms. Check any plan or routine made with AI before following it.",
+        "bodySync": "GoatCounter counts anonymous usage. Google Drive sync is optional and uses your own Google account. Feedback goes through GitHub, and you can take prompts for plans and routines to an AI service of your choice. Those services have their own terms. Check any plan or routine made with AI before following it."
       },
       "use": {
         "title": "Acceptable use",
@@ -1258,7 +1260,8 @@
       "conflictingMetric": "it has more than one target, such as reps and seconds.",
       "emptyPlan": "The plan has no training days.",
       "incomplete": "The plan is cut off or damaged. Copy the whole answer again, or ask your AI to repeat it.",
-      "promptPasted": "This is the prompt, not the answer. Send it to your AI, then copy what it replies."
+      "promptPasted": "This is the prompt, not the answer. Send it to your AI, then copy what it replies.",
+      "isRoutine": "This is one routine, not a plan. To change a routine, open it and choose Change with AI."
     },
     "previewTitle": "Review and save",
     "planName": "Plan name",
@@ -1347,6 +1350,43 @@
     "askBody": "Edit it above, or ask your AI for a change. The message includes the plan as you see it.",
     "copyChange": "Copy the request",
     "showChange": "Show the request"
+  },
+  "routineImport": {
+    "notice": "Say what you want in your own words. You review the new version of {{routine}} here before saving it.",
+    "noticeLibrary": "Say what you want in your own words. You save the new version of {{routine}} as a routine of your own.",
+    "placeholder": "Turn this into supersets, keep my squats heavy, finish with core...",
+    "examplesLabel": "Examples",
+    "examples": {
+      "supersets": "Make it fit in 30 minutes with supersets",
+      "quiet": "Quiet and without jumps",
+      "back": "More back, less chest",
+      "circuit": "Turn the end into a circuit"
+    },
+    "answers": "Level, equipment and areas to go easy on",
+    "privacy": "The message includes this routine: its name, description, exercises, notes and weights. It leaves the app only when you paste or share it.",
+    "previewAction": "Preview routine",
+    "errorsTitle": "The routine needs a fix",
+    "errors": {
+      "invalidJson": "There is no routine in this text. Copy the AI's whole answer and paste it again.",
+      "incomplete": "The routine is cut off or damaged. Copy the whole answer again, or ask your AI to repeat it.",
+      "isPlan": "This is a whole plan, not one routine. Bring it in where plans are created with AI."
+    },
+    "openPlans": "Create a plan with AI",
+    "name": "Routine name",
+    "changesTitle": "What changes",
+    "added": "Added: {{exercises}}",
+    "removed": "Removed: {{exercises}}",
+    "changed": "Changed: {{exercises}}",
+    "onlyBlocks": "The same exercises, with other blocks, order or rest.",
+    "nothing": "The exercises stay as they were.",
+    "tooLong": "It may take about {{minutes}} min, and you asked for {{asked}}.",
+    "equipment": "Not in your equipment: {{equipment}}.",
+    "sore": "Loads an area you want to go easy on: {{exercises}}.",
+    "newWeights": "Check the weight of these, the routine did not have it: {{exercises}}.",
+    "fixesTitle": "The AI gave a range. The routine starts at the low end:",
+    "save": "Save changes",
+    "saveNew": "Save as a new routine",
+    "choiceResets": "This undoes the changes you made in the review. Continue?"
   },
   "planGenerator": {
     "goals": {

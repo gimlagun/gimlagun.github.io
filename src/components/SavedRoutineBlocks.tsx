@@ -40,7 +40,12 @@ export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
           {t('tailor.usedInPlans', { count: planCount })}
         </p>
       ) : null}
-      <TailorBlocks name={routine.name} blocks={routine.blocks} onChange={write} />
+      <TailorBlocks
+        name={routine.name}
+        blocks={routine.blocks}
+        onChange={write}
+        aiPath={`/routines/import?change=${encodeURIComponent(routine.id)}`}
+      />
     </div>
   )
 }

@@ -6,6 +6,7 @@ export type PlanAnswerFix = { path: string; from: string; to: number }
 /** Number fields of a plan source, with the units an AI may write after the number. */
 const NUMBER_UNITS: Record<string, readonly string[]> = {
   planSourceVersion: [],
+  routineSourceVersion: [],
   weekday: [],
   sets: ['set', 'sets'],
   rounds: ['round', 'rounds'],

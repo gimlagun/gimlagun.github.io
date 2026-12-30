@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
@@ -8,20 +9,14 @@ import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { equipmentIds, exerciseCatalog, type EquipmentId } from '@/data/exercises'
-import {
-  equipmentForPreset,
-  equipmentPresets,
-  experienceLevelIds,
-  presetForEquipment,
-  type ExperienceLevel,
-} from '@/data/planTemplates'
+import { experienceLevelIds, presetForEquipment, type ExperienceLevel } from '@/data/planTemplates'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
-import { balanceShare } from '@/lib/ageDials'
 import { isDateKey } from '@/lib/dateKey'
+import { knownAnswers } from '@/lib/knownAnswers'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
@@ -35,7 +30,6 @@ import {
 } from '@/lib/planPrompt'
 import type { TrainingPlan } from '@/lib/plans'
 import { addPlanEdit, applyPlanSwaps, undoPlanEdit, type PlanSwaps } from '@/lib/planSwaps'
-import { loadProfile, profileAge, withProfile } from '@/lib/profile'
 import { weeklyMuscleVolume } from '@/lib/planVolume'
 import type { PlanAnswerFix } from '@/lib/planAnswer'
 import {
@@ -48,8 +42,7 @@ import {
   type PlanSourceError,
   type PlanSourceErrorCode,
 } from '@/lib/planSource'
-import { loadStarterAnswers } from '@/lib/starter'
-import { choiceChip, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { choiceChip, compactButton, inputField, primaryButton } from '@/lib/styles'
 import { buildTrainingSummary } from '@/lib/trainingSummary'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
@@ -59,7 +52,15 @@ const DRAFT_KEY = 'plan-import'
 /** A plan ready for the review, with the ranges the app settled. */
 type Review = { source: PlanSource; fixes: PlanAnswerFix[] }
 
-const TEXT_ERRORS = new Set<PlanSourceErrorCode>(['invalidJson', 'incomplete', 'promptPasted'])
+const TEXT_ERRORS = new Set<PlanSourceErrorCode>([
+  'invalidJson',
+  'incomplete',
+  'promptPasted',
+  'isRoutine',
+])
+
+/** The answer is another thing: the AI has nothing to correct. */
+const NO_REPAIR = new Set<PlanSourceErrorCode>(['promptPasted', 'isRoutine'])
 
 /** Errors about the whole text, which need no place in the plan. */
 const WHOLE_PLAN_ERRORS = new Set<PlanSourceErrorCode>([
@@ -68,34 +69,8 @@ const WHOLE_PLAN_ERRORS = new Set<PlanSourceErrorCode>([
   'emptyPlan',
   'incomplete',
   'promptPasted',
+  'isRoutine',
 ])
-
-/** What the user already told the profile, the generator or the home, so nobody answers twice. */
-function knownAnswers() {
-  const options = loadGeneratorOptions()
-  const starter = options ? null : loadStarterAnswers()
-
-  const profile = loadProfile()
-  const answers = withProfile(
-    {
-      experience: options?.experience ?? 'beginner',
-      equipment:
-        options?.equipment ??
-        (starter ? equipmentForPreset(starter.equipment) : equipmentPresets['full-gym']),
-      easeOn: options?.easeOn ?? [],
-      balance: options?.balance,
-    },
-    profile,
-  )
-
-  return {
-    ...answers,
-    // Only when every session would have it: the prompt has no shares, nor the age.
-    balance: balanceShare(answers.balance, profileAge(profile), false) === 1,
-    weekdays: options?.weekdays ?? [1, 3, 5],
-    sessionMinutes: options?.sessionMinutes ?? starter?.minutes ?? 45,
-  }
-}
 
 function NumberField({
   id,
@@ -188,10 +163,6 @@ function PlanImportForm({
   const current = useMemo(() => (plan ? exportPlan(plan, ownRoutines) : null), [plan, ownRoutines])
   const draftKey = plan ? `${DRAFT_KEY}:${plan.id}` : DRAFT_KEY
   const language = i18n.resolvedLanguage ?? i18n.language
-  // jsdom and some webviews have no clipboard even though the DOM type says otherwise.
-  const clipboard = (typeof navigator === 'undefined' ? undefined : navigator.clipboard) as
-    Clipboard | undefined
-
   // Applied, not offered: this flow sends the user to another app, and a phone may reload the page
   // before they come back.
   const [restored] = useState(() => loadFormDraft(draftKey, isPlanImportDraft))
@@ -259,13 +230,6 @@ function PlanImportForm({
   const [startDate, setStartDate] = useState<string | null>(
     restored?.startDate && restored.startDate >= today ? restored.startDate : null,
   )
-  // The text only matters when pasting with one tap is not possible, or something is being fixed.
-  const [byHand, setByHand] = useState(
-    !clipboard?.readText || (answer.trim() !== '' && review === null),
-  )
-  const [pasteBlocked, setPasteBlocked] = useState(false)
-  const answerRef = useRef<HTMLTextAreaElement>(null)
-
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reviewRef = useRef<HTMLHeadingElement>(null)
   const [previews, setPreviews] = useState(0)
@@ -410,7 +374,6 @@ function PlanImportForm({
   /** Another answer is another plan: the errors and the review of the previous one go. */
   function changeAnswer(next: string) {
     setAnswer(next)
-    setPasteBlocked(false)
     setErrors([])
     setReview(null)
     setOverrides({})
@@ -446,11 +409,6 @@ function PlanImportForm({
     return where ? `${where}: ${message}` : message
   }
 
-  function handlePreview(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    openReview(answer)
-  }
-
   function openReview(text: string) {
     const result = parseAnswer(text)
 
@@ -469,32 +427,13 @@ function PlanImportForm({
     setPreviews((previous) => previous + 1)
   }
 
-  /** A whole answer from the clipboard or a file goes straight to the review. */
+  /** A whole answer goes straight to the review. */
   function receiveAnswer(text: string) {
     // The same answer again keeps the choices made in its review.
     if (text !== answer) {
       changeAnswer(text)
     }
     openReview(text)
-  }
-
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (file) {
-      receiveAnswer(await file.text())
-    }
-  }
-
-  async function pasteAnswer() {
-    const text = await clipboard?.readText().catch(() => '')
-    setPasteBlocked(!text?.trim())
-    if (text?.trim()) {
-      receiveAnswer(text)
-    } else {
-      setByHand(true)
-      // The field appears with this change.
-      requestAnimationFrame(() => answerRef.current?.focus())
-    }
   }
 
   return (
@@ -660,100 +599,28 @@ function PlanImportForm({
         <p className="text-xs text-ink-muted">{t('planImport.privacy')}</p>
       </section>
 
-      <form
-        onSubmit={handlePreview}
-        className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
-      >
-        <h2 className="text-xl font-semibold tracking-tight">{t('planImport.answerTitle')}</h2>
-
-        {clipboard?.readText ? (
-          <button type="button" onClick={pasteAnswer} className={`${primaryButton} self-start`}>
-            {t('planImport.pasteAnswer')}
-          </button>
-        ) : null}
-        {pasteBlocked ? (
-          <p role="alert" className="text-sm font-medium text-danger">
-            {t('planImport.pasteBlocked')}
-          </p>
-        ) : null}
-
-        {errors.length > 0 ? (
-          <div
-            role="alert"
-            className="flex flex-col items-start gap-3 rounded-xl border border-danger/40 bg-surface p-4 text-sm"
-          >
-            {textError ? (
-              <p className="font-medium text-danger">{describeError(textError)}</p>
-            ) : (
-              <>
-                <p className="font-semibold text-danger">{t('planImport.errorsTitle')}</p>
-                <p>{t('planImport.errorsBody')}</p>
-              </>
-            )}
-            {textError ? null : (
-              <details className="w-full">
-                <summary className="cursor-pointer font-medium">
-                  {t('planImport.errorsDetail')}
-                </summary>
-                <ul className="mt-2 flex flex-col gap-1">
-                  {errors.map((error, index) => (
-                    <li key={`${error.code}-${error.path}-${index}`}>
-                      {describeError(error)}
-                      {error.detail ? ` (${error.detail})` : ''}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-            {textError?.code === 'promptPasted' ? null : (
-              <AiMessage
-                text={buildRepairPrompt(errors, answer)}
-                copyLabel={t('planImport.copyRepair')}
-                showLabel={t('planImport.showRepair')}
-              />
-            )}
-          </div>
-        ) : null}
-
-        <details
-          open={byHand}
-          onToggle={(event) => setByHand(event.currentTarget.open)}
-          className="rounded-xl border border-line p-3"
-        >
-          <summary className="cursor-pointer text-sm font-medium">{t('planImport.byHand')}</summary>
-          <div className="mt-3 flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="plan-answer" className="text-sm font-medium">
-                {t('planImport.answerLabel')}
-              </label>
-              <textarea
-                id="plan-answer"
-                ref={answerRef}
-                rows={8}
-                value={answer}
-                onChange={(event) => changeAnswer(event.target.value)}
-                className={`${inputField} min-h-40 py-3 font-mono text-xs`}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={answer.trim() === ''}
-              className={`${secondaryButton} self-start disabled:cursor-not-allowed disabled:opacity-40`}
-            >
-              {t('planImport.previewAction')}
-            </button>
-            <label className="flex max-w-full min-w-0 flex-col gap-1.5 text-sm font-medium">
-              {t('planImport.fileLabel')}
-              <input
-                type="file"
-                accept=".json,.txt,.md,application/json,text/plain"
-                onChange={handleFile}
-                className="w-full min-w-0 text-sm text-ink-muted"
-              />
-            </label>
-          </div>
-        </details>
-      </form>
+      <AiAnswerForm
+        answer={answer}
+        onChange={changeAnswer}
+        onReceive={receiveAnswer}
+        problem={
+          errors.length > 0
+            ? {
+                whole: textError ? describeError(textError) : null,
+                title: t('planImport.errorsTitle'),
+                details: errors.map(
+                  (error) => `${describeError(error)}${error.detail ? ` (${error.detail})` : ''}`,
+                ),
+                repair:
+                  textError && NO_REPAIR.has(textError.code)
+                    ? null
+                    : buildRepairPrompt(errors, answer),
+              }
+            : null
+        }
+        previewLabel={t('planImport.previewAction')}
+        startOpen={answer.trim() !== '' && review === null}
+      />
 
       {review ? (
         <PlanSourcePreview

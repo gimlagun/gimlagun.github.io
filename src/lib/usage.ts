@@ -13,6 +13,7 @@ export const usageScreens = [
   '/routines',
   '/routines/new',
   '/routines/generate',
+  '/routines/import',
   '/routines/:routineId',
   '/routines/:routineId/edit',
   '/workout/:routineId',

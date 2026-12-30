@@ -152,6 +152,9 @@ export type PlanSourceErrorCode =
   | 'emptyPlan'
   | 'incomplete'
   | 'promptPasted'
+  /** One routine where a plan was asked for, and the other way round. */
+  | 'isRoutine'
+  | 'isPlan'
 
 export type PlanSourceError = {
   code: PlanSourceErrorCode
@@ -300,28 +303,37 @@ function balancedObjectAt(text: string, start: number): string | null {
   return null
 }
 
-function isPlanCandidate(value: unknown): boolean {
-  return isRecord(value) && value.planSourceVersion !== undefined
+/** The field that tells an answer from any other object: a plan's, or a single routine's. */
+export type SourceVersionField = 'planSourceVersion' | 'routineSourceVersion'
+
+export function hasSourceVersion(
+  value: unknown,
+  field: SourceVersionField = 'planSourceVersion',
+): boolean {
+  return isRecord(value) && value[field] !== undefined
 }
 
 /**
  * Pulls a JSON object out of an AI answer: bare JSON, a fenced block, or a
- * balanced object inside prose. An object that has `planSourceVersion` wins
+ * balanced object inside prose. An object that has the version field wins
  * over an earlier example, and the last one over earlier versions of a chat;
  * without one, the first object is used.
  */
-export function extractJsonObject(text: string): unknown | null {
-  const strict = findJsonObject(text)
-  if (isPlanCandidate(strict)) {
+export function extractJsonObject(
+  text: string,
+  versionField: SourceVersionField = 'planSourceVersion',
+): unknown | null {
+  const strict = findJsonObject(text, versionField)
+  if (hasSourceVersion(strict, versionField)) {
     return strict
   }
 
   const start = text.search(/[{[]/)
-  const relaxed = start === -1 ? null : findJsonObject(relaxJson(text.slice(start)))
-  return isPlanCandidate(relaxed) ? relaxed : (strict ?? relaxed)
+  const relaxed = start === -1 ? null : findJsonObject(relaxJson(text.slice(start)), versionField)
+  return hasSourceVersion(relaxed, versionField) ? relaxed : (strict ?? relaxed)
 }
 
-function findJsonObject(text: string): unknown | null {
+function findJsonObject(text: string, versionField: SourceVersionField): unknown | null {
   const trimmed = text.trim()
   const direct = tryParseJson(trimmed)
   if (direct !== null) {
@@ -333,7 +345,7 @@ function findJsonObject(text: string): unknown | null {
 
   for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)) {
     const fenced = tryParseJson((match[1] ?? '').trim())
-    if (isPlanCandidate(fenced)) {
+    if (hasSourceVersion(fenced, versionField)) {
       plan = fenced
     }
     first ??= fenced
@@ -349,7 +361,7 @@ function findJsonObject(text: string): unknown | null {
     }
 
     const parsed = tryParseJson(candidate)
-    if (isPlanCandidate(parsed)) {
+    if (hasSourceVersion(parsed, versionField)) {
       plan = parsed
       start += candidate.length - 1
     }
@@ -693,7 +705,7 @@ function validateBlock(
   return null
 }
 
-function validateRoutines(value: unknown, errors: PlanSourceError[]): PlanSourceRoutine[] {
+export function validateRoutines(value: unknown, errors: PlanSourceError[]): PlanSourceRoutine[] {
   // An empty list is valid when every training day is a library day.
   if (!Array.isArray(value)) {
     errors.push({ code: 'missingField', path: 'routines' })
@@ -902,12 +914,12 @@ export function parsePlanSource(
   // The prompts hold an example plan, which must never pass for the answer.
   const text = withoutPromptExample(answer)
   const extracted = isFollowUpPrompt(text) ? null : extractJsonObject(text)
-  if (isFollowUpPrompt(text) || (startsWithPlanBrief(text) && !isPlanCandidate(extracted))) {
+  if (isFollowUpPrompt(text) || (startsWithPlanBrief(text) && !hasSourceVersion(extracted))) {
     return { ok: false, errors: [{ code: 'promptPasted', path: '' }] }
   }
 
   // A cut-off or mistyped plan still holds smaller objects: report the plan, not their fields.
-  const isPlan = isPlanCandidate(extracted)
+  const isPlan = hasSourceVersion(extracted)
   if (
     !isPlan &&
     (text.includes('planSourceVersion') || (extracted === null && text.includes('{')))
@@ -917,6 +929,9 @@ export function parsePlanSource(
 
   if (extracted === null) {
     return { ok: false, errors: [{ code: 'invalidJson', path: '$' }] }
+  }
+  if (hasSourceVersion(extracted, 'routineSourceVersion')) {
+    return { ok: false, errors: [{ code: 'isRoutine', path: '' }] }
   }
 
   const { value, fixes } = fixPlanAnswer(extracted)

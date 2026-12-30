@@ -1,0 +1,693 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AiAnswerForm } from '@/components/AiAnswerForm'
+import { AiMessage } from '@/components/AiMessage'
+import { answerSummary } from '@/components/answerSummary'
+import { BackLink } from '@/components/BackLink'
+import { DraftNotice } from '@/components/DraftNotice'
+import { EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
+import { NumberInput } from '@/components/NumberInput'
+import { PlanDisclaimer } from '@/components/PlanDisclaimer'
+import { RoutineStats } from '@/components/RoutineStats'
+import { TailorBlocks } from '@/components/TailorBlocks'
+import { UnknownExercises } from '@/components/UnknownExercises'
+import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
+import { equipmentIds, type EquipmentId } from '@/data/exercises'
+import { experienceLevelIds, type EaseOnArea, type ExperienceLevel } from '@/data/planTemplates'
+import { useActiveWorkout } from '@/hooks/useActiveWorkout'
+import { useFormDraft } from '@/hooks/useFormDraft'
+import { usePlans } from '@/hooks/usePlans'
+import { useRoutines } from '@/hooks/useRoutines'
+import { useSessions } from '@/hooks/useSessions'
+import type { Block } from '@/lib/blockModel'
+import { exerciseName } from '@/lib/exerciseRef'
+import { loadFavoriteExerciseKeys } from '@/lib/favorites'
+import { isRoutineImportDraft, loadFormDraft, type RoutineImportDraft } from '@/lib/formDrafts'
+import { estimatedMinutes } from '@/lib/format'
+import { knownAnswers } from '@/lib/knownAnswers'
+import { blocksEquipment, isFromLibrary } from '@/lib/libraryVersion'
+import type { PlanAnswerFix } from '@/lib/planAnswer'
+import type { GeneratorOptions } from '@/lib/planGenerator'
+import { plansUsingRoutine } from '@/lib/plans'
+import {
+  copyNameOf,
+  locatePlanError,
+  normalizeExerciseQuery,
+  type ExerciseOverride,
+  type PlanSourceError,
+  type PlanSourceErrorCode,
+  type PlanSourceRoutine,
+} from '@/lib/planSource'
+import { buildRoutineChangePrompt, buildRoutineRepairPrompt } from '@/lib/routinePrompt'
+import {
+  checkRoutine,
+  compileRoutineSource,
+  parseRoutineSource,
+  routineChanges,
+} from '@/lib/routineSource'
+import type { ExerciseRef, Routine, RoutineInput } from '@/lib/routines'
+import { chipClass, compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { routineEstimate } from '@/lib/timeEstimate'
+import { buildTrainingSummary } from '@/lib/trainingSummary'
+import { countEvent } from '@/lib/usage'
+
+/** Requests to tap. One that names a time sets it too, or the prompt would ask for two. */
+const EXAMPLES = [
+  { id: 'supersets', minutes: 30 },
+  { id: 'quiet' },
+  { id: 'back' },
+  { id: 'circuit' },
+] as const
+
+/** Errors about the whole text, which need no place in the routine. */
+const TEXT_ERRORS = new Set<PlanSourceErrorCode>([
+  'invalidJson',
+  'incomplete',
+  'promptPasted',
+  'isPlan',
+])
+
+/** The answer is another thing: the AI has nothing to correct. */
+const NO_REPAIR = new Set<PlanSourceErrorCode>(['promptPasted', 'isPlan'])
+
+type Original = RoutineInput & Partial<Pick<Routine, 'id'>>
+
+/** Changes one routine with the user's own AI: `?change=<routineId>` or `?library=<libraryId>`. */
+export function RoutineImportPage() {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const [round, setRound] = useState(0)
+  const [searchParams] = useSearchParams()
+  const { routines, getRoutine } = useRoutines()
+  const changeId = searchParams.get('change')
+  const libraryId = searchParams.get('library')
+  const own = changeId
+    ? getRoutine(changeId)
+    : routines.find((routine) => libraryId && routine.libraryRoutineId === libraryId)
+  const library = useMemo(() => {
+    const found = !changeId && libraryId ? libraryRoutine(libraryId) : undefined
+    return found ? createRoutineFromDefault(found, language) : undefined
+  }, [changeId, libraryId, language])
+  // In the user's list a library routine has their weights.
+  const original: Original | undefined = own ?? library
+
+  if (!original) {
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
+        <h1 className="text-2xl font-semibold">{t('routines.notFound')}</h1>
+        <Link to="/routines" className={primaryButton}>
+          {t('routines.backToRoutines')}
+        </Link>
+      </div>
+    )
+  }
+
+  const key = own?.id ?? `library:${libraryId}`
+  return (
+    <RoutineImportForm
+      key={`${key}:${round}`}
+      draftKey={`routine-import:${key}`}
+      original={original}
+      backTo={changeId ? `/routines/${changeId}` : `/library/${libraryId}`}
+      restarted={round > 0}
+      onStartOver={() => setRound((previous) => previous + 1)}
+    />
+  )
+}
+
+function RoutineImportForm({
+  original,
+  draftKey,
+  backTo,
+  restarted,
+  onStartOver,
+}: {
+  original: Original
+  draftKey: string
+  backTo: string
+  /** The user chose to start over: the page begins at its title. */
+  restarted: boolean
+  onStartOver: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  const { routines, createRoutine, updateRoutine } = useRoutines()
+  const { activePlans } = usePlans()
+  const active = useActiveWorkout()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const fromLibrary = isFromLibrary({ libraryRoutineId: original.libraryRoutineId ?? null })
+  /** The routine to update; the library owns its own, so those only give a new one. */
+  const ownId = fromLibrary ? undefined : original.id
+  const minutesNow = estimatedMinutes(routineEstimate(original.blocks))
+
+  // Applied, not offered: this flow sends the user to another app, and a phone may reload the page
+  // before they come back.
+  const [restored] = useState(() => loadFormDraft(draftKey, isRoutineImportDraft))
+  const [known] = useState(() => {
+    const answers = knownAnswers()
+    const needed = blocksEquipment(original.blocks)
+    return {
+      ...answers,
+      // Whoever has the routine has what it needs, until they say otherwise.
+      equipment: equipmentIds.filter((id) => answers.equipment.includes(id) || needed.includes(id)),
+    }
+  })
+
+  const [request, setRequest] = useState(restored?.request ?? '')
+  const [sessionMinutes, setSessionMinutes] = useState(
+    restored?.sessionMinutes ?? Math.max(5, minutesNow),
+  )
+  const [experience, setExperience] = useState<ExperienceLevel>(
+    restored?.experience ?? known.experience,
+  )
+  const [equipment, setEquipment] = useState<EquipmentId[]>(restored?.equipment ?? known.equipment)
+  const [easeOn, setEaseOn] = useState<EaseOnArea[]>(restored?.easeOn ?? known.easeOn)
+  const [includeTraining, setIncludeTraining] = useState(restored?.includeTraining ?? false)
+  const sessions = useSessions()
+  const training = useMemo(
+    () => buildTrainingSummary(sessions, loadFavoriteExerciseKeys(), new Date()),
+    [sessions],
+  )
+
+  const [answer, setAnswer] = useState(restored?.answer ?? '')
+  const [errors, setErrors] = useState<PlanSourceError[]>([])
+  const [review, setReview] = useState<{
+    source: PlanSourceRoutine
+    fixes: PlanAnswerFix[]
+  } | null>(() => {
+    const result = restored?.reviewing ? parseRoutineSource(restored.answer) : null
+    return result?.ok ? result : null
+  })
+  const [overrides, setOverrides] = useState<Record<string, ExerciseOverride>>(
+    restored?.overrides ?? {},
+  )
+  const [edited, setEdited] = useState<Block[] | null>(restored?.edited ?? null)
+  const [name, setName] = useState<string | null>(restored?.name ?? null)
+
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const reviewRef = useRef<HTMLHeadingElement>(null)
+  const [previews, setPreviews] = useState(0)
+
+  const draft = useFormDraft<RoutineImportDraft>({
+    key: draftKey,
+    value: {
+      request,
+      sessionMinutes,
+      experience,
+      equipment,
+      easeOn,
+      includeTraining,
+      answer,
+      reviewing: review !== null,
+      overrides,
+      edited,
+      name,
+    },
+    isDraft: isRoutineImportDraft,
+  })
+
+  useEffect(() => {
+    if (restarted) {
+      window.scrollTo(0, 0)
+      headingRef.current?.focus({ preventScroll: true })
+    }
+  }, [restarted])
+
+  useEffect(() => {
+    // The review opens below the answer, out of sight on a phone.
+    if (previews > 0) {
+      reviewRef.current?.focus({ preventScroll: true })
+      reviewRef.current?.scrollIntoView({ block: 'start' })
+    }
+  }, [previews])
+
+  const compiled = useMemo(
+    () => (review ? compileRoutineSource(review.source, original, overrides) : null),
+    [review, original, overrides],
+  )
+  const blocks = edited ?? compiled?.routine.blocks ?? []
+
+  const preferences = useMemo(
+    (): GeneratorOptions => ({
+      goal: 'fitness',
+      sport: null,
+      experience,
+      weekdays: known.weekdays,
+      sessionMinutes,
+      equipment,
+      easeOn,
+    }),
+    [experience, known, sessionMinutes, equipment, easeOn],
+  )
+
+  function startOver() {
+    if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
+      return
+    }
+
+    draft.clear()
+    onStartOver()
+  }
+
+  /** Another answer is another routine: the errors and the review of the previous one go. */
+  function changeAnswer(next: string) {
+    setAnswer(next)
+    setErrors([])
+    setReview(null)
+    setOverrides({})
+    setEdited(null)
+    setName(null)
+  }
+
+  /** A whole answer goes straight to the review. */
+  function receiveAnswer(text: string) {
+    // The same answer again keeps the choices made in its review.
+    if (text !== answer) {
+      changeAnswer(text)
+    }
+
+    const result = parseRoutineSource(text)
+    setErrors(result.ok ? [] : result.errors)
+    setReview(result.ok ? result : null)
+    if (result.ok) {
+      setPreviews((previous) => previous + 1)
+    }
+  }
+
+  function chooseExercise(query: string, choice: ExerciseOverride) {
+    // The changes were made on the blocks that this choice builds again.
+    if (edited && !window.confirm(t('routineImport.choiceResets'))) {
+      return
+    }
+
+    setEdited(null)
+    setOverrides((previous) => ({ ...previous, [query]: choice }))
+  }
+
+  /** Where something is in the routine, in the user's words. */
+  function describePath(path: string): string {
+    const { block, exercise, field } = locatePlanError(`routines[0].${path}`, '')
+    return [
+      block === undefined ? undefined : t('planImport.location.block', { number: block }),
+      exercise === undefined ? undefined : t('planImport.location.exercise', { number: exercise }),
+      field && i18n.exists(`planImport.fields.${field}`)
+        ? t(`planImport.fields.${field}`)
+        : undefined,
+    ]
+      .filter(Boolean)
+      .join(', ')
+  }
+
+  function describeError({ code, path }: PlanSourceError): string {
+    const message = i18n.exists(`routineImport.errors.${code}`)
+      ? t(`routineImport.errors.${code}`)
+      : t(`planImport.errors.${code}`)
+    const where = TEXT_ERRORS.has(code) || code === 'invalidVersion' ? '' : describePath(path)
+    return where ? `${where}: ${message}` : message
+  }
+
+  /** Nothing in the text could be read as a routine. */
+  const textError = errors.find(({ code }) => TEXT_ERRORS.has(code))
+
+  function save(asNew: boolean) {
+    if (!compiled) {
+      return
+    }
+
+    const chosen = name?.trim() || compiled.routine.name
+    const { description } = compiled.routine
+    if (ownId && !asNew) {
+      updateRoutine(ownId, { name: chosen, description, blocks })
+      draft.clear()
+      void navigate(`/routines/${ownId}`)
+      return
+    }
+
+    const taken = new Set(
+      [original.name, ...routines.map((routine) => routine.name)].map(normalizeExerciseQuery),
+    )
+    const isTaken = (value: string) => taken.has(normalizeExerciseQuery(value))
+    const created = createRoutine({
+      name: isTaken(chosen) ? copyNameOf(chosen, isTaken) : chosen,
+      description,
+      blocks,
+      libraryRoutineId: null,
+      ...(original.readySeconds === undefined ? {} : { readySeconds: original.readySeconds }),
+    })
+    // As a copy of it does: the user's own routine comes from none of the counted places.
+    if (fromLibrary) {
+      countEvent('routine-library')
+    }
+    draft.clear()
+    void navigate(`/routines/${created.id}`, { state: { added: true } })
+  }
+
+  const summary = answerSummary({ experience, equipment, easeOn }, t, language)
+  const planCount = ownId ? plansUsingRoutine(activePlans, ownId).length : 0
+  const inProgress = ownId !== undefined && active?.startedAt != null && active.routine.id === ownId
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+      <header>
+        <BackLink to={backTo}>{original.name}</BackLink>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+        >
+          {t('planImport.changeTitle')}
+        </h1>
+        <p className="mt-2 text-ink-muted">
+          {t(ownId ? 'routineImport.notice' : 'routineImport.noticeLibrary', {
+            routine: original.name,
+          })}
+        </p>
+      </header>
+
+      {restored ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+          <span>{t('planImport.resumed')}</span>
+          <button type="button" onClick={startOver} className={compactButton}>
+            {t('planImport.startOver')}
+          </button>
+        </div>
+      ) : null}
+      <DraftNotice
+        offered={false}
+        saveFailed={draft.saveFailed}
+        onRestore={draft.dismissOffer}
+        onDiscard={draft.dismissOffer}
+      />
+
+      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <h2 className="text-xl font-semibold tracking-tight">{t('planImport.changeStep')}</h2>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="routine-request" className="text-sm font-medium">
+            {t('planImport.change')}
+          </label>
+          <textarea
+            id="routine-request"
+            rows={3}
+            value={request}
+            onChange={(event) => setRequest(event.target.value)}
+            placeholder={t('routineImport.placeholder')}
+            className={`${inputField} min-h-20 py-3`}
+          />
+          <div
+            role="group"
+            aria-label={t('routineImport.examplesLabel')}
+            className="mt-1.5 flex flex-wrap gap-2"
+          >
+            {EXAMPLES.map(({ id, ...example }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setRequest(t(`routineImport.examples.${id}`))
+                  if ('minutes' in example) {
+                    setSessionMinutes(example.minutes)
+                  }
+                }}
+                className={`${chipClass(false)} min-h-11 px-4 text-left`}
+              >
+                {t(`routineImport.examples.${id}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5 sm:max-w-xs">
+          <label htmlFor="routine-minutes" className="text-sm font-medium">
+            {t('planImport.sessionMinutes')}
+          </label>
+          <NumberInput
+            id="routine-minutes"
+            inputMode="numeric"
+            min={5}
+            integer
+            value={sessionMinutes}
+            onValueChange={(next) => setSessionMinutes(next ?? 5)}
+            className={inputField}
+          />
+        </div>
+
+        <details className="rounded-xl border border-line p-3">
+          <summary className="cursor-pointer text-sm font-medium">
+            {t('routineImport.answers')}
+            <span className="font-normal text-ink-muted">
+              {' · '}
+              {[summary.experience, summary.equipment, summary.easeOn].filter(Boolean).join(' · ')}
+            </span>
+          </summary>
+          <div className="mt-3 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="routine-experience" className="text-sm font-medium">
+                {t('planImport.experience')}
+              </label>
+              <select
+                id="routine-experience"
+                value={experience}
+                onChange={(event) => setExperience(event.target.value as ExperienceLevel)}
+                className={inputField}
+              >
+                {experienceLevelIds.map((level) => (
+                  <option key={level} value={level}>
+                    {t(`library.levels.${level}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1.5 text-sm font-medium">{t('planImport.equipment')}</legend>
+              <EquipmentPicker equipment={equipment} onChange={setEquipment} />
+            </fieldset>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1.5 text-sm font-medium">{t('planGenerator.easeOn')}</legend>
+              <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
+            </fieldset>
+          </div>
+        </details>
+
+        {training ? (
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={includeTraining}
+              onChange={(event) => setIncludeTraining(event.target.checked)}
+            />
+            <span>
+              <span className="block font-medium">{t('planImport.includeTraining')}</span>
+              <span className="block text-ink-muted">{t('planImport.includeTrainingHint')}</span>
+            </span>
+          </label>
+        ) : null}
+
+        <p className="text-sm text-ink-muted">{t('routineImport.privacy')}</p>
+        <AiMessage
+          text={buildRoutineChangePrompt(
+            {
+              sessionMinutes,
+              equipment,
+              experience,
+              easeOn,
+              outputLanguage: language,
+              training: includeTraining ? training : null,
+            },
+            { request, routine: original, minutes: minutesNow },
+          )}
+          disabled={request.trim() === ''}
+          copyLabel={t('planImport.copyPrompt')}
+          showLabel={t('planImport.showPrompt')}
+          primary
+        />
+      </section>
+
+      <AiAnswerForm
+        answer={answer}
+        onChange={changeAnswer}
+        onReceive={receiveAnswer}
+        problem={
+          errors.length > 0
+            ? {
+                whole: textError ? describeError(textError) : null,
+                title: t('routineImport.errorsTitle'),
+                details: errors.map(
+                  (error) => `${describeError(error)}${error.detail ? ` (${error.detail})` : ''}`,
+                ),
+                repair:
+                  textError && NO_REPAIR.has(textError.code)
+                    ? null
+                    : buildRoutineRepairPrompt(errors, answer),
+              }
+            : null
+        }
+        previewLabel={t('routineImport.previewAction')}
+        startOpen={answer.trim() !== '' && review === null}
+      />
+      {textError?.code === 'isPlan' ? (
+        <Link to="/plans/import" className={`${secondaryButton} self-start`}>
+          {t('routineImport.openPlans')}
+        </Link>
+      ) : null}
+
+      {review && compiled ? (
+        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+          <h2
+            ref={reviewRef}
+            tabIndex={-1}
+            className="scroll-mt-24 text-xl font-semibold tracking-tight outline-none"
+          >
+            {t('planImport.reviewStep')}
+          </h2>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="routine-name" className="text-sm font-medium">
+              {t('routineImport.name')}
+            </label>
+            <input
+              id="routine-name"
+              value={name ?? compiled.routine.name}
+              onChange={(event) => setName(event.target.value)}
+              className={inputField}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            {compiled.routine.description ? (
+              <p className="text-sm text-ink-muted">{compiled.routine.description}</p>
+            ) : null}
+            <RoutineStats routine={{ blocks }} />
+          </div>
+
+          <ReviewNotes
+            before={original.blocks}
+            after={blocks}
+            answers={{ sessionMinutes, equipment, easeOn }}
+            fixes={review.fixes.map((fix) => ({ ...fix, where: describePath(fix.path) }))}
+          />
+
+          <UnknownExercises
+            names={Object.keys(compiled.choices)}
+            choices={compiled.choices}
+            onChoose={chooseExercise}
+          />
+
+          <TailorBlocks
+            name={name ?? compiled.routine.name}
+            blocks={blocks}
+            onChange={setEdited}
+            preferences={preferences}
+          />
+
+          <PlanDisclaimer />
+
+          {inProgress ? (
+            <p className="text-sm text-ink-muted">{t('editor.inProgressNotice')}</p>
+          ) : null}
+          {planCount > 0 ? (
+            <p className="text-sm text-ink-muted">
+              {t('tailor.usedInPlans', { count: planCount })}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-3">
+            {ownId ? (
+              <button type="button" onClick={() => save(false)} className={primaryButton}>
+                {t('routineImport.save')}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => save(true)}
+              className={ownId ? secondaryButton : primaryButton}
+            >
+              {t('routineImport.saveNew')}
+            </button>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+/** What the app itself sees in the new version: the differences, and what to look at twice. */
+function ReviewNotes({
+  before,
+  after,
+  answers,
+  fixes,
+}: {
+  before: Block[]
+  after: Block[]
+  answers: { sessionMinutes: number; equipment: EquipmentId[]; easeOn: EaseOnArea[] }
+  fixes: (PlanAnswerFix & { where: string })[]
+}) {
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
+  const names = (refs: ExerciseRef[]) => refs.map((ref) => exerciseName(ref, language)).join(', ')
+
+  const changes = routineChanges(before, after)
+  const minutes = {
+    from: estimatedMinutes(routineEstimate(before)),
+    to: estimatedMinutes(routineEstimate(after)),
+  }
+  const lines = [
+    ...(['added', 'removed', 'changed'] as const).map((kind) =>
+      changes[kind].length > 0
+        ? t(`routineImport.${kind}`, { exercises: names(changes[kind]) })
+        : null,
+    ),
+    changes.onlyBlocks ? t('routineImport.onlyBlocks') : null,
+    minutes.from === minutes.to ? null : t('tailor.adjusted.minutes', minutes),
+  ].filter((line) => line !== null)
+
+  const checks = checkRoutine(after, before, answers)
+  const warnings = [
+    checks.tooLong === null
+      ? null
+      : t('routineImport.tooLong', {
+          minutes: estimatedMinutes(checks.tooLong),
+          asked: answers.sessionMinutes,
+        }),
+    checks.equipment.length > 0
+      ? t('routineImport.equipment', {
+          equipment: checks.equipment.map((id) => t(`catalog.equipment.${id}`)).join(', '),
+        })
+      : null,
+    checks.sore.length > 0 ? t('routineImport.sore', { exercises: names(checks.sore) }) : null,
+    checks.newWeights.length > 0
+      ? t('routineImport.newWeights', { exercises: names(checks.newWeights) })
+      : null,
+  ].filter((line) => line !== null)
+
+  return (
+    <>
+      <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+        <h3 className="font-semibold">{t('routineImport.changesTitle')}</h3>
+        <ul className="flex flex-col gap-1">
+          {(lines.length > 0 ? lines : [t('routineImport.nothing')]).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </div>
+      {warnings.length > 0 ? (
+        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+          {warnings.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ) : null}
+      {fixes.length > 0 ? (
+        <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+          <p>{t('routineImport.fixesTitle')}</p>
+          <ul className="text-ink-muted">
+            {fixes.map(({ path, where, from, to }) => (
+              <li key={path}>{t('planImport.fix', { where, from, to })}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </>
+  )
+}

@@ -235,6 +235,7 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 - `src/lib/planPrompt.ts` - brief, catalog index, change and repair prompts.
 - `src/lib/planAnswer.ts` - slips of an AI answer put right before validating it.
 - `src/lib/planBlock.ts` - blocks of version 2: types, checks, to the model and back.
+- `src/lib/routinePrompt.ts`, `routineSource.ts` - the same for one routine ([routine-tailoring.md](routine-tailoring.md#change-with-ai)).
 - `src/lib/planExport.ts` - plans and routines written back as plan source.
 - `src/lib/trainingSummary.ts` - recent training for the prompt, when the user adds it.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
@@ -246,6 +247,8 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 - `src/data/planTemplates.ts`, `src/lib/planGenerator.ts` - generator rules and engine.
 - `src/data/libraryPlans.ts` - ready-made plans built from library routines.
 - `src/components/PlanSourcePreview.tsx` - the shared review and save step.
+- `src/components/AiAnswerForm.tsx`, `UnknownExercises.tsx` - the pasted answer with its errors, and the names the catalog
+  does not settle. Shared with the change of one routine.
 - `src/pages/PlansPage.tsx`, `PlanDetailPage.tsx`, `PlanEditorPage.tsx`, `PlanImportPage.tsx`,
   `PlanGeneratorPage.tsx` - routes `/plans`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/new/manual`, `/plans/generate`, `/plans/import`.

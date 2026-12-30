@@ -1,5 +1,10 @@
 import { equipmentIds, type EquipmentId } from '@/data/exercises'
-import { experienceLevelIds, type ExperienceLevel } from '@/data/planTemplates'
+import {
+  easeOnAreaIds,
+  experienceLevelIds,
+  type EaseOnArea,
+  type ExperienceLevel,
+} from '@/data/planTemplates'
 import { readJson, removeStored, writeJson } from './storage'
 import { isDateKey } from './dateKey'
 import type { RecentTraining } from '@/lib/recentTraining'
@@ -80,6 +85,24 @@ export type PlanImportDraft = {
   request: string
   name: string | null
   startDate: string | null
+}
+
+/** The page that changes a routine with AI: the request, the answer and what its review changed. */
+export type RoutineImportDraft = {
+  request: string
+  sessionMinutes: number
+  experience: ExperienceLevel
+  equipment: EquipmentId[]
+  easeOn: EaseOnArea[]
+  /** Adds recent training to the prompt. */
+  includeTraining: boolean
+  answer: string
+  /** The review was open. */
+  reviewing: boolean
+  overrides: Record<string, ExerciseOverride>
+  /** The blocks once the user changed them in the review. */
+  edited: Block[] | null
+  name: string | null
 }
 
 function loadDrafts(): Record<string, unknown> {
@@ -286,5 +309,27 @@ export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
     typeof value.request === 'string' &&
     isNullableString(value.name) &&
     isNullableDate(value.startDate)
+  )
+}
+
+export function isRoutineImportDraft(value: unknown): value is RoutineImportDraft {
+  return (
+    isRecord(value) &&
+    typeof value.request === 'string' &&
+    isCount(value.sessionMinutes) &&
+    value.sessionMinutes > 0 &&
+    experienceLevelIds.some((id) => id === value.experience) &&
+    Array.isArray(value.equipment) &&
+    value.equipment.every((item) => equipmentIds.some((id) => id === item)) &&
+    Array.isArray(value.easeOn) &&
+    value.easeOn.every((item) => easeOnAreaIds.some((id) => id === item)) &&
+    typeof value.includeTraining === 'boolean' &&
+    typeof value.answer === 'string' &&
+    typeof value.reviewing === 'boolean' &&
+    isRecord(value.overrides) &&
+    Object.values(value.overrides).every((choice) => typeof choice === 'string') &&
+    (value.edited === null ||
+      (Array.isArray(value.edited) && value.edited.length > 0 && value.edited.every(isBlock))) &&
+    isNullableString(value.name)
   )
 }

@@ -81,6 +81,9 @@ const RoutineDetailPage = lazy(() =>
 const RoutineEditorPage = lazy(() =>
   import('@/pages/RoutineEditorPage').then((module) => ({ default: module.RoutineEditorPage })),
 )
+const RoutineImportPage = lazy(() =>
+  import('@/pages/RoutineImportPage').then((module) => ({ default: module.RoutineImportPage })),
+)
 const RoutineGeneratorPage = lazy(() =>
   import('@/pages/RoutineGeneratorPage').then((module) => ({
     default: module.RoutineGeneratorPage,
@@ -139,6 +142,7 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/routines" element={<RoutinesPage />} />
           <Route path="/routines/new" element={<RoutineEditorPage />} />
           <Route path="/routines/generate" element={<RoutineGeneratorPage />} />
+          <Route path="/routines/import" element={<RoutineImportPage />} />
           <Route path="/routines/:routineId" element={<RoutineDetailPage />} />
           <Route path="/routines/:routineId/edit" element={<RoutineEditorPage />} />
           <Route path="/workout/:routineId" element={<WorkoutPage />} />
