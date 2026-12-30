@@ -6,6 +6,8 @@ import {
   exerciseKey,
   isTrackableProgress,
   orderProgressByFavorites,
+  progressSeries,
+  progressSince,
   type ExerciseProgress,
 } from './progression'
 import type { PerformedItem, WorkoutSession } from './routines'
@@ -64,6 +66,13 @@ describe('estimateOneRepMax', () => {
   it('uses the Epley formula', () => {
     expect(estimateOneRepMax(10, 40)).toBeCloseTo(53.33, 1)
   })
+
+  it('takes a single as it is, and nothing from long sets or no weight', () => {
+    expect(estimateOneRepMax(1, 100)).toBe(100)
+    expect(estimateOneRepMax(11, 40)).toBeNull()
+    expect(estimateOneRepMax(0, 40)).toBeNull()
+    expect(estimateOneRepMax(5, 0)).toBeNull()
+  })
 })
 
 describe('buildExerciseProgress', () => {
@@ -85,7 +94,6 @@ describe('buildExerciseProgress', () => {
       metric: 'reps',
       bestValue: 10,
       totalSets: 2,
-      volumeKg: 0,
     })
     expect(progress[0]?.sessions.map((summary) => summary.sessionId)).toEqual(['s2', 's1'])
   })
@@ -104,7 +112,7 @@ describe('buildExerciseProgress', () => {
     ])
   })
 
-  it('tracks volume and estimated 1RM for weighted sets', () => {
+  it('tracks the heaviest weight with its reps, and the estimated 1RM', () => {
     const progress = buildExerciseProgress([
       session('s1', '2026-01-01T00:00:00.000Z', [
         item({ actual: { value: 10, weightKg: 20, rpe: null, durationSeconds: null } }),
@@ -112,9 +120,8 @@ describe('buildExerciseProgress', () => {
       ]),
     ])
 
-    expect(progress[0]?.volumeKg).toBe(10 * 20 + 8 * 25)
+    expect(progress[0]).toMatchObject({ bestWeightKg: 25, bestWeightValue: 8 })
     expect(progress[0]?.bestOneRepMaxKg).toBeCloseTo(25 * (1 + 8 / 30))
-    expect(progress[0]?.sessions[0]?.trend).toBeCloseTo(25 * (1 + 8 / 30))
   })
 
   it('keeps every set behind a session summary', () => {
@@ -149,8 +156,7 @@ describe('buildExerciseProgress', () => {
       ]),
     ])
 
-    expect(progress[0]).toMatchObject({ metric: 'time', bestValue: 50, volumeKg: 0 })
-    expect(progress[0]?.sessions[0]?.trend).toBe(50)
+    expect(progress[0]).toMatchObject({ metric: 'time', bestValue: 50 })
   })
 
   it('ignores sets logged under an older metric', () => {
@@ -180,7 +186,6 @@ describe('buildExerciseProgress', () => {
 
     expect(progress[0]?.totalSets).toBe(1)
     expect(progress[0]?.bestValue).toBeNull()
-    expect(progress[0]?.sessions[0]?.trend).toBe(0)
   })
 
   it('orders exercises by most recently performed', () => {
@@ -235,6 +240,57 @@ describe('isTrackableProgress', () => {
   })
 })
 
+function series(exercise: ExerciseProgress) {
+  const { kind, points } = progressSeries(exercise)
+  return [kind, ...points.map(({ value }) => value)]
+}
+
+/** One session a day from January 1st, each with its sets of [reps, weight]. */
+function lifts(...days: [number, number | null][][]): ExerciseProgress {
+  return only(
+    buildExerciseProgress(
+      days.map((sets, day) =>
+        session(
+          `s${day}`,
+          `2026-01-0${day + 1}T00:00:00.000Z`,
+          sets.map(([value, weightKg]) =>
+            item({ actual: { value, weightKg, rpe: null, durationSeconds: null } }),
+          ),
+        ),
+      ),
+    ),
+  )
+}
+
+describe('progressSeries', () => {
+  it('follows the estimated max while every session with a weight has one', () => {
+    expect(series(lifts([[1, 60]], [[12, null]], [[1, 65]]))).toEqual(['oneRepMax', 60, 65])
+  })
+
+  it('follows the weight when some sets are too long for an estimate', () => {
+    expect(series(lifts([[15, 20]], [[8, 25]]))).toEqual(['weight', 20, 25])
+  })
+
+  it('follows the reps while the weight stays the same', () => {
+    expect(series(lifts([[12, 20]], [[15, 20]]))).toEqual(['value', 12, 15])
+    expect(series(lifts([[8, null]], [[9, 0]]))).toEqual(['value', 8, 9])
+  })
+})
+
+describe('progressSince', () => {
+  it('counts only what was done in the period', () => {
+    const all = lifts([[5, 80]], [[5, 60]], [[8, 60]])
+    expect(all).toMatchObject({ bestWeightKg: 80, bestWeightValue: 5, totalSets: 3 })
+    expect(progressSince(all, '2026-01-02')).toMatchObject({
+      bestWeightKg: 60,
+      bestWeightValue: 8,
+      totalSets: 2,
+      bestOneRepMaxKg: 76,
+    })
+    expect(progressSince(all, '2026-02-01')).toMatchObject({ sessions: [], bestWeightKg: null })
+  })
+})
+
 describe('orderProgressByFavorites', () => {
   it('puts favorites first and keeps the rest in order', () => {
     const progress = buildExerciseProgress([
@@ -261,7 +317,7 @@ describe('assisted exercises', () => {
       actual: { value, weightKg, rpe: null, durationSeconds: null },
     })
 
-  it('counts the least help as the best, with no volume or estimated 1RM', () => {
+  it('counts the least help as the best, with no estimated 1RM', () => {
     const progress = only(
       buildExerciseProgress([
         session('a', '2026-01-01T00:00:00.000Z', [assistedSet(8, 40), assistedSet(8, 35)]),
@@ -272,10 +328,10 @@ describe('assisted exercises', () => {
     expect(progress).toMatchObject({
       assisted: true,
       bestWeightKg: 30,
+      bestWeightValue: 6,
       bestOneRepMaxKg: null,
-      volumeKg: 0,
     })
-    expect(progress.sessions.map((entry) => entry.trend)).toEqual([30, 35])
+    expect(series(progress)).toEqual(['weight', 35, 30])
     expect(isTrackableProgress(progress)).toBe(true)
   })
 })

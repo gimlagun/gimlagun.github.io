@@ -732,7 +732,7 @@
     "best": "Onena",
     "estimatedOneRepMax": "1RM estim.",
     "leastAssistance": "Laguntza txikiena",
-    "volume": "Bolumena",
+    "heaviestWeight": "Pisu handiena",
     "sessionHistory": "Saioen historia",
     "performedSets": "Egindako serieak",
     "favorite": "Gehitu {{name}} gogokoetara",
@@ -746,6 +746,8 @@
     "sessionCount_other": "{{count}} saio",
     "range": "Tartea: {{low}} – {{high}}",
     "trendSummary": "{{name}}, {{metric}}: {{first}} ({{firstDate}}), {{latest}} ({{latestDate}}), aldaketa {{change}}. Tartea: {{low}} – {{high}}.",
+    "trendSummarySame": "{{name}}, {{metric}}: {{first}} ({{firstDate}} eta {{latestDate}}). Tartea: {{low}} – {{high}}.",
+    "noResults": "Ez dago emaitzarik aldi honetan.",
     "period": "Aldia",
     "periods": {
       "all": "Dena",

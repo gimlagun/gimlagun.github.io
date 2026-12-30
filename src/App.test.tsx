@@ -1590,7 +1590,7 @@ describe('App', () => {
     expect(
       screen.getByRole('img', { name: /^barbell bench press, est\. 1rm/i }),
     ).toBeInTheDocument()
-    expect(screen.getByText('760 kg')).toBeInTheDocument()
+    expect(screen.getByText('45 kg', { selector: 'dd' })).toBeInTheDocument()
   })
 
   it('logs results for exercises done outside the app', async () => {

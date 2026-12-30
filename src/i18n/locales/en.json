@@ -732,7 +732,7 @@
     "best": "Best",
     "estimatedOneRepMax": "Est. 1RM",
     "leastAssistance": "Least assistance",
-    "volume": "Volume",
+    "heaviestWeight": "Heaviest weight",
     "sessionHistory": "Session history",
     "performedSets": "Sets performed",
     "favorite": "Add {{name}} to favorites",
@@ -746,6 +746,8 @@
     "sessionCount_other": "{{count}} sessions",
     "range": "Range {{low}} to {{high}}",
     "trendSummary": "{{name}}, {{metric}}: {{first}} on {{firstDate}}, {{latest}} on {{latestDate}}, change {{change}}. Range {{low}} to {{high}}.",
+    "trendSummarySame": "{{name}}, {{metric}}: {{first}} on {{firstDate}} and on {{latestDate}}. Range {{low}} to {{high}}.",
+    "noResults": "No results in this period.",
     "period": "Period",
     "periods": {
       "all": "All",

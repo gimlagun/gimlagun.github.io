@@ -192,7 +192,7 @@ own description.
   hides the weight field for bands, ab wheels, ropes, bikes, rowers, and for mobility and cardio done without a
   load. A weight that is already there stays editable.
 - **Assisted** catalog exercises (`assisted: true`) log help as `weightKg`. Less is better for them, and they
-  add no volume or estimated 1RM.
+  add no estimated 1RM.
 
 ## Segments
 
@@ -540,11 +540,11 @@ restores the workout without the time spent there.
 (`ImprovementsList`). It reads the session as it is now, so confirming or correcting a set changes them. With nothing good to say
 there is no box, and it never says that something went worse.
 
-| Line       | When                                                                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| New record | Better than every earlier time, with at least two: heaviest weight, least help, or estimated 1RM. Without a weight, the most in one set |
-| Weight     | Heavier than the last time, or less help                                                                                                |
-| Amount     | The same weight, and more reps or time in total. With two sides, the weaker one decides                                                 |
+| Line       | When                                                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New record | Better than every earlier time, with at least two: heaviest weight, least help, or estimated 1RM (sets of up to 10 reps). Without a weight, the most in one set |
+| Weight     | Heavier than the last time, or less help                                                                                                                        |
+| Amount     | The same weight, and more reps or time in total. With two sides, the weaker one decides                                                                         |
 
 - **Only confirmed sets** count as an improvement. If the last time has a set in doubt, there is no comparison, and it does not
   look further back. Old sessions, from before `confirmed`, are in doubt too.
@@ -559,11 +559,26 @@ there is no box, and it never says that something went worse.
 `progressSummary` (`src/lib/progressSummary.ts`) feeds the top of `/progress` (`ProgressSummary`). Each part shows only when it has
 something to say, and an empty week is never mentioned.
 
-- **This week**, from Monday: workouts, their time and the sets done for each muscle. Sets count as in a plan (`countedSets`), so a
+- **This week**, from Monday: workouts, their time and, behind one tap, the sets done for each muscle. Sets count as in a plan (`countedSets`), so a
   cluster is one set and an AMRAP none, but never more than were done. The two sides of a set count once. Logged results add
   sets, not workouts.
 - **Recent records:** up to three from the last 30 days, the newest of each exercise, with the rules of What improved
   (`recentRecords`). An exercise whose best is a set in doubt has none.
+
+### The exercises of Progress
+
+`buildExerciseProgress` (`src/lib/progression.ts`) gathers the results of each exercise, and `/progress` shows a card for each.
+
+- **Figures:** the heaviest weight with the most reps done at it, or the least help, as in the records. Without a weight, the most in one
+  set. The estimated maximum comes second. There is no total volume: it can only go up.
+- **Estimated maximum** (Epley, `estimateOneRepMax`): only from sets of up to 10 reps, for the cards and the records alike. Longer sets
+  estimate it poorly: [Reynolds 2006](https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf) advises no more than 10, and
+  [Mayhew 2008](https://pubmed.ncbi.nlm.nih.gov/18714230/) found it more accurate below 10. A single is its own maximum.
+- **The period** applies to the whole card (`progressSince`). Exercises not done in it go to Other exercises, unless starred.
+- **The line** follows one number (`progressSeries`): the estimated maximum when every session with a weight has one, else the weight,
+  or the reps or time while the weight stays the same. When nothing changed there is no line. Its scale covers at least 20% of the
+  highest value, so that one rep more does not look like a mountain.
+- **Names** are the catalog's, in the current language (`resultName`). A name the user gave stays.
 
 ### The history file
 

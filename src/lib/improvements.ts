@@ -59,7 +59,7 @@ function topWeight(items: readonly PerformedItem[], assisted: boolean): number |
 function bestOneRepMax(items: readonly DoneItem[]): number {
   return Math.max(
     0,
-    ...items.map(({ actual }) => estimateOneRepMax(actual.value, actual.weightKg ?? 0)),
+    ...items.map(({ actual }) => estimateOneRepMax(actual.value, actual.weightKg ?? 0) ?? 0),
   )
 }
 
@@ -129,8 +129,10 @@ function findRecord(
     return { key, name, kind: 'recordWeight', weightKg }
   }
 
+  // Long sets give no estimate, so they are not a time to beat here.
+  const maxes = weighted.map(bestOneRepMax).filter((max) => max > 0)
   const max = metric === 'reps' && !explosiveIds.has(key) ? bestOneRepMax(now) : 0
-  return max - bestOneRepMax(past) >= ROUNDING_KG
+  return maxes.length >= TIMES_FOR_RECORD && max - Math.max(...maxes) >= ROUNDING_KG
     ? { key, name, kind: 'recordMax', weightKg: max }
     : null
 }

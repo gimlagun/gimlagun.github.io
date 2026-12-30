@@ -131,6 +131,50 @@ describe('ProgressPage', () => {
     expect(screen.getByText('6 × 20 kg')).toBeInTheDocument()
   })
 
+  it('names catalog exercises in the current language, and keeps a name the user gave', () => {
+    saveSessions([
+      session('s1', '2026-01-01T00:00:00.000Z', [
+        item({ exerciseName: 'Dominada' }),
+        item({ catalogId: 'push-up', exerciseName: 'My push-up' }),
+      ]),
+    ])
+    renderPage()
+
+    expect(cardNames()).toEqual(['Pull-up', 'My push-up'])
+  })
+
+  it('draws no line and writes no change when nothing changed', () => {
+    renderPage()
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    expect(screen.queryByText(/±/)).not.toBeInTheDocument()
+  })
+
+  it('applies the period to the figures of the card', () => {
+    const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
+    const lift = (weightKg: number) =>
+      item({
+        catalogId: 'bench-press',
+        exerciseName: 'Bench press',
+        actual: { value: 5, weightKg, rpe: null, durationSeconds: null },
+      })
+    saveSessions([
+      session('old', ago(200), [lift(90), item()]),
+      session('older', ago(210), [item()]),
+      session('new', ago(5), [lift(70)]),
+    ])
+    renderPage()
+    const card = () => screen.getByRole('heading', { name: 'Bench press' }).closest('article')
+    expect(card()).toHaveTextContent('Heaviest weight90 kg5 reps')
+
+    fireEvent.change(screen.getByLabelText('Period'), { target: { value: '3m' } })
+
+    expect(card()).toHaveTextContent('Heaviest weight70 kg5 reps')
+    expect(card()).toHaveTextContent('1 session')
+    // Not done in the period: it waits below.
+    expect(screen.getByText('Other exercise (1)')).toBeInTheDocument()
+  })
+
   it('includes results logged by hand', () => {
     saveSessions([])
     saveLoggedResults([

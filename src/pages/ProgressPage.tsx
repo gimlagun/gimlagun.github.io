@@ -12,6 +12,7 @@ import {
   toggleFavoriteExerciseKey,
 } from '@/lib/favorites'
 import { downloadHistoryCsv } from '@/lib/historyCsv'
+import { resultName } from '@/lib/exerciseRef'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
@@ -19,35 +20,35 @@ import {
   buildExerciseProgress,
   isTrackableProgress,
   orderProgressByFavorites,
+  progressSeries,
+  progressSince,
   type ExerciseProgress,
+  type ProgressBests,
   type SessionExerciseProgress,
 } from '@/lib/progression'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { loadSessions } from '@/lib/routines'
 import { strengthRatio } from '@/lib/strengthRatio'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight, type WeightUnit } from '@/lib/units'
 
-function formatLoad(weightKg: number, unit: WeightUnit): string {
-  const value = toDisplayWeight(weightKg, unit) ?? weightKg
-  return `${formatNumber(value, { maximumFractionDigits: 1 })} ${unit}`
+function shownWeight(weightKg: number, unit: WeightUnit): number {
+  return Math.round((toDisplayWeight(weightKg, unit) ?? weightKg) * 10) / 10
 }
 
+function formatLoad(weightKg: number, unit: WeightUnit): string {
+  return `${formatNumber(shownWeight(weightKg, unit), { maximumFractionDigits: 1 })} ${unit}`
+}
+
+/** The heaviest weight, or the least help. Without one, the most in one set. */
 function bestLabel(
   metric: ExerciseProgress['metric'],
-  assisted: boolean,
-  best: Pick<ExerciseProgress, 'bestValue' | 'bestWeightKg' | 'bestOneRepMaxKg'>,
+  best: ProgressBests,
   unit: WeightUnit,
 ): string {
-  if (assisted && best.bestWeightKg !== null) {
-    return formatLoad(best.bestWeightKg, unit)
-  }
-
-  if (best.bestOneRepMaxKg !== null) {
-    return `≈ ${formatLoad(best.bestOneRepMaxKg, unit)}`
-  }
-
-  return formatMetricValue(metric, best.bestValue)
+  return best.bestWeightKg !== null
+    ? formatLoad(best.bestWeightKg, unit)
+    : formatMetricValue(metric, best.bestValue)
 }
 
 function StarIcon({ filled }: { filled: boolean }) {
@@ -83,14 +84,12 @@ function periodStart(period: Period): string {
 function SessionRow({
   session,
   metric,
-  assisted,
   unit,
   loggedByHand,
 }: {
   loggedByHand: boolean
   session: SessionExerciseProgress
   metric: ExerciseProgress['metric']
-  assisted: boolean
   unit: WeightUnit
 }) {
   const { t } = useTranslation()
@@ -111,10 +110,7 @@ function SessionRow({
         </span>
         <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
           <span>{t('progress.setCount', { count: session.setCount })}</span>
-          <span className="font-semibold">{bestLabel(metric, assisted, session, unit)}</span>
-          {session.volumeKg > 0 ? (
-            <span className="text-xs text-ink-muted">{formatLoad(session.volumeKg, unit)}</span>
-          ) : null}
+          <span className="font-semibold">{bestLabel(metric, session, unit)}</span>
         </span>
       </div>
       {session.sets.length > 0 ? (
@@ -139,146 +135,160 @@ function SessionRow({
 
 function ExerciseCard({
   exercise,
+  name,
   unit,
   isFavorite,
   onToggleFavorite,
-  since,
+  inPeriod,
   loggedIds,
   bodyWeightKg,
 }: {
-  bodyWeightKg: number | null
-  since: string
-  loggedIds: ReadonlySet<string>
+  /** Only what was done in the chosen period. */
   exercise: ExerciseProgress
+  name: string
   unit: WeightUnit
   isFavorite: boolean
   onToggleFavorite: () => void
+  /** Whether a period is chosen, which can leave too little for a trend. */
+  inPeriod: boolean
+  loggedIds: ReadonlySet<string>
+  bodyWeightKg: number | null
 }) {
   const { t } = useTranslation()
-  const weighted = exercise.bestOneRepMaxKg !== null
-  const assisted = exercise.assisted && exercise.bestWeightKg !== null
+  const { metric, assisted, bestWeightKg, bestWeightValue, bestOneRepMaxKg, sessions } = exercise
   const ratio = strengthRatio(exercise, bodyWeightKg)
-  // Sessions come newest first; the trend reads left to right in time order. A
-  // weighted exercise plots estimated maxes only, and an assisted one the least help, never
-  // mixed with rep counts.
-  const trend = exercise.sessions
-    .filter((session) => session.finishedAt >= since)
-    .filter((session) => !assisted || session.bestWeightKg !== null)
-    .map((session) => ({
-      at: session.finishedAt,
-      value: weighted ? (session.bestOneRepMaxKg ?? 0) : session.trend,
-    }))
-    .filter((point) => assisted || point.value > 0)
-    .reverse()
+  const { kind, points: stored } = progressSeries(exercise)
+  // Weights as they are shown, so that the change is the difference of the two that are read.
+  const points =
+    kind === 'value'
+      ? stored
+      : stored.map(({ at, value }) => ({ at, value: shownWeight(value, unit) }))
+  const format = (value: number) =>
+    kind === 'value'
+      ? formatMetricValue(metric, value)
+      : `${formatNumber(value, { maximumFractionDigits: 1 })} ${unit}`
+  // What reads the same did not change, such as a hold the clock logs as planned every time.
+  const changed = new Set(points.map(({ value }) => format(value))).size > 1
 
   return (
     <article className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 basis-full min-[24rem]:basis-0">
-          <h2 className="text-lg font-semibold tracking-tight">{exercise.name}</h2>
-          <p className="text-xs text-ink-muted">
-            {t(`metrics.${exercise.metric}`)} ·{' '}
-            {t('progress.setCount', { count: exercise.totalSets })} ·{' '}
-            {t('progress.sessionCount', { count: exercise.sessions.length })}
-          </p>
-        </div>
-        <div className="flex items-start gap-2">
-          <dl className="flex flex-wrap justify-end gap-x-6 gap-y-2 text-right">
-            <div>
-              <dt className="text-xs font-medium text-ink-muted">
-                {assisted
-                  ? t('progress.leastAssistance')
-                  : weighted
-                    ? t('progress.estimatedOneRepMax')
-                    : t('progress.best')}
-              </dt>
-              <dd className="font-semibold tabular-nums">
-                {bestLabel(exercise.metric, assisted, exercise, unit)}
-              </dd>
-              {ratio === null ? null : (
-                <dd className="text-xs text-ink-muted">
-                  {t('progress.bodyWeightRatio', {
-                    ratio: formatNumber(ratio, {
-                      minimumFractionDigits: 1,
-                      maximumFractionDigits: 1,
-                    }),
-                  })}
-                </dd>
-              )}
-            </div>
-            {exercise.volumeKg > 0 ? (
+      <div className="flex items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold tracking-tight break-words">{name}</h2>
+            <p className="text-xs text-ink-muted">
+              {sessions.length === 0
+                ? t('progress.noResults')
+                : [
+                    t(`metrics.${metric}`),
+                    t('progress.setCount', { count: exercise.totalSets }),
+                    t('progress.sessionCount', { count: sessions.length }),
+                  ].join(' · ')}
+            </p>
+          </div>
+          {sessions.length === 0 ? null : (
+            <dl className="flex flex-wrap gap-x-6 gap-y-2 sm:justify-end sm:text-right">
               <div>
-                <dt className="text-xs font-medium text-ink-muted">{t('progress.volume')}</dt>
-                <dd className="font-semibold tabular-nums">
-                  {formatLoad(exercise.volumeKg, unit)}
+                <dt className="text-xs font-medium text-ink-muted">
+                  {bestWeightKg === null
+                    ? t('progress.best')
+                    : assisted
+                      ? t('progress.leastAssistance')
+                      : t('progress.heaviestWeight')}
+                </dt>
+                <dd className="text-xl font-semibold tabular-nums">
+                  {bestLabel(metric, exercise, unit)}
                 </dd>
+                {bestWeightValue === null ? null : (
+                  <dd className="text-xs text-ink-muted tabular-nums">
+                    {metric === 'reps'
+                      ? t('workout.repCount', { count: bestWeightValue })
+                      : formatMetricValue(metric, bestWeightValue)}
+                  </dd>
+                )}
               </div>
-            ) : null}
-          </dl>
-          <button
-            type="button"
-            aria-pressed={isFavorite}
-            aria-label={
-              isFavorite
-                ? t('progress.unfavorite', { name: exercise.name })
-                : t('progress.favorite', { name: exercise.name })
-            }
-            onClick={onToggleFavorite}
-            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-surface ${
-              isFavorite ? 'text-accent' : 'text-ink-muted hover:text-accent'
-            }`}
-          >
-            <StarIcon filled={isFavorite} />
-          </button>
+              {bestOneRepMaxKg === null ? null : (
+                <div>
+                  <dt className="text-xs font-medium text-ink-muted">
+                    {t('progress.estimatedOneRepMax')}
+                  </dt>
+                  <dd className="text-sm leading-7 font-medium tabular-nums">
+                    ≈ {formatLoad(bestOneRepMaxKg, unit)}
+                  </dd>
+                  {ratio === null ? null : (
+                    <dd className="text-xs text-ink-muted">
+                      {t('progress.bodyWeightRatio', {
+                        ratio: formatNumber(ratio, {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                        }),
+                      })}
+                    </dd>
+                  )}
+                </div>
+              )}
+            </dl>
+          )}
         </div>
+        <button
+          type="button"
+          aria-pressed={isFavorite}
+          aria-label={
+            isFavorite ? t('progress.unfavorite', { name }) : t('progress.favorite', { name })
+          }
+          onClick={onToggleFavorite}
+          className={`-mt-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-surface ${
+            isFavorite ? 'text-accent' : 'text-ink-muted hover:text-accent'
+          }`}
+        >
+          <StarIcon filled={isFavorite} />
+        </button>
       </div>
 
-      {trend.length > 1 ? (
+      {changed ? (
         <div className="mt-4">
           <TrendChart
-            name={exercise.name}
+            name={name}
             metricLabel={
-              assisted
-                ? t('workout.assistanceLabel', { unit })
-                : weighted
-                  ? `${t('progress.estimatedOneRepMax')} (${unit})`
-                  : t(`metrics.${exercise.metric}`)
+              kind === 'oneRepMax'
+                ? `${t('progress.estimatedOneRepMax')} (${unit})`
+                : kind === 'weight'
+                  ? t(assisted ? 'workout.assistanceLabel' : 'workout.weightLabel', { unit })
+                  : t(`metrics.${metric}`)
             }
-            points={trend}
-            format={(value) =>
-              weighted || assisted
-                ? formatLoad(value, unit)
-                : formatMetricValue(exercise.metric, value)
-            }
+            points={points}
+            format={format}
           />
         </div>
-      ) : since && exercise.sessions.length > 1 ? (
+      ) : inPeriod && points.length === 1 ? (
         <p className="mt-4 text-xs text-ink-muted">{t('progress.noTrend')}</p>
       ) : null}
 
-      <details className="mt-4 border-t border-line pt-3">
-        <summary className="cursor-pointer text-sm font-medium text-accent">
-          {t('progress.sessionHistory')}
-        </summary>
-        <ol className="mt-2 flex flex-col">
-          {exercise.sessions.map((session) => (
-            <SessionRow
-              key={session.sessionId}
-              session={session}
-              metric={exercise.metric}
-              assisted={assisted}
-              unit={unit}
-              loggedByHand={loggedIds.has(session.sessionId)}
-            />
-          ))}
-        </ol>
-      </details>
+      {sessions.length === 0 ? null : (
+        <details className="mt-4 border-t border-line pt-3">
+          <summary className="cursor-pointer text-sm font-medium text-accent">
+            {t('progress.sessionHistory')}
+          </summary>
+          <ol className="mt-2 flex flex-col">
+            {sessions.map((session) => (
+              <SessionRow
+                key={session.sessionId}
+                session={session}
+                metric={metric}
+                unit={unit}
+                loggedByHand={loggedIds.has(session.sessionId)}
+              />
+            ))}
+          </ol>
+        </details>
+      )}
     </article>
   )
 }
 
 export function ProgressPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
   const { profile } = useProfile()
   const [sessions, setSessions] = useState(() => loadSessions())
@@ -320,17 +330,19 @@ export function ProgressPage() {
     const other: ExerciseProgress[] = []
 
     for (const exercise of ordered) {
+      const shown = progressSince(exercise, since)
       // Mobility work has no progress series worth comparing, and a single
       // session without a value has nothing to compare yet: both wait below,
-      // unless the user starred the exercise.
+      // unless the user starred the exercise. So does what was not done in the period.
       const trackable =
         exerciseCatalogById.get(exercise.key)?.category !== 'mobility' &&
-        isTrackableProgress(exercise)
+        isTrackableProgress(exercise) &&
+        shown.sessions.length > 0
 
       if (favoriteKeys.has(exercise.key) || trackable) {
-        main.push(exercise)
+        main.push(shown)
       } else {
-        other.push(exercise)
+        other.push(shown)
       }
     }
 
@@ -340,7 +352,7 @@ export function ProgressPage() {
     }
 
     return { main, other }
-  }, [exercises, favorites])
+  }, [exercises, favorites, since])
 
   function toggleFavorite(key: string) {
     setFavorites((previous) => {
@@ -355,9 +367,10 @@ export function ProgressPage() {
       <li key={exercise.key}>
         <ExerciseCard
           exercise={exercise}
+          name={resultName(exercise.key, exercise.name, language)}
           unit={unit}
           bodyWeightKg={profile?.bodyWeightKg ?? null}
-          since={since}
+          inPeriod={period !== 'all'}
           loggedIds={loggedIds}
           isFavorite={favorites.includes(exercise.key)}
           onToggleFavorite={() => toggleFavorite(exercise.key)}
@@ -368,22 +381,11 @@ export function ProgressPage() {
 
   return (
     <div className="flex flex-col gap-8 pb-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('progress.title')}</h1>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/log" className={exercises.length === 0 ? secondaryButton : primaryButton}>
-            {t('progress.logResult')}
-          </Link>
-          {exercises.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => downloadHistoryCsv(sessions, loggedResults, unit)}
-              className={secondaryButton}
-            >
-              {t('progress.csv.action')}
-            </button>
-          ) : null}
-        </div>
+        <Link to="/log" className={`${compactButton} shrink-0 pointer-coarse:min-h-11`}>
+          {t('progress.logResult')}
+        </Link>
       </header>
 
       {exercises.length === 0 ? (
@@ -419,6 +421,13 @@ export function ProgressPage() {
               <ol className="mt-4 flex flex-col gap-4">{other.map(renderCard)}</ol>
             </details>
           ) : null}
+          <button
+            type="button"
+            onClick={() => downloadHistoryCsv(sessions, loggedResults, unit)}
+            className={`${secondaryButton} mt-4 self-start`}
+          >
+            {t('progress.csv.action')}
+          </button>
         </div>
       )}
     </div>

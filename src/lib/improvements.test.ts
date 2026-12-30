@@ -90,14 +90,21 @@ describe('sessionImprovements', () => {
   })
 
   it('names a record from the third time on, over sets nobody confirmed too', () => {
-    const past = [before(5, sets([10], 60)), before(1, sets([10], 65, { confirmed: false }))]
+    const past = [before(5, sets([10], 60)), before(1, sets([6], 65, { confirmed: false }))]
     expect(sessionImprovements(today(sets([5], 70)), past)).toMatchObject([
       { kind: 'recordWeight', weightKg: 70 },
     ])
     expect(sessionImprovements(today(sets([5], 62.5)), past)).toMatchObject([{ kind: 'weight' }])
-    expect(sessionImprovements(today(sets([12], 65)), past)).toMatchObject([
-      { kind: 'recordMax', weightKg: 91 },
+    expect(sessionImprovements(today(sets([9], 65)), past)).toMatchObject([
+      { kind: 'recordMax', weightKg: 84.5 },
     ])
+  })
+
+  it('estimates no maximum from long sets, nor a record over them', () => {
+    const short = [before(5, sets([10], 60)), before(1, sets([10], 60))]
+    expect(sessionImprovements(today(sets([15], 60)), short)).toMatchObject([{ kind: 'amount' }])
+    const long = [before(5, sets([15], 60)), before(1, sets([15], 60))]
+    expect(sessionImprovements(today(sets([8], 60)), long)).toEqual([])
   })
 
   it('treats less help as better', () => {

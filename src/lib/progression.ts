@@ -29,9 +29,19 @@ export function bestWeight(weights: readonly number[], assisted: boolean): numbe
   return assisted ? Math.min(...weights) : Math.max(...weights)
 }
 
-/** Epley estimate of a one-rep max from a set's reps and added weight. */
-export function estimateOneRepMax(reps: number, weightKg: number): number {
-  return weightKg * (1 + reps / 30)
+/** Estimates from longer sets are poor (`docs/workout-model.md`, "The exercises of Progress"). */
+const MAX_REPS_FOR_ESTIMATE = 10
+
+/**
+ * Epley estimate of a one-rep max from a set's reps and added weight. A single is its own maximum,
+ * and a set that is too long, or without a weight, says nothing.
+ */
+export function estimateOneRepMax(reps: number, weightKg: number): number | null {
+  if (reps <= 0 || reps > MAX_REPS_FOR_ESTIMATE || weightKg <= 0) {
+    return null
+  }
+
+  return reps <= 1 ? weightKg : weightKg * (1 + reps / 30)
 }
 
 /** One set as it was performed, so progress can list the series behind a summary. */
@@ -46,33 +56,28 @@ export type SessionExerciseProgress = {
   setCount: number
   /** Every set that fed this summary, in the order it was recorded. */
   sets: ProgressSet[]
-  totalValue: number
-  volumeKg: number
+} & ProgressBests
+
+export type ProgressBests = {
   bestValue: number | null
+  /** The heaviest, or the least help when assisted. Zero is no weight, unless it is help. */
   bestWeightKg: number | null
+  /** The most done in one set at `bestWeightKg`. */
+  bestWeightValue: number | null
   bestOneRepMaxKg: number | null
-  /**
-   * The single number plotted per session: estimated 1RM when weighted, the least help when
-   * assisted, the best value otherwise.
-   */
-  trend: number
 }
 
 export type ExerciseProgress = {
   key: string
   name: string
   metric: Metric
-  /** Weights are help: the best is the lowest, and they add no volume or estimated 1RM. */
+  /** Weights are help: the best is the lowest, and they add no estimated 1RM. */
   assisted: boolean
   /** Newest first. */
   sessions: SessionExerciseProgress[]
-  bestValue: number | null
-  bestWeightKg: number | null
-  bestOneRepMaxKg: number | null
-  volumeKg: number
   totalSets: number
   lastPerformedAt: string
-}
+} & ProgressBests
 
 /**
  * Anything one dated batch of performed items: a finished workout session or
@@ -91,6 +96,102 @@ function maxOf(values: (number | null)[]): number | null {
     (max, value) => (value === null ? max : Math.max(max ?? value, value)),
     null,
   )
+}
+
+function bestsOf(parts: readonly ProgressBests[], assisted: boolean): ProgressBests {
+  const bestWeightKg = bestWeight(
+    parts.flatMap((part) => part.bestWeightKg ?? []),
+    assisted,
+  )
+
+  return {
+    bestValue: maxOf(parts.map((part) => part.bestValue)),
+    bestWeightKg,
+    bestWeightValue:
+      bestWeightKg === null
+        ? null
+        : maxOf(
+            parts
+              .filter((part) => part.bestWeightKg === bestWeightKg)
+              .map((part) => part.bestWeightValue),
+          ),
+    bestOneRepMaxKg: maxOf(parts.map((part) => part.bestOneRepMaxKg)),
+  }
+}
+
+/** What one set says. Without a single rep it says nothing about the weight. */
+function setBests(
+  { value, weightKg }: ProgressSet,
+  metric: Metric,
+  assisted: boolean,
+): ProgressBests {
+  const weight = value !== null && value > 0 ? (assisted ? weightKg : weightKg || null) : null
+
+  return {
+    bestValue: value,
+    bestWeightKg: weight,
+    bestWeightValue: weight === null ? null : value,
+    bestOneRepMaxKg:
+      !assisted && metric === 'reps' && value !== null && weight !== null
+        ? estimateOneRepMax(value, weight)
+        : null,
+  }
+}
+
+function totalsOf(sessions: SessionExerciseProgress[], assisted: boolean) {
+  return {
+    sessions,
+    totalSets: sessions.reduce((sum, { setCount }) => sum + setCount, 0),
+    ...bestsOf(sessions, assisted),
+  }
+}
+
+/** The same exercise with only what was done from `since` on, an ISO instant or '' for all. */
+export function progressSince(exercise: ExerciseProgress, since: string): ExerciseProgress {
+  const sessions = exercise.sessions.filter(({ finishedAt }) => finishedAt >= since)
+  return { ...exercise, ...totalsOf(sessions, exercise.assisted) }
+}
+
+export type ProgressSeries = {
+  kind: 'oneRepMax' | 'weight' | 'value'
+  /** Oldest first. */
+  points: { at: string; value: number }[]
+}
+
+/**
+ * The one number to follow through the sessions, never mixed with another: the estimated max when
+ * every session with a weight has one, else the weight, or what was done with it while it stays the
+ * same. Without weights, the best set.
+ */
+export function progressSeries({
+  sessions,
+  bestWeightKg,
+}: Pick<ExerciseProgress, 'sessions' | 'bestWeightKg'>): ProgressSeries {
+  const series = (
+    kind: ProgressSeries['kind'],
+    pick: (session: SessionExerciseProgress) => number | null,
+  ): ProgressSeries => ({
+    kind,
+    points: sessions
+      .flatMap((session) => {
+        const value = pick(session)
+        return value === null ? [] : [{ at: session.finishedAt, value }]
+      })
+      .reverse(),
+  })
+
+  if (bestWeightKg === null) {
+    return series('value', ({ bestValue }) => bestValue || null)
+  }
+
+  const weighted = sessions.filter((session) => session.bestWeightKg !== null)
+  if (weighted.every(({ bestOneRepMaxKg }) => bestOneRepMaxKg !== null)) {
+    return series('oneRepMax', ({ bestOneRepMaxKg }) => bestOneRepMaxKg)
+  }
+
+  return weighted.some((session) => session.bestWeightKg !== bestWeightKg)
+    ? series('weight', (session) => session.bestWeightKg)
+    : series('value', ({ bestWeightValue }) => bestWeightValue)
 }
 
 /**
@@ -124,7 +225,7 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
   const result: ExerciseProgress[] = []
 
   for (const [key, group] of groups) {
-    const bySession = new Map<string, SessionExerciseProgress>()
+    const bySession = new Map<string, { session: ProgressSource; sets: ProgressSet[] }>()
     const assisted = isAssistedKey(key)
 
     for (const { item, session } of group.items) {
@@ -134,91 +235,31 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
         continue
       }
 
-      let summary = bySession.get(session.id)
-
-      if (!summary) {
-        summary = {
-          sessionId: session.id,
-          finishedAt: session.finishedAt,
-          setCount: 0,
-          sets: [],
-          totalValue: 0,
-          volumeKg: 0,
-          bestValue: null,
-          bestWeightKg: null,
-          bestOneRepMaxKg: null,
-          trend: 0,
-        }
-        bySession.set(session.id, summary)
-      }
-
-      summary.setCount += 1
-      summary.sets.push({
-        value: item.actual.value,
-        weightKg: item.actual.weightKg,
-      })
-
-      const value = item.actual.value
-      if (value === null) {
-        continue
-      }
-
-      summary.totalValue += value
-      summary.bestValue = Math.max(summary.bestValue ?? value, value)
-
-      const weight = item.actual.weightKg
-      if (weight === null) {
-        continue
-      }
-
-      if (assisted) {
-        // A set without a single rep says nothing about the help needed.
-        if (value > 0) {
-          summary.bestWeightKg = Math.min(summary.bestWeightKg ?? weight, weight)
-        }
-        continue
-      }
-
-      summary.bestWeightKg = Math.max(summary.bestWeightKg ?? weight, weight)
-
-      if (group.metric === 'reps') {
-        summary.volumeKg += value * weight
-
-        if (weight > 0 && value > 0) {
-          const oneRepMax = estimateOneRepMax(value, weight)
-          summary.bestOneRepMaxKg = Math.max(summary.bestOneRepMaxKg ?? oneRepMax, oneRepMax)
-        }
-      }
+      const entry = bySession.get(session.id) ?? { session, sets: [] }
+      entry.sets.push({ value: item.actual.value, weightKg: item.actual.weightKg })
+      bySession.set(session.id, entry)
     }
 
-    const ordered = [...bySession.values()]
-
-    if (ordered.length === 0) {
-      continue
-    }
-
-    for (const summary of ordered) {
-      summary.trend =
-        (assisted ? summary.bestWeightKg : summary.bestOneRepMaxKg) ?? summary.bestValue ?? 0
-    }
-
-    const latest = ordered.at(-1)
+    const sessions = [...bySession.values()]
+      .reverse()
+      .map(({ session, sets }): SessionExerciseProgress => ({
+        sessionId: session.id,
+        finishedAt: session.finishedAt,
+        setCount: sets.length,
+        sets,
+        ...bestsOf(
+          sets.map((set) => setBests(set, group.metric, assisted)),
+          assisted,
+        ),
+      }))
 
     result.push({
       key,
       name: group.name,
       metric: group.metric,
       assisted,
-      sessions: [...ordered].reverse(),
-      bestValue: maxOf(ordered.map((summary) => summary.bestValue)),
-      bestWeightKg: bestWeight(
-        ordered.flatMap(({ bestWeightKg }) => (bestWeightKg === null ? [] : [bestWeightKg])),
-        assisted,
-      ),
-      bestOneRepMaxKg: maxOf(ordered.map((summary) => summary.bestOneRepMaxKg)),
-      volumeKg: ordered.reduce((sum, summary) => sum + summary.volumeKg, 0),
-      totalSets: ordered.reduce((sum, summary) => sum + summary.setCount, 0),
-      lastPerformedAt: latest?.finishedAt ?? '',
+      lastPerformedAt: sessions[0]?.finishedAt ?? '',
+      ...totalsOf(sessions, assisted),
     })
   }
 
@@ -230,11 +271,11 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
  * least two sessions with a logged value so there is a trend to compare.
  */
 export function isTrackableProgress(exercise: ExerciseProgress): boolean {
-  if (exercise.bestOneRepMaxKg !== null || (exercise.assisted && exercise.bestWeightKg !== null)) {
+  if (exercise.bestWeightKg !== null) {
     return true
   }
 
-  return exercise.sessions.filter((session) => session.trend > 0).length >= 2
+  return exercise.sessions.filter(({ bestValue }) => (bestValue ?? 0) > 0).length >= 2
 }
 
 /**

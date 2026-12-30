@@ -127,6 +127,11 @@ export function namedCatalogRef(catalogId: string, name: string): ExerciseRef {
   return catalogExerciseRef(catalogId, sameAsCatalog ? null : name)
 }
 
+/** Name of a saved result in the current language. A name the user gave stays as it is. */
+export function resultName(key: string, savedName: string, language: string): string {
+  return exerciseName(namedCatalogRef(key, savedName), language)
+}
+
 /** How the load of an exercise reads, so the weight field can label itself. */
 export type LoadKind = 'external' | 'bodyweight' | 'assistance'
 

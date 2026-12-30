@@ -6,6 +6,8 @@ export type TrendPoint = { at: string; value: number }
 const WIDTH = 240
 const HEIGHT = 48
 const PADDING = 4
+/** Least height of the scale, as a part of the highest value, so that one rep looks like one rep. */
+const MIN_SCALE = 0.2
 
 /**
  * Trend of one exercise: points spaced by date, with the plotted metric, the
@@ -34,29 +36,35 @@ export function TrendChart({
   const values = points.map((point) => point.value)
   const min = Math.min(...values)
   const max = Math.max(...values)
+  const scale = Math.max(max - min, max * MIN_SCALE)
+  const bottom = (min + max - scale) / 2
   const start = Date.parse(first.at)
   const period = Date.parse(latest.at) - start
 
   const coordinates = points.map((point, index) => {
     const along =
       period > 0 ? (Date.parse(point.at) - start) / period : index / Math.max(1, points.length - 1)
-    const up = max === min ? 0.5 : (point.value - min) / (max - min)
+    const up = scale > 0 ? (point.value - bottom) / scale : 0.5
     const x = PADDING + along * (WIDTH - PADDING * 2)
     const y = PADDING + (1 - up) * (HEIGHT - PADDING * 2)
     return `${x.toFixed(1)},${y.toFixed(1)}`
   })
 
   const delta = latest.value - first.value
-  const change = `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${format(Math.abs(delta))}`
+  // Back where it began: the line says it, without a change to write.
+  const change =
+    format(first.value) === format(latest.value)
+      ? null
+      : `${delta > 0 ? '+' : '−'}${format(Math.abs(delta))}`
   const date = (at: string) => formatDate(at, { dateStyle: 'medium' })
-  const summary = t('progress.trendSummary', {
+  const summary = t(change === null ? 'progress.trendSummarySame' : 'progress.trendSummary', {
     name,
     metric: metricLabel,
     first: format(first.value),
     firstDate: date(first.at),
     latest: format(latest.value),
     latestDate: date(latest.at),
-    change,
+    change: change ?? '',
     low: format(min),
     high: format(max),
   })
@@ -89,7 +97,7 @@ export function TrendChart({
           <span className="block font-semibold">{format(first.value)}</span>
           <span className="text-ink-muted">{date(first.at)}</span>
         </p>
-        <p className="self-center font-semibold">{change}</p>
+        {change === null ? null : <p className="self-center font-semibold">{change}</p>}
         <p className="text-right">
           <span className="block font-semibold">{format(latest.value)}</span>
           <span className="text-ink-muted">{date(latest.at)}</span>

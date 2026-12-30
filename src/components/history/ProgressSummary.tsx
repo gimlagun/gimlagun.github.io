@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { resultName } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import type { RecentRecord } from '@/lib/improvements'
 import { formatDate, formatNumber } from '@/lib/locale'
@@ -40,7 +41,8 @@ export function ProgressSummary({
   sessions: WorkoutSession[]
   loggedResults: LoggedResult[]
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = i18n.resolvedLanguage ?? i18n.language
   const unit = useWeightUnit()
   const today = useToday()
   const summary = useMemo(
@@ -77,7 +79,7 @@ export function ProgressSummary({
               </div>
             </dl>
           ) : null}
-          <WeeklyVolume volume={volume} />
+          <WeeklyVolume volume={volume} folded />
         </section>
       ) : null}
       {records.length > 0 ? (
@@ -95,8 +97,10 @@ export function ProgressSummary({
                 className="flex flex-wrap items-baseline justify-between gap-x-3"
               >
                 <span className="min-w-0 break-words">
-                  <span className="font-semibold">{item.record.name}</span> ·{' '}
-                  {recordText(item, t, unit)}
+                  <span className="font-semibold">
+                    {resultName(item.record.key, item.record.name, language)}
+                  </span>{' '}
+                  · {recordText(item, t, unit)}
                 </span>
                 <span className="text-xs text-ink-muted">
                   {formatDate(item.finishedAt, { day: 'numeric', month: 'short' })}
