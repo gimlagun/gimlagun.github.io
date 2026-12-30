@@ -223,21 +223,21 @@ should say so.
 "Tagged" counts catalog exercises on 2026-12-27. "Own" means its own slots in `slotsBySport`. The emphasis
 follows the source when there is one; without a source it is our choice.
 
-| Sport        | Emphasis                                                        | Basis                                                                                     | Tagged | Own slots |
-| ------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------ | --------- |
-| Running      | Heavy legs, single-leg, calves, some jumps                      | Good for heavy and mixed work [17, 18]                                                    | 87     | Yes       |
-| Cycling      | Heavy legs, hinge, trunk                                        | Heavy strength helped performance; low certainty [19]                                     | 44     | No        |
-| Swimming     | Vertical pull, shoulder care, trunk, jumps for starts           | Helps; no method clearly better [21]                                                      | 80     | No        |
-| Rowing       | Legs and hinge first, then pull, trunk                          | Small effect on performance and leg strength, not on arm strength [20]                    | 58     | No        |
-| Hiking       | Step-downs, lunges, calves, carries, balance                    | Only the general effect of repeated lowering work [26]                                    | 44     | No        |
-| Climbing     | Pull, plus push and shoulder work to balance it, trunk, grip    | Grip matters [27]; strength work prevented shoulder and elbow injuries [28]               | 93     | Yes       |
-| Basketball   | Jumps and landings, squat, single-leg, ankle balance            | Jumps help speed, strength and balance [29]; balance work, 38% fewer ankle sprains [30]   | 96     | Yes       |
-| Football     | Hamstrings, adductors, single-leg, landings, ankle balance      | Good: [25, 30, 31]                                                                        | 73     | Yes       |
-| Tennis       | Sideways legs, rotation, shoulder care                          | Thin: an old review, and shoulder programs in other overhead sports [32, 33]              | 49     | No        |
-| Skiing       | Leg strength and endurance, sideways work, balance, agility     | Weak balance and agility went with injuries, 117 skiers [34]; few prevention studies [35] | 65     | Yes       |
-| Surfing      | Vertical pull, pop-up, shoulder care, trunk                     | Heavy pull-ups and dips improved paddling in 5 weeks [36]                                 | 57     | Yes       |
-| Martial arts | Full-body strength, power, trunk; heavier for grapplers         | Strength helps [22]; grapplers stand out in force, strikers in speed [37]                 | 106    | No        |
-| Yoga         | Mobility, balance and holds: a practice, not a sport to prepare | No source found                                                                           | 20     | No        |
+| Sport        | Emphasis                                                        | Basis                                                                                                                                                                | Tagged | Own slots |
+| ------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
+| Running      | Heavy legs, single-leg, calves, some jumps                      | Good for heavy and mixed work [17, 18]                                                                                                                               | 87     | Yes       |
+| Cycling      | Heavy legs, hinge, trunk                                        | Heavy strength helped performance; low certainty [19]                                                                                                                | 44     | No        |
+| Swimming     | Vertical pull, shoulder care, trunk, jumps for starts           | Helps; no method clearly better [21]                                                                                                                                 | 80     | No        |
+| Rowing       | Legs and hinge first, then pull, trunk                          | Small effect on performance and leg strength, not on arm strength [20]                                                                                               | 58     | No        |
+| Hiking       | Step-downs, lunges, calves, carries, balance                    | Only the general effect of repeated lowering work [26]                                                                                                               | 44     | No        |
+| Climbing     | Pull, plus push and shoulder work to balance it, trunk, grip    | Grip matters [27]; strength work prevented shoulder and elbow injuries [28]                                                                                          | 93     | Yes       |
+| Basketball   | Jumps and landings, squat, single-leg, ankle balance            | Jumps help speed, strength and balance [29]; balance work, 38% fewer ankle sprains [30]                                                                              | 96     | Yes       |
+| Football     | Hamstrings, adductors, single-leg, landings, ankle balance      | Good: [25, 30, 31]                                                                                                                                                   | 73     | Yes       |
+| Tennis       | Sideways legs, rotation, shoulder care                          | Thin: an old review, and shoulder programs in other overhead sports [32, 33]                                                                                         | 49     | No        |
+| Skiing       | Leg strength and endurance, sideways work, balance, agility     | Weak balance and agility went with injuries, 117 skiers [34]; a review of 30 studies up to 2011 found no advice on exercise [35]; programs for young racers [81, 82] | 65     | Yes       |
+| Surfing      | Vertical pull, pop-up, shoulder care, trunk                     | Heavy pull-ups and dips improved paddling in 5 weeks [36]                                                                                                            | 57     | Yes       |
+| Martial arts | Full-body strength, power, trunk; heavier for grapplers         | Strength helps [22]; grapplers stand out in force, strikers in speed [37]                                                                                            | 106    | No        |
+| Yoga         | Mobility, balance and holds: a practice, not a sport to prepare | No source found                                                                                                                                                      | 20     | No        |
 
 Which qualities each group needs on top of strength, in order. Our choice, from the table above:
 
@@ -263,11 +263,30 @@ What follows from both tables:
 
 `ski-season-strength` (dumbbells) and `ski-season-strength-home` (no equipment) keep what the preseason built, in about 25 minutes.
 
-- **Once a week, two sets, the usual weight.** Strength lasts with one session a week when the weight does not drop; older people may need
-  two sessions, and 2 or 3 sets, to keep muscle [78]. That is why the text offers two days from about 60: the age is our choice.
-- **Not the day before or after skiing** is our advice, not a finding. It comes from one study of 24 skiers, whose thigh strength while
-  lowering was still down a day after skiing [79].
+- **Once a week, two sets, the usual weight.** Strength lasts up to 32 weeks with one session a week, even with one set, when the weight does
+  not drop. Older people keep strength that way too, but may need two sessions, and 2 or 3 sets, to keep muscle size [78]. The older group of the
+  trial behind that was 60 to 75 [80], so the text offers two days from about 60. Most of those studied had trained little before.
+- **Not the day before or after skiing** is our advice, not a finding. It comes from one study of 24 fit skiers of about 49: a day
+  after 4 hours of skiing, strength while lowering was still 9-10% down in the hamstrings and 7% in the left quadriceps, but not
+  clearly in the right one, nor while lifting [79]. Nobody was tested after that day.
 - **No jumps,** on purpose: skiing already loads the legs that way. Our choice.
+- **Why these exercises.** No study has tested these routines, nor any program like them in adults who ski for fun, as far as we found.
+  They follow the closest evidence:
+
+  | In the routine                          | Basis                                                                                                                        | How sure                               |
+  | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+  | About 25 minutes, once a week           | One session a week keeps strength [78]. A program of 20 minutes at home, advised once a week, was tried in racers of 14 [81] | Good for strength, little for skiers   |
+  | Hamstrings: deadlift, bridge            | They lose strength for a day after skiing [79]. One of the three parts of the program for racers [81]                        | Fair. Ours are easier than its Nordics |
+  | One leg: split squat, single-leg bridge | One of the three parts of that program [81]; practice equally good on both legs, in another [82]                             | Fair, from young racers                |
+  | Trunk: side plank                       | In both programs [81, 82]                                                                                                    | Fair, from young racers                |
+  | Balance: single-leg reach               | Weak balance went with injuries in 117 skiers [34]; experts of the ski federation advise training it in racers [83]          | A link, not a proven cause             |
+  | Squats, lowering slowly                 | Skiing works the thighs mostly while they lower the body [79]                                                                | Reasoned                               |
+  | Sideways: lateral lunge                 | Skiing goes from side to side                                                                                                | Our choice                             |
+  | Ankles and hips to warm up              | -                                                                                                                            | Our choice                             |
+
+- **What the two programs found.** With the first, 71 racers had about a third fewer sudden injuries and 30% fewer from overuse than 58 of the year
+  before [81]. With the second, 12 of 305 tore the cruciate ligament, against 35 of 431 in earlier years [82]. Neither drew lots, both compare with
+  earlier years, and they are teenagers who race. So they say what to train, and do not allow us to promise fewer injuries.
 - **What each ski routine has:** ankles and hips to warm up, balance, strength on one leg and sideways, and trunk. Those for before the season
   have jumps too, except the one at home. A test keeps it.
 
@@ -674,3 +693,11 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
     2021;35:1449-1458. [doi](https://doi.org/10.1519/JSC.0000000000003964). A review.
 79. Koller A, et al. Decrease in eccentric quadriceps and hamstring strength after prolonged skiing. _BMJ Open Sport
     Exerc Med._ 2015;1:e000028. [PMC5117052](https://pmc.ncbi.nlm.nih.gov/articles/PMC5117052/).
+80. Bickel CS, et al. Exercise dosing to retain resistance training adaptations in young and older adults. _Med Sci Sports
+    Exerc._ 2011;43:1177-1187. [doi](https://doi.org/10.1249/MSS.0b013e318207c15d). 70 people. Read as an abstract.
+81. Schoeb T, et al. The ISPAInt injury prevention programme for youth competitive alpine skiers. _Front Physiol._
+    2022;13:826212. [PMC8929391](https://pmc.ncbi.nlm.nih.gov/articles/PMC8929391/).
+82. Westin M, et al. Prevention of anterior cruciate ligament injuries in competitive adolescent alpine skiers. _Front Sports
+    Act Living._ 2020;2:11. [PMC7739649](https://pmc.ncbi.nlm.nih.gov/articles/PMC7739649/). Read as an abstract.
+83. Spörri J, et al. International Ski and Snowboard Federation consensus statement on training and testing. _BMJ Open Sport
+    Exerc Med._ 2025;11:e002623. [doi](https://doi.org/10.1136/bmjsem-2025-002623). Expert opinion, on competitors.
