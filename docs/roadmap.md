@@ -5,28 +5,28 @@ Releases small enough for one conversation each. Written on 2026-12-30. The reas
 
 ## State
 
-| Release | What the user gets                                      | Needs  | State |
-| ------- | ------------------------------------------------------- | ------ | ----- |
-| **L1**  | Suggests the next load or reps                          | -      | Free  |
-| **L2**  | What improved, on the finish screen                     | L1     | Free  |
-| **L3**  | Add a set or swap an exercise during a workout          | F1     | Free  |
-| **L4**  | A summary at the top of Progress                        | L2     | Free  |
-| **L5**  | Take the history out as CSV                             | -      | Free  |
-| **T1**  | Squat jump that stops at each landing, safer jump doses | -      | Free  |
-| **T2**  | Rotation for advanced users, longer intervals           | T1     | Free  |
-| **T3**  | Cardio and power in general fitness plans               | T2     | Free  |
-| **T4**  | A ready-made plan that joins everything                 | T3     | Free  |
-| **F1**  | The character performs the set, in three exercises      | -      | Free  |
-| **F2**  | Holds that are held                                     | F1     | Free  |
-| **F3**  | The character changes sides                             | F2     | Free  |
-| **F4**  | The right number of repetitions, and the special cases  | F3     | Free  |
-| **C1**  | Easier and harder push-ups, in order                    | -      | Free  |
-| **C2**  | The same for other families                             | C1     | Free  |
-| **C3**  | Learn to land: two exercises and a routine              | T1, F1 | Free  |
-| **C4**  | Four holds                                              | F2     | Free  |
-| **C5**  | Band chop and side-lying external rotation              | T2, F1 | Free  |
-| **A1**  | AI plans that keep ranges and a target per set          | -      | Free  |
-| **A2**  | Change a routine with your own AI                       | A1     | Free  |
+| Release | What the user gets                                      | Needs  | State                    |
+| ------- | ------------------------------------------------------- | ------ | ------------------------ |
+| **L1**  | Suggests the next load or reps                          | -      | Free                     |
+| **L2**  | What improved, on the finish screen                     | L1     | Free                     |
+| **L3**  | Add a set or swap an exercise during a workout          | F1     | Free                     |
+| **L4**  | A summary at the top of Progress                        | L2     | Free                     |
+| **L5**  | Take the history out as CSV                             | -      | Free                     |
+| **T1**  | Squat jump that stops at each landing, safer jump doses | -      | Live 2026-12-30, 9e1fff5 |
+| **T2**  | Rotation for advanced users, longer intervals           | T1     | Free                     |
+| **T3**  | Cardio and power in general fitness plans               | T2     | Free                     |
+| **T4**  | A ready-made plan that joins everything                 | T3     | Free                     |
+| **F1**  | The character performs the set, in three exercises      | -      | Free                     |
+| **F2**  | Holds that are held                                     | F1     | Free                     |
+| **F3**  | The character changes sides                             | F2     | Free                     |
+| **F4**  | The right number of repetitions, and the special cases  | F3     | Free                     |
+| **C1**  | Easier and harder push-ups, in order                    | -      | Free                     |
+| **C2**  | The same for other families                             | C1     | Free                     |
+| **C3**  | Learn to land: two exercises and a routine              | T1, F1 | Free                     |
+| **C4**  | Four holds                                              | F2     | Free                     |
+| **C5**  | Band chop and side-lying external rotation              | T2, F1 | Free                     |
+| **A1**  | AI plans that keep ranges and a target per set          | -      | Free                     |
+| **A2**  | Change a routine with your own AI                       | A1     | Free                     |
 
 **Lanes:** L logging, T training rules, F figures, C catalog, A AI. At most **one session per lane**. L1, T1, F1, C1 and A1
 can start today, side by side. With only one session, go T1, L1, L2, T2, T3, F1, F2, C1, C3, then the rest: T1 is small and
@@ -53,8 +53,7 @@ States: `Free`, `Taken <date>, <branch>`, `Waiting for approval`, `Live <date>, 
 1. **Take it.** Pick a `Free` release whose needs are all `Live`, in a lane where nobody else is working. Write `Taken` in the
    table first. **This file is edited only in the main checkout, never in a worktree,** so every session sees the same table.
 2. **Work apart.** Use a git worktree and a branch named after the release, such as `t1-squat-jump`. Nothing unapproved goes
-   on local `main`: another session may push it, and a push deploys. `scripts/` is ignored by git, so copy it into the
-   worktree if you draw figures.
+   on local `main`: another session may push it, and a push deploys.
 3. **Read** the brief below, then only the files it names. The numbers in the proposals were measured before the current workout
    model: where the code disagrees, the code is right.
 4. **Check training content** (technique, doses, who should be careful) against two published coaching guides before writing its

@@ -5,7 +5,7 @@ and [the jump ladder](../routine-criteria.md#the-jump-ladder), read on 2026-12-2
 plus [a second coach's post](#a-second-opinion) on how to order a session and
 [a two-day plan written by an AI](#a-two-day-plan-tried-against-the-app), used to test what the app can hold.
 
-**Status:** proposal, nothing built. Planned as releases T1 and C3 of [the roadmap](../roadmap.md). The six harder jumps and
+**Status:** proposals 1 and 4 and the held skater landing are built (T1). Proposals 2 and 5 are release C3 of [the roadmap](../roadmap.md). The six harder jumps and
 "Reactive power" are for later.
 
 ## Conclusion
