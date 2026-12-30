@@ -4,8 +4,8 @@ import type { SceneChecks } from '../checks/types'
 import { holding } from '../checks/lying'
 import { dense } from '../keys'
 import { lyingSides, onBack } from '../poses'
-import { authored } from '../scene'
-import { stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, stretched } from '../stretches'
 
 // On the back, head to the left. The band goes round the sole of the right foot, nearest to the viewer. Both
 // hands pull it toward the chest and the straight leg comes up with it.
@@ -27,11 +27,12 @@ function band({ arms, legs }: Pick<Body, 'arms' | 'legs'>): Gear[] {
   ]
 }
 
+const HOLD: Part = [0.42, 0.77]
 export const scene = authored(
   {
     grips: true,
     keys: dense(36, (t) => {
-      const up = stretched(t, [0.4, 0.78])
+      const up = alive(stretched(t, [0.4, 0.78]), t, HOLD)
       const angle = (42 + 38 * up) * RAD
       const along: V3 = [Math.cos(angle), 0, Math.sin(angle)]
       const toes: V3 = [-Math.sin(angle), 0, Math.cos(angle)]
@@ -47,7 +48,7 @@ export const scene = authored(
     }),
     gear: band,
   },
-  { camera: { yaw: 26, pitch: 14 }, still: 0.55 },
+  { camera: { yaw: 26, pitch: 14 }, still: 0.55, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

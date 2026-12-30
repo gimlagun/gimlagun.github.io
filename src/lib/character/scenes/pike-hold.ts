@@ -4,7 +4,7 @@ import type { SceneChecks } from '../checks/types'
 import { dense } from '../keys'
 import type { Movement } from '../perform'
 import { feet, onToes, sides, spine, withHead, type Pose } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring } from '../scene'
 import { breathing } from '../supports'
 
 // Straight arms upright under the shoulders, and the hips high above the middle between hands and feet.
@@ -57,7 +57,7 @@ const movement: Movement = {
 
 /** The head hangs between the arms. */
 export const scene = withHead(
-  authored(movement, { camera: { yaw: 30, pitch: 9 }, still: 0 }),
+  authored(movement, { camera: { yaw: 30, pitch: 9 }, still: 0, parts: heldDuring([0, 1], 8) }),
   ({ neck }) => add(neck, unit([-0.35, 0, -1]), 0.21),
 )
 

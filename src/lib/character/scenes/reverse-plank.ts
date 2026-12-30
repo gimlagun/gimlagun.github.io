@@ -3,7 +3,8 @@ import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
 import { feet, lyingSides, onHeel, SPINE, type Pose } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive } from '../stretches'
 
 // The arms stay straight and the heels where they are: from sitting to one line from shoulders to heels.
 const [LEG, WRIST, WIDE] = [0.828, 0.045, 0.21]
@@ -35,24 +36,33 @@ const raised = (up: number): Pose => {
     elbows: lyingSides((side) => [-1, side * 0.4, 0]),
   }
 }
+const HOLD: Part = [0.26, 0.7]
 const movement: Movement = {
   fingers: [1, 0, 0],
   keys: dense(60, (t) =>
     raised(
-      ease(
-        [
-          [0.04, 0],
-          [0.24, 1],
-          [0.72, 1],
-          [0.96, 0],
-        ],
+      alive(
+        ease(
+          [
+            [0.04, 0],
+            [0.24, 1],
+            [0.72, 1],
+            [0.96, 0],
+          ],
+          t,
+        ),
         t,
+        HOLD,
       ),
     ),
   ),
 }
 
-export const scene = authored(movement, { camera: { yaw: -28, pitch: 12 }, still: 0.45 })
+export const scene = authored(movement, {
+  camera: { yaw: -28, pitch: 12 },
+  still: 0.45,
+  parts: heldDuring(HOLD, 4),
+})
 
 export const checks: SceneChecks = {
   planted: [{ point: 'handL' }, { point: 'handR' }, { point: 'heelL' }, { point: 'heelR' }],

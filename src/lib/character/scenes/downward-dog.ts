@@ -2,8 +2,8 @@ import { add, HIP, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { feet, rolling, sides, spot } from '../poses'
-import { authored } from '../scene'
-import { pikeOver, reached, reachOf } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, pikeOver, reachOf, reached } from '../stretches'
 
 // From hands and knees, toes tucked, the hips go up and back over hands and toes that stay. First with bent
 // knees and high heels; then the heels sink little by little.
@@ -16,19 +16,25 @@ const KNEELING: V3 = add(foot(TUCKED).L.ankle, [-0.4, HIP, 0])
 KNEELING[2] = 0.46
 const START = reachOf(KNEELING, WRISTS)
 
+const HOLD: Part = [0.59, 0.76]
 export const scene = authored(
   {
     fingers: [-1, 0, 0],
     onBall: ['L', 'R'],
     keys: dense(48, (t) => {
-      const up = ease(
-        [
-          [0.03, 0],
-          [0.24, 1],
-          [0.8, 1],
-          [0.98, 0],
-        ],
+      const up = alive(
+        ease(
+          [
+            [0.03, 0],
+            [0.24, 1],
+            [0.8, 1],
+            [0.98, 0],
+          ],
+          t,
+        ),
         t,
+        HOLD,
+        0.04,
       )
       const heel = ease(
         [
@@ -66,7 +72,7 @@ export const scene = authored(
       }
     }),
   },
-  { camera: { yaw: 28, pitch: 9 }, still: 0.66 },
+  { camera: { yaw: 28, pitch: 9 }, still: 0.66, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

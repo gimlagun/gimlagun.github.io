@@ -3,11 +3,14 @@ import { RAD } from '../body'
 import { ARM, gripped, hangFrom, neckUnder, onPullUpBar } from '../hanging'
 import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
+import { heldDuring, type Part } from '../scene'
+import { breath } from '../stretches'
 
 const WIDTH = 0.44
 /** From the neck to the point of the body that stays under the bar. */
 const BALANCE = 0.41
 
+const HOLD: Part = [0.32, 0.6]
 const movement: Movement = {
   keys: dense(48, (t) => {
     // From a hollow hang up to level, a hold, and slowly down.
@@ -24,7 +27,7 @@ const movement: Movement = {
     const hollow = 1 - up
     return hangFrom({
       neck: neckUnder(WIDTH, Math.asin((BALANCE * Math.sin(-lean * RAD)) / ARM) / RAD),
-      chest: lean + 3 * hollow,
+      chest: lean + 3 * hollow + 2 * breath(t, ...HOLD, 1),
       pelvis: lean - 5 * hollow,
       face: lean + 14 * up,
       width: WIDTH,
@@ -34,6 +37,10 @@ const movement: Movement = {
   }),
 }
 
-export const scene = onPullUpBar(movement, { camera: { yaw: 28, pitch: 8 }, still: 0.45 })
+export const scene = onPullUpBar(movement, {
+  camera: { yaw: 28, pitch: 8 },
+  still: 0.45,
+  parts: heldDuring(HOLD, 4),
+})
 
 export const checks: SceneChecks = gripped

@@ -33,6 +33,14 @@ export type CharacterScene = {
   source?: ExerciseAnimation
 }
 
+/** The parts of a loop that gets into position, holds it during `work` and gets out until it ends. */
+export const heldDuring = ([from, to]: Part, workSeconds: number): CharacterScene['parts'] => ({
+  enter: [0, from],
+  work: [from, to],
+  exit: [to, 1],
+  workSeconds,
+})
+
 type View = Omit<CharacterScene, 'body' | 'source'>
 
 /** A movement written for the character, for exercises that turn. */

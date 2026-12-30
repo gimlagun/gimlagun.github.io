@@ -4,8 +4,8 @@ import { dense } from '../keys'
 import type { Reach } from '../overhead'
 import { flat, feet, kneesOver, stance } from '../poses'
 import { armAlong, armsOf, type Arm } from '../raises'
-import { authored } from '../scene'
-import { stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, stretched } from '../stretches'
 
 // The left arm lies across the chest just below the shoulder. The right hand pulls it closer from above the
 // elbow, and neither the shoulder nor the chest comes along.
@@ -23,12 +23,13 @@ const bone = (long: number, [f, o, u]: Reach): Reach => {
   return [f / size, o / size, u / size]
 }
 
+const HOLD: Part = [0.36, 0.75]
 export const scene = authored(
   {
     handsOnChest: true,
     grips: true,
     keys: dense(30, (t) => {
-      const pulled = stretched(t)
+      const pulled = alive(stretched(t), t, HOLD, 0.12)
       const upper = bone(0.28, mix([0.25, -0.1, -0.09], [0.235, -0.145, -0.045], pulled))
       const across = armAlong(
         upper,
@@ -49,7 +50,7 @@ export const scene = authored(
       }
     }),
   },
-  { camera: { yaw: 70, pitch: 8 }, still: 0.5 },
+  { camera: { yaw: 70, pitch: 8 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

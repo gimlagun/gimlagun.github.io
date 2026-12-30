@@ -1,16 +1,17 @@
 import type { SceneChecks } from '../checks/types'
 import { dense } from '../keys'
 import { sides } from '../poses'
-import { authored } from '../scene'
-import { stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, stretched } from '../stretches'
 
 // Soles together and the hands on the ankles. The knees sink by their own weight and the chest leans over
 // them with a long back.
+const HOLD: Part = [0.44, 0.73]
 export const scene = authored(
   {
     grips: true,
     keys: dense(30, (t) => {
-      const over = stretched(t, [0.42, 0.74])
+      const over = alive(stretched(t, [0.42, 0.74]), t, HOLD, 0.1)
       const lean = { pitch: 4 + 24 * over }
       return {
         hip: [0, 0, 0.115],
@@ -26,7 +27,7 @@ export const scene = authored(
       }
     }),
   },
-  { camera: { yaw: 50, pitch: 16 }, still: 0.55 },
+  { camera: { yaw: 50, pitch: 16 }, still: 0.55, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

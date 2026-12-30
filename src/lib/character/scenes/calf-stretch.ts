@@ -4,8 +4,8 @@ import type { SceneChecks } from '../checks/types'
 import { wallPanel } from '../equipment/furniture'
 import { dense } from '../keys'
 import { feet, flat, sides, spot } from '../poses'
-import { authored } from '../scene'
-import { palmsOn, stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, palmsOn, stretched } from '../stretches'
 
 // Hands on a wall and the left foot, nearest to the viewer, a step back. That leg stays straight with its heel
 // down while the hips and the chest go toward the wall over the bending front knee.
@@ -16,10 +16,11 @@ const on = {
 }
 const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.003
 
+const HOLD: Part = [0.42, 0.75]
 const leaning = authored(
   {
     keys: dense(36, (t) => {
-      const lean = stretched(t, [0.4, 0.76])
+      const lean = alive(stretched(t, [0.4, 0.76]), t, HOLD, 0.1)
       const angle = (24 + 11 * lean) * RAD
       const [x, , z] = add(on.L.ankle, [-Math.sin(angle), 0, Math.cos(angle)], LEG)
       const hip: V3 = [x, 0, z]
@@ -37,7 +38,7 @@ const leaning = authored(
     }),
     gear: () => [{ ...wallPanel(WALL, 1, 1.75), name: 'wall' }],
   },
-  { camera: { yaw: 26, pitch: 8 }, still: 0.58 },
+  { camera: { yaw: 26, pitch: 8 }, still: 0.58, parts: heldDuring(HOLD, 4) },
 )
 export const scene = palmsOn(leaning, ['L', 'R'])
 

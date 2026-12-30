@@ -3,7 +3,8 @@ import { add, frameOf, HIP, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { feet, flat, kneesOver } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive } from '../stretches'
 
 // The chest faces the viewer. The right foot points to the left of the picture and the left one to the viewer, a
 // little in, with its arch in line with the front heel. The hips sink along the circle of the straight back leg
@@ -14,18 +15,24 @@ const on = {
 }
 const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.004
 
+const HOLD: Part = [0.32, 0.74]
 export const scene = authored(
   {
     handsOnChest: true,
     keys: dense(40, (t) => {
-      const down = ease(
-        [
-          [0.04, 0],
-          [0.3, 1],
-          [0.76, 1],
-          [0.98, 0],
-        ],
+      const down = alive(
+        ease(
+          [
+            [0.04, 0],
+            [0.3, 1],
+            [0.76, 1],
+            [0.98, 0],
+          ],
+          t,
+        ),
         t,
+        HOLD,
+        0.1,
       )
       const pelvis = { yaw: 84 - 10 * down }
       const x = 0.09 * (1 - down)
@@ -48,7 +55,7 @@ export const scene = authored(
       }
     }),
   },
-  { camera: { yaw: 18, pitch: 10 }, still: 0.5 },
+  { camera: { yaw: 18, pitch: 10 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

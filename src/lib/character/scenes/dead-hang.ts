@@ -2,6 +2,7 @@ import type { SceneChecks } from '../checks/types'
 import { gripped, hangFrom, neckUnder, onPullUpBar, withShoulders } from '../hanging'
 import { dense } from '../keys'
 import type { Movement } from '../perform'
+import { heldDuring } from '../scene'
 
 const WIDTH = 0.46
 
@@ -27,6 +28,7 @@ export const scene = onPullUpBar(movement, {
   adjust: withShoulders(WIDTH, (t) => 0.7 * Math.sin(2 * Math.PI * t)),
   camera: { yaw: 40, pitch: 6 },
   still: 0,
+  parts: heldDuring([0, 1], 8),
 })
 
 export const checks: SceneChecks = gripped

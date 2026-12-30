@@ -2,8 +2,8 @@ import { add, HIP, lerp, sub, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { onLaces, sides } from '../poses'
-import { authored } from '../scene'
-import { headFollows } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, headFollows } from '../stretches'
 
 // The left knee, nearest to the viewer, lies in front with its heel near the other hip and the shin at an
 // easy angle. The right leg is straight behind. The hands walk out and the chest sinks over the shin.
@@ -31,19 +31,24 @@ const walked = (t: number, late: number): V3 => {
   return [CLOSE + (FAR - CLOSE) * out, 0, WRIST + lift]
 }
 
+const HOLD: Part = [0.44, 0.73]
 export const scene = headFollows(
   authored(
     {
       fingers: [-1, 0, 0],
       keys: dense(60, (t) => {
-        const down = ease(
-          [
-            [0.08, 0],
-            [0.42, 1],
-            [0.75, 1],
-            [0.98, 0],
-          ],
+        const down = alive(
+          ease(
+            [
+              [0.08, 0],
+              [0.42, 1],
+              [0.75, 1],
+              [0.98, 0],
+            ],
+            t,
+          ),
           t,
+          HOLD,
         )
         return {
           hip,
@@ -59,7 +64,7 @@ export const scene = headFollows(
         }
       }),
     },
-    { camera: { yaw: 22, pitch: 18 }, still: 0.6 },
+    { camera: { yaw: 22, pitch: 18 }, still: 0.6, parts: heldDuring(HOLD, 4) },
   ),
 )
 

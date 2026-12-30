@@ -1,7 +1,7 @@
 import type { SceneChecks } from '../checks/types'
 import { dense } from '../keys'
 import { plank } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring } from '../scene'
 import { breathing } from '../supports'
 
 // A hold: nothing moves but the breath, twice in the loop.
@@ -16,7 +16,7 @@ export const scene = authored(
       return { ...pose, chest: { pitch: pitch - 2 * breath }, face: { pitch: pitch - 14 } }
     }),
   },
-  { camera: { yaw: 32, pitch: 12 }, still: 0 },
+  { camera: { yaw: 32, pitch: 12 }, still: 0, parts: heldDuring([0, 1], 8) },
 )
 
 export const checks: SceneChecks = {

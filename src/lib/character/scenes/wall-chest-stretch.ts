@@ -4,8 +4,8 @@ import type { SceneChecks } from '../checks/types'
 import { sideWall } from '../equipment/furniture'
 import { dense, ease } from '../keys'
 import { feet, flat, spine, spot, type Foot } from '../poses'
-import { authored } from '../scene'
-import { stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, stretched } from '../stretches'
 
 // The right forearm stays upright on a wall beside the figure, elbow at shoulder height. The left foot steps
 // forward and the chest turns away from that arm.
@@ -16,6 +16,7 @@ const ELBOW: V3 = [0, WALL - 0.047, LOW + spine(upright, upright)[2] + 0.005]
 const HAND = add(ELBOW, [0, 0, 1], MANNEQUIN.forearm)
 const back = flat(spot('R', 0.02, { out: 0.11, toesOut: 4 }))
 
+const HOLD: Part = [0.44, 0.79]
 export const scene = authored(
   {
     keys: dense(48, (t) => {
@@ -28,7 +29,7 @@ export const scene = authored(
         ],
         t,
       )
-      const turn = stretched(t, [0.42, 0.8])
+      const turn = alive(stretched(t, [0.42, 0.8]), t, HOLD, 0.1)
       const pelvis = { yaw: 12 * turn, pitch: 1 }
       const chest = { yaw: 27 * turn, pitch: 1 }
       const z = TALL + (LOW - TALL) * step
@@ -60,7 +61,7 @@ export const scene = authored(
     }),
     gear: () => [sideWall(WALL)],
   },
-  { camera: { yaw: 38, pitch: 8 }, still: 0.6 },
+  { camera: { yaw: 38, pitch: 8 }, still: 0.6, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

@@ -2,7 +2,8 @@ import { add, frameOf, HIP, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { feet, flat, kneesOver, spine, stance, turned, type Pose } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive } from '../stretches'
 
 // Facing the viewer with the right arm up, over to the left and held there. The hips go a little the
 // other way and the free hand rests on the hip.
@@ -37,26 +38,31 @@ function bent(over: number): Pose {
   }
 }
 
+const HOLD: Part = [0.38, 0.68]
 export const scene = authored(
   {
     keys: dense(36, (t) =>
       turned(
         bent(
-          ease(
-            [
-              [0.05, 0],
-              [0.35, 1],
-              [0.7, 1],
-              [0.97, 0],
-            ],
+          alive(
+            ease(
+              [
+                [0.05, 0],
+                [0.35, 1],
+                [0.7, 1],
+                [0.97, 0],
+              ],
+              t,
+            ),
             t,
+            HOLD,
           ),
         ),
         90,
       ),
     ),
   },
-  { camera: { yaw: 12, pitch: 7 }, still: 0.5 },
+  { camera: { yaw: 12, pitch: 7 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

@@ -3,7 +3,8 @@ import { add, frameOf, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { feet, flat, kneesOver, onHeel, sides, spot, type Pose } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive } from '../stretches'
 
 // The left heel, nearest to the viewer, a short step in front with that leg straight and the toes up.
 // The hips go back over the bent right leg, the flat back leans and the hands rest on the hips.
@@ -29,23 +30,28 @@ function hinge(down: number): Pose {
   }
 }
 
+const HOLD: Part = [0.32, 0.74]
 export const scene = authored(
   {
     keys: dense(36, (t) =>
       hinge(
-        ease(
-          [
-            [0.03, 0],
-            [0.3, 1],
-            [0.75, 1],
-            [0.98, 0],
-          ],
+        alive(
+          ease(
+            [
+              [0.03, 0],
+              [0.3, 1],
+              [0.75, 1],
+              [0.98, 0],
+            ],
+            t,
+          ),
           t,
+          HOLD,
         ),
       ),
     ),
   },
-  { camera: { yaw: 30, pitch: 8 }, still: 0.5 },
+  { camera: { yaw: 30, pitch: 8 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

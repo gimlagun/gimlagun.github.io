@@ -2,7 +2,7 @@ import { add, lerp, unit, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense } from '../keys'
 import { sides, spine, squat, stance, withHead, type Pose } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring } from '../scene'
 import { breathing, heldUp } from '../supports'
 
 // The tuck of a downhill skier: into it once, a long hold with two breaths, and up again. The back stays
@@ -36,7 +36,7 @@ function tucked(down: number, breath: number): Pose {
 export const scene = withHead(
   authored(
     { keys: dense(48, (t) => tucked(heldUp(t), breathing(t))) },
-    { camera: { yaw: 34, pitch: 9 }, still: 0.5 },
+    { camera: { yaw: 34, pitch: 9 }, still: 0.5, parts: heldDuring([0.25, 0.75], 4) },
   ),
   ({ neck, chest, face }) => add(neck, unit(lerp(chest.u, face.u, 0.35)), 0.21),
 )

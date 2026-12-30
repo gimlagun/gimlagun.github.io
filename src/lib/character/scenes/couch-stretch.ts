@@ -4,8 +4,8 @@ import type { SceneChecks } from '../checks/types'
 import { wallPanel } from '../equipment/furniture'
 import { dense } from '../keys'
 import { flat, spot } from '../poses'
-import { authored } from '../scene'
-import { stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, stretched } from '../stretches'
 
 // The right knee on a cushion with its shin up the wall behind, the left foot flat in front. The hips stay
 // low and forward while the chest comes up.
@@ -16,10 +16,11 @@ const FOOT: V3 = add(KNEE, [0.07, 0, Math.sqrt(shin ** 2 - 0.07 ** 2)])
 const front = flat(spot('L', -0.2, { out: 0.12, toesOut: 3 }))
 const FORWARD: V3 = [-1, -0.06, 0]
 
+const HOLD: Part = [0.44, 0.77]
 export const scene = authored(
   {
     keys: dense(30, (t) => {
-      const up = stretched(t, [0.42, 0.78])
+      const up = alive(stretched(t, [0.42, 0.78]), t, HOLD, 0.08)
       const angle = (34 - 9 * up) * RAD
       const hip: V3 = [KNEE[0] - thigh * Math.sin(angle), 0, KNEE[2] + thigh * Math.cos(angle)]
       const { mid: knee } = bend(add(hip, [0, -HIP, 0]), front.at, thigh, shin, FORWARD)
@@ -52,7 +53,7 @@ export const scene = authored(
       },
     ],
   },
-  { camera: { yaw: 28, pitch: 10 }, still: 0.6 },
+  { camera: { yaw: 28, pitch: 10 }, still: 0.6, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

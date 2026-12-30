@@ -1,6 +1,7 @@
 // Runs a real workout in Chrome at 320 and 1920 px and photographs the figure at chosen seconds.
 //   npm run dev -- --port 5231          (in another terminal, with the code to try)
-//   npx vite-node tools/trial/workout.ts <folder> [http://localhost:5231]
+//   npx vite-node tools/trial/workout.ts <folder> [http://localhost:5231] [hold,sides]
+// The last argument picks trials by their id.
 // Both sizes and all the sets run at the same time, so it takes as long as the longest set.
 import { mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -72,14 +73,47 @@ const trials: Trial[] = [
       { at: 53, name: 'done-waiting' },
     ],
   },
+  {
+    id: 'never-leaves',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('plank', 'time', 20),
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 12, name: 'held' },
+      { at: 34, name: 'rest' },
+    ],
+  },
+  {
+    id: 'held-sides',
+    format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('side-plank', 'time', 15, true),
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 12, name: 'first-side' },
+      { at: 27.5, name: 'change' },
+      { at: 34, name: 'second-side' },
+    ],
+  },
+  {
+    id: 'twist',
+    format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('supine-twist', 'time', 15, true),
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 14, name: 'held' },
+      { at: 22, name: 'still-held' },
+    ],
+  },
 ]
 const sizes = [
   { width: 320, height: 640 },
   { width: 1920, height: 1080 },
 ]
 
-const [folder = '', base = 'http://localhost:5231'] = process.argv.slice(2)
+const [folder = '', base = 'http://localhost:5231', only] = process.argv.slice(2)
 if (!folder) throw new Error('Give a folder for the pictures')
+const chosen = only ? trials.filter(({ id }) => only.split(',').includes(id)) : trials
+if (chosen.length === 0) throw new Error(`No trial: ${only}`)
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, Math.max(0, ms)))
 
@@ -114,11 +148,15 @@ const observe = (chrome: Chrome) =>
     `(async () => {
       const figure = document.querySelector('[data-workout-stage] [data-figure]')
       const drawn = () => [...(figure?.querySelectorAll('path') ?? [])].map((p) => p.getAttribute('d')).join()
-      const before = drawn()
-      await new Promise((done) => setTimeout(done, 500))
+      // Several looks: a breath passes through the same pose on its way in and out.
+      const looks = [drawn()]
+      for (const pause of [150, 150, 200]) {
+        await new Promise((done) => setTimeout(done, pause))
+        looks.push(drawn())
+      }
       const page = document.documentElement
       return [
-        figure ? (before === drawn() ? 'still' : 'moving') : 'NO FIGURE',
+        figure ? (new Set(looks).size === 1 ? 'still' : 'moving') : 'NO FIGURE',
         figure?.hasAttribute('data-flipped') ? 'mirrored' : 'as drawn',
         page.scrollWidth > page.clientWidth ? 'TOO WIDE' : 'fits',
       ].join(', ')
@@ -170,7 +208,7 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
 
 // Every browser gets to close, also when one of them fails.
 const results = await Promise.allSettled(
-  trials.flatMap((trial) => sizes.map((size) => run(trial, size))),
+  chosen.flatMap((trial) => sizes.map((size) => run(trial, size))),
 )
 for (const result of results) {
   if (result.status === 'rejected') {

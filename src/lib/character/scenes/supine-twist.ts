@@ -4,17 +4,22 @@ import { dense, ease } from '../keys'
 import type { Movement } from '../perform'
 import { authored } from '../scene'
 
-// On the back: the knees fall to one side and the face looks to the other.
+// On the back: from the middle the knees fall to one side, stay there for a breath and come back, and then to the
+// other. The face looks away from them. A hold is on the first side only.
 const movement: Movement = {
-  keys: dense(32, (t) => {
+  keys: dense(48, (t) => {
     const side = ease(
       [
-        [0, -76],
-        [0.15, -64],
-        [0.3, -76],
-        [0.5, 76],
-        [0.65, 64],
-        [0.8, 76],
+        [0.01, 0],
+        [0.17, -76],
+        [0.25, -72],
+        [0.33, -76],
+        [0.49, 0],
+        [0.51, 0],
+        [0.67, 76],
+        [0.75, 72],
+        [0.83, 76],
+        [0.99, 0],
       ],
       t,
     )
@@ -39,13 +44,17 @@ const movement: Movement = {
   }),
 }
 
-export const scene = authored(movement, { camera: { yaw: 28, pitch: 32 }, still: 0 })
+export const scene = authored(movement, {
+  camera: { yaw: 28, pitch: 32 },
+  still: 0.25,
+  parts: { enter: [0, 0.17], work: [0.17, 0.33], exit: [0.33, 0.5], workSeconds: 4 },
+})
 
 export const checks: SceneChecks = {
   planted: [
     // The hips roll over from one side to the other in between.
-    { point: 'hip', from: 0.96, to: 0.34 },
-    { point: 'hip', from: 0.46, to: 0.84 },
+    { point: 'hip', from: 0.18, to: 0.32 },
+    { point: 'hip', from: 0.68, to: 0.82 },
     { point: 'handL' },
     { point: 'handR' },
   ],

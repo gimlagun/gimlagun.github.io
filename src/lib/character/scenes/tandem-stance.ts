@@ -3,7 +3,7 @@ import { HIP, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { flat, kneesOver, onHips, spot, type Foot } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
 
 // From feet side by side, the left foot steps right in front of the right one, heel to toe on one line, and the
 // weight settles between both. Only a small sway is left during the hold.
@@ -12,6 +12,7 @@ const back = flat(spot('R', -0.1, { out: 0, toesOut: 0 }))
 const beside = flat(spot('L', -0.1, { out: 0.2, toesOut: 0 }))
 const AHEAD: V3 = [-0.265, 0, back.ankle[2]]
 
+const HOLD: Part = [0.3, 0.3 + 1 / 3]
 export const scene = authored(
   {
     handsOnChest: true,
@@ -88,7 +89,7 @@ export const scene = authored(
       }
     }),
   },
-  { camera: { yaw: 40, pitch: 10 }, still: 0.5 },
+  { camera: { yaw: 40, pitch: 10 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

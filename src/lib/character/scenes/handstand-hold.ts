@@ -5,6 +5,7 @@ import type { Movement } from '../perform'
 import { equipped } from '../poses'
 import { handstand, TOP } from './handstand-push-up'
 import { withShoulders } from './push-up'
+import { heldDuring } from '../scene'
 
 /** The body goes up and down this far between the shoulders: pushing the floor away, and breathing. */
 const PUSH = 0.022
@@ -25,7 +26,11 @@ const movement: Movement = {
 const { chest, hands } = handstand(TOP)
 const { l } = frameOf(chest)
 export const scene = withShoulders(
-  equipped('handstand-hold', movement, { camera: { yaw: 55, pitch: 8 }, still: 0.5 }),
+  equipped('handstand-hold', movement, {
+    camera: { yaw: 55, pitch: 8 },
+    still: 0.5,
+    parts: heldDuring([0, 1], 4),
+  }),
   { L: add(TOP, l, SHOULDER), R: add(TOP, l, -SHOULDER) },
   hands,
   [1, 0, 0],

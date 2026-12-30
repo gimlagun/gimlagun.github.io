@@ -1,5 +1,5 @@
 import type { SceneChecks } from '../checks/types'
-import type { CharacterScene } from '../scene'
+import { heldDuring, type CharacterScene } from '../scene'
 import { benchAcross, breathing, heldUp, sidePlank } from '../supports'
 
 const TOP = 0.42
@@ -15,6 +15,7 @@ export const scene: CharacterScene = {
   body: (t) => ({ ...pose(heldUp(t), 0.006 * breathing(t)), gear: bench }),
   camera: { yaw: -14, pitch: 17 },
   still: 0.5,
+  parts: heldDuring([0.25, 0.75], 4),
 }
 
 export const checks: SceneChecks = {

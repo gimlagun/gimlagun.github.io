@@ -4,7 +4,7 @@ import type { SceneChecks } from '../checks/types'
 import { wallPanel } from '../equipment/furniture'
 import { dense, ease } from '../keys'
 import { atSides, feet, flat, kneesOver, stance } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
 import { breath } from '../stretches'
 
 // The feet are already in front of the wall. The back slides down it until the thighs are level with the knees
@@ -16,6 +16,7 @@ const LEG = MANNEQUIN.thigh + MANNEQUIN.shin - 0.012
 const HIGH = ankle[2] + Math.sqrt(LEG ** 2 - ankle[0] ** 2 - (ankle[1] - HIP) ** 2)
 const LOW = ankle[2] + MANNEQUIN.shin
 
+const HOLD: Part = [0.26, 0.78]
 export const scene = authored(
   {
     handsOnChest: true,
@@ -33,7 +34,7 @@ export const scene = authored(
       return {
         hip,
         pelvis: {},
-        chest: { pitch: -0.8 * breath(t, 0.26, 0.78) },
+        chest: { pitch: -0.8 * breath(t, ...HOLD) },
         ...feet(on),
         knees: kneesOver(hip, {}, on),
         ...atSides(0, 0.28),
@@ -41,7 +42,7 @@ export const scene = authored(
     }),
     gear: () => [{ ...wallPanel(0.135, -1, 1.75), name: 'wall' }],
   },
-  { camera: { yaw: 32, pitch: 9 }, still: 0.5 },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.5, parts: heldDuring(HOLD, 8) },
 )
 
 export const checks: SceneChecks = {

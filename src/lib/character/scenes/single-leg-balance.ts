@@ -3,7 +3,8 @@ import { HIP, lerp, unit, type V3 } from '../body'
 import type { SceneChecks } from '../checks/types'
 import { dense, ease } from '../keys'
 import { flat, onHips, spot } from '../poses'
-import { authored } from '../scene'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive } from '../stretches'
 
 // Hands on the hips. The weight goes over the right foot first; then the left knee comes up to hip height and
 // stays there, with the hips level.
@@ -13,6 +14,7 @@ const SHIFT = 0.035
 const HEIGHT = 0.908
 const UP: V3 = [-MANNEQUIN.thigh + 0.01, SHIFT - HIP - 0.01, HEIGHT - MANNEQUIN.shin]
 
+const HOLD: Part = [0.28, 0.74]
 export const scene = authored(
   {
     handsOnChest: true,
@@ -26,14 +28,19 @@ export const scene = authored(
         ],
         t,
       )
-      const up = ease(
-        [
-          [0.08, 0],
-          [0.26, 1],
-          [0.76, 1],
-          [0.93, 0],
-        ],
+      const up = alive(
+        ease(
+          [
+            [0.08, 0],
+            [0.26, 1],
+            [0.76, 1],
+            [0.93, 0],
+          ],
+          t,
+        ),
         t,
+        HOLD,
+        0.04,
       )
       return {
         hip: [0, SHIFT * over, HEIGHT],
@@ -47,7 +54,7 @@ export const scene = authored(
       }
     }),
   },
-  { camera: { yaw: 40, pitch: 8 }, still: 0.5 },
+  { camera: { yaw: 40, pitch: 8 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 
 export const checks: SceneChecks = {

@@ -228,11 +228,18 @@ A scene says what it has to in three optional fields, next to `still`:
 
 - `parts`, for holds: `enter`, `work` and `exit` as loop times, and `workSeconds`, how long one pass of `work`
   takes. It repeats without a seam, so it must end as it starts, and `enter` must start where `exit` ends. A
-  test checks both. The times are usually the stops of the scene's `tempo`.
+  test checks both. The times are usually the stops of the scene's `tempo`. `heldDuring([from, to], seconds)` in
+  `scene.ts` makes them for a loop that gets in, holds and gets out once; `[0, 1]` is a hold that never leaves
+  its position. `supine-twist` holds the first of the two sides of its loop.
 - `reps`: repetitions in one loop. Write it also when it is 1: there is no default, because an exercise that
   alternates has 2.
 - `shows`: the side that works or is stretched, as the workout names it, or `both`. The other side is the mirror
   image of the picture. No test can tell whether it is right: look at it.
+
+A hold must breathe: a pose that stands still is a photograph for as long as the hold lasts. `alive` in
+`stretches.ts` lets any pose give way a little and come back, once per `work`, about 4 s in a workout. A test
+fails on a hold that does not move or that moves too fast, and on an exercise done for time that has no `parts`
+and is not in its list of continuous ones.
 
 How it works:
 
@@ -241,14 +248,16 @@ How it works:
 - `stagePerformance` in `src/lib/stagePerformance.ts` makes the task from the run: a loop, a `ready` (rest or
   countdown) or the `work`, with the moment it began. `Stage.performance` carries it to `ExerciseFigure`.
 - In a rest it gets out of the hold, loops, and waits for the last 3 s. In a countdown it waits for the last
-  10 s. It gets into a hold in the last second of either, or in the first of the hold when nothing came before.
+  10 s. It gets into a hold at the end of either, or at the start of the hold when nothing came before. That takes as
+  long as `enter` does, between 1 and 3 s.
   After Start now or Skip rest it is in position at once.
 - After a pause it stays in its pose through the countdown and goes on from there.
 - A set without a clock is shown again after 3 s, until Done. Lists, AMRAPs and work for time only loop.
 - With reduced motion it is the `still` pose, or the start position while it waits.
 
 `npx vite-node tools/trial/workout.ts <folder>` runs real workouts at 320 and 1920 px against a server that is
-already running, photographs them at chosen seconds and says whether the figure moves. It takes a minute.
+already running, photographs them at chosen seconds and says whether the figure moves. It takes a minute, or less
+with the ids of a few trials after the address.
 
 ## Files
 

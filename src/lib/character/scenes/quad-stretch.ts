@@ -4,8 +4,8 @@ import type { SceneChecks } from '../checks/types'
 import { wallPanel } from '../equipment/furniture'
 import { dense } from '../keys'
 import { flat, spot } from '../poses'
-import { authored } from '../scene'
-import { palmsOn, stretched } from '../stretches'
+import { authored, heldDuring, type Part } from '../scene'
+import { alive, palmsOn, stretched } from '../stretches'
 
 // Tall on the right leg with the right hand on a wall. The left hand, nearest to the viewer, holds that ankle
 // and brings the heel to the glute, with the knees side by side.
@@ -13,10 +13,11 @@ const WALL = -0.5
 const hip: V3 = [0, 0, 0.91]
 const stand = flat(spot('R', -0.1, { out: HIP, toesOut: 0 }))
 
+const HOLD: Part = [0.36, 0.75]
 const standing = authored(
   {
     keys: dense(30, (t) => {
-      const close = stretched(t)
+      const close = alive(stretched(t), t, HOLD, 0.12)
       const thigh = (-7 + 10 * close) * RAD
       const shin = (46 - 17 * close) * RAD
       const knee = add([0, -HIP, hip[2]], [Math.sin(thigh), 0, -Math.cos(thigh)], MANNEQUIN.thigh)
@@ -41,7 +42,7 @@ const standing = authored(
     }),
     gear: () => [{ ...wallPanel(WALL, 1, 1.75), name: 'wall' }],
   },
-  { camera: { yaw: 30, pitch: 8 }, still: 0.5 },
+  { camera: { yaw: 30, pitch: 8 }, still: 0.5, parts: heldDuring(HOLD, 4) },
 )
 export const scene = palmsOn(standing, ['R'])
 

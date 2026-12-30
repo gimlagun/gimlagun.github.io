@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import { exerciseCatalog } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import type { Body, V3 } from './body'
 import { FRAMES_PER_SECOND, performanceAt, poseNow, type Task } from './performance'
@@ -177,8 +178,9 @@ it('keeps looping when the scene does not say what its parts are', () => {
   expect(at(work({}), loopSeconds * 9 + 1).t).toBeCloseTo(at(work({}), 1).t)
 })
 
-const joints = ({ hip, neck, head, arms, legs }: Body): V3[] => [
+const joints = ({ hip, waist, neck, head, arms, legs }: Body): V3[] => [
   hip,
+  waist,
   neck,
   head,
   ...[arms.L, arms.R, legs.L, legs.R].flatMap(({ mid, end }) => [mid, end]),
@@ -203,4 +205,52 @@ describe('scenes with parts', () => {
     expect(gap(held[0], held[1])).toBeLessThan(0.01)
     expect(gap(enter[0], exit[1])).toBeLessThan(0.01)
   })
+
+  it.each(holds)('%s breathes through the hold without a jump', (id) => {
+    const { at, scene } = subject(id)
+    const { workSeconds } = scene.parts ?? { workSeconds: 0 }
+    const task = work({ metric: 'time', value: 20 })
+    // Two passes, so that the seam between them is in the middle.
+    const poses = frames(0, workSeconds * 2).map((s) => joints(scene.body(at(task, s).t)))
+    const moved = (a: V3[], b: V3[]) =>
+      Math.max(...a.map((p, i) => Math.hypot(...p.map((v, k) => v - (b[i]?.[k] ?? v)))))
+    const steps = poses.slice(1).map((pose, index) => moved(pose, poses[index] ?? pose))
+    // Centimetres per frame: no faster than a slow breath, and never a photograph.
+    expect(Math.max(...steps) * 100).toBeLessThan(0.4)
+    const start = poses[0] ?? []
+    expect(Math.max(...poses.map((pose) => moved(pose, start))) * 100).toBeGreaterThan(0.3)
+  })
+})
+
+/** Done for a time without staying in one position. */
+const continuous = [
+  'bear-crawl',
+  'bike-sprints',
+  'box-shuffle',
+  'crab-walk',
+  'elliptical',
+  'front-rack-carry',
+  'high-knees',
+  'incline-walk',
+  'jump-rope',
+  'lateral-shuffle',
+  'line-hop',
+  'mountain-climber',
+  'rowing-intervals',
+  'running-intervals',
+  'shadow-boxing',
+  'stair-climbing',
+  'stair-sprints',
+  'suitcase-carry',
+  // Repeated gently, on one side and then the other.
+  'world-greatest-stretch',
+]
+/** Several positions that share the time: they need more than one `work`. */
+const severalPositions = ['neck-isometric', 'neck-stretch', 'wrist-stretch']
+
+it('has the parts of every exercise that is held for a time', () => {
+  const looping = exerciseCatalog
+    .filter(({ id, metric }) => metric === 'time' && !findCharacterScene(id)?.parts)
+    .map(({ id }) => id)
+  expect(looping.sort()).toEqual([...continuous, ...severalPositions].sort())
 })

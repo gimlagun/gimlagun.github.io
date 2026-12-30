@@ -2,7 +2,7 @@
 import { add, bend, RAD, sub, type Body, type Side, type V3 } from './body'
 import { ease } from './keys'
 import { SPINE, withHead } from './poses'
-import type { CharacterScene } from './scene'
+import type { CharacterScene, Part } from './scene'
 
 /** Slowly in, a long hold and out again: 0 is before the stretch and 1 in it. */
 export const stretched = (t: number, [into, out]: readonly [number, number] = [0.34, 0.76]) =>
@@ -16,9 +16,14 @@ export const stretched = (t: number, [into, out]: readonly [number, number] = [0
     t,
   )
 
-/** Two breaths during a hold, from 0 to 1, and still outside it. */
-export const breath = (t: number, from: number, to: number) =>
-  t <= from || t >= to ? 0 : (1 - Math.cos((4 * Math.PI * (t - from)) / (to - from))) / 2
+/** Breaths during a hold, two unless told otherwise, from 0 to 1, and still outside it. */
+export const breath = (t: number, from: number, to: number, times = 2) =>
+  t <= from || t >= to ? 0 : (1 - Math.cos((2 * Math.PI * times * (t - from)) / (to - from))) / 2
+
+/** A stretch or a hold that gives way by this share and comes back, with one breath in `hold`. Without it
+ * the figure would be a photograph for as long as a workout holds it. */
+export const alive = (into: number, t: number, [from, to]: Part, share = 0.06) =>
+  into - share * breath(t, from, to, 1)
 
 /** The neck bends along with `face`: the head hangs, or looks up, whatever the chest does. */
 export const headFollows = (scene: CharacterScene): CharacterScene =>
