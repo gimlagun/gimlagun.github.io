@@ -89,6 +89,8 @@ describe('sides', () => {
     expect(sides(catalogExerciseRef('side-plank'), 'together')).toBe('inTurn')
     for (const id of alternatingExerciseIds) {
       expect(sides(catalogExerciseRef(id), 'together')).toBe('alternating')
+      // One stored as one side after the other keeps the times it has.
+      expect(sides(catalogExerciseRef(id), 'inTurn')).toBe('inTurn')
     }
     expect(sides(customExerciseRef('Custom move'), 'inTurn')).toBe('inTurn')
     expect(sides(customExerciseRef('Custom move'), 'together')).toBe('together')

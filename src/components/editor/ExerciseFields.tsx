@@ -159,7 +159,7 @@ export function ExerciseFields({
             onChange({
               ...exercise,
               ref,
-              sides: resolveSides({ ref, sides: exercise.sides }),
+              sides: resolveSides({ ref, sides: 'together' }),
               targets: [
                 // The block asks for the work elsewhere: the exercise only gives it a name.
                 fields === 'none'

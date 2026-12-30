@@ -19,8 +19,12 @@ import {
   type Exercise,
   type RoutineBlock,
 } from './upgrade/oldModel'
-import { alternatingExerciseIds } from './exerciseRef'
-import { convertBlock, convertBlocks, convertExercise } from './convertBlocks'
+import {
+  convertBlock,
+  convertBlocks,
+  convertedAsAlternating,
+  convertExercise,
+} from './convertBlocks'
 import { catalogExerciseRef, customExerciseRef } from './routines'
 import { libraryAsSaved } from './upgrade/fixtures'
 
@@ -37,7 +41,7 @@ describe('convertExercise', () => {
   it('maps sides', () => {
     expect(convertExercise(exercise('a', 'reps', 5)).sides).toBe('together')
     expect(convertExercise(exercise('a', 'reps', 5, true)).sides).toBe('inTurn')
-    for (const catalogId of alternatingExerciseIds) {
+    for (const catalogId of convertedAsAlternating) {
       const old = createExercise({ id: 'x', ref: catalogExerciseRef(catalogId), perSide: true })
       expect(convertExercise(old).sides).toBe('alternating')
     }

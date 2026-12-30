@@ -6,7 +6,7 @@ import {
   createTarget,
   normalizeTargets,
 } from './blockHelpers'
-import { alternatingExerciseIds, namedCatalogRef } from './exerciseRef'
+import { namedCatalogRef } from './exerciseRef'
 import { customExerciseRef } from './routines'
 import {
   blockRoundPhases,
@@ -20,12 +20,18 @@ import {
   type SetsBlock,
 } from './upgrade/oldModel'
 
+/**
+ * The exercises that alternated when old data began to be converted. It stays as it was: every
+ * device must convert the same routine to the same blocks.
+ */
+export const convertedAsAlternating = ['jump-lunge', 'plank-shoulder-tap']
+
 function sidesOf(old: OldExercise): Sides {
   if (!old.perSide) {
     return 'together'
   }
 
-  return old.ref.source === 'catalog' && alternatingExerciseIds.includes(old.ref.catalogId)
+  return old.ref.source === 'catalog' && convertedAsAlternating.includes(old.ref.catalogId)
     ? 'alternating'
     : 'inTurn'
 }

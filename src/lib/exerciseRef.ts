@@ -74,9 +74,19 @@ export function exerciseHasName(ref: ExerciseRef, language: string): boolean {
 }
 
 /** Catalog exercises that change side at every repetition: one set, one Done. */
-export const alternatingExerciseIds = ['jump-lunge', 'plank-shoulder-tap']
+export const alternatingExerciseIds = [
+  'jump-lunge',
+  'plank-shoulder-tap',
+  'renegade-row',
+  'cossack-squat',
+  'hip-90-90-switch',
+  'lunge-to-press',
+]
 
-/** How the sides go. The catalog decides for its exercises, the user for free text. */
+/**
+ * How the sides go. The catalog decides for its exercises, the user for free text. A stored
+ * exercise done on each side keeps its own way: its times were written for it.
+ */
 export function resolveSides({ ref, sides }: Pick<Exercise, 'ref' | 'sides'>): Sides {
   const catalog = catalogExercise(ref)
   if (!catalog) {
@@ -84,6 +94,10 @@ export function resolveSides({ ref, sides }: Pick<Exercise, 'ref' | 'sides'>): S
   }
   if (!catalog.perSide) {
     return 'together'
+  }
+
+  if (sides !== 'together') {
+    return sides
   }
 
   return alternatingExerciseIds.includes(catalog.id) ? 'alternating' : 'inTurn'

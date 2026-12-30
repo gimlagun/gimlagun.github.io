@@ -197,7 +197,7 @@ describe('library estimates', () => {
     // conversion folds it into the rest between rounds, so the new timeline has no such tail and
     // `spareSeconds` of a timed block is 0: the old estimate is higher by the spare less the 60 s
     // changeover. Pinned exactly, so that any other change shows.
-    const knownGaps: Record<string, number> = { 'machine-circuit': -69, 'surf-endurance': -65 }
+    const knownGaps: Record<string, number> = { 'machine-circuit': -69, 'surf-endurance': -70 }
     const off = differences.filter(
       (d) => Math.abs(d.next - d.old) > 60 && d.next - d.old !== knownGaps[d.id],
     )

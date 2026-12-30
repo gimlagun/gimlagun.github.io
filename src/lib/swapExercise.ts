@@ -87,7 +87,7 @@ function swappedExercise(block: Block, current: Exercise, entry: CatalogExercise
   return {
     ...current,
     ref,
-    sides: resolveSides({ ref, sides: current.sides }),
+    sides: resolveSides({ ref, sides: 'together' }),
     note: '',
     // Ramp-up weights belong to the old lift.
     warmup: exerciseTakesWarmup(ref)
