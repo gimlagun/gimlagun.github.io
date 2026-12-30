@@ -9,6 +9,7 @@ import {
   workSecondsOf,
 } from './blockHelpers'
 import { blockPreset } from './blockPreset'
+import { downloadFile } from './downloadFile'
 import { isClockHold } from './editorBlock'
 import { exerciseAmount } from './exerciseAmount'
 import { exerciseDescription, exerciseName, resolveSides } from './exerciseRef'
@@ -422,18 +423,10 @@ export function downloadGarminWorkout(
     return false
   }
 
-  const blob = new Blob([encodeGarminWorkout(routine, language, createdAt)], {
-    type: 'application/octet-stream',
-  })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-
-  anchor.href = url
-  anchor.download = garminWorkoutFilename(routine)
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-
-  URL.revokeObjectURL(url)
+  downloadFile(
+    garminWorkoutFilename(routine),
+    encodeGarminWorkout(routine, language, createdAt),
+    'application/octet-stream',
+  )
   return true
 }

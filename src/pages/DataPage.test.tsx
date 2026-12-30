@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import App from '@/App'
+import { loadBackupStatus } from '@/lib/backupStatus'
+import { saveLoggedResults } from '@/lib/loggedResults'
 import { quarantine } from '@/lib/persistence'
 import { saveRoutines, type Routine } from '@/lib/routines'
 import { readAllRaw, writeJson } from '@/lib/storage'
@@ -82,6 +84,47 @@ describe('DataPage counts', () => {
     renderPage()
 
     expect(screen.getByText(/^Routines: 1 ·/)).toBeInTheDocument()
+  })
+})
+
+describe('DataPage history file', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('is not offered without a history', () => {
+    renderPage()
+
+    expect(screen.queryByRole('button', { name: 'Download CSV' })).not.toBeInTheDocument()
+  })
+
+  it('downloads the file, which does not count as a backup', () => {
+    saveLoggedResults([
+      {
+        id: 'l',
+        exerciseName: 'Run',
+        catalogId: null,
+        metric: 'distance',
+        sets: [{ value: 5000, weightKg: null }],
+        performedAt: '2026-03-01T12:00:00.000Z',
+        createdAt: '2026-03-01T12:00:00.000Z',
+      },
+    ])
+    const createObjectURL = vi.fn(() => 'blob:history')
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
+    const names: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download)
+    })
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }))
+    click.mockRestore()
+    vi.unstubAllGlobals()
+
+    expect(createObjectURL).toHaveBeenCalledOnce()
+    expect(names).toEqual([expect.stringMatching(/^gimlagun-history-\d{4}-\d\d-\d\d\.csv$/)])
+    expect(loadBackupStatus().lastBackupAt).toBeNull()
   })
 })
 

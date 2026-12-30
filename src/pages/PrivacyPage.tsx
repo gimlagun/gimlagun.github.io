@@ -7,7 +7,7 @@ import { formatDateKey } from '@/lib/locale'
 import { secondaryButton } from '@/lib/styles'
 
 /** Change it whenever the meaning of the policy changes. */
-const UPDATED_ON = '2026-12-27'
+const UPDATED_ON = '2026-12-30'
 
 type Section = {
   key: 'device' | 'google' | 'usage' | 'hosting' | 'sharing' | 'delete' | 'contact'

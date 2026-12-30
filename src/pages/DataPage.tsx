@@ -6,6 +6,7 @@ import { SyncCard } from '@/components/sync/SyncCard'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSync } from '@/hooks/useSync'
+import { useWeightUnit } from '@/hooks/useWeightUnit'
 import {
   applyBackup,
   canShareBackup,
@@ -18,6 +19,7 @@ import {
 } from '@/lib/backup'
 import { loadBackupStatus } from '@/lib/backupStatus'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
+import { downloadHistoryCsv } from '@/lib/historyCsv'
 import { formatDate } from '@/lib/locale'
 import { loadLoggedResults } from '@/lib/loggedResults'
 import { clearQuarantine, downloadQuarantinedData, readQuarantine } from '@/lib/persistence'
@@ -154,6 +156,7 @@ export function DataPage() {
     results: loadLoggedResults().length,
   }))
   const { available, status: syncStatus } = useSync()
+  const unit = useWeightUnit()
   const [shareFailed, setShareFailed] = useState(false)
   const [status, setStatus] = useState<Status | null>(null)
   const [quarantine, setQuarantine] = useState(() => readQuarantine())
@@ -302,6 +305,20 @@ export function DataPage() {
       </section>
 
       <SyncCard />
+
+      {counts.sessions + counts.results > 0 ? (
+        <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+          <h2 className="text-lg font-semibold">{t('data.csv.title')}</h2>
+          <p className="mt-1 text-sm text-ink-muted">{t('data.csv.body')}</p>
+          <button
+            type="button"
+            onClick={() => downloadHistoryCsv(loadSessions(), loadLoggedResults(), unit)}
+            className={`${secondaryButton} mt-4`}
+          >
+            {t('data.csv.action')}
+          </button>
+        </section>
+      ) : null}
 
       {status?.where === 'quarantine' ? <StatusMessage status={status} /> : null}
 

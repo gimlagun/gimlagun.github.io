@@ -543,6 +543,25 @@
     "introSync": "Dena nabigatzaile honetan gordetzen da. Zure Google Drive-n ere gorde dezakezu kopia bat, eta esportatu kopia bat gunearen datuak ezabatu edo gailuz aldatu aurretik.",
     "shareAction": "Partekatu kopia",
     "shareFailed": "Ezin izan da kopia partekatu. Saiatu Deskargatu kopia erabiliz.",
+    "csv": {
+      "title": "Historiala kalkulu-orri gisa",
+      "body": "CSV fitxategi bat, serie bakoitzeko errenkada batekin, kalkulu-orri baterako edo beste aplikazio batzuetarako. Ez da segurtasun-kopia bat: Gimlagunek ezin du inportatu.",
+      "action": "Deskargatu CSV",
+      "yes": "Bai",
+      "no": "Ez",
+      "sides": {
+        "left": "Ezkerra",
+        "right": "Eskuina"
+      },
+      "columns": {
+        "finishedAt": "Amaiera-ordua",
+        "workout": "Entrenamendua",
+        "plan": "Plana",
+        "exercise": "Ariketa",
+        "side": "Aldea",
+        "confirmed": "Baieztatuta"
+      }
+    },
     "importSynced": "Google Drive sinkronizazioa aktibo dago: hemengo datuak ordezkatzean, sinkronizatutako beste gailuetakoak ere ordezkatuko dira.",
     "dangerSynced": "Zure Google Drive-ko kopia mantentzen da, eta gailu honetan sinkronizazioa desaktibatzen da. Hura ere ezabatu nahi baduzu, erabili Google Drive sinkronizazioko Ezabatu hodeiko kopia."
   },
@@ -900,7 +919,7 @@
       },
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
-        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan.",
+        "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan. Historialaren fitxategiak (CSV) zure entrenamenduak eta erregistratutako emaitzak ditu, zure oharrekin.",
         "p2": "IArekin sortutako planak: Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."

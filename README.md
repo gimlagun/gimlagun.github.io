@@ -46,6 +46,7 @@ CDN or kiosk player. Add a server (or serverless functions) when a feature actua
   charts and last-performance hints like a finished workout.
 - **Backup & restore** - export everything as JSON and import it on another device or after
   clearing browser data. Where the browser allows it, share the backup file from the share sheet.
+- **History as CSV** - one row per set, for a spreadsheet or another app.
 - **Google Drive sync (optional)** - keep a copy in a hidden folder of your own Drive and merge
   changes across devices. No Gimlagun server is involved. It is off unless the build has a Google
   client ID; see [docs/cloud-sync.md](docs/cloud-sync.md) for setup.

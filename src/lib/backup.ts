@@ -1,6 +1,7 @@
 import { clearActiveWorkout } from './activeWorkout'
 import { readAllRaw, restoreAllRaw } from './storage'
 import { clearBackupStatus, recordBackup } from './backupStatus'
+import { downloadFile } from './downloadFile'
 import { clearSyncState } from './syncState'
 import {
   clearFavoriteExerciseKeys,
@@ -76,15 +77,7 @@ export function backupFilename(date = new Date()): string {
 }
 
 export function downloadBackup(backup: Backup): void {
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-
-  anchor.href = url
-  anchor.download = backupFilename()
-  anchor.click()
-
-  URL.revokeObjectURL(url)
+  downloadFile(backupFilename(), JSON.stringify(backup, null, 2), 'application/json')
   recordBackup()
 }
 
