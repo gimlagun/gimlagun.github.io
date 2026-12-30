@@ -435,6 +435,49 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Bi indar-egun ibilaldi luzeak prestatzeko: bata gimnasioan eta bestea, laburragoa, etxean. Hasi ibilaldi handi bat baino sei edo zortzi aste lehenago, jarraitu beste egunetan oinez, eta utzi haren aurreko azken egunak indar-lanik gabe. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
     },
   },
+  {
+    id: 'football-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['football-strength', 'football-strength-home'],
+    name: { en: 'Strong for football', es: 'Fuerte para el fútbol', eu: 'Indartsu futbolerako' },
+    description: {
+      en: 'Two strength days for people who play football: one at the gym and a shorter one at home. Start some weeks before the season, and put them on days without a match, and not the day before one. In a week with two matches, do only the first. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para quien juega al fútbol: uno en el gimnasio y otro más corto en casa. Empieza unas semanas antes de la temporada y ponlos en días sin partido, y no el día antes de uno. En una semana con dos partidos, haz solo el primero. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun futbolean jokatzen dutenentzat: bata gimnasioan eta bestea, laburragoa, etxean. Hasi denboraldia baino aste batzuk lehenago, eta jarri partidarik gabeko egunetan, eta ez partida baten aurrekoan. Bi partida dituzun astean, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'basketball-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['basketball-strength', 'basketball-strength-home'],
+    name: {
+      en: 'Strong for basketball',
+      es: 'Fuerte para el baloncesto',
+      eu: 'Indartsu saskibaloirako',
+    },
+    description: {
+      en: 'Two strength days for people who play basketball: one at the gym, with a few jumps, and a shorter one at home without them. Put them on days without a game, and not the day before one. In a week with two games, do only the first. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para quien juega al baloncesto: uno en el gimnasio, con unos pocos saltos, y otro más corto en casa, sin ellos. Ponlos en días sin partido, y no el día antes de uno. En una semana con dos partidos, haz solo el primero. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun saskibaloian jokatzen dutenentzat: bata gimnasioan, jauzi gutxi batzuekin, eta bestea, laburragoa, etxean, jauzirik gabe. Jarri partidarik gabeko egunetan, eta ez partida baten aurrekoan. Bi partida dituzun astean, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
+  {
+    id: 'climb-and-strength',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [2],
+    rotation: ['climbing-strength', 'climbing-strength-home'],
+    name: { en: 'Strong for climbing', es: 'Fuerte para escalar', eu: 'Indartsu eskaladarako' },
+    description: {
+      en: 'Two strength days for people who already climb: one at the gym and a shorter one at home. Put them on days without climbing, or after an easy climb, and not the day before a hard one. In a week with a lot of climbing, do only the first. When you complete every set, add a rep or a little weight next time.',
+      es: 'Dos días de fuerza para quien ya escala: uno en el gimnasio y otro más corto en casa. Ponlos en días sin escalada, o después de una sesión suave, y no el día antes de una dura. En una semana con mucha escalada, haz solo el primero. Cuando completes todas las series, añade una repetición o un poco de peso.',
+      eu: 'Bi indar-egun dagoeneko eskalatzen dutenentzat: bata gimnasioan eta bestea, laburragoa, etxean. Jarri eskaladarik gabeko egunetan, edo saio arin baten ondoren, eta ez saio gogor baten aurrekoan. Eskalada asko duzun astean, egin lehenengoa bakarrik. Serie guztiak osatzean, gehitu errepikapen bat edo pisu pixka bat.',
+    },
+  },
 ]
 
 export function libraryPlanById(id: string): LibraryPlan | undefined {

@@ -23,6 +23,7 @@ import {
   type GeneratorGoal,
 } from '@/data/planTemplates'
 import { roundSeconds } from '@/data/defaultRoutines/build'
+import type { SportId } from '@/data/exercises'
 import { blockOccurrences } from '@/lib/blockHelpers'
 import { routineEstimate } from '@/lib/timeEstimate'
 import { catalogExercise, exerciseCatalogId } from '@/lib/exerciseRef'
@@ -1349,8 +1350,8 @@ describe('generatePlan properties', () => {
     }
   })
 
-  it('gives swimmers, cyclists and hikers a ready-made plan on two days', () => {
-    const days = (sport: 'swimming' | 'cycling' | 'hiking') =>
+  it('gives each sport with a pair of routines its ready-made plan twice a week', () => {
+    const days = (sport: SportId) =>
       generate(
         { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, timesPerWeek: 2 },
         42,
@@ -1360,6 +1361,9 @@ describe('generatePlan properties', () => {
     expect(days('swimming')).toEqual(['swim-strength', 'swim-strength-home'])
     expect(days('cycling')).toEqual(['cycling-strength', 'cycling-strength-home'])
     expect(days('hiking')).toEqual(['hiking-strength', 'hiking-strength-home'])
+    expect(days('football')).toEqual(['football-strength', 'football-strength-home'])
+    expect(days('basketball')).toEqual(['basketball-strength', 'basketball-strength-home'])
+    expect(days('climbing')).toEqual(['climbing-strength', 'climbing-strength-home'])
   })
 
   it('gives skiers a ready-made preseason plan', () => {

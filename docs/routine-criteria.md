@@ -300,6 +300,27 @@ keep their general slots for these sports. Read as abstracts or search summaries
 
 The order, doses and choice of exercises are ours.
 
+### Football, basketball and climbing
+
+Each has a gym routine and one for home without weights: `football-strength`, `basketball-strength` and `climbing-strength`, and the same names with
+`-home`. A two-day plan for intermediates joins each pair. They follow the slots the generators already had for these sports. Read as abstracts on 2026-12-30:
+
+- **Football: hamstrings and adductors.** In 35 Norwegian teams, one exercise for the inner thigh, the Copenhagen plank in three levels, went with 41% lower odds of groin
+  problems over the season [94]. Over 15 studies, programs with the Nordic curl had about half the hamstring injuries [95]. The Nordic curl is for advanced users
+  in our catalog and somebody has to hold the ankles, so the routines have easier exercises: leg curls sliding on towels, and walkouts at home. Those were not
+  what the studies tested. The players of the first trial did the exercise three times a week before the season and once a week during it, so the text says to start before.
+- **Basketball: landings, balance and calves.** Over 10 studies, prevention programs went with fewer leg injuries and ankle sprains, but not fewer cruciate
+  ligament tears [96]. In 515 players of 11 to 18, 19% had pain in the tendon under the kneecap during a season [97]. So the gym day has only 12 landings, each held still,
+  and the text says to leave them out in a week with a lot of play. That this helps the knee is our reasoning.
+- **Climbing: some hard pulling, and the push the wall does not give.** Strength training for climbers improved climbing tests more than climbing alone, but
+  only five trials could be joined, and the review contradicts itself on finger training [98]. The routines leave the fingers out and say so: hanging from small
+  holds needs its own plan and rest. Climbing coaches and physiotherapists advise presses and shoulder care against all the pulling, and some of them say that this alone
+  does not avoid injuries.
+
+The hops of the football gym day are 3 sets of 3 on each leg, held still. The routines for home have the snap down instead of jumps, because beginners use them too.
+In a busy week the plans keep the gym day, because [strength lasts with one session a week](#skiing-during-the-season) if the weight does not drop. The order, doses and
+choice of exercises are ours.
+
 ### Skiing during the season
 
 `ski-season-strength` (dumbbells) and `ski-season-strength-home` (no equipment) keep what the preseason built, in about 25 minutes.
@@ -762,3 +783,13 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
     [PMC7609421](https://pmc.ncbi.nlm.nih.gov/articles/PMC7609421/). 19 people, 9 of them downhill. Read as an abstract.
 93. Braybrook PJ, et al. Types and anatomical locations of injuries among mountain bikers and hikers. _PLoS One._ 2023;18:e0285614.
     [PMC10468092](https://pmc.ncbi.nlm.nih.gov/articles/PMC10468092/). Read as a search summary.
+94. Harøy J, et al. The Adductor Strengthening Programme and groin problems in male football players. _Br J Sports Med._ 2019;53:150-157.
+    [doi](https://doi.org/10.1136/bjsports-2017-098937). 35 teams, 652 players, drawn by lot. Read as an abstract.
+95. van Dyk N, et al. The Nordic hamstring exercise in injury prevention programmes. _Br J Sports Med._ 2019;53:1362-1370.
+    [doi](https://doi.org/10.1136/bjsports-2018-100045). 15 studies, 8459 athletes. Read as an abstract.
+96. Taylor JB, et al. Prevention of lower extremity injuries in basketball. _Sports Health._ 2015;7:392-398.
+    [PMC4547118](https://pmc.ncbi.nlm.nih.gov/articles/PMC4547118/). 10 studies. Read as an abstract.
+97. Owoeye OBA, et al. Patellar and Achilles tendinopathy in youth basketball. _Int J Environ Res Public Health._ 2021;18:9480.
+    [PMC8470990](https://pmc.ncbi.nlm.nih.gov/articles/PMC8470990/). Read as an abstract.
+98. Stien N, et al. Climbing and resistance training and climbing-specific performance. _Biol Sport._ 2023;40:179-191.
+    [PMC9806751](https://pmc.ncbi.nlm.nih.gov/articles/PMC9806751/). 11 trials, 5 of them joined. Read as an abstract.

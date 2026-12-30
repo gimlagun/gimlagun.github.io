@@ -548,6 +548,9 @@ so they can't drift from the library. The first set, from routines that exist to
 | Strong for swimming         | Sport (swimming)          | Intermediate           | 2    | `swim-strength`, `swim-strength-home`                                 |
 | Strong for cycling          | Sport (cycling)           | Intermediate           | 2    | `cycling-strength`, `cycling-strength-home`                           |
 | Strong for hiking           | Sport (hiking)            | Intermediate           | 2    | `hiking-strength`, `hiking-strength-home`                             |
+| Strong for football         | Sport (football)          | Intermediate           | 2    | `football-strength`, `football-strength-home`                         |
+| Strong for basketball       | Sport (basketball)        | Intermediate           | 2    | `basketball-strength`, `basketball-strength-home`                     |
+| Strong for climbing         | Sport (climbing)          | Intermediate           | 2    | `climbing-strength`, `climbing-strength-home`                         |
 
 **"Strong and fast"** is the week of [General fitness](#general-fitness) written by hand, in sessions of 45 minutes: squat jumps (step 2 of
 the ladder, 15 landings) before the heavy lifts, 4 x 2 min on the bike after the upper-body day, and wood chops with easy cardio on
@@ -572,7 +575,7 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `start-running`, `run-and-strength` and `runner-strength`, skiers have `first-ski-preseason` and
   `ski-preseason`, whose texts lead to the routines for the season (`ski-season-strength`, `ski-season-strength-home`), surfers have `first-waves` and `surf-training`, and
   advanced lifters have the four-day `heavy-and-volume` split.
-- **Sport plans:** pairs that use the existing sport tags (climbing, rowing).
+- **Sport plans:** pairs that use the existing sport tags (rowing).
 
 The generator's property tests report which option combinations fall through to generated
 routines. That report is the list of library routines to write next.

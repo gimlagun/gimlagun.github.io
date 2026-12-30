@@ -40,10 +40,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has a hundred and two routines with unique ids', () => {
+  it('has a hundred and eight routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(102)
+    expect(ids).toHaveLength(108)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -114,7 +114,7 @@ describe('default routines library', () => {
     }
   })
 
-  it('has a gym and a home strength routine for swimming, cycling and hiking', () => {
+  it('has a gym and a home strength routine for each sport with a plan of two days', () => {
     const wanted = {
       'swim-strength': {
         pull: ['lat-pulldown', 'towel-floor-pulldown'],
@@ -134,6 +134,29 @@ describe('default routines library', () => {
         calves: ['single-leg-calf-raise'],
         balance: ['single-leg-balance', 'single-leg-reach'],
         trunk: ['suitcase-carry', 'side-plank'],
+      },
+      'football-strength': {
+        landing: ['hop-and-hold', 'snap-down'],
+        balance: ['single-leg-reach'],
+        hamstrings: ['sliding-leg-curl', 'hamstring-walkout'],
+        adductors: ['copenhagen-plank', 'lateral-lunge'],
+        oneLeg: ['reverse-lunge', 'split-squat'],
+        calves: ['single-leg-calf-raise'],
+      },
+      'basketball-strength': {
+        landing: ['squat-jump', 'snap-down'],
+        balance: ['single-leg-balance'],
+        ankles: ['ankle-rock'],
+        oneLeg: ['bulgarian-split-squat', 'split-squat'],
+        calves: ['single-leg-calf-raise'],
+        trunk: ['side-plank'],
+      },
+      'climbing-strength': {
+        pull: ['pull-up', 'towel-floor-pulldown'],
+        push: ['dumbbell-bench-press', 'push-up'],
+        shoulder: ['side-lying-external-rotation', 'y-t-w-raise'],
+        legs: ['goblet-squat', 'split-squat'],
+        trunk: ['side-plank'],
       },
     }
 
