@@ -32,7 +32,7 @@ const swinging = authored(
     }),
     gear: () => [sideWall(WALL)],
   },
-  { camera: { yaw: 30, pitch: 8 }, still: 0.25, shows: 'left' },
+  { camera: { yaw: 30, pitch: 8 }, still: 0.25, reps: 1, shows: 'left' },
 )
 export const scene = palmsOn(swinging, ['R'])
 

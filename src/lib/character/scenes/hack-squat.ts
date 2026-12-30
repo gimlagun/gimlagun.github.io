@@ -113,7 +113,7 @@ export const scene = authored(
     })),
     gear: (body) => [...frame, ...carriage(body)],
   },
-  { camera: { yaw: 36, pitch: 8 }, still: 0.5 },
+  { camera: { yaw: 36, pitch: 8 }, still: 0.5, reps: 1 },
 )
 
 export const checks: SceneChecks = {

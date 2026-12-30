@@ -59,6 +59,7 @@ const movement = bothSides({ handsOnChest: true, keys: dense(24, over, 0.5) }, 9
 export const scene = authored(movement, {
   camera: { yaw: 12, pitch: 9 },
   still: 0.235,
+  reps: 2,
   shows: 'both',
 })
 

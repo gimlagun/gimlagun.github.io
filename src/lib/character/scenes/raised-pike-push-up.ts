@@ -49,7 +49,7 @@ const movement: Movement = {
   gear: () => stairs,
 }
 
-const onFloor = authored(movement, { camera: { yaw: 35, pitch: 10 }, still: 0.54 })
+const onFloor = authored(movement, { camera: { yaw: 35, pitch: 10 }, still: 0.54, reps: 1 })
 /** By themselves the toes only bend for the floor, and would go into the step. */
 export const scene: CharacterScene = {
   ...onFloor,

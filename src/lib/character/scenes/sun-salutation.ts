@@ -146,7 +146,7 @@ const keys: Key[] = order.map(([t, at]) => ({ t, ...at }))
 export const scene = headFollows(
   authored(
     { fingers: [-1, 0, 0], onBall: ['L', 'R'], keys },
-    { camera: { yaw: 14, pitch: 9 }, still: 0.73 },
+    { camera: { yaw: 14, pitch: 9 }, still: 0.73, reps: 1 },
   ),
 )
 

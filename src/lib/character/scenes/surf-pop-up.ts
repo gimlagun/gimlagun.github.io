@@ -94,7 +94,7 @@ const order: [number, Pose][] = [
 ]
 const movement: Movement = { fingers: [-1, 0, 0], keys: order.map(([t, pose]) => ({ t, ...pose })) }
 
-export const scene = authored(movement, { camera: { yaw: 24, pitch: 12 }, still: 0.45 })
+export const scene = authored(movement, { camera: { yaw: 24, pitch: 12 }, still: 0.45, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [

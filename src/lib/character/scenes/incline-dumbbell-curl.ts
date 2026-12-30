@@ -44,7 +44,7 @@ export const scene = authored(
     }),
     gear: (now) => [...bench, ...bells(now)],
   },
-  { camera, still: 0.24 },
+  { camera, still: 0.24, reps: 1 },
 )
 
 export const checks: SceneChecks = {

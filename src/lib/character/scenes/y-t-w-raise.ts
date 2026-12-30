@@ -63,7 +63,7 @@ const movement: Movement = {
     }),
 }
 
-export const scene = authored(movement, { camera, still: 0.14 })
+export const scene = authored(movement, { camera, still: 0.14, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [{ point: 'hip' }, { point: 'kneeL' }, { point: 'kneeR' }],

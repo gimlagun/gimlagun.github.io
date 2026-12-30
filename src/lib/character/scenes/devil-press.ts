@@ -128,7 +128,7 @@ const movement = {
   gear: facingDumbbells(camera),
 }
 
-export const scene = authored(movement, { camera, still: 3.75 / PERIOD })
+export const scene = authored(movement, { camera, still: 3.75 / PERIOD, reps: 1 })
 
 const FLOOR = { from: DOWN / PERIOD, to: LIFT / PERIOD }
 export const checks: SceneChecks = {

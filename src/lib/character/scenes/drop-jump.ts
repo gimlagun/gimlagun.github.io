@@ -50,6 +50,7 @@ export const scene: CharacterScene = {
   body: jumped(jump, { box: dropBox }),
   camera: { yaw: 26, pitch: 9 },
   still: 47 / FRAMES,
+  reps: 1,
 }
 
 const at = (frame: number) => frame / FRAMES

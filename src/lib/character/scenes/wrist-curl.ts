@@ -24,7 +24,7 @@ const reach = (t: number) => 0.06 + 0.03 * (1 - Math.min(1, up(t) / 0.35)) ** 2
 export const scene = withWrists(
   authored(
     { keys: [{ t: 0, ...forearmsOnThighs() }], gear: () => seatBench },
-    { camera, still: 0.38 },
+    { camera, still: 0.38, reps: 1 },
   ),
   (arm, t) => ({ way: raised(arm, LOW + (HIGH - LOW) * up(t)), long: reach(t) + 0.035 }),
   (body, t) =>

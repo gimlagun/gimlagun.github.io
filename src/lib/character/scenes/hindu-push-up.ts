@@ -70,6 +70,6 @@ function pose([legs, back, arch, heels]: Shape): Pose {
 
 const movement: Movement = { fingers: [-1, 0, 0], keys: dense(42, (t) => pose(shapeAt(t))) }
 
-export const scene = authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.3 })
+export const scene = authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.3, reps: 1 })
 
 export const checks: SceneChecks = { planted: plantedPressUp, holds: [] }

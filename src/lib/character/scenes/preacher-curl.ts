@@ -73,7 +73,7 @@ export const scene = authored(
     }),
     gear: (body) => [...bench, ...Object.values(pads(body)), ...curlBar(camera, 'up')(body)],
   },
-  { camera, still: 0.2 },
+  { camera, still: 0.2, reps: 1 },
 )
 
 export const checks: SceneChecks = {

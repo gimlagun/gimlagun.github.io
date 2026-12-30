@@ -16,6 +16,7 @@ const up = (t: number) =>
 export const scene = backToWall((t) => [71 * up(t), 90], {
   camera: { yaw: 26, pitch: 8 },
   still: 0.47,
+  reps: 1,
 })
 
 export const checks = WALL_CHECKS

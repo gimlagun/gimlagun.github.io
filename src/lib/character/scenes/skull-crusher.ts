@@ -30,7 +30,7 @@ export const scene = onBench(
       elbows: [1, 0, 0],
       keys: dense(36, (t) => ({ ...body, hands: hands(repetition(t)) })),
     },
-    { camera: BENCH_CAMERA, still: 0.5 },
+    { camera: BENCH_CAMERA, still: 0.5, reps: 1 },
   ),
   levelBench(),
   SHOULDER,

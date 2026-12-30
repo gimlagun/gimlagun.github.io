@@ -28,6 +28,6 @@ const movement: Movement = {
   }),
 }
 
-export const scene = onPullUpBar(movement, { camera: { yaw: 36, pitch: 6 }, still: 0.43 })
+export const scene = onPullUpBar(movement, { camera: { yaw: 36, pitch: 6 }, still: 0.43, reps: 1 })
 
 export const checks: SceneChecks = gripped

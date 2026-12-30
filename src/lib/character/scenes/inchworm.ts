@@ -116,7 +116,7 @@ const movement: Movement = {
   ),
 }
 
-export const scene = authored(movement, { camera: { yaw: 28, pitch: 10 }, still: 0.36 })
+export const scene = authored(movement, { camera: { yaw: 28, pitch: 10 }, still: 0.36, reps: 1 })
 
 /** When each hand stands still: from the fold until it is lifted for good, less its own steps. */
 const stands = (['L', 'R'] as const).flatMap((k) => {

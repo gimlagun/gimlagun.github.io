@@ -15,7 +15,7 @@ const movement: Movement = {
   gear: () => [{ ...plyoBox(0.97, 0.5, BOX), name: 'box' }],
 }
 
-const onFloor = authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.54 })
+const onFloor = authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.54, reps: 1 })
 /** By themselves the toes only bend for the floor, and would go into the box. */
 export const scene: CharacterScene = {
   ...onFloor,

@@ -19,7 +19,7 @@ export const scene = onParallelBars(
       legs: { thigh: -14, knee: 82 },
     }
   },
-  { camera: { yaw: 32, pitch: 8 }, still: 0.6 },
+  { camera: { yaw: 32, pitch: 8 }, still: 0.6, reps: 1 },
 )
 
 export const checks: SceneChecks = onTheBars

@@ -61,7 +61,7 @@ const movement: Movement = {
   gear: (body) => doorWithSheets(camera, body, FACE, OUT),
 }
 
-export const scene = authored(movement, { camera, still: 0.42 })
+export const scene = authored(movement, { camera, still: 0.42, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [{ point: 'footL' }, { point: 'footR' }],

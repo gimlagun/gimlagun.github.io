@@ -7,14 +7,15 @@ import { armsOf, type Arm } from '../raises'
 import { authored } from '../scene'
 
 // Straight arms out to the sides. Three circles forward, each bigger than the one before, until the arms
-// pass close to the ears. They come down at the sides, and three circles backward follow.
+// pass close to the ears. They come back to the sides, and three circles backward follow. Every circle takes a
+// sixth of the loop and begins at its lowest point, so that a set can end after any of them.
 const REACH = 0.537
 /** Of the loop, for each way round. */
 const HALF = 0.5
 
-/** Where the arms are on a circle: `turn` in circles from the top, and `size` from 0 to 1. */
+/** Where the arms are on a circle: `turn` in circles from the lowest point, and `size` from 0 to 1. */
 function circling(turn: number, size: number): Arm {
-  const angle = turn * 2 * Math.PI
+  const angle = (turn + 0.5) * 2 * Math.PI
   const [up, ahead] = [Math.cos(angle), Math.sin(angle)]
   // A shoulder reaches far less behind the body than in front of it.
   const wide = 0.15 + 0.55 * ((1 - ahead) / 2) ** 3
@@ -29,16 +30,14 @@ function circling(turn: number, size: number): Arm {
 
 const arms = (t: number): Arm => {
   const [back, u] = [t >= HALF, (t % HALF) / HALF]
-  const turn = Math.min(1, Math.max(0, (u - 0.04) / 0.76))
-  // Slower as the circles grow: the hands travel farther.
-  const turns = 3 * (1 - (1 - turn) ** 1.6)
+  const turns = 3 * u
   const size = ease(
     [
       [0, 0],
-      [0.07, 0.16],
-      [0.26, 0.2],
-      [0.8, 1],
-      [0.99, 0],
+      [0.1, 0.16],
+      [0.33, 0.22],
+      [0.82, 1],
+      [1, 0],
     ],
     u,
   )
@@ -54,7 +53,7 @@ export const scene = authored(
       turned(key, 90, onChest),
     ),
   },
-  { camera: { yaw: 38, pitch: 8 }, still: 0.2 },
+  { camera: { yaw: 38, pitch: 8 }, still: 0.2, reps: 6 },
 )
 
 export const checks: SceneChecks = {

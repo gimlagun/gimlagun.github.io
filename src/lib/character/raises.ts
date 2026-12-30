@@ -136,7 +136,7 @@ export function rotation(from: number, to: number, anchor: number, still: number
         ]
       },
     },
-    { camera: ROTATION, still, shows: 'left' },
+    { camera: ROTATION, still, reps: 1, shows: 'left' },
   )
 }
 
@@ -220,7 +220,7 @@ function flyMachine(body: Arms, neck: V3, chestPad: boolean): Gear[] {
 /** Sitting in that machine. `arm` follows the loop. */
 export function flying(
   arm: (t: number) => Arm,
-  { chestPad = false, still }: { chestPad?: boolean; still: number },
+  { chestPad = false, ...view }: { chestPad?: boolean } & Pick<CharacterScene, 'still' | 'reps'>,
 ): CharacterScene {
   const body = seated({ height: SEAT, width: 0.28, toesOut: 8 })
   const neck = add(body.hip, [0, 0, 1], SPINE)
@@ -231,7 +231,7 @@ export function flying(
       keys: dense(48, (t) => ({ ...body, ...armsOf(arm(t)) })),
       gear: (now) => flyMachine(now, neck, chestPad),
     },
-    { camera: FLY, still },
+    { camera: FLY, ...view },
   )
 }
 
@@ -257,7 +257,7 @@ const [WALL, ELBOW, WRIST] = [0.125, 0.078, 0.088]
  * upper arm and the forearm along the wall: 0 is out to the side and 90 straight up. */
 export function backToWall(
   arms: (t: number) => readonly [upper: number, fore: number],
-  view: Pick<CharacterScene, 'camera' | 'still'>,
+  view: Pick<CharacterScene, 'camera' | 'still' | 'reps'>,
 ): CharacterScene {
   const onChest = { handsOnChest: true }
   const both = stance({ width: 0.24, toesOut: 8, x: -0.29 })

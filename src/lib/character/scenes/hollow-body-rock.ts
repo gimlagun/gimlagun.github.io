@@ -23,7 +23,7 @@ export const scene = authored(
       return hollow(rolled(turn), { turn })
     }),
   },
-  { camera: { yaw: 24, pitch: 21 }, still: 0.5 },
+  { camera: { yaw: 24, pitch: 21 }, still: 0.5, reps: 1 },
 )
 
 export const checks: SceneChecks = {

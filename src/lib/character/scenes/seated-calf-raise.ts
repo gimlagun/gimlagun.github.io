@@ -40,7 +40,7 @@ const raising = equipped(
       }
     }),
   },
-  { camera: { yaw: 34, pitch: 9 }, still: 0.45 },
+  { camera: { yaw: 34, pitch: 9 }, still: 0.45, reps: 1 },
 )
 export const scene: CharacterScene = {
   ...raising,

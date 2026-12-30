@@ -30,7 +30,7 @@ const pullover = onBench(
         }
       }),
     },
-    { camera: { yaw: 30, pitch: 18 }, still: 0.4 },
+    { camera: { yaw: 30, pitch: 18 }, still: 0.4, reps: 1 },
   ),
   levelBench(),
 )

@@ -57,6 +57,7 @@ const movement: Movement = {
 export const scene = authored(bothSides(movement, 180), {
   camera: { yaw: 26, pitch: 28 },
   still: 0.25,
+  reps: 2,
 })
 
 export const checks: SceneChecks = { planted: [{ point: 'hip' }, { point: 'back' }], holds: [] }

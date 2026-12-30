@@ -34,7 +34,7 @@ export const scene = authored(
     }),
     gear: pairOfDumbbells(camera),
   },
-  { camera, still: 0.43 },
+  { camera, still: 0.43, reps: 1 },
 )
 
 export const checks: SceneChecks = {

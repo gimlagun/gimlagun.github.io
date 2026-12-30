@@ -52,7 +52,9 @@ const movement: Movement = {
   }),
 }
 
-export const scene = headDown(authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.48 }))
+export const scene = headDown(
+  authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.48, reps: 1 }),
+)
 
 /** Between its steps each heel stays where it is. */
 const standing = (k: Side) => {

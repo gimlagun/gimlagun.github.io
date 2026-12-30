@@ -111,6 +111,8 @@ const keys = Array.from({ length: HALF }, (_, s) => ({
 const once = authored(bothSides({ ...movement, keys }, 90), {
   camera: { yaw: 12, pitch: 8 },
   still: 0.0625,
+  reps: 4,
+  start: 0.075,
 })
 /** To the right and back, twice in a loop. */
 export const scene = { ...once, body: (t: number) => once.body((2 * t) % 1) }

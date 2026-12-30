@@ -41,7 +41,9 @@ const movement: Movement = {
     }),
 }
 
-export const scene = headDown(authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.55 }))
+export const scene = headDown(
+  authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.55, reps: 1 }),
+)
 
 // The feet slide with their towels: that is the exercise.
 export const checks: SceneChecks = {

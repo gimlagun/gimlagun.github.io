@@ -16,7 +16,7 @@ const raising = authored(
     }),
     gear: (body) => [step, ...dumbbells()(body)],
   },
-  { camera: { yaw: 32, pitch: 9 }, still: 0.46 },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.46, reps: 1 },
 )
 export const scene = toesOnStep(raising, ['L', 'R'])
 

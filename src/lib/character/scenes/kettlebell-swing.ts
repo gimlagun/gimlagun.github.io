@@ -54,7 +54,7 @@ export const scene = equipped(
       ),
     ),
   },
-  { camera: { yaw: 40, pitch: 8 }, still: 0 },
+  { camera: { yaw: 40, pitch: 8 }, still: 0, reps: 1, start: 0.25 },
 )
 
 export const checks: SceneChecks = {

@@ -38,7 +38,7 @@ const pressed = equipped(
       }
     }),
   },
-  { camera, still: 0.02, shows: 'left' },
+  { camera, still: 0.02, reps: 1, shows: 'left' },
 )
 
 const { inHand } = layers(camera)

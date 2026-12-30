@@ -50,7 +50,7 @@ export const scene = authored(
       ]
     },
   },
-  { camera, still: 0.45, shows: 'right' },
+  { camera, still: 0.45, reps: 1, shows: 'right' },
 )
 
 export const checks: SceneChecks = {

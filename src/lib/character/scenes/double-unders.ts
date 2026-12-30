@@ -17,7 +17,7 @@ const movement = ropeJump({
 })
 
 export const scene = withRope(
-  authored(movement, { camera: { yaw: 36, pitch: 8 }, still: 5 / 48 }),
+  authored(movement, { camera: { yaw: 36, pitch: 8 }, still: 5 / 48, reps: 4 }),
   {
     turn: (t) => (2 * (t * JUMPS * LONG - APEX)) / LONG + 0.02,
     reach: 1.047,

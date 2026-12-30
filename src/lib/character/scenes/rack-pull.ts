@@ -64,7 +64,7 @@ const lifted = equipped(
       ),
     ),
   },
-  { camera: { yaw: 35, pitch: 8 }, still: 0.1 },
+  { camera: { yaw: 35, pitch: 8 }, still: 0.1, reps: 1 },
 )
 
 const front = barInFront(lifted)

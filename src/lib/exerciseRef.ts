@@ -81,6 +81,7 @@ export const alternatingExerciseIds = [
   'cossack-squat',
   'hip-90-90-switch',
   'lunge-to-press',
+  'saxon-side-bend',
 ]
 
 /**

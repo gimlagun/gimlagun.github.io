@@ -89,6 +89,7 @@ function bellWay(t: number): V3 {
 export const scene: CharacterScene = {
   camera,
   still: 0,
+  reps: 1,
   shows: 'left',
   body: (t) => {
     const body = perform(movement, t)

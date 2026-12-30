@@ -17,6 +17,7 @@ const closed = (t: number) =>
 
 export const scene = flying((t) => sweptAside(OPEN + (CLOSED - OPEN) * closed(t), { dip: 12 }), {
   still: 0.42,
+  reps: 1,
 })
 
 export const checks = FLY_CHECKS

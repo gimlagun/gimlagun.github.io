@@ -49,7 +49,10 @@ const keys = hopping({
   },
 })
 
-export const scene = authored({ ...movement, keys }, { camera: { yaw: 32, pitch: 7 }, still: 0.13 })
+export const scene = authored(
+  { ...movement, keys },
+  { camera: { yaw: 32, pitch: 7 }, still: 0.13, reps: 6 },
+)
 
 export const checks: SceneChecks = {
   planted: onBothBalls(HOPS, CONTACT / LONG),

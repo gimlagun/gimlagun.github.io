@@ -67,7 +67,7 @@ export const scene = authored(
     }),
     gear: (body) => [...post(body), ...dumbbellsAcross(camera, [0, -1, 0], ['L'])(body)],
   },
-  { camera, still: 0.38, shows: 'left' },
+  { camera, still: 0.38, reps: 1, shows: 'left' },
 )
 
 export const checks: SceneChecks = {

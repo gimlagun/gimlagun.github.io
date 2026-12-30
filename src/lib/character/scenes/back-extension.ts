@@ -100,7 +100,7 @@ const movement: Movement = {
   gear: () => chair,
 }
 
-export const scene = authored(movement, { camera: { yaw: 32, pitch: 10 }, still: 0.25 })
+export const scene = authored(movement, { camera: { yaw: 32, pitch: 10 }, still: 0.25, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [

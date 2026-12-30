@@ -54,7 +54,7 @@ export const scene = holding(
       onBall: ['L', 'R'],
       keys: timeline(FRAMES, [[0, FRAMES - 2, (u) => pose((u * (FRAMES - 2)) / FRAMES)]]),
     },
-    { camera, still: 0.35 },
+    { camera, still: 0.35, reps: 1 },
   ),
   (body, t) => liftedBar(camera, body, 1 - Math.min(1, press(t) / 0.25)),
 )

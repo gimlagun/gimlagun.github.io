@@ -30,7 +30,7 @@ const pull = authored(
     }),
     gear: (body) => cableBar(camera, body, PULLEY, 0.14),
   },
-  { camera, still: 0.45 },
+  { camera, still: 0.45, reps: 1 },
 )
 export const scene: CharacterScene = {
   ...pull,

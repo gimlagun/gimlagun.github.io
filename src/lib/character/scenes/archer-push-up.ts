@@ -61,6 +61,10 @@ const half: Movement = {
   ),
 }
 
-export const scene = authored(bothSides(half), { camera: { yaw: 74, pitch: 20 }, still: 0.27 })
+export const scene = authored(bothSides(half), {
+  camera: { yaw: 74, pitch: 20 },
+  still: 0.27,
+  reps: 2,
+})
 
 export const checks: SceneChecks = { planted: plantedPressUp, holds: [] }

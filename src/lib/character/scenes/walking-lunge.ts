@@ -42,7 +42,12 @@ const key = ({ t, hip, front, back, swing }: Moment): Key => ({
 })
 const movement = bothSides({ handsOnChest: true, onBall: ['L', 'R'], keys: step.map(key) })
 
-export const scene = authored(movement, { camera: { yaw: 32, pitch: 9 }, still: 0.01 })
+export const scene = authored(movement, {
+  camera: { yaw: 32, pitch: 9 },
+  still: 0.01,
+  reps: 2,
+  start: 0.25,
+})
 
 export const checks: SceneChecks = {
   planted: [

@@ -64,6 +64,7 @@ const movement = bothSides({
 export const scene = authored(movement, {
   camera: { yaw: 36, pitch: 8 },
   still: 0.175,
+  reps: 2,
   shows: 'both',
 })
 

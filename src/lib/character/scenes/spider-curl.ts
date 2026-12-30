@@ -33,7 +33,9 @@ const movement: Movement = {
   gear: (body) => [...bench, ...dumbbells([0, 1, 0])(body)],
 }
 
-export const scene = inFists(authored(movement, { camera: { yaw: 34, pitch: 9 }, still: 0.42 }))
+export const scene = inFists(
+  authored(movement, { camera: { yaw: 34, pitch: 9 }, still: 0.42, reps: 1 }),
+)
 
 export const checks: SceneChecks = {
   planted: [{ point: 'ballL' }, { point: 'ballR' }],

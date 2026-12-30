@@ -23,7 +23,7 @@ export const scene = inFists(
         elbows: elbowsBack(body.chest, 0.4),
       })),
     },
-    { camera: { yaw: 32, pitch: 8 }, still: 0.42 },
+    { camera: { yaw: 32, pitch: 8 }, still: 0.42, reps: 1 },
   ),
 )
 

@@ -21,7 +21,7 @@ export const scene = authored(
     })).map((key) => turned(key, 90, onChest)),
     gear: dumbbellsAcross(camera, [0, -1, 0]),
   },
-  { camera, still: 0.38 },
+  { camera, still: 0.38, reps: 1 },
 )
 
 export const checks: SceneChecks = {

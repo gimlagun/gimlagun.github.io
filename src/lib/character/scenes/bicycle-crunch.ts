@@ -30,6 +30,11 @@ const movement: Movement = {
   keys: [crunch(0, -1), crunch(0.12, -1), crunch(0.5, 1), crunch(0.62, 1)],
 }
 
-export const scene = authored(movement, { camera: { yaw: 26, pitch: 24 }, still: 0.06 })
+export const scene = authored(movement, {
+  camera: { yaw: 26, pitch: 24 },
+  still: 0.06,
+  reps: 2,
+  start: 0.25,
+})
 
 export const checks: SceneChecks = { planted: [{ point: 'hip' }], holds: [] }

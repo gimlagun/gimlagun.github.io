@@ -102,6 +102,7 @@ export const scene: CharacterScene = {
   body: jumped(jump, { half: { frames: HALF, facing: 90 } }),
   camera: { yaw: 14, pitch: 9 },
   still: 30 / (2 * HALF),
+  reps: 2,
 }
 
 const at = (frame: number) => frame / (2 * HALF)

@@ -13,6 +13,8 @@ export const FRAMES_PER_SECOND = 24
 const AGAIN_SECONDS = 3
 /** In the start position between two sides that share one clock. */
 const SIDE_CHANGE = 1
+/** How long each of several positions lasts when nobody says how long the whole takes. */
+const POSITION_SECONDS = 10
 
 /** What the figure is asked to do. Its seconds are counted from when it began. */
 export type Task =
@@ -65,13 +67,20 @@ export function canPerform({ parts, reps }: CharacterScene): boolean {
   return parts !== undefined || reps !== undefined
 }
 
+const NO_PARTS: NonNullable<CharacterScene['parts']> = {
+  enter: [0, 0],
+  work: [0, 0],
+  exit: [0, 0],
+  workSeconds: 1,
+}
+
 export function performanceAt(
   scene: CharacterScene,
   loopSeconds: number,
   task: Task,
   elapsed: number,
 ): PerformedPose {
-  const { parts, shows } = scene
+  const { parts, shows, start = 0 } = scene
   const loopFrames = Math.round(loopSeconds * FRAMES_PER_SECOND)
   const framesOf = (seconds: number) => Math.floor(seconds * FRAMES_PER_SECOND + 1e-6)
   const lengthOf = (part: Part) => (part[1] - part[0]) * loopSeconds
@@ -83,16 +92,50 @@ export function performanceAt(
     flipped: side !== null && (shows === 'left' || shows === 'right') && side !== shows,
     moving,
   })
-  const waiting = (side: Side | null) => pose(parts?.enter[0] ?? 0, side, false)
-  const looping = (seconds: number, side: Side | null) =>
-    pose((framesOf(seconds) % loopFrames) / loopFrames, side)
+  const waiting = (side: Side | null) => pose(parts?.enter[0] ?? start, side, false)
+  /** Loop time this long after the start position. */
+  const after = (seconds: number) =>
+    ((Math.round(start * loopFrames) + framesOf(seconds)) % loopFrames) / loopFrames
+  const looping = (seconds: number, side: Side | null) => pose(after(seconds), side)
   /** Along a part at the speed of the loop. */
   const along = (part: Part, seconds: number, side: Side | null) =>
     pose(Math.min(part[1], part[0] + framesOf(seconds) / loopFrames), side)
-  const holding = (seconds: number, side: Side | null) => {
-    const { work, workSeconds } = parts ?? { work: [0, 0], workSeconds: 1 }
+  const holdingIn = (work: Part, workSeconds: number, seconds: number, side: Side | null) => {
     const frames = Math.max(1, Math.round(workSeconds * FRAMES_PER_SECOND))
     return pose(work[0] + ((framesOf(seconds) % frames) / frames) * (work[1] - work[0]), side)
+  }
+  /** `total` is how long the whole hold lasts, for the positions that share it. */
+  const holding = (seconds: number, side: Side | null, total: number | null) => {
+    const { enter, work, then = [], exit, workSeconds } = parts ?? NO_PARTS
+    if (then.length === 0) {
+      return holdingIn(work, workSeconds, seconds, side)
+    }
+
+    const positions = [work, ...then]
+    const ways = positions.slice(1).map((next, i): Part => [positions[i]?.[1] ?? 0, next[0]])
+    const waysSeconds = ways.reduce((sum, way) => sum + lengthOf(way), 0)
+    const share =
+      total === null ? POSITION_SECONDS : Math.max(1, (total - waysSeconds) / positions.length)
+    // Whole breaths, so that the way to the next position starts where the last one ends.
+    const breaths = share / Math.max(1, Math.round(share / workSeconds))
+    const round = share * positions.length + waysSeconds
+    // Without an end it goes round again, out of the last position and into the first.
+    const again = total === null ? round + exitSeconds + enterSeconds : Infinity
+    let at = total === null ? seconds % again : seconds
+    for (const [i, position] of positions.entries()) {
+      const way = ways[i]
+      if (at < share || (!way && total !== null)) {
+        return holdingIn(position, breaths, at, side)
+      }
+      at -= share
+      if (way) {
+        if (at < lengthOf(way)) {
+          return along(way, at, side)
+        }
+        at -= lengthOf(way)
+      }
+    }
+    return at < exitSeconds ? along(exit, at, side) : along(enter, at - exitSeconds, side)
   }
 
   const now = Math.max(0, elapsed)
@@ -101,15 +144,15 @@ export function performanceAt(
   }
 
   if (task.kind === 'ready') {
-    const { side, seconds, after } = task
+    const { side, seconds, after: held } = task
     const left = Math.max(0, seconds - now)
     if (parts && left < enterSeconds) {
       return along(parts.enter, enterSeconds - left, side)
     }
 
-    const leaving = parts && after ? exitSeconds : 0
-    if (parts && after && now < leaving) {
-      return along(parts.exit, now, after.side)
+    const leaving = parts && held ? exitSeconds : 0
+    if (parts && held && now < leaving) {
+      return along(parts.exit, now, held.side)
     }
 
     // Whole loops only, so that the last one ends in the start position.
@@ -128,6 +171,7 @@ export function performanceAt(
   if (hold) {
     let at = now
     let inPosition = task.inPosition
+    const lasts = value !== null && open && !inPosition ? value - enterSeconds : value
     for (const side of turns) {
       if (!inPosition) {
         // Getting in is part of a hold that nobody counted down to.
@@ -138,7 +182,7 @@ export function performanceAt(
         at -= enterSeconds
       }
       if (open || at < value) {
-        return holding(at, side)
+        return holding(at, side, lasts)
       }
       at -= value
       if (at < exitSeconds) {
@@ -161,11 +205,14 @@ export function performanceAt(
       ? (amount / (scene.reps ?? 1)) * loopSeconds
       : Math.ceil(value / loopSeconds) * loopSeconds
   const setSeconds = turnSeconds * turns.length + SIDE_CHANGE * (turns.length - 1)
-  const inSet = ends === 'user' ? now % (setSeconds + AGAIN_SECONDS) : now
+  const again = ends === 'user' ? Math.floor(now / (setSeconds + AGAIN_SECONDS)) : 0
+  const inSet = now - again * (setSeconds + AGAIN_SECONDS)
   const turn = Math.min(turns.length - 1, Math.floor(inSet / (turnSeconds + SIDE_CHANGE)))
   const inTurn = inSet - turn * (turnSeconds + SIDE_CHANGE)
   const side = turns[turn] ?? null
-  return inTurn < turnSeconds ? looping(inTurn, side) : waiting(side)
+  // A set can end in the middle of a loop, on the other side: it waits there and goes on from there.
+  const { t } = looping(again * turnSeconds + Math.min(inTurn, turnSeconds), side)
+  return pose(t, side, inTurn < turnSeconds)
 }
 
 /** The pose at a moment of the real clock. */

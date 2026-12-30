@@ -225,17 +225,24 @@ of walls. Gear in authored scenes needs a `name` for the checks.
 
 In a workout the character does the set: it holds for as long as the hold lasts, does the repetitions and
 waits, changes sides and stops in a pause. In the library and in thumbnails it loops. So does a scene without
-`parts` or `reps`, everywhere.
+`parts` or `reps`, everywhere: that is right for running, carries and other continuous work.
 
-A scene says what it has to in three optional fields, next to `still`:
+A scene says what it has to in four optional fields, next to `still`:
 
 - `parts`, for holds: `enter`, `work` and `exit` as loop times, and `workSeconds`, how long one pass of `work`
   takes. It repeats without a seam, so it must end as it starts, and `enter` must start where `exit` ends. A
   test checks both. The times are usually the stops of the scene's `tempo`. `heldDuring([from, to], seconds)` in
   `scene.ts` makes them for a loop that gets in, holds and gets out once; `[0, 1]` is a hold that never leaves
   its position. `supine-twist` holds the first of the two sides of its loop, the one it `shows`.
+  A stretch with several positions (`neck-isometric`, `neck-stretch`, `wrist-stretch`) has the others in `then`. They
+  get equal shares of the time, with whole breaths in each, and the loop between two of them is the way from one to
+  the next. Without a time each lasts 10 s, round and round.
 - `reps`: repetitions in one loop. Write it also when it is 1: there is no default, because an exercise that
-  alternates has 2.
+  alternates has 2, one for each side. The loops with more than one are listed in `performance.test.ts`. Every
+  repetition takes the same share of the loop and ends in a pose where the figure can wait, because a set of 5 in a
+  loop of 2 stops halfway. Getting into position is not part of a repetition.
+- `start`: the loop time where a set begins and the figure waits, when 0 is no pose to wait in, such as the bottom of
+  a walking lunge or a kettlebell in the air.
 - `shows`: the side that works or is stretched, as the workout names it, or `both`. The other side is the mirror
   image of the picture. Every per-side exercise says it, which a test checks. No test can tell whether it is
   right: look at it with `tools/figures/sides.ts`. See "Which side it shows".
@@ -252,6 +259,9 @@ A scene says what it has to in three optional fields, next to `still`:
 - Turning against a cable or band, and the throw: the side the turn starts from, next to the pulley or where the
   ball is held. Supine twist and halo: the side they go to.
 - Tandem stance and warrior II: the front leg.
+
+The band walk goes to the left all loop long, and the mirrored picture to the right. The Saxon side bend alternates, as its
+text says (`alternatingExerciseIds`).
 
 `both` keeps the picture as drawn on either side. A loop asked for the other side is mirrored from its start.
 

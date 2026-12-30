@@ -21,6 +21,7 @@ export const scene = standingCurl([7, 138], {
   gear: hammers,
   camera,
   still: 0.2,
+  reps: 1,
 })
 
 export const checks: SceneChecks = {

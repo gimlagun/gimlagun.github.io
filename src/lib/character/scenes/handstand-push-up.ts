@@ -64,6 +64,7 @@ const movement: Movement = {
 export const scene = equipped('handstand-push-up', movement, {
   camera: { yaw: 55, pitch: 8 },
   still: 0.5,
+  reps: 1,
 })
 
 export const checks: SceneChecks = {

@@ -77,7 +77,7 @@ const keys = hopping({
 
 export const scene = authored(
   { ...movement, keys },
-  { camera: { yaw: 12, pitch: 7 }, still: 12.5 / 66 },
+  { camera: { yaw: 12, pitch: 7 }, still: 12.5 / 66, reps: 3 },
 )
 
 export const checks: SceneChecks = {

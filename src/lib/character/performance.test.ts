@@ -187,11 +187,15 @@ const joints = ({ hip, waist, neck, head, arms, legs }: Body): V3[] => [
   ...[arms.L, arms.R, legs.L, legs.R].flatMap(({ mid, end }) => [mid, end]),
 ]
 
+/** Positions in which the body rocks instead of staying. */
+const rocking = ['wrist-stretch']
+
 describe('scenes with parts', () => {
   const holds = [...characterScenes].filter(([, { parts }]) => parts)
   it.each(holds)('%s holds and starts again without a seam', (_, { body, parts }) => {
     if (!parts) return
-    const { enter, work: held, exit } = parts
+    const { enter, work: held, then = [], exit } = parts
+    const last = then.at(-1) ?? held
     const gap = (a: number, b: number) => {
       const [from, to] = [joints(body(a)), joints(body(b))]
       return Math.max(
@@ -202,17 +206,27 @@ describe('scenes with parts', () => {
       )
     }
     expect(enter[1]).toBe(held[0])
-    expect(held[1]).toBe(exit[0])
-    expect(gap(held[0], held[1])).toBeLessThan(0.01)
+    expect(last[1]).toBe(exit[0])
+    for (const [from, to] of [held, ...then]) expect(gap(from, to)).toBeLessThan(0.01)
     expect(gap(enter[0], exit[1])).toBeLessThan(0.01)
   })
 
-  it.each(holds)('%s breathes through the hold without a jump', (id) => {
-    const { at, scene } = subject(id)
-    const { workSeconds } = scene.parts ?? { workSeconds: 0 }
+  const still = holds
+    .filter(([id]) => !rocking.includes(id))
+    .flatMap(([id, { parts }]) =>
+      [parts?.work, ...(parts?.then ?? [])].map((_, position) => [id, position] as const),
+    )
+  it.each(still)('%s breathes through the hold without a jump, position %i', (id, position) => {
+    const { scene, loopSeconds } = subject(id)
+    const { parts } = scene
+    if (!parts) return
+    const held = [parts.work, ...(parts.then ?? [])][position] ?? parts.work
+    const one = { ...scene, parts: { ...parts, work: held, then: undefined } }
     const task = work({ metric: 'time', value: 20 })
     // Two passes, so that the seam between them is in the middle.
-    const poses = frames(0, workSeconds * 2).map((s) => joints(scene.body(at(task, s).t)))
+    const poses = frames(0, parts.workSeconds * 2).map((s) =>
+      joints(scene.body(performanceAt(one, loopSeconds, task, s).t)),
+    )
     const moved = (a: V3[], b: V3[]) =>
       Math.max(...a.map((p, i) => Math.hypot(...p.map((v, k) => v - (b[i]?.[k] ?? v)))))
     const steps = poses.slice(1).map((pose, index) => moved(pose, poses[index] ?? pose))
@@ -246,8 +260,6 @@ const continuous = [
   // Repeated gently, on one side and then the other.
   'world-greatest-stretch',
 ]
-/** Several positions that share the time: they need more than one `work`. */
-const severalPositions = ['neck-isometric', 'neck-stretch', 'wrist-stretch']
 
 it('says which side it shows for every exercise done on each side, and for no other', () => {
   const wrong = exerciseCatalog
@@ -282,5 +294,140 @@ it('has the parts of every exercise that is held for a time', () => {
   const looping = exerciseCatalog
     .filter(({ id, metric }) => metric === 'time' && !findCharacterScene(id)?.parts)
     .map(({ id }) => id)
-  expect(looping.sort()).toEqual([...continuous, ...severalPositions].sort())
+  expect(looping.sort()).toEqual([...continuous].sort())
+})
+
+describe('several positions share the time', () => {
+  /** Seconds in each position of a scene, out of a whole. */
+  const shares = (id: string, seconds: number, task: Task) => {
+    const { scene, at } = subject(id)
+    const positions = scene.parts ? [scene.parts.work, ...(scene.parts.then ?? [])] : []
+    const ts = frames(0, seconds).map((s) => at(task, s).t)
+    return positions.map(
+      ([from, to]) => ts.filter((t) => t >= from && t < to).length / FRAMES_PER_SECOND,
+    )
+  }
+
+  it.each([
+    ['neck-isometric', 4],
+    ['neck-stretch', 4],
+    ['wrist-stretch', 2],
+  ])('%s has %i of the same length', (id, count) => {
+    const times = shares(id, 40, work({ metric: 'time', value: 40 }))
+    expect(times).toHaveLength(count)
+    expect(Math.max(...times) - Math.min(...times)).toBeLessThan(0.3)
+    expect(Math.min(...times)).toBeGreaterThan(30 / count)
+  })
+
+  it('gets out of the last one when a window has time left', () => {
+    const { at } = subject('neck-stretch')
+    const task = work({ metric: 'time', value: 40, ends: 'window' })
+    expect(at(task, 39.5).t).toBeGreaterThan(0.8)
+    expect(at(task, 45)).toEqual({ t: 0, flipped: false, moving: false })
+  })
+
+  it('goes round again without an end', () => {
+    const { at } = subject('neck-stretch')
+    const task = work({ metric: 'time', value: null })
+    const ts = frames(0, 100).map((s) => at(task, s).t)
+    expect(ts.filter((t, i) => t < 0.1 && (ts[i - 1] ?? 0) > 0.9)).toHaveLength(2)
+  })
+
+  it('never jumps', () => {
+    for (const id of ['neck-isometric', 'neck-stretch', 'wrist-stretch']) {
+      const { at } = subject(id)
+      for (const value of [30, null]) {
+        const task = work({ metric: 'time', value, inPosition: false })
+        const ts = frames(0, value ?? 90).map((s) => at(task, s).t)
+        const { scene } = subject(id)
+        // The same few frames come back in every breath.
+        const drawn = new Map([...new Set(ts)].map((t) => [t, joints(scene.body(t))]))
+        const poses = ts.map((t) => drawn.get(t) ?? [])
+        const steps = poses.slice(1).map((pose, i) =>
+          Math.max(
+            ...pose.map((p, k) => {
+              const q = poses[i]?.[k] ?? p
+              return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])
+            }),
+          ),
+        )
+        expect(Math.max(...steps), `${id} ${value}`).toBeLessThan(0.08)
+      }
+    }
+  })
+})
+
+/** Exercises with more than one repetition in a loop, and how many. */
+const severalInALoop: Record<string, number> = {
+  // One side and then the other.
+  'archer-pull-up': 2,
+  'archer-push-up': 2,
+  'band-hip-flexor-march': 2,
+  'bicycle-crunch': 2,
+  'cossack-squat': 2,
+  'dead-bug': 2,
+  'dumbbell-box-step-over': 2,
+  'hanging-windshield-wiper': 2,
+  'hip-90-90-switch': 2,
+  'jump-lunge': 2,
+  'jump-turn': 2,
+  'lunge-to-press': 2,
+  'plank-shoulder-tap': 2,
+  'renegade-row': 2,
+  'russian-twist': 2,
+  'saxon-side-bend': 2,
+  'walking-lunge': 2,
+  // Two leaps to each side.
+  'skater-jump': 4,
+  // Quick ones, and circles that grow.
+  'arm-circles': 6,
+  'double-unders': 4,
+  'jumping-jack': 3,
+  'lateral-band-walk': 2,
+  'pogo-jump': 6,
+}
+
+describe('repetitions of every exercise', () => {
+  const byReps = exerciseCatalog.filter(
+    ({ id, metric }) => metric === 'reps' && findCharacterScene(id),
+  )
+
+  it('says how many a loop has', () => {
+    const found = byReps.map(({ id }) => [id, findCharacterScene(id)?.reps])
+    expect(found).toEqual(byReps.map(({ id }) => [id, severalInALoop[id] ?? 1]))
+  })
+
+  it('has whole frames for each one', () => {
+    const uneven = byReps.filter(({ id }) => {
+      const frames = findExerciseAnimation(id)?.frames ?? 0
+      return frames % (severalInALoop[id] ?? 1) !== 0
+    })
+    expect(uneven.map(({ id }) => id)).toEqual([])
+  })
+})
+
+describe('sets that do not fill the last loop', () => {
+  it('waits where the last repetition ends, and goes on with the other side', () => {
+    const { at, loopSeconds } = subject('dead-bug')
+    const task = work({ value: 5, ends: 'user' })
+    const done = 2.5 * loopSeconds
+    expect(at(task, done + 1)).toMatchObject({ t: 0.5, moving: false })
+    expect(at(task, done + 3 + loopSeconds / 4).t).toBeCloseTo(0.75)
+  })
+
+  it('counts both sides of an exercise that alternates', () => {
+    const { at, loopSeconds } = subject('saxon-side-bend')
+    const task = work({ value: 5, sides: 'alternating', ends: 'window' })
+    expect(at(task, 5 * loopSeconds - 0.1).moving).toBe(true)
+    expect(at(task, 5 * loopSeconds + 0.1)).toMatchObject({ t: 0, moving: false })
+  })
+
+  it('begins and waits in the start position of a loop that starts elsewhere', () => {
+    const { at, loopSeconds } = subject('wall-ball')
+    const task = work({ value: 3, ends: 'window' })
+    expect(at(ready({}), 9)).toMatchObject({ moving: false })
+    expect(at(ready({}), 9).t).toBeCloseTo(0.6)
+    expect(at(task, 0).t).toBeCloseTo(0.6)
+    expect(at(task, 3 * loopSeconds + 1).t).toBeCloseTo(0.6)
+  })
 })

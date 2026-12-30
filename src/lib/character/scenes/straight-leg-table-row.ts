@@ -23,7 +23,9 @@ const movement: Movement = {
   gear: () => table,
 }
 
-export const scene = overEdge(authored(movement, { camera: { yaw: 26, pitch: 8 }, still: 0.42 }))
+export const scene = overEdge(
+  authored(movement, { camera: { yaw: 26, pitch: 8 }, still: 0.42, reps: 1 }),
+)
 
 export const checks: SceneChecks = {
   planted: [{ point: 'heelL' }, { point: 'heelR' }],

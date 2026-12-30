@@ -28,7 +28,7 @@ export const scene = holding(
         ...down(144),
       ]),
     },
-    { camera, still: 0.5 },
+    { camera, still: 0.5, reps: 1 },
   ),
   (body) => levelDumbbells(camera, body),
 )

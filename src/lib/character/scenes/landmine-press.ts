@@ -40,7 +40,7 @@ const pressed = equipped(
       }
     }),
   },
-  { camera, still: 0.45, shows: 'left' },
+  { camera, still: 0.45, reps: 1, shows: 'left' },
 )
 
 const { inHand } = layers(camera)

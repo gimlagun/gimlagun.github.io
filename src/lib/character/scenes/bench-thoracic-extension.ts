@@ -69,7 +69,7 @@ export const scene = headFollows(
       }),
       gear: () => bench,
     },
-    { camera: { yaw: 30, pitch: 12 }, still: 0.55 },
+    { camera: { yaw: 30, pitch: 12 }, still: 0.55, reps: 1 },
   ),
 )
 

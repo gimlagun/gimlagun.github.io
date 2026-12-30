@@ -36,7 +36,10 @@ const movement: Movement = {
     ),
 }
 
-export const scene = onBench(authored(movement, { camera: BENCH_CAMERA, still: 0.4 }), levelBench())
+export const scene = onBench(
+  authored(movement, { camera: BENCH_CAMERA, still: 0.4, reps: 1 }),
+  levelBench(),
+)
 
 export const checks: SceneChecks = {
   planted: onItsBench,

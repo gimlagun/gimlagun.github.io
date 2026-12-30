@@ -18,7 +18,7 @@ export const scene = backToWall(
     const share = up(t)
     return [60 * share, 90 - 28 * Math.sin(Math.min(1, share * 1.15) * 0.5 * Math.PI)]
   },
-  { camera: { yaw: 26, pitch: 8 }, still: 0.49 },
+  { camera: { yaw: 26, pitch: 8 }, still: 0.49, reps: 1 },
 )
 
 export const checks = WALL_CHECKS

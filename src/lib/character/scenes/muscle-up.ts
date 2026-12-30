@@ -63,6 +63,7 @@ const camera = { yaw: 34, pitch: 6 }
 export const scene: CharacterScene = {
   camera,
   still: 0.54,
+  reps: 1,
   body: (t) => {
     const body = perform(movement, t)
     return { ...body, gear: barOf(body, camera, 0.6) }

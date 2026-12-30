@@ -59,7 +59,7 @@ const body: CharacterScene['body'] = (t) => {
   return { ...now, arms, gear: bench }
 }
 
-export const scene: CharacterScene = { body, camera: { yaw: 38, pitch: 10 }, still: 0.6 }
+export const scene: CharacterScene = { body, camera: { yaw: 38, pitch: 10 }, still: 0.6, reps: 1 }
 
 export const checks: SceneChecks = {
   planted: [

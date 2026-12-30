@@ -9,7 +9,7 @@ const pose = pressUp({ width: 0.125, ahead: -13, low: 0.212, flare: 25 })
 const movement: Movement = { keys: dense(24, (t) => pose(repetition(t))) }
 
 export const scene = withFingers(
-  authored(movement, { camera: { yaw: 50, pitch: 14 }, still: 0.54 }),
+  authored(movement, { camera: { yaw: 50, pitch: 14 }, still: 0.54, reps: 1 }),
   both((side) => [-0.7, side * -0.7, 0]),
 )
 

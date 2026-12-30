@@ -76,7 +76,20 @@ function pose(t: number): Pose {
 }
 
 export const scene = withWrists(
-  authored({ keys: dense(120, pose) }, { camera: { yaw: 26, pitch: 14 }, still: 0.18 }),
+  authored(
+    { keys: dense(120, pose) },
+    {
+      camera: { yaw: 26, pitch: 14 },
+      still: 0.18,
+      parts: {
+        enter: [0, 0.01],
+        work: [0.01, 0.35],
+        then: [[0.52, 0.84]],
+        exit: [0.84, 1],
+        workSeconds: 3.4,
+      },
+    },
+  ),
   (_, t, k) => {
     const angle = turnedOver(t, k) * RAD
     return { way: [-Math.cos(angle), 0, -Math.sin(angle)] }

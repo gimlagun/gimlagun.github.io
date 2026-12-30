@@ -60,6 +60,7 @@ const lifted = equipped('hip-thrust', movement, {
   hints: { benchAcross: BENCH },
   camera: { yaw: -35, pitch: 24 },
   still: 0.45,
+  reps: 1,
 })
 
 // The chin stays in: the head leans less than the chest.

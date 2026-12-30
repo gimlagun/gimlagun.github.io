@@ -100,7 +100,7 @@ const movement = {
 
 const onFloor: V3 = [SPOT, 0, BALL]
 export const scene = thrown(
-  authored(movement, { camera: { yaw: 35, pitch: 9 }, still: 0.02 }),
+  authored(movement, { camera: { yaw: 35, pitch: 9 }, still: 0.02, reps: 1, start: 0.75 }),
   PERIOD,
   [
     { s: THROW, at: 'hands' },

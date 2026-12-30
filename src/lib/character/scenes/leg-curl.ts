@@ -10,7 +10,7 @@ const lying = converted(
     ...mannequin,
     props: [{ kind: 'bench', at: [0.07, 0.395], length: 0.92 }, { kind: 'legRoller' }],
   },
-  { camera: { yaw: 28, pitch: 16 }, still: 0.45, hints: { handsOut: 0.24 } },
+  { camera: { yaw: 28, pitch: 16 }, still: 0.45, reps: 1, hints: { handsOut: 0.24 } },
 )
 
 /** Two handles under the head end, and the posts that carry the lever. */

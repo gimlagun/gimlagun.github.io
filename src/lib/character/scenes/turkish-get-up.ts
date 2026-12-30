@@ -187,7 +187,7 @@ const movement: Movement = {
 
 const camera = { yaw: -26, pitch: 12 }
 const { inHand } = layers(camera)
-const lifted = authored(movement, { camera, still: 0.395, shows: 'left' })
+const lifted = authored(movement, { camera, still: 0.395, reps: 1, shows: 'left' })
 /** From the grip to the bell, which rests on the back of the forearm: on the side of the head while
  * she lies, and behind the arm when she stands. */
 const REST = unit([-0.85, 0.35, -0.45])

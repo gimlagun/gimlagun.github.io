@@ -32,7 +32,7 @@ export const scene = inFists(
           }
         }),
       },
-      { camera: { yaw: 57, pitch: 8 }, still: 0.42 },
+      { camera: { yaw: 57, pitch: 8 }, still: 0.42, reps: 1 },
     ),
     GRIP + 0.05,
   ),

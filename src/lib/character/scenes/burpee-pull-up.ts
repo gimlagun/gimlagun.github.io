@@ -109,6 +109,7 @@ export const scene = onPullUpBar(movement, {
   holds,
   camera: { yaw: 40, pitch: 7 },
   still: TOP / SECONDS + 0.01,
+  reps: 1,
 })
 
 const GRIP = { from: GRAB / SECONDS, to: LET_GO / SECONDS }

@@ -34,7 +34,7 @@ export const scene = inFists(
         elbows: { L: elbowsBack(trunk, 0.2).L, R: [0.5, 1, 0.2] },
       })),
     },
-    { camera: { yaw: 32, pitch: 8 }, still: 0.42, shows: 'left' },
+    { camera: { yaw: 32, pitch: 8 }, still: 0.42, reps: 1, shows: 'left' },
   ),
 )
 

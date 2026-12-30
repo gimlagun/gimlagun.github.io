@@ -30,7 +30,7 @@ export const scene = barInFront(
         }
       }),
     },
-    { camera: { yaw: 35, pitch: 8 }, still: 0.42 },
+    { camera: { yaw: 35, pitch: 8 }, still: 0.42, reps: 1 },
   ),
   0.31,
 )

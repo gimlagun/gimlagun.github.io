@@ -57,7 +57,7 @@ const movement = {
 }
 
 export const scene = thrown(
-  authored(movement, { camera: { yaw: -16, pitch: 6 }, still: 0.24 }),
+  authored(movement, { camera: { yaw: -16, pitch: 6 }, still: 0.24, reps: 1 }),
   PERIOD,
   [
     { s: THROW, at: 'hands' },

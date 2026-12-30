@@ -10,7 +10,7 @@ export const scene = onBench(
   equipped(
     'dumbbell-floor-press',
     { keys: dense(30, (t) => ({ ...onFloor, ...hands(repetition(t, REST_ON_FLOOR)) })) },
-    { camera: BENCH_CAMERA, still: 0.25 },
+    { camera: BENCH_CAMERA, still: 0.25, reps: 1 },
   ),
   [],
 )

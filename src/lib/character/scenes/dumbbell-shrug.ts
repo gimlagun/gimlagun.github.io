@@ -26,7 +26,10 @@ const lifted = (t: number) =>
 // As far down as a straight arm goes.
 const hands = sides((side): V3 => [0, -side * 0.275, -0.53])
 const stand = turned({ ...squat({ on: FEET }), ...atSides(), hands }, 90, { handsOnChest: true })
-const plain = authored({ handsOnChest: true, keys: [{ t: 0, ...stand }] }, { camera, still: 0.44 })
+const plain = authored(
+  { handsOnChest: true, keys: [{ t: 0, ...stand }] },
+  { camera, still: 0.44, reps: 1 },
+)
 
 function shrugged(body: Body, up: number): Body {
   const rise = (p: V3, share = 1): V3 => add(p, [0, 0, 1], up * share)

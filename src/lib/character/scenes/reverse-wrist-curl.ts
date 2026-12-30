@@ -21,7 +21,7 @@ const camera = { yaw: 2, pitch: 3 }
 export const scene = withWrists(
   authored(
     { keys: [{ t: 0, ...forearmsOnThighs() }], gear: () => seatBench },
-    { camera, still: 0.38 },
+    { camera, still: 0.38, reps: 1 },
   ),
   (arm, t) => ({ way: raised(arm, LOW + (HIGH - LOW) * ease(CURL, t)), long: 0.095 }),
   (body) =>

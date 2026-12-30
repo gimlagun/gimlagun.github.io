@@ -49,6 +49,7 @@ const movement = bothSides({ handsOnChest: true, onBall: ['L', 'R'], keys: [...u
 export const scene = authored(movement, {
   camera: { yaw: 32, pitch: 9 },
   still: 0.01,
+  reps: 2,
   shows: 'both',
 })
 

@@ -17,7 +17,7 @@ type Stops = [number, number][]
 export function standingUp(
   lean: Stops,
   down: Stops,
-  view: Pick<CharacterScene, 'camera' | 'still'>,
+  view: Pick<CharacterScene, 'camera' | 'still' | 'reps'>,
 ): CharacterScene {
   return authored(
     {

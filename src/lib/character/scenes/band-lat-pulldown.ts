@@ -35,7 +35,7 @@ export const scene = authored(
       ...stirrup(camera, body, 'R', ANCHOR, band),
     ],
   },
-  { camera, still: 0.45 },
+  { camera, still: 0.45, reps: 1 },
 )
 
 export const checks: SceneChecks = {

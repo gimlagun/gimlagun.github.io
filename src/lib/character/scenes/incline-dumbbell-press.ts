@@ -13,7 +13,7 @@ export const scene = onBench(
   equipped(
     'incline-dumbbell-press',
     { keys: dense(30, (t) => ({ ...body, ...hands(repetition(t)) })) },
-    { camera: INCLINE_CAMERA, still: 0.25 },
+    { camera: INCLINE_CAMERA, still: 0.25, reps: 1 },
   ),
   inclineBench(body.hip, INCLINE),
 )

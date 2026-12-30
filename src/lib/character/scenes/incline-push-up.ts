@@ -13,6 +13,7 @@ export const scene = withFingers(
   equipped('incline-push-up', movement, {
     camera: { yaw: 35, pitch: 12 },
     still: 0.54,
+    reps: 1,
     // Across the figure, with the hands near the edge that the chest comes down to.
     hints: { benchAcross: { from: wrist - 0.24, to: wrist + 0.06, top: BENCH } },
   }),

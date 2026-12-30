@@ -94,6 +94,7 @@ export const scene: CharacterScene = {
   },
   camera: CAMERA,
   still: 0.58,
+  reps: 1,
 }
 
 export const checks: SceneChecks = {

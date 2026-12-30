@@ -40,7 +40,7 @@ export const scene = authored(
     }),
     gear: dumbbell,
   },
-  { camera: { yaw: 40, pitch: 8 }, still: 0.02 },
+  { camera: { yaw: 40, pitch: 8 }, still: 0.02, reps: 1 },
 )
 
 export const checks: SceneChecks = {

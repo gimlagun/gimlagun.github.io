@@ -166,7 +166,7 @@ const movement = {
   gear: facingDumbbells(camera),
 }
 
-export const scene = authored(movement, { camera, still: 2.05 / PERIOD })
+export const scene = authored(movement, { camera, still: 2.05 / PERIOD, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [

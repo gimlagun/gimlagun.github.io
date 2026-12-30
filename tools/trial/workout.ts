@@ -167,6 +167,46 @@ const trials: Trial[] = [
       { at: 22, do: 'details', name: 'details' },
     ],
   },
+  {
+    id: 'swing',
+    format: every(45),
+    exercise: exercise('kettlebell-swing', 'reps', 10),
+    steps: [
+      { at: 8, name: 'waiting' },
+      { at: 12, name: 'swinging' },
+      { at: 28, name: 'done-waiting' },
+    ],
+  },
+  {
+    id: 'odd',
+    format: every(45),
+    exercise: exercise('dead-bug', 'reps', 3),
+    steps: [
+      { at: 11.5, name: 'first-side' },
+      { at: 14.5, name: 'second-side' },
+      { at: 21, name: 'done-waiting' },
+    ],
+  },
+  {
+    id: 'positions',
+    format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('neck-isometric', 'time', 40),
+    steps: [
+      { at: 14, name: 'forehead' },
+      { at: 24, name: 'near-side' },
+      { at: 34, name: 'back' },
+      { at: 46, name: 'other-side' },
+    ],
+  },
+  {
+    id: 'band-walk',
+    format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('lateral-band-walk', 'reps', 10, true),
+    steps: [
+      { at: 2, name: 'left' },
+      { at: 4, tap: ['^done'], name: 'right' },
+    ],
+  },
   ...(['en', 'es', 'eu'] as const).map((language): Trial => ({
     id: `texts-${language}`,
     format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },

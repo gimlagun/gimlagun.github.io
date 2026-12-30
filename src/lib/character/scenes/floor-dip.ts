@@ -34,7 +34,7 @@ const movement: Movement = {
   keys: dense(36, (t) => pose(dipped(t))),
 }
 
-export const scene = authored(movement, { camera: { yaw: 32, pitch: 12 }, still: 0.6 })
+export const scene = authored(movement, { camera: { yaw: 32, pitch: 12 }, still: 0.6, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [{ point: 'handL' }, { point: 'handR' }, { point: 'footL' }, { point: 'footR' }],

@@ -11,6 +11,7 @@ export const scene = standingCurl([13, 142], {
   gear: curlBar(camera, 'up'),
   camera,
   still: 0.2,
+  reps: 1,
 })
 
 export const checks: SceneChecks = {

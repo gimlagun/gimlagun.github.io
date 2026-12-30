@@ -46,6 +46,7 @@ export const scene = withFingers(
   equipped('bodyweight-triceps-extension', movement, {
     camera: { yaw: 14, pitch: 8 },
     still: 0.5,
+    reps: 1,
   }),
   both(() => [0, 0, 1]),
 )

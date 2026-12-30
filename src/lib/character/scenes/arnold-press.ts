@@ -62,6 +62,7 @@ const bench: Gear[] = [
 export const scene: CharacterScene = {
   camera,
   still: 0,
+  reps: 1,
   body: (t) => {
     const body = perform(movement, t)
     const turn = 180 * Math.min(1, press(t) / 0.75) * RAD

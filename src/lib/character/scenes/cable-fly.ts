@@ -86,7 +86,7 @@ const movement: Movement = {
   gear: ({ arms }) => [...cable('L', arms.L), ...cable('R', arms.R)],
 }
 
-export const scene = authored(movement, { camera: CAMERA, still: 0.2 })
+export const scene = authored(movement, { camera: CAMERA, still: 0.2, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [{ point: 'footL' }, { point: 'footR' }],

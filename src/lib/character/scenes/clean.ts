@@ -71,7 +71,7 @@ export const scene = holding(
         [111, 138, (u) => pull(0.12 + 0.88 * soft(u))],
       ]),
     },
-    { camera, still: 0.35 },
+    { camera, still: 0.35, reps: 1 },
   ),
   (body, t) =>
     liftedBar(

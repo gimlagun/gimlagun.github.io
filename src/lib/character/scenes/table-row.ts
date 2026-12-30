@@ -65,7 +65,9 @@ export const overEdge = (plain: CharacterScene): CharacterScene => ({
     return { ...body, arms: { L: over(body.arms.L), R: over(body.arms.R) } }
   },
 })
-export const scene = overEdge(authored(movement, { camera: { yaw: 26, pitch: 8 }, still: 0.42 }))
+export const scene = overEdge(
+  authored(movement, { camera: { yaw: 26, pitch: 8 }, still: 0.42, reps: 1 }),
+)
 
 export const checks: SceneChecks = {
   planted: [{ point: 'footL' }, { point: 'footR' }],

@@ -27,7 +27,7 @@ export const scene = authored(
     }).map((key) => turned(key, 90, onChest)),
     gear: (body) => bandBetween(camera, body, -0.12),
   },
-  { camera, still: 0.45 },
+  { camera, still: 0.45, reps: 1 },
 )
 
 export const checks: SceneChecks = {

@@ -38,7 +38,7 @@ const seatedRow = equipped(
       }
     }),
   },
-  { camera: { yaw: 32, pitch: 10 }, still: 0.42 },
+  { camera: { yaw: 32, pitch: 10 }, still: 0.42, reps: 1 },
 )
 /** The handle in two halves, one in each hand. */
 const halves = (item: Gear): Gear[] => {

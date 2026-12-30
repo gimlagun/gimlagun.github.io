@@ -40,7 +40,7 @@ const movement: Movement = {
   gear: dumbbells([0, 1, 0]),
 }
 
-export const scene = authored(movement, { camera: { yaw: 35, pitch: 8 }, still: 0.5 })
+export const scene = authored(movement, { camera: { yaw: 35, pitch: 8 }, still: 0.5, reps: 1 })
 
 export const checks: SceneChecks = {
   planted: [{ point: 'footL' }, { point: 'footR' }],

@@ -47,7 +47,7 @@ const plain = (rest: V3) =>
           axis: palmSide(now.arms.L, 'up'),
         }),
     },
-    { camera, still: 0.38, shows: 'left' },
+    { camera, still: 0.38, reps: 1, shows: 'left' },
   )
 // The free hand rests on the front of its thigh, above the knee.
 const thigh = lerp(add(body.hip, [0, HIP, 0]), knee(plain([0, 0, 0]).body(0)), 0.72)

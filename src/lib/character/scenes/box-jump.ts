@@ -143,6 +143,7 @@ export const scene: CharacterScene = {
   body: jumped(jump, { box: { ...plyoBox(-0.38, 0.5, TOP), name: 'box' } }),
   camera: { yaw: 28, pitch: 9 },
   still: 34 / FRAMES,
+  reps: 1,
 }
 
 const at = (frame: number) => frame / FRAMES

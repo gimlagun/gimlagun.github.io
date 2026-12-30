@@ -31,7 +31,7 @@ export const scene = headFollows(
         }
       }),
     },
-    { camera: { yaw: 28, pitch: 12 }, still: 0.47 },
+    { camera: { yaw: 28, pitch: 12 }, still: 0.47, reps: 1 },
   ),
 )
 

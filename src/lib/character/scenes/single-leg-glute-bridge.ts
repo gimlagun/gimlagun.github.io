@@ -34,7 +34,7 @@ const movement: Movement = {
 }
 
 export const scene = headDown(
-  authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.4, shows: 'right' }),
+  authored(movement, { camera: { yaw: 26, pitch: 14 }, still: 0.4, reps: 1, shows: 'right' }),
 )
 
 export const checks: SceneChecks = {

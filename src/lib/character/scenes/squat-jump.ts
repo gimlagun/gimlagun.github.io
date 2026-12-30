@@ -69,7 +69,7 @@ export const scene = authored(
     onBall: ['L', 'R'],
     keys,
   },
-  { camera: { yaw: 35, pitch: 9 }, still: at(36) },
+  { camera: { yaw: 35, pitch: 9 }, still: at(36), reps: 1 },
 )
 
 export const checks: SceneChecks = {

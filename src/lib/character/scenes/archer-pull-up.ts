@@ -54,6 +54,7 @@ export const scene = onPullUpBar(bothSides(movement), {
   half: 0.76,
   camera: { yaw: 72, pitch: 6 },
   still: 0.225,
+  reps: 2,
 })
 
 export const checks: SceneChecks = gripped

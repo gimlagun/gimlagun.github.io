@@ -55,7 +55,7 @@ const movement: Movement = {
     }
   }),
 }
-const slid = authored(movement, { camera: { yaw: 28, pitch: 22 }, still: 0.44 })
+const slid = authored(movement, { camera: { yaw: 28, pitch: 22 }, still: 0.44, reps: 1 })
 
 export const scene = {
   ...slid,

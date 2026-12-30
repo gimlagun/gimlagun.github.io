@@ -15,7 +15,7 @@ export const scene = equipped(
       hands: () => onBar(0.1, 0.1, 0.5, [-1, 0.15, 0]),
     }),
   },
-  { camera: { yaw: 35, pitch: 9 }, still: 0.5, bar: BAR },
+  { camera: { yaw: 35, pitch: 9 }, still: 0.5, reps: 1, bar: BAR },
 )
 
 export const checks: SceneChecks = {

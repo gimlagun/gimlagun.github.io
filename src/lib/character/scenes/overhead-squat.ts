@@ -18,7 +18,7 @@ export const scene = equipped(
         onBar(-HIGH * Math.sin(lean * RAD), HIGH * Math.cos(lean * RAD), 0.95, [0.3, 1, 0]),
     }),
   },
-  { camera: { yaw: 35, pitch: 9 }, still: 0.5 },
+  { camera: { yaw: 35, pitch: 9 }, still: 0.5, reps: 1 },
 )
 
 export const checks: SceneChecks = {

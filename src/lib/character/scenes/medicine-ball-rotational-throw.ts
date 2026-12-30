@@ -81,6 +81,7 @@ const movement: Movement = {
 export const scene = authored(movement, {
   camera: { yaw: 8, pitch: 6 },
   still: 0.34,
+  reps: 1,
   shows: 'left',
   wall: -1.42,
 })

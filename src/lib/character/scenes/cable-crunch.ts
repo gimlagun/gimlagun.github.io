@@ -45,7 +45,7 @@ export const scene = withHead(
         ...cableRope(camera, body, PULLEY, { aroundHead: true }),
       ],
     },
-    { camera, still: 0.45 },
+    { camera, still: 0.45, reps: 1 },
   ),
   ({ neck, face }) => add(neck, face.u, 0.21),
 )

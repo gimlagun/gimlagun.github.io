@@ -126,7 +126,7 @@ export const betweenPads = (
       }),
       gear: (body) => [...frame, ...lever(body, 'L', pads), ...lever(body, 'R', pads)],
     },
-    { camera: { yaw: 64, pitch: 16 }, still },
+    { camera: { yaw: 64, pitch: 16 }, still, reps: 1 },
   )
 
 export const BETWEEN_PADS: SceneChecks = {

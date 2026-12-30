@@ -15,7 +15,7 @@ const racked = equipped(
       hands: () => onBar(0.17, 0.02, 0.26, [-0.2, 0.5, -1]),
     }),
   },
-  { camera: { yaw: 35, pitch: 9 }, still: 0.5 },
+  { camera: { yaw: 35, pitch: 9 }, still: 0.5, reps: 1 },
 )
 
 // The fists close around the handles, so the hands cover them all loop long.

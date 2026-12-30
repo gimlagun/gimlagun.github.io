@@ -20,10 +20,14 @@ export type CharacterScene = {
   /**
    * For holds: getting into position, being there and getting out. `work` repeats for as long as the
    * hold lasts, once every `workSeconds`, so it has to end as it starts.
+   * `then` has the positions that follow `work` in stretches with several: they share the time, and what lies
+   * between two of them is the way from one to the next.
    */
-  parts?: { enter: Part; work: Part; exit: Part; workSeconds: number }
+  parts?: { enter: Part; work: Part; then?: Part[]; exit: Part; workSeconds: number }
   /** Repetitions in one loop. Written also when it is 1; an exercise that alternates has 2. */
   reps?: number
+  /** Loop time where a set of repetitions begins and the figure waits, when it is not 0. */
+  start?: number
   /**
    * The side that works or is stretched, as the workout names it. `both`: the loop does one and then
    * the other. The picture is mirrored for the side it does not show.

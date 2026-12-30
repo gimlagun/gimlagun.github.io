@@ -18,6 +18,7 @@ const open = (t: number) =>
 export const scene = flying((t) => sweptAside(AHEAD + (OPEN - AHEAD) * open(t), { dip: 2 }), {
   chestPad: true,
   still: 0.4,
+  reps: 1,
 })
 
 export const checks = FLY_CHECKS

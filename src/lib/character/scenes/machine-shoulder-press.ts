@@ -34,6 +34,7 @@ const movement: Movement = {
 export const scene: CharacterScene = {
   camera,
   still: 0.46,
+  reps: 1,
   body: (t) => {
     const body = perform(movement, t)
     return { ...body, gear: pressMachine(camera, body, { pivot: PIVOT, wide: 0.37 }) }

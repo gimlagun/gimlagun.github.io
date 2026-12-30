@@ -42,7 +42,7 @@ const raising = authored(
     }),
     gear: () => [{ ...wallPanel(WALL, 1, 1.85), name: 'wall' }, step],
   },
-  { camera: { yaw: 32, pitch: 9 }, still: 0.46, shows: 'left' },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.46, reps: 1, shows: 'left' },
 )
 export const scene = toesOnStep(palmsOn(raising, ['R']), ['L'])
 

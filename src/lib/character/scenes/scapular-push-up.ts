@@ -39,7 +39,7 @@ const movement: Movement = {
 const joint = WRIST + Math.sqrt(ARM ** 2 - (WIDTH / 2 - SHOULDER) ** 2)
 const joints = both((side): V3 => [neck[0], side * SHOULDER, joint])
 export const scene = withShoulders(
-  authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.05 }),
+  authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.05, reps: 1 }),
   joints,
   plank.hands,
   [-1, 0, 0],

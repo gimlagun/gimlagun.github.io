@@ -82,7 +82,7 @@ export const scene = authored(
     keys: moments.map(key),
     gear: (body) => [...strand(body, 'L'), ...strand(body, 'R')],
   },
-  { camera: { yaw: 35, pitch: 9 }, still: 0.42 },
+  { camera: { yaw: 35, pitch: 9 }, still: 0.42, reps: 1 },
 )
 
 export const checks: SceneChecks = {

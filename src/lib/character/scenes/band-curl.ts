@@ -38,6 +38,7 @@ export const scene = standingCurl([13, 140], {
   gear: band,
   camera,
   still: 0.36,
+  reps: 1,
 })
 
 export const checks: SceneChecks = {

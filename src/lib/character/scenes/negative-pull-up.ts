@@ -69,6 +69,8 @@ export const scene = onPullUpBar(movement, {
   gear: () => [{ ...plyoBox(0, 0.5, BOX), name: 'box' }],
   camera: { yaw: 48, pitch: 6 },
   still: 0.3,
+  reps: 1,
+  start: 0.84,
 })
 
 export const checks: SceneChecks = {

@@ -33,7 +33,7 @@ export const scene = authored(
     }).map((key) => turned(key, 90, onChest)),
     gear: (body) => [...pulley(PULLEY), ...stirrup(camera, body, 'L', PULLEY)],
   },
-  { camera, still: 0.45, shows: 'left' },
+  { camera, still: 0.45, reps: 1, shows: 'left' },
 )
 
 export const checks: SceneChecks = {

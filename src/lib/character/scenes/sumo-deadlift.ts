@@ -43,7 +43,7 @@ const lifted = equipped(
       ),
     ),
   },
-  { camera: { yaw: 52, pitch: 9 }, still: 0.1 },
+  { camera: { yaw: 52, pitch: 9 }, still: 0.1, reps: 1 },
 )
 
 export const scene = barInFront(lifted)

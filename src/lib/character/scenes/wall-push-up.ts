@@ -50,7 +50,7 @@ const movement: Movement = {
 }
 
 export const scene = withFingers(
-  authored(movement, { camera: { yaw: 35, pitch: 8 }, still: 0.54 }),
+  authored(movement, { camera: { yaw: 35, pitch: 8 }, still: 0.54, reps: 1 }),
   both(() => [0, 0, 1]),
 )
 

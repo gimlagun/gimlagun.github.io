@@ -48,7 +48,7 @@ const pull = authored(
     }),
     gear: handle,
   },
-  { camera, still: 0.45 },
+  { camera, still: 0.45, reps: 1 },
 )
 export const scene: CharacterScene = {
   ...pull,

@@ -57,7 +57,7 @@ export const scene = authored(
     }),
     gear: () => [{ ...plyoBox(EDGE + 0.23, 0.46, BOX), name: 'box' }],
   },
-  { camera: { yaw: 32, pitch: 9 }, still: 0.54, shows: 'left' },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.54, reps: 1, shows: 'left' },
 )
 
 export const checks: SceneChecks = {

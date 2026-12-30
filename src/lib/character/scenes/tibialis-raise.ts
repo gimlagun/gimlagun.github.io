@@ -43,7 +43,7 @@ export const scene = authored(
     }),
     gear: () => [{ ...wallPanel(WALL, -1, 1.75), name: 'wall' }],
   },
-  { camera: { yaw: 32, pitch: 8 }, still: 0.45 },
+  { camera: { yaw: 32, pitch: 8 }, still: 0.45, reps: 1 },
 )
 
 export const checks: SceneChecks = {

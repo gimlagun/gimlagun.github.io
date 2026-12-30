@@ -16,6 +16,6 @@ export const scene = standingUp(
     [0.36, 0],
     [0.86, 1],
   ],
-  { camera: { yaw: 32, pitch: 9 }, still: 0.15 },
+  { camera: { yaw: 32, pitch: 9 }, still: 0.15, reps: 1 },
 )
 export const checks = seatChecks(0.1, 0.86)

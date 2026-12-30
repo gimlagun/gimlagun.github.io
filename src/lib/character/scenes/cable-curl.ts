@@ -28,7 +28,7 @@ export const scene = authored(
     })),
     gear: (body) => [...pulley(PULLEY, [-0.4, 0, 0]), ...cableBar(camera, body, PULLEY)],
   },
-  { camera, still: 0.45 },
+  { camera, still: 0.45, reps: 1 },
 )
 
 export const checks: SceneChecks = {

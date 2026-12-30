@@ -27,7 +27,7 @@ export const scene = authored(
     }),
     gear: heldBarbell(camera),
   },
-  { camera, still: 0.46 },
+  { camera, still: 0.46, reps: 1 },
 )
 
 export const checks: SceneChecks = {

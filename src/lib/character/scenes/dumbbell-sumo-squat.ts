@@ -27,7 +27,7 @@ export const scene = authored(
         name: 'dumbbell',
       })),
   },
-  { camera: { yaw: 14, pitch: 9 }, still: 0.5 },
+  { camera: { yaw: 14, pitch: 9 }, still: 0.5, reps: 1 },
 )
 
 export const checks: SceneChecks = {

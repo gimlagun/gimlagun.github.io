@@ -39,7 +39,7 @@ const toHip = (t: number, side: 1 | -1): Key[] => [
 ]
 const movement: Movement = { holdsBall: true, keys: [...toHip(0, 1), ...toHip(0.5, -1)] }
 
-export const scene = authored(movement, { camera: { yaw: 74, pitch: 16 }, still: 0.25 })
+export const scene = authored(movement, { camera: { yaw: 74, pitch: 16 }, still: 0.25, reps: 2 })
 
 export const checks: SceneChecks = {
   planted: [{ point: 'hip' }, { point: 'footL' }, { point: 'footR' }],

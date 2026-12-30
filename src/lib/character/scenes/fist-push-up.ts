@@ -11,6 +11,6 @@ const movement: Movement = {
   keys: dense(24, (t) => pose(repetition(t))),
 }
 
-export const scene = authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.54 })
+export const scene = authored(movement, { camera: { yaw: 35, pitch: 12 }, still: 0.54, reps: 1 })
 
 export const checks: SceneChecks = { planted: plantedPressUp, holds: [] }

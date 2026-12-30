@@ -34,7 +34,7 @@ export const scene = authored(
     }),
     gear: (body) => bandBetween(camera, body),
   },
-  { camera, still: 0.17 },
+  { camera, still: 0.17, reps: 1 },
 )
 
 export const checks: SceneChecks = {

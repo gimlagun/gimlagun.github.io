@@ -52,7 +52,7 @@ export function standingCurl(
     ...view
   }: Omit<Parameters<typeof pinned>[1], 'lean'> &
     Pick<Movement, 'gear'> &
-    Pick<CharacterScene, 'camera' | 'still'>,
+    Pick<CharacterScene, 'camera' | 'still' | 'reps'>,
 ): CharacterScene {
   const stand = squat({ on: FEET })
   return authored(

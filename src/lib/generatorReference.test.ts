@@ -24,7 +24,7 @@ import {
  * lengths, sports and seeds), as hashes of their JSON without ids, once converted by
  * `convertBlocks`. An empty hash is a case where the estimate of time, which now counts 5 s to
  * change sides on the clock, makes the fitting choose differently on purpose. Cases with a renegade
- * row, a cossack squat, a 90/90 switch or a lunge to press were taken again when their sides began
+ * row, a cossack squat, a 90/90 switch, a lunge to press or a Saxon side bend were taken again when their sides began
  * to alternate, and those with core work or intervals that changed when loaded trunk turns began to suit any
  * level, a week with two core slots got one for rotation, and intermediates got 4 x 2 min. The general
  * fitness plans were taken again when their weeks got cardio and power, and three plans with jumps when the snap
@@ -32,7 +32,7 @@ import {
  * each side for half the time.
  */
 const PLAN_HASHES =
-  '44945e6e,9218db14,545a5d64,74f562b,76fa92d0,117431b1,,7913e66e,383cf47,98eb552a,a76d79ac,d67a8851,b5fb6eac,eac9706d,a9df6d6c,75dcc739,ef6cd97b,16900bf7,9e67b5f2,151b3ff3,35fc4b8c,b4be524c,448f6da0,,61669045,1b715c36,c5e3eeb9,bb4ea351,e2cd7aad,ec9238a5,4e3aa257,75dc17a8,ac11d1e8,6aa5392d,41acc428,411672ae,6e170440,1f83804,6b35569d,c26b3d8c,c16352aa,db674c85,1bf27a76,b638086a,93405af0,,be49b192,472641cd,edbd8974,3985311c,f320c172,9f2a816d,d885c6b6,5d7bdb6e,af27faa7,124e19e9,d6f64bae,67787eab,d9c7c7e2,e3a13da8,a207812e,654d9f1b,83ad3faf,8cb70fe5,e2d5cdaa,1119ac86,2e846cbc,,6b1723d6,fe19f55b,6b5b20e8,a38e404b,836ee447,bc1eb251,74a57bc9,557b906b,be7b74c7,31027f91,fab7cef3,5a2c7524,9237ff5c,e77a40b5,7fe032c2,6b6eb7e4,bc9b6d5d,b940cb5b,feb79c78,902313b4,99b5ef52,91bf2fac,6c73b352,7562e392,b0d305ea,454fd7ef,7761ce0d,c9f27e42,e71281ae,30bf0950,2cdb9da6,13aea6ad,3ac94b0d,c207c523,6f142453,b5ff90c2,1d9a7074,d6955362,84ac52cd,a638f560,f37c6bb7,bdca5c3c,7d8c5f6d,f3a4da7e,73cf1e29,d1eec8c9,c80a24f,8c2e0622,bf70e19,15f74acd,af9a26d6,6d51acab'.split(
+  '44945e6e,9218db14,545a5d64,74f562b,76fa92d0,117431b1,,8754be93,383cf47,98eb552a,a76d79ac,d67a8851,b5fb6eac,eac9706d,a9df6d6c,75dcc739,ef6cd97b,16900bf7,9e67b5f2,151b3ff3,35fc4b8c,b4be524c,448f6da0,,61669045,1b715c36,c5e3eeb9,bb4ea351,e2cd7aad,ec9238a5,4e3aa257,75dc17a8,ac11d1e8,6aa5392d,41acc428,411672ae,aab05d01,1f83804,6b35569d,c26b3d8c,c16352aa,db674c85,f0e8cbad,79ceb124,93405af0,,be49b192,472641cd,edbd8974,3985311c,f320c172,9f2a816d,d885c6b6,5d7bdb6e,af27faa7,124e19e9,d6f64bae,67787eab,d9c7c7e2,e3a13da8,a207812e,654d9f1b,83ad3faf,8cb70fe5,e2d5cdaa,1119ac86,2e846cbc,,6b1723d6,fe19f55b,6b5b20e8,a38e404b,836ee447,bc1eb251,74a57bc9,557b906b,be7b74c7,31027f91,fab7cef3,5a2c7524,9237ff5c,e77a40b5,7fe032c2,6b6eb7e4,bc9b6d5d,b940cb5b,feb79c78,902313b4,99b5ef52,91bf2fac,6c73b352,7562e392,b0d305ea,454fd7ef,7761ce0d,c9f27e42,e71281ae,30bf0950,2cdb9da6,13aea6ad,3ac94b0d,c207c523,6f142453,b5ff90c2,1d9a7074,d6955362,84ac52cd,a638f560,f37c6bb7,bdca5c3c,7d8c5f6d,f3a4da7e,73cf1e29,d1eec8c9,c80a24f,8c2e0622,bf70e19,15f74acd,af9a26d6,6d51acab'.split(
     ',',
   )
 
