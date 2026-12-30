@@ -16,10 +16,11 @@ Releases small enough for one conversation each. Written on 2026-12-30. The reas
 | **T2**  | Rotation for advanced users, longer intervals           | T1     | Live 2026-12-30, 0b504a7 |
 | **T3**  | Cardio and power in general fitness plans               | T2     | Live 2026-12-30, 1afa837 |
 | **T4**  | A ready-made plan that joins everything                 | T3     | Free                     |
-| **F1**  | The character performs the set, in three exercises      | -      | Free                     |
+| **F1**  | The character performs the set, in three exercises      | -      | Live 2026-12-30, 684e3a5 |
 | **F2**  | Holds that are held                                     | F1     | Free                     |
 | **F3**  | The character changes sides                             | F2     | Free                     |
 | **F4**  | The right number of repetitions, and the special cases  | F3     | Free                     |
+| **F5**  | Fix the single-arm dumbbell row animation               | -      | Free                     |
 | **C1**  | Easier and harder push-ups, in order                    | -      | Free                     |
 | **C2**  | The same for other families                             | C1     | Free                     |
 | **C3**  | Learn to land: two exercises and a routine              | T1, F1 | Free                     |
@@ -191,6 +192,21 @@ the new fields keeps looping as today, so each release can go live alone.
 
 - **Do:** `reps` for every exercise done for reps, the wait at the end, stretches with several positions, and exercises that alternate.
 - **Split:** `reps` in batches, then the special cases.
+
+### F5. The single-arm dumbbell row
+
+Asked for by the user on 2026-12-30. Small, and it can go before F2.
+
+- **Read:** `src/lib/character/scenes/single-arm-dumbbell-row.ts`, `src/lib/character/rows.ts`, `docs/exercise-figures.md`.
+- **Fault reported by the user:** the bench cuts the standing leg. That leg is on the near side, but the knee is painted over the
+  edge of the bench and the top of the shin behind it. The automatic checks find nothing.
+- **Also seen in the pictures,** not confirmed by the user: at the top the elbow ends well above the back, and the forearm slants,
+  with the hand nearer to the hip than the elbow, instead of hanging about upright under it.
+- **Do:** paint the whole near leg in front of the bench all loop long (`tools/figures/order.ts` and "Equipment" in
+  `docs/exercise-figures.md` help), and make sure that the leg does not go through it. Then check the top position against two published
+  coaching guides, and fix the arm if they disagree with it. Keep `reps` and `shows`.
+- **Take care:** `rows.ts` is shared. Look at the other rows too if it changes.
+- **Done when:** the whole loop looks right from its own camera, side-on and mirrored, and the user agrees.
 
 ## Catalog (C)
 
