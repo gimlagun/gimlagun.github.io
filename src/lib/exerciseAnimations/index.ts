@@ -238,6 +238,7 @@ import { floorDip } from './floor-dip'
 import { doorRow } from './door-row'
 import { doorPulldown } from './door-pulldown'
 import { wallPushUp } from './wall-push-up'
+import { kneePushUp } from './knee-push-up'
 import { raisedPikePushUp } from './raised-pike-push-up'
 import { straightLegTableRow } from './straight-leg-table-row'
 import { fistPushUp } from './fist-push-up'
@@ -534,6 +535,7 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   doorRow,
   doorPulldown,
   wallPushUp,
+  kneePushUp,
   raisedPikePushUp,
   straightLegTableRow,
   fistPushUp,

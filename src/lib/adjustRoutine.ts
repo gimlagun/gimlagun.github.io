@@ -30,6 +30,7 @@ import { schemeOf } from './editorBlock'
 import { exerciseAmount } from './exerciseAmount'
 import { catalogExercise, exerciseEquipment } from './exerciseRef'
 import {
+  exerciseFitsOptions,
   pickExercise,
   setsBlock,
   swapFitsOptions,
@@ -711,6 +712,10 @@ function variation(
       ? swapFitsOptions(current, entry, options)
       : // Nobody said they are advanced.
         entry.level <= 2 && entry.equipment.every((item) => atHand.has(item)))
+  const allowed = (entry: CatalogExercise) =>
+    options
+      ? exerciseFitsOptions(entry, options)
+      : entry.equipment.every((item) => atHand.has(item))
   const distance = (entry: CatalogExercise) =>
     entry.equipment.join() === current.equipment.join() ? 0 : 1
   // Stable: ties keep the order of the catalog, closest first.
@@ -720,9 +725,12 @@ function variation(
   const family = exerciseFamily(current.id)
   if (family) {
     const { steps, step } = family
-    const next = delta > 0 ? steps.slice(step + 1, step + 2) : steps.slice(0, step).reverse()
-    for (const ids of next) {
-      const found = closest(ids.flatMap((id) => exerciseCatalogById.get(id) ?? []))
+    const entries = steps.map((ids) => ids.flatMap((id) => exerciseCatalogById.get(id) ?? []))
+    const [next = [], after = []] = entries.slice(step + 1)
+    // "Harder" passes over a step only when the answers rule it out, and never to a higher level.
+    const up = next.some(allowed) ? next : after.filter((entry) => entry.level === current.level)
+    for (const variants of delta > 0 ? [up] : entries.slice(0, step).reverse()) {
+      const found = closest(variants)
       if (found) {
         return found
       }

@@ -246,13 +246,18 @@ they suit a few quality reps, not straight sets of 8-12. The ski tuck hold and t
 pop-up are there too, so they never stand in for a squat or a push-up; a slot that names its
 exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in the same way, and the
 exercises of `betterGear` (straight-leg table row, door row and pulldown, raised-feet pike push-up, wall
-push-up, floor dip) do for whoever has the gear listed there. The wall push-up (`beginnerIds`) is only for beginners. Slots also skip
+and knee push-up, floor dip) do for whoever has the gear listed there. The wall and knee push-ups (`beginnerIds`) are only for beginners. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, snap down, drop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass, rotational throw) and `jumpIds` (jump lunge,
 wall ball, squat jump, kettlebell swing); only conditioning circuits keep `jumpIds`. A starred exercise is never
 skipped, and swaps are unaffected. If only exercises already used this week are left, an unused
 skill lift within the level cap is preferred over repeating, except on the heavy main lifts of
 strength and muscle plans, which stay heavy. A skipped jump is not: the slot repeats instead.
+
+A session avoids two variants of one [family](routine-tailoring.md#families), such as two push-ups, also in the
+finisher: another one is drawn only when nothing else is left for the slot, as often happens without equipment. The heavy
+lifts of strength and muscle plans go first, so a pull day can have pull-ups and chin-ups. The warm-up does not count: a glute
+bridge may well prepare the single-leg one.
 
 If no candidate is left, relax the constraints in order: one level lower or higher, then the
 slot's other patterns, then drop the slot and add a `slot-dropped` note.

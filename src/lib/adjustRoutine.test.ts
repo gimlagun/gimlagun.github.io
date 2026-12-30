@@ -266,26 +266,60 @@ describe('harder and easier', () => {
       const result = adjustRoutine([block, ...others], direction, preferences)
       return ids(result?.blocks.slice(0, 1) ?? [])[0] ?? null
     }
-    const advanced = { ...options, experience: 'advanced' as const }
+    const advanced = {
+      ...options,
+      experience: 'advanced' as const,
+      equipment: [...equipmentPresets['full-gym'], 'door' as const],
+    }
     const none = { ...options, equipment: equipmentPresets.none }
 
     it('goes one step at a time, both ways', () => {
       expect(swappedTo('wall-push-up', 'harder')).toBe('incline-push-up')
-      expect(swappedTo('incline-push-up', 'harder')).toBe('push-up')
+      expect(swappedTo('incline-push-up', 'harder')).toBe('knee-push-up')
+      expect(swappedTo('knee-push-up', 'harder')).toBe('push-up')
       expect(swappedTo('push-up', 'harder')).toBe('diamond-push-up')
       expect(swappedTo('diamond-push-up', 'harder', advanced)).toBe('archer-push-up')
 
       expect(swappedTo('archer-push-up', 'easier', advanced)).toBe('diamond-push-up')
       expect(swappedTo('decline-push-up', 'easier')).toBe('push-up')
-      expect(swappedTo('push-up', 'easier')).toBe('incline-push-up')
+      expect(swappedTo('push-up', 'easier')).toBe('knee-push-up')
+      expect(swappedTo('knee-push-up', 'easier')).toBe('incline-push-up')
       expect(swappedTo('incline-push-up', 'easier')).toBe('wall-push-up')
       expect(swappedTo('wall-push-up', 'easier')).toBeNull()
     })
 
-    it('skips a step it cannot do on the way down, never on the way up', () => {
-      expect(swappedTo('push-up', 'easier', none)).toBe('wall-push-up')
-      expect(swappedTo('push-up', 'easier', null)).toBe('wall-push-up')
-      expect(swappedTo('wall-push-up', 'harder', none)).toBeNull()
+    it('orders the other families too', () => {
+      const orders = [
+        ['band-assisted-pull-up', 'negative-pull-up', 'pull-up', 'archer-pull-up'],
+        ['door-row', 'table-row', 'straight-leg-table-row'],
+        ['split-squat', 'bulgarian-split-squat', 'shrimp-squat'],
+        ['glute-bridge', 'single-leg-glute-bridge'],
+        ['pike-push-up', 'raised-pike-push-up', 'handstand-push-up'],
+      ]
+      for (const order of orders) {
+        order.slice(1).forEach((id, index) => {
+          expect(swappedTo(order[index] ?? '', 'harder', advanced)).toBe(id)
+          expect(swappedTo(id, 'easier', advanced)).toBe(order[index])
+        })
+      }
+    })
+
+    it('passes over a step without its equipment, on the way up only at the same level', () => {
+      expect(swappedTo('knee-push-up', 'easier', none)).toBe('wall-push-up')
+      expect(swappedTo('knee-push-up', 'easier', null)).toBe('wall-push-up')
+      expect(swappedTo('wall-push-up', 'harder', none)).toBe('knee-push-up')
+      // Without a bench there is no Bulgarian split squat, and a pistol squat is too far.
+      const noBench = { ...advanced, equipment: equipmentPresets.none }
+      expect(
+        exerciseCatalogById.get(swappedTo('split-squat', 'harder', noBench) ?? '')?.level,
+      ).not.toBe(3)
+    })
+
+    it('passes over a step that a sore area rules out, but not one the routine has', () => {
+      const soreKnees = { ...options, easeOn: ['knees' as const] }
+      expect(swappedTo('incline-push-up', 'harder', soreKnees)).toBe('push-up')
+      const taken = [sets('knee-push-up', 4, 15)]
+      expect(swappedTo('incline-push-up', 'harder', options, taken)).not.toBe('push-up')
     })
 
     it('keeps to the level and leaves out what the routine has', () => {

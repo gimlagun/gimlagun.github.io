@@ -109,31 +109,48 @@ passes its answers), else the last answers given elsewhere. Without a known leve
 
 `exerciseFamilies` (`src/data/exercises.ts`) puts the variants of an exercise in steps from easy to hard,
 because `level` is too coarse: wall, incline and regular push-ups are all level 1. Variants in a step are
-about as hard and differ in their aim. An exercise is in one family at most. So far there is one:
+about as hard and differ in their aim. An exercise is in one family at most.
 
-| Step | Push-ups                          |
-| ---- | --------------------------------- |
-| 1    | Wall                              |
-| 2    | Incline (hands on a bench)        |
-| 3    | Regular, on the fists             |
-| 4    | Decline (feet up), diamond, Hindu |
-| 5    | Archer, pseudo planche            |
+| Step | Push-ups                          | Pull-ups                        | Rows                         | Single-leg squats     | Glute bridges | Pike push-ups     |
+| ---- | --------------------------------- | ------------------------------- | ---------------------------- | --------------------- | ------------- | ----------------- |
+| 1    | Wall                              | Band-assisted, assisted machine | Door                         | Split squat           | Two legs      | Feet on the floor |
+| 2    | Incline (hands on a bench)        | Negative                        | Table, knees bent            | Bulgarian split squat | Single-leg    | Feet raised       |
+| 3    | Knees on the floor                | Pull-up, chin-up                | Inverted, straight-leg table | Shrimp, pistol        |               | Handstand push-up |
+| 4    | Regular, on the fists             | Archer                          |                              |                       |               |                   |
+| 5    | Decline (feet up), diamond, Hindu |                                 |                              |                       |               |                   |
+| 6    | Archer, pseudo planche            |                                 |                              |                       |               |                   |
 
 - **Easier and harder** (`variation` in `adjustRoutine`) take the next step first, and only then an exercise
-  outside the family one level away. Harder never skips a step: without a bench, the wall push-up has nothing
-  harder until there is a step between it and the floor. Easier may skip one that cannot be done. The user's level
-  and sore areas still decide what may be given.
+  outside the family one level away. Harder passes over a step only when the answers rule out all of it, for
+  the equipment or a sore area, and then only one step and to the same level: without a bench, the wall push-up leads
+  to the knee push-up, but the split squat never to a pistol squat. Easier may skip any that cannot be done. The user's
+  level and sore areas still decide what may be given.
 - **Swaps** (`alternativeExercises`) list the family first, nearest steps before far ones, and then the
   alternative groups. This is also the order for "I don't have this".
-- **Not in the family:** plyometric push-ups are power work, scapular push-ups train something else, and pike
-  push-ups are a vertical press.
+- **Generators** avoid two variants of a family in one session (`outsideFamilies`): see
+  [Slots and exercise selection](plan-generator.md#3-slots-and-exercise-selection).
+- **Not in a family:** plyometric push-ups are power work, scapular push-ups and pull-ups train something else, and
+  the muscle-up is a skill. Step-ups, step-downs and lunges are other movements, not steps toward a pistol squat. The hip
+  thrust is a loaded lift. The one-arm inverted row is far harder than the inverted row, with nothing between them in the catalog.
 
-What the order rests on, read on 2026-12-30: wall, incline, floor, decline, diamond, pseudo planche and archer
-come in that order in [FitCraft's guide](https://getfitcraft.com/guides/push-up-progression), and wall, incline,
-full, narrow and archer in [Hybrid Calisthenics](https://hybridcalisthenics.com/pushups). A
-[force plate study](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457) (only its abstract read) measured the
-least force on the hands with the hands raised or the knees down, and the most with the feet raised. Neither guide has the Hindu
-push-up or the one on the fists: their steps are our judgment.
+What the order rests on, read on 2026-12-30:
+
+- **Push-ups:** wall, incline, knees, floor, decline, diamond, pseudo planche and archer come in that order in
+  [FitCraft's guide](https://getfitcraft.com/guides/push-up-progression), and wall, incline,
+  full, narrow and archer in [Hybrid Calisthenics](https://hybridcalisthenics.com/pushups). The hands carry
+  [49% of the body weight](https://breakingmuscle.com/fitness/kinetic-analysis-of-the-push-up-which-version-is-hardest) with the knees down
+  and 64% in a regular push-up. With the hands on a box they carry 41% at 61 cm and 55% at 30 cm, so on a bench they carry about as
+  much as with the knees down: which of the two comes first is close. Neither guide has the Hindu
+  push-up or the one on the fists: their steps are our judgment.
+- **Knee push-up:** its technique follows [NASM](https://www.nasm.org/resource-center/exercise-library/modified-push-up).
+- **Pull-ups:** guides agree that both the assisted ones and the negatives come before the first pull-up, not on which goes
+  first. Most of those found start with assistance, and
+  [Garage Gym Reviews](https://www.garagegymreviews.com/pull-up-progression) with negatives. A band can take off as much
+  as needed, so it is first here. [Hybrid Calisthenics](https://hybridcalisthenics.com/pullups) has the archer well after the full pull-up.
+- **Rows, single-leg squats and pike push-ups:** only search summaries of several guides were read. They agree on upright
+  before lying and bent before straight legs, on split squat, Bulgarian and then pistol, and on pike, raised feet and
+  handstand. They do not agree on the shrimp squat: its step, next to the pistol, is our judgment.
+- **Glute bridges:** our judgment. One leg lifts what two did.
 
 ## Not covered
 

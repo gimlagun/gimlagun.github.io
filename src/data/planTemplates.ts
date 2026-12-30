@@ -776,6 +776,7 @@ export const betterGear: ReadonlyMap<string, readonly EquipmentId[]> = new Map([
   ['door-pulldown', pulldownGear],
   ['raised-pike-push-up', ['barbell', 'dumbbell', 'kettlebell', 'machine', 'resistance-band']],
   ['wall-push-up', ['barbell', 'dumbbell', 'bench', 'machine']],
+  ['knee-push-up', ['barbell', 'dumbbell', 'bench', 'machine']],
   ['floor-dip', ['dumbbell', 'cable']],
 ])
 
@@ -793,7 +794,7 @@ export const accessoryStandIns: ReadonlyMap<
 ])
 
 /** Too easy for anyone past the first months. */
-export const beginnerIds = ['wall-push-up']
+export const beginnerIds = ['wall-push-up', 'knee-push-up']
 
 /**
  * Technical or unstable lifts that suit a few quality reps, not straight sets of 8-12, and the ski
@@ -1315,6 +1316,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'jumping-jack',
       'high-knees',
       'nordic-curl',
+      'knee-push-up',
       'running',
       'squat-jump',
       'banded-squat-jump',
@@ -1418,6 +1420,7 @@ export const limitationRules: Record<EaseOnArea, LimitationRule> = {
       'push-up',
       'incline-push-up',
       'wall-push-up',
+      'knee-push-up',
       'decline-push-up',
       'diamond-push-up',
       'archer-push-up',

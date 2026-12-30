@@ -214,10 +214,21 @@ export const exerciseFamilies: Readonly<Record<string, readonly (readonly string
   'push-up': [
     ['wall-push-up'],
     ['incline-push-up'],
+    ['knee-push-up'],
     ['push-up', 'fist-push-up'],
     ['decline-push-up', 'diamond-push-up', 'hindu-push-up'],
     ['archer-push-up', 'pseudo-planche-push-up'],
   ],
+  'pull-up': [
+    ['band-assisted-pull-up', 'assisted-pull-up-machine'],
+    ['negative-pull-up'],
+    ['pull-up', 'chin-up'],
+    ['archer-pull-up'],
+  ],
+  'inverted-row': [['door-row'], ['table-row'], ['inverted-row', 'straight-leg-table-row']],
+  'split-squat': [['split-squat'], ['bulgarian-split-squat'], ['shrimp-squat', 'pistol-squat']],
+  'glute-bridge': [['glute-bridge'], ['single-leg-glute-bridge']],
+  'pike-push-up': [['pike-push-up'], ['raised-pike-push-up'], ['handstand-push-up']],
 }
 
 /**
@@ -248,6 +259,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'hindu-push-up',
     'fist-push-up',
     'wall-push-up',
+    'knee-push-up',
   ],
   ['plyometric-push-up', 'medicine-ball-chest-pass'],
   ['chest-dip', 'triceps-dip'],
@@ -18038,6 +18050,76 @@ export const exerciseCatalog: CatalogExercise[] = [
     sports: ['basketball', 'martial-arts'],
   },
   {
+    id: 'knee-push-up',
+    category: 'chest',
+    metric: 'reps',
+    defaultValue: 12,
+    equipment: ['bodyweight'],
+    pattern: 'h-push',
+    takesWeight: false,
+    level: 1,
+    name: {
+      en: 'Knee push-up',
+      es: 'Flexión con las rodillas apoyadas',
+      eu: 'Flexioa belaunak lurrean',
+    },
+    description: {
+      en: 'Push-up on the floor with the knees down, one straight line from head to knees.',
+      es: 'Flexión en el suelo con las rodillas apoyadas, en línea recta de la cabeza a las rodillas.',
+      eu: 'Lurreko flexioa belaunak jarrita, lerro zuzenean burutik belaunetara.',
+    },
+    benefits: {
+      en: 'The arms push about half of your weight instead of two thirds, so you can practice the whole movement on the floor before the regular push-up.',
+      es: 'Los brazos empujan más o menos la mitad de tu peso en vez de dos tercios, así que puedes practicar el recorrido completo en el suelo antes de la flexión normal.',
+      eu: 'Besoek zure pisuaren erdia inguru bultzatzen dute, bi herenen ordez; beraz, mugimendu osoa lurrean landu dezakezu flexio arruntaren aurretik.',
+    },
+    risks: {
+      en: 'Low risk. Kneel on a mat or a folded towel. If the knees still hurt, put the hands on a bench or a wall instead.',
+      es: 'Riesgo bajo. Apoya las rodillas en una esterilla o una toalla doblada. Si aun así te duelen, pon las manos en un banco o en la pared.',
+      eu: 'Arrisku txikia. Jarri belaunak esterilla edo eskuoihal tolestu baten gainean. Hala ere min ematen badute, jarri eskuak banku batean edo horman.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Kneel and place the hands on the floor a little wider than the shoulders.',
+          es: 'Ponte de rodillas y apoya las manos en el suelo algo más separadas que los hombros.',
+          eu: 'Belaunikatu eta jarri eskuak lurrean sorbaldak baino pixka bat zabalago.',
+        },
+        {
+          en: 'Walk the hands forward until head, hips and knees make one straight line, with the weight just above the kneecaps. Tighten the belly and glutes.',
+          es: 'Lleva las manos hacia delante hasta que cabeza, cadera y rodillas formen una línea recta, con el peso justo por encima de las rótulas. Aprieta abdomen y glúteos.',
+          eu: 'Eraman eskuak aurrera burua, aldakak eta belaunak lerro zuzenean egon arte, pisua belaun-hezurren gainaldean duzula. Estutu sabela eta gluteoak.',
+        },
+        {
+          en: 'Lower until the chest is almost on the floor, with the elbows pointing diagonally back, then push up.',
+          es: 'Baja hasta que el pecho casi toque el suelo, con los codos en diagonal hacia atrás, y sube.',
+          eu: 'Jaitsi bularrak lurra ia ukitu arte, ukondoak diagonalean atzera begira, eta bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaving the hips up and back, which takes the work off the chest.',
+          es: 'Dejar la cadera arriba y atrás, lo que quita trabajo al pecho.',
+          eu: 'Aldakak goian eta atzean uztea, bularrari lana kentzen baitio.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'When 12 reps are easy, try lowering slowly from the toes and coming up from the knees.',
+          es: 'Cuando 12 repeticiones sean fáciles, prueba a bajar despacio sobre los pies y subir con las rodillas apoyadas.',
+          eu: '12 errepikapen errazak direnean, saiatu oin-punten gainean poliki jaisten eta belaunak jarrita igotzen.',
+        },
+      ],
+    },
+    muscles: { chest: 2, triceps: 2, 'front-delts': 1 },
+    sports: ['basketball', 'martial-arts'],
+  },
+  {
     id: 'raised-pike-push-up',
     category: 'shoulders',
     metric: 'reps',
@@ -18336,6 +18418,16 @@ export function exerciseFamily(
     }
   }
   return null
+}
+
+/** The choices that are no variant of an exercise the session has, or all when there is none. */
+export function outsideFamilies<T extends { id: string }>(
+  choices: readonly T[],
+  session: Iterable<string>,
+): readonly T[] {
+  const relatives = new Set([...session].flatMap((id) => exerciseFamily(id)?.steps.flat() ?? []))
+  const others = choices.filter(({ id }) => !relatives.has(id))
+  return others.length > 0 ? others : choices
 }
 
 /**

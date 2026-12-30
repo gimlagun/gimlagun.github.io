@@ -29,6 +29,7 @@ import {
   sessionBudgetSeconds,
   setsBlock,
   toRoutineBlock,
+  workIds,
   type BuiltEntry,
   type ExperienceLevel,
   type GeneratorContext,
@@ -427,7 +428,7 @@ function completeRegions(input: FitInput): BuiltEntry[] {
       exceptIds: [...used, ...drillIds],
       lastResortIds: lastResortIds(role, options),
     }
-    const exercise = pickExercise(slot, options, context, rng, used, notes)
+    const exercise = pickExercise(slot, options, context, rng, used, notes, workIds(entries))
     if (exercise) {
       used.add(exercise.id)
       const block = setsBlock(exercise, slot.role, options)
@@ -613,7 +614,7 @@ function grow(
         exceptIds: except,
         lastResortIds: lastResortIds(slot.role, options),
       }
-      const exercise = pickExercise(open, options, context, rng, used, notes)
+      const exercise = pickExercise(open, options, context, rng, used, notes, workIds(current))
       // A skill lift is no bonus, unless the user starred it.
       if (!exercise || isSkipped(exercise, options, context)) {
         continue

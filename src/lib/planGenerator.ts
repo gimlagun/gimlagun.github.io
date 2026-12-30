@@ -3,6 +3,7 @@ import {
   exerciseCatalogById,
   localizedText,
   muscleWork,
+  outsideFamilies,
   type CatalogExercise,
   type EquipmentId,
   type MovementPatternId,
@@ -622,6 +623,8 @@ export function pickExercise(
   rng: Rng,
   used: ReadonlySet<string>,
   notes: GeneratorNote[],
+  /** What the session has: another variant of one of these comes only when nothing else is left. */
+  session: Iterable<string> = used,
 ): CatalogExercise | null {
   const cap = LEVEL_CAPS[options.experience]
   const fitting = preferOverLastResorts(
@@ -665,7 +668,7 @@ export function pickExercise(
   }
 
   const unused = candidates.filter((entry) => !used.has(entry.id))
-  const pool = unused.length > 0 ? unused : candidates
+  const pool = outsideFamilies(unused.length > 0 ? unused : candidates, session)
   const scored = pool.map((entry) => ({
     entry,
     score: scoreExercise(entry, slot, options, context),
@@ -1012,7 +1015,8 @@ function conditioningCircuit(
   const exercises: PlanSourceExercise[] = []
 
   for (const slot of template.slots) {
-    const entry = pickExercise(slot, options, context, rng, used, notes)
+    const session = exercises.map(({ exercise }) => exercise)
+    const entry = pickExercise(slot, options, context, rng, used, notes, session)
     if (!entry) {
       notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })
       continue
@@ -1066,6 +1070,11 @@ function flowCircuit(
   return tooLong ? { ...block, rounds: 1 } : block
 }
 
+/** The exercises of a session without its warm-up, which may well prepare a harder variant. */
+export function workIds(entries: readonly BuiltEntry[]): string[] {
+  return entries.flatMap(({ kind, block }) => (kind === 'warmup' ? [] : blockExerciseIds(block)))
+}
+
 export function finisherBlock(
   options: GeneratorOptions,
   rng: Rng,
@@ -1085,7 +1094,7 @@ export function finisherBlock(
         !isExcluded(entry, options)
       )
     })
-    const station = rng.pick(fitting)
+    const station = rng.pick(outsideFamilies(fitting, taken))
     if (!station) {
       return []
     }
@@ -1582,7 +1591,7 @@ export function buildDayEntries(
     })
   } else {
     for (const slot of template.slots) {
-      const entry = pickExercise(slot, options, context, rng, used, notes)
+      const entry = pickExercise(slot, options, context, rng, used, notes, workIds(entries))
       if (!entry) {
         if (!slot.optional) {
           notes.push({ code: 'slot-dropped', detail: slot.patterns[0] })

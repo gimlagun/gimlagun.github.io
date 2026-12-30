@@ -391,13 +391,13 @@ Each can be committed alone and passes `/check`.
 ## Gaps without equipment
 
 Exercises that fit the `none` preset (`exerciseFitsOptions`), for beginner / intermediate / advanced,
-measured on 2026-12-28 after the additions below. A door adds one horizontal and one vertical pull:
+measured on 2026-12-30 after the additions below. A door adds one horizontal and one vertical pull:
 
 | Pattern         | No sore area | Knees     | Lower back | Shoulders     | Wrists        |
 | --------------- | ------------ | --------- | ---------- | ------------- | ------------- |
 | Horizontal pull | 3 / 4 / 4    | same      | same       | same          | same          |
 | Vertical pull   | 1 / 1 / 1    | same      | same       | same          | same          |
-| Horizontal push | 4 / 7 / 10   | 3 / 6 / 9 | 4 / 7 / 10 | 4 / 6 / 8     | 0 / 1 / 1     |
+| Horizontal push | 5 / 8 / 11   | 3 / 6 / 9 | 5 / 8 / 11 | 5 / 7 / 9     | 0 / 1 / 1     |
 | Vertical push   | 1 / 4 / 5    | 1 / 4 / 5 | 1 / 4 / 5  | **0 / 0 / 0** | **0 / 0 / 0** |
 
 Added:
@@ -427,6 +427,8 @@ Added:
   door the towel pulldown is no last resort, so the two take turns.
 - **Wall push-up**, level 1, only for beginners without weights [41]. It stays out for sore wrists, like the
   incline push-up.
+- **Knee push-up**, level 1, also only for beginners without weights: the step between the wall and the floor
+  ([Families](routine-tailoring.md#families)). It stays out for sore wrists, and for sore knees, which carry the weight.
 - **Raised-feet pike push-up**, level 2, on a low step of the stairs [42, 43]. The level is our choice: one
   source wants three sets of 8 to 12 on the floor first [43], and the text says to wait until those are easy.
 - **Floor dip**, level 1, for the triceps slot [45, 46]. It stays out for sore shoulders and wrists. The
@@ -543,6 +545,7 @@ harmful, and the screen keeps saying that this is not rehabilitation.
 | Area       | Also avoided                                                                                                  | Why                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Knees      | Thruster, devil press, man maker, stair climber                                                               | Fits the present list, which already avoids burpees and stair sprints. Stairs commonly hurt sore knees [9] |
+| Knees      | Knee push-up                                                                                                  | Our choice. The weight rests just above the kneecap                                                        |
 | Lower back | Bent-over barbell, T-bar and kettlebell rows                                                                  | The standing bent-over row had the largest spine load of the rows compared [8]                             |
 | Lower back | Rowing intervals, ball slam, devil press, man maker, Russian twist                                            | Our choice. Easy rowing is already avoided, so hard rowing should be too                                   |
 | Shoulders  | Cuban press, dumbbell fly, pec deck                                                                           | Arms out to the side with the forearms up, or elbows behind the body: positions to avoid [11]              |

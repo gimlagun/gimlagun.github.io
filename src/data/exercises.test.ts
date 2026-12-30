@@ -339,7 +339,7 @@ describe('exercise catalog', () => {
 
     expect(alternativesOf('push-up').slice(0, 5)).toEqual([
       'fist-push-up',
-      'incline-push-up',
+      'knee-push-up',
       'decline-push-up',
       'diamond-push-up',
       'hindu-push-up',
