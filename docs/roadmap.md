@@ -14,7 +14,7 @@ Releases small enough for one conversation each. Written on 2026-12-30. The reas
 | **L5**  | Take the history out as CSV                             | -      | Free                     |
 | **T1**  | Squat jump that stops at each landing, safer jump doses | -      | Live 2026-12-30, 9e1fff5 |
 | **T2**  | Rotation for advanced users, longer intervals           | T1     | Live 2026-12-30, 0b504a7 |
-| **T3**  | Cardio and power in general fitness plans               | T2     | Free                     |
+| **T3**  | Cardio and power in general fitness plans               | T2     | Live 2026-12-30, 1afa837 |
 | **T4**  | A ready-made plan that joins everything                 | T3     | Free                     |
 | **F1**  | The character performs the set, in three exercises      | -      | Free                     |
 | **F2**  | Holds that are held                                     | F1     | Free                     |
