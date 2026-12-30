@@ -404,7 +404,7 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'cuban-press',
     'reverse-snow-angel',
   ],
-  ['external-rotation', 'face-pull', 'cuban-press'],
+  ['external-rotation', 'side-lying-external-rotation', 'face-pull', 'cuban-press'],
   ['external-rotation', 'internal-rotation'],
   ['lateral-raise', 'cable-lateral-raise', 'lean-away-lateral-raise'],
   ['front-raise', 'upright-row'],
@@ -446,8 +446,8 @@ export const exerciseAlternativeGroups: readonly (readonly string[])[] = [
     'hanging-windshield-wiper',
     'toes-to-bar',
   ],
-  ['pallof-press', 'dead-bug', 'wood-chop', 'russian-twist'],
-  ['wood-chop', 'half-kneeling-lift', 'medicine-ball-rotational-throw'],
+  ['pallof-press', 'dead-bug', 'wood-chop', 'band-wood-chop', 'russian-twist'],
+  ['wood-chop', 'band-wood-chop', 'half-kneeling-lift', 'medicine-ball-rotational-throw'],
   ['kettlebell-windmill', 'saxon-side-bend', 'turkish-get-up'],
   ['bear-crawl', 'crab-walk'],
   ['cable-crunch', 'reverse-crunch', 'bicycle-crunch'],
@@ -18737,6 +18737,158 @@ export const exerciseCatalog: CatalogExercise[] = [
     },
     muscles: { lats: 3, 'upper-back': 3, biceps: 2, obliques: 2, 'rear-delts': 1, glutes: 1 },
     sports: ['climbing', 'rowing', 'surfing', 'swimming'],
+  },
+  {
+    id: 'band-wood-chop',
+    perSide: true,
+    category: 'core',
+    metric: 'reps',
+    defaultValue: 10,
+    equipment: ['resistance-band'],
+    pattern: 'core',
+    level: 1,
+    name: { en: 'Band wood chop', es: 'Leñador con banda', eu: 'Egurra ebakitzea bandarekin' },
+    description: {
+      en: 'Pull a band from high on one side down to the opposite hip, as if chopping wood.',
+      es: 'Tira de una banda desde arriba en un lado hasta la cadera contraria, como si cortaras leña.',
+      eu: 'Ekarri banda bat alde bateko goialdetik kontrako aldakara, egurra ebakiko bazenu bezala.',
+    },
+    benefits: {
+      en: 'Trains the legs, hips and waist to turn together without a cable machine, useful for racket, throwing and combat sports.',
+      es: 'Entrena las piernas, la cadera y la cintura para girar juntas sin necesidad de una polea, útil en deportes de raqueta, lanzamiento y combate.',
+      eu: 'Hankei, aldakei eta gerriari batera biratzen irakasten die polearik gabe, erraketa-, jaurtiketa- eta borroka-kiroletan erabilgarria.',
+    },
+    risks: {
+      en: 'Low risk with a light band and a smooth movement. Check that the band has no tears and that its anchor is firm: it pulls toward your face.',
+      es: 'Riesgo bajo con una banda ligera y un movimiento fluido. Comprueba que la banda no tenga cortes y que el anclaje sea firme: tira hacia tu cara.',
+      eu: 'Arrisku txikia banda arin batekin eta mugimendu jarraituarekin. Egiaztatu bandak urraturik ez duela eta ainguratzea irmoa dela: aurpegirantz tiratzen du.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Fix the band above head height, such as over a pull-up bar or at the top of a closed door with a door anchor.',
+          es: 'Fija la banda por encima de la cabeza, por ejemplo en una barra de dominadas o en lo alto de una puerta cerrada con un anclaje de puerta.',
+          eu: 'Finkatu banda buruaren gainetik, adibidez dominada-barra batean edo itxitako ate baten goialdean, aterako aingura batekin.',
+        },
+        {
+          en: 'Stand side-on with the feet wider than the shoulders, hold the band with both hands and step away until it pulls.',
+          es: 'Ponte de lado con los pies más separados que los hombros, coge la banda con las dos manos y aléjate hasta que tire.',
+          eu: 'Jarri alboz, oinak sorbaldak baino zabalago, heldu bandari bi eskuekin eta urrundu tiraka hasi arte.',
+        },
+        {
+          en: 'With almost straight arms, bring it down across the body to the opposite hip, turning the chest and hips and letting the back heel lift.',
+          es: 'Con los brazos casi estirados, crúzala por delante hasta la cadera contraria, girando pecho y cadera y dejando que se levante el talón de atrás.',
+          eu: 'Besoak ia luzatuta, eraman gorputzaren aurretik kontrako aldakara, bularra eta aldakak biratuz eta atzeko orpoa altxatzen utziz.',
+        },
+        {
+          en: 'Return slowly, without letting the band pull you. Finish and switch.',
+          es: 'Vuelve despacio, sin dejar que la banda te arrastre. Termina y cambia.',
+          eu: 'Itzuli poliki, bandari zu eramaten utzi gabe. Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling only with the arms while the body stays still.',
+          es: 'Tirar solo con los brazos y el cuerpo quieto.',
+          eu: 'Besoekin bakarrik tiratzea gorputza geldi dela.',
+        },
+        {
+          en: 'Turning the waist while the hips and the back foot stay fixed.',
+          es: 'Girar la cintura con la cadera y el pie de atrás clavados.',
+          eu: 'Gerria biratzea aldakak eta atzeko oina finko dituzula.',
+        },
+        {
+          en: 'Going on when you no longer control the way back.',
+          es: 'Seguir cuando ya no controlas la vuelta.',
+          eu: 'Jarraitzea itzulera kontrolatzen ez duzunean.',
+        },
+      ],
+      options: [
+        {
+          en: 'Stand further from the anchor or use a thicker band to make it harder.',
+          es: 'Aléjate más del anclaje o usa una banda más gruesa para hacerlo más difícil.',
+          eu: 'Urrundu gehiago ainguratik edo erabili banda lodiagoa zailagoa egiteko.',
+        },
+      ],
+    },
+    muscles: { obliques: 3, abs: 2 },
+    sports: ['tennis', 'martial-arts', 'skiing', 'surfing'],
+  },
+  {
+    id: 'side-lying-external-rotation',
+    perSide: true,
+    category: 'shoulders',
+    metric: 'reps',
+    defaultValue: 12,
+    equipment: ['dumbbell'],
+    pattern: 'isolation',
+    level: 1,
+    name: {
+      en: 'Side-lying external rotation',
+      es: 'Rotación externa tumbado de lado',
+      eu: 'Kanpo-biraketa alboz etzanda',
+    },
+    description: {
+      en: 'Lying on one side with the top elbow at the ribs, turn the forearm up with a light dumbbell.',
+      es: 'Tumbado de lado con el codo de arriba pegado a las costillas, gira el antebrazo hacia arriba con una mancuerna ligera.',
+      eu: 'Alboz etzanda, goiko ukondoa saihetsen kontra duzula, biratu besaurrea gora mankuerna arin batekin.',
+    },
+    benefits: {
+      en: 'Strengthens the small muscles that hold the shoulder in place, without a band or anything to fix it to. Lying down makes it easier to keep the elbow still.',
+      es: 'Fortalece los músculos pequeños que sujetan el hombro en su sitio, sin banda ni dónde fijarla. Al estar tumbado es más fácil no mover el codo.',
+      eu: 'Sorbalda bere lekuan eusten duten muskulu txikiak indartzen ditu, bandarik eta hura finkatzeko lekurik gabe. Etzanda errazagoa da ukondoa geldi edukitzea.',
+    },
+    risks: {
+      en: 'Very low risk with a light weight: 1 or 2 kg is enough at first. Do not lie on a shoulder that hurts, and stop if the working one does.',
+      es: 'Riesgo muy bajo con poco peso: al principio basta con 1 o 2 kg. No te tumbes sobre un hombro que duele, y para si te duele el que trabaja.',
+      eu: 'Arrisku oso txikia pisu gutxirekin: hasieran nahikoa da 1 edo 2 kg. Ez etzan min duen sorbaldaren gainean, eta gelditu lan egiten duenak min ematen badizu.',
+    },
+    instructions: {
+      steps: [
+        {
+          en: 'Lie on your side with the knees bent and the head on the lower arm or a pillow.',
+          es: 'Túmbate de lado con las rodillas dobladas y la cabeza sobre el brazo de abajo o una almohada.',
+          eu: 'Etzan alboz belaunak tolestuta eta burua beheko besoaren edo burko baten gainean.',
+        },
+        {
+          en: 'Put a rolled towel between the top elbow and the ribs and bend the elbow to 90 degrees, with the dumbbell in front of the belly.',
+          es: 'Pon una toalla enrollada entre el codo de arriba y las costillas y dobla el codo 90 grados, con la mancuerna delante de la tripa.',
+          eu: 'Jarri eskuoihal biribildu bat goiko ukondoaren eta saihetsen artean eta tolestu ukondoa 90 gradu, mankuerna sabelaren aurrean duzula.',
+        },
+        {
+          en: 'Turn the forearm up until the hand is a little higher than the elbow, without lifting the elbow from the towel.',
+          es: 'Gira el antebrazo hacia arriba hasta que la mano quede algo por encima del codo, sin despegar el codo de la toalla.',
+          eu: 'Biratu besaurrea gora eskua ukondoaren gainetik pixka bat geratu arte, ukondoa eskuoihaletik altxatu gabe.',
+        },
+        {
+          en: 'Lower slowly. Finish the reps and switch sides.',
+          es: 'Baja despacio. Termina las repeticiones y cambia de lado.',
+          eu: 'Jaitsi poliki. Amaitu errepikapenak eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rolling the body back to lift the weight.',
+          es: 'Girar el cuerpo hacia atrás para subir el peso.',
+          eu: 'Gorputza atzera biratzea pisua igotzeko.',
+        },
+        {
+          en: 'Using too much weight, so that the elbow lifts or the arm swings.',
+          es: 'Usar demasiado peso, de modo que el codo se despega o el brazo se balancea.',
+          eu: 'Pisu gehiegi erabiltzea: ukondoa altxatu edo besoa kulunkatu egiten da.',
+        },
+        { en: 'Bending the wrist.', es: 'Doblar la muñeca.', eu: 'Eskumuturra tolestea.' },
+      ],
+      options: [
+        {
+          en: 'Start with an empty hand if the lightest dumbbell is too heavy.',
+          es: 'Empieza sin peso si la mancuerna más ligera pesa demasiado.',
+          eu: 'Hasi pisurik gabe mankuernarik arinena astunegia bada.',
+        },
+      ],
+    },
+    muscles: { 'rotator-cuff': 4, 'rear-delts': 1 },
+    sports: ['swimming', 'tennis', 'climbing', 'surfing'],
   },
 ]
 

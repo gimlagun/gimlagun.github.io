@@ -482,6 +482,30 @@ describe('generatePlan properties', () => {
       expect(share([1, 2, 4, 5], 'home')).toBeGreaterThanOrEqual(60)
     })
 
+    it('chops with a band at home, and with the cable where there is one', () => {
+      const chops = (preset: 'none' | 'home' | 'full-gym') => {
+        const plans = seeds.map((seed) =>
+          sourceExerciseIds(
+            generate(
+              {
+                experience: 'advanced',
+                equipment: equipmentPresets[preset],
+                weekdays: [1, 2, 4, 5],
+              },
+              seed,
+            ).source,
+          ),
+        )
+        const share = (id: string) => plans.filter((ids) => ids.includes(id)).length
+        return { band: share('band-wood-chop'), cable: share('wood-chop') }
+      }
+
+      expect(chops('home').band).toBeGreaterThanOrEqual(25)
+      expect(chops('full-gym').band).toBe(0)
+      expect(chops('full-gym').cable).toBeGreaterThan(0)
+      expect(chops('none')).toEqual({ band: 0, cable: 0 })
+    })
+
     it('has at most 10 repetitions a side, and says to stop when control goes', () => {
       for (const goal of generatorGoalIds.filter((id) => id !== 'sport')) {
         for (const seed of seeds.slice(0, 20)) {
@@ -1226,7 +1250,14 @@ describe('generatePlan properties', () => {
         ],
       ],
       climbing: [
-        ['external-rotation', 'y-t-w-raise', 'face-pull', 'band-pull-apart', 'reverse-snow-angel'],
+        [
+          'external-rotation',
+          'side-lying-external-rotation',
+          'y-t-w-raise',
+          'face-pull',
+          'band-pull-apart',
+          'reverse-snow-angel',
+        ],
       ],
     }
     for (const [sport, lists] of Object.entries(wanted)) {
@@ -1343,6 +1374,7 @@ describe('generatePlan properties', () => {
   it('trains the paddle, the pop-up and the shoulders on every strength day of a surf plan', () => {
     const shoulderCare = [
       'external-rotation',
+      'side-lying-external-rotation',
       'internal-rotation',
       'y-t-w-raise',
       'face-pull',

@@ -123,6 +123,7 @@ const skiHoldIds = ['wall-sit', 'tuck-hold', 'split-squat-hold']
 /** Shoulder care for surfers, the muscles that paddle all day. Isolation moves and light rows. */
 const surfShoulderCareIds = [
   'external-rotation',
+  'side-lying-external-rotation',
   'internal-rotation',
   'y-t-w-raise',
   'face-pull',
@@ -148,6 +149,7 @@ const ankleIds = [
 /** Shoulder care for climbers: the muscles that balance all the pulling. */
 const climbShoulderCareIds = [
   'external-rotation',
+  'side-lying-external-rotation',
   'y-t-w-raise',
   'face-pull',
   'band-pull-apart',
@@ -318,6 +320,7 @@ export const rotationAndSideIds = [
   'side-plank',
   'pallof-press',
   'wood-chop',
+  'band-wood-chop',
   'half-kneeling-lift',
   'russian-twist',
   'plank-shoulder-tap',
@@ -329,7 +332,7 @@ export const rotationAndSideIds = [
  * The trunk against a pull from the side. It gets harder with load, not skill, so it suits any level,
  * for few repetitions: docs/plan-generator.md, "Slots and exercise selection".
  */
-export const trunkTurnIds = ['pallof-press', 'wood-chop', 'half-kneeling-lift']
+export const trunkTurnIds = ['pallof-press', 'wood-chop', 'band-wood-chop', 'half-kneeling-lift']
 
 /** The most repetitions of `trunkTurnIds`, on each side: the set ends before control is lost. */
 export const TRUNK_TURN_REPS = 10
@@ -782,7 +785,7 @@ export const pulldownGear: readonly EquipmentId[] = [
 /** What isolates the back of the shoulders. */
 const rearDeltGear: readonly EquipmentId[] = ['dumbbell', 'resistance-band', 'cable', 'machine']
 
-/** Good without equipment, but a poor pick for whoever has any of this gear for the same movement. */
+/** Good without machines, but a poor pick for whoever has any of this gear for the same movement. */
 export const betterGear: ReadonlyMap<string, readonly EquipmentId[]> = new Map([
   ['straight-leg-table-row', rowingGear],
   ['door-row', rowingGear],
@@ -791,6 +794,7 @@ export const betterGear: ReadonlyMap<string, readonly EquipmentId[]> = new Map([
   ['wall-push-up', ['barbell', 'dumbbell', 'bench', 'machine']],
   ['knee-push-up', ['barbell', 'dumbbell', 'bench', 'machine']],
   ['floor-dip', ['dumbbell', 'cable']],
+  ['band-wood-chop', ['cable']],
 ])
 
 /**

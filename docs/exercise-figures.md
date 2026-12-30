@@ -119,6 +119,7 @@ what a second exercise needs. Everything faces -x; `turned(pose, 90, movement)` 
   the hands hold with its cable, `bandBetween` a band from fist to fist and `pulldownStation` the seat
   with its roller. `PULL` is the tempo and `pinned` keeps the elbows at the sides. Place the pulley so
   that the cable never gets shorter during the pull.
+- Chops, in `chops.ts`: `chopping` is the whole movement of a wood chop for whatever the hands pull, a cable or a band.
 - Held up on the arms, in `supports.ts`: `onParallelBars` is the scene between two bars, with arms that
   `armsOnBars` works out from the bar upward, `onTheBars` its checks and `dipped` the tempo of a dip, for
   loops of 84 frames. `sidePlank` is a side plank with its feet on the floor or a bench, `heldUp` and

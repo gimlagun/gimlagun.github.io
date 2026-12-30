@@ -514,6 +514,13 @@ function isMisplacedJump(entry: CatalogExercise, options: GeneratorOptions): boo
     : powerIds.includes(entry.id) || jumpIds.includes(entry.id)
 }
 
+/** Whether the user has gear that does the same movement better, and did not star the exercise. */
+const hasBetterGear = (
+  { id }: CatalogExercise,
+  { equipment }: GeneratorOptions,
+  { favoriteKeys }: GeneratorContext,
+) => !favoriteKeys.includes(id) && equipment.some((item) => betterGear.get(id)?.includes(item))
+
 /** Whether a slot of this plan should not draw the exercise, unless the user starred it. */
 export function isSkipped(
   entry: CatalogExercise,
@@ -527,7 +534,7 @@ export function isSkipped(
   return (
     skillLiftIds.includes(entry.id) ||
     (beginnerIds.includes(entry.id) && options.experience !== 'beginner') ||
-    options.equipment.some((item) => betterGear.get(entry.id)?.includes(item)) ||
+    hasBetterGear(entry, options, context) ||
     isMisplacedJump(entry, options)
   )
 }
@@ -545,7 +552,8 @@ function preferStraightSetLifts(
   used: ReadonlySet<string>,
 ): CatalogExercise[] {
   if (slot.onlyIds) {
-    return candidates
+    const best = candidates.filter((entry) => !hasBetterGear(entry, options, context))
+    return best.length > 0 ? best : candidates
   }
 
   const kept = candidates.filter((entry) => !isSkipped(entry, options, context))

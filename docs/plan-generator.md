@@ -248,7 +248,8 @@ exercises (`onlyIds`) ignores the list. The fist push-up (`standInIds`) waits in
 split squat, calf raise and single-leg bridge holds (`stillHoldIds`), which are no substitute for the repetitions: ski days name the
 split squat hold and basketball days the calf raise one, and elsewhere they come before repeating an exercise of the week. The
 exercises of `betterGear` (straight-leg table row, door row and pulldown, raised-feet pike push-up, wall
-and knee push-up, floor dip) do for whoever has the gear listed there. The wall and knee push-ups (`beginnerIds`) are only for beginners. Slots also skip
+and knee push-up, floor dip, band wood chop) do for whoever has the gear listed there. For these a slot that names its exercises
+makes no exception, so with a cable the chop is always the one on the cable. The wall and knee push-ups (`beginnerIds`) are only for beginners. Slots also skip
 `powerIds` (box, squat, broad and drop jump, jump turn, hop and hold, snap down, drop and hold, fast sit-to-stand, plyometric push-up,
 medicine ball chest pass, rotational throw) and `jumpIds` (jump lunge,
 wall ball, squat jump, kettlebell swing); only conditioning circuits keep `jumpIds`. A starred exercise is never
@@ -269,7 +270,7 @@ Scoring (higher is better, then a seeded pick among the top scores):
 - Level: for main slots the exact cap scores highest and one below a bit lower. For secondary and
   accessory slots the cap and one level below score the same, and two below scores a bit lower, so
   an intermediate also gets level 1 work and an advanced user level 2. Isolation exercises score
-  the same at any level up to the cap: they get harder with load, not skill. So do the Pallof press, the wood chop and
+  the same at any level up to the cap: they get harder with load, not skill. So do the Pallof press, the wood chops and
   the half-kneeling lift (`trunkTurnIds`), which advanced users never drew before.
 - Favorites (`favoriteKeys`) and exercises already in the history (`performedCatalogIds`) get a
   boost, so the plan feels familiar.
@@ -284,8 +285,14 @@ Scoring (higher is better, then a seeded pick among the top scores):
 `rotationAndSideIds`, so a week does not only hold or bend the trunk (`trunkTurnTemplate`). A week with one core slot, like push,
 pull and legs, leaves it open. Time fitting can still remove it: it is an accessory, and with two days of 45 minutes the advanced
 usually have no core work left. Over 100 seeds of general fitness at 45 minutes, the advanced plans with one of
-`trunkTurnIds` went from 0% to 35% (three days) and 86% (four) in a full gym, and to 20% and 100% at home, where only the Pallof
-press can be done.
+`trunkTurnIds` went from 0% to 35% (three days) and 86% (four) in a full gym, and to 37% and 100% at home. There the
+band wood chop is in 63 of the 100 plans of four days: it is the only exercise at home that joins legs and arms in a turn.
+
+**Two exercises for home,** checked on 2026-12-30. The band chop follows [StrengthLog](https://www.strengthlog.com/high-to-low-wood-chop-with-band/):
+a high anchor, side-on, almost straight arms and a controlled return. The turn of the hips and the back foot is that of our cable chop.
+The side-lying external rotation follows [UMass Memorial Health](https://www.ummhealth.org/health-library/external-rotation-shoulder-side-lying-strength):
+a rolled towel under the elbow, up to a little over the elbow, without rolling back. It gives 2 sets of 8 to 10; 12 is our default,
+as with the band. The shoulder care of surfing and climbing days draws it from a dumbbell, without a band.
 
 ### 4. Prescriptions
 

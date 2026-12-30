@@ -217,6 +217,8 @@ import { kettlebellClean } from './kettlebell-clean'
 import { kettlebellPress } from './kettlebell-press'
 import { frontRackCarry } from './front-rack-carry'
 import { halfKneelingLift } from './half-kneeling-lift'
+import { bandWoodChop } from './band-wood-chop'
+import { sideLyingExternalRotation } from './side-lying-external-rotation'
 import { medicineBallRotationalThrow } from './medicine-ball-rotational-throw'
 import { walking } from './walking'
 import { swimming } from './swimming'
@@ -605,4 +607,6 @@ export const exerciseAnimations: ExerciseAnimation[] = [
   bandedSquatJump,
   dumbbellBoxStepOver,
   birdDogRow,
+  bandWoodChop,
+  sideLyingExternalRotation,
 ]
