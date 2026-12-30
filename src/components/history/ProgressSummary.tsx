@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { exercisePath } from '@/lib/exercisePath'
 import { resultName } from '@/lib/exerciseRef'
 import { formatDuration } from '@/lib/format'
 import type { RecentRecord } from '@/lib/improvements'
@@ -97,9 +99,12 @@ export function ProgressSummary({
                 className="flex flex-wrap items-baseline justify-between gap-x-3"
               >
                 <span className="min-w-0 break-words">
-                  <span className="font-semibold">
+                  <Link
+                    to={exercisePath(item.record.key)}
+                    className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+                  >
                     {resultName(item.record.key, item.record.name, language)}
-                  </span>{' '}
+                  </Link>{' '}
                   · {recordText(item, t, unit)}
                 </span>
                 <span className="text-xs text-ink-muted">

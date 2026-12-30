@@ -25,6 +25,11 @@ const AboutPage = lazy(() =>
 const DataPage = lazy(() =>
   import('@/pages/DataPage').then((module) => ({ default: module.DataPage })),
 )
+const ExerciseProgressPage = lazy(() =>
+  import('@/pages/ExerciseProgressPage').then((module) => ({
+    default: module.ExerciseProgressPage,
+  })),
+)
 const FeedbackPage = lazy(() =>
   import('@/pages/FeedbackPage').then((module) => ({ default: module.FeedbackPage })),
 )
@@ -150,6 +155,7 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/shared" element={<SharedRoutinePage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/progress/:exerciseSlug" element={<ExerciseProgressPage />} />
           <Route path="/log" element={<LogPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

@@ -29,6 +29,7 @@ export const usageScreens = [
   '/shared',
   '/history',
   '/progress',
+  '/progress/:exerciseSlug',
   '/log',
   '/about',
   '/privacy',

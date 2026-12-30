@@ -1,9 +1,12 @@
 import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { totalEntries } from '@/lib/blockHelpers'
+import { exercisePath } from '@/lib/exercisePath'
 import { formatDuration } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
+import { exerciseKey } from '@/lib/progression'
 import type { Actual, PerformedItem, WorkoutSession } from '@/lib/routines'
 import { dangerButton } from '@/lib/styles'
 import type { WeightUnit } from '@/lib/units'
@@ -13,6 +16,8 @@ import { SetChip } from './SetChip'
 type ItemGroup = {
   key: string
   exerciseName: string
+  /** Where its progress is. */
+  path: string
   items: PerformedItem[]
 }
 
@@ -26,7 +31,12 @@ function groupItems(items: PerformedItem[]): ItemGroup[] {
     if (group) {
       group.items.push(item)
     } else {
-      groups.set(key, { key, exerciseName: item.exerciseName, items: [item] })
+      groups.set(key, {
+        key,
+        exerciseName: item.exerciseName,
+        path: exercisePath(exerciseKey(item)),
+        items: [item],
+      })
     }
   }
 
@@ -96,7 +106,12 @@ export const SessionCard = memo(function SessionCard({
         <ul className="mt-3 flex flex-col gap-3">
           {groupItems(session.items).map((group) => (
             <li key={group.key}>
-              <p className="text-sm font-semibold">{group.exerciseName}</p>
+              <Link
+                to={group.path}
+                className="text-sm font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+              >
+                {group.exerciseName}
+              </Link>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {group.items.map((item) => (
                   <li key={`${item.roundIndex}-${item.setIndex}-${item.completedAt}`}>

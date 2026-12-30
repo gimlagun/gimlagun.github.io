@@ -48,8 +48,8 @@ built. Write new plans and proposals there, and do not link to them from here.
   activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/:routineId`, `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
   `/plans/generate` (the way to create a plan, with links to the others), `/plans/new/manual`, `/plans/import`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`, `/library/:routineId`,
-  `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress`, `/log` (results done outside the app, `docs/workout-model.md`)
-  (per-exercise progress), `/about`, `/privacy` (privacy policy: keep it true when data handling
+  `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress` (exercises to scan),
+  `/progress/:exerciseSlug` (one exercise; link to it with `exercisePath`), `/log` (results done outside the app, `docs/workout-model.md`), `/about`, `/privacy` (privacy policy: keep it true when data handling
   changes), `/terms`, `/settings` (appearance, language, sound, app), `/profile` (the optional profile), `/data` (backup & data management),
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it unless

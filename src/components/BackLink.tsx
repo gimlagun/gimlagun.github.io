@@ -1,11 +1,20 @@
-import type { ReactNode } from 'react'
+import type { MouseEventHandler, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 
 /** The way back to the list a page belongs to. Goes above the page's title. */
-export function BackLink({ to, children }: { to: LinkProps['to']; children: ReactNode }) {
+export function BackLink({
+  to,
+  onClick,
+  children,
+}: {
+  to: LinkProps['to']
+  onClick?: MouseEventHandler<HTMLAnchorElement>
+  children: ReactNode
+}) {
   return (
     <Link
       to={to}
+      onClick={onClick}
       className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
     >
       <svg

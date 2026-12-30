@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { exercisePath } from '@/lib/exercisePath'
 import { formatDate } from '@/lib/locale'
 import type { LoggedResult } from '@/lib/loggedResults'
 import { formatMetricValue } from '@/lib/metrics'
+import { exerciseKey } from '@/lib/progression'
 import { formatWeight, type WeightUnit } from '@/lib/units'
 
 /** A result logged by hand, listed among the workouts. It is edited on the log page. */
@@ -13,7 +15,14 @@ export function LoggedCard({ result, unit }: { result: LoggedResult; unit: Weigh
   return (
     <article className="rounded-2xl border border-dashed border-line bg-surface-raised p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold">{result.exerciseName}</h3>
+        <h3 className="font-semibold">
+          <Link
+            to={exercisePath(exerciseKey(result))}
+            className="underline decoration-line-strong underline-offset-4 hover:decoration-current"
+          >
+            {result.exerciseName}
+          </Link>
+        </h3>
         <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted">
           {t('history.loggedByHand')}
         </span>

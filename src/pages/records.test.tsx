@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createBackup, parseBackup } from '@/lib/backup'
 import { backupReminderDue, loadBackupStatus } from '@/lib/backupStatus'
@@ -8,9 +8,9 @@ import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { loadLoggedResults, saveLoggedResults } from '@/lib/loggedResults'
 import { exerciseKey } from '@/lib/progression'
 import { loadSessions, saveSessions, type WorkoutSession } from '@/lib/routines'
+import { ExerciseProgressPage } from './ExerciseProgressPage'
 import { HistoryPage } from './HistoryPage'
 import { LogPage } from './LogPage'
-import { ProgressPage } from './ProgressPage'
 
 function renderPage(page: ReactNode) {
   return render(<MemoryRouter>{page}</MemoryRouter>)
@@ -139,6 +139,34 @@ describe('Activity', () => {
     expect(screen.getByRole('heading', { name: 'September 2025' })).toBeInTheDocument()
   })
 
+  it('opens at the workout of the address, however old', () => {
+    saveSessions(
+      Array.from({ length: 40 }, (_, index) =>
+        session(
+          String(index),
+          `2025-${String(12 - Math.floor(index / 10)).padStart(2, '0')}-${String(20 - (index % 10)).padStart(2, '0')}T12:00:00.000Z`,
+        ),
+      ),
+    )
+    render(
+      <MemoryRouter initialEntries={['/history#session-39']}>
+        <HistoryPage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Routine 39' })).toHaveFocus()
+  })
+
+  it('leads from an exercise to its progress', () => {
+    saveSessions([session('a', '2026-03-02T10:00:00.000Z')])
+    renderPage(<HistoryPage />)
+
+    expect(screen.getByRole('link', { name: 'Bench press' })).toHaveAttribute(
+      'href',
+      '/progress/bench-press',
+    )
+  })
+
   it('lists results logged by hand', () => {
     saveLoggedResults([
       {
@@ -208,7 +236,13 @@ describe('Progress chart', () => {
       session('b', '2026-03-02T12:00:00.000Z', 60),
       session('a', '2026-01-05T12:00:00.000Z', 45),
     ])
-    renderPage(<ProgressPage />)
+    render(
+      <MemoryRouter initialEntries={['/progress/bench-press']}>
+        <Routes>
+          <Route path="/progress/:exerciseSlug" element={<ExerciseProgressPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
 
     expect(
       screen.getByRole('img', {

@@ -41,6 +41,7 @@ await Promise.all([
   import('@/pages/PlanEditorPage'),
   import('@/pages/PlanImportPage'),
   import('@/pages/PlansPage'),
+  import('@/pages/ExerciseProgressPage'),
   import('@/pages/ProgressPage'),
   import('@/pages/RoutineDetailPage'),
   import('@/pages/RoutineEditorPage'),
@@ -1582,11 +1583,11 @@ describe('App', () => {
       },
     ])
 
-    await renderAt('/progress')
+    await renderAt('/progress/bench-press')
 
-    expect(screen.getAllByRole('article')).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: 'Barbell bench press' })).toBeInTheDocument()
-    expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Barbell bench press' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('img', { name: /^barbell bench press, est\. 1rm/i }),
     ).toBeInTheDocument()

@@ -56,6 +56,8 @@ export type SessionExerciseProgress = {
   setCount: number
   /** Every set that fed this summary, in the order it was recorded. */
   sets: ProgressSet[]
+  /** False when the clock logged every set as planned and nobody confirmed one. */
+  confirmed: boolean
 } & ProgressBests
 
 export type ProgressBests = {
@@ -155,7 +157,7 @@ export function progressSince(exercise: ExerciseProgress, since: string): Exerci
 export type ProgressSeries = {
   kind: 'oneRepMax' | 'weight' | 'value'
   /** Oldest first. */
-  points: { at: string; value: number }[]
+  points: { at: string; value: number; confirmed: boolean }[]
 }
 
 /**
@@ -175,7 +177,9 @@ export function progressSeries({
     points: sessions
       .flatMap((session) => {
         const value = pick(session)
-        return value === null ? [] : [{ at: session.finishedAt, value }]
+        return value === null
+          ? []
+          : [{ at: session.finishedAt, value, confirmed: session.confirmed }]
       })
       .reverse(),
   })
@@ -225,7 +229,10 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
   const result: ExerciseProgress[] = []
 
   for (const [key, group] of groups) {
-    const bySession = new Map<string, { session: ProgressSource; sets: ProgressSet[] }>()
+    const bySession = new Map<
+      string,
+      { session: ProgressSource; sets: ProgressSet[]; confirmed: boolean }
+    >()
     const assisted = isAssistedKey(key)
 
     for (const { item, session } of group.items) {
@@ -235,18 +242,21 @@ export function buildExerciseProgress(sources: ProgressSource[]): ExerciseProgre
         continue
       }
 
-      const entry = bySession.get(session.id) ?? { session, sets: [] }
+      const entry = bySession.get(session.id) ?? { session, sets: [], confirmed: false }
       entry.sets.push({ value: item.actual.value, weightKg: item.actual.weightKg })
+      // Sessions from before `confirmed` never asked, so they are not in doubt here.
+      entry.confirmed ||= item.confirmed !== false
       bySession.set(session.id, entry)
     }
 
     const sessions = [...bySession.values()]
       .reverse()
-      .map(({ session, sets }): SessionExerciseProgress => ({
+      .map(({ session, sets, confirmed }): SessionExerciseProgress => ({
         sessionId: session.id,
         finishedAt: session.finishedAt,
         setCount: sets.length,
         sets,
+        confirmed,
         ...bestsOf(
           sets.map((set) => setBests(set, group.metric, assisted)),
           assisted,

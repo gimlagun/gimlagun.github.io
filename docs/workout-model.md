@@ -567,14 +567,24 @@ something to say, and an empty week is never mentioned.
 
 ### The exercises of Progress
 
-`buildExerciseProgress` (`src/lib/progression.ts`) gathers the results of each exercise, and `/progress` shows a card for each.
+`buildExerciseProgress` (`src/lib/progression.ts`) gathers the results of each exercise, `/progress` lists them, and
+`/progress/:exerciseSlug` (`ExerciseProgressPage`) has the figures, the chart and the sessions of one. Both read `useExerciseProgress`.
 
+- **A row** (`ExerciseRow`) says the best set of the last session and the change of its line in the period. Starred exercises go first, then
+  the latest. Other exercises is folded: not done for 6 weeks, mobility, and those with nothing to compare. If nothing else is left, they are
+  all shown. Search appears from 10 exercises on and looks in the folded ones too.
+- **Going back** from an exercise returns to the same place, search and period. `ProgressPage` keeps them in memory, by history entry.
+- **The address** (`exercisePath`) is the catalog id, or a code for an exercise the user typed: the browser may send an address to the host,
+  and the privacy policy says that training data is not part of those requests. The records, the finish screen and Activity link to it.
+  Each session links back to its workout, `/history#session-<id>`.
+- **Points of the chart** are hollow when nobody confirmed any set of that session (`confirmed: false`). Older sessions never asked, so they
+  are filled. The session list says the same in words.
 - **Figures:** the heaviest weight with the most reps done at it, or the least help, as in the records. Without a weight, the most in one
   set. The estimated maximum comes second. There is no total volume: it can only go up.
-- **Estimated maximum** (Epley, `estimateOneRepMax`): only from sets of up to 10 reps, for the cards and the records alike. Longer sets
+- **Estimated maximum** (Epley, `estimateOneRepMax`): only from sets of up to 10 reps, for the exercises and the records alike. Longer sets
   estimate it poorly: [Reynolds 2006](https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf) advises no more than 10, and
   [Mayhew 2008](https://pubmed.ncbi.nlm.nih.gov/18714230/) found it more accurate below 10. A single is its own maximum.
-- **The period** applies to the whole card (`progressSince`). Exercises not done in it go to Other exercises, unless starred.
+- **The period** applies to the row and to every figure of the exercise (`progressSince`). It goes along when an exercise is opened.
 - **The line** follows one number (`progressSeries`): the estimated maximum when every session with a weight has one, else the weight,
   or the reps or time while the weight stays the same. When nothing changed there is no line. Its scale covers at least 20% of the
   highest value, so that one rep more does not look like a mountain.

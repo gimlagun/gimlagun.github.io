@@ -739,12 +739,11 @@
     "unfavorite": "Remove {{name}} from favorites",
     "otherExercises_one": "Other exercise ({{count}})",
     "otherExercises_other": "Other exercises ({{count}})",
-    "otherExercisesHint": "Star an exercise to keep it on top.",
+    "otherExercisesHint": "Not trained in the last 6 weeks, or with nothing to compare yet. Star an exercise on its screen to keep it on top.",
     "setCount_one": "{{count}} set",
     "setCount_other": "{{count}} sets",
     "sessionCount_one": "{{count}} session",
     "sessionCount_other": "{{count}} sessions",
-    "range": "Range {{low}} to {{high}}",
     "trendSummary": "{{name}}, {{metric}}: {{first}} on {{firstDate}}, {{latest}} on {{latestDate}}, change {{change}}. Range {{low}} to {{high}}.",
     "trendSummarySame": "{{name}}, {{metric}}: {{first}} on {{firstDate}} and on {{latestDate}}. Range {{low}} to {{high}}.",
     "noResults": "No results in this period.",
@@ -754,7 +753,14 @@
       "year": "Last year",
       "quarter": "Last 3 months"
     },
-    "noTrend": "Not enough results in this period for a trend."
+    "noTrend": "Not enough results in this period for a trend.",
+    "exercises": "Exercises",
+    "searchEmpty": "No exercises match your search.",
+    "favoriteMark": "Favorite",
+    "notConfirmed": "Logged as planned, not confirmed",
+    "unknownExercise": "No results for this exercise",
+    "found_one": "{{count}} exercise found",
+    "found_other": "{{count}} exercises found"
   },
   "readySeconds": {
     "label": "Time to get into position",

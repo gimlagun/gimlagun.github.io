@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { BackupReminder } from '@/components/history/BackupReminder'
 import { LoggedCard } from '@/components/history/LoggedCard'
 import { SaveError } from '@/components/history/SaveError'
@@ -212,6 +212,29 @@ export function HistoryPage() {
   )
   const stats = summarizeSessions(visibleSessions)
   const shown = Math.max(minimumMonths, monthsFor(months, PAGE_SIZE))
+
+  // An address with a workout, such as from the screen of an exercise, opens at that workout.
+  const { hash } = useLocation()
+  const [linked, setLinked] = useState(() =>
+    hash.startsWith('#session-') ? hash.slice('#session-'.length) : null,
+  )
+  useEffect(() => {
+    if (linked === null) {
+      return
+    }
+
+    const index = months.findIndex((month) => month.entries.some(({ id }) => id === linked))
+    if (index >= shown) {
+      setMinimumMonths(index + 1)
+      return
+    }
+
+    const heading = document.getElementById(`session-${linked}`)
+    heading?.scrollIntoView({ block: 'center' })
+    heading?.focus({ preventScroll: true })
+    setLinked(null)
+  }, [linked, months, shown])
+
   const empty = sessions.length === 0 && results.length === 0
 
   function jump(key: string) {

@@ -739,12 +739,11 @@
     "unfavorite": "Quitar {{name}} de favoritos",
     "otherExercises_one": "Otro ejercicio ({{count}})",
     "otherExercises_other": "Otros ejercicios ({{count}})",
-    "otherExercisesHint": "Destaca un ejercicio para tenerlo arriba.",
+    "otherExercisesHint": "Sin entrenar en las últimas 6 semanas o sin nada que comparar todavía. Destaca un ejercicio en su pantalla para tenerlo arriba.",
     "setCount_one": "{{count}} serie",
     "setCount_other": "{{count}} series",
     "sessionCount_one": "{{count}} sesión",
     "sessionCount_other": "{{count}} sesiones",
-    "range": "Rango de {{low}} a {{high}}",
     "trendSummary": "{{name}}, {{metric}}: {{first}} el {{firstDate}}, {{latest}} el {{latestDate}}, cambio {{change}}. Rango de {{low}} a {{high}}.",
     "trendSummarySame": "{{name}}, {{metric}}: {{first}} el {{firstDate}} y el {{latestDate}}. Rango de {{low}} a {{high}}.",
     "noResults": "No hay resultados en este periodo.",
@@ -754,7 +753,14 @@
       "year": "Último año",
       "quarter": "Últimos 3 meses"
     },
-    "noTrend": "No hay suficientes resultados en este periodo para ver la tendencia."
+    "noTrend": "No hay suficientes resultados en este periodo para ver la tendencia.",
+    "exercises": "Ejercicios",
+    "searchEmpty": "Ningún ejercicio coincide con la búsqueda.",
+    "favoriteMark": "Favorito",
+    "notConfirmed": "Registrado según lo previsto, sin confirmar",
+    "unknownExercise": "No hay resultados de este ejercicio",
+    "found_one": "{{count}} ejercicio encontrado",
+    "found_other": "{{count}} ejercicios encontrados"
   },
   "readySeconds": {
     "label": "Tiempo para colocarte",

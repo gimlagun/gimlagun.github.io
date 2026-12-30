@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
+import { exercisePath } from '@/lib/exercisePath'
 import { sessionImprovements, type EarlierResults, type Improvement } from '@/lib/improvements'
 import { formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
@@ -67,7 +69,13 @@ export function ImprovementsList({
       <ul className="flex flex-col gap-1.5 text-sm">
         {improvements.map((item) => (
           <li key={item.key} className="break-words">
-            <span className="font-semibold">{item.name}</span> · {improvementText(item, t, unit)}
+            <Link
+              to={exercisePath(item.key)}
+              className="font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+            >
+              {item.name}
+            </Link>{' '}
+            · {improvementText(item, t, unit)}
           </li>
         ))}
       </ul>

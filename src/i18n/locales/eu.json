@@ -739,12 +739,11 @@
     "unfavorite": "Kendu {{name}} gogokoetatik",
     "otherExercises_one": "Beste ariketa bat ({{count}})",
     "otherExercises_other": "Beste ariketak ({{count}})",
-    "otherExercisesHint": "Nabarmendu ariketa bat goian edukitzeko.",
+    "otherExercisesHint": "Azken 6 asteetan entrenatu gabeak, edo oraindik zer alderatu ez dutenak. Nabarmendu ariketa bat bere pantailan goian edukitzeko.",
     "setCount_one": "{{count}} serie",
     "setCount_other": "{{count}} serie",
     "sessionCount_one": "{{count}} saio",
     "sessionCount_other": "{{count}} saio",
-    "range": "Tartea: {{low}} – {{high}}",
     "trendSummary": "{{name}}, {{metric}}: {{first}} ({{firstDate}}), {{latest}} ({{latestDate}}), aldaketa {{change}}. Tartea: {{low}} – {{high}}.",
     "trendSummarySame": "{{name}}, {{metric}}: {{first}} ({{firstDate}} eta {{latestDate}}). Tartea: {{low}} – {{high}}.",
     "noResults": "Ez dago emaitzarik aldi honetan.",
@@ -754,7 +753,14 @@
       "year": "Azken urtea",
       "quarter": "Azken 3 hilabeteak"
     },
-    "noTrend": "Aldi honetan ez dago joera ikusteko adina emaitza."
+    "noTrend": "Aldi honetan ez dago joera ikusteko adina emaitza.",
+    "exercises": "Ariketak",
+    "searchEmpty": "Ez dago bilaketarekin bat datorren ariketarik.",
+    "favoriteMark": "Gogokoa",
+    "notConfirmed": "Aurreikusi bezala erregistratuta, baieztatu gabe",
+    "unknownExercise": "Ez dago ariketa honen emaitzarik",
+    "found_one": "Ariketa {{count}} aurkitu da",
+    "found_other": "{{count}} ariketa aurkitu dira"
   },
   "readySeconds": {
     "label": "Prestatzeko denbora",
