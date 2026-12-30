@@ -7,6 +7,7 @@ import {
 } from '@/data/planTemplates'
 import { entryCount, entryPosition } from './blockHelpers'
 import { isBlock } from './blockValidation'
+import { isDateKey } from './dateKey'
 import { isMetric } from './metrics'
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
@@ -375,9 +376,24 @@ export function isActiveWorkout(value: unknown): value is Run {
     value.amrapsOver.every((id) => typeof id === 'string') &&
     isRecordOf(value.banked, isNumber) &&
     isNullOr(value.loggedAway, isLoggedAway) &&
-    isRecordOf(
-      value.loads,
-      (weights) => Array.isArray(weights) && weights.every((weight) => isNullOr(weight, isNumber)),
-    )
+    isRunLoads(value.loads) &&
+    (value.shortened === undefined || isShortened(value.shortened))
+  )
+}
+
+function isRunLoads(value: unknown): boolean {
+  return isRecordOf(
+    value,
+    (weights) => Array.isArray(weights) && weights.every((weight) => isNullOr(weight, isNumber)),
+  )
+}
+
+function isShortened(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isDateKey(value.day) &&
+    Array.isArray(value.blocks) &&
+    value.blocks.every(isBlock) &&
+    isRunLoads(value.loads)
   )
 }

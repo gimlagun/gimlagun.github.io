@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExerciseInstructions } from '@/components/ExerciseInstructions'
 import { EditableTarget } from '@/components/workout/EditableTarget'
@@ -173,6 +173,7 @@ export function NowPanel({
   weightSummary,
   suggestionCount,
   onOpenLoads,
+  shorterToday,
   amrapRounds,
   equipment,
   endedAmrap,
@@ -199,6 +200,8 @@ export function NowPanel({
   suggestionCount: number
   /** Opens the weights of the session; null once it runs or when nothing takes a weight. */
   onOpenLoads: (() => void) | null
+  /** The row that makes this workout shorter, before the start. */
+  shorterToday: ReactNode
   /** Rounds of the AMRAP on screen. */
   amrapRounds: number
   /** Names of what to set up while the block waits for Start; empty otherwise. */
@@ -586,6 +589,8 @@ export function NowPanel({
             </svg>
           </button>
         ) : null}
+
+        {shorterToday}
 
         {equipment.length > 0 ? (
           <p className="text-sm font-medium roomy:text-lg display:text-2xl">

@@ -31,6 +31,8 @@ type Trial = {
   language?: 'es' | 'eu'
   /** The same sets done yesterday in another routine, at this weight: the weights are shown before Start. */
   doneElsewhereAt?: number
+  /** More blocks after the first one. The trial stays before Start and tries "Shorter today". */
+  shorter?: Exercise[]
   steps: Step[]
 }
 
@@ -57,6 +59,19 @@ const trials: Trial[] = [
     exercise: exercise('back-squat', 'reps', 10),
     language,
     doneElsewhereAt: 40,
+    steps: [],
+  })),
+  ...(['en', 'es', 'eu'] as const).map((language): Trial => ({
+    id: `shorter-${language}`,
+    format: { kind: 'untilDone', rounds: 4, restBetweenExercises: 0, restBetweenRounds: 120 },
+    exercise: exercise('back-squat', 'reps', 10),
+    shorter: [
+      exercise('bench-press', 'reps', 10),
+      exercise('seated-cable-row', 'reps', 10),
+      exercise('romanian-deadlift', 'reps', 10),
+      exercise('plank', 'time', 40),
+    ],
+    ...(language === 'en' ? {} : { language }),
     steps: [],
   })),
   {
@@ -370,6 +385,20 @@ const tap = (chrome: Chrome, text: string) =>
     })()`,
   )
 
+/** Waits for a button without pressing it. */
+const present = (chrome: Chrome, text: string) =>
+  evaluate(
+    chrome,
+    `(async () => {
+      for (let i = 0; i < 100; i += 1) {
+        if ([...document.querySelectorAll('button')].some((item) =>
+          new RegExp(${JSON.stringify(text)}, 'i').test(item.textContent))) return
+        await new Promise((done) => setTimeout(done, 100))
+      }
+      throw new Error('No button: ${text}')
+    })()`,
+  )
+
 /** What can be read off the screen: the side, whether it moves in half a second, and any overflow. */
 const observe = (chrome: Chrome) =>
   evaluate<string>(
@@ -435,6 +464,8 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
     const { send, open, save } = chrome
     await send('Emulation.setDeviceMetricsOverride', {
       ...size,
+      // The smallest phone: what there is before Start has to be in sight there.
+      ...(trial.shorter && size.width < 600 ? { height: 568 } : {}),
       deviceScaleFactor: 1,
       mobile: size.width < 600,
     })
@@ -448,6 +479,9 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
           id: 'b',
           exercises: [trial.exercise, ...(trial.also ? [trial.also] : [])],
         }),
+        ...(trial.shorter ?? []).map((item) =>
+          createBlock(trial.format, { id: `b-${item.id}`, exercises: [item] }),
+        ),
       ],
       libraryRoutineId: null,
       readySeconds: null,
@@ -469,6 +503,20 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
       await wait(500)
       await save(join(resolve(folder), `${name}-weights.png`))
       console.log(`${name} weights: ${await observe(chrome)}`)
+      return
+    }
+    if (trial.shorter) {
+      const shot = async (label: string) => {
+        await wait(500)
+        await save(join(resolve(folder), `${name}-${label}.png`))
+        console.log(`${name} ${label}: ${await observe(chrome)}`)
+      }
+      await present(chrome, '^(shorter today|más corto hoy|laburragoa gaur)')
+      await shot('whole')
+      await tap(chrome, '^(shorter today|más corto hoy|laburragoa gaur)')
+      await shot('shorter')
+      await tap(chrome, '^(even shorter|aún más corto|are laburragoa)')
+      await shot('even-shorter')
       return
     }
     await tap(chrome, '^(start|iniciar|empezar|hasi)')

@@ -418,6 +418,54 @@ describe('starting weights', () => {
   })
 })
 
+describe('shorter today', () => {
+  const lifts = ['back-squat', 'bench-press', 'seated-cable-row', 'plank'].map((id) =>
+    createBlock(
+      { kind: 'untilDone', rounds: 4, restBetweenExercises: 0, restBetweenRounds: 120 },
+      {
+        id: `${id}-block`,
+        exercises: [
+          createExercise({
+            id,
+            ref: catalogExerciseRef(id),
+            targets: [createTarget({ value: 10, weightKg: null })],
+          }),
+        ],
+      },
+    ),
+  )
+
+  it('takes time off this workout only, says what, and gives it back', async () => {
+    saveRoutines([{ ...first, blocks: lifts }])
+    const page = await open('/workout/a')
+    expect(screen.queryByRole('button', { name: 'Even shorter' })).toBeNull()
+
+    click('Shorter today')
+    expect(screen.getByText(/→ \d+ min, only today$/)).toBeInTheDocument()
+    expect(screen.getByText('Left out: Plank.')).toBeInTheDocument()
+    expect(loadRoutines()[0]?.blocks).toEqual(lifts)
+
+    // Still so after a reload.
+    page.unmount()
+    await open('/workout/a')
+    expect(screen.getByText(/^Left out: Plank/)).toBeInTheDocument()
+
+    click('Undo')
+    expect(screen.queryByText(/^Left out/)).toBeNull()
+    expect(getActiveWorkout()?.routine.blocks).toEqual(lifts)
+
+    click('Shorter today')
+    start()
+    expect(screen.queryByRole('button', { name: 'Even shorter' })).toBeNull()
+    expect(getActiveWorkout()?.routine.blocks).toHaveLength(3)
+  })
+
+  it('is not offered for a workout that cannot get much shorter', async () => {
+    await open('/workout/a')
+    expect(screen.queryByRole('button', { name: 'Shorter today' })).toBeNull()
+  })
+})
+
 describe('what comes after a workout', () => {
   async function finishAlpha() {
     await open('/workout/a')

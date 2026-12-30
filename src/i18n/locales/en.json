@@ -411,6 +411,16 @@
     "closeLoads": "Done",
     "noLoads": "Add weight if you need it",
     "optionalLoads": "Add weight to bodyweight exercises",
+    "shorter": {
+      "action": "Shorter today",
+      "again": "Even shorter",
+      "minutes": "{{from}} → {{to}} min, only today",
+      "exercises": "Left out: {{exercises}}.",
+      "sets": "Fewer sets: {{exercises}}.",
+      "rounds": "Fewer rounds: {{exercises}}.",
+      "time": "Less time: {{exercises}}.",
+      "whole": "The whole workout is back."
+    },
     "howTo": "How to do it",
     "startTimer": "Start",
     "pause": "Pause",

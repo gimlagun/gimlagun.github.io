@@ -411,6 +411,16 @@
     "closeLoads": "Prest",
     "noLoads": "Gehitu pisua behar baduzu",
     "optionalLoads": "Gehitu pisua gorputz-pisuko ariketei",
+    "shorter": {
+      "action": "Laburragoa gaur",
+      "again": "Are laburragoa",
+      "minutes": "{{from}} → {{to}} min, gaur bakarrik",
+      "exercises": "Kanpoan: {{exercises}}.",
+      "sets": "Serie gutxiago: {{exercises}}.",
+      "rounds": "Erronda gutxiago: {{exercises}}.",
+      "time": "Denbora gutxiago: {{exercises}}.",
+      "whole": "Entrenamendu osoa berriro."
+    },
     "howTo": "Nola egin",
     "startTimer": "Hasi",
     "pause": "Pausatu",

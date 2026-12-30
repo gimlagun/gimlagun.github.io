@@ -455,7 +455,8 @@ row has + and − for its rounds. There are no clocks or Start buttons here.
 ## Changes during a workout
 
 `src/lib/runChanges.ts` changes the prescription of a started workout. It only changes `run.routine`, the copy of the workout,
-**never the saved routine**. Before Start there is nothing to change here: the draft follows the routine.
+**never the saved routine**. Before Start there is nothing to change here: the draft follows the routine, or
+[its shorter version](#shorter-today).
 
 - **Sets** (`setsChange`, `changeSets`): − and + under a block, for its sets, its rounds, or its repeats when it has several. A new
   one is like the last one, with its weight. Only a last one that is not done, and that no clock is running, can go. AMRAP and
@@ -472,6 +473,20 @@ row has + and − for its rounds. There are no clocks or Start buttons here.
   - **Undo** (`undoSwap`) is offered until the next set or Start.
 - **Afterwards**: `nextSteps`, `startingLoads` and the weights saved to the routine read the sets that the routine asks for, and leave
   out the ones added.
+
+## Shorter today
+
+Before Start, a row under the weights says how long the workout takes and offers **Shorter today** (`src/lib/shorterToday.ts`,
+`ShorterToday`). Each press takes about 10 minutes off with the rules of the "Shorter" button
+([routine-generator.md](routine-generator.md#shorter-longer-easier-harder)), and the row says what it left out. It is not there when the
+workout cannot lose 3 minutes.
+
+- **Only this workout changes.** The run has the shorter blocks in `routine.blocks`, and the whole ones in `shortened.blocks`
+  (`wholeBlocks`). The saved routine is never written. The session has the same `routineId`, so it counts for the plan.
+- **Undo** (`wholeToday`) takes back every press. Weights set in between stay, and the sets that come back take them too.
+- **Only today.** A draft that was not started is whole again the next day. Editing the routine also drops it.
+- **The next load** is worked out from the whole blocks, so that a set missed the last time is still seen. The next time, a block
+  that had fewer sets than the routine asks for gets no suggestion: it is not a miss, and not a success either. Blocks done whole get theirs.
 
 ## Session loads
 
@@ -744,7 +759,7 @@ number becomes a list with one value per repeat.
   `src/lib/blockValidation.ts` (stored data), `src/lib/exerciseRef.ts` (sides, loads, warm-up).
 - Engine: `src/lib/timeline.ts` (segments), `src/lib/runClock.ts` (actions), `src/lib/runTimeline.ts`
   (reading a run), `src/lib/runCues.ts` (cues), `src/lib/blockFlow.ts` (changing blocks),
-  `src/lib/runChanges.ts` (sets and swaps during a workout), `src/lib/workoutRun.ts` (actions and ticks), `src/lib/activeWorkout.ts` (store and opening),
+  `src/lib/runChanges.ts` (sets and swaps during a workout), `src/lib/shorterToday.ts` (less time, before Start), `src/lib/workoutRun.ts` (actions and ticks), `src/lib/activeWorkout.ts` (store and opening),
   `src/lib/workout.ts` (sessions and loads), `src/lib/workoutStage.ts` (the screen's figures and clock).
 - Estimate and plans: `src/lib/timeEstimate.ts`, `src/lib/planSource.ts`, `src/lib/planBlock.ts`, `src/lib/planExport.ts`,
   `src/data/defaultRoutines/build.ts`.

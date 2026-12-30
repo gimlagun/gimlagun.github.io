@@ -118,6 +118,8 @@ whole press and a line that says what changed, or that nothing more can. The rul
 `docs/routine-generator.md`. Like swaps, they follow the `preferences` of the routine (the generator page
 passes its answers), else the last answers given elsewhere. Without a known level they assume intermediate.
 
+To shorten one workout and not the routine, see [Shorter today](workout-model.md#shorter-today).
+
 ## Change with AI
 
 For what the buttons cannot express: "supersets, but keep my squats heavy". Same method as plans

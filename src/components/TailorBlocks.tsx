@@ -14,7 +14,7 @@ import {
 import type { Block } from '@/lib/blockModel'
 import { exerciseCount } from '@/lib/blockHelpers'
 import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
-import { estimatedMinutes, formatDistance, formatTimeSpan } from '@/lib/format'
+import { estimateChange, formatDistance, formatTimeSpan } from '@/lib/format'
 import { blocksEquipment } from '@/lib/libraryVersion'
 import { catalogExerciseRef, type ExerciseRef } from '@/lib/routines'
 import type { GeneratorOptions } from '@/lib/planGenerator'
@@ -291,13 +291,8 @@ export function TailorBlocks({
   function adjustMessage(direction: AdjustDirection, result: AdjustResult): string {
     let changes: string
     if (direction === 'shorter' || direction === 'longer') {
-      const before = routineEstimate(blocks)
-      const after = routineEstimate(result.blocks)
-      // The rounded figures of the stats, unless they hide the change.
-      const rounded = estimatedMinutes(before) !== estimatedMinutes(after)
-      const minutes = (seconds: number) =>
-        rounded ? estimatedMinutes(seconds) : Math.round(seconds / 60)
-      changes = t('tailor.adjusted.minutes', { from: minutes(before), to: minutes(after) })
+      const change = estimateChange(routineEstimate(blocks), routineEstimate(result.blocks))
+      changes = t('tailor.adjusted.minutes', change)
     } else {
       changes = result.changes.map(described).join(', ')
     }

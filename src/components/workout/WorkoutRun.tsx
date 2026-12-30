@@ -9,6 +9,7 @@ import { NowPanel, type EndedAmrap, type Tool } from '@/components/workout/NowPa
 import { NowStrip } from '@/components/workout/NowStrip'
 import { RoutineOutline, type OutlineActions } from '@/components/workout/RoutineOutline'
 import { SessionLoadsPanel } from '@/components/workout/SessionLoadsPanel'
+import { ShorterToday } from '@/components/workout/ShorterToday'
 import { StageFigures } from '@/components/workout/StageFigures'
 import { WorkoutBar, type LoggedSet, type MainAction } from '@/components/workout/WorkoutBar'
 import { WorkoutHeader } from '@/components/workout/WorkoutHeader'
@@ -35,6 +36,8 @@ import {
   workoutSteps,
   type WorkoutStep,
 } from '@/lib/workout'
+import { localDateKey } from '@/lib/dateKey'
+import { shortenToday, wholeBlocks, wholeToday } from '@/lib/shorterToday'
 import { canSwap, changeSets, swapInWorkout, undoSwap } from '@/lib/runChanges'
 import {
   addRound,
@@ -193,15 +196,17 @@ export function WorkoutRun({
   const stage = workoutStage({ run: workout, steps, language, now })
   const unit = useWeightUnit()
   // From the saved weights, not the ones picked here: taking a suggestion must not make another.
+  // And from the whole routine: fewer sets today must not hide one that was missed the last time.
+  const askedBlocks = wholeBlocks(workout)
   const suggestions = useMemo(
     () =>
-      nextSteps(workout.routine, pastSessions, {
+      nextSteps({ ...workout.routine, blocks: askedBlocks }, pastSessions, {
         logged: pastPerformance,
         language,
         unit,
         now: new Date(),
       }),
-    [workout.routine, pastSessions, pastPerformance, language, unit],
+    [workout.routine, askedBlocks, pastSessions, pastPerformance, language, unit],
   )
   const loadExercises = useMemo(() => {
     const unique = new Map<string, Exercise>()
@@ -582,6 +587,22 @@ export function WorkoutRun({
     setBlockUndo(null)
     forgetMoves()
     act((run, at) => changeSets(run, at, blockId, change))
+  }
+
+  /** About 10 minutes less, only for this workout. */
+  function makeShorter() {
+    forgetMoves()
+    act((run, at) => shortenToday(run, at, localDateKey(new Date(at))) ?? run)
+  }
+
+  /** The whole workout again. The sets that come back take the reps of a suggestion in use. */
+  function makeWhole() {
+    forgetMoves()
+    act((run, at) =>
+      Object.entries(suggestions)
+        .filter(([id, step]) => step.reps !== null && run.entries[id] && followsStep(run, id, step))
+        .reduce((next, [id, step]) => acceptStep(next, id, step), wholeToday(run, at)),
+    )
   }
 
   function declineSuggestion(id: string, step: NextStep) {
@@ -1026,6 +1047,11 @@ export function WorkoutRun({
                 ).length
               }
               onOpenLoads={weightsShown ? openLoads : null}
+              shorterToday={
+                startedAt === null ? (
+                  <ShorterToday workout={workout} onShorter={makeShorter} onUndo={makeWhole} />
+                ) : null
+              }
               amrapRounds={amrapRounds}
               equipment={equipment}
               endedAmrap={endedAmrap}

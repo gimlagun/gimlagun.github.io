@@ -1,4 +1,5 @@
 import { targetForRound } from './blockHelpers'
+import { localDateKey } from './dateKey'
 import { blocksChanged } from './libraryVersion'
 import { readValidated } from './persistence'
 import { routineReadySeconds } from './readySeconds'
@@ -6,6 +7,7 @@ import type { Routine } from './routines'
 import { createRun } from './runClock'
 import type { Run, RunRoutine } from './runState'
 import { compiledRun } from './runTimeline'
+import { wholeBlocks, wholeToday } from './shorterToday'
 import { readRaw, removeStored, writeJson } from './storage'
 import { isActiveWorkout } from './validators'
 
@@ -142,6 +144,17 @@ function keptLoads(draft: Run, saved: Routine): Run['loads'] {
   return kept
 }
 
+/** The stored workout. A draft made shorter on another day is whole again: it was for that day. */
+function todaysWorkout(): Run | null {
+  const stored = getActiveWorkout()
+  const now = new Date()
+  return stored?.shortened &&
+    stored.startedAt === null &&
+    stored.shortened.day !== localDateKey(now)
+    ? wholeToday(stored, now.getTime())
+    : stored
+}
+
 /**
  * The workout to show when `/workout/:routineId` opens, stored as the current one. Before Start
  * the draft follows the saved routine; from Start on only its own
@@ -154,7 +167,7 @@ export function openWorkout(
   saved: Routine | undefined,
   startLoads: Run['loads'] = {},
 ): Run | null {
-  const stored = getActiveWorkout()
+  const stored = todaysWorkout()
 
   if (stored?.routine.id === routineId && stored.startedAt !== null) {
     return stored
@@ -169,10 +182,13 @@ export function openWorkout(
     stored?.routine.id === routineId &&
     stored.routine.updatedAt === saved.updatedAt &&
     // The library may have changed its routine since, which is not an update by the user.
-    !blocksChanged(stored.routine.blocks, saved.blocks)
+    !blocksChanged(wholeBlocks(stored), saved.blocks)
   ) {
     // The setting may have changed since the draft was made: only Start fixes it.
     if (stored.readySeconds === readySeconds) {
+      if (stored !== getActiveWorkout()) {
+        setActiveWorkout(stored)
+      }
       return stored
     }
 
@@ -180,7 +196,10 @@ export function openWorkout(
     // The countdown is part of the timeline: when the position is not in it any more, start over.
     const refreshed = decode(changed)
       ? changed
-      : createRun(stored.routine, { readySeconds, loads: stored.loads })
+      : {
+          ...createRun(stored.routine, { readySeconds, loads: stored.loads }),
+          ...(stored.shortened ? { shortened: stored.shortened } : {}),
+        }
     setActiveWorkout(refreshed)
     return refreshed
   }
@@ -189,7 +208,7 @@ export function openWorkout(
     readySeconds,
     loads: {
       ...startLoads,
-      ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),
+      ...(stored?.routine.id === routineId ? keptLoads(wholeToday(stored, Date.now()), saved) : {}),
     },
   })
   setActiveWorkout(draft)

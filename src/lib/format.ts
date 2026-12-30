@@ -43,6 +43,17 @@ export function estimatedMinutes(totalSeconds: number): number {
   return Math.ceil(minutes / estimateStepMinutes) * estimateStepMinutes
 }
 
+/**
+ * A change of an estimate, in minutes: the rounded figures the screens show, unless they are the
+ * same and would hide it.
+ */
+export function estimateChange(before: number, after: number): { from: number; to: number } {
+  const rounded = estimatedMinutes(before) !== estimatedMinutes(after)
+  const minutes = (seconds: number) =>
+    rounded ? estimatedMinutes(seconds) : Math.round(seconds / 60)
+  return { from: minutes(before), to: minutes(after) }
+}
+
 /** Approximate duration for routine estimates: five-minute steps, prefixed with "≈". */
 export function formatEstimate(totalSeconds: number): string {
   return `≈ ${formatTimeSpan(estimatedMinutes(totalSeconds) * 60)}`

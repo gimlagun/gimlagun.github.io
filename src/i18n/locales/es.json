@@ -411,6 +411,16 @@
     "closeLoads": "Listo",
     "noLoads": "Añade peso si lo necesitas",
     "optionalLoads": "Añadir peso a ejercicios con peso corporal",
+    "shorter": {
+      "action": "Más corto hoy",
+      "again": "Aún más corto",
+      "minutes": "De {{from}} a {{to}} min, solo hoy",
+      "exercises": "Sin: {{exercises}}.",
+      "sets": "Menos series: {{exercises}}.",
+      "rounds": "Menos rondas: {{exercises}}.",
+      "time": "Menos tiempo: {{exercises}}.",
+      "whole": "Vuelve el entrenamiento completo."
+    },
     "howTo": "Cómo se hace",
     "startTimer": "Iniciar",
     "pause": "Pausar",

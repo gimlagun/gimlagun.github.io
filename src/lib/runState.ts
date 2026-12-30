@@ -76,6 +76,8 @@ export type Run = {
   /** Sets the clock logged while nobody was looking, until the next action by the user. */
   loggedAway: { blockId: string; sets: { exerciseId: string; index: number }[] } | null
   loads: RunLoads
+  /** Set by "Shorter today": the day it was asked for, and the whole workout to go back to. */
+  shortened?: { day: string; blocks: Block[]; loads: RunLoads }
 }
 
 /** Something that happened at `at`, the time it was due and not the time of the tick. */
