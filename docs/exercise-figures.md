@@ -218,7 +218,9 @@ that area's file. Authored scenes take their bench from `levelBench`, `inclineBe
 Shapes: `rod` (a ball when both ends are the same), `disc`, `box`, `slab` (a pad at any tilt) and
 `band` (through many points). Pieces are sorted by the depth of their middle: split what passes
 behind and in front of the body, or move it with `back`. A box with `hides` (`plyoBox` has it) covers
-the legs beyond it and not the ones on it. `tone` gives a second gray or the color
+the legs beyond it and not the ones on it. It goes by the foot, so a leg that stands on the floor right beside a
+bench is cut by its edge: there, turn `hides` off and paint the bench first with `back` (`single-arm-dumbbell-row.ts`).
+`tone` gives a second gray or the color
 of walls. Gear in authored scenes needs a `name` for the checks.
 
 ## Performing the set
