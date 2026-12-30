@@ -1,7 +1,7 @@
 # Exercise versions and variants
 
-**Status:** proposal, not built. The variants are releases C1 and C2 of [the roadmap](../roadmap.md). The versions are
-for later.
+**Status:** the push-up family is built (C1 of [the roadmap](../roadmap.md)), for easier and harder and for swaps:
+`docs/routine-tailoring.md`, "Families", has its rules and sources. The other families are C2. The versions are for later.
 
 How the catalog would hold the same movement done with other equipment,
 such as a lat pulldown with a cable or with a band, and how it would order the variants of an
@@ -81,8 +81,8 @@ versions of a family have different equipment.
 ## Variants of an exercise
 
 Variants also stay separate entries: ten incline push-ups say nothing about ten archer push-ups. What
-they need is an order. `level` is too coarse for it: wall, incline and regular push-ups are all level 1. So in `adjustRoutine`, which moves exactly one level, "easier" finds no variant below a regular
-push-up, and "harder" goes from the wall straight to level 2.
+they need is an order. `level` is too coarse for it: wall, incline and regular push-ups are all level 1. In a family without steps, `adjustRoutine` moves exactly one level, so it finds nothing easier than a
+level 1 exercise and jumps over the variants in between.
 
 A family is a list of steps from easy to hard. Variants in the same step are about as hard and differ
 in their aim. `jumpLadder` in `src/data/planTemplates.ts` already does this for jumps.
@@ -130,7 +130,7 @@ push-ups.
 Start with the push-up family: it does not depend on the versions, needs no new exercises or
 animations, and improves "easier" and "harder" straight away.
 
-1. Check the order of the push-ups against published guidance. Add `exerciseFamilies` with that
+1. _Done._ Check the order of the push-ups against published guidance. Add `exerciseFamilies` with that
    family and its tests, and use it for easier and harder and for swaps.
 2. Add the other families, and decide on the knee push-up.
 3. Add `versionOf`, the helper and the tests, and link the pairs that exist: `lat-pulldown` and

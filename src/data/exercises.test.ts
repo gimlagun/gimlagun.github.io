@@ -4,6 +4,7 @@ import {
   alternativeExercises,
   equipmentIds,
   exerciseAlternativeGroups,
+  exerciseFamilies,
   exerciseCatalog,
   exerciseLevels,
   localizedText,
@@ -290,6 +291,49 @@ describe('exercise catalog', () => {
       'dumbbell-bench-press',
     )
     expect(alternativeExercises(dumbbell).map((exercise) => exercise.id)).toContain('bench-press')
+  })
+
+  it('puts every family in steps of existing exercises of one kind', () => {
+    const seen = new Set<string>()
+    for (const [main, steps] of Object.entries(exerciseFamilies)) {
+      const entries = steps.flat().map((id) => exerciseCatalog.find((entry) => entry.id === id))
+      expect(steps.flat()).toContain(main)
+      expect(steps.length).toBeGreaterThan(1)
+      expect(new Set(entries.map((entry) => entry?.pattern)).size, main).toBe(1)
+      expect(new Set(entries.map((entry) => entry?.metric)).size, main).toBe(1)
+      for (const id of steps.flat()) {
+        expect(
+          exerciseCatalog.some((entry) => entry.id === id),
+          id,
+        ).toBe(true)
+        expect(seen.has(id), id).toBe(false)
+        seen.add(id)
+      }
+      // Whoever may do a step may do the ones before it. Within a step the lowest level counts.
+      const levels = steps.map((ids) =>
+        Math.min(...ids.map((id) => exerciseCatalog.find((e) => e.id === id)?.level ?? 0)),
+      )
+      expect(levels).toEqual([...levels].sort((a, b) => a - b))
+    }
+  })
+
+  it('gives the nearest steps of the family before other alternatives', () => {
+    const alternativesOf = (id: string) => {
+      const entry = exerciseCatalog.find((exercise) => exercise.id === id)
+      return entry ? alternativeExercises(entry).map((exercise) => exercise.id) : []
+    }
+
+    expect(alternativesOf('push-up').slice(0, 5)).toEqual([
+      'fist-push-up',
+      'incline-push-up',
+      'decline-push-up',
+      'diamond-push-up',
+      'hindu-push-up',
+    ])
+    expect(alternativesOf('wall-push-up')[0]).toBe('incline-push-up')
+    const all = alternativesOf('archer-push-up')
+    expect(all.indexOf('wall-push-up')).toBeLessThan(all.indexOf('bench-press'))
+    expect(new Set(all).size).toBe(all.length)
   })
 
   it('localizes by base language and falls back to English', () => {

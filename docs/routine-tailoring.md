@@ -105,6 +105,36 @@ whole press and a line that says what changed, or that nothing more can. The rul
 `docs/routine-generator.md`. Like swaps, they follow the `preferences` of the routine (the generator page
 passes its answers), else the last answers given elsewhere. Without a known level they assume intermediate.
 
+## Families
+
+`exerciseFamilies` (`src/data/exercises.ts`) puts the variants of an exercise in steps from easy to hard,
+because `level` is too coarse: wall, incline and regular push-ups are all level 1. Variants in a step are
+about as hard and differ in their aim. An exercise is in one family at most. So far there is one:
+
+| Step | Push-ups                          |
+| ---- | --------------------------------- |
+| 1    | Wall                              |
+| 2    | Incline (hands on a bench)        |
+| 3    | Regular, on the fists             |
+| 4    | Decline (feet up), diamond, Hindu |
+| 5    | Archer, pseudo planche            |
+
+- **Easier and harder** (`variation` in `adjustRoutine`) take the next step first, and only then an exercise
+  outside the family one level away. Harder never skips a step: without a bench, the wall push-up has nothing
+  harder until there is a step between it and the floor. Easier may skip one that cannot be done. The user's level
+  and sore areas still decide what may be given.
+- **Swaps** (`alternativeExercises`) list the family first, nearest steps before far ones, and then the
+  alternative groups. This is also the order for "I don't have this".
+- **Not in the family:** plyometric push-ups are power work, scapular push-ups train something else, and pike
+  push-ups are a vertical press.
+
+What the order rests on, read on 2026-12-30: wall, incline, floor, decline, diamond, pseudo planche and archer
+come in that order in [FitCraft's guide](https://getfitcraft.com/guides/push-up-progression), and wall, incline,
+full, narrow and archer in [Hybrid Calisthenics](https://hybridcalisthenics.com/pushups). A
+[force plate study](https://ojs.ub.uni-konstanz.de/cpa/article/view/4457) (only its abstract read) measured the
+least force on the hands with the hands raised or the knees down, and the most with the feet raised. Neither guide has the Hindu
+push-up or the one on the fists: their steps are our judgment.
+
 ## Not covered
 
 - Swapping during a workout.

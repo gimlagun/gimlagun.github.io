@@ -196,6 +196,21 @@ export function muscleWork(exercise: Pick<CatalogExercise, 'muscles'>): MuscleWo
 }
 
 /**
+ * Variants of one exercise in steps from easy to hard, by the main exercise. Those of a step are about
+ * as hard and differ in their aim. `level` is too coarse to order them; it still says who may be given
+ * each. An exercise is in one family at most. Why this order: docs/routine-tailoring.md, "Families".
+ */
+export const exerciseFamilies: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  'push-up': [
+    ['wall-push-up'],
+    ['incline-push-up'],
+    ['push-up', 'fist-push-up'],
+    ['decline-push-up', 'diamond-push-up', 'hindu-push-up'],
+    ['archer-push-up', 'pseudo-planche-push-up'],
+  ],
+}
+
+/**
  * Groups of exercises that can replace each other: the same movement with
  * different equipment, or a variation that is easier, harder or safer.
  * Every id must belong to the catalog, and an exercise can appear in more than
@@ -10752,13 +10767,33 @@ export const exerciseCatalogById: ReadonlyMap<string, CatalogExercise> = new Map
   exerciseCatalog.map((entry) => [entry.id, entry]),
 )
 
+/** The steps of the family an exercise belongs to and its place in them, or null without a family. */
+export function exerciseFamily(
+  id: string,
+): { steps: readonly (readonly string[])[]; step: number } | null {
+  for (const steps of Object.values(exerciseFamilies)) {
+    const step = steps.findIndex((ids) => ids.includes(id))
+    if (step >= 0) {
+      return { steps, step }
+    }
+  }
+  return null
+}
+
 /**
- * Catalog entries that can replace an exercise, from every group it belongs
- * to. The relation is symmetric: a group recorded once lists each member as an
- * alternative of the others.
+ * Catalog entries that can replace an exercise: its family first, nearest steps before far ones, and
+ * then every group it belongs to. The relation is symmetric: a group recorded once lists each member
+ * as an alternative of the others.
  */
 export function alternativeExercises(exercise: CatalogExercise): CatalogExercise[] {
-  const alternatives = new Set<string>()
+  const family = exerciseFamily(exercise.id)
+  const alternatives = new Set(
+    family?.steps
+      .map((ids, step) => ({ ids, distance: Math.abs(step - family.step) }))
+      .sort((a, b) => a.distance - b.distance)
+      .flatMap(({ ids }) => ids)
+      .filter((id) => id !== exercise.id),
+  )
 
   for (const group of exerciseAlternativeGroups) {
     if (!group.includes(exercise.id)) {

@@ -5,6 +5,7 @@
 import {
   alternativeExercises,
   exerciseCatalogById,
+  exerciseFamily,
   muscleWork,
   type CatalogExercise,
   type EquipmentId,
@@ -677,7 +678,11 @@ function nextAmount(block: Block, exercise: Exercise, delta: 1 | -1): number | n
   return delta * (next - value) > 0 ? next : null
 }
 
-/** An alternative of the same movement one level up or down that the answers allow. */
+/**
+ * An easier or harder exercise for the same movement that the answers allow: the next step of its
+ * family, else an alternative one level up or down. Harder never skips a step of the family; easier
+ * may, when what is in between cannot be done.
+ */
 function variation(
   blocks: Block[],
   exercise: Exercise,
@@ -698,7 +703,6 @@ function variation(
   const suits = (entry: CatalogExercise) =>
     entry.pattern === current.pattern &&
     entry.metric === targetForRound(exercise, 0).metric &&
-    entry.level === current.level + delta &&
     !taken.some((other) => other.id === entry.id) &&
     !drillIds.includes(entry.id) &&
     !standInIds.includes(entry.id) &&
@@ -710,10 +714,26 @@ function variation(
   const distance = (entry: CatalogExercise) =>
     entry.equipment.join() === current.equipment.join() ? 0 : 1
   // Stable: ties keep the order of the catalog, closest first.
-  return (
-    alternativeExercises(current)
-      .filter(suits)
-      .sort((a, b) => distance(a) - distance(b))[0] ?? null
+  const closest = (entries: CatalogExercise[]) =>
+    entries.filter(suits).sort((a, b) => distance(a) - distance(b))[0] ?? null
+
+  const family = exerciseFamily(current.id)
+  if (family) {
+    const { steps, step } = family
+    const next = delta > 0 ? steps.slice(step + 1, step + 2) : steps.slice(0, step).reverse()
+    for (const ids of next) {
+      const found = closest(ids.flatMap((id) => exerciseCatalogById.get(id) ?? []))
+      if (found) {
+        return found
+      }
+    }
+  }
+
+  const relatives = new Set(family?.steps.flat())
+  return closest(
+    alternativeExercises(current).filter(
+      (entry) => entry.level === current.level + delta && !relatives.has(entry.id),
+    ),
   )
 }
 

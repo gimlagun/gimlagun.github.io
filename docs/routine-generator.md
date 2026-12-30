@@ -303,8 +303,9 @@ The fitting rules also work on a routine the user already has, next to "I don't 
   accessories. Shorter takes easy cardio, then one accessory, then sets from the bottom up. Warm-ups and
   cool-downs stay. A press that cannot move 3 minutes says so.
 - **Harder** moves two exercises per press, main lifts first, one step each: one more set, up to 4 (3 for
-  beginners); then 2 more reps, up to 15; then a harder variation among the alternatives, from
-  8 reps again. Adding reps works about as well as adding
+  beginners); then 2 more reps, up to 15; then a harder variation, from
+  8 reps again: the next step of its family, else an alternative one level up
+  ([Families](routine-tailoring.md#families)). Adding reps works about as well as adding
   weight for muscle, and weight is slightly better for strength [16], so the app never guesses a weight.
   Exercises with optional dumbbells and nothing else left to add are named as ready for a light one, when
   the user has dumbbells (`dumbbellHints`).

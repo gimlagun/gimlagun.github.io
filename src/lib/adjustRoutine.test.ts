@@ -255,6 +255,47 @@ describe('harder and easier', () => {
     expect(swapped.block).toMatchObject({ exercises: [{ targets: [{ value: 8 }] }] })
   })
 
+  describe('in a family of variants', () => {
+    const swappedTo = (
+      id: string,
+      direction: AdjustDirection,
+      preferences: GeneratorOptions | null = options,
+      others: Block[] = [],
+    ) => {
+      const block = direction === 'harder' ? sets(id, 4, 15) : sets(id, 2, 5)
+      const result = adjustRoutine([block, ...others], direction, preferences)
+      return ids(result?.blocks.slice(0, 1) ?? [])[0] ?? null
+    }
+    const advanced = { ...options, experience: 'advanced' as const }
+    const none = { ...options, equipment: equipmentPresets.none }
+
+    it('goes one step at a time, both ways', () => {
+      expect(swappedTo('wall-push-up', 'harder')).toBe('incline-push-up')
+      expect(swappedTo('incline-push-up', 'harder')).toBe('push-up')
+      expect(swappedTo('push-up', 'harder')).toBe('diamond-push-up')
+      expect(swappedTo('diamond-push-up', 'harder', advanced)).toBe('archer-push-up')
+
+      expect(swappedTo('archer-push-up', 'easier', advanced)).toBe('diamond-push-up')
+      expect(swappedTo('decline-push-up', 'easier')).toBe('push-up')
+      expect(swappedTo('push-up', 'easier')).toBe('incline-push-up')
+      expect(swappedTo('incline-push-up', 'easier')).toBe('wall-push-up')
+      expect(swappedTo('wall-push-up', 'easier')).toBeNull()
+    })
+
+    it('skips a step it cannot do on the way down, never on the way up', () => {
+      expect(swappedTo('push-up', 'easier', none)).toBe('wall-push-up')
+      expect(swappedTo('push-up', 'easier', null)).toBe('wall-push-up')
+      expect(swappedTo('wall-push-up', 'harder', none)).toBeNull()
+    })
+
+    it('keeps to the level and leaves out what the routine has', () => {
+      expect(swappedTo('push-up', 'harder', { ...options, experience: 'beginner' })).toBeNull()
+      expect(swappedTo('push-up', 'harder', options, [sets('diamond-push-up', 4, 15)])).toBe(
+        'hindu-push-up',
+      )
+    })
+  })
+
   it('keeps to the level of the answers, and to no advanced lifts without any', () => {
     for (const [preferences, highest, most] of [
       [{ ...options, experience: 'beginner' as const }, 1, 3],
