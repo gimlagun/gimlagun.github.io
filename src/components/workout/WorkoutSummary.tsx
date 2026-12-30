@@ -5,47 +5,30 @@ import { SessionSets } from '@/components/SessionSets'
 import { ConfirmResults } from '@/components/workout/ConfirmResults'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
 import { ImprovementsList } from '@/components/workout/ImprovementsList'
-import { RepeatWeekly } from '@/components/workout/RepeatWeekly'
-import { usePlans } from '@/hooks/usePlans'
+import { PlanAfterWorkout } from '@/components/workout/PlanAfterWorkout'
 import { useRoutines } from '@/hooks/useRoutines'
-import { useToday } from '@/hooks/useToday'
 import { formatDuration } from '@/lib/format'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
-import { planNextSlot, planSlotContext } from '@/lib/planProgress'
-import {
-  loadSessions,
-  saveSessions,
-  type Routine,
-  type SessionPlanContext,
-  type WorkoutSession,
-} from '@/lib/routines'
+import { loadSessions, saveSessions, type Routine, type WorkoutSession } from '@/lib/routines'
 import { applySessionLoads, changedLoads } from '@/lib/workout'
-import type { AssignableSlot, FinishedWorkout } from '@/lib/workoutSessionContext'
-import { compactPrimaryButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import type { FinishedWorkout } from '@/lib/workoutSessionContext'
+import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function WorkoutSummary({
   finished,
   savedRoutine,
-  assignSlots,
-  offerRepeat,
   onChange,
   onBack,
 }: {
   finished: FinishedWorkout
   /** The routine as it is saved now; null when it was deleted. */
   savedRoutine: Routine | undefined
-  assignSlots: AssignableSlot[]
-  /** No plan was active when the workout ended, so it can become a weekly plan. */
-  offerRepeat: boolean
   onChange: (session: WorkoutSession) => void
   onBack: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const { getPlan } = usePlans()
-  const { getRoutine, updateRoutine, saveFailed } = useRoutines()
-  const today = useToday()
+  const { updateRoutine, saveFailed } = useRoutines()
   const { session } = finished
-  const [assignChoice, setAssignChoice] = useState('')
   const [loadsSaved, setLoadsSaved] = useState(false)
   // Read once: the session just saved is left out, so "last time" is an earlier one.
   const [earlierSessions] = useState(() => loadSessions().filter((item) => item.id !== session.id))
@@ -108,37 +91,6 @@ export function WorkoutSummary({
   function updateSessionNotes(notes: string) {
     updateSession({ ...session, notes })
   }
-
-  /** Credits the saved session to one of the current week's open plan slots. */
-  function assignSessionToSlot() {
-    if (!assignChoice) {
-      return
-    }
-
-    const slot = assignSlots.find(
-      (item) => `${item.plan.id}:${item.weekIndex}:${item.weekday}` === assignChoice,
-    )
-    if (!slot) {
-      return
-    }
-
-    creditSession(planSlotContext(slot.plan, slot.weekIndex, slot.weekday))
-  }
-
-  /** Saves the plan slot on the stored session and switches the summary to its plan section. */
-  function creditSession(context: SessionPlanContext) {
-    saveSessions(
-      loadSessions().map((item) => (item.id === session.id ? { ...item, plan: context } : item)),
-    )
-    onChange({ ...session, plan: context })
-  }
-
-  const finishedPlan = session.plan ? getPlan(session.plan.planId) : undefined
-  const nextSlot = finishedPlan ? planNextSlot(finishedPlan, loadSessions(), today) : null
-  const nextRoutineId = nextSlot
-    ? finishedPlan?.days.find((day) => day.weekday === nextSlot.weekday)?.routineId
-    : null
-  const nextRoutine = nextRoutineId ? getRoutine(nextRoutineId) : undefined
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 text-center">
@@ -203,68 +155,7 @@ export function WorkoutSummary({
         </button>
       ) : null}
 
-      {session.plan ? (
-        <div className="flex max-w-md flex-col items-center gap-3">
-          <p className="text-sm font-medium">
-            {t('plans.sessionTag', {
-              plan: session.plan.planName,
-              week: session.plan.weekIndex,
-              weekday: t(`planWeek.weekdays.${session.plan.weekday}`),
-            })}
-          </p>
-          {nextSlot && nextRoutine ? (
-            <p className="text-sm text-ink-muted">
-              {t('plans.nextUp')}: {t(`planWeek.weekdays.${nextSlot.weekday}`)} · {nextRoutine.name}
-            </p>
-          ) : null}
-          <Link to={`/plans/${session.plan.planId}`} className={secondaryButton}>
-            {t('plans.backToPlan')}
-          </Link>
-        </div>
-      ) : assignSlots.length > 0 ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            assignSessionToSlot()
-          }}
-          className="flex w-full max-w-md flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4 text-left"
-        >
-          <label htmlFor="assign-slot" className="text-sm font-medium">
-            {t('plans.assignToSlot')}
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              id="assign-slot"
-              value={assignChoice}
-              onChange={(event) => setAssignChoice(event.target.value)}
-              className={`${inputField} min-w-0 flex-1`}
-            >
-              <option value="">{t('plans.assignChoose')}</option>
-              {assignSlots.map((slot) => {
-                const routineName = getRoutine(slot.routineId)?.name ?? t('plans.missingRoutine')
-
-                return (
-                  <option
-                    key={`${slot.plan.id}:${slot.weekIndex}:${slot.weekday}`}
-                    value={`${slot.plan.id}:${slot.weekIndex}:${slot.weekday}`}
-                  >
-                    {t(`planWeek.weekdays.${slot.weekday}`)} · {routineName} · {slot.plan.name}
-                  </option>
-                )
-              })}
-            </select>
-            <button
-              type="submit"
-              disabled={!assignChoice}
-              className={`${compactPrimaryButton} disabled:cursor-not-allowed disabled:opacity-40`}
-            >
-              {t('common.save')}
-            </button>
-          </div>
-        </form>
-      ) : offerRepeat && savedRoutine && !savedRoutine.planOnly ? (
-        <RepeatWeekly routine={savedRoutine} session={session} onCredit={creditSession} />
-      ) : null}
+      {savedRoutine ? <PlanAfterWorkout routine={savedRoutine} /> : null}
 
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link to="/routines" className={primaryButton}>

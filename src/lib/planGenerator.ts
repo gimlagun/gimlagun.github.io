@@ -71,8 +71,8 @@ import {
 } from '@/data/planTemplates'
 import { ageDials, balanceShare } from '@/lib/ageDials'
 import { ladderStep, readyMadeJumpStep, withJumpLimits, type JumpHistory } from '@/lib/jumps'
-import { mapRotation } from '@/lib/planDays'
-import { buildSourceBlock, exerciseFromSource, numberedName } from '@/lib/planSource'
+import { defaultWeekdays, mapRotation } from '@/lib/planDays'
+import { buildSourceBlock, exerciseFromSource } from '@/lib/planSource'
 import type {
   PlanSource,
   PlanSourceBlock,
@@ -81,7 +81,7 @@ import type {
 } from '@/lib/planSource'
 import type { Block } from '@/lib/blockModel'
 import { MIN_BLOCK_LEAD_IN_SECONDS } from '@/lib/blockFlow'
-import { fitnessWeek, joinsQualities, weekdayGap, type FitnessDay } from '@/lib/fitnessWeek'
+import { fitnessWeek, joinsQualities, type FitnessDay } from '@/lib/fitnessWeek'
 import { routineEstimate } from '@/lib/timeEstimate'
 import { createRng, hashString, type Rng } from '@/lib/random'
 import { isRun, runLimitSeconds } from '@/lib/runs'
@@ -94,8 +94,8 @@ export type GeneratorOptions = {
   /** Required when the goal is to support a sport. */
   sport: SportId | null
   experience: ExperienceLevel
-  /** ISO weekdays 1..7, unique, at least one. */
-  weekdays: number[]
+  /** From 1 to 7. */
+  timesPerWeek: number
   sessionMinutes: number
   /** Bodyweight is always implied. */
   equipment: EquipmentId[]
@@ -164,13 +164,8 @@ function availableEquipment(equipment: readonly EquipmentId[]): Set<EquipmentId>
 }
 
 function normalizeOptions(options: GeneratorOptions): GeneratorOptions {
-  const weekdays = [...new Set(options.weekdays)]
-    .filter((weekday) => Number.isInteger(weekday) && weekday >= 1 && weekday <= 7)
-    .sort((a, b) => a - b)
-
   return {
     ...options,
-    weekdays: weekdays.length > 0 ? weekdays : [1, 3, 5],
     equipment: [...new Set(options.equipment)],
     easeOn: [...new Set(options.easeOn)],
   }
@@ -302,7 +297,7 @@ function libraryPlanMatches(
     return false
   }
 
-  if (!plan.dayCounts.includes(options.weekdays.length)) {
+  if (!plan.dayCounts.includes(options.timesPerWeek)) {
     return false
   }
 
@@ -366,7 +361,7 @@ function matchLibraryPlan(
   options: GeneratorOptions,
   context: GeneratorContext,
 ): LibraryPlan | null {
-  const allBalance = balanceDays(options, context) === options.weekdays.length
+  const allBalance = balanceDays(options, context, options.timesPerWeek) === options.timesPerWeek
   const answers = { ...options, jumpStep: readyMadeJumpStep(options, context) }
   const fitting = libraryPlans.filter((plan) => libraryPlanMatches(plan, answers, allBalance))
   if (fitting.length === 0) {
@@ -392,15 +387,14 @@ function matchLibraryPlan(
 
 /** Templates, simplified to full body when a short session cannot fit a split. */
 function chooseTemplates(options: GeneratorOptions, notes: GeneratorNote[]): string[] {
-  const split = splitFor(options.goal, options.experience, options.weekdays.length)
-  const dayCount = options.weekdays.length
+  const split = splitFor(options.goal, options.experience, options.timesPerWeek)
 
   if (options.sessionMinutes < 30 && options.goal !== 'conditioning') {
     const isFullBody = split.every((key) => dayTemplates[key]?.fullBody)
     if (!isFullBody) {
       notes.push({ code: 'split-simplified' })
       const full = ['full-body-a', 'full-body-b']
-      return Array.from({ length: dayCount }, (_, index) => full[index % full.length] as string)
+      return full.slice(0, options.timesPerWeek)
     }
   }
 
@@ -1448,7 +1442,7 @@ function descriptionKey(templateKey: string): string {
   if (templateKey === 'push') return 'push'
   if (templateKey === 'pull') return 'pull'
   if (templateKey === 'legs') return 'legs'
-  if (templateKey === 'mobility') return 'mobility'
+  if (templateKey.startsWith('mobility')) return 'mobility'
   if (templateKey === 'conditioning-circuit') return 'conditioningCircuit'
   if (templateKey === 'easy-cardio') return 'easyCardio'
   if (templateKey === 'conditioning-intervals') return 'conditioningIntervals'
@@ -1778,7 +1772,10 @@ function buildDay(
   turnsTrunk: boolean,
   fitnessDay: FitnessDay | undefined,
 ): PlanSourceRoutine<PlanSourceBlock> {
-  const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
+  // Power needs fresh legs, so it is for at most two sessions a week: both sport days have it only
+  // when that is all there are.
+  const key = templateKey === 'sport-b' && dayOptions.timesPerWeek === 3 ? 'sport' : templateKey
+  const base = dayTemplates[key] ?? (dayTemplates['full-body-a'] as DayTemplate)
   const sportDay = descriptionKey(templateKey) === 'sport'
   const sportSlots = sportDay ? sportDaySlots(dayOptions) : undefined
   // Some sports ask for balance on every sport day. In the warm-up it takes no time from the lifts.
@@ -1826,64 +1823,38 @@ function buildDay(
   }
 }
 
-/**
- * Power needs fresh legs: at most two of the sport days keep it, as far apart as the week allows
- * and never back to back (Sunday and Monday are). The others become B days, without it.
- */
-function spreadPowerDays(
-  days: { weekday: number; item: string }[],
-): { weekday: number; item: string }[] {
-  const weekdays = days.filter(({ item }) => item === 'sport').map(({ weekday }) => weekday)
-  let kept = weekdays.slice(0, 1)
-  let widest = 1
-
-  weekdays.forEach((first, index) => {
-    for (const second of weekdays.slice(index + 1)) {
-      const gap = weekdayGap(first, second)
-      if (gap > widest) {
-        widest = gap
-        kept = [first, second]
-      }
-    }
-  })
-
-  return days.map((day) =>
-    day.item === 'sport' && !kept.includes(day.weekday) ? { ...day, item: 'sport-b' } : day,
-  )
-}
-
-/**
- * Builds a weekly plan source from a few answers. Pure and seeded: the same
- * options and seed always give the same plan.
- */
-function balanceDays(options: GeneratorOptions, context: GeneratorContext): number {
+/** How many of the sessions get balance work. */
+function balanceDays(
+  options: GeneratorOptions,
+  context: GeneratorContext,
+  sessions: number,
+): number {
   const hasSkillBlock = options.goal === 'fitness' && options.sessionMinutes >= SKILL_BLOCK_MINUTES
   const share = balanceShare(options.balance, context.age, hasSkillBlock)
-  return Math.round(share * options.weekdays.length)
+  return Math.round(share * sessions)
 }
 
 /**
- * The days of the week with balance work, spread out: every other day first, so that a bigger share
- * keeps the days of a smaller one.
+ * The sessions with balance work, spread out: every other one first, so that a bigger share keeps
+ * the sessions of a smaller one.
  */
 function balanceTemplates(
-  week: readonly string[],
+  templates: readonly string[],
   options: GeneratorOptions,
   context: GeneratorContext,
 ): Set<string> {
-  const wanted = balanceDays(options, context)
-  const chosen = new Set<string>()
-  const order = [...week.filter((_, i) => i % 2 === 0), ...week.filter((_, i) => i % 2 === 1)]
-  for (const template of order) {
-    // Days with the same routine all have it.
-    if (week.filter((item) => chosen.has(item)).length >= wanted) {
-      break
-    }
-    chosen.add(template)
-  }
-  return chosen
+  const order = [
+    ...templates.filter((_, i) => i % 2 === 0),
+    ...templates.filter((_, i) => i % 2 === 1),
+  ]
+  return new Set(order.slice(0, balanceDays(options, context, templates.length)))
 }
 
+/**
+ * Builds a plan source from a few answers: the sessions that take turns, each once. The rules on
+ * power, cardio and rest look at how those fall in a week with the usual rest days. Pure and seeded:
+ * the same options and seed always give the same plan.
+ */
 export function generatePlan(
   rawOptions: GeneratorOptions,
   context: GeneratorContext,
@@ -1899,10 +1870,8 @@ export function generatePlan(
           planSourceVersion: 1,
           name: localizedText(match.name, context.language),
           description: localizedText(match.description, context.language),
-          days: mapRotation(match.rotation, options.weekdays).map(({ weekday, item }) => ({
-            weekday,
-            library: item,
-          })),
+          timesPerWeek: options.timesPerWeek,
+          days: match.rotation.map((library) => ({ library })),
           routines: [],
         },
         notes: [{ code: 'library-plan', detail: localizedText(match.name, context.language) }],
@@ -1912,36 +1881,27 @@ export function generatePlan(
 
   const rng = createRng(context.seed)
   const templates = chooseTemplates(options, notes)
-  const mapped = spreadPowerDays(mapRotation(templates, options.weekdays))
-  const weekTemplates = mapped.map(({ item }) => item)
-  const withBalance = balanceTemplates(weekTemplates, options, context)
-  const turnsTrunk = trunkTurnTemplate(weekTemplates, options)
-  const joined = fitnessWeek(mapped, options, context)
+  const withBalance = balanceTemplates(templates, options, context)
+  const turnsTrunk = trunkTurnTemplate(templates, options)
+  const joined = fitnessWeek(
+    mapRotation(templates, defaultWeekdays(options.timesPerWeek)),
+    options,
+    context,
+  )
   const used = new Set<string>()
-  const routines: PlanSourceRoutine<PlanSourceBlock>[] = []
-  const routineByTemplate = new Map<string, PlanSourceRoutine<PlanSourceBlock>>()
-
-  const days = mapped.map(({ weekday, item }) => {
-    let routine = routineByTemplate.get(item)
-    if (!routine) {
-      const dayOptions = withBalance.has(item) ? { ...options, balance: true } : options
-      routine = buildDay(
-        item,
-        dayOptions,
-        context,
-        rng,
-        used,
-        notes,
-        weekTemplates,
-        item === turnsTrunk,
-        joined.get(item),
-      )
-      routineByTemplate.set(item, routine)
-      routines.push(routine)
-    }
-
-    return { weekday, routine: routine.name }
-  })
+  const routines = templates.map((template) =>
+    buildDay(
+      template,
+      withBalance.has(template) ? { ...options, balance: true } : options,
+      context,
+      rng,
+      used,
+      notes,
+      templates,
+      template === turnsTrunk,
+      joined.get(template),
+    ),
+  )
 
   const uniqueNotes = notes.filter(
     (note, index) =>
@@ -1958,9 +1918,10 @@ export function generatePlan(
         joinsQualities(options) && options.otherCardio !== 'plenty'
           ? 'planGenerator.fitnessDescription'
           : 'planGenerator.planDescription',
-        { days: options.weekdays.length },
+        { count: options.timesPerWeek },
       ),
-      days,
+      timesPerWeek: options.timesPerWeek,
+      days: routines.map(({ name }) => ({ routine: name })),
       routines,
     },
     notes: uniqueNotes,
@@ -1971,57 +1932,38 @@ export function generatePlan(
 const REGENERATE_ATTEMPTS = 8
 
 /**
- * Rebuilds one weekday with a new seed, keeping the rest of the week. The new
- * routine gets a numbered name when another day already uses it. Returns the
- * same source when the answers leave no other exercises for the day.
+ * Rebuilds one session with a new seed, keeping the rest of the plan. Returns the same source when
+ * the answers leave no other exercises for it.
  */
 export function regenerateDay(
   source: PlanSource,
-  weekday: number,
+  dayIndex: number,
   options: GeneratorOptions,
   context: GeneratorContext,
 ): PlanSource {
-  const oldDay = source.days.find((day) => day.weekday === weekday)
-  const oldName = oldDay && 'routine' in oldDay ? oldDay.routine : null
-  const oldBlocks = JSON.stringify(
-    source.routines.find((routine) => routine.name === oldName)?.blocks,
-  )
+  const day = source.days[dayIndex]
+  const old =
+    day && 'routine' in day ? source.routines.find(({ name }) => name === day.routine) : undefined
+  if (!old) {
+    return source
+  }
 
-  let freshRoutine: PlanSourceRoutine | undefined
-  for (let attempt = 1; attempt <= REGENERATE_ATTEMPTS && !freshRoutine; attempt += 1) {
+  for (let attempt = 1; attempt <= REGENERATE_ATTEMPTS; attempt += 1) {
     const fresh = generatePlan(options, {
       ...context,
       seed: context.seed + attempt * 7919,
       useLibrary: false,
-    }).source
-    const freshDay = fresh.days.find((day) => day.weekday === weekday)
-    const freshName = freshDay && 'routine' in freshDay ? freshDay.routine : null
+    }).source.routines[dayIndex]
 
-    freshRoutine = fresh.routines.find(
-      (routine) => routine.name === freshName && JSON.stringify(routine.blocks) !== oldBlocks,
-    )
+    if (fresh && JSON.stringify(fresh.blocks) !== JSON.stringify(old.blocks)) {
+      return {
+        ...source,
+        routines: source.routines.map((routine) =>
+          routine === old ? { ...fresh, name: old.name } : routine,
+        ),
+      }
+    }
   }
 
-  if (!freshRoutine) {
-    return source
-  }
-
-  const otherNames = new Set(
-    source.days.flatMap((day) =>
-      day.weekday !== weekday && 'routine' in day && day.routine ? [day.routine] : [],
-    ),
-  )
-  const name = numberedName(freshRoutine.name, (value) => otherNames.has(value))
-
-  return {
-    ...source,
-    days: source.days.map((day) => (day.weekday === weekday ? { weekday, routine: name } : day)),
-    // The replaced routine goes, unless another day still trains it.
-    routines: [
-      ...source.routines.filter(
-        (routine) => routine.name !== oldName || otherNames.has(routine.name),
-      ),
-      { ...freshRoutine, name },
-    ],
-  }
+  return source
 }

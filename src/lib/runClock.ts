@@ -19,7 +19,6 @@ import {
   segmentDone,
   type CompiledRun,
 } from './runTimeline'
-import type { SessionPlanContext } from './routines'
 import type { Segment } from './segment'
 
 export { runTimes } from './runTimeline'
@@ -56,11 +55,7 @@ export function plannedEntry(block: Block, exerciseIndex: number, index: number)
 
 export function createRun(
   routine: RunRoutine,
-  {
-    readySeconds,
-    plan = null,
-    loads = {},
-  }: { readySeconds: number; plan?: SessionPlanContext | null; loads?: Run['loads'] },
+  { readySeconds, loads = {} }: { readySeconds: number; loads?: Run['loads'] },
 ): Run {
   const draft: Run = {
     routine,
@@ -76,7 +71,6 @@ export function createRun(
     banked: {},
     loggedAway: null,
     loads,
-    plan,
   }
 
   const { blocks, timeline } = compiledRun(draft)

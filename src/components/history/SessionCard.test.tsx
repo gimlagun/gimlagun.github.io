@@ -30,7 +30,6 @@ const session: WorkoutSession = {
   durationSeconds: 3000,
   prescription,
   items: [],
-  plan: null,
   notes: '',
 }
 

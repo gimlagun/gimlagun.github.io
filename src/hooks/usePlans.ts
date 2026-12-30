@@ -5,13 +5,17 @@ export type PlansStore = {
   plans: TrainingPlan[]
   /** The last write to storage failed, so the changes exist only in memory. */
   saveFailed: boolean
-  activePlans: TrainingPlan[]
+  /** The plan in use; the others wait. */
+  currentPlan: TrainingPlan | null
+  /** The new plan becomes the current one. */
   createPlan: (input: TrainingPlanInput) => TrainingPlan
-  updatePlan: (id: string, input: TrainingPlanInput) => void
+  updatePlan: (id: string, input: Partial<TrainingPlanInput>) => void
   deletePlan: (id: string) => void
   getPlan: (id: string) => TrainingPlan | undefined
-  archivePlan: (id: string) => void
-  restorePlan: (id: string) => void
+  /** Makes a plan the current one, or none with null. */
+  choosePlan: (id: string | null) => void
+  /** Puts a routine in the place of another in one plan, with the workouts of both. */
+  replaceRoutine: (planId: string, from: string, to: string) => void
   /** Re-reads storage after something replaced it, such as a restored backup. */
   reloadPlans: () => void
 }

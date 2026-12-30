@@ -17,7 +17,6 @@ function sessions(...agos: number[]): WorkoutSession[] {
       durationSeconds: 60,
       prescription: [],
       items: [],
-      plan: null,
       notes: '',
     }
   })

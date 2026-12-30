@@ -47,7 +47,6 @@ export function finishedOn(routine: Routine, id = `session-${routine.id}`): Work
       startedAt: START,
       finishedAt: clock,
       durationSeconds: 1800,
-      plan: null,
       language: 'en',
       blockSeconds: () => 123.4,
     }),

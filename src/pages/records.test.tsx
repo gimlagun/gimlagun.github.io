@@ -24,7 +24,6 @@ function session(id: string, finishedAt: string, weightKg = 40): WorkoutSession 
     startedAt: finishedAt,
     finishedAt,
     durationSeconds: 600,
-    plan: null,
     notes: '',
     prescription: [],
     items: [

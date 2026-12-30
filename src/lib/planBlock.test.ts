@@ -8,7 +8,7 @@ function parse(block: Record<string, unknown>) {
     JSON.stringify({
       planSourceVersion: 2,
       name: 'x',
-      days: [{ weekday: 1, routine: 'a' }],
+      days: [{ routine: 'a' }],
       routines: [{ name: 'a', blocks: [block] }],
     }),
   )
@@ -22,7 +22,6 @@ function build(block: Record<string, unknown>) {
   const built = compilePlanSource(parsed.source, {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '2026-01-05',
   }).routines[0]?.blocks[0]
   if (!built) {
     throw new Error('expected a block')

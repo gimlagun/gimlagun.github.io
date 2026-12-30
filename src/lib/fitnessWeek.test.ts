@@ -12,6 +12,7 @@ import {
   jumpLadder,
   steadyCardioIds,
 } from '@/data/planTemplates'
+import { defaultWeekdays, mapRotation } from './planDays'
 import { fitnessWeek, weekdayGap } from './fitnessWeek'
 import {
   blockExerciseIds,
@@ -32,24 +33,12 @@ const context: GeneratorContext = {
   useLibrary: false,
 }
 
-const WEEKS = [
-  [3],
-  [1, 4],
-  [1, 2],
-  [1, 3, 5],
-  [1, 2, 3],
-  [1, 2, 4, 5],
-  [1, 2, 3, 5, 6],
-  [1, 2, 3, 4, 5, 6],
-  [1, 2, 3, 4, 5, 6, 7],
-]
-
 function options(overrides: Partial<GeneratorOptions> = {}): GeneratorOptions {
   return {
     goal: 'fitness',
     sport: null,
     experience: 'intermediate',
-    weekdays: [1, 3, 5],
+    timesPerWeek: 3,
     sessionMinutes: 45,
     equipment: equipmentPresets['full-gym'],
     easeOn: [],
@@ -57,14 +46,17 @@ function options(overrides: Partial<GeneratorOptions> = {}): GeneratorOptions {
   }
 }
 
+/** A session, on a weekday of the usual week for how often the plan trains. */
 type Day = PlanSourceRoutine<PlanSourceBlock> & { weekday: number }
 
 function weekOf(source: PlanSource<PlanSourceBlock>): Day[] {
-  return source.days.flatMap((day) => {
-    const name = 'routine' in day ? day.routine : null
-    const routine = source.routines.find((item) => item.name === name)
-    return routine ? [{ ...routine, weekday: day.weekday }] : []
-  })
+  return mapRotation(source.days, defaultWeekdays(source.timesPerWeek)).flatMap(
+    ({ weekday, item: day }) => {
+      const name = 'routine' in day ? day.routine : null
+      const routine = source.routines.find((item) => item.name === name)
+      return routine ? [{ ...routine, weekday }] : []
+    },
+  )
 }
 
 function week(overrides: Partial<GeneratorOptions> = {}, extra: Partial<GeneratorContext> = {}) {
@@ -109,16 +101,16 @@ function buildWeeks() {
   for (const experience of experienceLevelIds) {
     for (const preset of equipmentPresetIds) {
       for (const sessionMinutes of [30, 45, 60, 75]) {
-        for (const weekdays of WEEKS) {
+        for (const timesPerWeek of [1, 2, 3, 4, 5, 6, 7]) {
           for (const seed of [1, 2]) {
             const answers = options({
               experience,
               equipment: equipmentPresets[preset],
               sessionMinutes,
-              weekdays,
+              timesPerWeek,
             })
             const { source } = generatePlan(answers, { ...context, seed })
-            const label = `${experience} ${preset} ${sessionMinutes} ${weekdays.join('')} #${seed}`
+            const label = `${experience} ${preset} ${sessionMinutes} ${timesPerWeek}x #${seed}`
             cases.push({ days: weekOf(source), answers, label })
           }
         }
@@ -243,7 +235,7 @@ describe('a general fitness week', () => {
 
   it('trains two different things on its two fast days', () => {
     for (let seed = 1; seed <= 40; seed += 1) {
-      const fast = week({ weekdays: [1, 2, 4, 5] }, { seed })
+      const fast = week({ timesPerWeek: 4 }, { seed })
         .filter(opensFast)
         .map(({ blocks }) =>
           blocks
@@ -280,7 +272,7 @@ describe('a general fitness week', () => {
   it('offers "Strong and fast" to the right answers only', () => {
     const answers = options({
       experience: 'intermediate',
-      weekdays: [1, 3, 5],
+      timesPerWeek: 3,
       sessionMinutes: 45,
       equipment: [...equipmentPresets['full-gym']],
     })
@@ -298,7 +290,7 @@ describe('a general fitness week', () => {
     expect(offered({ sessionMinutes: 60 })).toBe(true)
 
     expect(offered({ sessionMinutes: 30 })).toBe(false)
-    expect(offered({ weekdays: [1, 2, 4, 5] })).toBe(false)
+    expect(offered({ timesPerWeek: 4 })).toBe(false)
     expect(offered({ experience: 'beginner' })).toBe(false)
     expect(offered({ goal: 'strength' })).toBe(false)
     expect(offered({ equipment: [...equipmentPresets.home] })).toBe(false)

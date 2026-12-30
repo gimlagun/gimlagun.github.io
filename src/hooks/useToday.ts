@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { localDateKey } from '@/lib/planProgress'
+import { localDateKey } from '@/lib/dateKey'
 
 function millisecondsUntilTomorrow(now: Date): number {
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)

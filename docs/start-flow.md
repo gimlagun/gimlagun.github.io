@@ -1,7 +1,7 @@
 # Start flow
 
 How a new user learns what to do, without guides or tooltips: the next step is always the biggest
-thing on the screen. The path is **pick → train → repeat → plan**. The first workout comes before
+thing on the screen. The path is **pick → train → follow a plan**. The first workout comes before
 the plan, because it asks for less commitment and shows what the app does.
 
 ## Landing page (`/`)
@@ -13,7 +13,7 @@ loads the figures only when it comes near the screen, stops when it leaves it, c
 starts paused for people who prefer reduced motion. "Open Gimlagun" in the header is for people
 who already use the app.
 
-Then come three promises (know what to do, make it weekly, see progress), links to the library
+Then come three promises (know what to do, know what comes next, see progress), links to the library
 filtered for who the visitor is, and a section for people who bring their own training. The links name
 only sports with routines written for them, not those that only have general routines with their tag.
 Format names such as AMRAP belong only in the last section: they put beginners off.
@@ -30,8 +30,8 @@ on the user's situation; the first match wins:
 
 | Situation                                   | Card                                                  |
 | ------------------------------------------- | ----------------------------------------------------- |
-| An active plan                              | `TodayPlanCard`, one row per plan                     |
-| No routines (and no active plan)            | `StarterPicker`                                       |
+| A plan in use                               | `PlanNextCard`: its next session, **Start**           |
+| No routines (and no plan in use)            | `StarterPicker`                                       |
 | Routines, no plan, something finished today | Done today, and the next routine with a quieter Start |
 | Routines, no plan                           | The next routine, **Start**                           |
 
@@ -41,14 +41,13 @@ on the user's situation; the first match wins:
   the plan generator until it has answers of its own.
 - **Next routine without a plan** (`src/lib/nextRoutine.ts`): one saved since the last workout,
   otherwise the one done longest ago.
-- **Plan rest day**: the row offers **Do it today** for the next planned workout. It counts for its
-  own plan day, so that day is then done. Not offered after any workout today.
-
+- **With a plan**: the next session waits for the user, on whatever day. "Choose another" opens the others, and after enough
+  training the card suggests rest with a quieter Start ([training-plans.md](training-plans.md), What comes next).
 - **Fancy something else?** (`SuggestedRoutines`, `src/lib/suggestions.ts`): below the card, with or
-  without a plan and whatever is planned today, three library routines the user does not have yet.
-  They fit the active plan's answers (or the generator's last ones, or the first-run ones):
+  without a plan, three library routines the user does not have yet.
+  They fit the answers of the plan in use (or the generator's last ones, or the first-run ones):
   equipment and areas to go easy on always, then sport, goal, level and time. They change every
-  day. Start is quieter than the planned one, and the workout does not count for the plan.
+  day. Start is quieter than the plan's, and the workout counts for the plan only if it has that routine.
 
 While a workout is in progress, the training bar is the way back to it, and nothing else is
 suggested.
@@ -113,9 +112,9 @@ links to shared and library routines. In Safari the preview has a hint with "Cop
 
 ## After a workout
 
-When no plan is active, the summary asks **Repeat this every week?** The user picks the weekdays,
-with today's preselected. It creates a plan with that routine, and today's session counts when
-today is one of the days.
+The summary says what comes next in the plan. Without a plan in use it offers to follow one in a tap: "Next time: Full body
+B? Follow Beginner full body". The workout just done counts already. See [training-plans.md](training-plans.md), What
+comes next.
 
 ## The optional profile
 

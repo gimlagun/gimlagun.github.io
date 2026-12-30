@@ -51,7 +51,7 @@ const plan = (extra: Partial<GeneratorOptions> = {}): GeneratorOptions => ({
   goal: 'fitness',
   sport: null,
   experience: 'beginner',
-  weekdays: [1, 3, 5],
+  timesPerWeek: 3,
   sessionMinutes: 45,
   equipment: equipmentPresets['full-gym'],
   easeOn: [],
@@ -74,7 +74,6 @@ const compile = (source: PlanSource): RoutineInput[] =>
   compilePlanSource(source, {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '2026-01-05',
     language: 'en',
   }).routines
 
@@ -154,7 +153,7 @@ describe('balance work', () => {
                 sessionMinutes,
                 equipment,
                 easeOn,
-                weekdays: [1, 2, 3, 4, 5, 6, 7].slice(0, dayCount),
+                timesPerWeek: dayCount,
               }),
               context,
             )
@@ -223,8 +222,12 @@ describe('balance work', () => {
   })
 
   it('takes its share of the week, and an older user keeps the days of a younger one', () => {
-    const days = (age: number, weekdays: number[], goal: GeneratorOptions['goal'] = 'fitness') => {
-      const { source } = generatePlan(plan({ balance: undefined, goal, weekdays }), {
+    const days = (
+      age: number,
+      timesPerWeek: number,
+      goal: GeneratorOptions['goal'] = 'fitness',
+    ) => {
+      const { source } = generatePlan(plan({ balance: undefined, goal, timesPerWeek }), {
         ...context,
         age,
       })
@@ -238,21 +241,16 @@ describe('balance work', () => {
           )
           .map(({ name }) => name),
       )
-      return source.days.flatMap((day) =>
-        'routine' in day && balanced.has(day.routine ?? '') ? [day.weekday] : [],
+      return source.days.flatMap((day, index) =>
+        'routine' in day && balanced.has(day.routine) ? [index] : [],
       )
     }
 
-    expect([30, 50, 60, 65].map((age) => days(age, [1, 3, 5]).length)).toEqual([1, 2, 3, 3])
-    expect([30, 50, 65].map((age) => days(age, [1, 3, 5], 'muscle').length)).toEqual([0, 1, 3])
-    for (const weekdays of [
-      [1, 4],
-      [1, 3, 5],
-      [1, 2, 4, 5],
-      [1, 2, 3, 5, 6],
-    ]) {
+    expect([30, 50, 60, 65].map((age) => days(age, 3).length)).toEqual([1, 2, 3, 3])
+    expect([30, 50, 65].map((age) => days(age, 3, 'muscle').length)).toEqual([0, 1, 3])
+    for (const timesPerWeek of [2, 3, 4, 5]) {
       for (let age = 40; age < 70; age += 1) {
-        expect(days(age + 1, weekdays)).toEqual(expect.arrayContaining(days(age, weekdays)))
+        expect(days(age + 1, timesPerWeek)).toEqual(expect.arrayContaining(days(age, timesPerWeek)))
       }
     }
   })

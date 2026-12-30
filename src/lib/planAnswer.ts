@@ -8,6 +8,7 @@ const NUMBER_UNITS: Record<string, readonly string[]> = {
   planSourceVersion: [],
   routineSourceVersion: [],
   weekday: [],
+  timesPerWeek: [],
   sets: ['set', 'sets'],
   rounds: ['round', 'rounds'],
   reps: ['rep', 'reps'],
@@ -127,7 +128,7 @@ export function fixPlanAnswer(answer: unknown): { value: unknown; fixes: PlanAns
       }
       const entryPath = path ? `${path}.${key}` : key
       // A null routine is a rest day; any other null is a field left empty.
-      if ((entry === null && key !== 'routine') || (key === 'startDate' && entry === '')) {
+      if (entry === null && key !== 'routine') {
         continue
       }
 

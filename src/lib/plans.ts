@@ -3,23 +3,11 @@ import { removeStored, writeJson } from './storage'
 import { isTrainingPlan } from './validators'
 import type { GeneratorOptions } from './planGenerator'
 
-export type PlanDay = {
-  /** ISO weekday: 1 = Monday ... 7 = Sunday. At most one entry per weekday. */
-  weekday: number
-  /** null = explicit rest day; a weekday without an entry is rest too. */
-  routineId: string | null
-}
-
-export type PlanStatus = 'active' | 'archived'
-
-/** The weekly pattern that applied to every date before `until` (a local date key). */
-export type PlanDayChange = { until: string; days: PlanDay[] }
-
 /** The answers and seed a generated plan came from, for Refresh. */
 export type PlanGeneratorConfig = {
   options: GeneratorOptions
   seed: number
-  /** True when the routines were generated, false for a ready-made plan. Missing on older plans. */
+  /** True when the routines were generated, false for a ready-made plan. */
   custom?: boolean
 }
 
@@ -32,19 +20,22 @@ export type PlanAnswers = Pick<
   'experience' | 'sessionMinutes' | 'equipment' | 'easeOn'
 >
 
-/** An ongoing weekly pattern: it repeats every week until the plan is archived. */
+/** Routines that take turns, in order. It has no dates: the next one waits (`planOrder.ts`). */
 export type TrainingPlan = {
   id: string
   name: string
   description: string
-  /** Local date key, YYYY-MM-DD. */
-  startDate: string
-  days: PlanDay[]
-  status: PlanStatus
-  /** Local date key of archiving; adherence stops there. Missing on older plans. */
-  archivedAt?: string | null
-  /** Earlier patterns, oldest first, so that editing the days never rewrites the past. */
-  dayHistory?: PlanDayChange[]
+  /** Each routine once. The order only decides among those never done. */
+  routineIds: string[]
+  /** How often to train, from 1 to 7. A guide for the home, never a count of what is missing. */
+  timesPerWeek: number
+  /**
+   * Routines that each routine took the place of in this plan, such as the original of a copy:
+   * their workouts count as its own, so that it does not come up as never done.
+   */
+  replaced?: Record<string, string[]>
+  /** When it became the current plan, or null while it waits (`currentPlan`). */
+  currentSince: string | null
   /** Set when the plan came from the generator, so it can be refreshed. */
   generator: PlanGeneratorConfig | null
   /** The answers behind a plan made with AI; generated plans keep theirs in `generator`. */
@@ -55,7 +46,7 @@ export type TrainingPlan = {
 
 export type TrainingPlanInput = Pick<
   TrainingPlan,
-  'name' | 'description' | 'startDate' | 'days'
+  'name' | 'description' | 'routineIds' | 'timesPerWeek' | 'replaced'
 > & {
   generator?: PlanGeneratorConfig | null
   answers?: PlanAnswers | null
@@ -71,9 +62,34 @@ export function savePlans(plans: TrainingPlan[]): boolean {
   return writeJson(PLANS_KEY, plans)
 }
 
-/** The plans with a day that uses the routine. */
+/** The one plan in use. Two devices may each have chosen one before a sync: the latest wins. */
+export function currentPlan(plans: readonly TrainingPlan[]): TrainingPlan | null {
+  return plans.reduce<TrainingPlan | null>(
+    (latest, plan) =>
+      plan.currentSince !== null && plan.currentSince > (latest?.currentSince ?? '')
+        ? plan
+        : latest,
+    null,
+  )
+}
+
+/** The plans that have the routine. */
 export function plansUsingRoutine(plans: TrainingPlan[], routineId: string): TrainingPlan[] {
-  return plans.filter((plan) => plan.days.some((day) => day.routineId === routineId))
+  return plans.filter((plan) => plan.routineIds.includes(routineId))
+}
+
+/** The plan with another routine in the place of one of its own, whose workouts still count. */
+export function withRoutineReplaced(
+  plan: Pick<TrainingPlan, 'routineIds' | 'replaced'>,
+  from: string,
+  to: string,
+): Pick<TrainingPlan, 'routineIds' | 'replaced'> {
+  const { [from]: earlier = [], ...others } = plan.replaced ?? {}
+
+  return {
+    routineIds: plan.routineIds.map((id) => (id === from ? to : id)),
+    replaced: { ...others, [to]: [...earlier, from] },
+  }
 }
 
 export function clearPlans(): void {

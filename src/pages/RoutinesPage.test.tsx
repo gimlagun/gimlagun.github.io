@@ -5,7 +5,7 @@ import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { setActiveWorkout, toRunRoutine } from '@/lib/activeWorkout'
 import { createBlock, createExercise } from '@/lib/blockHelpers'
-import { savePlans, type TrainingPlan } from '@/lib/plans'
+import { savePlans } from '@/lib/plans'
 import {
   customExerciseRef,
   loadRoutines,
@@ -16,6 +16,7 @@ import {
 } from '@/lib/routines'
 import { createRun, start } from '@/lib/runClock'
 import { loadStarterAnswers } from '@/lib/starter'
+import { testPlan } from '@/test/plans'
 import { RoutinesPage } from './RoutinesPage'
 
 const stamp = '2026-12-01T10:00:00.000Z'
@@ -39,11 +40,7 @@ const routine = (id: string, extra: Partial<Routine> = {}): Routine => ({
   ...extra,
 })
 
-const session = (
-  routineId: string,
-  finishedAt: string,
-  plan: WorkoutSession['plan'] = null,
-): WorkoutSession => ({
+const session = (routineId: string, finishedAt: string): WorkoutSession => ({
   id: `s-${routineId}-${finishedAt}`,
   routineId,
   routineName: `${routineId} day`,
@@ -52,24 +49,13 @@ const session = (
   durationSeconds: 600,
   prescription: [],
   items: [],
-  plan,
   notes: '',
 })
 
 // Thursday, 24 December 2026.
 const NOW = new Date(2026, 11, 24, 12, 0, 0)
 
-const plan = (days: TrainingPlan['days']): TrainingPlan => ({
-  id: 'plan-1',
-  name: 'My plan',
-  description: '',
-  startDate: '2026-12-07',
-  days,
-  status: 'active',
-  generator: null,
-  createdAt: stamp,
-  updatedAt: stamp,
-})
+const plan = (routineIds: string[], timesPerWeek = 3) => testPlan({ routineIds, timesPerWeek })
 
 function Address() {
   const { pathname, search } = useLocation()
@@ -184,16 +170,11 @@ describe('home with routines', () => {
 describe('home suggestions', () => {
   const heading = () => screen.queryByRole('heading', { name: 'Fancy something else?' })
 
-  it('offers other routines on a day with a planned one, and starts one', async () => {
+  it('offers other routines below the plan, and starts one', async () => {
     saveRoutines([routine('push')])
-    savePlans([plan([{ weekday: 4, routineId: 'push' }])])
+    savePlans([plan(['push'])])
     renderHome()
 
-    const starts = screen.getAllByRole('link', { name: 'Start' })
-    expect(starts[0]).toHaveAttribute(
-      'href',
-      expect.stringMatching(/^\/workout\/push\?plan=plan-1/),
-    )
     expect(heading()).toBeInTheDocument()
     const suggested = screen.getAllByRole('button', { name: /^Start / })
     expect(suggested).toHaveLength(3)
@@ -204,64 +185,65 @@ describe('home suggestions', () => {
     expect(loadRoutines()).toHaveLength(2)
   })
 
-  it('offers them on a rest day too', () => {
-    saveRoutines([routine('push')])
-    savePlans([plan([{ weekday: 1, routineId: 'push' }])])
-    renderHome()
-
-    expect(heading()).toBeInTheDocument()
-  })
-
   it('leaves them out while a workout is in progress', () => {
     const saved = routine('push')
     saveRoutines([saved])
-    savePlans([plan([{ weekday: 4, routineId: 'push' }])])
+    savePlans([plan(['push'])])
     setActiveWorkout(start(createRun(toRunRoutine(saved), { readySeconds: 0 }), NOW.getTime()))
     renderHome()
 
     expect(heading()).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'My plan' })).not.toBeInTheDocument()
   })
 })
 
-describe('home with a plan on a rest day', () => {
-  it('links Do it today to the next planned workout', () => {
-    saveRoutines([routine('push')])
-    savePlans([plan([{ weekday: 1, routineId: 'push' }])])
+describe('home with a plan', () => {
+  const at = (day: number) => new Date(2026, 11, day, 9, 0, 0).toISOString()
+
+  it('has the next session, the last one, and the others one tap away', () => {
+    saveRoutines([routine('push'), routine('pull'), routine('legs')])
+    savePlans([plan(['push', 'pull', 'legs'])])
+    saveSessions([session('push', at(21))])
     renderHome()
 
-    const link = screen.getByRole('link', { name: 'Do push day today' })
-    expect(link).toHaveAttribute(
-      'href',
-      expect.stringMatching(/^\/workout\/push\?plan=plan-1&week=/),
-    )
-    expect(link).toHaveAttribute('href', expect.stringContaining('weekday=1'))
+    expect(screen.getByRole('heading', { name: 'Next' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'My plan' })).toHaveAttribute('href', '/plans/plan-1')
+    expect(screen.getByText('Last time: push day, 3 days ago')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start pull day' })).toHaveAttribute(
+      'href',
+      '/workout/pull',
+    )
+    expect(screen.queryByRole('link', { name: 'Start legs day' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Choose another' }))
+    expect(
+      screen.getAllByRole('link', { name: /^Start / }).map((link) => link.getAttribute('href')),
+    ).toEqual(['/workout/pull', '/workout/legs', '/workout/push'])
   })
 
-  it('does not offer it after a workout of the plan today', () => {
-    saveRoutines([routine('push')])
-    savePlans([plan([{ weekday: 1, routineId: 'push' }])])
-    saveSessions([
-      session('push', new Date(2026, 11, 24, 9, 0, 0).toISOString(), {
-        planId: 'plan-1',
-        planName: 'My plan',
-        weekIndex: 3,
-        weekday: 1,
-      }),
-    ])
+  it.each([
+    [24, 'Done for today.'],
+    [23, 'You trained yesterday. 3 times a week is enough, with a day of rest between.'],
+  ])('suggests rest after a workout on day %i, and Start stays', (day, text) => {
+    saveRoutines([routine('push'), routine('pull')])
+    savePlans([plan(['push', 'pull'])])
+    // Any workout asks for rest, also one that is not in the plan.
+    saveSessions([session('other', at(day))])
     renderHome()
 
-    expect(screen.queryByRole('link', { name: /today$/ })).not.toBeInTheDocument()
-    expect(screen.getByText(/^Done today/)).toBeInTheDocument()
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start push day' })).toBeInTheDocument()
   })
 
-  it('does not offer it after a workout outside the plan today', () => {
-    saveRoutines([routine('push')])
-    savePlans([plan([{ weekday: 1, routineId: 'push' }])])
-    saveSessions([session('push', new Date(2026, 11, 24, 9, 0, 0).toISOString(), null)])
-    renderHome()
+  it('goes on without a routine that is gone, and asks for one when none is left', () => {
+    saveRoutines([routine('pull')])
+    savePlans([plan(['gone', 'pull'])])
+    const view = renderHome()
+    expect(screen.getByRole('link', { name: 'Start pull day' })).toBeInTheDocument()
+    view.unmount()
 
-    expect(screen.queryByRole('link', { name: /today$/ })).not.toBeInTheDocument()
-    expect(screen.getByText(/^Rest day/)).toBeInTheDocument()
+    savePlans([plan(['gone'])])
+    renderHome()
+    expect(screen.getByRole('link', { name: 'Edit plan' })).toBeInTheDocument()
   })
 })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
+import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import {
   defaultRoutines,
   materializeLibraryRoutine,
@@ -12,13 +13,9 @@ import { localizedText } from '@/data/exercises'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { isDateKey } from '@/lib/dateKey'
 import { isPlanDraft } from '@/lib/formDrafts'
-import { localDateKey } from '@/lib/planProgress'
 import type { TrainingPlanInput } from '@/lib/plans'
-import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
-
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
+import { compactButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
 export function PlanEditorPage() {
   const { t, i18n } = useTranslation()
@@ -34,27 +31,22 @@ export function PlanEditorPage() {
   const existing = planId ? getPlan(planId) : undefined
   const editing = planId !== undefined
   // The plan keeps offering its own routines, also those deleted from the user's list.
-  const keptIds = new Set(existing?.days.map((day) => day.routineId))
-  const keptRoutines = [...keptIds].flatMap((id) => {
-    const routine = id ? getRoutine(id) : undefined
+  const keptRoutines = (existing?.routineIds ?? []).flatMap((id) => {
+    const routine = getRoutine(id)
     return routine?.planOnly ? [routine] : []
   })
   const selectableRoutines = [...routines, ...keptRoutines]
 
   const [name, setName] = useState(existing?.name ?? '')
   const [description, setDescription] = useState(existing?.description ?? '')
-  const [startDate, setStartDate] = useState(existing?.startDate ?? localDateKey(new Date()))
-  const [dayRoutines, setDayRoutines] = useState<Record<number, string>>(() => {
-    const result: Record<number, string> = {}
-    for (const weekday of WEEKDAYS) {
-      result[weekday] = existing?.days.find((day) => day.weekday === weekday)?.routineId ?? ''
-    }
-    return result
-  })
+  const [timesPerWeek, setTimesPerWeek] = useState(existing?.timesPerWeek ?? 3)
+  const [sessions, setSessions] = useState<string[]>(() =>
+    (existing?.routineIds ?? []).filter((id) => getRoutine(id)),
+  )
   const [error, setError] = useState<string | null>(null)
   const draft = useFormDraft({
     key: `plan:${planId ?? 'new'}`,
-    value: { name, description, startDate, dayRoutines },
+    value: { name, description, timesPerWeek, sessions },
     isDraft: isPlanDraft,
   })
 
@@ -86,17 +78,25 @@ export function PlanEditorPage() {
 
     setName(draft.offer.name)
     setDescription(draft.offer.description)
-    setStartDate(draft.offer.startDate)
-    setDayRoutines(
-      Object.fromEntries(
-        Object.entries(draft.offer.dayRoutines).map(([weekday, choice]) => [
-          weekday,
-          currentChoice(choice),
-        ]),
-      ),
-    )
+    setTimesPerWeek(draft.offer.timesPerWeek)
+    setSessions([...new Set(draft.offer.sessions.map(currentChoice).filter(Boolean))])
     setError(null)
     draft.dismissOffer()
+  }
+
+  function sessionName(choice: string): string {
+    const library = defaultRoutines.find(({ id }) => `library:${id}` === choice)
+    return library
+      ? localizedText(library.name, language)
+      : (getRoutine(choice)?.name ?? t('plans.missingRoutine'))
+  }
+
+  function move(index: number, by: -1 | 1) {
+    setSessions((previous) => {
+      const next = previous.filter((_, position) => position !== index)
+      next.splice(index + by, 0, ...previous.slice(index, index + 1))
+      return next
+    })
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -107,21 +107,11 @@ export function PlanEditorPage() {
       return
     }
 
-    if (!isDateKey(startDate)) {
-      setError(t('plans.editor.errorStart'))
-      return
-    }
-
     // Library picks become real routines only when the plan is saved.
     const created: LibraryRoutineRef[] = []
-    const days = WEEKDAYS.flatMap((weekday) => {
-      const choice = dayRoutines[weekday] ?? ''
-      if (!choice) {
-        return []
-      }
-
+    const chosen = sessions.flatMap((choice) => {
       if (!choice.startsWith('library:')) {
-        return [{ weekday, routineId: choice }]
+        return [choice]
       }
 
       const libraryId = choice.slice('library:'.length)
@@ -138,19 +128,21 @@ export function PlanEditorPage() {
         created.push(routine)
       }
 
-      return [{ weekday, routineId: routine.id }]
+      return [routine.id]
     })
+    // A library pick may be the user's copy that is in the list already.
+    const routineIds = [...new Set(chosen)]
 
-    if (days.length === 0) {
-      setError(t('plans.editor.errorDays'))
+    if (routineIds.length === 0) {
+      setError(t('plans.editor.errorSessions'))
       return
     }
 
     const input: TrainingPlanInput = {
       name: name.trim(),
       description: description.trim(),
-      startDate,
-      days,
+      timesPerWeek,
+      routineIds,
     }
 
     draft.clear()
@@ -162,6 +154,9 @@ export function PlanEditorPage() {
       navigate(`/plans/${created.id}`)
     }
   }
+
+  const addable = selectableRoutines.filter(({ id }) => !sessions.includes(id))
+  const addableLibrary = availableLibrary.filter(({ id }) => !sessions.includes(`library:${id}`))
 
   return (
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6 pb-6">
@@ -209,70 +204,96 @@ export function PlanEditorPage() {
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="plan-start" className="text-sm font-medium">
-          {t('plans.editor.startDate')}
-        </label>
-        <input
-          id="plan-start"
-          type="date"
-          max="9999-12-31"
-          value={startDate}
-          onChange={(event) => setStartDate(event.target.value)}
-          className={inputField}
-        />
-      </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1.5 text-sm font-medium">{t('plans.timesHeading')}</legend>
+        <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
+        <p className="text-sm text-ink-muted">{t('plans.timesHint')}</p>
+      </fieldset>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('plans.editor.daysHeading')}</h2>
-        <p className="text-sm text-ink-muted">{t('plans.editor.daysHint')}</p>
+        <h2 className="text-xl font-semibold tracking-tight">{t('plans.sessionsHeading')}</h2>
+        <p className="text-sm text-ink-muted">{t('plans.sessionsHint')}</p>
 
-        {selectableRoutines.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line px-4 py-3 text-sm text-ink-muted">
-            {t('plans.editor.noRoutines')}
-          </p>
+        {sessions.length > 0 ? (
+          <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
+            {sessions.map((choice, index) => {
+              const routine = sessionName(choice)
+              return (
+                <li key={choice} className="flex flex-col gap-2 px-4 py-3">
+                  <span className="text-sm font-medium">
+                    {index + 1}. {routine}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {index > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => move(index, -1)}
+                        aria-label={t('plans.moveUpLabel', { routine })}
+                        className={compactButton}
+                      >
+                        {t('plans.moveUp')}
+                      </button>
+                    ) : null}
+                    {index < sessions.length - 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => move(index, 1)}
+                        aria-label={t('plans.moveDownLabel', { routine })}
+                        className={compactButton}
+                      >
+                        {t('plans.moveDown')}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setSessions(sessions.filter((_, at) => at !== index))}
+                      aria-label={t('plans.editor.removeLabel', { routine })}
+                      className={compactButton}
+                    >
+                      {t('plans.editor.remove')}
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
         ) : null}
 
-        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
-          {WEEKDAYS.map((weekday) => (
-            <li
-              key={weekday}
-              className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
-            >
-              <label htmlFor={`plan-day-${weekday}`} className="text-sm font-medium">
-                {t(`planWeek.weekdaysLong.${weekday}`)}
-              </label>
-              <select
-                id={`plan-day-${weekday}`}
-                value={dayRoutines[weekday] ?? ''}
-                onChange={(event) =>
-                  setDayRoutines((previous) => ({ ...previous, [weekday]: event.target.value }))
-                }
-                className={`${inputField} w-full sm:w-64`}
-              >
-                <option value="">{t('planWeek.rest')}</option>
-                {selectableRoutines.length > 0 ? (
-                  <optgroup label={t('plans.editor.myRoutines')}>
-                    {selectableRoutines.map((routine) => (
-                      <option key={routine.id} value={routine.id}>
-                        {routine.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : null}
-                {availableLibrary.length > 0 ? (
-                  <optgroup label={t('plans.editor.library')}>
-                    {availableLibrary.map((routine) => (
-                      <option key={routine.id} value={`library:${routine.id}`}>
-                        {localizedText(routine.name, language)}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : null}
-              </select>
-            </li>
-          ))}
-        </ul>
+        <label htmlFor="plan-add" className="text-sm font-medium">
+          {t('plans.editor.add')}
+        </label>
+        <select
+          id="plan-add"
+          value=""
+          onChange={(event) => {
+            const choice = event.target.value
+            if (choice) {
+              setSessions((previous) => [...previous, choice])
+              setError(null)
+            }
+          }}
+          className={inputField}
+        >
+          <option value="">{t('plans.editor.addPlaceholder')}</option>
+          {addable.length > 0 ? (
+            <optgroup label={t('plans.editor.myRoutines')}>
+              {addable.map((routine) => (
+                <option key={routine.id} value={routine.id}>
+                  {routine.name}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+          {addableLibrary.length > 0 ? (
+            <optgroup label={t('plans.editor.library')}>
+              {addableLibrary.map((routine) => (
+                <option key={routine.id} value={`library:${routine.id}`}>
+                  {localizedText(routine.name, language)}
+                </option>
+              ))}
+            </optgroup>
+          ) : null}
+        </select>
       </section>
 
       {error ? (

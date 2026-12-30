@@ -252,7 +252,6 @@ describe('the reason for a surprise', () => {
             completedAt: at,
           },
         ],
-        plan: null,
         notes: '',
       },
     ])

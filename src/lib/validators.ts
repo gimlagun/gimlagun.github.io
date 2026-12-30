@@ -7,11 +7,10 @@ import {
 } from '@/data/planTemplates'
 import { entryCount, entryPosition } from './blockHelpers'
 import { isBlock } from './blockValidation'
-import { isDateKey } from './dateKey'
 import { isMetric } from './metrics'
 import type { LoggedResult } from './loggedResults'
 import type { TrainingPlan } from './plans'
-import type { PerformedItem, Routine, SessionPlanContext, WorkoutSession } from './routines'
+import type { PerformedItem, Routine, WorkoutSession } from './routines'
 import type { Position, Run, RunEntry, RunRoutine } from './runState'
 
 /**
@@ -128,20 +127,6 @@ export function isPerformedItem(value: unknown): value is PerformedItem {
   )
 }
 
-export function isSessionPlanContext(value: unknown): value is SessionPlanContext {
-  if (!isRecord(value)) {
-    return false
-  }
-
-  return (
-    typeof value.planId === 'string' &&
-    typeof value.planName === 'string' &&
-    typeof value.weekIndex === 'number' &&
-    typeof value.weekday === 'number' &&
-    (value.date === undefined || typeof value.date === 'string')
-  )
-}
-
 function isStringArrayOf(value: unknown, allowed: readonly string[]): boolean {
   return (
     Array.isArray(value) &&
@@ -164,7 +149,6 @@ export function isPlanGeneratorConfig(value: unknown): boolean {
     return false
   }
 
-  // Tolerated when missing: plans stored before the kind of plan was recorded.
   if (value.custom !== undefined && typeof value.custom !== 'boolean') {
     return false
   }
@@ -184,25 +168,18 @@ export function isPlanGeneratorConfig(value: unknown): boolean {
   return (
     generatorGoalIds.some((id) => id === options.goal) &&
     (options.sport === null || sportIds.some((id) => id === options.sport)) &&
-    Array.isArray(options.weekdays) &&
-    options.weekdays.length > 0 &&
-    options.weekdays.every(
-      (day) => typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= 7,
-    ) &&
+    isTimesPerWeek(options.timesPerWeek) &&
     isPlanAnswers(options)
   )
 }
 
-function isPlanDays(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.every(
-      (day) =>
-        isRecord(day) &&
-        typeof day.weekday === 'number' &&
-        (day.routineId === null || typeof day.routineId === 'string'),
-    )
-  )
+/** How often a plan trains: whole times a week, from 1 to 7. */
+export function isTimesPerWeek(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 7
+}
+
+function isIdList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((id) => typeof id === 'string')
 }
 
 export function isTrainingPlan(value: unknown): value is TrainingPlan {
@@ -214,20 +191,13 @@ export function isTrainingPlan(value: unknown): value is TrainingPlan {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
-    isDateKey(value.startDate) &&
-    isPlanDays(value.days) &&
-    // Tolerated when missing: plans that were never archived or re-planned.
-    (value.archivedAt === undefined || value.archivedAt === null || isDateKey(value.archivedAt)) &&
-    (value.dayHistory === undefined ||
-      (Array.isArray(value.dayHistory) &&
-        value.dayHistory.every(
-          (change) => isRecord(change) && isDateKey(change.until) && isPlanDays(change.days),
-        ))) &&
-    (value.status === 'active' || value.status === 'archived') &&
-    // Tolerated when missing: plans stored before the generator existed.
-    (value.generator === undefined ||
-      value.generator === null ||
-      isPlanGeneratorConfig(value.generator)) &&
+    isIdList(value.routineIds) &&
+    value.routineIds.length > 0 &&
+    new Set(value.routineIds).size === value.routineIds.length &&
+    isTimesPerWeek(value.timesPerWeek) &&
+    (value.replaced === undefined || isRecordOf(value.replaced, isIdList)) &&
+    (value.currentSince === null || isTimestamp(value.currentSince)) &&
+    (value.generator === null || isPlanGeneratorConfig(value.generator)) &&
     // Missing on plans that were not made with AI.
     (value.answers === undefined || value.answers === null || isPlanAnswers(value.answers)) &&
     isTimestamp(value.createdAt) &&
@@ -274,7 +244,6 @@ export function isWorkoutSession(value: unknown): value is WorkoutSession {
     Array.isArray(value.items) &&
     value.items.every(isPerformedItem) &&
     typeof value.notes === 'string' &&
-    (value.plan === null || isSessionPlanContext(value.plan)) &&
     (value.blockTimes === undefined || isBlockTimes(value.blockTimes))
   )
 }
@@ -409,7 +378,6 @@ export function isActiveWorkout(value: unknown): value is Run {
     isRecordOf(
       value.loads,
       (weights) => Array.isArray(weights) && weights.every((weight) => isNullOr(weight, isNumber)),
-    ) &&
-    (value.plan === null || isSessionPlanContext(value.plan))
+    )
   )
 }

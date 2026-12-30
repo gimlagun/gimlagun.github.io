@@ -133,7 +133,7 @@ function RoutineImportForm({
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { routines, createRoutine, updateRoutine } = useRoutines()
-  const { activePlans } = usePlans()
+  const { plans } = usePlans()
   const active = useActiveWorkout()
   const language = i18n.resolvedLanguage ?? i18n.language
   const fromLibrary = isFromLibrary({ libraryRoutineId: original.libraryRoutineId ?? null })
@@ -233,7 +233,7 @@ function RoutineImportForm({
       goal: 'fitness',
       sport: null,
       experience,
-      weekdays: known.weekdays,
+      timesPerWeek: known.timesPerWeek,
       sessionMinutes,
       equipment,
       easeOn,
@@ -344,7 +344,7 @@ function RoutineImportForm({
   }
 
   const summary = answerSummary({ experience, equipment, easeOn }, t, language)
-  const planCount = ownId ? plansUsingRoutine(activePlans, ownId).length : 0
+  const planCount = ownId ? plansUsingRoutine(plans, ownId).length : 0
   const inProgress = ownId !== undefined && active?.startedAt != null && active.routine.id === ownId
 
   return (

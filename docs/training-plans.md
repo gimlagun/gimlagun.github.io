@@ -1,7 +1,7 @@
 # Training plans
 
-A training plan is a weekly schedule on top of routines: it answers _what should I do today, and
-how far into the plan am I?_ Routines stay the unit of a workout; plans only schedule them.
+A training plan is a list of routines that take turns. It answers _what do I do next?_, on whatever day the
+user trains. Routines stay the unit of a workout; a plan only puts them in order.
 
 **Status:** implemented. Update this file in the same change as the model.
 
@@ -10,17 +10,14 @@ how far into the plan am I?_ Routines stay the unit of a workout; plans only sch
 `src/lib/plans.ts`:
 
 ```ts
-export type PlanDay = { weekday: number; routineId: string | null } // ISO 1..7, null = rest
-
 export type TrainingPlan = {
   id: string
   name: string
   description: string
-  startDate: string // local date key, YYYY-MM-DD
-  days: PlanDay[]
-  status: 'active' | 'archived'
-  archivedAt?: string | null // date key; adherence stops there
-  dayHistory?: { until: string; days: PlanDay[] }[] // patterns that applied before `until`
+  routineIds: string[] // each routine once, in order
+  timesPerWeek: number // 1..7, a guide
+  replaced?: Record<string, string[]> // routines each one took the place of
+  currentSince: string | null // null while the plan waits
   /** Answers and seed when the plan came from the generator, for Refresh. */
   generator: { options: GeneratorOptions; seed: number; custom?: boolean } | null
   /** Experience, minutes, equipment and areas to go easy on behind a plan made with AI. */
@@ -30,13 +27,13 @@ export type TrainingPlan = {
 }
 ```
 
-A plan has no end date or week count: it is a weekly pattern that repeats every
-week until it is archived. Several plans can be active at once; the home card
-lists one row per active plan: today's workout with Start, or "Rest day" or "Done today" with
-the next session, plus the last planned workout when it was missed. Plans are stored under the `plans` key and are
-part of the JSON backup (version 3). A rest day also offers the next planned workout with **Do it today**,
-which counts for its own plan day. When no plan is active, the workout summary can turn the routine
-into a weekly plan (**Repeat this every week?**), crediting today's session when today is one of the days.
+A plan has no dates, weekdays or end. **One plan is in use** and the others wait: `currentPlan` is the one with
+the latest `currentSince`, so two devices that each chose one agree after a sync. A new plan is put in use at once.
+"Use this plan" and "Stop using" (`choosePlan`) change it, and nothing is lost by waiting. Plans are stored under the
+`plans` key and are part of the JSON backup and of sync.
+
+Plans from before this model had weekdays. They are not converted: loading skips them (what was on the device can be
+downloaded under "Unreadable data" in `/data`), and a backup or a Drive file that has some gives everything else.
 
 `generator` is set by the generate flow and by ready-made plans, so the plan
 detail page can offer **Refresh exercises** (`/plans/:planId/refresh`: the plan's own routines with
@@ -52,23 +49,24 @@ Drafts are not part of the backup.
 
 ## Deleting and editing routines in use
 
-A plan day links to the live routine; plans never keep a copy of it.
+A plan links to the live routines; plans never keep a copy of them.
 
-- **Deleting** a routine that any plan uses, archived ones included, sets `planOnly` on it instead
+- **Deleting** a routine that any plan uses, waiting ones included, sets `planOnly` on it instead
   of removing it. `useRoutines().routines` leaves those out, so lists, pickers and name matching
   ignore them; `getRoutine` still finds them, so the plan works as before. The routine page can put
   it back in the user's list. Backup and sync include them.
 - A `planOnly` routine is removed for good when the user edits or deletes the last plan whose
-  `days` use it (`PlansProvider`). Never on load, reload or sync: a plan that is missing there may
-  only be unreadable. Archiving keeps it.
-- **Editing** a routine that active plans use shows a notice, since the plans change too, and
+  `routineIds` have it (`PlansProvider`). Never on load, reload or sync: a plan that is missing there may
+  only be unreadable. A plan that waits keeps it.
+- **Editing** a routine that plans use shows a notice, since the plans change too, and
   offers to save the changes as a new routine instead.
-- A plan day's Edit link opens the editor with `?plan=<id>&weekday=<n>`. When that day uses the
-  routine, Save and Cancel return to the plan, and on an active plan "Save a copy for this day"
-  replaces the generic save-as-new: it points only that weekday at the numbered copy.
-- Active plan days also offer Swap on each exercise (`swapExercise`), which edits the shared routine
-  in place, with an Undo that only applies while the routine still holds what the swap wrote. A day
-  with a library routine offers "Make a copy" instead, which takes its place in that plan.
+- The Edit link of a plan's routine opens the editor with `?plan=<id>`. When the plan has the routine, Save and
+  Cancel return to it, and "Save a copy for this plan" replaces the generic save-as-new.
+- The routines of the plan in use also offer Swap on each exercise (`swapExercise`), which edits the shared routine
+  in place, with an Undo that only applies while the routine still holds what the swap wrote. A library routine offers
+  "Make a copy" instead.
+- A copy takes the place of the original in that plan (`replaceRoutine`), which notes it in `replaced`: the workouts of
+  the original count as the copy's, so the copy does not come up as never done.
 
 ## Library routines
 
@@ -81,53 +79,42 @@ directly and creates them only when the plan is saved.
 ## Ready-made plans
 
 `src/data/libraryPlans.ts` holds curated plans built only from library routines,
-each with goals, levels, suitable day counts and a rotation. Equipment, sports
+each with goals, levels, the times a week it suits and a rotation. Equipment, sports
 and the longest session are derived from the routines, never written by hand.
-They are listed on the Plans page and browsable at `/plans/library/:libraryPlanId`, where a weekday picker
-maps the rotation onto the week and saves through the same preview as an import, without exercise
-edits. The saved plan is the user's schedule: later changes to the rotation in the library do not reach
+They are listed on the Plans page and browsable at `/plans/library/:libraryPlanId`, where the user says how
+many times a week and saves through the same preview as an import, without exercise
+edits. The saved plan is the user's own: later changes to the rotation in the library do not reach
 it, while changes to its library routines do.
 
-## Calendar semantics
+## What comes next
 
-`src/lib/planProgress.ts` derives everything from `(plan, sessions, today)`. Nothing is stored as
-a cursor:
+`src/lib/planOrder.ts` works everything out from the plan and the finished sessions. Nothing is stored as a cursor:
 
-- Weeks are anchored to the **Monday of the start date's calendar week**, so the week strip is a
-  real Monday-Sunday week even when the plan starts mid-week.
-- `weekIndex = floor(daysBetween(anchor, today) / 7) + 1`; it keeps counting with no upper bound,
-  since the plan only ends when the user archives it.
-- Slots before `startDate` are never planned. The plan is a guide: any not-done
-  planned slot of the current week can be started, including upcoming ones, and a
-  started slot is credited to its day even when that day is still ahead. A picker
-  under the week strip starts any routine off-plan.
-- A slot is done when a session carries a matching `plan.planId` and slot `date`. Sessions
-  without a date match by `weekIndex` and `weekday`; they are given their date before the plan's
-  start date changes. Several sessions on one day count once.
-- Editing the days applies from today on: the previous pattern is kept in `dayHistory`. Restoring
-  an archived plan records the archived stretch as having nothing planned.
-- An open day of an active plan can move its routine to another weekday (`moveDay` in
-  `src/lib/planDays.ts`): a routine already there trades places, otherwise the day becomes rest. It
-  saves through `updatePlan`, like any edit of the days, and offers Undo.
-- Adherence counts elapsed, planned, non-rest slots against done ones, up to the archive date.
-  Archived plans offer no next session.
-- Days of the first week before the start date are labelled "Before start".
-- Dates are handled as date keys only. Day math goes through UTC on the y/m/d components, so DST
-  never shifts a day; `useToday` refreshes the key at midnight and when the tab becomes visible.
+- **Next** is the first routine never done, in the order of the plan, then the one done longest ago (`planQueue`). So
+  two routines on three days a week take turns, training out of order needs no repair, and a routine added later comes first.
+- **A workout counts by its routine**, wherever it was started from and also from before the plan. Sessions say nothing
+  about plans; what older ones say is ignored.
+- A routine that no longer exists is skipped.
+- `planCounts` gives the sessions done since the day the plan was made, and those of this calendar week. There is no
+  adherence: nothing is ever missed or late.
+- **Rest** (`restReason`) is a suggestion after any workout today, after one yesterday when the plan leaves a day between
+  (up to three times a week), or when the last seven days have as many days trained as the plan asks for. The card says
+  so and Start gets quieter, but stays.
+- Dates are handled as local date keys (`src/lib/dateKey.ts`). Day math goes through UTC on the y/m/d components, so
+  DST never shifts a day; `useToday` refreshes the key at midnight and when the tab becomes visible.
+
+`PlanNextCard` shows it on the home and on the plan's page: the next session with Start, the last workout, and "Choose
+another", with the minutes, main muscles and last time of each of the others.
+
+After a workout, `PlanAfterWorkout` says what comes next when it counts for the plan in use. Without a plan in use it offers one
+(`src/lib/planOffer.ts`): a saved plan with that routine, else the ready-made plan with it that suits the known answers,
+followed in one tap, else a link to the generator. With another plan in use it says nothing.
 
 ## Disclaimer
 
 Plans are general guidance, not professional advice. `src/components/PlanDisclaimer.tsx` (copy
 under `plans.disclaimer`) is shown on the plans list, the plan detail page and the import preview
 above the save button. Any new plan surface, such as the generator, shows it too.
-
-## Session context
-
-`WorkoutSession` and the workout in progress (`Run` in `src/lib/runState.ts`) carry
-`plan: { planId, planName, weekIndex, weekday, date? } | null`. The context is validated from the workout
-URL (`?plan=&week=&weekday=`), kept in the active draft, and frozen into the session on finish.
-The plan name is copied so history does not depend on the plan still existing. An untagged
-finished session can be assigned to one of the current week's open slots from the finish screen.
 
 ## AI-assisted creation
 
@@ -136,14 +123,14 @@ imports and validates the answer. No API keys or backend.
 
 0. **Known answers** - the form starts from the generator's last answers, else the home's
    (`starter`). Areas to go easy on go into the notes, where the user sees them.
-1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, training
-   days, session length and equipment. It asks for a short summary in the user's language and then the
+1. **Brief** - `src/lib/planPrompt.ts` builds an English prompt from goal, experience, times
+   a week, session length and equipment. It asks for a short summary in the user's language and then the
    plan in one code block, so the user can judge it and ask for changes in the chat. Recent training
    (`src/lib/trainingSummary.ts`) is added only when the user ticks it, and never names or notes of
    sessions. `src/components/AiMessage.tsx` copies or shares it and says what comes next. The catalog is projected to a compact index
    (`id | name | default target`, grouped by category, filtered by equipment, bodyweight always
    included) - never the full catalog content. The prompt spells out block semantics, rest
-   defaults, time estimation, plan repetition and the output language, which applies to plan and
+   defaults, time estimation, how sessions take turns and the output language, which applies to plan and
    routine names, descriptions and free-text exercise names. It also asks for a hands-free flow:
    timed intervals, and blocks that share equipment placed together.
 2. **Answer** - the AI returns a **plan source** (`src/lib/planSource.ts`), a small versioned
@@ -152,8 +139,8 @@ imports and validates the answer. No API keys or backend.
    ```ts
    {
      planSourceVersion: 2,
-     name, description?, startDate?,
-     days: [{ weekday, routine: string | null } | { weekday, library: string }],
+     name, description?, timesPerWeek,
+     days: [{ routine: string } | { library: string }], // in order, each once
      routines: [{
        name, description?,
        blocks: PlanFormatBlock[] // the model's blocks (src/lib/planBlock.ts)
@@ -161,8 +148,8 @@ imports and validates the answer. No API keys or backend.
    }
    ```
 
-   `startDate` must be a real calendar day (`isDateKey` in `src/lib/dateKey.ts`, leap days
-   included). Sets and rounds are capped at `MAX_SETS`, seconds at `MAX_SECONDS`, reps, meters and
+   Answers from older prompts still import: days with `weekday` are put in that order, rest days (`routine: null`) and
+   repeats are dropped, `startDate` is ignored, and without `timesPerWeek` it is the number of training days. Sets and rounds are capped at `MAX_SETS`, seconds at `MAX_SECONDS`, reps, meters and
    calories at `MAX_TARGET_VALUE` and `weightKg` at `MAX_WEIGHT_KG` (`src/lib/limits.ts`); a larger
    value is a normal field error. When an answer holds several JSON objects, the last one with
    `planSourceVersion` is used, so a whole copied chat gives its newest plan.
@@ -190,7 +177,7 @@ imports and validates the answer. No API keys or backend.
    read by the field it has, `format` or `kind`, so an answer that mixes them imports too.
 
 3. **Parse** - `parsePlanSource` accepts bare JSON, a fenced block or the first balanced object in
-   prose. It validates structure, unique ISO weekdays, positive numbers, routine references
+   prose. It validates structure, positive numbers, routine references
    (against the source or the user's routines), duplicate routine names and conflicting metrics.
    Slips with one sensible reading are put right first (`src/lib/planAnswer.ts`): curly quotes,
    comments, trailing commas, numbers written as text, empty fields. A range stays one in an amount of
@@ -201,9 +188,9 @@ imports and validates the answer. No API keys or backend.
    first choice (`defaultExerciseChoices`): the same exercise without its equipment word, else the
    text as written. Similar exercises are only suggested. Nothing there blocks saving.
 5. **Compile** - `compilePlanSource` builds real blocks with `buildFormatBlock` (version 2) or `buildSourceBlock` (version 1),
-   creates a routine whose name is taken, by the user's list or a library day, under a numbered one
+   creates a routine whose name is taken, by the user's list or a library routine, under a numbered one
    ("Full body A 2"; only a refresh reuses by name, see `reuseByName`), estimates session time and warns about long sessions, empty
-   routines or a plan without rest days. In version 1, sets and circuits without an explicit duration are put on
+   routines or a plan for seven times a week. In version 1, sets and circuits without an explicit duration are put on
    the clock like library routines (`setsBlock` and `circuitBlock` in `src/data/defaultRoutines/build.ts`), and a circuit with a hold gets 10 s to
    change exercises unless the source says otherwise. Saving creates the routines first and the plan last.
 
@@ -212,7 +199,7 @@ imports and validates the answer. No API keys or backend.
    new chat works too. **Change with AI** on a plan's page (`/plans/import?change=<planId>`) does the
    same for a saved plan. `src/lib/planExport.ts` writes routines as version 2, which loses only
    the description of a free-text exercise and the routine's own time to get ready. The prompt says that a window of `every` holds its rest too. Routines the answer does not change
-   are reused, changed ones get a numbered name, and saving archives the old plan. The form starts
+   are reused, changed ones get a numbered name, and the old plan waits. The form starts
    from the plan's own answers (`generator` or `answers`), plus any newer area to go easy on. The
    goal and notes are not stored on the plan, since it travels in backups and sync.
 
@@ -224,13 +211,14 @@ The on-device plan generator, which produces the same plan source format without
 `src/data/planTemplates.ts`, and `src/components/PlanSourcePreview.tsx` is the review step shared
 with the AI import and ready-made plans.
 
-A library day is materialized by the compiler: the plan stores the routine like any other, and
+A library session is materialized by the compiler: the plan stores the routine like any other, and
 reuses the one in the user's list with the same `libraryRoutineId`.
 
 ## Code map
 
 - `src/lib/plans.ts` - model and storage.
-- `src/lib/planProgress.ts` - date keys, week index, week states, adherence, next slot.
+- `src/lib/planOrder.ts` - what comes next, the counts and when to suggest rest.
+- `src/lib/planOffer.ts` - the plan offered after a workout.
 - `src/lib/planSource.ts` - plan source types, parser, catalog resolution, compiler.
 - `src/lib/planPrompt.ts` - brief, catalog index, change and repair prompts.
 - `src/lib/planAnswer.ts` - slips of an AI answer put right before validating it.
@@ -239,9 +227,9 @@ reuses the one in the user's list with the same `libraryRoutineId`.
 - `src/lib/planExport.ts` - plans and routines written back as plan source.
 - `src/lib/trainingSummary.ts` - recent training for the prompt, when the user adds it.
 - `src/components/PlansProvider.tsx`, `src/hooks/usePlans.ts` - shared plan state.
-- `src/components/PlanWeekStrip.tsx`, `PlanSchedule.tsx`, `TodayPlanCard.tsx`, `PlanCard.tsx`,
-  `PlanDisclaimer.tsx` - plan UI.
-- `src/lib/planDays.ts` - maps a rotation onto the picked weekdays; default weekday patterns.
+- `src/components/PlanRoutines.tsx`, `PlanCard.tsx`, `TimesPerWeekPicker.tsx`, `PlanDisclaimer.tsx`,
+  `home/PlanNextCard.tsx`, `workout/PlanAfterWorkout.tsx` - plan UI.
+- `src/lib/planDays.ts` - the usual week for a number of times, for the generator's rules on rest.
 - `src/lib/planVolume.ts` - weekly sets per muscle group for the preview.
 - `src/lib/random.ts` - seeded random number generator (mulberry32).
 - `src/data/planTemplates.ts`, `src/lib/planGenerator.ts` - generator rules and engine.

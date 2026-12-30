@@ -84,6 +84,7 @@ function isPlanLike(value: unknown): boolean {
 const asPlan = (blocks: AnyPlanSourceBlock[]): PlanSource => ({
   planSourceVersion: 2,
   name: 'routine',
+  timesPerWeek: 1,
   days: [],
   routines: [{ name: 'routine', blocks }],
 })
@@ -95,7 +96,6 @@ function build(
   const compiled = compilePlanSource(asPlan(blocks), {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '',
     exerciseOverrides,
   })
   return compiled.routines[0]?.blocks ?? []
@@ -297,7 +297,7 @@ export function checkRoutine(
         !exerciseFitsOptions(entry, {
           goal: 'fitness',
           sport: null,
-          weekdays: [1],
+          timesPerWeek: 1,
           sessionMinutes: answers.sessionMinutes,
           // Only the areas count here: the level is the user's business.
           experience: 'advanced',

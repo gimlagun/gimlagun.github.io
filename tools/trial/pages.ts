@@ -44,7 +44,13 @@ await withChrome(out, async ({ send, open, save }) => {
       for (const path of paths.split(',')) {
         await open(`${base}${path}`)
         // Pages load their own code after the first one.
-        await new Promise((done) => setTimeout(done, 800))
+        for (let tries = 0; tries < 50; tries += 1) {
+          await new Promise((done) => setTimeout(done, 100))
+          if (await evaluate<boolean>(`document.querySelector('h1') !== null`)) {
+            break
+          }
+        }
+        await new Promise((done) => setTimeout(done, 500))
         const page = await evaluate<{ height: number; wide: boolean; title: string }>(`(() => {
           const { scrollWidth, clientWidth, scrollHeight } = document.documentElement
           return {

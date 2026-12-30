@@ -11,9 +11,9 @@ import { TailorBlocks } from './TailorBlocks'
 export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
   const { t } = useTranslation()
   const { updateRoutine } = useRoutines()
-  const { activePlans } = usePlans()
+  const { plans } = usePlans()
   const active = useActiveWorkout()
-  const planCount = plansUsingRoutine(activePlans, routine.id).length
+  const planCount = plansUsingRoutine(plans, routine.id).length
   // A workout that has started runs on its own copy of the routine.
   const inProgress = active?.startedAt != null && active.routine.id === routine.id
 

@@ -422,7 +422,6 @@ function sessionsOf({ format, exercise, doneElsewhereAt }: Trial): WorkoutSessio
         completedAt: yesterday,
         confirmed: true,
       })),
-      plan: null,
       notes: '',
     },
   ]

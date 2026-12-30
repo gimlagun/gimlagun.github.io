@@ -13,6 +13,7 @@ import { PlanEditorPage } from './PlanEditorPage'
 import { RoutineDetailPage } from './RoutineDetailPage'
 import { RoutineEditorPage } from './RoutineEditorPage'
 import { RoutinesPage } from './RoutinesPage'
+import { testPlan } from '@/test/plans'
 import { WorkoutPage } from './WorkoutPage'
 
 const stamp = '2026-01-01T00:00:00.000Z'
@@ -36,22 +37,8 @@ const routine = (id: string, extra: Partial<Routine> = {}): Routine => ({
   ...extra,
 })
 
-const plan = (
-  id: string,
-  routineIds: string[],
-  extra: Partial<TrainingPlan> = {},
-): TrainingPlan => ({
-  id,
-  name: id,
-  description: '',
-  startDate: '2026-01-05',
-  days: routineIds.map((routineId, index) => ({ weekday: index + 1, routineId })),
-  status: 'active',
-  generator: null,
-  createdAt: stamp,
-  updatedAt: stamp,
-  ...extra,
-})
+const plan = (id: string, routineIds: string[], extra: Partial<TrainingPlan> = {}) =>
+  testPlan({ id, name: id, routineIds, ...extra })
 
 function open(path: string) {
   return render(
@@ -87,11 +74,11 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it('finds the plans that use a routine, archived ones too', () => {
+it('finds the plans that use a routine, waiting ones too', () => {
   const plans: TrainingPlan[] = [
     plan('a', ['legs']),
     plan('b', ['arms']),
-    plan('c', ['legs'], { status: 'archived' }),
+    plan('c', ['legs'], { currentSince: null }),
   ]
   expect(plansUsingRoutine(plans, 'legs').map((item) => item.id)).toEqual(['a', 'c'])
 })
@@ -107,9 +94,9 @@ describe('deleting a routine', () => {
     expect(ids()).toEqual(['arms'])
   })
 
-  it('only takes it off the list when a plan uses it, even an archived one', () => {
+  it('only takes it off the list when a plan uses it, even a waiting one', () => {
     saveRoutines([routine('legs'), routine('arms')])
-    savePlans([plan('old', ['legs'], { status: 'archived' })])
+    savePlans([plan('old', ['legs'], { currentSince: null })])
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     open('/routines')
     click('More options · legs day')
@@ -130,7 +117,7 @@ describe('deleting a routine', () => {
     expect(screen.getAllByText('legs day').length).toBeGreaterThan(0)
     const start = screen.getAllByRole('link', { name: /^Start legs day/ })[0]
     const href = start?.getAttribute('href') ?? ''
-    expect(href).toContain('/workout/legs?plan=base')
+    expect(href).toBe('/workout/legs')
     view.unmount()
 
     open(href)
@@ -176,43 +163,43 @@ describe('a routine kept only for a plan', () => {
     expect(ids()).toEqual(['arms'])
   })
 
-  it.each(['active', 'archived'] as const)('stays while another %s plan uses it', (status) => {
-    savePlans([plan('base', ['legs']), plan('other', ['legs'], { status })])
+  it.each([stamp, null])('stays while another plan uses it, current since %s', (currentSince) => {
+    savePlans([plan('base', ['legs']), plan('other', ['legs'], { currentSince })])
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     open('/plans/base')
     click('Delete plan')
     expect(ids()).toEqual(['legs', 'arms'])
   })
 
-  it('stays when its plan is archived', () => {
+  it('stays when its plan is no longer used', () => {
     savePlans([plan('base', ['legs'])])
     open('/plans/base')
-    click('Archive')
+    click('Stop using')
     expect(ids()).toEqual(['legs', 'arms'])
   })
 
-  it('stays selected in the plan editor until the user replaces it', () => {
+  it('stays in the plan editor until the user replaces it', () => {
     savePlans([plan('base', ['legs'])])
     const view = open('/plans/base/edit')
-    const monday = screen.getByLabelText('Monday')
-    expect(monday).toHaveValue('legs')
-    expect(monday).toHaveDisplayValue('legs day')
+    expect(screen.getByText('1. legs day')).toBeInTheDocument()
     click('Save plan')
-    expect(loadPlans()[0]?.days).toEqual([{ weekday: 1, routineId: 'legs' }])
+    expect(loadPlans()[0]?.routineIds).toEqual(['legs'])
     expect(ids()).toEqual(['legs', 'arms'])
     view.unmount()
 
     open('/plans/base/edit')
-    fireEvent.change(screen.getByLabelText('Monday'), { target: { value: 'arms' } })
+    fireEvent.change(screen.getByLabelText('Add a routine'), { target: { value: 'arms' } })
+    click('Remove legs day')
     click('Save plan')
-    expect(loadPlans()[0]?.days).toEqual([{ weekday: 1, routineId: 'arms' }])
+    expect(loadPlans()[0]?.routineIds).toEqual(['arms'])
     expect(ids()).toEqual(['arms'])
   })
 
   it('is kept by an edit while another plan uses it', () => {
-    savePlans([plan('base', ['legs']), plan('other', ['legs'], { status: 'archived' })])
+    savePlans([plan('base', ['legs']), plan('other', ['legs'], { currentSince: null })])
     open('/plans/base/edit')
-    fireEvent.change(screen.getByLabelText('Monday'), { target: { value: 'arms' } })
+    fireEvent.change(screen.getByLabelText('Add a routine'), { target: { value: 'arms' } })
+    click('Remove legs day')
     click('Save plan')
     expect(ids()).toEqual(['legs', 'arms'])
   })
@@ -226,13 +213,13 @@ describe('a routine kept only for a plan', () => {
     const second = open('/plans/base/edit')
     click('Restore')
     expect(screen.getByLabelText('Plan name')).toHaveValue('Renamed')
-    expect(screen.getByLabelText('Monday')).toHaveValue('legs')
+    expect(screen.getByText('1. legs day')).toBeInTheDocument()
     second.unmount()
 
     open('/plans/other/edit')
-    const monday = within(screen.getByLabelText('Monday'))
-    expect(monday.getByRole('option', { name: 'arms day' })).toBeInTheDocument()
-    expect(monday.queryByRole('option', { name: 'legs day' })).toBeNull()
+    expect(screen.getByText('1. arms day')).toBeInTheDocument()
+    const add = within(screen.getByLabelText('Add a routine'))
+    expect(add.queryByRole('option', { name: 'legs day' })).toBeNull()
   })
 
   it('survives a load or a reload where its plan is missing', () => {

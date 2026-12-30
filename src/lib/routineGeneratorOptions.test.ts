@@ -59,7 +59,7 @@ describe('routineGeneratorOptions', () => {
       goal: 'sport',
       sport: 'running',
       experience: 'advanced',
-      weekdays: [1],
+      timesPerWeek: 1,
       sessionMinutes: 50,
       equipment: ['barbell'],
       easeOn: [],

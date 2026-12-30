@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emptyData, emptyMeta, hashOf, touchMeta, type SyncData } from './syncMerge'
 import { finishedOn, libraryAsSaved } from './upgrade/fixtures'
+import { testPlan } from '@/test/plans'
 import type { Routine } from './routines'
 import type { TrainingPlan } from './plans'
 
@@ -166,9 +167,9 @@ const plan: TrainingPlan = {
   id: 'plan-1',
   name: 'Plan',
   description: '',
-  startDate: '2026-01-05',
-  days: [],
-  status: 'active',
+  routineIds: [],
+  timesPerWeek: 3,
+  currentSince: '2026-01-01T00:00:00.000Z',
   generator: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -489,6 +490,43 @@ describe('a cloud file from before the new blocks', () => {
     }
     // What went up is the new model, and the same routines.
     expect(cloudRoutines()).toEqual(ids(a))
+  })
+
+  it('goes on syncing when it has plans with weekdays, which are left out', async () => {
+    const oldPlan = {
+      id: 'old-plan',
+      name: 'Old plan',
+      description: '',
+      startDate: '2025-03-03',
+      days: [{ weekday: 1, routineId: oldRoutines[0]?.id ?? null }],
+      status: 'active',
+      generator: null,
+      createdAt: '2025-03-01T00:00:00.000Z',
+      updatedAt: '2025-03-01T00:00:00.000Z',
+    }
+    const file = JSON.parse(oldFile()) as { meta: unknown; data: { plans: unknown[] } }
+    file.data.plans = [oldPlan]
+    file.meta = touchMeta(emptyMeta(), { ...oldData, plans: [oldPlan] } as unknown as SyncData, T0)
+    addFile(JSON.stringify(file))
+
+    const a = await device('A')
+    window.localStorage.setItem('gimlagun:plans', JSON.stringify([oldPlan]))
+    a.routines.saveRoutines([routine('mine')])
+    await connect(a)
+
+    expect(a.sync.getSyncState()).toMatchObject({ status: 'idle', error: null, pending: false })
+    expect(ids(a).sort()).toEqual(['mine', ...oldRoutines.map((saved) => saved.id)].sort())
+    expect(a.routines.loadSessions()).toHaveLength(oldSessions.length)
+    expect(a.plans.loadPlans()).toEqual([])
+
+    // A new plan reaches the other device.
+    a.plans.savePlans([testPlan({ id: 'new-plan', routineIds: ['mine'] })])
+    await a.sync.syncNow()
+    const b = await device('B')
+    await connect(b)
+    expect(b.sync.getSyncState()).toMatchObject({ status: 'idle', error: null })
+    expect(b.plans.loadPlans().map((plan) => plan.id)).toEqual(['new-plan'])
+    expect(ids(b)).toContain('mine')
   })
 
   it('is read by a device with nothing yet, which keeps the whole history', async () => {

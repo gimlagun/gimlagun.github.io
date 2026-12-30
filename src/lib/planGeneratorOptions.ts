@@ -7,6 +7,7 @@ import {
 } from '@/data/planTemplates'
 import type { GeneratorOptions } from './planGenerator'
 import { readJson, removeStored, writeJson } from './storage'
+import { isTimesPerWeek } from './validators'
 
 const OPTIONS_KEY = 'planGeneratorOptions'
 
@@ -23,15 +24,9 @@ export function loadGeneratorOptions(): GeneratorOptions | null {
 
   const goal = generatorGoalIds.find((id) => id === stored.goal)
   const experience = experienceLevelIds.find((id) => id === stored.experience)
-  const weekdays = Array.isArray(stored.weekdays)
-    ? stored.weekdays.filter(
-        (day): day is number =>
-          typeof day === 'number' && Number.isInteger(day) && day >= 1 && day <= 7,
-      )
-    : []
   const sessionMinutes = typeof stored.sessionMinutes === 'number' ? stored.sessionMinutes : 0
 
-  if (!goal || !experience || weekdays.length === 0 || sessionMinutes <= 0) {
+  if (!goal || !experience || sessionMinutes <= 0) {
     return null
   }
 
@@ -48,7 +43,8 @@ export function loadGeneratorOptions(): GeneratorOptions | null {
     goal,
     sport,
     experience,
-    weekdays: [...new Set(weekdays)].sort((a, b) => a - b),
+    // Answers from before plans counted times a week have none: the usual three.
+    timesPerWeek: isTimesPerWeek(stored.timesPerWeek) ? stored.timesPerWeek : 3,
     sessionMinutes,
     equipment,
     easeOn,

@@ -7,12 +7,13 @@ import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines
 import { blockSets } from '@/lib/swapExercise'
 import { exerciseCatalogById } from '@/data/exercises'
 import { catalogExercise, exerciseCatalogId } from '@/lib/exerciseRef'
-import { savePlans, type TrainingPlan } from '@/lib/plans'
+import { savePlans } from '@/lib/plans'
 import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 import { LibraryPage } from './LibraryPage'
 import { LibraryRoutinePage } from './LibraryRoutinePage'
 import { RoutineDetailPage } from './RoutineDetailPage'
 import { RoutineEditorPage } from './RoutineEditorPage'
+import { testPlan } from '@/test/plans'
 import { RoutinesPage } from './RoutinesPage'
 
 function Address() {
@@ -178,21 +179,11 @@ describe('a copy of a saved routine', () => {
 describe("tailoring the user's routine", () => {
   it('writes a saved routine at once and undoes a removal exactly', () => {
     const copy = ownPushDay()
-    const plan: TrainingPlan = {
-      id: 'plan',
-      name: 'My plan',
-      description: '',
-      startDate: '2026-12-01',
-      days: [{ weekday: 1, routineId: copy.id }],
-      status: 'active',
-      generator: null,
-      createdAt: '2026-12-01T10:00:00.000Z',
-      updatedAt: '2026-12-01T10:00:00.000Z',
-    }
+    const plan = testPlan({ routineIds: [copy.id] })
     saveRoutines([copy])
     savePlans([plan])
     renderAt('/routines/mine')
-    expect(screen.getByText(/1 active plan uses this routine/)).toBeInTheDocument()
+    expect(screen.getByText(/1 plan uses this routine/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /^Bench press/ }))
     fireEvent.click(screen.getByRole('button', { name: /^More: Sets/ }))

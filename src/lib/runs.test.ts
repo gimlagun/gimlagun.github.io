@@ -31,7 +31,6 @@ function run(
       actual: { value, weightKg: null, rpe: null, durationSeconds: null, ...actual },
       completedAt: at,
     })),
-    plan: null,
     notes: '',
   }
 }

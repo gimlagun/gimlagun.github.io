@@ -2,8 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
-import { savePlans, loadPlans, type TrainingPlan } from '@/lib/plans'
+import { savePlans, loadPlans } from '@/lib/plans'
 import { createBlock, createExercise } from '@/lib/blockHelpers'
+import { testPlan } from '@/test/plans'
 import { customExerciseRef, saveRoutines, type Routine } from '@/lib/routines'
 
 const routine: Routine = {
@@ -21,20 +22,7 @@ const routine: Routine = {
   updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
-const plan: TrainingPlan = {
-  id: 'plan-1',
-  name: 'Base',
-  description: '',
-  startDate: '2026-01-05',
-  days: [
-    { weekday: 3, routineId: 'legs' },
-    { weekday: 5, routineId: 'legs' },
-  ],
-  status: 'active',
-  generator: null,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
-}
+const plan = testPlan({ name: 'Base', routineIds: ['legs'], timesPerWeek: 2 })
 
 async function renderAt(path: string) {
   render(
@@ -47,7 +35,6 @@ async function renderAt(path: string) {
 }
 
 beforeEach(() => {
-  // A Thursday, the day after a planned one.
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 0, 8, 12))
   saveRoutines([routine])
@@ -59,44 +46,36 @@ afterEach(() => {
 })
 
 describe('plan pages', { timeout: 20_000 }, () => {
-  it('shows the rest day, the next session and the missed one at home', async () => {
+  it('has the next session at home, and never one that was missed', async () => {
     await renderAt('/routines')
 
-    expect(screen.getByText('Rest day · Next: Fri, Leg day')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start Leg day on Wed' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Start Leg day' })).toHaveAttribute(
       'href',
-      '/workout/legs?plan=plan-1&week=1&weekday=3',
+      '/workout/legs',
     )
+    expect(document.body).not.toHaveTextContent(/missed/i)
   })
 
-  it('puts today first on the plan page and remembers when it was archived', async () => {
+  it('puts what comes next first on the plan page, and lets the plan wait', async () => {
     await renderAt('/plans/plan-1')
-    expect(document.querySelector('main h2')).toHaveTextContent('Today')
+    expect(document.querySelector('main h2')).toHaveTextContent('Next')
 
-    fireEvent.click(screen.getByText('Archive'))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop using' }))
+    expect(screen.queryByRole('link', { name: 'Start Leg day' })).not.toBeInTheDocument()
+    expect(loadPlans()[0]?.currentSince).toBeNull()
 
-    expect(document.querySelector('#plan-today-heading')).not.toBeInTheDocument()
-    expect(loadPlans()[0]?.archivedAt).toBe('2026-01-08')
+    fireEvent.click(screen.getByRole('button', { name: 'Use this plan' }))
+    expect(screen.getByRole('link', { name: 'Start Leg day' })).toBeInTheDocument()
   })
 
-  it('never saves a start date that could not be read back', async () => {
-    await renderAt('/plans/plan-1/edit')
+  it('lists the plan in use and the ones that wait', async () => {
+    savePlans([plan, testPlan({ id: 'other', name: 'Other', currentSince: null })])
+    await renderAt('/plans')
 
-    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '12026-01-05' } })
-    fireEvent.submit(screen.getByLabelText('Start date').closest('form') as HTMLFormElement)
-
-    expect(screen.getByText('Set a start date.')).toBeInTheDocument()
-    expect(loadPlans()).toEqual([plan])
-  })
-
-  it('never creates a plan with a start date that could not be read back', async () => {
-    await renderAt('/plans/library/barbell-5x5')
-
-    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '12026-01-05' } })
-    fireEvent.submit(screen.getByLabelText('Start date').closest('form') as HTMLFormElement)
-
-    expect(screen.getByLabelText('Start date')).toHaveAttribute('aria-invalid', 'true')
-    expect(loadPlans()).toEqual([plan])
+    const section = (name: string) =>
+      within(screen.getByRole('heading', { name }).closest('section') as HTMLElement)
+    expect(section('Your plan now').getByRole('link', { name: 'Base' })).toBeInTheDocument()
+    expect(section('Waiting').getByRole('link', { name: 'Other' })).toBeInTheDocument()
   })
 
   it('focuses the ready-made plans when linked to', async () => {

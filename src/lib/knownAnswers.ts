@@ -26,7 +26,7 @@ export function knownAnswers() {
     ...answers,
     // Only when every session would have it: the prompt has no shares, nor the age.
     balance: balanceShare(answers.balance, profileAge(profile), false) === 1,
-    weekdays: options?.weekdays ?? [1, 3, 5],
+    timesPerWeek: options?.timesPerWeek ?? 3,
     sessionMinutes: options?.sessionMinutes ?? starter?.minutes ?? 45,
   }
 }

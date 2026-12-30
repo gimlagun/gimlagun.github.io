@@ -154,7 +154,7 @@
     "seeExercises": "See exercises",
     "seeAll": "See all {{count}} routines",
     "createOwn": "Create my own",
-    "planWeek": "Plan my week",
+    "planWeek": "Make a plan",
     "nextTitle": "Next workout",
     "doneToday": "Done today: {{routine}}",
     "lastDone": "Last done: {{date}}",
@@ -188,7 +188,6 @@
     "exportGarmin": "Export to Garmin",
     "recentTitle": "Recent activity",
     "viewAll": "View all",
-    "noSessions": "Finished workouts will show up here.",
     "sessionSets": "{{done}} / {{total}} sets",
     "sessionSetsDone": "Sets: {{done}}",
     "blockMeta": {
@@ -210,8 +209,8 @@
     "newTitle": "New routine",
     "editTitle": "Edit routine",
     "inProgressNotice": "Changes apply from your next workout",
-    "usedInPlans_one": "{{count}} active plan uses this routine. Saving changes the plan too.",
-    "usedInPlans_other": "{{count}} active plans use this routine. Saving changes those plans too.",
+    "usedInPlans_one": "{{count}} plan uses this routine. Saving changes the plan too.",
+    "usedInPlans_other": "{{count}} plans use this routine. Saving changes those plans too.",
     "routineName": "Routine name",
     "routineNamePlaceholder": "Push day",
     "description": "Description (optional)",
@@ -332,7 +331,6 @@
     "moveDown": "Move down",
     "save": "Save routine",
     "saveAsNew": "Save as a new routine",
-    "saveForDay": "Save a copy for this day",
     "errorName": "Give the routine a name.",
     "errorExercises": "Add at least one exercise.",
     "errorExerciseName": "Every exercise needs a name.",
@@ -340,7 +338,8 @@
     "errorTargets": "Give one target, or one for every round.",
     "errorRange": "A range cannot end below where it starts.",
     "notFound": "Routine not found",
-    "backToRoutines": "Back to routines"
+    "backToRoutines": "Back to routines",
+    "saveForPlan": "Save a copy for this plan"
   },
   "workout": {
     "elapsed": "Elapsed",
@@ -628,8 +627,8 @@
     "noReplacement": "No close replacement for: {{exercises}}. You can swap or remove exercises below.",
     "hint": "Swap any exercise, or open it to change sets and reps.",
     "swapped": "{{to}} replaces {{from}}.",
-    "usedInPlans_one": "{{count}} active plan uses this routine. Changes here change the plan too.",
-    "usedInPlans_other": "{{count}} active plans use this routine. Changes here change those plans too.",
+    "usedInPlans_one": "{{count}} plan uses this routine. Changes here change the plan too.",
+    "usedInPlans_other": "{{count}} plans use this routine. Changes here change those plans too.",
     "adjust": "Adjust this routine:",
     "shorter": "Shorter",
     "longer": "Longer",
@@ -734,7 +733,6 @@
       "columns": {
         "finishedAt": "Finished at",
         "workout": "Workout",
-        "plan": "Plan",
         "exercise": "Exercise",
         "side": "Side",
         "confirmed": "Confirmed"
@@ -938,7 +936,7 @@
       "sharing": {
         "title": "When you choose to share",
         "p1": "Backups: the file you download or share contains your training data and your profile. Where it goes is up to you. The history file (CSV) contains your workouts and logged results, with your notes.",
-        "p2": "Plans created and routines changed with AI: for a plan, Gimlagun writes a prompt with your goal, experience, training days, equipment and notes. To change a routine or a plan, the prompt has your request and that routine or plan: its names, descriptions, exercises, notes and weights. For a routine it also has your experience, session length, equipment and the areas to go easy on. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. The sports in your profile, cardio outside the app, birth year and body weight are never added to the prompt.",
+        "p2": "Plans created and routines changed with AI: for a plan, Gimlagun writes a prompt with your goal, experience, times a week, equipment and notes. To change a routine or a plan, the prompt has your request and that routine or plan: its names, descriptions, exercises, notes and weights. For a routine it also has your experience, session length, equipment and the areas to go easy on. If you choose to include your recent training, it also has how often you trained, your best sets and your favorite exercises. It is sent only if you paste or share it into an AI service, whose own privacy policy then applies. The sports in your profile, cardio outside the app, birth year and body weight are never added to the prompt.",
         "p3": "Feedback: the form opens GitHub with what you wrote and, if you leave the option on, your language, screen size and browser. Issues on GitHub are public, so leave out personal or health details.",
         "p4": "Routines: the link you share contains the routine itself, with its name, description and exercises, and your weights if you include them. Anyone with the link can read it. Opening it does not send the routine to any server."
       },
@@ -1040,8 +1038,8 @@
         "body": "Ready-made routines for your sport, level, equipment and time. Every exercise has clear instructions."
       },
       "repeat": {
-        "title": "Make it weekly",
-        "body": "Liked a workout? Pick your days and it becomes your plan. Or answer a few questions and get a full week for your sport."
+        "title": "Know what comes next",
+        "body": "Follow a plan and your next session is always ready, whatever day you train. Answer a few questions to get one for your sport."
       },
       "progress": {
         "title": "See yourself improve",
@@ -1072,42 +1070,13 @@
     "delete": "Delete local data",
     "deleteConfirm": "Delete all data stored on this device? This cannot be undone."
   },
-  "planWeek": {
-    "weekdays": {
-      "1": "Mon",
-      "2": "Tue",
-      "3": "Wed",
-      "4": "Thu",
-      "5": "Fri",
-      "6": "Sat",
-      "7": "Sun"
-    },
-    "weekdaysLong": {
-      "1": "Monday",
-      "2": "Tuesday",
-      "3": "Wednesday",
-      "4": "Thursday",
-      "5": "Friday",
-      "6": "Saturday",
-      "7": "Sunday"
-    },
-    "rest": "Rest",
-    "states": {
-      "done": "Done",
-      "missed": "Missed",
-      "today": "Today",
-      "upcoming": "Upcoming",
-      "rest": "Rest",
-      "before": "Before start"
-    }
-  },
   "plans": {
     "title": "Training plans",
     "new": "New plan",
     "newOptions": {
       "readyMade": {
         "title": "Ready-made",
-        "body": "Weekly splits built from library routines."
+        "body": "Library routines that take turns."
       },
       "import": {
         "title": "Create with AI",
@@ -1115,48 +1084,24 @@
       },
       "manual": {
         "title": "Build manually",
-        "body": "Pick a routine for each day."
+        "body": "Pick the routines and their order."
       }
     },
     "readyMadeTitle": "Ready-made plans",
-    "readyMadeDays": "{{days}} days a week",
+    "readyMadeDays": "{{days}} times a week",
     "planRotation": "Rotation",
     "planLongest": "Longest session: about {{minutes}} min.",
     "planReadOnly": "The routines of a ready-made plan can't be changed here. Once the plan is saved, you can make a copy of any of them and change it.",
-    "planWeekdays": "Training days",
-    "planWeekdaysHint": "The rotation repeats across the days you pick.",
     "planDayFromLibrary": "Library routine:",
     "emptyTitle": "No plans yet",
     "emptyBody": "Create one or start from a ready-made plan below.",
-    "activeHeading": "Active",
-    "archivedHeading": "Archived",
-    "statusActive": "Active",
-    "statusArchived": "Archived",
-    "weekOpen": "Week {{week}}",
-    "adherenceShort": "{{percent}}% adherence",
-    "nextUp": "Next up",
-    "nextOn": "Next: {{weekday}}, {{routine}}",
-    "missedOn": "Missed {{weekday}}: {{routine}}",
-    "nothingUpcoming": "Nothing scheduled ahead.",
+    "nextUp": "Next",
     "open": "Open plan",
-    "todayTitle": "Today",
-    "manage": "All plans",
-    "doneToday": "Done today",
-    "restToday": "Rest day",
-    "startsOn": "Starts {{date}}",
-    "startsOnShort": "Start: {{date}}",
-    "weekAndRoutine": "Week {{week}} · {{routine}}",
-    "weekLabel": "Week",
-    "plannedLabel": "Planned",
-    "doneLabel": "Done",
-    "adherenceLabel": "Adherence",
+    "doneLabel": "Sessions done",
     "thisWeek": "This week",
-    "notStarted": "Not started yet",
-    "scheduleHeading": "Weekly schedule",
     "exerciseCount_one": "{{count}} exercise",
     "exerciseCount_other": "{{count}} exercises",
     "openRoutine": "Open routine",
-    "restDayBody": "Nothing planned.",
     "missingRoutine": "Routine missing",
     "missingRoutineBody": "This routine was deleted. Edit the plan to choose another.",
     "notFound": "Plan not found",
@@ -1165,59 +1110,84 @@
     "refreshExercises": "Refresh exercises",
     "changeWithAi": "Change with AI",
     "refresh": {
-      "intro": "Your days, sets and reps stay; the exercises change. Saving archives {{plan}} and starts the new version.",
+      "intro": "The order, sets and reps stay; the exercises change. {{plan}} will wait in your plans.",
       "again": "Try other exercises",
-      "newWeek": "Build a new week instead",
+      "newWeek": "Build new sessions instead",
       "was": "was {{exercise}}",
       "keep": "Keep {{exercise}}",
       "nothing": "No other exercise fits your answers, so nothing changes.",
-      "unavailable": "This plan's routines can't be refreshed: one is missing, or two have the same name. You can rename them, or build a new week."
+      "unavailable": "This plan's routines can't be refreshed: one is missing, or two have the same name. You can rename them, or build new sessions."
     },
     "swapped": "{{to}} replaces {{from}}. This changes {{routine}} wherever you use it.",
     "copied": "{{copy}} replaces {{routine}} in this plan. You can change it now.",
-    "moveTo": "Move to…",
-    "moved": "{{routine}} now trains on {{day}}, every week.",
-    "movedTrade": "{{first}} and {{second}} have traded places, every week.",
-    "archive": "Archive",
-    "restore": "Restore",
     "delete": "Delete plan",
     "deleteConfirm": "Delete this plan? Finished workouts stay in your history.",
-    "sessionTag": "{{plan}} · Week {{week}} · {{weekday}}",
     "backToPlan": "Back to plan",
-    "assignToSlot": "Count towards a plan day this week",
-    "assignChoose": "Choose a day",
-    "startSlot": "Start {{routine}} on {{weekday}}",
-    "startAnyRoutine": "Start another routine",
-    "startAnyRoutineChoose": "Choose a routine",
     "editor": {
       "newTitle": "New plan",
       "editTitle": "Edit plan",
-      "subtitle": "The plan repeats every week until you archive it.",
+      "subtitle": "Its routines take turns, for as long as you use the plan.",
       "name": "Plan name",
       "namePlaceholder": "Upper / Lower",
       "description": "Description (optional)",
       "descriptionPlaceholder": "What is this plan for?",
-      "startDate": "Start date",
-      "daysHeading": "Weekly schedule",
-      "daysHint": "Days left empty are rest days.",
-      "noRoutines": "You have no routines yet. You can pick library routines for each day below.",
       "myRoutines": "My routines",
       "library": "Library",
       "save": "Save plan",
       "errorName": "Give the plan a name.",
-      "errorStart": "Set a start date.",
-      "errorDays": "Add at least one training day."
+      "add": "Add a routine",
+      "addPlaceholder": "Choose a routine",
+      "remove": "Remove",
+      "removeLabel": "Remove {{routine}}",
+      "errorSessions": "Add at least one routine."
     },
     "disclaimer": {
       "title": "General guidance, not professional advice",
       "body": "Plans, including AI-created ones, don't replace a coach, doctor or physiotherapist. With an injury, a health condition or after a long break, check with a health professional first. Stop if something hurts."
     },
-    "doToday": "Do it today",
-    "doTodayLabel": "Do {{routine}} today",
     "otherWays": "Other ways to create a plan",
-    "repeatTitle": "Repeat this every week?",
-    "repeatBody": "Pick the days and it becomes your plan.",
-    "repeatSave": "Make it weekly"
+    "timesPerWeek_one": "About once a week",
+    "timesPerWeek_other": "About {{count}} times a week",
+    "timesHeading": "Times a week",
+    "timesHint": "A guide, not a calendar: train on the days that suit you.",
+    "sessionsHeading": "Sessions",
+    "sessionsHint": "They take turns. The next one waits until you train.",
+    "currentHeading": "Your plan now",
+    "waitingHeading": "Waiting",
+    "statusCurrent": "Your plan now",
+    "statusWaiting": "Waiting",
+    "waitingBody": "You are not following this plan now. Nothing in it is lost.",
+    "use": "Use this plan",
+    "stop": "Stop using",
+    "willWait": "{{plan}} will wait in your plans while you follow this one.",
+    "sessionsDone_one": "{{count}} session done",
+    "sessionsDone_other": "{{count}} sessions done",
+    "nextAfterRest": "Next, after a day of rest",
+    "rest": {
+      "today": "Done for today.",
+      "yesterday_one": "You trained yesterday. A day of rest suits you today.",
+      "yesterday_other": "You trained yesterday. {{count}} times a week is enough, with a day of rest between.",
+      "week_one": "You have trained enough this week for this plan.",
+      "week_other": "You have trained enough this week for this plan."
+    },
+    "lastTime": "Last time: {{routine}}, {{when}}",
+    "lastDone": "Last done {{when}}",
+    "daysAgo_zero": "today",
+    "daysAgo_one": "yesterday",
+    "daysAgo_other": "{{count}} days ago",
+    "chooseAnother": "Choose another",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moveUpLabel": "Move {{routine}} up",
+    "moveDownLabel": "Move {{routine}} down",
+    "offer": {
+      "next": "Next time: {{routine}}?",
+      "title": "Keep going with a plan?",
+      "body": "A plan tells you what comes next. This workout already counts.",
+      "makeBody": "A plan tells you what comes next. Answer a few questions to get yours.",
+      "follow": "Follow {{plan}}",
+      "make": "Make a plan"
+    }
   },
   "planImport": {
     "balanceNote": "Balance work",
@@ -1246,7 +1216,7 @@
     "showRepair": "Show the message",
     "location": {
       "routine": "Routine {{number}}",
-      "day": "day {{number}}",
+      "day": "session {{number}}",
       "block": "block {{number}}",
       "exercise": "exercise {{number}}"
     },
@@ -1255,27 +1225,24 @@
       "invalidVersion": "The answer uses a format the app does not know.",
       "missingField": "it is missing.",
       "invalidField": "the value is not valid.",
-      "duplicateWeekday": "the same day appears twice.",
       "duplicateRoutineName": "two routines share this name.",
-      "missingRoutine": "the plan does not include the routine of this day.",
+      "missingRoutine": "the plan does not include this routine.",
       "unknownLibraryRoutine": "that routine is not in the library.",
       "conflictingMetric": "it has more than one target, such as reps and seconds.",
-      "emptyPlan": "The plan has no training days.",
+      "emptyPlan": "The plan has no sessions.",
       "incomplete": "The plan is cut off or damaged. Copy the whole answer again, or ask your AI to repeat it.",
       "promptPasted": "This is the prompt, not the answer. Send it to your AI, then copy what it replies.",
       "isRoutine": "This is one routine, not a plan. To change a routine, open it and choose Change with AI."
     },
     "previewTitle": "Review and save",
     "planName": "Plan name",
-    "startDate": "Start date",
-    "weekHeading": "Week",
     "willCreate": "New routine",
     "willReuse": "Uses your existing routine",
     "warnings": {
       "unknownExercise": "Not in the catalog: {{exercise}}.",
       "ambiguousExercise": "Several catalog matches: {{exercise}}.",
       "longSession": "{{routine}} may take about {{minutes}} min.",
-      "noRestDay": "No rest day in the week."
+      "noRestDay": "No rest day: seven times a week."
     },
     "exercisesTitle": "Check these exercises",
     "swapExercise": "Swap {{exercise}}",
@@ -1297,12 +1264,10 @@
     "fields": {
       "name": "name",
       "description": "description",
-      "days": "days",
+      "days": "sessions",
       "routines": "routines",
       "routine": "routine",
       "library": "library routine",
-      "weekday": "weekday",
-      "startDate": "start date",
       "blocks": "blocks",
       "kind": "type of block",
       "exercises": "exercises",
@@ -1329,9 +1294,9 @@
       "format": "format of the block",
       "per": "clock for each round or exercise",
       "repeat": "repeats of the block",
-      "readySeconds": "time to get ready"
+      "readySeconds": "time to get ready",
+      "timesPerWeek": "times a week"
     },
-    "trainingDays": "Training days",
     "includeTraining": "Include my recent training",
     "includeTrainingHint": "Adds how often you trained in the last 8 weeks, your best sets and your favorite exercises, so the AI starts from your level.",
     "share": "Share with your AI",
@@ -1344,14 +1309,14 @@
     "byHand": "Paste it by hand or load a file",
     "pasteBlocked": "The app could not read what you copied. Paste it below.",
     "changeTitle": "Change with AI",
-    "changeNotice": "Saving archives {{plan}} and starts the new version. Your workouts stay in the history.",
     "changeStep": "1. Say what to change",
     "change": "What would you change?",
-    "changePlaceholder": "Shorter Wednesdays, no more burpees, swap Friday for Saturday...",
+    "changePlaceholder": "Shorter sessions, no more burpees, one more day for legs...",
     "askTitle": "Not quite right?",
     "askBody": "Edit it above, or ask your AI for a change. The message includes the plan as you see it.",
     "copyChange": "Copy the request",
-    "showChange": "Show the request"
+    "showChange": "Show the request",
+    "changeNotice": "This makes a new version of the plan. Your workouts stay in the history."
   },
   "routineImport": {
     "notice": "Say what you want in your own words. You review the new version of {{routine}} here before saving it.",
@@ -1403,7 +1368,6 @@
     "sport": "Sport",
     "sportPlaceholder": "Choose a sport",
     "experience": "Experience",
-    "trainingDays": "Training days",
     "sessionLength": "Session length",
     "minutes": "{{count}} min",
     "equipment": "Equipment",
@@ -1426,11 +1390,11 @@
     "generate": "Generate plan",
     "previewTitle": "Your plan",
     "changeAnswers": "Change answers",
-    "changeAnswersConfirm": "Discard your swaps and regenerated days?",
-    "regenerateAll": "Regenerate week",
-    "regenerateDay": "Regenerate this day",
+    "changeAnswersConfirm": "Discard your swaps and regenerated sessions?",
+    "regenerateAll": "Regenerate all",
+    "regenerateDay": "Regenerate this session",
     "buildCustom": "Build a custom plan instead",
-    "refreshing": "Refreshing {{plan}} with a new week. Saving archives the old plan and creates new routines: your changes to exercises, sets and reps are not kept.",
+    "refreshing": "A new version of {{plan}}, with new routines: your changes to exercises, sets and reps are not kept. The old plan will wait in your plans.",
     "libraryDay": "Open the library routine",
     "volumeTitle": "Weekly sets per muscle",
     "planNames": {
@@ -1440,8 +1404,6 @@
       "conditioning": "Conditioning plan",
       "sport": "Sport strength plan"
     },
-    "planDescription": "{{days}} training days a week.",
-    "fitnessDescription": "Strength and cardio, with a few fast moves while you are fresh. {{days}} training days a week.",
     "routines": {
       "full-body-a": "Full body A",
       "full-body-b": "Full body B",
@@ -1467,7 +1429,9 @@
       "easy-cardio": "Easy cardio",
       "sport": "Sport strength",
       "sport-a": "Sport strength A",
-      "sport-b": "Sport strength B"
+      "sport-b": "Sport strength B",
+      "mobility-a": "Mobility A",
+      "mobility-b": "Mobility B"
     },
     "routineDescriptions": {
       "fullBody": "One main lift per pattern and a short core block.",
@@ -1500,7 +1464,7 @@
       "strength": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "muscle": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "fitness": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
-      "conditioning": "Try to beat last week's rounds.",
+      "conditioning": "Try to beat last time's rounds.",
       "easyCardio": "Keep a pace where you could still talk. When it feels easy, add 5 minutes.",
       "easyRun": "Keep a pace where you could still talk. When it feels easy, add 2 or 3 minutes: legs need time to get used to longer runs.",
       "assisted": "On the assisted machine the weight is help: lower it instead of adding weight.",
@@ -1533,7 +1497,11 @@
       "isolation": "isolation",
       "cardio": "cardio",
       "mobility": "mobility"
-    }
+    },
+    "planDescription_one": "About once a week.",
+    "planDescription_other": "About {{count}} times a week.",
+    "fitnessDescription_one": "Strength and cardio, with a few fast moves while you are fresh. About once a week.",
+    "fitnessDescription_other": "Strength and cardio, with a few fast moves while you are fresh. About {{count}} times a week."
   },
   "routineGenerator": {
     "name": "{{focus}}, {{minutes}} min",

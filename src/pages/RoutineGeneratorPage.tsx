@@ -82,7 +82,7 @@ export function RoutineGeneratorPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
-  const { activePlans } = usePlans()
+  const { currentPlan } = usePlans()
   const { routines, createRoutine } = useRoutines()
   const sessions = useSessions()
   const favoriteKeys = useMemo(loadFavoriteExerciseKeys, [])
@@ -141,7 +141,7 @@ export function RoutineGeneratorPage() {
     }
 
     return {
-      ...requestWithProfile(initialRoutineRequest(suggestionPreferences(activePlans)), profile),
+      ...requestWithProfile(initialRoutineRequest(suggestionPreferences(currentPlan)), profile),
       seed: Math.floor(Math.random() * 2 ** 31),
     }
   })

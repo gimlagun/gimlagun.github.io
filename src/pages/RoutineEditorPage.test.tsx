@@ -8,10 +8,11 @@ import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import type { Block, Exercise, Format } from '@/lib/blockModel'
 import { MAX_SETS } from '@/lib/limits'
 import { setReadySeconds } from '@/lib/readySeconds'
-import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
+import { loadPlans, savePlans } from '@/lib/plans'
 import { catalogExerciseRef, customExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import { createRun, start } from '@/lib/runClock'
 import { RoutineEditorPage } from './RoutineEditorPage'
+import { testPlan } from '@/test/plans'
 import { RoutinesPage } from './RoutinesPage'
 
 const named = (id: string, name: string) => createExercise({ id, ref: customExerciseRef(name) })
@@ -402,32 +403,22 @@ describe('routine editor numbers', () => {
 })
 
 describe('editing a routine that plans use', () => {
-  const plan = (id: string, status: TrainingPlan['status'] = 'active'): TrainingPlan => ({
-    id,
-    name: id,
-    description: '',
-    startDate: '2026-01-05',
-    days: [{ weekday: 1, routineId: 'Day' }],
-    status,
-    generator: null,
-    createdAt: stamp,
-    updatedAt: stamp,
-  })
+  const plan = (id: string) => testPlan({ id, name: id, routineIds: ['Day'] })
   const rename = (name: string) =>
     fireEvent.change(screen.getByLabelText('Routine name'), { target: { value: name } })
   const saveAsNew = () => screen.queryByRole('button', { name: 'Save as a new routine' })
 
-  it('says nothing without an active plan', () => {
-    savePlans([plan('old', 'archived')])
+  it('says nothing without a plan that uses it', () => {
+    savePlans([{ ...plan('other'), routineIds: ['Other'] }])
     edit([squat])
-    expect(screen.queryByText(/active plan/)).toBeNull()
+    expect(screen.queryByText(/uses? this routine/)).toBeNull()
     expect(saveAsNew()).toBeNull()
   })
 
-  it('says how many active plans change, and a normal save changes the routine', () => {
-    savePlans([plan('one'), plan('two'), plan('old', 'archived')])
+  it('says how many plans change, and a normal save changes the routine', () => {
+    savePlans([plan('one'), { ...plan('two'), currentSince: null }])
     edit([squat])
-    expect(screen.getByText(/^2 active plans use this routine/)).toBeInTheDocument()
+    expect(screen.getByText(/^2 plans use this routine/)).toBeInTheDocument()
 
     rename('Renamed')
     // Enter in a field presses the first submit button of the form.
@@ -444,7 +435,7 @@ describe('editing a routine that plans use', () => {
     saveRoutines([original, store('Day 2', [squat])])
     savePlans([plan('one')])
     const view = open('/routines/Day/edit')
-    expect(screen.getByText(/^1 active plan uses this routine/)).toBeInTheDocument()
+    expect(screen.getByText(/^1 plan uses this routine/)).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Description (optional)'), {
       target: { value: 'Shorter' },

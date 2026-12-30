@@ -1,13 +1,7 @@
 import { catalogExercise } from '../exerciseRef'
 import { isMetric } from '../metrics'
-import type { Actual, ExerciseRef, Metric, SessionPlanContext, Side } from '../routines'
-import {
-  isExerciseRef,
-  isReadySeconds,
-  isRecord,
-  isSessionPlanContext,
-  isTimestamp,
-} from '../validators'
+import type { Actual, ExerciseRef, Metric, Side } from '../routines'
+import { isExerciseRef, isReadySeconds, isRecord, isTimestamp } from '../validators'
 
 /**
  * A frozen copy of the block model that stored data had (`docs/workout-model.md`, "Existing data"): the
@@ -152,7 +146,6 @@ export type WorkoutSession = {
   durationSeconds: number
   prescription: RoutineBlock[]
   items: PerformedItem[]
-  plan: SessionPlanContext | null
   notes: string
   /** Whole seconds each finished ladder or for-time block took, by block id. Absent when none. */
   blockTimes?: Record<string, number>
@@ -193,7 +186,6 @@ export type ActiveWorkout = {
   loggedAway: { blockId: string; sets: { key: string; index: number }[] } | null
   entries: Record<string, SetEntry[]>
   loads: SessionLoads
-  plan: SessionPlanContext | null
   readySeconds?: number
 }
 
@@ -369,8 +361,7 @@ export function hasOldSessionFields(value: Record<string, unknown>): boolean {
     typeof value.durationSeconds === 'number' &&
     Array.isArray(value.prescription) &&
     Array.isArray(value.items) &&
-    typeof value.notes === 'string' &&
-    (value.plan === null || isSessionPlanContext(value.plan))
+    typeof value.notes === 'string'
   )
 }
 
@@ -502,8 +493,7 @@ export function isOldActiveWorkout(value: unknown): value is ActiveWorkout {
     (value.loggedAway === null || isLoggedAway(value.loggedAway)) &&
     isEntriesRecord(value.entries) &&
     isSessionLoads(value.loads) &&
-    (value.readySeconds === undefined || isReadySeconds(value.readySeconds)) &&
-    (value.plan === null || isSessionPlanContext(value.plan))
+    (value.readySeconds === undefined || isReadySeconds(value.readySeconds))
   )
 }
 

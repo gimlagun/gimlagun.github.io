@@ -285,7 +285,7 @@ describe('buildRoutineChangePrompt', () => {
   it('shares its rules with the plan prompt', () => {
     const brief = buildPlanBrief({
       goal: '',
-      weekdays: [1],
+      timesPerWeek: 1,
       sessionMinutes: 45,
       equipment: [],
       experience: 'beginner',

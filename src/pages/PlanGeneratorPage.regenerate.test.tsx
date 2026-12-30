@@ -23,8 +23,8 @@ function open(path = '/plans/generate') {
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 
-function mondayExercises(): string {
-  const button = screen.getByRole('button', { name: /^Monday/ })
+function firstExercises(): string {
+  const button = screen.getByRole('button', { name: /^1\. / })
   if (button.getAttribute('aria-expanded') === 'false') {
     fireEvent.click(button)
   }
@@ -40,32 +40,32 @@ function mondayExercises(): string {
 afterEach(() => vi.restoreAllMocks())
 
 describe('PlanGeneratorPage regenerating', () => {
-  it('changes the exercises of a day on every press', () => {
+  it('changes the exercises of a session on every press', () => {
     open()
     click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
 
-    const seen = [mondayExercises()]
+    const seen = [firstExercises()]
     for (let press = 0; press < 3; press += 1) {
-      click('Regenerate this day')
-      const next = mondayExercises()
+      click('Regenerate this session')
+      const next = firstExercises()
       expect(next).not.toBe(seen.at(-1))
       seen.push(next)
     }
     expect(new Set(seen).size).toBeGreaterThan(2)
   })
 
-  it('stays custom when the week is regenerated or the saved plan refreshed', () => {
+  it('stays custom when it is regenerated or the saved plan refreshed', () => {
     const first = open()
     click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
-    click('Regenerate week')
+    click('Regenerate all')
     expect(screen.queryByRole('button', { name: 'Build a custom plan instead' })).toBeNull()
 
     fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'My block' } })
-    click('Regenerate week')
+    click('Regenerate all')
     expect(screen.getByLabelText('Plan name')).toHaveValue('My block')
     click('Save plan')
     const plan = loadPlans()[0]
@@ -100,7 +100,7 @@ describe('PlanGeneratorPage regenerating', () => {
     expect(created.length).toBeGreaterThan(0)
     expect(new Set(names).size).toBe(names.length)
     const createdIds = created.map((routine) => routine.id)
-    expect(loadPlans()[1]?.days.every((day) => createdIds.includes(day.routineId ?? ''))).toBe(true)
+    expect(loadPlans()[1]?.routineIds.every((id) => createdIds.includes(id))).toBe(true)
   })
 
   it('saves a swap in a renamed routine', () => {
@@ -116,7 +116,7 @@ describe('PlanGeneratorPage regenerating', () => {
     click('Build muscle')
     click('Generate plan')
     click('Build a custom plan instead')
-    mondayExercises()
+    firstExercises()
     const alternative = swapExerciseNumber()
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
@@ -129,15 +129,5 @@ describe('PlanGeneratorPage regenerating', () => {
       .flatMap((routine) => routine.blocks.flatMap((block) => block.exercises))
       .map((exercise) => exerciseCatalogId(exercise.ref))
     expect(ids).toContain(alternative)
-  })
-
-  it('requires a start date', () => {
-    open()
-    click('Generate plan')
-    fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '' } })
-    click('Save plan')
-
-    expect(screen.getByRole('alert')).toHaveTextContent('Set a start date.')
-    expect(loadPlans()).toHaveLength(0)
   })
 })

@@ -17,7 +17,7 @@ import {
   type LoggedResult,
 } from '@/lib/loggedResults'
 import { formatMetricValue, metricOptions } from '@/lib/metrics'
-import { localDateKey } from '@/lib/planProgress'
+import { localDateKey } from '@/lib/dateKey'
 import { catalogExerciseRef, loadSessions, type Metric } from '@/lib/routines'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { formatWeight, toKilograms } from '@/lib/units'

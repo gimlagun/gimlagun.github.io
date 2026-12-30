@@ -1,7 +1,7 @@
 import type { SportId } from '@/data/exercises'
 import { targetSeconds } from './timeAmounts'
 import { amountTop } from './blockHelpers'
-import { daysBetween, localDateKey } from './planProgress'
+import { daysBetween, localDateKey } from './dateKey'
 import type { WorkoutSession } from './routines'
 
 const RUNNING = 'running'

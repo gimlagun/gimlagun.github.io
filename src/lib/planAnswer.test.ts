@@ -13,7 +13,7 @@ import {
 const plan = {
   planSourceVersion: 1,
   name: 'Fuerza',
-  days: [{ weekday: 1, routine: 'Full body A' }],
+  days: [{ routine: 'Full body A' }],
   routines: [
     { name: 'Full body A', blocks: [{ kind: 'sets', exercise: 'deadlift', sets: 5, reps: 5 }] },
   ],
@@ -153,7 +153,7 @@ describe('fixPlanAnswer', () => {
 describe('a prompt pasted as the answer', () => {
   const brief = buildPlanBrief({
     goal: 'Hyrox',
-    weekdays: [1, 3, 5],
+    timesPerWeek: 3,
     sessionMinutes: 45,
     experience: 'beginner',
     notes: '',
@@ -197,6 +197,7 @@ describe('exercise names', () => {
     const source: PlanSource = {
       planSourceVersion: 1,
       name: 'x',
+      timesPerWeek: 1,
       days: [],
       routines: [
         {

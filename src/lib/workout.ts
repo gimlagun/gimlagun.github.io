@@ -344,7 +344,6 @@ export function buildSession({
     durationSeconds: sessionSeconds(run, now),
     prescription: blocks,
     items,
-    plan: run.plan,
     notes: '',
     ...(Object.keys(blockTimes).length > 0 ? { blockTimes } : {}),
   }

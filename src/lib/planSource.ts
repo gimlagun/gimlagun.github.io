@@ -9,10 +9,9 @@ import type { Block, Exercise } from './blockModel'
 import { createBlock, createExercise, createTarget, normalizeTargets } from './blockHelpers'
 import { routineEstimate } from './timeEstimate'
 import { circuitBlock, setsBlock, stationChangeSeconds } from '@/data/defaultRoutines/build'
-import { isDateKey } from './dateKey'
 import { exerciseTakesWarmup, namedCatalogRef, resolveSides } from './exerciseRef'
 import { MAX_SECONDS, MAX_SETS, MAX_TARGET_VALUE, MAX_WEIGHT_KG } from './limits'
-import { isRecord } from './validators'
+import { isRecord, isTimesPerWeek } from './validators'
 import {
   exerciseCatalog,
   exerciseCatalogById,
@@ -45,17 +44,18 @@ export type PlanSource<Block extends AnyPlanSourceBlock = AnyPlanSourceBlock> = 
   planSourceVersion: 1 | 2
   name: string
   description?: string
-  startDate?: string
+  /** How often to train, from 1 to 7. */
+  timesPerWeek: number
+  /** The sessions that take turns, in order, each of them once. */
   days: PlanSourceDay[]
   routines: PlanSourceRoutine<Block>[]
 }
 
 /**
- * A day either runs one of the source or user routines by name, is a rest day,
- * or runs a library routine by id (additive to v1).
+ * One of the source or user routines by name, or a library routine by id. Answers may still give
+ * weekdays, rest days and repeats: reading them leaves only the order (`readDays`).
  */
-export type PlanSourceDay =
-  { weekday: number; routine: string | null } | { weekday: number; library: string }
+export type PlanSourceDay = { routine: string } | { library: string }
 
 export type PlanSourceRoutine<Block extends AnyPlanSourceBlock = AnyPlanSourceBlock> = {
   name: string
@@ -144,7 +144,6 @@ export type PlanSourceErrorCode =
   | 'invalidVersion'
   | 'missingField'
   | 'invalidField'
-  | 'duplicateWeekday'
   | 'duplicateRoutineName'
   | 'missingRoutine'
   | 'unknownLibraryRoutine'
@@ -761,14 +760,20 @@ export function validateRoutines(value: unknown, errors: PlanSourceError[]): Pla
   return routines
 }
 
-function validateDays(value: unknown, errors: PlanSourceError[]): PlanSourceDay[] {
+/** A day as the answer has it: a null routine is rest. */
+type AnswerDay = {
+  index: number
+  weekday: number | null
+  day: { routine: string | null } | { library: string }
+}
+
+function validateDays(value: unknown, errors: PlanSourceError[]): AnswerDay[] {
   if (!Array.isArray(value) || value.length === 0) {
     errors.push({ code: 'missingField', path: 'days' })
     return []
   }
 
-  const weekdays = new Set<number>()
-  const days: PlanSourceDay[] = []
+  const days: AnswerDay[] = []
 
   value.forEach((entry, index) => {
     const path = `days[${index}]`
@@ -777,17 +782,7 @@ function validateDays(value: unknown, errors: PlanSourceError[]): PlanSourceDay[
       return
     }
 
-    const weekday = entry.weekday
-    if (typeof weekday !== 'number' || !Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
-      errors.push({ code: 'invalidField', path: `${path}.weekday` })
-      return
-    }
-
-    if (weekdays.has(weekday)) {
-      errors.push({ code: 'duplicateWeekday', path: `${path}.weekday`, detail: String(weekday) })
-      return
-    }
-    weekdays.add(weekday)
+    const weekday = typeof entry.weekday === 'number' ? entry.weekday : null
 
     if (entry.library !== undefined) {
       if (entry.routine !== undefined) {
@@ -810,7 +805,7 @@ function validateDays(value: unknown, errors: PlanSourceError[]): PlanSourceDay[
         return
       }
 
-      days.push({ weekday, library: libraryId })
+      days.push({ index, weekday, day: { library: libraryId } })
       return
     }
 
@@ -820,12 +815,43 @@ function validateDays(value: unknown, errors: PlanSourceError[]): PlanSourceDay[
     }
 
     days.push({
+      index,
       weekday,
-      routine: entry.routine === null ? null : entry.routine.trim(),
+      day: { routine: entry.routine === null ? null : entry.routine.trim() },
     })
   })
 
   return days
+}
+
+/**
+ * The sessions of an answer: in the order of its weekdays when every day has one, else as written,
+ * without the rest days and without what repeats. A plan has each routine once.
+ */
+function readDays(
+  answerDays: readonly AnswerDay[],
+  definedNames: ReadonlyMap<string, string>,
+): { days: PlanSourceDay[]; trainingDays: number } {
+  const ordered = answerDays.every(({ weekday }) => weekday !== null)
+    ? [...answerDays].sort((a, b) => (a.weekday ?? 0) - (b.weekday ?? 0))
+    : answerDays
+  const training = ordered.flatMap(({ day }): PlanSourceDay[] => {
+    if ('library' in day) {
+      return [day]
+    }
+    // One spelling per routine: a day may name it with other capitals.
+    return day.routine === null
+      ? []
+      : [{ routine: definedNames.get(normalizeExerciseQuery(day.routine)) ?? day.routine }]
+  })
+  const byKey = new Map(
+    training.map((day) => [
+      'library' in day ? `library:${day.library}` : normalizeExerciseQuery(day.routine),
+      day,
+    ]),
+  )
+
+  return { days: [...byKey.values()], trainingDays: training.length }
 }
 
 /** Validates a parsed value and normalizes it into a PlanSource. */
@@ -852,11 +878,11 @@ export function validatePlanSource(
     errors.push({ code: 'invalidField', path: 'description' })
   }
 
-  if (value.startDate !== undefined && !isDateKey(value.startDate)) {
-    errors.push({ code: 'invalidField', path: 'startDate' })
+  if (value.timesPerWeek !== undefined && !isTimesPerWeek(value.timesPerWeek)) {
+    errors.push({ code: 'invalidField', path: 'timesPerWeek' })
   }
 
-  const days = validateDays(value.days, errors)
+  const answerDays = validateDays(value.days, errors)
   const routines = validateRoutines(value.routines, errors)
 
   const definedNames = new Map(
@@ -867,7 +893,7 @@ export function validatePlanSource(
     routineNames.add(normalizeExerciseQuery(name))
   }
 
-  days.forEach((day, index) => {
+  for (const { day, index } of answerDays) {
     if (
       'routine' in day &&
       day.routine !== null &&
@@ -875,9 +901,10 @@ export function validatePlanSource(
     ) {
       errors.push({ code: 'missingRoutine', path: `days[${index}].routine`, detail: day.routine })
     }
-  })
+  }
 
-  if (days.length > 0 && days.every((day) => 'routine' in day && day.routine === null)) {
+  const { days, trainingDays } = readDays(answerDays, definedNames)
+  if (answerDays.length > 0 && days.length === 0) {
     errors.push({ code: 'emptyPlan', path: 'days' })
   }
 
@@ -891,16 +918,10 @@ export function validatePlanSource(
       planSourceVersion: version === 2 ? 2 : 1,
       name: (value.name as string).trim(),
       description: value.description as string | undefined,
-      startDate: value.startDate as string | undefined,
-      // One spelling per routine: a day may name it with other capitals.
-      days: days.map((day) =>
-        'routine' in day && day.routine !== null
-          ? {
-              ...day,
-              routine: definedNames.get(normalizeExerciseQuery(day.routine)) ?? day.routine,
-            }
-          : day,
-      ),
+      timesPerWeek: isTimesPerWeek(value.timesPerWeek)
+        ? value.timesPerWeek
+        : Math.min(7, trainingDays),
+      days,
       routines,
     },
     fixes: [],
@@ -1088,7 +1109,6 @@ export type ExerciseOverride = string | 'free'
 export type CompilePlanSourceOptions = {
   catalog: CatalogExercise[]
   existingRoutines: (Pick<Routine, 'id' | 'name'> & { libraryRoutineId?: string | null })[]
-  today: string
   targetMinutes?: number | null
   exerciseOverrides?: Record<string, ExerciseOverride>
   /** Language for library routines materialized by a library day. */
@@ -1104,9 +1124,12 @@ export type CompilePlanSourceOptions = {
 export type CompiledPlanSource = {
   /** New routines to create; routines reused by name are not included. */
   routines: RoutineInput[]
-  /** `routineId` is the user's library routine for the day, which may share its name with another. */
-  days: { weekday: number; routineName: string | null; routineId?: string }[]
-  plan: Omit<TrainingPlanInput, 'days'>
+  /**
+   * One per day of the source, in the same order. `routineId` is the user's library routine for the
+   * day, which may share its name with another.
+   */
+  days: { routineName: string | null; routineId?: string }[]
+  plan: Omit<TrainingPlanInput, 'routineIds'>
   warnings: PlanImportWarning[]
   exercises: { query: string; resolution: ExerciseResolution }[]
 }
@@ -1417,10 +1440,7 @@ export function compilePlanSource(
     }
   }
 
-  if (
-    source.days.length === 7 &&
-    source.days.every((day) => ('library' in day ? true : day.routine !== null))
-  ) {
+  if (source.timesPerWeek === 7) {
     warnings.push({ code: 'noRestDay' })
   }
 
@@ -1428,21 +1448,16 @@ export function compilePlanSource(
   const materializedByLibraryId = new Map<string, string>()
   const days = source.days.map((day) => {
     if (!('library' in day)) {
-      const routineName =
-        day.routine === null
-          ? null
-          : (renamed.get(normalizeExerciseQuery(day.routine)) ?? day.routine)
-      return { weekday: day.weekday, routineName }
+      return { routineName: renamed.get(normalizeExerciseQuery(day.routine)) ?? day.routine }
     }
 
     const materialized = materializeLibraryRoutine(day.library, options.existingRoutines, language)
     if (!materialized) {
-      return { weekday: day.weekday, routineName: null }
+      return { routineName: null }
     }
 
     if (materialized.kind === 'existing') {
       return {
-        weekday: day.weekday,
         routineName: materialized.routine.name,
         routineId: materialized.routine.id,
       }
@@ -1463,7 +1478,7 @@ export function compilePlanSource(
       }
     }
 
-    return { weekday: day.weekday, routineName }
+    return { routineName }
   })
 
   const uniqueWarnings = warnings.filter(
@@ -1481,7 +1496,7 @@ export function compilePlanSource(
     plan: {
       name: source.name,
       description: source.description?.trim() ?? '',
-      startDate: source.startDate ?? options.today,
+      timesPerWeek: source.timesPerWeek,
     },
     warnings: uniqueWarnings,
     exercises: [...resolutions.entries()].map(([query, resolution]) => ({ query, resolution })),

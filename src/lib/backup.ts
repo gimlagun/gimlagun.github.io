@@ -107,7 +107,6 @@ export function readBackup(parsed: unknown): Backup | null {
     !Array.isArray(candidate.sessions) ||
     !candidate.sessions.every(isWorkoutSession) ||
     !Array.isArray(candidate.plans) ||
-    !candidate.plans.every(isTrainingPlan) ||
     !Array.isArray(candidate.loggedResults) ||
     !candidate.loggedResults.every(isLoggedResult)
   ) {
@@ -120,7 +119,8 @@ export function readBackup(parsed: unknown): Backup | null {
     exportedAt: isTimestamp(candidate.exportedAt) ? candidate.exportedAt : new Date().toISOString(),
     routines: candidate.routines,
     sessions: candidate.sessions,
-    plans: candidate.plans,
+    // A plan of an older version, with weekdays, is left out: it must not cost the rest of the data.
+    plans: candidate.plans.filter(isTrainingPlan),
     loggedResults: candidate.loggedResults,
     ...(Array.isArray(candidate.favorites)
       ? { favorites: candidate.favorites.filter((key): key is string => typeof key === 'string') }

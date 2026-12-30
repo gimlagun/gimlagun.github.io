@@ -40,7 +40,6 @@ function session(daysAgo: number, ids: string[], value = 5): WorkoutSession {
       actual: { value, weightKg: null, rpe: null, durationSeconds: null },
       completedAt: finishedAt,
     })),
-    plan: null,
     notes: '',
   }
 }
@@ -162,7 +161,7 @@ describe('jumps in what the generators make', () => {
           sport: goal === 'sport' ? 'skiing' : null,
           experience,
           easeOn,
-          weekdays: [1, 3, 5],
+          timesPerWeek: 3,
           sessionMinutes: 60,
           equipment: equipmentPresets['full-gym'],
         },

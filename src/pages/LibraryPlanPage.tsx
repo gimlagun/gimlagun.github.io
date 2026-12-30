@@ -4,27 +4,21 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
+import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import {
   libraryPlanById,
   libraryPlanEquipment,
   libraryPlanLongestMinutes,
   libraryPlanRoutines,
-  libraryPlanSports,
 } from '@/data/libraryPlans'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
 import { useFormDraft } from '@/hooks/useFormDraft'
-import { useToday } from '@/hooks/useToday'
-import { isDateKey } from '@/lib/dateKey'
 import { formatEstimate } from '@/lib/format'
 import { isLibraryPlanDraft } from '@/lib/formDrafts'
-import type { GeneratorOptions } from '@/lib/planGenerator'
-import { defaultWeekdays, mapRotation } from '@/lib/planDays'
+import { libraryPlanConfig, libraryPlanTimes } from '@/lib/planOffer'
 import type { PlanSource } from '@/lib/planSource'
-import { hashString } from '@/lib/random'
-import { choiceChip, primaryButton } from '@/lib/styles'
-
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
+import { primaryButton } from '@/lib/styles'
 
 export function LibraryPlanPage() {
   const { t, i18n } = useTranslation()
@@ -33,20 +27,14 @@ export function LibraryPlanPage() {
   const navigate = useNavigate()
 
   const plan = libraryPlanId ? libraryPlanById(libraryPlanId) : undefined
-  const [weekdays, setWeekdays] = useState<number[]>(() =>
-    defaultWeekdays(Math.min(...(plan?.dayCounts ?? [3]))),
-  )
+  const [timesPerWeek, setTimesPerWeek] = useState(() => (plan ? libraryPlanTimes(plan) : 3))
 
   const [planName, setPlanName] = useState<string | null>(null)
-  const [startDate, setStartDate] = useState<string | null>(null)
-  const today = useToday()
   const draft = useFormDraft({
     key: `library-plan:${libraryPlanId ?? ''}`,
     value: {
-      weekdays,
+      timesPerWeek,
       name: planName,
-      // A half-typed date must not cost the rest of the draft.
-      startDate: isDateKey(startDate) ? startDate : null,
     },
     isDraft: isLibraryPlanDraft,
   })
@@ -70,21 +58,9 @@ export function LibraryPlanPage() {
     planSourceVersion: 1,
     name: localizedText(plan.name, language),
     description: localizedText(plan.description, language),
-    days: mapRotation(plan.rotation, weekdays).map(({ weekday, item }) => ({
-      weekday,
-      library: item,
-    })),
+    timesPerWeek,
+    days: plan.rotation.map((library) => ({ library })),
     routines: [],
-  }
-
-  const generatorOptions: GeneratorOptions = {
-    goal: plan.goals[0] ?? 'fitness',
-    sport: plan.goals[0] === 'sport' ? (libraryPlanSports(plan)[0] ?? null) : null,
-    experience: plan.levels[0] ?? 'beginner',
-    weekdays,
-    sessionMinutes: longestMinutes,
-    equipment,
-    easeOn: [],
   }
 
   function restoreDraft() {
@@ -93,20 +69,9 @@ export function LibraryPlanPage() {
       return
     }
 
-    setWeekdays(offer.weekdays)
+    setTimesPerWeek(offer.timesPerWeek)
     setPlanName(offer.name)
-    setStartDate(offer.startDate !== null && offer.startDate < today ? null : offer.startDate)
     draft.dismissOffer()
-  }
-
-  function toggleWeekday(weekday: number) {
-    setWeekdays((previous) =>
-      previous.includes(weekday)
-        ? previous.length > 1
-          ? previous.filter((entry) => entry !== weekday)
-          : previous
-        : [...previous, weekday].sort((a, b) => a - b),
-    )
   }
 
   return (
@@ -170,36 +135,18 @@ export function LibraryPlanPage() {
       </section>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">{t('plans.planWeekdays')}</legend>
-        <p className="text-sm text-ink-muted">{t('plans.planWeekdaysHint')}</p>
-        <div className="flex flex-wrap gap-2">
-          {WEEKDAYS.map((weekday) => {
-            const selected = weekdays.includes(weekday)
-
-            return (
-              <button
-                key={weekday}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => toggleWeekday(weekday)}
-                className={choiceChip(selected)}
-              >
-                {t(`planWeek.weekdays.${weekday}`)}
-              </button>
-            )
-          })}
-        </div>
+        <legend className="text-xl font-semibold tracking-tight">{t('plans.timesHeading')}</legend>
+        <p className="text-sm text-ink-muted">{t('plans.timesHint')}</p>
+        <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
       </fieldset>
 
       <PlanSourcePreview
         source={source}
         targetMinutes={longestMinutes}
-        generator={{ options: generatorOptions, seed: hashString(plan.id), custom: false }}
+        generator={libraryPlanConfig(plan, timesPerWeek)}
         reuseByName={false}
         name={planName}
         onNameChange={setPlanName}
-        startDate={startDate}
-        onStartDateChange={setStartDate}
         onSaved={(planId) => {
           draft.clear()
           navigate(`/plans/${planId}`)

@@ -94,7 +94,6 @@ function session(
     durationSeconds: 60,
     prescription: routine.blocks,
     items,
-    plan: null,
     notes: '',
   }
 }
@@ -434,7 +433,7 @@ describe('taking a suggestion', () => {
   const start = (routine: Routine, weightKg: number | null) =>
     createRun(
       { ...routine, libraryRoutineId: null },
-      { readySeconds: 0, plan: null, loads: weightKg === null ? {} : { x: [weightKg] } },
+      { readySeconds: 0, loads: weightKg === null ? {} : { x: [weightKg] } },
     )
 
   it('changes the load of every set, and back', () => {

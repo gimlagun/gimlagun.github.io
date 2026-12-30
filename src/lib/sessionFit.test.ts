@@ -30,7 +30,7 @@ function options(overrides: Partial<GeneratorOptions> = {}): GeneratorOptions {
     goal: 'fitness',
     sport: null,
     experience: 'intermediate',
-    weekdays: [1],
+    timesPerWeek: 1,
     sessionMinutes: 45,
     equipment: equipmentPresets['full-gym'],
     easeOn: [],

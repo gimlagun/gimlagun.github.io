@@ -40,7 +40,6 @@ function session(day: string, items: PerformedItem[], prescription: Block[] = []
     durationSeconds: 1800,
     prescription,
     items,
-    plan: null,
     notes: '',
   }
 }

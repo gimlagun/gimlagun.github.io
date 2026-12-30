@@ -85,17 +85,6 @@ export type PerformedItem = {
   confirmed?: boolean
 }
 
-/** The plan slot a workout belongs to, frozen into the session for history. */
-export type SessionPlanContext = {
-  planId: string
-  planName: string
-  /** 1-based week of the plan. */
-  weekIndex: number
-  weekday: number
-  /** Local date key of the slot, which survives start date changes. Missing on older sessions. */
-  date?: string
-}
-
 export type WorkoutSession = {
   id: string
   routineId: string
@@ -105,7 +94,6 @@ export type WorkoutSession = {
   durationSeconds: number
   prescription: Block[]
   items: PerformedItem[]
-  plan: SessionPlanContext | null
   /** Free-text note about the session, written by the user afterwards. */
   notes: string
   /** Whole seconds of each finished for-time block, one per repeat, by block id. Absent when none. */

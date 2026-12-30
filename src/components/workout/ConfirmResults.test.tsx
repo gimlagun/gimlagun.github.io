@@ -33,7 +33,6 @@ const session: WorkoutSession = {
   durationSeconds: 600,
   prescription: [block],
   items: [item(0, 10), item(1, null)],
-  plan: null,
   notes: '',
 }
 

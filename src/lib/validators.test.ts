@@ -15,7 +15,6 @@ const base: WorkoutSession = {
   durationSeconds: 10,
   prescription: [],
   items: [],
-  plan: null,
   notes: '',
 }
 
@@ -87,9 +86,9 @@ describe('isTrainingPlan answers', () => {
     id: 'p',
     name: 'P',
     description: '',
-    startDate: '2026-01-05',
-    days: [{ weekday: 1, routineId: 'r' }],
-    status: 'active',
+    routineIds: ['r'],
+    timesPerWeek: 3,
+    currentSince: null,
     generator: null,
     createdAt: '2026-01-01T10:00:00.000Z',
     updatedAt: '2026-01-01T10:00:00.000Z',
@@ -100,6 +99,22 @@ describe('isTrainingPlan answers', () => {
     equipment: ['dumbbell'],
     easeOn: ['knees'],
   }
+
+  it('has each routine once, a number of times a week and a real date', () => {
+    expect(isTrainingPlan({ ...plan, currentSince: plan.createdAt })).toBe(true)
+    expect(isTrainingPlan({ ...plan, replaced: { r: ['old'] } })).toBe(true)
+    for (const damaged of [
+      { routineIds: ['r', 'r'] },
+      { routineIds: 'r' },
+      { timesPerWeek: 0 },
+      { timesPerWeek: 2.5 },
+      { currentSince: 'soon' },
+      { currentSince: undefined },
+      { replaced: { r: 'old' } },
+    ]) {
+      expect(isTrainingPlan({ ...plan, ...damaged }), JSON.stringify(damaged)).toBe(false)
+    }
+  })
 
   it('are missing, null or complete', () => {
     expect(isTrainingPlan(plan)).toBe(true)
@@ -181,7 +196,6 @@ describe('isActiveWorkout', () => {
       { loggedAway: { blockId: 'b', sets: [{ key: 'row', index: 0 }] } },
       { loads: { row: 40 } },
       { loads: { row: ['40'] } },
-      { plan: {} },
       { routine: { ...routine, updatedAt: 'later' } },
       { routine: { ...routine, blocks: [{ id: 'b' }] } },
     ]

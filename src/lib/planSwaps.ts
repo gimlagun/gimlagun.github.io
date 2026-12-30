@@ -15,13 +15,9 @@ export type PlanSwaps = Record<string, BlockEdit[]>
 
 export const NO_PLAN_SWAPS: PlanSwaps = {}
 
-/** The swap key of a source day; null for a rest day. */
-export function planSwapKey(day: PlanSource['days'][number]): string | null {
-  if ('library' in day) {
-    return `library:${day.library}`
-  }
-
-  return day.routine === null ? null : `routine:${day.routine}`
+/** The swap key of a source day. */
+export function planSwapKey(day: PlanSource['days'][number]): string {
+  return 'library' in day ? `library:${day.library}` : `routine:${day.routine}`
 }
 
 /** True when any swap is recorded. */
@@ -87,11 +83,11 @@ export function applyPlanSwaps(
   const copies = new Map<string, string>()
   const applied = new Set<string>()
 
-  for (const sourceDay of source.days) {
+  for (const [dayIndex, sourceDay] of source.days.entries()) {
     const key = planSwapKey(sourceDay)
-    const list = key ? swaps[key] : undefined
-    const day = days.find((entry) => entry.weekday === sourceDay.weekday)
-    if (!key || !list || list.length === 0 || !day?.routineName) {
+    const list = swaps[key]
+    const day = days[dayIndex]
+    if (!list || list.length === 0 || !day?.routineName) {
       continue
     }
 

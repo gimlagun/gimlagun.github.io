@@ -34,7 +34,7 @@ built. Write new plans and proposals there, and do not link to them from here.
   `AppShell` shows it away from `/workout/*`. Read a running workout through `sessionBlocks(run)`
   (loads applied, blocks in session order after Do later), never `run.routine.blocks`.
   `docs/workout-model.md` describes the model and has the checklist for adding a format. Training plans
-  (`src/lib/plans.ts`, `planProgress.ts`, `planSource.ts`, `planBlock.ts`, `planPrompt.ts`, `planGenerator.ts`,
+  (`src/lib/plans.ts`, `planOrder.ts`, `planSource.ts`, `planBlock.ts`, `planPrompt.ts`, `planGenerator.ts`,
   `planDays.ts`, `planVolume.ts`, with rules in `src/data/planTemplates.ts` and ready-made plans in
   `src/data/libraryPlans.ts`) are described in `docs/training-plans.md` and `docs/plan-generator.md`.
   Tailoring a library routine or a saved one (swap, sets, reps, Undo, the user's version) is described

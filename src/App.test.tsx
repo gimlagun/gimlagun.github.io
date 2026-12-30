@@ -12,13 +12,13 @@ import { setWeightUnit } from '@/lib/units'
 import { readSoundEnabled } from '@/lib/sounds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
 import { readQuarantine } from '@/lib/persistence'
-import { localDateKey, isoWeekday } from '@/lib/planProgress'
-import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
+import { loadPlans, savePlans } from '@/lib/plans'
 import {
   defaultRoutineEstimatedMinutes,
   defaultRoutines,
   routineDurationId,
 } from '@/data/defaultRoutines'
+import { testPlan } from '@/test/plans'
 import {
   loadRoutines,
   loadSessions,
@@ -342,21 +342,8 @@ const timedSetDay = fromOld({
   updatedAt: '2026-01-10T00:00:00.000Z',
 })
 
-function activePlan(): TrainingPlan {
-  const today = localDateKey(new Date())
-
-  return {
-    id: 'plan-1',
-    name: 'Upper / Lower',
-    description: '',
-    startDate: today,
-    days: [{ weekday: isoWeekday(today), routineId: pushDay.id }],
-    status: 'active',
-    generator: null,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  }
-}
+const activePlan = () =>
+  testPlan({ name: 'Upper / Lower', routineIds: [pushDay.id], timesPerWeek: 4 })
 
 /** The big button of the workout: Start workout where there is one to press first, then Start. */
 function pressStart() {
@@ -947,7 +934,6 @@ describe('App', () => {
           completedAt: yesterday,
           confirmed: true,
         })),
-        plan: null,
         notes: '',
       },
     ])
@@ -990,7 +976,6 @@ describe('App', () => {
           completedAt: yesterday,
           confirmed: true,
         })),
-        plan: null,
         notes: '',
       },
     ])
@@ -1150,7 +1135,6 @@ describe('App', () => {
         startedAt: '2026-12-20T18:00:00.000Z',
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
-        plan: null,
         notes: '',
         prescription: pushDay.blocks,
         items: [
@@ -1502,7 +1486,6 @@ describe('App', () => {
         startedAt: '2026-12-20T18:00:00.000Z',
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
-        plan: null,
         notes: '',
         prescription: pushDay.blocks,
         items: [
@@ -1540,7 +1523,6 @@ describe('App', () => {
         startedAt: '2026-12-20T18:00:00.000Z',
         finishedAt: '2026-12-20T18:42:00.000Z',
         durationSeconds: 2520,
-        plan: null,
         notes: '',
         prescription: pushDay.blocks,
         items: [
@@ -1585,7 +1567,6 @@ describe('App', () => {
         startedAt: '2026-12-18T18:00:00.000Z',
         finishedAt: '2026-12-18T18:42:00.000Z',
         durationSeconds: 2520,
-        plan: null,
         notes: '',
         prescription: pushDay.blocks,
         items: [
@@ -1609,7 +1590,6 @@ describe('App', () => {
         startedAt: '2026-12-21T18:00:00.000Z',
         finishedAt: '2026-12-21T18:42:00.000Z',
         durationSeconds: 2520,
-        plan: null,
         notes: '',
         prescription: pushDay.blocks,
         items: [
@@ -1654,26 +1634,26 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows today’s plan on the home screen', async () => {
+  it('shows the plan in use on the home screen', async () => {
     saveRoutines([pushDay])
     savePlans([activePlan()])
 
     await renderAt('/routines')
 
-    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Next' })).toBeInTheDocument()
     expect(screen.getByText('Upper / Lower')).toBeInTheDocument()
   })
 
-  it('inspects a plan down to the exercises of each day', async () => {
+  it('inspects a plan down to the exercises of each session', async () => {
     saveRoutines([pushDay])
     savePlans([activePlan()])
 
     await renderAt('/plans/plan-1')
 
-    expect(screen.getByRole('heading', { name: 'Weekly schedule' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sessions' })).toBeInTheDocument()
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /push day/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^1\. push day/i }))
 
     expect(screen.getByText('Bench press')).toBeInTheDocument()
     expect(screen.getByText('Sets: 2')).toBeInTheDocument()
@@ -1683,46 +1663,23 @@ describe('App', () => {
     )
   })
 
-  it('tags a workout started from a plan and keeps it in the draft', async () => {
-    const weekday = isoWeekday(localDateKey(new Date()))
+  it('goes on with the next session of the plan after a workout', async () => {
+    saveRoutines([pushDay, { ...pushDay, id: 'pull', name: 'Pull day' }])
+    savePlans([{ ...activePlan(), routineIds: [pushDay.id, 'pull'] }])
 
-    saveRoutines([pushDay])
-    savePlans([activePlan()])
-
-    await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=1&weekday=${weekday}`)
-
-    expect(getActiveWorkout()?.plan).toMatchObject({
-      planId: 'plan-1',
-      weekIndex: 1,
-      weekday,
-    })
-
+    await renderAt(`/workout/${pushDay.id}`)
     tickSet(/bench press.*set 1/i)
     finishWorkout()
 
-    expect(loadSessions()[0]?.plan).toMatchObject({ planId: 'plan-1', weekIndex: 1, weekday })
-  })
-
-  it('credits a workout started ahead of its planned day', async () => {
-    const weekday = isoWeekday(localDateKey(new Date()))
-
-    saveRoutines([pushDay])
-    savePlans([activePlan()])
-
-    await renderAt(`/workout/${pushDay.id}?plan=plan-1&week=2&weekday=${weekday}`)
-
-    expect(getActiveWorkout()?.plan).toMatchObject({
-      planId: 'plan-1',
-      weekIndex: 2,
-      weekday,
-    })
+    expect(screen.getByText('Next: Pull day')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open plan' })).toHaveAttribute('href', '/plans/plan-1')
   })
 
   it('imports an AI plan source and saves the routines and the plan', async () => {
     const source = {
       planSourceVersion: 1,
       name: 'AI plan',
-      days: [{ weekday: 1, routine: 'Full body' }],
+      days: [{ routine: 'Full body' }],
       routines: [
         {
           name: 'Full body',
@@ -1741,7 +1698,7 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: '3. Review and save' })).toBeInTheDocument()
 
     expect(screen.queryByText('Bench press')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /monday.*full body/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^1\. full body/i }))
     expect(screen.getByText('Bench press')).toBeInTheDocument()
     expect(screen.getByText('New routine')).toBeInTheDocument()
 
@@ -1750,7 +1707,7 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'AI plan' })).toBeInTheDocument()
     expect(loadRoutines().map((routine) => routine.name)).toEqual(['Full body'])
     expect(loadPlans()[0]?.name).toBe('AI plan')
-    expect(loadPlans()[0]?.days[0]?.routineId).toBe(loadRoutines()[0]?.id)
+    expect(loadPlans()[0]?.routineIds).toEqual([loadRoutines()[0]?.id])
   })
 })
 

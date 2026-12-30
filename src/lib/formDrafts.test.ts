@@ -15,7 +15,7 @@ import {
 
 afterEach(() => window.localStorage.clear())
 
-const plan = { name: 'My plan', description: '', startDate: '2026-12-23', dayRoutines: { 1: 'a' } }
+const plan = { name: 'My plan', description: '', timesPerWeek: 3, sessions: ['a'] }
 
 describe('form drafts', () => {
   it('keeps one draft per form', () => {
@@ -23,7 +23,7 @@ describe('form drafts', () => {
     saveFormDraft('plan:a', { ...plan, name: 'Other' })
     removeFormDraft('plan:a')
 
-    expect(loadFormDraft('plan:new', isPlanDraft)).toEqual({ ...plan, dayRoutines: { '1': 'a' } })
+    expect(loadFormDraft('plan:new', isPlanDraft)).toEqual(plan)
     expect(loadFormDraft('plan:a', isPlanDraft)).toBeNull()
   })
 
@@ -71,7 +71,7 @@ describe('plan preview drafts', () => {
       goal: 'fitness',
       sport: null,
       experience: 'beginner',
-      weekdays: [1, 3],
+      timesPerWeek: 2,
       sessionMinutes: 45,
       equipment: [],
       easeOn: [],
@@ -83,11 +83,10 @@ describe('plan preview drafts', () => {
     dayVariation: 0,
     edited: true,
     name: null,
-    startDate: '2030-01-01',
     source: {
       planSourceVersion: 1,
       name: 'Plan',
-      days: [{ weekday: 1, routine: 'A' }],
+      days: [{ routine: 'A' }],
       routines: [
         {
           name: 'A',
@@ -118,8 +117,7 @@ describe('plan preview drafts', () => {
       }),
     ).toBe(false)
     expect(isGeneratedPlanDraft({ ...base, swaps: { a: [{ blockIndex: -1 }] } })).toBe(false)
-    expect(isGeneratedPlanDraft({ ...base, startDate: 'soon' })).toBe(false)
-    expect(isGeneratedPlanDraft({ ...base, options: { ...base.options, weekdays: [] } })).toBe(
+    expect(isGeneratedPlanDraft({ ...base, options: { ...base.options, timesPerWeek: 0 } })).toBe(
       false,
     )
     expect(isGeneratedPlanDraft({ ...base, source: { name: 'x' } })).toBe(false)
@@ -128,7 +126,7 @@ describe('plan preview drafts', () => {
   it('rejects damaged AI plan drafts', () => {
     const draft = {
       goal: '',
-      weekdays: [1, 3],
+      timesPerWeek: 2,
       includeTraining: false,
       sessionMinutes: 45,
       experience: 'beginner',
@@ -140,10 +138,9 @@ describe('plan preview drafts', () => {
       swaps: {},
       request: '',
       name: null,
-      startDate: null,
     }
     expect(isPlanImportDraft(draft)).toBe(true)
-    expect(isPlanImportDraft({ ...draft, weekdays: [8] })).toBe(false)
+    expect(isPlanImportDraft({ ...draft, timesPerWeek: 8 })).toBe(false)
     expect(isPlanImportDraft({ ...draft, sessionMinutes: 0 })).toBe(false)
     expect(isPlanImportDraft({ ...draft, experience: 'expert' })).toBe(false)
     expect(isPlanImportDraft({ ...draft, equipment: ['spaceship'] })).toBe(false)
@@ -152,10 +149,8 @@ describe('plan preview drafts', () => {
   })
 
   it('rejects damaged library plan drafts', () => {
-    const draft = { weekdays: [1, 3], name: null, startDate: null }
+    const draft = { timesPerWeek: 2, name: null }
     expect(isLibraryPlanDraft(draft)).toBe(true)
-    expect(isLibraryPlanDraft({ ...draft, weekdays: [8] })).toBe(false)
-    expect(isLibraryPlanDraft({ ...draft, weekdays: [] })).toBe(false)
-    expect(isLibraryPlanDraft({ ...draft, startDate: 'soon' })).toBe(false)
+    expect(isLibraryPlanDraft({ ...draft, timesPerWeek: 8 })).toBe(false)
   })
 })

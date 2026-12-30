@@ -41,7 +41,7 @@ function roundTrip(original: RoutineInput): Block[] {
     JSON.stringify({
       planSourceVersion: 1,
       name: 'x',
-      days: [{ weekday: 1, routine: exported.name }],
+      days: [{ routine: exported.name }],
       routines: [exported],
     }),
   )
@@ -52,7 +52,6 @@ function roundTrip(original: RoutineInput): Block[] {
   const compiled = compilePlanSource(parsed.source, {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '2026-01-05',
   })
   return compiled.routines[0]?.blocks ?? []
 }
@@ -100,7 +99,7 @@ describe('exportRoutine', () => {
       JSON.stringify({
         planSourceVersion: 1,
         name: 'x',
-        days: [{ weekday: 1, routine: 'a' }],
+        days: [{ routine: 'a' }],
         routines: [{ name: 'a', blocks: [odd] }],
       }),
     )
@@ -222,21 +221,14 @@ describe('exportPlan', () => {
       {
         name: 'Mine',
         description: '',
-        days: [
-          { weekday: 1, routineId: 'a' },
-          { weekday: 2, routineId: null },
-          { weekday: 3, routineId: 'b' },
-          { weekday: 5, routineId: 'a' },
-        ],
+        timesPerWeek: 3,
+        routineIds: ['a', 'gone', 'b'],
       },
       [routine('a', [squats, createBlock(createFormat('every'))]), routine('b', [])],
     )
 
-    expect(source.days).toEqual([
-      { weekday: 1, routine: 'Routine a' },
-      { weekday: 3, routine: 'Routine b' },
-      { weekday: 5, routine: 'Routine a' },
-    ])
+    expect(source.days).toEqual([{ routine: 'Routine a' }, { routine: 'Routine b' }])
+    expect(source.timesPerWeek).toBe(3)
     expect(source.routines.map(({ name }) => name)).toEqual(['Routine a'])
   })
 })
@@ -247,11 +239,8 @@ describe('withoutUnchangedRoutines', () => {
       {
         name: 'Mine',
         description: '',
-        days: [
-          { weekday: 1, routineId: 'a' },
-          { weekday: 3, routineId: 'b' },
-          { weekday: 4, routineId: 'c' },
-        ],
+        timesPerWeek: 3,
+        routineIds: ['a', 'b', 'c'],
       },
       [routine('a', [squats]), routine('b', [squats]), routine('c', [])],
     )
@@ -270,16 +259,13 @@ describe('exportReview', () => {
   const source: PlanSource = {
     planSourceVersion: 1,
     name: 'Mixed',
-    days: [
-      { weekday: 1, routine: 'New' },
-      { weekday: 3, library: library.id },
-    ],
+    timesPerWeek: 2,
+    days: [{ routine: 'New' }, { library: library.id }],
     routines: [{ name: 'New', blocks: [{ kind: 'sets', exercise: 'deadlift', sets: 5, reps: 5 }] }],
   }
   const compiled = compilePlanSource(source, {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '2026-01-05',
     language: 'en',
   })
 
@@ -299,21 +285,20 @@ describe('exportReview', () => {
     const swaps = { [`library:${library.id}`]: [{ blockIndex: 0, sets: 2 }] }
     const review = exportReview(source, applyPlanSwaps(compiled, source, swaps, []), swaps)
 
-    expect(review.days[1]).toEqual({ weekday: 3, routine: `${library.name.en} 2` })
+    expect(review.days[1]).toEqual({ routine: `${library.name.en} 2` })
     expect(review.routines).toHaveLength(2)
   })
 })
 
 describe('buildChangePrompt', () => {
   it('is recognized when it is pasted instead of the answer', () => {
-    const plan = exportPlan(
-      { name: 'Mine', description: '', days: [{ weekday: 1, routineId: 'a' }] },
-      [routine('a', [squats])],
-    )
+    const plan = exportPlan({ name: 'Mine', description: '', timesPerWeek: 1, routineIds: ['a'] }, [
+      routine('a', [squats]),
+    ])
     const prompt = buildChangePrompt(
       {
         goal: '',
-        weekdays: [1],
+        timesPerWeek: 1,
         sessionMinutes: 45,
         equipment: [],
         experience: 'beginner',

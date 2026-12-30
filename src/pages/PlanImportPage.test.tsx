@@ -6,12 +6,12 @@ import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { createBlock, createExercise, createFormat } from '@/lib/blockHelpers'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
-import { localDateKey } from '@/lib/planProgress'
-import { loadPlans, savePlans } from '@/lib/plans'
+import { currentPlan, loadPlans, savePlans } from '@/lib/plans'
 import { saveFavoriteExerciseKeys } from '@/lib/favorites'
 import { catalogExerciseRef, loadRoutines, saveRoutines } from '@/lib/routines'
 import { saveStarterAnswers } from '@/lib/starter'
 import { updateProfile } from '@/lib/profile'
+import { testPlan } from '@/test/plans'
 import { PlanImportPage } from './PlanImportPage'
 
 const DRAFTS = 'gimlagun:form-drafts'
@@ -20,7 +20,7 @@ const RESUMED = 'Picked up where you left off.'
 const answer = JSON.stringify({
   planSourceVersion: 1,
   name: 'Home strength',
-  days: [{ weekday: 1, routine: 'Full body A' }],
+  days: [{ routine: 'Full body A' }],
   routines: [
     {
       name: 'Full body A',
@@ -76,7 +76,7 @@ describe('PlanImportPage', () => {
       goal: 'strength',
       sport: null,
       experience: 'intermediate',
-      weekdays: [2, 4],
+      timesPerWeek: 2,
       sessionMinutes: 30,
       equipment: ['dumbbell'],
       easeOn: ['knees', 'lower-back'],
@@ -86,7 +86,7 @@ describe('PlanImportPage', () => {
     expect(screen.getByLabelText('Experience')).toHaveValue('intermediate')
     expect(
       screen.getAllByRole('button', { pressed: true }).map((button) => button.textContent),
-    ).toEqual(['Tue', 'Thu'])
+    ).toEqual(['2'])
     expect(screen.getByLabelText('Minutes per session')).toHaveValue('30')
     expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Go easy on: Knees, Lower back')
     expect(screen.getByText('· Dumbbell')).toBeInTheDocument()
@@ -108,7 +108,6 @@ describe('PlanImportPage', () => {
     preview()
     keepAsText()
     type('Plan name', 'My plan')
-    type('Start date', '2099-01-05')
     first.unmount()
 
     renderPage()
@@ -117,10 +116,9 @@ describe('PlanImportPage', () => {
     expect(screen.getByLabelText('AI answer')).toHaveValue(answer)
     expect(screen.getByLabelText('Exercise for Mystery press')).toHaveValue('free')
     expect(screen.getByLabelText('Plan name')).toHaveValue('My plan')
-    expect(screen.getByLabelText('Start date')).toHaveValue('2099-01-05')
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
-    expect(loadPlans()[0]).toMatchObject({ name: 'My plan', startDate: '2099-01-05' })
+    expect(loadPlans()[0]).toMatchObject({ name: 'My plan' })
     expect(JSON.parse(window.localStorage.getItem(DRAFTS) ?? '{}')).toEqual({})
   })
 
@@ -216,14 +214,6 @@ describe('PlanImportPage', () => {
     expect(alert.queryByRole('button', { name: 'Copy the message' })).not.toBeInTheDocument()
   })
 
-  it('never starts a plan in the past', () => {
-    renderPage()
-    type('AI answer', answer.replace('"name"', '"startDate":"2024-01-08","name"'))
-    fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
-
-    expect(screen.getByLabelText('Start date')).toHaveValue(localDateKey(new Date()))
-  })
-
   it('goes from the clipboard to the review in one tap', async () => {
     stubNavigator('clipboard', { readText: () => Promise.resolve(answer) })
     renderPage()
@@ -250,7 +240,7 @@ describe('PlanImportPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Copy prompt' }))
 
     expect(await screen.findByText(/^Copied\. Paste it in your AI/)).toBeInTheDocument()
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Monday (1), Wednesday (3)'))
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Workouts per week: 3'))
 
     type('Goal', 'Something else')
     expect(screen.queryByText(/^Copied\./)).not.toBeInTheDocument()
@@ -286,7 +276,7 @@ describe('PlanImportPage', () => {
   it('lets the user edit the plan, keeps the edits after a reload and asks the AI with them', () => {
     const first = renderPage()
     preview()
-    fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^1\. / }))
     fireEvent.click(document.querySelector('article button[aria-expanded="false"]') as HTMLElement)
     const [more] = screen.getAllByRole('button', { name: /^More: Sets/ })
     if (!more) throw new Error('expected the amounts to be editable')
@@ -308,14 +298,14 @@ describe('PlanImportPage', () => {
 
   it('remembers the answers for the next plan', () => {
     renderPage()
-    fireEvent.click(screen.getByRole('button', { name: 'Sat' }))
+    fireEvent.click(screen.getByRole('button', { name: 'About 4 times a week' }))
     preview()
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
-    expect(loadGeneratorOptions()?.weekdays).toEqual([1, 3, 5, 6])
+    expect(loadGeneratorOptions()?.timesPerWeek).toBe(4)
   })
 
-  it('changes a saved plan: same routines where nothing changed, and the old plan archived', () => {
+  it('changes a saved plan: same routines where nothing changed, and the old plan waits', () => {
     const base = {
       description: '',
       blocks: [
@@ -331,22 +321,7 @@ describe('PlanImportPage', () => {
       { ...base, id: 'a', name: 'Day A' },
       { ...base, id: 'b', name: 'Day B', planOnly: true },
     ])
-    savePlans([
-      {
-        id: 'old',
-        name: 'My week',
-        description: '',
-        startDate: '2026-01-05',
-        days: [
-          { weekday: 2, routineId: 'a' },
-          { weekday: 4, routineId: 'b' },
-        ],
-        status: 'active',
-        generator: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      },
-    ])
+    savePlans([testPlan({ id: 'old', name: 'My week', routineIds: ['a', 'b'], timesPerWeek: 2 })])
     renderPage('/plans/import?change=old')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Change with AI' })).toBeInTheDocument()
@@ -354,7 +329,7 @@ describe('PlanImportPage', () => {
     type('What would you change?', 'Lighter Tuesdays')
     const prompt = screen.getByLabelText<HTMLTextAreaElement>('Show prompt').value
     expect(prompt).toContain('Lighter Tuesdays')
-    expect(prompt).toContain('Training days: Tuesday (2), Thursday (4)')
+    expect(prompt).toContain('Workouts per week: 2')
     expect(prompt).toContain('"name": "Day B"')
 
     type(
@@ -362,10 +337,7 @@ describe('PlanImportPage', () => {
       JSON.stringify({
         planSourceVersion: 1,
         name: 'My week',
-        days: [
-          { weekday: 2, routine: 'Day A' },
-          { weekday: 4, routine: 'Day B' },
-        ],
+        days: [{ routine: 'Day A' }, { routine: 'Day B' }],
         routines: [
           { name: 'Day A', blocks: [{ kind: 'sets', exercise: 'plank', sets: 2, seconds: 30 }] },
         ],
@@ -374,17 +346,10 @@ describe('PlanImportPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Preview plan' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
-    const [old, next] = loadPlans()
+    const [, next] = loadPlans()
     const changed = loadRoutines().find(({ name }) => name === 'Day A 2')
-    expect(old?.status).toBe('archived')
-    expect(next).toMatchObject({
-      name: 'My week',
-      status: 'active',
-      days: [
-        { weekday: 2, routineId: changed?.id },
-        { weekday: 4, routineId: 'b' },
-      ],
-    })
+    expect(currentPlan(loadPlans())?.id).toBe(next?.id)
+    expect(next).toMatchObject({ name: 'My week', routineIds: [changed?.id, 'b'] })
   })
 
   describe('the answers of a plan to change', () => {
@@ -392,7 +357,7 @@ describe('PlanImportPage', () => {
       goal: 'strength' as const,
       sport: null,
       experience: 'beginner' as const,
-      weekdays: [1],
+      timesPerWeek: 1,
       sessionMinutes: 20,
       equipment: ['bodyweight' as const],
       easeOn: ['knees' as const],
@@ -407,13 +372,8 @@ describe('PlanImportPage', () => {
     it('come from a generated plan, plus newer areas to go easy on', () => {
       saveGeneratorOptions(lastAnswers)
       savePlans([
-        {
+        testPlan({
           id: 'gym',
-          name: 'Gym',
-          description: '',
-          startDate: '2026-01-05',
-          days: [],
-          status: 'active',
           generator: {
             options: {
               ...lastAnswers,
@@ -424,9 +384,7 @@ describe('PlanImportPage', () => {
             },
             seed: 1,
           },
-          createdAt: '2026-01-01T00:00:00.000Z',
-          updatedAt: '2026-01-01T00:00:00.000Z',
-        },
+        }),
       ])
       renderPage('/plans/import?change=gym')
 
@@ -492,12 +450,12 @@ describe('PlanImportPage', () => {
     preview()
     keepAsText()
 
-    const monday = screen.getByRole('button', { name: /^Monday/ })
-    expect(within(monday).getByText('Full body A 2')).toBeInTheDocument()
+    const session = screen.getByRole('button', { name: /^1\. / })
+    expect(within(session).getByText('1. Full body A 2')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     const created = loadRoutines().find((routine) => routine.name === 'Full body A 2')
-    expect(loadPlans()[0]?.days).toEqual([{ weekday: 1, routineId: created?.id }])
+    expect(loadPlans()[0]?.routineIds).toEqual([created?.id])
     const first = created?.blocks[0]
     expect(first?.exercises.map(({ ref }) => exerciseCatalogId(ref))).toEqual(['deadlift'])
     expect(loadRoutines()).toHaveLength(2)

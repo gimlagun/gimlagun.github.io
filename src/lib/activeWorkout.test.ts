@@ -44,7 +44,7 @@ function routine(
 }
 
 function opened(id: string): Run {
-  const workout = openWorkout(id, routine(id), null)
+  const workout = openWorkout(id, routine(id))
   if (!workout) {
     throw new Error('Nothing opened')
   }
@@ -60,7 +60,7 @@ describe('the store', () => {
   it('keeps one object until storage changes, and tells subscribers about every write', () => {
     const listener = vi.fn()
     const unsubscribe = subscribeActiveWorkout(listener)
-    const workout = openWorkout('a', routine('a'), null)
+    const workout = openWorkout('a', routine('a'))
 
     expect(listener).toHaveBeenCalledTimes(1)
     expect(getActiveWorkout()).toBe(workout)
@@ -86,7 +86,7 @@ describe('the store', () => {
     delete early.libraryRoutineId
     localStorage.setItem('gimlagun:routines', JSON.stringify([early]))
     const [stored] = loadRoutines()
-    const workout = stored && openWorkout('early', stored, null)
+    const workout = stored && openWorkout('early', stored)
     if (!workout) {
       throw new Error('Nothing opened')
     }
@@ -161,24 +161,21 @@ describe('the store', () => {
 })
 
 describe('openWorkout', () => {
-  it('lets an unstarted draft follow the saved routine and the plan day', () => {
-    const first = openWorkout('a', routine('a'), null)
-    expect(openWorkout('a', routine('a'), null)).toBe(first)
+  it('lets an unstarted draft follow the saved routine', () => {
+    const first = openWorkout('a', routine('a'))
+    expect(openWorkout('a', routine('a'))).toBe(first)
 
-    const edited = openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'), null)
+    const edited = openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'))
     expect(edited).not.toBe(first)
     expect(edited?.routine.updatedAt).toBe('2026-02-01T00:00:00.000Z')
-
-    const plan = { planId: 'p', planName: 'Plan', weekIndex: 1, weekday: 2 }
-    expect(openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'), plan)?.plan).toEqual(plan)
   })
 
   it('keeps the loads of a draft that is rebuilt, and replaces another routine unstarted', () => {
     setActiveWorkout({ ...opened('a'), loads: { 'a-ex': [40, 45] } })
 
-    const rebuilt = openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'), null)
+    const rebuilt = openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'))
     expect(rebuilt?.loads).toEqual({ 'a-ex': [40, 45] })
-    expect(openWorkout('b', routine('b'), null)?.loads).toEqual({})
+    expect(openWorkout('b', routine('b'))?.loads).toEqual({})
   })
 
   it('keeps the loads of a draft target by target, except where the routine asks for another weight', () => {
@@ -204,38 +201,38 @@ describe('openWorkout', () => {
       return { ...base, blocks: [block] }
     }
 
-    openWorkout('a', pyramid([60, 70], '2026-01-01T00:00:00.000Z'), null)
+    openWorkout('a', pyramid([60, 70], '2026-01-01T00:00:00.000Z'))
     const picked = { ...(getActiveWorkout() as Run), loads: { 'a-ex': [62.5, 72.5] } }
     setActiveWorkout(picked)
 
     // The second weight is now another one in the routine: it wins; the first pick stays.
-    const edited = openWorkout('a', pyramid([60, 75], '2026-02-01T00:00:00.000Z'), null)
+    const edited = openWorkout('a', pyramid([60, 75], '2026-02-01T00:00:00.000Z'))
     expect(edited?.loads).toEqual({ 'a-ex': [62.5, 75] })
 
     // Nothing is left to keep when the routine asks for what was picked.
     setActiveWorkout({ ...(edited as Run), loads: { 'a-ex': [60, 75] } })
-    expect(openWorkout('a', pyramid([60, 75], '2026-03-01T00:00:00.000Z'), null)?.loads).toEqual({})
+    expect(openWorkout('a', pyramid([60, 75], '2026-03-01T00:00:00.000Z'))?.loads).toEqual({})
   })
 
   it('opens a new draft with the given loads, under the ones already picked', () => {
-    expect(openWorkout('a', routine('a'), null, { 'a-ex': [30] })?.loads).toEqual({ 'a-ex': [30] })
+    expect(openWorkout('a', routine('a'), { 'a-ex': [30] })?.loads).toEqual({ 'a-ex': [30] })
 
     setActiveWorkout({ ...opened('a'), loads: { 'a-ex': [40] } })
     const edited = routine('a', '2026-02-01T00:00:00.000Z')
-    expect(openWorkout('a', edited, null, { 'a-ex': [30] })?.loads).toEqual({ 'a-ex': [40] })
+    expect(openWorkout('a', edited, { 'a-ex': [30] })?.loads).toEqual({ 'a-ex': [40] })
   })
 
   it('resumes a started workout from its own copy, even if the routine changed or is gone', () => {
     const started = start(opened('a'), 5)
     setActiveWorkout(started)
 
-    expect(openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'), null)).toBe(started)
-    expect(openWorkout('a', undefined, null)).toBe(started)
+    expect(openWorkout('a', routine('a', '2026-02-01T00:00:00.000Z'))).toBe(started)
+    expect(openWorkout('a', undefined)).toBe(started)
     expect(getActiveWorkout()?.routine.updatedAt).toBe('2026-01-01T00:00:00.000Z')
   })
 
   it('has nothing to open without a workout or a saved routine', () => {
-    expect(openWorkout('a', undefined, null)).toBeNull()
+    expect(openWorkout('a', undefined)).toBeNull()
   })
 })
 
@@ -244,7 +241,7 @@ describe('time to get into position', () => {
     setReadySeconds(15)
     expect(opened('a').readySeconds).toBe(15)
 
-    const own = openWorkout('b', { ...routine('b'), readySeconds: 0 }, null)
+    const own = openWorkout('b', { ...routine('b'), readySeconds: 0 })
     expect(own?.readySeconds).toBe(0)
   })
 

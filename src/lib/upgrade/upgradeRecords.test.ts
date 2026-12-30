@@ -328,14 +328,12 @@ describe('upgradeSession', () => {
     const old = parsed({
       ...noTimes,
       items,
-      plan: { planId: 'p', planName: 'P', weekIndex: 1, weekday: 2 },
     })
     const session = upgradeSession(old) as StoredSession
 
     expect(isStoredSession(session)).toBe(true)
     expect('blockTimes' in session).toBe(false)
     expect(session.items.every((item) => !('confirmed' in item))).toBe(true)
-    expect(session.plan).toEqual({ planId: 'p', planName: 'P', weekIndex: 1, weekday: 2 })
   })
 
   it('keeps a session with no blocks and no items as it is', () => {

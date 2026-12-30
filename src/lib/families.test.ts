@@ -16,7 +16,7 @@ const optionsFor = (
   goal: 'fitness',
   sport: null,
   experience,
-  weekdays: [1, 3, 5],
+  timesPerWeek: 3,
   sessionMinutes: 60,
   equipment: equipmentPresets[preset],
   easeOn: [],

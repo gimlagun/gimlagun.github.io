@@ -318,7 +318,7 @@ export function generatorOptions(request: RoutineRequest, focus: ResolvedFocus):
     goal,
     sport: flow ? null : sportOf(focus, request),
     experience: request.experience,
-    weekdays: [1],
+    timesPerWeek: 1,
     sessionMinutes: request.minutes,
     equipment: [...new Set(request.equipment)],
     easeOn: [...new Set(request.easeOn)],

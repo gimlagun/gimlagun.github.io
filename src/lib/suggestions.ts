@@ -29,11 +29,11 @@ const categoryByGoal: Record<GeneratorGoal, DefaultRoutineCategoryId | null> = {
 }
 
 /**
- * What the user told the app: the active plan's answers, the generator's last ones or the home's,
+ * What the user told the app: the current plan's answers, the generator's last ones or the home's,
  * with the profile's over them.
  */
-export function suggestionPreferences(activePlans: readonly TrainingPlan[]): GeneratorOptions {
-  const planOptions = activePlans.find((plan) => plan.generator)?.generator?.options
+export function suggestionPreferences(plan: TrainingPlan | null): GeneratorOptions {
+  const planOptions = plan?.generator?.options
   const starter = loadStarterAnswers() ?? defaultStarterAnswers
 
   return withProfile(
@@ -51,7 +51,7 @@ function fallbackOptions(
     goal: 'fitness',
     sport: null,
     experience,
-    weekdays: [],
+    timesPerWeek: 3,
     sessionMinutes: minutes,
     equipment: equipmentForPreset(equipment),
     easeOn: [],
@@ -118,17 +118,17 @@ export function suggestedRoutines({
 }
 
 /**
- * What the swap picker may assume: the active plan's answers, going easy on what the profile says
+ * What the swap picker may assume: the current plan's answers, going easy on what the profile says
  * too; else the generator's last answers or the first-run equipment at `unknownLevel`, with the
  * profile's over them. The highest level hides nothing from who chooses, but a change the app makes
  * by itself needs a safer guess. Null when nothing at all is known.
  */
 export function swapPreferences(
-  activePlans: readonly TrainingPlan[],
+  plan: TrainingPlan | null,
   unknownLevel: ExperienceLevel = 'advanced',
 ): GeneratorOptions | null {
   const profile = loadProfile()
-  const planOptions = activePlans.find((plan) => plan.generator)?.generator?.options
+  const planOptions = plan?.generator?.options
   if (planOptions) {
     // The plan was built with its answers; a sore area added since still counts.
     return {

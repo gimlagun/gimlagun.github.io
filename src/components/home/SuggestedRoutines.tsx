@@ -15,15 +15,13 @@ import { suggestedRoutines, suggestionPreferences } from '@/lib/suggestions'
 export function SuggestedRoutines() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const { activePlans } = usePlans()
+  const { currentPlan } = usePlans()
   const { routines, getRoutine } = useRoutines()
   const start = useStartLibraryRoutine()
   const today = useToday()
 
-  const options = useMemo(() => suggestionPreferences(activePlans), [activePlans])
-  const planned = activePlans.flatMap((plan) =>
-    plan.days.map((day) => (day.routineId ? getRoutine(day.routineId) : undefined)),
-  )
+  const options = useMemo(() => suggestionPreferences(currentPlan), [currentPlan])
+  const planned = (currentPlan?.routineIds ?? []).map(getRoutine)
   const excludeIds = new Set(
     [...routines, ...planned].flatMap((routine) => routine?.libraryRoutineId ?? []),
   )

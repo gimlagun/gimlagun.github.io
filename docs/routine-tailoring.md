@@ -44,9 +44,9 @@ library page and of a saved routine's page, only an icon on a phone, and in the 
 Controlled: `{ name, blocks, onChange(blocks) }`. Renders `RoutineBlockSummary` per block with `swap`,
 `onEdit` and `canRemove`, one `ExerciseSwapPicker`, and the Undo line next to what changed. It holds the
 last undoable change as `{ message, blockIndex, previous, written }` and shows it only while
-`blocks` still equal `written` (compare as JSON, like `PlanSchedule`). After a change that removes the
+`blocks` still equal `written` (compare as JSON, like `PlanRoutines`). After a change that removes the
 pressed button, focus goes to the Undo line; after Undo, to the list. The picker's options come from
-`swapPreferences(activePlans)` in `src/lib/suggestions.ts`: the active plan's or the generator's last
+`swapPreferences(currentPlan)` in `src/lib/suggestions.ts`: the plan in use's or the generator's last
 answers; else the stored first-run equipment with experience `advanced`, so no level is hidden; else
 null. Never the defaults: nobody gave those answers.
 
@@ -67,7 +67,7 @@ page, shared routine) the details list every alternative, only to read.
 
 `TailorBlocks` over one of the user's own routines. Writes with `updateRoutine`. It also shows:
 
-- when active plans use the routine, that changes here change the plan too;
+- when plans use the routine, that changes here change the plan too;
 - when a started workout runs on it, `editor.inProgressNotice`.
 
 ### Screens
@@ -76,8 +76,8 @@ page, shared routine) the details list every alternative, only to read.
   copy" and Share are in a bottom bar like the editor's (`data-bottom-bar`).
 - **A routine in the user's list:** Start, "Make a copy" and Share are in the bottom bar, with Edit when
   it is the user's own. The Garmin export and Delete are quiet text buttons after the blocks.
-- **A plan day** with a library routine offers "Make a copy" in place of Swap and Edit. The copy
-  replaces the routine on every day of that plan.
+- **A library routine in a plan** offers "Make a copy" in place of Swap and Edit. The copy
+  replaces the routine in that plan.
 - **Plan previews:** a ready-made plan has no exercise edits. In the generator and the AI review, editing
   a library day makes a copy (`applyPlanSwaps`).
 

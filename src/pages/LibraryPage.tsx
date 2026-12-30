@@ -127,7 +127,7 @@ export function LibraryPage() {
   const { routines: savedRoutines } = useRoutines()
   const startRoutine = useStartLibraryRoutine()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const { activePlans } = usePlans()
+  const { currentPlan } = usePlans()
   const blocksById = useMemo(
     () =>
       new Map(
@@ -138,7 +138,7 @@ export function LibraryPage() {
       ),
     [language],
   )
-  const [preset] = useState(() => equipmentPreset(swapPreferences(activePlans)?.equipment))
+  const [preset] = useState(() => equipmentPreset(swapPreferences(currentPlan)?.equipment))
   const moreFiltersId = useId()
   const [searchParams, setSearchParams] = useSearchParams()
   // The address keeps the filters, so coming back from a routine restores them.

@@ -10,7 +10,7 @@ import {
 } from './blockHelpers'
 import { catalogExercise, exerciseLoadKind } from './exerciseRef'
 import { matchesExercise, type PerformanceSource } from './history'
-import { daysBetween, localDateKey } from './planProgress'
+import { daysBetween, localDateKey } from './dateKey'
 import type { ExerciseRef, PerformedItem, Routine, WorkoutSession } from './routines'
 import { editEntry, setLoad } from './runClock'
 import type { Run } from './runState'

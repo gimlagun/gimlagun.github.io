@@ -1266,7 +1266,7 @@ describe('warm-up sets', () => {
     const muscle = generateRoutine(request({ goal: 'muscle' }), context)
     expect(warmups(muscle.routine.blocks)).toEqual([])
     const { source } = generatePlan(
-      { ...request({ goal: 'strength' }), sport: null, weekdays: [1, 3], sessionMinutes: 60 },
+      { ...request({ goal: 'strength' }), sport: null, timesPerWeek: 2, sessionMinutes: 60 },
       { ...context, useLibrary: false },
     )
     const blocks = source.routines.flatMap((routine) => routine.blocks)
@@ -1400,7 +1400,7 @@ describe('matchingLibraryRoutines', () => {
                 libraryRoutineFitsOptions(routine, {
                   ...asked,
                   sport: null,
-                  weekdays: [1],
+                  timesPerWeek: 1,
                   sessionMinutes: minutes,
                 }),
               ).toBe(true)

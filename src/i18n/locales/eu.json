@@ -154,7 +154,7 @@
     "seeExercises": "Ikusi ariketak",
     "seeAll": "Ikusi {{count}} errutinak",
     "createOwn": "Sortu nirea",
-    "planWeek": "Planifikatu nire astea",
+    "planWeek": "Sortu plan bat",
     "nextTitle": "Hurrengo entrenamendua",
     "doneToday": "Gaur eginda: {{routine}}",
     "lastDone": "Azken aldia: {{date}}",
@@ -188,7 +188,6 @@
     "exportGarmin": "Esportatu Garmin-era",
     "recentTitle": "Azken jarduera",
     "viewAll": "Ikusi dena",
-    "noSessions": "Amaitutako entrenamenduak hemen agertuko dira.",
     "sessionSets": "{{done}} / {{total}} serie",
     "sessionSetsDone": "Serieak: {{done}}",
     "blockMeta": {
@@ -210,8 +209,8 @@
     "newTitle": "Errutina berria",
     "editTitle": "Errutina editatu",
     "inProgressNotice": "Aldaketak hurrengo entrenamenduan aplikatuko dira",
-    "usedInPlans_one": "Plan aktibo batek errutina hau erabiltzen du. Gordetzean, plana ere aldatuko da.",
-    "usedInPlans_other": "{{count}} plan aktibok errutina hau erabiltzen dute. Gordetzean, plan horiek ere aldatuko dira.",
+    "usedInPlans_one": "Plan batek errutina hau erabiltzen du. Gordetzean, plana ere aldatuko da.",
+    "usedInPlans_other": "{{count}} planek errutina hau erabiltzen dute. Gordetzean, plan horiek ere aldatuko dira.",
     "routineName": "Errutinaren izena",
     "routineNamePlaceholder": "Bultza egiteko eguna",
     "description": "Deskribapena (aukerakoa)",
@@ -332,7 +331,6 @@
     "moveDown": "Jaitsi",
     "save": "Gorde errutina",
     "saveAsNew": "Gorde errutina berri gisa",
-    "saveForDay": "Gorde kopia bat egun honetarako",
     "errorName": "Eman izen bat errutinari.",
     "errorExercises": "Gehitu ariketa bat gutxienez.",
     "errorExerciseName": "Ariketa bakoitzak izen bat behar du.",
@@ -340,7 +338,8 @@
     "errorTargets": "Jarri helburu bat, edo bat erronda bakoitzeko.",
     "errorRange": "Tarte batek ezin du hasi baino beherago amaitu.",
     "notFound": "Ez da errutina aurkitu",
-    "backToRoutines": "Itzuli errutinetara"
+    "backToRoutines": "Itzuli errutinetara",
+    "saveForPlan": "Gorde kopia bat plan honetarako"
   },
   "workout": {
     "elapsed": "Denbora",
@@ -628,8 +627,8 @@
     "noReplacement": "Antzeko ordezkorik gabe: {{exercises}}. Beherago ariketak aldatu edo kendu ditzakezu.",
     "hint": "Aldatu edozein ariketa, edo ireki serieak eta errepikapenak egokitzeko.",
     "swapped": "{{from}} kenduta, {{to}} jarri da.",
-    "usedInPlans_one": "Plan aktibo batek errutina hau erabiltzen du. Hemen egindako aldaketek plana ere aldatuko dute.",
-    "usedInPlans_other": "{{count}} plan aktibok errutina hau erabiltzen dute. Hemen egindako aldaketek plan horiek ere aldatuko dituzte.",
+    "usedInPlans_one": "Plan batek errutina hau erabiltzen du. Hemen egindako aldaketek plana ere aldatuko dute.",
+    "usedInPlans_other": "{{count}} planek errutina hau erabiltzen dute. Hemen egindako aldaketek plan horiek ere aldatuko dituzte.",
     "adjust": "Egokitu errutina hau:",
     "shorter": "Laburragoa",
     "longer": "Luzeagoa",
@@ -734,7 +733,6 @@
       "columns": {
         "finishedAt": "Amaiera-ordua",
         "workout": "Entrenamendua",
-        "plan": "Plana",
         "exercise": "Ariketa",
         "side": "Aldea",
         "confirmed": "Baieztatuta"
@@ -938,7 +936,7 @@
       "sharing": {
         "title": "Zuk partekatzea erabakitzen duzunean",
         "p1": "Segurtasun-kopiak: deskargatzen edo partekatzen duzun fitxategiak zure entrenamendu-datuak eta profila ditu. Zuk erabakitzen duzu nora doan. Historialaren fitxategiak (CSV) zure entrenamenduak eta erregistratutako emaitzak ditu, zure oharrekin.",
-        "p2": "IArekin sortutako planak eta aldatutako errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, entrenamendu egunekin, materialarekin eta oharrekin. Errutina edo plan bat aldatzeko, promptak zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
+        "p2": "IArekin sortutako planak eta aldatutako errutinak: plan baterako, Gimlagunek prompt bat idazten du zure helburuarekin, esperientziarekin, asteko saio kopuruarekin, materialarekin eta oharrekin. Errutina edo plan bat aldatzeko, promptak zure eskaera eta errutina edo plan hori daramatza: izenak, deskribapenak, ariketak, oharrak eta pisuak. Errutina baterako, zure esperientzia, saioaren iraupena, materiala eta zaindu nahi dituzun guneak ere badaramatza. Azken entrenamenduak sartzea aukeratzen baduzu, zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak ere baditu. IA zerbitzu batean itsasten edo partekatzen baduzu bakarrik bidaltzen da, eta orduan zerbitzu horren pribatutasun-politika aplikatzen da. Zure profileko kirolak, aplikaziotik kanpoko kardioa, jaiotze-urtea eta gorputz-pisua ez dira inoiz promptera gehitzen.",
         "p3": "Iritzia: inprimakiak GitHub irekitzen du idatzi duzunarekin eta, aukera markatuta uzten baduzu, zure hizkuntzarekin, pantaila-tamainarekin eta nabigatzailearekin. GitHubeko issueak publikoak dira; beraz, ez sartu datu pertsonalik edo osasun-daturik.",
         "p4": "Errutinak: partekatzen duzun estekak errutina bera du, izena, deskribapena eta ariketak barne, eta zure pisuak ere bai, sartzen badituzu. Esteka duen edonork irakur dezake. Irekitzean, errutina ez da inongo zerbitzarira bidaltzen."
       },
@@ -1040,8 +1038,8 @@
         "body": "Zure kirol, maila, material eta denborarako prest dauden errutinak. Ariketa bakoitzak argibide argiak ditu."
       },
       "repeat": {
-        "title": "Errepikatu astero",
-        "body": "Gustatu zaizu? Aukeratu egunak eta zure plana izango da. Edo erantzun galdera batzuei eta izan zure kirolerako aste osoa prest."
+        "title": "Jakin zer datorren gero",
+        "body": "Jarraitu plan bat eta hurrengo saioa beti prest izango duzu, edozein egunetan entrenatuta ere. Erantzun galdera batzuei zure kirolerako bat izateko."
       },
       "progress": {
         "title": "Ikusi nola hobetzen duzun",
@@ -1072,42 +1070,13 @@
     "delete": "Ezabatu gailuko datuak",
     "deleteConfirm": "Gailu honetan gordetako datu guztiak ezabatu? Ezin da desegin."
   },
-  "planWeek": {
-    "weekdays": {
-      "1": "Al",
-      "2": "Ar",
-      "3": "Az",
-      "4": "Og",
-      "5": "Or",
-      "6": "Lr",
-      "7": "Ig"
-    },
-    "weekdaysLong": {
-      "1": "Astelehena",
-      "2": "Asteartea",
-      "3": "Asteazkena",
-      "4": "Osteguna",
-      "5": "Ostirala",
-      "6": "Larunbata",
-      "7": "Igandea"
-    },
-    "rest": "Atsedena",
-    "states": {
-      "done": "Eginda",
-      "missed": "Galdua",
-      "today": "Gaur",
-      "upcoming": "Hurrengoa",
-      "rest": "Atsedena",
-      "before": "Hasi aurretik"
-    }
-  },
   "plans": {
     "title": "Entrenamendu planak",
     "new": "Plan berria",
     "newOptions": {
       "readyMade": {
         "title": "Prestatutakoak",
-        "body": "Liburutegiko errutinekin osatutako asteko banaketak."
+        "body": "Txandakatzen diren liburutegiko errutinak."
       },
       "import": {
         "title": "Sortu IArekin",
@@ -1115,48 +1084,24 @@
       },
       "manual": {
         "title": "Eskuz sortu",
-        "body": "Aukeratu errutina bat egun bakoitzerako."
+        "body": "Aukeratu errutinak eta haien ordena."
       }
     },
     "readyMadeTitle": "Prestatutako planak",
-    "readyMadeDays": "{{days}} egun astean",
+    "readyMadeDays": "Astean {{days}} aldiz",
     "planRotation": "Errotazioa",
     "planLongest": "Saiorik luzeena: gutxi gorabehera {{minutes}} min.",
     "planReadOnly": "Prest dauden planen errutinak ezin dira hemen aldatu. Plana gordetakoan, edozeinen kopia egin eta alda dezakezu.",
-    "planWeekdays": "Entrenamendu egunak",
-    "planWeekdaysHint": "Errotazioa aukeratzen dituzun egunen artean errepikatzen da.",
     "planDayFromLibrary": "Liburutegiko errutina:",
     "emptyTitle": "Oraindik ez dago planik",
     "emptyBody": "Sortu bat edo hasi beheko prest dagoen plan batekin.",
-    "activeHeading": "Aktiboak",
-    "archivedHeading": "Artxibatutakoak",
-    "statusActive": "Aktiboa",
-    "statusArchived": "Artxibatua",
-    "weekOpen": "{{week}}. astea",
-    "adherenceShort": "{{percent}}% jarraipena",
     "nextUp": "Hurrengoa",
-    "nextOn": "Hurrengoa: {{weekday}}, {{routine}}",
-    "missedOn": "Galdua {{weekday}}: {{routine}}",
-    "nothingUpcoming": "Ez dago ezer programatuta aurretik.",
     "open": "Ireki plana",
-    "todayTitle": "Gaur",
-    "manage": "Plan guztiak",
-    "doneToday": "Gaur eginda",
-    "restToday": "Atseden eguna",
-    "startsOn": "{{date}}(e)an hasten da",
-    "startsOnShort": "Hasiera: {{date}}",
-    "weekAndRoutine": "{{week}}. astea · {{routine}}",
-    "weekLabel": "Astea",
-    "plannedLabel": "Aurreikusita",
-    "doneLabel": "Eginda",
-    "adherenceLabel": "Jarraipena",
+    "doneLabel": "Egindako saioak",
     "thisWeek": "Aste hau",
-    "notStarted": "Oraindik ez da hasi",
-    "scheduleHeading": "Asteko egutegia",
     "exerciseCount_one": "{{count}} ariketa",
     "exerciseCount_other": "{{count}} ariketa",
     "openRoutine": "Ireki errutina",
-    "restDayBody": "Ez dago ezer programatuta.",
     "missingRoutine": "Errutina ez dago",
     "missingRoutineBody": "Errutina hau ezabatu da. Editatu plana beste bat aukeratzeko.",
     "notFound": "Plana ez da aurkitu",
@@ -1165,59 +1110,84 @@
     "refreshExercises": "Berritu ariketak",
     "changeWithAi": "Aldatu IArekin",
     "refresh": {
-      "intro": "Zure egunak, serieak eta errepikapenak mantentzen dira; ariketak aldatzen dira. Gordetzean {{plan}} artxibatzen da eta bertsio berria hasten da.",
+      "intro": "Ordena, serieak eta errepikapenak mantentzen dira; ariketak aldatzen dira. {{plan}} zain geratuko da zure planetan.",
       "again": "Probatu beste ariketa batzuk",
-      "newWeek": "Sortu aste berri bat",
+      "newWeek": "Sortu saio berriak",
       "was": "lehen: {{exercise}}",
       "keep": "Mantendu {{exercise}}",
       "nothing": "Beste ariketarik ez dator bat zure erantzunekin, beraz ez da ezer aldatzen.",
-      "unavailable": "Plan honen errutinak ezin dira berritu: bat falta da edo bik izen bera dute. Izena alda diezaiekezu, edo aste berri bat sortu."
+      "unavailable": "Plan honen errutinak ezin dira berritu: bat falta da edo bik izen bera dute. Izena alda diezaiekezu, edo saio berriak sortu."
     },
     "swapped": "{{from}} kenduta, {{to}} jarri da. {{routine}} errutina erabiltzen duzun leku guztietan aldatu da.",
     "copied": "Plan honetan, {{routine}} kenduta, {{copy}} jarri da. Orain alda dezakezu.",
-    "moveTo": "Eraman hona…",
-    "moved": "{{routine}} egun honetara pasatu da, astero: {{day}}.",
-    "movedTrade": "{{first}} eta {{second}} trukatu dira, astero.",
-    "archive": "Artxibatu",
-    "restore": "Berreskuratu",
     "delete": "Ezabatu plana",
     "deleteConfirm": "Plan hau ezabatu? Amaitutako entrenamenduak zure historialean geratuko dira.",
-    "sessionTag": "{{plan}} · {{week}}. astea · {{weekday}}",
     "backToPlan": "Itzuli planera",
-    "assignToSlot": "Zenbatu aste honetako planaren egun gisa",
-    "assignChoose": "Aukeratu egun bat",
-    "startSlot": "Hasi {{routine}} {{weekday}} egunean",
-    "startAnyRoutine": "Hasi beste errutina bat",
-    "startAnyRoutineChoose": "Aukeratu errutina bat",
     "editor": {
       "newTitle": "Plan berria",
       "editTitle": "Editatu plana",
-      "subtitle": "Plana astero errepikatzen da artxibatu arte.",
+      "subtitle": "Errutinak txandakatu egiten dira, plana erabiltzen duzun bitartean.",
       "name": "Planaren izena",
       "namePlaceholder": "Goikoa / Behekoa",
       "description": "Deskribapena (aukerakoa)",
       "descriptionPlaceholder": "Zertarako da plan hau?",
-      "startDate": "Hasiera data",
-      "daysHeading": "Asteko egutegia",
-      "daysHint": "Hutsik utzitako egunak atsedenekoak dira.",
-      "noRoutines": "Oraindik ez duzu errutinarik. Behean, egun bakoitzerako liburutegiko errutinak aukera ditzakezu.",
       "myRoutines": "Nire errutinak",
       "library": "Liburutegia",
       "save": "Gorde plana",
       "errorName": "Eman izena planari.",
-      "errorStart": "Aukeratu hasiera data bat.",
-      "errorDays": "Gehitu gutxienez entrenamendu egun bat."
+      "add": "Gehitu errutina bat",
+      "addPlaceholder": "Aukeratu errutina bat",
+      "remove": "Kendu",
+      "removeLabel": "Kendu {{routine}}",
+      "errorSessions": "Gehitu gutxienez errutina bat."
     },
     "disclaimer": {
       "title": "Orientabide orokorra, ez aholkularitza profesionala",
       "body": "Planek, IArekin sortutakoek barne, ez dute entrenatzaile, mediku edo fisioterapeuta baten lekua hartzen. Lesio edo osasun-arazoren bat baduzu, edo geldialdi luze baten ondoren itzultzen bazara, galdetu lehenik osasun-profesional bati. Gelditu zerbaitek min ematen badizu."
     },
-    "doToday": "Egin gaur",
-    "doTodayLabel": "Egin {{routine}} gaur",
     "otherWays": "Plana sortzeko beste modu batzuk",
-    "repeatTitle": "Astero errepikatu nahi duzu?",
-    "repeatBody": "Aukeratu egunak eta zure plana izango da.",
-    "repeatSave": "Egin astero"
+    "timesPerWeek_one": "Astean behin inguru",
+    "timesPerWeek_other": "Astean {{count}} aldiz inguru",
+    "timesHeading": "Astean zenbat aldiz",
+    "timesHint": "Gida bat da, ez egutegi bat: entrenatu ondo datozkizun egunetan.",
+    "sessionsHeading": "Saioak",
+    "sessionsHint": "Txandakatu egiten dira. Hurrengoak itxaron egiten du entrenatu arte.",
+    "currentHeading": "Zure oraingo plana",
+    "waitingHeading": "Zain",
+    "statusCurrent": "Zure oraingo plana",
+    "statusWaiting": "Zain",
+    "waitingBody": "Orain ez zara plan hau jarraitzen ari. Ez da ezer galtzen.",
+    "use": "Erabili plan hau",
+    "stop": "Utzi erabiltzeari",
+    "willWait": "{{plan}} zain geratuko da zure planetan, hau jarraitzen duzun bitartean.",
+    "sessionsDone_one": "Saio {{count}} eginda",
+    "sessionsDone_other": "{{count}} saio eginda",
+    "nextAfterRest": "Hurrengoa, atseden egun baten ondoren",
+    "rest": {
+      "today": "Gaurkoa eginda.",
+      "yesterday_one": "Atzo entrenatu zenuen. Gaur atseden hartzea komeni zaizu.",
+      "yesterday_other": "Atzo entrenatu zenuen. Astean {{count}} aldiz nahikoa da, tartean atseden egun batekin.",
+      "week_one": "Aste honetan nahikoa entrenatu duzu plan honetarako.",
+      "week_other": "Aste honetan nahikoa entrenatu duzu plan honetarako."
+    },
+    "lastTime": "Azkenekoa: {{routine}}, {{when}}",
+    "lastDone": "Azkenekoz eginda: {{when}}",
+    "daysAgo_zero": "gaur",
+    "daysAgo_one": "atzo",
+    "daysAgo_other": "duela {{count}} egun",
+    "chooseAnother": "Aukeratu beste bat",
+    "moveUp": "Igo",
+    "moveDown": "Jaitsi",
+    "moveUpLabel": "Igo {{routine}}",
+    "moveDownLabel": "Jaitsi {{routine}}",
+    "offer": {
+      "next": "Hurrengoan, {{routine}}?",
+      "title": "Plan batekin jarraitu?",
+      "body": "Plan batek esaten dizu zer datorren gero. Entrenamendu honek dagoeneko balio du.",
+      "makeBody": "Plan batek esaten dizu zer datorren gero. Erantzun galdera batzuei zurea izateko.",
+      "follow": "Jarraitu {{plan}}",
+      "make": "Sortu plan bat"
+    }
   },
   "planImport": {
     "balanceNote": "Oreka-lana",
@@ -1246,7 +1216,7 @@
     "showRepair": "Ikusi mezua",
     "location": {
       "routine": "{{number}}. errutina",
-      "day": "{{number}}. eguna",
+      "day": "{{number}}. saioa",
       "block": "{{number}}. blokea",
       "exercise": "{{number}}. ariketa"
     },
@@ -1255,27 +1225,24 @@
       "invalidVersion": "Erantzunak aplikazioak ezagutzen ez duen formatua erabiltzen du.",
       "missingField": "falta da.",
       "invalidField": "balioa ez da baliozkoa.",
-      "duplicateWeekday": "egun bera bi aldiz agertzen da.",
       "duplicateRoutineName": "bi errutinak izen hau dute.",
-      "missingRoutine": "planak ez du egun honetako errutina.",
+      "missingRoutine": "planak ez du errutina hau.",
       "unknownLibraryRoutine": "errutina hori ez dago liburutegian.",
       "conflictingMetric": "helburu bat baino gehiago du, adibidez errepikapenak eta segundoak.",
-      "emptyPlan": "Planak ez du entrenamendu egunik.",
+      "emptyPlan": "Planak ez du saiorik.",
       "incomplete": "Plana moztuta edo hondatuta dago. Kopiatu berriro erantzun osoa, edo eskatu zure IAri errepikatzeko.",
       "promptPasted": "Hau prompta da, ez erantzuna. Bidali zure IAri eta kopiatu hark erantzundakoa.",
       "isRoutine": "Hau errutina bat da, ez plan bat. Errutina bat aldatzeko, ireki eta aukeratu Aldatu IArekin."
     },
     "previewTitle": "Berrikusi eta gorde",
     "planName": "Planaren izena",
-    "startDate": "Hasiera data",
-    "weekHeading": "Astea",
     "willCreate": "Errutina berria",
     "willReuse": "Zure errutina erabiltzen du",
     "warnings": {
       "unknownExercise": "Ez dago katalogoan: {{exercise}}.",
       "ambiguousExercise": "Katalogoan hainbat bat-etortze: {{exercise}}.",
       "longSession": "{{routine}} gutxi gorabehera {{minutes}} min iraun dezake.",
-      "noRestDay": "Astean ez dago atseden egunik."
+      "noRestDay": "Atseden egunik gabe: astean zazpi aldiz."
     },
     "exercisesTitle": "Berrikusi ariketa hauek",
     "swapExercise": "Aldatu {{exercise}}",
@@ -1297,12 +1264,10 @@
     "fields": {
       "name": "izena",
       "description": "deskribapena",
-      "days": "egunak",
+      "days": "saioak",
       "routines": "errutinak",
       "routine": "errutina",
       "library": "liburutegiko errutina",
-      "weekday": "asteko eguna",
-      "startDate": "hasiera-data",
       "blocks": "blokeak",
       "kind": "bloke mota",
       "exercises": "ariketak",
@@ -1329,9 +1294,9 @@
       "format": "blokearen formatua",
       "per": "erlojua txandako edo ariketako",
       "repeat": "blokearen errepikapenak",
-      "readySeconds": "prestatzeko denbora"
+      "readySeconds": "prestatzeko denbora",
+      "timesPerWeek": "astean zenbat aldiz"
     },
-    "trainingDays": "Entrenamendu egunak",
     "includeTraining": "Sartu nire azken entrenamenduak",
     "includeTrainingHint": "Azken 8 asteetan zenbat entrenatu duzun, zure serie onenak eta gogoko ariketak gehitzen ditu, IA zure mailatik has dadin.",
     "share": "Partekatu zure IArekin",
@@ -1344,14 +1309,14 @@
     "byHand": "Itsatsi eskuz edo kargatu fitxategi bat",
     "pasteBlocked": "Aplikazioak ezin izan du kopiatutakoa irakurri. Itsatsi hemen behean.",
     "changeTitle": "Aldatu IArekin",
-    "changeNotice": "Gordetzean {{plan}} artxibatzen da eta bertsio berria hasten da. Zure entrenamenduak historian geratzen dira.",
     "changeStep": "1. Esan zer aldatu",
     "change": "Zer aldatuko zenuke?",
-    "changePlaceholder": "Asteazken laburragoak, burpeerik ez, ostirala larunbatera pasatu...",
+    "changePlaceholder": "Saio laburragoak, burpeerik ez, hanketarako egun bat gehiago...",
     "askTitle": "Ez zaizu guztiz gustatzen?",
     "askBody": "Editatu hemen goian, edo eskatu aldaketa bat zure IAri. Mezuak plana ikusten duzun bezala darama.",
     "copyChange": "Kopiatu eskaera",
-    "showChange": "Ikusi eskaera"
+    "showChange": "Ikusi eskaera",
+    "changeNotice": "Planaren bertsio berri bat sortzen da. Zure entrenamenduak historian geratzen dira."
   },
   "routineImport": {
     "notice": "Esan zure hitzekin zer nahi duzun. {{routine}} errutinaren bertsio berria hemen berrikusiko duzu, gorde aurretik.",
@@ -1403,7 +1368,6 @@
     "sport": "Kirola",
     "sportPlaceholder": "Aukeratu kirol bat",
     "experience": "Esperientzia",
-    "trainingDays": "Entrenamendu egunak",
     "sessionLength": "Saioaren iraupena",
     "minutes": "{{count}} min",
     "equipment": "Materiala",
@@ -1426,11 +1390,11 @@
     "generate": "Sortu plana",
     "previewTitle": "Zure plana",
     "changeAnswers": "Aldatu erantzunak",
-    "changeAnswersConfirm": "Aldatutako ariketak eta birsortutako egunak baztertu?",
-    "regenerateAll": "Sortu astea berriro",
-    "regenerateDay": "Sortu egun hau berriro",
+    "changeAnswersConfirm": "Aldatutako ariketak eta birsortutako saioak baztertu?",
+    "regenerateAll": "Sortu dena berriro",
+    "regenerateDay": "Sortu saio hau berriro",
     "buildCustom": "Sortu plan pertsonalizatu bat",
-    "refreshing": "{{plan}} aste berri batekin berritzen. Gordetzean aurreko plana artxibatzen da eta errutina berriak sortzen dira: ariketetan, serieetan eta errepikapenetan egindako aldaketak ez dira gordetzen.",
+    "refreshing": "{{plan}} planaren bertsio berria, errutina berriekin: ariketetan, serieetan eta errepikapenetan egindako aldaketak ez dira gordetzen. Aurreko plana zain geratuko da zure planetan.",
     "libraryDay": "Ireki liburutegiko errutina",
     "volumeTitle": "Asteko serieak muskulu bakoitzeko",
     "planNames": {
@@ -1440,8 +1404,6 @@
       "conditioning": "Prestakuntza plana",
       "sport": "Kirol indar plana"
     },
-    "planDescription": "{{days}} entrenamendu egun astean.",
-    "fitnessDescription": "Indarra eta kardioa, eta mugimendu azkar batzuk nekatu aurretik. {{days}} entrenamendu egun astean.",
     "routines": {
       "full-body-a": "Gorputz osoa A",
       "full-body-b": "Gorputz osoa B",
@@ -1467,7 +1429,9 @@
       "easy-cardio": "Kardio arina",
       "sport": "Kirol indarra",
       "sport-a": "Kirol indarra A",
-      "sport-b": "Kirol indarra B"
+      "sport-b": "Kirol indarra B",
+      "mobility-a": "Mugikortasuna A",
+      "mobility-b": "Mugikortasuna B"
     },
     "routineDescriptions": {
       "fullBody": "Eredu bakoitzeko ariketa nagusi bat eta core bloke labur bat.",
@@ -1500,7 +1464,7 @@
       "strength": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
       "muscle": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
       "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
-      "conditioning": "Saiatu aurreko asteko errondak gainditzen.",
+      "conditioning": "Saiatu aurreko aldiko errondak gainditzen.",
       "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
       "easyRun": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 2 edo 3 minutu: hankek denbora behar dute luzeago korrika egitera ohitzeko.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
@@ -1533,7 +1497,11 @@
       "isolation": "isolamendua",
       "cardio": "kardio",
       "mobility": "mugikortasuna"
-    }
+    },
+    "planDescription_one": "Astean behin inguru.",
+    "planDescription_other": "Astean {{count}} aldiz inguru.",
+    "fitnessDescription_one": "Indarra eta kardioa, eta mugimendu azkar batzuk nekatu aurretik. Astean behin inguru.",
+    "fitnessDescription_other": "Indarra eta kardioa, eta mugimendu azkar batzuk nekatu aurretik. Astean {{count}} aldiz inguru."
   },
   "routineGenerator": {
     "name": "{{focus}}, {{minutes}} min",

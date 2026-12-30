@@ -19,8 +19,7 @@ const METRIC_SUFFIXES: Record<Metric, string> = {
 
 export type PlanBriefOptions = {
   goal: string
-  /** ISO weekdays to train on. */
-  weekdays: number[]
+  timesPerWeek: number
   sessionMinutes: number
   equipment: EquipmentId[]
   experience: 'beginner' | 'intermediate' | 'advanced'
@@ -34,11 +33,11 @@ export type PlanBriefOptions = {
 export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
   "planSourceVersion": 2,
   "name": "Full body",
-  "description": "Three sessions a week that repeat until the plan is archived.",
+  "description": "Two sessions that take turns, three times a week.",
+  "timesPerWeek": 3,
   "days": [
-    { "weekday": 1, "routine": "Full body" },
-    { "weekday": 3, "routine": "Full body" },
-    { "weekday": 5, "routine": "Full body" }
+    { "routine": "Full body" },
+    { "library": "easy-cardio" }
   ],
   "routines": [
     {
@@ -72,16 +71,6 @@ export const PLAN_SOURCE_SCHEMA_EXAMPLE = `{
     }
   ]
 }`
-
-const WEEKDAY_NAMES = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-] as const
 
 const LANGUAGE_NAMES: Record<string, string> = { en: 'English', es: 'Spanish', eu: 'Basque' }
 
@@ -230,10 +219,6 @@ export function buildPlanBrief(options: PlanBriefOptions): string {
   const catalog = buildCatalogIndex({ equipment: options.equipment })
   const library = buildLibraryIndex({ equipment: options.equipment })
   const language = languageName(options.outputLanguage)
-  const days = [...options.weekdays]
-    .sort((a, b) => a - b)
-    .map((day) => `${WEEKDAY_NAMES[day - 1]} (${day})`)
-    .join(', ')
   const equipment = options.equipment.length > 0 ? options.equipment.join(', ') : 'bodyweight only'
 
   return `${BRIEF_START}
@@ -242,7 +227,7 @@ Write a training plan for Gimlagun, a workout tracker.
 Athlete
 - Goal: ${options.goal.trim() || 'general fitness'}
 - Experience: ${options.experience}
-- Training days: ${days}
+- Workouts per week: ${options.timesPerWeek}, on no fixed days
 - Target session length: ${options.sessionMinutes} minutes (a ceiling, not a quota)
 - Available equipment: ${equipment}
 - Notes: ${options.notes.trim() || 'none'}
@@ -250,15 +235,15 @@ Athlete
 ${options.training ? `\nRecent training, from the app\n${options.training}\n` : ''}
 How to answer
 - If the goal or the notes leave something essential unclear, ask up to three short questions first and wait for the answers. Otherwise do not ask.
-- Then answer in two parts. First a summary for the athlete, in ${language}: at most five short lines in plain words on how the week is organized and why it fits them. Then the whole plan as a single JSON object in one \`\`\`json code block, which the athlete copies into the app.
+- Then answer in two parts. First a summary for the athlete, in ${language}: at most five short lines in plain words on how the sessions take turns and why it fits them. Then the whole plan as a single JSON object in one \`\`\`json code block, which the athlete copies into the app.
 - If the athlete asks for changes later, answer with both parts again and the whole plan, not only what changed.
 
 JSON rules
 - planSourceVersion must be 2.
-- weekdays use ISO numbering (1 = Monday ... 7 = Sunday); at most one entry per weekday. Train on the athlete's training days unless the notes ask for something else.
-- A day is { "weekday": n, "routine": "name" } for one of your routines, { "weekday": n, "routine": null } for rest, or { "weekday": n, "library": "id" } for a library routine. Never give both routine and library.
-- Omit rest days, or list them explicitly.
-- Every routine referenced by a day must be defined in "routines"; the same routine may be used on several days.
+- timesPerWeek is how often the athlete trains, from 1 to 7: the number above, unless the notes ask for something else.
+- "days" is the list of sessions in the order they take turns, without weekdays or rest days. It may be shorter or longer than timesPerWeek: after the last session comes the first one again.
+- A day is { "routine": "name" } for one of your routines, or { "library": "id" } for a library routine. Never give both routine and library.
+- Every routine referenced by a day must be defined in "routines". Name each session once: a session that should differ each time is two routines.
 - Routine names must be unique. "days", "routines" and every routine's "blocks" must not be empty.
 - For each exercise prefer an id from the catalog below. If nothing fits, use a short free-text name.
 ${AMOUNT_RULES}
@@ -280,14 +265,14 @@ Hands-free flow
 ${HANDS_FREE_RULES}
 
 Plan rules
-- A plan is one weekly schedule that repeats until the athlete archives it; there is no per-week variation. Describe progression in the plan or routine descriptions.
+- A plan is a list of sessions that take turns for as long as the athlete likes. The next one waits until the athlete trains, so never tie a session to a weekday or a date. Avoid two sessions in a row that tire the same muscles, also from the last one to the first. Describe progression in the plan or routine descriptions.
 - Follow the notes' structure exactly when it gives one: one block per requested part, in the requested order and with the requested durations.
 - If the notes ask for a warmup, make it the first block (several mobility exercises) and count its time.
 - Put the finisher last.
-- With 6-7 training days, make at least one day light (mobility or recovery).
+- With 6-7 workouts a week, make at least one session light (mobility or recovery).
 ${SIDES_RULE}
 
-JSON shape (it shows every format, not a good session. The values are illustrative: use the athlete's days and session length; translate names and descriptions to the requested language)
+JSON shape (it shows every format, not a good session. The values are illustrative: use the athlete's times a week and session length; translate names and descriptions to the requested language)
 ${PLAN_SOURCE_SCHEMA_EXAMPLE}
 
 Library routines (id | name | levels | minutes | equipment)
@@ -315,7 +300,7 @@ ${request.trim()}
 
 How to change it
 - Change what the athlete asks for and what follows from it. Keep the rest as it is: days, routines, exercises, names and loads.
-- Answer as explained below, with the whole week in "days". Say in the summary what changed.
+- Answer as explained below, with every session in "days". Say in the summary what changed.
 ${
   saved
     ? `- The routines of the current plan are already in the app. Leave out of "routines" those that stay the same: a day may name them without defining them.
@@ -345,7 +330,7 @@ ${lines.join('\n')}
 
 Format reminder
 - planSourceVersion must be 2.
-- weekdays are ISO numbers 1..7, at most one entry each.
+- "days" lists each session once, in order, without weekdays or rest days.
 - every routine referenced by a day must exist in "routines"; routine names are unique.
 ${FORMAT_REMINDER}
 

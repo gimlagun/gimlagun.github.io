@@ -43,7 +43,6 @@ const today = (...items: PerformedItem[][]): WorkoutSession => ({
   durationSeconds: 3600,
   prescription: [],
   items: items.flat(),
-  plan: null,
   notes: '',
 })
 

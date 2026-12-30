@@ -228,7 +228,6 @@ export function sessionFromOldWorkout(value: unknown, language = 'en'): Upgraded
     durationSeconds: Math.max(0, Math.floor((finishedAt - startedAt - value.pausedMs) / 1000)),
     prescription: blocks,
     items,
-    plan: value.plan,
     notes: '',
     ...(Object.keys(blockTimes).length > 0 ? { blockTimes } : {}),
   }

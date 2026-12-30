@@ -6,7 +6,6 @@ import {
   type ExperienceLevel,
 } from '@/data/planTemplates'
 import { readJson, removeStored, writeJson } from './storage'
-import { isDateKey } from './dateKey'
 import type { RecentTraining } from '@/lib/recentTraining'
 import type { GeneratorNote, GeneratorOptions } from './planGenerator'
 import { parsePlanSource, type ExerciseOverride, type PlanSource } from './planSource'
@@ -15,7 +14,7 @@ import { isRoutineGeneratorOptions, type RoutineGeneratorOptions } from './routi
 import { isBlock } from './blockValidation'
 import type { Block } from './blockModel'
 import { createExercise } from './blockHelpers'
-import { isPlanGeneratorConfig, isReadySeconds, isRecord } from './validators'
+import { isPlanGeneratorConfig, isReadySeconds, isRecord, isTimesPerWeek } from './validators'
 
 const FORM_DRAFTS_KEY = 'form-drafts'
 
@@ -28,12 +27,12 @@ export type RoutineDraft = {
   readySeconds?: number | null
 }
 
-/** The unsaved content of the plan editor. Days map a weekday to a select value. */
+/** The unsaved content of the plan editor. A session is a routine id, or `library:` and an id. */
 export type PlanDraft = {
   name: string
   description: string
-  startDate: string
-  dayRoutines: Record<number, string>
+  timesPerWeek: number
+  sessions: string[]
 }
 
 /** The unsaved preview of the plan generator: the plan, its answers and the user's changes. */
@@ -47,29 +46,26 @@ export type GeneratedPlanDraft = {
   dayVariation: number
   edited: boolean
   name: string | null
-  startDate: string | null
 }
 
-/** What was chosen for a ready-made plan and not saved: its days, name and start date. */
+/** What was chosen for a ready-made plan and not saved: how often, and its name. */
 export type LibraryPlanDraft = {
-  weekdays: number[]
+  timesPerWeek: number
   name: string | null
-  startDate: string | null
 }
 
-/** The unsaved refresh of a plan: its seed, the exercises kept, the user's edits, name and start. */
+/** The unsaved refresh of a plan: its seed, the exercises kept, the user's edits and name. */
 export type RefreshDraft = {
   seed: number
   kept: string[]
   edits: PlanSwaps
   name: string | null
-  startDate: string | null
 }
 
 /** The AI plan page: the answers, the pasted AI answer and the choices made in its review. */
 export type PlanImportDraft = {
   goal: string
-  weekdays: number[]
+  timesPerWeek: number
   sessionMinutes: number
   experience: ExperienceLevel
   equipment: EquipmentId[]
@@ -84,7 +80,6 @@ export type PlanImportDraft = {
   /** The change being asked for in the review. */
   request: string
   name: string | null
-  startDate: string | null
 }
 
 /** The page that changes a routine with AI: the request, the answer and what its review changed. */
@@ -189,22 +184,14 @@ export function isPlanDraft(value: unknown): value is PlanDraft {
     isRecord(value) &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
-    typeof value.startDate === 'string' &&
-    isRecord(value.dayRoutines) &&
-    Object.values(value.dayRoutines).every((choice) => typeof choice === 'string')
+    isTimesPerWeek(value.timesPerWeek) &&
+    Array.isArray(value.sessions) &&
+    value.sessions.every((choice) => typeof choice === 'string')
   )
 }
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0
-}
-
-function isWeekdays(value: unknown): value is number[] {
-  return (
-    Array.isArray(value) &&
-    value.length > 0 &&
-    value.every((day) => isCount(day) && day >= 1 && day <= 7)
-  )
 }
 
 function isBlockEdit(value: unknown): boolean {
@@ -238,10 +225,6 @@ function isNullableString(value: unknown): value is string | null {
   return value === null || typeof value === 'string'
 }
 
-function isNullableDate(value: unknown): value is string | null {
-  return value === null || isDateKey(value)
-}
-
 function isGeneratorNote(value: unknown): value is GeneratorNote {
   return (
     isRecord(value) &&
@@ -262,18 +245,12 @@ export function isGeneratedPlanDraft(value: unknown): value is GeneratedPlanDraf
     isCount(value.generation) &&
     isCount(value.dayVariation) &&
     typeof value.edited === 'boolean' &&
-    isNullableString(value.name) &&
-    isNullableDate(value.startDate)
+    isNullableString(value.name)
   )
 }
 
 export function isLibraryPlanDraft(value: unknown): value is LibraryPlanDraft {
-  return (
-    isRecord(value) &&
-    isWeekdays(value.weekdays) &&
-    isNullableString(value.name) &&
-    isNullableDate(value.startDate)
-  )
+  return isRecord(value) && isTimesPerWeek(value.timesPerWeek) && isNullableString(value.name)
 }
 
 export function isRefreshDraft(value: unknown): value is RefreshDraft {
@@ -284,8 +261,7 @@ export function isRefreshDraft(value: unknown): value is RefreshDraft {
     Array.isArray(value.kept) &&
     value.kept.every((id) => typeof id === 'string') &&
     isPlanSwaps(value.edits) &&
-    isNullableString(value.name) &&
-    isNullableDate(value.startDate)
+    isNullableString(value.name)
   )
 }
 
@@ -293,7 +269,7 @@ export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
   return (
     isRecord(value) &&
     typeof value.goal === 'string' &&
-    isWeekdays(value.weekdays) &&
+    isTimesPerWeek(value.timesPerWeek) &&
     isCount(value.sessionMinutes) &&
     value.sessionMinutes > 0 &&
     experienceLevelIds.some((id) => id === value.experience) &&
@@ -307,8 +283,7 @@ export function isPlanImportDraft(value: unknown): value is PlanImportDraft {
     Object.values(value.overrides).every((choice) => typeof choice === 'string') &&
     isPlanSwaps(value.swaps) &&
     typeof value.request === 'string' &&
-    isNullableString(value.name) &&
-    isNullableDate(value.startDate)
+    isNullableString(value.name)
   )
 }
 

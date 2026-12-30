@@ -16,9 +16,9 @@ export type LibraryPlan = {
   id: string
   goals: GeneratorGoal[]
   levels: RoutineLevelId[]
-  /** Training days per week it suits. */
+  /** The times a week it suits. */
   dayCounts: number[]
-  /** Library routine ids, mapped onto the weekdays like a split. */
+  /** Library routine ids, in the order they take turns. */
   rotation: string[]
   name: LocalizedText
   description: LocalizedText

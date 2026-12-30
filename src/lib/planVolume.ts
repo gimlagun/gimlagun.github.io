@@ -35,9 +35,14 @@ export function muscleVolume(
 /**
  * Weekly working sets per muscle group: every set of an exercise (`countedSets`) counts
  * a full or half set for each muscle it trains. It shows plan balance at a
- * glance.
+ * glance. Routines that take turns are each done `timesPerWeek / routines` times a week.
  */
-export function weeklyMuscleVolume(routines: Pick<Routine, 'blocks'>[]): MuscleVolume[] {
+export function weeklyMuscleVolume(
+  routines: Pick<Routine, 'blocks'>[],
+  timesPerWeek = routines.length,
+): MuscleVolume[] {
+  const share = routines.length > 0 ? timesPerWeek / routines.length : 1
+
   return muscleVolume(
     routines.flatMap(({ blocks }) =>
       blocks.flatMap((block) =>
@@ -47,5 +52,5 @@ export function weeklyMuscleVolume(routines: Pick<Routine, 'blocks'>[]): MuscleV
         })),
       ),
     ),
-  )
+  ).map(({ muscle, sets }) => ({ muscle, sets: Math.round(sets * share * 2) / 2 }))
 }

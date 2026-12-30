@@ -110,19 +110,13 @@ function RoutineForm() {
   const { routines, getRoutine, createRoutine, updateRoutine } = useRoutines()
 
   const existing = routineId ? getRoutine(routineId) : undefined
-  const { activePlans, getPlan, updatePlan } = usePlans()
+  const { plans, getPlan, replaceRoutine } = usePlans()
   const [searchParams] = useSearchParams()
-  // Opened from a plan's day: saving and cancelling go back to that plan.
+  // Opened from a plan: saving and cancelling go back to that plan.
   const originPlan = getPlan(searchParams.get('plan') ?? '')
-  const originWeekday = Number(searchParams.get('weekday'))
-  const origin =
-    existing &&
-    originPlan &&
-    originPlan.days.some((day) => day.weekday === originWeekday && day.routineId === existing.id)
-      ? originPlan
-      : null
+  const origin = existing && originPlan?.routineIds.includes(existing.id) ? originPlan : null
   const backPath = origin ? `/plans/${origin.id}` : '/routines'
-  const planCount = existing ? plansUsingRoutine(activePlans, existing.id).length : 0
+  const planCount = existing ? plansUsingRoutine(plans, existing.id).length : 0
   // A workout that has started runs on its own copy of the routine.
   const active = useActiveWorkout()
   const inProgress = active?.startedAt != null && active.routine.id === routineId
@@ -338,7 +332,7 @@ function RoutineForm() {
   }
 
   /** Leaves the original, and the plans that use it, as they are. */
-  function saveAsNew(forDay = false) {
+  function saveAsNew() {
     const input = validInput()
     if (!input || !existing) {
       return
@@ -351,15 +345,8 @@ function RoutineForm() {
       ...input,
       name: numberedName(input.name, (value) => taken.has(normalizeExerciseQuery(value))),
     })
-    if (forDay && origin) {
-      updatePlan(origin.id, {
-        name: origin.name,
-        description: origin.description,
-        startDate: origin.startDate,
-        days: origin.days.map((day) =>
-          day.weekday === originWeekday ? { ...day, routineId: copy.id } : day,
-        ),
-      })
+    if (origin) {
+      replaceRoutine(origin.id, existing.id, copy.id)
     }
     leaveSaved()
   }
@@ -551,12 +538,8 @@ function RoutineForm() {
           </Link>
           {/* Last, so that the bar takes two rows and not three on a narrow phone. */}
           {planCount > 0 ? (
-            <button
-              type="button"
-              onClick={() => saveAsNew(origin?.status === 'active')}
-              className={secondaryButton}
-            >
-              {origin?.status === 'active' ? t('editor.saveForDay') : t('editor.saveAsNew')}
+            <button type="button" onClick={() => saveAsNew()} className={secondaryButton}>
+              {origin ? t('editor.saveForPlan') : t('editor.saveAsNew')}
             </button>
           ) : null}
         </div>

@@ -7,6 +7,7 @@ import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { ProfileNote } from '@/components/ProfileNote'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
+import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import {
   BalancePicker,
   EaseOnPicker,
@@ -24,8 +25,6 @@ import {
 } from '@/data/planTemplates'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
-import { useToday } from '@/hooks/useToday'
-import { isDateKey } from '@/lib/dateKey'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { isGeneratedPlanDraft, type GeneratedPlanDraft } from '@/lib/formDrafts'
 import {
@@ -43,6 +42,7 @@ import {
   undoPlanEdit,
   withoutPlanSwaps,
   type PlanSwaps,
+  planSwapKey,
 } from '@/lib/planSwaps'
 import { joinsQualities, weekUsesSports } from '@/lib/fitnessWeek'
 import { jumpHistory, withJumpLimits } from '@/lib/jumps'
@@ -70,8 +70,6 @@ const EXPERIENCES = [
 ] as const satisfies readonly ExperienceLevel[]
 
 const SESSION_LENGTHS = [20, 30, 45, 60, 75] as const
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
-
 const OTHER_WAYS = [
   { id: 'readyMade', to: '/plans#ready-made-plans' },
   { id: 'import', to: '/plans/import' },
@@ -97,27 +95,20 @@ function performedIdsFromSessions(): string[] {
 
 export function PlanGeneratorPage() {
   const { t, i18n } = useTranslation()
-  const today = useToday()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { getPlan, archivePlan } = usePlans()
+  const { getPlan } = usePlans()
   const language = i18n.resolvedLanguage ?? i18n.language
   const refreshPlanId = searchParams.get('refresh')
   const refreshPlan = refreshPlanId ? getPlan(refreshPlanId) : undefined
   const refreshConfig = refreshPlan?.generator ?? null
-  // The user may have moved the training days since the plan was generated.
+  // The user may train more or less often since the plan was generated.
   const [refreshOptions] = useState((): GeneratorOptions | null => {
     if (!refreshPlan || !refreshConfig) {
       return null
     }
 
-    const current = [
-      ...new Set(refreshPlan.days.filter((day) => day.routineId).map((day) => day.weekday)),
-    ].sort((a, b) => a - b)
-    return {
-      ...refreshConfig.options,
-      weekdays: current.length > 0 ? current : refreshConfig.options.weekdays,
-    }
+    return { ...refreshConfig.options, timesPerWeek: refreshPlan.timesPerWeek }
   })
   const [saved] = useState(loadGeneratorOptions)
   const initial = refreshOptions ?? saved
@@ -168,7 +159,7 @@ export function PlanGeneratorPage() {
     return (sports?.length === 1 ? sports[0] : initial?.sport) ?? null
   })
   const [experience, setExperience] = useState<ExperienceLevel>(start.experience)
-  const [weekdays, setWeekdays] = useState<number[]>(initial?.weekdays ?? [1, 3, 5])
+  const [timesPerWeek, setTimesPerWeek] = useState(initial?.timesPerWeek ?? 3)
   const [sessionMinutes, setSessionMinutes] = useState(
     initial?.sessionMinutes ?? starter?.minutes ?? 45,
   )
@@ -190,7 +181,6 @@ export function PlanGeneratorPage() {
   const headingRef = useRef<HTMLHeadingElement>(null)
   // Survives a new preview: regenerating or changing an answer keeps the user's name.
   const [planName, setPlanName] = useState<string | null>(refreshPlan?.name ?? null)
-  const [startDate, setStartDate] = useState<string | null>(null)
   const [preview, setPreview] = useState<Preview | null>(() => {
     if (!refreshConfig || !refreshOptions) {
       return null
@@ -218,7 +208,7 @@ export function PlanGeneratorPage() {
     goal,
     sport,
     experience,
-    weekdays,
+    timesPerWeek,
     sessionMinutes,
     equipment,
     easeOn,
@@ -232,7 +222,7 @@ export function PlanGeneratorPage() {
   const draft = useFormDraft<GeneratedPlanDraft | null>({
     key: refreshPlan ? `generate:${refreshPlan.id}` : 'generate',
     value:
-      preview && (edited || generation > 0 || nameTyped || startDate !== null)
+      preview && (edited || generation > 0 || nameTyped)
         ? {
             source: preview.source,
             notes: preview.notes,
@@ -243,8 +233,6 @@ export function PlanGeneratorPage() {
             dayVariation,
             edited,
             name: planName,
-            // A half-typed date must not cost the rest of the draft.
-            startDate: isDateKey(startDate) ? startDate : null,
           }
         : null,
     isDraft: isGeneratedPlanDraft,
@@ -259,7 +247,7 @@ export function PlanGeneratorPage() {
     setGoal(offer.options.goal)
     setSport(offer.options.sport)
     setExperience(offer.options.experience)
-    setWeekdays(offer.options.weekdays)
+    setTimesPerWeek(offer.options.timesPerWeek)
     setSessionMinutes(offer.options.sessionMinutes)
     setEquipment(offer.options.equipment)
     setEaseOn(offer.options.easeOn)
@@ -269,7 +257,6 @@ export function PlanGeneratorPage() {
     setGeneration(offer.generation)
     setDayVariation(offer.dayVariation)
     setPlanName(offer.name)
-    setStartDate(offer.startDate !== null && offer.startDate < today ? null : offer.startDate)
     setPreview({
       source: offer.source,
       notes: offer.notes,
@@ -320,10 +307,6 @@ export function PlanGeneratorPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (weekdays.length === 0) {
-      return
-    }
-
     setGeneration(0)
     show(options, 0, true)
   }
@@ -346,7 +329,7 @@ export function PlanGeneratorPage() {
     regenerateAll()
   }
 
-  function regenerateOneDay(weekday: number) {
+  function regenerateOneDay(index: number) {
     if (!preview) {
       return
     }
@@ -356,7 +339,7 @@ export function PlanGeneratorPage() {
     setEdited(true)
     const source = regenerateDay(
       preview.source,
-      weekday,
+      index,
       preview.options,
       contextFor(preview.seed + next * 104729, false),
     )
@@ -366,23 +349,11 @@ export function PlanGeneratorPage() {
       return
     }
 
-    // The new routine starts clean, even under the same name; the old one keeps its swaps
-    // while another day still trains it.
-    const nameOn = (from: PlanSource, day: number) => {
-      const entry = from.days.find((candidate) => candidate.weekday === day)
-      return entry && 'routine' in entry ? entry.routine : null
+    // The new session starts clean.
+    const day = source.days[index]
+    if (day) {
+      setSwaps((previous) => withoutPlanSwaps(previous, [planSwapKey(day)]))
     }
-    const oldName = nameOn(preview.source, weekday)
-    const newName = nameOn(source, weekday)
-    const stillUsed = preview.source.days.some(
-      (day) => day.weekday !== weekday && 'routine' in day && day.routine === oldName,
-    )
-    setSwaps((previous) =>
-      withoutPlanSwaps(previous, [
-        ...(oldName && !stillUsed ? [`routine:${oldName}`] : []),
-        ...(newName ? [`routine:${newName}`] : []),
-      ]),
-    )
   }
 
   function edit(key: string, change: BlockEdit) {
@@ -415,12 +386,14 @@ export function PlanGeneratorPage() {
     const compiled = compilePlanSource(preview.source, {
       catalog: exerciseCatalog,
       existingRoutines: [],
-      today,
       language,
     })
 
-    return weeklyMuscleVolume(applyPlanSwaps(compiled, preview.source, swaps, []).routines)
-  }, [preview, swaps, today, language])
+    return weeklyMuscleVolume(
+      applyPlanSwaps(compiled, preview.source, swaps, []).routines,
+      preview.source.timesPerWeek,
+    )
+  }, [preview, swaps, language])
 
   const hasPreview = preview !== null
   const wasPreview = useRef(hasPreview)
@@ -476,13 +449,8 @@ export function PlanGeneratorPage() {
           reuseByName={false}
           name={planName}
           onNameChange={setPlanName}
-          startDate={startDate}
-          onStartDateChange={setStartDate}
           onSaved={(planId) => {
             draft.clear()
-            if (refreshPlan) {
-              archivePlan(refreshPlan.id)
-            }
             navigate(`/plans/${planId}`)
           }}
           targetMinutes={preview.options.sessionMinutes}
@@ -499,7 +467,7 @@ export function PlanGeneratorPage() {
               </button>
             )
           }
-          renderDayAction={(weekday, day) =>
+          renderDayAction={(index, day) =>
             'library' in day ? (
               <Link
                 to={`/library/${day.library}`}
@@ -510,7 +478,7 @@ export function PlanGeneratorPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => regenerateOneDay(weekday)}
+                onClick={() => regenerateOneDay(index)}
                 className="self-start text-sm font-medium text-accent underline-offset-4 hover:underline"
               >
                 {t('planGenerator.regenerateDay')}
@@ -599,34 +567,8 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">
-          {t('planGenerator.trainingDays')}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {WEEKDAYS.map((weekday) => {
-            const selected = weekdays.includes(weekday)
-
-            return (
-              <button
-                key={weekday}
-                type="button"
-                aria-pressed={selected}
-                onClick={() =>
-                  setWeekdays((previous) =>
-                    previous.includes(weekday)
-                      ? previous.length > 1
-                        ? previous.filter((entry) => entry !== weekday)
-                        : previous
-                      : [...previous, weekday].sort((a, b) => a - b),
-                  )
-                }
-                className={choiceChip(selected)}
-              >
-                {t(`planWeek.weekdays.${weekday}`)}
-              </button>
-            )
-          })}
-        </div>
+        <legend className="text-xl font-semibold tracking-tight">{t('plans.timesHeading')}</legend>
+        <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
@@ -683,7 +625,7 @@ export function PlanGeneratorPage() {
       <PlanDisclaimer />
 
       <div>
-        <button type="submit" disabled={weekdays.length === 0} className={primaryButton}>
+        <button type="submit" className={primaryButton}>
           {t('planGenerator.generate')}
         </button>
       </div>

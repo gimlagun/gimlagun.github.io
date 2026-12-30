@@ -1,5 +1,5 @@
 import { exerciseCatalogId, exerciseName } from '../exerciseRef'
-import { createId, type SessionPlanContext } from '../routines'
+import { createId } from '../routines'
 import {
   blockEntryKeys,
   blockExercises,
@@ -112,7 +112,7 @@ export function initialEntries(routine: Routine): Record<string, SetEntry[]> {
 
 export function createActiveWorkout(
   routine: Routine,
-  { plan = null, loads = {} }: { plan?: SessionPlanContext | null; loads?: SessionLoads } = {},
+  { loads = {} }: { loads?: SessionLoads } = {},
 ): ActiveWorkout {
   return {
     routine,
@@ -126,7 +126,6 @@ export function createActiveWorkout(
     loggedAway: null,
     entries: initialEntries(applySessionLoads(routine, loads)),
     loads,
-    plan,
   }
 }
 
@@ -141,7 +140,6 @@ export function buildSession({
   startedAt,
   finishedAt,
   durationSeconds,
-  plan,
   language,
   blockSeconds,
 }: {
@@ -153,7 +151,6 @@ export function buildSession({
   finishedAt: number
   /** Training time: the session clock, without pauses. */
   durationSeconds: number
-  plan: SessionPlanContext | null
   /** Language the exercise names are resolved in for the frozen snapshot. */
   language: string
 }): WorkoutSession {
@@ -306,7 +303,6 @@ export function buildSession({
     durationSeconds,
     prescription: routine.blocks,
     items,
-    plan,
     notes: '',
     ...(Object.keys(blockTimes).length > 0 ? { blockTimes } : {}),
   }

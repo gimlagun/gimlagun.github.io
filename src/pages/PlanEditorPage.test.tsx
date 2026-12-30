@@ -23,22 +23,38 @@ describe('PlanEditorPage', () => {
   it('offers library routines and creates them only when the plan is saved', () => {
     renderPage()
     fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'My plan' } })
-    fireEvent.change(screen.getByLabelText('Monday'), {
-      target: { value: 'library:full-body-a' },
-    })
-    fireEvent.change(screen.getByLabelText('Wednesday'), {
-      target: { value: 'library:full-body-a' },
-    })
+    const add = (value: string) =>
+      fireEvent.change(screen.getByLabelText('Add a routine'), { target: { value } })
+    add('library:full-body-a')
+    add('library:full-body-b')
+    fireEvent.click(screen.getByRole('button', { name: 'Move Full body B up' }))
+    fireEvent.click(screen.getByRole('button', { name: 'About 4 times a week' }))
 
-    // Picking a library day does not create the routine yet.
+    // Picking a library routine does not create it yet.
     expect(loadRoutines()).toHaveLength(0)
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     const routines = loadRoutines()
-    expect(routines).toHaveLength(1)
-    expect(routines[0]?.libraryRoutineId).toBe('full-body-a')
-    expect(loadPlans()[0]?.days).toHaveLength(2)
-    expect(loadPlans()[0]?.days.every((day) => day.routineId === routines[0]?.id)).toBe(true)
+    expect(routines.map(({ libraryRoutineId }) => libraryRoutineId)).toEqual([
+      'full-body-b',
+      'full-body-a',
+    ])
+    expect(loadPlans()).toMatchObject([
+      { timesPerWeek: 4, routineIds: routines.map(({ id }) => id) },
+    ])
+  })
+
+  it('needs a routine, and can take one out again', () => {
+    renderPage()
+    fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'My plan' } })
+    fireEvent.change(screen.getByLabelText('Add a routine'), {
+      target: { value: 'library:full-body-a' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Full body A' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Add at least one routine.')
+    expect(loadPlans()).toEqual([])
   })
 })

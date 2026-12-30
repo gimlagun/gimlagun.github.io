@@ -25,9 +25,9 @@ function generate() {
   fireEvent.click(screen.getByRole('button', { name: 'Generate plan' }))
 }
 
-/** Opens Monday and its first exercise row. */
+/** Opens the first session and its first exercise row. */
 function openFirstExercise() {
-  fireEvent.click(screen.getByRole('button', { name: /^Mon/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^1\. / }))
   const row = document.querySelector('article button[aria-expanded="false"]')
   if (!row) {
     throw new Error('no exercise row')
@@ -40,8 +40,8 @@ function valueOf(label: RegExp): number {
   return Number(button?.parentElement?.querySelector('[aria-live]')?.textContent)
 }
 
-function mondayCount(): number {
-  const text = screen.getByRole('button', { name: /^Mon/ }).textContent ?? ''
+function firstCount(): number {
+  const text = screen.getByRole('button', { name: /^1\. / }).textContent ?? ''
   return Number(/(\d+) exercises?/.exec(text)?.[1])
 }
 
@@ -78,18 +78,18 @@ describe('plan preview amounts', () => {
     renderPage()
     generate()
     openFirstExercise()
-    const count = mondayCount()
+    const count = firstCount()
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove exercise' }))
 
-    expect(mondayCount()).toBe(count - 1)
+    expect(firstCount()).toBe(count - 1)
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent(/removed from/)
     expect(status).toHaveFocus()
 
     fireEvent.click(within(status).getByRole('button', { name: 'Undo' }))
 
-    expect(mondayCount()).toBe(count)
+    expect(firstCount()).toBe(count)
     expect(document.body).not.toHaveFocus()
     expect(screen.queryByText(/removed from/)).not.toBeInTheDocument()
   })
@@ -98,7 +98,7 @@ describe('plan preview amounts', () => {
     renderPage()
     generate()
     openFirstExercise()
-    const count = mondayCount()
+    const count = firstCount()
     fireEvent.click(screen.getByRole('button', { name: 'Remove exercise' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))

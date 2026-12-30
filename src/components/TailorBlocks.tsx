@@ -117,10 +117,10 @@ export function TailorBlocks({
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const { activePlans } = usePlans()
+  const { currentPlan } = usePlans()
   const options = useMemo(
-    () => preferences ?? swapPreferences(activePlans),
-    [preferences, activePlans],
+    () => preferences ?? swapPreferences(currentPlan),
+    [preferences, currentPlan],
   )
   const [swapping, setSwapping] = useState<{ blockIndex: number; exerciseIndex: number } | null>(
     null,
@@ -305,7 +305,7 @@ export function TailorBlocks({
   }
 
   function adjust(direction: AdjustDirection) {
-    const answers = preferences ?? swapPreferences(activePlans, 'intermediate')
+    const answers = preferences ?? swapPreferences(currentPlan, 'intermediate')
     const result = adjustRoutine(blocks, direction, answers)
     const hints =
       direction === 'harder' ? dumbbellHints(result?.blocks ?? blocks, answers, missing) : []

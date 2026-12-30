@@ -154,7 +154,7 @@
     "seeExercises": "Ver ejercicios",
     "seeAll": "Ver las {{count}} rutinas",
     "createOwn": "Crear la mía",
-    "planWeek": "Planificar mi semana",
+    "planWeek": "Crear un plan",
     "nextTitle": "Próximo entrenamiento",
     "doneToday": "Hecho hoy: {{routine}}",
     "lastDone": "Última vez: {{date}}",
@@ -188,7 +188,6 @@
     "exportGarmin": "Exportar a Garmin",
     "recentTitle": "Actividad reciente",
     "viewAll": "Ver todo",
-    "noSessions": "Los entrenamientos terminados aparecerán aquí.",
     "sessionSets": "{{done}} / {{total}} series",
     "sessionSetsDone": "Series: {{done}}",
     "blockMeta": {
@@ -210,8 +209,8 @@
     "newTitle": "Nueva rutina",
     "editTitle": "Editar rutina",
     "inProgressNotice": "Los cambios se aplicarán en el próximo entrenamiento",
-    "usedInPlans_one": "{{count}} plan activo usa esta rutina. Al guardar, también cambia el plan.",
-    "usedInPlans_other": "{{count}} planes activos usan esta rutina. Al guardar, también cambian esos planes.",
+    "usedInPlans_one": "{{count}} plan usa esta rutina. Al guardar, también cambia el plan.",
+    "usedInPlans_other": "{{count}} planes usan esta rutina. Al guardar, también cambian esos planes.",
     "routineName": "Nombre de la rutina",
     "routineNamePlaceholder": "Día de empuje",
     "description": "Descripción (opcional)",
@@ -332,7 +331,6 @@
     "moveDown": "Bajar",
     "save": "Guardar rutina",
     "saveAsNew": "Guardar como rutina nueva",
-    "saveForDay": "Guardar una copia para este día",
     "errorName": "Ponle un nombre a la rutina.",
     "errorExercises": "Añade al menos un ejercicio.",
     "errorExerciseName": "Cada ejercicio necesita un nombre.",
@@ -340,7 +338,8 @@
     "errorTargets": "Pon un objetivo, o uno por cada ronda.",
     "errorRange": "Un rango no puede terminar por debajo de donde empieza.",
     "notFound": "Rutina no encontrada",
-    "backToRoutines": "Volver a las rutinas"
+    "backToRoutines": "Volver a las rutinas",
+    "saveForPlan": "Guardar una copia para este plan"
   },
   "workout": {
     "elapsed": "Tiempo",
@@ -628,8 +627,8 @@
     "noReplacement": "Sin un sustituto parecido: {{exercises}}. Puedes cambiar o quitar ejercicios más abajo.",
     "hint": "Cambia cualquier ejercicio o ábrelo para ajustar series y repeticiones.",
     "swapped": "{{to}} sustituye a {{from}}.",
-    "usedInPlans_one": "{{count}} plan activo usa esta rutina. Los cambios que hagas aquí también cambian el plan.",
-    "usedInPlans_other": "{{count}} planes activos usan esta rutina. Los cambios que hagas aquí también cambian esos planes.",
+    "usedInPlans_one": "{{count}} plan usa esta rutina. Los cambios que hagas aquí también cambian el plan.",
+    "usedInPlans_other": "{{count}} planes usan esta rutina. Los cambios que hagas aquí también cambian esos planes.",
     "adjust": "Ajusta esta rutina:",
     "shorter": "Más corta",
     "longer": "Más larga",
@@ -734,7 +733,6 @@
       "columns": {
         "finishedAt": "Hora de fin",
         "workout": "Entrenamiento",
-        "plan": "Plan",
         "exercise": "Ejercicio",
         "side": "Lado",
         "confirmed": "Confirmado"
@@ -938,7 +936,7 @@
       "sharing": {
         "title": "Cuando decides compartir",
         "p1": "Copias de seguridad: el archivo que descargas o compartes contiene tus datos de entrenamiento y tu perfil. Tú decides adónde va. El archivo del historial (CSV) contiene tus entrenos y resultados registrados, con tus notas.",
-        "p2": "Planes creados y rutinas cambiadas con IA: para un plan, Gimlagun escribe un prompt con tu objetivo, experiencia, días de entreno, material y notas. Para cambiar una rutina o un plan, el prompt lleva tu petición y esa rutina o ese plan: nombres, descripciones, ejercicios, notas y pesos. Para una rutina lleva también tu experiencia, la duración de la sesión, tu material y las zonas que quieres cuidar. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
+        "p2": "Planes creados y rutinas cambiadas con IA: para un plan, Gimlagun escribe un prompt con tu objetivo, experiencia, veces por semana, material y notas. Para cambiar una rutina o un plan, el prompt lleva tu petición y esa rutina o ese plan: nombres, descripciones, ejercicios, notas y pesos. Para una rutina lleva también tu experiencia, la duración de la sesión, tu material y las zonas que quieres cuidar. Si eliges incluir tus entrenos recientes, también lleva cuánto has entrenado, tus mejores series y tus ejercicios favoritos. Solo se envía si lo pegas o lo compartes en un servicio de IA, y entonces se aplica la política de privacidad de ese servicio. Los deportes de tu perfil, tu cardio fuera de la app, tu año de nacimiento y tu peso corporal nunca se añaden al prompt.",
         "p3": "Comentarios: el formulario abre GitHub con lo que has escrito y, si dejas la opción marcada, tu idioma, tamaño de pantalla y navegador. Los issues de GitHub son públicos, así que no incluyas datos personales ni de salud.",
         "p4": "Rutinas: el enlace que compartes contiene la propia rutina, con su nombre, descripción y ejercicios, y tus pesos si los incluyes. Cualquiera que tenga el enlace puede leerla. Al abrirlo, la rutina no se envía a ningún servidor."
       },
@@ -1040,8 +1038,8 @@
         "body": "Rutinas preparadas para tu deporte, tu nivel, tu material y tu tiempo. Cada ejercicio tiene instrucciones claras."
       },
       "repeat": {
-        "title": "Repítelo cada semana",
-        "body": "¿Te ha gustado? Elige los días y será tu plan. O responde unas preguntas y ten la semana entera para tu deporte."
+        "title": "Sabe qué toca después",
+        "body": "Sigue un plan y tu próxima sesión estará siempre lista, entrenes el día que entrenes. Responde unas preguntas y ten uno para tu deporte."
       },
       "progress": {
         "title": "Verás cómo mejoras",
@@ -1072,42 +1070,13 @@
     "delete": "Borrar datos locales",
     "deleteConfirm": "¿Borrar todos los datos guardados en este dispositivo? No se puede deshacer."
   },
-  "planWeek": {
-    "weekdays": {
-      "1": "Lun",
-      "2": "Mar",
-      "3": "Mié",
-      "4": "Jue",
-      "5": "Vie",
-      "6": "Sáb",
-      "7": "Dom"
-    },
-    "weekdaysLong": {
-      "1": "Lunes",
-      "2": "Martes",
-      "3": "Miércoles",
-      "4": "Jueves",
-      "5": "Viernes",
-      "6": "Sábado",
-      "7": "Domingo"
-    },
-    "rest": "Descanso",
-    "states": {
-      "done": "Hecho",
-      "missed": "Perdido",
-      "today": "Hoy",
-      "upcoming": "Próximo",
-      "rest": "Descanso",
-      "before": "Antes del inicio"
-    }
-  },
   "plans": {
     "title": "Planes de entrenamiento",
     "new": "Nuevo plan",
     "newOptions": {
       "readyMade": {
         "title": "Preparados",
-        "body": "Divisiones semanales con rutinas de la biblioteca."
+        "body": "Rutinas de la biblioteca que se van turnando."
       },
       "import": {
         "title": "Crear con IA",
@@ -1115,48 +1084,24 @@
       },
       "manual": {
         "title": "Crear a mano",
-        "body": "Elige una rutina para cada día."
+        "body": "Elige las rutinas y su orden."
       }
     },
     "readyMadeTitle": "Planes preparados",
-    "readyMadeDays": "{{days}} días por semana",
+    "readyMadeDays": "{{days}} veces por semana",
     "planRotation": "Rotación",
     "planLongest": "Sesión más larga: unos {{minutes}} min.",
     "planReadOnly": "Las rutinas de un plan preparado no se pueden cambiar aquí. Cuando guardes el plan, podrás hacer una copia de cualquiera y cambiarla.",
-    "planWeekdays": "Días de entrenamiento",
-    "planWeekdaysHint": "La rotación se repite entre los días que elijas.",
     "planDayFromLibrary": "Rutina de biblioteca:",
     "emptyTitle": "Aún no hay planes",
     "emptyBody": "Crea uno o empieza con uno de los planes preparados de abajo.",
-    "activeHeading": "Activos",
-    "archivedHeading": "Archivados",
-    "statusActive": "Activo",
-    "statusArchived": "Archivado",
-    "weekOpen": "Semana {{week}}",
-    "adherenceShort": "{{percent}} % de constancia",
     "nextUp": "Siguiente",
-    "nextOn": "Siguiente: {{weekday}}, {{routine}}",
-    "missedOn": "Perdido {{weekday}}: {{routine}}",
-    "nothingUpcoming": "Nada programado por delante.",
     "open": "Abrir plan",
-    "todayTitle": "Hoy",
-    "manage": "Todos los planes",
-    "doneToday": "Hecho hoy",
-    "restToday": "Día de descanso",
-    "startsOn": "Empieza el {{date}}",
-    "startsOnShort": "Inicio: {{date}}",
-    "weekAndRoutine": "Semana {{week}} · {{routine}}",
-    "weekLabel": "Semana",
-    "plannedLabel": "Previstos",
-    "doneLabel": "Hechos",
-    "adherenceLabel": "Constancia",
+    "doneLabel": "Sesiones hechas",
     "thisWeek": "Esta semana",
-    "notStarted": "Aún no ha empezado",
-    "scheduleHeading": "Calendario semanal",
     "exerciseCount_one": "{{count}} ejercicio",
     "exerciseCount_other": "{{count}} ejercicios",
     "openRoutine": "Abrir rutina",
-    "restDayBody": "Nada programado.",
     "missingRoutine": "Rutina eliminada",
     "missingRoutineBody": "Esta rutina se eliminó. Edita el plan para elegir otra.",
     "notFound": "Plan no encontrado",
@@ -1165,59 +1110,84 @@
     "refreshExercises": "Refrescar ejercicios",
     "changeWithAi": "Cambiar con IA",
     "refresh": {
-      "intro": "Tus días, series y repeticiones se mantienen; cambian los ejercicios. Al guardar se archiva {{plan}} y empieza la versión nueva.",
+      "intro": "El orden, las series y las repeticiones se mantienen; cambian los ejercicios. {{plan}} quedará en espera en tus planes.",
       "again": "Probar otros ejercicios",
-      "newWeek": "Crear una semana nueva",
+      "newWeek": "Crear sesiones nuevas",
       "was": "antes: {{exercise}}",
       "keep": "Mantener {{exercise}}",
       "nothing": "Ningún otro ejercicio encaja con tus respuestas, así que no cambia nada.",
-      "unavailable": "No se pueden refrescar las rutinas de este plan: falta una o dos tienen el mismo nombre. Puedes cambiarles el nombre o crear una semana nueva."
+      "unavailable": "No se pueden refrescar las rutinas de este plan: falta una o dos tienen el mismo nombre. Puedes cambiarles el nombre o crear sesiones nuevas."
     },
     "swapped": "{{to}} sustituye a {{from}}. Esto cambia {{routine}} en todos los sitios donde la usas.",
     "copied": "{{copy}} sustituye a {{routine}} en este plan. Ya puedes cambiarla.",
-    "moveTo": "Mover a…",
-    "moved": "{{routine}} pasa a este día cada semana: {{day}}.",
-    "movedTrade": "{{first}} y {{second}} se intercambian cada semana.",
-    "archive": "Archivar",
-    "restore": "Restaurar",
     "delete": "Eliminar plan",
     "deleteConfirm": "¿Eliminar este plan? Los entrenamientos terminados siguen en tu historial.",
-    "sessionTag": "{{plan}} · Semana {{week}} · {{weekday}}",
     "backToPlan": "Volver al plan",
-    "assignToSlot": "Contar como un día del plan de esta semana",
-    "assignChoose": "Elige un día",
-    "startSlot": "Empezar {{routine}} el {{weekday}}",
-    "startAnyRoutine": "Empezar otra rutina",
-    "startAnyRoutineChoose": "Elige una rutina",
     "editor": {
       "newTitle": "Nuevo plan",
       "editTitle": "Editar plan",
-      "subtitle": "El plan se repite cada semana hasta que lo archives.",
+      "subtitle": "Sus rutinas se van turnando mientras uses el plan.",
       "name": "Nombre del plan",
       "namePlaceholder": "Tren superior / inferior",
       "description": "Descripción (opcional)",
       "descriptionPlaceholder": "¿Para qué es este plan?",
-      "startDate": "Fecha de inicio",
-      "daysHeading": "Calendario semanal",
-      "daysHint": "Los días vacíos son de descanso.",
-      "noRoutines": "Aún no tienes rutinas. Puedes elegir rutinas de la biblioteca para cada día aquí abajo.",
       "myRoutines": "Mis rutinas",
       "library": "Biblioteca",
       "save": "Guardar plan",
       "errorName": "Ponle un nombre al plan.",
-      "errorStart": "Elige una fecha de inicio.",
-      "errorDays": "Añade al menos un día de entrenamiento."
+      "add": "Añadir una rutina",
+      "addPlaceholder": "Elige una rutina",
+      "remove": "Quitar",
+      "removeLabel": "Quitar {{routine}}",
+      "errorSessions": "Añade al menos una rutina."
     },
     "disclaimer": {
       "title": "Orientación general, no asesoramiento profesional",
       "body": "Los planes, incluidos los creados con IA, no sustituyen a un entrenador, médico o fisioterapeuta. Si tienes una lesión o un problema de salud, o vuelves tras un parón largo, consulta antes con un profesional sanitario. Para si algo te duele."
     },
-    "doToday": "Hacerlo hoy",
-    "doTodayLabel": "Hacer {{routine}} hoy",
     "otherWays": "Otras formas de crear un plan",
-    "repeatTitle": "¿Repetirlo cada semana?",
-    "repeatBody": "Elige los días y será tu plan.",
-    "repeatSave": "Hacerlo semanal"
+    "timesPerWeek_one": "Más o menos una vez por semana",
+    "timesPerWeek_other": "Unas {{count}} veces por semana",
+    "timesHeading": "Veces por semana",
+    "timesHint": "Es una guía, no un calendario: entrena los días que te vengan bien.",
+    "sessionsHeading": "Sesiones",
+    "sessionsHint": "Se van turnando. La siguiente espera a que entrenes.",
+    "currentHeading": "Tu plan ahora",
+    "waitingHeading": "En espera",
+    "statusCurrent": "Tu plan ahora",
+    "statusWaiting": "En espera",
+    "waitingBody": "Ahora no sigues este plan. No se pierde nada de él.",
+    "use": "Usar este plan",
+    "stop": "Dejar de usar",
+    "willWait": "{{plan}} quedará en espera en tus planes mientras sigues este.",
+    "sessionsDone_one": "{{count}} sesión hecha",
+    "sessionsDone_other": "{{count}} sesiones hechas",
+    "nextAfterRest": "Siguiente, tras un día de descanso",
+    "rest": {
+      "today": "Hecho por hoy.",
+      "yesterday_one": "Ayer entrenaste. Hoy te conviene descansar.",
+      "yesterday_other": "Ayer entrenaste. Con {{count}} veces por semana basta, con un día de descanso entre medias.",
+      "week_one": "Esta semana ya has entrenado bastante para este plan.",
+      "week_other": "Esta semana ya has entrenado bastante para este plan."
+    },
+    "lastTime": "La última vez: {{routine}}, {{when}}",
+    "lastDone": "Hecha por última vez {{when}}",
+    "daysAgo_zero": "hoy",
+    "daysAgo_one": "ayer",
+    "daysAgo_other": "hace {{count}} días",
+    "chooseAnother": "Elegir otra",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "moveUpLabel": "Subir {{routine}}",
+    "moveDownLabel": "Bajar {{routine}}",
+    "offer": {
+      "next": "¿La próxima vez, {{routine}}?",
+      "title": "¿Seguir con un plan?",
+      "body": "Un plan te dice qué toca después. Este entreno ya cuenta.",
+      "makeBody": "Un plan te dice qué toca después. Responde unas preguntas y tendrás el tuyo.",
+      "follow": "Seguir {{plan}}",
+      "make": "Crear un plan"
+    }
   },
   "planImport": {
     "balanceNote": "Trabajo de equilibrio",
@@ -1246,7 +1216,7 @@
     "showRepair": "Ver el mensaje",
     "location": {
       "routine": "Rutina {{number}}",
-      "day": "día {{number}}",
+      "day": "sesión {{number}}",
       "block": "bloque {{number}}",
       "exercise": "ejercicio {{number}}"
     },
@@ -1255,27 +1225,24 @@
       "invalidVersion": "La respuesta usa un formato que la app no conoce.",
       "missingField": "falta.",
       "invalidField": "el valor no es válido.",
-      "duplicateWeekday": "el mismo día aparece dos veces.",
       "duplicateRoutineName": "dos rutinas tienen este nombre.",
-      "missingRoutine": "el plan no incluye la rutina de este día.",
+      "missingRoutine": "el plan no incluye esta rutina.",
       "unknownLibraryRoutine": "esa rutina no está en la biblioteca.",
       "conflictingMetric": "tiene más de un objetivo, como repeticiones y segundos.",
-      "emptyPlan": "El plan no tiene días de entrenamiento.",
+      "emptyPlan": "El plan no tiene sesiones.",
       "incomplete": "El plan está cortado o dañado. Vuelve a copiar la respuesta entera o pide a tu IA que la repita.",
       "promptPasted": "Esto es el prompt, no la respuesta. Envíaselo a tu IA y copia lo que conteste.",
       "isRoutine": "Esto es una rutina, no un plan. Para cambiar una rutina, ábrela y elige Cambiar con IA."
     },
     "previewTitle": "Revisar y guardar",
     "planName": "Nombre del plan",
-    "startDate": "Fecha de inicio",
-    "weekHeading": "Semana",
     "willCreate": "Rutina nueva",
     "willReuse": "Usa tu rutina existente",
     "warnings": {
       "unknownExercise": "No está en el catálogo: {{exercise}}.",
       "ambiguousExercise": "Varias coincidencias en el catálogo: {{exercise}}.",
       "longSession": "{{routine}} puede durar unos {{minutes}} min.",
-      "noRestDay": "No hay ningún día de descanso en la semana."
+      "noRestDay": "Sin día de descanso: siete veces por semana."
     },
     "exercisesTitle": "Revisa estos ejercicios",
     "swapExercise": "Cambiar {{exercise}}",
@@ -1297,12 +1264,10 @@
     "fields": {
       "name": "nombre",
       "description": "descripción",
-      "days": "días",
+      "days": "sesiones",
       "routines": "rutinas",
       "routine": "rutina",
       "library": "rutina de la biblioteca",
-      "weekday": "día de la semana",
-      "startDate": "fecha de inicio",
       "blocks": "bloques",
       "kind": "tipo de bloque",
       "exercises": "ejercicios",
@@ -1329,9 +1294,9 @@
       "format": "formato del bloque",
       "per": "reloj por ronda o por ejercicio",
       "repeat": "repeticiones del bloque",
-      "readySeconds": "tiempo para prepararse"
+      "readySeconds": "tiempo para prepararse",
+      "timesPerWeek": "veces por semana"
     },
-    "trainingDays": "Días de entreno",
     "includeTraining": "Incluir mis entrenos recientes",
     "includeTrainingHint": "Añade cuánto has entrenado en las últimas 8 semanas, tus mejores series y tus ejercicios favoritos, para que la IA parta de tu nivel.",
     "share": "Compartir con tu IA",
@@ -1344,14 +1309,14 @@
     "byHand": "Pegarla a mano o cargar un archivo",
     "pasteBlocked": "La app no ha podido leer lo que copiaste. Pégalo aquí abajo.",
     "changeTitle": "Cambiar con IA",
-    "changeNotice": "Al guardar se archiva {{plan}} y empieza la nueva versión. Tus entrenos siguen en el historial.",
     "changeStep": "1. Di qué cambiar",
     "change": "¿Qué cambiarías?",
-    "changePlaceholder": "Miércoles más cortos, sin burpees, pasar el viernes al sábado...",
+    "changePlaceholder": "Sesiones más cortas, sin burpees, un día más de piernas...",
     "askTitle": "¿No te convence del todo?",
     "askBody": "Edítalo aquí arriba o pide un cambio a tu IA. El mensaje incluye el plan tal como lo ves.",
     "copyChange": "Copiar la petición",
-    "showChange": "Ver la petición"
+    "showChange": "Ver la petición",
+    "changeNotice": "Se crea una versión nueva del plan. Tus entrenos siguen en el historial."
   },
   "routineImport": {
     "notice": "Di lo que quieres con tus palabras. Aquí revisas la nueva versión de {{routine}} antes de guardarla.",
@@ -1403,7 +1368,6 @@
     "sport": "Deporte",
     "sportPlaceholder": "Elige un deporte",
     "experience": "Experiencia",
-    "trainingDays": "Días de entrenamiento",
     "sessionLength": "Duración de la sesión",
     "minutes": "{{count}} min",
     "equipment": "Material",
@@ -1426,11 +1390,11 @@
     "generate": "Generar plan",
     "previewTitle": "Tu plan",
     "changeAnswers": "Cambiar respuestas",
-    "changeAnswersConfirm": "¿Descartar los ejercicios cambiados y los días regenerados?",
-    "regenerateAll": "Regenerar semana",
-    "regenerateDay": "Regenerar este día",
+    "changeAnswersConfirm": "¿Descartar los ejercicios cambiados y las sesiones regeneradas?",
+    "regenerateAll": "Regenerar todo",
+    "regenerateDay": "Regenerar esta sesión",
     "buildCustom": "Crear un plan personalizado",
-    "refreshing": "Actualizando {{plan}} con una semana nueva. Al guardar se archiva el plan anterior y se crean rutinas nuevas: no se conservan tus cambios en ejercicios, series y repeticiones.",
+    "refreshing": "Una versión nueva de {{plan}}, con rutinas nuevas: no se conservan tus cambios en ejercicios, series y repeticiones. El plan anterior quedará en espera en tus planes.",
     "libraryDay": "Abrir la rutina de biblioteca",
     "volumeTitle": "Series semanales por músculo",
     "planNames": {
@@ -1440,8 +1404,6 @@
       "conditioning": "Plan de acondicionamiento",
       "sport": "Plan de fuerza para tu deporte"
     },
-    "planDescription": "{{days}} días de entrenamiento por semana.",
-    "fitnessDescription": "Fuerza y cardio, con algo de trabajo rápido antes de cansarte. {{days}} días de entrenamiento por semana.",
     "routines": {
       "full-body-a": "Cuerpo completo A",
       "full-body-b": "Cuerpo completo B",
@@ -1467,7 +1429,9 @@
       "easy-cardio": "Cardio suave",
       "sport": "Fuerza para el deporte",
       "sport-a": "Fuerza para el deporte A",
-      "sport-b": "Fuerza para el deporte B"
+      "sport-b": "Fuerza para el deporte B",
+      "mobility-a": "Movilidad A",
+      "mobility-b": "Movilidad B"
     },
     "routineDescriptions": {
       "fullBody": "Un ejercicio principal por patrón y un bloque corto de core.",
@@ -1500,7 +1464,7 @@
       "strength": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
       "muscle": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
       "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
-      "conditioning": "Intenta superar las rondas de la semana pasada.",
+      "conditioning": "Intenta superar las rondas de la última vez.",
       "easyCardio": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.",
       "easyRun": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 2 o 3 minutos: las piernas necesitan tiempo para acostumbrarse a correr más.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
@@ -1533,7 +1497,11 @@
       "isolation": "aislamiento",
       "cardio": "cardio",
       "mobility": "movilidad"
-    }
+    },
+    "planDescription_one": "Más o menos una vez por semana.",
+    "planDescription_other": "Unas {{count}} veces por semana.",
+    "fitnessDescription_one": "Fuerza y cardio, con algo de trabajo rápido antes de cansarte. Más o menos una vez por semana.",
+    "fitnessDescription_other": "Fuerza y cardio, con algo de trabajo rápido antes de cansarte. Unas {{count}} veces por semana."
   },
   "routineGenerator": {
     "name": "{{focus}}, {{minutes}} min",

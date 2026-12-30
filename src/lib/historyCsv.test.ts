@@ -35,7 +35,6 @@ function session(items: PerformedItem[], rest: Partial<WorkoutSession> = {}): Wo
     durationSeconds: 2100,
     prescription: [],
     items,
-    plan: null,
     notes: '',
     ...rest,
   }
@@ -67,10 +66,10 @@ describe('historyCsv', () => {
     )
 
     expect(lines(csv)).toEqual([
-      'Date,Finished at,Workout,Plan,Exercise,Set,Side,Reps,Time (s),Distance (m),Calories,Weight (kg),Assistance (kg),RPE,Confirmed,Session note',
-      '2026-03-01,,Logged by hand,,Run,1,,,,5000,,,,,Yes,',
-      '2026-03-02,18:05,Legs,,Squat,1,,8,,,,62.5,,8,Yes,',
-      '2026-03-02,18:05,Legs,,Squat,2,,7,,,,,,,Yes,',
+      'Date,Finished at,Workout,Exercise,Set,Side,Reps,Time (s),Distance (m),Calories,Weight (kg),Assistance (kg),RPE,Confirmed,Session note',
+      '2026-03-01,,Logged by hand,Run,1,,,,5000,,,,,Yes,',
+      '2026-03-02,18:05,Legs,Squat,1,,8,,,,62.5,,8,Yes,',
+      '2026-03-02,18:05,Legs,Squat,2,,7,,,,,,,Yes,',
     ])
   })
 
@@ -82,7 +81,7 @@ describe('historyCsv', () => {
       item('Row', {}, { side: 'left' }),
     ])
 
-    expect(result.map((row) => row.split(',').slice(4, 7).join())).toEqual([
+    expect(result.map((row) => row.split(',').slice(3, 6).join())).toEqual([
       'Row,1,Left',
       'Row,1,Right',
       'Curl,1,',
@@ -94,7 +93,7 @@ describe('historyCsv', () => {
     const old = item('Squat', {}, { confirmed: undefined })
     const result = rows([item('Squat', {}, { confirmed: false }), old])
 
-    expect(result.map((row) => row.split(',')[14])).toEqual(['No', ''])
+    expect(result.map((row) => row.split(',')[13])).toEqual(['No', ''])
   })
 
   it('puts the help of an assisted exercise in its own column', () => {
@@ -102,14 +101,14 @@ describe('historyCsv', () => {
       item('Assisted pull-up', { weightKg: 20 }, { catalogId: 'assisted-pull-up-machine' }),
     ])
 
-    expect(row.split(',').slice(11, 13)).toEqual(['', '20'])
+    expect(row.split(',').slice(10, 12)).toEqual(['', '20'])
   })
 
   it('keeps the time of a timed distance', () => {
     const target = { metric: 'distance', value: 500, weightKg: null, rpe: null } as const
     const [row = ''] = rows([item('Rower', { value: 500, durationSeconds: 118 }, { target })])
 
-    expect(row.split(',').slice(7, 11)).toEqual(['', '118', '500', ''])
+    expect(row.split(',').slice(6, 10)).toEqual(['', '118', '500', ''])
   })
 
   it('quotes text and never lets it run as a formula', () => {
@@ -119,7 +118,7 @@ describe('historyCsv', () => {
       'kg',
     )
 
-    expect(csv).toContain('"Push, ""heavy""",,\'=1+1,1')
+    expect(csv).toContain('"Push, ""heavy""",\'=1+1,1')
     expect(csv).toContain(',"Good\nday"\r\n')
   })
 
@@ -134,6 +133,6 @@ describe('historyCsv', () => {
     await i18n.changeLanguage(language)
     const csv = historyCsv([session([item('Sentadilla', { weightKg: 62.5 })])], [], 'kg')
 
-    expect(lines(csv)[1]).toMatch(/^2026-03-02;18:05;Legs;;Sentadilla;1;;8;;;;62,5;;;(Sí|Bai);$/)
+    expect(lines(csv)[1]).toMatch(/^2026-03-02;18:05;Legs;Sentadilla;1;;8;;;;62,5;;;(Sí|Bai);$/)
   })
 })

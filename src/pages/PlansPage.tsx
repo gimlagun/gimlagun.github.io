@@ -13,7 +13,7 @@ import { primaryButton } from '@/lib/styles'
 export function PlansPage() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const { plans } = usePlans()
+  const { plans, currentPlan } = usePlans()
   const sessions = useSessions()
   const today = useToday()
   const { hash } = useLocation()
@@ -26,8 +26,10 @@ export function PlansPage() {
     }
   }, [hash])
 
-  const active = plans.filter((plan) => plan.status === 'active')
-  const archived = plans.filter((plan) => plan.status === 'archived')
+  const groups = [
+    { id: 'current', plans: currentPlan ? [currentPlan] : [] },
+    { id: 'waiting', plans: plans.filter((plan) => plan.id !== currentPlan?.id) },
+  ] as const
 
   return (
     <div className="flex flex-col gap-8 pb-6">
@@ -49,33 +51,22 @@ export function PlansPage() {
           </Link>
         </section>
       ) : (
-        <>
-          {active.length > 0 ? (
-            <section className="flex flex-col gap-3">
-              <h2 className="text-xl font-semibold tracking-tight">{t('plans.activeHeading')}</h2>
+        groups.map((group) =>
+          group.plans.length > 0 ? (
+            <section key={group.id} className="flex flex-col gap-3">
+              <h2 className="text-xl font-semibold tracking-tight">
+                {t(`plans.${group.id}Heading`)}
+              </h2>
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {active.map((plan) => (
+                {group.plans.map((plan) => (
                   <li key={plan.id}>
                     <PlanCard plan={plan} sessions={sessions} today={today} />
                   </li>
                 ))}
               </ul>
             </section>
-          ) : null}
-
-          {archived.length > 0 ? (
-            <section className="flex flex-col gap-3">
-              <h2 className="text-xl font-semibold tracking-tight">{t('plans.archivedHeading')}</h2>
-              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {archived.map((plan) => (
-                  <li key={plan.id}>
-                    <PlanCard plan={plan} sessions={sessions} today={today} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </>
+          ) : null,
+        )
       )}
 
       <section

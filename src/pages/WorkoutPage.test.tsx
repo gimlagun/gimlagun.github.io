@@ -20,8 +20,8 @@ import {
 } from '@/lib/upgrade/oldFactories'
 import type { IntervalWork, RoutineBlock } from '@/lib/upgrade/oldModel'
 import { setVoiceEnabled } from '@/lib/voice'
-import { isoWeekday, localDateKey } from '@/lib/planProgress'
 import { loadPlans, savePlans } from '@/lib/plans'
+import { testPlan } from '@/test/plans'
 import {
   catalogExerciseRef,
   loadRoutines,
@@ -310,62 +310,6 @@ describe('a workout already in progress', () => {
   })
 })
 
-describe('plan day', () => {
-  it('comes from the link when the draft has not started', async () => {
-    const today = localDateKey(new Date())
-    const weekday = isoWeekday(today)
-    savePlans([
-      {
-        id: 'plan-1',
-        name: 'Plan',
-        description: '',
-        startDate: today,
-        days: [{ weekday, routineId: 'a' }],
-        status: 'active',
-        generator: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      },
-    ])
-
-    const page = await open('/workout/a')
-    expect(getActiveWorkout()?.plan).toBeNull()
-    page.unmount()
-
-    await open(`/workout/a?plan=plan-1&week=1&weekday=${weekday}`)
-    expect(getActiveWorkout()?.plan).toMatchObject({ planId: 'plan-1', weekday })
-  })
-})
-
-describe('assigning a finished workout to a plan slot', () => {
-  it('labels each slot with the routine planned for its date, not the current pattern', async () => {
-    vi.setSystemTime(new Date(2026, 0, 8, 12)) // a Thursday
-    savePlans([
-      {
-        id: 'plan-1',
-        name: 'Plan',
-        description: '',
-        startDate: '2026-01-05',
-        // Wednesdays are now Beta, but the Wednesday that was missed was Alpha.
-        days: [{ weekday: 3, routineId: 'b' }],
-        dayHistory: [{ until: '2026-01-08', days: [{ weekday: 3, routineId: 'a' }] }],
-        status: 'active',
-        generator: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      },
-    ])
-
-    await open('/workout/b')
-    start()
-    click('Done')
-    pressFinish()
-
-    expect(screen.getByRole('option', { name: /Wed · Alpha · Plan/ })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: /Beta/ })).not.toBeInTheDocument()
-  })
-})
-
 describe('starting weights', () => {
   const weights = () => screen.queryAllByRole('textbox', { name: / · Weights for today · / })
 
@@ -474,9 +418,7 @@ describe('starting weights', () => {
   })
 })
 
-describe('repeating a finished workout every week', () => {
-  const thursday = () => vi.setSystemTime(new Date(2026, 0, 8, 12))
-
+describe('what comes after a workout', () => {
   async function finishAlpha() {
     await open('/workout/a')
     start()
@@ -484,65 +426,41 @@ describe('repeating a finished workout every week', () => {
     pressFinish()
   }
 
-  it('creates a plan and counts the session when today is one of the days', async () => {
-    thursday()
+  it('is the next session of the plan', async () => {
+    savePlans([testPlan({ routineIds: ['a', 'b'] })])
     await finishAlpha()
 
-    expect(screen.getByRole('heading', { name: 'Repeat this every week?' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Thu' })).toHaveAttribute('aria-pressed', 'true')
-    click('Mon')
-    click('Make it weekly')
-
-    const [plan] = loadPlans()
-    expect(plan?.name).toBe('Alpha')
-    expect(plan?.days).toEqual([
-      { weekday: 1, routineId: 'a' },
-      { weekday: 4, routineId: 'a' },
-    ])
-    expect(loadSessions()[0]?.plan).toMatchObject({ planId: plan?.id, weekday: 4 })
-    expect(screen.getByRole('link', { name: 'Back to plan' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Make it weekly' })).not.toBeInTheDocument()
+    expect(screen.getByText('Next: Beta')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open plan' })).toBeInTheDocument()
   })
 
-  it('does not count the session without today among the days', async () => {
-    thursday()
+  it('is nothing when the workout is not in the plan', async () => {
+    savePlans([testPlan({ routineIds: ['b'] })])
     await finishAlpha()
 
-    click('Thu')
-    expect(screen.getByRole('button', { name: 'Make it weekly' })).toBeDisabled()
-    click('Tue')
-    click('Make it weekly')
+    expect(screen.queryByRole('link', { name: 'Open plan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Follow/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Make a plan' })).not.toBeInTheDocument()
+  })
 
-    expect(loadPlans()).toHaveLength(1)
-    expect(loadSessions()[0]?.plan).toBeNull()
-    expect(screen.getByRole('link', { name: 'Back to plan' })).toHaveAttribute(
+  it('offers to follow a plan that waits and has the routine', async () => {
+    savePlans([testPlan({ routineIds: ['a', 'b'], currentSince: null })])
+    await finishAlpha()
+
+    expect(screen.getByRole('heading', { name: 'Next time: Beta?' })).toBeInTheDocument()
+    click('Follow My plan')
+
+    expect(loadPlans()[0]?.currentSince).not.toBeNull()
+    expect(screen.getByText('Next: Beta')).toBeInTheDocument()
+  })
+
+  it('offers to make a plan when none has the routine', async () => {
+    await finishAlpha()
+
+    expect(screen.getByRole('link', { name: 'Make a plan' })).toHaveAttribute(
       'href',
-      `/plans/${loadPlans()[0]?.id}`,
+      '/plans/generate',
     )
-
-    click('Back to workout')
-    pressFinish()
-    expect(screen.queryByRole('button', { name: 'Make it weekly' })).not.toBeInTheDocument()
-  })
-
-  it('is not offered while a plan is active', async () => {
-    thursday()
-    savePlans([
-      {
-        id: 'plan-1',
-        name: 'Plan',
-        description: '',
-        startDate: '2026-01-05',
-        days: [{ weekday: 3, routineId: 'b' }],
-        status: 'active',
-        generator: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      },
-    ])
-    await finishAlpha()
-
-    expect(screen.queryByRole('heading', { name: 'Repeat this every week?' })).toBeNull()
   })
 })
 

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
-import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { useToday } from '@/hooks/useToday'
 import { WorkoutConflict } from '@/components/workout/WorkoutConflict'
 import { WorkoutRun } from '@/components/workout/WorkoutRun'
 import { WorkoutSummary } from '@/components/workout/WorkoutSummary'
@@ -21,10 +19,8 @@ import { countEvent } from '@/lib/usage'
 import { appendSession, loadSessions, saveSessions } from '@/lib/routines'
 import { primaryButton } from '@/lib/styles'
 import {
-  collectAssignableSlots,
   confirmFinish,
   loadPastPerformance,
-  planContextFromParams,
   type FinishedWorkout,
 } from '@/lib/workoutSessionContext'
 
@@ -100,22 +96,15 @@ function WorkoutScreen() {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const { routineId } = useParams()
-  const [searchParams] = useSearchParams()
   const { getRoutine } = useRoutines()
-  const { getPlan, activePlans } = usePlans()
-  const today = useToday()
   const stored = useActiveWorkout()
   const saved = routineId ? getRoutine(routineId) : undefined
   const workout = stored && stored.routine.id === routineId ? stored : null
   const [finished, setFinished] = useState<FinishedWorkout | null>(null)
   // Kept when the user goes back from the summary, so the note is not lost.
   const [sessionNotes, setSessionNotes] = useState('')
-  const [assignSlots] = useState(() => collectAssignableSlots(activePlans, loadSessions(), today))
-  // Decided once: creating a plan from the summary must not hide its confirmation.
-  const [offerRepeat] = useState(() => activePlans.length === 0)
 
-  // Before Start the draft follows the saved routine and the plan day in the link; afterwards
-  // only the copy it took counts, even if the routine is edited or deleted.
+  // Before Start the draft follows the saved routine; afterwards only the copy it took counts, even if the routine is edited or deleted.
   useEffect(() => {
     if (!routineId || finished) {
       return
@@ -124,10 +113,9 @@ function WorkoutScreen() {
     openWorkout(
       routineId,
       saved,
-      saved ? planContextFromParams(searchParams, saved, getPlan) : null,
       saved ? startingLoads(saved, loadPastPerformance(), language) : {},
     )
-  }, [routineId, saved, searchParams, getPlan, finished, language])
+  }, [routineId, saved, finished, language])
 
   function backToWorkout() {
     if (!finished) {
@@ -137,8 +125,7 @@ function WorkoutScreen() {
     const { session, workout: frozen, wasPaused } = finished
     saveSessions(loadSessions().filter((item) => item.id !== session.id))
     setSessionNotes(session.notes)
-    const restored = { ...frozen, plan: session.plan }
-    setActiveWorkout(wasPaused ? restored : resume(restored, Date.now()))
+    setActiveWorkout(wasPaused ? frozen : resume(frozen, Date.now()))
     setFinished(null)
   }
 
@@ -147,8 +134,6 @@ function WorkoutScreen() {
       <WorkoutSummary
         finished={finished}
         savedRoutine={saved}
-        assignSlots={finished.session.plan ? [] : assignSlots}
-        offerRepeat={offerRepeat}
         onChange={(session) => setFinished({ ...finished, session })}
         onBack={backToWorkout}
       />

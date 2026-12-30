@@ -29,7 +29,6 @@ function session(finishedAt: string, items: PerformedItem[]): WorkoutSession {
     durationSeconds: 1800,
     prescription: [],
     items,
-    plan: null,
     notes: 'Private note',
   }
 }

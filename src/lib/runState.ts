@@ -1,5 +1,5 @@
 import type { Block } from './blockModel'
-import type { SessionPlanContext, Side } from './routines'
+import type { Side } from './routines'
 
 /**
  * The workout in progress over the timeline (`docs/workout-model.md`, "Running a workout").
@@ -76,7 +76,6 @@ export type Run = {
   /** Sets the clock logged while nobody was looking, until the next action by the user. */
   loggedAway: { blockId: string; sets: { exerciseId: string; index: number }[] } | null
   loads: RunLoads
-  plan: SessionPlanContext | null
 }
 
 /** Something that happened at `at`, the time it was due and not the time of the tick. */

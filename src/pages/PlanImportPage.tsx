@@ -8,14 +8,13 @@ import { DraftNotice } from '@/components/DraftNotice'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
+import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import { equipmentIds, exerciseCatalog, type EquipmentId } from '@/data/exercises'
 import { experienceLevelIds, presetForEquipment, type ExperienceLevel } from '@/data/planTemplates'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
-import { useToday } from '@/hooks/useToday'
-import { isDateKey } from '@/lib/dateKey'
 import { knownAnswers } from '@/lib/knownAnswers'
 import { loadFavoriteExerciseKeys } from '@/lib/favorites'
 import { isPlanImportDraft, loadFormDraft, type PlanImportDraft } from '@/lib/formDrafts'
@@ -42,10 +41,8 @@ import {
   type PlanSourceError,
   type PlanSourceErrorCode,
 } from '@/lib/planSource'
-import { choiceChip, compactButton, inputField, primaryButton } from '@/lib/styles'
+import { compactButton, inputField, primaryButton } from '@/lib/styles'
 import { buildTrainingSummary } from '@/lib/trainingSummary'
-
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 
 const DRAFT_KEY = 'plan-import'
 
@@ -148,16 +145,10 @@ function PlanImportForm({
 }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const today = useToday()
   const { routines, getRoutine } = useRoutines()
-  const { archivePlan } = usePlans()
   // The plan may use routines that were deleted from the user's list.
   const ownRoutines = useMemo(
-    () =>
-      [...new Set(plan?.days.map(({ routineId }) => routineId))].flatMap((id) => {
-        const routine = id ? getRoutine(id) : undefined
-        return routine ? [routine] : []
-      }),
+    () => (plan?.routineIds ?? []).flatMap((id) => getRoutine(id) ?? []),
     [plan, getRoutine],
   )
   const current = useMemo(() => (plan ? exportPlan(plan, ownRoutines) : null), [plan, ownRoutines])
@@ -169,12 +160,8 @@ function PlanImportForm({
   const [known] = useState(() => {
     const answers = knownAnswers()
     const own = plan?.generator?.options ?? plan?.answers
-    const planDays = plan?.days.filter(({ routineId }) => routineId !== null) ?? []
     return {
-      weekdays:
-        planDays.length > 0
-          ? planDays.map(({ weekday }) => weekday).sort((a, b) => a - b)
-          : answers.weekdays,
+      timesPerWeek: plan?.timesPerWeek ?? answers.timesPerWeek,
       sessionMinutes: own?.sessionMinutes ?? answers.sessionMinutes,
       experience: own?.experience ?? answers.experience,
       equipment: own?.equipment ?? answers.equipment,
@@ -185,7 +172,7 @@ function PlanImportForm({
   })
 
   const [goal, setGoal] = useState(restored?.goal ?? '')
-  const [weekdays, setWeekdays] = useState(restored?.weekdays ?? known.weekdays)
+  const [timesPerWeek, setTimesPerWeek] = useState(restored?.timesPerWeek ?? known.timesPerWeek)
   const [sessionMinutes, setSessionMinutes] = useState(
     restored?.sessionMinutes ?? known.sessionMinutes,
   )
@@ -227,9 +214,6 @@ function PlanImportForm({
   const [swaps, setSwaps] = useState<PlanSwaps>(restored?.swaps ?? {})
   const [request, setRequest] = useState(restored?.request ?? '')
   const [planName, setPlanName] = useState<string | null>(restored?.name ?? null)
-  const [startDate, setStartDate] = useState<string | null>(
-    restored?.startDate && restored.startDate >= today ? restored.startDate : null,
-  )
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reviewRef = useRef<HTMLHeadingElement>(null)
   const [previews, setPreviews] = useState(0)
@@ -238,7 +222,7 @@ function PlanImportForm({
     key: draftKey,
     value: {
       goal,
-      weekdays,
+      timesPerWeek,
       sessionMinutes,
       experience,
       equipment,
@@ -250,8 +234,6 @@ function PlanImportForm({
       swaps,
       request,
       name: planName,
-      // A half-typed date must not cost the rest of the draft.
-      startDate: isDateKey(startDate) ? startDate : null,
     },
     isDraft: isPlanImportDraft,
   })
@@ -286,24 +268,12 @@ function PlanImportForm({
       return result
     }
 
-    // An AI does not know today's date: a plan never starts in the past.
-    const { startDate: start, ...rest } = result.source
-    const source = start && start >= today ? result.source : rest
+    const { source } = result
     return { ...result, source: current ? withoutUnchangedRoutines(source, current) : source }
   }
 
   /** Nothing in the text could be read as a plan. */
   const textError = errors.find(({ code }) => TEXT_ERRORS.has(code))
-
-  function toggleWeekday(weekday: number) {
-    setWeekdays((previous) =>
-      previous.includes(weekday)
-        ? previous.length > 1
-          ? previous.filter((entry) => entry !== weekday)
-          : previous
-        : [...previous, weekday].sort((a, b) => a - b),
-    )
-  }
 
   function startOver() {
     if (draft.dirty && !window.confirm(t('editor.unsavedConfirm'))) {
@@ -319,13 +289,13 @@ function PlanImportForm({
       goal: 'fitness',
       sport: null,
       experience,
-      weekdays,
+      timesPerWeek,
       sessionMinutes,
       equipment,
       easeOn: known.easeOn,
       ...(known.balance ? { balance: true } : {}),
     }),
-    [experience, weekdays, sessionMinutes, equipment, known],
+    [experience, timesPerWeek, sessionMinutes, equipment, known],
   )
 
   /** The plan as the review shows it, for its volume and for asking for a change. */
@@ -340,15 +310,14 @@ function PlanImportForm({
       existingRoutines: existing,
       exerciseOverrides: overrides,
       reuseByName: false,
-      today,
       language,
     })
     return applyPlanSwaps(compiled, review.source, swaps, existing)
-  }, [review, ownRoutines, routines, overrides, swaps, today, language])
+  }, [review, ownRoutines, routines, overrides, swaps, language])
 
   const briefOptions: PlanBriefOptions = {
     goal: plan ? plan.description : goal,
-    weekdays,
+    timesPerWeek,
     sessionMinutes,
     equipment,
     experience,
@@ -380,7 +349,6 @@ function PlanImportForm({
     setSwaps({})
     setRequest('')
     setPlanName(null)
-    setStartDate(null)
   }
 
   /** Where something is in the plan, in the user's words. */
@@ -450,7 +418,7 @@ function PlanImportForm({
           {t(plan ? 'planImport.changeTitle' : 'planImport.title')}
         </h1>
         <p className="mt-2 text-ink-muted">
-          {plan ? t('planImport.changeNotice', { plan: plan.name }) : t('planImport.subtitle')}
+          {plan ? t('planImport.changeNotice') : t('planImport.subtitle')}
         </p>
       </header>
 
@@ -489,23 +457,8 @@ function PlanImportForm({
         </div>
 
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">{t('planImport.trainingDays')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {WEEKDAYS.map((weekday) => {
-              const selected = weekdays.includes(weekday)
-              return (
-                <button
-                  key={weekday}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => toggleWeekday(weekday)}
-                  className={choiceChip(selected)}
-                >
-                  {t(`planWeek.weekdays.${weekday}`)}
-                </button>
-              )
-            })}
-          </div>
+          <legend className="mb-1.5 text-sm font-medium">{t('plans.timesHeading')}</legend>
+          <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
         </fieldset>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -648,20 +601,22 @@ function PlanImportForm({
           reuseByName={false}
           name={planName}
           onNameChange={setPlanName}
-          startDate={startDate}
-          onStartDateChange={setStartDate}
           ownRoutines={ownRoutines}
           swaps={swaps}
           onEdit={(key, edit) => setSwaps((previous) => addPlanEdit(previous, key, edit))}
           onUndoEdit={(key) => setSwaps((previous) => undoPlanEdit(previous, key))}
           swapOptions={swapOptions}
           answers={{ experience, sessionMinutes, equipment, easeOn: known.easeOn }}
-          volume={reviewed ? <WeeklyVolume volume={weeklyMuscleVolume(reviewed.routines)} /> : null}
+          volume={
+            reviewed ? (
+              <WeeklyVolume
+                volume={weeklyMuscleVolume(reviewed.routines, reviewed.plan.timesPerWeek)}
+              />
+            ) : null
+          }
           onSaved={(planId) => {
             draft.clear()
-            if (plan) {
-              archivePlan(plan.id)
-            } else {
+            if (!plan) {
               rememberAnswers()
             }
             navigate(`/plans/${planId}`)

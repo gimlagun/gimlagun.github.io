@@ -160,8 +160,8 @@ export function WorkoutRun({
       : null
   // The exercise that the picker looks for a replacement of.
   const [swapping, setSwapping] = useState<string | null>(null)
-  const { activePlans } = usePlans()
-  const swapOptions = useMemo(() => swapPreferences(activePlans), [activePlans])
+  const { currentPlan } = usePlans()
+  const swapOptions = useMemo(() => swapPreferences(currentPlan), [currentPlan])
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)

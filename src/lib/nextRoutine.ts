@@ -1,4 +1,5 @@
-import { localDateKey } from './planProgress'
+import { localDateKey } from './dateKey'
+import { lastFinished } from './planOrder'
 import type { Routine, WorkoutSession } from './routines'
 
 export type NextRoutine = {
@@ -15,16 +16,8 @@ export function nextRoutine(
   routines: readonly Routine[],
   sessions: readonly WorkoutSession[],
 ): NextRoutine | null {
-  const lastById = new Map<string, string>()
-  let lastWorkout = ''
-  for (const { routineId, finishedAt } of sessions) {
-    if (finishedAt > (lastById.get(routineId) ?? '')) {
-      lastById.set(routineId, finishedAt)
-    }
-    if (finishedAt > lastWorkout) {
-      lastWorkout = finishedAt
-    }
-  }
+  const lastById = lastFinished(sessions)
+  const lastWorkout = [...lastById.values()].sort().at(-1) ?? ''
 
   const never = routines
     .filter((routine) => !lastById.has(routine.id))

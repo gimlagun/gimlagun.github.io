@@ -448,6 +448,16 @@ function accessory(onlyIds?: string[], ...patterns: MovementPatternId[]): Slot {
   return { patterns: patterns.length > 0 ? patterns : ['core'], role: 'accessory', onlyIds }
 }
 
+const mobilityDay: DayTemplate = {
+  key: 'mobility',
+  slots: [
+    { patterns: ['mobility'], role: 'accessory' },
+    { patterns: ['mobility'], role: 'accessory' },
+    { patterns: ['mobility'], role: 'accessory' },
+  ],
+  finisher: null,
+}
+
 export const dayTemplates: Record<string, DayTemplate> = {
   'full-body-a': {
     key: 'full-body-a',
@@ -685,15 +695,8 @@ export const dayTemplates: Record<string, DayTemplate> = {
     ],
     finisher: null,
   },
-  mobility: {
-    key: 'mobility',
-    slots: [
-      { patterns: ['mobility'], role: 'accessory' },
-      { patterns: ['mobility'], role: 'accessory' },
-      { patterns: ['mobility'], role: 'accessory' },
-    ],
-    finisher: null,
-  },
+  mobility: mobilityDay,
+  'mobility-b': { ...mobilityDay, key: 'mobility-b' },
   core: {
     key: 'core',
     slots: [
@@ -1153,7 +1156,7 @@ export const steadyCardioForExperienced = ['running']
 
 type SplitRow = { beginner: string[]; experienced: string[] }
 
-/** Standard rotation per training-day count, with a beginner override. */
+/** The routines that take turns per training-day count, each once, with a beginner override. */
 const standardSplits: Record<number, SplitRow> = {
   1: { beginner: ['full-body-a'], experienced: ['full-body-a'] },
   2: { beginner: ['full-body-a', 'full-body-b'], experienced: ['full-body-a', 'full-body-b'] },
@@ -1170,36 +1173,38 @@ const standardSplits: Record<number, SplitRow> = {
     experienced: ['push', 'pull', 'legs', 'upper-b', 'lower-b'],
   },
   6: {
-    beginner: ['upper', 'lower', 'upper-b', 'lower-b', 'upper', 'lower'],
+    beginner: ['upper', 'lower', 'upper-b', 'lower-b'],
     experienced: ['push', 'pull', 'legs', 'push-b', 'pull-b', 'legs-b'],
   },
   7: {
-    beginner: ['upper', 'lower', 'upper-b', 'lower-b', 'upper', 'lower', 'mobility'],
+    beginner: ['upper', 'lower', 'upper-b', 'lower-b', 'mobility'],
     experienced: ['push', 'pull', 'legs', 'push-b', 'pull-b', 'legs-b', 'mobility'],
   },
 }
 
-/** Circuits and intervals take turns; from four days on, the fourth one is easy. */
+/** Circuits and intervals take turns; from four days on, an easy session joins them. */
 function conditioningSplit(dayCount: number): string[] {
-  return Array.from({ length: dayCount }, (_, index) => {
-    if (index === 3) {
-      return 'easy-cardio'
-    }
-    return index % 2 === 1 ? 'conditioning-intervals' : 'conditioning-circuit'
-  })
-}
-
-function sportSplit(dayCount: number): string[] {
-  if (dayCount < 3) {
-    return Array.from({ length: dayCount }, () => 'sport')
-  }
-
-  return Array.from({ length: dayCount }, (_, index) =>
-    index === dayCount - 1 ? 'mobility' : 'sport',
+  return ['conditioning-circuit', 'conditioning-intervals', 'easy-cardio'].slice(
+    0,
+    dayCount === 3 ? 2 : dayCount,
   )
 }
 
-/** Rotation of day template keys for the answers. */
+/**
+ * Strength for the sport and mobility. From four days on they alternate, so that two hard sessions
+ * never follow each other. Three days leave rest between them, so two of the three are strength.
+ */
+function sportSplit(dayCount: number): string[] {
+  if (dayCount < 3) {
+    return ['sport']
+  }
+  if (dayCount === 3) {
+    return ['sport', 'sport-b', 'mobility']
+  }
+  return dayCount === 4 ? ['sport', 'mobility'] : ['sport', 'mobility', 'sport-b', 'mobility-b']
+}
+
+/** The day template keys that take turns for the answers, each of them once. */
 export function splitFor(
   goal: GeneratorGoal,
   experience: ExperienceLevel,

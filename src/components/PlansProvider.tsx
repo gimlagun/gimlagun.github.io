@@ -3,24 +3,27 @@ import { subscribeDataReplaced } from '@/lib/dataEvents'
 import { PlansContext } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import {
-  dayHistoryAfterEdit,
-  dayHistoryAfterRestore,
-  localDateKey,
-  stampSessionDates,
-} from '@/lib/planProgress'
-import {
+  currentPlan,
   loadPlans,
   plansUsingRoutine,
   savePlans,
+  withRoutineReplaced,
   type TrainingPlan,
   type TrainingPlanInput,
 } from '@/lib/plans'
-import { createId, loadSessions, saveSessions } from '@/lib/routines'
+import { createId } from '@/lib/routines'
+
+/** The plans with none in use. Those that already wait are not touched, so sync has less to send. */
+function waiting(plans: TrainingPlan[], timestamp: string): TrainingPlan[] {
+  return plans.map((plan) =>
+    plan.currentSince === null ? plan : { ...plan, currentSince: null, updatedAt: timestamp },
+  )
+}
 
 /**
- * Owns the plan list for the app tree, mirroring RoutinesProvider. Plan
- * status only changes through explicit archive/restore actions. Requires
- * `RoutinesProvider` above.
+ * Owns the plan list for the app tree, mirroring RoutinesProvider. At most
+ * one plan is the current one: making or choosing another leaves it waiting.
+ * Requires `RoutinesProvider` above.
  */
 export function PlansProvider({ children }: { children: ReactNode }) {
   const { purgePlanOnlyRoutines } = useRoutines()
@@ -55,12 +58,12 @@ export function PlansProvider({ children }: { children: ReactNode }) {
       id: createId(),
       ...input,
       generator: input.generator ?? null,
-      status: 'active',
+      currentSince: timestamp,
       createdAt: timestamp,
       updatedAt: timestamp,
     }
 
-    setPlans((previous) => [...previous, plan])
+    setPlans((previous) => [...waiting(previous, timestamp), plan])
     return plan
   }
 
@@ -77,49 +80,40 @@ export function PlansProvider({ children }: { children: ReactNode }) {
    * plan changes: plans missing after a load or a sync say nothing about the routines.
    */
   function purgeRoutines(before: TrainingPlan, remaining: TrainingPlan[]): void {
-    const unused = before.days.flatMap(({ routineId }) =>
-      routineId !== null && plansUsingRoutine(remaining, routineId).length === 0 ? [routineId] : [],
+    const unused = before.routineIds.filter(
+      (routineId) => plansUsingRoutine(remaining, routineId).length === 0,
     )
     if (unused.length > 0) {
       purgePlanOnlyRoutines(unused)
     }
   }
 
-  function updatePlan(id: string, input: TrainingPlanInput): void {
+  function updatePlan(id: string, input: Partial<TrainingPlanInput>): void {
+    change(id, () => input)
+
     const current = plans.find((plan) => plan.id === id)
-    // Sessions without a slot date would move with the start date, so date them first.
-    if (current && current.startDate !== input.startDate) {
-      const stamped = stampSessionDates(loadSessions(), current)
-      if (stamped) {
-        saveSessions(stamped)
-      }
-    }
-
-    const today = localDateKey(new Date())
-    change(id, (plan) => ({
-      ...input,
-      dayHistory: dayHistoryAfterEdit(plan, input.days, today),
-    }))
-
     if (current) {
       purgeRoutines(
         current,
-        plans.map((plan) => (plan.id === id ? { ...plan, days: input.days } : plan)),
+        plans.map((plan) => (plan.id === id ? { ...plan, ...input } : plan)),
       )
     }
   }
 
-  function archivePlan(id: string): void {
-    change(id, () => ({ status: 'archived', archivedAt: localDateKey(new Date()) }))
+  function replaceRoutine(id: string, from: string, to: string): void {
+    const plan = getPlan(id)
+    if (plan) {
+      updatePlan(id, withRoutineReplaced(plan, from, to))
+    }
   }
 
-  function restorePlan(id: string): void {
-    const today = localDateKey(new Date())
-    change(id, (plan) => ({
-      status: 'active',
-      archivedAt: null,
-      dayHistory: dayHistoryAfterRestore(plan, today),
-    }))
+  function choosePlan(id: string | null): void {
+    const timestamp = new Date().toISOString()
+    setPlans((previous) =>
+      waiting(previous, timestamp).map((plan) =>
+        plan.id === id ? { ...plan, currentSince: timestamp, updatedAt: timestamp } : plan,
+      ),
+    )
   }
 
   function deletePlan(id: string): void {
@@ -143,14 +137,14 @@ export function PlansProvider({ children }: { children: ReactNode }) {
       value={{
         plans,
         saveFailed,
-        activePlans: plans.filter((plan) => plan.status === 'active'),
+        currentPlan: currentPlan(plans),
         createPlan,
         updatePlan,
         deletePlan,
         getPlan,
         reloadPlans,
-        archivePlan,
-        restorePlan,
+        choosePlan,
+        replaceRoutine,
       }}
     >
       {children}

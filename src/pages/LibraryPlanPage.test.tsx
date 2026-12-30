@@ -23,21 +23,29 @@ function renderPage(libraryPlanId: string) {
 }
 
 describe('LibraryPlanPage', () => {
-  it('prefills the weekdays and saves the plan with library routines', () => {
+  it('starts from the fewest times a week and saves the plan with library routines', () => {
     renderPage('beginner-full-body')
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Beginner full body' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Mon' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Thu' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Tue' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'About 2 times a week' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByRole('button', { name: 'About 3 times a week' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tue' }))
+    fireEvent.click(screen.getByRole('button', { name: 'About 3 times a week' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
-    expect(loadPlans()[0]?.days).toHaveLength(3)
     const routines = loadRoutines()
+    expect(loadPlans()[0]).toMatchObject({
+      timesPerWeek: 3,
+      routineIds: routines.map(({ id }) => id),
+    })
     expect(routines).toHaveLength(2)
     expect(routines.map((routine) => routine.libraryRoutineId).sort()).toEqual([
       'full-body-a',
@@ -47,7 +55,7 @@ describe('LibraryPlanPage', () => {
 
   it('shows the exercises of a ready-made day without a way to change them', () => {
     renderPage('beginner-full-body')
-    fireEvent.click(screen.getByRole('button', { name: /^Monday/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^1\. / }))
 
     expect(screen.queryByRole('button', { name: /^Swap / })).not.toBeInTheDocument()
     expect(screen.getByText(/ready-made plan can't be changed here/)).toBeInTheDocument()
@@ -68,28 +76,34 @@ describe('LibraryPlanPage', () => {
 
     expect(loadRoutines()).toHaveLength(3)
     for (const plan of loadPlans()) {
-      expect(plan.days.map((day) => day.routineId)).toContain(linked.id)
-      expect(plan.days.map((day) => day.routineId)).not.toContain('namesake')
+      expect(plan.routineIds).toContain(linked.id)
+      expect(plan.routineIds).not.toContain('namesake')
     }
   })
 
-  it('restores days and name of a ready-made plan after leaving', () => {
+  it('restores the times a week and the name of a ready-made plan after leaving', () => {
     const first = renderPage('beginner-full-body')
-    fireEvent.click(screen.getByRole('button', { name: 'Tue' }))
+    fireEvent.click(screen.getByRole('button', { name: 'About 3 times a week' }))
     fireEvent.change(screen.getByLabelText('Plan name'), { target: { value: 'My version' } })
     first.unmount()
 
     renderPage('beginner-full-body')
-    expect(screen.getByRole('button', { name: 'Tue' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'About 3 times a week' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }))
 
-    expect(screen.getByRole('button', { name: 'Tue' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'About 3 times a week' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     expect(screen.getByLabelText('Plan name')).toHaveValue('My version')
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     expect(loadPlans()[0]?.name).toBe('My version')
-    expect(loadPlans()[0]?.days).toHaveLength(3)
+    expect(loadPlans()[0]?.timesPerWeek).toBe(3)
     expect(window.localStorage.getItem('gimlagun:form-drafts')).toBeNull()
   })
 
@@ -100,7 +114,7 @@ describe('LibraryPlanPage', () => {
 
     window.localStorage.setItem(
       'gimlagun:form-drafts',
-      JSON.stringify({ 'library-plan:beginner-full-body': { weekdays: [] } }),
+      JSON.stringify({ 'library-plan:beginner-full-body': { timesPerWeek: 0 } }),
     )
     renderPage('beginner-full-body')
     expect(screen.queryByText('You have unsaved changes from last time.')).not.toBeInTheDocument()

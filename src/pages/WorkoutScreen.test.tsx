@@ -398,7 +398,6 @@ describe('Done in a timed window', () => {
         completedAt: lastWeek,
         confirmed: true,
       })),
-      plan: null,
       notes: '',
     })
     await open('/workout/window')

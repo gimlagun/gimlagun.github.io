@@ -21,7 +21,6 @@ function session(
     durationSeconds: 100,
     prescription,
     items: [],
-    plan: null,
     notes: '',
     ...(blockTimes ? { blockTimes } : {}),
   }

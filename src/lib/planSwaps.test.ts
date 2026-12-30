@@ -8,7 +8,8 @@ import { catalogExerciseRef, type Routine } from './routines'
 const source: PlanSource = {
   planSourceVersion: 1,
   name: 'Plan',
-  days: [{ weekday: 1, routine: 'Day' }],
+  timesPerWeek: 2,
+  days: [{ routine: 'Day' }],
   routines: [
     {
       name: 'Day',
@@ -38,7 +39,6 @@ describe('plan edits', () => {
     const compiled = compilePlanSource(source, {
       catalog: exerciseCatalog,
       existingRoutines: [],
-      today: '2030-01-01',
       language: 'en',
     })
     let swaps = addPlanEdit({}, 'routine:Day', { blockIndex: 0, sets: 5 })
@@ -54,17 +54,13 @@ describe('plan edits', () => {
   it('changes a library day through a copy, new or already in the list', () => {
     const week: PlanSource = {
       ...source,
-      days: [
-        { weekday: 1, library: 'full-body-a' },
-        { weekday: 4, library: 'full-body-a' },
-      ],
+      days: [{ library: 'full-body-a' }],
       routines: [],
     }
     const compileWith = (existingRoutines: Routine[]) =>
       compilePlanSource(week, {
         catalog: exerciseCatalog,
         existingRoutines,
-        today: '2030-01-01',
         language: 'en',
       })
     const swaps = addPlanEdit({}, 'library:full-body-a', { blockIndex: 0, sets: 9 })
@@ -87,10 +83,7 @@ describe('plan edits', () => {
       expect(result.routines).toHaveLength(1)
       expect(result.routines[0]).toMatchObject({ name: 'Full body A 2', libraryRoutineId: null })
       expect(result.routines[0]?.blocks[0]).toMatchObject({ format: { rounds: 9 } })
-      expect(result.days).toEqual([
-        { weekday: 1, routineName: 'Full body A 2' },
-        { weekday: 4, routineName: 'Full body A 2' },
-      ])
+      expect(result.days).toEqual([{ routineName: 'Full body A 2' }])
     }
   })
 
@@ -109,11 +102,10 @@ describe('plan edits', () => {
       updatedAt: '2030-01-01T00:00:00.000Z',
     })
     const copyOf = (name: string, routines: Routine[]) => {
-      const week: PlanSource = { ...source, days: [{ weekday: 1, routine: name }], routines: [] }
+      const week: PlanSource = { ...source, days: [{ routine: name }], routines: [] }
       const compiled = compilePlanSource(week, {
         catalog: exerciseCatalog,
         existingRoutines: routines,
-        today: '2030-01-01',
         language: 'en',
       })
       const swaps = addPlanEdit({}, `routine:${name}`, { blockIndex: 0, sets: 5 })

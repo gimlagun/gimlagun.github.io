@@ -1,8 +1,6 @@
-import type { PlanDay } from './plans'
-
 /**
- * Spread-out default weekdays per number of training days: the pattern a
- * ready-made plan pre-fills. Index 0 is unused; ISO weekdays are 1..7.
+ * Spread-out weekdays per number of training days: the typical week the
+ * generator checks its rules on. Plans have no weekdays. Index 0 is unused; ISO weekdays are 1..7.
  */
 const defaultWeekdayPatterns: readonly (readonly number[])[] = [
   [],
@@ -111,29 +109,4 @@ export function mapRotation<T>(rotation: readonly T[], weekdays: readonly number
   }
 
   return base
-}
-
-/**
- * Moves the routine of day `from` to `to`. A routine already on `to` trades places with it,
- * otherwise `from` becomes rest (left out, as the plan editor does). Returns the same array
- * when nothing changes.
- */
-export function moveDay(days: PlanDay[], from: number, to: number): PlanDay[] {
-  const routineOf = (weekday: number) =>
-    days.find((day) => day.weekday === weekday)?.routineId ?? null
-  const moving = routineOf(from)
-  const displaced = routineOf(to)
-  if (from === to || moving === null || moving === displaced) {
-    return days
-  }
-
-  const rest = days.filter((day) => day.weekday !== from && day.weekday !== to)
-  const next: PlanDay[] = [...rest, { weekday: to, routineId: moving }]
-  if (displaced !== null) {
-    next.push({ weekday: from, routineId: displaced })
-  }
-
-  return next
-    .filter((day) => day.routineId !== null)
-    .sort((first, second) => first.weekday - second.weekday)
 }

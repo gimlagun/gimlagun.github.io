@@ -25,10 +25,7 @@ const validSource = {
   planSourceVersion: 1,
   name: 'Upper / Lower',
   description: 'Two sessions a week.',
-  days: [
-    { weekday: 1, routine: 'Upper A' },
-    { weekday: 3, routine: 'Lower A' },
-  ],
+  days: [{ routine: 'Upper A' }, { routine: 'Lower A' }],
   routines: [
     {
       name: 'Upper A',
@@ -64,7 +61,6 @@ function compile(value: unknown, options: Partial<CompilePlanSourceOptions> = {}
   return compilePlanSource(parsedSource(value), {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '2026-01-05',
     ...options,
   })
 }
@@ -114,15 +110,6 @@ describe('parsePlanSource', () => {
     expect(
       errorCodes({
         ...validSource,
-        days: [
-          { weekday: 1, routine: 'Upper A' },
-          { weekday: 1, routine: 'Lower A' },
-        ],
-      }),
-    ).toContain('duplicateWeekday')
-    expect(
-      errorCodes({
-        ...validSource,
         routines: [validSource.routines[0], { ...validSource.routines[1], name: 'upper a' }],
       }),
     ).toContain('duplicateRoutineName')
@@ -131,7 +118,7 @@ describe('parsePlanSource', () => {
   it('requires day routines to exist in the source or the user routines', () => {
     const unknownDay = {
       ...validSource,
-      days: [{ weekday: 1, routine: 'Nope' }],
+      days: [{ routine: 'Nope' }],
     }
 
     expect(errorCodes(unknownDay)).toContain('missingRoutine')
@@ -147,7 +134,7 @@ describe('parsePlanSource', () => {
           blocks: [{ kind: 'sets', exercise: 'bench-press', sets: 3, reps: 8, seconds: 30 }],
         },
       ],
-      days: [{ weekday: 1, routine: 'Upper A' }],
+      days: [{ routine: 'Upper A' }],
     }
 
     expect(errorCodes(source)).toContain('conflictingMetric')
@@ -158,13 +145,34 @@ describe('plan source limits and dates', () => {
   const withBlock = (block: Record<string, unknown>) => ({
     ...validSource,
     routines: [{ name: 'Upper A', blocks: [block] }],
-    days: [{ weekday: 1, routine: 'Upper A' }],
+    days: [{ routine: 'Upper A' }],
   })
 
-  it('refuses impossible start dates and accepts leap days', () => {
-    expect(errorCodes({ ...validSource, startDate: '2026-13-01' })).toContain('invalidField')
-    expect(errorCodes({ ...validSource, startDate: '2026-02-31' })).toContain('invalidField')
-    expect(errorCodes({ ...validSource, startDate: '2028-02-29' })).toEqual([])
+  it('takes from one to seven times a week, or as many as the answer has sessions', () => {
+    for (const timesPerWeek of [0, 8, 2.5, 'often']) {
+      expect(errorCodes({ ...validSource, timesPerWeek })).toContain('invalidField')
+    }
+    expect(parsedSource({ ...validSource, timesPerWeek: 5 }).timesPerWeek).toBe(5)
+    expect(parsedSource({ ...validSource, timesPerWeek: undefined }).timesPerWeek).toBe(2)
+  })
+
+  it('leaves the order of an answer with weekdays, without rest days, repeats or dates', () => {
+    const source = parsedSource({
+      ...validSource,
+      startDate: 'soon',
+      days: [
+        { weekday: 5, routine: 'upper a' },
+        { weekday: 3, routine: 'Lower A' },
+        { weekday: 2, routine: null },
+        { weekday: 1, routine: 'Upper A' },
+      ],
+    })
+
+    expect(source.days).toEqual([{ routine: 'Upper A' }, { routine: 'Lower A' }])
+    expect(source.timesPerWeek).toBe(3)
+    expect(errorCodes({ ...validSource, days: [{ weekday: 1, routine: null }] })).toEqual([
+      'emptyPlan',
+    ])
   })
 
   it('refuses values above the limits', () => {
@@ -247,9 +255,9 @@ describe('library days', () => {
     planSourceVersion: 1,
     name: 'Library plan',
     days: [
-      { weekday: 1, library: 'full-body-a' },
-      { weekday: 4, library: 'full-body-a' },
-      { weekday: 6, library: 'bodyweight-basics' },
+      { library: 'full-body-a' },
+      { library: 'full-body-a' },
+      { library: 'bodyweight-basics' },
     ],
     routines: [],
   }
@@ -264,7 +272,7 @@ describe('library days', () => {
     const result = parsePlanSource(
       JSON.stringify({
         ...librarySource,
-        days: [{ weekday: 1, library: 'full-body' }],
+        days: [{ library: 'full-body' }],
       }),
     )
 
@@ -297,9 +305,8 @@ describe('library days', () => {
       'bodyweight-basics',
     ])
     expect(compiled.days).toEqual([
-      { weekday: 1, routineName: 'Full body A' },
-      { weekday: 4, routineName: 'Full body A' },
-      { weekday: 6, routineName: 'Bodyweight basics' },
+      { routineName: 'Full body A' },
+      { routineName: 'Bodyweight basics' },
     ])
   })
 
@@ -313,7 +320,6 @@ describe('library days', () => {
 
     expect(compiled.routines.map((routine) => routine.name)).toEqual(['Bodyweight basics'])
     expect(compiled.days[0]?.routineName).toBe('Mi cuerpo completo')
-    expect(compiled.days[1]?.routineName).toBe('Mi cuerpo completo')
   })
 })
 
@@ -376,7 +382,7 @@ describe('compilePlanSource', () => {
           ],
         },
       ],
-      days: [{ weekday: 1, routine: 'Conditioning' }],
+      days: [{ routine: 'Conditioning' }],
     })
 
     const blocks = at(compiled.routines, 0).blocks
@@ -426,7 +432,7 @@ describe('compilePlanSource', () => {
           ],
         },
       ],
-      days: [{ weekday: 1, routine: 'Clocked' }],
+      days: [{ routine: 'Clocked' }],
     })
 
     const [folded, explicit, noStation, station] = at(compiled.routines, 0).blocks
@@ -449,7 +455,7 @@ describe('compilePlanSource', () => {
           compile({
             ...validSource,
             routines: [{ name: 'Swap', blocks: [{ kind: 'sets', exercise, sets: 3, reps: 10 }] }],
-            days: [{ weekday: 1, routine: 'Swap' }],
+            days: [{ routine: 'Swap' }],
           }).routines,
           0,
         ).blocks,
@@ -471,7 +477,7 @@ describe('compilePlanSource', () => {
           blocks: [{ kind: 'amrap', exercises: [{ exercise: 'burpee', reps: 5 }] }],
         },
       ],
-      days: [{ weekday: 1, routine: 'Broken' }],
+      days: [{ routine: 'Broken' }],
     }
 
     const codes = errorCodes(source)
@@ -513,7 +519,7 @@ describe('compilePlanSource', () => {
       parsedSource({
         planSourceVersion: 1,
         name: 'Kinds',
-        days: [{ weekday: 1, routine: 'All' }],
+        days: [{ routine: 'All' }],
         routines: [
           {
             name: 'All',
@@ -536,7 +542,7 @@ describe('compilePlanSource', () => {
           },
         ],
       }),
-      { catalog: exerciseCatalog, existingRoutines: [], today: '2026-01-05' },
+      { catalog: exerciseCatalog, existingRoutines: [] },
     )
     const blocks = at(routines, 0).blocks
 
@@ -575,12 +581,9 @@ describe('compilePlanSource', () => {
     expect(compiled.plan).toMatchObject({
       name: 'Upper / Lower',
       description: 'Two sessions a week.',
-      startDate: '2026-01-05',
+      timesPerWeek: 2,
     })
-    expect(compiled.days).toEqual([
-      { weekday: 1, routineName: 'Upper A' },
-      { weekday: 3, routineName: 'Lower A' },
-    ])
+    expect(compiled.days).toEqual([{ routineName: 'Upper A' }, { routineName: 'Lower A' }])
   })
 
   it('reuses existing routines by name instead of duplicating them', () => {
@@ -597,10 +600,7 @@ describe('compilePlanSource', () => {
       {
         ...validSource,
         // Answers do not always repeat a name with the same capitals.
-        days: [
-          { weekday: 1, routine: 'upper a' },
-          { weekday: 3, routine: 'Lower A' },
-        ],
+        days: [{ routine: 'upper a' }, { routine: 'Lower A' }],
       },
       { existingRoutines: [{ id: 'existing-1', name: 'Upper A' }], reuseByName: false },
     )
@@ -615,10 +615,7 @@ describe('compilePlanSource', () => {
       {
         planSourceVersion: 1,
         name: 'Mixed',
-        days: [
-          { weekday: 1, routine: library.name.en },
-          { weekday: 3, library: library.id },
-        ],
+        days: [{ routine: library.name.en }, { library: library.id }],
         routines: [
           {
             name: library.name.en,
@@ -645,7 +642,7 @@ describe('compilePlanSource', () => {
           blocks: [{ kind: 'sets', exercise: 'Mystery press', sets: 2 }],
         },
       ],
-      days: [{ weekday: 1, routine: 'Upper A' }],
+      days: [{ routine: 'Upper A' }],
     }
 
     const unknown = compile(source)

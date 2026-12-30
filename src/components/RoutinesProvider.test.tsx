@@ -9,6 +9,7 @@ import { deleteAllData } from '@/lib/backup'
 import { notifyDataReplaced } from '@/lib/dataEvents'
 import { savePlans } from '@/lib/plans'
 import { saveRoutines } from '@/lib/routines'
+import { testPlan } from '@/test/plans'
 import { readAllRaw } from '@/lib/storage'
 
 function full() {
@@ -77,8 +78,8 @@ describe('PlansProvider and storage', () => {
         void seen.ctx?.createPlan({
           name: 'Plan',
           description: '',
-          startDate: '2026-01-05',
-          days: [],
+          routineIds: [],
+          timesPerWeek: 3,
           generator: null,
         }),
     )
@@ -93,18 +94,7 @@ describe('a delete from another tab', () => {
     saveRoutines([
       { id: 'r', name: 'Leg day', description: '', blocks: [], libraryRoutineId: null, ...dates },
     ])
-    savePlans([
-      {
-        id: 'p',
-        name: 'Plan',
-        description: '',
-        startDate: '2026-01-05',
-        days: [{ weekday: 1, routineId: 'r' }],
-        status: 'active',
-        generator: null,
-        ...dates,
-      },
-    ])
+    savePlans([testPlan({ id: 'p', routineIds: ['r'] })])
 
     let deleteNext = false
     /** Deletes between the commit of a reload and its effects, where a storage event can land. */

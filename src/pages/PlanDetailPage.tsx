@@ -2,14 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
-import { PlanSchedule } from '@/components/PlanSchedule'
-import { PlanWeekStrip } from '@/components/PlanWeekStrip'
-import { PlanTodayRow } from '@/components/TodayPlanCard'
+import { PlanRoutines } from '@/components/PlanRoutines'
+import { PlanNextCard } from '@/components/home/PlanNextCard'
 import { usePlans } from '@/hooks/usePlans'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
-import { formatDateKey } from '@/lib/locale'
-import { planAdherence, planEndDay, planWeekIndex } from '@/lib/planProgress'
+import { planCounts } from '@/lib/planOrder'
 import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -25,7 +23,7 @@ export function PlanDetailPage() {
   const { t } = useTranslation()
   const { planId } = useParams()
   const navigate = useNavigate()
-  const { getPlan, deletePlan, archivePlan, restorePlan } = usePlans()
+  const { getPlan, currentPlan, deletePlan, choosePlan } = usePlans()
   const sessions = useSessions()
   const today = useToday()
 
@@ -42,9 +40,8 @@ export function PlanDetailPage() {
     )
   }
 
-  const active = plan.status === 'active'
-  const weekIndex = planWeekIndex(plan, planEndDay(plan, today))
-  const adherence = planAdherence(plan, sessions, today)
+  const current = plan.id === currentPlan?.id
+  const { done, thisWeek } = planCounts(plan, sessions, today)
 
   function handleDelete() {
     if (!plan || !window.confirm(t('plans.deleteConfirm'))) {
@@ -63,55 +60,33 @@ export function PlanDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{plan.name}</h1>
             <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted">
-              {plan.status === 'active' ? t('plans.statusActive') : t('plans.statusArchived')}
+              {current ? t('plans.statusCurrent') : t('plans.statusWaiting')}
             </span>
           </div>
           {plan.description ? <p className="mt-2 text-ink-muted">{plan.description}</p> : null}
           <p className="mt-2 text-xs font-medium text-ink-muted">
-            {t('plans.startsOnShort', {
-              date: formatDateKey(plan.startDate, { dateStyle: 'medium' }),
-            })}
+            {t('plans.timesPerWeek', { count: plan.timesPerWeek })}
           </p>
         </div>
       </header>
 
-      {active ? (
-        <section
-          aria-labelledby="plan-today-heading"
-          className="rounded-2xl border border-line bg-surface-raised px-5 py-3"
-        >
-          <h2 id="plan-today-heading" className="pt-2 text-lg font-semibold tracking-tight">
-            {t('plans.todayTitle')}
-          </h2>
-          <ul>
-            <PlanTodayRow plan={plan} sessions={sessions} today={today} onPlanPage />
-          </ul>
-        </section>
-      ) : null}
+      {current ? (
+        <PlanNextCard plan={plan} onPlanPage />
+      ) : (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface-raised p-5">
+          <p className="text-sm text-ink-muted">{t('plans.waitingBody')}</p>
+          <button type="button" onClick={() => choosePlan(plan.id)} className={primaryButton}>
+            {t('plans.use')}
+          </button>
+        </div>
+      )}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label={t('plans.weekLabel')} value={weekIndex === null ? '–' : String(weekIndex)} />
-        <Stat label={t('plans.plannedLabel')} value={String(adherence.planned)} />
-        <Stat label={t('plans.doneLabel')} value={String(adherence.done)} />
-        <Stat label={t('plans.adherenceLabel')} value={`${Math.round(adherence.rate * 100)}%`} />
+      <dl className="grid grid-cols-2 gap-3">
+        <Stat label={t('plans.doneLabel')} value={String(done)} />
+        <Stat label={t('plans.thisWeek')} value={String(thisWeek)} />
       </dl>
 
-      {active ? (
-        <section className="flex flex-col gap-3">
-          {/* Phones merge this week into the schedule below. */}
-          <div className="hidden flex-wrap items-baseline justify-between gap-2 sm:flex">
-            <h2 className="text-xl font-semibold tracking-tight">{t('plans.thisWeek')}</h2>
-            {weekIndex !== null ? (
-              <span className="text-sm text-ink-muted">
-                {t('plans.weekOpen', { week: weekIndex })}
-              </span>
-            ) : null}
-          </div>
-          <PlanWeekStrip plan={plan} sessions={sessions} today={today} />
-        </section>
-      ) : null}
-
-      <PlanSchedule plan={plan} sessions={sessions} today={today} />
+      <PlanRoutines plan={plan} current={current} sessions={sessions} today={today} />
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-6">
         <Link to={`/plans/${plan.id}/edit`} className={secondaryButton}>
@@ -125,15 +100,11 @@ export function PlanDetailPage() {
         <Link to={`/plans/import?change=${plan.id}`} className={secondaryButton}>
           {t('plans.changeWithAi')}
         </Link>
-        {plan.status === 'active' ? (
-          <button type="button" onClick={() => archivePlan(plan.id)} className={secondaryButton}>
-            {t('plans.archive')}
+        {current ? (
+          <button type="button" onClick={() => choosePlan(null)} className={secondaryButton}>
+            {t('plans.stop')}
           </button>
-        ) : (
-          <button type="button" onClick={() => restorePlan(plan.id)} className={secondaryButton}>
-            {t('plans.restore')}
-          </button>
-        )}
+        ) : null}
         <button type="button" onClick={handleDelete} className={`${dangerButton} ml-auto`}>
           {t('plans.delete')}
         </button>

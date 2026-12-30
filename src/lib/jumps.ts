@@ -6,7 +6,7 @@ import {
   type ExperienceLevel,
 } from '@/data/planTemplates'
 import { ageDials } from './ageDials'
-import { daysBetween, localDateKey } from './planProgress'
+import { daysBetween, localDateKey } from './dateKey'
 import type { WorkoutSession } from './routines'
 
 /** What the finished sessions say about jumping: docs/routine-generator.md, "The jump ladder". */

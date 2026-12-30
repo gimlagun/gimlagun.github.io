@@ -24,22 +24,21 @@ export function exportRoutine(
 
 /** A saved plan, for a prompt. A routine without blocks is only named by its days. */
 export function exportPlan(
-  plan: Pick<TrainingPlan, 'name' | 'description' | 'days'>,
+  plan: Pick<TrainingPlan, 'name' | 'description' | 'routineIds' | 'timesPerWeek'>,
   routines: readonly Routine[],
 ): PlanSource {
-  const days = plan.days.flatMap(({ weekday, routineId }) => {
+  const own = plan.routineIds.flatMap((routineId) => {
     const routine = routines.find(({ id }) => id === routineId)
-    return routine ? [{ weekday, routine }] : []
+    return routine ? [routine] : []
   })
 
   return {
     planSourceVersion: 2,
     name: plan.name,
     ...(plan.description ? { description: plan.description } : {}),
-    days: days.map(({ weekday, routine }) => ({ weekday, routine: routine.name })),
-    routines: [...new Set(days.map(({ routine }) => routine))]
-      .filter(({ blocks }) => blocks.length > 0)
-      .map(exportRoutine),
+    timesPerWeek: plan.timesPerWeek,
+    days: own.map(({ name }) => ({ routine: name })),
+    routines: own.filter(({ blocks }) => blocks.length > 0).map(exportRoutine),
   }
 }
 
@@ -51,10 +50,10 @@ export function exportReview(
 ): PlanSource {
   const routines = new Map<string, PlanSourceRoutine>()
 
-  const days = source.days.map((day): PlanSourceDay => {
+  const days = source.days.map((day, index): PlanSourceDay => {
     const key = planSwapKey(day)
-    const name = compiled.days.find(({ weekday }) => weekday === day.weekday)?.routineName ?? null
-    const edited = key !== null && (swaps[key]?.length ?? 0) > 0
+    const name = compiled.days[index]?.routineName ?? null
+    const edited = (swaps[key]?.length ?? 0) > 0
     if (name === null || ('library' in day && !edited)) {
       return day
     }
@@ -67,13 +66,14 @@ export function exportReview(
     }
 
     routines.set(name, exportRoutine(routine))
-    return { weekday: day.weekday, routine: name }
+    return { routine: name }
   })
 
   return {
     planSourceVersion: 2,
     name: compiled.plan.name,
     ...(compiled.plan.description ? { description: compiled.plan.description } : {}),
+    timesPerWeek: source.timesPerWeek,
     days,
     routines: [...routines.values()],
   }
@@ -84,7 +84,7 @@ export function withoutUnchangedRoutines(answer: PlanSource, current: PlanSource
   // Validation writes the fields of both in the same order.
   const checked = validatePlanSource(
     current,
-    current.days.flatMap((day) => ('routine' in day && day.routine ? [day.routine] : [])),
+    current.days.flatMap((day) => ('routine' in day ? [day.routine] : [])),
   )
   if (!checked.ok) {
     return answer

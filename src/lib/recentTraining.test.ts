@@ -42,7 +42,6 @@ function session(
     durationSeconds: 60,
     prescription,
     items,
-    plan: null,
     notes: '',
   }
 }

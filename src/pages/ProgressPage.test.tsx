@@ -36,7 +36,6 @@ function session(id: string, finishedAt: string, items: PerformedItem[]): Workou
     durationSeconds: 1800,
     prescription: [],
     items,
-    plan: null,
     notes: '',
   }
 }

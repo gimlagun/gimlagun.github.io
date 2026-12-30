@@ -24,7 +24,6 @@ function session(routineId: string, finishedAt: string): WorkoutSession {
     durationSeconds: 60,
     prescription: [],
     items: [],
-    plan: null,
     notes: '',
   }
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useRoutines } from '@/hooks/useRoutines'
-import { planAdherence, planEndDay, planNextSlot, planWeekIndex } from '@/lib/planProgress'
+import { planCounts, planQueue } from '@/lib/planOrder'
 import type { TrainingPlan } from '@/lib/plans'
 import type { WorkoutSession } from '@/lib/routines'
 import { secondaryButton } from '@/lib/styles'
@@ -17,42 +17,29 @@ export function PlanCard({
 }) {
   const { t } = useTranslation()
   const { getRoutine } = useRoutines()
-  const weekIndex = planWeekIndex(plan, planEndDay(plan, today))
-  const adherence = planAdherence(plan, sessions, today)
-  const next = planNextSlot(plan, sessions, today)
-  const nextRoutine = next ? getRoutine(next.routineId) : undefined
-
-  const statusLabel =
-    weekIndex === null ? t('plans.notStarted') : t('plans.weekOpen', { week: weekIndex })
+  const next = planQueue(plan, sessions)
+    .map(({ routineId }) => getRoutine(routineId))
+    .find((routine) => routine !== undefined)
 
   return (
     <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">
-          <Link to={`/plans/${plan.id}`} className="underline-offset-4 hover:underline">
-            {plan.name}
-          </Link>
-        </h2>
-        <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted">
-          {plan.status === 'active' ? t('plans.statusActive') : t('plans.statusArchived')}
-        </span>
-      </div>
+      <h3 className="text-lg font-semibold tracking-tight">
+        <Link to={`/plans/${plan.id}`} className="underline-offset-4 hover:underline">
+          {plan.name}
+        </Link>
+      </h3>
 
       {plan.description ? <p className="text-sm text-ink-muted">{plan.description}</p> : null}
 
       <p className="text-xs font-medium text-ink-muted">
-        {statusLabel} · {t('plans.adherenceShort', { percent: Math.round(adherence.rate * 100) })}
+        {t('plans.timesPerWeek', { count: plan.timesPerWeek })} ·{' '}
+        {t('plans.sessionsDone', { count: planCounts(plan, sessions, today).done })}
       </p>
 
-      {next && nextRoutine ? (
+      {next ? (
         <p className="text-sm">
-          {next.date === today
-            ? t('plans.todayTitle')
-            : `${t('plans.nextUp')}: ${t(`planWeek.weekdays.${next.weekday}`)}`}{' '}
-          · {nextRoutine.name}
+          {t('plans.nextUp')}: {next.name}
         </p>
-      ) : plan.status === 'active' ? (
-        <p className="text-sm text-ink-muted">{t('plans.nothingUpcoming')}</p>
       ) : null}
 
       <div className="mt-auto flex flex-wrap items-center gap-2">

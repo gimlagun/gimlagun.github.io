@@ -2,7 +2,7 @@ import { targetForRound } from './blockHelpers'
 import { blocksChanged } from './libraryVersion'
 import { readValidated } from './persistence'
 import { routineReadySeconds } from './readySeconds'
-import type { Routine, SessionPlanContext } from './routines'
+import type { Routine } from './routines'
 import { createRun } from './runClock'
 import type { Run, RunRoutine } from './runState'
 import { compiledRun } from './runTimeline'
@@ -144,7 +144,7 @@ function keptLoads(draft: Run, saved: Routine): Run['loads'] {
 
 /**
  * The workout to show when `/workout/:routineId` opens, stored as the current one. Before Start
- * the draft follows the saved routine and the plan day in the link; from Start on only its own
+ * the draft follows the saved routine; from Start on only its own
  * copy counts, so editing or deleting the routine leaves the workout alone. Null when there is
  * nothing to run: no workout and no saved routine. `startLoads` are the weights a new draft
  * opens with (`startingLoads`).
@@ -152,7 +152,6 @@ function keptLoads(draft: Run, saved: Routine): Run['loads'] {
 export function openWorkout(
   routineId: string,
   saved: Routine | undefined,
-  plan: SessionPlanContext | null,
   startLoads: Run['loads'] = {},
 ): Run | null {
   const stored = getActiveWorkout()
@@ -170,8 +169,7 @@ export function openWorkout(
     stored?.routine.id === routineId &&
     stored.routine.updatedAt === saved.updatedAt &&
     // The library may have changed its routine since, which is not an update by the user.
-    !blocksChanged(stored.routine.blocks, saved.blocks) &&
-    JSON.stringify(stored.plan) === JSON.stringify(plan)
+    !blocksChanged(stored.routine.blocks, saved.blocks)
   ) {
     // The setting may have changed since the draft was made: only Start fixes it.
     if (stored.readySeconds === readySeconds) {
@@ -182,14 +180,13 @@ export function openWorkout(
     // The countdown is part of the timeline: when the position is not in it any more, start over.
     const refreshed = decode(changed)
       ? changed
-      : createRun(stored.routine, { readySeconds, plan, loads: stored.loads })
+      : createRun(stored.routine, { readySeconds, loads: stored.loads })
     setActiveWorkout(refreshed)
     return refreshed
   }
 
   const draft = createRun(toRunRoutine(saved), {
     readySeconds,
-    plan,
     loads: {
       ...startLoads,
       ...(stored?.routine.id === routineId ? keptLoads(stored, saved) : {}),

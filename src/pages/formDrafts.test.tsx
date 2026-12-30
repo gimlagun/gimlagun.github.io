@@ -83,13 +83,13 @@ describe('form drafts in the editors', () => {
   it('restores an unfinished plan and asks before cancelling it', () => {
     const first = open('/plans/new/manual')
     type('Plan name', 'My plan')
-    type('Monday', 'library:full-body-a')
+    type('Add a routine', 'library:full-body-a')
     first.unmount()
 
     open('/plans/new/manual')
     click('Restore')
     expect(screen.getByLabelText('Plan name')).toHaveValue('My plan')
-    expect(screen.getByLabelText('Monday')).toHaveValue('library:full-body-a')
+    expect(screen.getByText('1. Full body A')).toBeInTheDocument()
 
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     fireEvent.click(screen.getByRole('link', { name: 'Cancel' }))

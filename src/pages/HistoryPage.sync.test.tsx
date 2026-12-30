@@ -20,7 +20,6 @@ function session(id: string, routineName: string): WorkoutSession {
     durationSeconds: 3600,
     prescription: [],
     items: [],
-    plan: null,
     notes: '',
   }
 }

@@ -10,7 +10,7 @@ const options: GeneratorOptions = {
   goal: 'strength',
   sport: null,
   experience: 'intermediate',
-  weekdays: [1, 3],
+  timesPerWeek: 2,
   sessionMinutes: 60,
   equipment: [...equipmentIds],
   easeOn: [],

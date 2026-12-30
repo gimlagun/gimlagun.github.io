@@ -26,6 +26,12 @@ describe('library plans', () => {
     }
   })
 
+  it('has each routine once, as they take turns', () => {
+    for (const plan of libraryPlans) {
+      expect(new Set(plan.rotation).size, plan.id).toBe(plan.rotation.length)
+    }
+  })
+
   it('suits between one and seven days a week', () => {
     for (const plan of libraryPlans) {
       expect(plan.dayCounts.length, plan.id).toBeGreaterThan(0)

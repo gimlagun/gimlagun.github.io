@@ -76,9 +76,9 @@ const plan: TrainingPlan = {
   id: 'plan-1',
   name: 'Upper / Lower',
   description: '',
-  startDate: '2026-01-05',
-  days: [{ weekday: 1, routineId: 'routine-1' }],
-  status: 'active',
+  routineIds: ['routine-1'],
+  timesPerWeek: 4,
+  currentSince: '2026-01-01T00:00:00.000Z',
   generator: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -93,7 +93,6 @@ const planSession: WorkoutSession = {
   durationSeconds: 2520,
   prescription: [],
   items: [],
-  plan: { planId: 'plan-1', planName: 'Upper / Lower', weekIndex: 1, weekday: 1 },
   notes: '',
 }
 
@@ -142,8 +141,6 @@ describe('backup', () => {
 
     expect(parseBackup(JSON.stringify(backup))).not.toBeNull()
     expect(refused((copy) => void (copy.routines[0]!.createdAt = 'yesterday'))).toBeNull()
-    expect(refused((copy) => void (copy.plans[0]!.startDate = '2026-13-01'))).toBeNull()
-    expect(refused((copy) => void (copy.plans[0]!.startDate = '2026-02-31'))).toBeNull()
     expect(
       refused((copy) => void copy.sessions.push({ ...planSession, finishedAt: 'yesterday' })),
     ).toBeNull()
@@ -171,12 +168,35 @@ describe('backup', () => {
     expect(loadPlans()).toEqual([plan])
   })
 
-  it('keeps the plan context of a session', () => {
-    saveSessions([planSession])
+  it('restores everything but the plans of a backup from when they had weekdays', () => {
+    const oldPlan = {
+      id: 'plan-0',
+      name: 'Old',
+      description: '',
+      startDate: '2026-01-05',
+      days: [{ weekday: 1, routineId: 'routine-1' }],
+      status: 'active',
+      generator: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    }
+    const slot = { planId: 'plan-0', planName: 'Old', weekIndex: 1, weekday: 1 }
+    const parsed = parseBackup(
+      JSON.stringify({
+        ...createBackup(),
+        routines: [routine],
+        sessions: [{ ...planSession, plan: slot }],
+        plans: [oldPlan, plan],
+      }),
+    )
+    if (!parsed) {
+      throw new Error('Expected a valid parsed backup')
+    }
 
-    const parsed = parseBackup(JSON.stringify(createBackup()))
-
-    expect(parsed?.sessions[0]?.plan).toEqual(planSession.plan)
+    applyBackup(parsed)
+    expect(loadRoutines()).toEqual([routine])
+    expect(loadSessions()).toMatchObject([planSession])
+    expect(loadPlans()).toEqual([plan])
   })
 
   it('round-trips the block times of a session', () => {
@@ -222,17 +242,6 @@ describe('backup', () => {
           loggedResults: [{ ...loggedResult, sets: [{ value: 'ten', weightKg: null }] }],
         }),
       ),
-    ).toBeNull()
-  })
-
-  it('rejects plans and sessions with invalid plan data', () => {
-    const backup = createBackup()
-
-    expect(
-      parseBackup(JSON.stringify({ ...backup, plans: [{ ...plan, status: 'paused' }] })),
-    ).toBeNull()
-    expect(
-      parseBackup(JSON.stringify({ ...backup, sessions: [{ ...planSession, plan: undefined }] })),
     ).toBeNull()
   })
 

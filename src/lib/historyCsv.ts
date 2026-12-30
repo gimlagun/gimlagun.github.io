@@ -2,7 +2,7 @@ import i18n from '@/i18n'
 import { downloadFile } from './downloadFile'
 import { formatNumber } from './locale'
 import { loggedResultItems, type LoggedResult } from './loggedResults'
-import { localDateKey } from './planProgress'
+import { localDateKey } from './dateKey'
 import { exerciseKey, isAssistedKey } from './progression'
 import type { PerformedItem, WorkoutSession } from './routines'
 import { toDisplayWeight, type WeightUnit } from './units'
@@ -16,7 +16,6 @@ type Source = {
   /** Hour and minutes; null when only the day is known. */
   time: string | null
   workout: string
-  plan: string
   note: string
   items: PerformedItem[]
 }
@@ -31,7 +30,6 @@ function sessionSource(session: WorkoutSession): Source {
     finishedAt: session.finishedAt,
     time: localTime(session.finishedAt),
     workout: session.routineName,
-    plan: session.plan?.planName ?? '',
     note: session.notes,
     items: session.items,
   }
@@ -42,7 +40,6 @@ function loggedSource(result: LoggedResult): Source {
     finishedAt: result.performedAt,
     time: null,
     workout: i18n.t('history.loggedByHand'),
-    plan: '',
     note: '',
     items: loggedResultItems(result).map((item) => ({ ...item, confirmed: true })),
   }
@@ -54,7 +51,6 @@ function header(unit: WeightUnit): string[] {
     t('log.date'),
     t('progress.csv.columns.finishedAt'),
     t('progress.csv.columns.workout'),
-    t('progress.csv.columns.plan'),
     t('progress.csv.columns.exercise'),
     t('workout.set'),
     t('progress.csv.columns.side'),
@@ -90,7 +86,6 @@ function sourceRows(source: Source, unit: WeightUnit): Cell[][] {
       date,
       source.time,
       source.workout,
-      source.plan,
       item.exerciseName,
       set,
       item.side && t(`progress.csv.sides.${item.side}`),

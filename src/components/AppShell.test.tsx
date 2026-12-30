@@ -5,6 +5,7 @@ import App from '@/App'
 import { createBlock, createExercise, createFormat, createTarget } from '@/lib/blockHelpers'
 import { createBackup, deleteAllData } from '@/lib/backup'
 import { loadPlans, savePlans } from '@/lib/plans'
+import { testPlan } from '@/test/plans'
 import { loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 
 const routine: Routine = {
@@ -133,19 +134,7 @@ describe('app shell', { timeout: 20_000 }, () => {
 
   it('shows restored routines and plans without a reload', async () => {
     saveRoutines([routine])
-    savePlans([
-      {
-        id: 'plan-1',
-        name: 'Upper / Lower',
-        description: '',
-        startDate: '2026-01-05',
-        days: [{ weekday: 1, routineId: routine.id }],
-        status: 'active',
-        generator: null,
-        createdAt: '2026-01-01T00:00:00.000Z',
-        updatedAt: '2026-01-01T00:00:00.000Z',
-      },
-    ])
+    savePlans([testPlan({ name: 'Upper / Lower', routineIds: [routine.id] })])
     const backup = JSON.stringify(createBackup())
     // jsdom does not implement File.text().
     const file = Object.assign(new File([backup], 'backup.json'), { text: async () => backup })

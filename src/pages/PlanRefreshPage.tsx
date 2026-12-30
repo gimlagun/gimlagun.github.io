@@ -8,8 +8,6 @@ import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
-import { useToday } from '@/hooks/useToday'
-import { isDateKey } from '@/lib/dateKey'
 import { exerciseCatalogId, exerciseName } from '@/lib/exerciseRef'
 import { isRefreshDraft } from '@/lib/formDrafts'
 import type { GeneratorOptions } from '@/lib/planGenerator'
@@ -25,33 +23,15 @@ import type { Routine } from '@/lib/routines'
 import { primaryButton, secondaryButton } from '@/lib/styles'
 import { editBlocks } from '@/lib/swapExercise'
 
-/** The plan's routines by weekday, or null when one is missing or two share a name. */
+/** The plan's routines in order, or null when one is missing or two share a name. */
 function planRoutines(
   plan: TrainingPlan,
   getRoutine: (id: string) => Routine | undefined,
-): { weekday: number; routine: Routine }[] | null {
-  const days = plan.days
-    .filter((day) => day.routineId !== null)
-    .sort((a, b) => a.weekday - b.weekday)
-  const found: { weekday: number; routine: Routine }[] = []
-  const idByName = new Map<string, string>()
+): Routine[] | null {
+  const found = plan.routineIds.flatMap((id) => getRoutine(id) ?? [])
+  const names = new Set(found.map(({ name }) => normalizeExerciseQuery(name)))
 
-  for (const day of days) {
-    const routine = day.routineId ? getRoutine(day.routineId) : undefined
-    if (!routine) {
-      return null
-    }
-
-    const name = normalizeExerciseQuery(routine.name)
-    if ((idByName.get(name) ?? routine.id) !== routine.id) {
-      return null
-    }
-
-    idByName.set(name, routine.id)
-    found.push({ weekday: day.weekday, routine })
-  }
-
-  return found.length > 0 ? found : null
+  return found.length === plan.routineIds.length && names.size === found.length ? found : null
 }
 
 export function PlanRefreshPage() {
@@ -78,15 +58,12 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
   const navigate = useNavigate()
-  const today = useToday()
-  const { archivePlan } = usePlans()
   const { getRoutine } = useRoutines()
 
   const [seed, setSeed] = useState(config.seed + 1)
   const [kept, setKept] = useState<string[]>([])
   const [edits, setEdits] = useState<PlanSwaps>({})
   const [planName, setPlanName] = useState<string | null>(null)
-  const [startDate, setStartDate] = useState<string | null>(null)
 
   const draft = useFormDraft({
     key: `refresh:${plan.id}`,
@@ -95,38 +72,29 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
       kept,
       edits,
       name: planName,
-      // A half-typed date must not cost the rest of the draft.
-      startDate: isDateKey(startDate) ? startDate : null,
     },
     isDraft: isRefreshDraft,
   })
 
   // `getRoutine` changes on every render: keep the same list while the routines are the same.
   const current = planRoutines(plan, getRoutine)
-  const previousDays = useRef(current)
-  const sameDays =
-    current === null || previousDays.current === null
-      ? current === previousDays.current
-      : current.length === previousDays.current.length &&
-        current.every(
-          (entry, index) =>
-            entry.weekday === previousDays.current?.[index]?.weekday &&
-            entry.routine === previousDays.current[index]?.routine,
-        )
-  const days = sameDays ? previousDays.current : current
-  previousDays.current = days
-  const routines = useMemo(() => {
-    const byId = new Map(days?.map(({ routine }) => [routine.id, routine]))
-    return [...byId.values()]
-  }, [days])
+  const previous = useRef(current)
+  if (
+    !current ||
+    current.length !== previous.current?.length ||
+    current.some((routine, index) => routine !== previous.current?.[index])
+  ) {
+    previous.current = current
+  }
+  const known = previous.current
+  const routines = useMemo(() => known ?? [], [known])
 
   const options = useMemo(
     (): GeneratorOptions => ({
       ...config.options,
-      // The user may have moved the training days since the plan was generated.
-      weekdays: days ? days.map(({ weekday }) => weekday) : config.options.weekdays,
+      timesPerWeek: plan.timesPerWeek,
     }),
-    [config, days],
+    [config, plan],
   )
   const [jumpContext] = useState(() => ({
     age: profileAge(loadProfile()),
@@ -176,14 +144,15 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
   const volume = useMemo(
     () =>
       weeklyMuscleVolume(
-        (days ?? []).map(({ routine }) => ({
+        routines.map((routine) => ({
           blocks: (appliedEdits[`routine:${routine.name}`] ?? []).reduce(
             (blocks, edit) => editBlocks(blocks, edit),
             routine.blocks,
           ),
         })),
+        plan.timesPerWeek,
       ),
-    [days, appliedEdits],
+    [plan, routines, appliedEdits],
   )
 
   const source = useMemo(
@@ -191,10 +160,11 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
       planSourceVersion: 1,
       name: plan.name,
       description: plan.description,
-      days: (days ?? []).map(({ weekday, routine }) => ({ weekday, routine: routine.name })),
+      timesPerWeek: plan.timesPerWeek,
+      days: routines.map(({ name }) => ({ routine: name })),
       routines: [],
     }),
-    [plan, days],
+    [plan, routines],
   )
 
   const newWeek = (
@@ -213,7 +183,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
     </header>
   )
 
-  if (!days) {
+  if (!known) {
     // A routine is gone, or two share a name: a refresh could not tell them apart.
     return (
       <div className="flex max-w-3xl flex-col gap-6 pb-6">
@@ -238,7 +208,6 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
     setKept(offer.kept)
     setEdits(offer.edits)
     setPlanName(offer.name)
-    setStartDate(offer.startDate !== null && offer.startDate < today ? null : offer.startDate)
     draft.dismissOffer()
   }
 
@@ -266,11 +235,9 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
         reuseByName
         name={planName}
         onNameChange={setPlanName}
-        startDate={startDate}
-        onStartDateChange={setStartDate}
+        continues={plan}
         onSaved={(newPlanId) => {
           draft.clear()
-          archivePlan(plan.id)
           navigate(`/plans/${newPlanId}`)
         }}
         swaps={appliedEdits}

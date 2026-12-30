@@ -376,7 +376,7 @@ A busy machine does not block the session. `blockOrder` is the session order. Th
 ### Opening a workout and the copy
 
 - `openWorkout` (`src/lib/activeWorkout.ts`) runs when `/workout/:routineId` opens. Before Start, the draft
-  follows the saved routine and the plan day in the link. From Start on, only the run's own copy counts.
+  follows the saved routine. From Start on, only the run's own copy counts.
   Editing or deleting the routine leaves the workout alone.
 - A draft keeps the weights picked in it, unless the edited routine now asks for another weight. A new draft
   starts with the weights of the last time each block was done (`startingLoads`).

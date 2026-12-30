@@ -12,11 +12,11 @@ import { plansUsingRoutine } from '@/lib/plans'
 import { inputField } from '@/lib/styles'
 import { AddRoutineLinks } from '@/components/home/AddRoutineLinks'
 import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
+import { PlanNextCard } from '@/components/home/PlanNextCard'
 import { StarterPicker } from '@/components/home/StarterPicker'
 import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
 import { RoutineCard } from '@/components/RoutineCard'
 import { SessionSets } from '@/components/SessionSets'
-import { TodayPlanCard } from '@/components/TodayPlanCard'
 
 /** From this many routines on, the list gets a search box. */
 const SEARCH_THRESHOLD = 10
@@ -24,7 +24,7 @@ const SEARCH_THRESHOLD = 10
 export function RoutinesPage() {
   const { t } = useTranslation()
   const { routines, deleteRoutine } = useRoutines()
-  const { plans, activePlans } = usePlans()
+  const { plans, currentPlan } = usePlans()
   const activeWorkout = useActiveWorkout()
   const [query, setQuery] = useState('')
   const showSearch = routines.length >= SEARCH_THRESHOLD
@@ -60,7 +60,7 @@ export function RoutinesPage() {
 
   // The training bar leads back to a workout in progress, so nothing else is suggested then.
   const inProgress = activeWorkout !== null && activeWorkout.startedAt !== null
-  const firstRun = routines.length === 0 && activePlans.length === 0
+  const firstRun = routines.length === 0 && currentPlan === null
 
   const recent =
     sessions.length === 0 ? null : (
@@ -119,7 +119,7 @@ export function RoutinesPage() {
     <div className="flex flex-col gap-10 pb-6">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('home.title')}</h1>
 
-      {activePlans.length > 0 ? <TodayPlanCard /> : inProgress ? null : <NextWorkoutCard />}
+      {inProgress ? null : currentPlan ? <PlanNextCard plan={currentPlan} /> : <NextWorkoutCard />}
 
       {inProgress ? null : <SuggestedRoutines />}
 

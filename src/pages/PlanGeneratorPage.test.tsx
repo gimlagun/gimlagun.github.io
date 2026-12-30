@@ -5,12 +5,13 @@ import { equipmentIds } from '@/data/exercises'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { exerciseCatalogId } from '@/lib/exerciseRef'
-import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
+import { currentPlan, loadPlans, savePlans } from '@/lib/plans'
 import { loadRoutines } from '@/lib/routines'
 import { loadGeneratorOptions, saveGeneratorOptions } from '@/lib/planGeneratorOptions'
 import { loadProfile, updateProfile } from '@/lib/profile'
 import { saveStarterAnswers } from '@/lib/starter'
 import { swapExerciseNumber } from '@/test/swapHelpers'
+import { testPlan } from '@/test/plans'
 import { PlanGeneratorPage } from './PlanGeneratorPage'
 
 function renderPage(path = '/') {
@@ -42,29 +43,23 @@ function chooseGeneratedAnswers() {
   fireEvent.click(screen.getByRole('button', { name: 'Advanced' }))
 }
 
-function generatedPlan(): TrainingPlan {
-  return {
+function generatedPlan() {
+  return testPlan({
     id: 'plan-refresh',
     name: 'Old strength plan',
-    description: '',
-    startDate: '2026-01-05',
-    days: [],
-    status: 'active',
     generator: {
       options: {
         goal: 'strength',
         sport: null,
         experience: 'intermediate',
-        weekdays: [1, 3, 5],
+        timesPerWeek: 3,
         sessionMinutes: 60,
         equipment: [...equipmentIds],
         easeOn: [],
       },
       seed: 42,
     },
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  }
+  })
 }
 
 describe('PlanGeneratorPage', () => {
@@ -122,21 +117,22 @@ describe('PlanGeneratorPage', () => {
 
     expect(loadPlans()).toHaveLength(1)
     expect(loadRoutines().length).toBeGreaterThan(0)
-    expect(loadPlans()[0]?.days.length).toBe(3)
+    expect(loadPlans()[0]).toMatchObject({ timesPerWeek: 3 })
+    expect(loadPlans()[0]?.routineIds).toHaveLength(3)
   })
 
-  it('refreshes a generated plan and archives the old one on save', () => {
+  it('refreshes a generated plan and lets the old one wait on save', () => {
     savePlans([generatedPlan()])
     renderPage('/plans/generate?refresh=plan-refresh')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Your plan' })).toBeInTheDocument()
-    expect(screen.getByText(/Refreshing Old strength plan/)).toBeInTheDocument()
+    expect(screen.getByText(/A new version of Old strength plan/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     const plans = loadPlans()
     expect(plans).toHaveLength(2)
-    expect(plans.find((plan) => plan.id === 'plan-refresh')?.status).toBe('archived')
+    expect(currentPlan(plans)?.id).not.toBe('plan-refresh')
   })
 
   it('swaps an exercise and saves the alternative', () => {
@@ -144,7 +140,7 @@ describe('PlanGeneratorPage', () => {
     chooseGeneratedAnswers()
     fireEvent.click(screen.getByRole('button', { name: 'Generate plan' }))
 
-    fireEvent.click(screen.getByRole('button', { name: /^Mon/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^1\. / }))
 
     const alternative = swapExerciseNumber()
 
@@ -153,23 +149,14 @@ describe('PlanGeneratorPage', () => {
     expect(catalogIdsInRoutines()).toContain(alternative)
   })
 
-  it('refreshes with the days the plan trains now', () => {
-    const plan = generatedPlan()
-    savePlans([
-      {
-        ...plan,
-        days: [
-          { weekday: 2, routineId: 'a' },
-          { weekday: 4, routineId: 'b' },
-        ],
-      },
-    ])
+  it('refreshes with the times a week the plan has now', () => {
+    savePlans([{ ...generatedPlan(), timesPerWeek: 2 }])
     renderPage('/plans/generate?refresh=plan-refresh')
     fireEvent.click(screen.getByRole('button', { name: 'Save plan' }))
 
     const refreshed = loadPlans().find((entry) => entry.id !== 'plan-refresh')
-    expect(refreshed?.days.map((day) => day.weekday)).toEqual([2, 4])
-    expect(refreshed?.generator?.options.weekdays).toEqual([2, 4])
+    expect(refreshed?.timesPerWeek).toBe(2)
+    expect(refreshed?.generator?.options.timesPerWeek).toBe(2)
   })
 
   it('scrolls to the top when moving between the questions and the preview', () => {
@@ -183,7 +170,7 @@ describe('PlanGeneratorPage', () => {
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
     expect(screen.getByRole('heading', { level: 1, name: 'Your plan' })).toHaveFocus()
 
-    fireEvent.click(screen.getByRole('button', { name: /^Mon/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^1\. / }))
     swapExerciseNumber()
     expect(scrollTo).toHaveBeenCalledTimes(1)
 

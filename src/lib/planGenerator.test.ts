@@ -80,7 +80,7 @@ function options(overrides: Partial<GeneratorOptions> = {}): GeneratorOptions {
     goal: 'fitness',
     sport: null,
     experience: 'beginner',
-    weekdays: [1, 3, 5],
+    timesPerWeek: 3,
     sessionMinutes: 45,
     equipment: [...equipmentIds],
     easeOn: [],
@@ -112,7 +112,6 @@ function compiledRoutines(source: PlanSource): ReturnType<typeof compilePlanSour
   return compilePlanSource(source, {
     catalog: exerciseCatalog,
     existingRoutines: [],
-    today: '2026-01-05',
     language: 'en',
   }).routines
 }
@@ -193,7 +192,7 @@ describe('generatePlan properties', () => {
               experience,
               sessionMinutes,
               equipment,
-              weekdays: [1, 2, 4, 5],
+              timesPerWeek: 4,
             })
             const label = `${goal}/${experience}/${sessionMinutes}min/${equipment.length}`
 
@@ -238,18 +237,21 @@ describe('generatePlan properties', () => {
         for (const dayCount of dayCounts) {
           for (const sessionMinutes of sessionLengths) {
             for (const equipment of equipmentSets) {
-              const weekdays = dayCounts.slice(0, dayCount)
               const { source, notes } = generate({
                 goal,
                 experience,
                 sessionMinutes,
                 equipment,
-                weekdays,
+                timesPerWeek: dayCount,
               })
               const label = `${goal}/${experience}/${dayCount}d/${sessionMinutes}min/${equipment.length}eq`
 
               expect(validatePlanSource(source).ok, label).toBe(true)
-              expect(source.days.length, label).toBe(dayCount)
+              expect(source.timesPerWeek, label).toBe(dayCount)
+              expect(source.days.length, label).toBeLessThanOrEqual(dayCount)
+              expect(new Set(source.days.map((day) => JSON.stringify(day))).size, label).toBe(
+                source.days.length,
+              )
 
               const availableEquipment = available(equipment)
               for (const id of sourceExerciseIds(source)) {
@@ -280,7 +282,7 @@ describe('generatePlan properties', () => {
     for (const goal of goals) {
       for (const experience of experiences) {
         for (const dayCount of dayCounts) {
-          const { source } = generate({ goal, experience, weekdays: dayCounts.slice(0, dayCount) })
+          const { source } = generate({ goal, experience, timesPerWeek: dayCount })
 
           for (const routine of compiledRoutines(source)) {
             // An interval day is one movement, easy at both ends.
@@ -304,7 +306,7 @@ describe('generatePlan properties', () => {
     for (const goal of goals) {
       for (const experience of experiences) {
         for (const dayCount of dayCounts) {
-          const { source } = generate({ goal, experience, weekdays: dayCounts.slice(0, dayCount) })
+          const { source } = generate({ goal, experience, timesPerWeek: dayCount })
           const strength = withoutPower(source)
           const push = patternSets(strength, ['h-push', 'v-push'])
           const pull = patternSets(strength, ['h-pull', 'v-pull'])
@@ -320,7 +322,7 @@ describe('generatePlan properties', () => {
     const strength = finisherStations.strength.map(({ id }) => id)
     const finisherIds = (overrides: Partial<GeneratorOptions>, seed: number) =>
       generate(
-        { goal: 'conditioning', weekdays: [1, 3], ...overrides },
+        { goal: 'conditioning', timesPerWeek: 2, ...overrides },
         seed,
       ).source.routines.flatMap((routine) =>
         routine.blocks.flatMap((block) =>
@@ -358,7 +360,7 @@ describe('generatePlan properties', () => {
             experience,
             sessionMinutes,
             equipment,
-            weekdays: [1, 2, 4, 5],
+            timesPerWeek: 4,
           })
           const steadyOf = (name: string) =>
             source.routines
@@ -395,7 +397,7 @@ describe('generatePlan properties', () => {
                   experience,
                   sessionMinutes,
                   equipment,
-                  weekdays: [1, 3],
+                  timesPerWeek: 2,
                   ...(balance ? { balance } : {}),
                 },
                 seed,
@@ -442,7 +444,7 @@ describe('generatePlan properties', () => {
         goal: 'conditioning',
         experience,
         sessionMinutes,
-        weekdays: [1, 3],
+        timesPerWeek: 2,
       })
       const day = source.routines.find((routine) =>
         routine.blocks.some((block) => block.kind === 'interval'),
@@ -471,20 +473,20 @@ describe('generatePlan properties', () => {
       )
 
     it('reaches advanced users, who only drew the harder skills', () => {
-      const share = (weekdays: number[], preset: 'home' | 'full-gym') =>
+      const share = (timesPerWeek: number, preset: 'home' | 'full-gym') =>
         seeds.filter(
           (seed) =>
             turns(
               generate(
-                { experience: 'advanced', equipment: equipmentPresets[preset], weekdays },
+                { experience: 'advanced', equipment: equipmentPresets[preset], timesPerWeek },
                 seed,
               ).source,
             ).length > 0,
         ).length
 
-      expect(share([1, 3, 5], 'full-gym')).toBeGreaterThanOrEqual(20)
-      expect(share([1, 2, 4, 5], 'full-gym')).toBeGreaterThanOrEqual(60)
-      expect(share([1, 2, 4, 5], 'home')).toBeGreaterThanOrEqual(60)
+      expect(share(3, 'full-gym')).toBeGreaterThanOrEqual(20)
+      expect(share(4, 'full-gym')).toBeGreaterThanOrEqual(60)
+      expect(share(4, 'home')).toBeGreaterThanOrEqual(60)
     })
 
     it('chops with a band at home, and with the cable where there is one', () => {
@@ -495,7 +497,7 @@ describe('generatePlan properties', () => {
               {
                 experience: 'advanced',
                 equipment: equipmentPresets[preset],
-                weekdays: [1, 2, 4, 5],
+                timesPerWeek: 4,
               },
               seed,
             ).source,
@@ -514,7 +516,7 @@ describe('generatePlan properties', () => {
     it('has at most 10 repetitions a side, and says to stop when control goes', () => {
       for (const goal of generatorGoalIds.filter((id) => id !== 'sport')) {
         for (const seed of seeds.slice(0, 20)) {
-          const { source } = generate({ goal, weekdays: [1, 2, 4, 5] }, seed)
+          const { source } = generate({ goal, timesPerWeek: 4 }, seed)
           const withTurns = turns(source)
           for (const routine of source.routines) {
             const text = en.planGenerator.progression.trunkTurns
@@ -532,9 +534,9 @@ describe('generatePlan properties', () => {
     })
 
     it('takes one of two core slots or more, and leaves a single one open', () => {
-      const coreIds = (weekdays: number[], seed: number) =>
+      const coreIds = (timesPerWeek: number, seed: number) =>
         withoutPower(
-          generate({ experience: 'intermediate', sessionMinutes: 60, weekdays }, seed).source,
+          generate({ experience: 'intermediate', sessionMinutes: 60, timesPerWeek }, seed).source,
         )
           .routines.map((routine) =>
             blockExerciseIds({ ...routine, blocks: routine.blocks.slice(1) }).filter(
@@ -545,13 +547,13 @@ describe('generatePlan properties', () => {
 
       const single = new Set<string>()
       for (const seed of seeds.slice(0, 40)) {
-        const week = coreIds([1, 2, 4, 5], seed)
+        const week = coreIds(4, seed)
         expect(week).toHaveLength(2)
         expect(
           week.at(-1)?.every((id) => rotationAndSideIds.includes(id)),
           `seed ${seed}`,
         ).toBe(true)
-        coreIds([1, 3, 5], seed)
+        coreIds(3, seed)
           .flat()
           .forEach((id) => single.add(id))
       }
@@ -563,7 +565,7 @@ describe('generatePlan properties', () => {
     const moves = (overrides: Partial<GeneratorOptions>) =>
       new Set(
         Array.from({ length: 20 }, (_, seed) =>
-          generate({ goal: 'conditioning', weekdays: [1, 3], ...overrides }, seed)
+          generate({ goal: 'conditioning', timesPerWeek: 2, ...overrides }, seed)
             .source.routines.flatMap((routine) => routine.blocks)
             .flatMap((block) => (block.kind === 'interval' ? [block.exercise] : [])),
         ).flat(),
@@ -580,7 +582,7 @@ describe('generatePlan properties', () => {
     const steadyIds = (overrides: Partial<GeneratorOptions>) =>
       Array.from({ length: 20 }, (_, seed) =>
         sourceExerciseIds(
-          generate({ goal: 'conditioning', weekdays: [1, 2, 4, 5], ...overrides }, seed).source,
+          generate({ goal: 'conditioning', timesPerWeek: 4, ...overrides }, seed).source,
         ).filter((id) => steadyCardioIds.includes(id)),
       ).flat()
 
@@ -631,7 +633,7 @@ describe('generatePlan properties', () => {
       for (const equipment of [[], [...equipmentIds]] as EquipmentId[][]) {
         for (let seed = 1; seed <= 10; seed += 1) {
           const { source } = generate(
-            { goal: 'muscle', experience, weekdays: [1, 2, 4, 5], equipment },
+            { goal: 'muscle', experience, timesPerWeek: 4, equipment },
             seed,
           )
           // Lower days train calves and hamstrings on purpose; upper days never do.
@@ -647,7 +649,7 @@ describe('generatePlan properties', () => {
     const { source } = generate({
       goal: 'conditioning',
       experience: 'beginner',
-      weekdays: [1],
+      timesPerWeek: 1,
       sessionMinutes: 30,
       equipment: [],
     })
@@ -660,7 +662,7 @@ describe('generatePlan properties', () => {
   it('gives 4-day plans four different routines, named A and B', () => {
     for (const goal of ['strength', 'muscle', 'fitness'] as const) {
       for (const experience of experiences) {
-        const { source } = generate({ goal, experience, weekdays: [1, 2, 4, 5] })
+        const { source } = generate({ goal, experience, timesPerWeek: 4 })
         const names = source.routines.map((routine) => routine.name)
 
         expect(new Set(names).size, `${goal}/${experience}`).toBe(4)
@@ -673,7 +675,7 @@ describe('generatePlan properties', () => {
     for (const dayCount of dayCounts) {
       for (let seed = 1; seed <= 10; seed += 1) {
         const { source } = generate(
-          { goal: 'muscle', experience: 'advanced', weekdays: dayCounts.slice(0, dayCount) },
+          { goal: 'muscle', experience: 'advanced', timesPerWeek: dayCount },
           seed,
         )
         const ids = sourceExerciseIds(source)
@@ -698,13 +700,10 @@ describe('generatePlan properties', () => {
           : [...powerIds, ...jumpIds]
       for (const experience of experiences) {
         for (const equipment of [[], [...equipmentIds]] as EquipmentId[][]) {
-          for (const weekdays of [
-            [1, 3, 5],
-            [1, 2, 3, 4, 5, 6],
-          ]) {
+          for (const timesPerWeek of [3, 6]) {
             for (let seed = 1; seed <= 5; seed += 1) {
               const { source } = generate(
-                { goal, experience, equipment, weekdays, sessionMinutes: 60 },
+                { goal, experience, equipment, timesPerWeek, sessionMinutes: 60 },
                 seed,
               )
               const blocks = source.routines.flatMap((routine) =>
@@ -731,33 +730,27 @@ describe('generatePlan properties', () => {
   })
 
   it('opens at most two sport days with power, never back to back', () => {
-    const weeks: [number[], number[]][] = [
-      [[3], [3]],
-      [
-        [1, 3, 5],
-        [1, 3],
-      ],
-      [[1, 2], [1]],
-      [[1, 7], [1]],
-      [
-        [1, 2, 3, 4, 5, 6],
-        [1, 5],
-      ],
+    const weeks: [number, string[]][] = [
+      [1, ['Sport strength']],
+      [2, ['Sport strength']],
+      [3, ['Sport strength A', 'Sport strength B']],
+      [4, ['Sport strength']],
+      [6, ['Sport strength A']],
     ]
-    for (const [weekdays, expected] of weeks) {
+    for (const [timesPerWeek, expected] of weeks) {
       const { source } = generate({
         goal: 'sport',
         sport: 'basketball',
         experience: 'intermediate',
-        weekdays,
+        timesPerWeek,
         sessionMinutes: 60,
       })
       const powerDays = source.days.flatMap((day) => {
         const routine = source.routines.find(({ name }) => 'routine' in day && name === day.routine)
         const block = routine?.blocks[1]
-        return block?.kind === 'sets' && powerIds.includes(block.exercise) ? [day.weekday] : []
+        return block?.kind === 'sets' && powerIds.includes(block.exercise) ? [routine?.name] : []
       })
-      expect(powerDays, weekdays.join()).toEqual(expected)
+      expect(powerDays, `${timesPerWeek}`).toEqual(expected)
       for (const { name, blocks } of source.routines) {
         const patterns = blockExerciseIds({ name, blocks: blocks.slice(1) }).map(
           (id) => exerciseCatalogById.get(id)?.pattern,
@@ -876,7 +869,7 @@ describe('generatePlan properties', () => {
     for (const goal of ['muscle', 'fitness'] as const) {
       for (const experience of experiences) {
         const ids = sourceExerciseIds(
-          generate({ goal, experience, sessionMinutes, weekdays: [1, 2, 4, 5] }).source,
+          generate({ goal, experience, sessionMinutes, timesPerWeek: 4 }).source,
         )
 
         for (const muscle of ['calves', 'side-delts', 'hamstrings'] as const) {
@@ -894,7 +887,7 @@ describe('generatePlan properties', () => {
     // Home kit has no hamstring machine and no pull-up-free gaps: only optional slots go missing.
     for (const equipment of [equipmentPresets.home]) {
       for (const experience of experiences) {
-        const { notes } = generate({ equipment, experience, weekdays: [1, 2, 3, 4, 5, 6] })
+        const { notes } = generate({ equipment, experience, timesPerWeek: 6 })
 
         expect(
           notes.filter((note) => note.code === 'slot-dropped' || note.code === 'slot-level'),
@@ -909,8 +902,9 @@ describe('generatePlan properties', () => {
     const finishers = new Set<string>()
 
     for (let seed = 1; seed <= 12; seed += 1) {
-      const strengthDay = generate({ goal: 'fitness', weekdays: [1] }, seed).source.routines[0]
-      const circuitDay = generate({ goal: 'conditioning', weekdays: [1] }, seed).source.routines[0]
+      const strengthDay = generate({ goal: 'fitness', timesPerWeek: 1 }, seed).source.routines[0]
+      const circuitDay = generate({ goal: 'conditioning', timesPerWeek: 1 }, seed).source
+        .routines[0]
       const first = strengthDay?.blocks[0]
       warmups.add(
         JSON.stringify(first?.kind === 'circuit' ? first.exercises.map((e) => e.exercise) : []),
@@ -930,7 +924,7 @@ describe('generatePlan properties', () => {
     let seen = 0
     for (let seed = 1; seed <= 20; seed += 1) {
       const { source } = generate(
-        { weekdays: [1, 2], experience: 'intermediate', sessionMinutes: 75 },
+        { timesPerWeek: 2, experience: 'intermediate', sessionMinutes: 75 },
         seed,
       )
       for (const block of source.routines.flatMap((routine) => routine.blocks)) {
@@ -1009,10 +1003,7 @@ describe('generatePlan properties', () => {
       for (const experience of experiences) {
         for (const dayCount of dayCounts) {
           for (const seed of [1, 2, 3, 4, 5]) {
-            const { source } = generate(
-              { goal, experience, weekdays: dayCounts.slice(0, dayCount) },
-              seed,
-            )
+            const { source } = generate({ goal, experience, timesPerWeek: dayCount }, seed)
             const mains = source.routines.flatMap((routine) =>
               routine.blocks.flatMap((block) =>
                 block.kind === 'sets' && block.reps === mainReps ? [block.exercise] : [],
@@ -1036,7 +1027,7 @@ describe('generatePlan properties', () => {
       experience: 'intermediate',
       sessionMinutes: 60,
       equipment: equipmentPresets.none,
-      weekdays: [1, 4],
+      timesPerWeek: 2,
     })
 
     for (const routine of source.routines) {
@@ -1072,7 +1063,7 @@ describe('generatePlan properties', () => {
         experience: 'intermediate',
         sessionMinutes: 60,
         equipment: [...equipmentIds],
-        weekdays: [1, 3, 5],
+        timesPerWeek: 3,
       },
       42,
       true,
@@ -1088,7 +1079,7 @@ describe('generatePlan properties', () => {
         experience: 'intermediate',
         sessionMinutes: 60,
         equipment: [...equipmentIds],
-        weekdays: [1, 3, 5],
+        timesPerWeek: 3,
       },
       42,
       false,
@@ -1148,7 +1139,7 @@ describe('generatePlan properties', () => {
             experience,
             sessionMinutes,
             equipment,
-            weekdays: [1, 2, 4, 5],
+            timesPerWeek: 4,
           })
           expect(
             notes.map(({ code }) => code),
@@ -1176,7 +1167,6 @@ describe('generatePlan properties', () => {
     expect(libraryDays({ experience: 'beginner', equipment: equipmentPresets.none })).toEqual([
       'walk-run',
       'runner-strength-home',
-      'walk-run',
     ])
     expect(libraryDays({ experience: 'intermediate', equipment: equipmentPresets.none })).toEqual([
       'tempo-run',
@@ -1208,7 +1198,7 @@ describe('generatePlan properties', () => {
               sessionMinutes,
               equipment,
               easeOn: [...easeOn],
-              weekdays: [1, 2, 4, 5],
+              timesPerWeek: 4,
             })
             expect(
               notes.map(({ code }) => code),
@@ -1323,7 +1313,7 @@ describe('generatePlan properties', () => {
       new Set(
         Array.from({ length: 30 }, (_, seed) =>
           sourceExerciseIds(
-            generatePlan(options({ sessionMinutes: 60, weekdays: [1, 3, 5, 6], ...overrides }), {
+            generatePlan(options({ sessionMinutes: 60, timesPerWeek: 4, ...overrides }), {
               ...context,
               seed,
               jumps,
@@ -1345,24 +1335,24 @@ describe('generatePlan properties', () => {
     }
   })
 
-  it('gives padel and tennis players a ready-made plan on two days', () => {
-    const days = (sport: 'padel' | 'tennis', weekdays: GeneratorOptions['weekdays']) =>
+  it('gives padel and tennis players a ready-made plan twice a week', () => {
+    const days = (sport: 'padel' | 'tennis', timesPerWeek: number) =>
       generate(
-        { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, weekdays },
+        { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, timesPerWeek },
         42,
         true,
       ).source.days.map((day) => ('library' in day ? day.library : 'generated'))
 
     for (const sport of ['padel', 'tennis'] as const) {
-      expect(days(sport, [1, 4])).toEqual(['racket-strength', 'racket-strength-home'])
-      expect(days(sport, [1, 3, 5])).not.toContain('racket-strength')
+      expect(days(sport, 2)).toEqual(['racket-strength', 'racket-strength-home'])
+      expect(days(sport, 3)).not.toContain('racket-strength')
     }
   })
 
   it('gives swimmers, cyclists and hikers a ready-made plan on two days', () => {
     const days = (sport: 'swimming' | 'cycling' | 'hiking') =>
       generate(
-        { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, weekdays: [1, 4] },
+        { goal: 'sport', sport, experience: 'intermediate', sessionMinutes: 60, timesPerWeek: 2 },
         42,
         true,
       ).source.days.map((day) => ('library' in day ? day.library : 'generated'))
@@ -1378,7 +1368,7 @@ describe('generatePlan properties', () => {
         'library' in day ? day.library : 'generated',
       )
 
-    const beginner = ['ski-strength-home', 'easy-cardio', 'ski-strength-home']
+    const beginner = ['ski-strength-home', 'easy-cardio']
     expect(libraryDays({ experience: 'beginner', equipment: equipmentPresets.none })).toEqual(
       beginner,
     )
@@ -1392,7 +1382,6 @@ describe('generatePlan properties', () => {
     expect(libraryDays({ experience: 'intermediate', equipment: equipmentPresets.home })).toEqual([
       'ski-strength',
       'ski-leg-endurance',
-      'ski-strength',
     ])
     expect(
       libraryDays({
@@ -1426,7 +1415,7 @@ describe('generatePlan properties', () => {
               sessionMinutes,
               equipment,
               easeOn: [...easeOn],
-              weekdays: [1, 2, 4, 5],
+              timesPerWeek: 4,
             })
             expect(
               notes.map(({ code }) => code),
@@ -1479,14 +1468,13 @@ describe('generatePlan properties', () => {
     expect(libraryDays({ experience: 'beginner', equipment: equipmentPresets.none })).toEqual([
       'surf-strength-home',
       'easy-cardio',
-      'surf-strength-home',
     ])
     expect(
       libraryDays({
         experience: 'intermediate',
         equipment: equipmentPresets.home,
       }),
-    ).toEqual(['surf-strength', 'surf-endurance', 'surf-strength'])
+    ).toEqual(['surf-strength', 'surf-endurance'])
     expect(
       libraryDays({
         experience: 'intermediate',
@@ -1510,7 +1498,7 @@ describe('generatePlan properties', () => {
                 {
                   goal,
                   experience,
-                  weekdays: dayCounts.slice(0, dayCount),
+                  timesPerWeek: dayCount,
                   sessionMinutes,
                   equipment,
                 },
@@ -1530,7 +1518,7 @@ describe('generatePlan properties', () => {
 
     console.info(report.join('\n'))
     expect(report).toHaveLength(goals.length)
-  })
+  }, 20_000)
 
   it('counts the reverse lunge as heavy only with dumbbells', () => {
     const lunge = exerciseCatalogById.get('reverse-lunge')
@@ -1541,7 +1529,7 @@ describe('generatePlan properties', () => {
   })
 
   it.each(goals)('snapshots a representative %s plan', (goal) => {
-    const { source } = generate({ goal, experience: 'intermediate', weekdays: [1, 3, 5] })
+    const { source } = generate({ goal, experience: 'intermediate', timesPerWeek: 3 })
 
     expect(source).toMatchSnapshot()
   })

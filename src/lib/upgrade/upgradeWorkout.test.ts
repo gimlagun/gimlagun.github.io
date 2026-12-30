@@ -117,7 +117,6 @@ describe('sessionFromOldWorkout', () => {
       startedAt: START,
       finishedAt: START + 180_000,
       durationSeconds: 180,
-      plan: null,
       language: 'en',
       blockSeconds: () => 0,
     })

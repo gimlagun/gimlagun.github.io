@@ -6,11 +6,12 @@ import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { equipmentIds } from '@/data/exercises'
 import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import { exerciseCatalogId, exerciseName } from '@/lib/exerciseRef'
-import { loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
+import { currentPlan, loadPlans, savePlans, type TrainingPlan } from '@/lib/plans'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import { refreshSwaps } from '@/lib/planRefresh'
 import { catalogExerciseRef, loadRoutines, saveRoutines, type Routine } from '@/lib/routines'
 import { readJson } from '@/lib/storage'
+import { testPlan } from '@/test/plans'
 import { PlanRefreshPage } from './PlanRefreshPage'
 
 const stamp = '2026-01-01T00:00:00.000Z'
@@ -19,7 +20,7 @@ const OPTIONS: GeneratorOptions = {
   goal: 'strength',
   sport: null,
   experience: 'intermediate',
-  weekdays: [1, 3],
+  timesPerWeek: 2,
   sessionMinutes: 60,
   equipment: [...equipmentIds],
   easeOn: [],
@@ -52,21 +53,13 @@ function routine(id: string, name: string, catalogIds: string[], extra: Partial<
 }
 
 function plan(extra: Partial<TrainingPlan> = {}): TrainingPlan {
-  return {
+  return testPlan({
     id: 'old-plan',
-    name: 'My plan',
-    description: '',
-    startDate: '2026-01-05',
-    days: [
-      { weekday: 1, routineId: 'push' },
-      { weekday: 3, routineId: 'pull' },
-    ],
-    status: 'active',
-    generator: { options: { ...OPTIONS, weekdays: [1, 3, 5] }, seed: 10, custom: true },
-    createdAt: stamp,
-    updatedAt: stamp,
+    routineIds: ['push', 'pull'],
+    timesPerWeek: 2,
+    generator: { options: { ...OPTIONS, timesPerWeek: 3 }, seed: 10, custom: true },
     ...extra,
-  }
+  })
 }
 
 const pushRoutine = routine('push', 'Push day', ['back-squat', 'bench-press', 'overhead-press'])
@@ -106,28 +99,30 @@ const save = () => fireEvent.click(screen.getByRole('button', { name: 'Save plan
 const drafts = () => readJson<Record<string, unknown>>('form-drafts', {})
 
 function expectedSwaps(seedValue: number, kept: string[] = []) {
-  return refreshSwaps([push(), pull()], { ...OPTIONS, weekdays: [1, 3] }, seedValue, kept)
+  return refreshSwaps([push(), pull()], { ...OPTIONS, timesPerWeek: 2 }, seedValue, kept)
 }
 
 describe('PlanRefreshPage', () => {
-  it('saves a new plan with the same days, sets and reps and other exercises', () => {
+  it('saves a new plan with the same order, sets and reps and other exercises', () => {
     seed()
     renderPage()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Refresh exercises' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Build a new week instead' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Build new sessions instead' })).toHaveAttribute(
       'href',
       '/plans/generate?refresh=old-plan',
     )
     save()
 
     const plans = loadPlans()
-    expect(plans.find((entry) => entry.id === 'old-plan')?.status).toBe('archived')
     const created = plans.find((entry) => entry.id !== 'old-plan')
-    expect(created?.status).toBe('active')
-    expect(created?.days.map((day) => day.weekday)).toEqual([1, 3])
+    expect(currentPlan(plans)).toBe(created)
+    expect(created?.timesPerWeek).toBe(2)
+    // The workouts of the old version count for the new one, so the turns go on.
+    const [first = '', second = ''] = created?.routineIds ?? []
+    expect(created?.replaced).toEqual({ [first]: ['push'], [second]: ['pull'] })
     expect(created?.generator).toMatchObject({ seed: 11, custom: true })
-    expect(created?.generator?.options.weekdays).toEqual([1, 3])
+    expect(created?.generator?.options.timesPerWeek).toBe(2)
 
     const fresh = loadRoutines().filter((entry) => !['push', 'pull'].includes(entry.id))
     expect(fresh.map((entry) => entry.name)).toEqual(['Push day 2', 'Pull day 2'])
@@ -158,7 +153,7 @@ describe('PlanRefreshPage', () => {
   it('keeps an exercise: the original returns with its sets, reps and weight', () => {
     seed()
     renderPage()
-    openDay(/^Monday/)
+    openDay(/^1\. /)
 
     const squat = expectedSwaps(11)[0]?.find((swap) => swap.blockIndex === 0)
     expect(squat).toBeDefined()
@@ -188,7 +183,7 @@ describe('PlanRefreshPage', () => {
   it('combines the refresh with the amounts the user changes', () => {
     seed()
     renderPage()
-    openDay(/^Monday/)
+    openDay(/^1\. /)
 
     const squat = expectedSwaps(11)[0]?.find((swap) => swap.blockIndex === 0)
     const name = exerciseName(catalogExerciseRef(squat?.exerciseId ?? ''), 'en')
@@ -205,7 +200,7 @@ describe('PlanRefreshPage', () => {
   it('tries other exercises, keeping the kept ones', () => {
     seed()
     renderPage()
-    openDay(/^Monday/)
+    openDay(/^1\. /)
     fireEvent.click(screen.getByRole('button', { name: 'Keep Back squat' }))
     fireEvent.click(screen.getByRole('button', { name: 'Try other exercises' }))
     save()
@@ -225,16 +220,15 @@ describe('PlanRefreshPage', () => {
   it('works with a routine kept only for the plan', () => {
     seed([push(), pull()].map((entry) => ({ ...entry, planOnly: true as const })))
     renderPage()
-    expect(screen.getByRole('button', { name: /^Monday/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^1\. / })).toBeInTheDocument()
     save()
 
-    expect(loadPlans().find((entry) => entry.id === 'old-plan')?.status).toBe('archived')
     const stored = loadRoutines()
     expect(stored.filter((entry) => entry.planOnly)).toHaveLength(2)
     const created = loadPlans().find((entry) => entry.id !== 'old-plan')
-    expect(created?.days).toHaveLength(2)
-    for (const day of created?.days ?? []) {
-      expect(stored.some((entry) => entry.id === day.routineId && !entry.planOnly)).toBe(true)
+    expect(created?.routineIds).toHaveLength(2)
+    for (const id of created?.routineIds ?? []) {
+      expect(stored.some((entry) => entry.id === id && !entry.planOnly)).toBe(true)
     }
   })
 
@@ -242,7 +236,7 @@ describe('PlanRefreshPage', () => {
     seed()
     const first = renderPage()
     expect(drafts()).toEqual({})
-    openDay(/^Monday/)
+    openDay(/^1\. /)
     fireEvent.click(screen.getByRole('button', { name: 'Keep Back squat' }))
     expect(Object.keys(drafts())).toEqual(['refresh:old-plan'])
     first.unmount()
@@ -266,11 +260,11 @@ describe('PlanRefreshPage', () => {
     expect(screen.getByRole('heading', { name: /not found/i })).toBeInTheDocument()
   })
 
-  it('offers only a new week when two routines share a name', () => {
+  it('offers only new sessions when two routines share a name', () => {
     seed([push(), { ...pull(), name: 'push DAY' }])
     renderPage()
 
     expect(screen.queryByRole('button', { name: 'Save plan' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Build a new week instead' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Build new sessions instead' })).toBeInTheDocument()
   })
 })
