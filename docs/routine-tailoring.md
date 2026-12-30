@@ -41,7 +41,7 @@ library page and of a saved routine's page, only an icon on a phone, and in the 
 
 ### `src/components/TailorBlocks.tsx`
 
-Controlled: `{ name, blocks, onChange(blocks) }`. Renders `RoutineBlockSummary` per block with `onSwap`,
+Controlled: `{ name, blocks, onChange(blocks) }`. Renders `RoutineBlockSummary` per block with `swap`,
 `onEdit` and `canRemove`, one `ExerciseSwapPicker`, and the Undo line next to what changed. It holds the
 last undoable change as `{ message, blockIndex, previous, written }` and shows it only while
 `blocks` still equal `written` (compare as JSON, like `PlanSchedule`). After a change that removes the
@@ -49,6 +49,19 @@ pressed button, focus goes to the Undo line; after Undo, to the list. The picker
 `swapPreferences(activePlans)` in `src/lib/suggestions.ts`: the active plan's or the generator's last
 answers; else the stored first-run equipment with experience `advanced`, so no level is hidden; else
 null. Never the defaults: nobody gave those answers.
+
+### Two ways to swap
+
+- **The ⇄ button** opens `ExerciseSwapPicker`: the alternatives under "Related", then "All exercises". The
+  headings are rows of the virtual list, so they are as tall as the others, and they go while someone searches or
+  filters. The focus goes to the dialog and not to the search box, so a phone keeps its keyboard closed.
+- **The open exercise** (`swap` of `ExerciseDetails`) shows the 6 closest alternatives that fit the answers, and
+  "More", which opens the picker. A chip only opens the alternative, because a swap clears the weight; "Use
+  instead of …" swaps it in. Meanwhile the steppers and "Remove exercise" are hidden: they act on the original.
+
+Both use `swapChoices` (`src/lib/swapChoices.ts`) and end in the same change and Undo line. A swap closes the
+row. Plan days and plan previews use the same rows, so they have both ways. Where nothing can be swapped (library
+page, shared routine) the details list every alternative, only to read.
 
 ### `src/components/SavedRoutineBlocks.tsx`
 

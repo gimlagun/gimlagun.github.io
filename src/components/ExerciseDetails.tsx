@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   alternativeExercises,
@@ -7,6 +7,9 @@ import {
   type CatalogExercise,
 } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
+import type { GeneratorOptions } from '@/lib/planGenerator'
+import { chipClass, primaryButton } from '@/lib/styles'
+import { swapChoices } from '@/lib/swapChoices'
 import { ExerciseFigure } from './ExerciseFigure'
 import { ExerciseInstructions } from './ExerciseInstructions'
 
@@ -16,6 +19,21 @@ const sectionLabel = 'text-xs font-semibold tracking-wide text-ink uppercase'
 
 /** Number of cells in a muscle bar, one per level. */
 const MUSCLE_BAR_SEGMENTS = 4
+
+/** Alternatives shown where one can be swapped in; the picker has the rest. */
+const SWAP_CHOICES = 6
+
+/** Lets an alternative take the place of the exercise. */
+export type DetailsSwap = {
+  /** What the user calls the exercise that would go. */
+  name: string
+  /** The user's answers, to offer only what fits them. */
+  options: GeneratorOptions | null
+  /** Called with the catalog id of the alternative on screen. */
+  onUse: (exerciseId: string) => void
+  /** Opens the picker, with every exercise. */
+  onMore: () => void
+}
 
 function TextSection({ label, text }: { label: string; text: string }) {
   return (
@@ -100,10 +118,18 @@ function MuscleSection({ exercise }: { exercise: CatalogExercise }) {
 export function ExerciseDetails({
   exercise,
   onSelectExercise,
+  swap,
+  before,
+  after,
 }: {
   exercise: CatalogExercise
   /** When given, alternatives are handed to the caller instead of opening in place. */
   onSelectExercise?: (exercise: CatalogExercise) => void
+  /** Offers to use an open alternative instead, and shows only the closest ones. */
+  swap?: DetailsSwap
+  /** Controls of the exercise itself: they go while an alternative is on screen. */
+  before?: ReactNode
+  after?: ReactNode
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -118,7 +144,13 @@ export function ExerciseDetails({
   })
   const trail = view.rootId === exercise.id ? view.trail : []
   const shown = trail.at(-1) ?? exercise
-  const alternatives = alternativeExercises(shown)
+  const alternatives = swap
+    ? swapChoices(exercise, swap.options, shown).slice(0, SWAP_CHOICES)
+    : alternativeExercises(shown)
+  // Small to the eye, with a taller area to tap.
+  const alternativeChip = swap
+    ? `${chipClass(false)} relative text-left after:absolute after:-inset-x-0.5 after:-inset-y-1`
+    : `${chip} transition-colors hover:border-accent hover:text-accent`
 
   // Focus follows the panel: the way back when an alternative opens, and the
   // alternative that was open when it closes.
@@ -173,7 +205,9 @@ export function ExerciseDetails({
             {localizedText(shown.name, language)}
           </span>
         </div>
-      ) : null}
+      ) : (
+        before
+      )}
 
       {findExerciseAnimation(shown.id) ? (
         <ExerciseFigure
@@ -184,6 +218,16 @@ export function ExerciseDetails({
       ) : null}
 
       <p className="text-sm text-ink-muted">{localizedText(shown.description, language)}</p>
+
+      {swap && trail.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => swap.onUse(shown.id)}
+          className={`${primaryButton} w-full py-2`}
+        >
+          {t('catalog.useInstead', { exercise: swap.name })}
+        </button>
+      ) : null}
 
       <dl className="flex flex-col gap-2 text-sm">
         <div>
@@ -232,11 +276,11 @@ export function ExerciseDetails({
             ))}
           </div>
         ) : null}
-        {alternatives.length > 0 ? (
+        {alternatives.length > 0 || swap ? (
           <div
             role="group"
             aria-label={t('catalog.alternativesHeading')}
-            className="flex flex-wrap items-center gap-1.5"
+            className={`flex flex-wrap items-center gap-x-1.5 ${swap ? 'gap-y-2' : 'gap-y-1.5'}`}
           >
             <span className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
               {t('catalog.alternativesHeading')}
@@ -250,15 +294,25 @@ export function ExerciseDetails({
                   id={`${idPrefix}-alternative-${alternative.id}`}
                   type="button"
                   onClick={() => showAlternative(alternative)}
-                  className={`${chip} transition-colors hover:border-accent hover:text-accent`}
+                  className={alternativeChip}
                 >
                   {name}
                 </button>
               )
             })}
+            {swap ? (
+              <button
+                type="button"
+                onClick={swap.onMore}
+                className="relative px-2 py-1 text-xs font-semibold text-accent underline-offset-4 after:absolute after:-inset-x-0.5 after:-inset-y-1 hover:underline"
+              >
+                {t('catalog.moreAlternatives')}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
+      {trail.length > 0 ? null : after}
     </div>
   )
 }

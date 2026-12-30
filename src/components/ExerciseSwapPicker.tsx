@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { alternativeExercises } from '@/data/exercises'
 import { catalogExercise, exerciseName } from '@/lib/exerciseRef'
-import { exerciseFitsOptions, swapFitsOptions, type GeneratorOptions } from '@/lib/planGenerator'
+import { exerciseFitsOptions, type GeneratorOptions } from '@/lib/planGenerator'
+import { swapChoices } from '@/lib/swapChoices'
 import type { Exercise } from '@/lib/blockModel'
 import { ExerciseCatalogPicker } from './ExerciseCatalogPicker'
 
@@ -25,12 +25,7 @@ export function ExerciseSwapPicker({
   const language = i18n.resolvedLanguage ?? i18n.language
   const current = exercise ? catalogExercise(exercise.ref) : undefined
   const suggested = useMemo(
-    () =>
-      current
-        ? alternativeExercises(current).filter(
-            (entry) => !options || swapFitsOptions(current, entry, options),
-          )
-        : [],
+    () => (current ? swapChoices(current, options) : []),
     [current, options],
   )
   const fits = useMemo(
@@ -50,6 +45,7 @@ export function ExerciseSwapPicker({
           : undefined
       }
       suggested={suggested}
+      focusSearch={false}
       excludeId={current?.id}
       fits={fits}
       onClose={onClose}

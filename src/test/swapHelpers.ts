@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { exerciseCatalog, localizedText } from '@/data/exercises'
 
-/** Opens the picker of the nth Swap button and chooses its first row; returns the catalog id. */
+/** Opens the picker of the nth Swap button and chooses its first exercise; returns the catalog id. */
 export function swapExerciseNumber(position = 0): string {
   const swap = screen.getAllByRole('button', { name: /^Swap / })[position]
   if (!swap) {
@@ -9,8 +9,10 @@ export function swapExerciseNumber(position = 0): string {
   }
   fireEvent.click(swap)
 
-  const row = within(screen.getByRole('dialog')).getAllByRole('listitem')[0]
-  const choose = row ? within(row).getAllByRole('button')[0] : undefined
+  // The first row is a heading.
+  const choose = within(screen.getByRole('dialog'))
+    .getAllByRole('listitem')
+    .flatMap((row) => within(row).queryAllByRole('button'))[0]
   const name = choose?.querySelector('span span')?.textContent ?? ''
   const entry = exerciseCatalog.find((candidate) => localizedText(candidate.name, 'en') === name)
   if (!choose || !entry) {

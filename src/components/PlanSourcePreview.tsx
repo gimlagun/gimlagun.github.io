@@ -513,18 +513,23 @@ export function PlanSourcePreview({
                                   ? (exercise) => exerciseNote(exercise, swapKey)
                                   : undefined
                               }
-                              onSwap={
+                              swap={
                                 onEdit && swapKey
-                                  ? (exerciseIndex) => {
-                                      const exercise = block.exercises[exerciseIndex]
-                                      if (exercise) {
-                                        setSwapping({
-                                          key: swapKey,
-                                          blockIndex,
-                                          exerciseIndex,
-                                          exercise,
-                                        })
-                                      }
+                                  ? {
+                                      options: swapOptions,
+                                      onUse: (exerciseIndex, exerciseId) =>
+                                        onEdit(swapKey, { blockIndex, exerciseIndex, exerciseId }),
+                                      onPick: (exerciseIndex) => {
+                                        const exercise = block.exercises[exerciseIndex]
+                                        if (exercise) {
+                                          setSwapping({
+                                            key: swapKey,
+                                            blockIndex,
+                                            exerciseIndex,
+                                            exercise,
+                                          })
+                                        }
+                                      },
                                     }
                                   : undefined
                               }

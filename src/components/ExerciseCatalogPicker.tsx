@@ -27,7 +27,7 @@ import { FilterChips } from './FilterChips'
 const SWIPE_THRESHOLD = 48
 /** How long the strip takes to settle after a sweep. */
 const SWIPE_SETTLE_MS = 200
-/** Fixed height of a catalog row, so the list can be windowed. */
+/** Fixed height of a row, headings too, so the list can be windowed. */
 const EXERCISE_ROW_HEIGHT = 64
 
 function Chevron({ direction }: { direction: 'left' | 'right' }) {
@@ -56,6 +56,7 @@ export function ExerciseCatalogPicker({
   suggested,
   excludeId,
   fits,
+  focusSearch = true,
 }: {
   open: boolean
   onClose: () => void
@@ -64,12 +65,14 @@ export function ExerciseCatalogPicker({
   onSelectCustom?: (name: string) => void
   /** Replaces the dialog title. */
   title?: string
-  /** Shown first, and marked, until the user searches or picks a category. */
+  /** Shown first, under a heading, until the user searches or picks a category. */
   suggested?: readonly CatalogExercise[]
   /** Leaves out one exercise, such as the one being replaced. */
   excludeId?: string
   /** Offers a switch, on by default, that hides the exercises that do not fit. */
   fits?: (exercise: CatalogExercise) => boolean
+  /** False when the list already starts with good choices: a phone keeps its keyboard closed. */
+  focusSearch?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
@@ -108,9 +111,15 @@ export function ExerciseCatalogPicker({
     focusedDetail.current = false
 
     const previouslyFocused = document.activeElement as HTMLElement | null
-    searchRef.current?.focus()
+    if (focusSearch) {
+      searchRef.current?.focus()
+    } else {
+      dialogRef.current?.focus()
+    }
 
     return () => previouslyFocused?.focus()
+    // Only how it opened counts: a later change must not move the focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   useEffect(() => {
@@ -146,7 +155,8 @@ export function ExerciseCatalogPicker({
         return
       }
 
-      if (event.shiftKey && document.activeElement === first) {
+      const { activeElement } = document
+      if (event.shiftKey && (activeElement === first || activeElement === dialogRef.current)) {
         event.preventDefault()
         last.focus()
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -174,6 +184,14 @@ export function ExerciseCatalogPicker({
     const isCatalogEntry = () =>
       (window.history.state as { exerciseCatalog?: boolean } | null)?.exerciseCatalog === true
 
+    // The page stays where it is under the catalog. Restoring its old position on the way back would
+    // undo the scroll to what the choice changed.
+    const { scrollRestoration } = window.history
+    const restoreScrolling = () => {
+      window.history.scrollRestoration = scrollRestoration
+    }
+    window.history.scrollRestoration = 'manual'
+
     // The router's own state is kept, so it sees the same location.
     window.history.pushState({ ...window.history.state, exerciseCatalog: true }, '')
 
@@ -187,7 +205,10 @@ export function ExerciseCatalogPicker({
     return () => {
       window.removeEventListener('popstate', handlePopState)
       if (isCatalogEntry()) {
+        window.addEventListener('popstate', restoreScrolling, { once: true })
         window.history.back()
+      } else {
+        restoreScrolling()
       }
     }
   }, [open])
@@ -222,27 +243,40 @@ export function ExerciseCatalogPicker({
   }, [detailId])
 
   const searchIndex = useMemo(() => exerciseSearchIndex(language, t), [language, t])
-  const suggestedIds = useMemo(
-    () => new Set(suggested?.map((exercise) => exercise.id)),
-    [suggested],
-  )
-  const results = useMemo(() => {
+  const { results, related } = useMemo(() => {
     const found = searchExercises(searchIndex, query, categories).filter(
       (exercise) => exercise.id !== excludeId && (!fits || !onlyFitting || fits(exercise)),
     )
     if (!suggested?.length || query.trim() || categories.length > 0) {
-      return found
+      return { results: found, related: 0 }
     }
 
-    return [...suggested, ...found.filter((exercise) => !suggestedIds.has(exercise.id))]
-  }, [searchIndex, query, categories, excludeId, fits, onlyFitting, suggested, suggestedIds])
+    const ids = new Set(suggested.map((exercise) => exercise.id))
+    return {
+      results: [...suggested, ...found.filter((exercise) => !ids.has(exercise.id))],
+      related: suggested.length,
+    }
+  }, [searchIndex, query, categories, excludeId, fits, onlyFitting, suggested])
+
+  // The headings are rows like the others, so the list still counts in one height.
+  const rows = useMemo(() => {
+    const exercises = results.map((exercise, index) => ({ exercise, index }))
+    return related === 0
+      ? exercises
+      : [
+          { heading: 'related' as const },
+          ...exercises.slice(0, related),
+          ...(results.length > related ? [{ heading: 'allExercises' as const }] : []),
+          ...exercises.slice(related),
+        ]
+  }, [results, related])
 
   // Only the rows around the viewport are mounted, however big the catalog is.
   const {
     ref: listRef,
     range,
     onScroll,
-  } = useVirtualRows<HTMLUListElement>(results.length, EXERCISE_ROW_HEIGHT, {
+  } = useVirtualRows<HTMLUListElement>(rows.length, EXERCISE_ROW_HEIGHT, {
     resetKey: `${query}\u0000${categories.join(',')}\u0000${onlyFitting}`,
   })
 
@@ -374,8 +408,9 @@ export function ExerciseCatalogPicker({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
-        className="flex h-dvh w-full flex-col overflow-hidden bg-surface sm:h-[85dvh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-line"
+        className="flex h-dvh w-full flex-col overflow-hidden bg-surface focus:outline-none sm:h-[85dvh] sm:max-w-xl sm:rounded-2xl sm:border sm:border-line"
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
@@ -526,8 +561,22 @@ export function ExerciseCatalogPicker({
                   {range.start > 0 ? (
                     <li aria-hidden="true" style={{ height: range.start * EXERCISE_ROW_HEIGHT }} />
                   ) : null}
-                  {results.slice(range.start, range.end).map((exercise, offset) => {
-                    const index = range.start + offset
+                  {rows.slice(range.start, range.end).map((row) => {
+                    if ('heading' in row) {
+                      return (
+                        <li
+                          key={row.heading}
+                          style={{ height: EXERCISE_ROW_HEIGHT }}
+                          className="flex items-end border-b border-line px-4 pb-2 sm:px-5"
+                        >
+                          <h3 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                            {t(`catalog.${row.heading}`)}
+                          </h3>
+                        </li>
+                      )
+                    }
+
+                    const { exercise, index } = row
 
                     return (
                       <li
@@ -547,9 +596,7 @@ export function ExerciseCatalogPicker({
                               {localizedText(exercise.name, language)}
                             </span>
                             <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
-                              {suggestedIds.has(exercise.id)
-                                ? t('catalog.suggested')
-                                : t(`catalog.categories.${exercise.category}`)}
+                              {t(`catalog.categories.${exercise.category}`)}
                             </span>
                           </span>
                           <span className="truncate text-xs text-ink-muted">
@@ -570,10 +617,10 @@ export function ExerciseCatalogPicker({
                       </li>
                     )
                   })}
-                  {range.end < results.length ? (
+                  {range.end < rows.length ? (
                     <li
                       aria-hidden="true"
-                      style={{ height: (results.length - range.end) * EXERCISE_ROW_HEIGHT }}
+                      style={{ height: (rows.length - range.end) * EXERCISE_ROW_HEIGHT }}
                     />
                   ) : null}
                 </>

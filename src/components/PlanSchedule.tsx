@@ -99,22 +99,22 @@ function PlanDayRow({
       ? swapped
       : null
 
-  function swap(exerciseId: string) {
-    if (!routine || !swapping || !swapTarget) {
+  function swap(blockIndex: number, exerciseIndex: number, exerciseId: string) {
+    const from = routine?.blocks[blockIndex]?.exercises[exerciseIndex]
+    if (!routine || !from) {
       return
     }
 
-    const blocks = swapExercise(routine.blocks, { ...swapping, exerciseId })
+    const blocks = swapExercise(routine.blocks, { blockIndex, exerciseIndex, exerciseId })
     updateRoutine(routine.id, { name: routine.name, description: routine.description, blocks })
-    const newBlock = blocks[swapping.blockIndex]
-    const swappedTo = newBlock ? newBlock.exercises[swapping.exerciseIndex] : undefined
+    const swappedTo = blocks[blockIndex]?.exercises[exerciseIndex]
     setSwapped({
       message: t('plans.swapped', {
-        from: exerciseName(swapTarget.ref, language),
+        from: exerciseName(from.ref, language),
         to: swappedTo ? exerciseName(swappedTo.ref, language) : '',
         routine: routine.name,
       }),
-      blockIndex: swapping.blockIndex,
+      blockIndex,
       routineId: routine.id,
       previous: routine.blocks,
       written: blocks,
@@ -234,9 +234,14 @@ function PlanDayRow({
                 <Fragment key={block.id}>
                   <RoutineBlockSummary
                     block={block}
-                    onSwap={
+                    swap={
                       plan.status === 'active' && !fromLibrary
-                        ? (exerciseIndex) => setSwapping({ blockIndex, exerciseIndex })
+                        ? {
+                            options: plan.generator?.options ?? null,
+                            onPick: (exerciseIndex) => setSwapping({ blockIndex, exerciseIndex }),
+                            onUse: (exerciseIndex, exerciseId) =>
+                              swap(blockIndex, exerciseIndex, exerciseId),
+                          }
                         : undefined
                     }
                   />
@@ -258,7 +263,11 @@ function PlanDayRow({
                 exercise={swapTarget}
                 options={plan.generator?.options ?? null}
                 onClose={() => setSwapping(null)}
-                onSelect={swap}
+                onSelect={(exerciseId) => {
+                  if (swapping) {
+                    swap(swapping.blockIndex, swapping.exerciseIndex, exerciseId)
+                  }
+                }}
               />
               <div className="flex flex-wrap gap-2">
                 {plan.status === 'active' ? (

@@ -190,6 +190,7 @@ export function ExerciseFields({
           }
           suggested={current ? suggested : undefined}
           excludeId={current?.id}
+          focusSearch={!current}
           onSelect={(entry) => {
             if (current) {
               if (entry.id !== current.id) {

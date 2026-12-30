@@ -145,6 +145,8 @@ export function TailorBlocks({
   useEffect(() => {
     if (focusLine && current) {
       lineRef.current?.focus({ preventScroll: true })
+      // A long row closed with the swap: the line may have ended off the screen.
+      lineRef.current?.scrollIntoView({ block: 'nearest' })
       setFocusLine(false)
     }
   }, [focusLine, current])
@@ -166,16 +168,16 @@ export function TailorBlocks({
     return next
   }
 
-  function swap(exerciseId: string) {
-    if (!swapping || !swapTarget) {
+  function swap(blockIndex: number, exerciseIndex: number, exerciseId: string) {
+    const from = blocks[blockIndex]?.exercises[exerciseIndex]
+    if (!from) {
       return
     }
 
-    const next = apply({ ...swapping, exerciseId }, (_, after) => {
-      const block = after[swapping.blockIndex]
-      const to = block ? block.exercises[swapping.exerciseIndex] : undefined
+    const next = apply({ blockIndex, exerciseIndex, exerciseId }, (_, after) => {
+      const to = after[blockIndex]?.exercises[exerciseIndex]
       return t('tailor.swapped', {
-        from: exerciseName(swapTarget.ref, language),
+        from: exerciseName(from.ref, language),
         to: to ? exerciseName(to.ref, language) : '',
       })
     })
@@ -413,7 +415,11 @@ export function TailorBlocks({
           <RoutineBlockSummary
             block={block}
             canRemove={exerciseCount(blocks) > 1}
-            onSwap={(exerciseIndex) => setSwapping({ blockIndex, exerciseIndex })}
+            swap={{
+              options,
+              onPick: (exerciseIndex) => setSwapping({ blockIndex, exerciseIndex }),
+              onUse: (exerciseIndex, exerciseId) => swap(blockIndex, exerciseIndex, exerciseId),
+            }}
             onEdit={(exerciseIndex, edit) => {
               if ('remove' in edit) {
                 remove(blockIndex, exerciseIndex)
@@ -438,7 +444,11 @@ export function TailorBlocks({
         exercise={swapTarget}
         options={options}
         onClose={() => setSwapping(null)}
-        onSelect={swap}
+        onSelect={(exerciseId) => {
+          if (swapping) {
+            swap(swapping.blockIndex, swapping.exerciseIndex, exerciseId)
+          }
+        }}
       />
     </div>
   )

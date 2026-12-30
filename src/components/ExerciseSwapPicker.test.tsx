@@ -39,7 +39,12 @@ it('lists the fitting alternatives first and leaves out the current exercise', (
   )
 
   expect(fitting.length).toBeGreaterThan(0)
-  expect(within(dialog).getAllByText('Suggested')).toHaveLength(fitting.length)
+  const items = within(within(dialog).getByRole('list', { name: 'Exercise catalog' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent ?? '')
+  expect(items[0]).toBe('Related')
+  fitting.forEach((entry, index) => expect(items[index + 1]).toContain(entry.name.en))
+  expect(items[fitting.length + 1]).toBe('All exercises')
   expect(within(dialog).queryByRole('button', { name: 'View details of Push-up' })).toBeNull()
 })
 
@@ -57,4 +62,21 @@ it('does not submit the surrounding form with Enter in the search', () => {
   const { dialog } = open()
   // fireEvent returns false when the default action was prevented.
   expect(fireEvent.keyDown(within(dialog).getByRole('searchbox'), { key: 'Enter' })).toBe(false)
+})
+
+it('leaves the search alone when it opens, with the focus inside the dialog', () => {
+  const { dialog } = open()
+  expect(dialog).toHaveFocus()
+
+  // Back from the first thing in the dialog is the last one, not the page behind.
+  fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+  expect(dialog).not.toHaveFocus()
+  expect(dialog).toContainElement(document.activeElement as HTMLElement)
+})
+
+it('drops the headings while searching', () => {
+  const { dialog } = open()
+  fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: 'push-up' } })
+  expect(within(dialog).queryByRole('heading', { name: 'Related' })).toBeNull()
+  expect(within(dialog).queryByRole('heading', { name: 'All exercises' })).toBeNull()
 })

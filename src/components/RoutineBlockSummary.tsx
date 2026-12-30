@@ -16,6 +16,7 @@ import {
   resolveSides,
 } from '@/lib/exerciseRef'
 import { formatAmount, formatMetricValue } from '@/lib/metrics'
+import type { GeneratorOptions } from '@/lib/planGenerator'
 import type { Metric, WarmupSet } from '@/lib/routines'
 import { blockSets } from '@/lib/swapExercise'
 import { formatWeight, type WeightUnit } from '@/lib/units'
@@ -108,6 +109,16 @@ function SwapIcon() {
 
 /** A note under an exercise the refresh replaced: what it was, and a way to keep it. */
 export type ExerciseNote = { was: string; onKeep: () => void }
+
+/** The two ways to swap an exercise of a block, by its index in it. */
+export type BlockSwap = {
+  /** The user's answers, for the alternatives in the open exercise. */
+  options: GeneratorOptions | null
+  /** Opens the picker. */
+  onPick: (exerciseIndex: number) => void
+  /** Swaps in an alternative seen in the open exercise. */
+  onUse: (exerciseIndex: number, exerciseId: string) => void
+}
 
 /** A change from an exercise row; the block and the exercise are told by the callers. */
 export type RowEdit = { sets: number } | { value: number } | { remove: true }
@@ -253,7 +264,7 @@ function ExerciseSummaryRow({
   stepValue,
   amount,
   warmup,
-  onSwap,
+  swap,
   onEdit,
   canRemove,
   note,
@@ -266,7 +277,7 @@ function ExerciseSummaryRow({
   /** The number the amount stepper moves; null when there is nothing to step. */
   stepValue: number | null
   amount: ReturnType<typeof blockAmount>
-  onSwap?: () => void
+  swap?: { options: GeneratorOptions | null; onPick: () => void; onUse: (id: string) => void }
   onEdit?: (edit: RowEdit) => void
   canRemove: boolean
   note: ExerciseNote | null
@@ -283,6 +294,21 @@ function ExerciseSummaryRow({
   const hasDetails = Boolean(catalog || description || onEdit)
   const rowRef = useRef<HTMLLIElement>(null)
   const [keeping, setKeeping] = useState(false)
+  // A swap closes the row: the new exercise shows in its place, with Undo near.
+  const [shownId, setShownId] = useState(catalogId)
+  if (shownId !== catalogId) {
+    setShownId(catalogId)
+    setOpen(false)
+  }
+
+  // The button pressed inside the row went with it. A parent with an Undo line takes the focus after.
+  const swappingInside = useRef(false)
+  useEffect(() => {
+    if (swappingInside.current) {
+      swappingInside.current = false
+      rowRef.current?.focus()
+    }
+  }, [catalogId])
 
   // The note goes away with its Keep button: focus moves to the row instead of the page.
   useEffect(() => {
@@ -347,10 +373,10 @@ function ExerciseSummaryRow({
   ) : null
 
   const swapLabel = t('planImport.swapExercise', { exercise: name })
-  const swap = onSwap ? (
+  const swapButton = swap ? (
     <button
       type="button"
-      onClick={onSwap}
+      onClick={swap.onPick}
       aria-label={swapLabel}
       title={swapLabel}
       className="-my-1 -mr-3 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-accent"
@@ -366,7 +392,7 @@ function ExerciseSummaryRow({
           <span className="font-medium">{name}</span>
           <span className="flex items-center gap-2">
             {target}
-            {swap}
+            {swapButton}
           </span>
         </div>
         {warmupLine}
@@ -375,6 +401,44 @@ function ExerciseSummaryRow({
       </li>
     )
   }
+
+  const steppers = onEdit ? (
+    <div className="flex flex-col gap-1">
+      {amount ? (
+        <Stepper
+          label={t(`editor.${amount.kind}`)}
+          exercise={name}
+          display={String(amount.value)}
+          value={amount.value}
+          metric={null}
+          max={MAX_SETS}
+          onChange={(sets) => onEdit({ sets })}
+        />
+      ) : null}
+      {amountText === null || stepValue === null ? null : (
+        <Stepper
+          label={t(`metrics.${metric}`)}
+          exercise={name}
+          display={formatMetricValue(metric, stepValue)}
+          value={stepValue}
+          metric={metric}
+          max={MAX_TARGET_VALUE}
+          onChange={(value) => onEdit({ value })}
+        />
+      )}
+    </div>
+  ) : null
+
+  const removeButton =
+    onEdit && canRemove ? (
+      <button
+        type="button"
+        onClick={() => onEdit({ remove: true })}
+        className="self-start py-2 text-sm font-medium text-danger underline-offset-4 hover:underline"
+      >
+        {t('planImport.removeExercise')}
+      </button>
+    ) : null
 
   return (
     <li ref={rowRef} tabIndex={-1} className="focus:outline-none">
@@ -399,7 +463,7 @@ function ExerciseSummaryRow({
           </span>
           <Chevron open={open} />
         </button>
-        {swap}
+        {swapButton}
       </div>
       {warmupLine}
       {exerciseNote}
@@ -409,46 +473,33 @@ function ExerciseSummaryRow({
           id={panelId}
           className="mt-2 flex flex-col gap-3 rounded-xl border border-line bg-surface p-3"
         >
-          {onEdit ? (
-            <div className="flex flex-col gap-1">
-              {amount ? (
-                <Stepper
-                  label={t(`editor.${amount.kind}`)}
-                  exercise={name}
-                  display={String(amount.value)}
-                  value={amount.value}
-                  metric={null}
-                  max={MAX_SETS}
-                  onChange={(sets) => onEdit({ sets })}
-                />
-              ) : null}
-              {amountText === null || stepValue === null ? null : (
-                <Stepper
-                  label={t(`metrics.${metric}`)}
-                  exercise={name}
-                  display={formatMetricValue(metric, stepValue)}
-                  value={stepValue}
-                  metric={metric}
-                  max={MAX_TARGET_VALUE}
-                  onChange={(value) => onEdit({ value })}
-                />
-              )}
-            </div>
-          ) : null}
           {catalog ? (
-            <ExerciseDetails exercise={catalog} />
-          ) : description ? (
-            <p className="text-sm text-ink-muted">{description}</p>
-          ) : null}
-          {onEdit && canRemove ? (
-            <button
-              type="button"
-              onClick={() => onEdit({ remove: true })}
-              className="self-start py-2 text-sm font-medium text-danger underline-offset-4 hover:underline"
-            >
-              {t('planImport.removeExercise')}
-            </button>
-          ) : null}
+            <ExerciseDetails
+              exercise={catalog}
+              before={steppers}
+              after={removeButton}
+              swap={
+                swap && {
+                  name,
+                  options: swap.options,
+                  onUse: (exerciseId) => {
+                    swappingInside.current = true
+                    swap.onUse(exerciseId)
+                  },
+                  onMore: () => {
+                    swappingInside.current = true
+                    swap.onPick()
+                  },
+                }
+              }
+            />
+          ) : (
+            <>
+              {steppers}
+              {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
+              {removeButton}
+            </>
+          )}
         </div>
       ) : null}
     </li>
@@ -457,14 +508,14 @@ function ExerciseSummaryRow({
 
 export function RoutineBlockSummary({
   block,
-  onSwap,
+  swap,
   onEdit,
   canRemove = false,
   noteFor,
 }: {
   block: Block
-  /** Offers Swap on every exercise, by its index in the block. */
-  onSwap?: (exerciseIndex: number) => void
+  /** Offers Swap on every exercise. */
+  swap?: BlockSwap
   /** Offers the amounts and removal of an exercise, by its index in the block. */
   onEdit?: (exerciseIndex: number, edit: RowEdit) => void
   /** Whether the routine can lose an exercise. */
@@ -496,7 +547,13 @@ export function RoutineBlockSummary({
               stepValue={exerciseAmount(block, exercise)}
               amount={blockAmount(block)}
               warmup={exercise.warmup}
-              onSwap={onSwap ? () => onSwap(index) : undefined}
+              swap={
+                swap && {
+                  options: swap.options,
+                  onPick: () => swap.onPick(index),
+                  onUse: (exerciseId) => swap.onUse(index, exerciseId),
+                }
+              }
               onEdit={onEdit ? (edit) => onEdit(index, edit) : undefined}
               canRemove={canRemove}
               note={noteFor?.(exercise) ?? null}
