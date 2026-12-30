@@ -140,6 +140,8 @@ src/
    Otherwise, add its path to the `sections` of the item it belongs to. Give the page one `<h1>`: it
    names the browser tab and receives focus after navigation.
 4. Add a smoke test if the page has behavior worth protecting.
+5. If search engines should find it, add it to `publicPages` in `tools/publicPages.ts`. Otherwise its address
+   answers with a 404, which still opens the app.
 
 ## Guardrails
 

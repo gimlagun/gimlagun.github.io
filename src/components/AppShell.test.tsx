@@ -73,6 +73,24 @@ describe('app shell', { timeout: 20_000 }, () => {
     await waitFor(() => expect(back).toHaveFocus())
   })
 
+  it('says what the app is in the title of the landing page', async () => {
+    await renderAt('/')
+
+    expect(document.title).toBe('Workouts for the gym and your sport - Gimlagun')
+  })
+
+  it('keeps the canonical address only on the page it belongs to', async () => {
+    const link = document.createElement('link')
+    link.rel = 'canonical'
+    link.href = 'https://gimlagun.github.io/routines'
+    document.head.append(link)
+    await renderAt('/routines')
+    expect(link).toBeInTheDocument()
+
+    await goTo('Plans', 'Training plans')
+    await waitFor(() => expect(link).not.toBeInTheDocument())
+  })
+
   it('names Activity the same in the navigation and on its page', async () => {
     await renderAt('/routines')
 

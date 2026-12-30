@@ -132,6 +132,7 @@ function StorageAlert() {
 }
 
 function AppRoutes({ navigated }: { navigated: boolean }) {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
 
   return (
@@ -170,7 +171,10 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-        <RouteFocus moveFocus={navigated} useHeading={pathname !== '/'} />
+        <RouteFocus
+          moveFocus={navigated}
+          title={pathname === '/' ? t('landing.eyebrow') : undefined}
+        />
       </Suspense>
     </PageErrorBoundary>
   )

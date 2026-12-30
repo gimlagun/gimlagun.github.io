@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { libraryPages } from './tools/libraryPages'
+import { publicPagesPlugin } from './tools/publicPages'
 
 export default defineConfig({
   define: {
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    libraryPages(),
+    publicPagesPlugin(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -26,10 +26,12 @@ export default defineConfig({
       manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
-        // Only for link previews (offline, index.html answers for these addresses) and for
-        // Google's check of who owns the site.
-        globIgnores: ['library.html', 'library/*.html', 'google*.html'],
+        // Offline, index.html answers for every address. The other pages are only for search
+        // engines, link previews and Google's check of who owns the site.
+        globIgnores: ['!(index).html', '{library,plans}/**/*.html'],
         navigateFallback: '/index.html',
+        // Files for search engines, which are not screens of the app.
+        navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|google[^/]*\.html)$/],
         cleanupOutdatedCaches: true,
       },
     }),

@@ -19,7 +19,7 @@ only sports with routines written for them, not those that only have general rou
 Format names such as AMRAP belong only in the last section: they put beginners off.
 
 `public/share.png` is the picture shown when the link is shared; the tags are in `index.html`. Library
-routines have their own: the build (`tools/libraryPages.ts`) writes `library/<id>.html` with the tags
+routines have their own: the build (`tools/publicPages.ts`) writes `library/<id>.html` with the tags
 and `library/<id>.png` with the name, time, equipment and an exercise figure, drawn by
 `tools/sharePicture.tsx`. Both are in English, because one link serves every language.
 
@@ -80,9 +80,11 @@ copy", the way to change it (`docs/routine-tailoring.md`), are on the routine's 
 share sheet, or copies it where there is none (`src/lib/shareLink.ts`). The link carries no user
 data. Whoever opens it can press Start right away.
 
-The build makes a page for every routine in `defaultRoutines` (`tools/libraryPages.ts`), so a new
+The build makes a page for every routine in `defaultRoutines` (`tools/publicPages.ts`), so a new
 routine gets one by itself. It is `index.html` with the routine's name and description, in English,
-in the preview tags chat apps read. Without it GitHub Pages would answer with its 404 page.
+in the title and the preview tags that search engines and chat apps read. Without it GitHub Pages
+would answer with its 404 page. Ready-made plans and the other public pages get one too (`README.md`,
+Deployment).
 
 ## Sharing the user's own routine
 
@@ -103,7 +105,7 @@ after `#`, so nobody but the people with the link can read it.
   validators, then the rules and ranges of the editor. A link is either _damaged_ or _unsupported_,
   which means that it needs a newer version of the app.
 - It is a snapshot: later changes do not reach it. Chat previews are the generic one, because no
-  server sees the name. The deploy copies `index.html` to `shared.html` so the page is not a 404.
+  server sees the name. The build copies `index.html` to `shared.html` so the page is not a 404.
 
 **The installed app.** On iPhone a link opens in Safari, whose data is separate from the installed
 app. So only the installed app (`isStandalone`) offers **Paste a link** on the home, which takes

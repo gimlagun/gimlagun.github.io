@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 
 /**
  * Names the browser tab after the page heading and, after a navigation, moves
@@ -9,19 +10,29 @@ import { useTranslation } from 'react-i18next'
  */
 export function RouteFocus({
   moveFocus,
-  useHeading = true,
+  title,
 }: {
   /** False on the first page load, where the browser owns the focus. */
   moveFocus: boolean
-  /** False where the heading is a slogan rather than a page name. */
-  useHeading?: boolean
+  /** For a page whose heading is a slogan rather than a name. */
+  title?: string
 }) {
   const { i18n } = useTranslation()
+  const { pathname } = useLocation()
 
   useEffect(() => {
-    const name = useHeading ? document.querySelector('h1')?.textContent?.trim() : ''
+    const name = title ?? document.querySelector('h1')?.textContent?.trim()
     document.title = name ? `${name} - Gimlagun` : 'Gimlagun'
-  }, [useHeading, i18n.resolvedLanguage])
+  }, [title, i18n.resolvedLanguage])
+
+  // The HTML names the address of the page it was made for, but offline and after a navigation it
+  // shows other screens, and a browser would share that address instead of theirs.
+  useEffect(() => {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (canonical && new URL(canonical.href).pathname !== pathname) {
+      canonical.remove()
+    }
+  }, [pathname])
 
   useEffect(() => {
     const heading = document.querySelector('h1')
