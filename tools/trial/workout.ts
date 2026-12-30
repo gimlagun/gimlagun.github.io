@@ -124,6 +124,18 @@ const trials: Trial[] = [
     ],
   },
   {
+    id: 'greatest',
+    format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('world-greatest-stretch', 'time', 15, true),
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 13, name: 'arm-up' },
+      { at: 16.2, name: 'hands-down' },
+      { at: 19, name: 'arm-up-again' },
+      { at: 34, name: 'second-side' },
+    ],
+  },
+  {
     id: 'wall',
     format: { kind: 'untilDone', rounds: 1, restBetweenExercises: 0, restBetweenRounds: 30 },
     exercise: exercise('wall-chest-stretch', 'time', 15, true),

@@ -1,7 +1,7 @@
 import type { SceneChecks } from '../checks/types'
 import type { V3 } from '../body'
 import type { Key, Movement } from '../perform'
-import { authored } from '../scene'
+import { authored, heldDuring } from '../scene'
 
 // World's greatest stretch, facing left. The left leg, nearest to the viewer, steps forward; the right
 // hand is planted, and the left arm opens toward the front leg.
@@ -106,6 +106,8 @@ const movement: Movement = { fingers: [-1, 0, 0], keys: order.map(([t, pose]) =>
 export const scene = authored(movement, {
   camera: { yaw: 28, pitch: 10 },
   still: 0.58,
+  // Down with both hands on the floor, the arm to the ceiling and back: only the turn is repeated.
+  parts: heldDuring([0.37, 0.77], 6),
   shows: 'left',
 })
 

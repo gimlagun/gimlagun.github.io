@@ -190,6 +190,9 @@ const joints = ({ hip, waist, neck, head, arms, legs }: Body): V3[] => [
 /** Positions in which the body rocks instead of staying. */
 const rocking = ['wrist-stretch']
 
+/** Holds that repeat a movement, and the most a joint moves in a frame, in cm. The others only breathe. */
+const repeating: Record<string, number> = { 'world-greatest-stretch': 5 }
+
 describe('scenes with parts', () => {
   const holds = [...characterScenes].filter(([, { parts }]) => parts)
   it.each(holds)('%s holds and starts again without a seam', (_, { body, parts }) => {
@@ -231,7 +234,7 @@ describe('scenes with parts', () => {
       Math.max(...a.map((p, i) => Math.hypot(...p.map((v, k) => v - (b[i]?.[k] ?? v)))))
     const steps = poses.slice(1).map((pose, index) => moved(pose, poses[index] ?? pose))
     // Centimetres per frame: no faster than a slow breath, and never a photograph.
-    expect(Math.max(...steps) * 100).toBeLessThan(0.4)
+    expect(Math.max(...steps) * 100).toBeLessThan(repeating[id] ?? 0.4)
     const start = poses[0] ?? []
     expect(Math.max(...poses.map((pose) => moved(pose, start))) * 100).toBeGreaterThan(0.3)
   })
@@ -257,8 +260,6 @@ const continuous = [
   'stair-climbing',
   'stair-sprints',
   'suitcase-carry',
-  // Repeated gently, on one side and then the other.
-  'world-greatest-stretch',
 ]
 
 it('says which side it shows for every exercise done on each side, and for no other', () => {
@@ -274,6 +275,35 @@ it('says which side it shows for every exercise done on each side, and for no ot
 it('shows both sides of the exercises that change side at each repetition', () => {
   const oneSided = alternatingExerciseIds.filter((id) => findCharacterScene(id)?.shows !== 'both')
   expect(oneSided).toEqual([])
+})
+
+describe("a hold that repeats a turn: world's greatest stretch, 45 s a side", () => {
+  const { scene, at } = subject('world-greatest-stretch')
+  const task = work({ sides: 'inTurn', metric: 'time', value: 45, ends: 'window' })
+  const poses = frames(0, 100).map((s) => at(task, s))
+  /** Times that the figure passes a loop time on its way forward. */
+  const passes = (t: number, side: typeof poses) =>
+    side.filter((pose, i) => i > 0 && pose.t >= t && (side[i - 1]?.t ?? 0) < t).length
+
+  it('stays in the lunge and opens the arm again and again', () => {
+    const [from, to] = scene.parts?.work ?? [0, 0]
+    const held = frames(0, 45).map((s) => at(task, s).t)
+    expect(held.every((t) => t >= from && t <= to)).toBe(true)
+    expect(
+      passes(
+        0.58,
+        poses.filter(({ flipped }) => !flipped),
+      ),
+    ).toBe(8)
+  })
+
+  it('stands up once at the end of each side and steps in once for the second', () => {
+    const [first, second] = [false, true].map((side) => poses.filter((p) => p.flipped === side))
+    expect(passes(0.9, first ?? [])).toBe(1)
+    expect(passes(0.9, second ?? [])).toBe(1)
+    expect(passes(0.2, second ?? [])).toBe(1)
+    expect(poses.at(-1)).toMatchObject({ t: 0, moving: false })
+  })
 })
 
 describe('a hold whose loop does both sides: supine twist', () => {

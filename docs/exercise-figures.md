@@ -235,7 +235,8 @@ A scene says what it has to in four optional fields, next to `still`:
   takes. It repeats without a seam, so it must end as it starts, and `enter` must start where `exit` ends. A
   test checks both. The times are usually the stops of the scene's `tempo`. `heldDuring([from, to], seconds)` in
   `scene.ts` makes them for a loop that gets in, holds and gets out once; `[0, 1]` is a hold that never leaves
-  its position. `supine-twist` holds the first of the two sides of its loop, the one it `shows`.
+  its position. `work` can also be a movement that is repeated without leaving the position, such as the turn of the
+  chest in `world-greatest-stretch`: such a scene has its own limit of speed in `performance.test.ts`. `supine-twist` holds the first of the two sides of its loop, the one it `shows`.
   A stretch with several positions (`neck-isometric`, `neck-stretch`, `wrist-stretch`) has the others in `then`. They
   get equal shares of the time, with whole breaths in each, and the loop between two of them is the way from one to
   the next. Without a time each lasts 10 s, round and round.
