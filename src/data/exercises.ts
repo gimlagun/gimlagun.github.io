@@ -3830,7 +3830,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     perSide: true,
     category: 'core',
     metric: 'reps',
-    defaultValue: 12,
+    defaultValue: 10,
     equipment: ['resistance-band'],
     pattern: 'core',
     level: 1,

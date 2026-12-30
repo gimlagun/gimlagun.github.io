@@ -35,6 +35,10 @@ import {
   heavyLiftIds,
   INTERVAL_EASY_START_SECONDS,
   intervalsByLevel,
+  LONG_EFFORT_SECONDS,
+  rotationAndSideIds,
+  TRUNK_TURN_REPS,
+  trunkTurnIds,
   jumpIds,
   jumpLadder,
   limitationRules,
@@ -526,13 +530,14 @@ function preferStraightSetLifts(
 
 /**
  * Main lifts aim at the user's level and the other slots also take one level below it. Isolation
- * gets harder with load, not skill, so any level up to the user's is as good.
+ * and loaded trunk turns get harder with load, not skill, so any level up to the user's is as good.
  */
 function levelScore(entry: CatalogExercise, slot: Slot, gap: number): number {
   if (gap < 0) {
     return gap === -1 ? 2 : 1
   }
-  if (gap === 0 || entry.pattern === 'isolation' || isolates(slot)) {
+  const byLoad = entry.pattern === 'isolation' || trunkTurnIds.includes(entry.id)
+  if (gap === 0 || byLoad || isolates(slot)) {
     return 6
   }
   if (slot.role === 'main') {
@@ -643,7 +648,11 @@ function targetFor(
     case 'calories':
       return { calories: entry.defaultValue }
     default:
-      return { reps: reps ?? 10 }
+      return {
+        reps: trunkTurnIds.includes(entry.id)
+          ? Math.min(reps ?? TRUNK_TURN_REPS, TRUNK_TURN_REPS)
+          : (reps ?? 10),
+      }
   }
 }
 
@@ -1377,13 +1386,29 @@ function descriptionKey(templateKey: string): string {
   return 'sport'
 }
 
+/** How to do what needs more than the text of the goal: trunk turns and long efforts. */
+export function effortTexts(
+  blocks: readonly PlanSourceBlock[],
+  t: GeneratorContext['t'],
+): string[] {
+  const turns = blocks.flatMap(blockExerciseIds).some((id) => trunkTurnIds.includes(id))
+  const longEfforts = blocks.some(
+    (block) => block.kind === 'interval' && (block.workSeconds ?? 0) >= LONG_EFFORT_SECONDS,
+  )
+  return [
+    turns ? t('planGenerator.progression.trunkTurns') : '',
+    longEfforts ? t('planGenerator.progression.longEfforts') : '',
+  ].filter(Boolean)
+}
+
 function routineDescription(
   templateKey: string,
   options: GeneratorOptions,
   context: GeneratorContext,
-  exerciseIds: readonly string[],
+  blocks: readonly PlanSourceBlock[],
   hasPower: boolean,
 ): string {
+  const exerciseIds = blocks.flatMap(blockExerciseIds)
   const key = descriptionKey(templateKey)
   // Sports with slots of their own have a description of their own too.
   const base = context.t(
@@ -1401,7 +1426,9 @@ function routineDescription(
 
   const power = hasPower ? context.t('planGenerator.progression.power') : ''
 
-  return [base, power, progression, assisted].filter(Boolean).join(' ')
+  return [base, power, ...effortTexts(blocks, context.t), progression, assisted]
+    .filter(Boolean)
+    .join(' ')
 }
 
 /** The slots a sport day swaps in for the chosen sport, when it has its own. */
@@ -1543,6 +1570,32 @@ export function addSteadyCardio(
   }
 }
 
+/** A slot for any core exercise, not one that names its muscles or exercises. */
+function isOpenCoreSlot({ patterns, focus, onlyIds }: Slot): boolean {
+  return patterns.length === 1 && patterns[0] === 'core' && !focus && !onlyIds
+}
+
+/** Gives the core slot to rotation and side work, unless the answers leave none. */
+function withTrunkTurn(slots: Slot[], options: GeneratorOptions): Slot[] {
+  const cap = LEVEL_CAPS[options.experience]
+  return slots.map((slot) => {
+    const turn = { ...slot, onlyIds: rotationAndSideIds }
+    return isOpenCoreSlot(slot) && candidatesFor(turn, options, cap).length > 0 ? turn : slot
+  })
+}
+
+/**
+ * The routine whose core work is rotation, when two or more of the week have some: the last one, so
+ * the first keeps its plank or leg raise. Null when there is only one, which stays open to anything.
+ */
+function trunkTurnTemplate(week: readonly string[], options: GeneratorOptions): string | null {
+  const withCore = [...new Set(week)].filter((key) => {
+    const slots = descriptionKey(key) === 'sport' ? sportDaySlots(options) : undefined
+    return (slots ?? dayTemplates[key]?.slots ?? []).some(isOpenCoreSlot)
+  })
+  return withCore.length > 1 ? (withCore.at(-1) ?? null) : null
+}
+
 function buildDay(
   templateKey: string,
   dayOptions: GeneratorOptions,
@@ -1551,6 +1604,7 @@ function buildDay(
   used: Set<string>,
   notes: GeneratorNote[],
   weekTemplates: readonly string[],
+  turnsTrunk: boolean,
 ): PlanSourceRoutine {
   const base = dayTemplates[templateKey] ?? (dayTemplates['full-body-a'] as DayTemplate)
   const sportDay = descriptionKey(templateKey) === 'sport'
@@ -1561,7 +1615,12 @@ function buildDay(
     dayOptions.balance === undefined &&
     balanceSports.some((sport) => sport === dayOptions.sport)
   const options = balanceInWarmup ? { ...dayOptions, balance: true } : dayOptions
-  const template = { ...base, ...(sportSlots ? { slots: sportSlots } : {}), balanceInWarmup }
+  const slots = sportSlots ?? base.slots
+  const template = {
+    ...base,
+    slots: turnsTrunk ? withTrunkTurn(slots, options) : slots,
+    balanceInWarmup,
+  }
   // A day that has a B twin in the week is named "A".
   const hasTwin = weekTemplates.includes(`${templateKey}-b`)
   const name = context.t(`planGenerator.routines.${hasTwin ? `${templateKey}-a` : templateKey}`)
@@ -1569,7 +1628,7 @@ function buildDay(
   const fitted = fitDay(entries, sessionBudgetSeconds(options.sessionMinutes), notes)
   addSteadyCardio(template, fitted, options, context, rng, used)
 
-  const exerciseIds = fitted.flatMap(({ block }) => blockExerciseIds(block))
+  const blocks = fitted.map(({ block }) => block)
 
   return {
     name,
@@ -1577,10 +1636,10 @@ function buildDay(
       templateKey,
       options,
       context,
-      exerciseIds,
+      blocks,
       fitted.some((entry) => entry.kind === 'power'),
     ),
-    blocks: fitted.map((entry) => entry.block),
+    blocks,
   }
 }
 
@@ -1673,6 +1732,7 @@ export function generatePlan(
   const mapped = spreadPowerDays(mapRotation(templates, options.weekdays))
   const weekTemplates = mapped.map(({ item }) => item)
   const withBalance = balanceTemplates(weekTemplates, options, context)
+  const turnsTrunk = trunkTurnTemplate(weekTemplates, options)
   const used = new Set<string>()
   const routines: PlanSourceRoutine[] = []
   const routineByTemplate = new Map<string, PlanSourceRoutine>()
@@ -1681,7 +1741,16 @@ export function generatePlan(
     let routine = routineByTemplate.get(item)
     if (!routine) {
       const dayOptions = withBalance.has(item) ? { ...options, balance: true } : options
-      routine = buildDay(item, dayOptions, context, rng, used, notes, weekTemplates)
+      routine = buildDay(
+        item,
+        dayOptions,
+        context,
+        rng,
+        used,
+        notes,
+        weekTemplates,
+        item === turnsTrunk,
+      )
       routineByTemplate.set(item, routine)
       routines.push(routine)
     }

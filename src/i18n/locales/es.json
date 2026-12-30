@@ -1414,6 +1414,8 @@
       "easyRun": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 2 o 3 minutos: las piernas necesitan tiempo para acostumbrarse a correr más.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
       "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: aterriza suave, descansa del todo y para cuando pierdas velocidad.",
+      "trunkTurns": "En los ejercicios en los que el tronco gira o resiste un giro, muévete con control y termina la serie cuando lo pierdas.",
+      "longEfforts": "En los esfuerzos largos, no salgas a tope: el último debería ser tan rápido como el primero. Al final de cada uno, apenas podrás decir una palabra.",
       "sport": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar."
     },
     "intervalName": "Intervalos: {{exercise}}",

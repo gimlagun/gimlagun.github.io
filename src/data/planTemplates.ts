@@ -277,7 +277,7 @@ const antiExtensionIds = [
   'bear-crawl',
 ]
 
-const rotationAndSideIds = [
+export const rotationAndSideIds = [
   'side-plank',
   'pallof-press',
   'wood-chop',
@@ -287,6 +287,15 @@ const rotationAndSideIds = [
   'copenhagen-plank',
   'saxon-side-bend',
 ]
+
+/**
+ * The trunk against a pull from the side. It gets harder with load, not skill, so it suits any level,
+ * for few repetitions: docs/plan-generator.md, "Slots and exercise selection".
+ */
+export const trunkTurnIds = ['pallof-press', 'wood-chop', 'half-kneeling-lift']
+
+/** The most repetitions of `trunkTurnIds`, on each side: the set ends before control is lost. */
+export const TRUNK_TURN_REPS = 10
 
 const flexionAndLowerBackIds = [
   'hanging-knee-raise',
@@ -955,12 +964,18 @@ export type IntervalPrescription = { rounds: number; workSeconds: number; restSe
  */
 export const intervalsByLevel: Record<ExperienceLevel, IntervalPrescription[]> = {
   beginner: [{ rounds: 6, workSeconds: 30, restSeconds: 60 }],
-  intermediate: [{ rounds: 8, workSeconds: 30, restSeconds: 30 }],
+  intermediate: [
+    { rounds: 4, workSeconds: 120, restSeconds: 120 },
+    { rounds: 8, workSeconds: 30, restSeconds: 30 },
+  ],
   advanced: [
     { rounds: 4, workSeconds: 180, restSeconds: 120 },
     { rounds: 10, workSeconds: 30, restSeconds: 30 },
   ],
 }
+
+/** From this length on, an effort needs pacing, and the texts say so. */
+export const LONG_EFFORT_SECONDS = 120
 
 /** Easy minutes of the same movement before the hard ones, instead of floor mobility. */
 export const INTERVAL_EASY_START_SECONDS = 5 * 60

@@ -16,8 +16,10 @@ import {
   powerIds,
   limitationRules,
   prescriptions,
+  rotationAndSideIds,
   skillLiftIds,
   steadyCardioIds,
+  trunkTurnIds,
   type GeneratorGoal,
 } from '@/data/planTemplates'
 import { roundSeconds } from '@/data/defaultRoutines/build'
@@ -411,8 +413,105 @@ describe('generatePlan properties', () => {
     }
 
     expect([...(rounds.get('beginner') ?? [])]).toEqual(['6x30/60'])
-    expect([...(rounds.get('intermediate') ?? [])]).toEqual(['8x30/30'])
+    expect([...(rounds.get('intermediate') ?? [])].sort()).toEqual(['4x120/120', '8x30/30'])
     expect([...(rounds.get('advanced') ?? [])].sort()).toEqual(['10x30/30', '4x180/120'])
+  })
+
+  it('gives intermediates the long efforts from 30 minutes, and says how to pace them', () => {
+    const intervalDay = (experience: GeneratorOptions['experience'], sessionMinutes: number) => {
+      const { source } = generate({
+        goal: 'conditioning',
+        experience,
+        sessionMinutes,
+        weekdays: [1, 3],
+      })
+      const day = source.routines.find((routine) =>
+        routine.blocks.some((block) => block.kind === 'interval'),
+      )
+      const hard = day?.blocks.find((block) => block.kind === 'interval')
+      return { hard, text: day?.description }
+    }
+    const pacing = en.planGenerator.progression.longEfforts
+
+    for (const minutes of [30, 45, 60]) {
+      const { hard, text } = intervalDay('intermediate', minutes)
+      expect(hard).toMatchObject({ rounds: 4, workSeconds: 120, restSeconds: 120 })
+      expect(text).toContain(pacing)
+    }
+    const short = intervalDay('intermediate', 20)
+    expect(short.hard).toMatchObject({ rounds: 8, workSeconds: 30, restSeconds: 30 })
+    expect(short.text).not.toContain(pacing)
+    expect(intervalDay('beginner', 45).text).not.toContain(pacing)
+  })
+
+  describe('a trunk that turns', () => {
+    const seeds = Array.from({ length: 100 }, (_, index) => index + 1)
+    const turns = (source: PlanSource) =>
+      source.routines.filter((routine) =>
+        blockExerciseIds(routine).some((id) => trunkTurnIds.includes(id)),
+      )
+
+    it('reaches advanced users, who only drew the harder skills', () => {
+      const share = (weekdays: number[], preset: 'home' | 'full-gym') =>
+        seeds.filter(
+          (seed) =>
+            turns(
+              generate(
+                { experience: 'advanced', equipment: equipmentPresets[preset], weekdays },
+                seed,
+              ).source,
+            ).length > 0,
+        ).length
+
+      expect(share([1, 3, 5], 'full-gym')).toBeGreaterThanOrEqual(20)
+      expect(share([1, 2, 4, 5], 'full-gym')).toBeGreaterThanOrEqual(60)
+      expect(share([1, 2, 4, 5], 'home')).toBeGreaterThanOrEqual(60)
+    })
+
+    it('has at most 10 repetitions a side, and says to stop when control goes', () => {
+      for (const goal of generatorGoalIds.filter((id) => id !== 'sport')) {
+        for (const seed of seeds.slice(0, 20)) {
+          const { source } = generate({ goal, weekdays: [1, 2, 4, 5] }, seed)
+          const withTurns = turns(source)
+          for (const routine of source.routines) {
+            const text = en.planGenerator.progression.trunkTurns
+            expect(routine.description?.includes(text)).toBe(withTurns.includes(routine))
+            for (const block of routine.blocks) {
+              const items =
+                block.kind === 'sets' ? [block] : block.kind === 'interval' ? [] : block.exercises
+              for (const item of items.filter(({ exercise }) => trunkTurnIds.includes(exercise))) {
+                expect(item.reps).toBeLessThanOrEqual(10)
+              }
+            }
+          }
+        }
+      }
+    })
+
+    it('takes one of two core slots or more, and leaves a single one open', () => {
+      const coreIds = (weekdays: number[], seed: number) =>
+        generate({ experience: 'intermediate', sessionMinutes: 60, weekdays }, seed)
+          .source.routines.map((routine) =>
+            blockExerciseIds({ ...routine, blocks: routine.blocks.slice(1) }).filter(
+              (id) => exerciseCatalogById.get(id)?.pattern === 'core',
+            ),
+          )
+          .filter((ids) => ids.length > 0)
+
+      const single = new Set<string>()
+      for (const seed of seeds.slice(0, 40)) {
+        const week = coreIds([1, 2, 4, 5], seed)
+        expect(week).toHaveLength(2)
+        expect(
+          week.at(-1)?.every((id) => rotationAndSideIds.includes(id)),
+          `seed ${seed}`,
+        ).toBe(true)
+        coreIds([1, 3, 5], seed)
+          .flat()
+          .forEach((id) => single.add(id))
+      }
+      expect([...single].some((id) => !rotationAndSideIds.includes(id))).toBe(true)
+    })
   })
 
   it('walks for intervals past the first level only when nothing else fits', () => {

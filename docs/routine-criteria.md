@@ -185,11 +185,14 @@ Our choice. It keeps a leg, a push and a pull exercise at every length, as
 
 Our choice of numbers, to be tried in use. Each starts with 3 to 5 easy minutes of the same movement.
 
-| Level        | Intervals                         | Feel                                   |
-| ------------ | --------------------------------- | -------------------------------------- |
-| Beginner     | 6 x 30 s, 60 s easy               | Hard, but could go on for 10 s more    |
-| Intermediate | 8 x 30 s, 30 s easy               | A few words at most                    |
-| Advanced     | 4 x 3 min, 2 min easy, or 10 x 30 | Same. Longer efforts may add more [10] |
+| Level        | Intervals                         | Feel                                                        |
+| ------------ | --------------------------------- | ----------------------------------------------------------- |
+| Beginner     | 6 x 30 s, 60 s easy               | Hard, but could go on for 10 s more                         |
+| Intermediate | 4 x 2 min, 2 min easy, or 8 x 30  | A few words at most, hardly one by the end of a long effort |
+| Advanced     | 4 x 3 min, 2 min easy, or 10 x 30 | Same. Longer efforts may add more [10]                      |
+
+Four efforts of 2 minutes give an intermediate 8 hard minutes instead of 4, and fit from 30 minutes. Published running and cycling
+guides use efforts of 2 to 4 minutes with an easy part of half to all of that time, at an even pace. None of them tests exactly this session.
 
 ## Criteria for sport sessions
 

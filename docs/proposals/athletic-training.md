@@ -3,7 +3,8 @@
 What Gimlagun can learn from _Los 3 tipos de entrenamiento que debes dominar_ (Raúl te entrena, 57 min, Spanish,
 [video](https://www.youtube.com/watch?v=p8BZzmDPGQo)), compared with the app on 2026-12-29.
 
-**Status:** proposal, nothing built. Planned as releases T2, T3, T4 and C3 of [the roadmap](../roadmap.md).
+**Status:** lessons 2, 3 and 5 are live since release T2: see [plan-generator.md](../plan-generator.md), except the band chop of
+lesson 2 (C5). The rest is a proposal, planned as releases T3, T4 and C3 of [the roadmap](../roadmap.md).
 
 ## Conclusion
 
@@ -59,49 +60,14 @@ Measure it again for plans, and keep the last leg, push and pull exercises.
 
 ## 2. A trunk that turns
 
-**The class:** three levels. Train the abs, then resist movement (planks, Pallof press, one-sided carries), then **transfer force** between
-legs and arms with chops and lifts. 6-10 repetitions, never to failure.
-
-**The app** has exercises for all three levels, but does not always reach the last. General fitness plans, same test:
-
-| Level        | Home: resist or make a turn | Full gym: resist or make a turn | Full gym: make a turn |
-| ------------ | --------------------------- | ------------------------------- | --------------------- |
-| Beginner     | 42%                         | 66%                             | 50%                   |
-| Intermediate | 9%                          | 19%                             | 15%                   |
-| Advanced     | **0%**                      | **0%**                          | **0%**                |
-
-Counted: Pallof press, wood chop, half-kneeling lift, Russian twist, plank shoulder tap and rotational throw. The hanging windshield wiper,
-which advanced users do get, turns the body too but is a skill on the bar and does not link legs and arms.
-
-This runs **opposite to the class**: the more advanced the user, the less of it. The cause is `levelScore` in
-`src/lib/planGenerator.ts`: an exercise two levels below the user's scores lower, and only the best scores are drawn. These are nearly all level 1, so
-they always lose to the harder ones. But a chop gets harder with weight, not with skill, as isolation work does.
-
-**Proposal:**
-
-- Let core exercises with a load (Pallof press, chop, lift) suit any level, as `levelScore` already does for isolation.
-- When a week has two or more core slots, make one of them rotation (`rotationAndSideIds`).
-- **At home,** no exercise links legs and arms in a turn: the chop and the lift need a cable, and `equipment` means that all of it is needed, so the entries cannot say
-  "cable or band". Either add one band chop as an exercise of its own, or teach the catalog alternatives. The first is
-  simpler, and justified because no home exercise does this.
-- Lower the Pallof press from 12 to 10 repetitions a side.
+Built, except at home: no exercise there links legs and arms in a turn, because the chop and the lift need a cable, and `equipment`
+means that all of it is needed, so the entries cannot say "cable or band". Either add one band chop as an exercise of its own, or
+teach the catalog alternatives. The first is simpler, and justified because no home exercise does this.
 
 ## 3. Longer intervals
 
-**The class:** intervals work by adding up minutes near the top of the heart's capacity. Long ones last 2-6 minutes, 4-8 times, at an effort of
-9-10 out of 10. Short sprints suit people who mainly want to keep muscle.
-
-**The app:** the advanced get 4 x 3 min, but intermediates only 8 x 30 s, which is 4 hard minutes in all.
-
-**Proposal:**
-
-- **Intermediate:** 4 x 2 min hard, 2 min easy, first in the list, and 8 x 30 s when it does not fit. It takes about 21 minutes
-  with the easy start, so it fits from 30-minute sessions. Beginners stay as they are.
-- **Effort by length:** "a few words at most" suits the start of a long effort. Add "by the end, hardly a word", and "do not
-  start flat out: the last one should be as fast as the first".
-
-**Do not follow him on burpees.** He says that circuits are not HIIT because the muscles tire before the heart. The distinction is useful, but
-circuits remain valid conditioning and people search for that name. "Bodyweight HIIT" can keep it.
+Built. **Do not follow him on burpees.** He says that circuits are not HIIT because the muscles tire before the heart. The distinction is
+useful, but circuits remain valid conditioning and people search for that name. "Bodyweight HIIT" can keep it.
 
 ## 4. Landing before jumping
 
@@ -121,13 +87,7 @@ He also defends fast work for older people, because fast fibers go first with ag
 
 ## 5. Stop when it gets worse
 
-**The class:** in jumps and rotation, the set ends when the movement loses quality, not near failure.
-
-**The app** already says it for power ("stop when you slow down"). Rotation work falls under the general text: stop with 2 or 3 repetitions
-left, and add repetitions up to 15.
-
-**Proposal:** when a routine has a chop, a lift or a Pallof press, add: "Turn with control, and stop the set when you lose it." When
-lesson 1 brings power to general fitness plans, bring its present text too.
+Built for rotation. When lesson 1 brings power to general fitness plans, bring its present text too.
 
 ## 6. Seeing that it works
 
@@ -148,8 +108,7 @@ come first, or there would be nothing to measure.
 
 ## Order of work
 
-1. **Rotation for advanced users** and **4 x 2 min**: small, data and rules with tests. Update `plan-generator.md` and
-   `routine-criteria.md`.
+1. ~~Rotation for advanced users and 4 x 2 min.~~ Live.
 2. **Cardio and power in general fitness plans**, then measure sets lost and time.
 3. **Snap down**, together with the depth drop of `plyometrics.md`.
 4. **Texts** about quality and effort, in en, es and eu.

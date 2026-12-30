@@ -40,6 +40,7 @@ import { exerciseTakesWarmup, exerciseCatalogId } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
   buildDayEntries,
+  effortTexts,
   canBeLoaded,
   hasBalanceExercise,
   libraryRoutineFitsOptions,
@@ -802,6 +803,10 @@ export function generateRoutine(
       : '',
     options.sport ? context.t('routineGenerator.descriptions.sportPrep') : '',
     walksAfter ? context.t('routineGenerator.descriptions.walkAfter') : '',
+    ...effortTexts(
+      fitted.map(({ block }) => block),
+      context.t,
+    ),
     context.t(progressionKey(focus, runs, isFlow(focus, request), options.goal)),
     assisted ? context.t('planGenerator.progression.assisted') : '',
   ]

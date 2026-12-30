@@ -1414,6 +1414,8 @@
       "easyRun": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 2 edo 3 minutu: hankek denbora behar dute luzeago korrika egitera ohitzeko.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
       "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu lurra leun, hartu atseden osoa eta gelditu abiadura galtzean.",
+      "trunkTurns": "Enborra biratzen den edo birari eusten dion ariketetan, mugitu kontrolarekin eta amaitu seriea kontrola galtzean.",
+      "longEfforts": "Ahalegin luzeetan, ez hasi abiadura bizian: azkenak lehenengoa bezain azkarra izan beharko luke. Bakoitzaren amaieran, ia hitzik ere ezingo duzu esan.",
       "sport": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu."
     },
     "intervalName": "Intervaloak: {{exercise}}",

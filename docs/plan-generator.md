@@ -254,7 +254,8 @@ Scoring (higher is better, then a seeded pick among the top scores):
 - Level: for main slots the exact cap scores highest and one below a bit lower. For secondary and
   accessory slots the cap and one level below score the same, and two below scores a bit lower, so
   an intermediate also gets level 1 work and an advanced user level 2. Isolation exercises score
-  the same at any level up to the cap: they get harder with load, not skill.
+  the same at any level up to the cap: they get harder with load, not skill. So do the Pallof press, the wood chop and
+  the half-kneeling lift (`trunkTurnIds`), which advanced users never drew before.
 - Favorites (`favoriteKeys`) and exercises already in the history (`performedCatalogIds`) get a
   boost, so the plan feels familiar.
 - For a sport goal, exercises tagged with that sport get a boost.
@@ -263,6 +264,13 @@ Scoring (higher is better, then a seeded pick among the top scores):
   overlap with `muscles` counts.
 - A slot can name the exact exercises it takes (`onlyIds`) or leaves for another slot (`exceptIds`),
   when patterns and muscles can't tell them apart, like the leg hold of skiing days.
+
+**Rotation:** when two or more different routines of the week have an open core slot, the last one takes it from
+`rotationAndSideIds`, so a week does not only hold or bend the trunk (`trunkTurnTemplate`). A week with one core slot, like push,
+pull and legs, leaves it open. Time fitting can still remove it: it is an accessory, and with two days of 45 minutes the advanced
+usually have no core work left. Over 100 seeds of general fitness at 45 minutes, the advanced plans with one of
+`trunkTurnIds` went from 0% to 35% (three days) and 86% (four) in a full gym, and to 20% and 100% at home, where only the Pallof
+press can be done.
 
 ### 4. Prescriptions
 
@@ -276,6 +284,8 @@ advanced users do one set more on main lifts.
 | Fitness      | 3 x 10, 75 s                                                      | 3 x 10, 60 s | 2 x 12, 45 s |
 | Conditioning | Circuit: 3-4 rounds, 40 s work or 10-15 reps, 60 s between rounds |              |
 | Sport        | 3 x 6, 120 s                                                      | 3 x 8, 90 s  | 2 x 12, 45 s |
+
+`trunkTurnIds` stop at 10 repetitions a side (`TRUNK_TURN_REPS`), in every goal.
 
 Time-based exercises (planks, holds, carries) keep their catalog metric and scale its default
 value instead of using reps. Exercises that go in turn keep their `sides`. `weightKg` is never set: the
@@ -328,7 +338,7 @@ in `intervalsByLevel`.
 | Level        | Easy start | Hard efforts                                                       |
 | ------------ | ---------- | ------------------------------------------------------------------ |
 | Beginner     | 5 min      | 6 x 30 s, 60 s easy                                                |
-| Intermediate | 5 min      | 8 x 30 s, 30 s easy                                                |
+| Intermediate | 5 min      | 4 x 2 min, 2 min easy; 8 x 30 s, 30 s easy when that does not fit  |
 | Advanced     | 5 min      | 4 x 3 min, 2 min easy; 10 x 30 s, 30 s easy when that does not fit |
 
 - When they do not fit, as in a short session with balance work, rounds go one by one, down to 4.
@@ -336,7 +346,8 @@ in `intervalsByLevel`.
   to the easy start.
 - The movement comes from `steadyCardioIds`, with the rules of easy cardio. Flat walking is no hard effort past the
   first level, so the others get it only when nothing else fits the answers.
-- The text says how hard: "a few words at most".
+- The text says how hard: "a few words at most". From efforts of 2 minutes (`LONG_EFFORT_SECONDS`) it adds how to pace them: not
+  flat out from the start, the last as fast as the first, and hardly a word by the end.
 
 ### 6. Time fitting
 
@@ -382,7 +393,8 @@ description rather than data. The workout prefills the last weights and suggests
 - Mobility days: the text of the mobility routine, with no weight or repetitions to add.
 - Easy cardio days: "Keep a pace where you could still talk. When it feels easy, add 5 minutes".
 
-A routine with a power block also says to do it fresh and stop when speed drops, and one with an
+A routine with one of `trunkTurnIds` also says to move with control and stop the set when it is lost (`effortTexts`, shared with
+single routines). A routine with a power block also says to do it fresh and stop when speed drops, and one with an
 `assisted` exercise says to lower the help instead of adding weight.
 
 ## Library routines in plans

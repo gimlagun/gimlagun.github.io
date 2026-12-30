@@ -1414,6 +1414,8 @@
       "easyRun": "Keep a pace where you could still talk. When it feels easy, add 2 or 3 minutes: legs need time to get used to longer runs.",
       "assisted": "On the assisted machine the weight is help: lower it instead of adding weight.",
       "power": "Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down.",
+      "trunkTurns": "On the exercises where the trunk turns or resists a turn, move with control and stop the set when you lose it.",
+      "longEfforts": "In the long efforts, do not start flat out: the last one should be as fast as the first. By the end of each, you can hardly say a word.",
       "sport": "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try."
     },
     "intervalName": "Intervals: {{exercise}}",
