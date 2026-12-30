@@ -2,3 +2,5 @@ node_modules
 dist
 coverage
 package-lock.json
+# Google checks the exact content.
+public/google*.html

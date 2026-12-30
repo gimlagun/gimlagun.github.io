@@ -26,8 +26,9 @@ export default defineConfig({
       manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
-        // Only for link previews: offline, index.html answers for these addresses.
-        globIgnores: ['library.html', 'library/*.html'],
+        // Only for link previews (offline, index.html answers for these addresses) and for
+        // Google's check of who owns the site.
+        globIgnores: ['library.html', 'library/*.html', 'google*.html'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },
