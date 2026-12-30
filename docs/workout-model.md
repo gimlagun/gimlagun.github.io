@@ -150,12 +150,27 @@ of 60 s), `amrap` (720 s), `forTime`, and `ladder` (21-15-9 with a target per ro
 Three layers, each owning one thing:
 
 - **Definition**: `CatalogExercise` in `src/data/exercises.ts` owns names, descriptions, instructions,
-  muscles and equipment, localized. Nothing copies that prose into a routine.
+  muscles and equipment, localized. Nothing copies that prose into a routine. How its instructions are
+  written is in "Instructions" below.
 - **Prescription**: `Exercise` in a block. `src/lib/exerciseRef.ts` resolves its `ref` to a name or a
   description (`exerciseName`, `exerciseDescription`, `exerciseCatalogId`). The catalog id is the only
   link to the definition. A catalog exercise may carry a user rename.
 - **Record**: `RunEntry` while the workout runs, and `PerformedItem` in history. A performed item keeps
   the name, catalog id and target, so history does not depend on the catalog or the routine.
+
+## Instructions
+
+`instructions` in the catalog has three lists, and each item carries its three languages.
+`src/components/ExerciseInstructions.tsx` shows them, in the details of an exercise and in "How to do it" of
+the workout, where they take the place of the description. An exercise of the user has no steps: it shows its
+own description.
+
+- **Steps:** 2 to 6, in order, and the first is the starting position. One or two short sentences: a cue stays
+  with the movement it is about. A safety limit is a step or part of one, never an option. "Finish and switch"
+  is the last one of the exercises per side that say it.
+- **Mistakes:** up to 3. Each reads alone, with its reason or its fix. The screen adds the "Common mistakes"
+  label.
+- **Options:** easier, harder, with weight, or another way to do it.
 
 ## Exercise rules
 

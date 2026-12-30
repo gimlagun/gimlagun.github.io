@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExerciseInstructions } from '@/components/ExerciseInstructions'
 import { EditableTarget } from '@/components/workout/EditableTarget'
 import { LastPerformanceHint } from '@/components/workout/LastPerformanceHint'
 import { SetFields } from '@/components/workout/SetFields'
 import { StageIcon } from '@/components/workout/StageIcon'
 import type { SoundTool } from '@/hooks/useSoundTool'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { exerciseCatalogById, localizedText } from '@/data/exercises'
+import { exerciseCatalogById } from '@/data/exercises'
 import { holdingNow, targetLine } from '@/components/workout/runView'
 import { isSetsBlock, targetForRound, workSecondsOf } from '@/lib/blockHelpers'
 import { blockPreset } from '@/lib/blockPreset'
@@ -117,7 +118,7 @@ function Clock({
   )
 }
 
-/** The words behind the figure: what the exercise is, how it is done and how it went last time. */
+/** The words behind the figure: how the exercise is done and how it went last time. */
 function HowTo({
   item,
   named,
@@ -130,14 +131,16 @@ function HowTo({
 }) {
   const { i18n } = useTranslation()
   const language = i18n.resolvedLanguage ?? i18n.language
-  const texts = howToTexts(item, language)
+  const instructions = instructionsOf(item)
 
   return (
     <div className="flex flex-col gap-1 text-sm text-ink-muted roomy:text-lg display:text-xl">
       {named ? <p className="font-semibold text-ink">{item.name}</p> : null}
-      {texts.map((text) => (
-        <p key={text}>{text}</p>
-      ))}
+      {instructions ? (
+        <ExerciseInstructions instructions={instructions} />
+      ) : (
+        <p>{ownDescription(item, language)}</p>
+      )}
       {named && item.exercise ? (
         <LastPerformanceHint
           performance={lastPerformedSets(pastPerformance, item.exercise, language)}
@@ -147,18 +150,13 @@ function HowTo({
   )
 }
 
-function howToTexts(item: StageItem, language: string): string[] {
-  const catalog = item.catalogId ? exerciseCatalogById.get(item.catalogId) : undefined
-  const description = item.exercise
-    ? exerciseDescription(item.exercise.ref, language)
-    : catalog
-      ? localizedText(catalog.description, language)
-      : ''
+function instructionsOf(item: StageItem) {
+  return item.catalogId ? exerciseCatalogById.get(item.catalogId)?.instructions : undefined
+}
 
-  return [
-    description,
-    catalog?.instructions ? localizedText(catalog.instructions, language) : '',
-  ].filter((text) => text !== '')
+/** What the user wrote about an exercise of their own, which has no steps. */
+function ownDescription(item: StageItem, language: string): string {
+  return item.exercise ? exerciseDescription(item.exercise.ref, language) : ''
 }
 
 /**
@@ -348,7 +346,7 @@ export function NowPanel({
     following !== undefined &&
     (segment.restInside ||
       !(following?.role === 'rest' || (following?.role === 'ready' && !following.betweenBlocks)))
-  const hasHowTo = items.some((item) => howToTexts(item, language).length > 0)
+  const hasHowTo = items.some((item) => instructionsOf(item) || ownDescription(item, language))
 
   // The −15 s and +15 s of a rest take the place beside the clock.
   const clockTools = clock && (!resting || paused) ? tools.filter((tool) => tool.icon) : []

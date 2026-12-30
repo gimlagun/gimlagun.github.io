@@ -25,6 +25,21 @@ describe('ExerciseDetails', () => {
     expect(within(alternatives).getByRole('button', { name: 'Push-up' })).toBeInTheDocument()
   })
 
+  it('shows the technique as steps before the benefits, with the mistakes apart', () => {
+    render(<ExerciseDetails exercise={catalogExercise('bench-press')} />)
+
+    const [steps] = screen.getAllByRole('list')
+    expect(steps?.tagName).toBe('OL')
+    expect(within(steps as HTMLElement).getAllByRole('listitem')).toHaveLength(3)
+    expect(
+      steps?.compareDocumentPosition(screen.getByText('Benefits')) ===
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBe(true)
+    expect(
+      within(screen.getByRole('list', { name: 'Common mistakes' })).getAllByRole('listitem'),
+    ).toHaveLength(2)
+  })
+
   it('opens an alternative in place and goes back to the exercise', () => {
     render(<ExerciseDetails exercise={catalogExercise('bench-press')} />)
 

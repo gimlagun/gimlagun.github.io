@@ -12,8 +12,8 @@ An animated exercise needs two files, and a test fails when the second is missin
 
 ## Adding a scene
 
-1. Read the exercise's description and instructions in `src/data/exercises.ts`. The picture must show
-   what they say, even where the mannequin does not.
+1. Read the exercise's description and the steps and mistakes of its instructions in
+   `src/data/exercises.ts`. The picture must show what the steps say, even where the mannequin does not.
 2. Run the picture tool. Without a scene file it shows the automatic conversion and what it loses.
 3. Write the scene file. It exports `scene` and `checks`, and nothing else is edited.
    - `converted(animationOf(id), { camera, still, hints })` gives depth to the mannequin animation. Use

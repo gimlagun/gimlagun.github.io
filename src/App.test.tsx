@@ -807,10 +807,10 @@ describe('App', () => {
     await renderAt('/workout/routine-1')
 
     const focus = screen.getByRole('region', { name: 'Now' })
-    const description = within(focus).getByText(
-      'Lying on a flat bench, lower a barbell to the chest and push it back up.',
+    const step = within(focus).getByText(
+      'Lie with the eyes under the bar and the feet flat on the floor.',
     )
-    expect(description.closest('#how-to')).toHaveClass('hidden')
+    expect(step.closest('#how-to')).toHaveClass('hidden')
 
     const toggle = within(focus).getByRole('button', { name: /how to do it/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -818,7 +818,7 @@ describe('App', () => {
     fireEvent.click(toggle)
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(description.closest('#how-to')).not.toHaveClass('hidden')
+    expect(step.closest('#how-to')).not.toHaveClass('hidden')
   })
 
   it('keeps the figure on screen before, during and after a set, and next to the routine', async () => {

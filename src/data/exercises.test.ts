@@ -37,7 +37,24 @@ describe('exercise catalog', () => {
     }
   })
 
-  it('documents the benefits, risks and technique of every exercise', () => {
+  it('explains every exercise in steps, with the mistakes and options apart', () => {
+    // The screen adds the label, so a text never carries it.
+    const label = /common mistake|error común|errores comunes|ohiko akats/i
+    for (const { id, instructions } of exerciseCatalog) {
+      const { steps, mistakes = [], options = [] } = instructions
+      expect(steps.length, id).toBeGreaterThanOrEqual(2)
+      expect(steps.length, id).toBeLessThanOrEqual(6)
+      expect(mistakes.length, id).toBeLessThanOrEqual(3)
+      for (const text of [...steps, ...mistakes, ...options]) {
+        for (const language of languages) {
+          expect(text[language], id).toMatch(/^[\p{Lu}\d].*\.$/u)
+          expect(text[language], id).not.toMatch(label)
+        }
+      }
+    }
+  })
+
+  it('documents the benefits and risks of every exercise', () => {
     for (const exercise of exerciseCatalog) {
       expect(exercise.benefits).toBeDefined()
       if (!exercise.benefits) {
@@ -48,14 +65,9 @@ describe('exercise catalog', () => {
         expect(exercise.benefits[language].trim()).not.toBe('')
       }
 
-      for (const detail of [exercise.risks, exercise.instructions]) {
-        expect(detail, exercise.id).toBeDefined()
-        if (!detail) {
-          continue
-        }
-        for (const language of languages) {
-          expect(detail[language].trim()).not.toBe('')
-        }
+      expect(exercise.risks, exercise.id).toBeDefined()
+      for (const language of languages) {
+        expect(exercise.risks?.[language].trim(), exercise.id).not.toBe('')
       }
     }
   })
@@ -99,9 +111,11 @@ describe('exercise catalog', () => {
     )
     expect(optional.length).toBeGreaterThan(0)
     for (const { id, instructions } of optional) {
-      expect(instructions?.en, id).toMatch(/dumbbell/)
-      expect(instructions?.es, id).toMatch(/mancuerna/)
-      expect(instructions?.eu, id).toMatch(/mankuerna/)
+      const texts = [...instructions.steps, ...(instructions.options ?? [])]
+      const said = (language: 'en' | 'es' | 'eu') => texts.map((text) => text[language]).join(' ')
+      expect(said('en'), id).toMatch(/dumbbell/)
+      expect(said('es'), id).toMatch(/mancuerna/)
+      expect(said('eu'), id).toMatch(/mankuerna/)
     }
   })
 

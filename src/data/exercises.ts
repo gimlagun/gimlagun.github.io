@@ -121,6 +121,16 @@ export type LocalizedText = {
   eu: string
 }
 
+/** Each item has its three languages, so none can lack a step. How to write them: docs/workout-model.md, "Instructions". */
+export type ExerciseInstructions = {
+  /** What to do, in order. One action each, with the cue that belongs to it. */
+  steps: LocalizedText[]
+  /** What goes wrong most often, one each, with the fix when there is one. */
+  mistakes?: LocalizedText[]
+  /** How to make it easier or harder, or another way to do it. */
+  options?: LocalizedText[]
+}
+
 export type CatalogExercise = {
   id: string
   name: LocalizedText
@@ -165,8 +175,8 @@ export type CatalogExercise = {
   benefits?: LocalizedText
   /** Who should be careful with it, when that applies. */
   risks?: LocalizedText
-  /** Step-by-step technique for exercises that need it. */
-  instructions?: LocalizedText
+  /** Step-by-step technique, with what goes wrong and other ways to do it. */
+  instructions: ExerciseInstructions
   /**
    * How well it trains each muscle, from primary to supporting. Mobility work
    * lists what it stretches or moves, all at 0.
@@ -518,9 +528,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Barrak harrapa zaitzake errepikapen batean huts egiten baduzu: erabili segurtasun-barrak edo eskatu norbaiti zaintzeko. Aldatu heldulekuaren zabalera edo jaitsi pisua sorbaldak min ematen badizu.',
     },
     instructions: {
-      en: 'Lie with the eyes under the bar and the feet flat on the floor. Hold the bar a little wider than the shoulders and pull the shoulder blades together. Lower it slowly to the middle of the chest, then push up until the arms are straight. Common mistakes: opening the elbows straight out to the sides (keep them about halfway to the body) and bouncing the bar off the chest.',
-      es: 'Túmbate con los ojos bajo la barra y los pies apoyados en el suelo. Agarra la barra algo más ancho que los hombros y junta las escápulas. Bájala despacio al centro del pecho y empuja hasta estirar los brazos. Errores comunes: abrir los codos del todo hacia los lados (llévalos a medio camino del cuerpo) y rebotar la barra en el pecho.',
-      eu: 'Etzan begiak barraren azpian eta oinak lurrean dituzula. Heldu barrari sorbaldak baino pixka bat zabalago eta elkartu omoplatoak. Jaitsi poliki bularraren erdiraino, eta bultzatu gora besoak luzatu arte. Ohiko akatsak: ukondoak alboetara guztiz irekitzea (eraman gorputzerako erdibidean) eta barrak bularrean errebotatzea.',
+      steps: [
+        {
+          en: 'Lie with the eyes under the bar and the feet flat on the floor.',
+          es: 'Túmbate con los ojos bajo la barra y los pies apoyados en el suelo.',
+          eu: 'Etzan begiak barraren azpian eta oinak lurrean dituzula.',
+        },
+        {
+          en: 'Hold the bar a little wider than the shoulders and pull the shoulder blades together.',
+          es: 'Agarra la barra algo más ancho que los hombros y junta las escápulas.',
+          eu: 'Heldu barrari sorbaldak baino pixka bat zabalago eta elkartu omoplatoak.',
+        },
+        {
+          en: 'Lower it slowly to the middle of the chest, then push up until the arms are straight.',
+          es: 'Bájala despacio al centro del pecho y empuja hasta estirar los brazos.',
+          eu: 'Jaitsi poliki bularraren erdiraino, eta bultzatu gora besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Opening the elbows straight out to the sides. Keep them about halfway to the body.',
+          es: 'Abrir los codos del todo hacia los lados. Llévalos a medio camino del cuerpo.',
+          eu: 'Ukondoak alboetara guztiz irekitzea. Eraman gorputzerako erdibidean.',
+        },
+        {
+          en: 'Bouncing the bar off the chest.',
+          es: 'Rebotar la barra en el pecho.',
+          eu: 'Barrak bularrean errebotatzea.',
+        },
+      ],
     },
     muscles: { chest: 4, triceps: 2, 'front-delts': 2 },
     sports: ['basketball', 'football', 'martial-arts'],
@@ -554,9 +590,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili segurtasun-barrak edo eskatu norbaiti zaintzeko pisu handiekin. Banku lauan baino gutxiago altxatuko duzu; hasi pisu txikiagoarekin.',
     },
     instructions: {
-      en: 'Tilt the bench slightly, about 15 to 30 degrees, and keep the feet flat on the floor. Lower the bar slowly to the upper chest with the elbows about halfway to the body, then push up until the arms are straight. Common mistake: setting the bench too steep, which moves the work to the shoulders.',
-      es: 'Inclina el banco un poco, entre 15 y 30 grados, y apoya los pies en el suelo. Baja la barra despacio a la parte alta del pecho con los codos a medio camino del cuerpo y empuja hasta estirar los brazos. Error común: inclinar demasiado el banco, porque el trabajo pasa a los hombros.',
-      eu: 'Inklinatu bankua pixka bat, 15-30 gradu, eta jarri oinak lurrean. Jaitsi barra poliki bularraren goiko aldera, ukondoak gorputzerako erdibidean dituzula, eta bultzatu gora besoak luzatu arte. Ohiko akatsa: bankua gehiegi inklinatzea, lana sorbaldetara pasatzen baita.',
+      steps: [
+        {
+          en: 'Tilt the bench slightly, about 15 to 30 degrees, and keep the feet flat on the floor.',
+          es: 'Inclina el banco un poco, entre 15 y 30 grados, y apoya los pies en el suelo.',
+          eu: 'Inklinatu bankua pixka bat, 15-30 gradu, eta jarri oinak lurrean.',
+        },
+        {
+          en: 'Lower the bar slowly to the upper chest with the elbows about halfway to the body, then push up until the arms are straight.',
+          es: 'Baja la barra despacio a la parte alta del pecho con los codos a medio camino del cuerpo y empuja hasta estirar los brazos.',
+          eu: 'Jaitsi barra poliki bularraren goiko aldera, ukondoak gorputzerako erdibidean dituzula, eta bultzatu gora besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Setting the bench too steep, which moves the work to the shoulders.',
+          es: 'Inclinar demasiado el banco, porque el trabajo pasa a los hombros.',
+          eu: 'Bankua gehiegi inklinatzea, lana sorbaldetara pasatzen baita.',
+        },
+      ],
     },
     muscles: { chest: 4, 'front-delts': 3, triceps: 2 },
     sports: ['swimming', 'basketball'],
@@ -590,9 +642,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Mankuerna astunak posizioan jartzea da zailena: jarri izterren gainean eta lagundu belaunekin etzatean.',
     },
     instructions: {
-      en: 'Lie down with the dumbbells above the chest, arms straight and palms facing your feet. Lower them slowly to the sides of the chest until the elbows are level with the bench or slightly below, then push up. Common mistake: letting the weights drift out to the sides; keep each wrist above its elbow.',
-      es: 'Túmbate con las mancuernas sobre el pecho, los brazos estirados y las palmas hacia los pies. Bájalas despacio a los lados del pecho hasta que los codos queden a la altura del banco o algo por debajo, y empuja. Error común: dejar que las mancuernas se vayan hacia fuera; mantén cada muñeca encima de su codo.',
-      eu: 'Etzan mankuernak bularraren gainean, besoak luzatuta eta esku-ahurrak oinetara begira. Jaitsi poliki bularraren alboetara, ukondoak bankuaren parean edo pixka bat beherago egon arte, eta bultzatu gora. Ohiko akatsa: pisuak kanpora joaten uztea; mantendu eskumutur bakoitza bere ukondoaren gainean.',
+      steps: [
+        {
+          en: 'Lie down with the dumbbells above the chest, arms straight and palms facing your feet.',
+          es: 'Túmbate con las mancuernas sobre el pecho, los brazos estirados y las palmas hacia los pies.',
+          eu: 'Etzan mankuernak bularraren gainean, besoak luzatuta eta esku-ahurrak oinetara begira.',
+        },
+        {
+          en: 'Lower them slowly to the sides of the chest until the elbows are level with the bench or slightly below, then push up.',
+          es: 'Bájalas despacio a los lados del pecho hasta que los codos queden a la altura del banco o algo por debajo, y empuja.',
+          eu: 'Jaitsi poliki bularraren alboetara, ukondoak bankuaren parean edo pixka bat beherago egon arte, eta bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the weights drift out to the sides. Keep each wrist above its elbow.',
+          es: 'Dejar que las mancuernas se vayan hacia fuera. Mantén cada muñeca encima de su codo.',
+          eu: 'Pisuak kanpora joaten uztea. Mantendu eskumutur bakoitza bere ukondoaren gainean.',
+        },
+      ],
     },
     muscles: { chest: 4, triceps: 2, 'front-delts': 2 },
     sports: ['basketball', 'football'],
@@ -622,9 +690,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Eskumuturrek gogaitzen bazaituzte, heldu mankuerna edo euskarri batzuei, zuzen mantentzeko.',
     },
     instructions: {
-      en: 'Place the hands a little wider than the shoulders and make one straight line from head to heels. Tighten the belly and glutes. Lower until the chest is almost on the floor, with the elbows pointing diagonally back, then push up. Common mistakes: letting the hips sag and doing only half the way down. If it is too hard, put the knees on the floor or the hands on a bench.',
-      es: 'Apoya las manos algo más separadas que los hombros y forma una línea recta de la cabeza a los talones. Aprieta abdomen y glúteos. Baja hasta que el pecho casi toque el suelo, con los codos en diagonal hacia atrás, y sube. Errores comunes: hundir la cadera y bajar solo a medias. Si te cuesta, apoya las rodillas o pon las manos en un banco.',
-      eu: 'Jarri eskuak sorbaldak baino pixka bat zabalago eta egin lerro zuzena burutik orpoetara. Estutu sabela eta gluteoak. Jaitsi bularrak lurra ia ukitu arte, ukondoak diagonalean atzera begira, eta bultzatu gora. Ohiko akatsak: aldakak hondoratzea eta erdiraino bakarrik jaistea. Zailegia bada, jarri belaunak lurrean edo eskuak banku batean.',
+      steps: [
+        {
+          en: 'Place the hands a little wider than the shoulders and make one straight line from head to heels. Tighten the belly and glutes.',
+          es: 'Apoya las manos algo más separadas que los hombros y forma una línea recta de la cabeza a los talones. Aprieta abdomen y glúteos.',
+          eu: 'Jarri eskuak sorbaldak baino pixka bat zabalago eta egin lerro zuzena burutik orpoetara. Estutu sabela eta gluteoak.',
+        },
+        {
+          en: 'Lower until the chest is almost on the floor, with the elbows pointing diagonally back, then push up.',
+          es: 'Baja hasta que el pecho casi toque el suelo, con los codos en diagonal hacia atrás, y sube.',
+          eu: 'Jaitsi bularrak lurra ia ukitu arte, ukondoak diagonalean atzera begira, eta bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+        {
+          en: 'Doing only half the way down.',
+          es: 'Bajar solo a medias.',
+          eu: 'Erdiraino bakarrik jaistea.',
+        },
+      ],
+      options: [
+        {
+          en: 'If it is too hard, put the knees on the floor or the hands on a bench.',
+          es: 'Si te cuesta, apoya las rodillas o pon las manos en un banco.',
+          eu: 'Zailegia bada, jarri belaunak lurrean edo eskuak banku batean.',
+        },
+      ],
     },
     muscles: { chest: 3, triceps: 2, 'front-delts': 2, abs: 1 },
     sports: ['martial-arts', 'basketball', 'surfing'],
@@ -654,9 +750,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gelditu eskumuturretan edo koskoetan mina baduzu, eta galdetu profesional bati minak jarraitzen badu. Egin beti gainazal bigun batean, eta ez egunero.',
     },
     instructions: {
-      en: 'On a mat or a folded towel, close the fists and place them a little wider than the shoulders. Keep the back of each hand in line with the forearm. Make a straight line from head to heels and tighten the belly and glutes. Lower with the elbows pointing diagonally back and push up. Common mistakes: letting the wrists tip to one side and the hips sag. Start with the knees on the floor until the wrists stay steady.',
-      es: 'Sobre una esterilla o una toalla doblada, cierra los puños y apóyalos algo más separados que los hombros. Mantén el dorso de cada mano en línea con el antebrazo. Forma una línea recta de la cabeza a los talones y aprieta abdomen y glúteos. Baja con los codos en diagonal hacia atrás y empuja. Errores comunes: dejar que las muñecas se tuerzan y hundir la cadera. Empieza con las rodillas en el suelo hasta que las muñecas estén firmes.',
-      eu: 'Esterilla edo eskuoihal tolestu baten gainean, itxi ukabilak eta jarri sorbaldak baino pixka bat zabalago. Mantendu esku bakoitzaren gainaldea besaurrearekin lerroan. Egin lerro zuzena burutik orpoetara eta estutu sabela eta gluteoak. Jaitsi ukondoak diagonalean atzera begira dituzula, eta bultzatu gora. Ohiko akatsak: eskumuturrak okertzen uztea eta aldakak hondoratzea. Hasi belaunak lurrean dituzula, eskumuturrak irmo egon arte.',
+      steps: [
+        {
+          en: 'On a mat or a folded towel, close the fists and place them a little wider than the shoulders.',
+          es: 'Sobre una esterilla o una toalla doblada, cierra los puños y apóyalos algo más separados que los hombros.',
+          eu: 'Esterilla edo eskuoihal tolestu baten gainean, itxi ukabilak eta jarri sorbaldak baino pixka bat zabalago.',
+        },
+        {
+          en: 'Keep the back of each hand in line with the forearm.',
+          es: 'Mantén el dorso de cada mano en línea con el antebrazo.',
+          eu: 'Mantendu esku bakoitzaren gainaldea besaurrearekin lerroan.',
+        },
+        {
+          en: 'Make a straight line from head to heels and tighten the belly and glutes.',
+          es: 'Forma una línea recta de la cabeza a los talones y aprieta abdomen y glúteos.',
+          eu: 'Egin lerro zuzena burutik orpoetara eta estutu sabela eta gluteoak.',
+        },
+        {
+          en: 'Lower with the elbows pointing diagonally back and push up.',
+          es: 'Baja con los codos en diagonal hacia atrás y empuja.',
+          eu: 'Jaitsi ukondoak diagonalean atzera begira dituzula, eta bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the wrists tip to one side.',
+          es: 'Dejar que las muñecas se tuerzan.',
+          eu: 'Eskumuturrak okertzen uztea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Start with the knees on the floor until the wrists stay steady.',
+          es: 'Empieza con las rodillas en el suelo hasta que las muñecas estén firmes.',
+          eu: 'Hasi belaunak lurrean dituzula, eskumuturrak irmo egon arte.',
+        },
+      ],
     },
     muscles: { chest: 3, triceps: 2, 'front-delts': 2, abs: 1, forearms: 1 },
     sports: ['martial-arts', 'basketball'],
@@ -686,9 +820,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia pisu gutxirekin. Ez utzi kableei eskuak sorbalden atzera eramaten, deserosoa bazaizu.',
     },
     instructions: {
-      en: 'Set both pulleys at shoulder height, hold a handle in each hand and take a step forward with one foot in front. With the elbows slightly bent, bring the hands together in front of the chest as if hugging a tree, then open slowly until you feel a stretch. Common mistake: bending and straightening the elbows, which turns it into a press.',
-      es: 'Coloca las dos poleas a la altura de los hombros, coge un agarre en cada mano y da un paso adelante. Con los codos algo doblados, junta las manos delante del pecho como si abrazaras un árbol y abre despacio hasta notar un estiramiento. Error común: doblar y estirar los codos, porque se convierte en un press.',
-      eu: 'Jarri bi poleak sorbalden altueran, heldu helduleku bati esku bakoitzarekin eta eman urrats bat aurrera. Ukondoak pixka bat tolestuta, elkartu eskuak bularraren aurrean zuhaitz bat besarkatuko bazenu bezala, eta ireki poliki luzaketa sentitu arte. Ohiko akatsa: ukondoak tolestu eta luzatzea, press bihurtzen baita.',
+      steps: [
+        {
+          en: 'Set both pulleys at shoulder height, hold a handle in each hand and take a step forward with one foot in front.',
+          es: 'Coloca las dos poleas a la altura de los hombros, coge un agarre en cada mano y da un paso adelante.',
+          eu: 'Jarri bi poleak sorbalden altueran, heldu helduleku bati esku bakoitzarekin eta eman urrats bat aurrera.',
+        },
+        {
+          en: 'With the elbows slightly bent, bring the hands together in front of the chest as if hugging a tree, then open slowly until you feel a stretch.',
+          es: 'Con los codos algo doblados, junta las manos delante del pecho como si abrazaras un árbol y abre despacio hasta notar un estiramiento.',
+          eu: 'Ukondoak pixka bat tolestuta, elkartu eskuak bularraren aurrean zuhaitz bat besarkatuko bazenu bezala, eta ireki poliki luzaketa sentitu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending and straightening the elbows, which turns it into a press.',
+          es: 'Doblar y estirar los codos, porque se convierte en un press.',
+          eu: 'Ukondoak tolestu eta luzatzea, press bihurtzen baita.',
+        },
+      ],
     },
     muscles: { chest: 4 },
     sports: ['swimming'],
@@ -719,9 +869,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Asko jaisteak sorbaldaren aurrealdea nabarmen luzatzen du; jaitsi eroso zauden arte bakarrik. Makina lagunduak edo banda batek laguntzen dute indarra hartu bitartean.',
     },
     instructions: {
-      en: 'Start with the arms straight and the shoulders away from the ears. Lean the chest forward, bend the elbows and lower slowly until the upper arms are about parallel to the floor, then push up. Common mistakes: shrugging the shoulders, swinging the legs and dropping fast.',
-      es: 'Empieza con los brazos estirados y los hombros lejos de las orejas. Inclina el pecho hacia delante, dobla los codos y baja despacio hasta que la parte alta del brazo quede casi paralela al suelo, y empuja. Errores comunes: encoger los hombros, balancear las piernas y dejarse caer.',
-      eu: 'Hasi besoak luzatuta eta sorbaldak belarrietatik urrun. Makurtu bularra aurrera, tolestu ukondoak eta jaitsi poliki goiko besoak lurrarekiko ia paralelo egon arte, eta bultzatu gora. Ohiko akatsak: sorbaldak igotzea, hankak kulunkatzea eta azkar erortzea.',
+      steps: [
+        {
+          en: 'Start with the arms straight and the shoulders away from the ears.',
+          es: 'Empieza con los brazos estirados y los hombros lejos de las orejas.',
+          eu: 'Hasi besoak luzatuta eta sorbaldak belarrietatik urrun.',
+        },
+        {
+          en: 'Lean the chest forward, bend the elbows and lower slowly until the upper arms are about parallel to the floor, then push up.',
+          es: 'Inclina el pecho hacia delante, dobla los codos y baja despacio hasta que la parte alta del brazo quede casi paralela al suelo, y empuja.',
+          eu: 'Makurtu bularra aurrera, tolestu ukondoak eta jaitsi poliki goiko besoak lurrarekiko ia paralelo egon arte, eta bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+        {
+          en: 'Swinging the legs.',
+          es: 'Balancear las piernas.',
+          eu: 'Hankak kulunkatzea.',
+        },
+        {
+          en: 'Dropping fast.',
+          es: 'Dejarse caer.',
+          eu: 'Azkar erortzea.',
+        },
+      ],
     },
     muscles: { chest: 4, triceps: 3, 'front-delts': 2 },
     sports: ['climbing', 'basketball'],
@@ -752,9 +928,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ohi baino askoz gehiago egiteak ukondoetako mina eragin dezake; gehitu errepikapenak pixkanaka.',
     },
     instructions: {
-      en: 'Hold the bar a little wider than the shoulders and hang with straight arms. First pull the shoulders down away from the ears, then drive the elbows toward the ribs until the chin is over the bar. Lower slowly until the arms are straight. Common mistakes: kicking with the legs, stretching the neck to reach the bar and not going all the way down.',
-      es: 'Agarra la barra algo más ancho que los hombros y cuélgate con los brazos estirados. Primero baja los hombros, lejos de las orejas, y después lleva los codos hacia las costillas hasta pasar la barbilla. Baja despacio hasta estirar los brazos. Errores comunes: patalear, estirar el cuello para llegar y no bajar del todo.',
-      eu: 'Heldu barrari sorbaldak baino pixka bat zabalago eta zintzilikatu besoak luzatuta. Lehenik jaitsi sorbaldak belarrietatik urrun, eta gero eraman ukondoak saihetsetarantz kokotsak barra gainditu arte. Jaitsi poliki besoak luzatu arte. Ohiko akatsak: hankekin bultzada hartzea, lepoa luzatzea iristeko eta guztiz ez jaistea.',
+      steps: [
+        {
+          en: 'Hold the bar a little wider than the shoulders and hang with straight arms.',
+          es: 'Agarra la barra algo más ancho que los hombros y cuélgate con los brazos estirados.',
+          eu: 'Heldu barrari sorbaldak baino pixka bat zabalago eta zintzilikatu besoak luzatuta.',
+        },
+        {
+          en: 'First pull the shoulders down away from the ears, then drive the elbows toward the ribs until the chin is over the bar.',
+          es: 'Primero baja los hombros, lejos de las orejas, y después lleva los codos hacia las costillas hasta pasar la barbilla.',
+          eu: 'Lehenik jaitsi sorbaldak belarrietatik urrun, eta gero eraman ukondoak saihetsetarantz kokotsak barra gainditu arte.',
+        },
+        {
+          en: 'Lower slowly until the arms are straight.',
+          es: 'Baja despacio hasta estirar los brazos.',
+          eu: 'Jaitsi poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Kicking with the legs.',
+          es: 'Patalear.',
+          eu: 'Hankekin bultzada hartzea.',
+        },
+        {
+          en: 'Stretching the neck to reach the bar.',
+          es: 'Estirar el cuello para llegar.',
+          eu: 'Lepoa luzatzea iristeko.',
+        },
+        {
+          en: 'Not going all the way down.',
+          es: 'No bajar del todo.',
+          eu: 'Guztiz ez jaistea.',
+        },
+      ],
     },
     muscles: { lats: 4, 'upper-back': 3, biceps: 2, forearms: 2 },
     sports: ['climbing', 'swimming', 'rowing', 'surfing'],
@@ -785,9 +992,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Esku-ahurrak zuri begira edukitzeak eskumuturretan edo ukondoetan gogait eragin dezake; hurbildu eskuak edo erabili helduleku paraleloak.',
     },
     instructions: {
-      en: 'Hold the bar at shoulder width with the palms facing you and hang with straight arms. Pull the shoulders down, then bring the elbows to the ribs until the chin is over the bar. Lower slowly until the arms are straight. Common mistakes: swinging the body and stopping halfway down.',
-      es: 'Agarra la barra al ancho de los hombros con las palmas hacia ti y cuélgate con los brazos estirados. Baja los hombros y lleva los codos a las costillas hasta pasar la barbilla. Baja despacio hasta estirar los brazos. Errores comunes: balancear el cuerpo y quedarse a medio bajar.',
-      eu: 'Heldu barrari sorbalden zabaleran, esku-ahurrak zuri begira, eta zintzilikatu besoak luzatuta. Jaitsi sorbaldak eta eraman ukondoak saihetsetara kokotsak barra gainditu arte. Jaitsi poliki besoak luzatu arte. Ohiko akatsak: gorputza kulunkatzea eta erdibidean gelditzea jaistean.',
+      steps: [
+        {
+          en: 'Hold the bar at shoulder width with the palms facing you and hang with straight arms.',
+          es: 'Agarra la barra al ancho de los hombros con las palmas hacia ti y cuélgate con los brazos estirados.',
+          eu: 'Heldu barrari sorbalden zabaleran, esku-ahurrak zuri begira, eta zintzilikatu besoak luzatuta.',
+        },
+        {
+          en: 'Pull the shoulders down, then bring the elbows to the ribs until the chin is over the bar.',
+          es: 'Baja los hombros y lleva los codos a las costillas hasta pasar la barbilla.',
+          eu: 'Jaitsi sorbaldak eta eraman ukondoak saihetsetara kokotsak barra gainditu arte.',
+        },
+        {
+          en: 'Lower slowly until the arms are straight.',
+          es: 'Baja despacio hasta estirar los brazos.',
+          eu: 'Jaitsi poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the body.',
+          es: 'Balancear el cuerpo.',
+          eu: 'Gorputza kulunkatzea.',
+        },
+        {
+          en: 'Stopping halfway down.',
+          es: 'Quedarse a medio bajar.',
+          eu: 'Erdibidean gelditzea jaistean.',
+        },
+      ],
     },
     muscles: { lats: 4, biceps: 3, 'upper-back': 2, forearms: 2 },
     sports: ['climbing', 'rowing', 'surfing'],
@@ -817,9 +1050,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Ekarri barra aurretik: lepoaren atzetik eramateak sorbaldei gehiago eskatzen die eta ez du ezer gehitzen.',
     },
     instructions: {
-      en: 'Sit with the thighs firmly under the pads and hold the bar a little wider than the shoulders. Lean back very slightly, lift the chest and pull the elbows down until the bar reaches the upper chest. Let it rise slowly until the arms are straight. Common mistake: throwing the body back to move more weight.',
-      es: 'Siéntate con los muslos bien sujetos bajo los rodillos y agarra la barra algo más ancho que los hombros. Inclínate muy poco hacia atrás, saca el pecho y lleva los codos abajo hasta que la barra llegue a la parte alta del pecho. Deja que suba despacio hasta estirar los brazos. Error común: echar el cuerpo atrás para mover más peso.',
-      eu: 'Eseri izterrak euskarrien azpian ondo finkatuta eta heldu barrari sorbaldak baino pixka bat zabalago. Makurtu oso gutxi atzera, atera bularra eta eraman ukondoak behera barra bularraren goiko aldera iritsi arte. Utzi poliki igotzen besoak luzatu arte. Ohiko akatsa: gorputza atzera botatzea pisu gehiago mugitzeko.',
+      steps: [
+        {
+          en: 'Sit with the thighs firmly under the pads and hold the bar a little wider than the shoulders.',
+          es: 'Siéntate con los muslos bien sujetos bajo los rodillos y agarra la barra algo más ancho que los hombros.',
+          eu: 'Eseri izterrak euskarrien azpian ondo finkatuta eta heldu barrari sorbaldak baino pixka bat zabalago.',
+        },
+        {
+          en: 'Lean back very slightly, lift the chest and pull the elbows down until the bar reaches the upper chest.',
+          es: 'Inclínate muy poco hacia atrás, saca el pecho y lleva los codos abajo hasta que la barra llegue a la parte alta del pecho.',
+          eu: 'Makurtu oso gutxi atzera, atera bularra eta eraman ukondoak behera barra bularraren goiko aldera iritsi arte.',
+        },
+        {
+          en: 'Let it rise slowly until the arms are straight.',
+          es: 'Deja que suba despacio hasta estirar los brazos.',
+          eu: 'Utzi poliki igotzen besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Throwing the body back to move more weight.',
+          es: 'Echar el cuerpo atrás para mover más peso.',
+          eu: 'Gorputza atzera botatzea pisu gehiago mugitzeko.',
+        },
+      ],
     },
     muscles: { lats: 4, 'upper-back': 2, biceps: 2 },
     sports: ['swimming', 'climbing', 'surfing'],
@@ -849,9 +1103,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gerrialdeak lan handia egiten du jarrerari eusteko. Goiko bizkarra baino lehenago nekatzen bada, erabili pisu gutxiago edo egin arrauna bularra bankuan bermatuta.',
     },
     instructions: {
-      en: 'Stand with the bar in your hands. Bend the knees a little, push the hips back and lean forward with a flat back until the bar hangs below the knees. Pull it to the belly just below the ribs, squeeze the shoulder blades and lower it slowly. Common mistakes: rounding the back and standing up a little on every rep to help.',
-      es: 'De pie con la barra en las manos, dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta hasta que la barra quede por debajo de las rodillas. Tira de ella hacia el abdomen, justo bajo las costillas, junta las escápulas y baja despacio. Errores comunes: redondear la espalda y levantar el tronco en cada repetición para ayudarte.',
-      eu: 'Zutik, barra eskuetan duzula, tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen, barra belaunen azpitik zintzilik gelditu arte. Ekarri sabelera, saihetsen azpi-azpira, elkartu omoplatoak eta jaitsi poliki. Ohiko akatsak: bizkarra biribiltzea eta enborra altxatzea errepikapen bakoitzean laguntzeko.',
+      steps: [
+        {
+          en: 'Stand with the bar in your hands.',
+          es: 'De pie con la barra en las manos.',
+          eu: 'Zutik, barra eskuetan duzula.',
+        },
+        {
+          en: 'Bend the knees a little, push the hips back and lean forward with a flat back until the bar hangs below the knees.',
+          es: 'Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta hasta que la barra quede por debajo de las rodillas.',
+          eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen, barra belaunen azpitik zintzilik gelditu arte.',
+        },
+        {
+          en: 'Pull it to the belly just below the ribs, squeeze the shoulder blades and lower it slowly.',
+          es: 'Tira de ella hacia el abdomen, justo bajo las costillas, junta las escápulas y baja despacio.',
+          eu: 'Ekarri sabelera, saihetsen azpi-azpira, elkartu omoplatoak eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Standing up a little on every rep to help.',
+          es: 'Levantar el tronco en cada repetición para ayudarte.',
+          eu: 'Enborra altxatzea errepikapen bakoitzean laguntzeko.',
+        },
+      ],
     },
     muscles: { 'upper-back': 4, lats: 3, 'rear-delts': 2, biceps: 2, 'lower-back': 2, forearms: 1 },
     sports: ['rowing', 'climbing'],
@@ -885,9 +1165,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Segurua da pisua pixkanaka igotzen bada. Ikasi barra arinarekin, eta amaitu seriea bizkarra zuzen mantendu ezin duzunean.',
     },
     instructions: {
-      en: 'Stand with the bar over the middle of the feet. Push the hips back, bend the knees until the shins touch the bar and hold it just outside the legs. Flatten the back, tighten the belly and push the floor away until you stand tall. Lower it the same way, hips back first. Common mistakes: rounding the back, letting the bar drift away from the legs, jerking it up and leaning back at the top.',
-      es: 'Colócate con la barra sobre la mitad de los pies. Lleva la cadera atrás, dobla las rodillas hasta que las espinillas toquen la barra y agárrala por fuera de las piernas. Pon la espalda recta, aprieta el abdomen y empuja el suelo hasta quedar de pie. Baja igual, primero la cadera atrás. Errores comunes: redondear la espalda, separar la barra de las piernas, dar un tirón e inclinarse atrás al final.',
-      eu: 'Jarri barra oinen erdiaren gainean duzula. Eraman aldakak atzera, tolestu belaunak bernek barra ukitu arte eta heldu hanken kanpoaldetik. Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik jarri arte. Jaitsi era berean, aldakak atzera lehenik. Ohiko akatsak: bizkarra biribiltzea, barra hanketatik urruntzea, tiratze bortitza egitea eta goian atzera makurtzea.',
+      steps: [
+        {
+          en: 'Stand with the bar over the middle of the feet.',
+          es: 'Colócate con la barra sobre la mitad de los pies.',
+          eu: 'Jarri barra oinen erdiaren gainean duzula.',
+        },
+        {
+          en: 'Push the hips back, bend the knees until the shins touch the bar and hold it just outside the legs.',
+          es: 'Lleva la cadera atrás, dobla las rodillas hasta que las espinillas toquen la barra y agárrala por fuera de las piernas.',
+          eu: 'Eraman aldakak atzera, tolestu belaunak bernek barra ukitu arte eta heldu hanken kanpoaldetik.',
+        },
+        {
+          en: 'Flatten the back, tighten the belly and push the floor away until you stand tall.',
+          es: 'Pon la espalda recta, aprieta el abdomen y empuja el suelo hasta quedar de pie.',
+          eu: 'Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik jarri arte.',
+        },
+        {
+          en: 'Lower it the same way, hips back first.',
+          es: 'Baja igual, primero la cadera atrás.',
+          eu: 'Jaitsi era berean, aldakak atzera lehenik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Letting the bar drift away from the legs.',
+          es: 'Separar la barra de las piernas.',
+          eu: 'Barra hanketatik urruntzea.',
+        },
+        {
+          en: 'Jerking it up or leaning back at the top.',
+          es: 'Dar un tirón o inclinarse atrás al final.',
+          eu: 'Tiratze bortitza egitea edo goian atzera makurtzea.',
+        },
+      ],
     },
     muscles: { glutes: 4, 'lower-back': 4, hamstrings: 3, 'upper-back': 3, quads: 2, forearms: 2 },
     sports: ['football', 'running', 'martial-arts', 'rowing', 'cycling'],
@@ -917,9 +1233,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili segurtasun-barrak dituen rack-a, zure punturik baxuenaren altueran jarrita, trabatuz gero barra bertan uzteko. Igo pisua pixkanaka.',
     },
     instructions: {
-      en: 'Rest the bar on the muscles of the upper back, not on the neck. Stand with the feet at shoulder width and the toes slightly out. Breathe in, tighten the belly and sit down between the heels, with the knees pointing the same way as the toes, until the thighs are about level. Push through the whole foot to stand. Common mistakes: knees falling inward, heels lifting and the back rounding at the bottom.',
-      es: 'Apoya la barra en los músculos de la espalda alta, no en el cuello. Pies al ancho de los hombros y puntas algo hacia fuera. Coge aire, aprieta el abdomen y baja entre los talones, con las rodillas en la dirección de los pies, hasta que los muslos queden casi horizontales. Empuja con todo el pie para subir. Errores comunes: rodillas hacia dentro, talones que se levantan y espalda redondeada abajo.',
-      eu: 'Jarri barra goiko bizkarreko muskuluetan, ez lepoan. Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora. Hartu arnasa, estutu sabela eta jaitsi orpoen artean, belaunak oinen norabidean, izterrak ia horizontal egon arte. Bultzatu oin osoarekin zutitzeko. Ohiko akatsak: belaunak barrura erortzea, orpoak altxatzea eta behean bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Rest the bar on the muscles of the upper back, not on the neck.',
+          es: 'Apoya la barra en los músculos de la espalda alta, no en el cuello.',
+          eu: 'Jarri barra goiko bizkarreko muskuluetan, ez lepoan.',
+        },
+        {
+          en: 'Stand with the feet at shoulder width and the toes slightly out.',
+          es: 'Pies al ancho de los hombros y puntas algo hacia fuera.',
+          eu: 'Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora.',
+        },
+        {
+          en: 'Breathe in, tighten the belly and sit down between the heels, with the knees pointing the same way as the toes, until the thighs are about level.',
+          es: 'Coge aire, aprieta el abdomen y baja entre los talones, con las rodillas en la dirección de los pies, hasta que los muslos queden casi horizontales.',
+          eu: 'Hartu arnasa, estutu sabela eta jaitsi orpoen artean, belaunak oinen norabidean, izterrak ia horizontal egon arte.',
+        },
+        {
+          en: 'Push through the whole foot to stand.',
+          es: 'Empuja con todo el pie para subir.',
+          eu: 'Bultzatu oin osoarekin zutitzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Knees falling inward.',
+          es: 'Rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Heels lifting.',
+          es: 'Talones que se levantan.',
+          eu: 'Orpoak altxatzea.',
+        },
+        {
+          en: 'The back rounding at the bottom.',
+          es: 'Espalda redondeada abajo.',
+          eu: 'Behean bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { quads: 4, glutes: 3, adductors: 2, 'lower-back': 2, hamstrings: 1, abs: 1 },
     sports: [
@@ -958,9 +1310,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hasieran eskumuturrak tenkatuta senti ditzakezu; gurutzatu besoak barraren gainean edo erabili uhalak. Igo ezin baduzu, utzi barra aurrera edo segurtasun-barretan erortzen.',
     },
     instructions: {
-      en: 'Rest the bar on the front of the shoulders, close to the neck, with the fingers under it and the elbows pointing forward. Feet at shoulder width. Tighten the belly, sit straight down with the chest tall and stand up through the whole foot. Common mistake: letting the elbows drop, which rounds the back and makes the bar roll forward.',
-      es: 'Apoya la barra en la parte delantera de los hombros, cerca del cuello, con los dedos debajo y los codos hacia delante. Pies al ancho de los hombros. Aprieta el abdomen, baja recto con el pecho alto y sube empujando con todo el pie. Error común: dejar caer los codos, porque la espalda se redondea y la barra rueda hacia delante.',
-      eu: 'Jarri barra sorbalden aurrealdean, lepotik gertu, behatzak azpian eta ukondoak aurrera begira. Oinak sorbalden zabaleran. Estutu sabela, jaitsi zuzen bularra goian duzula eta igo oin osoarekin bultzatuz. Ohiko akatsa: ukondoak erortzen uztea, bizkarra biribildu eta barrak aurrera egiten baitu.',
+      steps: [
+        {
+          en: 'Rest the bar on the front of the shoulders, close to the neck, with the fingers under it and the elbows pointing forward. Feet at shoulder width.',
+          es: 'Apoya la barra en la parte delantera de los hombros, cerca del cuello, con los dedos debajo y los codos hacia delante. Pies al ancho de los hombros.',
+          eu: 'Jarri barra sorbalden aurrealdean, lepotik gertu, behatzak azpian eta ukondoak aurrera begira. Oinak sorbalden zabaleran.',
+        },
+        {
+          en: 'Tighten the belly, sit straight down with the chest tall and stand up through the whole foot.',
+          es: 'Aprieta el abdomen, baja recto con el pecho alto y sube empujando con todo el pie.',
+          eu: 'Estutu sabela, jaitsi zuzen bularra goian duzula eta igo oin osoarekin bultzatuz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows drop, which rounds the back and makes the bar roll forward.',
+          es: 'Dejar caer los codos, porque la espalda se redondea y la barra rueda hacia delante.',
+          eu: 'Ukondoak erortzen uztea, bizkarra biribildu eta barrak aurrera egiten baitu.',
+        },
+      ],
     },
     muscles: { quads: 4, glutes: 3, 'upper-back': 2, adductors: 1, abs: 1 },
     sports: ['basketball', 'skiing', 'football', 'rowing', 'cycling'],
@@ -994,9 +1362,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Normala da lehen egunetan izterren atzealdean giharretako mina izatea. Hasi pisu gutxirekin eta gelditu bizkarra biribildu beharko litzatekeen puntuan.',
     },
     instructions: {
-      en: 'Stand tall holding the bar against the thighs. Bend the knees slightly and keep them there. Push the hips straight back, as if closing a door with them, and slide the bar down the legs with a flat back until you feel the back of the thighs stretch, usually just below the knees. Squeeze the glutes to stand. Common mistakes: turning it into a squat, rounding the back and trying to reach the floor.',
-      es: 'De pie, con la barra contra los muslos, dobla un poco las rodillas y mantenlas así. Lleva la cadera atrás, como si cerraras una puerta con ella, y desliza la barra por las piernas con la espalda recta hasta notar que se estira la parte trasera del muslo, normalmente justo bajo la rodilla. Aprieta los glúteos para subir. Errores comunes: convertirlo en una sentadilla, redondear la espalda y querer llegar al suelo.',
-      eu: 'Zutik, barra izterren kontra, tolestu belaunak pixka bat eta mantendu horrela. Eraman aldakak atzera, haiekin ate bat itxiko bazenu bezala, eta irristatu barra hanketan behera bizkarra zuzen duzula, izterren atzealdea luzatzen sentitu arte, normalean belaunen azpian. Estutu gluteoak igotzeko. Ohiko akatsak: squat bihurtzea, bizkarra biribiltzea eta lurreraino iritsi nahi izatea.',
+      steps: [
+        {
+          en: 'Stand tall holding the bar against the thighs. Bend the knees slightly and keep them there.',
+          es: 'De pie, con la barra contra los muslos, dobla un poco las rodillas y mantenlas así.',
+          eu: 'Zutik, barra izterren kontra, tolestu belaunak pixka bat eta mantendu horrela.',
+        },
+        {
+          en: 'Push the hips straight back, as if closing a door with them. Slide the bar down the legs with a flat back.',
+          es: 'Lleva la cadera atrás, como si cerraras una puerta con ella. Desliza la barra por las piernas con la espalda recta.',
+          eu: 'Eraman aldakak atzera, haiekin ate bat itxiko bazenu bezala. Irristatu barra hanketan behera bizkarra zuzen duzula.',
+        },
+        {
+          en: 'Stop when you feel the back of the thighs stretch, usually just below the knees.',
+          es: 'Para cuando notes que se estira la parte trasera del muslo, normalmente justo bajo la rodilla.',
+          eu: 'Gelditu izterren atzealdea luzatzen sentitzean, normalean belaunen azpian.',
+        },
+        {
+          en: 'Squeeze the glutes to stand.',
+          es: 'Aprieta los glúteos para subir.',
+          eu: 'Estutu gluteoak igotzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning it into a squat.',
+          es: 'Convertirlo en una sentadilla.',
+          eu: 'Squat bihurtzea.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Trying to reach the floor.',
+          es: 'Querer llegar al suelo.',
+          eu: 'Lurreraino iritsi nahi izatea.',
+        },
+      ],
     },
     muscles: { hamstrings: 4, glutes: 4, 'lower-back': 2 },
     sports: ['running', 'cycling', 'skiing', 'rowing', 'football', 'basketball'],
@@ -1026,9 +1430,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ez jaitsi aldakak eta gerrialdea eserlekutik altxatzeraino. Ez luzatu belaunak kolpean goian.',
     },
     instructions: {
-      en: 'Sit with the back and hips against the pad and place the feet at shoulder width in the middle of the platform. Release the safety, lower slowly until the knees are bent to about 90 degrees, then push through the whole foot until the legs are almost straight. Common mistakes: lifting the heels, letting the knees fall inward and loading so much that you only move a few centimeters.',
-      es: 'Siéntate con la espalda y la cadera contra el respaldo y los pies al ancho de los hombros en el centro de la plataforma. Quita el seguro, baja despacio hasta doblar las rodillas unos 90 grados y empuja con todo el pie hasta casi estirar las piernas. Errores comunes: levantar los talones, meter las rodillas hacia dentro y poner tanto peso que solo te mueves unos centímetros.',
-      eu: 'Eseri bizkarra eta aldakak euskarrian, oinak sorbalden zabaleran plataformaren erdian. Askatu segurtasuna, jaitsi poliki belaunak 90 gradu inguru tolestu arte eta bultzatu oin osoarekin hankak ia luzatu arte. Ohiko akatsak: orpoak altxatzea, belaunak barrura erortzea eta zentimetro gutxi batzuk bakarrik mugitzeko adina pisu jartzea.',
+      steps: [
+        {
+          en: 'Sit with the back and hips against the pad and place the feet at shoulder width in the middle of the platform.',
+          es: 'Siéntate con la espalda y la cadera contra el respaldo y los pies al ancho de los hombros en el centro de la plataforma.',
+          eu: 'Eseri bizkarra eta aldakak euskarrian, oinak sorbalden zabaleran plataformaren erdian.',
+        },
+        {
+          en: 'Release the safety, lower slowly until the knees are bent to about 90 degrees, then push through the whole foot until the legs are almost straight.',
+          es: 'Quita el seguro, baja despacio hasta doblar las rodillas unos 90 grados y empuja con todo el pie hasta casi estirar las piernas.',
+          eu: 'Askatu segurtasuna, jaitsi poliki belaunak 90 gradu inguru tolestu arte eta bultzatu oin osoarekin hankak ia luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the heels.',
+          es: 'Levantar los talones.',
+          eu: 'Orpoak altxatzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Loading so much that you only move a few centimeters.',
+          es: 'Poner tanto peso que solo te mueves unos centímetros.',
+          eu: 'Zentimetro gutxi batzuk bakarrik mugitzeko adina pisu jartzea.',
+        },
+      ],
     },
     muscles: { quads: 4, glutes: 3, adductors: 1, hamstrings: 1 },
     sports: ['basketball', 'skiing', 'rowing', 'cycling'],
@@ -1064,9 +1494,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Aurreko belaunak min ematen badizu, jaitsi gutxiago edo probatu urratsa atzera eginez.',
     },
     instructions: {
-      en: 'Take a long step forward and lower straight down until both knees are bent to about 90 degrees and the back knee almost touches the floor. Push through the front foot and step straight into the next one with the other leg. Keep the chest tall. Once it is easy, hold a dumbbell in each hand at your sides. Common mistakes: letting the front knee fall inward and stepping as if on a tightrope; keep the feet hip-width apart.',
-      es: 'Da un paso largo adelante y baja recto hasta doblar las dos rodillas unos 90 grados, con la de atrás casi en el suelo. Empuja con el pie de delante y pasa directamente al siguiente paso con la otra pierna. Mantén el pecho alto. Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados. Errores comunes: meter la rodilla de delante hacia dentro y caminar como sobre una cuerda; deja los pies al ancho de la cadera.',
-      eu: 'Eman urrats luze bat aurrera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte, atzekoa ia lurrean. Bultzatu aurreko oinarekin eta egin zuzenean hurrengo urratsa beste hankarekin. Mantendu bularra goian. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: aurreko belauna barrura erortzea eta soka baten gainean bezala ibiltzea; eduki oinak aldaken zabaleran.',
+      steps: [
+        {
+          en: 'Take a long step forward and lower straight down until both knees are bent to about 90 degrees and the back knee almost touches the floor.',
+          es: 'Da un paso largo adelante y baja recto hasta doblar las dos rodillas unos 90 grados, con la de atrás casi en el suelo.',
+          eu: 'Eman urrats luze bat aurrera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte, atzekoa ia lurrean.',
+        },
+        {
+          en: 'Push through the front foot and step straight into the next one with the other leg. Keep the chest tall.',
+          es: 'Empuja con el pie de delante y pasa directamente al siguiente paso con la otra pierna. Mantén el pecho alto.',
+          eu: 'Bultzatu aurreko oinarekin eta egin zuzenean hurrengo urratsa beste hankarekin. Mantendu bularra goian.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the front knee fall inward.',
+          es: 'Meter la rodilla de delante hacia dentro.',
+          eu: 'Aurreko belauna barrura erortzea.',
+        },
+        {
+          en: 'Stepping as if on a tightrope. Keep the feet hip-width apart.',
+          es: 'Caminar como sobre una cuerda. Deja los pies al ancho de la cadera.',
+          eu: 'Soka baten gainean bezala ibiltzea. Eduki oinak aldaken zabaleran.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell in each hand at your sides.',
+          es: 'Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
     sports: ['running', 'hiking', 'tennis', 'football', 'basketball'],
@@ -1103,9 +1561,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hasieran oreka da zailena; heldu horma bati edo rack bati. Giharretako min handia uzten du; hasi errepikapen gutxirekin.',
     },
     instructions: {
-      en: 'Stand a long step in front of a bench and rest the top of the back foot on it. Lower straight down until the front thigh is about level, keeping the whole front foot on the floor, then push up with the front leg. Finish all the reps and switch. Once it is easy, hold a dumbbell in each hand at your sides. Common mistakes: standing too close to the bench, pushing with the back leg and letting the front knee fall inward.',
-      es: 'Colócate a un paso largo delante de un banco y apoya en él el empeine del pie de atrás. Baja recto hasta que el muslo de delante quede casi horizontal, con todo el pie de delante en el suelo, y sube con esa pierna. Termina las repeticiones y cambia. Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados. Errores comunes: ponerse demasiado cerca del banco, empujar con la pierna de atrás y meter la rodilla hacia dentro.',
-      eu: 'Jarri bankuaren aurrean, urrats luze batera, eta bermatu atzeko oinaren gainaldea bertan. Jaitsi zuzen aurreko izterra ia horizontal egon arte, aurreko oin osoa lurrean duzula, eta igo hanka horrekin. Amaitu errepikapenak eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: bankutik gertuegi jartzea, atzeko hankarekin bultzatzea eta aurreko belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand a long step in front of a bench and rest the top of the back foot on it.',
+          es: 'Colócate a un paso largo delante de un banco y apoya en él el empeine del pie de atrás.',
+          eu: 'Jarri bankuaren aurrean, urrats luze batera, eta bermatu atzeko oinaren gainaldea bertan.',
+        },
+        {
+          en: 'Lower straight down until the front thigh is about level, keeping the whole front foot on the floor, then push up with the front leg.',
+          es: 'Baja recto hasta que el muslo de delante quede casi horizontal, con todo el pie de delante en el suelo, y sube con esa pierna.',
+          eu: 'Jaitsi zuzen aurreko izterra ia horizontal egon arte, aurreko oin osoa lurrean duzula, eta igo hanka horrekin.',
+        },
+        {
+          en: 'Finish all the reps and switch.',
+          es: 'Termina las repeticiones y cambia.',
+          eu: 'Amaitu errepikapenak eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing too close to the bench.',
+          es: 'Ponerse demasiado cerca del banco.',
+          eu: 'Bankutik gertuegi jartzea.',
+        },
+        {
+          en: 'Pushing with the back leg.',
+          es: 'Empujar con la pierna de atrás.',
+          eu: 'Atzeko hankarekin bultzatzea.',
+        },
+        {
+          en: 'Letting the front knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Aurreko belauna barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell in each hand at your sides.',
+          es: 'Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan.',
+        },
+      ],
     },
     muscles: { quads: 4, glutes: 4, adductors: 1, hamstrings: 1 },
     sports: ['running', 'basketball', 'tennis', 'skiing', 'surfing', 'football', 'cycling'],
@@ -1139,9 +1635,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Besoak minik gabe edo bizkarra arkuatu gabe zuzen igo ezin badituzu, probatu mankuernekin edo press inklinatuarekin.',
     },
     instructions: {
-      en: 'Hold the bar at the collarbones, hands just outside the shoulders and forearms vertical. Squeeze the glutes and belly. Push straight up, moving the head back slightly to let the bar pass, and finish with straight arms and the bar above the middle of the feet. Lower slowly. Common mistakes: leaning back to push and moving the bar around the face instead of straight up.',
-      es: 'Sujeta la barra sobre las clavículas, con las manos justo por fuera de los hombros y los antebrazos verticales. Aprieta glúteos y abdomen. Empuja recto hacia arriba, apartando un poco la cabeza para que pase la barra, y termina con los brazos estirados y la barra sobre la mitad de los pies. Baja despacio. Errores comunes: inclinarse atrás para empujar y rodear la cara con la barra.',
-      eu: 'Eutsi barrari klabikulen gainean, eskuak sorbalden kanpoaldean eta besaurreak bertikal. Estutu gluteoak eta sabela. Bultzatu zuzen gora, burua pixka bat atzera eramanez barrari pasatzen uzteko, eta amaitu besoak luzatuta eta barra oinen erdiaren gainean. Jaitsi poliki. Ohiko akatsak: atzera makurtzea bultzatzeko eta barra aurpegiaren inguruan mugitzea.',
+      steps: [
+        {
+          en: 'Hold the bar at the collarbones, hands just outside the shoulders and forearms vertical. Squeeze the glutes and belly.',
+          es: 'Sujeta la barra sobre las clavículas, con las manos justo por fuera de los hombros y los antebrazos verticales. Aprieta glúteos y abdomen.',
+          eu: 'Eutsi barrari klabikulen gainean, eskuak sorbalden kanpoaldean eta besaurreak bertikal. Estutu gluteoak eta sabela.',
+        },
+        {
+          en: 'Push straight up, moving the head back slightly to let the bar pass, and finish with straight arms and the bar above the middle of the feet. Lower slowly.',
+          es: 'Empuja recto hacia arriba, apartando un poco la cabeza para que pase la barra, y termina con los brazos estirados y la barra sobre la mitad de los pies. Baja despacio.',
+          eu: 'Bultzatu zuzen gora, burua pixka bat atzera eramanez barrari pasatzen uzteko, eta amaitu besoak luzatuta eta barra oinen erdiaren gainean. Jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back to push.',
+          es: 'Inclinarse atrás para empujar.',
+          eu: 'Atzera makurtzea bultzatzeko.',
+        },
+        {
+          en: 'Moving the bar around the face instead of straight up.',
+          es: 'Rodear la cara con la barra.',
+          eu: 'Barra aurpegiaren inguruan mugitzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 4, triceps: 2, 'side-delts': 2, abs: 1 },
     sports: ['swimming', 'basketball', 'martial-arts'],
@@ -1175,9 +1692,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia kontrolatzen duzun pisuarekin. Sorbaldan ziztada sentitzen baduzu, biratu esku-ahurrak elkarri begira.',
     },
     instructions: {
-      en: 'Hold the dumbbells beside the shoulders with the palms facing forward and the wrists above the elbows. Tighten the belly and push up until the arms are straight, then lower slowly to the shoulders. Common mistakes: arching the lower back and stopping halfway down.',
-      es: 'Sujeta las mancuernas junto a los hombros con las palmas hacia delante y las muñecas encima de los codos. Aprieta el abdomen, empuja hasta estirar los brazos y baja despacio hasta los hombros. Errores comunes: arquear la zona lumbar y bajar solo a medias.',
-      eu: 'Eutsi mankuernei sorbalden ondoan, esku-ahurrak aurrera eta eskumuturrak ukondoen gainean. Estutu sabela, bultzatu gora besoak luzatu arte eta jaitsi poliki sorbaldetaraino. Ohiko akatsak: gerrialdea arkuatzea eta erdiraino bakarrik jaistea.',
+      steps: [
+        {
+          en: 'Hold the dumbbells beside the shoulders with the palms facing forward and the wrists above the elbows.',
+          es: 'Sujeta las mancuernas junto a los hombros con las palmas hacia delante y las muñecas encima de los codos.',
+          eu: 'Eutsi mankuernei sorbalden ondoan, esku-ahurrak aurrera eta eskumuturrak ukondoen gainean.',
+        },
+        {
+          en: 'Tighten the belly and push up until the arms are straight, then lower slowly to the shoulders.',
+          es: 'Aprieta el abdomen, empuja hasta estirar los brazos y baja despacio hasta los hombros.',
+          eu: 'Estutu sabela, bultzatu gora besoak luzatu arte eta jaitsi poliki sorbaldetaraino.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back.',
+          es: 'Arquear la zona lumbar.',
+          eu: 'Gerrialdea arkuatzea.',
+        },
+        {
+          en: 'Stopping halfway down.',
+          es: 'Bajar solo a medias.',
+          eu: 'Erdiraino bakarrik jaistea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 4, triceps: 2, 'side-delts': 2 },
     sports: ['swimming', 'basketball'],
@@ -1211,9 +1749,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Goialdean ziztada sentitzen baduzu, gelditu sorbaldaren azpian edo altxatu besoak gorputzaren aurrerago pixka bat.',
     },
     instructions: {
-      en: 'Hold the dumbbells at your sides with the elbows slightly bent. Lift the arms out to the sides until they reach shoulder height, leading with the elbows, then lower slowly. Common mistakes: swinging the body and lifting the shoulders toward the ears; both mean the weight is too heavy.',
-      es: 'Sujeta las mancuernas a los lados con los codos algo doblados. Sube los brazos hacia los lados hasta la altura de los hombros, guiando con los codos, y baja despacio. Errores comunes: balancear el cuerpo y subir los hombros hacia las orejas; los dos indican que pesa demasiado.',
-      eu: 'Eutsi mankuernei alboetan, ukondoak pixka bat tolestuta. Altxatu besoak alboetara sorbalden altueraraino, ukondoekin gidatuz, eta jaitsi poliki. Ohiko akatsak: gorputza kulunkatzea eta sorbaldak belarrietarantz igotzea; biek pisu gehiegi dagoela adierazten dute.',
+      steps: [
+        {
+          en: 'Hold the dumbbells at your sides with the elbows slightly bent.',
+          es: 'Sujeta las mancuernas a los lados con los codos algo doblados.',
+          eu: 'Eutsi mankuernei alboetan, ukondoak pixka bat tolestuta.',
+        },
+        {
+          en: 'Lift the arms out to the sides until they reach shoulder height, leading with the elbows, then lower slowly.',
+          es: 'Sube los brazos hacia los lados hasta la altura de los hombros, guiando con los codos, y baja despacio.',
+          eu: 'Altxatu besoak alboetara sorbalden altueraraino, ukondoekin gidatuz, eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the body and lifting the shoulders toward the ears. Both mean the weight is too heavy.',
+          es: 'Balancear el cuerpo y subir los hombros hacia las orejas. Los dos indican que pesa demasiado.',
+          eu: 'Gorputza kulunkatzea eta sorbaldak belarrietarantz igotzea. Biek pisu gehiegi dagoela adierazten dute.',
+        },
+      ],
     },
     muscles: { 'side-delts': 4 },
     sports: ['swimming', 'basketball', 'tennis'],
@@ -1243,9 +1797,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia pisu gutxirekin. Gelditu sorbaldaren altueran gorago igotzea deserosoa bazaizu.',
     },
     instructions: {
-      en: 'Stand tall with the dumbbells in front of the thighs and the elbows slightly bent. Lift them straight ahead to shoulder height and lower slowly. Common mistake: leaning back or swinging to get the weight up; use a lighter one.',
-      es: 'De pie, con las mancuernas delante de los muslos y los codos algo doblados, súbelas al frente hasta la altura de los hombros y baja despacio. Error común: inclinarse atrás o balancearse para subir el peso; usa uno más ligero.',
-      eu: 'Zutik, mankuernak izterren aurrean eta ukondoak pixka bat tolestuta, altxatu aurrera sorbalden altueraraino eta jaitsi poliki. Ohiko akatsa: atzera makurtzea edo kulunkatzea pisua igotzeko; erabili arinago bat.',
+      steps: [
+        {
+          en: 'Stand tall with the dumbbells in front of the thighs and the elbows slightly bent.',
+          es: 'De pie, con las mancuernas delante de los muslos y los codos algo doblados.',
+          eu: 'Zutik, mankuernak izterren aurrean eta ukondoak pixka bat tolestuta.',
+        },
+        {
+          en: 'Lift them straight ahead to shoulder height and lower slowly.',
+          es: 'Súbelas al frente hasta la altura de los hombros y baja despacio.',
+          eu: 'Altxatu aurrera sorbalden altueraraino eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back or swinging to get the weight up. Use a lighter one.',
+          es: 'Inclinarse atrás o balancearse para subir el peso. Usa uno más ligero.',
+          eu: 'Atzera makurtzea edo kulunkatzea pisua igotzeko. Erabili arinago bat.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3 },
     sports: ['swimming', 'martial-arts'],
@@ -1275,9 +1845,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarrerari eusteak gerrialdea nekatzen badizu, bermatu bularra banku inklinatu batean.',
     },
     instructions: {
-      en: 'Bend the knees slightly, push the hips back and lean forward with a flat back, the dumbbells hanging under the shoulders. With the elbows slightly bent, open the arms out to the sides until they are in line with the shoulders, then lower slowly. Common mistakes: using too much weight and jerking the body up.',
-      es: 'Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta, con las mancuernas colgando bajo los hombros. Con los codos algo doblados, abre los brazos hacia los lados hasta la altura de los hombros y baja despacio. Errores comunes: usar demasiado peso y dar tirones con el cuerpo.',
-      eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen, mankuernak sorbalden azpian zintzilik. Ukondoak pixka bat tolestuta, zabaldu besoak alboetara sorbalden altueraraino eta jaitsi poliki. Ohiko akatsak: pisu gehiegi erabiltzea eta gorputzarekin tiraka aritzea.',
+      steps: [
+        {
+          en: 'Bend the knees slightly, push the hips back and lean forward with a flat back, the dumbbells hanging under the shoulders.',
+          es: 'Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta, con las mancuernas colgando bajo los hombros.',
+          eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen, mankuernak sorbalden azpian zintzilik.',
+        },
+        {
+          en: 'With the elbows slightly bent, open the arms out to the sides until they are in line with the shoulders, then lower slowly.',
+          es: 'Con los codos algo doblados, abre los brazos hacia los lados hasta la altura de los hombros y baja despacio.',
+          eu: 'Ukondoak pixka bat tolestuta, zabaldu besoak alboetara sorbalden altueraraino eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using too much weight.',
+          es: 'Usar demasiado peso.',
+          eu: 'Pisu gehiegi erabiltzea.',
+        },
+        {
+          en: 'Jerking the body up.',
+          es: 'Dar tirones con el cuerpo.',
+          eu: 'Gorputzarekin tiraka aritzea.',
+        },
+      ],
     },
     muscles: { 'rear-delts': 4, 'upper-back': 2 },
     sports: ['swimming', 'tennis', 'rowing'],
@@ -1308,9 +1899,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Aukeratu amaieran segundo batez eutsi diezaiokezun pisua.',
     },
     instructions: {
-      en: 'Set the pulley at face height and hold one end of the rope in each hand. Step back until the arms are straight. Pull toward the face with the elbows high, separating the hands so they end beside the ears, then return slowly. Common mistakes: leaning back with the body and dropping the elbows, which turns it into a row.',
-      es: 'Coloca la polea a la altura de la cara y coge un extremo de la cuerda en cada mano. Retrocede hasta estirar los brazos. Tira hacia la cara con los codos altos, separando las manos para que acaben junto a las orejas, y vuelve despacio. Errores comunes: echar el cuerpo atrás y bajar los codos, porque se convierte en un remo.',
-      eu: 'Jarri polea aurpegiaren altueran eta heldu sokaren mutur bati esku bakoitzarekin. Egin atzera besoak luzatu arte. Tira aurpegirantz ukondoak goian dituzula, eskuak bananduz belarrien ondoan amai daitezen, eta itzuli poliki. Ohiko akatsak: gorputza atzera botatzea eta ukondoak jaistea, arraun bihurtzen baita.',
+      steps: [
+        {
+          en: 'Set the pulley at face height and hold one end of the rope in each hand.',
+          es: 'Coloca la polea a la altura de la cara y coge un extremo de la cuerda en cada mano.',
+          eu: 'Jarri polea aurpegiaren altueran eta heldu sokaren mutur bati esku bakoitzarekin.',
+        },
+        {
+          en: 'Step back until the arms are straight.',
+          es: 'Retrocede hasta estirar los brazos.',
+          eu: 'Egin atzera besoak luzatu arte.',
+        },
+        {
+          en: 'Pull toward the face with the elbows high, separating the hands so they end beside the ears, then return slowly.',
+          es: 'Tira hacia la cara con los codos altos, separando las manos para que acaben junto a las orejas, y vuelve despacio.',
+          eu: 'Tira aurpegirantz ukondoak goian dituzula, eskuak bananduz belarrien ondoan amai daitezen, eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back with the body.',
+          es: 'Echar el cuerpo atrás.',
+          eu: 'Gorputza atzera botatzea.',
+        },
+        {
+          en: 'Dropping the elbows, which turns it into a row.',
+          es: 'Bajar los codos, porque se convierte en un remo.',
+          eu: 'Ukondoak jaistea, arraun bihurtzen baita.',
+        },
+      ],
     },
     muscles: { 'rear-delts': 3, 'rotator-cuff': 2, 'upper-back': 2 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
@@ -1344,9 +1961,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Barra zuzenak eskumuturrak gogaitzen badizkizu, erabili sigi-saga formako barra (EZ) edo mankuernak.',
     },
     instructions: {
-      en: 'Hold the bar with the palms facing up, hands at shoulder width and elbows at your sides. Bend the elbows to bring the bar to the chest, then lower slowly until the arms are straight. Common mistakes: swinging the back to lift it, moving the elbows forward and stopping before the arms are straight.',
-      es: 'Agarra la barra con las palmas hacia arriba, las manos al ancho de los hombros y los codos junto al cuerpo. Dobla los codos para llevarla al pecho y baja despacio hasta estirar los brazos. Errores comunes: balancear la espalda para subirla, adelantar los codos y no estirar del todo.',
-      eu: 'Heldu barrari esku-ahurrak gora, eskuak sorbalden zabaleran eta ukondoak gorputzaren ondoan. Tolestu ukondoak barra bularrera eramateko eta jaitsi poliki besoak luzatu arte. Ohiko akatsak: bizkarra kulunkatzea igotzeko, ukondoak aurreratzea eta besoak guztiz ez luzatzea.',
+      steps: [
+        {
+          en: 'Hold the bar with the palms facing up, hands at shoulder width and elbows at your sides.',
+          es: 'Agarra la barra con las palmas hacia arriba, las manos al ancho de los hombros y los codos junto al cuerpo.',
+          eu: 'Heldu barrari esku-ahurrak gora, eskuak sorbalden zabaleran eta ukondoak gorputzaren ondoan.',
+        },
+        {
+          en: 'Bend the elbows to bring the bar to the chest, then lower slowly until the arms are straight.',
+          es: 'Dobla los codos para llevarla al pecho y baja despacio hasta estirar los brazos.',
+          eu: 'Tolestu ukondoak barra bularrera eramateko eta jaitsi poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the back to lift it.',
+          es: 'Balancear la espalda para subirla.',
+          eu: 'Bizkarra kulunkatzea igotzeko.',
+        },
+        {
+          en: 'Moving the elbows forward.',
+          es: 'Adelantar los codos.',
+          eu: 'Ukondoak aurreratzea.',
+        },
+        {
+          en: 'Stopping before the arms are straight.',
+          es: 'No estirar del todo.',
+          eu: 'Besoak guztiz ez luzatzea.',
+        },
+      ],
     },
     muscles: { biceps: 4, forearms: 2 },
     sports: ['climbing', 'rowing'],
@@ -1376,9 +2019,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia, eta eskumuturrentzat beso-tolesturarik erosoena izan ohi da.',
     },
     instructions: {
-      en: 'Stand with a dumbbell in each hand, palms facing your body and elbows at your sides. Lift them toward the shoulders without turning the wrists, then lower slowly until the arms are straight. Common mistake: swinging the body or moving the elbows forward.',
-      es: 'De pie, con una mancuerna en cada mano, las palmas hacia el cuerpo y los codos pegados. Súbelas hacia los hombros sin girar las muñecas y baja despacio hasta estirar los brazos. Error común: balancear el cuerpo o adelantar los codos.',
-      eu: 'Zutik, mankuerna bana eskuetan, esku-ahurrak gorputzera begira eta ukondoak alboetan. Igo sorbaldetarantz eskumuturrak biratu gabe, eta jaitsi poliki besoak luzatu arte. Ohiko akatsa: gorputza kulunkatzea edo ukondoak aurreratzea.',
+      steps: [
+        {
+          en: 'Stand with a dumbbell in each hand, palms facing your body and elbows at your sides.',
+          es: 'De pie, con una mancuerna en cada mano, las palmas hacia el cuerpo y los codos pegados.',
+          eu: 'Zutik, mankuerna bana eskuetan, esku-ahurrak gorputzera begira eta ukondoak alboetan.',
+        },
+        {
+          en: 'Lift them toward the shoulders without turning the wrists, then lower slowly until the arms are straight.',
+          es: 'Súbelas hacia los hombros sin girar las muñecas y baja despacio hasta estirar los brazos.',
+          eu: 'Igo sorbaldetarantz eskumuturrak biratu gabe, eta jaitsi poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the body.',
+          es: 'Balancear el cuerpo.',
+          eu: 'Gorputza kulunkatzea.',
+        },
+        {
+          en: 'Moving the elbows forward.',
+          es: 'Adelantar los codos.',
+          eu: 'Ukondoak aurreratzea.',
+        },
+      ],
     },
     muscles: { biceps: 3, forearms: 3 },
     sports: ['climbing', 'tennis'],
@@ -1412,9 +2076,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Ukondoek gogaitzen bazaituzte, erabili soka eta pisu gutxiago errepikapen gehiagorekin.',
     },
     instructions: {
-      en: 'Stand close to the pulley with the elbows bent and against your sides. Push the handle down until the arms are straight, then let it rise slowly to chest height. Only the forearms move. Common mistakes: letting the elbows travel forward and leaning your body weight over the handle.',
-      es: 'Colócate cerca de la polea con los codos doblados y pegados al cuerpo. Empuja el agarre hacia abajo hasta estirar los brazos y deja que suba despacio hasta el pecho. Solo se mueven los antebrazos. Errores comunes: dejar que los codos se adelanten y cargar el peso del cuerpo sobre el agarre.',
-      eu: 'Jarri poleatik gertu, ukondoak tolestuta eta gorputzaren kontra. Bultzatu heldulekua behera besoak luzatu arte, eta utzi poliki igotzen bularreraino. Besaurreak bakarrik mugitzen dira. Ohiko akatsak: ukondoak aurreratzen uztea eta gorputzaren pisua heldulekuaren gainera botatzea.',
+      steps: [
+        {
+          en: 'Stand close to the pulley with the elbows bent and against your sides.',
+          es: 'Colócate cerca de la polea con los codos doblados y pegados al cuerpo.',
+          eu: 'Jarri poleatik gertu, ukondoak tolestuta eta gorputzaren kontra.',
+        },
+        {
+          en: 'Push the handle down until the arms are straight, then let it rise slowly to chest height. Only the forearms move.',
+          es: 'Empuja el agarre hacia abajo hasta estirar los brazos y deja que suba despacio hasta el pecho. Solo se mueven los antebrazos.',
+          eu: 'Bultzatu heldulekua behera besoak luzatu arte, eta utzi poliki igotzen bularreraino. Besaurreak bakarrik mugitzen dira.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows travel forward.',
+          es: 'Dejar que los codos se adelanten.',
+          eu: 'Ukondoak aurreratzen uztea.',
+        },
+        {
+          en: 'Leaning your body weight over the handle.',
+          es: 'Cargar el peso del cuerpo sobre el agarre.',
+          eu: 'Gorputzaren pisua heldulekuaren gainera botatzea.',
+        },
+      ],
     },
     muscles: { triceps: 4 },
     sports: ['swimming', 'martial-arts'],
@@ -1448,9 +2133,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Egiaztatu mankuernaren diskoak ondo estututa daudela eta hasi pisu gutxirekin. Besoak igotzeak min ematen badizu, egin luzapenak polean.',
     },
     instructions: {
-      en: 'Sitting or standing, hold one end of a dumbbell with both hands above the head. Keep the elbows pointing up and close to the head, lower the weight behind the head until you feel a stretch, then straighten the arms. Common mistakes: arching the back and letting the elbows open wide.',
-      es: 'Sentado o de pie, sujeta un extremo de la mancuerna con las dos manos sobre la cabeza. Con los codos hacia arriba y cerca de la cabeza, baja el peso por detrás hasta notar un estiramiento y estira los brazos. Errores comunes: arquear la espalda y abrir mucho los codos.',
-      eu: 'Eserita edo zutik, eutsi mankuernaren mutur bati bi eskuekin buruaren gainean. Ukondoak gora begira eta burutik gertu dituzula, jaitsi pisua buruaren atzetik luzaketa sentitu arte, eta luzatu besoak. Ohiko akatsak: bizkarra arkuatzea eta ukondoak asko irekitzea.',
+      steps: [
+        {
+          en: 'Sitting or standing, hold one end of a dumbbell with both hands above the head.',
+          es: 'Sentado o de pie, sujeta un extremo de la mancuerna con las dos manos sobre la cabeza.',
+          eu: 'Eserita edo zutik, eutsi mankuernaren mutur bati bi eskuekin buruaren gainean.',
+        },
+        {
+          en: 'Keep the elbows pointing up and close to the head, lower the weight behind the head until you feel a stretch, then straighten the arms.',
+          es: 'Con los codos hacia arriba y cerca de la cabeza, baja el peso por detrás hasta notar un estiramiento y estira los brazos.',
+          eu: 'Ukondoak gora begira eta burutik gertu dituzula, jaitsi pisua buruaren atzetik luzaketa sentitu arte, eta luzatu besoak.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+        {
+          en: 'Letting the elbows open wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+      ],
     },
     muscles: { triceps: 4 },
     sports: ['swimming', 'martial-arts'],
@@ -1484,9 +2190,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Barra aurpegiaren gainetik pasatzen da: erabili kontrolatzen duzun pisua eta amaitu seriea huts egin aurretik. Ukondoek gogaitzen bazaituzte, erabili mankuernak edo polea.',
     },
     instructions: {
-      en: 'Lie down holding the bar above the chest with straight arms and hands at shoulder width. Keep the upper arms still, bend the elbows and lower the bar slowly to the forehead or just behind it, then straighten the arms. Common mistakes: moving the upper arms, which turns it into a press, and letting the elbows open wide.',
-      es: 'Túmbate con la barra sobre el pecho, los brazos estirados y las manos al ancho de los hombros. Sin mover la parte alta del brazo, dobla los codos y baja la barra despacio a la frente o justo detrás, y estira los brazos. Errores comunes: mover la parte alta del brazo, porque se convierte en un press, y abrir mucho los codos.',
-      eu: 'Etzan barra bularraren gainean, besoak luzatuta eta eskuak sorbalden zabaleran. Goiko besoak mugitu gabe, tolestu ukondoak eta jaitsi barra poliki bekokira edo haren atzera, eta luzatu besoak. Ohiko akatsak: goiko besoak mugitzea, press bihurtzen baita, eta ukondoak asko irekitzea.',
+      steps: [
+        {
+          en: 'Lie down holding the bar above the chest with straight arms and hands at shoulder width.',
+          es: 'Túmbate con la barra sobre el pecho, los brazos estirados y las manos al ancho de los hombros.',
+          eu: 'Etzan barra bularraren gainean, besoak luzatuta eta eskuak sorbalden zabaleran.',
+        },
+        {
+          en: 'Keep the upper arms still, bend the elbows and lower the bar slowly to the forehead or just behind it, then straighten the arms.',
+          es: 'Sin mover la parte alta del brazo, dobla los codos y baja la barra despacio a la frente o justo detrás, y estira los brazos.',
+          eu: 'Goiko besoak mugitu gabe, tolestu ukondoak eta jaitsi barra poliki bekokira edo haren atzera, eta luzatu besoak.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Moving the upper arms, which turns it into a press.',
+          es: 'Mover la parte alta del brazo, porque se convierte en un press.',
+          eu: 'Goiko besoak mugitzea, press bihurtzen baita.',
+        },
+        {
+          en: 'Letting the elbows open wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+      ],
     },
     muscles: { triceps: 4 },
     sports: ['swimming'],
@@ -1520,9 +2247,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Unerik gogorrena besoak ia luzatuta daudenean da. Jaitsi poliki eta ez utzi pisua hor erortzen.',
     },
     instructions: {
-      en: 'Adjust the seat so the armpits rest on the top edge of the pad and the arms lie flat on it. Bend the elbows to bring the bar toward the shoulders, then lower slowly until the arms are almost straight. Common mistake: lifting the elbows off the pad or leaning back to finish.',
-      es: 'Ajusta el asiento para que las axilas queden en el borde superior del soporte y los brazos apoyados. Dobla los codos para llevar la barra hacia los hombros y baja despacio hasta casi estirar los brazos. Error común: despegar los codos o echarse atrás para terminar.',
-      eu: 'Doitu eserlekua besapeak euskarriaren goiko ertzean eta besoak haren gainean egon daitezen. Tolestu ukondoak barra sorbaldetarantz eramateko eta jaitsi poliki besoak ia luzatu arte. Ohiko akatsa: ukondoak euskarritik altxatzea edo atzera botatzea amaitzeko.',
+      steps: [
+        {
+          en: 'Adjust the seat so the armpits rest on the top edge of the pad and the arms lie flat on it.',
+          es: 'Ajusta el asiento para que las axilas queden en el borde superior del soporte y los brazos apoyados.',
+          eu: 'Doitu eserlekua besapeak euskarriaren goiko ertzean eta besoak haren gainean egon daitezen.',
+        },
+        {
+          en: 'Bend the elbows to bring the bar toward the shoulders, then lower slowly until the arms are almost straight.',
+          es: 'Dobla los codos para llevar la barra hacia los hombros y baja despacio hasta casi estirar los brazos.',
+          eu: 'Tolestu ukondoak barra sorbaldetarantz eramateko eta jaitsi poliki besoak ia luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the elbows off the pad.',
+          es: 'Despegar los codos.',
+          eu: 'Ukondoak euskarritik altxatzea.',
+        },
+        {
+          en: 'Leaning back to finish.',
+          es: 'Echarse atrás para terminar.',
+          eu: 'Atzera botatzea amaitzeko.',
+        },
+      ],
     },
     muscles: { biceps: 4 },
     sports: ['climbing', 'rowing'],
@@ -1556,9 +2304,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Begiratu bandak urratu txikirik ez duela erabili aurretik.',
     },
     instructions: {
-      en: 'Stand on the middle of the band with the feet hip-width apart and hold one end in each hand, palms up. Keep the elbows at your sides, bring the hands to the shoulders and lower slowly. Common mistake: letting the band pull your hands down fast.',
-      es: 'Pisa el centro de la banda con los pies al ancho de la cadera y coge un extremo en cada mano, con las palmas hacia arriba. Con los codos pegados al cuerpo, lleva las manos a los hombros y baja despacio. Error común: dejar que la banda te baje las manos de golpe.',
-      eu: 'Zapaldu bandaren erdia oinak aldaken zabaleran dituzula eta heldu mutur bati esku bakoitzarekin, esku-ahurrak gora. Ukondoak gorputzaren ondoan, eraman eskuak sorbaldetara eta jaitsi poliki. Ohiko akatsa: bandari eskuak kolpean jaisten uztea.',
+      steps: [
+        {
+          en: 'Stand on the middle of the band with the feet hip-width apart and hold one end in each hand, palms up.',
+          es: 'Pisa el centro de la banda con los pies al ancho de la cadera y coge un extremo en cada mano, con las palmas hacia arriba.',
+          eu: 'Zapaldu bandaren erdia oinak aldaken zabaleran dituzula eta heldu mutur bati esku bakoitzarekin, esku-ahurrak gora.',
+        },
+        {
+          en: 'Keep the elbows at your sides, bring the hands to the shoulders and lower slowly.',
+          es: 'Con los codos pegados al cuerpo, lleva las manos a los hombros y baja despacio.',
+          eu: 'Ukondoak gorputzaren ondoan, eraman eskuak sorbaldetara eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the band pull your hands down fast.',
+          es: 'Dejar que la banda te baje las manos de golpe.',
+          eu: 'Bandari eskuak kolpean jaisten uztea.',
+        },
+      ],
     },
     muscles: { biceps: 3, forearms: 1 },
     sports: ['climbing'],
@@ -1588,9 +2352,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Gelditu aldakak erortzen hasten direnean; hobe da denbora gutxi tinko, asko lasai baino.',
     },
     instructions: {
-      en: 'Place the elbows under the shoulders and step the feet back until the body is one straight line. Squeeze the glutes, tighten the belly as if someone were about to poke it and keep breathing. Common mistakes: hips sagging or sticking up, and holding the breath. Rest the knees on the floor to make it easier.',
-      es: 'Pon los codos bajo los hombros y lleva los pies atrás hasta que el cuerpo forme una línea recta. Aprieta los glúteos, tensa el abdomen como si fueran a tocártelo y sigue respirando. Errores comunes: cadera caída o demasiado alta y aguantar la respiración. Apoya las rodillas para hacerla más fácil.',
-      eu: 'Jarri ukondoak sorbalden azpian eta eraman oinak atzera gorputzak lerro zuzena egin arte. Estutu gluteoak, tenkatu sabela norbaitek ukitu behar balizu bezala eta jarraitu arnasa hartzen. Ohiko akatsak: aldakak eroritzea edo goregi edukitzea, eta arnasari eustea. Jarri belaunak lurrean errazteko.',
+      steps: [
+        {
+          en: 'Place the elbows under the shoulders and step the feet back until the body is one straight line.',
+          es: 'Pon los codos bajo los hombros y lleva los pies atrás hasta que el cuerpo forme una línea recta.',
+          eu: 'Jarri ukondoak sorbalden azpian eta eraman oinak atzera gorputzak lerro zuzena egin arte.',
+        },
+        {
+          en: 'Squeeze the glutes, tighten the belly as if someone were about to poke it and keep breathing.',
+          es: 'Aprieta los glúteos, tensa el abdomen como si fueran a tocártelo y sigue respirando.',
+          eu: 'Estutu gluteoak, tenkatu sabela norbaitek ukitu behar balizu bezala eta jarraitu arnasa hartzen.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Hips sagging or sticking up.',
+          es: 'Cadera caída o demasiado alta.',
+          eu: 'Aldakak eroritzea edo goregi edukitzea.',
+        },
+        {
+          en: 'Holding the breath.',
+          es: 'Aguantar la respiración.',
+          eu: 'Arnasari eustea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Rest the knees on the floor to make it easier.',
+          es: 'Apoya las rodillas para hacerla más fácil.',
+          eu: 'Jarri belaunak lurrean errazteko.',
+        },
+      ],
     },
     muscles: { abs: 2, obliques: 1 },
     sports: [
@@ -1631,9 +2423,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Sorbalda lehenago nekatzen bada, tolestu belaunak eta bermatu behekoan.',
     },
     instructions: {
-      en: 'Lie on one side with the elbow under the shoulder and the feet together. Lift the hips until the body is straight from head to feet and hold while you breathe, then switch sides. Common mistakes: letting the hips drop and rolling the chest toward the floor.',
-      es: 'Túmbate de lado con el codo bajo el hombro y los pies juntos. Sube la cadera hasta que el cuerpo quede recto de la cabeza a los pies, aguanta respirando y cambia de lado. Errores comunes: dejar caer la cadera y girar el pecho hacia el suelo.',
-      eu: 'Etzan alboz, ukondoa sorbaldaren azpian eta oinak elkarrekin. Altxatu aldakak gorputza burutik oinetara zuzen egon arte, eutsi arnasa hartuz eta aldatu aldea. Ohiko akatsak: aldakak erortzen uztea eta bularra lurrerantz biratzea.',
+      steps: [
+        {
+          en: 'Lie on one side with the elbow under the shoulder and the feet together.',
+          es: 'Túmbate de lado con el codo bajo el hombro y los pies juntos.',
+          eu: 'Etzan alboz, ukondoa sorbaldaren azpian eta oinak elkarrekin.',
+        },
+        {
+          en: 'Lift the hips until the body is straight from head to feet and hold while you breathe, then switch sides.',
+          es: 'Sube la cadera hasta que el cuerpo quede recto de la cabeza a los pies, aguanta respirando y cambia de lado.',
+          eu: 'Altxatu aldakak gorputza burutik oinetara zuzen egon arte, eutsi arnasa hartuz eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop.',
+          es: 'Dejar caer la cadera.',
+          eu: 'Aldakak erortzen uztea.',
+        },
+        {
+          en: 'Rolling the chest toward the floor.',
+          es: 'Girar el pecho hacia el suelo.',
+          eu: 'Bularra lurrerantz biratzea.',
+        },
+      ],
     },
     muscles: { obliques: 3, glutes: 1, abs: 1 },
     sports: [
@@ -1679,9 +2492,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Gerrialdeak edo aldaken aurrealdeak gogaitzen bazaitu, tolestu belaunak.',
     },
     instructions: {
-      en: 'Hang with straight arms and the shoulders away from the ears. Lift the legs to hip height or higher, curling the hips up at the end, and lower them slowly. Common mistakes: swinging and only lifting the thighs without curling the hips, which leaves the abs out. If it is too hard, bend the knees.',
-      es: 'Cuélgate con los brazos estirados y los hombros lejos de las orejas. Sube las piernas a la altura de la cadera o más, enrollando la pelvis hacia arriba al final, y baja despacio. Errores comunes: balancearse y subir solo los muslos sin enrollar la pelvis, porque el abdomen casi no trabaja. Si cuesta mucho, dobla las rodillas.',
-      eu: 'Zintzilikatu besoak luzatuta eta sorbaldak belarrietatik urrun. Altxatu hankak aldaken altueraraino edo gorago, amaieran pelbisa gorantz bilduz, eta jaitsi poliki. Ohiko akatsak: kulunkatzea eta izterrak bakarrik igotzea pelbisa bildu gabe, sabelak ia lanik egiten ez baitu. Zailegia bada, tolestu belaunak.',
+      steps: [
+        {
+          en: 'Hang with straight arms and the shoulders away from the ears.',
+          es: 'Cuélgate con los brazos estirados y los hombros lejos de las orejas.',
+          eu: 'Zintzilikatu besoak luzatuta eta sorbaldak belarrietatik urrun.',
+        },
+        {
+          en: 'Lift the legs to hip height or higher, curling the hips up at the end, and lower them slowly.',
+          es: 'Sube las piernas a la altura de la cadera o más, enrollando la pelvis hacia arriba al final, y baja despacio.',
+          eu: 'Altxatu hankak aldaken altueraraino edo gorago, amaieran pelbisa gorantz bilduz, eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+        {
+          en: 'Only lifting the thighs without curling the hips, which leaves the abs out.',
+          es: 'Subir solo los muslos sin enrollar la pelvis, porque el abdomen casi no trabaja.',
+          eu: 'Izterrak bakarrik igotzea pelbisa bildu gabe, sabelak ia lanik egiten ez baitu.',
+        },
+      ],
+      options: [
+        {
+          en: 'If it is too hard, bend the knees.',
+          es: 'Si cuesta mucho, dobla las rodillas.',
+          eu: 'Zailegia bada, tolestu belaunak.',
+        },
+      ],
     },
     muscles: { abs: 4, 'hip-flexors': 3, obliques: 2, forearms: 1 },
     sports: ['climbing', 'martial-arts'],
@@ -1712,9 +2553,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Gerrialdea lurretik altxatzen bada, luzatu hanka gutxiago.',
     },
     instructions: {
-      en: 'Lie on your back with the arms pointing at the ceiling and the knees bent above the hips. Press the lower back into the floor. Breathe out as you lower one arm behind your head and stretch the opposite leg close to the floor, come back and change sides. Common mistakes: going fast and letting the back arch.',
-      es: 'Túmbate boca arriba con los brazos hacia el techo y las rodillas dobladas sobre la cadera. Pega la zona lumbar al suelo. Suelta el aire mientras bajas un brazo por detrás de la cabeza y estiras la pierna contraria cerca del suelo, vuelve y cambia de lado. Errores comunes: ir deprisa y dejar que la espalda se arquee.',
-      eu: 'Etzan ahoz gora, besoak sabairantz eta belaunak aldaken gainean tolestuta. Itsatsi gerrialdea lurrera. Bota arnasa beso bat buruaren atzera jaitsi eta kontrako hanka lurretik gertu luzatzen duzun bitartean, itzuli eta aldatu aldea. Ohiko akatsak: azkar egitea eta bizkarra arkuatzen uztea.',
+      steps: [
+        {
+          en: 'Lie on your back with the arms pointing at the ceiling and the knees bent above the hips.',
+          es: 'Túmbate boca arriba con los brazos hacia el techo y las rodillas dobladas sobre la cadera.',
+          eu: 'Etzan ahoz gora, besoak sabairantz eta belaunak aldaken gainean tolestuta.',
+        },
+        {
+          en: 'Press the lower back into the floor.',
+          es: 'Pega la zona lumbar al suelo.',
+          eu: 'Itsatsi gerrialdea lurrera.',
+        },
+        {
+          en: 'Breathe out as you lower one arm behind your head and stretch the opposite leg close to the floor, come back and change sides.',
+          es: 'Suelta el aire mientras bajas un brazo por detrás de la cabeza y estiras la pierna contraria cerca del suelo, vuelve y cambia de lado.',
+          eu: 'Bota arnasa beso bat buruaren atzera jaitsi eta kontrako hanka lurretik gertu luzatzen duzun bitartean, itzuli eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Going fast.',
+          es: 'Ir deprisa.',
+          eu: 'Azkar egitea.',
+        },
+        {
+          en: 'Letting the back arch.',
+          es: 'Dejar que la espalda se arquee.',
+          eu: 'Bizkarra arkuatzen uztea.',
+        },
+      ],
     },
     muscles: { abs: 2, obliques: 1 },
     sports: ['running', 'hiking', 'rowing', 'cycling'],
@@ -1744,9 +2611,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Gerrialdea lurretik altxatzen bada, tolestu belaunak edo igo hankak gorago.',
     },
     instructions: {
-      en: 'Lie on your back and press the lower back into the floor. Lift the shoulders and the straight legs a little, with the arms beside the ears or along the body, and hold while breathing. Common mistake: lowering the legs so far that the back arches; go only as low as you can keep it flat.',
-      es: 'Túmbate boca arriba y pega la zona lumbar al suelo. Sube un poco los hombros y las piernas estiradas, con los brazos junto a las orejas o a lo largo del cuerpo, y aguanta respirando. Error común: bajar tanto las piernas que la espalda se arquea; baja solo hasta donde puedas mantenerla pegada.',
-      eu: 'Etzan ahoz gora eta itsatsi gerrialdea lurrera. Altxatu pixka bat sorbaldak eta hankak luzatuta, besoak belarrien ondoan edo gorputzaren alboetan, eta eutsi arnasa hartuz. Ohiko akatsa: hankak bizkarra arkuatzeraino jaistea; jaitsi bizkarra itsatsita mantentzen duzuneraino bakarrik.',
+      steps: [
+        {
+          en: 'Lie on your back and press the lower back into the floor.',
+          es: 'Túmbate boca arriba y pega la zona lumbar al suelo.',
+          eu: 'Etzan ahoz gora eta itsatsi gerrialdea lurrera.',
+        },
+        {
+          en: 'Lift the shoulders and the straight legs a little, with the arms beside the ears or along the body, and hold while breathing.',
+          es: 'Sube un poco los hombros y las piernas estiradas, con los brazos junto a las orejas o a lo largo del cuerpo, y aguanta respirando.',
+          eu: 'Altxatu pixka bat sorbaldak eta hankak luzatuta, besoak belarrien ondoan edo gorputzaren alboetan, eta eutsi arnasa hartuz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lowering the legs so far that the back arches. Go only as low as you can keep it flat.',
+          es: 'Bajar tanto las piernas que la espalda se arquea. Baja solo hasta donde puedas mantenerla pegada.',
+          eu: 'Hankak bizkarra arkuatzeraino jaistea. Jaitsi bizkarra itsatsita mantentzen duzuneraino bakarrik.',
+        },
+      ],
     },
     muscles: { abs: 3, 'hip-flexors': 2, quads: 1 },
     sports: ['swimming', 'climbing', 'martial-arts', 'rowing'],
@@ -1776,9 +2659,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Goizegi urrunegi joateak gerrialdeko mina utz dezake. Hasi ibilbide laburrekin, adibidez gurpila geldituko duen horma baterantz.',
     },
     instructions: {
-      en: 'Kneel on something soft with the wheel under the shoulders. Squeeze the glutes and belly and round the back very slightly. Roll forward slowly, moving hips and arms together, as far as you can without the back sagging, then pull back with the belly. Common mistakes: letting the hips drop and coming back by sitting on the heels.',
-      es: 'Arrodíllate sobre algo blando con la rueda bajo los hombros. Aprieta glúteos y abdomen y redondea muy poco la espalda. Rueda despacio hacia delante, moviendo cadera y brazos a la vez, hasta donde puedas sin que la espalda se hunda, y vuelve tirando con el abdomen. Errores comunes: dejar caer la cadera y volver sentándote en los talones.',
-      eu: 'Belaunikatu zerbait bigunen gainean, gurpila sorbalden azpian. Estutu gluteoak eta sabela, eta biribildu oso gutxi bizkarra. Eraman gurpila poliki aurrera, aldakak eta besoak batera mugituz, bizkarra hondoratu gabe iritsi zaitezkeen tokiraino, eta itzuli sabelarekin tiraka. Ohiko akatsak: aldakak erortzen uztea eta orpoen gainean eseriz itzultzea.',
+      steps: [
+        {
+          en: 'Kneel on something soft with the wheel under the shoulders.',
+          es: 'Arrodíllate sobre algo blando con la rueda bajo los hombros.',
+          eu: 'Belaunikatu zerbait bigunen gainean, gurpila sorbalden azpian.',
+        },
+        {
+          en: 'Squeeze the glutes and belly and round the back very slightly.',
+          es: 'Aprieta glúteos y abdomen y redondea muy poco la espalda.',
+          eu: 'Estutu gluteoak eta sabela, eta biribildu oso gutxi bizkarra.',
+        },
+        {
+          en: 'Roll forward slowly, moving hips and arms together, as far as you can without the back sagging, then pull back with the belly.',
+          es: 'Rueda despacio hacia delante, moviendo cadera y brazos a la vez, hasta donde puedas sin que la espalda se hunda, y vuelve tirando con el abdomen.',
+          eu: 'Eraman gurpila poliki aurrera, aldakak eta besoak batera mugituz, bizkarra hondoratu gabe iritsi zaitezkeen tokiraino, eta itzuli sabelarekin tiraka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop.',
+          es: 'Dejar caer la cadera.',
+          eu: 'Aldakak erortzen uztea.',
+        },
+        {
+          en: 'Coming back by sitting on the heels.',
+          es: 'Volver sentándote en los talones.',
+          eu: 'Orpoen gainean eseriz itzultzea.',
+        },
+      ],
     },
     muscles: { abs: 4, obliques: 2, lats: 2 },
     sports: ['climbing', 'martial-arts', 'swimming'],
@@ -1809,9 +2718,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Korrika egiteko min gehienak goizegi gehiegi egitetik datoz. Handitu distantzia pixkanaka eta hasieran tartekatu ibiltzearekin.',
     },
     instructions: {
-      en: 'Run tall with loose shoulders and the arms swinging at your sides. Take short, light steps that land under the body. On easy days, go slowly enough to talk in full sentences. Common mistakes: starting too fast and reaching far ahead with each step.',
-      es: 'Corre erguido, con los hombros sueltos y los brazos moviéndose a los lados. Da pasos cortos y ligeros que caigan debajo del cuerpo. En los días suaves, ve lo bastante despacio para hablar con frases completas. Errores comunes: salir demasiado rápido y alargar mucho la zancada.',
-      eu: 'Egin korrika zuzen, sorbaldak lasai eta besoak alboetan mugituz. Eman urrats labur eta arinak, gorputzaren azpian lurreratuz. Egun lasaietan, joan esaldi osoak esateko bezain poliki. Ohiko akatsak: azkarregi irtetea eta urratsa gehiegi luzatzea.',
+      steps: [
+        {
+          en: 'Run tall with loose shoulders and the arms swinging at your sides.',
+          es: 'Corre erguido, con los hombros sueltos y los brazos moviéndose a los lados.',
+          eu: 'Egin korrika zuzen, sorbaldak lasai eta besoak alboetan mugituz.',
+        },
+        {
+          en: 'Take short, light steps that land under the body.',
+          es: 'Da pasos cortos y ligeros que caigan debajo del cuerpo.',
+          eu: 'Eman urrats labur eta arinak, gorputzaren azpian lurreratuz.',
+        },
+        {
+          en: 'On easy days, go slowly enough to talk in full sentences.',
+          es: 'En los días suaves, ve lo bastante despacio para hablar con frases completas.',
+          eu: 'Egun lasaietan, joan esaldi osoak esateko bezain poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Starting too fast.',
+          es: 'Salir demasiado rápido.',
+          eu: 'Azkarregi irtetea.',
+        },
+        {
+          en: 'Reaching far ahead with each step.',
+          es: 'Alargar mucho la zancada.',
+          eu: 'Urratsa gehiegi luzatzea.',
+        },
+      ],
     },
     muscles: { quads: 2, calves: 2, hamstrings: 1, glutes: 1 },
     sports: ['running', 'football', 'basketball'],
@@ -1842,9 +2777,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Moteldu zuzen egon ezin duzunean, bizkar okertua lehenago nekatzen baita.',
     },
     instructions: {
-      en: 'Strap in the feet and hold the handle with straight arms. Push with the legs first, then lean back slightly and finally pull the handle to the lower ribs. Return in reverse: arms, body, then knees. Take about twice as long to return as to push. Common mistakes: pulling with the arms first and bending the knees before the handle has passed them.',
-      es: 'Sujeta los pies y coge el agarre con los brazos estirados. Empuja primero con las piernas, después inclínate un poco atrás y al final tira del agarre a las costillas bajas. Vuelve al revés: brazos, tronco y rodillas, tardando el doble que al empujar. Errores comunes: tirar primero con los brazos y doblar las rodillas antes de que pase el agarre.',
-      eu: 'Lotu oinak eta heldu heldulekuari besoak luzatuta. Bultzatu lehenik hankekin, gero makurtu pixka bat atzera eta azkenik ekarri heldulekua beheko saihetsetara. Itzuli alderantziz: besoak, enborra eta belaunak, bultzatzean halako bi denbora hartuta. Ohiko akatsak: lehenik besoekin tiratzea eta belaunak heldulekua pasatu aurretik tolestea.',
+      steps: [
+        {
+          en: 'Strap in the feet and hold the handle with straight arms.',
+          es: 'Sujeta los pies y coge el agarre con los brazos estirados.',
+          eu: 'Lotu oinak eta heldu heldulekuari besoak luzatuta.',
+        },
+        {
+          en: 'Push with the legs first, then lean back slightly and finally pull the handle to the lower ribs.',
+          es: 'Empuja primero con las piernas, después inclínate un poco atrás y al final tira del agarre a las costillas bajas.',
+          eu: 'Bultzatu lehenik hankekin, gero makurtu pixka bat atzera eta azkenik ekarri heldulekua beheko saihetsetara.',
+        },
+        {
+          en: 'Return in reverse: arms, body, then knees. Take about twice as long to return as to push.',
+          es: 'Vuelve al revés: brazos, tronco y rodillas, tardando el doble que al empujar.',
+          eu: 'Itzuli alderantziz: besoak, enborra eta belaunak, bultzatzean halako bi denbora hartuta.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling with the arms first.',
+          es: 'Tirar primero con los brazos.',
+          eu: 'Lehenik besoekin tiratzea.',
+        },
+        {
+          en: 'Bending the knees before the handle has passed them.',
+          es: 'Doblar las rodillas antes de que pase el agarre.',
+          eu: 'Belaunak heldulekua pasatu aurretik tolestea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 2, lats: 2, quads: 2, glutes: 2, hamstrings: 1, biceps: 1 },
     sports: ['rowing', 'swimming', 'surfing'],
@@ -1875,9 +2836,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Belauneko gogaitak gaizki doitutako selatik etortzen dira askotan: igo pixka bat aurrealdeak min ematen badu, eta jaitsi atzealdeak ematen badu.',
     },
     instructions: {
-      en: 'Set the saddle so that the knee stays slightly bent when the pedal is at the bottom. Pedal smoothly with loose shoulders and hands, and use a gear that lets the legs turn quickly without bouncing. Common mistake: pushing a very heavy gear slowly.',
-      es: 'Ajusta el sillín para que la rodilla quede un poco doblada con el pedal abajo. Pedalea de forma fluida, con hombros y manos sueltos, y con un desarrollo que te deje mover las piernas con agilidad sin botar. Error común: mover despacio una marcha muy dura.',
-      eu: 'Doitu sela belauna pixka bat tolestuta gera dadin pedala behean dagoenean. Eman pedalei leun, sorbaldak eta eskuak lasai, eta erabili hankak arin mugitzen uzten dizun martxa, jauzirik egin gabe. Ohiko akatsa: oso martxa gogorra poliki mugitzea.',
+      steps: [
+        {
+          en: 'Set the saddle so that the knee stays slightly bent when the pedal is at the bottom.',
+          es: 'Ajusta el sillín para que la rodilla quede un poco doblada con el pedal abajo.',
+          eu: 'Doitu sela belauna pixka bat tolestuta gera dadin pedala behean dagoenean.',
+        },
+        {
+          en: 'Pedal smoothly with loose shoulders and hands, and use a gear that lets the legs turn quickly without bouncing.',
+          es: 'Pedalea de forma fluida, con hombros y manos sueltos, y con un desarrollo que te deje mover las piernas con agilidad sin botar.',
+          eu: 'Eman pedalei leun, sorbaldak eta eskuak lasai, eta erabili hankak arin mugitzen uzten dizun martxa, jauzirik egin gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing a very heavy gear slowly.',
+          es: 'Mover despacio una marcha muy dura.',
+          eu: 'Oso martxa gogorra poliki mugitzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 1, hamstrings: 1, calves: 1 },
     sports: ['cycling', 'running'],
@@ -1907,9 +2884,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bikiek eta bernek denbora behar dute egokitzeko; hasi 20-30 segundoko serieekin, hobe zuraren edo gomaren gainean hormigoiaren gainean baino.',
     },
     instructions: {
-      en: 'Keep the elbows close to the body and turn the rope with the wrists. Jump only a couple of centimeters, with both feet, and land softly on the balls of the feet with the knees slightly bent. Common mistakes: jumping too high and turning the rope with the whole arm.',
-      es: 'Mantén los codos cerca del cuerpo y gira la cuerda con las muñecas. Salta solo un par de centímetros, con los dos pies, y cae suave sobre la parte delantera del pie con las rodillas algo dobladas. Errores comunes: saltar demasiado alto y girar la cuerda con todo el brazo.',
-      eu: 'Mantendu ukondoak gorputzetik gertu eta biratu soka eskumuturrekin. Egin zentimetro pare bateko jauziak bi oinekin, eta lurreratu leun oinaren aurrealdean, belaunak pixka bat tolestuta. Ohiko akatsak: altuegi salto egitea eta soka beso osoarekin biratzea.',
+      steps: [
+        {
+          en: 'Keep the elbows close to the body and turn the rope with the wrists.',
+          es: 'Mantén los codos cerca del cuerpo y gira la cuerda con las muñecas.',
+          eu: 'Mantendu ukondoak gorputzetik gertu eta biratu soka eskumuturrekin.',
+        },
+        {
+          en: 'Jump only a couple of centimeters, with both feet, and land softly on the balls of the feet with the knees slightly bent.',
+          es: 'Salta solo un par de centímetros, con los dos pies, y cae suave sobre la parte delantera del pie con las rodillas algo dobladas.',
+          eu: 'Egin zentimetro pare bateko jauziak bi oinekin, eta lurreratu leun oinaren aurrealdean, belaunak pixka bat tolestuta.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Jumping too high.',
+          es: 'Saltar demasiado alto.',
+          eu: 'Altuegi salto egitea.',
+        },
+        {
+          en: 'Turning the rope with the whole arm.',
+          es: 'Girar la cuerda con todo el brazo.',
+          eu: 'Soka beso osoarekin biratzea.',
+        },
+      ],
     },
     muscles: { calves: 2, ankles: 2, forearms: 1 },
     sports: ['running', 'basketball', 'tennis'],
@@ -1939,9 +2937,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erraza da gogorregi hastea eta zorabiatzea. Gorde indarrak lehen txandetan, eta galdetu medikuari tarte gogorrak egin aurretik bihotzeko arazorik baduzu.',
     },
     instructions: {
-      en: 'Set the seat so the knee is slightly bent with the pedal at the bottom. Sit tall and push and pull the handles in time with the pedals. For intervals, go hard for a short time and then pedal gently to recover. Common mistake: pedaling only with the legs and letting the arms go along for the ride.',
-      es: 'Ajusta el sillín para que la rodilla quede algo doblada con el pedal abajo. Siéntate erguido y empuja y tira de los manillares al ritmo de los pedales. En los intervalos, ve fuerte poco tiempo y después pedalea suave para recuperar. Error común: pedalear solo con las piernas y dejar que los brazos se dejen llevar.',
-      eu: 'Doitu sela belauna pixka bat tolestuta gera dadin pedala behean dagoenean. Eseri zuzen, eta bultzatu eta tira heldulekuei pedalen erritmoan. Tarteetan, egin gogor denbora laburrez eta gero eman pedalei leun, indarberritzeko. Ohiko akatsa: hankekin bakarrik egitea eta besoak eramaten uztea.',
+      steps: [
+        {
+          en: 'Set the seat so the knee is slightly bent with the pedal at the bottom.',
+          es: 'Ajusta el sillín para que la rodilla quede algo doblada con el pedal abajo.',
+          eu: 'Doitu sela belauna pixka bat tolestuta gera dadin pedala behean dagoenean.',
+        },
+        {
+          en: 'Sit tall and push and pull the handles in time with the pedals.',
+          es: 'Siéntate erguido y empuja y tira de los manillares al ritmo de los pedales.',
+          eu: 'Eseri zuzen, eta bultzatu eta tira heldulekuei pedalen erritmoan.',
+        },
+        {
+          en: 'For intervals, go hard for a short time and then pedal gently to recover.',
+          es: 'En los intervalos, ve fuerte poco tiempo y después pedalea suave para recuperar.',
+          eu: 'Tarteetan, egin gogor denbora laburrez eta gero eman pedalei leun, indarberritzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pedaling only with the legs and letting the arms go along for the ride.',
+          es: 'Pedalear solo con las piernas y dejar que los brazos se dejen llevar.',
+          eu: 'Hankekin bakarrik egitea eta besoak eramaten uztea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 1, hamstrings: 1, 'upper-back': 1, abs: 1 },
     sports: ['cycling', 'running'],
@@ -1975,9 +2994,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jaisteak belaunei igotzeak baino gehiago eskatzen die; egin poliki, eskua eskudelaren ondoan duzula.',
     },
     instructions: {
-      en: 'Place the whole foot on each step and push through it to stand up, leaning forward just slightly. Keep a pace at which you can still talk. Common mistake: resting your weight on the rails, which takes the work off the legs; touch them only for balance.',
-      es: 'Apoya todo el pie en cada escalón y empuja para subir, con el cuerpo solo un poco inclinado hacia delante. Lleva un ritmo que te deje hablar. Error común: apoyar el peso en las barandillas, porque quita trabajo a las piernas; tócalas solo para mantener el equilibrio.',
-      eu: 'Jarri oin osoa maila bakoitzean eta bultzatu igotzeko, gorputza oso gutxi aurrera makurtuta. Eraman hitz egiten uzten dizun erritmoa. Ohiko akatsa: pisua eskudeletan bermatzea, hankei lana kentzen baitie; ukitu orekarako bakarrik.',
+      steps: [
+        {
+          en: 'Place the whole foot on each step and push through it to stand up, leaning forward just slightly.',
+          es: 'Apoya todo el pie en cada escalón y empuja para subir, con el cuerpo solo un poco inclinado hacia delante.',
+          eu: 'Jarri oin osoa maila bakoitzean eta bultzatu igotzeko, gorputza oso gutxi aurrera makurtuta.',
+        },
+        {
+          en: 'Keep a pace at which you can still talk.',
+          es: 'Lleva un ritmo que te deje hablar.',
+          eu: 'Eraman hitz egiten uzten dizun erritmoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Resting your weight on the rails, which takes the work off the legs. Touch them only for balance.',
+          es: 'Apoyar el peso en las barandillas, porque quita trabajo a las piernas. Tócalas solo para mantener el equilibrio.',
+          eu: 'Pisua eskudeletan bermatzea, hankei lana kentzen baitie. Ukitu orekarako bakarrik.',
+        },
+      ],
     },
     muscles: { glutes: 2, quads: 2, calves: 2 },
     sports: ['hiking', 'running', 'skiing'],
@@ -2012,9 +3047,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri kuxin bat atzeko belaunaren azpian gogaitzen bazaitu.',
     },
     instructions: {
-      en: 'Take a long step forward with one foot and lower the back knee to the floor. Put the opposite hand on the floor beside the front foot. Turn the chest toward the front leg and reach the other arm to the ceiling, following the hand with the eyes. Breathe, bring the arm down and repeat gently; then switch sides. Common mistake: turning only the arm and not the chest.',
-      es: 'Da un paso largo adelante con un pie y baja la rodilla de atrás al suelo. Apoya la mano contraria junto al pie de delante. Gira el pecho hacia la pierna de delante y lleva el otro brazo hacia el techo, siguiendo la mano con la mirada. Respira, baja el brazo y repite con suavidad; después cambia de lado. Error común: girar solo el brazo y no el pecho.',
-      eu: 'Eman urrats luze bat aurrera oin batekin eta jaitsi atzeko belauna lurrera. Jarri kontrako eskua aurreko oinaren ondoan. Biratu bularra aurreko hankarantz eta eraman beste besoa sabairantz, eskuari begiekin jarraituz. Hartu arnasa, jaitsi besoa eta errepikatu leun; gero aldatu aldea. Ohiko akatsa: besoa bakarrik biratzea, ez bularra.',
+      steps: [
+        {
+          en: 'Take a long step forward with one foot and lower the back knee to the floor.',
+          es: 'Da un paso largo adelante con un pie y baja la rodilla de atrás al suelo.',
+          eu: 'Eman urrats luze bat aurrera oin batekin eta jaitsi atzeko belauna lurrera.',
+        },
+        {
+          en: 'Put the opposite hand on the floor beside the front foot.',
+          es: 'Apoya la mano contraria junto al pie de delante.',
+          eu: 'Jarri kontrako eskua aurreko oinaren ondoan.',
+        },
+        {
+          en: 'Turn the chest toward the front leg and reach the other arm to the ceiling, following the hand with the eyes.',
+          es: 'Gira el pecho hacia la pierna de delante y lleva el otro brazo hacia el techo, siguiendo la mano con la mirada.',
+          eu: 'Biratu bularra aurreko hankarantz eta eraman beste besoa sabairantz, eskuari begiekin jarraituz.',
+        },
+        {
+          en: 'Breathe, bring the arm down and repeat gently; then switch sides.',
+          es: 'Respira, baja el brazo y repite con suavidad; después cambia de lado.',
+          eu: 'Hartu arnasa, jaitsi besoa eta errepikatu leun; gero aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning only the arm and not the chest.',
+          es: 'Girar solo el brazo y no el pecho.',
+          eu: 'Besoa bakarrik biratzea, ez bularra.',
+        },
+      ],
     },
     muscles: { 'hip-flexors': 0, hamstrings: 0, glutes: 0, 'upper-back': 0 },
     sports: ['running', 'cycling', 'hiking', 'surfing'],
@@ -2049,9 +3110,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri zerbait bigun belaunaren azpian.',
     },
     instructions: {
-      en: 'Kneel on one knee with the other foot flat in front. Squeeze the glute of the kneeling leg so the pelvis tucks under, then move the hips slightly forward until you feel the stretch at the front of that hip. Hold while breathing and switch sides. Common mistake: arching the lower back to go further, which removes the stretch.',
-      es: 'Apoya una rodilla y pon el otro pie plano delante. Aprieta el glúteo de la pierna arrodillada para meter la pelvis y adelanta un poco la cadera hasta notar el estiramiento por delante. Aguanta respirando y cambia de lado. Error común: arquear la zona lumbar para ir más lejos, porque el estiramiento desaparece.',
-      eu: 'Jarri belaun bat lurrean eta beste oina lau aurrean. Estutu belauniko dagoen hankaren gluteoa pelbisa barrura sartzeko, eta eraman aldaka pixka bat aurrera, haren aurrealdean luzaketa sentitu arte. Eutsi arnasa hartuz eta aldatu aldea. Ohiko akatsa: gerrialdea arkuatzea urrunago joateko, luzaketa galtzen baita.',
+      steps: [
+        {
+          en: 'Kneel on one knee with the other foot flat in front.',
+          es: 'Apoya una rodilla y pon el otro pie plano delante.',
+          eu: 'Jarri belaun bat lurrean eta beste oina lau aurrean.',
+        },
+        {
+          en: 'Squeeze the glute of the kneeling leg so the pelvis tucks under, then move the hips slightly forward until you feel the stretch at the front of that hip.',
+          es: 'Aprieta el glúteo de la pierna arrodillada para meter la pelvis y adelanta un poco la cadera hasta notar el estiramiento por delante.',
+          eu: 'Estutu belauniko dagoen hankaren gluteoa pelbisa barrura sartzeko, eta eraman aldaka pixka bat aurrera, haren aurrealdean luzaketa sentitu arte.',
+        },
+        {
+          en: 'Hold while breathing and switch sides.',
+          es: 'Aguanta respirando y cambia de lado.',
+          eu: 'Eutsi arnasa hartuz eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back to go further, which removes the stretch.',
+          es: 'Arquear la zona lumbar para ir más lejos, porque el estiramiento desaparece.',
+          eu: 'Gerrialdea arkuatzea urrunago joateko, luzaketa galtzen baita.',
+        },
+      ],
     },
     muscles: { 'hip-flexors': 0, quads: 0 },
     sports: ['running', 'cycling', 'hiking', 'surfing'],
@@ -2081,9 +3163,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Bermatu besaurreetan eskumuturrek gogaitzen bazaituzte.',
     },
     instructions: {
-      en: 'Start with the hands under the shoulders and the knees under the hips. Breathe out and push the floor away, rounding the back like an angry cat and letting the head hang. Breathe in and let the belly drop, lifting the chest and the hips. Move slowly from one to the other. Common mistake: moving only the head or the hips instead of the whole back.',
-      es: 'Empieza con las manos bajo los hombros y las rodillas bajo la cadera. Suelta el aire y empuja el suelo, redondeando la espalda como un gato enfadado y dejando caer la cabeza. Coge aire y deja bajar la barriga, subiendo el pecho y la cadera. Pasa despacio de una postura a otra. Error común: mover solo la cabeza o la cadera en vez de toda la espalda.',
-      eu: 'Hasi eskuak sorbalden azpian eta belaunak aldaken azpian. Bota arnasa eta bultzatu lurra, bizkarra katu haserre bat bezala biribilduz eta burua erortzen utziz. Hartu arnasa eta utzi sabela jaisten, bularra eta aldakak igoz. Pasatu poliki batetik bestera. Ohiko akatsa: burua edo aldakak bakarrik mugitzea, bizkar osoaren ordez.',
+      steps: [
+        {
+          en: 'Start with the hands under the shoulders and the knees under the hips.',
+          es: 'Empieza con las manos bajo los hombros y las rodillas bajo la cadera.',
+          eu: 'Hasi eskuak sorbalden azpian eta belaunak aldaken azpian.',
+        },
+        {
+          en: 'Breathe out and push the floor away, rounding the back like an angry cat and letting the head hang.',
+          es: 'Suelta el aire y empuja el suelo, redondeando la espalda como un gato enfadado y dejando caer la cabeza.',
+          eu: 'Bota arnasa eta bultzatu lurra, bizkarra katu haserre bat bezala biribilduz eta burua erortzen utziz.',
+        },
+        {
+          en: 'Breathe in and let the belly drop, lifting the chest and the hips.',
+          es: 'Coge aire y deja bajar la barriga, subiendo el pecho y la cadera.',
+          eu: 'Hartu arnasa eta utzi sabela jaisten, bularra eta aldakak igoz.',
+        },
+        {
+          en: 'Move slowly from one to the other.',
+          es: 'Pasa despacio de una postura a otra.',
+          eu: 'Pasatu poliki batetik bestera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Moving only the head or the hips instead of the whole back.',
+          es: 'Mover solo la cabeza o la cadera en vez de toda la espalda.',
+          eu: 'Burua edo aldakak bakarrik mugitzea, bizkar osoaren ordez.',
+        },
+      ],
     },
     muscles: { 'lower-back': 0, 'upper-back': 0 },
     sports: ['yoga', 'hiking'],
@@ -2118,9 +3226,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Biratu eroso zauden arte bakarrik.',
     },
     instructions: {
-      en: 'On hands and knees, lift one hand and slide it under the chest, letting that shoulder come toward the floor. Then open the arm toward the ceiling, turning the chest and following the hand with the eyes. Pause at each end. Finish the reps and switch sides. Common mistake: swinging the hips to the side; keep them over the knees so the upper back does the turning.',
-      es: 'A cuatro patas, levanta una mano y pásala por debajo del pecho, dejando que ese hombro se acerque al suelo. Después abre el brazo hacia el techo, girando el pecho y siguiendo la mano con la mirada. Haz una pausa en cada extremo. Termina las repeticiones y cambia de lado. Error común: desplazar la cadera; mantenla sobre las rodillas para que gire la espalda alta.',
-      eu: 'Lau hanketan, altxatu esku bat eta pasatu bularraren azpitik, sorbalda hori lurrera hurbiltzen utziz. Gero ireki besoa sabairantz, bularra biratuz eta eskuari begiekin jarraituz. Egin pausa mutur bakoitzean. Amaitu errepikapenak eta aldatu aldea. Ohiko akatsa: aldakak albora mugitzea; mantendu belaunen gainean, goiko bizkarrak bira dezan.',
+      steps: [
+        {
+          en: 'On hands and knees, lift one hand and slide it under the chest, letting that shoulder come toward the floor.',
+          es: 'A cuatro patas, levanta una mano y pásala por debajo del pecho, dejando que ese hombro se acerque al suelo.',
+          eu: 'Lau hanketan, altxatu esku bat eta pasatu bularraren azpitik, sorbalda hori lurrera hurbiltzen utziz.',
+        },
+        {
+          en: 'Then open the arm toward the ceiling, turning the chest and following the hand with the eyes. Pause at each end.',
+          es: 'Después abre el brazo hacia el techo, girando el pecho y siguiendo la mano con la mirada. Haz una pausa en cada extremo.',
+          eu: 'Gero ireki besoa sabairantz, bularra biratuz eta eskuari begiekin jarraituz. Egin pausa mutur bakoitzean.',
+        },
+        {
+          en: 'Finish the reps and switch sides.',
+          es: 'Termina las repeticiones y cambia de lado.',
+          eu: 'Amaitu errepikapenak eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the hips to the side. Keep them over the knees so the upper back does the turning.',
+          es: 'Desplazar la cadera. Mantenla sobre las rodillas para que gire la espalda alta.',
+          eu: 'Aldakak albora mugitzea. Mantendu belaunen gainean, goiko bizkarrak bira dezan.',
+        },
+      ],
     },
     muscles: { 'upper-back': 0, obliques: 0 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
@@ -2155,9 +3284,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Ez egin errebote, eta arindu belaunaren atzean inurridura edo mina sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand and put one heel on the floor a short step in front, with that leg straight and the toes up. Bend the other knee slightly. Push the hips back and lean the chest forward with a flat back until you feel a clear but comfortable pull behind the thigh. Hold, breathe slowly and switch legs. Common mistake: rounding the back to touch the toes, which stretches the back and not the leg.',
-      es: 'De pie, apoya un talón un paso corto por delante, con esa pierna estirada y la punta hacia arriba. Dobla un poco la otra rodilla. Lleva la cadera atrás e inclina el pecho con la espalda recta hasta notar un tirón claro pero cómodo detrás del muslo. Aguanta, respira despacio y cambia de pierna. Error común: redondear la espalda para tocarse los pies, porque se estira la espalda y no la pierna.',
-      eu: 'Zutik, jarri orpo bat lurrean urrats labur bat aurrerago, hanka hori luzatuta eta behatz-puntak gora. Tolestu pixka bat beste belauna. Eraman aldakak atzera eta makurtu bularra bizkarra zuzen, izterraren atzealdean tiratze argi baina erosoa sentitu arte. Eutsi, hartu arnasa poliki eta aldatu hanka. Ohiko akatsa: bizkarra biribiltzea oinak ukitzeko, bizkarra luzatzen baitu eta ez hanka.',
+      steps: [
+        {
+          en: 'Stand and put one heel on the floor a short step in front, with that leg straight and the toes up. Bend the other knee slightly.',
+          es: 'De pie, apoya un talón un paso corto por delante, con esa pierna estirada y la punta hacia arriba. Dobla un poco la otra rodilla.',
+          eu: 'Zutik, jarri orpo bat lurrean urrats labur bat aurrerago, hanka hori luzatuta eta behatz-puntak gora. Tolestu pixka bat beste belauna.',
+        },
+        {
+          en: 'Push the hips back and lean the chest forward with a flat back until you feel a clear but comfortable pull behind the thigh.',
+          es: 'Lleva la cadera atrás e inclina el pecho con la espalda recta hasta notar un tirón claro pero cómodo detrás del muslo.',
+          eu: 'Eraman aldakak atzera eta makurtu bularra bizkarra zuzen, izterraren atzealdean tiratze argi baina erosoa sentitu arte.',
+        },
+        {
+          en: 'Hold, breathe slowly and switch legs.',
+          es: 'Aguanta, respira despacio y cambia de pierna.',
+          eu: 'Eutsi, hartu arnasa poliki eta aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back to touch the toes, which stretches the back and not the leg.',
+          es: 'Redondear la espalda para tocarse los pies, porque se estira la espalda y no la pierna.',
+          eu: 'Bizkarra biribiltzea oinak ukitzeko, bizkarra luzatzen baitu eta ez hanka.',
+        },
+      ],
     },
     muscles: { hamstrings: 0, 'lower-back': 0, calves: 0 },
     sports: ['running', 'cycling', 'hiking'],
@@ -2191,9 +3341,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia heldulekua zabala bada. Ez egin sorbaldaren bat inoiz lekutik atera bazaizu.',
     },
     instructions: {
-      en: 'Hold the band in front of the thighs with the hands much wider than the shoulders. With straight arms, raise it slowly overhead and take it behind you as far as is comfortable, then come back the same way. Common mistake: gripping too narrow; if the elbows bend or the back arches, move the hands further apart.',
-      es: 'Sujeta la banda delante de los muslos con las manos mucho más separadas que los hombros. Con los brazos estirados, súbela despacio por encima de la cabeza y llévala atrás hasta donde estés cómodo, y vuelve por el mismo camino. Error común: agarrar demasiado estrecho; si se doblan los codos o se arquea la espalda, separa más las manos.',
-      eu: 'Eutsi bandari izterren aurrean, eskuak sorbaldak baino askoz zabalago. Besoak luzatuta, igo poliki buruaren gainetik eta eraman atzera eroso zauden arte, eta itzuli bide beretik. Ohiko akatsa: estuegi heltzea; ukondoak tolesten badira edo bizkarra arkuatzen bada, bereizi eskuak gehiago.',
+      steps: [
+        {
+          en: 'Hold the band in front of the thighs with the hands much wider than the shoulders.',
+          es: 'Sujeta la banda delante de los muslos con las manos mucho más separadas que los hombros.',
+          eu: 'Eutsi bandari izterren aurrean, eskuak sorbaldak baino askoz zabalago.',
+        },
+        {
+          en: 'With straight arms, raise it slowly overhead and take it behind you as far as is comfortable, then come back the same way.',
+          es: 'Con los brazos estirados, súbela despacio por encima de la cabeza y llévala atrás hasta donde estés cómodo, y vuelve por el mismo camino.',
+          eu: 'Besoak luzatuta, igo poliki buruaren gainetik eta eraman atzera eroso zauden arte, eta itzuli bide beretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Gripping too narrow. If the elbows bend or the back arches, move the hands further apart.',
+          es: 'Agarrar demasiado estrecho. Si se doblan los codos o se arquea la espalda, separa más las manos.',
+          eu: 'Estuegi heltzea. Ukondoak tolesten badira edo bizkarra arkuatzen bada, bereizi eskuak gehiago.',
+        },
+      ],
     },
     muscles: { 'rotator-cuff': 0, 'front-delts': 0, 'side-delts': 0 },
     sports: ['swimming', 'climbing', 'tennis', 'surfing'],
@@ -2223,9 +3389,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Tolestu belaunak behar beste lurrera iristeko.',
     },
     instructions: {
-      en: 'Stand tall, bend forward and put the hands on the floor, with the knees bent if needed. Walk the hands forward until the body is straight, with the hands under the shoulders. Pause with the belly tight, walk the hands back to the feet and stand up. Common mistake: letting the hips sag at the far end; do not walk out further than you can hold.',
-      es: 'De pie, inclínate y apoya las manos en el suelo, con las rodillas dobladas si hace falta. Camina con las manos hasta que el cuerpo quede recto y las manos bajo los hombros. Haz una pausa con el abdomen firme, vuelve con las manos hasta los pies y levántate. Error común: hundir la cadera al final; no vayas más lejos de lo que puedas sostener.',
-      eu: 'Zutik, makurtu eta jarri eskuak lurrean, belaunak tolestuta behar izanez gero. Ibili eskuekin aurrera gorputza zuzen eta eskuak sorbalden azpian egon arte. Egin pausa sabela tinko duzula, itzuli eskuekin oinetaraino eta zutitu. Ohiko akatsa: aldakak hondoratzea amaieran; ez joan eutsi dezakezuna baino urrunago.',
+      steps: [
+        {
+          en: 'Stand tall, bend forward and put the hands on the floor, with the knees bent if needed.',
+          es: 'De pie, inclínate y apoya las manos en el suelo, con las rodillas dobladas si hace falta.',
+          eu: 'Zutik, makurtu eta jarri eskuak lurrean, belaunak tolestuta behar izanez gero.',
+        },
+        {
+          en: 'Walk the hands forward until the body is straight, with the hands under the shoulders.',
+          es: 'Camina con las manos hasta que el cuerpo quede recto y las manos bajo los hombros.',
+          eu: 'Ibili eskuekin aurrera gorputza zuzen eta eskuak sorbalden azpian egon arte.',
+        },
+        {
+          en: 'Pause with the belly tight, walk the hands back to the feet and stand up.',
+          es: 'Haz una pausa con el abdomen firme, vuelve con las manos hasta los pies y levántate.',
+          eu: 'Egin pausa sabela tinko duzula, itzuli eskuekin oinetaraino eta zutitu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag at the far end. Do not walk out further than you can hold.',
+          es: 'Hundir la cadera al final. No vayas más lejos de lo que puedas sostener.',
+          eu: 'Aldakak hondoratzea amaieran. Ez joan eutsi dezakezuna baino urrunago.',
+        },
+      ],
     },
     muscles: { hamstrings: 0, abs: 0, 'front-delts': 0 },
     sports: ['running', 'basketball', 'hiking'],
@@ -2256,9 +3443,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Hurbildu hormara orkatilaren aurrealdean ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand facing a wall with one foot about a hand’s width away from it. Bend that knee straight over the toes until it touches the wall, then come back. Move the foot back a little when it gets easy. Do all the reps and switch. Common mistakes: letting the heel lift and letting the knee or the arch of the foot fall inward.',
-      es: 'Ponte frente a una pared con un pie a un palmo de ella. Dobla esa rodilla recta por encima de los dedos hasta tocar la pared y vuelve. Aleja un poco el pie cuando te resulte fácil. Haz todas las repeticiones y cambia. Errores comunes: levantar el talón y dejar que la rodilla o el arco del pie caigan hacia dentro.',
-      eu: 'Jarri hormaren aurrean oin bat arra betera duzula. Tolestu belaun hori zuzen, behatzen gainetik, horma ukitu arte eta itzuli. Urrundu oina pixka bat erraza zaizunean. Egin errepikapen guztiak eta aldatu. Ohiko akatsak: orpoa altxatzea eta belauna edo oinaren arkua barrura erortzen uztea.',
+      steps: [
+        {
+          en: 'Stand facing a wall with one foot about a hand’s width away from it.',
+          es: 'Ponte frente a una pared con un pie a un palmo de ella.',
+          eu: 'Jarri hormaren aurrean oin bat arra betera duzula.',
+        },
+        {
+          en: 'Bend that knee straight over the toes until it touches the wall, then come back.',
+          es: 'Dobla esa rodilla recta por encima de los dedos hasta tocar la pared y vuelve.',
+          eu: 'Tolestu belaun hori zuzen, behatzen gainetik, horma ukitu arte eta itzuli.',
+        },
+        {
+          en: 'Do all the reps and switch.',
+          es: 'Haz todas las repeticiones y cambia.',
+          eu: 'Egin errepikapen guztiak eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the heel lift.',
+          es: 'Levantar el talón.',
+          eu: 'Orpoa altxatzea.',
+        },
+        {
+          en: 'Letting the knee or the arch of the foot fall inward.',
+          es: 'Dejar que la rodilla o el arco del pie caigan hacia dentro.',
+          eu: 'Belauna edo oinaren arkua barrura erortzen uztea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Move the foot back a little when it gets easy.',
+          es: 'Aleja un poco el pie cuando te resulte fácil.',
+          eu: 'Urrundu oina pixka bat erraza zaizunean.',
+        },
+      ],
     },
     muscles: { ankles: 0, calves: 0 },
     sports: ['running', 'basketball', 'skiing'],
@@ -2293,9 +3513,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Eseri kuxin batean edo hurbildu oinak belaunak bihurritzen direla sentitzen baduzu.',
     },
     instructions: {
-      en: 'Sit with the knees bent and the feet wider than the hips, hands on the floor behind you. Let both knees fall to one side until each leg makes an L on the floor. Lift the knees and let them fall slowly to the other side, with the heels staying in place. Sit tall. When it gets easy, do it without the hands. Common mistake: rushing and bouncing on the knees.',
-      es: 'Siéntate con las rodillas dobladas, los pies más separados que la cadera y las manos en el suelo detrás. Deja caer las dos rodillas a un lado hasta que cada pierna forme una L en el suelo. Súbelas y déjalas caer despacio al otro lado, sin mover los talones del sitio. Mantente erguido. Cuando sea fácil, hazlo sin manos. Error común: ir deprisa y rebotar con las rodillas.',
-      eu: 'Eseri belaunak tolestuta, oinak aldakak baino zabalago eta eskuak atzean lurrean. Utzi bi belaunak alde batera erortzen, hanka bakoitzak L bat egin arte lurrean. Igo belaunak eta utzi poliki beste aldera erortzen, orpoak lekutik mugitu gabe. Egon zuzen. Erraza zaizunean, egin eskurik gabe. Ohiko akatsa: presaka ibiltzea eta belaunekin errebote egitea.',
+      steps: [
+        {
+          en: 'Sit with the knees bent and the feet wider than the hips, hands on the floor behind you.',
+          es: 'Siéntate con las rodillas dobladas, los pies más separados que la cadera y las manos en el suelo detrás.',
+          eu: 'Eseri belaunak tolestuta, oinak aldakak baino zabalago eta eskuak atzean lurrean.',
+        },
+        {
+          en: 'Let both knees fall to one side until each leg makes an L on the floor.',
+          es: 'Deja caer las dos rodillas a un lado hasta que cada pierna forme una L en el suelo.',
+          eu: 'Utzi bi belaunak alde batera erortzen, hanka bakoitzak L bat egin arte lurrean.',
+        },
+        {
+          en: 'Lift the knees and let them fall slowly to the other side, with the heels staying in place. Sit tall.',
+          es: 'Súbelas y déjalas caer despacio al otro lado, sin mover los talones del sitio. Mantente erguido.',
+          eu: 'Igo belaunak eta utzi poliki beste aldera erortzen, orpoak lekutik mugitu gabe. Egon zuzen.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rushing and bouncing on the knees.',
+          es: 'Ir deprisa y rebotar con las rodillas.',
+          eu: 'Presaka ibiltzea eta belaunekin errebote egitea.',
+        },
+      ],
+      options: [
+        {
+          en: 'When it gets easy, do it without the hands.',
+          es: 'Cuando sea fácil, hazlo sin manos.',
+          eu: 'Erraza zaizunean, egin eskurik gabe.',
+        },
+      ],
     },
     muscles: { glutes: 0, 'hip-flexors': 0, adductors: 0 },
     sports: ['tennis', 'basketball', 'martial-arts', 'surfing'],
@@ -2329,9 +3577,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Belaunetan edo aldaketan ziztada sentitzen baduzu, heldu zerbaiti eta jaitsi gutxiago.',
     },
     instructions: {
-      en: 'Stand with the feet a bit wider than the shoulders and the toes slightly out. Sit down as low as is comfortable, with the heels on the floor and the elbows gently pushing the knees out. Keep the chest up and breathe slowly. Common mistake: lifting the heels; hold a door frame or put a folded towel under them.',
-      es: 'Pies algo más separados que los hombros y puntas un poco hacia fuera. Baja todo lo que te resulte cómodo, con los talones en el suelo y los codos empujando con suavidad las rodillas hacia fuera. Mantén el pecho alto y respira despacio. Error común: levantar los talones; agárrate al marco de una puerta o pon una toalla doblada debajo.',
-      eu: 'Oinak sorbaldak baino pixka bat zabalago eta behatz-puntak kanporantz. Jaitsi eroso zauden arte, orpoak lurrean eta ukondoekin belaunak leunki kanpora bultzatuz. Mantendu bularra goian eta hartu arnasa poliki. Ohiko akatsa: orpoak altxatzea; heldu ate-markoari edo jarri eskuoihal tolestu bat azpian.',
+      steps: [
+        {
+          en: 'Stand with the feet a bit wider than the shoulders and the toes slightly out.',
+          es: 'Pies algo más separados que los hombros y puntas un poco hacia fuera.',
+          eu: 'Oinak sorbaldak baino pixka bat zabalago eta behatz-puntak kanporantz.',
+        },
+        {
+          en: 'Sit down as low as is comfortable, with the heels on the floor and the elbows gently pushing the knees out.',
+          es: 'Baja todo lo que te resulte cómodo, con los talones en el suelo y los codos empujando con suavidad las rodillas hacia fuera.',
+          eu: 'Jaitsi eroso zauden arte, orpoak lurrean eta ukondoekin belaunak leunki kanpora bultzatuz.',
+        },
+        {
+          en: 'Keep the chest up and breathe slowly.',
+          es: 'Mantén el pecho alto y respira despacio.',
+          eu: 'Mantendu bularra goian eta hartu arnasa poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the heels. Hold a door frame or put a folded towel under them.',
+          es: 'Levantar los talones. Agárrate al marco de una puerta o pon una toalla doblada debajo.',
+          eu: 'Orpoak altxatzea. Heldu ate-markoari edo jarri eskuoihal tolestu bat azpian.',
+        },
+      ],
     },
     muscles: { adductors: 0, glutes: 0, ankles: 0, quads: 0 },
     sports: ['basketball', 'skiing', 'hiking', 'surfing', 'yoga'],
@@ -2362,9 +3631,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gluteoan sentitu behar duzu, inoiz ez belaunean. Belauna kexatzen bada, egin ahoz gora etzanda, orkatila bat beste belaunaren gainean.',
     },
     instructions: {
-      en: 'From hands and knees, bring one knee forward behind the wrist, with that heel close to the opposite hip. Slide the other leg straight back and let the hips sink, resting on a cushion if they do not reach the floor. Lean forward, breathe and hold, then switch sides. Common mistakes: rolling onto one hip and forcing the front shin to lie across; the closer the heel is to the body, the easier on the knee.',
-      es: 'Desde cuadrupedia, lleva una rodilla detrás de la muñeca, con el talón cerca de la cadera contraria. Desliza la otra pierna recta hacia atrás y deja bajar la cadera, sobre un cojín si no llega al suelo. Inclínate, respira y aguanta, y cambia de lado. Errores comunes: volcarse hacia un lado y forzar la espinilla a quedar cruzada; cuanto más cerca del cuerpo esté el talón, mejor para la rodilla.',
-      eu: 'Lau hanketatik, eraman belaun bat eskumuturraren atzera, orpoa kontrako aldakatik gertu duzula. Irristatu beste hanka zuzen atzera eta utzi aldaka jaisten, kuxin baten gainean lurrera iristen ez bada. Makurtu aurrera, hartu arnasa, eutsi eta aldatu aldea. Ohiko akatsak: alde batera erortzea eta bernea zeharka jartzera behartzea; orpoa zenbat eta gorputzetik gertuago, orduan eta hobeto belaunarentzat.',
+      steps: [
+        {
+          en: 'From hands and knees, bring one knee forward behind the wrist, with that heel close to the opposite hip.',
+          es: 'Desde cuadrupedia, lleva una rodilla detrás de la muñeca, con el talón cerca de la cadera contraria.',
+          eu: 'Lau hanketatik, eraman belaun bat eskumuturraren atzera, orpoa kontrako aldakatik gertu duzula.',
+        },
+        {
+          en: 'Slide the other leg straight back and let the hips sink, resting on a cushion if they do not reach the floor.',
+          es: 'Desliza la otra pierna recta hacia atrás y deja bajar la cadera, sobre un cojín si no llega al suelo.',
+          eu: 'Irristatu beste hanka zuzen atzera eta utzi aldaka jaisten, kuxin baten gainean lurrera iristen ez bada.',
+        },
+        {
+          en: 'Lean forward, breathe and hold, then switch sides.',
+          es: 'Inclínate, respira y aguanta, y cambia de lado.',
+          eu: 'Makurtu aurrera, hartu arnasa, eutsi eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rolling onto one hip.',
+          es: 'Volcarse hacia un lado.',
+          eu: 'Alde batera erortzea.',
+        },
+        {
+          en: 'Forcing the front shin to lie across. The closer the heel is to the body, the easier on the knee.',
+          es: 'Forzar la espinilla a quedar cruzada. Cuanto más cerca del cuerpo esté el talón, mejor para la rodilla.',
+          eu: 'Bernea zeharka jartzera behartzea. Orpoa zenbat eta gorputzetik gertuago, orduan eta hobeto belaunarentzat.',
+        },
+      ],
     },
     muscles: { glutes: 0, 'hip-flexors': 0 },
     sports: ['running', 'cycling', 'yoga'],
@@ -2394,9 +3689,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Bizkarreko mina edo hankan behera doan mina eragiten badizu, gelditu.',
     },
     instructions: {
-      en: 'Lie face down with the hands beside the chest and the legs relaxed. Push gently and lift the chest, breathing out, with the shoulders away from the ears. Stop when the hips want to leave the floor, pause and lower slowly. Common mistakes: throwing the head back and locking the arms straight when the back does not reach that far.',
-      es: 'Túmbate boca abajo con las manos junto al pecho y las piernas relajadas. Empuja con suavidad y sube el pecho soltando el aire, con los hombros lejos de las orejas. Para cuando la cadera quiera despegarse, haz una pausa y baja despacio. Errores comunes: echar la cabeza atrás y estirar los brazos del todo cuando la espalda no llega.',
-      eu: 'Etzan ahoz behera, eskuak bularraren ondoan eta hankak lasai. Bultzatu leun eta igo bularra arnasa botaz, sorbaldak belarrietatik urrun. Gelditu aldaka altxatu nahi duenean, egin pausa eta jaitsi poliki. Ohiko akatsak: burua atzera botatzea eta besoak guztiz luzatzea bizkarra horrenbeste iristen ez denean.',
+      steps: [
+        {
+          en: 'Lie face down with the hands beside the chest and the legs relaxed.',
+          es: 'Túmbate boca abajo con las manos junto al pecho y las piernas relajadas.',
+          eu: 'Etzan ahoz behera, eskuak bularraren ondoan eta hankak lasai.',
+        },
+        {
+          en: 'Push gently and lift the chest, breathing out, with the shoulders away from the ears.',
+          es: 'Empuja con suavidad y sube el pecho soltando el aire, con los hombros lejos de las orejas.',
+          eu: 'Bultzatu leun eta igo bularra arnasa botaz, sorbaldak belarrietatik urrun.',
+        },
+        {
+          en: 'Stop when the hips want to leave the floor, pause and lower slowly.',
+          es: 'Para cuando la cadera quiera despegarse, haz una pausa y baja despacio.',
+          eu: 'Gelditu aldaka altxatu nahi duenean, egin pausa eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Throwing the head back.',
+          es: 'Echar la cabeza atrás.',
+          eu: 'Burua atzera botatzea.',
+        },
+        {
+          en: 'Locking the arms straight when the back does not reach that far.',
+          es: 'Estirar los brazos del todo cuando la espalda no llega.',
+          eu: 'Besoak guztiz luzatzea bizkarra horrenbeste iristen ez denean.',
+        },
+      ],
     },
     muscles: { 'upper-back': 0, chest: 0, abs: 0, 'hip-flexors': 0 },
     sports: ['swimming', 'cycling', 'yoga', 'surfing'],
@@ -2426,9 +3747,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Gelditu besoak eroso igotzen ez diren tokian.',
     },
     instructions: {
-      en: 'Stand with the back against the wall and the feet a step in front. Bend the elbows at shoulder height and rest the backs of the arms on the wall. Slide the arms straight up, with the forearms upright, as far as you can and slowly back down, keeping the lower back close to the wall. Common mistake: arching the back to get the arms higher. It is fine if the hands do not touch the wall at first.',
-      es: 'Apoya la espalda en la pared con los pies un paso por delante. Dobla los codos a la altura de los hombros y apoya los brazos en la pared. Deslízalos en línea recta hacia arriba, con los antebrazos verticales, todo lo que puedas y baja despacio, con la zona lumbar cerca de la pared. Error común: arquear la espalda para subir más. No pasa nada si al principio las manos no tocan la pared.',
-      eu: 'Jarri bizkarra hormaren kontra, oinak urrats bat aurrerago. Tolestu ukondoak sorbalden altueran eta bermatu besoak horman. Irristatu zuzen gora, besaurreak bertikal dituzula, ahal duzun guztia eta jaitsi poliki, gerrialdea hormatik gertu duzula. Ohiko akatsa: bizkarra arkuatzea gehiago igotzeko. Ez da ezer gertatzen hasieran eskuek horma ukitzen ez badute.',
+      steps: [
+        {
+          en: 'Stand with the back against the wall and the feet a step in front.',
+          es: 'Apoya la espalda en la pared con los pies un paso por delante.',
+          eu: 'Jarri bizkarra hormaren kontra, oinak urrats bat aurrerago.',
+        },
+        {
+          en: 'Bend the elbows at shoulder height and rest the backs of the arms on the wall.',
+          es: 'Dobla los codos a la altura de los hombros y apoya los brazos en la pared.',
+          eu: 'Tolestu ukondoak sorbalden altueran eta bermatu besoak horman.',
+        },
+        {
+          en: 'Slide the arms straight up, with the forearms upright, as far as you can and slowly back down, keeping the lower back close to the wall.',
+          es: 'Deslízalos en línea recta hacia arriba, con los antebrazos verticales, todo lo que puedas y baja despacio, con la zona lumbar cerca de la pared.',
+          eu: 'Irristatu zuzen gora, besaurreak bertikal dituzula, ahal duzun guztia eta jaitsi poliki, gerrialdea hormatik gertu duzula.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the back to get the arms higher.',
+          es: 'Arquear la espalda para subir más.',
+          eu: 'Bizkarra arkuatzea gehiago igotzeko.',
+        },
+      ],
+      options: [
+        {
+          en: 'It is fine if the hands do not touch the wall at first.',
+          es: 'No pasa nada si al principio las manos no tocan la pared.',
+          eu: 'Ez da ezer gertatzen hasieran eskuek horma ukitzen ez badute.',
+        },
+      ],
     },
     muscles: { 'rotator-cuff': 0, 'upper-back': 0, 'front-delts': 0 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
@@ -2458,9 +3807,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri kuxin bat aldaken eta orpoen artean belaunak tenkatuta sentitzen badituzu.',
     },
     instructions: {
-      en: 'Kneel with the big toes together and the knees apart. Sit back toward the heels, lower the chest between the thighs and walk the hands forward. Rest the forehead on the floor, relax the shoulders and breathe slowly into the back. If the forehead does not reach, rest it on the hands.',
-      es: 'Arrodíllate con los dedos gordos juntos y las rodillas separadas. Siéntate hacia los talones, baja el pecho entre los muslos y camina con las manos hacia delante. Apoya la frente en el suelo, relaja los hombros y respira despacio llevando el aire a la espalda. Si la frente no llega, apóyala en las manos.',
-      eu: 'Belaunikatu oin-behatz lodiak elkarrekin eta belaunak bereizita. Eseri orpoetarantz, jaitsi bularra izterren artera eta eraman eskuak aurrera. Jarri bekokia lurrean, lasaitu sorbaldak eta hartu arnasa poliki, airea bizkarrera eramanez. Bekokia iristen ez bada, jarri eskuen gainean.',
+      steps: [
+        {
+          en: 'Kneel with the big toes together and the knees apart.',
+          es: 'Arrodíllate con los dedos gordos juntos y las rodillas separadas.',
+          eu: 'Belaunikatu oin-behatz lodiak elkarrekin eta belaunak bereizita.',
+        },
+        {
+          en: 'Sit back toward the heels, lower the chest between the thighs and walk the hands forward.',
+          es: 'Siéntate hacia los talones, baja el pecho entre los muslos y camina con las manos hacia delante.',
+          eu: 'Eseri orpoetarantz, jaitsi bularra izterren artera eta eraman eskuak aurrera.',
+        },
+        {
+          en: 'Rest the forehead on the floor, relax the shoulders and breathe slowly into the back.',
+          es: 'Apoya la frente en el suelo, relaja los hombros y respira despacio llevando el aire a la espalda.',
+          eu: 'Jarri bekokia lurrean, lasaitu sorbaldak eta hartu arnasa poliki, airea bizkarrera eramanez.',
+        },
+      ],
+      options: [
+        {
+          en: 'If the forehead does not reach, rest it on the hands.',
+          es: 'Si la frente no llega, apóyala en las manos.',
+          eu: 'Bekokia iristen ez bada, jarri eskuen gainean.',
+        },
+      ],
     },
     muscles: { lats: 0, 'lower-back': 0, glutes: 0 },
     sports: ['yoga', 'climbing', 'running'],
@@ -2490,9 +3860,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egin zirkulu txikiagoak sorbaldan ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand tall with the arms out to the sides. Draw small circles forward and make them bigger little by little, until the arms pass close to the ears. Then do the same backward. Common mistake: shrugging the shoulders or going so fast that the back moves too.',
-      es: 'De pie, con los brazos hacia los lados, dibuja círculos pequeños hacia delante y hazlos cada vez más grandes, hasta que los brazos pasen cerca de las orejas. Después haz lo mismo hacia atrás. Error común: encoger los hombros o ir tan rápido que se mueve también la espalda.',
-      eu: 'Zutik, besoak alboetara, egin zirkulu txikiak aurrera eta handitu pixkanaka, besoak belarrien ondotik pasatu arte. Gero egin gauza bera atzera. Ohiko akatsa: sorbaldak igotzea edo bizkarra ere mugitzeko bezain azkar egitea.',
+      steps: [
+        {
+          en: 'Stand tall with the arms out to the sides.',
+          es: 'De pie, con los brazos hacia los lados.',
+          eu: 'Zutik, besoak alboetara.',
+        },
+        {
+          en: 'Draw small circles forward and make them bigger little by little, until the arms pass close to the ears.',
+          es: 'Dibuja círculos pequeños hacia delante y hazlos cada vez más grandes, hasta que los brazos pasen cerca de las orejas.',
+          eu: 'Egin zirkulu txikiak aurrera eta handitu pixkanaka, besoak belarrien ondotik pasatu arte.',
+        },
+        {
+          en: 'Then do the same backward.',
+          es: 'Después haz lo mismo hacia atrás.',
+          eu: 'Gero egin gauza bera atzera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+        {
+          en: 'Going so fast that the back moves too.',
+          es: 'Ir tan rápido que se mueve también la espalda.',
+          eu: 'Bizkarra ere mugitzeko bezain azkar egitea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 0, 'side-delts': 0, 'rotator-cuff': 0 },
     sports: ['swimming', 'basketball'],
@@ -2523,9 +3919,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Hasi ibilbide txikiarekin; beroketa da, ez altuera-proba.',
     },
     instructions: {
-      en: 'Hold a wall or a rail and stand tall on one leg. Swing the other leg forward and back, a little further each time. Then turn to face the support and swing it across the body and out to the side. Switch legs. Common mistake: letting the back arch and round with each swing; only the leg should move.',
-      es: 'Agárrate a una pared o barandilla y ponte erguido sobre una pierna. Balancea la otra adelante y atrás, un poco más lejos cada vez. Después ponte de cara al apoyo y balancéala por delante del cuerpo y hacia fuera. Cambia de pierna. Error común: arquear y redondear la espalda con cada balanceo; solo debe moverse la pierna.',
-      eu: 'Heldu horma edo eskudel bati eta jarri zuzen hanka baten gainean. Kulunkatu bestea aurrera eta atzera, aldiro pixka bat urrunago. Gero jarri euskarriari begira eta kulunkatu gorputzaren aurretik eta kanpora. Aldatu hanka. Ohiko akatsa: bizkarra kulunka bakoitzean arkuatzea eta biribiltzea; hankak bakarrik mugitu behar du.',
+      steps: [
+        {
+          en: 'Hold a wall or a rail and stand tall on one leg.',
+          es: 'Agárrate a una pared o barandilla y ponte erguido sobre una pierna.',
+          eu: 'Heldu horma edo eskudel bati eta jarri zuzen hanka baten gainean.',
+        },
+        {
+          en: 'Swing the other leg forward and back, a little further each time.',
+          es: 'Balancea la otra adelante y atrás, un poco más lejos cada vez.',
+          eu: 'Kulunkatu bestea aurrera eta atzera, aldiro pixka bat urrunago.',
+        },
+        {
+          en: 'Then turn to face the support and swing it across the body and out to the side.',
+          es: 'Después ponte de cara al apoyo y balancéala por delante del cuerpo y hacia fuera.',
+          eu: 'Gero jarri euskarriari begira eta kulunkatu gorputzaren aurretik eta kanpora.',
+        },
+        {
+          en: 'Switch legs.',
+          es: 'Cambia de pierna.',
+          eu: 'Aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the back arch and round with each swing. Only the leg should move.',
+          es: 'Arquear y redondear la espalda con cada balanceo. Solo debe moverse la pierna.',
+          eu: 'Bizkarra kulunka bakoitzean arkuatzea eta biribiltzea. Hankak bakarrik mugitu behar du.',
+        },
+      ],
     },
     muscles: { 'hip-flexors': 0, hamstrings: 0, glutes: 0 },
     sports: ['running', 'basketball', 'martial-arts'],
@@ -2556,9 +3978,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egin zirkulu txikiagoa aldakan ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Hold a support and stand tall on one leg. Lift the other knee in front, open it out to the side, take it behind you and bring it back, in one slow circle. Do half the reps, then change direction, and then switch legs. Common mistake: turning the whole body with the leg; keep the hips facing forward.',
-      es: 'Agárrate a un apoyo y ponte erguido sobre una pierna. Sube la otra rodilla por delante, ábrela hacia el lado, llévala atrás y vuelve, en un círculo lento. Haz la mitad de las repeticiones, cambia de sentido y después de pierna. Error común: girar todo el cuerpo con la pierna; mantén la cadera mirando al frente.',
-      eu: 'Heldu euskarri bati eta jarri zuzen hanka baten gainean. Igo beste belauna aurretik, ireki albora, eraman atzera eta itzuli, zirkulu geldo batean. Egin errepikapenen erdiak, aldatu noranzkoa eta gero hanka. Ohiko akatsa: gorputz osoa hankarekin biratzea; mantendu aldakak aurrera begira.',
+      steps: [
+        {
+          en: 'Hold a support and stand tall on one leg.',
+          es: 'Agárrate a un apoyo y ponte erguido sobre una pierna.',
+          eu: 'Heldu euskarri bati eta jarri zuzen hanka baten gainean.',
+        },
+        {
+          en: 'Lift the other knee in front, open it out to the side, take it behind you and bring it back, in one slow circle.',
+          es: 'Sube la otra rodilla por delante, ábrela hacia el lado, llévala atrás y vuelve, en un círculo lento.',
+          eu: 'Igo beste belauna aurretik, ireki albora, eraman atzera eta itzuli, zirkulu geldo batean.',
+        },
+        {
+          en: 'Do half the reps, then change direction, and then switch legs.',
+          es: 'Haz la mitad de las repeticiones, cambia de sentido y después de pierna.',
+          eu: 'Egin errepikapenen erdiak, aldatu noranzkoa eta gero hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the whole body with the leg. Keep the hips facing forward.',
+          es: 'Girar todo el cuerpo con la pierna. Mantén la cadera mirando al frente.',
+          eu: 'Gorputz osoa hankarekin biratzea. Mantendu aldakak aurrera begira.',
+        },
+      ],
     },
     muscles: { glutes: 0, 'hip-flexors': 0, adductors: 0 },
     sports: ['running', 'basketball'],
@@ -2589,9 +4032,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Bermatu esku librea aldakan gerrialdean sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand with the feet hip-width apart and reach one arm up. Grow tall, then lean to the opposite side until you feel the stretch along the side of the body. Hold, breathe slowly and switch sides. Common mistake: letting the chest turn toward the floor; imagine you are between two walls.',
-      es: 'De pie, con los pies al ancho de la cadera, sube un brazo. Alárgate hacia arriba e inclínate hacia el lado contrario hasta notar el estiramiento en el costado. Aguanta, respira despacio y cambia de lado. Error común: girar el pecho hacia el suelo; imagina que estás entre dos paredes.',
-      eu: 'Zutik, oinak aldaken zabaleran, igo beso bat. Luzatu gora eta makurtu kontrako aldera, alboan luzaketa sentitu arte. Eutsi, hartu arnasa poliki eta aldatu aldea. Ohiko akatsa: bularra lurrerantz biratzea; imajinatu bi hormaren artean zaudela.',
+      steps: [
+        {
+          en: 'Stand with the feet hip-width apart and reach one arm up.',
+          es: 'De pie, con los pies al ancho de la cadera, sube un brazo.',
+          eu: 'Zutik, oinak aldaken zabaleran, igo beso bat.',
+        },
+        {
+          en: 'Grow tall, then lean to the opposite side until you feel the stretch along the side of the body.',
+          es: 'Alárgate hacia arriba e inclínate hacia el lado contrario hasta notar el estiramiento en el costado.',
+          eu: 'Luzatu gora eta makurtu kontrako aldera, alboan luzaketa sentitu arte.',
+        },
+        {
+          en: 'Hold, breathe slowly and switch sides.',
+          es: 'Aguanta, respira despacio y cambia de lado.',
+          eu: 'Eutsi, hartu arnasa poliki eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the chest turn toward the floor. Imagine you are between two walls.',
+          es: 'Girar el pecho hacia el suelo. Imagina que estás entre dos paredes.',
+          eu: 'Bularra lurrerantz biratzea. Imajinatu bi hormaren artean zaudela.',
+        },
+      ],
     },
     muscles: { obliques: 0, lats: 0 },
     sports: ['swimming', 'basketball'],
@@ -2626,9 +4090,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri kuxin bat belaunen azpian lurrera iristen ez badira.',
     },
     instructions: {
-      en: 'Lie on your back with the arms out to the sides and the knees bent. Let both knees fall slowly to one side and turn the head to the other. Breathe slowly and let the weight of the legs do the work, then switch sides. Common mistake: pushing the knees down so hard that the opposite shoulder lifts.',
-      es: 'Túmbate boca arriba con los brazos abiertos y las rodillas dobladas. Deja caer las dos rodillas despacio a un lado y gira la cabeza al otro. Respira despacio, deja que el peso de las piernas haga el trabajo y cambia de lado. Error común: empujar tanto las rodillas que se levanta el hombro contrario.',
-      eu: 'Etzan ahoz gora besoak zabalik eta belaunak tolestuta. Utzi bi belaunak poliki alde batera erortzen eta biratu burua bestera. Hartu arnasa poliki, utzi hanken pisuari lana egiten eta aldatu aldea. Ohiko akatsa: belaunak hainbeste bultzatzea non kontrako sorbalda altxatzen den.',
+      steps: [
+        {
+          en: 'Lie on your back with the arms out to the sides and the knees bent.',
+          es: 'Túmbate boca arriba con los brazos abiertos y las rodillas dobladas.',
+          eu: 'Etzan ahoz gora besoak zabalik eta belaunak tolestuta.',
+        },
+        {
+          en: 'Let both knees fall slowly to one side and turn the head to the other.',
+          es: 'Deja caer las dos rodillas despacio a un lado y gira la cabeza al otro.',
+          eu: 'Utzi bi belaunak poliki alde batera erortzen eta biratu burua bestera.',
+        },
+        {
+          en: 'Breathe slowly and let the weight of the legs do the work, then switch sides.',
+          es: 'Respira despacio, deja que el peso de las piernas haga el trabajo y cambia de lado.',
+          eu: 'Hartu arnasa poliki, utzi hanken pisuari lana egiten eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing the knees down so hard that the opposite shoulder lifts.',
+          es: 'Empujar tanto las rodillas que se levanta el hombro contrario.',
+          eu: 'Belaunak hainbeste bultzatzea non kontrako sorbalda altxatzen den.',
+        },
+      ],
     },
     muscles: { 'lower-back': 0, obliques: 0, glutes: 0 },
     sports: ['yoga', 'running'],
@@ -2658,9 +4143,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Eskumuturrak nekatzen bazaizkizu, jarri eskuak banku edo maila batean.',
     },
     instructions: {
-      en: 'From hands and knees, tuck the toes under and lift the hips up and back. Push the floor away with the hands and bring the chest toward the thighs, with the head hanging between the arms. Keep the knees bent at first, then lower the heels little by little. Common mistake: straightening the legs at any cost; a long back matters more than straight legs.',
-      es: 'Desde cuadrupedia, apoya los dedos de los pies y sube la cadera hacia arriba y atrás. Empuja el suelo con las manos y lleva el pecho hacia los muslos, con la cabeza entre los brazos. Empieza con las rodillas dobladas y baja los talones poco a poco. Error común: estirar las piernas a toda costa; importa más tener la espalda larga.',
-      eu: 'Lau hanketatik, bermatu oin-behatzak eta igo aldakak gora eta atzera. Bultzatu lurra eskuekin eta eraman bularra izterretarantz, burua besoen artean zintzilik. Hasi belaunak tolestuta eta jaitsi orpoak pixkanaka. Ohiko akatsa: hankak nola edo hala luzatzea; bizkarra luze edukitzea garrantzitsuagoa da.',
+      steps: [
+        {
+          en: 'From hands and knees, tuck the toes under and lift the hips up and back.',
+          es: 'Desde cuadrupedia, apoya los dedos de los pies y sube la cadera hacia arriba y atrás.',
+          eu: 'Lau hanketatik, bermatu oin-behatzak eta igo aldakak gora eta atzera.',
+        },
+        {
+          en: 'Push the floor away with the hands and bring the chest toward the thighs, with the head hanging between the arms.',
+          es: 'Empuja el suelo con las manos y lleva el pecho hacia los muslos, con la cabeza entre los brazos.',
+          eu: 'Bultzatu lurra eskuekin eta eraman bularra izterretarantz, burua besoen artean zintzilik.',
+        },
+        {
+          en: 'Keep the knees bent at first, then lower the heels little by little.',
+          es: 'Empieza con las rodillas dobladas y baja los talones poco a poco.',
+          eu: 'Hasi belaunak tolestuta eta jaitsi orpoak pixkanaka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Straightening the legs at any cost. A long back matters more than straight legs.',
+          es: 'Estirar las piernas a toda costa. Importa más tener la espalda larga.',
+          eu: 'Hankak nola edo hala luzatzea. Bizkarra luze edukitzea garrantzitsuagoa da.',
+        },
+      ],
     },
     muscles: { hamstrings: 0, calves: 0, lats: 0, 'front-delts': 0 },
     sports: ['yoga', 'running', 'climbing'],
@@ -2690,9 +4196,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Urrundu oinak gorputzetik belaunak tenkatuta sentitzen badituzu.',
     },
     instructions: {
-      en: 'Sit tall, put the soles of the feet together and hold the ankles. Let the knees fall toward the floor by their own weight. To feel it more, lean the chest forward with a long back. Breathe and hold. Common mistakes: bouncing the knees or pushing them down with the hands.',
-      es: 'Siéntate erguido, junta las plantas de los pies y sujeta los tobillos. Deja que las rodillas caigan por su propio peso. Para notarlo más, inclina el pecho hacia delante con la espalda larga. Respira y aguanta. Errores comunes: rebotar con las rodillas o empujarlas con las manos.',
-      eu: 'Eseri zuzen, elkartu oin-zolak eta heldu orkatilei. Utzi belaunak beren pisuz erortzen. Gehiago sentitzeko, makurtu bularra aurrera bizkarra luze duzula. Hartu arnasa eta eutsi. Ohiko akatsak: belaunekin errebote egitea edo eskuekin bultzatzea.',
+      steps: [
+        {
+          en: 'Sit tall, put the soles of the feet together and hold the ankles.',
+          es: 'Siéntate erguido, junta las plantas de los pies y sujeta los tobillos.',
+          eu: 'Eseri zuzen, elkartu oin-zolak eta heldu orkatilei.',
+        },
+        {
+          en: 'Let the knees fall toward the floor by their own weight. Breathe and hold.',
+          es: 'Deja que las rodillas caigan por su propio peso. Respira y aguanta.',
+          eu: 'Utzi belaunak beren pisuz erortzen. Hartu arnasa eta eutsi.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bouncing the knees.',
+          es: 'Rebotar con las rodillas.',
+          eu: 'Belaunekin errebote egitea.',
+        },
+        {
+          en: 'Pushing the knees down with the hands.',
+          es: 'Empujar las rodillas con las manos.',
+          eu: 'Belaunak eskuekin bultzatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'To feel it more, lean the chest forward with a long back.',
+          es: 'Para notarlo más, inclina el pecho hacia delante con la espalda larga.',
+          eu: 'Gehiago sentitzeko, makurtu bularra aurrera bizkarra luze duzula.',
+        },
+      ],
     },
     muscles: { adductors: 0, glutes: 0 },
     sports: ['basketball', 'martial-arts', 'tennis', 'yoga'],
@@ -2723,9 +4257,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Belaunak gogaitzen bazaitu, hurbildu orpoa gutxiago gluteora.',
     },
     instructions: {
-      en: 'Hold a wall with one hand. Bend one knee and hold that ankle behind you. Keep the knees side by side, squeeze the glute and bring the heel gently toward it until you feel the front of the thigh. Hold and switch legs. Common mistakes: arching the back and letting the knee drift out to the side.',
-      es: 'Apoya una mano en la pared. Dobla una rodilla y sujeta ese tobillo por detrás. Con las rodillas juntas, aprieta el glúteo y acerca el talón con suavidad hasta notar la parte delantera del muslo. Aguanta y cambia de pierna. Errores comunes: arquear la espalda y dejar que la rodilla se vaya hacia fuera.',
-      eu: 'Bermatu esku bat horman. Tolestu belaun bat eta heldu orkatila horri atzetik. Belaunak elkarren ondoan, estutu gluteoa eta hurbildu orpoa leunki izterraren aurrealdea sentitu arte. Eutsi eta aldatu hanka. Ohiko akatsak: bizkarra arkuatzea eta belauna kanpora joaten uztea.',
+      steps: [
+        {
+          en: 'Hold a wall with one hand.',
+          es: 'Apoya una mano en la pared.',
+          eu: 'Bermatu esku bat horman.',
+        },
+        {
+          en: 'Bend one knee and hold that ankle behind you.',
+          es: 'Dobla una rodilla y sujeta ese tobillo por detrás.',
+          eu: 'Tolestu belaun bat eta heldu orkatila horri atzetik.',
+        },
+        {
+          en: 'Keep the knees side by side, squeeze the glute and bring the heel gently toward it until you feel the front of the thigh.',
+          es: 'Con las rodillas juntas, aprieta el glúteo y acerca el talón con suavidad hasta notar la parte delantera del muslo.',
+          eu: 'Belaunak elkarren ondoan, estutu gluteoa eta hurbildu orpoa leunki izterraren aurrealdea sentitu arte.',
+        },
+        {
+          en: 'Hold and switch legs.',
+          es: 'Aguanta y cambia de pierna.',
+          eu: 'Eutsi eta aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+        {
+          en: 'Letting the knee drift out to the side.',
+          es: 'Dejar que la rodilla se vaya hacia fuera.',
+          eu: 'Belauna kanpora joaten uztea.',
+        },
+      ],
     },
     muscles: { quads: 0, 'hip-flexors': 0 },
     sports: ['running', 'cycling'],
@@ -2760,9 +4325,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jaitsi besoa pixka bat sorbaldaren aurrealdean ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Bring one arm across the chest just below shoulder height. With the other hand, pull it gently toward you from above the elbow until you feel the back of the shoulder. Hold, breathe and switch arms. Common mistakes: letting the shoulder rise to the ear and turning the whole body.',
-      es: 'Cruza un brazo por delante del pecho, justo por debajo del hombro. Con la otra mano, tira de él con suavidad por encima del codo hasta notar la parte trasera del hombro. Aguanta, respira y cambia de brazo. Errores comunes: subir el hombro hacia la oreja y girar todo el cuerpo.',
-      eu: 'Gurutzatu beso bat bularraren aurretik, sorbalda baino apur bat beherago. Beste eskuarekin, ekarri leunki ukondoaren gainetik helduta, sorbaldaren atzealdea sentitu arte. Eutsi, hartu arnasa eta aldatu besoa. Ohiko akatsak: sorbalda belarrirantz igotzea eta gorputz osoa biratzea.',
+      steps: [
+        {
+          en: 'Bring one arm across the chest just below shoulder height.',
+          es: 'Cruza un brazo por delante del pecho, justo por debajo del hombro.',
+          eu: 'Gurutzatu beso bat bularraren aurretik, sorbalda baino apur bat beherago.',
+        },
+        {
+          en: 'With the other hand, pull it gently toward you from above the elbow until you feel the back of the shoulder.',
+          es: 'Con la otra mano, tira de él con suavidad por encima del codo hasta notar la parte trasera del hombro.',
+          eu: 'Beste eskuarekin, ekarri leunki ukondoaren gainetik helduta, sorbaldaren atzealdea sentitu arte.',
+        },
+        {
+          en: 'Hold, breathe and switch arms.',
+          es: 'Aguanta, respira y cambia de brazo.',
+          eu: 'Eutsi, hartu arnasa eta aldatu besoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the shoulder rise to the ear.',
+          es: 'Subir el hombro hacia la oreja.',
+          eu: 'Sorbalda belarrirantz igotzea.',
+        },
+        {
+          en: 'Turning the whole body.',
+          es: 'Girar todo el cuerpo.',
+          eu: 'Gorputz osoa biratzea.',
+        },
+      ],
     },
     muscles: { 'rear-delts': 0, 'rotator-cuff': 0 },
     sports: ['swimming', 'tennis'],
@@ -2792,9 +4383,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hasieran jarri pisu gutxi eskuetan, batez ere esku-ahurrak gora dituzula.',
     },
     instructions: {
-      en: 'Kneel with the palms on the floor and the fingers pointing forward. Rock slowly forward and back with straight arms. For the other half of the time, turn the hands over so that the backs of the hands rest on the floor, fingers pointing at you, and rock very gently. Common mistake: dropping all your weight onto the hands at once.',
-      es: 'Arrodíllate con las palmas en el suelo y los dedos hacia delante. Balancéate despacio adelante y atrás con los brazos estirados. La otra mitad del tiempo, da la vuelta a las manos para apoyar el dorso, con los dedos hacia ti, y balancéate muy suave. Error común: cargar todo el peso en las manos de golpe.',
-      eu: 'Belaunikatu esku-ahurrak lurrean eta behatzak aurrera begira. Kulunkatu poliki aurrera eta atzera besoak luzatuta. Denboraren beste erdian, irauli eskuak eta bermatu esku-gainak, behatzak zuri begira, eta kulunkatu oso leun. Ohiko akatsa: pisu guztia kolpean eskuetan jartzea.',
+      steps: [
+        {
+          en: 'Kneel with the palms on the floor and the fingers pointing forward.',
+          es: 'Arrodíllate con las palmas en el suelo y los dedos hacia delante.',
+          eu: 'Belaunikatu esku-ahurrak lurrean eta behatzak aurrera begira.',
+        },
+        {
+          en: 'Rock slowly forward and back with straight arms.',
+          es: 'Balancéate despacio adelante y atrás con los brazos estirados.',
+          eu: 'Kulunkatu poliki aurrera eta atzera besoak luzatuta.',
+        },
+        {
+          en: 'For the other half of the time, turn the hands over so that the backs of the hands rest on the floor, fingers pointing at you, and rock very gently.',
+          es: 'La otra mitad del tiempo, da la vuelta a las manos para apoyar el dorso, con los dedos hacia ti, y balancéate muy suave.',
+          eu: 'Denboraren beste erdian, irauli eskuak eta bermatu esku-gainak, behatzak zuri begira, eta kulunkatu oso leun.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping all your weight onto the hands at once.',
+          es: 'Cargar todo el peso en las manos de golpe.',
+          eu: 'Pisu guztia kolpean eskuetan jartzea.',
+        },
+      ],
     },
     muscles: { wrists: 0, forearms: 0 },
     sports: ['climbing', 'yoga'],
@@ -2824,9 +4436,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia poliki eginez gero. Gelditu zorabiatzen bazara edo besoan inurridura sentitzen baduzu.',
     },
     instructions: {
-      en: 'Sit or stand tall with the shoulders relaxed. Tilt one ear toward the shoulder on that side and hold for a few breaths, then do the other side. Next, turn the chin slowly toward one shoulder, hold, and then toward the other. Common mistakes: pulling the head with the hand and lifting the shoulder to meet the ear.',
-      es: 'Sentado o de pie, erguido y con los hombros relajados. Lleva una oreja hacia el hombro de ese lado, aguanta unas respiraciones y haz el otro lado. Después gira despacio la barbilla hacia un hombro, aguanta, y hacia el otro. Errores comunes: tirar de la cabeza con la mano y subir el hombro hacia la oreja.',
-      eu: 'Eserita edo zutik, zuzen eta sorbaldak lasai. Eraman belarri bat alde horretako sorbaldarantz, eutsi arnasaldi batzuetan eta egin beste aldea. Gero biratu kokotsa poliki sorbalda baterantz, eutsi, eta bestera. Ohiko akatsak: buruari eskuarekin tiratzea eta sorbalda belarrirantz igotzea.',
+      steps: [
+        {
+          en: 'Sit or stand tall with the shoulders relaxed.',
+          es: 'Sentado o de pie, erguido y con los hombros relajados.',
+          eu: 'Eserita edo zutik, zuzen eta sorbaldak lasai.',
+        },
+        {
+          en: 'Tilt one ear toward the shoulder on that side and hold for a few breaths, then do the other side.',
+          es: 'Lleva una oreja hacia el hombro de ese lado, aguanta unas respiraciones y haz el otro lado.',
+          eu: 'Eraman belarri bat alde horretako sorbaldarantz, eutsi arnasaldi batzuetan eta egin beste aldea.',
+        },
+        {
+          en: 'Next, turn the chin slowly toward one shoulder, hold, and then toward the other.',
+          es: 'Después gira despacio la barbilla hacia un hombro, aguanta, y hacia el otro.',
+          eu: 'Gero biratu kokotsa poliki sorbalda baterantz, eutsi, eta bestera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling the head with the hand.',
+          es: 'Tirar de la cabeza con la mano.',
+          eu: 'Buruari eskuarekin tiratzea.',
+        },
+        {
+          en: 'Lifting the shoulder to meet the ear.',
+          es: 'Subir el hombro hacia la oreja.',
+          eu: 'Sorbalda belarrirantz igotzea.',
+        },
+      ],
     },
     muscles: { neck: 0, 'upper-back': 0 },
     sports: ['swimming', 'martial-arts'],
@@ -2857,9 +4495,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Bikiaren erdian sentitu behar duzu; arindu orpoaren gainean tiratzen badu.',
     },
     instructions: {
-      en: 'Put the hands on a wall and step one foot back. Keep that leg straight, the toes pointing forward and the heel on the floor. Lean toward the wall until you feel the calf stretch, hold and switch legs. Bend the back knee slightly to reach the lower part of the calf. Common mistake: letting the heel lift or the foot turn out.',
-      es: 'Apoya las manos en la pared y lleva un pie atrás. Mantén esa pierna estirada, la punta hacia delante y el talón en el suelo. Inclínate hacia la pared hasta notar el gemelo, aguanta y cambia de pierna. Dobla un poco la rodilla de atrás para llegar a la parte baja. Error común: levantar el talón o girar el pie hacia fuera.',
-      eu: 'Jarri eskuak horman eta eraman oin bat atzera. Mantendu hanka hori luzatuta, oin-punta aurrera eta orpoa lurrean. Makurtu hormarantz bikia luzatzen sentitu arte, eutsi eta aldatu hanka. Tolestu pixka bat atzeko belauna bikiaren behealdera iristeko. Ohiko akatsa: orpoa altxatzea edo oina kanpora biratzea.',
+      steps: [
+        {
+          en: 'Put the hands on a wall and step one foot back.',
+          es: 'Apoya las manos en la pared y lleva un pie atrás.',
+          eu: 'Jarri eskuak horman eta eraman oin bat atzera.',
+        },
+        {
+          en: 'Keep that leg straight, the toes pointing forward and the heel on the floor.',
+          es: 'Mantén esa pierna estirada, la punta hacia delante y el talón en el suelo.',
+          eu: 'Mantendu hanka hori luzatuta, oin-punta aurrera eta orpoa lurrean.',
+        },
+        {
+          en: 'Lean toward the wall until you feel the calf stretch, hold and switch legs.',
+          es: 'Inclínate hacia la pared hasta notar el gemelo, aguanta y cambia de pierna.',
+          eu: 'Makurtu hormarantz bikia luzatzen sentitu arte, eutsi eta aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the heel lift.',
+          es: 'Levantar el talón.',
+          eu: 'Orpoa altxatzea.',
+        },
+        {
+          en: 'Letting the foot turn out.',
+          es: 'Girar el pie hacia fuera.',
+          eu: 'Oina kanpora biratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Bend the back knee slightly to reach the lower part of the calf.',
+          es: 'Dobla un poco la rodilla de atrás para llegar a la parte baja.',
+          eu: 'Tolestu pixka bat atzeko belauna bikiaren behealdera iristeko.',
+        },
+      ],
     },
     muscles: { calves: 0, hamstrings: 0 },
     sports: ['running', 'basketball', 'hiking'],
@@ -2889,9 +4560,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Asko nekatzen du, eta erraza da teknika galtzea. Oinak urratsez atzera eramateak eta jauzia kentzeak askoz leunagoa egiten du.',
     },
     instructions: {
-      en: 'Squat down and put the hands on the floor in front of the feet. Jump or step the feet back until the body is straight, and do a push-up if you can. Bring the feet back near the hands, stand up and finish with a small jump. Common mistakes: letting the hips sag when the feet go back and starting so fast that you cannot keep going.',
-      es: 'Agáchate y apoya las manos delante de los pies. Lleva los pies atrás con un salto o andando hasta que el cuerpo quede recto y haz una flexión si puedes. Vuelve con los pies cerca de las manos, levántate y termina con un salto pequeño. Errores comunes: hundir la cadera al llevar los pies atrás y empezar tan rápido que no puedas seguir.',
-      eu: 'Makurtu eta jarri eskuak oinen aurrean lurrean. Eraman oinak atzera jauzi batez edo urratsez gorputza zuzen egon arte, eta egin flexio bat ahal baduzu. Itzuli oinak eskuen ondora, zutitu eta amaitu jauzi txiki batekin. Ohiko akatsak: aldakak hondoratzea oinak atzera joatean eta jarraitu ezin izateko bezain azkar hastea.',
+      steps: [
+        {
+          en: 'Squat down and put the hands on the floor in front of the feet.',
+          es: 'Agáchate y apoya las manos delante de los pies.',
+          eu: 'Makurtu eta jarri eskuak oinen aurrean lurrean.',
+        },
+        {
+          en: 'Jump or step the feet back until the body is straight, and do a push-up if you can.',
+          es: 'Lleva los pies atrás con un salto o andando hasta que el cuerpo quede recto y haz una flexión si puedes.',
+          eu: 'Eraman oinak atzera jauzi batez edo urratsez gorputza zuzen egon arte, eta egin flexio bat ahal baduzu.',
+        },
+        {
+          en: 'Bring the feet back near the hands, stand up and finish with a small jump.',
+          es: 'Vuelve con los pies cerca de las manos, levántate y termina con un salto pequeño.',
+          eu: 'Itzuli oinak eskuen ondora, zutitu eta amaitu jauzi txiki batekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag when the feet go back.',
+          es: 'Hundir la cadera al llevar los pies atrás.',
+          eu: 'Aldakak hondoratzea oinak atzera joatean.',
+        },
+        {
+          en: 'Starting so fast that you cannot keep going.',
+          es: 'Empezar tan rápido que no puedas seguir.',
+          eu: 'Jarraitu ezin izateko bezain azkar hastea.',
+        },
+      ],
     },
     muscles: { chest: 2, quads: 2, glutes: 1, abs: 1 },
     sports: ['running', 'martial-arts', 'basketball', 'surfing'],
@@ -2925,9 +4622,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ikasi lehenik pisu hil errumaniarra, mugimendua bera baita. Batez ere gerrialdean sentitzen baduzu, jaitsi pisua eta egiaztatu aldakek egiten dutela lana.',
     },
     instructions: {
-      en: 'Stand with the kettlebell a step in front of you. Push the hips back with a flat back, hold it and swing it back between the thighs. Stand up fast, squeezing the glutes, and let the bell float up to chest height. Wait for it to fall and send the hips back again. Common mistakes: lifting it with the arms, squatting instead of pushing the hips back, and leaning back at the top.',
-      es: 'Ponte de pie con la kettlebell un paso por delante. Lleva la cadera atrás con la espalda recta, agárrala y balancéala entre los muslos. Levántate rápido apretando los glúteos y deja que la pesa suba sola hasta el pecho. Espera a que caiga y vuelve a llevar la cadera atrás. Errores comunes: subirla con los brazos, hacer una sentadilla en vez de llevar la cadera atrás e inclinarse atrás arriba.',
-      eu: 'Jarri zutik kettlebella urrats bat aurrerago duzula. Eraman aldakak atzera bizkarra zuzen, heldu eta kulunkatu izterren artera. Zutitu azkar gluteoak estutuz eta utzi pisua bakarrik igotzen bularreraino. Itxaron erortzeari eta eraman berriro aldakak atzera. Ohiko akatsak: besoekin igotzea, squata egitea aldakak atzera eraman beharrean, eta goian atzera makurtzea.',
+      steps: [
+        {
+          en: 'Stand with the kettlebell a step in front of you.',
+          es: 'Ponte de pie con la kettlebell un paso por delante.',
+          eu: 'Jarri zutik kettlebella urrats bat aurrerago duzula.',
+        },
+        {
+          en: 'Push the hips back with a flat back, hold it and swing it back between the thighs.',
+          es: 'Lleva la cadera atrás con la espalda recta, agárrala y balancéala entre los muslos.',
+          eu: 'Eraman aldakak atzera bizkarra zuzen, heldu eta kulunkatu izterren artera.',
+        },
+        {
+          en: 'Stand up fast, squeezing the glutes, and let the bell float up to chest height.',
+          es: 'Levántate rápido apretando los glúteos y deja que la pesa suba sola hasta el pecho.',
+          eu: 'Zutitu azkar gluteoak estutuz eta utzi pisua bakarrik igotzen bularreraino.',
+        },
+        {
+          en: 'Wait for it to fall and send the hips back again.',
+          es: 'Espera a que caiga y vuelve a llevar la cadera atrás.',
+          eu: 'Itxaron erortzeari eta eraman berriro aldakak atzera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting it with the arms.',
+          es: 'Subirla con los brazos.',
+          eu: 'Besoekin igotzea.',
+        },
+        {
+          en: 'Squatting instead of pushing the hips back.',
+          es: 'Hacer una sentadilla en vez de llevar la cadera atrás.',
+          eu: 'Squata egitea aldakak atzera eraman beharrean.',
+        },
+        {
+          en: 'Leaning back at the top.',
+          es: 'Inclinarse atrás arriba.',
+          eu: 'Goian atzera makurtzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 3, 'lower-back': 2, abs: 1 },
     sports: ['running', 'martial-arts', 'football', 'rowing'],
@@ -2957,9 +4690,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gogorra da; aukeratu nekatuta ere eroso bultza dezakezun pisua.',
     },
     instructions: {
-      en: 'Hold the bar on the front of the shoulders with the elbows in front of it and the feet at shoulder width. Squat down with the chest tall, stand up fast and use that push to send the bar overhead until the arms are straight. Lower it to the shoulders and go straight into the next one. Common mistakes: pressing before the legs are straight and letting the elbows and chest drop in the squat.',
-      es: 'Sujeta la barra en la parte delantera de los hombros, con los codos por delante y los pies al ancho de los hombros. Baja con el pecho alto, sube rápido y aprovecha ese impulso para llevar la barra sobre la cabeza hasta estirar los brazos. Bájala a los hombros y enlaza la siguiente. Errores comunes: empujar antes de estirar las piernas y dejar caer codos y pecho en la sentadilla.',
-      eu: 'Eutsi barrari sorbalden aurrealdean, ukondoak aurrerago eta oinak sorbalden zabaleran. Jaitsi bularra goian duzula, igo azkar eta erabili bultzada hori barra buruaren gainera eramateko, besoak luzatu arte. Jaitsi sorbaldetara eta lotu hurrengoa. Ohiko akatsak: hankak luzatu baino lehen bultzatzea eta squatean ukondoak eta bularra erortzen uztea.',
+      steps: [
+        {
+          en: 'Hold the bar on the front of the shoulders with the elbows in front of it and the feet at shoulder width.',
+          es: 'Sujeta la barra en la parte delantera de los hombros, con los codos por delante y los pies al ancho de los hombros.',
+          eu: 'Eutsi barrari sorbalden aurrealdean, ukondoak aurrerago eta oinak sorbalden zabaleran.',
+        },
+        {
+          en: 'Squat down with the chest tall, stand up fast and use that push to send the bar overhead until the arms are straight.',
+          es: 'Baja con el pecho alto, sube rápido y aprovecha ese impulso para llevar la barra sobre la cabeza hasta estirar los brazos.',
+          eu: 'Jaitsi bularra goian duzula, igo azkar eta erabili bultzada hori barra buruaren gainera eramateko, besoak luzatu arte.',
+        },
+        {
+          en: 'Lower it to the shoulders and go straight into the next one.',
+          es: 'Bájala a los hombros y enlaza la siguiente.',
+          eu: 'Jaitsi sorbaldetara eta lotu hurrengoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pressing before the legs are straight.',
+          es: 'Empujar antes de estirar las piernas.',
+          eu: 'Hankak luzatu baino lehen bultzatzea.',
+        },
+        {
+          en: 'Letting the elbows and chest drop in the squat.',
+          es: 'Dejar caer codos y pecho en la sentadilla.',
+          eu: 'Squatean ukondoak eta bularra erortzen uztea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 2, 'front-delts': 2, triceps: 2 },
     sports: ['basketball', 'swimming', 'martial-arts'],
@@ -2989,9 +4748,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Ez kendu begirik baloiari, eta aukeratu beti hartzeko moduko pisua duena.',
     },
     instructions: {
-      en: 'Stand an arm’s length from the wall, holding the ball at the chest with the elbows under it. Squat down with the heels on the floor, stand up fast and throw the ball to the mark. Catch it with soft arms and go down into the next squat. Common mistakes: standing too far from the wall, throwing only with the arms and letting the chest fall forward.',
-      es: 'Colócate a un brazo de la pared con el balón en el pecho y los codos debajo. Baja con los talones en el suelo, sube rápido y lanza el balón a la marca. Recógelo con los brazos blandos y baja a la siguiente. Errores comunes: ponerse lejos de la pared, lanzar solo con los brazos y dejar caer el pecho hacia delante.',
-      eu: 'Jarri hormatik beso batera, baloia bularrean eta ukondoak azpian. Jaitsi orpoak lurrean dituzula, igo azkar eta jaurti baloia markara. Hartu besoak bigun eta jaitsi hurrengo squatera. Ohiko akatsak: hormatik urrun jartzea, besoekin bakarrik jaurtitzea eta bularra aurrera erortzen uztea.',
+      steps: [
+        {
+          en: 'Stand an arm’s length from the wall, holding the ball at the chest with the elbows under it.',
+          es: 'Colócate a un brazo de la pared con el balón en el pecho y los codos debajo.',
+          eu: 'Jarri hormatik beso batera, baloia bularrean eta ukondoak azpian.',
+        },
+        {
+          en: 'Squat down with the heels on the floor, stand up fast and throw the ball to the mark.',
+          es: 'Baja con los talones en el suelo, sube rápido y lanza el balón a la marca.',
+          eu: 'Jaitsi orpoak lurrean dituzula, igo azkar eta jaurti baloia markara.',
+        },
+        {
+          en: 'Catch it with soft arms and go down into the next squat.',
+          es: 'Recógelo con los brazos blandos y baja a la siguiente.',
+          eu: 'Hartu besoak bigun eta jaitsi hurrengo squatera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing too far from the wall.',
+          es: 'Ponerse lejos de la pared.',
+          eu: 'Hormatik urrun jartzea.',
+        },
+        {
+          en: 'Throwing only with the arms.',
+          es: 'Lanzar solo con los brazos.',
+          eu: 'Besoekin bakarrik jaurtitzea.',
+        },
+        {
+          en: 'Letting the chest fall forward.',
+          es: 'Dejar caer el pecho hacia delante.',
+          eu: 'Bularra aurrera erortzen uztea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, 'front-delts': 1, triceps: 1 },
     sports: ['basketball', 'running'],
@@ -3022,9 +4812,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hartu eta utzi pisuak belaunak tolestuta eta bizkarra zuzen, eta garbitu bidea aurretik.',
     },
     instructions: {
-      en: 'Stand between the weights, bend the hips and knees and lift them with a flat back. Walk tall, looking ahead, with short, steady steps and the shoulders away from the ears. Keep breathing. Common mistakes: leaning forward, letting the weights swing and holding the breath.',
-      es: 'Colócate entre los pesos, dobla cadera y rodillas y levántalos con la espalda recta. Camina erguido, mirando al frente, con pasos cortos y firmes y los hombros lejos de las orejas. Sigue respirando. Errores comunes: inclinarse hacia delante, dejar que los pesos se balanceen y aguantar la respiración.',
-      eu: 'Jarri pisuen artean, tolestu aldakak eta belaunak eta altxatu bizkarra zuzen duzula. Ibili zuzen, aurrera begira, urrats labur eta irmoekin eta sorbaldak belarrietatik urrun. Jarraitu arnasa hartzen. Ohiko akatsak: aurrera makurtzea, pisuak kulunkatzen uztea eta arnasari eustea.',
+      steps: [
+        {
+          en: 'Stand between the weights, bend the hips and knees and lift them with a flat back.',
+          es: 'Colócate entre los pesos, dobla cadera y rodillas y levántalos con la espalda recta.',
+          eu: 'Jarri pisuen artean, tolestu aldakak eta belaunak eta altxatu bizkarra zuzen duzula.',
+        },
+        {
+          en: 'Walk tall, looking ahead, with short, steady steps and the shoulders away from the ears. Keep breathing.',
+          es: 'Camina erguido, mirando al frente, con pasos cortos y firmes y los hombros lejos de las orejas. Sigue respirando.',
+          eu: 'Ibili zuzen, aurrera begira, urrats labur eta irmoekin eta sorbaldak belarrietatik urrun. Jarraitu arnasa hartzen.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning forward.',
+          es: 'Inclinarse hacia delante.',
+          eu: 'Aurrera makurtzea.',
+        },
+        {
+          en: 'Letting the weights swing.',
+          es: 'Dejar que los pesos se balanceen.',
+          eu: 'Pisuak kulunkatzen uztea.',
+        },
+        {
+          en: 'Holding the breath.',
+          es: 'Aguantar la respiración.',
+          eu: 'Arnasari eustea.',
+        },
+      ],
     },
     muscles: { forearms: 4, 'upper-back': 3, abs: 2 },
     sports: ['hiking', 'climbing', 'rowing'],
@@ -3058,9 +4874,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Istripurik ohikoena bernea ertzarekin urratzea da. Aukeratu kutxa baxua, gelditu nekatzean eta jaitsi oinez, ez jauzika.',
     },
     instructions: {
-      en: 'Stand a short step from the box with the feet at hip width. Bend the knees, swing the arms and jump. Land softly with both whole feet on the box and the knees over the toes, stand up tall and step down one foot at a time. Common mistakes: choosing a box so high that you land in a deep crouch and letting the knees fall inward.',
-      es: 'Ponte a un paso corto del cajón con los pies al ancho de la cadera. Dobla las rodillas, balancea los brazos y salta. Cae suave con los dos pies enteros sobre el cajón y las rodillas sobre los pies, ponte de pie y baja de uno en uno. Errores comunes: elegir un cajón tan alto que caes en cuclillas y meter las rodillas hacia dentro.',
-      eu: 'Jarri kutxatik urrats labur batera, oinak aldaken zabaleran. Tolestu belaunak, eragin besoei eta egin jauzi. Lurreratu leun bi oin osoak kutxaren gainean eta belaunak oinen gainean, zutitu eta jaitsi oinez oinez. Ohiko akatsak: kukurtuta lurreratzeko bezain kutxa altua aukeratzea eta belaunak barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand a short step from the box with the feet at hip width.',
+          es: 'Ponte a un paso corto del cajón con los pies al ancho de la cadera.',
+          eu: 'Jarri kutxatik urrats labur batera, oinak aldaken zabaleran.',
+        },
+        {
+          en: 'Bend the knees, swing the arms and jump.',
+          es: 'Dobla las rodillas, balancea los brazos y salta.',
+          eu: 'Tolestu belaunak, eragin besoei eta egin jauzi.',
+        },
+        {
+          en: 'Land softly with both whole feet on the box and the knees over the toes, stand up tall and step down one foot at a time.',
+          es: 'Cae suave con los dos pies enteros sobre el cajón y las rodillas sobre los pies, ponte de pie y baja de uno en uno.',
+          eu: 'Lurreratu leun bi oin osoak kutxaren gainean eta belaunak oinen gainean, zutitu eta jaitsi oinez oinez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Choosing a box so high that you land in a deep crouch.',
+          es: 'Elegir un cajón tan alto que caes en cuclillas.',
+          eu: 'Kukurtuta lurreratzeko bezain kutxa altua aukeratzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, calves: 2 },
     sports: ['basketball', 'running', 'skiing'],
@@ -3092,9 +4934,55 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Urrats asko ditu: ikasi ezer gabe edo zapatila bat ukabilaren gainean duzula pisua erabili aurretik, eta utzi ingurua libre.',
     },
     instructions: {
-      en: 'Lie on your back, arm with the kettlebell straight up, the wrist straight and the bell resting on the back of the forearm. Bend the knee on that side and stretch the other leg out. 1) Roll up onto the free elbow, then the hand. 2) Lift the hips. 3) Sweep the straight leg under you and kneel on it. 4) Stand up. Go back down in reverse. Common mistakes: rushing, bending the arm and taking the eyes off the weight before you are kneeling.',
-      es: 'Túmbate boca arriba, con el brazo de la kettlebell estirado hacia arriba, la muñeca recta y la pesa apoyada en el dorso del antebrazo. Dobla la rodilla de ese lado y estira la otra pierna. 1) Rueda hasta el codo libre y luego la mano. 2) Sube la cadera. 3) Pasa la pierna estirada por debajo y apoya la rodilla. 4) Ponte de pie. Baja al revés. Errores comunes: ir con prisa, doblar el brazo y dejar de mirar el peso antes de estar de rodillas.',
-      eu: 'Etzan ahoz gora, kettlebellaren besoa gora luzatuta, eskumuturra zuzen eta pisua besaurrearen atzealdean bermatuta. Tolestu alde horretako belauna eta luzatu beste hanka. 1) Biratu ukondo libreraino eta gero eskuraino. 2) Igo aldakak. 3) Pasatu luzatutako hanka azpitik eta jarri belauna lurrean. 4) Zutitu. Jaitsi alderantziz. Ohiko akatsak: presaka ibiltzea, besoa tolestea eta belauniko egon aurretik pisuari begiratzeari uztea.',
+      steps: [
+        {
+          en: 'Lie on your back, arm with the kettlebell straight up, the wrist straight and the bell resting on the back of the forearm. Bend the knee on that side and stretch the other leg out.',
+          es: 'Túmbate boca arriba, con el brazo de la kettlebell estirado hacia arriba, la muñeca recta y la pesa apoyada en el dorso del antebrazo. Dobla la rodilla de ese lado y estira la otra pierna.',
+          eu: 'Etzan ahoz gora, kettlebellaren besoa gora luzatuta, eskumuturra zuzen eta pisua besaurrearen atzealdean bermatuta. Tolestu alde horretako belauna eta luzatu beste hanka.',
+        },
+        {
+          en: 'Roll up onto the free elbow, then the hand.',
+          es: 'Rueda hasta el codo libre y luego la mano.',
+          eu: 'Biratu ukondo libreraino eta gero eskuraino.',
+        },
+        {
+          en: 'Lift the hips.',
+          es: 'Sube la cadera.',
+          eu: 'Igo aldakak.',
+        },
+        {
+          en: 'Sweep the straight leg under you and kneel on it.',
+          es: 'Pasa la pierna estirada por debajo y apoya la rodilla.',
+          eu: 'Pasatu luzatutako hanka azpitik eta jarri belauna lurrean.',
+        },
+        {
+          en: 'Stand up.',
+          es: 'Ponte de pie.',
+          eu: 'Zutitu.',
+        },
+        {
+          en: 'Go back down in reverse.',
+          es: 'Baja al revés.',
+          eu: 'Jaitsi alderantziz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rushing.',
+          es: 'Ir con prisa.',
+          eu: 'Presaka ibiltzea.',
+        },
+        {
+          en: 'Bending the arm.',
+          es: 'Doblar el brazo.',
+          eu: 'Besoa tolestea.',
+        },
+        {
+          en: 'Taking the eyes off the weight before you are kneeling.',
+          es: 'Dejar de mirar el peso antes de estar de rodillas.',
+          eu: 'Belauniko egon aurretik pisuari begiratzeari uztea.',
+        },
+      ],
     },
     muscles: { abs: 2, obliques: 2, glutes: 2, 'rotator-cuff': 2 },
     sports: ['martial-arts', 'swimming', 'climbing', 'surfing'],
@@ -3125,9 +5013,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egiaztatu bankua ezin dela irristatu edo irauli.',
     },
     instructions: {
-      en: 'Put the hands on the bench a little wider than the shoulders and walk the feet back until the body is straight. Tighten the belly and glutes, lower the chest to the edge with the elbows pointing diagonally back, and push up. Common mistakes: letting the hips sag and bringing the face to the bench instead of the chest.',
-      es: 'Apoya las manos en el banco algo más separadas que los hombros y lleva los pies atrás hasta que el cuerpo quede recto. Aprieta abdomen y glúteos, baja el pecho al borde con los codos en diagonal hacia atrás y empuja. Errores comunes: hundir la cadera y llevar al banco la cara en vez del pecho.',
-      eu: 'Jarri eskuak bankuan sorbaldak baino pixka bat zabalago eta eraman oinak atzera gorputza zuzen egon arte. Estutu sabela eta gluteoak, jaitsi bularra ertzera ukondoak diagonalean atzera begira, eta bultzatu. Ohiko akatsak: aldakak hondoratzea eta bularraren ordez aurpegia bankura eramatea.',
+      steps: [
+        {
+          en: 'Put the hands on the bench a little wider than the shoulders and walk the feet back until the body is straight.',
+          es: 'Apoya las manos en el banco algo más separadas que los hombros y lleva los pies atrás hasta que el cuerpo quede recto.',
+          eu: 'Jarri eskuak bankuan sorbaldak baino pixka bat zabalago eta eraman oinak atzera gorputza zuzen egon arte.',
+        },
+        {
+          en: 'Tighten the belly and glutes, lower the chest to the edge with the elbows pointing diagonally back, and push up.',
+          es: 'Aprieta abdomen y glúteos, baja el pecho al borde con los codos en diagonal hacia atrás y empuja.',
+          eu: 'Estutu sabela eta gluteoak, jaitsi bularra ertzera ukondoak diagonalean atzera begira, eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+        {
+          en: 'Bringing the face to the bench instead of the chest.',
+          es: 'Llevar al banco la cara en vez del pecho.',
+          eu: 'Bularraren ordez aurpegia bankura eramatea.',
+        },
+      ],
     },
     muscles: { chest: 2, triceps: 2, 'front-delts': 1 },
     sports: ['basketball', 'martial-arts'],
@@ -3157,9 +5066,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jaitsi poliki, buruak lurra leunki bakarrik uki dezan. Jarri eskuak banku batean errazteko.',
     },
     instructions: {
-      en: 'From a push-up position, walk the feet in and lift the hips until the body makes an upside-down V. Bend the elbows and lower the top of the head to a point slightly in front of the hands, then push back up. Common mistakes: lowering the hips, which turns it into a normal push-up, and opening the elbows wide.',
-      es: 'Desde la posición de flexión, acerca los pies y sube la cadera hasta formar una V invertida. Dobla los codos y baja la coronilla a un punto algo por delante de las manos, y empuja. Errores comunes: bajar la cadera, porque se convierte en una flexión normal, y abrir mucho los codos.',
-      eu: 'Flexio-posiziotik, hurbildu oinak eta igo aldakak alderantzizko V bat egin arte. Tolestu ukondoak eta jaitsi buru-gaina eskuen aurretxoko puntu batera, eta bultzatu gora. Ohiko akatsak: aldakak jaistea, flexio arrunt bihurtzen baita, eta ukondoak asko irekitzea.',
+      steps: [
+        {
+          en: 'From a push-up position, walk the feet in and lift the hips until the body makes an upside-down V.',
+          es: 'Desde la posición de flexión, acerca los pies y sube la cadera hasta formar una V invertida.',
+          eu: 'Flexio-posiziotik, hurbildu oinak eta igo aldakak alderantzizko V bat egin arte.',
+        },
+        {
+          en: 'Bend the elbows and lower the top of the head to a point slightly in front of the hands, then push back up.',
+          es: 'Dobla los codos y baja la coronilla a un punto algo por delante de las manos, y empuja.',
+          eu: 'Tolestu ukondoak eta jaitsi buru-gaina eskuen aurretxoko puntu batera, eta bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lowering the hips, which turns it into a normal push-up.',
+          es: 'Bajar la cadera, porque se convierte en una flexión normal.',
+          eu: 'Aldakak jaistea, flexio arrunt bihurtzen baita.',
+        },
+        {
+          en: 'Opening the elbows wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, triceps: 2, 'upper-back': 1 },
     sports: ['climbing', 'martial-arts'],
@@ -3189,9 +5119,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Garbitu ingurua eta jaitsi oraindik indarra duzunean. Saihestu tentsio altua edo begi-presioko arazoak badituzu, medikuak onartu ezean.',
     },
     instructions: {
-      en: 'Put the hands on the floor at shoulder width, about a hand’s length from the wall, with straight arms. Kick one leg up and let the other follow until the heels touch the wall. Push the floor away, squeeze the belly and glutes and look at the floor between the hands. Come down one leg at a time. Common mistakes: bending the elbows and arching the back like a banana.',
-      es: 'Apoya las manos en el suelo al ancho de los hombros, a un palmo de la pared, con los brazos estirados. Lanza una pierna arriba y deja que la otra la siga hasta tocar la pared con los talones. Empuja el suelo, aprieta abdomen y glúteos y mira al suelo entre las manos. Baja una pierna cada vez. Errores comunes: doblar los codos y arquear la espalda como un plátano.',
-      eu: 'Jarri eskuak lurrean sorbalden zabaleran, hormatik arra betera, besoak luzatuta. Bota hanka bat gora eta utzi besteari jarraitzen, orpoek horma ukitu arte. Bultzatu lurra, estutu sabela eta gluteoak eta begiratu eskuen arteko lurrari. Jaitsi hanka bat aldiko. Ohiko akatsak: ukondoak tolestea eta bizkarra platano bat bezala arkuatzea.',
+      steps: [
+        {
+          en: 'Put the hands on the floor at shoulder width, about a hand’s length from the wall, with straight arms.',
+          es: 'Apoya las manos en el suelo al ancho de los hombros, a un palmo de la pared, con los brazos estirados.',
+          eu: 'Jarri eskuak lurrean sorbalden zabaleran, hormatik arra betera, besoak luzatuta.',
+        },
+        {
+          en: 'Kick one leg up and let the other follow until the heels touch the wall.',
+          es: 'Lanza una pierna arriba y deja que la otra la siga hasta tocar la pared con los talones.',
+          eu: 'Bota hanka bat gora eta utzi besteari jarraitzen, orpoek horma ukitu arte.',
+        },
+        {
+          en: 'Push the floor away, squeeze the belly and glutes and look at the floor between the hands.',
+          es: 'Empuja el suelo, aprieta abdomen y glúteos y mira al suelo entre las manos.',
+          eu: 'Bultzatu lurra, estutu sabela eta gluteoak eta begiratu eskuen arteko lurrari.',
+        },
+        {
+          en: 'Come down one leg at a time.',
+          es: 'Baja una pierna cada vez.',
+          eu: 'Jaitsi hanka bat aldiko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the elbows.',
+          es: 'Doblar los codos.',
+          eu: 'Ukondoak tolestea.',
+        },
+        {
+          en: 'Arching the back like a banana.',
+          es: 'Arquear la espalda como un plátano.',
+          eu: 'Bizkarra platano bat bezala arkuatzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 2, 'upper-back': 1, triceps: 1, abs: 1, wrists: 1 },
     sports: ['climbing', 'yoga'],
@@ -3222,9 +5183,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Asko jaisteak sorbaldaren aurrealdea nabarmen luzatzen du; jaitsi eroso zauden arte bakarrik. Erabili banda edo makina lagundua poliki jaitsi ezin baduzu.',
     },
     instructions: {
-      en: 'Hold yourself up with straight arms, the shoulders down and the body upright. Bend the elbows straight back and lower slowly until the upper arms are about parallel to the floor, then push up until the arms are straight. Common mistakes: letting the shoulders rise to the ears and the elbows open out to the sides.',
-      es: 'Sostente con los brazos estirados, los hombros bajos y el cuerpo erguido. Dobla los codos hacia atrás y baja despacio hasta que la parte alta del brazo quede casi paralela al suelo, y empuja hasta estirar los brazos. Errores comunes: subir los hombros hacia las orejas y abrir los codos hacia los lados.',
-      eu: 'Eutsi besoak luzatuta, sorbaldak behean eta gorputza zutik. Tolestu ukondoak atzerantz eta jaitsi poliki goiko besoak lurrarekiko ia paralelo egon arte, eta bultzatu gora besoak luzatu arte. Ohiko akatsak: sorbaldak belarrietara igotzea eta ukondoak alboetara irekitzea.',
+      steps: [
+        {
+          en: 'Hold yourself up with straight arms, the shoulders down and the body upright.',
+          es: 'Sostente con los brazos estirados, los hombros bajos y el cuerpo erguido.',
+          eu: 'Eutsi besoak luzatuta, sorbaldak behean eta gorputza zutik.',
+        },
+        {
+          en: 'Bend the elbows straight back and lower slowly until the upper arms are about parallel to the floor, then push up until the arms are straight.',
+          es: 'Dobla los codos hacia atrás y baja despacio hasta que la parte alta del brazo quede casi paralela al suelo, y empuja hasta estirar los brazos.',
+          eu: 'Tolestu ukondoak atzerantz eta jaitsi poliki goiko besoak lurrarekiko ia paralelo egon arte, eta bultzatu gora besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the shoulders rise to the ears.',
+          es: 'Subir los hombros hacia las orejas.',
+          eu: 'Sorbaldak belarrietara igotzea.',
+        },
+        {
+          en: 'Letting the elbows open out to the sides.',
+          es: 'Abrir los codos hacia los lados.',
+          eu: 'Ukondoak alboetara irekitzea.',
+        },
+      ],
     },
     muscles: { triceps: 4, chest: 3, 'front-delts': 2 },
     sports: ['climbing'],
@@ -3254,9 +5236,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Ziurtatu barra finko dagoela eta ezin duela biratu.',
     },
     instructions: {
-      en: 'Lie under the bar, hold it a little wider than the shoulders and make a straight line from head to heels, arms straight. Pull the chest to the bar, squeezing the shoulder blades, and lower slowly. Common mistakes: letting the hips sag and pulling only halfway. Bend the knees or raise the bar to make it easier.',
-      es: 'Túmbate bajo la barra, agárrala algo más ancho que los hombros y forma una línea recta de la cabeza a los talones, con los brazos estirados. Lleva el pecho a la barra juntando las escápulas y baja despacio. Errores comunes: hundir la cadera y subir solo a medias. Dobla las rodillas o sube la barra para hacerlo más fácil.',
-      eu: 'Etzan barraren azpian, heldu sorbaldak baino pixka bat zabalago eta egin lerro zuzena burutik orpoetara, besoak luzatuta. Eraman bularra barrara omoplatoak elkartuz eta jaitsi poliki. Ohiko akatsak: aldakak hondoratzea eta erdiraino bakarrik igotzea. Tolestu belaunak edo igo barra errazteko.',
+      steps: [
+        {
+          en: 'Lie under the bar, hold it a little wider than the shoulders and make a straight line from head to heels, arms straight.',
+          es: 'Túmbate bajo la barra, agárrala algo más ancho que los hombros y forma una línea recta de la cabeza a los talones, con los brazos estirados.',
+          eu: 'Etzan barraren azpian, heldu sorbaldak baino pixka bat zabalago eta egin lerro zuzena burutik orpoetara, besoak luzatuta.',
+        },
+        {
+          en: 'Pull the chest to the bar, squeezing the shoulder blades, and lower slowly.',
+          es: 'Lleva el pecho a la barra juntando las escápulas y baja despacio.',
+          eu: 'Eraman bularra barrara omoplatoak elkartuz eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+        {
+          en: 'Pulling only halfway.',
+          es: 'Subir solo a medias.',
+          eu: 'Erdiraino bakarrik igotzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Bend the knees or raise the bar to make it easier.',
+          es: 'Dobla las rodillas o sube la barra para hacerlo más fácil.',
+          eu: 'Tolestu belaunak edo igo barra errazteko.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
     sports: ['rowing', 'climbing', 'surfing'],
@@ -3286,9 +5296,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ukondoei eta sorbaldei asko eskatzen die. Itxaron 8-10 dominada eta fondo garbi egin arte, eta praktikatu lehenik banda batekin.',
     },
     instructions: {
-      en: 'Hang from the bar with the thumbs over it. Swing the body very slightly forward, then pull hard toward the lower chest. When the bar is at chest height, throw the chest over it and turn the wrists on top. Push until the arms are straight and lower slowly. Common mistakes: pulling straight up instead of slightly around the bar and getting one elbow over before the other.',
-      es: 'Cuélgate con los pulgares por encima de la barra. Adelanta muy poco el cuerpo y tira fuerte hacia la parte baja del pecho. Cuando la barra esté a la altura del pecho, pasa el pecho por encima y gira las muñecas. Empuja hasta estirar los brazos y baja despacio. Errores comunes: tirar recto en vez de rodear un poco la barra y pasar un codo antes que el otro.',
-      eu: 'Zintzilikatu erpuruak barraren gainetik dituzula. Eraman gorputza oso gutxi aurrera eta tira gogor bularraren behealderantz. Barra bularraren parean dagoenean, pasatu bularra haren gainetik eta biratu eskumuturrak. Bultzatu besoak luzatu arte eta jaitsi poliki. Ohiko akatsak: zuzen gora tiratzea barra pixka bat inguratu beharrean, eta ukondo bat bestea baino lehen pasatzea.',
+      steps: [
+        {
+          en: 'Hang from the bar with the thumbs over it.',
+          es: 'Cuélgate con los pulgares por encima de la barra.',
+          eu: 'Zintzilikatu erpuruak barraren gainetik dituzula.',
+        },
+        {
+          en: 'Swing the body very slightly forward, then pull hard toward the lower chest.',
+          es: 'Adelanta muy poco el cuerpo y tira fuerte hacia la parte baja del pecho.',
+          eu: 'Eraman gorputza oso gutxi aurrera eta tira gogor bularraren behealderantz.',
+        },
+        {
+          en: 'When the bar is at chest height, throw the chest over it and turn the wrists on top.',
+          es: 'Cuando la barra esté a la altura del pecho, pasa el pecho por encima y gira las muñecas.',
+          eu: 'Barra bularraren parean dagoenean, pasatu bularra haren gainetik eta biratu eskumuturrak.',
+        },
+        {
+          en: 'Push until the arms are straight and lower slowly.',
+          es: 'Empuja hasta estirar los brazos y baja despacio.',
+          eu: 'Bultzatu besoak luzatu arte eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling straight up instead of slightly around the bar.',
+          es: 'Tirar recto en vez de rodear un poco la barra.',
+          eu: 'Zuzen gora tiratzea barra pixka bat inguratu beharrean.',
+        },
+        {
+          en: 'Getting one elbow over before the other.',
+          es: 'Pasar un codo antes que el otro.',
+          eu: 'Ukondo bat bestea baino lehen pasatzea.',
+        },
+      ],
     },
     muscles: { lats: 4, 'upper-back': 3, chest: 2, triceps: 2, biceps: 2, forearms: 2, abs: 1 },
     sports: ['climbing'],
@@ -3318,9 +5359,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ukondoek eta sorbaldek hilabeteak behar dituzte egokitzeko. Hasi belaunak bularrean bilduta eta luzatu hankak hori menderatzean bakarrik.',
     },
     instructions: {
-      en: 'Hang with straight arms and tighten the whole body. Push the bar down toward the hips with straight arms while the legs and hips rise together, until the body is level. Hold and lower slowly. Common mistakes: bending the elbows and letting the hips sag. To make it easier, keep one or both knees tucked to the chest.',
-      es: 'Cuélgate con los brazos estirados y tensa todo el cuerpo. Empuja la barra hacia la cadera con los brazos rectos mientras suben juntas piernas y cadera, hasta quedar en horizontal. Aguanta y baja despacio. Errores comunes: doblar los codos y hundir la cadera. Para hacerlo más fácil, lleva una o las dos rodillas al pecho.',
-      eu: 'Zintzilikatu besoak luzatuta eta tenkatu gorputz osoa. Bultzatu barra aldaketarantz besoak zuzen dituzula, hankak eta aldakak batera igotzen diren bitartean, horizontal egon arte. Eutsi eta jaitsi poliki. Ohiko akatsak: ukondoak tolestea eta aldakak hondoratzea. Errazteko, bildu belaun bat edo biak bularrera.',
+      steps: [
+        {
+          en: 'Hang with straight arms and tighten the whole body.',
+          es: 'Cuélgate con los brazos estirados y tensa todo el cuerpo.',
+          eu: 'Zintzilikatu besoak luzatuta eta tenkatu gorputz osoa.',
+        },
+        {
+          en: 'Push the bar down toward the hips with straight arms while the legs and hips rise together, until the body is level. Hold and lower slowly.',
+          es: 'Empuja la barra hacia la cadera con los brazos rectos mientras suben juntas piernas y cadera, hasta quedar en horizontal. Aguanta y baja despacio.',
+          eu: 'Bultzatu barra aldaketarantz besoak zuzen dituzula, hankak eta aldakak batera igotzen diren bitartean, horizontal egon arte. Eutsi eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the elbows.',
+          es: 'Doblar los codos.',
+          eu: 'Ukondoak tolestea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'To make it easier, keep one or both knees tucked to the chest.',
+          es: 'Para hacerlo más fácil, lleva una o las dos rodillas al pecho.',
+          eu: 'Errazteko, bildu belaun bat edo biak bularrera.',
+        },
+      ],
     },
     muscles: { abs: 4, lats: 4, 'upper-back': 2, 'lower-back': 1, glutes: 1 },
     sports: ['climbing'],
@@ -3350,9 +5419,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hasieran normalak dira izterren aurrealdeko karranpak; eutsi denbora gutxiagoz.',
     },
     instructions: {
-      en: 'Hold yourself up with straight arms and push the shoulders down away from the ears. Lift the straight legs until they are level with the hips and hold while breathing. Common mistakes: sinking between the shoulders and bending the elbows. To make it easier, bend the knees or stretch only one leg.',
-      es: 'Sostente con los brazos estirados y empuja los hombros hacia abajo, lejos de las orejas. Sube las piernas estiradas hasta la altura de la cadera y aguanta respirando. Errores comunes: hundirse entre los hombros y doblar los codos. Para hacerlo más fácil, dobla las rodillas o estira solo una pierna.',
-      eu: 'Eutsi besoak luzatuta eta bultzatu sorbaldak behera, belarrietatik urrun. Igo hankak luzatuta aldaken altueraraino eta eutsi arnasa hartuz. Ohiko akatsak: sorbalden artean hondoratzea eta ukondoak tolestea. Errazteko, tolestu belaunak edo luzatu hanka bakarra.',
+      steps: [
+        {
+          en: 'Hold yourself up with straight arms and push the shoulders down away from the ears.',
+          es: 'Sostente con los brazos estirados y empuja los hombros hacia abajo, lejos de las orejas.',
+          eu: 'Eutsi besoak luzatuta eta bultzatu sorbaldak behera, belarrietatik urrun.',
+        },
+        {
+          en: 'Lift the straight legs until they are level with the hips and hold while breathing.',
+          es: 'Sube las piernas estiradas hasta la altura de la cadera y aguanta respirando.',
+          eu: 'Igo hankak luzatuta aldaken altueraraino eta eutsi arnasa hartuz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Sinking between the shoulders.',
+          es: 'Hundirse entre los hombros.',
+          eu: 'Sorbalden artean hondoratzea.',
+        },
+        {
+          en: 'Bending the elbows.',
+          es: 'Doblar los codos.',
+          eu: 'Ukondoak tolestea.',
+        },
+      ],
+      options: [
+        {
+          en: 'To make it easier, bend the knees or stretch only one leg.',
+          es: 'Para hacerlo más fácil, dobla las rodillas o estira solo una pierna.',
+          eu: 'Errazteko, tolestu belaunak edo luzatu hanka bakarra.',
+        },
+      ],
     },
     muscles: { abs: 3, 'hip-flexors': 3, triceps: 2, quads: 2 },
     sports: ['climbing', 'martial-arts'],
@@ -3386,9 +5483,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jaitsi heldulekua nekatzen zaizunean.',
     },
     instructions: {
-      en: 'Hang with straight arms and the shoulders away from the ears. Bring the knees up toward the chest and curl the hips forward at the top, pause and lower slowly. Common mistakes: swinging, and stopping when the thighs are level without curling the hips, which leaves the abs with little to do.',
-      es: 'Cuélgate con los brazos estirados y los hombros lejos de las orejas. Sube las rodillas hacia el pecho y enrolla la pelvis hacia delante arriba, haz una pausa y baja despacio. Errores comunes: balancearse y parar con los muslos horizontales sin enrollar la pelvis, porque el abdomen apenas trabaja.',
-      eu: 'Zintzilikatu besoak luzatuta eta sorbaldak belarrietatik urrun. Igo belaunak bularrerantz eta bildu pelbisa aurrerantz goian, egin pausa eta jaitsi poliki. Ohiko akatsak: kulunkatzea, eta izterrak horizontal daudenean gelditzea pelbisa bildu gabe, sabelak ia lanik egiten ez baitu.',
+      steps: [
+        {
+          en: 'Hang with straight arms and the shoulders away from the ears.',
+          es: 'Cuélgate con los brazos estirados y los hombros lejos de las orejas.',
+          eu: 'Zintzilikatu besoak luzatuta eta sorbaldak belarrietatik urrun.',
+        },
+        {
+          en: 'Bring the knees up toward the chest and curl the hips forward at the top, pause and lower slowly.',
+          es: 'Sube las rodillas hacia el pecho y enrolla la pelvis hacia delante arriba, haz una pausa y baja despacio.',
+          eu: 'Igo belaunak bularrerantz eta bildu pelbisa aurrerantz goian, egin pausa eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+        {
+          en: 'Stopping when the thighs are level without curling the hips, which leaves the abs with little to do.',
+          es: 'Parar con los muslos horizontales sin enrollar la pelvis, porque el abdomen apenas trabaja.',
+          eu: 'Izterrak horizontal daudenean gelditzea pelbisa bildu gabe, sabelak ia lanik egiten ez baitu.',
+        },
+      ],
     },
     muscles: { abs: 3, 'hip-flexors': 3, forearms: 1 },
     sports: ['climbing'],
@@ -3418,9 +5536,32 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili esterilla bat, eta itzuli kulunkarik gabeko bertsiora gerrialdea altxatu eta lurra jotzen badu.',
     },
     instructions: {
-      en: 'Lie on your back, press the lower back into the floor and lift the shoulders and straight legs a little. Keep that shape and rock gently from the shoulders to the hips and back. Common mistake: kicking the legs or throwing the arms to get the movement; the body should not change shape. Bend the knees to make it easier.',
-      es: 'Túmbate boca arriba, pega la zona lumbar al suelo y sube un poco los hombros y las piernas estiradas. Sin perder la forma, balancéate suave de los hombros a la cadera y vuelve. Error común: patalear o lanzar los brazos para moverte; el cuerpo no debe cambiar de forma. Dobla las rodillas para hacerlo más fácil.',
-      eu: 'Etzan ahoz gora, itsatsi gerrialdea lurrera eta igo pixka bat sorbaldak eta hankak luzatuta. Forma galdu gabe, kulunkatu leunki sorbaldetatik aldaketara eta itzuli. Ohiko akatsa: hankekin edo besoekin bultzada hartzea; gorputzak ez du formaz aldatu behar. Tolestu belaunak errazteko.',
+      steps: [
+        {
+          en: 'Lie on your back, press the lower back into the floor and lift the shoulders and straight legs a little.',
+          es: 'Túmbate boca arriba, pega la zona lumbar al suelo y sube un poco los hombros y las piernas estiradas.',
+          eu: 'Etzan ahoz gora, itsatsi gerrialdea lurrera eta igo pixka bat sorbaldak eta hankak luzatuta.',
+        },
+        {
+          en: 'Keep that shape and rock gently from the shoulders to the hips and back.',
+          es: 'Sin perder la forma, balancéate suave de los hombros a la cadera y vuelve.',
+          eu: 'Forma galdu gabe, kulunkatu leunki sorbaldetatik aldaketara eta itzuli.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Kicking the legs or throwing the arms to get the movement. The body should not change shape.',
+          es: 'Patalear y lanzar los brazos para moverte. El cuerpo no debe cambiar de forma.',
+          eu: 'Hankekin edo besoekin bultzada hartzea. Gorputzak ez du formaz aldatu behar.',
+        },
+      ],
+      options: [
+        {
+          en: 'Bend the knees to make it easier.',
+          es: 'Dobla las rodillas para hacerlo más fácil.',
+          eu: 'Tolestu belaunak errazteko.',
+        },
+      ],
     },
     muscles: { abs: 3, 'hip-flexors': 2, quads: 1 },
     sports: ['swimming', 'climbing', 'martial-arts'],
@@ -3454,9 +5595,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Belaunek gogaitzen bazaituzte, jaitsi gutxiago edo eseri aulki batean.',
     },
     instructions: {
-      en: 'Stand with the feet at shoulder width and the toes slightly out. Send the hips back and down, with the arms in front for balance and the chest up, until the thighs are about level. Push through the whole foot to stand. It is fine if the knees go past the toes. Common mistakes: lifting the heels and letting the knees fall inward.',
-      es: 'Pies al ancho de los hombros y puntas algo hacia fuera. Lleva la cadera atrás y abajo, con los brazos delante para equilibrarte y el pecho alto, hasta que los muslos queden casi horizontales. Empuja con todo el pie para subir. No pasa nada si las rodillas sobrepasan los dedos. Errores comunes: levantar los talones y meter las rodillas hacia dentro.',
-      eu: 'Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora. Eraman aldakak atzera eta behera, besoak aurrean orekarako eta bularra goian, izterrak ia horizontal egon arte. Bultzatu oin osoarekin igotzeko. Ez da ezer gertatzen belaunek behatzak gainditzen badituzte. Ohiko akatsak: orpoak altxatzea eta belaunak barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand with the feet at shoulder width and the toes slightly out.',
+          es: 'Pies al ancho de los hombros y puntas algo hacia fuera.',
+          eu: 'Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora.',
+        },
+        {
+          en: 'Send the hips back and down, with the arms in front for balance and the chest up, until the thighs are about level. It is fine if the knees go past the toes.',
+          es: 'Lleva la cadera atrás y abajo, con los brazos delante para equilibrarte y el pecho alto, hasta que los muslos queden casi horizontales. No pasa nada si las rodillas sobrepasan los dedos.',
+          eu: 'Eraman aldakak atzera eta behera, besoak aurrean orekarako eta bularra goian, izterrak ia horizontal egon arte. Ez da ezer gertatzen belaunek behatzak gainditzen badituzte.',
+        },
+        {
+          en: 'Push through the whole foot to stand.',
+          es: 'Empuja con todo el pie para subir.',
+          eu: 'Bultzatu oin osoarekin igotzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the heels.',
+          es: 'Levantar los talones.',
+          eu: 'Orpoak altxatzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, hamstrings: 1 },
     sports: [
@@ -3497,9 +5664,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Belaunari eta orkatilari asko eskatzen die. Iritsi pixkanaka, banku edo kutxa batean hanka bakarrarekin eseriz, gero eta baxuago.',
     },
     instructions: {
-      en: 'Stand on one leg with the other straight in front and the arms forward for balance. Sit back and down slowly, keeping the whole foot on the floor and the knee over the toes, then push up. Finish the reps and switch. Common mistakes: lifting the heel, dropping the last part and letting the knee fall inward. Hold a door frame to make it easier.',
-      es: 'Ponte sobre una pierna, con la otra estirada al frente y los brazos hacia delante para equilibrarte. Baja despacio con todo el pie en el suelo y la rodilla sobre los dedos, y empuja para subir. Termina y cambia. Errores comunes: levantar el talón, dejarse caer al final y meter la rodilla hacia dentro. Agárrate al marco de una puerta para hacerlo más fácil.',
-      eu: 'Jarri hanka baten gainean, bestea aurrera luzatuta eta besoak aurrera orekarako. Jaitsi poliki oin osoa lurrean eta belauna behatzen gainean duzula, eta bultzatu igotzeko. Amaitu eta aldatu. Ohiko akatsak: orpoa altxatzea, amaieran erortzen uztea eta belauna barrura erortzea. Heldu ate-markoari errazteko.',
+      steps: [
+        {
+          en: 'Stand on one leg with the other straight in front and the arms forward for balance.',
+          es: 'Ponte sobre una pierna, con la otra estirada al frente y los brazos hacia delante para equilibrarte.',
+          eu: 'Jarri hanka baten gainean, bestea aurrera luzatuta eta besoak aurrera orekarako.',
+        },
+        {
+          en: 'Sit back and down slowly, keeping the whole foot on the floor and the knee over the toes, then push up.',
+          es: 'Baja despacio con todo el pie en el suelo y la rodilla sobre los dedos, y empuja para subir.',
+          eu: 'Jaitsi poliki oin osoa lurrean eta belauna behatzen gainean duzula, eta bultzatu igotzeko.',
+        },
+        {
+          en: 'Finish the reps and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the heel.',
+          es: 'Levantar el talón.',
+          eu: 'Orpoa altxatzea.',
+        },
+        {
+          en: 'Dropping the last part.',
+          es: 'Dejarse caer al final.',
+          eu: 'Amaieran erortzen uztea.',
+        },
+        {
+          en: 'Letting the knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Belauna barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Hold a door frame to make it easier.',
+          es: 'Agárrate al marco de una puerta para hacerlo más fácil.',
+          eu: 'Heldu ate-markoari errazteko.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1, abs: 1 },
     sports: ['skiing', 'martial-arts'],
@@ -3530,9 +5735,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Izterren atzealdean karranpak izanez gero, hurbildu oinak aldaketara.',
     },
     instructions: {
-      en: 'Lie on your back with the knees bent and the feet flat, close to the hips. Tighten the belly, push through the heels and lift the hips until knees, hips and shoulders make a line. Squeeze the glutes for a second and lower slowly. Once it is easy, rest a dumbbell on the hips over a towel and hold it with both hands. Common mistake: pushing the hips so high that the lower back arches.',
-      es: 'Túmbate boca arriba con las rodillas dobladas y los pies planos cerca de la cadera. Aprieta el abdomen, empuja con los talones y sube la cadera hasta que rodillas, cadera y hombros formen una línea. Aprieta los glúteos un segundo y baja despacio. Cuando te resulte fácil, apoya una mancuerna en la cadera sobre una toalla y sujétala con las dos manos. Error común: subir tanto que se arquea la zona lumbar.',
-      eu: 'Etzan ahoz gora belaunak tolestuta eta oinak lau, aldaketatik gertu. Estutu sabela, bultzatu orpoekin eta igo aldakak belaunek, aldakek eta sorbaldek lerroa egin arte. Estutu gluteoak segundo batez eta jaitsi poliki. Erraza egiten zaizunean, jarri mankuerna bat aldaken gainean, toalla batekin, eta eutsi bi eskuekin. Ohiko akatsa: hainbeste igotzea non gerrialdea arkuatzen den.',
+      steps: [
+        {
+          en: 'Lie on your back with the knees bent and the feet flat, close to the hips.',
+          es: 'Túmbate boca arriba con las rodillas dobladas y los pies planos cerca de la cadera.',
+          eu: 'Etzan ahoz gora belaunak tolestuta eta oinak lau, aldaketatik gertu.',
+        },
+        {
+          en: 'Tighten the belly, push through the heels and lift the hips until knees, hips and shoulders make a line.',
+          es: 'Aprieta el abdomen, empuja con los talones y sube la cadera hasta que rodillas, cadera y hombros formen una línea.',
+          eu: 'Estutu sabela, bultzatu orpoekin eta igo aldakak belaunek, aldakek eta sorbaldek lerroa egin arte.',
+        },
+        {
+          en: 'Squeeze the glutes for a second and lower slowly.',
+          es: 'Aprieta los glúteos un segundo y baja despacio.',
+          eu: 'Estutu gluteoak segundo batez eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing the hips so high that the lower back arches.',
+          es: 'Subir tanto que se arquea la zona lumbar.',
+          eu: 'Hainbeste igotzea non gerrialdea arkuatzen den.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, rest a dumbbell on the hips over a towel and hold it with both hands.',
+          es: 'Cuando te resulte fácil, apoya una mancuerna en la cadera sobre una toalla y sujétala con las dos manos.',
+          eu: 'Erraza egiten zaizunean, jarri mankuerna bat aldaken gainean, toalla batekin, eta eutsi bi eskuekin.',
+        },
+      ],
     },
     muscles: { glutes: 2, hamstrings: 1, 'lower-back': 1 },
     sports: ['running', 'cycling', 'rowing', 'hiking', 'martial-arts'],
@@ -3566,9 +5799,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia; izterretako erredura normala da. Eseri gorago belaunek min ematen badizute.',
     },
     instructions: {
-      en: 'Lean on the wall, walk the feet forward and slide down until the thighs are level and the knees are above the ankles. Keep the back flat on the wall and breathe. Slide up to finish. Common mistakes: pushing on the thighs with the hands and holding the breath.',
-      es: 'Apóyate en la pared, adelanta los pies y deslízate hasta que los muslos queden horizontales y las rodillas sobre los tobillos. Mantén la espalda pegada y respira. Sube deslizándote para terminar. Errores comunes: apoyar las manos en los muslos y aguantar la respiración.',
-      eu: 'Bermatu horman, eraman oinak aurrera eta irristatu behera izterrak horizontal eta belaunak orkatilen gainean egon arte. Mantendu bizkarra itsatsita eta hartu arnasa. Igo irristatuz amaitzeko. Ohiko akatsak: eskuak izterretan bermatzea eta arnasari eustea.',
+      steps: [
+        {
+          en: 'Lean on the wall, walk the feet forward and slide down until the thighs are level and the knees are above the ankles.',
+          es: 'Apóyate en la pared, adelanta los pies y deslízate hasta que los muslos queden horizontales y las rodillas sobre los tobillos.',
+          eu: 'Bermatu horman, eraman oinak aurrera eta irristatu behera izterrak horizontal eta belaunak orkatilen gainean egon arte.',
+        },
+        {
+          en: 'Keep the back flat on the wall and breathe. Slide up to finish.',
+          es: 'Mantén la espalda pegada y respira. Sube deslizándote para terminar.',
+          eu: 'Mantendu bizkarra itsatsita eta hartu arnasa. Igo irristatuz amaitzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing on the thighs with the hands.',
+          es: 'Apoyar las manos en los muslos.',
+          eu: 'Eskuak izterretan bermatzea.',
+        },
+        {
+          en: 'Holding the breath.',
+          es: 'Aguantar la respiración.',
+          eu: 'Arnasari eustea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 1, adductors: 1 },
     sports: ['skiing', 'basketball'],
@@ -3598,9 +5852,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Begiratu lehenik bandak urraturik ez duela.',
     },
     instructions: {
-      en: 'Hold the band in front of you at shoulder height, hands at shoulder width and arms almost straight. Open the arms until the band touches the chest, squeeze the shoulder blades and return slowly. Common mistakes: shrugging the shoulders and leaning back. Move the hands further apart on the band to make it easier.',
-      es: 'Sujeta la banda delante a la altura de los hombros, con las manos a su ancho y los brazos casi estirados. Abre los brazos hasta que la banda toque el pecho, junta las escápulas y vuelve despacio. Errores comunes: encoger los hombros e inclinarse atrás. Separa más las manos en la banda para hacerlo más fácil.',
-      eu: 'Eutsi bandari aurrean sorbalden altueran, eskuak haien zabaleran eta besoak ia luzatuta. Ireki besoak bandak bularra ukitu arte, elkartu omoplatoak eta itzuli poliki. Ohiko akatsak: sorbaldak igotzea eta atzera makurtzea. Bereizi gehiago eskuak bandan errazteko.',
+      steps: [
+        {
+          en: 'Hold the band in front of you at shoulder height, hands at shoulder width and arms almost straight.',
+          es: 'Sujeta la banda delante a la altura de los hombros, con las manos a su ancho y los brazos casi estirados.',
+          eu: 'Eutsi bandari aurrean sorbalden altueran, eskuak haien zabaleran eta besoak ia luzatuta.',
+        },
+        {
+          en: 'Open the arms until the band touches the chest, squeeze the shoulder blades and return slowly.',
+          es: 'Abre los brazos hasta que la banda toque el pecho, junta las escápulas y vuelve despacio.',
+          eu: 'Ireki besoak bandak bularra ukitu arte, elkartu omoplatoak eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+        {
+          en: 'Leaning back.',
+          es: 'Inclinarse atrás.',
+          eu: 'Atzera makurtzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Move the hands further apart on the band to make it easier.',
+          es: 'Separa más las manos en la banda para hacerlo más fácil.',
+          eu: 'Bereizi gehiago eskuak bandan errazteko.',
+        },
+      ],
     },
     muscles: { 'rear-delts': 2, 'upper-back': 2, 'rotator-cuff': 1 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
@@ -3631,9 +5913,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili banda arina; sorbaldaren atzealdean sentitu behar duzu, ez lepoan.',
     },
     instructions: {
-      en: 'Fix the band at elbow height and stand side-on, holding it with the hand furthest from the anchor. Bend the elbow to 90 degrees and keep it against the ribs. Turn the forearm out as far as is comfortable and return slowly. Finish the reps and switch arms. Common mistakes: moving the elbow away from the body and turning the trunk.',
-      es: 'Fija la banda a la altura del codo y ponte de lado, cogiéndola con la mano más alejada del anclaje. Dobla el codo 90 grados y mantenlo contra las costillas. Gira el antebrazo hacia fuera hasta donde estés cómodo y vuelve despacio. Termina y cambia de brazo. Errores comunes: separar el codo del cuerpo y girar el tronco.',
-      eu: 'Finkatu banda ukondoaren altueran eta jarri alboz, ainguratik urrunen dagoen eskuarekin helduta. Tolestu ukondoa 90 gradu eta mantendu saihetsen kontra. Biratu besaurrea kanpora eroso zauden arte eta itzuli poliki. Amaitu eta aldatu besoa. Ohiko akatsak: ukondoa gorputzetik urruntzea eta enborra biratzea.',
+      steps: [
+        {
+          en: 'Fix the band at elbow height and stand side-on, holding it with the hand furthest from the anchor.',
+          es: 'Fija la banda a la altura del codo y ponte de lado, cogiéndola con la mano más alejada del anclaje.',
+          eu: 'Finkatu banda ukondoaren altueran eta jarri alboz, ainguratik urrunen dagoen eskuarekin helduta.',
+        },
+        {
+          en: 'Bend the elbow to 90 degrees and keep it against the ribs.',
+          es: 'Dobla el codo 90 grados y mantenlo contra las costillas.',
+          eu: 'Tolestu ukondoa 90 gradu eta mantendu saihetsen kontra.',
+        },
+        {
+          en: 'Turn the forearm out as far as is comfortable and return slowly.',
+          es: 'Gira el antebrazo hacia fuera hasta donde estés cómodo y vuelve despacio.',
+          eu: 'Biratu besaurrea kanpora eroso zauden arte eta itzuli poliki.',
+        },
+        {
+          en: 'Finish the reps and switch arms.',
+          es: 'Termina y cambia de brazo.',
+          eu: 'Amaitu eta aldatu besoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Moving the elbow away from the body.',
+          es: 'Separar el codo del cuerpo.',
+          eu: 'Ukondoa gorputzetik urruntzea.',
+        },
+        {
+          en: 'Turning the trunk.',
+          es: 'Girar el tronco.',
+          eu: 'Enborra biratzea.',
+        },
+      ],
     },
     muscles: { 'rotator-cuff': 4, 'rear-delts': 1, 'upper-back': 1 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
@@ -3665,9 +5978,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egin pisurik gabe edo mankuernarik arinenekin.',
     },
     instructions: {
-      en: 'Lie face down with a light dumbbell in each hand, or no weight to start with, the forehead near the floor and the thumbs pointing up. Lift the arms diagonally overhead to make a Y and lower them. Lift them straight out to the sides for a T and lower them. Bend the elbows and squeeze the shoulder blades for a W, and lower them. That is one rep. Common mistakes: shrugging toward the ears and lifting the chest instead of the arms.',
-      es: 'Túmbate boca abajo con una mancuerna ligera en cada mano, o sin peso para empezar, la frente cerca del suelo y los pulgares hacia arriba. Sube los brazos en diagonal por encima de la cabeza formando una Y y bájalos. Súbelos hacia los lados en T y bájalos. Dobla los codos y junta las escápulas en W, y bájalos. Eso es una repetición. Errores comunes: encoger los hombros y subir el pecho en vez de los brazos.',
-      eu: 'Etzan ahoz behera mankuerna arin bat esku bakoitzean duzula, edo pisurik gabe hasteko, bekokia lurretik gertu eta erpuruak gora. Igo besoak diagonalean burutik gora Y bat eginez, eta jaitsi. Igo alboetara T bat eginez, eta jaitsi. Tolestu ukondoak eta elkartu omoplatoak W bat eginez, eta jaitsi. Hori errepikapen bat da. Ohiko akatsak: sorbaldak belarrietarantz igotzea eta besoen ordez bularra altxatzea.',
+      steps: [
+        {
+          en: 'Lie face down with a light dumbbell in each hand, or no weight to start with, the forehead near the floor and the thumbs pointing up.',
+          es: 'Túmbate boca abajo con una mancuerna ligera en cada mano, o sin peso para empezar, la frente cerca del suelo y los pulgares hacia arriba.',
+          eu: 'Etzan ahoz behera mankuerna arin bat esku bakoitzean duzula, edo pisurik gabe hasteko, bekokia lurretik gertu eta erpuruak gora.',
+        },
+        {
+          en: 'Lift the arms diagonally overhead to make a Y and lower them.',
+          es: 'Sube los brazos en diagonal por encima de la cabeza formando una Y y bájalos.',
+          eu: 'Igo besoak diagonalean burutik gora Y bat eginez, eta jaitsi.',
+        },
+        {
+          en: 'Lift them straight out to the sides for a T and lower them.',
+          es: 'Súbelos hacia los lados en T y bájalos.',
+          eu: 'Igo alboetara T bat eginez, eta jaitsi.',
+        },
+        {
+          en: 'Bend the elbows and squeeze the shoulder blades for a W, and lower them. That is one rep.',
+          es: 'Dobla los codos y junta las escápulas en W, y bájalos. Eso es una repetición.',
+          eu: 'Tolestu ukondoak eta elkartu omoplatoak W bat eginez, eta jaitsi. Hori errepikapen bat da.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Shrugging toward the ears.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak belarrietarantz igotzea.',
+        },
+        {
+          en: 'Lifting the chest instead of the arms.',
+          es: 'Subir el pecho en vez de los brazos.',
+          eu: 'Besoen ordez bularra altxatzea.',
+        },
+      ],
     },
     muscles: { 'rear-delts': 2, 'upper-back': 2, 'rotator-cuff': 2 },
     sports: ['swimming', 'tennis', 'climbing', 'surfing'],
@@ -3704,9 +6048,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Pisua aurpegirantz edo besaurrerantz irauli daiteke. Hasi oso arin, eduki aurrean eta utzi urrun erortzen kontrola galtzen baduzu.',
     },
     instructions: {
-      en: 'Hold the kettlebell by the handle with the round part pointing up. Bend the elbow in front of the ribs, keep the wrist straight and squeeze hard. Walk tall with slow, short steps, watching the bell. Then switch hands. Common mistakes: letting the wrist bend back and walking too fast.',
-      es: 'Agarra la kettlebell por el asa con la bola hacia arriba. Dobla el codo delante de las costillas, mantén la muñeca recta y aprieta fuerte. Camina erguido con pasos lentos y cortos, mirando la pesa. Después cambia de mano. Errores comunes: doblar la muñeca hacia atrás y caminar demasiado rápido.',
-      eu: 'Heldu kettlebellari heldulekutik, zati biribila gora begira. Tolestu ukondoa saihetsen aurrean, mantendu eskumuturra zuzen eta estutu gogor. Ibili zuzen, urrats geldo eta laburrekin, pisuari begira. Gero aldatu eskua. Ohiko akatsak: eskumuturra atzera tolestea eta azkarregi ibiltzea.',
+      steps: [
+        {
+          en: 'Hold the kettlebell by the handle with the round part pointing up.',
+          es: 'Agarra la kettlebell por el asa con la bola hacia arriba.',
+          eu: 'Heldu kettlebellari heldulekutik, zati biribila gora begira.',
+        },
+        {
+          en: 'Bend the elbow in front of the ribs, keep the wrist straight and squeeze hard.',
+          es: 'Dobla el codo delante de las costillas, mantén la muñeca recta y aprieta fuerte.',
+          eu: 'Tolestu ukondoa saihetsen aurrean, mantendu eskumuturra zuzen eta estutu gogor.',
+        },
+        {
+          en: 'Walk tall with slow, short steps, watching the bell.',
+          es: 'Camina erguido con pasos lentos y cortos, mirando la pesa.',
+          eu: 'Ibili zuzen, urrats geldo eta laburrekin, pisuari begira.',
+        },
+        {
+          en: 'Then switch hands.',
+          es: 'Después cambia de mano.',
+          eu: 'Gero aldatu eskua.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the wrist bend back.',
+          es: 'Doblar la muñeca hacia atrás.',
+          eu: 'Eskumuturra atzera tolestea.',
+        },
+        {
+          en: 'Walking too fast.',
+          es: 'Caminar demasiado rápido.',
+          eu: 'Azkarregi ibiltzea.',
+        },
+      ],
     },
     muscles: { 'rotator-cuff': 3, forearms: 3, abs: 1, 'front-delts': 1 },
     sports: ['swimming', 'climbing', 'tennis'],
@@ -3736,9 +6111,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Mugitu sorbaldek eroso uzten dizuten arte bakarrik.',
     },
     instructions: {
-      en: 'Stand with the hips, upper back and head on the wall and the feet a step in front. Bend the elbows to 90 degrees at shoulder height, with elbows and hands on the wall. Slide the arms up slowly, keeping them in contact, and slide them down again. Common mistake: letting the lower back or the hands come off the wall; make the movement smaller instead.',
-      es: 'Apoya la cadera, la espalda alta y la cabeza en la pared, con los pies un paso por delante. Dobla los codos 90 grados a la altura de los hombros, con codos y manos en la pared. Desliza los brazos hacia arriba despacio sin perder el contacto y vuelve a bajar. Error común: despegar la zona lumbar o las manos; mejor haz el movimiento más corto.',
-      eu: 'Bermatu aldakak, goiko bizkarra eta burua horman, oinak urrats bat aurrerago. Tolestu ukondoak 90 gradu sorbalden altueran, ukondoak eta eskuak horman. Irristatu besoak poliki gora ukipena galdu gabe eta jaitsi berriro. Ohiko akatsa: gerrialdea edo eskuak hormatik altxatzea; hobe mugimendua laburtzea.',
+      steps: [
+        {
+          en: 'Stand with the hips, upper back and head on the wall and the feet a step in front.',
+          es: 'Apoya la cadera, la espalda alta y la cabeza en la pared, con los pies un paso por delante.',
+          eu: 'Bermatu aldakak, goiko bizkarra eta burua horman, oinak urrats bat aurrerago.',
+        },
+        {
+          en: 'Bend the elbows to 90 degrees at shoulder height, with elbows and hands on the wall.',
+          es: 'Dobla los codos 90 grados a la altura de los hombros, con codos y manos en la pared.',
+          eu: 'Tolestu ukondoak 90 gradu sorbalden altueran, ukondoak eta eskuak horman.',
+        },
+        {
+          en: 'Slide the arms up slowly, keeping them in contact, and slide them down again.',
+          es: 'Desliza los brazos hacia arriba despacio sin perder el contacto y vuelve a bajar.',
+          eu: 'Irristatu besoak poliki gora ukipena galdu gabe eta jaitsi berriro.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the lower back or the hands come off the wall. Make the movement smaller instead.',
+          es: 'Despegar la zona lumbar o las manos. Mejor haz el movimiento más corto.',
+          eu: 'Gerrialdea edo eskuak hormatik altxatzea. Hobe mugimendua laburtzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 0, 'rotator-cuff': 0, 'front-delts': 0 },
     sports: ['swimming', 'tennis', 'climbing'],
@@ -3768,9 +6164,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egin belauniko edo hormaren kontra eskumuturrak nekatzen bazaizkizu.',
     },
     instructions: {
-      en: 'Hold a push-up position with straight arms and a straight body. Let the chest sink a few centimeters so the shoulder blades come together, then push the floor away until they spread apart and the upper back rounds slightly. The movement is small. Common mistakes: bending the elbows and moving the hips instead of the shoulder blades.',
-      es: 'Mantén la posición de flexión con los brazos y el cuerpo rectos. Deja bajar el pecho unos centímetros para que se junten las escápulas y empuja el suelo hasta que se separen y la espalda alta se redondee un poco. El movimiento es pequeño. Errores comunes: doblar los codos y mover la cadera en vez de las escápulas.',
-      eu: 'Eutsi flexio-posizioari besoak eta gorputza zuzen. Utzi bularra zentimetro batzuk jaisten omoplatoak elkartzeko, eta bultzatu lurra bereizi eta goiko bizkarra pixka bat biribildu arte. Mugimendua txikia da. Ohiko akatsak: ukondoak tolestea eta aldakak mugitzea omoplatoen ordez.',
+      steps: [
+        {
+          en: 'Hold a push-up position with straight arms and a straight body.',
+          es: 'Mantén la posición de flexión con los brazos y el cuerpo rectos.',
+          eu: 'Eutsi flexio-posizioari besoak eta gorputza zuzen.',
+        },
+        {
+          en: 'Let the chest sink a few centimeters so the shoulder blades come together, then push the floor away until they spread apart and the upper back rounds slightly. The movement is small.',
+          es: 'Deja bajar el pecho unos centímetros para que se junten las escápulas y empuja el suelo hasta que se separen y la espalda alta se redondee un poco. El movimiento es pequeño.',
+          eu: 'Utzi bularra zentimetro batzuk jaisten omoplatoak elkartzeko, eta bultzatu lurra bereizi eta goiko bizkarra pixka bat biribildu arte. Mugimendua txikia da.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the elbows.',
+          es: 'Doblar los codos.',
+          eu: 'Ukondoak tolestea.',
+        },
+        {
+          en: 'Moving the hips instead of the shoulder blades.',
+          es: 'Mover la cadera en vez de las escápulas.',
+          eu: 'Aldakak mugitzea omoplatoen ordez.',
+        },
+      ],
     },
     muscles: { 'upper-back': 2, 'rotator-cuff': 1, 'front-delts': 1 },
     sports: ['swimming', 'climbing', 'martial-arts'],
@@ -3800,9 +6217,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Utzi pisu pixka bat oinetan zintzilik egoteak sorbaldetan gogait eragiten badizu.',
     },
     instructions: {
-      en: 'Hang with straight arms and let the shoulders rise toward the ears. Without bending the elbows, pull the shoulders down and squeeze the shoulder blades, so the body rises a few centimeters. Hold a second and let go slowly. Common mistakes: bending the arms to climb higher and swinging.',
-      es: 'Cuélgate con los brazos estirados y deja que los hombros suban hacia las orejas. Sin doblar los codos, baja los hombros y junta las escápulas, para que el cuerpo suba unos centímetros. Aguanta un segundo y suelta despacio. Errores comunes: doblar los brazos para subir más y balancearse.',
-      eu: 'Zintzilikatu besoak luzatuta eta utzi sorbaldak belarrietarantz igotzen. Ukondoak tolestu gabe, jaitsi sorbaldak eta elkartu omoplatoak, gorputza zentimetro batzuk igotzeko. Eutsi segundo batez eta askatu poliki. Ohiko akatsak: besoak tolestea gehiago igotzeko eta kulunkatzea.',
+      steps: [
+        {
+          en: 'Hang with straight arms and let the shoulders rise toward the ears.',
+          es: 'Cuélgate con los brazos estirados y deja que los hombros suban hacia las orejas.',
+          eu: 'Zintzilikatu besoak luzatuta eta utzi sorbaldak belarrietarantz igotzen.',
+        },
+        {
+          en: 'Without bending the elbows, pull the shoulders down and squeeze the shoulder blades, so the body rises a few centimeters.',
+          es: 'Sin doblar los codos, baja los hombros y junta las escápulas, para que el cuerpo suba unos centímetros.',
+          eu: 'Ukondoak tolestu gabe, jaitsi sorbaldak eta elkartu omoplatoak, gorputza zentimetro batzuk igotzeko.',
+        },
+        {
+          en: 'Hold a second and let go slowly.',
+          es: 'Aguanta un segundo y suelta despacio.',
+          eu: 'Eutsi segundo batez eta askatu poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the arms to climb higher.',
+          es: 'Doblar los brazos para subir más.',
+          eu: 'Besoak tolestea gehiago igotzeko.',
+        },
+        {
+          en: 'Swinging.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 2, lats: 2, forearms: 1 },
     sports: ['climbing', 'swimming', 'rowing'],
@@ -3833,9 +6276,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lehen aldietan giharretako mina uzten du izterraren barrualdean. Hasi belauna bankuan jarrita, ez oina, eta eutsi 10-15 segundoz.',
     },
     instructions: {
-      en: 'Lie on your side with the elbow under the shoulder and the inside of the top foot on the bench. Press that leg into the bench and lift the hips until the body is straight, with the lower leg under the bench or beside the other. Hold, breathe and switch sides. Common mistakes: letting the hips drop and rolling the chest to the floor. With the top knee on the bench it is much easier.',
-      es: 'Túmbate de lado con el codo bajo el hombro y el interior del pie de arriba sobre el banco. Aprieta esa pierna contra el banco y sube la cadera hasta quedar recto, con la otra pierna bajo el banco o junto a la de arriba. Aguanta, respira y cambia. Errores comunes: dejar caer la cadera y girar el pecho al suelo. Con la rodilla en el banco es mucho más fácil.',
-      eu: 'Etzan alboz, ukondoa sorbaldaren azpian eta goiko oinaren barrualdea bankuan. Estutu hanka hori bankuaren kontra eta igo aldakak zuzen egon arte, beste hanka bankuaren azpian edo goikoaren ondoan. Eutsi, hartu arnasa eta aldatu. Ohiko akatsak: aldakak erortzen uztea eta bularra lurrerantz biratzea. Goiko belauna bankuan jarrita askoz errazagoa da.',
+      steps: [
+        {
+          en: 'Lie on your side with the elbow under the shoulder and the inside of the top foot on the bench.',
+          es: 'Túmbate de lado con el codo bajo el hombro y el interior del pie de arriba sobre el banco.',
+          eu: 'Etzan alboz, ukondoa sorbaldaren azpian eta goiko oinaren barrualdea bankuan.',
+        },
+        {
+          en: 'Press that leg into the bench and lift the hips until the body is straight, with the lower leg under the bench or beside the other.',
+          es: 'Aprieta esa pierna contra el banco y sube la cadera hasta quedar recto, con la otra pierna bajo el banco o junto a la de arriba.',
+          eu: 'Estutu hanka hori bankuaren kontra eta igo aldakak zuzen egon arte, beste hanka bankuaren azpian edo goikoaren ondoan.',
+        },
+        {
+          en: 'Hold, breathe and switch sides.',
+          es: 'Aguanta, respira y cambia.',
+          eu: 'Eutsi, hartu arnasa eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop.',
+          es: 'Dejar caer la cadera.',
+          eu: 'Aldakak erortzen uztea.',
+        },
+        {
+          en: 'Rolling the chest to the floor.',
+          es: 'Girar el pecho al suelo.',
+          eu: 'Bularra lurrerantz biratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'With the top knee on the bench it is much easier.',
+          es: 'Con la rodilla en el banco es mucho más fácil.',
+          eu: 'Goiko belauna bankuan jarrita askoz errazagoa da.',
+        },
+      ],
     },
     muscles: { adductors: 4, obliques: 2, abs: 1 },
     sports: ['football', 'running', 'tennis', 'skiing'],
@@ -3866,9 +6342,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egiaztatu banda ondo finkatuta dagoela.',
     },
     instructions: {
-      en: 'Fix the band at chest height, stand side-on and step away until it pulls. Hold it at the chest with both hands, feet at shoulder width and knees soft. Push the hands straight ahead, hold for a second or two and bring them back slowly. Finish and turn around. Common mistake: letting the hands drift toward the anchor; if that happens, stand closer.',
-      es: 'Fija la banda a la altura del pecho, ponte de lado y aléjate hasta que tire. Sujétala en el pecho con las dos manos, los pies al ancho de los hombros y las rodillas algo dobladas. Empuja las manos al frente, aguanta un segundo o dos y vuelve despacio. Termina y date la vuelta. Error común: dejar que las manos se vayan hacia el anclaje; si pasa, acércate.',
-      eu: 'Finkatu banda bularraren altueran, jarri alboz eta urrundu tiraka hasi arte. Eutsi bularrean bi eskuekin, oinak sorbalden zabaleran eta belaunak pixka bat tolestuta. Bultzatu eskuak aurrera, eutsi segundo bat edo bi eta itzuli poliki. Amaitu eta eman buelta. Ohiko akatsa: eskuak aingurarantz joaten uztea; gertatzen bada, hurbildu.',
+      steps: [
+        {
+          en: 'Fix the band at chest height, stand side-on and step away until it pulls.',
+          es: 'Fija la banda a la altura del pecho, ponte de lado y aléjate hasta que tire.',
+          eu: 'Finkatu banda bularraren altueran, jarri alboz eta urrundu tiraka hasi arte.',
+        },
+        {
+          en: 'Hold it at the chest with both hands, feet at shoulder width and knees soft.',
+          es: 'Sujétala en el pecho con las dos manos, los pies al ancho de los hombros y las rodillas algo dobladas.',
+          eu: 'Eutsi bularrean bi eskuekin, oinak sorbalden zabaleran eta belaunak pixka bat tolestuta.',
+        },
+        {
+          en: 'Push the hands straight ahead, hold for a second or two and bring them back slowly.',
+          es: 'Empuja las manos al frente, aguanta un segundo o dos y vuelve despacio.',
+          eu: 'Bultzatu eskuak aurrera, eutsi segundo bat edo bi eta itzuli poliki.',
+        },
+        {
+          en: 'Finish and turn around.',
+          es: 'Termina y date la vuelta.',
+          eu: 'Amaitu eta eman buelta.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hands drift toward the anchor. If that happens, stand closer.',
+          es: 'Dejar que las manos se vayan hacia el anclaje. Si pasa, acércate.',
+          eu: 'Eskuak aingurarantz joaten uztea. Gertatzen bada, hurbildu.',
+        },
+      ],
     },
     muscles: { obliques: 2, abs: 2 },
     sports: ['running', 'tennis', 'basketball', 'skiing', 'surfing'],
@@ -3899,9 +6401,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Egin atsedenak eskumuturrak nekatzen bazaizkizu.',
     },
     instructions: {
-      en: 'Start on hands and knees, tuck the toes under and lift the knees a few centimeters. Move the right hand and left foot a small step forward, then the left hand and right foot. Keep the back flat, as if carrying a glass of water on it. Common mistakes: lifting the hips high, taking big steps and rocking from side to side.',
-      es: 'Empieza a cuatro patas, apoya los dedos de los pies y levanta las rodillas unos centímetros. Avanza un paso corto con la mano derecha y el pie izquierdo, y luego con la mano izquierda y el pie derecho. Mantén la espalda plana, como si llevaras un vaso de agua encima. Errores comunes: subir mucho la cadera, dar pasos grandes y balancearse.',
-      eu: 'Hasi lau hanketan, bermatu oin-behatzak eta altxatu belaunak zentimetro batzuk. Eman urrats labur bat eskuineko eskuarekin eta ezkerreko oinarekin, eta gero ezkerreko eskuarekin eta eskuineko oinarekin. Mantendu bizkarra lau, gainean ur-edalontzi bat eramango bazenu bezala. Ohiko akatsak: aldakak asko igotzea, urrats handiak ematea eta kulunkatzea.',
+      steps: [
+        {
+          en: 'Start on hands and knees, tuck the toes under and lift the knees a few centimeters.',
+          es: 'Empieza a cuatro patas, apoya los dedos de los pies y levanta las rodillas unos centímetros.',
+          eu: 'Hasi lau hanketan, bermatu oin-behatzak eta altxatu belaunak zentimetro batzuk.',
+        },
+        {
+          en: 'Move the right hand and left foot a small step forward, then the left hand and right foot.',
+          es: 'Avanza un paso corto con la mano derecha y el pie izquierdo, y luego con la mano izquierda y el pie derecho.',
+          eu: 'Eman urrats labur bat eskuineko eskuarekin eta ezkerreko oinarekin, eta gero ezkerreko eskuarekin eta eskuineko oinarekin.',
+        },
+        {
+          en: 'Keep the back flat, as if carrying a glass of water on it.',
+          es: 'Mantén la espalda plana, como si llevaras un vaso de agua encima.',
+          eu: 'Mantendu bizkarra lau, gainean ur-edalontzi bat eramango bazenu bezala.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the hips high.',
+          es: 'Subir mucho la cadera.',
+          eu: 'Aldakak asko igotzea.',
+        },
+        {
+          en: 'Taking big steps.',
+          es: 'Dar pasos grandes.',
+          eu: 'Urrats handiak ematea.',
+        },
+        {
+          en: 'Rocking from side to side.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+      ],
     },
     muscles: { abs: 2, 'front-delts': 2, quads: 2 },
     sports: ['martial-arts', 'climbing', 'basketball'],
@@ -3932,9 +6465,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Garbitu bidea hasi aurretik, eta jaitsi pisua besoak amore eman baino lehen.',
     },
     instructions: {
-      en: 'Push the weight overhead until the arm is straight, with the hand above the shoulder. Tighten the belly and walk tall with short steps, looking ahead. With one weight, change arms halfway. Common mistakes: arching the lower back and letting the elbow bend; both mean the weight is too heavy.',
-      es: 'Sube el peso hasta estirar el brazo, con la mano sobre el hombro. Aprieta el abdomen y camina erguido con pasos cortos, mirando al frente. Con un solo peso, cambia de brazo a mitad. Errores comunes: arquear la zona lumbar y doblar el codo; los dos indican que pesa demasiado.',
-      eu: 'Igo pisua besoa luzatu arte, eskua sorbaldaren gainean. Estutu sabela eta ibili zuzen urrats laburrekin, aurrera begira. Pisu bakarrarekin, aldatu besoa erdian. Ohiko akatsak: gerrialdea arkuatzea eta ukondoa tolestea; biek pisu gehiegi dagoela adierazten dute.',
+      steps: [
+        {
+          en: 'Push the weight overhead until the arm is straight, with the hand above the shoulder.',
+          es: 'Sube el peso hasta estirar el brazo, con la mano sobre el hombro.',
+          eu: 'Igo pisua besoa luzatu arte, eskua sorbaldaren gainean.',
+        },
+        {
+          en: 'Tighten the belly and walk tall with short steps, looking ahead.',
+          es: 'Aprieta el abdomen y camina erguido con pasos cortos, mirando al frente.',
+          eu: 'Estutu sabela eta ibili zuzen urrats laburrekin, aurrera begira.',
+        },
+        {
+          en: 'With one weight, change arms halfway.',
+          es: 'Con un solo peso, cambia de brazo a mitad.',
+          eu: 'Pisu bakarrarekin, aldatu besoa erdian.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back and letting the elbow bend. Both mean the weight is too heavy.',
+          es: 'Arquear la zona lumbar y doblar el codo. Los dos indican que pesa demasiado.',
+          eu: 'Gerrialdea arkuatzea eta ukondoa tolestea. Biek pisu gehiegi dagoela adierazten dute.',
+        },
+      ],
     },
     muscles: { 'front-delts': 2, abs: 2, 'rotator-cuff': 2, 'upper-back': 2 },
     sports: ['swimming', 'climbing', 'rowing'],
@@ -3969,9 +6523,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Praktikatu lehenik mankuerna arin batekin, eta utzi lekua zure inguruan.',
     },
     instructions: {
-      en: 'Stand with the dumbbell on the floor between the feet. Bend the hips and knees with a flat back and hold it with one hand. Stand up fast and let it fly up close to the body, elbow high, then turn the hand and punch upward so it lands on a straight arm. Lower it with control. Common mistakes: pulling only with the arm, swinging it far from the body and rounding the back to pick it up.',
-      es: 'Ponte con la mancuerna en el suelo entre los pies. Dobla cadera y rodillas con la espalda recta y agárrala con una mano. Levántate rápido y deja que suba pegada al cuerpo, con el codo alto, y gira la mano empujando hacia arriba para recibirla con el brazo estirado. Bájala con control. Errores comunes: tirar solo con el brazo, alejarla del cuerpo y redondear la espalda al cogerla.',
-      eu: 'Jarri mankuerna lurrean oinen artean duzula. Tolestu aldakak eta belaunak bizkarra zuzen, eta heldu esku batekin. Zutitu azkar eta utzi gorputzetik gertu igotzen, ukondoa goian, eta biratu eskua gora bultzatuz, besoa luzatuta hartzeko. Jaitsi kontrolarekin. Ohiko akatsak: besoarekin bakarrik tiratzea, gorputzetik urruntzea eta hartzean bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Stand with the dumbbell on the floor between the feet.',
+          es: 'Ponte con la mancuerna en el suelo entre los pies.',
+          eu: 'Jarri mankuerna lurrean oinen artean duzula.',
+        },
+        {
+          en: 'Bend the hips and knees with a flat back and hold it with one hand.',
+          es: 'Dobla cadera y rodillas con la espalda recta y agárrala con una mano.',
+          eu: 'Tolestu aldakak eta belaunak bizkarra zuzen, eta heldu esku batekin.',
+        },
+        {
+          en: 'Stand up fast and let it fly up close to the body, elbow high, then turn the hand and punch upward so it lands on a straight arm. Lower it with control.',
+          es: 'Levántate rápido y deja que suba pegada al cuerpo, con el codo alto, y gira la mano empujando hacia arriba para recibirla con el brazo estirado. Bájala con control.',
+          eu: 'Zutitu azkar eta utzi gorputzetik gertu igotzen, ukondoa goian, eta biratu eskua gora bultzatuz, besoa luzatuta hartzeko. Jaitsi kontrolarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling only with the arm.',
+          es: 'Tirar solo con el brazo.',
+          eu: 'Besoarekin bakarrik tiratzea.',
+        },
+        {
+          en: 'Swinging it far from the body.',
+          es: 'Alejarla del cuerpo.',
+          eu: 'Gorputzetik urruntzea.',
+        },
+        {
+          en: 'Rounding the back to pick it up.',
+          es: 'Redondear la espalda al cogerla.',
+          eu: 'Hartzean bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 2, 'front-delts': 2, 'upper-back': 2 },
     sports: ['martial-arts', 'basketball', 'football'],
@@ -4001,9 +6586,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Muga sorbaldek jartzen dute, ez hankek: aukeratu buruaren gainera eroso bultza dezakezun pisua.',
     },
     instructions: {
-      en: 'Stand with the dumbbells beside the feet. Bend the hips and knees with a flat back and hold them. Stand up fast, letting them rise close to the body, and catch them on the shoulders with the elbows forward and the knees soft. Then press them overhead, lower to the shoulders and back to the floor. Common mistakes: curling them up with the arms and leaning back in the press.',
-      es: 'Colócate con las mancuernas junto a los pies. Dobla cadera y rodillas con la espalda recta y agárralas. Levántate rápido para que suban pegadas al cuerpo y recíbelas en los hombros con los codos hacia delante y las rodillas algo dobladas. Empújalas sobre la cabeza, baja a los hombros y al suelo. Errores comunes: subirlas con los brazos como en un curl e inclinarse atrás al empujar.',
-      eu: 'Jarri mankuernak oinen ondoan dituzula. Tolestu aldakak eta belaunak bizkarra zuzen eta heldu. Zutitu azkar gorputzetik gertu igo daitezen, eta hartu sorbaldetan ukondoak aurrera eta belaunak pixka bat tolestuta. Bultzatu buruaren gainera, jaitsi sorbaldetara eta lurrera. Ohiko akatsak: besoak tolestuz igotzea eta bultzatzean atzera makurtzea.',
+      steps: [
+        {
+          en: 'Stand with the dumbbells beside the feet.',
+          es: 'Colócate con las mancuernas junto a los pies.',
+          eu: 'Jarri mankuernak oinen ondoan dituzula.',
+        },
+        {
+          en: 'Bend the hips and knees with a flat back and hold them.',
+          es: 'Dobla cadera y rodillas con la espalda recta y agárralas.',
+          eu: 'Tolestu aldakak eta belaunak bizkarra zuzen eta heldu.',
+        },
+        {
+          en: 'Stand up fast, letting them rise close to the body, and catch them on the shoulders with the elbows forward and the knees soft.',
+          es: 'Levántate rápido para que suban pegadas al cuerpo y recíbelas en los hombros con los codos hacia delante y las rodillas algo dobladas.',
+          eu: 'Zutitu azkar gorputzetik gertu igo daitezen, eta hartu sorbaldetan ukondoak aurrera eta belaunak pixka bat tolestuta.',
+        },
+        {
+          en: 'Then press them overhead, lower to the shoulders and back to the floor.',
+          es: 'Empújalas sobre la cabeza, baja a los hombros y al suelo.',
+          eu: 'Bultzatu buruaren gainera, jaitsi sorbaldetara eta lurrera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Curling them up with the arms.',
+          es: 'Subirlas con los brazos como en un curl.',
+          eu: 'Besoak tolestuz igotzea.',
+        },
+        {
+          en: 'Leaning back in the press.',
+          es: 'Inclinarse atrás al empujar.',
+          eu: 'Bultzatzean atzera makurtzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, 'front-delts': 3, triceps: 2, 'upper-back': 2 },
     sports: ['basketball', 'martial-arts', 'football'],
@@ -4038,9 +6654,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarri esku bat horman edo atzeko oin-punta lurrean kulunkatzen bazara.',
     },
     instructions: {
-      en: 'Stand on one leg, knee slightly bent, holding the dumbbell in the opposite hand. Push the hips back and lean forward as the free leg rises behind you, in one line with the back, until you feel the back of the thigh stretch. Return by squeezing the glute. Finish the reps and switch. Common mistakes: rounding the back and letting the hip of the free leg open to the side.',
-      es: 'Ponte sobre una pierna, con la rodilla algo doblada y la mancuerna en la mano contraria. Lleva la cadera atrás e inclínate mientras la pierna libre sube por detrás, en línea con la espalda, hasta notar que se estira la parte trasera del muslo. Vuelve apretando el glúteo. Termina y cambia. Errores comunes: redondear la espalda y abrir hacia el lado la cadera de la pierna libre.',
-      eu: 'Jarri hanka baten gainean, belauna pixka bat tolestuta eta mankuerna kontrako eskuan. Eraman aldakak atzera eta makurtu hanka librea atzetik igotzen den bitartean, bizkarrarekin lerroan, izterraren atzealdea luzatzen sentitu arte. Itzuli gluteoa estutuz. Amaitu eta aldatu. Ohiko akatsak: bizkarra biribiltzea eta hanka librearen aldaka albora irekitzea.',
+      steps: [
+        {
+          en: 'Stand on one leg, knee slightly bent, holding the dumbbell in the opposite hand.',
+          es: 'Ponte sobre una pierna, con la rodilla algo doblada y la mancuerna en la mano contraria.',
+          eu: 'Jarri hanka baten gainean, belauna pixka bat tolestuta eta mankuerna kontrako eskuan.',
+        },
+        {
+          en: 'Push the hips back and lean forward as the free leg rises behind you, in one line with the back, until you feel the back of the thigh stretch. Return by squeezing the glute.',
+          es: 'Lleva la cadera atrás e inclínate mientras la pierna libre sube por detrás, en línea con la espalda, hasta notar que se estira la parte trasera del muslo. Vuelve apretando el glúteo.',
+          eu: 'Eraman aldakak atzera eta makurtu hanka librea atzetik igotzen den bitartean, bizkarrarekin lerroan, izterraren atzealdea luzatzen sentitu arte. Itzuli gluteoa estutuz.',
+        },
+        {
+          en: 'Finish the reps and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Letting the hip of the free leg open to the side.',
+          es: 'Abrir hacia el lado la cadera de la pierna libre.',
+          eu: 'Hanka librearen aldaka albora irekitzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 3, glutes: 3, 'lower-back': 1, abs: 1 },
     sports: ['running', 'skiing', 'basketball', 'surfing', 'football', 'cycling', 'martial-arts'],
@@ -4077,9 +6719,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili mugitzen ez den kutxa, gehienez belaunaren altuerakoa, eta baxuagoa belaunak gogaitzen bazaitu.',
     },
     instructions: {
-      en: 'Place one whole foot on the box. Lean slightly forward and push through that foot until the leg is straight, then lower yourself slowly with the same leg. Finish the reps and switch. Once it is easy, hold a dumbbell in each hand at your sides. Common mistakes: pushing off with the foot on the floor, dropping down fast and letting the knee fall inward.',
-      es: 'Apoya un pie entero en el cajón. Inclínate un poco hacia delante, empuja con ese pie hasta estirar la pierna y baja despacio con la misma pierna. Termina y cambia. Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados. Errores comunes: impulsarse con el pie del suelo, dejarse caer y meter la rodilla hacia dentro.',
-      eu: 'Jarri oin osoa kutxaren gainean. Makurtu pixka bat aurrera, bultzatu oin horrekin hanka luzatu arte eta jaitsi poliki hanka berarekin. Amaitu eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: lurreko oinarekin bultzada hartzea, azkar erortzea eta belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Place one whole foot on the box.',
+          es: 'Apoya un pie entero en el cajón.',
+          eu: 'Jarri oin osoa kutxaren gainean.',
+        },
+        {
+          en: 'Lean slightly forward and push through that foot until the leg is straight, then lower yourself slowly with the same leg.',
+          es: 'Inclínate un poco hacia delante, empuja con ese pie hasta estirar la pierna y baja despacio con la misma pierna.',
+          eu: 'Makurtu pixka bat aurrera, bultzatu oin horrekin hanka luzatu arte eta jaitsi poliki hanka berarekin.',
+        },
+        {
+          en: 'Finish the reps and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing off with the foot on the floor.',
+          es: 'Impulsarse con el pie del suelo.',
+          eu: 'Lurreko oinarekin bultzada hartzea.',
+        },
+        {
+          en: 'Dropping down fast.',
+          es: 'Dejarse caer.',
+          eu: 'Azkar erortzea.',
+        },
+        {
+          en: 'Letting the knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Belauna barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell in each hand at your sides.',
+          es: 'Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
     sports: ['running', 'hiking', 'basketball', 'skiing', 'football', 'cycling', 'climbing'],
@@ -4109,9 +6789,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Orpoak altxatzen badira, jarri liburu mehe bat edo disko bat azpian.',
     },
     instructions: {
-      en: 'Hold the top end of the dumbbell with both hands, against the chest and with the elbows down. Feet a little wider than the shoulders, toes slightly out. Sit down between the legs with the chest tall until the elbows are near the knees, then push through the whole foot to stand. Common mistakes: letting the dumbbell drift away from the chest and the knees fall inward.',
-      es: 'Sujeta el extremo superior de la mancuerna con las dos manos, contra el pecho y con los codos hacia abajo. Pies algo más separados que los hombros y puntas un poco hacia fuera. Baja entre las piernas con el pecho alto hasta que los codos lleguen cerca de las rodillas y empuja con todo el pie. Errores comunes: separar la mancuerna del pecho y meter las rodillas hacia dentro.',
-      eu: 'Eutsi mankuernaren goiko muturrari bi eskuekin, bularraren kontra eta ukondoak behera. Oinak sorbaldak baino pixka bat zabalago eta behatz-puntak kanporantz. Jaitsi hanken artean bularra goian duzula, ukondoak belaunetatik gertu egon arte, eta bultzatu oin osoarekin. Ohiko akatsak: mankuerna bularretik urruntzea eta belaunak barrura erortzea.',
+      steps: [
+        {
+          en: 'Hold the top end of the dumbbell with both hands, against the chest and with the elbows down.',
+          es: 'Sujeta el extremo superior de la mancuerna con las dos manos, contra el pecho y con los codos hacia abajo.',
+          eu: 'Eutsi mankuernaren goiko muturrari bi eskuekin, bularraren kontra eta ukondoak behera.',
+        },
+        {
+          en: 'Feet a little wider than the shoulders, toes slightly out.',
+          es: 'Pies algo más separados que los hombros y puntas un poco hacia fuera.',
+          eu: 'Oinak sorbaldak baino pixka bat zabalago eta behatz-puntak kanporantz.',
+        },
+        {
+          en: 'Sit down between the legs with the chest tall until the elbows are near the knees, then push through the whole foot to stand.',
+          es: 'Baja entre las piernas con el pecho alto hasta que los codos lleguen cerca de las rodillas y empuja con todo el pie.',
+          eu: 'Jaitsi hanken artean bularra goian duzula, ukondoak belaunetatik gertu egon arte, eta bultzatu oin osoarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the dumbbell drift away from the chest.',
+          es: 'Separar la mancuerna del pecho.',
+          eu: 'Mankuerna bularretik urruntzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, adductors: 2, abs: 1 },
     sports: [
@@ -4156,9 +6862,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Barrarekin jartzea eta ateratzea da zailena; eskatu laguntza. Burua behean edukitzeak zorabia zaitzake; altxatu poliki.',
     },
     instructions: {
-      en: 'Hook the legs under the pads and lie back with the eyes under the bar. Hold it a little wider than the shoulders, lower it slowly to the lower chest and push up until the arms are straight. Common mistake: lowering the bar toward the neck, which on this bench is easy to do; aim for the bottom of the chest.',
-      es: 'Engancha las piernas en los rodillos y túmbate con los ojos bajo la barra. Agárrala algo más ancho que los hombros, bájala despacio a la parte baja del pecho y empuja hasta estirar los brazos. Error común: bajar la barra hacia el cuello, algo fácil en este banco; apunta a la parte baja del pecho.',
-      eu: 'Finkatu hankak euskarrien azpian eta etzan begiak barraren azpian. Heldu sorbaldak baino pixka bat zabalago, jaitsi poliki bularraren behealdera eta bultzatu besoak luzatu arte. Ohiko akatsa: barra leporantz jaistea, banku honetan erraz gertatzen dena; zuzendu bularraren behealdera.',
+      steps: [
+        {
+          en: 'Hook the legs under the pads and lie back with the eyes under the bar.',
+          es: 'Engancha las piernas en los rodillos y túmbate con los ojos bajo la barra.',
+          eu: 'Finkatu hankak euskarrien azpian eta etzan begiak barraren azpian.',
+        },
+        {
+          en: 'Hold it a little wider than the shoulders, lower it slowly to the lower chest and push up until the arms are straight.',
+          es: 'Agárrala algo más ancho que los hombros, bájala despacio a la parte baja del pecho y empuja hasta estirar los brazos.',
+          eu: 'Heldu sorbaldak baino pixka bat zabalago, jaitsi poliki bularraren behealdera eta bultzatu besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lowering the bar toward the neck, which on this bench is easy to do. Aim for the bottom of the chest.',
+          es: 'Bajar la barra hacia el cuello, algo fácil en este banco. Apunta a la parte baja del pecho.',
+          eu: 'Barra leporantz jaistea, banku honetan erraz gertatzen dena. Zuzendu bularraren behealdera.',
+        },
+      ],
     },
     muscles: { chest: 4, triceps: 2, 'front-delts': 1 },
     sports: ['basketball', 'football'],
@@ -4192,9 +6914,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia kontrolatzen duzun pisuarekin. Lagundu belaunekin mankuerna astunak jartzeko.',
     },
     instructions: {
-      en: 'Tilt the bench about 30 degrees and lie back with the dumbbells beside the upper chest, palms facing the feet. Push up and slightly inward until the arms are straight, then lower slowly until you feel the chest stretch. Common mistakes: setting the bench too steep, which moves the work to the shoulders, and arching the lower back off the bench.',
-      es: 'Inclina el banco unos 30 grados y túmbate con las mancuernas junto a la parte alta del pecho, con las palmas hacia los pies. Empuja hacia arriba y un poco hacia dentro hasta estirar los brazos y baja despacio hasta notar que se estira el pecho. Errores comunes: inclinar demasiado el banco, porque el trabajo pasa a los hombros, y arquear mucho la zona lumbar.',
-      eu: 'Inklinatu bankua 30 gradu inguru eta etzan mankuernak bularraren goiko aldearen ondoan, esku-ahurrak oinetara begira. Bultzatu gora eta pixka bat barrura besoak luzatu arte, eta jaitsi poliki bularra luzatzen sentitu arte. Ohiko akatsak: bankua gehiegi inklinatzea, lana sorbaldetara pasatzen baita, eta gerrialdea asko arkuatzea.',
+      steps: [
+        {
+          en: 'Tilt the bench about 30 degrees and lie back with the dumbbells beside the upper chest, palms facing the feet.',
+          es: 'Inclina el banco unos 30 grados y túmbate con las mancuernas junto a la parte alta del pecho, con las palmas hacia los pies.',
+          eu: 'Inklinatu bankua 30 gradu inguru eta etzan mankuernak bularraren goiko aldearen ondoan, esku-ahurrak oinetara begira.',
+        },
+        {
+          en: 'Push up and slightly inward until the arms are straight, then lower slowly until you feel the chest stretch.',
+          es: 'Empuja hacia arriba y un poco hacia dentro hasta estirar los brazos y baja despacio hasta notar que se estira el pecho.',
+          eu: 'Bultzatu gora eta pixka bat barrura besoak luzatu arte, eta jaitsi poliki bularra luzatzen sentitu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Setting the bench too steep, which moves the work to the shoulders.',
+          es: 'Inclinar demasiado el banco, porque el trabajo pasa a los hombros.',
+          eu: 'Bankua gehiegi inklinatzea, lana sorbaldetara pasatzen baita.',
+        },
+        {
+          en: 'Arching the lower back off the bench.',
+          es: 'Arquear mucho la zona lumbar.',
+          eu: 'Gerrialdea asko arkuatzea.',
+        },
+      ],
     },
     muscles: { chest: 4, 'front-delts': 3, triceps: 2 },
     sports: ['swimming', 'basketball'],
@@ -4228,9 +6971,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili press-ean baino askoz pisu gutxiago, eta ireki sorbaldaren aurrealdea eroso dagoen arte bakarrik.',
     },
     instructions: {
-      en: 'Lie down with the dumbbells above the chest, palms facing each other and elbows slightly bent. Open the arms slowly until the hands are about level with the chest, then bring them back up as if hugging a barrel. Common mistake: bending the elbows more and more until it becomes a press; keep the same bend all the time.',
-      es: 'Túmbate con las mancuernas sobre el pecho, las palmas enfrentadas y los codos algo doblados. Abre los brazos despacio hasta que las manos queden a la altura del pecho y vuelve como si abrazaras un barril. Error común: doblar cada vez más los codos hasta convertirlo en un press; mantén siempre el mismo ángulo.',
-      eu: 'Etzan mankuernak bularraren gainean, esku-ahurrak elkarri begira eta ukondoak pixka bat tolestuta. Ireki besoak poliki eskuak bularraren parean egon arte, eta itzuli upel bat besarkatuko bazenu bezala. Ohiko akatsa: ukondoak gero eta gehiago tolestea press bihurtu arte; mantendu beti angelu bera.',
+      steps: [
+        {
+          en: 'Lie down with the dumbbells above the chest, palms facing each other and elbows slightly bent.',
+          es: 'Túmbate con las mancuernas sobre el pecho, las palmas enfrentadas y los codos algo doblados.',
+          eu: 'Etzan mankuernak bularraren gainean, esku-ahurrak elkarri begira eta ukondoak pixka bat tolestuta.',
+        },
+        {
+          en: 'Open the arms slowly until the hands are about level with the chest, then bring them back up as if hugging a barrel.',
+          es: 'Abre los brazos despacio hasta que las manos queden a la altura del pecho y vuelve como si abrazaras un barril.',
+          eu: 'Ireki besoak poliki eskuak bularraren parean egon arte, eta itzuli upel bat besarkatuko bazenu bezala.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the elbows more and more until it becomes a press. Keep the same bend all the time.',
+          es: 'Doblar cada vez más los codos hasta convertirlo en un press. Mantén siempre el mismo ángulo.',
+          eu: 'Ukondoak gero eta gehiago tolestea press bihurtu arte. Mantendu beti angelu bera.',
+        },
+      ],
     },
     muscles: { chest: 4, 'front-delts': 1 },
     sports: ['swimming'],
@@ -4264,9 +7023,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Doitu hasierako puntua heldulekuak sorbalden atzean urrun has ez daitezen.',
     },
     instructions: {
-      en: 'Set the seat so that the handles are at chest height and sit with the back against the pad. With the elbows slightly bent, bring the handles together, squeeze the chest for a second and open slowly. Common mistakes: lifting the shoulders toward the ears and letting the weight pull the arms back fast.',
-      es: 'Ajusta el asiento para que los agarres queden a la altura del pecho y apoya la espalda. Con los codos algo doblados, junta los agarres, aprieta el pecho un segundo y abre despacio. Errores comunes: subir los hombros hacia las orejas y dejar que el peso lleve los brazos atrás de golpe.',
-      eu: 'Doitu eserlekua heldulekuak bularraren altueran egon daitezen eta bermatu bizkarra. Ukondoak pixka bat tolestuta, elkartu heldulekuak, estutu bularra segundo batez eta ireki poliki. Ohiko akatsak: sorbaldak belarrietarantz igotzea eta pisuari besoak kolpean atzera eramaten uztea.',
+      steps: [
+        {
+          en: 'Set the seat so that the handles are at chest height and sit with the back against the pad.',
+          es: 'Ajusta el asiento para que los agarres queden a la altura del pecho y apoya la espalda.',
+          eu: 'Doitu eserlekua heldulekuak bularraren altueran egon daitezen eta bermatu bizkarra.',
+        },
+        {
+          en: 'With the elbows slightly bent, bring the handles together, squeeze the chest for a second and open slowly.',
+          es: 'Con los codos algo doblados, junta los agarres, aprieta el pecho un segundo y abre despacio.',
+          eu: 'Ukondoak pixka bat tolestuta, elkartu heldulekuak, estutu bularra segundo batez eta ireki poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the shoulders toward the ears.',
+          es: 'Subir los hombros hacia las orejas.',
+          eu: 'Sorbaldak belarrietarantz igotzea.',
+        },
+        {
+          en: 'Letting the weight pull the arms back fast.',
+          es: 'Dejar que el peso lleve los brazos atrás de golpe.',
+          eu: 'Pisuari besoak kolpean atzera eramaten uztea.',
+        },
+      ],
     },
     muscles: { chest: 4 },
     sports: ['swimming'],
@@ -4300,9 +7080,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Sorbalda batek gogaitzen bazaitu, aldatu eserlekuaren altuera pisua baino lehen.',
     },
     instructions: {
-      en: 'Set the seat so the handles are level with the middle of the chest, and sit with the back against the pad. Push until the arms are almost straight, then return slowly until you feel the chest stretch. Common mistakes: letting the back come off the pad and lifting the shoulders toward the ears.',
-      es: 'Ajusta el asiento para que los agarres queden a la altura del centro del pecho y apoya la espalda. Empuja hasta casi estirar los brazos y vuelve despacio hasta notar que se estira el pecho. Errores comunes: despegar la espalda y subir los hombros hacia las orejas.',
-      eu: 'Doitu eserlekua heldulekuak bularraren erdiaren parean egon daitezen eta bermatu bizkarra. Bultzatu besoak ia luzatu arte eta itzuli poliki bularra luzatzen sentitu arte. Ohiko akatsak: bizkarra euskarritik bereiztea eta sorbaldak belarrietarantz igotzea.',
+      steps: [
+        {
+          en: 'Set the seat so the handles are level with the middle of the chest, and sit with the back against the pad.',
+          es: 'Ajusta el asiento para que los agarres queden a la altura del centro del pecho y apoya la espalda.',
+          eu: 'Doitu eserlekua heldulekuak bularraren erdiaren parean egon daitezen eta bermatu bizkarra.',
+        },
+        {
+          en: 'Push until the arms are almost straight, then return slowly until you feel the chest stretch.',
+          es: 'Empuja hasta casi estirar los brazos y vuelve despacio hasta notar que se estira el pecho.',
+          eu: 'Bultzatu besoak ia luzatu arte eta itzuli poliki bularra luzatzen sentitu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the back come off the pad.',
+          es: 'Despegar la espalda.',
+          eu: 'Bizkarra euskarritik bereiztea.',
+        },
+        {
+          en: 'Lifting the shoulders toward the ears.',
+          es: 'Subir los hombros hacia las orejas.',
+          eu: 'Sorbaldak belarrietarantz igotzea.',
+        },
+      ],
     },
     muscles: { chest: 4, triceps: 2, 'front-delts': 2 },
     sports: ['basketball', 'football'],
@@ -4336,9 +7137,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili altuera egokiko rack-a edo eskatu norbaiti barra emateko, ez baitduzu laguntzeko bankurik.',
     },
     instructions: {
-      en: 'Lie on the floor with the knees bent and hold the bar above the chest, a little wider than the shoulders. Lower it slowly, with the elbows about halfway to the body, until the upper arms rest gently on the floor. Pause and push up. Common mistake: dropping the elbows onto the floor and bouncing.',
-      es: 'Túmbate en el suelo con las rodillas dobladas y sujeta la barra sobre el pecho, algo más ancho que los hombros. Bájala despacio, con los codos a medio camino del cuerpo, hasta apoyar con suavidad los brazos en el suelo. Haz una pausa y empuja. Error común: dejar caer los codos y rebotar.',
-      eu: 'Etzan lurrean belaunak tolestuta eta eutsi barrari bularraren gainean, sorbaldak baino pixka bat zabalago. Jaitsi poliki, ukondoak gorputzerako erdibidean, goiko besoak lurrean leunki bermatu arte. Egin pausa eta bultzatu. Ohiko akatsa: ukondoak erortzen uztea eta errebote egitea.',
+      steps: [
+        {
+          en: 'Lie on the floor with the knees bent and hold the bar above the chest, a little wider than the shoulders.',
+          es: 'Túmbate en el suelo con las rodillas dobladas y sujeta la barra sobre el pecho, algo más ancho que los hombros.',
+          eu: 'Etzan lurrean belaunak tolestuta eta eutsi barrari bularraren gainean, sorbaldak baino pixka bat zabalago.',
+        },
+        {
+          en: 'Lower it slowly, with the elbows about halfway to the body, until the upper arms rest gently on the floor. Pause and push up.',
+          es: 'Bájala despacio, con los codos a medio camino del cuerpo, hasta apoyar con suavidad los brazos en el suelo. Haz una pausa y empuja.',
+          eu: 'Jaitsi poliki, ukondoak gorputzerako erdibidean, goiko besoak lurrean leunki bermatu arte. Egin pausa eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping the elbows onto the floor and bouncing.',
+          es: 'Dejar caer los codos y rebotar.',
+          eu: 'Ukondoak erortzen uztea eta errebote egitea.',
+        },
+      ],
     },
     muscles: { chest: 3, triceps: 3, 'front-delts': 2 },
     sports: ['martial-arts'],
@@ -4372,9 +7189,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Eskumuturrak edo ukondoak kexatzen badira, bereizi eskuak pixka bat.',
     },
     instructions: {
-      en: 'Place the hands under the chest with thumbs and index fingers touching, and make a straight line from head to heels. Lower the chest to the hands with the elbows close to the body, then push up. Common mistakes: letting the elbows open to the sides, putting the hands under the face and letting the hips sag. Rest the knees on the floor to make it easier.',
-      es: 'Apoya las manos bajo el pecho con pulgares e índices tocándose y forma una línea recta de la cabeza a los talones. Baja el pecho a las manos con los codos cerca del cuerpo y empuja. Errores comunes: abrir los codos, poner las manos bajo la cara y hundir la cadera. Apoya las rodillas para hacerla más fácil.',
-      eu: 'Jarri eskuak bularraren azpian, erpuruak eta hatz erakusleak ukituz, eta egin lerro zuzena burutik orpoetara. Jaitsi bularra eskuetara ukondoak gorputzetik gertu dituzula, eta bultzatu. Ohiko akatsak: ukondoak irekitzea, eskuak aurpegiaren azpian jartzea eta aldakak hondoratzea. Jarri belaunak lurrean errazteko.',
+      steps: [
+        {
+          en: 'Place the hands under the chest with thumbs and index fingers touching, and make a straight line from head to heels.',
+          es: 'Apoya las manos bajo el pecho con pulgares e índices tocándose y forma una línea recta de la cabeza a los talones.',
+          eu: 'Jarri eskuak bularraren azpian, erpuruak eta hatz erakusleak ukituz, eta egin lerro zuzena burutik orpoetara.',
+        },
+        {
+          en: 'Lower the chest to the hands with the elbows close to the body, then push up.',
+          es: 'Baja el pecho a las manos con los codos cerca del cuerpo y empuja.',
+          eu: 'Jaitsi bularra eskuetara ukondoak gorputzetik gertu dituzula, eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows open to the sides.',
+          es: 'Abrir los codos.',
+          eu: 'Ukondoak irekitzea.',
+        },
+        {
+          en: 'Putting the hands under the face.',
+          es: 'Poner las manos bajo la cara.',
+          eu: 'Eskuak aurpegiaren azpian jartzea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Rest the knees on the floor to make it easier.',
+          es: 'Apoya las rodillas para hacerla más fácil.',
+          eu: 'Jarri belaunak lurrean errazteko.',
+        },
+      ],
     },
     muscles: { triceps: 3, chest: 3, 'front-delts': 2, abs: 1 },
     sports: ['martial-arts'],
@@ -4408,9 +7258,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Itzuli flexio arruntera aldakak hondoratzen hasten direnean.',
     },
     instructions: {
-      en: 'Put the feet on a box and the hands on the floor, a little wider than the shoulders. Tighten the belly and glutes so the body is straight. Lower the chest close to the floor with the elbows pointing diagonally back, then push up. Common mistakes: letting the lower back sag and lifting the hips to make it easier. The higher the box, the harder it is.',
-      es: 'Pon los pies en un cajón y las manos en el suelo, algo más separadas que los hombros. Aprieta abdomen y glúteos para estar recto. Baja el pecho cerca del suelo con los codos en diagonal hacia atrás y empuja. Errores comunes: hundir la zona lumbar y subir la cadera para que cueste menos. Cuanto más alto el cajón, más difícil.',
-      eu: 'Jarri oinak kutxa batean eta eskuak lurrean, sorbaldak baino pixka bat zabalago. Estutu sabela eta gluteoak zuzen egoteko. Jaitsi bularra lurretik gertu, ukondoak diagonalean atzera begira, eta bultzatu. Ohiko akatsak: gerrialdea hondoratzea eta aldakak igotzea gutxiago kostatzeko. Zenbat eta kutxa altuagoa, orduan eta zailagoa.',
+      steps: [
+        {
+          en: 'Put the feet on a box and the hands on the floor, a little wider than the shoulders.',
+          es: 'Pon los pies en un cajón y las manos en el suelo, algo más separadas que los hombros.',
+          eu: 'Jarri oinak kutxa batean eta eskuak lurrean, sorbaldak baino pixka bat zabalago.',
+        },
+        {
+          en: 'Tighten the belly and glutes so the body is straight.',
+          es: 'Aprieta abdomen y glúteos para estar recto.',
+          eu: 'Estutu sabela eta gluteoak zuzen egoteko.',
+        },
+        {
+          en: 'Lower the chest close to the floor with the elbows pointing diagonally back, then push up.',
+          es: 'Baja el pecho cerca del suelo con los codos en diagonal hacia atrás y empuja.',
+          eu: 'Jaitsi bularra lurretik gertu, ukondoak diagonalean atzera begira, eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the lower back sag.',
+          es: 'Hundir la zona lumbar.',
+          eu: 'Gerrialdea hondoratzea.',
+        },
+        {
+          en: 'Lifting the hips to make it easier.',
+          es: 'Subir la cadera para que cueste menos.',
+          eu: 'Aldakak igotzea gutxiago kostatzeko.',
+        },
+      ],
+      options: [
+        {
+          en: 'The higher the box, the harder it is.',
+          es: 'Cuanto más alto el cajón, más difícil.',
+          eu: 'Zenbat eta kutxa altuagoa, orduan eta zailagoa.',
+        },
+      ],
     },
     muscles: { chest: 3, 'front-delts': 2, triceps: 2, abs: 1 },
     sports: ['martial-arts', 'basketball'],
@@ -4444,9 +7327,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Pisua aurpegiaren gainetik pasatzen da: egiaztatu ondo muntatuta dagoela eta hasi arin. Gelditu sorbaldak eroso dauden tokian.',
     },
     instructions: {
-      en: 'Lie on the bench with the feet on the floor and hold the dumbbell by its inner plate with both hands above the chest. With the elbows slightly bent, lower it slowly behind the head until you feel a stretch, then bring it back above the chest. Common mistakes: arching the lower back to go further and bending the elbows more and more.',
-      es: 'Túmbate en el banco con los pies en el suelo y sujeta la mancuerna por el interior de un disco con las dos manos sobre el pecho. Con los codos algo doblados, bájala despacio por detrás de la cabeza hasta notar un estiramiento y vuelve. Errores comunes: arquear la zona lumbar para ir más lejos y doblar cada vez más los codos.',
-      eu: 'Etzan bankuan oinak lurrean dituzula eta eutsi mankuernari disko baten barrualdetik bi eskuekin, bularraren gainean. Ukondoak pixka bat tolestuta, jaitsi poliki buruaren atzetik luzaketa sentitu arte, eta itzuli. Ohiko akatsak: gerrialdea arkuatzea urrunago joateko eta ukondoak gero eta gehiago tolestea.',
+      steps: [
+        {
+          en: 'Lie on the bench with the feet on the floor and hold the dumbbell by its inner plate with both hands above the chest.',
+          es: 'Túmbate en el banco con los pies en el suelo y sujeta la mancuerna por el interior de un disco con las dos manos sobre el pecho.',
+          eu: 'Etzan bankuan oinak lurrean dituzula eta eutsi mankuernari disko baten barrualdetik bi eskuekin, bularraren gainean.',
+        },
+        {
+          en: 'With the elbows slightly bent, lower it slowly behind the head until you feel a stretch, then bring it back above the chest.',
+          es: 'Con los codos algo doblados, bájala despacio por detrás de la cabeza hasta notar un estiramiento y vuelve.',
+          eu: 'Ukondoak pixka bat tolestuta, jaitsi poliki buruaren atzetik luzaketa sentitu arte, eta itzuli.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back to go further.',
+          es: 'Arquear la zona lumbar para ir más lejos.',
+          eu: 'Gerrialdea arkuatzea urrunago joateko.',
+        },
+        {
+          en: 'Bending the elbows more and more.',
+          es: 'Doblar cada vez más los codos.',
+          eu: 'Ukondoak gero eta gehiago tolestea.',
+        },
+      ],
     },
     muscles: { chest: 2, lats: 2, triceps: 1 },
     sports: ['swimming'],
@@ -4480,9 +7384,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gerrialdeak eusten zaitu serie osoan; gelditu zuzen mantendu ezin duzunean.',
     },
     instructions: {
-      en: 'Stand with one foot on each side of the bar. Bend the knees a little, push the hips back and hold the handle with a flat back. Pull it to the lower chest, squeeze the shoulder blades and lower it slowly until the arms are straight. Common mistakes: standing up more with every rep and rounding the back.',
-      es: 'Colócate con un pie a cada lado de la barra. Dobla un poco las rodillas, lleva la cadera atrás y coge el agarre con la espalda recta. Tira hacia la parte baja del pecho, junta las escápulas y baja despacio hasta estirar los brazos. Errores comunes: levantar el tronco cada vez más y redondear la espalda.',
-      eu: 'Jarri oin bana barraren alde bakoitzean. Tolestu belaunak pixka bat, eraman aldakak atzera eta heldu heldulekuari bizkarra zuzen duzula. Ekarri bularraren behealdera, elkartu omoplatoak eta jaitsi poliki besoak luzatu arte. Ohiko akatsak: enborra gero eta gehiago altxatzea eta bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Stand with one foot on each side of the bar.',
+          es: 'Colócate con un pie a cada lado de la barra.',
+          eu: 'Jarri oin bana barraren alde bakoitzean.',
+        },
+        {
+          en: 'Bend the knees a little, push the hips back and hold the handle with a flat back.',
+          es: 'Dobla un poco las rodillas, lleva la cadera atrás y coge el agarre con la espalda recta.',
+          eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta heldu heldulekuari bizkarra zuzen duzula.',
+        },
+        {
+          en: 'Pull it to the lower chest, squeeze the shoulder blades and lower it slowly until the arms are straight.',
+          es: 'Tira hacia la parte baja del pecho, junta las escápulas y baja despacio hasta estirar los brazos.',
+          eu: 'Ekarri bularraren behealdera, elkartu omoplatoak eta jaitsi poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing up more with every rep.',
+          es: 'Levantar el tronco cada vez más.',
+          eu: 'Enborra gero eta gehiago altxatzea.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 4, lats: 3, biceps: 2, 'rear-delts': 2, 'lower-back': 2 },
     sports: ['rowing', 'climbing'],
@@ -4516,9 +7446,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hartu eta utzi heldulekua belaunak tolestuta eta bizkarra zuzen dituzula.',
     },
     instructions: {
-      en: 'Sit tall with the feet on the platform, the knees slightly bent and the arms straight. Pull the handle to the belly with the elbows close to the body and squeeze the shoulder blades. Return slowly, letting the shoulders move forward while the back stays straight. Common mistake: rocking back and forth to move more weight.',
-      es: 'Siéntate erguido con los pies en la plataforma, las rodillas algo dobladas y los brazos estirados. Tira del agarre al abdomen con los codos cerca del cuerpo y junta las escápulas. Vuelve despacio, dejando que los hombros avancen con la espalda recta. Error común: balancearse adelante y atrás para mover más peso.',
-      eu: 'Eseri zuzen oinak plataforman, belaunak pixka bat tolestuta eta besoak luzatuta. Ekarri heldulekua sabelera ukondoak gorputzetik gertu eta elkartu omoplatoak. Itzuli poliki, sorbaldei aurrera joaten utziz bizkarra zuzen duzula. Ohiko akatsa: aurrera eta atzera kulunkatzea pisu gehiago mugitzeko.',
+      steps: [
+        {
+          en: 'Sit tall with the feet on the platform, the knees slightly bent and the arms straight.',
+          es: 'Siéntate erguido con los pies en la plataforma, las rodillas algo dobladas y los brazos estirados.',
+          eu: 'Eseri zuzen oinak plataforman, belaunak pixka bat tolestuta eta besoak luzatuta.',
+        },
+        {
+          en: 'Pull the handle to the belly with the elbows close to the body and squeeze the shoulder blades.',
+          es: 'Tira del agarre al abdomen con los codos cerca del cuerpo y junta las escápulas.',
+          eu: 'Ekarri heldulekua sabelera ukondoak gorputzetik gertu eta elkartu omoplatoak.',
+        },
+        {
+          en: 'Return slowly, letting the shoulders move forward while the back stays straight.',
+          es: 'Vuelve despacio, dejando que los hombros avancen con la espalda recta.',
+          eu: 'Itzuli poliki, sorbaldei aurrera joaten utziz bizkarra zuzen duzula.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rocking back and forth to move more weight.',
+          es: 'Balancearse adelante y atrás para mover más peso.',
+          eu: 'Aurrera eta atzera kulunkatzea pisu gehiago mugitzeko.',
+        },
+      ],
     },
     muscles: { 'upper-back': 4, lats: 3, biceps: 2, 'rear-delts': 2 },
     sports: ['rowing', 'swimming', 'surfing'],
@@ -4552,9 +7503,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia pisu gutxirekin.',
     },
     instructions: {
-      en: 'Stand a step away from the pulley and hold the bar with the hands at shoulder width. Lean slightly forward from the hips with a flat back. Keep the elbows almost straight, bring the bar down in an arc to the thighs and let it rise slowly to eye height. Common mistake: bending the elbows, which turns it into a triceps exercise.',
-      es: 'Colócate a un paso de la polea y agarra la barra al ancho de los hombros. Inclínate un poco desde la cadera con la espalda recta. Con los codos casi estirados, baja la barra en arco hasta los muslos y deja que suba despacio hasta los ojos. Error común: doblar los codos, porque se convierte en un ejercicio de tríceps.',
-      eu: 'Jarri poleatik urrats batera eta heldu barrari sorbalden zabaleran. Makurtu pixka bat aldaketatik bizkarra zuzen duzula. Ukondoak ia luzatuta, jaitsi barra arkuan izterretaraino eta utzi poliki igotzen begien altueraraino. Ohiko akatsa: ukondoak tolestea, trizeps-ariketa bihurtzen baita.',
+      steps: [
+        {
+          en: 'Stand a step away from the pulley and hold the bar with the hands at shoulder width.',
+          es: 'Colócate a un paso de la polea y agarra la barra al ancho de los hombros.',
+          eu: 'Jarri poleatik urrats batera eta heldu barrari sorbalden zabaleran.',
+        },
+        {
+          en: 'Lean slightly forward from the hips with a flat back.',
+          es: 'Inclínate un poco desde la cadera con la espalda recta.',
+          eu: 'Makurtu pixka bat aldaketatik bizkarra zuzen duzula.',
+        },
+        {
+          en: 'Keep the elbows almost straight, bring the bar down in an arc to the thighs and let it rise slowly to eye height.',
+          es: 'Con los codos casi estirados, baja la barra en arco hasta los muslos y deja que suba despacio hasta los ojos.',
+          eu: 'Ukondoak ia luzatuta, jaitsi barra arkuan izterretaraino eta utzi poliki igotzen begien altueraraino.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the elbows, which turns it into a triceps exercise.',
+          es: 'Doblar los codos, porque se convierte en un ejercicio de tríceps.',
+          eu: 'Ukondoak tolestea, trizeps-ariketa bihurtzen baita.',
+        },
+      ],
     },
     muscles: { lats: 3, 'upper-back': 1, triceps: 1 },
     sports: ['climbing', 'swimming', 'surfing'],
@@ -4589,9 +7561,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili enborra biratu gabe igo dezakezun pisua.',
     },
     instructions: {
-      en: 'Put one knee and the hand on that side on the bench and the other foot on the floor, with a flat back. Let the dumbbell hang with a straight arm. Pull the elbow up and back toward the hip, then lower slowly until the arm is straight. Finish and switch. Common mistakes: turning the chest up to lift more and pulling toward the shoulder instead of the hip.',
-      es: 'Apoya una rodilla y la mano de ese lado en el banco y el otro pie en el suelo, con la espalda recta. Deja colgar la mancuerna con el brazo estirado. Lleva el codo arriba y atrás, hacia la cadera, y baja despacio hasta estirar el brazo. Termina y cambia. Errores comunes: girar el pecho hacia arriba para subir más y tirar hacia el hombro en vez de la cadera.',
-      eu: 'Jarri belaun bat eta alde horretako eskua bankuan eta beste oina lurrean, bizkarra zuzen. Utzi mankuerna zintzilik besoa luzatuta. Eraman ukondoa gora eta atzera, aldakarantz, eta jaitsi poliki besoa luzatu arte. Amaitu eta aldatu. Ohiko akatsak: bularra gora biratzea gehiago igotzeko eta sorbaldarantz tiratzea aldakaren ordez.',
+      steps: [
+        {
+          en: 'Put one knee and the hand on that side on the bench and the other foot on the floor, with a flat back.',
+          es: 'Apoya una rodilla y la mano de ese lado en el banco y el otro pie en el suelo, con la espalda recta.',
+          eu: 'Jarri belaun bat eta alde horretako eskua bankuan eta beste oina lurrean, bizkarra zuzen.',
+        },
+        {
+          en: 'Let the dumbbell hang with a straight arm.',
+          es: 'Deja colgar la mancuerna con el brazo estirado.',
+          eu: 'Utzi mankuerna zintzilik besoa luzatuta.',
+        },
+        {
+          en: 'Pull the elbow up and back toward the hip, then lower slowly until the arm is straight.',
+          es: 'Lleva el codo arriba y atrás, hacia la cadera, y baja despacio hasta estirar el brazo.',
+          eu: 'Eraman ukondoa gora eta atzera, aldakarantz, eta jaitsi poliki besoa luzatu arte.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the chest up to lift more.',
+          es: 'Girar el pecho hacia arriba para subir más.',
+          eu: 'Bularra gora biratzea gehiago igotzeko.',
+        },
+        {
+          en: 'Pulling toward the shoulder instead of the hip.',
+          es: 'Tirar hacia el hombro en vez de la cadera.',
+          eu: 'Sorbaldarantz tiratzea aldakaren ordez.',
+        },
+      ],
     },
     muscles: { lats: 4, 'upper-back': 3, biceps: 2, 'rear-delts': 2 },
     sports: ['climbing', 'rowing', 'surfing'],
@@ -4625,9 +7628,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lurretik baino gehiago altxatzen uzten du, eta erraza da gehiegi jartzea. Igo pisua urrats txikietan.',
     },
     instructions: {
-      en: 'Set the supports so that the bar is just below the knees. Stand close, push the hips back, hold the bar and flatten the back. Tighten the belly, push the floor away and stand tall, squeezing the glutes. Lower it slowly to the supports. Common mistakes: jerking the bar, leaning back at the top and rounding the upper back.',
-      es: 'Coloca los soportes para que la barra quede justo bajo las rodillas. Acércate, lleva la cadera atrás, agarra la barra y pon la espalda recta. Aprieta el abdomen, empuja el suelo y ponte de pie apretando los glúteos. Baja despacio a los soportes. Errores comunes: dar un tirón, inclinarse atrás arriba y redondear la espalda alta.',
-      eu: 'Jarri euskarriak barra belaunen azpi-azpian gera dadin. Hurbildu, eraman aldakak atzera, heldu barrari eta jarri bizkarra zuzen. Estutu sabela, bultzatu lurra eta zutitu gluteoak estutuz. Jaitsi poliki euskarrietara. Ohiko akatsak: tiratze bortitza egitea, goian atzera makurtzea eta goiko bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Set the supports so that the bar is just below the knees.',
+          es: 'Coloca los soportes para que la barra quede justo bajo las rodillas.',
+          eu: 'Jarri euskarriak barra belaunen azpi-azpian gera dadin.',
+        },
+        {
+          en: 'Stand close, push the hips back, hold the bar and flatten the back.',
+          es: 'Acércate, lleva la cadera atrás, agarra la barra y pon la espalda recta.',
+          eu: 'Hurbildu, eraman aldakak atzera, heldu barrari eta jarri bizkarra zuzen.',
+        },
+        {
+          en: 'Tighten the belly, push the floor away and stand tall, squeezing the glutes. Lower it slowly to the supports.',
+          es: 'Aprieta el abdomen, empuja el suelo y ponte de pie apretando los glúteos. Baja despacio a los soportes.',
+          eu: 'Estutu sabela, bultzatu lurra eta zutitu gluteoak estutuz. Jaitsi poliki euskarrietara.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Jerking the bar.',
+          es: 'Dar un tirón.',
+          eu: 'Tiratze bortitza egitea.',
+        },
+        {
+          en: 'Leaning back at the top.',
+          es: 'Inclinarse atrás arriba.',
+          eu: 'Goian atzera makurtzea.',
+        },
+        {
+          en: 'Rounding the upper back.',
+          es: 'Redondear la espalda alta.',
+          eu: 'Goiko bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, 'lower-back': 3, glutes: 3, hamstrings: 2, forearms: 2 },
     sports: ['football', 'martial-arts'],
@@ -4662,9 +7696,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia; gerrialdea karga txikiarekin mugitzea ona da harentzat. Hasi errepikapen gutxirekin, giharretako mina utz baitezake.',
     },
     instructions: {
-      en: 'Set the pad just below the hip bones so you can bend forward freely, and hook the feet. Cross the arms on the chest and lower the upper body slowly. Lift until the body makes a straight line, squeezing the glutes, and pause. Once it is easy and controlled, hold a light dumbbell against the chest. Common mistakes: going up past the straight line and swinging up quickly.',
-      es: 'Coloca el acolchado justo por debajo de los huesos de la cadera para poder doblarte libremente y sujeta los pies. Cruza los brazos en el pecho y baja el tronco despacio. Sube hasta quedar en línea recta apretando los glúteos y haz una pausa. Cuando te resulte fácil y lo controles, sujeta una mancuerna ligera contra el pecho. Errores comunes: subir más allá de la línea recta y hacerlo con impulso.',
-      eu: 'Jarri kuxina aldaka-hezurren azpi-azpian libre makurtu ahal izateko, eta finkatu oinak. Gurutzatu besoak bularrean eta jaitsi enborra poliki. Igo lerro zuzena egin arte gluteoak estutuz, eta egin pausa. Erraza egiten zaizunean eta ondo kontrolatzen duzunean, eutsi mankuerna arin bati bularraren kontra. Ohiko akatsak: lerro zuzenetik gora igotzea eta bultzadaz egitea.',
+      steps: [
+        {
+          en: 'Set the pad just below the hip bones so you can bend forward freely, and hook the feet.',
+          es: 'Coloca el acolchado justo por debajo de los huesos de la cadera para poder doblarte libremente y sujeta los pies.',
+          eu: 'Jarri kuxina aldaka-hezurren azpi-azpian libre makurtu ahal izateko, eta finkatu oinak.',
+        },
+        {
+          en: 'Cross the arms on the chest and lower the upper body slowly.',
+          es: 'Cruza los brazos en el pecho y baja el tronco despacio.',
+          eu: 'Gurutzatu besoak bularrean eta jaitsi enborra poliki.',
+        },
+        {
+          en: 'Lift until the body makes a straight line, squeezing the glutes, and pause.',
+          es: 'Sube hasta quedar en línea recta apretando los glúteos y haz una pausa.',
+          eu: 'Igo lerro zuzena egin arte gluteoak estutuz, eta egin pausa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Going up past the straight line.',
+          es: 'Subir más allá de la línea recta.',
+          eu: 'Lerro zuzenetik gora igotzea.',
+        },
+        {
+          en: 'Swinging up quickly.',
+          es: 'Hacerlo con impulso.',
+          eu: 'Bultzadaz egitea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy and controlled, hold a light dumbbell against the chest.',
+          es: 'Cuando te resulte fácil y lo controles, sujeta una mancuerna ligera contra el pecho.',
+          eu: 'Erraza egiten zaizunean eta ondo kontrolatzen duzunean, eutsi mankuerna arin bati bularraren kontra.',
+        },
+      ],
     },
     muscles: { 'lower-back': 4, glutes: 3, hamstrings: 3 },
     sports: ['running', 'hiking', 'surfing', 'rowing'],
@@ -4698,9 +7765,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Mantendu burua geldi eta aurrera begira lepoa ez tenkatzeko.',
     },
     instructions: {
-      en: 'Stand tall with the dumbbells at your sides and the arms straight. Lift the shoulders straight up as high as you can, pause for a second and lower them slowly all the way down. Common mistakes: rolling the shoulders in circles, bending the elbows and jerking the weight up.',
-      es: 'De pie, con las mancuernas a los lados y los brazos estirados. Sube los hombros rectos todo lo que puedas, haz una pausa de un segundo y bájalos despacio del todo. Errores comunes: hacer círculos con los hombros, doblar los codos y dar tirones.',
-      eu: 'Zutik, mankuernak alboetan eta besoak luzatuta. Igo sorbaldak zuzen ahal duzun guztia, egin segundo bateko pausa eta jaitsi poliki guztiz. Ohiko akatsak: sorbaldekin zirkuluak egitea, ukondoak tolestea eta tiraka aritzea.',
+      steps: [
+        {
+          en: 'Stand tall with the dumbbells at your sides and the arms straight.',
+          es: 'De pie, con las mancuernas a los lados y los brazos estirados.',
+          eu: 'Zutik, mankuernak alboetan eta besoak luzatuta.',
+        },
+        {
+          en: 'Lift the shoulders straight up as high as you can, pause for a second and lower them slowly all the way down.',
+          es: 'Sube los hombros rectos todo lo que puedas, haz una pausa de un segundo y bájalos despacio del todo.',
+          eu: 'Igo sorbaldak zuzen ahal duzun guztia, egin segundo bateko pausa eta jaitsi poliki guztiz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rolling the shoulders in circles.',
+          es: 'Hacer círculos con los hombros.',
+          eu: 'Sorbaldekin zirkuluak egitea.',
+        },
+        {
+          en: 'Bending the elbows.',
+          es: 'Doblar los codos.',
+          eu: 'Ukondoak tolestea.',
+        },
+        {
+          en: 'Jerking the weight up.',
+          es: 'Dar tirones.',
+          eu: 'Tiraka aritzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, forearms: 2, neck: 1 },
     sports: ['martial-arts', 'climbing'],
@@ -4734,9 +7827,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Egiaztatu banda ondo finkatuta eta urratu gabe dagoela, zugana jauzi egin ez dezan.',
     },
     instructions: {
-      en: 'Fix the band at chest height, hold both ends and step back until it is tight, with one foot slightly in front. Stand tall and pull the elbows back close to the body, squeeze the shoulder blades and return slowly until the arms are straight. Common mistakes: leaning back and letting the band pull your arms forward fast.',
-      es: 'Fija la banda a la altura del pecho, coge los extremos y retrocede hasta tensarla, con un pie algo adelantado. Erguido, lleva los codos atrás cerca del cuerpo, junta las escápulas y vuelve despacio hasta estirar los brazos. Errores comunes: inclinarse atrás y dejar que la banda tire de golpe de los brazos.',
-      eu: 'Finkatu banda bularraren altueran, heldu muturrei eta egin atzera tenkatu arte, oin bat pixka bat aurrerago. Zuzen egonda, eraman ukondoak atzera gorputzetik gertu, elkartu omoplatoak eta itzuli poliki besoak luzatu arte. Ohiko akatsak: atzera makurtzea eta bandari besoak kolpean aurrera eramaten uztea.',
+      steps: [
+        {
+          en: 'Fix the band at chest height, hold both ends and step back until it is tight, with one foot slightly in front.',
+          es: 'Fija la banda a la altura del pecho, coge los extremos y retrocede hasta tensarla, con un pie algo adelantado.',
+          eu: 'Finkatu banda bularraren altueran, heldu muturrei eta egin atzera tenkatu arte, oin bat pixka bat aurrerago.',
+        },
+        {
+          en: 'Stand tall and pull the elbows back close to the body, squeeze the shoulder blades and return slowly until the arms are straight.',
+          es: 'Erguido, lleva los codos atrás cerca del cuerpo, junta las escápulas y vuelve despacio hasta estirar los brazos.',
+          eu: 'Zuzen egonda, eraman ukondoak atzera gorputzetik gertu, elkartu omoplatoak eta itzuli poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back.',
+          es: 'Inclinarse atrás.',
+          eu: 'Atzera makurtzea.',
+        },
+        {
+          en: 'Letting the band pull your arms forward fast.',
+          es: 'Dejar que la banda tire de golpe de los brazos.',
+          eu: 'Bandari besoak kolpean aurrera eramaten uztea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
     sports: ['rowing', 'tennis', 'surfing'],
@@ -4770,9 +7884,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Bularraren azpian eskuoihal tolestu bat jarrita, bankua erosoagoa da.',
     },
     instructions: {
-      en: 'Tilt the bench 30 to 45 degrees and lie with the chest on it and the feet on the floor. Let the dumbbells hang with straight arms. Pull the elbows up and back, squeeze the shoulder blades for a second and lower slowly. Common mistakes: lifting the chest off the bench and shrugging the shoulders toward the ears.',
-      es: 'Inclina el banco de 30 a 45 grados y túmbate con el pecho apoyado y los pies en el suelo. Deja colgar las mancuernas con los brazos estirados. Lleva los codos arriba y atrás, junta las escápulas un segundo y baja despacio. Errores comunes: despegar el pecho del banco y subir los hombros hacia las orejas.',
-      eu: 'Inklinatu bankua 30-45 gradu eta etzan bularra bermatuta eta oinak lurrean. Utzi mankuernak zintzilik besoak luzatuta. Eraman ukondoak gora eta atzera, elkartu omoplatoak segundo batez eta jaitsi poliki. Ohiko akatsak: bularra bankutik altxatzea eta sorbaldak belarrietarantz igotzea.',
+      steps: [
+        {
+          en: 'Tilt the bench 30 to 45 degrees and lie with the chest on it and the feet on the floor.',
+          es: 'Inclina el banco de 30 a 45 grados y túmbate con el pecho apoyado y los pies en el suelo.',
+          eu: 'Inklinatu bankua 30-45 gradu eta etzan bularra bermatuta eta oinak lurrean.',
+        },
+        {
+          en: 'Let the dumbbells hang with straight arms.',
+          es: 'Deja colgar las mancuernas con los brazos estirados.',
+          eu: 'Utzi mankuernak zintzilik besoak luzatuta.',
+        },
+        {
+          en: 'Pull the elbows up and back, squeeze the shoulder blades for a second and lower slowly.',
+          es: 'Lleva los codos arriba y atrás, junta las escápulas un segundo y baja despacio.',
+          eu: 'Eraman ukondoak gora eta atzera, elkartu omoplatoak segundo batez eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the chest off the bench.',
+          es: 'Despegar el pecho del banco.',
+          eu: 'Bularra bankutik altxatzea.',
+        },
+        {
+          en: 'Shrugging the shoulders toward the ears.',
+          es: 'Subir los hombros hacia las orejas.',
+          eu: 'Sorbaldak belarrietarantz igotzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 4, lats: 3, biceps: 2, 'rear-delts': 2 },
     sports: ['rowing', 'climbing'],
@@ -4806,9 +7946,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jarri kuxin lodi bat barran aldaka-hezurrak babesteko, eta jarri bankua hormaren kontra mugi ez dadin.',
     },
     instructions: {
-      en: 'Sit on the floor with the lower edge of the shoulder blades against the bench and the bar over the hips. Place the feet flat at hip width, so that the shins are vertical at the top. Tuck the chin, push through the heels and lift the hips until the body is level. Squeeze the glutes and lower slowly. Common mistakes: arching the lower back and placing the feet too far away.',
-      es: 'Siéntate en el suelo con la parte baja de las escápulas contra el banco y la barra sobre la cadera. Pon los pies planos al ancho de la cadera, de modo que las espinillas queden verticales arriba. Mete la barbilla, empuja con los talones y sube la cadera hasta la horizontal. Aprieta los glúteos y baja despacio. Errores comunes: arquear la zona lumbar y poner los pies demasiado lejos.',
-      eu: 'Eseri lurrean omoplatoen behealdea bankuaren kontra eta barra aldaken gainean. Jarri oinak lau aldaken zabaleran, bernak goian bertikal gera daitezen. Sartu kokotsa, bultzatu orpoekin eta igo aldakak horizontal egon arte. Estutu gluteoak eta jaitsi poliki. Ohiko akatsak: gerrialdea arkuatzea eta oinak urrunegi jartzea.',
+      steps: [
+        {
+          en: 'Sit on the floor with the lower edge of the shoulder blades against the bench and the bar over the hips.',
+          es: 'Siéntate en el suelo con la parte baja de las escápulas contra el banco y la barra sobre la cadera.',
+          eu: 'Eseri lurrean omoplatoen behealdea bankuaren kontra eta barra aldaken gainean.',
+        },
+        {
+          en: 'Place the feet flat at hip width, so that the shins are vertical at the top.',
+          es: 'Pon los pies planos al ancho de la cadera, de modo que las espinillas queden verticales arriba.',
+          eu: 'Jarri oinak lau aldaken zabaleran, bernak goian bertikal gera daitezen.',
+        },
+        {
+          en: 'Tuck the chin, push through the heels and lift the hips until the body is level. Squeeze the glutes and lower slowly.',
+          es: 'Mete la barbilla, empuja con los talones y sube la cadera hasta la horizontal. Aprieta los glúteos y baja despacio.',
+          eu: 'Sartu kokotsa, bultzatu orpoekin eta igo aldakak horizontal egon arte. Estutu gluteoak eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back.',
+          es: 'Arquear la zona lumbar.',
+          eu: 'Gerrialdea arkuatzea.',
+        },
+        {
+          en: 'Placing the feet too far away.',
+          es: 'Poner los pies demasiado lejos.',
+          eu: 'Oinak urrunegi jartzea.',
+        },
+      ],
     },
     muscles: { glutes: 4, hamstrings: 1, quads: 1, abs: 1 },
     sports: ['running', 'cycling'],
@@ -4842,9 +8008,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Luzatu oin-puntak bikietan karranpak izanez gero.',
     },
     instructions: {
-      en: 'Line up the knees with the turning point of the machine and put the pad just above the heels. Bend the knees as far as you can, pause and return slowly until the legs are almost straight. Common mistakes: lifting the hips off the pad and letting the weight drop on the way back.',
-      es: 'Alinea las rodillas con el eje de la máquina y coloca el rodillo justo por encima de los talones. Dobla las rodillas todo lo que puedas, haz una pausa y vuelve despacio hasta casi estirar las piernas. Errores comunes: despegar la cadera y dejar caer el peso al volver.',
-      eu: 'Lerrokatu belaunak makinaren ardatzarekin eta jarri arrabola orpoen gain-gainean. Tolestu belaunak ahal duzun guztia, egin pausa eta itzuli poliki hankak ia luzatu arte. Ohiko akatsak: aldakak euskarritik altxatzea eta itzultzean pisua erortzen uztea.',
+      steps: [
+        {
+          en: 'Line up the knees with the turning point of the machine and put the pad just above the heels.',
+          es: 'Alinea las rodillas con el eje de la máquina y coloca el rodillo justo por encima de los talones.',
+          eu: 'Lerrokatu belaunak makinaren ardatzarekin eta jarri arrabola orpoen gain-gainean.',
+        },
+        {
+          en: 'Bend the knees as far as you can, pause and return slowly until the legs are almost straight.',
+          es: 'Dobla las rodillas todo lo que puedas, haz una pausa y vuelve despacio hasta casi estirar las piernas.',
+          eu: 'Tolestu belaunak ahal duzun guztia, egin pausa eta itzuli poliki hankak ia luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the hips off the pad.',
+          es: 'Despegar la cadera.',
+          eu: 'Aldakak euskarritik altxatzea.',
+        },
+        {
+          en: 'Letting the weight drop on the way back.',
+          es: 'Dejar caer el peso al volver.',
+          eu: 'Itzultzean pisua erortzen uztea.',
+        },
+      ],
     },
     muscles: { hamstrings: 4, calves: 1 },
     sports: ['running', 'football'],
@@ -4878,9 +8065,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Segurua da belaun osasuntsuentzat. Belaun-hezurraren azpian mina sentitzen baduzu, erabili pisu gutxiago edo gelditu guztiz luzatu baino pixka bat lehenago.',
     },
     instructions: {
-      en: 'Sit with the back against the pad, the knees in line with the turning point of the machine and the pad just above the feet. Straighten the legs, squeeze the thighs for a second and lower slowly. Common mistakes: kicking the weight up and lifting the hips off the seat.',
-      es: 'Siéntate con la espalda apoyada, las rodillas alineadas con el eje de la máquina y el rodillo justo por encima de los pies. Estira las piernas, aprieta los muslos un segundo y baja despacio. Errores comunes: lanzar el peso de una patada y levantar la cadera del asiento.',
-      eu: 'Eseri bizkarra bermatuta, belaunak makinaren ardatzarekin lerroan eta arrabola oinen gain-gainean. Luzatu hankak, estutu izterrak segundo batez eta jaitsi poliki. Ohiko akatsak: pisua ostiko batez igotzea eta aldakak eserlekutik altxatzea.',
+      steps: [
+        {
+          en: 'Sit with the back against the pad, the knees in line with the turning point of the machine and the pad just above the feet.',
+          es: 'Siéntate con la espalda apoyada, las rodillas alineadas con el eje de la máquina y el rodillo justo por encima de los pies.',
+          eu: 'Eseri bizkarra bermatuta, belaunak makinaren ardatzarekin lerroan eta arrabola oinen gain-gainean.',
+        },
+        {
+          en: 'Straighten the legs, squeeze the thighs for a second and lower slowly.',
+          es: 'Estira las piernas, aprieta los muslos un segundo y baja despacio.',
+          eu: 'Luzatu hankak, estutu izterrak segundo batez eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Kicking the weight up.',
+          es: 'Lanzar el peso de una patada.',
+          eu: 'Pisua ostiko batez igotzea.',
+        },
+        {
+          en: 'Lifting the hips off the seat.',
+          es: 'Levantar la cadera del asiento.',
+          eu: 'Aldakak eserlekutik altxatzea.',
+        },
+      ],
     },
     muscles: { quads: 4 },
     sports: ['cycling', 'running'],
@@ -4914,9 +8122,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Lehen aldietan giharretako min handia utz dezake bikietan; hasi serie gutxirekin.',
     },
     instructions: {
-      en: 'Hold the dumbbells at your sides and stand with the balls of the feet on a step, or flat on the floor. Lower the heels until you feel a stretch, rise as high as you can, pause for a second and lower slowly. Common mistakes: bouncing at the bottom and doing small, quick reps.',
-      es: 'Con las mancuernas a los lados, apoya la parte delantera de los pies en un escalón, o ponte en el suelo. Baja los talones hasta notar un estiramiento, sube todo lo que puedas, haz una pausa de un segundo y baja despacio. Errores comunes: rebotar abajo y hacer repeticiones cortas y rápidas.',
-      eu: 'Mankuernak alboetan, jarri oinen aurrealdea maila batean, edo egin lurrean. Jaitsi orpoak luzaketa sentitu arte, igo ahal duzun guztia, egin segundo bateko pausa eta jaitsi poliki. Ohiko akatsak: behean errebote egitea eta errepikapen labur eta azkarrak egitea.',
+      steps: [
+        {
+          en: 'Hold the dumbbells at your sides and stand with the balls of the feet on a step, or flat on the floor.',
+          es: 'Con las mancuernas a los lados, apoya la parte delantera de los pies en un escalón, o ponte en el suelo.',
+          eu: 'Mankuernak alboetan, jarri oinen aurrealdea maila batean, edo egin lurrean.',
+        },
+        {
+          en: 'Lower the heels until you feel a stretch, rise as high as you can, pause for a second and lower slowly.',
+          es: 'Baja los talones hasta notar un estiramiento, sube todo lo que puedas, haz una pausa de un segundo y baja despacio.',
+          eu: 'Jaitsi orpoak luzaketa sentitu arte, igo ahal duzun guztia, egin segundo bateko pausa eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bouncing at the bottom.',
+          es: 'Rebotar abajo.',
+          eu: 'Behean errebote egitea.',
+        },
+        {
+          en: 'Doing small, quick reps.',
+          es: 'Hacer repeticiones cortas y rápidas.',
+          eu: 'Errepikapen labur eta azkarrak egitea.',
+        },
+      ],
     },
     muscles: { calves: 4 },
     sports: ['running', 'hiking'],
@@ -4950,9 +8179,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Hasi serie gutxirekin giharretako min handia saihesteko.',
     },
     instructions: {
-      en: 'Sit with the pads on the lower thighs and the balls of the feet on the platform. Release the safety, lower the heels until you feel a stretch, push up as high as you can and pause. Lower slowly. Common mistake: bouncing with short, quick movements.',
-      es: 'Siéntate con los rodillos sobre los muslos, cerca de las rodillas, y la parte delantera de los pies en la plataforma. Quita el seguro, baja los talones hasta notar un estiramiento, sube todo lo que puedas y haz una pausa. Baja despacio. Error común: rebotar con movimientos cortos y rápidos.',
-      eu: 'Eseri arrabolak izterren gainean, belaunetatik gertu, eta oinen aurrealdea plataforman. Askatu segurtasuna, jaitsi orpoak luzaketa sentitu arte, igo ahal duzun guztia eta egin pausa. Jaitsi poliki. Ohiko akatsa: mugimendu labur eta azkarrekin errebote egitea.',
+      steps: [
+        {
+          en: 'Sit with the pads on the lower thighs and the balls of the feet on the platform.',
+          es: 'Siéntate con los rodillos sobre los muslos, cerca de las rodillas, y la parte delantera de los pies en la plataforma.',
+          eu: 'Eseri arrabolak izterren gainean, belaunetatik gertu, eta oinen aurrealdea plataforman.',
+        },
+        {
+          en: 'Release the safety, lower the heels until you feel a stretch, push up as high as you can and pause. Lower slowly.',
+          es: 'Quita el seguro, baja los talones hasta notar un estiramiento, sube todo lo que puedas y haz una pausa. Baja despacio.',
+          eu: 'Askatu segurtasuna, jaitsi orpoak luzaketa sentitu arte, igo ahal duzun guztia eta egin pausa. Jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bouncing with short, quick movements.',
+          es: 'Rebotar con movimientos cortos y rápidos.',
+          eu: 'Mugimendu labur eta azkarrekin errebote egitea.',
+        },
+      ],
     },
     muscles: { calves: 3 },
     sports: ['running', 'hiking'],
@@ -4986,9 +8231,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Izterren barrualdeak denbora behar du jarrera zabalera ohitzeko; hasi barra arinarekin eta hurbildu oinak aldakan ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand close to the bar with the feet wide and the toes turned out. Push the knees out over the toes, lower the hips and hold the bar between the legs with straight arms. Flatten the back, tighten the belly and push the floor apart until you stand tall. Lower with control. Common mistakes: knees falling inward, hips shooting up first and rounding the back.',
-      es: 'Ponte cerca de la barra con los pies muy separados y las puntas hacia fuera. Lleva las rodillas hacia fuera, sobre los pies, baja la cadera y agarra la barra entre las piernas con los brazos estirados. Pon la espalda recta, aprieta el abdomen y empuja el suelo hasta quedar de pie. Baja con control. Errores comunes: rodillas hacia dentro, subir primero la cadera y redondear la espalda.',
-      eu: 'Jarri barratik gertu oinak oso bereizita eta behatz-puntak kanpora. Eraman belaunak kanpora, oinen gainera, jaitsi aldakak eta heldu barrari hanken artean besoak luzatuta. Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik egon arte. Jaitsi kontrolarekin. Ohiko akatsak: belaunak barrura erortzea, aldakak lehenik igotzea eta bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Stand close to the bar with the feet wide and the toes turned out.',
+          es: 'Ponte cerca de la barra con los pies muy separados y las puntas hacia fuera.',
+          eu: 'Jarri barratik gertu oinak oso bereizita eta behatz-puntak kanpora.',
+        },
+        {
+          en: 'Push the knees out over the toes, lower the hips and hold the bar between the legs with straight arms.',
+          es: 'Lleva las rodillas hacia fuera, sobre los pies, baja la cadera y agarra la barra entre las piernas con los brazos estirados.',
+          eu: 'Eraman belaunak kanpora, oinen gainera, jaitsi aldakak eta heldu barrari hanken artean besoak luzatuta.',
+        },
+        {
+          en: 'Flatten the back, tighten the belly and push the floor apart until you stand tall. Lower with control.',
+          es: 'Pon la espalda recta, aprieta el abdomen y empuja el suelo hasta quedar de pie. Baja con control.',
+          eu: 'Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik egon arte. Jaitsi kontrolarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Knees falling inward.',
+          es: 'Rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Hips shooting up first.',
+          es: 'Subir primero la cadera.',
+          eu: 'Aldakak lehenik igotzea.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: {
       glutes: 4,
@@ -5030,9 +8306,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jaitsi aldakak euskarrian dauden bitartean bakarrik, eta ikasi segurtasunak erabiltzen pisua gehitu aurretik.',
     },
     instructions: {
-      en: 'Put the shoulders under the pads, the back flat and the feet at shoulder width in the middle of the platform. Release the safety and lower slowly until the thighs are about parallel to the platform, then push through the whole foot. Common mistakes: letting the knees fall inward, lifting the heels and slamming the knees straight at the top.',
-      es: 'Coloca los hombros bajo las almohadillas, la espalda apoyada y los pies al ancho de los hombros en el centro de la plataforma. Quita el seguro y baja despacio hasta que los muslos queden casi paralelos a la plataforma, y empuja con todo el pie. Errores comunes: meter las rodillas hacia dentro, levantar los talones y estirar las rodillas de golpe.',
-      eu: 'Jarri sorbaldak kuxinen azpian, bizkarra bermatuta eta oinak sorbalden zabaleran plataformaren erdian. Askatu segurtasuna eta jaitsi poliki izterrak plataformarekiko ia paralelo egon arte, eta bultzatu oin osoarekin. Ohiko akatsak: belaunak barrura erortzea, orpoak altxatzea eta belaunak kolpean luzatzea.',
+      steps: [
+        {
+          en: 'Put the shoulders under the pads, the back flat and the feet at shoulder width in the middle of the platform.',
+          es: 'Coloca los hombros bajo las almohadillas, la espalda apoyada y los pies al ancho de los hombros en el centro de la plataforma.',
+          eu: 'Jarri sorbaldak kuxinen azpian, bizkarra bermatuta eta oinak sorbalden zabaleran plataformaren erdian.',
+        },
+        {
+          en: 'Release the safety and lower slowly until the thighs are about parallel to the platform, then push through the whole foot.',
+          es: 'Quita el seguro y baja despacio hasta que los muslos queden casi paralelos a la plataforma, y empuja con todo el pie.',
+          eu: 'Askatu segurtasuna eta jaitsi poliki izterrak plataformarekiko ia paralelo egon arte, eta bultzatu oin osoarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Lifting the heels.',
+          es: 'Levantar los talones.',
+          eu: 'Orpoak altxatzea.',
+        },
+        {
+          en: 'Slamming the knees straight at the top.',
+          es: 'Estirar las rodillas de golpe.',
+          eu: 'Belaunak kolpean luzatzea.',
+        },
+      ],
     },
     muscles: { quads: 4, glutes: 3 },
     sports: ['skiing', 'cycling'],
@@ -5069,9 +8371,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Ikasi lehenik pisurik gabe, horma baten ondoan oreka galtzen baduzu.',
     },
     instructions: {
-      en: 'Stand tall. Take a long step back and lower straight down until both knees are bent to about 90 degrees. Push through the front foot to come back up. Finish the reps and switch legs. Once it is easy, hold a dumbbell in each hand at your sides. Common mistakes: stepping back in line with the front foot, which costs you balance, and letting the front knee fall inward.',
-      es: 'De pie, con el cuerpo recto. Da un paso largo atrás y baja recto hasta doblar las dos rodillas unos 90 grados. Empuja con el pie de delante para volver. Termina las repeticiones y cambia de pierna. Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados. Errores comunes: poner el pie de atrás en línea con el de delante, porque se pierde el equilibrio, y meter la rodilla hacia dentro.',
-      eu: 'Zutik, gorputza zuzen. Eman urrats luze bat atzera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte. Bultzatu aurreko oinarekin itzultzeko. Amaitu errepikapenak eta aldatu hanka. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: atzeko oina aurrekoaren lerroan jartzea, oreka galtzen baita, eta aurreko belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand tall. Take a long step back and lower straight down until both knees are bent to about 90 degrees.',
+          es: 'De pie, con el cuerpo recto. Da un paso largo atrás y baja recto hasta doblar las dos rodillas unos 90 grados.',
+          eu: 'Zutik, gorputza zuzen. Eman urrats luze bat atzera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte.',
+        },
+        {
+          en: 'Push through the front foot to come back up.',
+          es: 'Empuja con el pie de delante para volver.',
+          eu: 'Bultzatu aurreko oinarekin itzultzeko.',
+        },
+        {
+          en: 'Finish the reps and switch legs.',
+          es: 'Termina las repeticiones y cambia de pierna.',
+          eu: 'Amaitu errepikapenak eta aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Stepping back in line with the front foot, which costs you balance.',
+          es: 'Poner el pie de atrás en línea con el de delante, porque se pierde el equilibrio.',
+          eu: 'Atzeko oina aurrekoaren lerroan jartzea, oreka galtzen baita.',
+        },
+        {
+          en: 'Letting the front knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Aurreko belauna barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell in each hand at your sides.',
+          es: 'Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1, abs: 1 },
     sports: ['running', 'basketball', 'football', 'cycling', 'hiking', 'tennis'],
@@ -5108,9 +8443,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hasi pisurik gabe eta gutxi jaitsiz, izterren barrualdea erraz mintzen baita.',
     },
     instructions: {
-      en: 'Stand with the feet together and take a wide step to one side. Push the hips back and bend that knee, keeping it over the toes, while the other leg stays straight with the foot flat. Push off the floor to return. Finish the reps and switch sides. Once you go deep with control, hold a dumbbell at the chest. Common mistakes: bending only the knee without sending the hips back, and lifting the heel.',
-      es: 'De pie con los pies juntos, da un paso ancho hacia un lado. Lleva la cadera atrás y dobla esa rodilla, sobre los dedos del pie, mientras la otra pierna queda estirada con el pie plano. Empuja el suelo para volver. Termina y cambia de lado. Cuando bajes mucho con control, sujeta una mancuerna junto al pecho. Errores comunes: doblar solo la rodilla sin llevar la cadera atrás y levantar el talón.',
-      eu: 'Zutik oinak elkarrekin, eman urrats zabal bat albora. Eraman aldakak atzera eta tolestu belaun hori, behatzen gainean, beste hanka luzatuta eta oina lau dituzula. Bultzatu lurra itzultzeko. Amaitu eta aldatu aldea. Kontrolarekin sakon jaisten zarenean, eutsi mankuerna bati bularraren kontra. Ohiko akatsak: belauna bakarrik tolestea aldakak atzera eraman gabe eta orpoa altxatzea.',
+      steps: [
+        {
+          en: 'Stand with the feet together and take a wide step to one side.',
+          es: 'De pie con los pies juntos, da un paso ancho hacia un lado.',
+          eu: 'Zutik oinak elkarrekin, eman urrats zabal bat albora.',
+        },
+        {
+          en: 'Push the hips back and bend that knee, keeping it over the toes, while the other leg stays straight with the foot flat. Push off the floor to return.',
+          es: 'Lleva la cadera atrás y dobla esa rodilla, sobre los dedos del pie, mientras la otra pierna queda estirada con el pie plano. Empuja el suelo para volver.',
+          eu: 'Eraman aldakak atzera eta tolestu belaun hori, behatzen gainean, beste hanka luzatuta eta oina lau dituzula. Bultzatu lurra itzultzeko.',
+        },
+        {
+          en: 'Finish the reps and switch sides.',
+          es: 'Termina y cambia de lado.',
+          eu: 'Amaitu eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending only the knee without sending the hips back.',
+          es: 'Doblar solo la rodilla sin llevar la cadera atrás.',
+          eu: 'Belauna bakarrik tolestea aldakak atzera eraman gabe.',
+        },
+        {
+          en: 'Lifting the heel.',
+          es: 'Levantar el talón.',
+          eu: 'Orpoa altxatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once you go deep with control, hold a dumbbell at the chest.',
+          es: 'Cuando bajes mucho con control, sujeta una mancuerna junto al pecho.',
+          eu: 'Kontrolarekin sakon jaisten zarenean, eutsi mankuerna bati bularraren kontra.',
+        },
+      ],
     },
     muscles: { adductors: 3, quads: 3, glutes: 3 },
     sports: ['martial-arts', 'tennis', 'skiing', 'surfing', 'football'],
@@ -5144,9 +8512,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili press arruntean baino pixka bat pisu gutxiago. Biratzean sorbaldan ziztada sentitzen baduzu, egin bertsio arrunta.',
     },
     instructions: {
-      en: 'Sit tall with the dumbbells in front of the shoulders and the palms facing you. Open the elbows to the sides and turn the palms forward as you push up, until the arms are straight. Reverse the same path slowly. Common mistakes: turning first and pressing later instead of doing both together, and arching the back.',
-      es: 'Siéntate erguido con las mancuernas delante de los hombros y las palmas hacia ti. Abre los codos hacia los lados y gira las palmas al frente mientras empujas, hasta estirar los brazos. Vuelve despacio por el mismo camino. Errores comunes: girar primero y empujar después en vez de hacerlo a la vez, y arquear la espalda.',
-      eu: 'Eseri zuzen mankuernak sorbalden aurrean eta esku-ahurrak zuri begira. Ireki ukondoak alboetara eta biratu esku-ahurrak aurrera bultzatzen duzun bitartean, besoak luzatu arte. Itzuli poliki bide beretik. Ohiko akatsak: lehenik biratu eta gero bultzatzea biak batera egin beharrean, eta bizkarra arkuatzea.',
+      steps: [
+        {
+          en: 'Sit tall with the dumbbells in front of the shoulders and the palms facing you.',
+          es: 'Siéntate erguido con las mancuernas delante de los hombros y las palmas hacia ti.',
+          eu: 'Eseri zuzen mankuernak sorbalden aurrean eta esku-ahurrak zuri begira.',
+        },
+        {
+          en: 'Open the elbows to the sides and turn the palms forward as you push up, until the arms are straight. Reverse the same path slowly.',
+          es: 'Abre los codos hacia los lados y gira las palmas al frente mientras empujas, hasta estirar los brazos. Vuelve despacio por el mismo camino.',
+          eu: 'Ireki ukondoak alboetara eta biratu esku-ahurrak aurrera bultzatzen duzun bitartean, besoak luzatu arte. Itzuli poliki bide beretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning first and pressing later instead of doing both together.',
+          es: 'Girar primero y empujar después en vez de hacerlo a la vez.',
+          eu: 'Lehenik biratu eta gero bultzatzea, biak batera egin beharrean.',
+        },
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 4, 'side-delts': 2, triceps: 2 },
     sports: ['swimming', 'basketball'],
@@ -5180,9 +8569,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Sorbalda batzuei ez zaie mugimendu hau ondo etortzen. Heldulekua zabalduta eta bularraren altueran geldituta konpondu ohi da; bestela, egin alboko jasotzeak.',
     },
     instructions: {
-      en: 'Hold the bar in front of the thighs with the hands at shoulder width or a little wider. Lift the elbows out to the sides and let the bar follow close to the body until it reaches the lower chest, then lower slowly. Common mistakes: gripping with the hands close together, lifting the hands higher than the elbows and swinging.',
-      es: 'Sujeta la barra delante de los muslos con las manos al ancho de los hombros o algo más. Sube los codos hacia los lados y deja que la barra siga pegada al cuerpo hasta la parte baja del pecho, y baja despacio. Errores comunes: agarrar con las manos juntas, subir las manos más que los codos y balancearse.',
-      eu: 'Eutsi barrari izterren aurrean, eskuak sorbalden zabaleran edo pixka bat zabalago. Igo ukondoak alboetara eta utzi barrari gorputzetik gertu jarraitzen bularraren behealderaino, eta jaitsi poliki. Ohiko akatsak: eskuak elkarrengandik gertu jartzea, eskuak ukondoak baino gorago igotzea eta kulunkatzea.',
+      steps: [
+        {
+          en: 'Hold the bar in front of the thighs with the hands at shoulder width or a little wider.',
+          es: 'Sujeta la barra delante de los muslos con las manos al ancho de los hombros o algo más.',
+          eu: 'Eutsi barrari izterren aurrean, eskuak sorbalden zabaleran edo pixka bat zabalago.',
+        },
+        {
+          en: 'Lift the elbows out to the sides and let the bar follow close to the body until it reaches the lower chest, then lower slowly.',
+          es: 'Sube los codos hacia los lados y deja que la barra siga pegada al cuerpo hasta la parte baja del pecho, y baja despacio.',
+          eu: 'Igo ukondoak alboetara eta utzi barrari gorputzetik gertu jarraitzen bularraren behealderaino, eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Gripping with the hands close together.',
+          es: 'Agarrar con las manos juntas.',
+          eu: 'Eskuak elkarrengandik gertu jartzea.',
+        },
+        {
+          en: 'Lifting the hands higher than the elbows.',
+          es: 'Subir las manos más que los codos.',
+          eu: 'Eskuak ukondoak baino gorago igotzea.',
+        },
+        {
+          en: 'Swinging.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+      ],
     },
     muscles: { 'side-delts': 3, 'upper-back': 3, biceps: 1 },
     sports: ['swimming', 'tennis'],
@@ -5217,9 +8632,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Finkatu beste muturra izkina batean edo euskarri batean irrista ez dadin.',
     },
     instructions: {
-      en: 'Stand facing the bar and hold its end at the shoulder with one hand. Feet at hip width, belly and glutes tight. Push up and forward until the arm is straight, leaning in very slightly, then lower slowly to the shoulder. Finish and switch arms. Common mistakes: twisting the trunk and arching the lower back.',
-      es: 'Ponte de cara a la barra y sujeta el extremo junto al hombro con una mano. Pies al ancho de la cadera, abdomen y glúteos apretados. Empuja hacia arriba y adelante hasta estirar el brazo, inclinándote muy poco, y baja despacio al hombro. Termina y cambia de brazo. Errores comunes: girar el tronco y arquear la zona lumbar.',
-      eu: 'Jarri barrari begira eta eutsi muturrari sorbaldaren ondoan esku batekin. Oinak aldaken zabaleran, sabela eta gluteoak estututa. Bultzatu gora eta aurrera besoa luzatu arte, oso gutxi makurtuz, eta jaitsi poliki sorbaldara. Amaitu eta aldatu besoa. Ohiko akatsak: enborra biratzea eta gerrialdea arkuatzea.',
+      steps: [
+        {
+          en: 'Stand facing the bar and hold its end at the shoulder with one hand.',
+          es: 'Ponte de cara a la barra y sujeta el extremo junto al hombro con una mano.',
+          eu: 'Jarri barrari begira eta eutsi muturrari sorbaldaren ondoan esku batekin.',
+        },
+        {
+          en: 'Feet at hip width, belly and glutes tight.',
+          es: 'Pies al ancho de la cadera, abdomen y glúteos apretados.',
+          eu: 'Oinak aldaken zabaleran, sabela eta gluteoak estututa.',
+        },
+        {
+          en: 'Push up and forward until the arm is straight, leaning in very slightly, then lower slowly to the shoulder.',
+          es: 'Empuja hacia arriba y adelante hasta estirar el brazo, inclinándote muy poco, y baja despacio al hombro.',
+          eu: 'Bultzatu gora eta aurrera besoa luzatu arte, oso gutxi makurtuz, eta jaitsi poliki sorbaldara.',
+        },
+        {
+          en: 'Finish and switch arms.',
+          es: 'Termina y cambia de brazo.',
+          eu: 'Amaitu eta aldatu besoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Twisting the trunk.',
+          es: 'Girar el tronco.',
+          eu: 'Enborra biratzea.',
+        },
+        {
+          en: 'Arching the lower back.',
+          es: 'Arquear la zona lumbar.',
+          eu: 'Gerrialdea arkuatzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, chest: 2, triceps: 2, abs: 1 },
     sports: ['basketball', 'martial-arts'],
@@ -5253,9 +8699,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia pisu gutxirekin.',
     },
     instructions: {
-      en: 'Set the seat so the handles are at shoulder height and rest the chest on the pad. With the elbows slightly bent, open the arms out and back until they are in line with the shoulders, pause and return slowly. Common mistakes: shrugging the shoulders and pushing the chest off the pad.',
-      es: 'Ajusta el asiento para que los agarres queden a la altura de los hombros y apoya el pecho. Con los codos algo doblados, abre los brazos hacia fuera y atrás hasta la línea de los hombros, haz una pausa y vuelve despacio. Errores comunes: encoger los hombros y despegar el pecho.',
-      eu: 'Doitu eserlekua heldulekuak sorbalden altueran egon daitezen eta bermatu bularra. Ukondoak pixka bat tolestuta, ireki besoak kanpora eta atzera sorbalden lerrora arte, egin pausa eta itzuli poliki. Ohiko akatsak: sorbaldak igotzea eta bularra euskarritik bereiztea.',
+      steps: [
+        {
+          en: 'Set the seat so the handles are at shoulder height and rest the chest on the pad.',
+          es: 'Ajusta el asiento para que los agarres queden a la altura de los hombros y apoya el pecho.',
+          eu: 'Doitu eserlekua heldulekuak sorbalden altueran egon daitezen eta bermatu bularra.',
+        },
+        {
+          en: 'With the elbows slightly bent, open the arms out and back until they are in line with the shoulders, pause and return slowly.',
+          es: 'Con los codos algo doblados, abre los brazos hacia fuera y atrás hasta la línea de los hombros, haz una pausa y vuelve despacio.',
+          eu: 'Ukondoak pixka bat tolestuta, ireki besoak kanpora eta atzera sorbalden lerrora arte, egin pausa eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+        {
+          en: 'Pushing the chest off the pad.',
+          es: 'Despegar el pecho.',
+          eu: 'Bularra euskarritik bereiztea.',
+        },
+      ],
     },
     muscles: { 'rear-delts': 4, 'upper-back': 2 },
     sports: ['swimming', 'rowing'],
@@ -5290,9 +8757,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia pisu gutxirekin. Gelditu sorbaldaren azpian ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand side-on to the pulley and hold the handle with the hand furthest from it. With the elbow slightly bent, lift the arm out to the side to shoulder height and lower slowly. Finish and switch arms. Common mistakes: leaning the body away to help and lifting the shoulder toward the ear.',
-      es: 'Ponte de lado a la polea y coge el agarre con la mano más alejada. Con el codo algo doblado, sube el brazo hacia el lado hasta la altura del hombro y baja despacio. Termina y cambia de brazo. Errores comunes: inclinar el cuerpo para ayudarte y subir el hombro hacia la oreja.',
-      eu: 'Jarri poleari alboz eta heldu heldulekuari urrunen dagoen eskuarekin. Ukondoa pixka bat tolestuta, igo besoa albora sorbaldaren altueraraino eta jaitsi poliki. Amaitu eta aldatu besoa. Ohiko akatsak: gorputza makurtzea laguntzeko eta sorbalda belarrirantz igotzea.',
+      steps: [
+        {
+          en: 'Stand side-on to the pulley and hold the handle with the hand furthest from it.',
+          es: 'Ponte de lado a la polea y coge el agarre con la mano más alejada.',
+          eu: 'Jarri poleari alboz eta heldu heldulekuari urrunen dagoen eskuarekin.',
+        },
+        {
+          en: 'With the elbow slightly bent, lift the arm out to the side to shoulder height and lower slowly.',
+          es: 'Con el codo algo doblado, sube el brazo hacia el lado hasta la altura del hombro y baja despacio.',
+          eu: 'Ukondoa pixka bat tolestuta, igo besoa albora sorbaldaren altueraraino eta jaitsi poliki.',
+        },
+        {
+          en: 'Finish and switch arms.',
+          es: 'Termina y cambia de brazo.',
+          eu: 'Amaitu eta aldatu besoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning the body away to help.',
+          es: 'Inclinar el cuerpo para ayudarte.',
+          eu: 'Gorputza makurtzea laguntzeko.',
+        },
+        {
+          en: 'Lifting the shoulder toward the ear.',
+          es: 'Subir el hombro hacia la oreja.',
+          eu: 'Sorbalda belarrirantz igotzea.',
+        },
+      ],
     },
     muscles: { 'side-delts': 4 },
     sports: ['swimming', 'basketball'],
@@ -5327,9 +8820,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia 1-3 kg-rekin. Ez da pisu handiak altxatzeko ariketa.',
     },
     instructions: {
-      en: 'Lift the elbows out to the sides at shoulder height with the forearms hanging down. Without moving the elbows, turn the forearms up until the hands point at the ceiling. Push overhead, then go back through the same steps slowly. Common mistakes: letting the elbows drop while turning and rushing.',
-      es: 'Sube los codos hacia los lados a la altura de los hombros, con los antebrazos colgando. Sin mover los codos, gira los antebrazos hasta que las manos apunten al techo. Empuja hacia arriba y vuelve despacio por los mismos pasos. Errores comunes: bajar los codos al girar e ir con prisa.',
-      eu: 'Igo ukondoak alboetara sorbalden altueran, besaurreak zintzilik dituzula. Ukondoak mugitu gabe, biratu besaurreak eskuek sabairantz begiratu arte. Bultzatu gora eta itzuli poliki urrats beretatik. Ohiko akatsak: biratzean ukondoak jaistea eta presaka ibiltzea.',
+      steps: [
+        {
+          en: 'Lift the elbows out to the sides at shoulder height with the forearms hanging down.',
+          es: 'Sube los codos hacia los lados a la altura de los hombros, con los antebrazos colgando.',
+          eu: 'Igo ukondoak alboetara sorbalden altueran, besaurreak zintzilik dituzula.',
+        },
+        {
+          en: 'Without moving the elbows, turn the forearms up until the hands point at the ceiling.',
+          es: 'Sin mover los codos, gira los antebrazos hasta que las manos apunten al techo.',
+          eu: 'Ukondoak mugitu gabe, biratu besaurreak eskuek sabairantz begiratu arte.',
+        },
+        {
+          en: 'Push overhead, then go back through the same steps slowly.',
+          es: 'Empuja hacia arriba y vuelve despacio por los mismos pasos.',
+          eu: 'Bultzatu gora eta itzuli poliki urrats beretatik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows drop while turning.',
+          es: 'Bajar los codos al girar.',
+          eu: 'Biratzean ukondoak jaistea.',
+        },
+        {
+          en: 'Rushing.',
+          es: 'Ir con prisa.',
+          eu: 'Presaka ibiltzea.',
+        },
+      ],
     },
     muscles: {
       'rotator-cuff': 3,
@@ -5370,9 +8889,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Heldu mugitu edo irauli ezin den zerbaiti.',
     },
     instructions: {
-      en: 'Hold a post with one hand, put the feet close to it and lean out until the arm is straight, with the body in one line. Let the dumbbell hang, then lift it out to the side to shoulder height with the elbow slightly bent and lower slowly. Finish and switch. Common mistakes: using too much weight, swinging and bending at the waist.',
-      es: 'Agárrate a un poste con una mano, pon los pies cerca y déjate caer hacia fuera hasta estirar el brazo, con el cuerpo en línea. Deja colgar la mancuerna, súbela hacia el lado hasta la altura del hombro con el codo algo doblado y baja despacio. Termina y cambia. Errores comunes: demasiado peso, balancearse y doblarse por la cintura.',
-      eu: 'Heldu zutoin bati esku batekin, jarri oinak gertu eta makurtu kanpora besoa luzatu arte, gorputza lerroan. Utzi mankuerna zintzilik, igo albora sorbaldaren altueraraino ukondoa pixka bat tolestuta eta jaitsi poliki. Amaitu eta aldatu. Ohiko akatsak: pisu gehiegi, kulunkatzea eta gerritik tolestea.',
+      steps: [
+        {
+          en: 'Hold a post with one hand, put the feet close to it and lean out until the arm is straight, with the body in one line.',
+          es: 'Agárrate a un poste con una mano, pon los pies cerca y déjate caer hacia fuera hasta estirar el brazo, con el cuerpo en línea.',
+          eu: 'Heldu zutoin bati esku batekin, jarri oinak gertu eta makurtu kanpora besoa luzatu arte, gorputza lerroan.',
+        },
+        {
+          en: 'Let the dumbbell hang, then lift it out to the side to shoulder height with the elbow slightly bent and lower slowly.',
+          es: 'Deja colgar la mancuerna, súbela hacia el lado hasta la altura del hombro con el codo algo doblado y baja despacio.',
+          eu: 'Utzi mankuerna zintzilik, igo albora sorbaldaren altueraraino ukondoa pixka bat tolestuta eta jaitsi poliki.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using too much weight.',
+          es: 'Demasiado peso.',
+          eu: 'Pisu gehiegi.',
+        },
+        {
+          en: 'Swinging and bending at the waist.',
+          es: 'Balancearse y doblarse por la cintura.',
+          eu: 'Kulunkatzea eta gerritik tolestea.',
+        },
+      ],
     },
     muscles: { 'side-delts': 4 },
     sports: ['swimming', 'basketball'],
@@ -5406,9 +8951,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili zutik baino pisu gutxiago, eta igo bizkarraldea sorbaldaren aurrealdeak gehiegi tiratzen badu.',
     },
     instructions: {
-      en: 'Tilt the bench to 45 to 60 degrees and lie back with the arms hanging straight down, palms forward. Bend the elbows to bring the dumbbells to the shoulders, keeping the upper arms still, then lower slowly until the arms are straight. Common mistakes: letting the elbows swing forward and lifting the shoulders off the bench.',
-      es: 'Inclina el banco entre 45 y 60 grados y recuéstate con los brazos colgando rectos y las palmas al frente. Dobla los codos para llevar las mancuernas a los hombros sin mover la parte alta del brazo y baja despacio hasta estirar. Errores comunes: adelantar los codos y despegar los hombros del banco.',
-      eu: 'Inklinatu bankua 45-60 gradu eta etzan besoak zuzen zintzilik eta esku-ahurrak aurrera. Tolestu ukondoak mankuernak sorbaldetara eramateko, goiko besoak mugitu gabe, eta jaitsi poliki luzatu arte. Ohiko akatsak: ukondoak aurreratzea eta sorbaldak bankutik altxatzea.',
+      steps: [
+        {
+          en: 'Tilt the bench to 45 to 60 degrees and lie back with the arms hanging straight down, palms forward.',
+          es: 'Inclina el banco entre 45 y 60 grados y recuéstate con los brazos colgando rectos y las palmas al frente.',
+          eu: 'Inklinatu bankua 45-60 gradu eta etzan besoak zuzen zintzilik eta esku-ahurrak aurrera.',
+        },
+        {
+          en: 'Bend the elbows to bring the dumbbells to the shoulders, keeping the upper arms still, then lower slowly until the arms are straight.',
+          es: 'Dobla los codos para llevar las mancuernas a los hombros sin mover la parte alta del brazo y baja despacio hasta estirar.',
+          eu: 'Tolestu ukondoak mankuernak sorbaldetara eramateko, goiko besoak mugitu gabe, eta jaitsi poliki luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows swing forward.',
+          es: 'Adelantar los codos.',
+          eu: 'Ukondoak aurreratzea.',
+        },
+        {
+          en: 'Lifting the shoulders off the bench.',
+          es: 'Despegar los hombros del banco.',
+          eu: 'Sorbaldak bankutik altxatzea.',
+        },
+      ],
     },
     muscles: { biceps: 4, forearms: 1 },
     sports: ['climbing', 'rowing'],
@@ -5443,9 +9009,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia.',
     },
     instructions: {
-      en: 'Sit on a bench with the legs apart and lean forward. Rest the back of the upper arm against the inner thigh and let the dumbbell hang. Bend the elbow to bring it toward the shoulder, pause and lower slowly until the arm is straight. Finish and switch. Common mistake: pushing with the leg or lifting the trunk to help.',
-      es: 'Siéntate en un banco con las piernas separadas e inclínate hacia delante. Apoya la parte trasera del brazo en la cara interna del muslo y deja colgar la mancuerna. Dobla el codo hacia el hombro, haz una pausa y baja despacio hasta estirar. Termina y cambia. Error común: empujar con la pierna o levantar el tronco para ayudar.',
-      eu: 'Eseri banku batean hankak bereizita eta makurtu aurrera. Bermatu besoaren atzealdea izterraren barrualdean eta utzi mankuerna zintzilik. Tolestu ukondoa sorbaldarantz, egin pausa eta jaitsi poliki luzatu arte. Amaitu eta aldatu. Ohiko akatsa: hankarekin bultzatzea edo enborra altxatzea laguntzeko.',
+      steps: [
+        {
+          en: 'Sit on a bench with the legs apart and lean forward.',
+          es: 'Siéntate en un banco con las piernas separadas e inclínate hacia delante.',
+          eu: 'Eseri banku batean hankak bereizita eta makurtu aurrera.',
+        },
+        {
+          en: 'Rest the back of the upper arm against the inner thigh and let the dumbbell hang.',
+          es: 'Apoya la parte trasera del brazo en la cara interna del muslo y deja colgar la mancuerna.',
+          eu: 'Bermatu besoaren atzealdea izterraren barrualdean eta utzi mankuerna zintzilik.',
+        },
+        {
+          en: 'Bend the elbow to bring it toward the shoulder, pause and lower slowly until the arm is straight.',
+          es: 'Dobla el codo hacia el hombro, haz una pausa y baja despacio hasta estirar.',
+          eu: 'Tolestu ukondoa sorbaldarantz, egin pausa eta jaitsi poliki luzatu arte.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing with the leg.',
+          es: 'Empujar con la pierna.',
+          eu: 'Hankarekin bultzatzea.',
+        },
+        {
+          en: 'Lifting the trunk to help.',
+          es: 'Levantar el tronco para ayudar.',
+          eu: 'Enborra altxatzea laguntzeko.',
+        },
+      ],
     },
     muscles: { biceps: 4, forearms: 1 },
     sports: ['climbing', 'martial-arts'],
@@ -5479,9 +9076,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia.',
     },
     instructions: {
-      en: 'Stand a step from the pulley with the palms facing up and the elbows at your sides. Bend the elbows to bring the handle to the chest and lower slowly until the arms are straight. Common mistakes: leaning back to pull and letting the elbows move forward.',
-      es: 'Colócate a un paso de la polea con las palmas hacia arriba y los codos junto al cuerpo. Dobla los codos para llevar el agarre al pecho y baja despacio hasta estirar los brazos. Errores comunes: inclinarse atrás para tirar y adelantar los codos.',
-      eu: 'Jarri poleatik urrats batera, esku-ahurrak gora eta ukondoak gorputzaren ondoan. Tolestu ukondoak heldulekua bularrera eramateko eta jaitsi poliki besoak luzatu arte. Ohiko akatsak: atzera makurtzea tiratzeko eta ukondoak aurreratzea.',
+      steps: [
+        {
+          en: 'Stand a step from the pulley with the palms facing up and the elbows at your sides.',
+          es: 'Colócate a un paso de la polea con las palmas hacia arriba y los codos junto al cuerpo.',
+          eu: 'Jarri poleatik urrats batera, esku-ahurrak gora eta ukondoak gorputzaren ondoan.',
+        },
+        {
+          en: 'Bend the elbows to bring the handle to the chest and lower slowly until the arms are straight.',
+          es: 'Dobla los codos para llevar el agarre al pecho y baja despacio hasta estirar los brazos.',
+          eu: 'Tolestu ukondoak heldulekua bularrera eramateko eta jaitsi poliki besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back to pull.',
+          es: 'Inclinarse atrás para tirar.',
+          eu: 'Atzera makurtzea tiratzeko.',
+        },
+        {
+          en: 'Letting the elbows move forward.',
+          es: 'Adelantar los codos.',
+          eu: 'Ukondoak aurreratzea.',
+        },
+      ],
     },
     muscles: { biceps: 4, forearms: 1 },
     sports: ['climbing', 'rowing'],
@@ -5515,9 +9133,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili beso-tolestura arruntaren pisuaren erdia inguru, edo sigi-saga formako barra (EZ) eskumuturrak kexatzen badira.',
     },
     instructions: {
-      en: 'Hold the bar at shoulder width with the palms facing down and the elbows at your sides. Bend the elbows to lift it toward the chest, with the wrists straight, and lower slowly. Common mistakes: letting the wrists drop and opening the elbows out to the sides.',
-      es: 'Agarra la barra al ancho de los hombros con las palmas hacia abajo y los codos junto al cuerpo. Dobla los codos para subirla hacia el pecho con las muñecas rectas y baja despacio. Errores comunes: dejar caer las muñecas y abrir los codos.',
-      eu: 'Heldu barrari sorbalden zabaleran, esku-ahurrak behera eta ukondoak gorputzaren ondoan. Tolestu ukondoak bularrerantz igotzeko eskumuturrak zuzen dituzula, eta jaitsi poliki. Ohiko akatsak: eskumuturrak erortzen uztea eta ukondoak irekitzea.',
+      steps: [
+        {
+          en: 'Hold the bar at shoulder width with the palms facing down and the elbows at your sides.',
+          es: 'Agarra la barra al ancho de los hombros con las palmas hacia abajo y los codos junto al cuerpo.',
+          eu: 'Heldu barrari sorbalden zabaleran, esku-ahurrak behera eta ukondoak gorputzaren ondoan.',
+        },
+        {
+          en: 'Bend the elbows to lift it toward the chest, with the wrists straight, and lower slowly.',
+          es: 'Dobla los codos para subirla hacia el pecho con las muñecas rectas y baja despacio.',
+          eu: 'Tolestu ukondoak bularrerantz igotzeko eskumuturrak zuzen dituzula, eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the wrists drop.',
+          es: 'Dejar caer las muñecas.',
+          eu: 'Eskumuturrak erortzen uztea.',
+        },
+        {
+          en: 'Opening the elbows out to the sides.',
+          es: 'Abrir los codos.',
+          eu: 'Ukondoak irekitzea.',
+        },
+      ],
     },
     muscles: { forearms: 3, biceps: 2 },
     sports: ['climbing', 'tennis'],
@@ -5551,9 +9190,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili segurtasun-barrak edo eskatu norbaiti zaintzeko, bankuko edozein press-etan bezala.',
     },
     instructions: {
-      en: 'Lie with the eyes under the bar and hold it at shoulder width. Lower it slowly to the lower chest with the elbows close to the body, then push up until the arms are straight. Common mistake: bringing the hands almost together, which strains the wrists without helping the triceps more.',
-      es: 'Túmbate con los ojos bajo la barra y agárrala al ancho de los hombros. Bájala despacio a la parte baja del pecho con los codos cerca del cuerpo y empuja hasta estirar los brazos. Error común: juntar casi las manos, porque carga las muñecas sin ayudar más al tríceps.',
-      eu: 'Etzan begiak barraren azpian eta heldu sorbalden zabaleran. Jaitsi poliki bularraren behealdera ukondoak gorputzetik gertu, eta bultzatu besoak luzatu arte. Ohiko akatsa: eskuak ia elkartzea, eskumuturrak behartzen baititu trizepsari gehiago lagundu gabe.',
+      steps: [
+        {
+          en: 'Lie with the eyes under the bar and hold it at shoulder width.',
+          es: 'Túmbate con los ojos bajo la barra y agárrala al ancho de los hombros.',
+          eu: 'Etzan begiak barraren azpian eta heldu sorbalden zabaleran.',
+        },
+        {
+          en: 'Lower it slowly to the lower chest with the elbows close to the body, then push up until the arms are straight.',
+          es: 'Bájala despacio a la parte baja del pecho con los codos cerca del cuerpo y empuja hasta estirar los brazos.',
+          eu: 'Jaitsi poliki bularraren behealdera ukondoak gorputzetik gertu, eta bultzatu besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bringing the hands almost together, which strains the wrists without helping the triceps more.',
+          es: 'Juntar casi las manos, porque carga las muñecas sin ayudar más al tríceps.',
+          eu: 'Eskuak ia elkartzea, eskumuturrak behartzen baititu trizepsari gehiago lagundu gabe.',
+        },
+      ],
     },
     muscles: { triceps: 4, chest: 3, 'front-delts': 2 },
     sports: ['martial-arts', 'basketball'],
@@ -5588,9 +9243,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia.',
     },
     instructions: {
-      en: 'Bend the knees a little, push the hips back and lean forward with a flat back, resting the free hand on the thigh. Bring the elbow up level with the back and keep it there. Straighten the arm behind you, pause and bend it slowly. Finish and switch. Common mistake: swinging the whole arm or letting the elbow drop.',
-      es: 'Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta, con la mano libre en el muslo. Sube el codo a la altura de la espalda y no lo muevas. Estira el brazo hacia atrás, haz una pausa y dóblalo despacio. Termina y cambia. Error común: balancear todo el brazo o dejar caer el codo.',
-      eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen, esku librea izterrean. Igo ukondoa bizkarraren parera eta ez mugitu. Luzatu besoa atzera, egin pausa eta tolestu poliki. Amaitu eta aldatu. Ohiko akatsa: beso osoa kulunkatzea edo ukondoa erortzen uztea.',
+      steps: [
+        {
+          en: 'Bend the knees a little, push the hips back and lean forward with a flat back, resting the free hand on the thigh.',
+          es: 'Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta, con la mano libre en el muslo.',
+          eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen, esku librea izterrean.',
+        },
+        {
+          en: 'Bring the elbow up level with the back and keep it there.',
+          es: 'Sube el codo a la altura de la espalda y no lo muevas.',
+          eu: 'Igo ukondoa bizkarraren parera eta ez mugitu.',
+        },
+        {
+          en: 'Straighten the arm behind you, pause and bend it slowly.',
+          es: 'Estira el brazo hacia atrás, haz una pausa y dóblalo despacio.',
+          eu: 'Luzatu besoa atzera, egin pausa eta tolestu poliki.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the whole arm.',
+          es: 'Balancear todo el brazo.',
+          eu: 'Beso osoa kulunkatzea.',
+        },
+        {
+          en: 'Letting the elbow drop.',
+          es: 'Dejar caer el codo.',
+          eu: 'Ukondoa erortzen uztea.',
+        },
+      ],
     },
     muscles: { triceps: 3 },
     sports: ['swimming', 'martial-arts'],
@@ -5624,9 +9310,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Besoak igotzeak sorbaldetan gogait eragiten badizu, egin trizeps beheratzea.',
     },
     instructions: {
-      en: 'Hold the rope behind the head with your back to the pulley, one foot in front and the body leaning slightly forward. Keep the elbows beside the ears, straighten the arms forward and up, then bend them slowly until you feel a stretch. Common mistakes: letting the elbows open wide and arching the back.',
-      es: 'Sujeta la cuerda detrás de la cabeza, de espaldas a la polea, con un pie delante y el cuerpo algo inclinado. Con los codos junto a las orejas, estira los brazos hacia delante y arriba y dóblalos despacio hasta notar un estiramiento. Errores comunes: abrir mucho los codos y arquear la espalda.',
-      eu: 'Eutsi sokari buruaren atzean, poleari bizkarra emanda, oin bat aurrean eta gorputza pixka bat makurtuta. Ukondoak belarrien ondoan, luzatu besoak aurrera eta gora, eta tolestu poliki luzaketa sentitu arte. Ohiko akatsak: ukondoak asko irekitzea eta bizkarra arkuatzea.',
+      steps: [
+        {
+          en: 'Hold the rope behind the head with your back to the pulley, one foot in front and the body leaning slightly forward.',
+          es: 'Sujeta la cuerda detrás de la cabeza, de espaldas a la polea, con un pie delante y el cuerpo algo inclinado.',
+          eu: 'Eutsi sokari buruaren atzean, poleari bizkarra emanda, oin bat aurrean eta gorputza pixka bat makurtuta.',
+        },
+        {
+          en: 'Keep the elbows beside the ears, straighten the arms forward and up, then bend them slowly until you feel a stretch.',
+          es: 'Con los codos junto a las orejas, estira los brazos hacia delante y arriba y dóblalos despacio hasta notar un estiramiento.',
+          eu: 'Ukondoak belarrien ondoan, luzatu besoak aurrera eta gora, eta tolestu poliki luzaketa sentitu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows open wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+      ],
     },
     muscles: { triceps: 4 },
     sports: ['swimming', 'basketball'],
@@ -5661,9 +9368,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili pisu gutxi eta errepikapen asko.',
     },
     instructions: {
-      en: 'Sit with the forearms on the thighs, the palms up and the hands past the knees. Let the hands bend down and the dumbbells roll to the fingers. Close the hands, curl the wrists up as far as you can and lower slowly. Common mistake: lifting the forearms off the thighs.',
-      es: 'Siéntate con los antebrazos en los muslos, las palmas hacia arriba y las manos más allá de las rodillas. Deja bajar las manos y que las mancuernas rueden hasta los dedos. Cierra las manos, dobla las muñecas hacia arriba todo lo que puedas y baja despacio. Error común: levantar los antebrazos.',
-      eu: 'Eseri besaurreak izterren gainean, esku-ahurrak gora eta eskuak belaunetatik harago. Utzi eskuak jaisten eta mankuernak hatzetaraino biratzen. Itxi eskuak, tolestu eskumuturrak gora ahal duzun guztia eta jaitsi poliki. Ohiko akatsa: besaurreak izterretatik altxatzea.',
+      steps: [
+        {
+          en: 'Sit with the forearms on the thighs, the palms up and the hands past the knees.',
+          es: 'Siéntate con los antebrazos en los muslos, las palmas hacia arriba y las manos más allá de las rodillas.',
+          eu: 'Eseri besaurreak izterren gainean, esku-ahurrak gora eta eskuak belaunetatik harago.',
+        },
+        {
+          en: 'Let the hands bend down and the dumbbells roll to the fingers.',
+          es: 'Deja bajar las manos y que las mancuernas rueden hasta los dedos.',
+          eu: 'Utzi eskuak jaisten eta mankuernak hatzetaraino biratzen.',
+        },
+        {
+          en: 'Close the hands, curl the wrists up as far as you can and lower slowly.',
+          es: 'Cierra las manos, dobla las muñecas hacia arriba todo lo que puedas y baja despacio.',
+          eu: 'Itxi eskuak, tolestu eskumuturrak gora ahal duzun guztia eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the forearms off the thighs.',
+          es: 'Levantar los antebrazos.',
+          eu: 'Besaurreak izterretatik altxatzea.',
+        },
+      ],
     },
     muscles: { forearms: 4 },
     sports: ['climbing', 'tennis'],
@@ -5697,9 +9425,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri eskuoihal bat bularraren azpian bankuak gehiegi estutzen badu.',
     },
     instructions: {
-      en: 'Tilt the bench about 45 degrees and lie with the chest on it, letting the arms hang with the palms forward. Bend the elbows to lift the dumbbells toward the shoulders without moving the upper arms, squeeze and lower slowly until the arms are straight. Common mistake: letting the elbows swing back or forward.',
-      es: 'Inclina el banco unos 45 grados y apoya el pecho, con los brazos colgando y las palmas al frente. Dobla los codos para subir las mancuernas hacia los hombros sin mover la parte alta del brazo, aprieta y baja despacio hasta estirar. Error común: mover los codos adelante o atrás.',
-      eu: 'Inklinatu bankua 45 gradu inguru eta bermatu bularra, besoak zintzilik eta esku-ahurrak aurrera. Tolestu ukondoak mankuernak sorbaldetarantz igotzeko goiko besoak mugitu gabe, estutu eta jaitsi poliki luzatu arte. Ohiko akatsa: ukondoak aurrera edo atzera mugitzea.',
+      steps: [
+        {
+          en: 'Tilt the bench about 45 degrees and lie with the chest on it, letting the arms hang with the palms forward.',
+          es: 'Inclina el banco unos 45 grados y apoya el pecho, con los brazos colgando y las palmas al frente.',
+          eu: 'Inklinatu bankua 45 gradu inguru eta bermatu bularra, besoak zintzilik eta esku-ahurrak aurrera.',
+        },
+        {
+          en: 'Bend the elbows to lift the dumbbells toward the shoulders without moving the upper arms, squeeze and lower slowly until the arms are straight.',
+          es: 'Dobla los codos para subir las mancuernas hacia los hombros sin mover la parte alta del brazo, aprieta y baja despacio hasta estirar.',
+          eu: 'Tolestu ukondoak mankuernak sorbaldetarantz igotzeko goiko besoak mugitu gabe, estutu eta jaitsi poliki luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows swing back or forward.',
+          es: 'Mover los codos adelante o atrás.',
+          eu: 'Ukondoak aurrera edo atzera mugitzea.',
+        },
+      ],
     },
     muscles: { biceps: 4, forearms: 1 },
     sports: ['climbing', 'rowing'],
@@ -5733,9 +9477,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Besoak atzean edukitzeak sorbaldaren aurrealdea luzatzen du. Jaitsi gutxiago hor sentitzen baduzu, edo egin flexioak eskuak elkartuta.',
     },
     instructions: {
-      en: 'Sit on the bench with the hands beside the hips and the fingers forward. Slide the hips off, with the knees bent and the feet flat. Bend the elbows straight back until they reach about 90 degrees, keeping the back close to the bench, then push up. Common mistakes: letting the hips drift away from the bench and the shoulders rise to the ears.',
-      es: 'Siéntate en el banco con las manos junto a la cadera y los dedos al frente. Saca la cadera, con las rodillas dobladas y los pies planos. Dobla los codos hacia atrás hasta unos 90 grados, con la espalda cerca del banco, y empuja. Errores comunes: alejar la cadera del banco y subir los hombros hacia las orejas.',
-      eu: 'Eseri bankuan eskuak aldaken ondoan eta hatzak aurrera. Atera aldakak, belaunak tolestuta eta oinak lau. Tolestu ukondoak atzera 90 gradu inguru arte, bizkarra bankutik gertu, eta bultzatu. Ohiko akatsak: aldakak bankutik urruntzea eta sorbaldak belarrietara igotzea.',
+      steps: [
+        {
+          en: 'Sit on the bench with the hands beside the hips and the fingers forward.',
+          es: 'Siéntate en el banco con las manos junto a la cadera y los dedos al frente.',
+          eu: 'Eseri bankuan eskuak aldaken ondoan eta hatzak aurrera.',
+        },
+        {
+          en: 'Slide the hips off, with the knees bent and the feet flat.',
+          es: 'Saca la cadera, con las rodillas dobladas y los pies planos.',
+          eu: 'Atera aldakak, belaunak tolestuta eta oinak lau.',
+        },
+        {
+          en: 'Bend the elbows straight back until they reach about 90 degrees, keeping the back close to the bench, then push up.',
+          es: 'Dobla los codos hacia atrás hasta unos 90 grados, con la espalda cerca del banco, y empuja.',
+          eu: 'Tolestu ukondoak atzera 90 gradu inguru arte, bizkarra bankutik gertu, eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drift away from the bench.',
+          es: 'Alejar la cadera del banco.',
+          eu: 'Aldakak bankutik urruntzea.',
+        },
+        {
+          en: 'Letting the shoulders rise to the ears.',
+          es: 'Subir los hombros hacia las orejas.',
+          eu: 'Sorbaldak belarrietara igotzea.',
+        },
+      ],
     },
     muscles: { triceps: 3, chest: 2, 'front-delts': 2 },
     sports: ['basketball', 'martial-arts'],
@@ -5770,9 +9540,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Belaunikatu zerbait bigunen gainean eta hasi pisu gutxirekin. Hemen bizkarra biribiltzea da helburua.',
     },
     instructions: {
-      en: 'Kneel facing the pulley and hold the rope beside the head. Keep the hips still and curl the ribs toward the hips, rounding the back and breathing out. Pause and return slowly until you feel the belly stretch. Common mistakes: sitting back on the heels and pulling with the arms.',
-      es: 'Arrodíllate de cara a la polea y sujeta la cuerda junto a la cabeza. Sin mover la cadera, enrolla las costillas hacia ella, redondeando la espalda y soltando el aire. Haz una pausa y vuelve despacio hasta notar que se estira el abdomen. Errores comunes: sentarse en los talones y tirar con los brazos.',
-      eu: 'Belaunikatu poleari begira eta eutsi sokari buruaren ondoan. Aldakak mugitu gabe, bildu saihetsak haietarantz, bizkarra biribilduz eta arnasa botaz. Egin pausa eta itzuli poliki sabela luzatzen sentitu arte. Ohiko akatsak: orpoetan esertzea eta besoekin tiratzea.',
+      steps: [
+        {
+          en: 'Kneel facing the pulley and hold the rope beside the head.',
+          es: 'Arrodíllate de cara a la polea y sujeta la cuerda junto a la cabeza.',
+          eu: 'Belaunikatu poleari begira eta eutsi sokari buruaren ondoan.',
+        },
+        {
+          en: 'Keep the hips still and curl the ribs toward the hips, rounding the back and breathing out.',
+          es: 'Sin mover la cadera, enrolla las costillas hacia ella, redondeando la espalda y soltando el aire.',
+          eu: 'Aldakak mugitu gabe, bildu saihetsak haietarantz, bizkarra biribilduz eta arnasa botaz.',
+        },
+        {
+          en: 'Pause and return slowly until you feel the belly stretch.',
+          es: 'Haz una pausa y vuelve despacio hasta notar que se estira el abdomen.',
+          eu: 'Egin pausa eta itzuli poliki sabela luzatzen sentitu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Sitting back on the heels.',
+          es: 'Sentarse en los talones.',
+          eu: 'Orpoetan esertzea.',
+        },
+        {
+          en: 'Pulling with the arms.',
+          es: 'Tirar con los brazos.',
+          eu: 'Besoekin tiratzea.',
+        },
+      ],
     },
     muscles: { abs: 4, obliques: 1 },
     sports: ['martial-arts', 'swimming'],
@@ -5806,9 +9602,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia baloi arinarekin eta bira geldoekin. Makurtu gutxiago gerrialdea nekatzen bazaizu.',
     },
     instructions: {
-      en: 'Sit with the knees bent and the heels on the floor, and lean back with the chest tall until the belly tightens. Hold the ball in front of the chest and turn the shoulders to one side, then to the other, slowly. Common mistakes: moving only the arms while the chest stays still and slumping the back.',
-      es: 'Siéntate con las rodillas dobladas y los talones en el suelo e inclínate atrás con el pecho alto hasta notar que se tensa el abdomen. Con el balón delante del pecho, gira los hombros a un lado y al otro, despacio. Errores comunes: mover solo los brazos con el pecho quieto y encorvar la espalda.',
-      eu: 'Eseri belaunak tolestuta eta orpoak lurrean, eta makurtu atzera bularra goian duzula sabela tenkatu arte. Baloia bularraren aurrean, biratu sorbaldak alde batera eta bestera, poliki. Ohiko akatsak: besoak bakarrik mugitzea bularra geldi dela eta bizkarra okertzea.',
+      steps: [
+        {
+          en: 'Sit with the knees bent and the heels on the floor, and lean back with the chest tall until the belly tightens.',
+          es: 'Siéntate con las rodillas dobladas y los talones en el suelo e inclínate atrás con el pecho alto hasta notar que se tensa el abdomen.',
+          eu: 'Eseri belaunak tolestuta eta orpoak lurrean, eta makurtu atzera bularra goian duzula sabela tenkatu arte.',
+        },
+        {
+          en: 'Hold the ball in front of the chest and turn the shoulders to one side, then to the other, slowly.',
+          es: 'Con el balón delante del pecho, gira los hombros a un lado y al otro, despacio.',
+          eu: 'Baloia bularraren aurrean, biratu sorbaldak alde batera eta bestera, poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Moving only the arms while the chest stays still.',
+          es: 'Mover solo los brazos con el pecho quieto.',
+          eu: 'Besoak bakarrik mugitzea bularra geldi dela.',
+        },
+        {
+          en: 'Slumping the back.',
+          es: 'Encorvar la espalda.',
+          eu: 'Bizkarra okertzea.',
+        },
+      ],
     },
     muscles: { obliques: 3, abs: 2 },
     sports: ['martial-arts', 'tennis', 'skiing', 'surfing'],
@@ -5842,9 +9659,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Menderatu lehenik zintzilikako hanka-jasotze geldoak. Hankak albora erortzen uzteak tirakada ematen die bizkarrari eta sorbaldei.',
     },
     instructions: {
-      en: 'Hang from the bar and lift the legs until the feet are near bar height. Lower them slowly to one side, stop before you lose control and bring them across to the other. Keep the arms straight. Common mistakes: using momentum and going too low. Begin with the knees bent and small turns.',
-      es: 'Cuélgate y sube las piernas hasta que los pies queden cerca de la barra. Bájalas despacio a un lado, para antes de perder el control y llévalas al otro. Mantén los brazos estirados. Errores comunes: usar impulso y bajar demasiado. Empieza con las rodillas dobladas y giros pequeños.',
-      eu: 'Zintzilikatu eta igo hankak oinak barratik gertu egon arte. Jaitsi poliki alde batera, gelditu kontrola galdu aurretik eta eraman bestera. Mantendu besoak luzatuta. Ohiko akatsak: bultzada erabiltzea eta gehiegi jaistea. Hasi belaunak tolestuta eta bira txikiekin.',
+      steps: [
+        {
+          en: 'Hang from the bar and lift the legs until the feet are near bar height.',
+          es: 'Cuélgate y sube las piernas hasta que los pies queden cerca de la barra.',
+          eu: 'Zintzilikatu eta igo hankak oinak barratik gertu egon arte.',
+        },
+        {
+          en: 'Lower them slowly to one side, stop before you lose control and bring them across to the other. Keep the arms straight.',
+          es: 'Bájalas despacio a un lado, para antes de perder el control y llévalas al otro. Mantén los brazos estirados.',
+          eu: 'Jaitsi poliki alde batera, gelditu kontrola galdu aurretik eta eraman bestera. Mantendu besoak luzatuta.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using momentum.',
+          es: 'Usar impulso.',
+          eu: 'Bultzada erabiltzea.',
+        },
+        {
+          en: 'Going too low.',
+          es: 'Bajar demasiado.',
+          eu: 'Gehiegi jaistea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Begin with the knees bent and small turns.',
+          es: 'Empieza con las rodillas dobladas y giros pequeños.',
+          eu: 'Hasi belaunak tolestuta eta bira txikiekin.',
+        },
+      ],
     },
     muscles: { obliques: 4, abs: 3, forearms: 2 },
     sports: ['climbing', 'martial-arts'],
@@ -5879,9 +9724,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hartu eta utzi pisua belaunak tolestuta eta bizkarra zuzen.',
     },
     instructions: {
-      en: 'Hold the dumbbell at one side and stand tall with the shoulders level. Tighten the belly and walk with short, steady steps, breathing normally. Finish and switch hands. Common mistakes: leaning toward the weight, or so far away from it that the body bends the other way; stay straight as if you carried nothing.',
-      es: 'Sujeta la mancuerna a un lado y ponte erguido con los hombros a la misma altura. Aprieta el abdomen y camina con pasos cortos y firmes, respirando con normalidad. Termina y cambia de mano. Errores comunes: inclinarse hacia el peso o demasiado hacia el lado contrario; ve recto como si no llevaras nada.',
-      eu: 'Eutsi mankuernari alde batean eta jarri zuzen, sorbaldak parean. Estutu sabela eta ibili urrats labur eta irmoekin, arnasa normal hartuz. Amaitu eta aldatu eskua. Ohiko akatsak: pisurantz makurtzea edo kontrako aldera gehiegi; joan zuzen, ezer eramango ez bazenu bezala.',
+      steps: [
+        {
+          en: 'Hold the dumbbell at one side and stand tall with the shoulders level.',
+          es: 'Sujeta la mancuerna a un lado y ponte erguido con los hombros a la misma altura.',
+          eu: 'Eutsi mankuernari alde batean eta jarri zuzen, sorbaldak parean.',
+        },
+        {
+          en: 'Tighten the belly and walk with short, steady steps, breathing normally.',
+          es: 'Aprieta el abdomen y camina con pasos cortos y firmes, respirando con normalidad.',
+          eu: 'Estutu sabela eta ibili urrats labur eta irmoekin, arnasa normal hartuz.',
+        },
+        {
+          en: 'Finish and switch hands.',
+          es: 'Termina y cambia de mano.',
+          eu: 'Amaitu eta aldatu eskua.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning toward the weight, or so far away from it that the body bends the other way. Stay straight as if you carried nothing.',
+          es: 'Inclinarse hacia el peso o demasiado hacia el lado contrario. Ve recto como si no llevaras nada.',
+          eu: 'Pisurantz makurtzea edo kontrako aldera gehiegi. Joan zuzen, ezer eramango ez bazenu bezala.',
+        },
+      ],
     },
     muscles: { obliques: 3, forearms: 3, 'upper-back': 2 },
     sports: ['hiking', 'climbing'],
@@ -5916,9 +9782,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia pisu gutxirekin eta mugimendu jarraituarekin.',
     },
     instructions: {
-      en: 'Stand side-on to a high pulley with the feet wider than the shoulders and hold the handle with both hands. With almost straight arms, bring it down across the body to the opposite hip, turning the chest and hips and letting the back heel lift. Return slowly. Finish and switch. Common mistake: pulling only with the arms while the body stays still.',
-      es: 'Ponte de lado a una polea alta con los pies más separados que los hombros y coge el agarre con las dos manos. Con los brazos casi estirados, crúzalo por delante hasta la cadera contraria, girando pecho y cadera y dejando que se levante el talón de atrás. Vuelve despacio. Termina y cambia. Error común: tirar solo con los brazos y el cuerpo quieto.',
-      eu: 'Jarri polea altu bati alboz, oinak sorbaldak baino zabalago, eta heldu heldulekuari bi eskuekin. Besoak ia luzatuta, eraman gorputzaren aurretik kontrako aldakara, bularra eta aldakak biratuz eta atzeko orpoa altxatzen utziz. Itzuli poliki. Amaitu eta aldatu. Ohiko akatsa: besoekin bakarrik tiratzea gorputza geldi dela.',
+      steps: [
+        {
+          en: 'Stand side-on to a high pulley with the feet wider than the shoulders and hold the handle with both hands.',
+          es: 'Ponte de lado a una polea alta con los pies más separados que los hombros y coge el agarre con las dos manos.',
+          eu: 'Jarri polea altu bati alboz, oinak sorbaldak baino zabalago, eta heldu heldulekuari bi eskuekin.',
+        },
+        {
+          en: 'With almost straight arms, bring it down across the body to the opposite hip, turning the chest and hips and letting the back heel lift. Return slowly.',
+          es: 'Con los brazos casi estirados, crúzalo por delante hasta la cadera contraria, girando pecho y cadera y dejando que se levante el talón de atrás. Vuelve despacio.',
+          eu: 'Besoak ia luzatuta, eraman gorputzaren aurretik kontrako aldakara, bularra eta aldakak biratuz eta atzeko orpoa altxatzen utziz. Itzuli poliki.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling only with the arms while the body stays still.',
+          es: 'Tirar solo con los brazos y el cuerpo quieto.',
+          eu: 'Besoekin bakarrik tiratzea gorputza geldi dela.',
+        },
+      ],
     },
     muscles: { obliques: 3, abs: 2 },
     sports: ['tennis', 'martial-arts', 'skiing', 'surfing'],
@@ -5952,9 +9839,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jaitsi hankak gutxiago gerrialdea arkuatzen bada.',
     },
     instructions: {
-      en: 'Lie on your back with the knees bent above the hips. Hold the bench beside the head or, on the floor, press the hands down at your sides. Curl the hips up and bring the knees toward the chest until the lower back lifts, breathing out. Lower slowly, without letting the back arch. Common mistake: swinging the legs; the hips should roll up, not be thrown.',
-      es: 'Túmbate boca arriba con las rodillas dobladas sobre la cadera. Agárrate al banco junto a la cabeza o, en el suelo, apoya las manos a los lados. Enrolla la cadera y lleva las rodillas hacia el pecho hasta despegar la zona lumbar, soltando el aire. Baja despacio sin arquear la espalda. Error común: balancear las piernas; la cadera debe enrollarse, no lanzarse.',
-      eu: 'Etzan ahoz gora belaunak aldaken gainean tolestuta. Heldu bankuari buruaren ondoan edo, lurrean, jarri eskuak alboetan. Bildu aldakak eta eraman belaunak bularrerantz gerrialdea altxatu arte, arnasa botaz. Jaitsi poliki bizkarra arkuatu gabe. Ohiko akatsa: hankak kulunkatzea; aldakak bildu egin behar dira, ez jaurti.',
+      steps: [
+        {
+          en: 'Lie on your back with the knees bent above the hips.',
+          es: 'Túmbate boca arriba con las rodillas dobladas sobre la cadera.',
+          eu: 'Etzan ahoz gora belaunak aldaken gainean tolestuta.',
+        },
+        {
+          en: 'Hold the bench beside the head or, on the floor, press the hands down at your sides.',
+          es: 'Agárrate al banco junto a la cabeza o, en el suelo, apoya las manos a los lados.',
+          eu: 'Heldu bankuari buruaren ondoan edo, lurrean, jarri eskuak alboetan.',
+        },
+        {
+          en: 'Curl the hips up and bring the knees toward the chest until the lower back lifts, breathing out.',
+          es: 'Enrolla la cadera y lleva las rodillas hacia el pecho hasta despegar la zona lumbar, soltando el aire.',
+          eu: 'Bildu aldakak eta eraman belaunak bularrerantz gerrialdea altxatu arte, arnasa botaz.',
+        },
+        {
+          en: 'Lower slowly, without letting the back arch.',
+          es: 'Baja despacio sin arquear la espalda.',
+          eu: 'Jaitsi poliki bizkarra arkuatu gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging the legs. The hips should roll up, not be thrown.',
+          es: 'Balancear las piernas. La cadera debe enrollarse, no lanzarse.',
+          eu: 'Hankak kulunkatzea. Aldakak bildu egin behar dira, ez jaurti.',
+        },
+      ],
     },
     muscles: { abs: 3 },
     sports: ['running', 'swimming'],
@@ -5989,9 +9902,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia oso pisu gutxirekin. Buruaren gainean gutxi ere astuna da; probatu lehenik esku hutsik.',
     },
     instructions: {
-      en: 'Stand with the feet at shoulder width and hold the dumbbells overhead with straight arms. Tighten the belly and glutes. Lean slowly to one side as far as you can control, come back to the middle with the waist and go to the other side. Common mistakes: using too much weight, leaning forward and pushing the hips out to the side.',
-      es: 'De pie con los pies al ancho de los hombros, sujeta las mancuernas arriba con los brazos estirados. Aprieta abdomen y glúteos. Inclínate despacio hacia un lado hasta donde controles, vuelve al centro con la cintura y ve al otro lado. Errores comunes: usar demasiado peso, inclinarse hacia delante y sacar la cadera hacia un lado.',
-      eu: 'Zutik, oinak sorbalden zabaleran, eutsi mankuernei goian besoak luzatuta. Estutu sabela eta gluteoak. Makurtu poliki alde batera kontrolatzen duzuneraino, itzuli erdira gerriarekin eta joan beste aldera. Ohiko akatsak: pisu gehiegi erabiltzea, aurrera makurtzea eta aldakak albora ateratzea.',
+      steps: [
+        {
+          en: 'Stand with the feet at shoulder width and hold the dumbbells overhead with straight arms. Tighten the belly and glutes.',
+          es: 'De pie con los pies al ancho de los hombros, sujeta las mancuernas arriba con los brazos estirados. Aprieta abdomen y glúteos.',
+          eu: 'Zutik, oinak sorbalden zabaleran, eutsi mankuernei goian besoak luzatuta. Estutu sabela eta gluteoak.',
+        },
+        {
+          en: 'Lean slowly to one side as far as you can control, come back to the middle with the waist and go to the other side.',
+          es: 'Inclínate despacio hacia un lado hasta donde controles, vuelve al centro con la cintura y ve al otro lado.',
+          eu: 'Makurtu poliki alde batera kontrolatzen duzuneraino, itzuli erdira gerriarekin eta joan beste aldera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using too much weight.',
+          es: 'Usar demasiado peso.',
+          eu: 'Pisu gehiegi erabiltzea.',
+        },
+        {
+          en: 'Leaning forward.',
+          es: 'Inclinarse hacia delante.',
+          eu: 'Aurrera makurtzea.',
+        },
+        {
+          en: 'Pushing the hips out to the side.',
+          es: 'Sacar la cadera hacia un lado.',
+          eu: 'Aldakak albora ateratzea.',
+        },
+      ],
     },
     muscles: { obliques: 3, 'lower-back': 1, 'side-delts': 1, abs: 1 },
     sports: ['martial-arts', 'swimming'],
@@ -6025,9 +9964,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eskuak eta sorbaldak sabela baino lehen nekatzen dira; jaitsi heldulekua askatu aurretik.',
     },
     instructions: {
-      en: 'Hang with straight arms and pull the shoulders away from the ears. Lift the legs in front of you, pushing the bar slightly forward and curling the hips up, until the toes touch it. Lower slowly. Common mistakes: swinging to get there and letting the legs fall. If you do not reach, bend the knees and bring them to the chest.',
-      es: 'Cuélgate con los brazos estirados y los hombros lejos de las orejas. Sube las piernas por delante, empujando un poco la barra y enrollando la cadera, hasta tocarla con los pies. Baja despacio. Errores comunes: balancearse para llegar y dejar caer las piernas. Si no llegas, dobla las rodillas y llévalas al pecho.',
-      eu: 'Zintzilikatu besoak luzatuta eta sorbaldak belarrietatik urrun. Igo hankak aurretik, barra pixka bat bultzatuz eta aldakak bilduz, oinekin ukitu arte. Jaitsi poliki. Ohiko akatsak: kulunkatzea iristeko eta hankak erortzen uztea. Iristen ez bazara, tolestu belaunak eta eraman bularrera.',
+      steps: [
+        {
+          en: 'Hang with straight arms and pull the shoulders away from the ears.',
+          es: 'Cuélgate con los brazos estirados y los hombros lejos de las orejas.',
+          eu: 'Zintzilikatu besoak luzatuta eta sorbaldak belarrietatik urrun.',
+        },
+        {
+          en: 'Lift the legs in front of you, pushing the bar slightly forward and curling the hips up, until the toes touch it. Lower slowly.',
+          es: 'Sube las piernas por delante, empujando un poco la barra y enrollando la cadera, hasta tocarla con los pies. Baja despacio.',
+          eu: 'Igo hankak aurretik, barra pixka bat bultzatuz eta aldakak bilduz, oinekin ukitu arte. Jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Swinging to get there.',
+          es: 'Balancearse para llegar.',
+          eu: 'Kulunkatzea iristeko.',
+        },
+        {
+          en: 'Letting the legs fall.',
+          es: 'Dejar caer las piernas.',
+          eu: 'Hankak erortzen uztea.',
+        },
+      ],
+      options: [
+        {
+          en: 'If you do not reach, bend the knees and bring them to the chest.',
+          es: 'Si no llegas, dobla las rodillas y llévalas al pecho.',
+          eu: 'Iristen ez bazara, tolestu belaunak eta eraman bularrera.',
+        },
+      ],
     },
     muscles: { abs: 4, 'hip-flexors': 3, lats: 1, forearms: 1 },
     sports: ['climbing', 'martial-arts'],
@@ -6061,9 +10028,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku nagusia estropezu egitea da: erabili eskailera lehor eta argiak, gelditu oinak astun dituzunean eta jaitsi beti oinez.',
     },
     instructions: {
-      en: 'Warm up for five minutes. Run up for 20 to 30 seconds, driving the arms and stepping firmly on each stair, then walk down slowly. Repeat when you can breathe comfortably. Common mistakes: starting at full speed without a warm-up and skipping steps when tired.',
-      es: 'Calienta cinco minutos. Sube corriendo de 20 a 30 segundos, moviendo los brazos y pisando con firmeza cada escalón, y baja andando despacio. Repite cuando respires con comodidad. Errores comunes: salir a tope sin calentar y saltarse escalones cuando estás cansado.',
-      eu: 'Berotu bost minutuz. Igo korrika 20-30 segundoz, besoei eraginez eta maila bakoitza irmo zapalduz, eta jaitsi oinez poliki. Errepikatu eroso arnasten duzunean. Ohiko akatsak: berotu gabe indar guztiz hastea eta nekatuta mailak saltatzea.',
+      steps: [
+        {
+          en: 'Warm up for five minutes.',
+          es: 'Calienta cinco minutos.',
+          eu: 'Berotu bost minutuz.',
+        },
+        {
+          en: 'Run up for 20 to 30 seconds, driving the arms and stepping firmly on each stair, then walk down slowly. Repeat when you can breathe comfortably.',
+          es: 'Sube corriendo de 20 a 30 segundos, moviendo los brazos y pisando con firmeza cada escalón, y baja andando despacio. Repite cuando respires con comodidad.',
+          eu: 'Igo korrika 20-30 segundoz, besoei eraginez eta maila bakoitza irmo zapalduz, eta jaitsi oinez poliki. Errepikatu eroso arnasten duzunean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Starting at full speed without a warm-up.',
+          es: 'Salir a tope sin calentar.',
+          eu: 'Berotu gabe indar guztiz hastea.',
+        },
+        {
+          en: 'Skipping steps when tired.',
+          es: 'Saltarse escalones cuando estás cansado.',
+          eu: 'Nekatuta mailak saltatzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, calves: 2, hamstrings: 2 },
     sports: ['running', 'hiking'],
@@ -6097,9 +10085,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gogorra. Ikasi lehenik mugimendua erritmo leunean, eta moteldu desegiten denean.',
     },
     instructions: {
-      en: 'Warm up for five minutes. Row hard for 1 minute and gently for 1 minute, and repeat until the time is up. Push with the legs first, then lean back slightly and pull the handle to the lower ribs; return in the opposite order. Common mistakes: going so fast in the first round that the rest suffer, and pulling with the arms before the legs have pushed.',
-      es: 'Calienta cinco minutos. Rema fuerte 1 minuto y suave 1 minuto, y repite hasta completar el tiempo. Empuja primero con las piernas, después inclínate un poco atrás y tira del agarre a las costillas bajas; vuelve en orden inverso. Errores comunes: ir tan rápido en la primera ronda que las demás se resienten y tirar con los brazos antes de empujar con las piernas.',
-      eu: 'Berotu bost minutuz. Egin arraun gogor minutu batez eta leun beste batez, eta errepikatu denbora bete arte. Bultzatu lehenik hankekin, gero makurtu pixka bat atzera eta ekarri heldulekua beheko saihetsetara; itzuli alderantzizko ordenan. Ohiko akatsak: lehen txandan azkarregi joatea, gainerakoak kaltetuz, eta hankekin bultzatu aurretik besoekin tiratzea.',
+      steps: [
+        {
+          en: 'Warm up for five minutes.',
+          es: 'Calienta cinco minutos.',
+          eu: 'Berotu bost minutuz.',
+        },
+        {
+          en: 'Row hard for 1 minute and gently for 1 minute, and repeat until the time is up.',
+          es: 'Rema fuerte 1 minuto y suave 1 minuto, y repite hasta completar el tiempo.',
+          eu: 'Egin arraun gogor minutu batez eta leun beste batez, eta errepikatu denbora bete arte.',
+        },
+        {
+          en: 'Push with the legs first, then lean back slightly and pull the handle to the lower ribs; return in the opposite order.',
+          es: 'Empuja primero con las piernas, después inclínate un poco atrás y tira del agarre a las costillas bajas; vuelve en orden inverso.',
+          eu: 'Bultzatu lehenik hankekin, gero makurtu pixka bat atzera eta ekarri heldulekua beheko saihetsetara; itzuli alderantzizko ordenan.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Going so fast in the first round that the rest suffer.',
+          es: 'Ir tan rápido en la primera ronda que las demás se resienten.',
+          eu: 'Lehen txandan azkarregi joatea, gainerakoak kaltetuz.',
+        },
+        {
+          en: 'Pulling with the arms before the legs have pushed.',
+          es: 'Tirar con los brazos antes de empujar con las piernas.',
+          eu: 'Hankekin bultzatu aurretik besoekin tiratzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 2, lats: 2, quads: 2, glutes: 2, hamstrings: 1, biceps: 1 },
     sports: ['rowing', 'swimming'],
@@ -6133,9 +10147,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Oso bizia: prestatu aste batzuetan leun pedalei emanez, eta galdetu lehenik medikuari bihotzeko arazorik baduzu.',
     },
     instructions: {
-      en: 'Set the saddle so the knee stays slightly bent with the pedal at the bottom. Warm up for five minutes. Pedal as fast as you can for 20 seconds with some resistance, then gently for 40 seconds, and repeat. Finish with a few easy minutes. Common mistakes: using so little resistance that you bounce on the saddle, and stopping dead after the last sprint.',
-      es: 'Ajusta el sillín para que la rodilla quede algo doblada con el pedal abajo. Calienta cinco minutos. Pedalea a tope 20 segundos con algo de resistencia y suave 40 segundos, y repite. Termina con unos minutos suaves. Errores comunes: poner tan poca resistencia que botas en el sillín y parar en seco tras el último sprint.',
-      eu: 'Doitu sela belauna pixka bat tolestuta gera dadin pedala behean dagoenean. Berotu bost minutuz. Eman pedalei indar guztiz 20 segundoz, erresistentzia pixka batekin, eta leun 40 segundoz, eta errepikatu. Amaitu minutu lasai batzuekin. Ohiko akatsak: selan jauzika ibiltzeko bezain erresistentzia gutxi jartzea eta azken esprintaren ondoren kolpean gelditzea.',
+      steps: [
+        {
+          en: 'Set the saddle so the knee stays slightly bent with the pedal at the bottom. Warm up for five minutes.',
+          es: 'Ajusta el sillín para que la rodilla quede algo doblada con el pedal abajo. Calienta cinco minutos.',
+          eu: 'Doitu sela belauna pixka bat tolestuta gera dadin pedala behean dagoenean. Berotu bost minutuz.',
+        },
+        {
+          en: 'Pedal as fast as you can for 20 seconds with some resistance, then gently for 40 seconds, and repeat. Finish with a few easy minutes.',
+          es: 'Pedalea a tope 20 segundos con algo de resistencia y suave 40 segundos, y repite. Termina con unos minutos suaves.',
+          eu: 'Eman pedalei indar guztiz 20 segundoz, erresistentzia pixka batekin, eta leun 40 segundoz, eta errepikatu. Amaitu minutu lasai batzuekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using so little resistance that you bounce on the saddle.',
+          es: 'Poner tan poca resistencia que botas en el sillín.',
+          eu: 'Selan jauzika ibiltzeko bezain erresistentzia gutxi jartzea.',
+        },
+        {
+          en: 'Stopping dead after the last sprint.',
+          es: 'Parar en seco tras el último sprint.',
+          eu: 'Azken esprintaren ondoren kolpean gelditzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 2, hamstrings: 2, calves: 1 },
     sports: ['cycling'],
@@ -6169,9 +10204,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bikiek asko lan egiten dute; egin labur lehen saioak, eta espero sokaren kolperen bat hanketan.',
     },
     instructions: {
-      en: 'Start with normal jumps to find the rhythm. Jump a little higher with the body straight and flick the wrists twice quickly, elbows close to the ribs. Land softly on the balls of the feet. Common mistakes: kicking the heels back or lifting the knees in the air, and turning the rope with the whole arm. Try one double between several single jumps first.',
-      es: 'Empieza con saltos normales para coger el ritmo. Salta un poco más alto con el cuerpo recto y da dos giros rápidos de muñeca, con los codos cerca de las costillas. Cae suave sobre la parte delantera del pie. Errores comunes: llevar los talones atrás o subir las rodillas en el aire y girar la cuerda con todo el brazo. Prueba primero un doble entre varios saltos simples.',
-      eu: 'Hasi jauzi arruntekin erritmoa hartzeko. Egin jauzi pixka bat gorago gorputza zuzen duzula eta biratu eskumuturrak bi aldiz azkar, ukondoak saihetsetatik gertu. Lurreratu leun oinaren aurrealdean. Ohiko akatsak: airean orpoak atzera eramatea edo belaunak igotzea, eta soka beso osoarekin biratzea. Probatu lehenik doble bat jauzi bakun batzuen artean.',
+      steps: [
+        {
+          en: 'Start with normal jumps to find the rhythm.',
+          es: 'Empieza con saltos normales para coger el ritmo.',
+          eu: 'Hasi jauzi arruntekin erritmoa hartzeko.',
+        },
+        {
+          en: 'Jump a little higher with the body straight and flick the wrists twice quickly, elbows close to the ribs.',
+          es: 'Salta un poco más alto con el cuerpo recto y da dos giros rápidos de muñeca, con los codos cerca de las costillas.',
+          eu: 'Egin jauzi pixka bat gorago gorputza zuzen duzula eta biratu eskumuturrak bi aldiz azkar, ukondoak saihetsetatik gertu.',
+        },
+        {
+          en: 'Land softly on the balls of the feet.',
+          es: 'Cae suave sobre la parte delantera del pie.',
+          eu: 'Lurreratu leun oinaren aurrealdean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Kicking the heels back or lifting the knees in the air.',
+          es: 'Llevar los talones atrás o subir las rodillas en el aire.',
+          eu: 'Airean orpoak atzera eramatea edo belaunak igotzea.',
+        },
+        {
+          en: 'Turning the rope with the whole arm.',
+          es: 'Girar la cuerda con todo el brazo.',
+          eu: 'Soka beso osoarekin biratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Try one double between several single jumps first.',
+          es: 'Prueba primero un doble entre varios saltos simples.',
+          eu: 'Probatu lehenik doble bat jauzi bakun batzuen artean.',
+        },
+      ],
     },
     muscles: { calves: 2, forearms: 1, abs: 1 },
     sports: ['martial-arts', 'basketball'],
@@ -6205,9 +10273,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia kutxa baxu eta egonkorrarekin. Moteldu ertza ukitzen hasten zarenean.',
     },
     instructions: {
-      en: 'Stand beside the box with one foot on top and the other on the floor. Push up and across so that the feet swap: the other foot lands on the box and the first one on the floor on the far side. Go back the same way, staying light with the knees soft. Common mistakes: looking away from the box and landing with only the toes on it.',
-      es: 'Ponte junto al cajón con un pie encima y el otro en el suelo. Empuja hacia arriba y hacia el lado para cambiar los pies: el otro queda sobre el cajón y el primero en el suelo, al otro lado. Vuelve igual, ligero y con las rodillas algo dobladas. Errores comunes: dejar de mirar el cajón y pisarlo solo con la punta.',
-      eu: 'Jarri kutxaren ondoan oin bat gainean eta bestea lurrean. Bultzatu gora eta albora oinak trukatzeko: bestea kutxaren gainean gelditzen da eta lehena lurrean, beste aldean. Itzuli berdin, arin eta belaunak pixka bat tolestuta. Ohiko akatsak: kutxari begiratzeari uztea eta oin-puntarekin bakarrik zapaltzea.',
+      steps: [
+        {
+          en: 'Stand beside the box with one foot on top and the other on the floor.',
+          es: 'Ponte junto al cajón con un pie encima y el otro en el suelo.',
+          eu: 'Jarri kutxaren ondoan oin bat gainean eta bestea lurrean.',
+        },
+        {
+          en: 'Push up and across so that the feet swap: the other foot lands on the box and the first one on the floor on the far side.',
+          es: 'Empuja hacia arriba y hacia el lado para cambiar los pies: el otro queda sobre el cajón y el primero en el suelo, al otro lado.',
+          eu: 'Bultzatu gora eta albora oinak trukatzeko: bestea kutxaren gainean gelditzen da eta lehena lurrean, beste aldean.',
+        },
+        {
+          en: 'Go back the same way, staying light with the knees soft.',
+          es: 'Vuelve igual, ligero y con las rodillas algo dobladas.',
+          eu: 'Itzuli berdin, arin eta belaunak pixka bat tolestuta.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Looking away from the box.',
+          es: 'Dejar de mirar el cajón.',
+          eu: 'Kutxari begiratzeari uztea.',
+        },
+        {
+          en: 'Landing with only the toes on the box.',
+          es: 'Pisar el cajón solo con la punta.',
+          eu: 'Kutxa oin-puntarekin bakarrik zapaltzea.',
+        },
+      ],
     },
     muscles: { quads: 1, calves: 1, glutes: 1 },
     sports: ['football', 'tennis', 'skiing'],
@@ -6241,9 +10335,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili errebote gutxi egiten duen baloia, aurpegian jo ez zaitzan.',
     },
     instructions: {
-      en: 'Stand with the feet at shoulder width and lift the ball overhead, rising tall. Throw it down hard just in front of the feet, bending the hips and knees and breathing out. Squat down with a flat back to pick it up. Common mistakes: throwing only with the arms and bending over with straight legs to pick up the ball.',
-      es: 'Pies al ancho de los hombros, sube el balón por encima de la cabeza y alárgate. Lánzalo fuerte justo delante de los pies, doblando cadera y rodillas y soltando el aire. Agáchate con la espalda recta para recogerlo. Errores comunes: lanzar solo con los brazos y recoger el balón con las piernas estiradas.',
-      eu: 'Oinak sorbalden zabaleran, igo baloia buruaren gainera eta luzatu. Bota gogor oinen aurre-aurrera, aldakak eta belaunak tolestuz eta arnasa botaz. Makurtu bizkarra zuzen hartzeko. Ohiko akatsak: besoekin bakarrik botatzea eta baloia hankak luzatuta dituzula jasotzea.',
+      steps: [
+        {
+          en: 'Stand with the feet at shoulder width and lift the ball overhead, rising tall.',
+          es: 'Pies al ancho de los hombros, sube el balón por encima de la cabeza y alárgate.',
+          eu: 'Oinak sorbalden zabaleran, igo baloia buruaren gainera eta luzatu.',
+        },
+        {
+          en: 'Throw it down hard just in front of the feet, bending the hips and knees and breathing out.',
+          es: 'Lánzalo fuerte justo delante de los pies, doblando cadera y rodillas y soltando el aire.',
+          eu: 'Bota gogor oinen aurre-aurrera, aldakak eta belaunak tolestuz eta arnasa botaz.',
+        },
+        {
+          en: 'Squat down with a flat back to pick it up.',
+          es: 'Agáchate con la espalda recta para recogerlo.',
+          eu: 'Makurtu bizkarra zuzen hartzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Throwing only with the arms.',
+          es: 'Lanzar solo con los brazos.',
+          eu: 'Besoekin bakarrik botatzea.',
+        },
+        {
+          en: 'Bending over with straight legs to pick up the ball.',
+          es: 'Recoger el balón con las piernas estiradas.',
+          eu: 'Baloia hankak luzatuta dituzula jasotzea.',
+        },
+      ],
     },
     muscles: { abs: 2, lats: 2, glutes: 1, 'front-delts': 1 },
     sports: ['basketball', 'martial-arts'],
@@ -6277,9 +10397,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jaitsi ukondoa pixka bat bularrean ordez sorbalda barruan sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand beside a wall or door frame and rest the forearm on it, elbow at shoulder height. Step forward with one foot and turn the chest slowly away until you feel the stretch. Breathe and hold for half of the time, then change arms. Common mistake: arching the lower back instead of turning the chest.',
-      es: 'Ponte junto a una pared o marco de puerta y apoya el antebrazo, con el codo a la altura del hombro. Da un paso adelante y gira el pecho despacio hacia el otro lado hasta notar el estiramiento. Respira, aguanta la mitad del tiempo y cambia de brazo. Error común: arquear la zona lumbar en vez de girar el pecho.',
-      eu: 'Jarri horma edo ate-marko baten ondoan eta bermatu besaurrea, ukondoa sorbaldaren altueran. Eman urrats bat aurrera eta biratu bularra poliki beste aldera luzaketa sentitu arte. Hartu arnasa, eutsi denboraren erdian eta aldatu besoa. Ohiko akatsa: gerrialdea arkuatzea bularra biratu beharrean.',
+      steps: [
+        {
+          en: 'Stand beside a wall or door frame and rest the forearm on it, elbow at shoulder height.',
+          es: 'Ponte junto a una pared o marco de puerta y apoya el antebrazo, con el codo a la altura del hombro.',
+          eu: 'Jarri horma edo ate-marko baten ondoan eta bermatu besaurrea, ukondoa sorbaldaren altueran.',
+        },
+        {
+          en: 'Step forward with one foot and turn the chest slowly away until you feel the stretch.',
+          es: 'Da un paso adelante y gira el pecho despacio hacia el otro lado hasta notar el estiramiento.',
+          eu: 'Eman urrats bat aurrera eta biratu bularra poliki beste aldera luzaketa sentitu arte.',
+        },
+        {
+          en: 'Breathe and hold for half of the time, then change arms.',
+          es: 'Respira, aguanta la mitad del tiempo y cambia de brazo.',
+          eu: 'Hartu arnasa, eutsi denboraren erdian eta aldatu besoa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back instead of turning the chest.',
+          es: 'Arquear la zona lumbar en vez de girar el pecho.',
+          eu: 'Gerrialdea arkuatzea bularra biratu beharrean.',
+        },
+      ],
     },
     muscles: { chest: 0, 'front-delts': 0 },
     sports: ['swimming', 'tennis', 'surfing'],
@@ -6314,9 +10455,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Tolestu belauna pixka bat hankan inurridura sentitzen baduzu.',
     },
     instructions: {
-      en: 'Lie on your back and loop the band around the sole of one foot. Straighten that leg and pull gently until you feel the back of the thigh stretch. Keep the other leg on the floor, bent or straight. Breathe, hold and switch. Common mistakes: lifting the hips off the floor and pulling so hard that the leg shakes.',
-      es: 'Túmbate boca arriba y pasa la banda por la planta de un pie. Estira esa pierna y tira con suavidad hasta notar la parte trasera del muslo. La otra pierna queda en el suelo, doblada o estirada. Respira, aguanta y cambia. Errores comunes: despegar la cadera del suelo y tirar tanto que tiembla la pierna.',
-      eu: 'Etzan ahoz gora eta pasatu banda oin baten zolatik. Luzatu hanka hori eta tira leunki izterraren atzealdea luzatzen sentitu arte. Beste hanka lurrean, tolestuta edo luzatuta. Hartu arnasa, eutsi eta aldatu. Ohiko akatsak: aldakak lurretik altxatzea eta hankak dardara egiteko bezain gogor tiratzea.',
+      steps: [
+        {
+          en: 'Lie on your back and loop the band around the sole of one foot.',
+          es: 'Túmbate boca arriba y pasa la banda por la planta de un pie.',
+          eu: 'Etzan ahoz gora eta pasatu banda oin baten zolatik.',
+        },
+        {
+          en: 'Straighten that leg and pull gently until you feel the back of the thigh stretch.',
+          es: 'Estira esa pierna y tira con suavidad hasta notar la parte trasera del muslo.',
+          eu: 'Luzatu hanka hori eta tira leunki izterraren atzealdea luzatzen sentitu arte.',
+        },
+        {
+          en: 'Keep the other leg on the floor, bent or straight.',
+          es: 'La otra pierna queda en el suelo, doblada o estirada.',
+          eu: 'Beste hanka lurrean, tolestuta edo luzatuta.',
+        },
+        {
+          en: 'Breathe, hold and switch.',
+          es: 'Respira, aguanta y cambia.',
+          eu: 'Hartu arnasa, eutsi eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the hips off the floor.',
+          es: 'Despegar la cadera del suelo.',
+          eu: 'Aldakak lurretik altxatzea.',
+        },
+        {
+          en: 'Pulling so hard that the leg shakes.',
+          es: 'Tirar tanto que tiembla la pierna.',
+          eu: 'Hankak dardara egiteko bezain gogor tiratzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 0, 'lower-back': 0 },
     sports: ['running', 'hiking'],
@@ -6351,9 +10523,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Belauna asko tolesten du. Erabili kuxin lodia eta urrundu belauna hormatik gehiegi bada.',
     },
     instructions: {
-      en: 'Kneel with your back to a wall, one knee on a cushion close to it and that shin resting up against the wall. Put the other foot flat in front. Squeeze the glute of the back leg and raise the chest slowly until you feel the front of the thigh. Breathe, hold and switch. Common mistake: arching the lower back to get upright; stay lower and keep the glute tight.',
-      es: 'Arrodíllate de espaldas a una pared, con una rodilla sobre un cojín cerca de ella y esa espinilla apoyada hacia arriba en la pared. Pon el otro pie plano delante. Aprieta el glúteo de la pierna de atrás y sube el pecho despacio hasta notar la parte delantera del muslo. Respira, aguanta y cambia. Error común: arquear la zona lumbar para subir; quédate más abajo con el glúteo apretado.',
-      eu: 'Belaunikatu hormari bizkarra emanda, belaun bat haren ondoan kuxin batean eta berna hori gorantz horman bermatuta. Jarri beste oina lau aurrean. Estutu atzeko hankaren gluteoa eta igo bularra poliki izterraren aurrealdea sentitu arte. Hartu arnasa, eutsi eta aldatu. Ohiko akatsa: gerrialdea arkuatzea igotzeko; geratu beherago gluteoa estututa.',
+      steps: [
+        {
+          en: 'Kneel with your back to a wall, one knee on a cushion close to it and that shin resting up against the wall.',
+          es: 'Arrodíllate de espaldas a una pared, con una rodilla sobre un cojín cerca de ella y esa espinilla apoyada hacia arriba en la pared.',
+          eu: 'Belaunikatu hormari bizkarra emanda, belaun bat haren ondoan kuxin batean eta berna hori gorantz horman bermatuta.',
+        },
+        {
+          en: 'Put the other foot flat in front.',
+          es: 'Pon el otro pie plano delante.',
+          eu: 'Jarri beste oina lau aurrean.',
+        },
+        {
+          en: 'Squeeze the glute of the back leg and raise the chest slowly until you feel the front of the thigh.',
+          es: 'Aprieta el glúteo de la pierna de atrás y sube el pecho despacio hasta notar la parte delantera del muslo.',
+          eu: 'Estutu atzeko hankaren gluteoa eta igo bularra poliki izterraren aurrealdea sentitu arte.',
+        },
+        {
+          en: 'Breathe, hold and switch.',
+          es: 'Respira, aguanta y cambia.',
+          eu: 'Hartu arnasa, eutsi eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the lower back to get upright. Stay lower and keep the glute tight.',
+          es: 'Arquear la zona lumbar para subir. Quédate más abajo con el glúteo apretado.',
+          eu: 'Gerrialdea arkuatzea igotzeko. Geratu beherago gluteoa estututa.',
+        },
+      ],
     },
     muscles: { quads: 0, 'hip-flexors': 0 },
     sports: ['running', 'cycling'],
@@ -6387,9 +10585,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri kuxin bat belaunen azpian, eta jaitsi gutxiago sorbaldan ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Kneel facing a bench and rest the elbows on it at shoulder width. Tighten the belly, move the hips back and let the chest sink between the arms, breathing out, until you feel the upper back and armpits stretch. Pause for a few seconds and come back slowly. Common mistake: letting the lower back sag; the bend should be felt between the shoulder blades.',
-      es: 'Arrodíllate frente a un banco y apoya los codos en él al ancho de los hombros. Aprieta el abdomen, lleva la cadera atrás y deja bajar el pecho entre los brazos, soltando el aire, hasta notar el estiramiento en la espalda alta y las axilas. Aguanta unos segundos y vuelve despacio. Error común: hundir la zona lumbar; debes notarlo entre las escápulas.',
-      eu: 'Belaunikatu banku bati begira eta bermatu ukondoak bertan sorbalden zabaleran. Estutu sabela, eraman aldakak atzera eta utzi bularra besoen artean jaisten, arnasa botaz, goiko bizkarrean eta besapeetan luzaketa sentitu arte. Eutsi segundo batzuk eta itzuli poliki. Ohiko akatsa: gerrialdea hondoratzea; omoplatoen artean sentitu behar duzu.',
+      steps: [
+        {
+          en: 'Kneel facing a bench and rest the elbows on it at shoulder width.',
+          es: 'Arrodíllate frente a un banco y apoya los codos en él al ancho de los hombros.',
+          eu: 'Belaunikatu banku bati begira eta bermatu ukondoak bertan sorbalden zabaleran.',
+        },
+        {
+          en: 'Tighten the belly, move the hips back and let the chest sink between the arms, breathing out, until you feel the upper back and armpits stretch.',
+          es: 'Aprieta el abdomen, lleva la cadera atrás y deja bajar el pecho entre los brazos, soltando el aire, hasta notar el estiramiento en la espalda alta y las axilas.',
+          eu: 'Estutu sabela, eraman aldakak atzera eta utzi bularra besoen artean jaisten, arnasa botaz, goiko bizkarrean eta besapeetan luzaketa sentitu arte.',
+        },
+        {
+          en: 'Pause for a few seconds and come back slowly.',
+          es: 'Aguanta unos segundos y vuelve despacio.',
+          eu: 'Eutsi segundo batzuk eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the lower back sag. The bend should be felt between the shoulder blades.',
+          es: 'Hundir la zona lumbar. Debes notarlo entre las escápulas.',
+          eu: 'Gerrialdea hondoratzea. Omoplatoen artean sentitu behar duzu.',
+        },
+      ],
     },
     muscles: { 'upper-back': 0, lats: 0 },
     sports: ['rowing', 'cycling', 'surfing'],
@@ -6424,9 +10643,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Mugitu banda edo egin bandarik gabe orkatilaren aurrealdean ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Fix the band low behind you and loop it across the front of the ankle, right at the crease. Step forward until it pulls, with the hands on a wall for balance. With the whole foot on the floor, push the knee forward over the toes, pause and return slowly. Finish and switch. Common mistakes: placing the band up on the shin, lifting the heel and letting the knee fall inward.',
-      es: 'Fija la banda detrás de ti, cerca del suelo, y pásala por delante del tobillo, justo en el pliegue. Avanza hasta que tire, con las manos en una pared para el equilibrio. Con todo el pie en el suelo, lleva la rodilla hacia delante sobre los dedos, haz una pausa y vuelve despacio. Termina y cambia. Errores comunes: poner la banda en la espinilla, levantar el talón y meter la rodilla hacia dentro.',
-      eu: 'Finkatu banda zure atzean, lurretik gertu, eta pasatu orkatilaren aurretik, tolesdura-tolesduran. Egin aurrera tiraka hasi arte, eskuak horman orekarako. Oin osoa lurrean, eraman belauna aurrera behatzen gainera, egin pausa eta itzuli poliki. Amaitu eta aldatu. Ohiko akatsak: banda bernan jartzea, orpoa altxatzea eta belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Fix the band low behind you and loop it across the front of the ankle, right at the crease.',
+          es: 'Fija la banda detrás de ti, cerca del suelo, y pásala por delante del tobillo, justo en el pliegue.',
+          eu: 'Finkatu banda zure atzean, lurretik gertu, eta pasatu orkatilaren aurretik, tolesdura-tolesduran.',
+        },
+        {
+          en: 'Step forward until it pulls, with the hands on a wall for balance.',
+          es: 'Avanza hasta que tire, con las manos en una pared para el equilibrio.',
+          eu: 'Egin aurrera tiraka hasi arte, eskuak horman orekarako.',
+        },
+        {
+          en: 'With the whole foot on the floor, push the knee forward over the toes, pause and return slowly.',
+          es: 'Con todo el pie en el suelo, lleva la rodilla hacia delante sobre los dedos, haz una pausa y vuelve despacio.',
+          eu: 'Oin osoa lurrean, eraman belauna aurrera behatzen gainera, egin pausa eta itzuli poliki.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Placing the band up on the shin.',
+          es: 'Poner la banda en la espinilla.',
+          eu: 'Banda bernan jartzea.',
+        },
+        {
+          en: 'Lifting the heel.',
+          es: 'Levantar el talón.',
+          eu: 'Orpoa altxatzea.',
+        },
+        {
+          en: 'Letting the knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Belauna barrura erortzea.',
+        },
+      ],
     },
     muscles: { ankles: 0, calves: 0 },
     sports: ['running', 'skiing'],
@@ -6460,9 +10715,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jasotze teknikoa. Ikasi barra hutsarekin, ahal bada entrenatzaile batekin, barra askatu dezakezun leku batean.',
     },
     instructions: {
-      en: 'Stand with the bar over the middle of the feet and hold it a little wider than the legs, with a flat back. Push the floor away slowly at first. When the bar passes the knees, stand up as fast as you can, keeping it close. Then bend the knees, swing the elbows forward and catch the bar on the shoulders. Stand tall. Common mistakes: pulling with the arms too early, letting the bar swing away and catching it with low elbows.',
-      es: 'Ponte con la barra sobre la mitad de los pies y agárrala algo por fuera de las piernas, con la espalda recta. Empuja el suelo, despacio al principio. Cuando la barra pase las rodillas, levántate lo más rápido que puedas, sin separarla. Dobla las rodillas, lanza los codos al frente y recíbela en los hombros. Ponte de pie. Errores comunes: tirar con los brazos demasiado pronto, alejar la barra y recibirla con los codos bajos.',
-      eu: 'Jarri barra oinen erdiaren gainean duzula eta heldu hanken kanpoaldetik, bizkarra zuzen. Bultzatu lurra, hasieran poliki. Barrak belaunak gainditzean, zutitu ahalik eta azkarren, gertu mantenduz. Tolestu belaunak, bota ukondoak aurrera eta hartu barra sorbaldetan. Zutitu. Ohiko akatsak: besoekin goizegi tiratzea, barra urruntzea eta ukondoak behean dituzula hartzea.',
+      steps: [
+        {
+          en: 'Stand with the bar over the middle of the feet and hold it a little wider than the legs, with a flat back.',
+          es: 'Ponte con la barra sobre la mitad de los pies y agárrala algo por fuera de las piernas, con la espalda recta.',
+          eu: 'Jarri barra oinen erdiaren gainean duzula eta heldu hanken kanpoaldetik, bizkarra zuzen.',
+        },
+        {
+          en: 'Push the floor away slowly at first.',
+          es: 'Empuja el suelo, despacio al principio.',
+          eu: 'Bultzatu lurra, hasieran poliki.',
+        },
+        {
+          en: 'When the bar passes the knees, stand up as fast as you can, keeping it close.',
+          es: 'Cuando la barra pase las rodillas, levántate lo más rápido que puedas, sin separarla.',
+          eu: 'Barrak belaunak gainditzean, zutitu ahalik eta azkarren, gertu mantenduz.',
+        },
+        {
+          en: 'Then bend the knees, swing the elbows forward and catch the bar on the shoulders. Stand tall.',
+          es: 'Dobla las rodillas, lanza los codos al frente y recíbela en los hombros. Ponte de pie.',
+          eu: 'Tolestu belaunak, bota ukondoak aurrera eta hartu barra sorbaldetan. Zutitu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling with the arms too early.',
+          es: 'Tirar con los brazos demasiado pronto.',
+          eu: 'Besoekin goizegi tiratzea.',
+        },
+        {
+          en: 'Letting the bar swing away.',
+          es: 'Alejar la barra.',
+          eu: 'Barra urruntzea.',
+        },
+        {
+          en: 'Catching it with low elbows.',
+          es: 'Recibirla con los codos bajos.',
+          eu: 'Ukondoak behean dituzula hartzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 3, 'upper-back': 3, quads: 3, 'lower-back': 2 },
     sports: ['football', 'martial-arts'],
@@ -6496,9 +10787,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Jasotzerik teknikoenetakoa. Ikasi makila batekin edo barra hutsarekin, ahal bada entrenatzaile batekin, eta praktikatu barra aurrera erortzen uztea.',
     },
     instructions: {
-      en: 'Hold the bar with the hands very wide and a flat back, the bar over the middle of the feet. Push the floor away, and when the bar passes the knees stand up as fast as you can, keeping it close to the body. Drop under it into a squat and catch it overhead with straight arms, then stand up. Common mistakes: pulling with the arms too early, swinging the bar in a wide arc and pressing it out at the end.',
-      es: 'Agarra la barra con las manos muy separadas y la espalda recta, con la barra sobre la mitad de los pies. Empuja el suelo y, cuando pase las rodillas, levántate lo más rápido que puedas sin separarla del cuerpo. Métete debajo en sentadilla y recíbela arriba con los brazos estirados, y ponte de pie. Errores comunes: tirar con los brazos demasiado pronto, alejar la barra en un arco amplio y terminar empujándola.',
-      eu: 'Heldu barrari eskuak oso bereizita eta bizkarra zuzen, barra oinen erdiaren gainean. Bultzatu lurra eta, belaunak gainditzean, zutitu ahalik eta azkarren, gorputzetik gertu mantenduz. Sartu azpian squatean eta hartu goian besoak luzatuta, eta zutitu. Ohiko akatsak: besoekin goizegi tiratzea, barra arku zabalean urruntzea eta amaieran bultzatuz bukatzea.',
+      steps: [
+        {
+          en: 'Hold the bar with the hands very wide and a flat back, the bar over the middle of the feet.',
+          es: 'Agarra la barra con las manos muy separadas y la espalda recta, con la barra sobre la mitad de los pies.',
+          eu: 'Heldu barrari eskuak oso bereizita eta bizkarra zuzen, barra oinen erdiaren gainean.',
+        },
+        {
+          en: 'Push the floor away, and when the bar passes the knees stand up as fast as you can, keeping it close to the body.',
+          es: 'Empuja el suelo y, cuando pase las rodillas, levántate lo más rápido que puedas sin separarla del cuerpo.',
+          eu: 'Bultzatu lurra eta, belaunak gainditzean, zutitu ahalik eta azkarren, gorputzetik gertu mantenduz.',
+        },
+        {
+          en: 'Drop under it into a squat and catch it overhead with straight arms, then stand up.',
+          es: 'Métete debajo en sentadilla y recíbela arriba con los brazos estirados, y ponte de pie.',
+          eu: 'Sartu azpian squatean eta hartu goian besoak luzatuta, eta zutitu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling with the arms too early.',
+          es: 'Tirar con los brazos demasiado pronto.',
+          eu: 'Besoekin goizegi tiratzea.',
+        },
+        {
+          en: 'Swinging the bar in a wide arc.',
+          es: 'Alejar la barra en un arco amplio.',
+          eu: 'Barra arku zabalean urruntzea.',
+        },
+        {
+          en: 'Pressing it out at the end.',
+          es: 'Terminar empujándola.',
+          eu: 'Amaieran bultzatuz bukatzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 3, 'upper-back': 3, quads: 2, 'front-delts': 2 },
     sports: ['football', 'martial-arts'],
@@ -6532,9 +10854,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hasi makila batekin. Gehienei sorbalden edo orkatilen zurruntasunak jartzen die muga, ez indarrak.',
     },
     instructions: {
-      en: 'Hold the bar overhead with the hands very wide and push it up hard. Feet at shoulder width, toes slightly out. Sit down slowly, keeping the bar above the middle of the feet and the chest up, then stand. Common mistakes: letting the arms bend and the bar drift forward, and lifting the heels. If the bar falls, let it go in front or behind and step away.',
-      es: 'Sujeta la barra arriba con las manos muy separadas y empújala con fuerza hacia el techo. Pies al ancho de los hombros y puntas algo hacia fuera. Baja despacio, con la barra sobre la mitad de los pies y el pecho alto, y sube. Errores comunes: doblar los brazos, dejar que la barra se vaya hacia delante y levantar los talones. Si se cae, suéltala delante o detrás y apártate.',
-      eu: 'Eutsi barrari goian eskuak oso bereizita eta bultzatu gogor sabairantz. Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora. Jaitsi poliki, barra oinen erdiaren gainean eta bularra goian, eta igo. Ohiko akatsak: besoak tolestea, barra aurrera joaten uztea eta orpoak altxatzea. Erortzen bada, askatu aurretik edo atzetik eta aldendu.',
+      steps: [
+        {
+          en: 'Hold the bar overhead with the hands very wide and push it up hard.',
+          es: 'Sujeta la barra arriba con las manos muy separadas y empújala con fuerza hacia el techo.',
+          eu: 'Eutsi barrari goian eskuak oso bereizita eta bultzatu gogor sabairantz.',
+        },
+        {
+          en: 'Feet at shoulder width, toes slightly out.',
+          es: 'Pies al ancho de los hombros y puntas algo hacia fuera.',
+          eu: 'Oinak sorbalden zabaleran eta behatz-puntak pixka bat kanpora.',
+        },
+        {
+          en: 'Sit down slowly, keeping the bar above the middle of the feet and the chest up, then stand.',
+          es: 'Baja despacio, con la barra sobre la mitad de los pies y el pecho alto, y sube.',
+          eu: 'Jaitsi poliki, barra oinen erdiaren gainean eta bularra goian, eta igo.',
+        },
+        {
+          en: 'If the bar falls, let it go in front or behind and step away.',
+          es: 'Si se cae, suéltala delante o detrás y apártate.',
+          eu: 'Erortzen bada, askatu aurretik edo atzetik eta aldendu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the arms bend.',
+          es: 'Doblar los brazos.',
+          eu: 'Besoak tolestea.',
+        },
+        {
+          en: 'Letting the bar drift forward.',
+          es: 'Dejar que la barra se vaya hacia delante.',
+          eu: 'Barra aurrera joaten uztea.',
+        },
+        {
+          en: 'Lifting the heels.',
+          es: 'Levantar los talones.',
+          eu: 'Orpoak altxatzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 2, 'upper-back': 2, abs: 2 },
     sports: ['skiing', 'martial-arts'],
@@ -6568,9 +10926,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Izugarri nekatzen du. Aukeratu erraz gora bultza ditzakezun mankuernak, eta atseden hartu bizkarra biribiltzen hasi aurretik.',
     },
     instructions: {
-      en: 'Put the dumbbells on the floor, hold them and jump the feet back. Lower the chest to the floor and push up. Jump the feet to either side of the dumbbells, flatten the back and swing them between the legs. Stand up fast, squeezing the glutes, and let that push carry them overhead. Lower them with control. Common mistakes: lifting with a rounded back and using only the arms.',
-      es: 'Pon las mancuernas en el suelo, agárralas y salta con los pies atrás. Baja el pecho al suelo y empuja. Salta con los pies a los lados de las mancuernas, pon la espalda recta y balancéalas entre las piernas. Levántate rápido apretando los glúteos y aprovecha el impulso para llevarlas arriba. Bájalas con control. Errores comunes: levantarlas con la espalda redonda y usar solo los brazos.',
-      eu: 'Jarri mankuernak lurrean, heldu eta egin jauzi oinak atzera eramanez. Jaitsi bularra lurrera eta bultzatu. Egin jauzi oinak mankuernen alboetara, jarri bizkarra zuzen eta kulunkatu hanken artean. Zutitu azkar gluteoak estutuz eta aprobetxatu bultzada gora eramateko. Jaitsi kontrolarekin. Ohiko akatsak: bizkarra biribilduta altxatzea eta besoak bakarrik erabiltzea.',
+      steps: [
+        {
+          en: 'Put the dumbbells on the floor, hold them and jump the feet back.',
+          es: 'Pon las mancuernas en el suelo, agárralas y salta con los pies atrás.',
+          eu: 'Jarri mankuernak lurrean, heldu eta egin jauzi oinak atzera eramanez.',
+        },
+        {
+          en: 'Lower the chest to the floor and push up.',
+          es: 'Baja el pecho al suelo y empuja.',
+          eu: 'Jaitsi bularra lurrera eta bultzatu.',
+        },
+        {
+          en: 'Jump the feet to either side of the dumbbells, flatten the back and swing them between the legs.',
+          es: 'Salta con los pies a los lados de las mancuernas, pon la espalda recta y balancéalas entre las piernas.',
+          eu: 'Egin jauzi oinak mankuernen alboetara, jarri bizkarra zuzen eta kulunkatu hanken artean.',
+        },
+        {
+          en: 'Stand up fast, squeezing the glutes, and let that push carry them overhead. Lower them with control.',
+          es: 'Levántate rápido apretando los glúteos y aprovecha el impulso para llevarlas arriba. Bájalas con control.',
+          eu: 'Zutitu azkar gluteoak estutuz eta aprobetxatu bultzada gora eramateko. Jaitsi kontrolarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting with a rounded back.',
+          es: 'Levantarlas con la espalda redonda.',
+          eu: 'Bizkarra biribilduta altxatzea.',
+        },
+        {
+          en: 'Using only the arms.',
+          es: 'Usar solo los brazos.',
+          eu: 'Besoak bakarrik erabiltzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 2, quads: 2, glutes: 2, hamstrings: 1, chest: 1, triceps: 1, abs: 1 },
     sports: ['basketball', 'martial-arts'],
@@ -6604,9 +10993,50 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Luzea eta nekagarria; erabili mankuerna arinak. Hexagonalak ez dira eskuen azpian biratzen.',
     },
     instructions: {
-      en: 'Start in a push-up position with the hands on the dumbbells and the feet wide. 1) Do a push-up. 2) Pull one dumbbell to the ribs, then the other. 3) Jump the feet in beside the hands. 4) Stand up fast and bring the dumbbells to the shoulders. 5) Push them overhead. Go back down in reverse. Common mistakes: twisting the hips during the rows and lifting from the floor with a rounded back.',
-      es: 'Empieza en posición de flexión con las manos en las mancuernas y los pies separados. 1) Haz una flexión. 2) Tira de una mancuerna a las costillas y luego de la otra. 3) Salta con los pies junto a las manos. 4) Levántate rápido y lleva las mancuernas a los hombros. 5) Empújalas arriba. Vuelve al revés. Errores comunes: girar la cadera en los remos y levantar del suelo con la espalda redonda.',
-      eu: 'Hasi flexio-posizioan eskuak mankuernetan eta oinak bereizita. 1) Egin flexio bat. 2) Ekarri mankuerna bat saihetsetara eta gero bestea. 3) Egin jauzi oinak eskuen ondora. 4) Zutitu azkar eta eraman mankuernak sorbaldetara. 5) Bultzatu gora. Itzuli alderantziz. Ohiko akatsak: arraunetan aldakak biratzea eta lurretik bizkarra biribilduta altxatzea.',
+      steps: [
+        {
+          en: 'Start in a push-up position with the hands on the dumbbells and the feet wide.',
+          es: 'Empieza en posición de flexión con las manos en las mancuernas y los pies separados.',
+          eu: 'Hasi flexio-posizioan eskuak mankuernetan eta oinak bereizita.',
+        },
+        {
+          en: 'Do a push-up.',
+          es: 'Haz una flexión.',
+          eu: 'Egin flexio bat.',
+        },
+        {
+          en: 'Pull one dumbbell to the ribs, then the other.',
+          es: 'Tira de una mancuerna a las costillas y luego de la otra.',
+          eu: 'Ekarri mankuerna bat saihetsetara eta gero bestea.',
+        },
+        {
+          en: 'Jump the feet in beside the hands.',
+          es: 'Salta con los pies junto a las manos.',
+          eu: 'Egin jauzi oinak eskuen ondora.',
+        },
+        {
+          en: 'Stand up fast and bring the dumbbells to the shoulders. Push them overhead.',
+          es: 'Levántate rápido y lleva las mancuernas a los hombros. Empújalas arriba.',
+          eu: 'Zutitu azkar eta eraman mankuernak sorbaldetara. Bultzatu gora.',
+        },
+        {
+          en: 'Go back down in reverse.',
+          es: 'Vuelve al revés.',
+          eu: 'Itzuli alderantziz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Twisting the hips during the rows.',
+          es: 'Girar la cadera en los remos.',
+          eu: 'Arraunetan aldakak biratzea.',
+        },
+        {
+          en: 'Lifting from the floor with a rounded back.',
+          es: 'Levantar del suelo con la espalda redonda.',
+          eu: 'Lurretik bizkarra biribilduta altxatzea.',
+        },
+      ],
     },
     muscles: {
       chest: 2,
@@ -6649,9 +11079,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ikasi lehenik kettlebell clean-a eta press-a bereizita.',
     },
     instructions: {
-      en: 'Swing the bell back between the legs with a flat back, stand up fast and guide it close to the body until it rests on the forearm at the shoulder. Bend the knees a little, push up quickly with the legs, and as the bell floats, bend the knees again and catch it with a straight arm. Stand tall and lower it in two steps. Common mistakes: letting the bell bang the forearm and pushing with the arm instead of the legs.',
-      es: 'Balancea la pesa entre las piernas con la espalda recta, levántate rápido y guíala cerca del cuerpo hasta apoyarla en el antebrazo, junto al hombro. Dobla un poco las rodillas, empuja rápido con las piernas y, cuando la pesa flote, dóblalas otra vez para recibirla con el brazo estirado. Ponte erguido y baja en dos pasos. Errores comunes: que la pesa golpee el antebrazo y empujar con el brazo en vez de con las piernas.',
-      eu: 'Kulunkatu pisua hanken artean bizkarra zuzen, zutitu azkar eta gidatu gorputzetik gertu besaurrean bermatu arte, sorbaldaren ondoan. Tolestu belaunak pixka bat, bultzatu azkar hankekin eta, pisua arintzean, tolestu berriro besoa luzatuta hartzeko. Jarri zuzen eta jaitsi bi urratsetan. Ohiko akatsak: pisuak besaurrea jotzea eta hankekin beharrean besoarekin bultzatzea.',
+      steps: [
+        {
+          en: 'Swing the bell back between the legs with a flat back, stand up fast and guide it close to the body until it rests on the forearm at the shoulder.',
+          es: 'Balancea la pesa entre las piernas con la espalda recta, levántate rápido y guíala cerca del cuerpo hasta apoyarla en el antebrazo, junto al hombro.',
+          eu: 'Kulunkatu pisua hanken artean bizkarra zuzen, zutitu azkar eta gidatu gorputzetik gertu besaurrean bermatu arte, sorbaldaren ondoan.',
+        },
+        {
+          en: 'Bend the knees a little, push up quickly with the legs, and as the bell floats, bend the knees again and catch it with a straight arm.',
+          es: 'Dobla un poco las rodillas, empuja rápido con las piernas y, cuando la pesa flote, dóblalas otra vez para recibirla con el brazo estirado.',
+          eu: 'Tolestu belaunak pixka bat, bultzatu azkar hankekin eta, pisua arintzean, tolestu berriro besoa luzatuta hartzeko.',
+        },
+        {
+          en: 'Stand tall and lower it in two steps.',
+          es: 'Ponte erguido y baja en dos pasos.',
+          eu: 'Jarri zuzen eta jaitsi bi urratsetan.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the bell bang the forearm.',
+          es: 'Que la pesa golpee el antebrazo.',
+          eu: 'Pisuak besaurrea jotzea.',
+        },
+        {
+          en: 'Pushing with the arm instead of the legs.',
+          es: 'Empujar con el brazo en vez de con las piernas.',
+          eu: 'Hankekin beharrean besoarekin bultzatzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 2, 'front-delts': 2, quads: 2, triceps: 1, 'upper-back': 1 },
     sports: ['martial-arts', 'football'],
@@ -6685,9 +11141,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Esku nekatuak irristatu egiten dira: lehortu, eta jaitsi kontuz barratik erori beharrean.',
     },
     instructions: {
-      en: 'Stand just behind the bar. Squat, put the hands down, send the feet back and lower the chest to the floor. Push up, bring the feet in and jump to grab the bar. Use the jump to help pull the chin over it, lower yourself and land with soft knees. Common mistakes: standing so far away that you swing, and dropping to the floor with the hips sagging.',
-      es: 'Ponte justo detrás de la barra. Agáchate, apoya las manos, lleva los pies atrás y baja el pecho al suelo. Empuja, recoge los pies y salta para agarrar la barra. Aprovecha el salto para pasar la barbilla, baja y cae con las rodillas algo dobladas. Errores comunes: ponerse tan lejos que te balanceas y caer al suelo con la cadera hundida.',
-      eu: 'Jarri barraren atze-atzean. Makurtu, jarri eskuak, eraman oinak atzera eta jaitsi bularra lurrera. Bultzatu, bildu oinak eta egin jauzi barrari heltzeko. Aprobetxatu jauzia kokotsa pasatzeko, jaitsi eta lurreratu belaunak pixka bat tolestuta. Ohiko akatsak: kulunkatzeko bezain urrun jartzea eta lurrera aldakak hondoratuta erortzea.',
+      steps: [
+        {
+          en: 'Stand just behind the bar.',
+          es: 'Ponte justo detrás de la barra.',
+          eu: 'Jarri barraren atze-atzean.',
+        },
+        {
+          en: 'Squat, put the hands down, send the feet back and lower the chest to the floor.',
+          es: 'Agáchate, apoya las manos, lleva los pies atrás y baja el pecho al suelo.',
+          eu: 'Makurtu, jarri eskuak, eraman oinak atzera eta jaitsi bularra lurrera.',
+        },
+        {
+          en: 'Push up, bring the feet in and jump to grab the bar.',
+          es: 'Empuja, recoge los pies y salta para agarrar la barra.',
+          eu: 'Bultzatu, bildu oinak eta egin jauzi barrari heltzeko.',
+        },
+        {
+          en: 'Use the jump to help pull the chin over it, lower yourself and land with soft knees.',
+          es: 'Aprovecha el salto para pasar la barbilla, baja y cae con las rodillas algo dobladas.',
+          eu: 'Aprobetxatu jauzia kokotsa pasatzeko, jaitsi eta lurreratu belaunak pixka bat tolestuta.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing so far away that you swing.',
+          es: 'Ponerse tan lejos que te balanceas.',
+          eu: 'Kulunkatzeko bezain urrun jartzea.',
+        },
+        {
+          en: 'Dropping to the floor with the hips sagging.',
+          es: 'Caer al suelo con la cadera hundida.',
+          eu: 'Lurrera aldakak hondoratuta erortzea.',
+        },
+      ],
     },
     muscles: { lats: 3, chest: 2, quads: 2, biceps: 1, triceps: 1, 'front-delts': 1, abs: 1 },
     sports: ['martial-arts', 'basketball'],
@@ -6721,9 +11208,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia mankuerna arinekin. Jaitsi poliki, zu behera eramaten utzi beharrean.',
     },
     instructions: {
-      en: 'Stand with the dumbbells beside the feet. Push the hips back, bend the knees and hold them with a flat back. Stand up fast so they rise close to the body, then turn the elbows forward and catch them on the shoulders with soft knees. Stand tall and lower. Common mistakes: curling them up with the arms and swinging them far from the body.',
-      es: 'Ponte con las mancuernas junto a los pies. Lleva la cadera atrás, dobla las rodillas y agárralas con la espalda recta. Levántate rápido para que suban pegadas al cuerpo, gira los codos al frente y recíbelas en los hombros con las rodillas algo dobladas. Ponte erguido y baja. Errores comunes: subirlas con los brazos como en un curl y alejarlas del cuerpo.',
-      eu: 'Jarri mankuernak oinen ondoan dituzula. Eraman aldakak atzera, tolestu belaunak eta heldu bizkarra zuzen. Zutitu azkar gorputzetik gertu igo daitezen, biratu ukondoak aurrera eta hartu sorbaldetan belaunak pixka bat tolestuta. Jarri zuzen eta jaitsi. Ohiko akatsak: besoak tolestuz igotzea eta gorputzetik urruntzea.',
+      steps: [
+        {
+          en: 'Stand with the dumbbells beside the feet.',
+          es: 'Ponte con las mancuernas junto a los pies.',
+          eu: 'Jarri mankuernak oinen ondoan dituzula.',
+        },
+        {
+          en: 'Push the hips back, bend the knees and hold them with a flat back.',
+          es: 'Lleva la cadera atrás, dobla las rodillas y agárralas con la espalda recta.',
+          eu: 'Eraman aldakak atzera, tolestu belaunak eta heldu bizkarra zuzen.',
+        },
+        {
+          en: 'Stand up fast so they rise close to the body, then turn the elbows forward and catch them on the shoulders with soft knees. Stand tall and lower.',
+          es: 'Levántate rápido para que suban pegadas al cuerpo, gira los codos al frente y recíbelas en los hombros con las rodillas algo dobladas. Ponte erguido y baja.',
+          eu: 'Zutitu azkar gorputzetik gertu igo daitezen, biratu ukondoak aurrera eta hartu sorbaldetan belaunak pixka bat tolestuta. Jarri zuzen eta jaitsi.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Curling them up with the arms.',
+          es: 'Subirlas con los brazos como en un curl.',
+          eu: 'Besoak tolestuz igotzea.',
+        },
+        {
+          en: 'Swinging them far from the body.',
+          es: 'Alejarlas del cuerpo.',
+          eu: 'Gorputzetik urruntzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 2, 'upper-back': 2, 'front-delts': 1 },
     sports: ['football', 'martial-arts'],
@@ -6758,9 +11271,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Sorbaldak lehenago nekatzen dira; aukeratu pisua haien arabera.',
     },
     instructions: {
-      en: 'Hold the dumbbells at the shoulders. Take a long step back and lower straight down until both knees are bent to about 90 degrees. Push through the front foot to stand with the feet together, then press the dumbbells overhead and lower them. Switch legs. Common mistakes: pressing before you are steady and arching the back.',
-      es: 'Sujeta las mancuernas en los hombros. Da un paso largo atrás y baja recto hasta doblar las dos rodillas unos 90 grados. Empuja con el pie de delante hasta juntar los pies, empuja las mancuernas arriba y bájalas. Cambia de pierna. Errores comunes: empujar antes de estar estable y arquear la espalda.',
-      eu: 'Eutsi mankuernei sorbaldetan. Eman urrats luze bat atzera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte. Bultzatu aurreko oinarekin oinak elkartu arte, bultzatu mankuernak gora eta jaitsi. Aldatu hanka. Ohiko akatsak: egonkor egon baino lehen bultzatzea eta bizkarra arkuatzea.',
+      steps: [
+        {
+          en: 'Hold the dumbbells at the shoulders.',
+          es: 'Sujeta las mancuernas en los hombros.',
+          eu: 'Eutsi mankuernei sorbaldetan.',
+        },
+        {
+          en: 'Take a long step back and lower straight down until both knees are bent to about 90 degrees.',
+          es: 'Da un paso largo atrás y baja recto hasta doblar las dos rodillas unos 90 grados.',
+          eu: 'Eman urrats luze bat atzera eta jaitsi zuzen bi belaunak 90 gradu inguru tolestu arte.',
+        },
+        {
+          en: 'Push through the front foot to stand with the feet together, then press the dumbbells overhead and lower them.',
+          es: 'Empuja con el pie de delante hasta juntar los pies, empuja las mancuernas arriba y bájalas.',
+          eu: 'Bultzatu aurreko oinarekin oinak elkartu arte, bultzatu mankuernak gora eta jaitsi.',
+        },
+        {
+          en: 'Switch legs.',
+          es: 'Cambia de pierna.',
+          eu: 'Aldatu hanka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pressing before you are steady.',
+          es: 'Empujar antes de estar estable.',
+          eu: 'Egonkor egon baino lehen bultzatzea.',
+        },
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, 'front-delts': 3, triceps: 2 },
     sports: ['basketball', 'skiing'],
@@ -6794,9 +11338,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarri zerbait bigun belaunaren azpian.',
     },
     instructions: {
-      en: 'Kneel on one knee with the other foot flat in front and the dumbbells at the shoulders. Squeeze the glute of the kneeling leg and tighten the belly. Push up until the arms are straight and lower slowly. Change knees halfway through. Common mistakes: leaning back and placing the front foot in line with the knee, which makes you wobble.',
-      es: 'Apoya una rodilla, con el otro pie plano delante y las mancuernas en los hombros. Aprieta el glúteo de la pierna arrodillada y el abdomen. Empuja hasta estirar los brazos y baja despacio. Cambia de rodilla a mitad. Errores comunes: inclinarse atrás y poner el pie de delante en línea con la rodilla, porque te tambaleas.',
-      eu: 'Jarri belaun bat lurrean, beste oina lau aurrean eta mankuernak sorbaldetan. Estutu belauniko dagoen hankaren gluteoa eta sabela. Bultzatu besoak luzatu arte eta jaitsi poliki. Aldatu belauna erdian. Ohiko akatsak: atzera makurtzea eta aurreko oina belaunaren lerroan jartzea, kulunkarazi egiten baitzaitu.',
+      steps: [
+        {
+          en: 'Kneel on one knee with the other foot flat in front and the dumbbells at the shoulders.',
+          es: 'Apoya una rodilla, con el otro pie plano delante y las mancuernas en los hombros.',
+          eu: 'Jarri belaun bat lurrean, beste oina lau aurrean eta mankuernak sorbaldetan.',
+        },
+        {
+          en: 'Squeeze the glute of the kneeling leg and tighten the belly.',
+          es: 'Aprieta el glúteo de la pierna arrodillada y el abdomen.',
+          eu: 'Estutu belauniko dagoen hankaren gluteoa eta sabela.',
+        },
+        {
+          en: 'Push up until the arms are straight and lower slowly.',
+          es: 'Empuja hasta estirar los brazos y baja despacio.',
+          eu: 'Bultzatu besoak luzatu arte eta jaitsi poliki.',
+        },
+        {
+          en: 'Change knees halfway through.',
+          es: 'Cambia de rodilla a mitad.',
+          eu: 'Aldatu belauna erdian.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back.',
+          es: 'Inclinarse atrás.',
+          eu: 'Atzera makurtzea.',
+        },
+        {
+          en: 'Placing the front foot in line with the knee, which makes you wobble.',
+          es: 'Poner el pie de delante en línea con la rodilla, porque te tambaleas.',
+          eu: 'Aurreko oina belaunaren lerroan jartzea, kulunkarazi egiten baitzaitu.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, triceps: 2, 'side-delts': 2, abs: 1 },
     sports: ['swimming', 'basketball', 'martial-arts'],
@@ -6830,9 +11405,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Begiratu bandak urraturik ez duela eta zapaldu irmo.',
     },
     instructions: {
-      en: 'Stand on the middle of the band with the feet at hip width and hold the ends at the shoulders, palms forward. Tighten the belly and push up until the arms are straight, then lower slowly. Common mistakes: leaning back and letting the band pull the hands down fast.',
-      es: 'Pisa el centro de la banda con los pies al ancho de la cadera y sujeta los extremos en los hombros, con las palmas al frente. Aprieta el abdomen, empuja hasta estirar los brazos y baja despacio. Errores comunes: inclinarse atrás y dejar que la banda baje las manos de golpe.',
-      eu: 'Zapaldu bandaren erdia oinak aldaken zabaleran eta eutsi muturrei sorbaldetan, esku-ahurrak aurrera. Estutu sabela, bultzatu besoak luzatu arte eta jaitsi poliki. Ohiko akatsak: atzera makurtzea eta bandari eskuak kolpean jaisten uztea.',
+      steps: [
+        {
+          en: 'Stand on the middle of the band with the feet at hip width and hold the ends at the shoulders, palms forward.',
+          es: 'Pisa el centro de la banda con los pies al ancho de la cadera y sujeta los extremos en los hombros, con las palmas al frente.',
+          eu: 'Zapaldu bandaren erdia oinak aldaken zabaleran eta eutsi muturrei sorbaldetan, esku-ahurrak aurrera.',
+        },
+        {
+          en: 'Tighten the belly and push up until the arms are straight, then lower slowly.',
+          es: 'Aprieta el abdomen, empuja hasta estirar los brazos y baja despacio.',
+          eu: 'Estutu sabela, bultzatu besoak luzatu arte eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back.',
+          es: 'Inclinarse atrás.',
+          eu: 'Atzera makurtzea.',
+        },
+        {
+          en: 'Letting the band pull the hands down fast.',
+          es: 'Dejar que la banda baje las manos de golpe.',
+          eu: 'Bandari eskuak kolpean jaisten uztea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, triceps: 2, 'side-delts': 1 },
     sports: ['swimming', 'martial-arts'],
@@ -6862,9 +11458,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarri eskuak banku batean eskumuturrak nekatzen bazaizkizu.',
     },
     instructions: {
-      en: 'From a push-up position, walk the feet toward the hands and lift the hips high. Push the floor away with straight arms, so the head is between them and the shoulders are over the hands. Hold and breathe. Common mistakes: letting the elbows bend and leaving most of the weight on the feet. Bend the knees if the back of the legs is tight.',
-      es: 'Desde la posición de flexión, acerca los pies a las manos y sube mucho la cadera. Empuja el suelo con los brazos estirados, con la cabeza entre ellos y los hombros sobre las manos. Aguanta y respira. Errores comunes: doblar los codos y dejar casi todo el peso en los pies. Dobla las rodillas si te tira la parte trasera de las piernas.',
-      eu: 'Flexio-posiziotik, hurbildu oinak eskuetara eta igo asko aldakak. Bultzatu lurra besoak luzatuta, burua haien artean eta sorbaldak eskuen gainean. Eutsi eta hartu arnasa. Ohiko akatsak: ukondoak tolestea eta ia pisu guztia oinetan uztea. Tolestu belaunak hanken atzealdeak tiratzen badu.',
+      steps: [
+        {
+          en: 'From a push-up position, walk the feet toward the hands and lift the hips high.',
+          es: 'Desde la posición de flexión, acerca los pies a las manos y sube mucho la cadera.',
+          eu: 'Flexio-posiziotik, hurbildu oinak eskuetara eta igo asko aldakak.',
+        },
+        {
+          en: 'Push the floor away with straight arms, so the head is between them and the shoulders are over the hands. Hold and breathe.',
+          es: 'Empuja el suelo con los brazos estirados, con la cabeza entre ellos y los hombros sobre las manos. Aguanta y respira.',
+          eu: 'Bultzatu lurra besoak luzatuta, burua haien artean eta sorbaldak eskuen gainean. Eutsi eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows bend.',
+          es: 'Doblar los codos.',
+          eu: 'Ukondoak tolestea.',
+        },
+        {
+          en: 'Leaving most of the weight on the feet.',
+          es: 'Dejar casi todo el peso en los pies.',
+          eu: 'Ia pisu guztia oinetan uztea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Bend the knees if the back of the legs is tight.',
+          es: 'Dobla las rodillas si te tira la parte trasera de las piernas.',
+          eu: 'Tolestu belaunak hanken atzealdeak tiratzen badu.',
+        },
+      ],
     },
     muscles: { 'front-delts': 2, triceps: 1, 'upper-back': 1, abs: 1 },
     sports: ['climbing', 'yoga', 'martial-arts'],
@@ -6894,9 +11518,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eroriz gero, buruaren eta lepoaren gainean erortzen zara. Jarri kuxin bat lurrean, izan lehenik 30 segundoz hormako jarrerari eusteko gai eta gelditu huts egin baino askoz lehenago. Saihestu tentsio altua edo begi-presioko arazoak badituzu.',
     },
     instructions: {
-      en: 'Put the hands about a hand’s length from the wall, at shoulder width, and kick up until the heels rest on it. Tighten the whole body. Bend the elbows slowly until the head touches the cushion a little in front of the hands, then push up until the arms are straight. Come down one leg at a time. Common mistakes: dropping onto the head, opening the elbows wide and arching the back.',
-      es: 'Pon las manos a un palmo de la pared, al ancho de los hombros, y sube hasta apoyar los talones en ella. Tensa todo el cuerpo. Dobla los codos despacio hasta que la cabeza toque el cojín, algo por delante de las manos, y empuja hasta estirar los brazos. Baja una pierna cada vez. Errores comunes: dejarse caer sobre la cabeza, abrir mucho los codos y arquear la espalda.',
-      eu: 'Jarri eskuak hormatik arra betera, sorbalden zabaleran, eta igo orpoak hartan bermatu arte. Tenkatu gorputz osoa. Tolestu ukondoak poliki buruak kuxina ukitu arte, eskuen aurretxoago, eta bultzatu besoak luzatu arte. Jaitsi hanka bat aldiko. Ohiko akatsak: buruaren gainera erortzen uztea, ukondoak asko irekitzea eta bizkarra arkuatzea.',
+      steps: [
+        {
+          en: 'Put the hands about a hand’s length from the wall, at shoulder width, and kick up until the heels rest on it. Tighten the whole body.',
+          es: 'Pon las manos a un palmo de la pared, al ancho de los hombros, y sube hasta apoyar los talones en ella. Tensa todo el cuerpo.',
+          eu: 'Jarri eskuak hormatik arra betera, sorbalden zabaleran, eta igo orpoak hartan bermatu arte. Tenkatu gorputz osoa.',
+        },
+        {
+          en: 'Bend the elbows slowly until the head touches the cushion a little in front of the hands, then push up until the arms are straight.',
+          es: 'Dobla los codos despacio hasta que la cabeza toque el cojín, algo por delante de las manos, y empuja hasta estirar los brazos.',
+          eu: 'Tolestu ukondoak poliki buruak kuxina ukitu arte, eskuen aurretxoago, eta bultzatu besoak luzatu arte.',
+        },
+        {
+          en: 'Come down one leg at a time.',
+          es: 'Baja una pierna cada vez.',
+          eu: 'Jaitsi hanka bat aldiko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping onto the head.',
+          es: 'Dejarse caer sobre la cabeza.',
+          eu: 'Buruaren gainera erortzen uztea.',
+        },
+        {
+          en: 'Opening the elbows wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 4, triceps: 3, 'side-delts': 2, abs: 1, wrists: 1 },
     sports: ['climbing', 'martial-arts', 'yoga'],
@@ -6926,9 +11581,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Poliki jaisteak giharretako min handia uzten du; errepikapen on gutxi batzuk nahikoa dira.',
     },
     instructions: {
-      en: 'Step on a box or jump so that the chin is over the bar, with the palms facing away. Hold for a second with the shoulders down, then lower yourself over three to five seconds until the arms are straight. Step back up and repeat. Common mistakes: dropping the last part and jumping back up without rest; end the set when you can no longer go slowly.',
-      es: 'Súbete a un cajón o salta para poner la barbilla sobre la barra, con las palmas hacia delante. Aguanta un segundo con los hombros bajos y baja en tres a cinco segundos hasta estirar los brazos. Vuelve a subirte y repite. Errores comunes: dejarse caer al final y volver a saltar sin descanso; termina la serie cuando ya no puedas bajar despacio.',
-      eu: 'Igo kutxa batera edo egin jauzi kokotsa barraren gainean jartzeko, esku-ahurrak aurrera begira. Eutsi segundo batez sorbaldak behean dituzula eta jaitsi hiru-bost segundotan besoak luzatu arte. Igo berriro eta errepikatu. Ohiko akatsak: amaieran erortzen uztea eta atsedenik gabe jauzi egitea; amaitu seriea poliki jaitsi ezin duzunean.',
+      steps: [
+        {
+          en: 'Step on a box or jump so that the chin is over the bar, with the palms facing away.',
+          es: 'Súbete a un cajón o salta para poner la barbilla sobre la barra, con las palmas hacia delante.',
+          eu: 'Igo kutxa batera edo egin jauzi kokotsa barraren gainean jartzeko, esku-ahurrak aurrera begira.',
+        },
+        {
+          en: 'Hold for a second with the shoulders down, then lower yourself over three to five seconds until the arms are straight.',
+          es: 'Aguanta un segundo con los hombros bajos y baja en tres a cinco segundos hasta estirar los brazos.',
+          eu: 'Eutsi segundo batez sorbaldak behean dituzula eta jaitsi hiru-bost segundotan besoak luzatu arte.',
+        },
+        {
+          en: 'Step back up and repeat. End the set when you can no longer go slowly.',
+          es: 'Vuelve a subirte y repite. Termina la serie cuando ya no puedas bajar despacio.',
+          eu: 'Igo berriro eta errepikatu. Amaitu seriea poliki jaitsi ezin duzunean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping the last part.',
+          es: 'Dejarse caer al final.',
+          eu: 'Amaieran erortzen uztea.',
+        },
+        {
+          en: 'Jumping back up without rest.',
+          es: 'Volver a saltar sin descanso.',
+          eu: 'Atsedenik gabe jauzi egitea.',
+        },
+      ],
     },
     muscles: { lats: 3, biceps: 2, 'upper-back': 2, forearms: 2 },
     sports: ['climbing', 'rowing'],
@@ -6962,9 +11643,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Banda tenkatu batek kolpe egin dezake: begiratu urraturik ez duela eta heldu ondo barrari oina atera aurretik.',
     },
     instructions: {
-      en: 'Loop the band over the bar and put one foot or knee in it. Hold the bar a little wider than the shoulders, with straight arms. Pull the shoulders down, then bring the elbows to the ribs until the chin is over the bar, and lower slowly. Common mistakes: bouncing on the band and not going all the way down.',
-      es: 'Pasa la banda por la barra y mete un pie o una rodilla. Agarra la barra algo más ancho que los hombros, con los brazos estirados. Baja los hombros, lleva los codos a las costillas hasta pasar la barbilla y baja despacio. Errores comunes: rebotar con la banda y no bajar del todo.',
-      eu: 'Pasatu banda barraren gainetik eta sartu oin bat edo belaun bat. Heldu barrari sorbaldak baino pixka bat zabalago, besoak luzatuta. Jaitsi sorbaldak, eraman ukondoak saihetsetara kokotsa pasatu arte eta jaitsi poliki. Ohiko akatsak: bandarekin errebote egitea eta guztiz ez jaistea.',
+      steps: [
+        {
+          en: 'Loop the band over the bar and put one foot or knee in it.',
+          es: 'Pasa la banda por la barra y mete un pie o una rodilla.',
+          eu: 'Pasatu banda barraren gainetik eta sartu oin bat edo belaun bat.',
+        },
+        {
+          en: 'Hold the bar a little wider than the shoulders, with straight arms.',
+          es: 'Agarra la barra algo más ancho que los hombros, con los brazos estirados.',
+          eu: 'Heldu barrari sorbaldak baino pixka bat zabalago, besoak luzatuta.',
+        },
+        {
+          en: 'Pull the shoulders down, then bring the elbows to the ribs until the chin is over the bar, and lower slowly.',
+          es: 'Baja los hombros, lleva los codos a las costillas hasta pasar la barbilla y baja despacio.',
+          eu: 'Jaitsi sorbaldak, eraman ukondoak saihetsetara kokotsa pasatu arte eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bouncing on the band.',
+          es: 'Rebotar con la banda.',
+          eu: 'Bandarekin errebote egitea.',
+        },
+        {
+          en: 'Not going all the way down.',
+          es: 'No bajar del todo.',
+          eu: 'Guztiz ez jaistea.',
+        },
+      ],
     },
     muscles: { lats: 3, 'upper-back': 2, biceps: 2, forearms: 1 },
     sports: ['climbing', 'swimming', 'surfing'],
@@ -6998,9 +11705,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Finkatu banda askatu ezin den tokian, adibidez itxitako ate batean aingura batekin.',
     },
     instructions: {
-      en: 'Fix the band high up, kneel facing it and hold the ends with the arms stretched up. Pull the shoulders down, bring the elbows toward the ribs until the hands are beside the chest and return slowly. Common mistakes: leaning far back and pulling only with the arms; think of moving the elbows.',
-      es: 'Fija la banda en alto, arrodíllate de cara a ella y coge los extremos con los brazos estirados hacia arriba. Baja los hombros, lleva los codos hacia las costillas hasta que las manos queden junto al pecho y vuelve despacio. Errores comunes: inclinarse mucho atrás y tirar solo con los brazos; piensa en mover los codos.',
-      eu: 'Finkatu banda goian, belaunikatu hari begira eta heldu muturrei besoak gora luzatuta. Jaitsi sorbaldak, eraman ukondoak saihetsetarantz eskuak bularraren ondoan egon arte eta itzuli poliki. Ohiko akatsak: asko atzera makurtzea eta besoekin bakarrik tiratzea; pentsatu ukondoak mugitzean.',
+      steps: [
+        {
+          en: 'Fix the band high up, kneel facing it and hold the ends with the arms stretched up.',
+          es: 'Fija la banda en alto, arrodíllate de cara a ella y coge los extremos con los brazos estirados hacia arriba.',
+          eu: 'Finkatu banda goian, belaunikatu hari begira eta heldu muturrei besoak gora luzatuta.',
+        },
+        {
+          en: 'Pull the shoulders down, bring the elbows toward the ribs until the hands are beside the chest and return slowly.',
+          es: 'Baja los hombros, lleva los codos hacia las costillas hasta que las manos queden junto al pecho y vuelve despacio.',
+          eu: 'Jaitsi sorbaldak, eraman ukondoak saihetsetarantz eskuak bularraren ondoan egon arte eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning far back.',
+          es: 'Inclinarse mucho atrás.',
+          eu: 'Asko atzera makurtzea.',
+        },
+        {
+          en: 'Pulling only with the arms. Think of moving the elbows.',
+          es: 'Tirar solo con los brazos. Piensa en mover los codos.',
+          eu: 'Besoekin bakarrik tiratzea. Pentsatu ukondoak mugitzean.',
+        },
+      ],
     },
     muscles: { lats: 3, 'upper-back': 2, biceps: 2 },
     sports: ['swimming', 'climbing', 'surfing'],
@@ -7030,9 +11758,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ukondoei asko eskatzen die. Probatu 12 bat dominada garbi egiten dituzunean, eta gehitu errepikapenak poliki.',
     },
     instructions: {
-      en: 'Hold the bar with the hands much wider than the shoulders. Pull the chest toward one hand while the other arm straightens along the bar. Bring the chin over the hand, lower slowly to the middle and go to the other side. Common mistakes: pulling with both arms equally and swinging. Let the straight arm help a little at first.',
-      es: 'Agarra la barra con las manos mucho más separadas que los hombros. Lleva el pecho hacia una mano mientras el otro brazo se estira a lo largo de la barra. Pasa la barbilla, baja despacio al centro y ve al otro lado. Errores comunes: tirar igual con los dos brazos y balancearse. Al principio deja que el brazo estirado ayude un poco.',
-      eu: 'Heldu barrari eskuak sorbaldak baino askoz zabalago. Eraman bularra esku baterantz beste besoa barran zehar luzatzen den bitartean. Pasatu kokotsa, jaitsi poliki erdira eta joan beste aldera. Ohiko akatsak: bi besoekin berdin tiratzea eta kulunkatzea. Hasieran utzi beso luzatuari pixka bat laguntzen.',
+      steps: [
+        {
+          en: 'Hold the bar with the hands much wider than the shoulders.',
+          es: 'Agarra la barra con las manos mucho más separadas que los hombros.',
+          eu: 'Heldu barrari eskuak sorbaldak baino askoz zabalago.',
+        },
+        {
+          en: 'Pull the chest toward one hand while the other arm straightens along the bar.',
+          es: 'Lleva el pecho hacia una mano mientras el otro brazo se estira a lo largo de la barra.',
+          eu: 'Eraman bularra esku baterantz beste besoa barran zehar luzatzen den bitartean.',
+        },
+        {
+          en: 'Bring the chin over the hand, lower slowly to the middle and go to the other side.',
+          es: 'Pasa la barbilla, baja despacio al centro y ve al otro lado.',
+          eu: 'Pasatu kokotsa, jaitsi poliki erdira eta joan beste aldera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling with both arms equally.',
+          es: 'Tirar igual con los dos brazos.',
+          eu: 'Bi besoekin berdin tiratzea.',
+        },
+        {
+          en: 'Swinging.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Let the straight arm help a little at first.',
+          es: 'Al principio deja que el brazo estirado ayude un poco.',
+          eu: 'Hasieran utzi beso luzatuari pixka bat laguntzen.',
+        },
+      ],
     },
     muscles: { lats: 4, biceps: 3, 'upper-back': 3, forearms: 2 },
     sports: ['climbing'],
@@ -7068,9 +11829,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Izterraren atzealdean karranpa izanez gero, hurbildu oina aldaketara.',
     },
     instructions: {
-      en: 'Lie on your back with one foot flat close to the hips and the other leg straight. Push through the heel and lift the hips until the body makes a line from shoulder to knee. Squeeze the glute and lower slowly. Finish and switch. Once it is easy, hold a dumbbell on the hip of the working leg, over a towel. Common mistakes: letting one hip drop and arching the lower back to go higher.',
-      es: 'Túmbate boca arriba con un pie plano cerca de la cadera y la otra pierna estirada. Empuja con el talón y sube la cadera hasta formar una línea del hombro a la rodilla. Aprieta el glúteo y baja despacio. Termina y cambia. Cuando te resulte fácil, sujeta una mancuerna sobre la cadera de la pierna que trabaja, con una toalla debajo. Errores comunes: dejar caer un lado de la cadera y arquear la zona lumbar para subir más.',
-      eu: 'Etzan ahoz gora oin bat lau aldaketatik gertu eta beste hanka luzatuta. Bultzatu orpoarekin eta igo aldakak sorbaldatik belaunera lerroa egin arte. Estutu gluteoa eta jaitsi poliki. Amaitu eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati lan egiten duen hankaren aldakaren gainean, toalla bat azpian duela. Ohiko akatsak: aldakaren alde bat erortzen uztea eta gerrialdea arkuatzea gehiago igotzeko.',
+      steps: [
+        {
+          en: 'Lie on your back with one foot flat close to the hips and the other leg straight.',
+          es: 'Túmbate boca arriba con un pie plano cerca de la cadera y la otra pierna estirada.',
+          eu: 'Etzan ahoz gora oin bat lau aldaketatik gertu eta beste hanka luzatuta.',
+        },
+        {
+          en: 'Push through the heel and lift the hips until the body makes a line from shoulder to knee. Squeeze the glute and lower slowly.',
+          es: 'Empuja con el talón y sube la cadera hasta formar una línea del hombro a la rodilla. Aprieta el glúteo y baja despacio.',
+          eu: 'Bultzatu orpoarekin eta igo aldakak sorbaldatik belaunera lerroa egin arte. Estutu gluteoa eta jaitsi poliki.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting one hip drop.',
+          es: 'Dejar caer un lado de la cadera.',
+          eu: 'Aldakaren alde bat erortzen uztea.',
+        },
+        {
+          en: 'Arching the lower back to go higher.',
+          es: 'Arquear la zona lumbar para subir más.',
+          eu: 'Gerrialdea arkuatzea gehiago igotzeko.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell on the hip of the working leg, over a towel.',
+          es: 'Cuando te resulte fácil, sujeta una mancuerna sobre la cadera de la pierna que trabaja, con una toalla debajo.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati lan egiten duen hankaren aldakaren gainean, toalla bat azpian duela.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 2, abs: 1, 'lower-back': 1 },
     sports: ['running', 'cycling', 'rowing', 'football', 'hiking', 'basketball'],
@@ -7104,9 +11898,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia mankuerna arinekin. Lehen egunetan izterren atzealdeko giharretako mina normala da.',
     },
     instructions: {
-      en: 'Stand tall with the dumbbells in front of the thighs. Bend the knees slightly and keep them there. Push the hips back, as if closing a door with them, and slide the dumbbells down the legs with a flat back until the back of the thighs stretches. Squeeze the glutes to stand. Common mistakes: rounding the back, squatting and letting the weights drift forward.',
-      es: 'De pie, con las mancuernas delante de los muslos, dobla un poco las rodillas y mantenlas así. Lleva la cadera atrás, como si cerraras una puerta con ella, y desliza las mancuernas por las piernas con la espalda recta hasta notar el estiramiento detrás del muslo. Aprieta los glúteos para subir. Errores comunes: redondear la espalda, hacer una sentadilla y alejar los pesos.',
-      eu: 'Zutik, mankuernak izterren aurrean, tolestu belaunak pixka bat eta mantendu horrela. Eraman aldakak atzera, haiekin ate bat itxiko bazenu bezala, eta irristatu mankuernak hanketan behera bizkarra zuzen, izterren atzealdea luzatzen sentitu arte. Estutu gluteoak igotzeko. Ohiko akatsak: bizkarra biribiltzea, squata egitea eta pisuak aurrera urruntzea.',
+      steps: [
+        {
+          en: 'Stand tall with the dumbbells in front of the thighs. Bend the knees slightly and keep them there.',
+          es: 'De pie, con las mancuernas delante de los muslos, dobla un poco las rodillas y mantenlas así.',
+          eu: 'Zutik, mankuernak izterren aurrean, tolestu belaunak pixka bat eta mantendu horrela.',
+        },
+        {
+          en: 'Push the hips back, as if closing a door with them, and slide the dumbbells down the legs with a flat back until the back of the thighs stretches.',
+          es: 'Lleva la cadera atrás, como si cerraras una puerta con ella, y desliza las mancuernas por las piernas con la espalda recta hasta notar el estiramiento detrás del muslo.',
+          eu: 'Eraman aldakak atzera, haiekin ate bat itxiko bazenu bezala, eta irristatu mankuernak hanketan behera bizkarra zuzen, izterren atzealdea luzatzen sentitu arte.',
+        },
+        {
+          en: 'Squeeze the glutes to stand.',
+          es: 'Aprieta los glúteos para subir.',
+          eu: 'Estutu gluteoak igotzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Squatting.',
+          es: 'Hacer una sentadilla.',
+          eu: 'Squata egitea.',
+        },
+        {
+          en: 'Letting the weights drift forward.',
+          es: 'Alejar los pesos.',
+          eu: 'Pisuak aurrera urruntzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 4, glutes: 3, 'lower-back': 2, forearms: 1 },
     sports: ['running', 'skiing', 'cycling', 'rowing', 'football', 'hiking', 'basketball'],
@@ -7140,9 +11965,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Heldulekura bizkarra zuzen iristen ez bazara, jarri pisua maila baten gainean.',
     },
     instructions: {
-      en: 'Stand with the kettlebell between the feet, in line with the ankles, and the feet at hip width or a little wider. Push the hips back, bend the knees and hold the handle. Flatten the back, tighten the belly and push the floor away until you stand tall. Lower it the same way. Common mistakes: rounding the back and lifting with the arms.',
-      es: 'Ponte con la kettlebell entre los pies, a la altura de los tobillos, y los pies al ancho de la cadera o algo más. Lleva la cadera atrás, dobla las rodillas y coge el asa. Pon la espalda recta, aprieta el abdomen y empuja el suelo hasta quedar de pie. Baja igual. Errores comunes: redondear la espalda y tirar con los brazos.',
-      eu: 'Jarri kettlebella oinen artean, orkatilen parean, eta oinak aldaken zabaleran edo pixka bat zabalago. Eraman aldakak atzera, tolestu belaunak eta heldu. Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik egon arte. Jaitsi berdin. Ohiko akatsak: bizkarra biribiltzea eta besoekin altxatzea.',
+      steps: [
+        {
+          en: 'Stand with the kettlebell between the feet, in line with the ankles, and the feet at hip width or a little wider.',
+          es: 'Ponte con la kettlebell entre los pies, a la altura de los tobillos, y los pies al ancho de la cadera o algo más.',
+          eu: 'Jarri kettlebella oinen artean, orkatilen parean, eta oinak aldaken zabaleran edo pixka bat zabalago.',
+        },
+        {
+          en: 'Push the hips back, bend the knees and hold the handle.',
+          es: 'Lleva la cadera atrás, dobla las rodillas y coge el asa.',
+          eu: 'Eraman aldakak atzera, tolestu belaunak eta heldu.',
+        },
+        {
+          en: 'Flatten the back, tighten the belly and push the floor away until you stand tall. Lower it the same way.',
+          es: 'Pon la espalda recta, aprieta el abdomen y empuja el suelo hasta quedar de pie. Baja igual.',
+          eu: 'Jarri bizkarra zuzen, estutu sabela eta bultzatu lurra zutik egon arte. Jaitsi berdin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Lifting with the arms.',
+          es: 'Tirar con los brazos.',
+          eu: 'Besoekin altxatzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 2, 'lower-back': 2, quads: 2, forearms: 1 },
     sports: ['running', 'football', 'hiking', 'rowing', 'cycling'],
@@ -7176,9 +12027,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Eduki banda goiko bizkarreko muskuluetan, lepotik urrun, eta begiratu urraturik ez duela.',
     },
     instructions: {
-      en: 'Stand on the band with the feet at hip width and place the other end across the upper back, holding it at the shoulders. Bend the knees slightly, push the hips back and lean forward with a flat back until the back of the thighs stretches. Squeeze the glutes to stand tall. Common mistakes: rounding the back and bending the knees into a squat.',
-      es: 'Pisa la banda con los pies al ancho de la cadera y pasa el otro extremo por la espalda alta, sujetándola en los hombros. Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta hasta notar el estiramiento detrás del muslo. Aprieta los glúteos para subir. Errores comunes: redondear la espalda y convertirlo en una sentadilla.',
-      eu: 'Zapaldu banda oinak aldaken zabaleran eta pasatu beste muturra goiko bizkarretik, sorbaldetan helduta. Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen izterren atzealdea luzatzen sentitu arte. Estutu gluteoak zutitzeko. Ohiko akatsak: bizkarra biribiltzea eta squat bihurtzea.',
+      steps: [
+        {
+          en: 'Stand on the band with the feet at hip width and place the other end across the upper back, holding it at the shoulders.',
+          es: 'Pisa la banda con los pies al ancho de la cadera y pasa el otro extremo por la espalda alta, sujetándola en los hombros.',
+          eu: 'Zapaldu banda oinak aldaken zabaleran eta pasatu beste muturra goiko bizkarretik, sorbaldetan helduta.',
+        },
+        {
+          en: 'Bend the knees slightly, push the hips back and lean forward with a flat back until the back of the thighs stretches. Squeeze the glutes to stand tall.',
+          es: 'Dobla un poco las rodillas, lleva la cadera atrás e inclínate con la espalda recta hasta notar el estiramiento detrás del muslo. Aprieta los glúteos para subir.',
+          eu: 'Tolestu belaunak pixka bat, eraman aldakak atzera eta makurtu bizkarra zuzen izterren atzealdea luzatzen sentitu arte. Estutu gluteoak zutitzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Bending the knees into a squat.',
+          es: 'Convertirlo en una sentadilla.',
+          eu: 'Squat bihurtzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 3, glutes: 3, 'lower-back': 3 },
     sports: ['running', 'cycling', 'skiing', 'rowing'],
@@ -7208,9 +12080,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Tolestutako besoaren sorbaldari asko eskatzen dio. Probatu 20 bat flexio arrunt erraz egiten dituzunean.',
     },
     instructions: {
-      en: 'Place the hands about twice shoulder width apart, turned slightly out, with the body in a straight line. Lower the chest toward one hand while the other arm straightens to the side, push back to the middle and change sides. Common mistakes: turning the hips toward the working arm and letting them sag. Do it on the knees to make it easier.',
-      es: 'Separa las manos más o menos el doble que los hombros, giradas un poco hacia fuera, con el cuerpo en línea. Baja el pecho hacia una mano mientras el otro brazo se estira, empuja hasta el centro y cambia de lado. Errores comunes: girar la cadera hacia el brazo que trabaja y hundirla. Hazla de rodillas para que sea más fácil.',
-      eu: 'Jarri eskuak sorbaldak halako bi bereizita, pixka bat kanpora biratuta, gorputza lerroan. Jaitsi bularra esku baterantz beste besoa luzatzen den bitartean, bultzatu erdira eta aldatu aldea. Ohiko akatsak: aldakak lan egiten duen besorantz biratzea eta hondoratzea. Egin belauniko errazteko.',
+      steps: [
+        {
+          en: 'Place the hands about twice shoulder width apart, turned slightly out, with the body in a straight line.',
+          es: 'Separa las manos más o menos el doble que los hombros, giradas un poco hacia fuera, con el cuerpo en línea.',
+          eu: 'Jarri eskuak sorbaldak halako bi bereizita, pixka bat kanpora biratuta, gorputza lerroan.',
+        },
+        {
+          en: 'Lower the chest toward one hand while the other arm straightens to the side, push back to the middle and change sides.',
+          es: 'Baja el pecho hacia una mano mientras el otro brazo se estira, empuja hasta el centro y cambia de lado.',
+          eu: 'Jaitsi bularra esku baterantz beste besoa luzatzen den bitartean, bultzatu erdira eta aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the hips toward the working arm.',
+          es: 'Girar la cadera hacia el brazo que trabaja.',
+          eu: 'Aldakak lan egiten duen besorantz biratzea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Do it on the knees to make it easier.',
+          es: 'Hazla de rodillas para que sea más fácil.',
+          eu: 'Egin belauniko errazteko.',
+        },
+      ],
     },
     muscles: { chest: 4, triceps: 3, 'front-delts': 2, abs: 1 },
     sports: ['basketball', 'martial-arts'],
@@ -7244,9 +12144,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eskumuturrei asko eskatzen die. Berotu, biratu hatzak kanpora eta handitu makurdura pixkanaka.',
     },
     instructions: {
-      en: 'Start in a push-up position with the fingers turned out. Lean the body forward until the shoulders are well past the hands, about level with the waist. Keep that lean, lower the chest close to the floor and push up. Common mistakes: losing the lean on the way up and letting the hips sag or stick up. The more you lean, the harder it is.',
-      es: 'Empieza en posición de flexión con los dedos hacia fuera. Adelanta el cuerpo hasta que los hombros pasen bien las manos, que quedan más o menos a la altura de la cintura. Sin perder la inclinación, baja el pecho cerca del suelo y empuja. Errores comunes: perder la inclinación al subir y hundir o levantar la cadera. Cuanto más te inclines, más difícil es.',
-      eu: 'Hasi flexio-posizioan hatzak kanpora biratuta. Eraman gorputza aurrera sorbaldek eskuak ondo gainditu arte, eskuak gutxi gorabehera gerriaren parean geldituz. Makurdura galdu gabe, jaitsi bularra lurretik gertu eta bultzatu. Ohiko akatsak: igotzean makurdura galtzea eta aldakak hondoratzea edo altxatzea. Zenbat eta gehiago makurtu, orduan eta zailagoa da.',
+      steps: [
+        {
+          en: 'Start in a push-up position with the fingers turned out.',
+          es: 'Empieza en posición de flexión con los dedos hacia fuera.',
+          eu: 'Hasi flexio-posizioan hatzak kanpora biratuta.',
+        },
+        {
+          en: 'Lean the body forward until the shoulders are well past the hands, about level with the waist.',
+          es: 'Adelanta el cuerpo hasta que los hombros pasen bien las manos, que quedan más o menos a la altura de la cintura.',
+          eu: 'Eraman gorputza aurrera sorbaldek eskuak ondo gainditu arte, eskuak gutxi gorabehera gerriaren parean geldituz.',
+        },
+        {
+          en: 'Keep that lean, lower the chest close to the floor and push up.',
+          es: 'Sin perder la inclinación, baja el pecho cerca del suelo y empuja.',
+          eu: 'Makurdura galdu gabe, jaitsi bularra lurretik gertu eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Losing the lean on the way up.',
+          es: 'Perder la inclinación al subir.',
+          eu: 'Igotzean makurdura galtzea.',
+        },
+        {
+          en: 'Letting the hips sag or stick up.',
+          es: 'Hundir o levantar la cadera.',
+          eu: 'Aldakak hondoratzea edo altxatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'The more you lean, the harder it is.',
+          es: 'Cuanto más te inclines, más difícil es.',
+          eu: 'Zenbat eta gehiago makurtu, orduan eta zailagoa da.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, chest: 3, triceps: 2, abs: 1 },
     sports: ['climbing', 'martial-arts'],
@@ -7280,9 +12213,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Amaitzean, biratu alboz mankuernak uzteko.',
     },
     instructions: {
-      en: 'Lie down with the knees bent and the dumbbells above the chest, arms straight. Lower them slowly, with the elbows about halfway to the body, until the upper arms rest on the floor. Pause and push up. Common mistake: dropping the elbows and bouncing off the floor.',
-      es: 'Túmbate con las rodillas dobladas y las mancuernas sobre el pecho, con los brazos estirados. Bájalas despacio, con los codos a medio camino del cuerpo, hasta apoyar los brazos en el suelo. Haz una pausa y empuja. Error común: dejar caer los codos y rebotar en el suelo.',
-      eu: 'Etzan belaunak tolestuta eta mankuernak bularraren gainean, besoak luzatuta. Jaitsi poliki, ukondoak gorputzerako erdibidean, goiko besoak lurrean bermatu arte. Egin pausa eta bultzatu. Ohiko akatsa: ukondoak erortzen uztea eta lurrean errebote egitea.',
+      steps: [
+        {
+          en: 'Lie down with the knees bent and the dumbbells above the chest, arms straight.',
+          es: 'Túmbate con las rodillas dobladas y las mancuernas sobre el pecho, con los brazos estirados.',
+          eu: 'Etzan belaunak tolestuta eta mankuernak bularraren gainean, besoak luzatuta.',
+        },
+        {
+          en: 'Lower them slowly, with the elbows about halfway to the body, until the upper arms rest on the floor. Pause and push up.',
+          es: 'Bájalas despacio, con los codos a medio camino del cuerpo, hasta apoyar los brazos en el suelo. Haz una pausa y empuja.',
+          eu: 'Jaitsi poliki, ukondoak gorputzerako erdibidean, goiko besoak lurrean bermatu arte. Egin pausa eta bultzatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping the elbows and bouncing off the floor.',
+          es: 'Dejar caer los codos y rebotar en el suelo.',
+          eu: 'Ukondoak erortzen uztea eta lurrean errebote egitea.',
+        },
+      ],
     },
     muscles: { chest: 3, triceps: 2, 'front-delts': 2 },
     sports: ['basketball', 'martial-arts'],
@@ -7317,9 +12266,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ziurtatu barra finko dagoela. Ikasi barra gorago edo belaunak tolestuta dituzula.',
     },
     instructions: {
-      en: 'Lie under the bar, hold it with one hand above the chest and rest the other on the belly. Spread the feet and make a straight line from head to heels. Pull the elbow toward the hip until the chest is near the bar and lower slowly. Finish and switch. Common mistakes: letting the free side drop and the hips sag.',
-      es: 'Túmbate bajo la barra, agárrala con una mano sobre el pecho y apoya la otra en el abdomen. Separa los pies y forma una línea recta de la cabeza a los talones. Lleva el codo hacia la cadera hasta acercar el pecho a la barra y baja despacio. Termina y cambia. Errores comunes: dejar caer el lado libre y hundir la cadera.',
-      eu: 'Etzan barraren azpian, heldu esku batekin bularraren gainean eta jarri bestea sabelean. Bereizi oinak eta egin lerro zuzena burutik orpoetara. Eraman ukondoa aldakarantz bularra barrara hurbildu arte eta jaitsi poliki. Amaitu eta aldatu. Ohiko akatsak: alde librea erortzen uztea eta aldakak hondoratzea.',
+      steps: [
+        {
+          en: 'Lie under the bar, hold it with one hand above the chest and rest the other on the belly.',
+          es: 'Túmbate bajo la barra, agárrala con una mano sobre el pecho y apoya la otra en el abdomen.',
+          eu: 'Etzan barraren azpian, heldu esku batekin bularraren gainean eta jarri bestea sabelean.',
+        },
+        {
+          en: 'Spread the feet and make a straight line from head to heels.',
+          es: 'Separa los pies y forma una línea recta de la cabeza a los talones.',
+          eu: 'Bereizi oinak eta egin lerro zuzena burutik orpoetara.',
+        },
+        {
+          en: 'Pull the elbow toward the hip until the chest is near the bar and lower slowly.',
+          es: 'Lleva el codo hacia la cadera hasta acercar el pecho a la barra y baja despacio.',
+          eu: 'Eraman ukondoa aldakarantz bularra barrara hurbildu arte eta jaitsi poliki.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the free side drop.',
+          es: 'Dejar caer el lado libre.',
+          eu: 'Alde librea erortzen uztea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
     },
     muscles: { lats: 3, 'upper-back': 3, biceps: 2, obliques: 2, forearms: 1 },
     sports: ['climbing', 'rowing'],
@@ -7349,9 +12329,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri eskuoihal tolestu bat bekokiaren azpian erosoago egoteko.',
     },
     instructions: {
-      en: 'Lie face down with the arms stretched overhead and the forehead close to the floor. Lift the hands slightly, pull the elbows down to the ribs and squeeze the shoulder blades hard for a second. Stretch the arms out again slowly. Common mistakes: lifting the head and letting the arms rest on the floor; the squeeze is what makes it work.',
-      es: 'Túmbate boca abajo con los brazos estirados por encima de la cabeza y la frente cerca del suelo. Levanta un poco las manos, lleva los codos a las costillas y junta fuerte las escápulas un segundo. Vuelve a estirar los brazos despacio. Errores comunes: levantar la cabeza y apoyar los brazos en el suelo; lo que hace trabajar es apretar.',
-      eu: 'Etzan ahoz behera besoak burutik gora luzatuta eta bekokia lurretik gertu. Altxatu eskuak pixka bat, eraman ukondoak saihetsetara eta elkartu gogor omoplatoak segundo batez. Luzatu berriro besoak poliki. Ohiko akatsak: burua altxatzea eta besoak lurrean bermatzea; estutzeak eragiten du lana.',
+      steps: [
+        {
+          en: 'Lie face down with the arms stretched overhead and the forehead close to the floor.',
+          es: 'Túmbate boca abajo con los brazos estirados por encima de la cabeza y la frente cerca del suelo.',
+          eu: 'Etzan ahoz behera besoak burutik gora luzatuta eta bekokia lurretik gertu.',
+        },
+        {
+          en: 'Lift the hands slightly, pull the elbows down to the ribs and squeeze the shoulder blades hard for a second. Stretch the arms out again slowly.',
+          es: 'Levanta un poco las manos, lleva los codos a las costillas y junta fuerte las escápulas un segundo. Vuelve a estirar los brazos despacio.',
+          eu: 'Altxatu eskuak pixka bat, eraman ukondoak saihetsetara eta elkartu gogor omoplatoak segundo batez. Luzatu berriro besoak poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the head.',
+          es: 'Levantar la cabeza.',
+          eu: 'Burua altxatzea.',
+        },
+        {
+          en: 'Letting the arms rest on the floor. The squeeze is what makes it work.',
+          es: 'Apoyar los brazos en el suelo. Lo que hace trabajar es apretar.',
+          eu: 'Besoak lurrean bermatzea. Estutzeak eragiten du lana.',
+        },
+      ],
     },
     muscles: { 'upper-back': 2, 'rear-delts': 2, biceps: 1, 'rotator-cuff': 1 },
     sports: ['swimming', 'rowing', 'hiking', 'surfing'],
@@ -7384,9 +12385,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Heldu horma edo aulki bati kulunkatzen bazara.',
     },
     instructions: {
-      en: 'Take a long step forward and stay there, with the feet hip-width apart and the back heel lifted. Lower straight down until the back knee almost touches the floor, then push through the front foot to come up. Finish the reps and switch. Once it is easy, hold a dumbbell in each hand at your sides. Common mistakes: standing with the feet in one line, stepping too short and letting the front knee fall inward.',
-      es: 'Da un paso largo adelante y quédate ahí, con los pies al ancho de la cadera y el talón de atrás levantado. Baja recto hasta que la rodilla de atrás casi toque el suelo y sube empujando con el pie de delante. Termina y cambia. Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados. Errores comunes: poner los pies en línea, dar un paso demasiado corto y meter la rodilla hacia dentro.',
-      eu: 'Eman urrats luze bat aurrera eta geratu hor, oinak aldaken zabaleran eta atzeko orpoa altxatuta. Jaitsi zuzen atzeko belaunak lurra ia ukitu arte eta igo aurreko oinarekin bultzatuz. Amaitu eta aldatu. Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan. Ohiko akatsak: oinak lerro berean jartzea, urrats laburregia ematea eta aurreko belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Take a long step forward and stay there, with the feet hip-width apart and the back heel lifted.',
+          es: 'Da un paso largo adelante y quédate ahí, con los pies al ancho de la cadera y el talón de atrás levantado.',
+          eu: 'Eman urrats luze bat aurrera eta geratu hor, oinak aldaken zabaleran eta atzeko orpoa altxatuta.',
+        },
+        {
+          en: 'Lower straight down until the back knee almost touches the floor, then push through the front foot to come up.',
+          es: 'Baja recto hasta que la rodilla de atrás casi toque el suelo y sube empujando con el pie de delante.',
+          eu: 'Jaitsi zuzen atzeko belaunak lurra ia ukitu arte eta igo aurreko oinarekin bultzatuz.',
+        },
+        {
+          en: 'Finish the reps and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing with the feet in one line.',
+          es: 'Poner los pies en línea.',
+          eu: 'Oinak lerro berean jartzea.',
+        },
+        {
+          en: 'Stepping too short.',
+          es: 'Dar un paso demasiado corto.',
+          eu: 'Urrats laburregia ematea.',
+        },
+        {
+          en: 'Letting the front knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Aurreko belauna barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell in each hand at your sides.',
+          es: 'Cuando te resulte fácil, lleva una mancuerna en cada mano a los lados.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati esku bakoitzean, alboetan.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1 },
     sports: [
@@ -7429,9 +12468,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Gurutzatu gutxiago aurreko belauna bihurritzen dela sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand with the feet at hip width, a dumbbell at the chest or one in each hand. Step one leg back and across behind you, and lower until the back knee is near the floor. Keep the hips and the front knee pointing forward. Push through the front foot to return, finish and switch. Common mistake: turning the hips with the back leg.',
-      es: 'Pies al ancho de la cadera, con una mancuerna en el pecho o una en cada mano. Lleva una pierna atrás y cruzada, y baja hasta que la rodilla quede cerca del suelo. Mantén la cadera y la rodilla de delante mirando al frente. Empuja con el pie de delante para volver, termina y cambia. Error común: girar la cadera con la pierna de atrás.',
-      eu: 'Oinak aldaken zabaleran, mankuerna bat bularrean edo bat esku bakoitzean. Eraman hanka bat atzera eta gurutzatuta, eta jaitsi belauna lurretik gertu egon arte. Mantendu aldakak eta aurreko belauna aurrera begira. Bultzatu aurreko oinarekin itzultzeko, amaitu eta aldatu. Ohiko akatsa: aldakak atzeko hankarekin biratzea.',
+      steps: [
+        {
+          en: 'Stand with the feet at hip width, a dumbbell at the chest or one in each hand.',
+          es: 'Pies al ancho de la cadera, con una mancuerna en el pecho o una en cada mano.',
+          eu: 'Oinak aldaken zabaleran, mankuerna bat bularrean edo bat esku bakoitzean.',
+        },
+        {
+          en: 'Step one leg back and across behind you, and lower until the back knee is near the floor.',
+          es: 'Lleva una pierna atrás y cruzada, y baja hasta que la rodilla quede cerca del suelo.',
+          eu: 'Eraman hanka bat atzera eta gurutzatuta, eta jaitsi belauna lurretik gertu egon arte.',
+        },
+        {
+          en: 'Keep the hips and the front knee pointing forward.',
+          es: 'Mantén la cadera y la rodilla de delante mirando al frente.',
+          eu: 'Mantendu aldakak eta aurreko belauna aurrera begira.',
+        },
+        {
+          en: 'Push through the front foot to return, finish and switch.',
+          es: 'Empuja con el pie de delante para volver, termina y cambia.',
+          eu: 'Bultzatu aurreko oinarekin itzultzeko, amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the hips with the back leg.',
+          es: 'Girar la cadera con la pierna de atrás.',
+          eu: 'Aldakak atzeko hankarekin biratzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, quads: 3, adductors: 1 },
     sports: ['tennis', 'basketball', 'skiing'],
@@ -7462,9 +12527,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Aurreko belaunari asko eskatzen dio. Jarri kuxin bat atzekoa iristen den tokian eta egin aurrera squat zatitutik abiatuta.',
     },
     instructions: {
-      en: 'Stand on one leg and hold the other foot behind you with one hand, the free arm in front for balance. Bend the front knee and lean slightly forward until the back knee touches the cushion gently, then push through the whole foot to stand. Finish and switch. Common mistakes: dropping the last part and lifting the front heel. Let go of the foot or hold a support to make it easier.',
-      es: 'Ponte sobre una pierna y sujeta el otro pie por detrás con una mano, con el otro brazo al frente. Dobla la rodilla e inclínate un poco hasta que la de atrás toque suave el cojín, y empuja con todo el pie para subir. Termina y cambia. Errores comunes: dejarse caer al final y levantar el talón. Suelta el pie o agárrate a un apoyo para hacerlo más fácil.',
-      eu: 'Jarri hanka baten gainean eta heldu beste oinari atzetik esku batekin, beste besoa aurrean. Tolestu belauna eta makurtu pixka bat atzekoak kuxina leunki ukitu arte, eta bultzatu oin osoarekin igotzeko. Amaitu eta aldatu. Ohiko akatsak: amaieran erortzen uztea eta orpoa altxatzea. Askatu oina edo heldu euskarri bati errazteko.',
+      steps: [
+        {
+          en: 'Stand on one leg and hold the other foot behind you with one hand, the free arm in front for balance.',
+          es: 'Ponte sobre una pierna y sujeta el otro pie por detrás con una mano, con el otro brazo al frente.',
+          eu: 'Jarri hanka baten gainean eta heldu beste oinari atzetik esku batekin, beste besoa aurrean.',
+        },
+        {
+          en: 'Bend the front knee and lean slightly forward until the back knee touches the cushion gently, then push through the whole foot to stand.',
+          es: 'Dobla la rodilla e inclínate un poco hasta que la de atrás toque suave el cojín, y empuja con todo el pie para subir.',
+          eu: 'Tolestu belauna eta makurtu pixka bat atzekoak kuxina leunki ukitu arte, eta bultzatu oin osoarekin igotzeko.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping the last part.',
+          es: 'Dejarse caer al final.',
+          eu: 'Amaieran erortzen uztea.',
+        },
+        {
+          en: 'Lifting the front heel.',
+          es: 'Levantar el talón.',
+          eu: 'Orpoa altxatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Let go of the foot or hold a support to make it easier.',
+          es: 'Suelta el pie o agárrate a un apoyo para hacerlo más fácil.',
+          eu: 'Askatu oina edo heldu euskarri bati errazteko.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, hamstrings: 1, abs: 1 },
     sports: ['skiing', 'martial-arts', 'climbing'],
@@ -7496,9 +12594,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Talka handia. Menderatu lehenik aurrerapauso arruntak, eta egin jauzirik gabe belaunek edo orkatilek min ematen badizute.',
     },
     instructions: {
-      en: 'Lower into a lunge with the feet hip-width apart. Push off both feet, switch the legs in the air and land softly in the opposite lunge, going down with the landing. Use the arms to help. Common mistakes: landing with stiff legs, letting the front knee fall inward and landing with the feet in one line.',
-      es: 'Baja a una zancada con los pies al ancho de la cadera. Empuja con los dos pies, cambia las piernas en el aire y cae suave en la zancada contraria, acompañando la caída. Ayúdate con los brazos. Errores comunes: caer con las piernas rígidas, meter la rodilla hacia dentro y caer con los pies en línea.',
-      eu: 'Jaitsi aurrerapausora oinak aldaken zabaleran. Bultzatu bi oinekin, aldatu hankak airean eta lurreratu leun kontrako aurrerapausoan, erorketari lagunduz. Lagundu besoekin. Ohiko akatsak: hankak zurrun lurreratzea, belauna barrura erortzea eta oinak lerro berean jartzea.',
+      steps: [
+        {
+          en: 'Lower into a lunge with the feet hip-width apart.',
+          es: 'Baja a una zancada con los pies al ancho de la cadera.',
+          eu: 'Jaitsi aurrerapausora oinak aldaken zabaleran.',
+        },
+        {
+          en: 'Push off both feet, switch the legs in the air and land softly in the opposite lunge, going down with the landing. Use the arms to help.',
+          es: 'Empuja con los dos pies, cambia las piernas en el aire y cae suave en la zancada contraria, acompañando la caída. Ayúdate con los brazos.',
+          eu: 'Bultzatu bi oinekin, aldatu hankak airean eta lurreratu leun kontrako aurrerapausoan, erorketari lagunduz. Lagundu besoekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with stiff legs.',
+          es: 'Caer con las piernas rígidas.',
+          eu: 'Hankak zurrun lurreratzea.',
+        },
+        {
+          en: 'Letting the front knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Belauna barrura erortzea.',
+        },
+        {
+          en: 'Landing with the feet in one line.',
+          es: 'Caer con los pies en línea.',
+          eu: 'Oinak lerro berean jartzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, calves: 1, hamstrings: 1 },
     sports: ['running', 'basketball', 'football', 'skiing'],
@@ -7534,9 +12658,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri kuxin bat belaunen azpian gogaitzen badizute.',
     },
     instructions: {
-      en: 'Kneel with the hands under the shoulders and the knees under the hips. Tighten the belly, reach one arm forward and the opposite leg back until they are level with the trunk, hold for a moment and return slowly. Finish the reps and switch. Common mistakes: lifting the leg above hip height, which arches the back, and tipping the hips to one side.',
-      es: 'Apoya las manos bajo los hombros y las rodillas bajo la cadera. Aprieta el abdomen, estira un brazo adelante y la pierna contraria atrás hasta la altura del tronco, aguanta un momento y vuelve despacio. Termina y cambia. Errores comunes: subir la pierna por encima de la cadera, porque arquea la espalda, y volcar la cadera hacia un lado.',
-      eu: 'Jarri eskuak sorbalden azpian eta belaunak aldaken azpian. Estutu sabela, luzatu beso bat aurrera eta kontrako hanka atzera enborraren altueraraino, eutsi une batez eta itzuli poliki. Amaitu eta aldatu. Ohiko akatsak: hanka aldakaren gainetik igotzea, bizkarra arkuatzen baitu, eta aldakak alde batera erortzea.',
+      steps: [
+        {
+          en: 'Kneel with the hands under the shoulders and the knees under the hips.',
+          es: 'Apoya las manos bajo los hombros y las rodillas bajo la cadera.',
+          eu: 'Jarri eskuak sorbalden azpian eta belaunak aldaken azpian.',
+        },
+        {
+          en: 'Tighten the belly, reach one arm forward and the opposite leg back until they are level with the trunk, hold for a moment and return slowly.',
+          es: 'Aprieta el abdomen, estira un brazo adelante y la pierna contraria atrás hasta la altura del tronco, aguanta un momento y vuelve despacio.',
+          eu: 'Estutu sabela, luzatu beso bat aurrera eta kontrako hanka atzera enborraren altueraraino, eutsi une batez eta itzuli poliki.',
+        },
+        {
+          en: 'Finish the reps and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the leg above hip height, which arches the back.',
+          es: 'Subir la pierna por encima de la cadera, porque arquea la espalda.',
+          eu: 'Hanka aldakaren gainetik igotzea, bizkarra arkuatzen baitu.',
+        },
+        {
+          en: 'Tipping the hips to one side.',
+          es: 'Volcar la cadera hacia un lado.',
+          eu: 'Aldakak alde batera erortzea.',
+        },
+      ],
     },
     muscles: { abs: 1, 'lower-back': 1, glutes: 1 },
     sports: ['running', 'swimming', 'yoga'],
@@ -7571,9 +12721,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Igo gutxi gerrialdea tenkatuta sentitzen baduzu.',
     },
     instructions: {
-      en: 'Lie face down with the arms reaching ahead. Look at the floor, squeeze the glutes and float the arms, chest and legs a few centimeters up. Pause and lower slowly. Common mistakes: throwing the head back and jerking up; higher is not better.',
-      es: 'Túmbate boca abajo con los brazos estirados al frente. Mira al suelo, aprieta los glúteos y eleva unos centímetros brazos, pecho y piernas. Haz una pausa y baja despacio. Errores comunes: echar la cabeza atrás y subir a tirones; más alto no es mejor.',
-      eu: 'Etzan ahuspez besoak aurrera luzatuta. Begiratu zorura, estutu gluteoak eta altxatu besoak, bularra eta hankak zentimetro batzuk. Egin etenaldi bat eta jaitsi poliki. Ohiko akatsak: burua atzera botatzea eta tiraka igotzea; gorago ez da hobeto.',
+      steps: [
+        {
+          en: 'Lie face down with the arms reaching ahead.',
+          es: 'Túmbate boca abajo con los brazos estirados al frente.',
+          eu: 'Etzan ahuspez besoak aurrera luzatuta.',
+        },
+        {
+          en: 'Look at the floor, squeeze the glutes and float the arms, chest and legs a few centimeters up. Pause and lower slowly.',
+          es: 'Mira al suelo, aprieta los glúteos y eleva unos centímetros brazos, pecho y piernas. Haz una pausa y baja despacio.',
+          eu: 'Begiratu zorura, estutu gluteoak eta altxatu besoak, bularra eta hankak zentimetro batzuk. Egin etenaldi bat eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Throwing the head back.',
+          es: 'Echar la cabeza atrás.',
+          eu: 'Burua atzera botatzea.',
+        },
+        {
+          en: 'Jerking up. Higher is not better.',
+          es: 'Subir a tirones. Más alto no es mejor.',
+          eu: 'Tiraka igotzea. Gorago ez da hobeto.',
+        },
+      ],
     },
     muscles: { 'lower-back': 2, glutes: 1, 'upper-back': 1 },
     sports: ['swimming', 'climbing', 'rowing', 'surfing'],
@@ -7609,9 +12780,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri eskuak banku batean eskumuturrak edo sorbaldak nekatzen bazaizkizu.',
     },
     instructions: {
-      en: 'Start in a push-up position with straight arms and the feet wider than the hips. Tighten the belly and glutes. Lift one hand slowly, touch the opposite shoulder, put it back and switch. Common mistakes: rocking the hips from side to side and going too fast. Spread the feet more to make it easier.',
-      es: 'Empieza en posición de flexión con los brazos estirados y los pies más separados que la cadera. Aprieta abdomen y glúteos. Levanta despacio una mano, toca el hombro contrario, vuelve a apoyarla y cambia. Errores comunes: balancear la cadera e ir demasiado rápido. Separa más los pies para hacerlo más fácil.',
-      eu: 'Hasi flexio-posizioan besoak luzatuta eta oinak aldakak baino zabalago. Estutu sabela eta gluteoak. Altxatu esku bat poliki, ukitu kontrako sorbalda, jarri berriro eta aldatu. Ohiko akatsak: aldakak kulunkatzea eta azkarregi joatea. Bereizi gehiago oinak errazteko.',
+      steps: [
+        {
+          en: 'Start in a push-up position with straight arms and the feet wider than the hips. Tighten the belly and glutes.',
+          es: 'Empieza en posición de flexión con los brazos estirados y los pies más separados que la cadera. Aprieta abdomen y glúteos.',
+          eu: 'Hasi flexio-posizioan besoak luzatuta eta oinak aldakak baino zabalago. Estutu sabela eta gluteoak.',
+        },
+        {
+          en: 'Lift one hand slowly, touch the opposite shoulder, put it back and switch.',
+          es: 'Levanta despacio una mano, toca el hombro contrario, vuelve a apoyarla y cambia.',
+          eu: 'Altxatu esku bat poliki, ukitu kontrako sorbalda, jarri berriro eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rocking the hips from side to side.',
+          es: 'Balancear la cadera.',
+          eu: 'Aldakak kulunkatzea.',
+        },
+        {
+          en: 'Going too fast.',
+          es: 'Ir demasiado rápido.',
+          eu: 'Azkarregi joatea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Spread the feet more to make it easier.',
+          es: 'Separa más los pies para hacerlo más fácil.',
+          eu: 'Bereizi gehiago oinak errazteko.',
+        },
+      ],
     },
     muscles: { abs: 2, obliques: 2, 'front-delts': 1 },
     sports: ['climbing', 'swimming', 'martial-arts', 'surfing'],
@@ -7646,9 +12845,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Biratu hatzak kanpora eta eman urrats laburrak eskumuturrak edo sorbaldak tenkatuta badaude.',
     },
     instructions: {
-      en: 'Sit with the knees bent and the hands behind you, then lift the hips. Move the opposite hand and foot together, keeping the chest open and the hips up. Common mistakes: letting the hips drop to the floor and shrugging the shoulders.',
-      es: 'Siéntate con las rodillas dobladas y las manos detrás, y eleva la cadera. Mueve a la vez mano y pie contrarios, con el pecho abierto y la cadera alta. Errores comunes: dejar caer la cadera y encoger los hombros.',
-      eu: 'Eseri belaunak tolestuta eta eskuak atzean, eta altxatu aldakak. Mugitu aurkako eskua eta oina batera, bularra irekita eta aldakak goian. Ohiko akatsak: aldakak erortzen uztea eta sorbaldak igotzea.',
+      steps: [
+        {
+          en: 'Sit with the knees bent and the hands behind you, then lift the hips.',
+          es: 'Siéntate con las rodillas dobladas y las manos detrás, y eleva la cadera.',
+          eu: 'Eseri belaunak tolestuta eta eskuak atzean, eta altxatu aldakak.',
+        },
+        {
+          en: 'Move the opposite hand and foot together, keeping the chest open and the hips up.',
+          es: 'Mueve a la vez mano y pie contrarios, con el pecho abierto y la cadera alta.',
+          eu: 'Mugitu aurkako eskua eta oina batera, bularra irekita eta aldakak goian.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop to the floor.',
+          es: 'Dejar caer la cadera.',
+          eu: 'Aldakak erortzen uztea.',
+        },
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+      ],
     },
     muscles: { triceps: 2, glutes: 1, abs: 1, hamstrings: 1 },
     sports: ['climbing', 'martial-arts', 'football'],
@@ -7683,9 +12903,32 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri horma baten edo heltzeko moduko zerbaiten ondoan.',
     },
     instructions: {
-      en: 'Put the hands on the hips, spread the toes of the standing foot and lift the other knee to hip height. Hold still and breathe; close the eyes or stand on a soft surface to make it harder. Common mistake: letting the hip of the standing leg push out to the side.',
-      es: 'Pon las manos en la cadera, reparte el peso en el pie de apoyo y sube la otra rodilla a la altura de la cadera. Aguanta quieto y respira; cierra los ojos o usa una superficie blanda para hacerlo más difícil. Error común: dejar que la cadera de la pierna de apoyo se salga hacia un lado.',
-      eu: 'Jarri eskuak aldaketan, banatu pisua euskarri-oinean eta igo beste belauna aldakaren altueraraino. Eutsi geldi eta hartu arnasa; itxi begiak edo erabili gainazal bigun bat zailagoa izan dadin. Ohiko akatsa: euskarri-hankaren aldaka albora ateratzen uztea.',
+      steps: [
+        {
+          en: 'Put the hands on the hips, spread the toes of the standing foot and lift the other knee to hip height.',
+          es: 'Pon las manos en la cadera, reparte el peso en el pie de apoyo y sube la otra rodilla a la altura de la cadera.',
+          eu: 'Jarri eskuak aldaketan, banatu pisua euskarri-oinean eta igo beste belauna aldakaren altueraraino.',
+        },
+        {
+          en: 'Hold still and breathe.',
+          es: 'Aguanta quieto y respira.',
+          eu: 'Eutsi geldi eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hip of the standing leg push out to the side.',
+          es: 'Dejar que la cadera de la pierna de apoyo se salga hacia un lado.',
+          eu: 'Euskarri-hankaren aldaka albora ateratzen uztea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Close the eyes or stand on a soft surface to make it harder.',
+          es: 'Cierra los ojos o usa una superficie blanda para hacerlo más difícil.',
+          eu: 'Itxi begiak edo erabili gainazal bigun bat zailagoa izan dadin.',
+        },
+      ],
     },
     muscles: { ankles: 0, glutes: 0, calves: 0 },
     sports: ['running', 'hiking', 'skiing', 'football', 'surfing'],
@@ -7720,9 +12963,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili kutxa baxuagoa edo heldu euskarri bati belaunak gogaitzen bazaitu.',
     },
     instructions: {
-      en: 'Stand on the box with one foot over the front edge. Sit the hips back, bend the standing knee for about three seconds until the other heel brushes the floor, then push through the whole foot to rise. Common mistakes: letting the knee fall inward and dropping onto the lower foot.',
-      es: 'Súbete al cajón con un pie por fuera del borde delantero. Lleva la cadera atrás, dobla la rodilla de apoyo en unos tres segundos hasta rozar el suelo con el otro talón y sube empujando con todo el pie. Errores comunes: meter la rodilla hacia dentro y dejarse caer sobre el pie de abajo.',
-      eu: 'Igo kutxara, oin bat aurreko ertzetik kanpo duzula. Eraman aldakak atzera, tolestu euskarri-belauna hiru segundo inguruan beste orpoak zorua ukitu arte, eta igo oin osoarekin bultzatuz. Ohiko akatsak: belauna barrura erortzea eta beheko oinaren gainera erortzea.',
+      steps: [
+        {
+          en: 'Stand on the box with one foot over the front edge.',
+          es: 'Súbete al cajón con un pie por fuera del borde delantero.',
+          eu: 'Igo kutxara, oin bat aurreko ertzetik kanpo duzula.',
+        },
+        {
+          en: 'Sit the hips back, bend the standing knee for about three seconds until the other heel brushes the floor, then push through the whole foot to rise.',
+          es: 'Lleva la cadera atrás, dobla la rodilla de apoyo en unos tres segundos hasta rozar el suelo con el otro talón y sube empujando con todo el pie.',
+          eu: 'Eraman aldakak atzera, tolestu euskarri-belauna hiru segundo inguruan beste orpoak zorua ukitu arte, eta igo oin osoarekin bultzatuz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Belauna barrura erortzea.',
+        },
+        {
+          en: 'Dropping onto the lower foot.',
+          es: 'Dejarse caer sobre el pie de abajo.',
+          eu: 'Beheko oinaren gainera erortzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, calves: 1 },
     sports: ['hiking', 'running', 'skiing'],
@@ -7756,9 +13020,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri eserlekua hormaren kontra irrista ez dadin.',
     },
     instructions: {
-      en: 'Sit near the front edge with the feet flat under the knees. Lean forward from the hips, push the floor away to stand tall, then reach the hips back and sit down slowly. Common mistakes: dropping onto the seat and pushing with the hands on the thighs. Use a higher seat to make it easier.',
-      es: 'Siéntate cerca del borde con los pies apoyados bajo las rodillas. Inclínate desde la cadera, empuja el suelo hasta quedar erguido, lleva la cadera atrás y siéntate despacio. Errores comunes: dejarse caer en el asiento y empujar con las manos en los muslos. Usa un asiento más alto para hacerlo más fácil.',
-      eu: 'Eseri ertzetik gertu, oinak belaunen azpian ondo jarrita. Makurtu aldakatik, bultzatu zorua zutik jarri arte, eraman aldakak atzera eta eseri poliki. Ohiko akatsak: eserlekura erortzen uztea eta eskuekin izterretan bultzatzea. Erabili eserleku altuagoa errazteko.',
+      steps: [
+        {
+          en: 'Sit near the front edge with the feet flat under the knees.',
+          es: 'Siéntate cerca del borde con los pies apoyados bajo las rodillas.',
+          eu: 'Eseri ertzetik gertu, oinak belaunen azpian ondo jarrita.',
+        },
+        {
+          en: 'Lean forward from the hips, push the floor away to stand tall, then reach the hips back and sit down slowly.',
+          es: 'Inclínate desde la cadera, empuja el suelo hasta quedar erguido, lleva la cadera atrás y siéntate despacio.',
+          eu: 'Makurtu aldakatik, bultzatu zorua zutik jarri arte, eraman aldakak atzera eta eseri poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping onto the seat.',
+          es: 'Dejarse caer en el asiento.',
+          eu: 'Eserlekura erortzen uztea.',
+        },
+        {
+          en: 'Pushing with the hands on the thighs.',
+          es: 'Empujar con las manos en los muslos.',
+          eu: 'Eskuekin izterretan bultzatzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Use a higher seat to make it easier.',
+          es: 'Usa un asiento más alto para hacerlo más fácil.',
+          eu: 'Erabili eserleku altuagoa errazteko.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, hamstrings: 1 },
     sports: ['hiking', 'cycling', 'skiing'],
@@ -7793,9 +13085,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili banda arinagoa belaunak barrura eramaten badizkizu.',
     },
     instructions: {
-      en: 'Place the band just above the knees and sit into a shallow squat. Step to one side, follow with the other foot without letting the band go slack, and keep the toes forward and the hips level. Common mistakes: rocking the body from side to side and dragging the back foot.',
-      es: 'Coloca la banda justo por encima de las rodillas y baja a media sentadilla. Da un paso lateral, acerca el otro pie sin que la banda pierda tensión y mantén las puntas al frente y la cadera nivelada. Errores comunes: balancear el cuerpo de lado a lado y arrastrar el pie de atrás.',
-      eu: 'Jarri minibanda belaunen gainean eta jaitsi squat erdira. Eman urrats bat albora, hurbildu beste oina minibandak tentsioa galdu gabe, eta mantendu oin-puntak aurrera eta aldakak parean. Ohiko akatsak: gorputza alde batetik bestera kulunkatzea eta atzeko oina arrastatzea.',
+      steps: [
+        {
+          en: 'Place the band just above the knees and sit into a shallow squat.',
+          es: 'Coloca la banda justo por encima de las rodillas y baja a media sentadilla.',
+          eu: 'Jarri minibanda belaunen gainean eta jaitsi squat erdira.',
+        },
+        {
+          en: 'Step to one side, follow with the other foot without letting the band go slack, and keep the toes forward and the hips level.',
+          es: 'Da un paso lateral, acerca el otro pie sin que la banda pierda tensión y mantén las puntas al frente y la cadera nivelada.',
+          eu: 'Eman urrats bat albora, hurbildu beste oina minibandak tentsioa galdu gabe, eta mantendu oin-puntak aurrera eta aldakak parean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rocking the body from side to side.',
+          es: 'Balancear el cuerpo de lado a lado.',
+          eu: 'Gorputza alde batetik bestera kulunkatzea.',
+        },
+        {
+          en: 'Dragging the back foot.',
+          es: 'Arrastrar el pie de atrás.',
+          eu: 'Atzeko oina arrastatzea.',
+        },
+      ],
     },
     muscles: { glutes: 2, quads: 1 },
     sports: ['running', 'football', 'basketball', 'skiing'],
@@ -7831,9 +13144,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hasi oso pisu gutxirekin eta poliki, burua ez kolpatzeko.',
     },
     instructions: {
-      en: 'Hold the kettlebell by the sides of the handle in front of the chest, with the belly tight. Circle it slowly around the head, close to it, let the bell drop behind the neck and return to the chest. Do all the reps one way, then the other. Common mistakes: moving the head out of the way and arching the back when the bell is behind you.',
-      es: 'Sujeta la kettlebell por los lados del asa delante del pecho, con el abdomen apretado. Rodea la cabeza despacio y cerca de ella, deja que la pesa baje por detrás del cuello y vuelve al pecho. Haz todas las repeticiones en un sentido y luego en el otro. Errores comunes: apartar la cabeza y arquear la espalda cuando la pesa está detrás.',
-      eu: 'Heldu kettlebellari heldulekuaren alboetatik bularraren aurrean, sabela estututa. Eman buelta poliki buruari, hartatik gertu, utzi pisua lepoaren atzean jaisten eta itzuli bularrera. Egin errepikapen guztiak norabide batean eta gero bestean. Ohiko akatsak: burua baztertzea eta bizkarra arkuatzea pisua atzean dagoenean.',
+      steps: [
+        {
+          en: 'Hold the kettlebell by the sides of the handle in front of the chest, with the belly tight.',
+          es: 'Sujeta la kettlebell por los lados del asa delante del pecho, con el abdomen apretado.',
+          eu: 'Heldu kettlebellari heldulekuaren alboetatik bularraren aurrean, sabela estututa.',
+        },
+        {
+          en: 'Circle it slowly around the head, close to it, let the bell drop behind the neck and return to the chest.',
+          es: 'Rodea la cabeza despacio y cerca de ella, deja que la pesa baje por detrás del cuello y vuelve al pecho.',
+          eu: 'Eman buelta poliki buruari, hartatik gertu, utzi pisua lepoaren atzean jaisten eta itzuli bularrera.',
+        },
+        {
+          en: 'Do all the reps one way, then the other.',
+          es: 'Haz todas las repeticiones en un sentido y luego en el otro.',
+          eu: 'Egin errepikapen guztiak norabide batean eta gero bestean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Moving the head out of the way.',
+          es: 'Apartar la cabeza.',
+          eu: 'Burua baztertzea.',
+        },
+        {
+          en: 'Arching the back when the bell is behind you.',
+          es: 'Arquear la espalda cuando la pesa está detrás.',
+          eu: 'Bizkarra arkuatzea pisua atzean dagoenean.',
+        },
+      ],
     },
     muscles: { 'front-delts': 1, 'side-delts': 1, 'upper-back': 1, abs: 1 },
     sports: ['swimming', 'climbing', 'martial-arts'],
@@ -7869,9 +13208,50 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ikasi pisurik gabe, eta ziurtatu pisuari goian erraz eusten diozula makurdura gehitu aurretik.',
     },
     instructions: {
-      en: 'Push the bell overhead and keep the arm straight. Turn both feet about 45 degrees away from it. Look at the bell, push the hip out under it and slide the other hand down the inside of the front leg, with the back flat, the back leg straight and the front knee slightly bent. Go only as low as you control, then squeeze the glute to stand. Finish and switch. Common mistakes: bending the waist instead of moving the hip and letting the top arm bend.',
-      es: 'Sube la pesa y mantén el brazo estirado. Gira los dos pies unos 45 grados hacia el lado contrario. Mira la pesa, saca la cadera hacia su lado y desliza la otra mano por el interior de la pierna de delante, con la espalda recta, la pierna de atrás estirada y la rodilla de delante un poco doblada. Baja solo hasta donde controles y aprieta el glúteo para subir. Termina y cambia. Errores comunes: doblar la cintura en vez de mover la cadera y doblar el brazo de arriba.',
-      eu: 'Igo pisua eta mantendu besoa luzatuta. Biratu bi oinak 45 gradu inguru kontrako aldera. Begiratu pisuari, atera aldaka haren alderantz eta irristatu beste eskua aurreko hankaren barrualdetik, bizkarra zuzen, atzeko hanka luzatuta eta aurreko belauna pixka bat tolestuta. Jaitsi kontrolatzen duzuneraino soilik eta estutu gluteoa igotzeko. Amaitu eta aldatu. Ohiko akatsak: aldaka mugitu beharrean gerria tolestea eta goiko besoa tolestea.',
+      steps: [
+        {
+          en: 'Push the bell overhead and keep the arm straight.',
+          es: 'Sube la pesa y mantén el brazo estirado.',
+          eu: 'Igo pisua eta mantendu besoa luzatuta.',
+        },
+        {
+          en: 'Turn both feet about 45 degrees away from it.',
+          es: 'Gira los dos pies unos 45 grados hacia el lado contrario.',
+          eu: 'Biratu bi oinak 45 gradu inguru kontrako aldera.',
+        },
+        {
+          en: 'Look at the bell and push the hip out under it. Keep the back flat, the back leg straight and the front knee slightly bent.',
+          es: 'Mira la pesa y saca la cadera hacia su lado. Mantén la espalda recta, la pierna de atrás estirada y la rodilla de delante un poco doblada.',
+          eu: 'Begiratu pisuari eta atera aldaka haren alderantz. Mantendu bizkarra zuzen, atzeko hanka luzatuta eta aurreko belauna pixka bat tolestuta.',
+        },
+        {
+          en: 'Slide the other hand down the inside of the front leg. Go only as low as you control.',
+          es: 'Desliza la otra mano por el interior de la pierna de delante. Baja solo hasta donde controles.',
+          eu: 'Irristatu beste eskua aurreko hankaren barrualdetik. Jaitsi kontrolatzen duzuneraino soilik.',
+        },
+        {
+          en: 'Squeeze the glute to stand.',
+          es: 'Aprieta el glúteo para subir.',
+          eu: 'Estutu gluteoa igotzeko.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the waist instead of moving the hip.',
+          es: 'Doblar la cintura en vez de mover la cadera.',
+          eu: 'Aldaka mugitu beharrean gerria tolestea.',
+        },
+        {
+          en: 'Letting the top arm bend.',
+          es: 'Doblar el brazo de arriba.',
+          eu: 'Goiko besoa tolestea.',
+        },
+      ],
     },
     muscles: { obliques: 3, glutes: 2, hamstrings: 1, 'side-delts': 1, 'rotator-cuff': 1 },
     sports: ['martial-arts', 'climbing', 'yoga'],
@@ -7906,9 +13286,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hasieran pisuak besaurrea jo ohi du; hasi pisu gutxirekin eta serie laburrekin.',
     },
     instructions: {
-      en: 'Push the hips back with a flat back and swing the bell between the legs with one hand. Stand up fast, keep the elbow close to the ribs and guide the bell up near the body. Slide the hand around the handle so the bell rests softly on the forearm at the shoulder. Let it drop into the next swing. Finish and switch. Common mistakes: letting the bell swing far out in front and pulling with the arm.',
-      es: 'Lleva la cadera atrás con la espalda recta y balancea la pesa entre las piernas con una mano. Levántate rápido, con el codo cerca de las costillas, y guía la pesa pegada al cuerpo. Gira la mano alrededor del asa para que se apoye suave en el antebrazo, junto al hombro. Déjala caer al siguiente balanceo. Termina y cambia. Errores comunes: alejar la pesa hacia delante y tirar con el brazo.',
-      eu: 'Eraman aldakak atzera bizkarra zuzen eta kulunkatu pisua hanken artean esku batekin. Zutitu azkar, ukondoa saihetsetatik gertu, eta gidatu pisua gorputzaren ondotik. Biratu eskua heldulekuaren inguruan pisua besaurrean leun berma dadin, sorbaldaren ondoan. Utzi hurrengo kulunkara erortzen. Amaitu eta aldatu. Ohiko akatsak: pisua aurrera urruntzea eta besoarekin tiratzea.',
+      steps: [
+        {
+          en: 'Push the hips back with a flat back and swing the bell between the legs with one hand.',
+          es: 'Lleva la cadera atrás con la espalda recta y balancea la pesa entre las piernas con una mano.',
+          eu: 'Eraman aldakak atzera bizkarra zuzen eta kulunkatu pisua hanken artean esku batekin.',
+        },
+        {
+          en: 'Stand up fast, keep the elbow close to the ribs and guide the bell up near the body.',
+          es: 'Levántate rápido, con el codo cerca de las costillas, y guía la pesa pegada al cuerpo.',
+          eu: 'Zutitu azkar, ukondoa saihetsetatik gertu, eta gidatu pisua gorputzaren ondotik.',
+        },
+        {
+          en: 'Slide the hand around the handle so the bell rests softly on the forearm at the shoulder.',
+          es: 'Gira la mano alrededor del asa para que se apoye suave en el antebrazo, junto al hombro.',
+          eu: 'Biratu eskua heldulekuaren inguruan pisua besaurrean leun berma dadin, sorbaldaren ondoan.',
+        },
+        {
+          en: 'Let it drop into the next swing.',
+          es: 'Déjala caer al siguiente balanceo.',
+          eu: 'Utzi hurrengo kulunkara erortzen.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the bell swing far out in front.',
+          es: 'Alejar la pesa hacia delante.',
+          eu: 'Pisua aurrera urruntzea.',
+        },
+        {
+          en: 'Pulling with the arm.',
+          es: 'Tirar con el brazo.',
+          eu: 'Besoarekin tiratzea.',
+        },
+      ],
     },
     muscles: { glutes: 3, hamstrings: 2, 'upper-back': 2, forearms: 2 },
     sports: ['martial-arts', 'rowing', 'football'],
@@ -7943,9 +13359,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili pisu gutxiago amaitzeko makurtu behar baduzu.',
     },
     instructions: {
-      en: 'Start with the bell resting on the forearm at the shoulder and the wrist straight. Squeeze the glutes, push up until the arm is straight beside the ear and lower along the same path. Finish and switch. Common mistakes: leaning back or to the side and letting the wrist bend backward.',
-      es: 'Empieza con la pesa apoyada en el antebrazo junto al hombro y la muñeca recta. Aprieta los glúteos, empuja hasta estirar el brazo junto a la oreja y baja por el mismo recorrido. Termina y cambia. Errores comunes: inclinarse atrás o hacia un lado y doblar la muñeca hacia atrás.',
-      eu: 'Hasi pisua besaurrean, sorbaldaren ondoan, eta eskumuturra zuzen. Estutu gluteoak, bultzatu gora besoa belarriaren ondoan luzatu arte eta jaitsi bide beretik. Amaitu eta aldatu. Ohiko akatsak: atzera edo albora makurtzea eta eskumuturra atzera tolestea.',
+      steps: [
+        {
+          en: 'Start with the bell resting on the forearm at the shoulder and the wrist straight.',
+          es: 'Empieza con la pesa apoyada en el antebrazo junto al hombro y la muñeca recta.',
+          eu: 'Hasi pisua besaurrean, sorbaldaren ondoan, eta eskumuturra zuzen.',
+        },
+        {
+          en: 'Squeeze the glutes, push up until the arm is straight beside the ear and lower along the same path.',
+          es: 'Aprieta los glúteos, empuja hasta estirar el brazo junto a la oreja y baja por el mismo recorrido.',
+          eu: 'Estutu gluteoak, bultzatu gora besoa belarriaren ondoan luzatu arte eta jaitsi bide beretik.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back or to the side.',
+          es: 'Inclinarse atrás o hacia un lado.',
+          eu: 'Atzera edo albora makurtzea.',
+        },
+        {
+          en: 'Letting the wrist bend backward.',
+          es: 'Doblar la muñeca hacia atrás.',
+          eu: 'Eskumuturra atzera tolestea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, triceps: 2, 'side-delts': 2, abs: 1 },
     sports: ['climbing', 'swimming', 'martial-arts'],
@@ -7980,9 +13422,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili pisu gutxiago eroso arnasten ez baduzu.',
     },
     instructions: {
-      en: 'Bring the bell to the shoulder, with the wrist straight and the elbow close to the ribs. Tighten the belly and walk with short, steady steps while breathing normally. Then change sides. Common mistake: leaning back to rest the weight on the body.',
-      es: 'Lleva la pesa al hombro, con la muñeca recta y el codo cerca de las costillas. Aprieta el abdomen y camina con pasos cortos y firmes respirando con normalidad. Después cambia de lado. Error común: echarse atrás para apoyar el peso en el cuerpo.',
-      eu: 'Eraman pisua sorbaldara, eskumuturra zuzen eta ukondoa saihetsetatik gertu. Estutu sabela eta ibili urrats labur eta irmoekin, arnasa normal hartuz. Gero aldatu aldea. Ohiko akatsa: atzera makurtzea pisua gorputzean bermatzeko.',
+      steps: [
+        {
+          en: 'Bring the bell to the shoulder, with the wrist straight and the elbow close to the ribs.',
+          es: 'Lleva la pesa al hombro, con la muñeca recta y el codo cerca de las costillas.',
+          eu: 'Eraman pisua sorbaldara, eskumuturra zuzen eta ukondoa saihetsetatik gertu.',
+        },
+        {
+          en: 'Tighten the belly and walk with short, steady steps while breathing normally.',
+          es: 'Aprieta el abdomen y camina con pasos cortos y firmes respirando con normalidad.',
+          eu: 'Estutu sabela eta ibili urrats labur eta irmoekin, arnasa normal hartuz.',
+        },
+        {
+          en: 'Then change sides.',
+          es: 'Después cambia de lado.',
+          eu: 'Gero aldatu aldea.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back to rest the weight on the body.',
+          es: 'Echarse atrás para apoyar el peso en el cuerpo.',
+          eu: 'Atzera makurtzea pisua gorputzean bermatzeko.',
+        },
+      ],
     },
     muscles: { abs: 2, 'upper-back': 2, obliques: 2, forearms: 1 },
     sports: ['hiking', 'martial-arts', 'skiing'],
@@ -8017,9 +13480,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarri zerbait bigun belaunaren azpian eta hasi pisu gutxirekin.',
     },
     instructions: {
-      en: 'Kneel side-on to a low pulley with the inside knee down. Hold the handle with both hands by the hip, lift it diagonally past the chest to above the opposite shoulder, and return slowly. Common mistakes: leaning toward the pulley and pulling only with the arms.',
-      es: 'Colócate de lado a una polea baja con la rodilla más cercana en el suelo. Sujeta la empuñadura con las dos manos junto a la cadera, llévala en diagonal por delante del pecho hasta encima del hombro contrario y vuelve despacio. Errores comunes: inclinarse hacia la polea y tirar solo con los brazos.',
-      eu: 'Jarri polea baxuari alboz begira, hurbilen duen belauna zoruan. Heldu heldulekua bi eskuekin aldakaren ondoan, eraman diagonalean bularraren aurretik aurkako sorbaldaren gainera eta itzuli poliki. Ohiko akatsak: polearantz makurtzea eta besoekin bakarrik tiratzea.',
+      steps: [
+        {
+          en: 'Kneel side-on to a low pulley with the inside knee down.',
+          es: 'Colócate de lado a una polea baja con la rodilla más cercana en el suelo.',
+          eu: 'Jarri polea baxuari alboz begira, hurbilen duen belauna zoruan.',
+        },
+        {
+          en: 'Hold the handle with both hands by the hip, lift it diagonally past the chest to above the opposite shoulder, and return slowly.',
+          es: 'Sujeta la empuñadura con las dos manos junto a la cadera, llévala en diagonal por delante del pecho hasta encima del hombro contrario y vuelve despacio.',
+          eu: 'Heldu heldulekua bi eskuekin aldakaren ondoan, eraman diagonalean bularraren aurretik aurkako sorbaldaren gainera eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning toward the pulley.',
+          es: 'Inclinarse hacia la polea.',
+          eu: 'Polearantz makurtzea.',
+        },
+        {
+          en: 'Pulling only with the arms.',
+          es: 'Tirar solo con los brazos.',
+          eu: 'Besoekin bakarrik tiratzea.',
+        },
+      ],
     },
     muscles: { obliques: 3, abs: 2, 'front-delts': 1, glutes: 1 },
     sports: ['tennis', 'martial-arts', 'swimming', 'surfing'],
@@ -8054,9 +13538,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili baloi arina eta kontuz errebotearekin.',
     },
     instructions: {
-      en: 'Stand about a meter from the wall with the ball by the back hip. Push off the back foot, turn the hips and then the chest, and release the ball at waist height. Catch it, reset and repeat. Common mistakes: throwing only with the arms and keeping the back foot stuck to the floor; let it turn.',
-      es: 'Colócate a un metro de la pared con el balón junto a la cadera de atrás. Empuja con el pie trasero, gira la cadera y después el pecho, y suelta el balón a la altura de la cintura. Recógelo, recolócate y repite. Errores comunes: lanzar solo con los brazos y dejar clavado el pie de atrás; deja que gire.',
-      eu: 'Jarri hormatik metro batera, baloia atzeko aldakaren ondoan. Bultzatu atzeko oinarekin, biratu aldakak eta gero bularra, eta askatu baloia gerriaren altueran. Hartu, prestatu berriro eta errepikatu. Ohiko akatsak: besoekin bakarrik jaurtitzea eta atzeko oina lurrean iltzatuta uztea; utzi biratzen.',
+      steps: [
+        {
+          en: 'Stand about a meter from the wall with the ball by the back hip.',
+          es: 'Colócate a un metro de la pared con el balón junto a la cadera de atrás.',
+          eu: 'Jarri hormatik metro batera, baloia atzeko aldakaren ondoan.',
+        },
+        {
+          en: 'Push off the back foot, turn the hips and then the chest, and release the ball at waist height. Catch it, reset and repeat.',
+          es: 'Empuja con el pie trasero, gira la cadera y después el pecho, y suelta el balón a la altura de la cintura. Recógelo, recolócate y repite.',
+          eu: 'Bultzatu atzeko oinarekin, biratu aldakak eta gero bularra, eta askatu baloia gerriaren altueran. Hartu, prestatu berriro eta errepikatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Throwing only with the arms.',
+          es: 'Lanzar solo con los brazos.',
+          eu: 'Besoekin bakarrik jaurtitzea.',
+        },
+        {
+          en: 'Keeping the back foot stuck to the floor. Let it turn.',
+          es: 'Dejar clavado el pie de atrás. Deja que gire.',
+          eu: 'Atzeko oina lurrean iltzatuta uztea. Utzi biratzen.',
+        },
+      ],
     },
     muscles: { obliques: 3, abs: 2, glutes: 1, 'front-delts': 1 },
     sports: ['tennis', 'martial-arts', 'basketball', 'skiing', 'surfing'],
@@ -8091,9 +13596,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili oinetako erosoak eta handitu distantzia pixkanaka.',
     },
     instructions: {
-      en: 'Walk tall, look ahead and let the arms swing. Keep a pace that warms you up but still lets you talk; add an incline to make it harder.',
-      es: 'Camina erguido, mira al frente y deja que los brazos acompañen. Mantén un ritmo que te haga entrar en calor pero te deje hablar; añade pendiente para hacerlo más duro.',
-      eu: 'Ibili zuzen, begiratu aurrera eta utzi besoei kulunkatzen. Mantendu berotzen zaituen baina hitz egiten uzten dizun erritmoa; gehitu aldapa gogorragoa egiteko.',
+      steps: [
+        {
+          en: 'Walk tall, look ahead and let the arms swing.',
+          es: 'Camina erguido, mira al frente y deja que los brazos acompañen.',
+          eu: 'Ibili zuzen, begiratu aurrera eta utzi besoei kulunkatzen.',
+        },
+        {
+          en: 'Keep a pace that warms you up but still lets you talk.',
+          es: 'Mantén un ritmo que te haga entrar en calor pero te deje hablar.',
+          eu: 'Mantendu berotzen zaituen baina hitz egiten uzten dizun erritmoa.',
+        },
+      ],
+      options: [
+        {
+          en: 'Add an incline to make it harder.',
+          es: 'Añade pendiente para hacerlo más duro.',
+          eu: 'Gehitu aldapa gogorragoa egiteko.',
+        },
+      ],
     },
     muscles: { quads: 1, glutes: 1, calves: 1, hamstrings: 1 },
     sports: ['hiking', 'running'],
@@ -8128,9 +13649,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ez egin inoiz igeri inork ikusten ez zaituen tokian. Handitu distantzia poliki, sorbaldek denbora behar baitute egokitzeko.',
     },
     instructions: {
-      en: 'Keep the body long and level, reach forward with each stroke and pull the water back toward the hip. Breathe out underwater, turn the head to breathe in and kick from the hips. Common mistakes: holding the breath underwater and lifting the head to breathe, which sinks the legs.',
-      es: 'Mantén el cuerpo largo y horizontal, alarga cada brazada y lleva el agua hacia la cadera. Suelta el aire bajo el agua, gira la cabeza para inspirar y bate las piernas desde la cadera. Errores comunes: aguantar el aire bajo el agua y levantar la cabeza para respirar, porque se hunden las piernas.',
-      eu: 'Mantendu gorputza luze eta horizontal, luzatu besoa besokada bakoitzean eta eraman ura aldakarantz. Bota airea ur azpian, biratu burua arnasa hartzeko eta mugitu hankak aldakatik. Ohiko akatsak: ur azpian arnasari eustea eta burua altxatzea arnasa hartzeko, hankak hondoratzen baitira.',
+      steps: [
+        {
+          en: 'Keep the body long and level, reach forward with each stroke and pull the water back toward the hip.',
+          es: 'Mantén el cuerpo largo y horizontal, alarga cada brazada y lleva el agua hacia la cadera.',
+          eu: 'Mantendu gorputza luze eta horizontal, luzatu besoa besokada bakoitzean eta eraman ura aldakarantz.',
+        },
+        {
+          en: 'Breathe out underwater, turn the head to breathe in and kick from the hips.',
+          es: 'Suelta el aire bajo el agua, gira la cabeza para inspirar y bate las piernas desde la cadera.',
+          eu: 'Bota airea ur azpian, biratu burua arnasa hartzeko eta mugitu hankak aldakatik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Holding the breath underwater.',
+          es: 'Aguantar el aire bajo el agua.',
+          eu: 'Ur azpian arnasari eustea.',
+        },
+        {
+          en: 'Lifting the head to breathe, which sinks the legs.',
+          es: 'Levantar la cabeza para respirar, porque se hunden las piernas.',
+          eu: 'Burua altxatzea arnasa hartzeko, hankak hondoratzen baitira.',
+        },
+      ],
     },
     muscles: { lats: 2, 'upper-back': 2, 'front-delts': 2, triceps: 1, abs: 1 },
     sports: ['swimming', 'surfing'],
@@ -8164,9 +13706,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Heldu heldulekuei igotzean eta jaistean.',
     },
     instructions: {
-      en: 'Stand tall with the whole foot on the pedals, push and pull the handles as you stride, and set a resistance that keeps the motion smooth. Common mistake: leaning on the handles, which takes work off the legs.',
-      es: 'Mantente erguido con todo el pie en los pedales, empuja y tira de los agarres a cada zancada y elige una resistencia que permita un movimiento fluido. Error común: apoyarse en los agarres, porque quita trabajo a las piernas.',
-      eu: 'Egon zutik oin osoa pedaletan, bultzatu eta tiratu heldulekuei urrats bakoitzean, eta aukeratu mugimendu arina uzten duen erresistentzia. Ohiko akatsa: heldulekuetan bermatzea, hankei lana kentzen baitie.',
+      steps: [
+        {
+          en: 'Stand tall with the whole foot on the pedals.',
+          es: 'Mantente erguido con todo el pie en los pedales.',
+          eu: 'Egon zutik oin osoa pedaletan.',
+        },
+        {
+          en: 'Push and pull the handles as you stride.',
+          es: 'Empuja y tira de los agarres a cada zancada.',
+          eu: 'Bultzatu eta tiratu heldulekuei urrats bakoitzean.',
+        },
+        {
+          en: 'Set a resistance that keeps the motion smooth.',
+          es: 'Elige una resistencia que permita un movimiento fluido.',
+          eu: 'Aukeratu mugimendu arina uzten duen erresistentzia.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning on the handles, which takes work off the legs.',
+          es: 'Apoyarse en los agarres, porque quita trabajo a las piernas.',
+          eu: 'Heldulekuetan bermatzea, hankei lana kentzen baitie.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, hamstrings: 1, calves: 1 },
     sports: ['running', 'hiking', 'skiing'],
@@ -8200,9 +13763,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarri eskuak banku batean eskumuturrak nekatzen bazaizkizu.',
     },
     instructions: {
-      en: 'Hold a push-up position with straight arms and the hands under the shoulders. Bring one knee toward the chest, then switch legs quickly while the back stays flat. Common mistakes: letting the hips rise and bouncing up and down. Step slowly instead of running to make it easier.',
-      es: 'Mantén la posición de flexión con los brazos estirados y las manos bajo los hombros. Lleva una rodilla hacia el pecho y cambia de pierna rápido con la espalda recta. Errores comunes: subir la cadera y botar arriba y abajo. Hazlo despacio, paso a paso, si te cuesta.',
-      eu: 'Eutsi flexio-posizioari besoak luzatuta eta eskuak sorbalden azpian. Eraman belaun bat bularrerantz eta aldatu hankaz azkar, bizkarra zuzen duzula. Ohiko akatsak: aldakak igotzea eta gora eta behera jauzika ibiltzea. Egin poliki, urratsez urrats, zaila bazaizu.',
+      steps: [
+        {
+          en: 'Hold a push-up position with straight arms and the hands under the shoulders.',
+          es: 'Mantén la posición de flexión con los brazos estirados y las manos bajo los hombros.',
+          eu: 'Eutsi flexio-posizioari besoak luzatuta eta eskuak sorbalden azpian.',
+        },
+        {
+          en: 'Bring one knee toward the chest, then switch legs quickly while the back stays flat.',
+          es: 'Lleva una rodilla hacia el pecho y cambia de pierna rápido con la espalda recta.',
+          eu: 'Eraman belaun bat bularrerantz eta aldatu hankaz azkar, bizkarra zuzen duzula.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips rise.',
+          es: 'Subir la cadera.',
+          eu: 'Aldakak igotzea.',
+        },
+        {
+          en: 'Bouncing up and down.',
+          es: 'Botar arriba y abajo.',
+          eu: 'Gora eta behera jauzika ibiltzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Step slowly instead of running to make it easier.',
+          es: 'Hazlo despacio, paso a paso, si te cuesta.',
+          eu: 'Egin poliki, urratsez urrats, zaila bazaizu.',
+        },
+      ],
     },
     muscles: { abs: 2, 'hip-flexors': 2, 'front-delts': 1, quads: 1 },
     sports: ['running', 'climbing', 'martial-arts'],
@@ -8236,9 +13827,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Eman alboko urratsak jauzi egin beharrean belaunak kexatzen badira.',
     },
     instructions: {
-      en: 'Stand with the feet together. Jump the feet wider than the hips as the arms rise overhead, land with soft knees and jump back to the start. Common mistake: landing with stiff legs.',
-      es: 'De pie con los pies juntos. Salta abriendo los pies más que la cadera mientras subes los brazos, aterriza con las rodillas sueltas y vuelve al inicio de un salto. Error común: caer con las piernas rígidas.',
-      eu: 'Zutik, oinak elkartuta. Egin jauzi oinak aldakak baino zabalago irekiz besoak igotzen dituzun bitartean, lurreratu belaunak bigun eta itzuli hasierara jauzi batez. Ohiko akatsa: hankak zurrun lurreratzea.',
+      steps: [
+        {
+          en: 'Stand with the feet together.',
+          es: 'De pie con los pies juntos.',
+          eu: 'Zutik, oinak elkartuta.',
+        },
+        {
+          en: 'Jump the feet wider than the hips as the arms rise overhead, land with soft knees and jump back to the start.',
+          es: 'Salta abriendo los pies más que la cadera mientras subes los brazos, aterriza con las rodillas sueltas y vuelve al inicio de un salto.',
+          eu: 'Egin jauzi oinak aldakak baino zabalago irekiz besoak igotzen dituzun bitartean, lurreratu belaunak bigun eta itzuli hasierara jauzi batez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with stiff legs.',
+          es: 'Caer con las piernas rígidas.',
+          eu: 'Hankak zurrun lurreratzea.',
+        },
+      ],
     },
     muscles: { calves: 2, 'side-delts': 1, glutes: 1 },
     sports: ['running', 'basketball', 'martial-arts'],
@@ -8272,9 +13879,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Egin oinez korrika beharrean talkak gogaitzen bazaitu.',
     },
     instructions: {
-      en: 'Stand tall and run on the spot on the balls of the feet. Lift each knee to hip height, swing the opposite arm and land lightly. Common mistakes: leaning back to get the knees higher and stamping on the floor.',
-      es: 'Erguido, corre en el sitio sobre la parte delantera de los pies. Sube cada rodilla a la altura de la cadera, acompaña con el brazo contrario y cae ligero. Errores comunes: inclinarse atrás para subir más las rodillas y golpear el suelo con los pies.',
-      eu: 'Zuzen zaudela, egin korrika lekuan oinen aurrealdearen gainean. Igo belaun bakoitza aldakaren alturara, mugitu kontrako besoa eta lurreratu arin. Ohiko akatsak: atzera makurtzea belaunak gehiago igotzeko eta oinekin lurra kolpatzea.',
+      steps: [
+        {
+          en: 'Stand tall and run on the spot on the balls of the feet.',
+          es: 'Erguido, corre en el sitio sobre la parte delantera de los pies.',
+          eu: 'Zuzen zaudela, egin korrika lekuan oinen aurrealdearen gainean.',
+        },
+        {
+          en: 'Lift each knee to hip height, swing the opposite arm and land lightly.',
+          es: 'Sube cada rodilla a la altura de la cadera, acompaña con el brazo contrario y cae ligero.',
+          eu: 'Igo belaun bakoitza aldakaren alturara, mugitu kontrako besoa eta lurreratu arin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back to get the knees higher.',
+          es: 'Inclinarse atrás para subir más las rodillas.',
+          eu: 'Atzera makurtzea belaunak gehiago igotzeko.',
+        },
+        {
+          en: 'Stamping on the floor.',
+          es: 'Golpear el suelo con los pies.',
+          eu: 'Oinekin lurra kolpatzea.',
+        },
+      ],
     },
     muscles: { 'hip-flexors': 2, calves: 2, quads: 1, abs: 1 },
     sports: ['running', 'football', 'basketball'],
@@ -8308,9 +13936,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Sorbaldan ziztada sentitzen baduzu, igo eserlekua gorago hasteko.',
     },
     instructions: {
-      en: 'Set the seat so the handles start at shoulder height. Sit with the back on the pad and the feet flat. Push the handles up until the arms are almost straight, then lower slowly until the hands are level with the shoulders. Common mistakes: arching the back off the pad and stopping halfway down.',
-      es: 'Ajusta el asiento para que los agarres queden a la altura de los hombros. Siéntate con la espalda apoyada y los pies planos. Empuja hasta casi estirar los brazos y baja despacio hasta que las manos lleguen a los hombros. Errores comunes: despegar la espalda del respaldo y bajar solo a medias.',
-      eu: 'Doitu eserlekua heldulekuak sorbalden altueran gera daitezen. Eseri bizkarra bermatuta eta oinak lau. Bultzatu besoak ia luzatu arte eta jaitsi poliki eskuak sorbaldetara iritsi arte. Ohiko akatsak: bizkarra euskarritik bereiztea eta erdiraino bakarrik jaistea.',
+      steps: [
+        {
+          en: 'Set the seat so the handles start at shoulder height.',
+          es: 'Ajusta el asiento para que los agarres queden a la altura de los hombros.',
+          eu: 'Doitu eserlekua heldulekuak sorbalden altueran gera daitezen.',
+        },
+        {
+          en: 'Sit with the back on the pad and the feet flat.',
+          es: 'Siéntate con la espalda apoyada y los pies planos.',
+          eu: 'Eseri bizkarra bermatuta eta oinak lau.',
+        },
+        {
+          en: 'Push the handles up until the arms are almost straight, then lower slowly until the hands are level with the shoulders.',
+          es: 'Empuja hasta casi estirar los brazos y baja despacio hasta que las manos lleguen a los hombros.',
+          eu: 'Bultzatu besoak ia luzatu arte eta jaitsi poliki eskuak sorbaldetara iritsi arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Arching the back off the pad.',
+          es: 'Despegar la espalda del respaldo.',
+          eu: 'Bizkarra euskarritik bereiztea.',
+        },
+        {
+          en: 'Stopping halfway down.',
+          es: 'Bajar solo a medias.',
+          eu: 'Erdiraino bakarrik jaistea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 4, triceps: 2, 'side-delts': 2 },
     sports: ['swimming', 'basketball'],
@@ -8344,9 +13998,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Doitu euskarria heldulekuetara gehiegi luzatu gabe iristeko.',
     },
     instructions: {
-      en: 'Set the seat so the handles sit at lower-chest height. Pull the elbows back past the ribs, squeeze the shoulder blades and return until the arms are long. Common mistakes: pushing the chest off the pad to move more weight and shrugging the shoulders.',
-      es: 'Ajusta el asiento para que los agarres queden a la altura del pecho bajo. Lleva los codos por detrás de las costillas, junta las escápulas y vuelve hasta estirar los brazos. Errores comunes: separar el pecho del apoyo para mover más peso y encoger los hombros.',
-      eu: 'Doitu eserlekua heldulekuak bularraren behealdean gera daitezen. Eraman ukondoak saihetsen atzera, batu omoplatoak eta itzuli besoak luzatu arte. Ohiko akatsak: bularra euskarritik aldentzea pisu gehiago mugitzeko eta sorbaldak igotzea.',
+      steps: [
+        {
+          en: 'Set the seat so the handles sit at lower-chest height.',
+          es: 'Ajusta el asiento para que los agarres queden a la altura del pecho bajo.',
+          eu: 'Doitu eserlekua heldulekuak bularraren behealdean gera daitezen.',
+        },
+        {
+          en: 'Pull the elbows back past the ribs, squeeze the shoulder blades and return until the arms are long.',
+          es: 'Lleva los codos por detrás de las costillas, junta las escápulas y vuelve hasta estirar los brazos.',
+          eu: 'Eraman ukondoak saihetsen atzera, batu omoplatoak eta itzuli besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing the chest off the pad to move more weight.',
+          es: 'Separar el pecho del apoyo para mover más peso.',
+          eu: 'Bularra euskarritik aldentzea pisu gehiago mugitzeko.',
+        },
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 4, lats: 3, biceps: 2, 'rear-delts': 2 },
     sports: ['rowing', 'swimming', 'climbing'],
@@ -8381,9 +14056,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Euskarria igo egiten da jaistean; eutsi heldulekuei eta jaitsi hanka bat aldi bakoitzean.',
     },
     instructions: {
-      en: 'The weight you choose is help: more weight makes it easier. Kneel on the pad with the arms long, pull the elbows down until the chin passes the bar and lower slowly. Common mistakes: not going all the way down and choosing so much help that it feels effortless.',
-      es: 'El peso que eliges es ayuda: cuanto más peso, más fácil. Arrodíllate en la plataforma con los brazos estirados, lleva los codos abajo hasta pasar la barbilla de la barra y baja despacio. Errores comunes: no bajar del todo y elegir tanta ayuda que no cueste.',
-      eu: 'Aukeratzen duzun pisua laguntza da: zenbat eta pisu gehiago, orduan eta errazago. Belaunikatu euskarrian besoak luzatuta, eraman ukondoak behera kokotsak barra gainditu arte eta jaitsi poliki. Ohiko akatsak: guztiz ez jaistea eta ahaleginik ez eskatzeko adina laguntza aukeratzea.',
+      steps: [
+        {
+          en: 'Kneel on the pad with the arms long.',
+          es: 'Arrodíllate en la plataforma con los brazos estirados.',
+          eu: 'Belaunikatu euskarrian besoak luzatuta.',
+        },
+        {
+          en: 'Pull the elbows down until the chin passes the bar and lower slowly.',
+          es: 'Lleva los codos abajo hasta pasar la barbilla de la barra y baja despacio.',
+          eu: 'Eraman ukondoak behera kokotsak barra gainditu arte eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Not going all the way down.',
+          es: 'No bajar del todo.',
+          eu: 'Guztiz ez jaistea.',
+        },
+        {
+          en: 'Choosing so much help that it feels effortless.',
+          es: 'Elegir tanta ayuda que no cueste.',
+          eu: 'Ahaleginik ez eskatzeko adina laguntza aukeratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'The weight you choose is help: more weight makes it easier.',
+          es: 'El peso que eliges es ayuda: cuanto más peso, más fácil.',
+          eu: 'Aukeratzen duzun pisua laguntza da: zenbat eta pisu gehiago, orduan eta errazago.',
+        },
+      ],
     },
     muscles: { lats: 3, 'upper-back': 2, biceps: 2, forearms: 1 },
     sports: ['climbing', 'swimming', 'surfing'],
@@ -8417,9 +14120,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia.',
     },
     instructions: {
-      en: 'Sit back with the pads on the outside of the knees. Push the knees apart, pause for a second and return slowly without letting the plates touch. Common mistake: throwing the weight open and letting it slam shut.',
-      es: 'Siéntate con la espalda apoyada y las almohadillas por fuera de las rodillas. Separa las rodillas, aguanta un segundo y vuelve despacio sin que las placas se toquen. Error común: abrir de golpe y dejar que el peso se cierre solo.',
-      eu: 'Eseri bizkarra euskarrian, kuxinak belaunen kanpoaldean. Banandu belaunak, eutsi segundo batez eta itzuli poliki plakak elkar ukitu gabe. Ohiko akatsa: kolpean irekitzea eta pisuari bakarrik ixten uztea.',
+      steps: [
+        {
+          en: 'Sit back with the pads on the outside of the knees.',
+          es: 'Siéntate con la espalda apoyada y las almohadillas por fuera de las rodillas.',
+          eu: 'Eseri bizkarra euskarrian, kuxinak belaunen kanpoaldean.',
+        },
+        {
+          en: 'Push the knees apart, pause for a second and return slowly without letting the plates touch.',
+          es: 'Separa las rodillas, aguanta un segundo y vuelve despacio sin que las placas se toquen.',
+          eu: 'Banandu belaunak, eutsi segundo batez eta itzuli poliki plakak elkar ukitu gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Throwing the weight open and letting it slam shut.',
+          es: 'Abrir de golpe y dejar que el peso se cierre solo.',
+          eu: 'Kolpean irekitzea eta pisuari bakarrik ixten uztea.',
+        },
+      ],
     },
     muscles: { glutes: 3 },
     sports: ['running', 'football', 'skiing'],
@@ -8453,9 +14172,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Izterren barrualdea erraz mintzen da; hasi irekidura txikiarekin eta pisu gutxirekin.',
     },
     instructions: {
-      en: 'Sit back with the pads on the inside of the knees. Squeeze the knees together, pause and open slowly until you feel a mild stretch. Common mistake: letting the weight pull the legs open quickly.',
-      es: 'Siéntate con la espalda apoyada y las almohadillas por dentro de las rodillas. Junta las rodillas, aguanta un momento y abre despacio hasta notar un estiramiento suave. Error común: dejar que el peso abra las piernas de golpe.',
-      eu: 'Eseri bizkarra euskarrian, kuxinak belaunen barrualdean. Elkartu belaunak, eutsi une batez eta ireki poliki luzaketa leuna sentitu arte. Ohiko akatsa: pisuari hankak kolpean irekitzen uztea.',
+      steps: [
+        {
+          en: 'Sit back with the pads on the inside of the knees.',
+          es: 'Siéntate con la espalda apoyada y las almohadillas por dentro de las rodillas.',
+          eu: 'Eseri bizkarra euskarrian, kuxinak belaunen barrualdean.',
+        },
+        {
+          en: 'Squeeze the knees together, pause and open slowly until you feel a mild stretch.',
+          es: 'Junta las rodillas, aguanta un momento y abre despacio hasta notar un estiramiento suave.',
+          eu: 'Elkartu belaunak, eutsi une batez eta ireki poliki luzaketa leuna sentitu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the weight pull the legs open quickly.',
+          es: 'Dejar que el peso abra las piernas de golpe.',
+          eu: 'Pisuari hankak kolpean irekitzen uztea.',
+        },
+      ],
     },
     muscles: { adductors: 4 },
     sports: ['football', 'skiing', 'martial-arts'],
@@ -8489,9 +14224,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Banda oinen azpitik ateratzen bada, kolpea eman dezake; zapaldu bi oinen erdialdearekin eta egiaztatu ez dagoela urratuta.',
     },
     instructions: {
-      en: 'Stand on the band with the feet at shoulder width and hold the ends at the shoulders. Sit down between the hips with the chest tall, then stand up pushing through the whole foot. Common mistakes: letting the knees fall inward and the chest drop forward.',
-      es: 'Pisa la banda con los pies a la anchura de los hombros y sujeta los extremos junto a los hombros. Baja entre las caderas con el pecho alto y sube empujando con todo el pie. Errores comunes: meter las rodillas hacia dentro y dejar caer el pecho hacia delante.',
-      eu: 'Zapaldu banda oinak sorbalden zabaleran eta eutsi muturrei sorbalden ondoan. Jaitsi aldaken artean bularra altu, eta igo oin osoarekin bultzatuz. Ohiko akatsak: belaunak barrura erortzea eta bularra aurrera erortzen uztea.',
+      steps: [
+        {
+          en: 'Stand on the band with the feet at shoulder width and hold the ends at the shoulders.',
+          es: 'Pisa la banda con los pies a la anchura de los hombros y sujeta los extremos junto a los hombros.',
+          eu: 'Zapaldu banda oinak sorbalden zabaleran eta eutsi muturrei sorbalden ondoan.',
+        },
+        {
+          en: 'Sit down between the hips with the chest tall, then stand up pushing through the whole foot.',
+          es: 'Baja entre las caderas con el pecho alto y sube empujando con todo el pie.',
+          eu: 'Jaitsi aldaken artean bularra altu, eta igo oin osoarekin bultzatuz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Letting the chest drop forward.',
+          es: 'Dejar caer el pecho hacia delante.',
+          eu: 'Bularra aurrera erortzen uztea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 2, abs: 1 },
     sports: ['running', 'skiing'],
@@ -8525,9 +14281,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Goiko bizkarra hankak baino lehen nekatzen da; aukeratu pisua haren arabera.',
     },
     instructions: {
-      en: 'Rest the bells on the forearms at the shoulders, fists near the chin and wrists straight. Feet at shoulder width. Tighten the belly, sit down between the legs with the chest tall and the knees over the toes, then push up through the whole foot. Common mistakes: letting the elbows drop and rounding the back.',
-      es: 'Apoya las pesas en los antebrazos, junto a los hombros, con los puños cerca de la barbilla y las muñecas rectas. Pies al ancho de los hombros. Aprieta el abdomen, baja entre las piernas con el pecho alto y las rodillas sobre los pies, y empuja con todo el pie. Errores comunes: dejar caer los codos y redondear la espalda.',
-      eu: 'Jarri kettlebellak besaurreetan sorbalden ondoan, ukabilak kokotsetik gertu eta eskumuturrak zuzen. Oinak sorbalden zabaleran. Estutu sabela, jaitsi hanken artean bularra goian eta belaunak oinen gainean, eta bultzatu oin osoarekin. Ohiko akatsak: ukondoak erortzen uztea eta bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Rest the bells on the forearms at the shoulders, fists near the chin and wrists straight. Feet at shoulder width.',
+          es: 'Apoya las pesas en los antebrazos, junto a los hombros, con los puños cerca de la barbilla y las muñecas rectas. Pies al ancho de los hombros.',
+          eu: 'Jarri kettlebellak besaurreetan sorbalden ondoan, ukabilak kokotsetik gertu eta eskumuturrak zuzen. Oinak sorbalden zabaleran.',
+        },
+        {
+          en: 'Tighten the belly, sit down between the legs with the chest tall and the knees over the toes, then push up through the whole foot.',
+          es: 'Aprieta el abdomen, baja entre las piernas con el pecho alto y las rodillas sobre los pies, y empuja con todo el pie.',
+          eu: 'Estutu sabela, jaitsi hanken artean bularra goian eta belaunak oinen gainean, eta bultzatu oin osoarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows drop.',
+          es: 'Dejar caer los codos.',
+          eu: 'Ukondoak erortzen uztea.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, abs: 2, 'upper-back': 1 },
     sports: ['skiing', 'martial-arts', 'football'],
@@ -8562,9 +14339,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Bermatu pisu gehiago izterrean gerrialdea nekatzen bazaizu.',
     },
     instructions: {
-      en: 'Step one foot forward, push the hips back, lean forward with a flat back and rest the free hand on the front thigh. Pull the kettlebell to the hip with the elbow close to the body, then lower it slowly until the arm is straight. Finish and switch. Common mistakes: turning the chest up to help and rounding the back.',
-      es: 'Adelanta un pie, lleva la cadera atrás, inclínate con la espalda recta y apoya la mano libre en el muslo. Tira de la kettlebell a la cadera con el codo cerca del cuerpo y baja despacio hasta estirar el brazo. Termina y cambia. Errores comunes: girar el pecho hacia arriba para ayudarte y redondear la espalda.',
-      eu: 'Eraman oin bat aurrera, bota aldakak atzera, makurtu bizkarra zuzen eta jarri esku librea izterrean. Ekarri kettlebella aldakara ukondoa gorputzetik gertu, eta jaitsi poliki besoa luzatu arte. Amaitu eta aldatu. Ohiko akatsak: bularra gora biratzea laguntzeko eta bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Step one foot forward, push the hips back, lean forward with a flat back and rest the free hand on the front thigh.',
+          es: 'Adelanta un pie, lleva la cadera atrás, inclínate con la espalda recta y apoya la mano libre en el muslo.',
+          eu: 'Eraman oin bat aurrera, bota aldakak atzera, makurtu bizkarra zuzen eta jarri esku librea izterrean.',
+        },
+        {
+          en: 'Pull the kettlebell to the hip with the elbow close to the body, then lower it slowly until the arm is straight.',
+          es: 'Tira de la kettlebell a la cadera con el codo cerca del cuerpo y baja despacio hasta estirar el brazo.',
+          eu: 'Ekarri kettlebella aldakara ukondoa gorputzetik gertu, eta jaitsi poliki besoa luzatu arte.',
+        },
+        {
+          en: 'Finish and switch.',
+          es: 'Termina y cambia.',
+          eu: 'Amaitu eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the chest up to help.',
+          es: 'Girar el pecho hacia arriba para ayudarte.',
+          eu: 'Bularra gora biratzea laguntzeko.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { lats: 4, 'upper-back': 3, biceps: 2, 'rear-delts': 2, 'lower-back': 1 },
     sports: ['rowing', 'climbing', 'martial-arts'],
@@ -8598,9 +14401,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hasieran giharretako min handia eta batzuetan karranpak eragiten ditu; hasi serie labur bat edo birekin gainazal bigunean.',
     },
     instructions: {
-      en: 'Kneel on a mat with the ankles held by a partner or a fixed bar. Keep a straight line from knees to head, lower as slowly as you can, catch yourself with the hands and push back up. Common mistakes: bending at the hips and dropping as soon as it gets hard. A band fixed behind you makes it easier.',
-      es: 'Arrodíllate sobre una esterilla con los tobillos sujetos por alguien o por una barra fija. Mantén una línea recta de rodillas a cabeza, baja lo más despacio que puedas, frena con las manos y empuja para volver. Errores comunes: doblar la cadera y dejarse caer en cuanto cuesta. Una banda fijada por detrás lo hace más fácil.',
-      eu: 'Belaunikatu esterilla batean, orkatilak lagun batek edo barra finko batek helduta. Mantendu lerro zuzena belaunetatik bururaino, jaitsi ahalik eta polikien, gelditu eskuekin eta bultzatu itzultzeko. Ohiko akatsak: aldakak tolestea eta kostatzen hasi bezain laster erortzea. Atzean finkatutako banda batek errazten du.',
+      steps: [
+        {
+          en: 'Kneel on a mat with the ankles held by a partner or a fixed bar.',
+          es: 'Arrodíllate sobre una esterilla con los tobillos sujetos por alguien o por una barra fija.',
+          eu: 'Belaunikatu esterilla batean, orkatilak lagun batek edo barra finko batek helduta.',
+        },
+        {
+          en: 'Keep a straight line from knees to head, lower as slowly as you can, catch yourself with the hands and push back up.',
+          es: 'Mantén una línea recta de rodillas a cabeza, baja lo más despacio que puedas, frena con las manos y empuja para volver.',
+          eu: 'Mantendu lerro zuzena belaunetatik bururaino, jaitsi ahalik eta polikien, gelditu eskuekin eta bultzatu itzultzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending at the hips.',
+          es: 'Doblar la cadera.',
+          eu: 'Aldakak tolestea.',
+        },
+        {
+          en: 'Dropping as soon as it gets hard.',
+          es: 'Dejarse caer en cuanto cuesta.',
+          eu: 'Kostatzen hasi bezain laster erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'A band fixed behind you makes it easier.',
+          es: 'Una banda fijada por detrás lo hace más fácil.',
+          eu: 'Atzean finkatutako banda batek errazten du.',
+        },
+      ],
     },
     muscles: { hamstrings: 4, calves: 1, glutes: 1 },
     sports: ['football', 'running', 'basketball', 'skiing'],
@@ -8630,9 +14461,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ziurtatu mahaia astuna eta egonkorra dela, eta ezin dela irauli edo irristatu; mugitzen bada, aukeratu beste ariketa bat.',
     },
     instructions: {
-      en: 'Lie on your back under the table with the knees bent and the feet flat. Grip the edge with both hands, keep the hips up and pull the chest to the edge, then lower with control. Common mistakes: letting the hips sag and pulling only halfway.',
-      es: 'Túmbate boca arriba bajo la mesa, con las rodillas flexionadas y los pies apoyados. Agarra el borde con ambas manos, mantén las caderas arriba y lleva el pecho al borde; baja con control. Errores comunes: hundir la cadera y subir solo a medias.',
-      eu: 'Etzan ahoz gora mahaiaren azpian, belaunak tolestuta eta oinak lurrean. Heldu ertzari bi eskuekin, eutsi aldakak goian eta eraman bularra ertzera; jaitsi poliki. Ohiko akatsak: aldakak hondoratzea eta erdiraino bakarrik igotzea.',
+      steps: [
+        {
+          en: 'Lie on your back under the table with the knees bent and the feet flat.',
+          es: 'Túmbate boca arriba bajo la mesa, con las rodillas flexionadas y los pies apoyados.',
+          eu: 'Etzan ahoz gora mahaiaren azpian, belaunak tolestuta eta oinak lurrean.',
+        },
+        {
+          en: 'Grip the edge with both hands, keep the hips up and pull the chest to the edge, then lower with control.',
+          es: 'Agarra el borde con ambas manos, mantén las caderas arriba y lleva el pecho al borde; baja con control.',
+          eu: 'Heldu ertzari bi eskuekin, eutsi aldakak goian eta eraman bularra ertzera; jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+        {
+          en: 'Pulling only halfway.',
+          es: 'Subir solo a medias.',
+          eu: 'Erdiraino bakarrik igotzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
     sports: ['climbing', 'rowing', 'swimming'],
@@ -8666,9 +14518,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili mahai astun eta egonkor bat bakarrik, irauli edo irristatu ezin dena, eta probatu lehenik ertzetik gogor tiraka. Tolestu belaunak aldakak hondoratzen hasten direnean.',
     },
     instructions: {
-      en: 'Lie on your back under the table with the head outside and hold the edge with both hands. Stretch the legs, rest on the heels and make one straight line from head to heels. Tighten the belly and glutes, pull the chest to the edge, squeeze the shoulder blades and lower slowly. Common mistakes: letting the hips sag and reaching for the table with the chin. When 12 reps are easy, pause for three seconds at the top or put the heels on a steady chair.',
-      es: 'Túmbate boca arriba bajo la mesa, con la cabeza fuera, y agarra el borde con ambas manos. Estira las piernas, apóyate en los talones y forma una línea recta de la cabeza a los talones. Aprieta abdomen y glúteos, lleva el pecho al borde, junta las escápulas y baja despacio. Errores comunes: hundir la cadera y buscar la mesa con la barbilla. Cuando 12 repeticiones te resulten fáciles, haz una pausa de tres segundos arriba o pon los talones en una silla firme.',
-      eu: 'Etzan ahoz gora mahaiaren azpian, burua kanpoan duzula, eta heldu ertzari bi eskuekin. Luzatu hankak, jarri pisua orpoetan eta egin lerro zuzena burutik orpoetara. Estutu sabela eta gluteoak, eraman bularra ertzera, elkartu omoplatoak eta jaitsi poliki. Ohiko akatsak: aldakak hondoratzea eta kokotsarekin mahaiaren bila joatea. 12 errepikapen erraz egiten dituzunean, gelditu hiru segundo goian edo jarri orpoak aulki sendo batean.',
+      steps: [
+        {
+          en: 'Lie on your back under the table with the head outside and hold the edge with both hands.',
+          es: 'Túmbate boca arriba bajo la mesa, con la cabeza fuera, y agarra el borde con ambas manos.',
+          eu: 'Etzan ahoz gora mahaiaren azpian, burua kanpoan duzula, eta heldu ertzari bi eskuekin.',
+        },
+        {
+          en: 'Stretch the legs, rest on the heels and make one straight line from head to heels.',
+          es: 'Estira las piernas, apóyate en los talones y forma una línea recta de la cabeza a los talones.',
+          eu: 'Luzatu hankak, jarri pisua orpoetan eta egin lerro zuzena burutik orpoetara.',
+        },
+        {
+          en: 'Tighten the belly and glutes, pull the chest to the edge, squeeze the shoulder blades and lower slowly.',
+          es: 'Aprieta abdomen y glúteos, lleva el pecho al borde, junta las escápulas y baja despacio.',
+          eu: 'Estutu sabela eta gluteoak, eraman bularra ertzera, elkartu omoplatoak eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+        {
+          en: 'Reaching for the table with the chin.',
+          es: 'Buscar la mesa con la barbilla.',
+          eu: 'Kokotsarekin mahaiaren bila joatea.',
+        },
+      ],
+      options: [
+        {
+          en: 'When 12 reps are easy, pause for three seconds at the top or put the heels on a steady chair.',
+          es: 'Cuando 12 repeticiones te resulten fáciles, haz una pausa de tres segundos arriba o pon los talones en una silla firme.',
+          eu: '12 errepikapen erraz egiten dituzunean, gelditu hiru segundo goian edo jarri orpoak aulki sendo batean.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2, abs: 1 },
     sports: ['climbing', 'rowing', 'swimming'],
@@ -8702,9 +14587,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Zoru leuna behar du; ia irristatzen ez bazara, erabili oihal labainagoa gogorrago tiratu beharrean.',
     },
     instructions: {
-      en: 'Lie face down on a folded towel that reaches from the chest to the knees, with the knees bent and the feet in the air. Stretch the arms overhead with the palms on the bare floor, wider than the shoulders. Pull the elbows down to the ribs so the body slides forward until the shoulders reach the hands, then push back slowly. Common mistake: shrugging the shoulders to the ears; pull them down first.',
-      es: 'Túmbate boca abajo sobre una toalla doblada que vaya del pecho a las rodillas, con las rodillas flexionadas y los pies en el aire. Estira los brazos por encima de la cabeza con las palmas en el suelo, más abiertas que los hombros. Lleva los codos a las costillas para que el cuerpo se deslice hacia delante hasta que los hombros lleguen a las manos y empuja hacia atrás despacio. Error común: encoger los hombros hacia las orejas; bájalos primero.',
-      eu: 'Etzan ahuspez bularretik belaunetara iristen den eskuoihal tolestu baten gainean, belaunak tolestuta eta oinak airean. Luzatu besoak buruaren gainetik, esku-ahurrak lurrean, sorbaldak baino zabalago. Eraman ukondoak saihetsetara, gorputza aurrera irrista dadin sorbaldak eskuen parera iritsi arte, eta bultzatu atzera poliki. Ohiko akatsa: sorbaldak belarrietara igotzea; jaitsi lehenik.',
+      steps: [
+        {
+          en: 'Lie face down on a folded towel that reaches from the chest to the knees, with the knees bent and the feet in the air.',
+          es: 'Túmbate boca abajo sobre una toalla doblada que vaya del pecho a las rodillas, con las rodillas flexionadas y los pies en el aire.',
+          eu: 'Etzan ahuspez bularretik belaunetara iristen den eskuoihal tolestu baten gainean, belaunak tolestuta eta oinak airean.',
+        },
+        {
+          en: 'Stretch the arms overhead with the palms on the bare floor, wider than the shoulders.',
+          es: 'Estira los brazos por encima de la cabeza con las palmas en el suelo, más abiertas que los hombros.',
+          eu: 'Luzatu besoak buruaren gainetik, esku-ahurrak lurrean, sorbaldak baino zabalago.',
+        },
+        {
+          en: 'Pull the elbows down to the ribs so the body slides forward until the shoulders reach the hands, then push back slowly.',
+          es: 'Lleva los codos a las costillas para que el cuerpo se deslice hacia delante hasta que los hombros lleguen a las manos y empuja hacia atrás despacio.',
+          eu: 'Eraman ukondoak saihetsetara, gorputza aurrera irrista dadin sorbaldak eskuen parera iritsi arte, eta bultzatu atzera poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Shrugging the shoulders to the ears. Pull them down first.',
+          es: 'Encoger los hombros hacia las orejas. Bájalos primero.',
+          eu: 'Sorbaldak belarrietara igotzea. Jaitsi lehenik.',
+        },
+      ],
     },
     muscles: { lats: 2, 'upper-back': 2, biceps: 1 },
     sports: ['swimming', 'climbing', 'rowing', 'surfing'],
@@ -8738,9 +14644,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Igo gutxiago bularra gerrialdea nekatzen bazaizu.',
     },
     instructions: {
-      en: 'Lie face down with the arms overhead and the thumbs up. Lift the chest slightly and sweep the arms in a wide arc to the hips, squeezing the shoulder blades, then return slowly. Common mistakes: lifting the head and letting the arms drop to the floor.',
-      es: 'Túmbate boca abajo con los brazos sobre la cabeza y los pulgares hacia arriba. Eleva un poco el pecho y lleva los brazos en un arco amplio hasta las caderas, juntando las escápulas; vuelve despacio. Errores comunes: levantar la cabeza y dejar que los brazos toquen el suelo.',
-      eu: 'Etzan ahuspez, besoak burutik gora eta erpuruak gorantz. Altxatu bularra pixka bat eta eraman besoak arku zabal batean aldaketaraino, omoplatoak elkartuz; itzuli poliki. Ohiko akatsak: burua altxatzea eta besoak lurrera erortzen uztea.',
+      steps: [
+        {
+          en: 'Lie face down with the arms overhead and the thumbs up.',
+          es: 'Túmbate boca abajo con los brazos sobre la cabeza y los pulgares hacia arriba.',
+          eu: 'Etzan ahuspez, besoak burutik gora eta erpuruak gorantz.',
+        },
+        {
+          en: 'Lift the chest slightly and sweep the arms in a wide arc to the hips, squeezing the shoulder blades, then return slowly.',
+          es: 'Eleva un poco el pecho y lleva los brazos en un arco amplio hasta las caderas, juntando las escápulas; vuelve despacio.',
+          eu: 'Altxatu bularra pixka bat eta eraman besoak arku zabal batean aldaketaraino, omoplatoak elkartuz; itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the head.',
+          es: 'Levantar la cabeza.',
+          eu: 'Burua altxatzea.',
+        },
+        {
+          en: 'Letting the arms drop to the floor.',
+          es: 'Dejar que los brazos toquen el suelo.',
+          eu: 'Besoak lurrera erortzen uztea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 2, 'rear-delts': 2, 'lower-back': 1, 'rotator-cuff': 1 },
     sports: ['swimming', 'climbing', 'rowing', 'surfing'],
@@ -8771,9 +14698,57 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lurreratzeek belaunak eta orkatilak kargatzen dituzte; egin squat arruntak lehendik min badute, eta gelditu astun lurreratzen zarenean.',
     },
     instructions: {
-      en: 'Stand with the feet shoulder-width apart. Squat to thigh level with the arms swinging back, and jump up at once as they swing forward. Land softly, from the ball of the foot to the heel, with the hips back and the knees bent. Hold the landing for a moment, stand up and only then jump again. In a circuit you can chain the jumps, as long as every landing is quiet. To make it harder, hold the bottom for 2-3 s before you jump. Once you land well every time, you can hold a light dumbbell in each hand with the arms still at your sides; if you jump much lower, use less weight. Common mistakes: landing with stiff legs and letting the knees fall inward.',
-      es: 'De pie, con los pies a la anchura de los hombros, baja hasta que los muslos queden paralelos al suelo llevando los brazos atrás, y salta enseguida lanzándolos hacia delante. Cae suave, de la parte delantera del pie al talón, con la cadera atrás y las rodillas dobladas. Aguanta la caída un momento, ponte de pie y solo entonces vuelve a saltar. En un circuito puedes encadenar los saltos, siempre que todas las caídas sean silenciosas. Para hacerlo más difícil, aguanta abajo 2-3 s antes de saltar. Cuando caigas bien siempre, puedes llevar una mancuerna ligera en cada mano, con los brazos quietos a los lados; si saltas mucho menos, baja el peso. Errores comunes: caer con las piernas rígidas y meter las rodillas hacia dentro.',
-      eu: 'Zutik, oinak sorbalden zabaleran, jaitsi izterrak lurrarekiko paralelo egon arte besoak atzera eramanez, eta egin berehala jauzi besoak aurrera botaz. Lurreratu leun, oinaren aurrealdetik orpora, aldakak atzean eta belaunak tolestuta. Eutsi lurreratzeari une batez, zutitu eta orduan bakarrik egin berriro jauzi. Zirkuitu batean jauziak lotu ditzakezu, lurreratze guztiak isilak badira. Zailagoa egiteko, eutsi behean 2-3 s jauzi egin aurretik. Beti ondo lurreratzen zarenean, mankuerna arin bat eraman dezakezu esku bakoitzean, besoak alboetan geldi; askoz gutxiago jauzi egiten baduzu, jaitsi pisua. Ohiko akatsak: hankak zurrun lurreratzea eta belaunak barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand with the feet shoulder-width apart.',
+          es: 'De pie, con los pies a la anchura de los hombros.',
+          eu: 'Zutik, oinak sorbalden zabaleran.',
+        },
+        {
+          en: 'Squat to thigh level with the arms swinging back, and jump up at once as they swing forward.',
+          es: 'Baja hasta que los muslos queden paralelos al suelo llevando los brazos atrás, y salta enseguida lanzándolos hacia delante.',
+          eu: 'Jaitsi izterrak lurrarekiko paralelo egon arte besoak atzera eramanez, eta egin berehala jauzi besoak aurrera botaz.',
+        },
+        {
+          en: 'Land softly, from the ball of the foot to the heel, with the hips back and the knees bent.',
+          es: 'Cae suave, de la parte delantera del pie al talón, con la cadera atrás y las rodillas dobladas.',
+          eu: 'Lurreratu leun, oinaren aurrealdetik orpora, aldakak atzean eta belaunak tolestuta.',
+        },
+        {
+          en: 'Hold the landing for a moment, stand up and only then jump again.',
+          es: 'Aguanta la caída un momento, ponte de pie y solo entonces vuelve a saltar.',
+          eu: 'Eutsi lurreratzeari une batez, zutitu eta orduan bakarrik egin berriro jauzi.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with stiff legs.',
+          es: 'Caer con las piernas rígidas.',
+          eu: 'Hankak zurrun lurreratzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'In a circuit, chain the jumps as long as every landing is quiet.',
+          es: 'En un circuito, encadena los saltos siempre que todas las caídas sean silenciosas.',
+          eu: 'Zirkuitu batean, lotu jauziak lurreratze guztiak isilak badira.',
+        },
+        {
+          en: 'To make it harder, hold the bottom for 2-3 s before you jump.',
+          es: 'Para hacerlo más difícil, aguanta abajo 2-3 s antes de saltar.',
+          eu: 'Zailagoa egiteko, eutsi behean 2-3 s jauzi egin aurretik.',
+        },
+        {
+          en: 'Once you land well every time, hold a light dumbbell in each hand with the arms still at your sides. If you jump much lower, use less weight.',
+          es: 'Cuando caigas bien siempre, lleva una mancuerna ligera en cada mano, con los brazos quietos a los lados. Si saltas mucho menos, baja el peso.',
+          eu: 'Beti ondo lurreratzen zarenean, eraman mankuerna arin bat esku bakoitzean, besoak alboetan geldi. Askoz gutxiago jauzi egiten baduzu, jaitsi pisua.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, calves: 2 },
     sports: ['basketball', 'football', 'skiing', 'surfing'],
@@ -8805,9 +14780,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Heldu euskarri bati eta jaitsi pixkanaka izterren barrualdea tenkatuta badago.',
     },
     instructions: {
-      en: 'Stand with the feet wide and the toes slightly out. Shift to one side and sit back and down on that leg, keeping the other leg straight with the toes up, then push back to the middle and switch. Once you go deep with control, hold a light dumbbell at the chest. Common mistakes: lifting the heel of the bent leg and rounding the back to get lower.',
-      es: 'De pie con los pies muy separados y las puntas ligeramente hacia fuera. Carga el peso en un lado y baja sentándote sobre esa pierna, con la otra estirada y la punta hacia arriba; vuelve al centro y cambia. Cuando bajes mucho con control, sujeta una mancuerna ligera junto al pecho. Errores comunes: levantar el talón de la pierna doblada y redondear la espalda para bajar más.',
-      eu: 'Zutik, oinak oso zabal eta behatz-puntak pixka bat kanporantz. Eraman pisua alde batera eta jaitsi hanka horren gainera, bestea luzatuta eta haren behatz-puntak gorantz; bultzatu erdira itzultzeko eta aldatu. Kontrolarekin sakon jaisten zarenean, eutsi mankuerna arin bati bularraren kontra. Ohiko akatsak: tolestutako hankaren orpoa altxatzea eta bizkarra biribiltzea gehiago jaisteko.',
+      steps: [
+        {
+          en: 'Stand with the feet wide and the toes slightly out.',
+          es: 'De pie con los pies muy separados y las puntas ligeramente hacia fuera.',
+          eu: 'Zutik, oinak oso zabal eta behatz-puntak pixka bat kanporantz.',
+        },
+        {
+          en: 'Shift to one side and sit back and down on that leg, keeping the other leg straight with the toes up, then push back to the middle and switch.',
+          es: 'Carga el peso en un lado y baja sentándote sobre esa pierna, con la otra estirada y la punta hacia arriba; vuelve al centro y cambia.',
+          eu: 'Eraman pisua alde batera eta jaitsi hanka horren gainera, bestea luzatuta eta haren behatz-puntak gorantz; bultzatu erdira itzultzeko eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the heel of the bent leg.',
+          es: 'Levantar el talón de la pierna doblada.',
+          eu: 'Tolestutako hankaren orpoa altxatzea.',
+        },
+        {
+          en: 'Rounding the back to get lower.',
+          es: 'Redondear la espalda para bajar más.',
+          eu: 'Bizkarra biribiltzea gehiago jaisteko.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once you go deep with control, hold a light dumbbell at the chest.',
+          es: 'Cuando bajes mucho con control, sujeta una mancuerna ligera junto al pecho.',
+          eu: 'Kontrolarekin sakon jaisten zarenean, eutsi mankuerna arin bati bularraren kontra.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, adductors: 3 },
     sports: ['martial-arts', 'football', 'skiing', 'surfing', 'tennis'],
@@ -8841,9 +14844,32 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Karranpak ohikoak dira hasieran; hartu atseden eta laburtu ibilbidea hasten badira.',
     },
     instructions: {
-      en: 'Lie on your back with the heels on towels on a smooth floor and lift the hips into a bridge. Slide the feet away slowly with the hips high, then curl the heels back toward the glutes. Common mistake: letting the hips drop on the way back. If it is too hard, only slide out and start again from the bridge.',
-      es: 'Túmbate boca arriba con los talones sobre toallas en un suelo liso y eleva la cadera en puente. Desliza los pies hacia fuera despacio con la cadera alta y flexiona las rodillas llevando los talones hacia los glúteos. Error común: dejar caer la cadera al volver. Si cuesta demasiado, haz solo la ida y vuelve a empezar desde el puente.',
-      eu: 'Etzan ahoz gora, orpoak eskuoihalen gainean zoru leun batean, eta altxatu aldakak zubian. Irristatu oinak aurrera poliki aldakak goian dituzula, eta tolestu belaunak orpoak gluteoetarantz ekartzeko. Ohiko akatsa: itzultzean aldakak erortzen uztea. Zailegia bada, egin joanekoa bakarrik eta hasi berriro zubitik.',
+      steps: [
+        {
+          en: 'Lie on your back with the heels on towels on a smooth floor and lift the hips into a bridge.',
+          es: 'Túmbate boca arriba con los talones sobre toallas en un suelo liso y eleva la cadera en puente.',
+          eu: 'Etzan ahoz gora, orpoak eskuoihalen gainean zoru leun batean, eta altxatu aldakak zubian.',
+        },
+        {
+          en: 'Slide the feet away slowly with the hips high, then curl the heels back toward the glutes.',
+          es: 'Desliza los pies hacia fuera despacio con la cadera alta y flexiona las rodillas llevando los talones hacia los glúteos.',
+          eu: 'Irristatu oinak aurrera poliki aldakak goian dituzula, eta tolestu belaunak orpoak gluteoetarantz ekartzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop on the way back.',
+          es: 'Dejar caer la cadera al volver.',
+          eu: 'Itzultzean aldakak erortzen uztea.',
+        },
+      ],
+      options: [
+        {
+          en: 'If it is too hard, only slide out and start again from the bridge.',
+          es: 'Si cuesta demasiado, haz solo la ida y vuelve a empezar desde el puente.',
+          eu: 'Zailegia bada, egin joanekoa bakarrik eta hasi berriro zubitik.',
+        },
+      ],
     },
     muscles: { hamstrings: 3, glutes: 2, abs: 1 },
     sports: ['running', 'football', 'basketball', 'skiing'],
@@ -8877,9 +14903,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Karranpak ohikoak dira hasieran; urrundu gutxiago hasten badira.',
     },
     instructions: {
-      en: 'Lie on your back with the knees bent and lift the hips into a bridge. Walk the heels forward in small steps until the legs are nearly straight, then walk them back without dropping the hips. Common mistakes: letting the hips sag as the feet move away and arching the lower back.',
-      es: 'Túmbate boca arriba con las rodillas flexionadas y eleva la cadera en puente. Camina con los talones hacia delante con pasos cortos hasta casi estirar las piernas y vuelve sin bajar la cadera. Errores comunes: hundir la cadera al alejar los pies y arquear la zona lumbar.',
-      eu: 'Etzan ahoz gora belaunak tolestuta eta altxatu aldakak zubian. Eman urrats laburrak orpoekin aurrera, hankak ia luzatu arte, eta itzuli aldakak jaitsi gabe. Ohiko akatsak: oinak urrundu ahala aldakak hondoratzea eta gerrialdea arkuatzea.',
+      steps: [
+        {
+          en: 'Lie on your back with the knees bent and lift the hips into a bridge.',
+          es: 'Túmbate boca arriba con las rodillas flexionadas y eleva la cadera en puente.',
+          eu: 'Etzan ahoz gora belaunak tolestuta eta altxatu aldakak zubian.',
+        },
+        {
+          en: 'Walk the heels forward in small steps until the legs are nearly straight, then walk them back without dropping the hips.',
+          es: 'Camina con los talones hacia delante con pasos cortos hasta casi estirar las piernas y vuelve sin bajar la cadera.',
+          eu: 'Eman urrats laburrak orpoekin aurrera, hankak ia luzatu arte, eta itzuli aldakak jaitsi gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag as the feet move away.',
+          es: 'Hundir la cadera al alejar los pies.',
+          eu: 'Oinak urrundu ahala aldakak hondoratzea.',
+        },
+        {
+          en: 'Arching the lower back.',
+          es: 'Arquear la zona lumbar.',
+          eu: 'Gerrialdea arkuatzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 3, glutes: 2, 'lower-back': 1 },
     sports: ['running', 'football', 'skiing', 'rowing', 'cycling'],
@@ -8915,9 +14962,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Bikiak asko mintzen dira hasieran; igo errepikapenak pixkanaka.',
     },
     instructions: {
-      en: 'Stand on one foot, holding a wall for balance. Rise as high as you can, pause at the top and lower the heel slowly, below the step if you use one. Once it is easy, hold a dumbbell on the side of the working leg and keep the other hand on the wall. Common mistakes: bouncing and rolling onto the outside of the foot.',
-      es: 'De pie sobre un pie, apóyate en una pared para el equilibrio. Sube lo más alto que puedas, haz una pausa arriba y baja el talón despacio, por debajo del escalón si usas uno. Cuando te resulte fácil, lleva una mancuerna en el lado de la pierna que trabaja y deja la otra mano en la pared. Errores comunes: rebotar y volcar el pie hacia fuera.',
-      eu: 'Zutik oin baten gainean, jarri eskua horman orekari eusteko. Igo ahal duzun gorena, egin pausa goian eta jaitsi orpoa poliki, mailaren azpitik baten gainean bazaude. Erraza egiten zaizunean, eutsi mankuerna bati lan egiten duen hankaren aldean, eta utzi beste eskua horman. Ohiko akatsak: errebote egitea eta oina kanporantz iraultzea.',
+      steps: [
+        {
+          en: 'Stand on one foot, holding a wall for balance.',
+          es: 'De pie sobre un pie, apóyate en una pared para el equilibrio.',
+          eu: 'Zutik oin baten gainean, jarri eskua horman orekari eusteko.',
+        },
+        {
+          en: 'Rise as high as you can, pause at the top and lower the heel slowly, below the step if you use one.',
+          es: 'Sube lo más alto que puedas, haz una pausa arriba y baja el talón despacio, por debajo del escalón si usas uno.',
+          eu: 'Igo ahal duzun gorena, egin pausa goian eta jaitsi orpoa poliki, mailaren azpitik baten gainean bazaude.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bouncing.',
+          es: 'Rebotar.',
+          eu: 'Errebote egitea.',
+        },
+        {
+          en: 'Rolling onto the outside of the foot.',
+          es: 'Volcar el pie hacia fuera.',
+          eu: 'Oina kanporantz iraultzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once it is easy, hold a dumbbell on the side of the working leg and keep the other hand on the wall.',
+          es: 'Cuando te resulte fácil, lleva una mancuerna en el lado de la pierna que trabaja y deja la otra mano en la pared.',
+          eu: 'Erraza egiten zaizunean, eutsi mankuerna bati lan egiten duen hankaren aldean, eta utzi beste eskua horman.',
+        },
+      ],
     },
     muscles: { calves: 4, ankles: 1 },
     sports: ['running', 'basketball', 'hiking', 'football', 'tennis'],
@@ -8947,9 +15022,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Azkar nekatzen da; gelditu bernaren aurrealdean min zorrotza sentitzen baduzu.',
     },
     instructions: {
-      en: 'Lean on a wall with the legs straight and the feet about a step in front of you. Keep the heels on the floor, raise the toes as high as you can, pause and lower slowly. Common mistake: bending the knees or pushing the hips off the wall to help. Step closer to the wall to make it easier.',
-      es: 'Apóyate en una pared con las piernas estiradas y los pies a un paso por delante. Con los talones en el suelo, sube las puntas lo más alto posible, haz una pausa y baja despacio. Error común: doblar las rodillas o separar la cadera de la pared para ayudarte. Acerca los pies a la pared para hacerlo más fácil.',
-      eu: 'Jarri bizkarra horman, hankak luzatuta eta oinak urrats bat aurrerago. Orpoak lurretik altxatu gabe, igo oin-puntak ahal duzun gorena, egin pausa eta jaitsi poliki. Ohiko akatsa: belaunak tolestea edo aldakak hormatik bereiztea laguntzeko. Hurbildu oinak hormara errazteko.',
+      steps: [
+        {
+          en: 'Lean on a wall with the legs straight and the feet about a step in front of you.',
+          es: 'Apóyate en una pared con las piernas estiradas y los pies a un paso por delante.',
+          eu: 'Jarri bizkarra horman, hankak luzatuta eta oinak urrats bat aurrerago.',
+        },
+        {
+          en: 'Keep the heels on the floor, raise the toes as high as you can, pause and lower slowly.',
+          es: 'Con los talones en el suelo, sube las puntas lo más alto posible, haz una pausa y baja despacio.',
+          eu: 'Orpoak lurretik altxatu gabe, igo oin-puntak ahal duzun gorena, egin pausa eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the knees.',
+          es: 'Doblar las rodillas.',
+          eu: 'Belaunak tolestea.',
+        },
+        {
+          en: 'Pushing the hips off the wall to help.',
+          es: 'Separar la cadera de la pared para ayudarte.',
+          eu: 'Aldakak hormatik bereiztea laguntzeko.',
+        },
+      ],
+      options: [
+        {
+          en: 'Step closer to the wall to make it easier.',
+          es: 'Acerca los pies a la pared para hacerlo más fácil.',
+          eu: 'Hurbildu oinak hormara errazteko.',
+        },
+      ],
     },
     muscles: { ankles: 3 },
     sports: ['running', 'hiking', 'football'],
@@ -8979,9 +15082,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Igo gutxiago bularra amaieran gerrialdean ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Start with the hands and feet on the floor and the hips high. Bend the elbows and move the chest down and forward, close to the floor, as if passing under a low bar. Straighten the arms and lift the chest with the hips low. Go back the same way, or simply push the hips up. Common mistakes: rushing and letting the elbows open wide.',
-      es: 'Empieza con manos y pies en el suelo y la cadera alta. Dobla los codos y lleva el pecho abajo y adelante, cerca del suelo, como si pasaras por debajo de una barra. Estira los brazos y sube el pecho con la cadera baja. Vuelve por el mismo camino o simplemente sube la cadera. Errores comunes: ir con prisa y abrir mucho los codos.',
-      eu: 'Hasi eskuak eta oinak lurrean eta aldakak goian. Tolestu ukondoak eta eraman bularra behera eta aurrera, lurretik gertu, barra baxu baten azpitik pasatuko bazina bezala. Luzatu besoak eta igo bularra aldakak behean dituzula. Itzuli bide beretik, edo igo aldakak besterik gabe. Ohiko akatsak: presaka ibiltzea eta ukondoak asko irekitzea.',
+      steps: [
+        {
+          en: 'Start with the hands and feet on the floor and the hips high.',
+          es: 'Empieza con manos y pies en el suelo y la cadera alta.',
+          eu: 'Hasi eskuak eta oinak lurrean eta aldakak goian.',
+        },
+        {
+          en: 'Bend the elbows and move the chest down and forward, close to the floor, as if passing under a low bar.',
+          es: 'Dobla los codos y lleva el pecho abajo y adelante, cerca del suelo, como si pasaras por debajo de una barra.',
+          eu: 'Tolestu ukondoak eta eraman bularra behera eta aurrera, lurretik gertu, barra baxu baten azpitik pasatuko bazina bezala.',
+        },
+        {
+          en: 'Straighten the arms and lift the chest with the hips low.',
+          es: 'Estira los brazos y sube el pecho con la cadera baja.',
+          eu: 'Luzatu besoak eta igo bularra aldakak behean dituzula.',
+        },
+        {
+          en: 'Go back the same way, or simply push the hips up.',
+          es: 'Vuelve por el mismo camino o simplemente sube la cadera.',
+          eu: 'Itzuli bide beretik, edo igo aldakak besterik gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rushing.',
+          es: 'Ir con prisa.',
+          eu: 'Presaka ibiltzea.',
+        },
+        {
+          en: 'Letting the elbows open wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+      ],
     },
     muscles: { chest: 3, 'front-delts': 3, triceps: 2, abs: 1 },
     sports: ['martial-arts', 'yoga', 'climbing'],
@@ -9015,9 +15149,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hurbildu hormara ukondoek gogaitzen bazaituzte.',
     },
     instructions: {
-      en: 'Face a wall, place the hands on it at forehead height and step back so that you lean in a straight line. Bend the elbows slowly until the forearms come close to the wall and the head moves toward it, then push until the arms are straight. Common mistakes: letting the elbows open out to the sides and the hips sag.',
-      es: 'Frente a una pared, apoya las manos a la altura de la frente y da un paso atrás para quedar inclinado en línea recta. Dobla los codos despacio hasta que los antebrazos se acerquen a la pared y la cabeza avance hacia ella, y empuja hasta estirar los brazos. Errores comunes: abrir los codos hacia los lados y hundir la cadera.',
-      eu: 'Hormari begira, jarri eskuak bekokiaren parean eta eman urrats bat atzera, lerro zuzenean makurtuta gelditzeko. Tolestu ukondoak poliki besaurreak hormara hurbildu eta burua harantz joan arte, eta bultzatu besoak luzatu arte. Ohiko akatsak: ukondoak alboetara irekitzea eta aldakak hondoratzea.',
+      steps: [
+        {
+          en: 'Face a wall, place the hands on it at forehead height and step back so that you lean in a straight line.',
+          es: 'Frente a una pared, apoya las manos a la altura de la frente y da un paso atrás para quedar inclinado en línea recta.',
+          eu: 'Hormari begira, jarri eskuak bekokiaren parean eta eman urrats bat atzera, lerro zuzenean makurtuta gelditzeko.',
+        },
+        {
+          en: 'Bend the elbows slowly until the forearms come close to the wall and the head moves toward it, then push until the arms are straight.',
+          es: 'Dobla los codos despacio hasta que los antebrazos se acerquen a la pared y la cabeza avance hacia ella, y empuja hasta estirar los brazos.',
+          eu: 'Tolestu ukondoak poliki besaurreak hormara hurbildu eta burua harantz joan arte, eta bultzatu besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows open out to the sides.',
+          es: 'Abrir los codos hacia los lados.',
+          eu: 'Ukondoak alboetara irekitzea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
     },
     muscles: { triceps: 3, abs: 1 },
     sports: ['climbing', 'martial-arts', 'swimming'],
@@ -9051,9 +15206,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Goiko bizkarra hankak baino lehen nekatzen da; aukeratu pisua haren arabera.',
     },
     instructions: {
-      en: 'Hold the dumbbells on the shoulders with the elbows forward and the palms facing each other. Feet at shoulder width. Tighten the belly, squat with the chest tall and the knees over the toes, then push up through the whole foot. Common mistakes: letting the elbows drop, rounding the back and lifting the heels.',
-      es: 'Apoya las mancuernas en los hombros con los codos al frente y las palmas enfrentadas. Pies al ancho de los hombros. Aprieta el abdomen, baja con el pecho alto y las rodillas sobre los pies, y empuja con todo el pie. Errores comunes: dejar caer los codos, redondear la espalda y levantar los talones.',
-      eu: 'Jarri mankuernak sorbaldetan, ukondoak aurrera eta esku-ahurrak elkarri begira. Oinak sorbalden zabaleran. Estutu sabela, jaitsi bularra goian eta belaunak oinen gainean, eta bultzatu oin osoarekin. Ohiko akatsak: ukondoak erortzen uztea, bizkarra biribiltzea eta orpoak altxatzea.',
+      steps: [
+        {
+          en: 'Hold the dumbbells on the shoulders with the elbows forward and the palms facing each other. Feet at shoulder width.',
+          es: 'Apoya las mancuernas en los hombros con los codos al frente y las palmas enfrentadas. Pies al ancho de los hombros.',
+          eu: 'Jarri mankuernak sorbaldetan, ukondoak aurrera eta esku-ahurrak elkarri begira. Oinak sorbalden zabaleran.',
+        },
+        {
+          en: 'Tighten the belly, squat with the chest tall and the knees over the toes, then push up through the whole foot.',
+          es: 'Aprieta el abdomen, baja con el pecho alto y las rodillas sobre los pies, y empuja con todo el pie.',
+          eu: 'Estutu sabela, jaitsi bularra goian eta belaunak oinen gainean, eta bultzatu oin osoarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbows drop.',
+          es: 'Dejar caer los codos.',
+          eu: 'Ukondoak erortzen uztea.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Lifting the heels.',
+          es: 'Levantar los talones.',
+          eu: 'Orpoak altxatzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, abs: 2, 'upper-back': 1 },
     sports: ['skiing', 'football', 'martial-arts', 'rowing', 'cycling', 'basketball'],
@@ -9087,9 +15268,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hurbildu oinak pixka bat aldakan ziztada sentitzen baduzu.',
     },
     instructions: {
-      en: 'Stand with the feet wide and the toes turned out, holding one dumbbell with both hands in front of you. Lower the hips straight down with the chest tall, pushing the knees out over the toes, then stand up squeezing the glutes. Common mistakes: letting the knees fall inward and leaning forward to reach the floor with the weight.',
-      es: 'De pie con los pies muy separados y las puntas hacia fuera, sujeta una mancuerna con las dos manos delante. Baja recto con el pecho alto, llevando las rodillas hacia fuera sobre los pies, y sube apretando los glúteos. Errores comunes: meter las rodillas hacia dentro e inclinarse para tocar el suelo con el peso.',
-      eu: 'Zutik, oinak oso bereizita eta behatz-puntak kanpora, eutsi mankuerna bati bi eskuekin aurrean. Jaitsi zuzen bularra goian, belaunak kanpora oinen gainera eramanez, eta igo gluteoak estutuz. Ohiko akatsak: belaunak barrura erortzea eta makurtzea pisuarekin lurra ukitzeko.',
+      steps: [
+        {
+          en: 'Stand with the feet wide and the toes turned out, holding one dumbbell with both hands in front of you.',
+          es: 'De pie con los pies muy separados y las puntas hacia fuera, sujeta una mancuerna con las dos manos delante.',
+          eu: 'Zutik, oinak oso bereizita eta behatz-puntak kanpora, eutsi mankuerna bati bi eskuekin aurrean.',
+        },
+        {
+          en: 'Lower the hips straight down with the chest tall, pushing the knees out over the toes, then stand up squeezing the glutes.',
+          es: 'Baja recto con el pecho alto, llevando las rodillas hacia fuera sobre los pies, y sube apretando los glúteos.',
+          eu: 'Jaitsi zuzen bularra goian, belaunak kanpora oinen gainera eramanez, eta igo gluteoak estutuz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+        {
+          en: 'Leaning forward to reach the floor with the weight.',
+          es: 'Inclinarse para tocar el suelo con el peso.',
+          eu: 'Makurtzea pisuarekin lurra ukitzeko.',
+        },
+      ],
     },
     muscles: { glutes: 3, quads: 3, adductors: 3 },
     sports: ['martial-arts', 'football', 'skiing'],
@@ -9124,9 +15326,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Jarri eta utzi mankuerna bi eskuekin.',
     },
     instructions: {
-      en: 'Lie on your back with the knees bent and one dumbbell at the chest. Press it straight up while keeping the hips and shoulders square, lower until the upper arm touches the floor, then switch sides. Common mistakes: letting the wrist drift away from above the elbow and rolling toward the weight.',
-      es: 'Túmbate boca arriba con las rodillas flexionadas y una mancuerna junto al pecho. Empújala hacia arriba sin girar caderas ni hombros, baja hasta que el brazo toque el suelo y cambia de lado. Errores comunes: sacar la muñeca de encima del codo y girar el cuerpo hacia el peso.',
-      eu: 'Etzan ahoz gora belaunak tolestuta eta mankuerna bularraren ondoan. Bultzatu gora aldakak eta sorbaldak biratu gabe, jaitsi goiko besoak lurra ukitu arte eta aldatu aldez. Ohiko akatsak: eskumuturra ukondoaren gainetik ateratzea eta gorputza pisurantz biratzea.',
+      steps: [
+        {
+          en: 'Lie on your back with the knees bent and one dumbbell at the chest.',
+          es: 'Túmbate boca arriba con las rodillas flexionadas y una mancuerna junto al pecho.',
+          eu: 'Etzan ahoz gora belaunak tolestuta eta mankuerna bularraren ondoan.',
+        },
+        {
+          en: 'Press it straight up while keeping the hips and shoulders square, lower until the upper arm touches the floor, then switch sides.',
+          es: 'Empújala hacia arriba sin girar caderas ni hombros, baja hasta que el brazo toque el suelo y cambia de lado.',
+          eu: 'Bultzatu gora aldakak eta sorbaldak biratu gabe, jaitsi goiko besoak lurra ukitu arte eta aldatu aldez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the wrist drift away from above the elbow.',
+          es: 'Sacar la muñeca de encima del codo.',
+          eu: 'Eskumuturra ukondoaren gainetik ateratzea.',
+        },
+        {
+          en: 'Rolling toward the weight.',
+          es: 'Girar el cuerpo hacia el peso.',
+          eu: 'Gorputza pisurantz biratzea.',
+        },
+      ],
     },
     muscles: { chest: 3, triceps: 3, 'front-delts': 2, obliques: 1 },
     sports: ['martial-arts', 'basketball', 'climbing'],
@@ -9161,9 +15384,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Hasi pisu gutxirekin: hanka batek ia lan guztia egiten du.',
     },
     instructions: {
-      en: 'Stand with one foot half a step behind, the rear heel up and only the toe on the floor. Push the hips back and lower the dumbbells along the front leg with a flat back, then drive the hips forward. Finish all reps, then switch. Common mistakes: rounding the back and putting too much weight on the back foot.',
-      es: 'De pie con un pie medio paso atrás, con el talón trasero levantado y solo la punta en el suelo. Lleva la cadera atrás y baja las mancuernas pegadas a la pierna delantera con la espalda recta; empuja la cadera adelante. Termina las repeticiones y cambia. Errores comunes: redondear la espalda y cargar demasiado el pie de atrás.',
-      eu: 'Zutik, oin bat urrats erdi atzerago, orpoa altxatuta eta behatz-puntak bakarrik lurrean. Eraman aldakak atzera eta jaitsi mankuernak aurreko hankatik gertu, bizkarra zuzen; bultzatu aldakak aurrera igotzeko. Amaitu errepikapenak eta aldatu aldez. Ohiko akatsak: bizkarra biribiltzea eta atzeko oinean pisu gehiegi jartzea.',
+      steps: [
+        {
+          en: 'Stand with one foot half a step behind, the rear heel up and only the toe on the floor.',
+          es: 'De pie con un pie medio paso atrás, con el talón trasero levantado y solo la punta en el suelo.',
+          eu: 'Zutik, oin bat urrats erdi atzerago, orpoa altxatuta eta behatz-puntak bakarrik lurrean.',
+        },
+        {
+          en: 'Push the hips back and lower the dumbbells along the front leg with a flat back, then drive the hips forward.',
+          es: 'Lleva la cadera atrás y baja las mancuernas pegadas a la pierna delantera con la espalda recta; empuja la cadera adelante.',
+          eu: 'Eraman aldakak atzera eta jaitsi mankuernak aurreko hankatik gertu, bizkarra zuzen; bultzatu aldakak aurrera igotzeko.',
+        },
+        {
+          en: 'Finish all reps, then switch.',
+          es: 'Termina las repeticiones y cambia.',
+          eu: 'Amaitu errepikapenak eta aldatu aldez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+        {
+          en: 'Putting too much weight on the back foot.',
+          es: 'Cargar demasiado el pie de atrás.',
+          eu: 'Atzeko oinean pisu gehiegi jartzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 4, glutes: 3, 'lower-back': 1, forearms: 1 },
     sports: ['running', 'football', 'skiing'],
@@ -9193,9 +15442,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Enborra horizontal mantentzeak gerrialdeari eta izterren atzealdeari asko eskatzen die; egin arraun zutagoa bizkarra zuzen eduki ezin baduzu.',
     },
     instructions: {
-      en: 'Stand over the bar with the feet at hip width. Push the hips back until the trunk is level with the floor, keep the back flat and hold the bar just outside the knees. Pull it fast to the lower chest, lower it to the floor and set your back again before each rep. Common mistakes: lifting the trunk to help and rounding the back.',
-      es: 'Colócate sobre la barra con los pies al ancho de la cadera. Lleva la cadera atrás hasta que el tronco quede horizontal, con la espalda recta, y agarra la barra algo por fuera de las rodillas. Tira rápido hasta la parte baja del pecho, déjala en el suelo y recoloca la espalda antes de cada repetición. Errores comunes: levantar el tronco para ayudarte y redondear la espalda.',
-      eu: 'Jarri barraren gainean, oinak aldaken zabaleran. Eraman aldakak atzera enborra horizontal egon arte, bizkarra zuzen, eta heldu barrari belaunen kanpoaldetik. Ekarri azkar bularraren behealdera, utzi lurrean eta jarri berriro bizkarra zuzen errepikapen bakoitzaren aurretik. Ohiko akatsak: enborra altxatzea laguntzeko eta bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Stand over the bar with the feet at hip width.',
+          es: 'Colócate sobre la barra con los pies al ancho de la cadera.',
+          eu: 'Jarri barraren gainean, oinak aldaken zabaleran.',
+        },
+        {
+          en: 'Push the hips back until the trunk is level with the floor, keep the back flat and hold the bar just outside the knees.',
+          es: 'Lleva la cadera atrás hasta que el tronco quede horizontal, con la espalda recta, y agarra la barra algo por fuera de las rodillas.',
+          eu: 'Eraman aldakak atzera enborra horizontal egon arte, bizkarra zuzen, eta heldu barrari belaunen kanpoaldetik.',
+        },
+        {
+          en: 'Pull it fast to the lower chest, lower it to the floor and set your back again before each rep.',
+          es: 'Tira rápido hasta la parte baja del pecho, déjala en el suelo y recoloca la espalda antes de cada repetición.',
+          eu: 'Ekarri azkar bularraren behealdera, utzi lurrean eta jarri berriro bizkarra zuzen errepikapen bakoitzaren aurretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Lifting the trunk to help.',
+          es: 'Levantar el tronco para ayudarte.',
+          eu: 'Enborra altxatzea laguntzeko.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { 'upper-back': 4, lats: 3, 'rear-delts': 2, biceps: 2, 'lower-back': 2 },
     sports: ['rowing', 'climbing', 'martial-arts'],
@@ -9227,9 +15502,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Erabili mankuerna hexagonalak: biribilak eskuaren azpian bira daitezke.',
     },
     instructions: {
-      en: 'Hold a push-up position with straight arms on two dumbbells and the feet wide. Tighten the belly and glutes. Pull one dumbbell to the ribs while the other arm holds you up, lower it slowly and switch. Common mistakes: turning the hips to lift the weight and letting them sag. Spread the feet more to make it easier.',
-      es: 'Mantén la posición de flexión con los brazos estirados sobre dos mancuernas y los pies separados. Aprieta abdomen y glúteos. Lleva una mancuerna a las costillas mientras el otro brazo te sostiene, bájala despacio y cambia. Errores comunes: girar la cadera para subir el peso y hundirla. Separa más los pies para hacerlo más fácil.',
-      eu: 'Eutsi flexio-posizioari besoak luzatuta bi mankuernaren gainean eta oinak bereizita. Estutu sabela eta gluteoak. Ekarri mankuerna bat saihetsetara beste besoak eusten zaituen bitartean, jaitsi poliki eta aldatu. Ohiko akatsak: aldakak biratzea pisua igotzeko eta hondoratzea. Bereizi gehiago oinak errazteko.',
+      steps: [
+        {
+          en: 'Hold a push-up position with straight arms on two dumbbells and the feet wide. Tighten the belly and glutes.',
+          es: 'Mantén la posición de flexión con los brazos estirados sobre dos mancuernas y los pies separados. Aprieta abdomen y glúteos.',
+          eu: 'Eutsi flexio-posizioari besoak luzatuta bi mankuernaren gainean eta oinak bereizita. Estutu sabela eta gluteoak.',
+        },
+        {
+          en: 'Pull one dumbbell to the ribs while the other arm holds you up, lower it slowly and switch.',
+          es: 'Lleva una mancuerna a las costillas mientras el otro brazo te sostiene, bájala despacio y cambia.',
+          eu: 'Ekarri mankuerna bat saihetsetara beste besoak eusten zaituen bitartean, jaitsi poliki eta aldatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the hips to lift the weight.',
+          es: 'Girar la cadera para subir el peso.',
+          eu: 'Aldakak biratzea pisua igotzeko.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Spread the feet more to make it easier.',
+          es: 'Separa más los pies para hacerlo más fácil.',
+          eu: 'Bereizi gehiago oinak errazteko.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, lats: 3, abs: 2, obliques: 2, biceps: 2, 'rear-delts': 1 },
     sports: ['climbing', 'martial-arts', 'rowing'],
@@ -9263,9 +15566,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia.',
     },
     instructions: {
-      en: 'Sit with the thighs under the pads and grab the parallel handle. Pull it to the upper chest by driving the elbows down and back, then let it rise until the arms are long. Common mistakes: rocking the body back to move more weight and stopping before the arms are straight.',
-      es: 'Siéntate con los muslos bajo los rodillos y agarra el asa paralela. Llévala a la parte alta del pecho bajando los codos hacia atrás y deja subir hasta estirar los brazos. Errores comunes: echar el cuerpo atrás para mover más peso y no estirar del todo los brazos.',
-      eu: 'Eseri izterrak euskarriaren azpian dituzula eta heldu helduleku paraleloari. Eraman bularraren goialdera ukondoak behera eta atzera jaitsiz, eta utzi igotzen besoak luzatu arte. Ohiko akatsak: gorputza atzera botatzea pisu gehiago mugitzeko eta besoak guztiz ez luzatzea.',
+      steps: [
+        {
+          en: 'Sit with the thighs under the pads and grab the parallel handle.',
+          es: 'Siéntate con los muslos bajo los rodillos y agarra el asa paralela.',
+          eu: 'Eseri izterrak euskarriaren azpian dituzula eta heldu helduleku paraleloari.',
+        },
+        {
+          en: 'Pull it to the upper chest by driving the elbows down and back, then let it rise until the arms are long.',
+          es: 'Llévala a la parte alta del pecho bajando los codos hacia atrás y deja subir hasta estirar los brazos.',
+          eu: 'Eraman bularraren goialdera ukondoak behera eta atzera jaitsiz, eta utzi igotzen besoak luzatu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rocking the body back to move more weight.',
+          es: 'Echar el cuerpo atrás para mover más peso.',
+          eu: 'Gorputza atzera botatzea pisu gehiago mugitzeko.',
+        },
+        {
+          en: 'Stopping before the arms are straight.',
+          es: 'No estirar del todo los brazos.',
+          eu: 'Besoak guztiz ez luzatzea.',
+        },
+      ],
     },
     muscles: { lats: 4, biceps: 2, 'upper-back': 2 },
     sports: ['climbing', 'swimming', 'rowing'],
@@ -9295,9 +15619,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Ikasi lehenik burutik gorako press-a, eta tolestu belaunak pixka bat barra jaistean hartzeko.',
     },
     instructions: {
-      en: 'Hold the bar on the front of the shoulders with the feet at hip width. Bend the knees a few centimeters with the trunk upright, then push up hard with the legs and carry on with the arms until they are straight. Lower the bar to the shoulders and repeat. Common mistakes: leaning forward in the dip, pressing before the legs have finished and arching the back.',
-      es: 'Sujeta la barra en la parte delantera de los hombros con los pies al ancho de la cadera. Dobla las rodillas unos centímetros con el tronco recto, empuja fuerte con las piernas y sigue con los brazos hasta estirarlos. Baja la barra a los hombros y repite. Errores comunes: inclinarse hacia delante al doblar, empujar con los brazos antes de tiempo y arquear la espalda.',
-      eu: 'Eutsi barrari sorbalden aurrealdean, oinak aldaken zabaleran. Tolestu belaunak zentimetro batzuk enborra zuzen, bultzatu gogor hankekin eta jarraitu besoekin luzatu arte. Jaitsi barra sorbaldetara eta errepikatu. Ohiko akatsak: tolestean aurrera makurtzea, besoekin goizegi bultzatzea eta bizkarra arkuatzea.',
+      steps: [
+        {
+          en: 'Hold the bar on the front of the shoulders with the feet at hip width.',
+          es: 'Sujeta la barra en la parte delantera de los hombros con los pies al ancho de la cadera.',
+          eu: 'Eutsi barrari sorbalden aurrealdean, oinak aldaken zabaleran.',
+        },
+        {
+          en: 'Bend the knees a few centimeters with the trunk upright, then push up hard with the legs and carry on with the arms until they are straight.',
+          es: 'Dobla las rodillas unos centímetros con el tronco recto, empuja fuerte con las piernas y sigue con los brazos hasta estirarlos.',
+          eu: 'Tolestu belaunak zentimetro batzuk enborra zuzen, bultzatu gogor hankekin eta jarraitu besoekin luzatu arte.',
+        },
+        {
+          en: 'Lower the bar to the shoulders and repeat.',
+          es: 'Baja la barra a los hombros y repite.',
+          eu: 'Jaitsi barra sorbaldetara eta errepikatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning forward in the dip.',
+          es: 'Inclinarse hacia delante al doblar.',
+          eu: 'Tolestean aurrera makurtzea.',
+        },
+        {
+          en: 'Pressing before the legs have finished.',
+          es: 'Empujar con los brazos antes de tiempo.',
+          eu: 'Besoekin goizegi bultzatzea.',
+        },
+        {
+          en: 'Arching the back.',
+          es: 'Arquear la espalda.',
+          eu: 'Bizkarra arkuatzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 4, triceps: 3, 'side-delts': 2, quads: 1, glutes: 1 },
     sports: ['basketball', 'martial-arts', 'climbing'],
@@ -9327,9 +15682,32 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Lurreratze bakoitza hanka baten gainean da; hasi jauzi txikiekin edo eman urratsak alde batetik bestera.',
     },
     instructions: {
-      en: 'Stand on one leg and bound sideways to land on the other, swinging the free leg behind you and the arms across. Land softly with a bent knee, over the toes, and hold each landing for 2 s before the next leap. Once every landing is steady, or in a circuit, go straight into the next leap. Common mistake: letting the landing knee fall inward.',
-      es: 'Apóyate en una pierna y salta hacia un lado para caer en la otra, llevando la pierna libre detrás y los brazos cruzados. Cae suave con la rodilla flexionada y alineada con el pie, y aguanta cada caída 2 s antes del siguiente salto. Cuando todas las caídas sean estables, o en un circuito, encadena los saltos. Error común: meter hacia dentro la rodilla al caer.',
-      eu: 'Zutik hanka baten gainean, egin jauzi albora eta lurreratu beste hankan, hanka librea atzetik pasatuz eta besoei eraginez. Lurreratu leun, belauna tolestuta eta oinarekin lerrokatuta, eta eutsi lurreratze bakoitzari 2 s hurrengo jauziaren aurretik. Lurreratze guztiak egonkorrak direnean, edo zirkuitu batean, lotu jauziak. Ohiko akatsa: lurreratzean belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand on one leg and bound sideways to land on the other, swinging the free leg behind you and the arms across.',
+          es: 'Apóyate en una pierna y salta hacia un lado para caer en la otra, llevando la pierna libre detrás y los brazos cruzados.',
+          eu: 'Zutik hanka baten gainean, egin jauzi albora eta lurreratu beste hankan, hanka librea atzetik pasatuz eta besoei eraginez.',
+        },
+        {
+          en: 'Land softly with a bent knee, over the toes, and hold each landing for 2 s before the next leap.',
+          es: 'Cae suave con la rodilla flexionada y alineada con el pie, y aguanta cada caída 2 s antes del siguiente salto.',
+          eu: 'Lurreratu leun, belauna tolestuta eta oinarekin lerrokatuta, eta eutsi lurreratze bakoitzari 2 s hurrengo jauziaren aurretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the landing knee fall inward.',
+          es: 'Meter hacia dentro la rodilla al caer.',
+          eu: 'Lurreratzean belauna barrura erortzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Once every landing is steady, or in a circuit, go straight into the next leap.',
+          es: 'Cuando todas las caídas sean estables, o en un circuito, encadena los saltos.',
+          eu: 'Lurreratze guztiak egonkorrak direnean, edo zirkuitu batean, lotu jauziak.',
+        },
+      ],
     },
     muscles: { glutes: 2, quads: 2, calves: 1, adductors: 1 },
     sports: ['skiing', 'football', 'basketball', 'surfing'],
@@ -9359,9 +15737,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Ez luzatu ukondoak kolpean ukabilkadak ematean.',
     },
     instructions: {
-      en: 'Stand with one foot in front, the knees soft and the fists beside the chin. Throw light punches: straight ahead with either hand, or curved from the side. Turn the hips with each punch and move with small steps. Bring the hand back to the chin every time and keep breathing. Common mistakes: dropping the hands and tensing the shoulders.',
-      es: 'Colócate con un pie delante, las rodillas algo dobladas y los puños junto a la barbilla. Lanza golpes ligeros: rectos con cualquier mano o curvos desde un lado. Gira la cadera con cada golpe y muévete con pasos cortos. Vuelve siempre con la mano a la barbilla y respira. Errores comunes: bajar las manos y tensar los hombros.',
-      eu: 'Jarri oin bat aurrean, belaunak pixka bat tolestuta eta ukabilak kokotsaren ondoan. Eman kolpe arinak: zuzenak edozein eskurekin, edo alboko kurbatuak. Biratu aldakak kolpe bakoitzarekin eta mugitu urrats laburrekin. Itzuli beti eskua kokotsera eta hartu arnasa. Ohiko akatsak: eskuak jaistea eta sorbaldak tenkatzea.',
+      steps: [
+        {
+          en: 'Stand with one foot in front, the knees soft and the fists beside the chin.',
+          es: 'Colócate con un pie delante, las rodillas algo dobladas y los puños junto a la barbilla.',
+          eu: 'Jarri oin bat aurrean, belaunak pixka bat tolestuta eta ukabilak kokotsaren ondoan.',
+        },
+        {
+          en: 'Throw light punches: straight ahead with either hand, or curved from the side.',
+          es: 'Lanza golpes ligeros: rectos con cualquier mano o curvos desde un lado.',
+          eu: 'Eman kolpe arinak: zuzenak edozein eskurekin, edo alboko kurbatuak.',
+        },
+        {
+          en: 'Turn the hips with each punch and move with small steps.',
+          es: 'Gira la cadera con cada golpe y muévete con pasos cortos.',
+          eu: 'Biratu aldakak kolpe bakoitzarekin eta mugitu urrats laburrekin.',
+        },
+        {
+          en: 'Bring the hand back to the chin every time and keep breathing.',
+          es: 'Vuelve siempre con la mano a la barbilla y respira.',
+          eu: 'Itzuli beti eskua kokotsera eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping the hands.',
+          es: 'Bajar las manos.',
+          eu: 'Eskuak jaistea.',
+        },
+        {
+          en: 'Tensing the shoulders.',
+          es: 'Tensar los hombros.',
+          eu: 'Sorbaldak tenkatzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 2, abs: 1, obliques: 1, calves: 1 },
     sports: ['martial-arts', 'tennis', 'basketball'],
@@ -9391,9 +15800,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Bikiek eta Akilesen tendoiak denbora behar dute egokitzeko; igo malda pixkanaka.',
     },
     instructions: {
-      en: 'Set a slope you can hold for the whole time at a brisk pace. Keep the trunk tall, take full steps and swing the arms rather than leaning on the handles. Common mistake: holding on to the treadmill, which cancels much of the slope.',
-      es: 'Elige una pendiente que puedas mantener todo el tiempo a buen ritmo. Mantén el tronco erguido, da pasos completos y balancea los brazos sin apoyarte en las barras. Error común: agarrarse a la cinta, porque anula gran parte de la pendiente.',
-      eu: 'Aukeratu denbora guztian erritmo bizian eutsi diezaiokezun aldapa. Mantendu enborra zuzen, eman urrats osoak eta eragin besoei, barretan bermatu gabe. Ohiko akatsa: zintari heltzea, maldaren zati handi bat baliogabetzen baitu.',
+      steps: [
+        {
+          en: 'Set a slope you can hold for the whole time at a brisk pace.',
+          es: 'Elige una pendiente que puedas mantener todo el tiempo a buen ritmo.',
+          eu: 'Aukeratu denbora guztian erritmo bizian eutsi diezaiokezun aldapa.',
+        },
+        {
+          en: 'Keep the trunk tall, take full steps and swing the arms rather than leaning on the handles.',
+          es: 'Mantén el tronco erguido, da pasos completos y balancea los brazos sin apoyarte en las barras.',
+          eu: 'Mantendu enborra zuzen, eman urrats osoak eta eragin besoei, barretan bermatu gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Holding on to the treadmill, which cancels much of the slope.',
+          es: 'Agarrarse a la cinta, porque anula gran parte de la pendiente.',
+          eu: 'Zintari heltzea, maldaren zati handi bat baliogabetzen baitu.',
+        },
+      ],
     },
     muscles: { glutes: 2, calves: 2, quads: 1, hamstrings: 1 },
     sports: ['hiking', 'running', 'skiing'],
@@ -9424,9 +15849,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri horma baten edo heltzeko moduko zerbaiten ondoan.',
     },
     instructions: {
-      en: 'Place one heel against the toes of the other foot, share the weight between both and look at a fixed point. Hold, then switch the front foot. To make it harder, cross the arms or turn the head slowly.',
-      es: 'Apoya un talón contra la punta del otro pie, reparte el peso entre los dos y mira a un punto fijo. Aguanta y cambia el pie de delante. Para hacerlo más difícil, cruza los brazos o gira la cabeza despacio.',
-      eu: 'Jarri orpo bat beste oinaren behatzen kontra, banatu pisua bien artean eta begiratu puntu finko bati. Eutsi eta aldatu aurreko oina. Zailtzeko, gurutzatu besoak edo biratu burua poliki.',
+      steps: [
+        {
+          en: 'Place one heel against the toes of the other foot, share the weight between both and look at a fixed point.',
+          es: 'Apoya un talón contra la punta del otro pie, reparte el peso entre los dos y mira a un punto fijo.',
+          eu: 'Jarri orpo bat beste oinaren behatzen kontra, banatu pisua bien artean eta begiratu puntu finko bati.',
+        },
+        {
+          en: 'Hold, then switch the front foot.',
+          es: 'Aguanta y cambia el pie de delante.',
+          eu: 'Eutsi eta aldatu aurreko oina.',
+        },
+      ],
+      options: [
+        {
+          en: 'To make it harder, cross the arms or turn the head slowly.',
+          es: 'Para hacerlo más difícil, cruza los brazos o gira la cabeza despacio.',
+          eu: 'Zailtzeko, gurutzatu besoak edo biratu burua poliki.',
+        },
+      ],
     },
     muscles: { ankles: 0, calves: 0, glutes: 0 },
     sports: ['hiking', 'yoga'],
@@ -9461,9 +15902,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egon euskarri baten ondoan.',
     },
     instructions: {
-      en: 'Bend the standing knee a little and keep the whole foot on the floor. Reach the other foot forward just above the floor, come back to the center, then reach it behind you. That is one rep. Go slowly. Common mistakes: letting the standing knee fall inward and reaching so far that you lose your balance.',
-      es: 'Dobla un poco la rodilla de apoyo y mantén todo el pie en el suelo. Lleva el otro pie adelante casi rozando el suelo, vuelve al centro y llévalo atrás. Eso es una repetición. Hazlo despacio. Errores comunes: meter hacia dentro la rodilla de apoyo e ir tan lejos que pierdes el equilibrio.',
-      eu: 'Tolestu pixka bat euskarri-belauna eta mantendu oin osoa zoruan. Eraman beste oina aurrera ia zorua ukituz, itzuli erdira eta eraman atzera. Hori errepikapen bat da. Egin poliki. Ohiko akatsak: euskarri-belauna barrura erortzea eta oreka galtzeko bezain urrun joatea.',
+      steps: [
+        {
+          en: 'Bend the standing knee a little and keep the whole foot on the floor.',
+          es: 'Dobla un poco la rodilla de apoyo y mantén todo el pie en el suelo.',
+          eu: 'Tolestu pixka bat euskarri-belauna eta mantendu oin osoa zoruan.',
+        },
+        {
+          en: 'Reach the other foot forward just above the floor, come back to the center, then reach it behind you. That is one rep. Go slowly.',
+          es: 'Lleva el otro pie adelante casi rozando el suelo, vuelve al centro y llévalo atrás. Eso es una repetición. Hazlo despacio.',
+          eu: 'Eraman beste oina aurrera ia zorua ukituz, itzuli erdira eta eraman atzera. Hori errepikapen bat da. Egin poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the standing knee fall inward.',
+          es: 'Meter hacia dentro la rodilla de apoyo.',
+          eu: 'Euskarri-belauna barrura erortzea.',
+        },
+        {
+          en: 'Reaching so far that you lose your balance.',
+          es: 'Ir tan lejos que pierdes el equilibrio.',
+          eu: 'Oreka galtzeko bezain urrun joatea.',
+        },
+      ],
     },
     muscles: { ankles: 0, glutes: 0, quads: 0 },
     sports: ['running', 'football', 'skiing', 'hiking'],
@@ -9498,9 +15960,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Hanka batek hartzen du lurreratze osoa: hasi oso jauzi laburrekin, eta itxaron duela gutxi orkatilako bihurrituren bat izan baduzu.',
     },
     instructions: {
-      en: 'Stand on one leg, bend the knee and hop a short way forward. Land softly on the same foot with the knee bent and over the toes, hold still for three seconds, then step back and repeat. Common mistakes: landing with a stiff leg and letting the knee fall inward.',
-      es: 'Sobre una pierna, dobla la rodilla y salta un poco hacia delante. Cae suave sobre el mismo pie con la rodilla doblada y alineada con los dedos, aguanta tres segundos, vuelve atrás andando y repite. Errores comunes: caer con la pierna rígida y meter la rodilla hacia dentro.',
-      eu: 'Hanka baten gainean, tolestu belauna eta egin jauzi labur bat aurrera. Lurreratu leunki oin beraren gainean, belauna tolestuta eta behatzekin lerrokatuta, eutsi hiru segundoz, itzuli oinez eta errepikatu. Ohiko akatsak: hanka zurrun lurreratzea eta belauna barrura erortzea.',
+      steps: [
+        {
+          en: 'Stand on one leg, bend the knee and hop a short way forward.',
+          es: 'Sobre una pierna, dobla la rodilla y salta un poco hacia delante.',
+          eu: 'Hanka baten gainean, tolestu belauna eta egin jauzi labur bat aurrera.',
+        },
+        {
+          en: 'Land softly on the same foot with the knee bent and over the toes, hold still for three seconds, then step back and repeat.',
+          es: 'Cae suave sobre el mismo pie con la rodilla doblada y alineada con los dedos, aguanta tres segundos, vuelve atrás andando y repite.',
+          eu: 'Lurreratu leunki oin beraren gainean, belauna tolestuta eta behatzekin lerrokatuta, eutsi hiru segundoz, itzuli oinez eta errepikatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with a stiff leg.',
+          es: 'Caer con la pierna rígida.',
+          eu: 'Hanka zurrun lurreratzea.',
+        },
+        {
+          en: 'Letting the knee fall inward.',
+          es: 'Meter la rodilla hacia dentro.',
+          eu: 'Belauna barrura erortzea.',
+        },
+      ],
     },
     muscles: { calves: 2, quads: 2, glutes: 2, ankles: 1 },
     sports: ['basketball', 'football', 'running', 'skiing', 'surfing'],
@@ -9530,9 +16013,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili irristakorra ez den zorua, eta egin jauzi laburragoa geldi lurreratu ezin bazara.',
     },
     instructions: {
-      en: 'Swing the arms back as the hips sink, then throw them forward and push off both feet. Land on the whole foot with the hips back and the knees bent, hold for a second and walk back. Common mistakes: landing with stiff legs and falling forward.',
-      es: 'Lleva los brazos atrás mientras baja la cadera, lánzalos adelante y empuja con los dos pies. Cae con todo el pie, la cadera atrás y las rodillas dobladas, aguanta un segundo y vuelve andando. Errores comunes: caer con las piernas rígidas e irse hacia delante.',
-      eu: 'Eraman besoak atzera aldakak jaistean, bota aurrera eta bultzatu bi oinekin. Lurreratu oin osoarekin, aldakak atzean eta belaunak tolestuta, eutsi segundo batez eta itzuli oinez. Ohiko akatsak: hankak zurrun lurreratzea eta aurrera erortzea.',
+      steps: [
+        {
+          en: 'Swing the arms back as the hips sink, then throw them forward and push off both feet.',
+          es: 'Lleva los brazos atrás mientras baja la cadera, lánzalos adelante y empuja con los dos pies.',
+          eu: 'Eraman besoak atzera aldakak jaistean, bota aurrera eta bultzatu bi oinekin.',
+        },
+        {
+          en: 'Land on the whole foot with the hips back and the knees bent, hold for a second and walk back.',
+          es: 'Cae con todo el pie, la cadera atrás y las rodillas dobladas, aguanta un segundo y vuelve andando.',
+          eu: 'Lurreratu oin osoarekin, aldakak atzean eta belaunak tolestuta, eutsi segundo batez eta itzuli oinez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with stiff legs.',
+          es: 'Caer con las piernas rígidas.',
+          eu: 'Hankak zurrun lurreratzea.',
+        },
+        {
+          en: 'Falling forward.',
+          es: 'Irse hacia delante.',
+          eu: 'Aurrera erortzea.',
+        },
+      ],
     },
     muscles: { glutes: 2, quads: 2, hamstrings: 1, calves: 1 },
     sports: ['football', 'basketball', 'running', 'martial-arts'],
@@ -9566,9 +16070,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Azkar zutitzeak zorabioa eman dezake; egin geldialdia goian eta ziurtatu aulkia ez dela mugitzen.',
     },
     instructions: {
-      en: 'Sit near the front edge with the feet under the knees. Lean forward and drive up as fast as you can without leaving the floor, stand tall for a second, then sit down in about three seconds. Common mistake: dropping back onto the seat; the way down is slow.',
-      es: 'Siéntate cerca del borde con los pies bajo las rodillas. Inclínate y sube lo más rápido que puedas sin despegar los pies, quédate erguido un segundo y siéntate en unos tres segundos. Error común: dejarse caer en el asiento; la bajada es lenta.',
-      eu: 'Eseri ertzetik gertu, oinak belaunen azpian. Makurtu aurrera eta igo ahalik eta azkarren oinak zorutik altxatu gabe, egon zutik segundo batez eta eseri hiru segundo inguruan. Ohiko akatsa: eserlekura erortzen uztea; jaitsiera geldoa da.',
+      steps: [
+        {
+          en: 'Sit near the front edge with the feet under the knees.',
+          es: 'Siéntate cerca del borde con los pies bajo las rodillas.',
+          eu: 'Eseri ertzetik gertu, oinak belaunen azpian.',
+        },
+        {
+          en: 'Lean forward and drive up as fast as you can without leaving the floor, stand tall for a second, then sit down in about three seconds.',
+          es: 'Inclínate y sube lo más rápido que puedas sin despegar los pies, quédate erguido un segundo y siéntate en unos tres segundos.',
+          eu: 'Makurtu aurrera eta igo ahalik eta azkarren oinak zorutik altxatu gabe, egon zutik segundo batez eta eseri hiru segundo inguruan.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Dropping back onto the seat. The way down is slow.',
+          es: 'Dejarse caer en el asiento. La bajada es lenta.',
+          eu: 'Eserlekura erortzen uztea. Jaitsiera geldoa da.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, hamstrings: 1 },
     sports: ['hiking', 'cycling', 'skiing'],
@@ -9599,9 +16119,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erraza da izterraren atzealdea lesionatzea hotzean edo nekatuta esprintatuz gero. Berotu ondo, hasi zure abiaduraren % 80an aste batzuetan eta gelditu moteltzen zarenean.',
     },
     instructions: {
-      en: 'Lean slightly forward and push the ground back with powerful steps, then rise tall as you speed up. Drive the arms from the shoulders, slow down gradually and walk back until you have fully recovered. Common mistakes: reaching far ahead with the foot and stopping suddenly at the end.',
-      es: 'Inclínate un poco adelante y empuja el suelo hacia atrás con pasos potentes, y ve irguiéndote al coger velocidad. Mueve los brazos desde los hombros, frena poco a poco y vuelve andando hasta recuperarte del todo. Errores comunes: adelantar mucho el pie y frenar en seco al final.',
-      eu: 'Makurtu pixka bat aurrera eta bultzatu lurra atzera urrats indartsuekin, eta zuzendu gorputza abiadura hartu ahala. Mugitu besoak sorbaldetatik, moteldu pixkanaka eta itzuli oinez erabat indarberritu arte. Ohiko akatsak: oina gehiegi aurreratzea eta amaieran kolpean gelditzea.',
+      steps: [
+        {
+          en: 'Lean slightly forward and push the ground back with powerful steps, then rise tall as you speed up.',
+          es: 'Inclínate un poco adelante y empuja el suelo hacia atrás con pasos potentes, y ve irguiéndote al coger velocidad.',
+          eu: 'Makurtu pixka bat aurrera eta bultzatu lurra atzera urrats indartsuekin, eta zuzendu gorputza abiadura hartu ahala.',
+        },
+        {
+          en: 'Drive the arms from the shoulders, slow down gradually and walk back until you have fully recovered.',
+          es: 'Mueve los brazos desde los hombros, frena poco a poco y vuelve andando hasta recuperarte del todo.',
+          eu: 'Mugitu besoak sorbaldetatik, moteldu pixkanaka eta itzuli oinez erabat indarberritu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Reaching far ahead with the foot.',
+          es: 'Adelantar mucho el pie.',
+          eu: 'Oina gehiegi aurreratzea.',
+        },
+        {
+          en: 'Stopping suddenly at the end.',
+          es: 'Frenar en seco al final.',
+          eu: 'Amaieran kolpean gelditzea.',
+        },
+      ],
     },
     muscles: { hamstrings: 3, glutes: 3, quads: 2, calves: 2, 'hip-flexors': 2 },
     sports: ['running', 'football', 'basketball', 'tennis'],
@@ -9632,9 +16173,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Aldapa pikoek bikiak eta Akilesen tendoia kargatzen dituzte; hasi aldapa leun batean eta ez jaitsi inoiz abiadura osoan.',
     },
     instructions: {
-      en: 'Pick a slope with a firm surface. Lean into the hill from the ankles, lift the knees and push hard through the balls of the feet, driving the arms. Walk down and rest until your breathing settles. Common mistakes: bending at the waist and starting without a warm-up.',
-      es: 'Elige una cuesta de suelo firme. Inclínate hacia ella desde los tobillos, sube las rodillas y empuja fuerte con la parte delantera del pie, ayudándote con los brazos. Baja andando y descansa hasta calmar la respiración. Errores comunes: doblarse por la cintura y empezar sin calentar.',
-      eu: 'Aukeratu lur sendoko aldapa bat. Makurtu aldaparantz orkatiletatik, altxatu belaunak eta bultzatu gogor oinaren aurrealdearekin, besoei eraginez. Jaitsi oinez eta hartu atseden arnasa baretu arte. Ohiko akatsak: gerritik tolestea eta berotu gabe hastea.',
+      steps: [
+        {
+          en: 'Pick a slope with a firm surface.',
+          es: 'Elige una cuesta de suelo firme.',
+          eu: 'Aukeratu lur sendoko aldapa bat.',
+        },
+        {
+          en: 'Lean into the hill from the ankles, lift the knees and push hard through the balls of the feet, driving the arms.',
+          es: 'Inclínate hacia ella desde los tobillos, sube las rodillas y empuja fuerte con la parte delantera del pie, ayudándote con los brazos.',
+          eu: 'Makurtu aldaparantz orkatiletatik, altxatu belaunak eta bultzatu gogor oinaren aurrealdearekin, besoei eraginez.',
+        },
+        {
+          en: 'Walk down and rest until your breathing settles.',
+          es: 'Baja andando y descansa hasta calmar la respiración.',
+          eu: 'Jaitsi oinez eta hartu atseden arnasa baretu arte.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending at the waist.',
+          es: 'Doblarse por la cintura.',
+          eu: 'Gerritik tolestea.',
+        },
+        {
+          en: 'Starting without a warm-up.',
+          es: 'Empezar sin calentar.',
+          eu: 'Berotu gabe hastea.',
+        },
+      ],
     },
     muscles: { glutes: 3, quads: 3, calves: 3, hamstrings: 2, 'hip-flexors': 2 },
     sports: ['running', 'football', 'hiking', 'cycling'],
@@ -9664,9 +16231,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Trostak baino gehiago kargatzen ditu bikiak eta artikulazioak; egin astean behin edo bitan, aldez aurretik ohiko korrika-oinarri batekin.',
     },
     instructions: {
-      en: 'Warm up with easy running. Run fast for 2 minutes at a pace you can repeat, then jog for 2 minutes. Keep every fast stretch at the same pace and finish with a few easy minutes. Common mistake: running the first repeats too fast.',
-      es: 'Calienta trotando. Corre rápido 2 minutos a un ritmo que puedas repetir y trota otros 2. Mantén el mismo ritmo en todos los tramos rápidos y termina con unos minutos suaves. Error común: correr las primeras series demasiado rápido.',
-      eu: 'Berotu trostan. Egin korrika azkar 2 minutuz, errepikatzeko moduko erritmoan, eta gero trostan beste 2 minutuz. Eutsi erritmo berari tarte azkar guztietan eta amaitu minutu lasai batzuekin. Ohiko akatsa: lehen tarteak azkarregi egitea.',
+      steps: [
+        {
+          en: 'Warm up with easy running.',
+          es: 'Calienta trotando.',
+          eu: 'Berotu trostan.',
+        },
+        {
+          en: 'Run fast for 2 minutes at a pace you can repeat, then jog for 2 minutes.',
+          es: 'Corre rápido 2 minutos a un ritmo que puedas repetir y trota otros 2.',
+          eu: 'Egin korrika azkar 2 minutuz, errepikatzeko moduko erritmoan, eta gero trostan beste 2 minutuz.',
+        },
+        {
+          en: 'Keep every fast stretch at the same pace and finish with a few easy minutes.',
+          es: 'Mantén el mismo ritmo en todos los tramos rápidos y termina con unos minutos suaves.',
+          eu: 'Eutsi erritmo berari tarte azkar guztietan eta amaitu minutu lasai batzuekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Running the first repeats too fast.',
+          es: 'Correr las primeras series demasiado rápido.',
+          eu: 'Lehen tarteak azkarregi egitea.',
+        },
+      ],
     },
     muscles: { quads: 2, calves: 2, hamstrings: 2, glutes: 2 },
     sports: ['running', 'football', 'basketball'],
@@ -9697,9 +16285,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Biraketa zakarrek belaunak eta orkatilak kargatzen dituzte; erabili ondo heltzen den oinetakoa zoru lehorrean eta biratu poliki hasieran.',
     },
     instructions: {
-      en: 'Mark two lines 10 meters apart. Sprint to the far line, take short steps to brake, lower the hips and plant the outside foot, then push off and run back. Turn on a different leg each time. Common mistakes: braking with one long, stiff step and turning with the body upright.',
-      es: 'Marca dos líneas a 10 metros. Esprinta hasta la otra línea, frena con pasos cortos, baja la cadera y apoya el pie exterior; empuja y vuelve corriendo. Cambia de pierna en cada giro. Errores comunes: frenar con un solo paso largo y rígido y girar con el cuerpo erguido.',
-      eu: 'Markatu bi marra 10 metrora. Egin esprinta beste marrara, balaztatu urrats laburrekin, jaitsi aldakak eta zapaldu kanpoko oinarekin; bultzatu eta itzuli korrika. Aldatu hanka biraketa bakoitzean. Ohiko akatsak: urrats luze eta zurrun bakar batez balaztatzea eta gorputza zutik duzula biratzea.',
+      steps: [
+        {
+          en: 'Mark two lines 10 meters apart.',
+          es: 'Marca dos líneas a 10 metros.',
+          eu: 'Markatu bi marra 10 metrora.',
+        },
+        {
+          en: 'Sprint to the far line, take short steps to brake, lower the hips and plant the outside foot, then push off and run back.',
+          es: 'Esprinta hasta la otra línea, frena con pasos cortos, baja la cadera y apoya el pie exterior; empuja y vuelve corriendo.',
+          eu: 'Egin esprinta beste marrara, balaztatu urrats laburrekin, jaitsi aldakak eta zapaldu kanpoko oinarekin; bultzatu eta itzuli korrika.',
+        },
+        {
+          en: 'Turn on a different leg each time.',
+          es: 'Cambia de pierna en cada giro.',
+          eu: 'Aldatu hanka biraketa bakoitzean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Braking with one long, stiff step.',
+          es: 'Frenar con un solo paso largo y rígido.',
+          eu: 'Urrats luze eta zurrun bakar batez balaztatzea.',
+        },
+        {
+          en: 'Turning with the body upright.',
+          es: 'Girar con el cuerpo erguido.',
+          eu: 'Gorputza zutik duzula biratzea.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 2, hamstrings: 2, calves: 2, adductors: 1 },
     sports: ['basketball', 'football', 'tennis'],
@@ -9733,9 +16347,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Joan oinak gurutzatu gabe ahal duzun bezain azkar bakarrik.',
     },
     instructions: {
-      en: 'Bend the knees, keep the hips low and the chest up. Push off the trailing foot to step sideways, let it follow without crossing and stay at the same height. Touch the end line and go back. Common mistakes: standing up tall as you tire and bouncing up and down.',
-      es: 'Dobla las rodillas, cadera baja y pecho arriba. Empuja con el pie de atrás para desplazarte de lado, deja que siga sin cruzarse y no subas ni bajes. Toca la línea del final y vuelve. Errores comunes: enderezarse al cansarse y botar arriba y abajo.',
-      eu: 'Tolestu belaunak, aldakak behean eta bularra gora. Bultzatu atzeko oinarekin albora joateko, utzi jarraitzen gurutzatu gabe eta eutsi altuera berari. Ukitu amaierako marra eta itzuli. Ohiko akatsak: nekatzean zutitzea eta gora eta behera jauzika ibiltzea.',
+      steps: [
+        {
+          en: 'Bend the knees, keep the hips low and the chest up.',
+          es: 'Dobla las rodillas, cadera baja y pecho arriba.',
+          eu: 'Tolestu belaunak, aldakak behean eta bularra gora.',
+        },
+        {
+          en: 'Push off the trailing foot to step sideways, let it follow without crossing and stay at the same height.',
+          es: 'Empuja con el pie de atrás para desplazarte de lado, deja que siga sin cruzarse y no subas ni bajes.',
+          eu: 'Bultzatu atzeko oinarekin albora joateko, utzi jarraitzen gurutzatu gabe eta eutsi altuera berari.',
+        },
+        {
+          en: 'Touch the end line and go back.',
+          es: 'Toca la línea del final y vuelve.',
+          eu: 'Ukitu amaierako marra eta itzuli.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing up tall as you tire.',
+          es: 'Enderezarse al cansarse.',
+          eu: 'Nekatzean zutitzea.',
+        },
+        {
+          en: 'Bouncing up and down.',
+          es: 'Botar arriba y abajo.',
+          eu: 'Gora eta behera jauzika ibiltzea.',
+        },
+      ],
     },
     muscles: { glutes: 2, quads: 2, calves: 1, adductors: 1 },
     sports: ['basketball', 'tennis', 'football', 'skiing'],
@@ -9766,9 +16406,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Egin oinez bikiak edo bernak kexatzen badira.',
     },
     instructions: {
-      en: 'Stand tall and lift one knee to hip height with the toes up while you hop on the other foot. Bring the raised foot down under the hip, on the ball of the foot, and switch. Move the opposite arm with each knee. Common mistakes: leaning back and reaching forward with the foot.',
-      es: 'Erguido, sube una rodilla a la altura de la cadera con la punta del pie arriba mientras das un saltito con el otro pie. Baja el pie bajo la cadera, apoyando la parte delantera, y cambia. Acompaña cada rodilla con el brazo contrario. Errores comunes: inclinarse atrás y adelantar el pie al apoyar.',
-      eu: 'Zuzen zaudela, igo belaun bat aldakaren alturara oin-punta gora duzula, beste oinarekin jauzi txiki bat egiten duzun bitartean. Jaitsi oina aldakaren azpira, aurrealdearekin zapalduz, eta aldatu. Lagundu belaun bakoitzari kontrako besoarekin. Ohiko akatsak: atzera makurtzea eta oina aurreratzea zapaltzean.',
+      steps: [
+        {
+          en: 'Stand tall and lift one knee to hip height with the toes up while you hop on the other foot.',
+          es: 'Erguido, sube una rodilla a la altura de la cadera con la punta del pie arriba mientras das un saltito con el otro pie.',
+          eu: 'Zuzen zaudela, igo belaun bat aldakaren alturara oin-punta gora duzula, beste oinarekin jauzi txiki bat egiten duzun bitartean.',
+        },
+        {
+          en: 'Bring the raised foot down under the hip, on the ball of the foot, and switch.',
+          es: 'Baja el pie bajo la cadera, apoyando la parte delantera, y cambia.',
+          eu: 'Jaitsi oina aldakaren azpira, aurrealdearekin zapalduz, eta aldatu.',
+        },
+        {
+          en: 'Move the opposite arm with each knee.',
+          es: 'Acompaña cada rodilla con el brazo contrario.',
+          eu: 'Lagundu belaun bakoitzari kontrako besoarekin.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back.',
+          es: 'Inclinarse atrás.',
+          eu: 'Atzera makurtzea.',
+        },
+        {
+          en: 'Reaching forward with the foot.',
+          es: 'Adelantar el pie al apoyar.',
+          eu: 'Oina aurreratzea zapaltzean.',
+        },
+      ],
     },
     muscles: { 'hip-flexors': 2, calves: 2, quads: 1, abs: 1 },
     sports: ['running', 'football', 'basketball'],
@@ -9798,9 +16464,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Tendoiak poliki egokitzen dira: hasi bi serie laburrekin, eta ez egin Akilesen tendoiak edo bernek lehendik min badute.',
     },
     instructions: {
-      en: 'Stand tall with soft knees. Bounce on the balls of the feet using only the ankles, with the toes pulled up in the air, and spend as little time as possible on the floor. Low and quick beats high. Common mistake: bending the knees a lot, which turns them into small squats.',
-      es: 'Erguido y con las rodillas sueltas, rebota sobre la parte delantera de los pies solo con los tobillos, con las puntas hacia arriba en el aire y tocando el suelo el menor tiempo posible. Mejor bajo y rápido que alto. Error común: doblar mucho las rodillas, porque se convierten en pequeñas sentadillas.',
-      eu: 'Zutik zuzen, belaunak bigun, egin errebote oinen aurrealdearekin orkatilak bakarrik erabiliz, airean oin-puntak gora, eta ukitu lurra ahalik eta denbora gutxien. Hobe baxu eta azkar, altu baino. Ohiko akatsa: belaunak asko tolestea, squat txiki bihurtzen baitira.',
+      steps: [
+        {
+          en: 'Stand tall with soft knees.',
+          es: 'Ponte erguido y con las rodillas sueltas.',
+          eu: 'Jarri zutik zuzen, belaunak bigun.',
+        },
+        {
+          en: 'Bounce on the balls of the feet using only the ankles, with the toes pulled up in the air, and spend as little time as possible on the floor. Low and quick beats high.',
+          es: 'Rebota sobre la parte delantera de los pies solo con los tobillos, con las puntas hacia arriba en el aire y tocando el suelo el menor tiempo posible. Mejor bajo y rápido que alto.',
+          eu: 'Egin errebote oinen aurrealdearekin orkatilak bakarrik erabiliz, airean oin-puntak gora, eta ukitu lurra ahalik eta denbora gutxien. Hobe baxu eta azkar, altu baino.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending the knees a lot, which turns them into small squats.',
+          es: 'Doblar mucho las rodillas, porque se convierten en pequeñas sentadillas.',
+          eu: 'Belaunak asko tolestea, squat txiki bihurtzen baitira.',
+        },
+      ],
     },
     muscles: { calves: 3, ankles: 2, quads: 1 },
     sports: ['running', 'basketball', 'football', 'tennis'],
@@ -9830,9 +16512,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Tendoi eta belaunentzako jauzirik gogorrenetakoa; menderatu lehenago kutxara jauzia eta lurreratzea, erabili 20-40 cm-ko kutxa eta egin serie laburrak.',
     },
     instructions: {
-      en: 'Step off the box, do not jump off it. Land on the balls of both feet with the knees slightly bent and over the toes, and jump up at once as high as you can. Land softly, step back up and rest between reps. Common mistakes: sinking into a deep squat before jumping and letting the knees fall inward.',
-      es: 'Da un paso para salir del cajón, sin saltar. Cae sobre la parte delantera de los dos pies, con las rodillas algo dobladas y alineadas con los dedos, y salta enseguida lo más alto que puedas. Cae suave, vuelve a subir y descansa entre repeticiones. Errores comunes: hundirse en una sentadilla profunda antes de saltar y meter las rodillas hacia dentro.',
-      eu: 'Atera kutxatik urrats batekin, jauzirik egin gabe. Lurreratu bi oinen aurrealdearekin, belaunak pixka bat tolestuta eta behatzekin lerrokatuta, eta egin berehala jauzi ahalik eta gorena. Lurreratu leun, igo berriro eta hartu atseden errepikapenen artean. Ohiko akatsak: jauzi egin aurretik squat sakon batera hondoratzea eta belaunak barrura erortzea.',
+      steps: [
+        {
+          en: 'Step off the box, do not jump off it.',
+          es: 'Da un paso para salir del cajón, sin saltar.',
+          eu: 'Atera kutxatik urrats batekin, jauzirik egin gabe.',
+        },
+        {
+          en: 'Land on the balls of both feet with the knees slightly bent and over the toes, and jump up at once as high as you can.',
+          es: 'Cae sobre la parte delantera de los dos pies, con las rodillas algo dobladas y alineadas con los dedos, y salta enseguida lo más alto que puedas.',
+          eu: 'Lurreratu bi oinen aurrealdearekin, belaunak pixka bat tolestuta eta behatzekin lerrokatuta, eta egin berehala jauzi ahalik eta gorena.',
+        },
+        {
+          en: 'Land softly, step back up and rest between reps.',
+          es: 'Cae suave, vuelve a subir y descansa entre repeticiones.',
+          eu: 'Lurreratu leun, igo berriro eta hartu atseden errepikapenen artean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Sinking into a deep squat before jumping.',
+          es: 'Hundirse en una sentadilla profunda antes de saltar.',
+          eu: 'Jauzi egin aurretik squat sakon batera hondoratzea.',
+        },
+        {
+          en: 'Letting the knees fall inward.',
+          es: 'Meter las rodillas hacia dentro.',
+          eu: 'Belaunak barrura erortzea.',
+        },
+      ],
     },
     muscles: { quads: 3, calves: 3, glutes: 2, ankles: 1 },
     sports: ['basketball', 'football', 'skiing', 'running'],
@@ -9862,9 +16570,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eskumuturrek, ukondoek eta sorbaldek xurgatzen dute lurreratzea; hasi eskuak banku batean jarrita eta gelditu jada altxatzen ez zarenean.',
     },
     instructions: {
-      en: 'Start in a push-up position with the body in one line. Lower with control and push the floor away as fast as you can so the hands lift. Land with soft elbows, reset and repeat. Common mistakes: landing with straight arms and letting the hips sag.',
-      es: 'Empieza en posición de flexión con el cuerpo en línea. Baja con control y empuja el suelo lo más rápido que puedas para que las manos despeguen. Cae con los codos sueltos, recolócate y repite. Errores comunes: caer con los brazos estirados y hundir la cadera.',
-      eu: 'Hasi flexio-jarreran, gorputza lerro zuzenean. Jaitsi kontrolpean eta bultzatu lurra ahalik eta azkarren, eskuak altxa daitezen. Lurreratu ukondoak bigun, prestatu berriro eta errepikatu. Ohiko akatsak: besoak luzatuta lurreratzea eta aldakak hondoratzea.',
+      steps: [
+        {
+          en: 'Start in a push-up position with the body in one line.',
+          es: 'Empieza en posición de flexión con el cuerpo en línea.',
+          eu: 'Hasi flexio-jarreran, gorputza lerro zuzenean.',
+        },
+        {
+          en: 'Lower with control and push the floor away as fast as you can so the hands lift.',
+          es: 'Baja con control y empuja el suelo lo más rápido que puedas para que las manos despeguen.',
+          eu: 'Jaitsi kontrolpean eta bultzatu lurra ahalik eta azkarren, eskuak altxa daitezen.',
+        },
+        {
+          en: 'Land with soft elbows, reset and repeat.',
+          es: 'Cae con los codos sueltos, recolócate y repite.',
+          eu: 'Lurreratu ukondoak bigun, prestatu berriro eta errepikatu.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with straight arms.',
+          es: 'Caer con los brazos estirados.',
+          eu: 'Besoak luzatuta lurreratzea.',
+        },
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+      ],
     },
     muscles: { chest: 3, triceps: 3, 'front-delts': 2, abs: 1 },
     sports: ['martial-arts', 'basketball', 'swimming', 'surfing'],
@@ -9898,9 +16632,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erreboteak hatzak mindu edo aurpegia jo dezake; erabili gutxi botatzen duen baloi arin bat eta kolpea jasango duen horma.',
     },
     instructions: {
-      en: 'Stand a step or two from the wall with the knees soft and the ball at the chest. Push it straight ahead until the arms are long, catch it with bent elbows or let it drop, and set up again before the next throw. Common mistake: leaning back as you throw.',
-      es: 'Colócate a uno o dos pasos de la pared, con las rodillas sueltas y el balón en el pecho. Empújalo al frente hasta estirar los brazos, recógelo con los codos doblados o déjalo caer, y recolócate antes del siguiente lanzamiento. Error común: inclinarse atrás al lanzar.',
-      eu: 'Jarri hormatik urrats bat edo bira, belaunak bigun eta baloia bularrean. Bultzatu aurrera besoak luzatu arte, hartu ukondoak tolestuta edo utzi erortzen, eta prestatu berriro hurrengo jaurtiketaren aurretik. Ohiko akatsa: jaurtitzean atzera makurtzea.',
+      steps: [
+        {
+          en: 'Stand a step or two from the wall with the knees soft and the ball at the chest.',
+          es: 'Colócate a uno o dos pasos de la pared, con las rodillas sueltas y el balón en el pecho.',
+          eu: 'Jarri hormatik urrats bat edo bira, belaunak bigun eta baloia bularrean.',
+        },
+        {
+          en: 'Push it straight ahead until the arms are long, catch it with bent elbows or let it drop, and set up again before the next throw.',
+          es: 'Empújalo al frente hasta estirar los brazos, recógelo con los codos doblados o déjalo caer, y recolócate antes del siguiente lanzamiento.',
+          eu: 'Bultzatu aurrera besoak luzatu arte, hartu ukondoak tolestuta edo utzi erortzen, eta prestatu berriro hurrengo jaurtiketaren aurretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back as you throw.',
+          es: 'Inclinarse atrás al lanzar.',
+          eu: 'Jaurtitzean atzera makurtzea.',
+        },
+      ],
     },
     muscles: { chest: 2, triceps: 2, 'front-delts': 2, abs: 1 },
     sports: ['basketball', 'martial-arts'],
@@ -9930,9 +16680,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Utzi oinak neurri batean bermatuta sorbaldek gogaitzen bazaituzte edo inoiz lekutik atera bazaizkizu.',
     },
     instructions: {
-      en: 'Hold the bar at shoulder width with the thumbs around it. Step off the support and hang with straight arms, the shoulders slightly away from the ears and the belly lightly tight. Breathe calmly and step down before the grip fails. Common mistakes: holding the breath and swinging.',
-      es: 'Agarra la barra al ancho de los hombros con los pulgares alrededor. Baja del apoyo y cuélgate con los brazos estirados, los hombros algo separados de las orejas y el abdomen un poco apretado. Respira con calma y baja antes de que falle el agarre. Errores comunes: aguantar la respiración y balancearse.',
-      eu: 'Heldu barrari sorbalden zabaleran erpuruak inguruan dituzula. Utzi euskarria eta zintzilikatu besoak luzatuta, sorbaldak belarrietatik pixka bat urrun eta sabela arin estututa. Hartu arnasa lasai eta jaitsi heldulekuak huts egin aurretik. Ohiko akatsak: arnasari eustea eta kulunkatzea.',
+      steps: [
+        {
+          en: 'Hold the bar at shoulder width with the thumbs around it.',
+          es: 'Agarra la barra al ancho de los hombros con los pulgares alrededor.',
+          eu: 'Heldu barrari sorbalden zabaleran erpuruak inguruan dituzula.',
+        },
+        {
+          en: 'Step off the support and hang with straight arms, the shoulders slightly away from the ears and the belly lightly tight.',
+          es: 'Baja del apoyo y cuélgate con los brazos estirados, los hombros algo separados de las orejas y el abdomen un poco apretado.',
+          eu: 'Utzi euskarria eta zintzilikatu besoak luzatuta, sorbaldak belarrietatik pixka bat urrun eta sabela arin estututa.',
+        },
+        {
+          en: 'Breathe calmly and step down before the grip fails.',
+          es: 'Respira con calma y baja antes de que falle el agarre.',
+          eu: 'Hartu arnasa lasai eta jaitsi heldulekuak huts egin aurretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Holding the breath.',
+          es: 'Aguantar la respiración.',
+          eu: 'Arnasari eustea.',
+        },
+        {
+          en: 'Swinging.',
+          es: 'Balancearse.',
+          eu: 'Kulunkatzea.',
+        },
+      ],
     },
     muscles: { forearms: 4, lats: 1, 'upper-back': 1 },
     sports: ['climbing', 'martial-arts', 'rowing'],
@@ -9967,9 +16743,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili eskumuturreko curl-aren pisuaren erdia inguru.',
     },
     instructions: {
-      en: 'Sit with the forearms on the thighs, palms down and wrists past the knees. Lower the hands, lift the knuckles as high as you can without moving the forearms and lower slowly. Common mistake: using so much weight that the forearms lift off the thighs.',
-      es: 'Siéntate con los antebrazos sobre los muslos, palmas abajo y muñecas más allá de las rodillas. Deja bajar las manos, sube los nudillos todo lo que puedas sin mover los antebrazos y baja despacio. Error común: usar tanto peso que se levantan los antebrazos.',
-      eu: 'Eseri besaurreak izterren gainean, esku-ahurrak behera eta eskumuturrak belaunetatik harago. Utzi eskuak jaisten, igo koskoak ahal duzun gorena besaurreak mugitu gabe eta jaitsi poliki. Ohiko akatsa: besaurreak altxatzeko adina pisu erabiltzea.',
+      steps: [
+        {
+          en: 'Sit with the forearms on the thighs, palms down and wrists past the knees.',
+          es: 'Siéntate con los antebrazos sobre los muslos, palmas abajo y muñecas más allá de las rodillas.',
+          eu: 'Eseri besaurreak izterren gainean, esku-ahurrak behera eta eskumuturrak belaunetatik harago.',
+        },
+        {
+          en: 'Lower the hands, lift the knuckles as high as you can without moving the forearms and lower slowly.',
+          es: 'Deja bajar las manos, sube los nudillos todo lo que puedas sin mover los antebrazos y baja despacio.',
+          eu: 'Utzi eskuak jaisten, igo koskoak ahal duzun gorena besaurreak mugitu gabe eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using so much weight that the forearms lift off the thighs.',
+          es: 'Usar tanto peso que se levantan los antebrazos.',
+          eu: 'Besaurreak altxatzeko adina pisu erabiltzea.',
+        },
+      ],
     },
     muscles: { forearms: 4 },
     sports: ['tennis', 'climbing', 'martial-arts'],
@@ -10000,9 +16792,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili banda arina, eta egin kanporako biraketak ere.',
     },
     instructions: {
-      en: 'Anchor the band at elbow height on the side of the working arm. Bend the elbow to 90 degrees against the ribs, bring the hand to the belly without turning the trunk and return slowly. Common mistakes: letting the elbow leave the ribs and the shoulder roll forward.',
-      es: 'Ancla la banda a la altura del codo, en el lado del brazo que trabaja. Con el codo a 90 grados pegado a las costillas, lleva la mano al abdomen sin girar el tronco y vuelve despacio. Errores comunes: separar el codo de las costillas y adelantar el hombro.',
-      eu: 'Ainguratu banda ukondoaren altueran, lanean ari den besoaren aldean. Ukondoa 90 gradutan eta saihetsei itsatsita, eraman eskua sabelera enborra biratu gabe eta itzuli poliki. Ohiko akatsak: ukondoa saihetsetatik urruntzea eta sorbalda aurreratzea.',
+      steps: [
+        {
+          en: 'Anchor the band at elbow height on the side of the working arm.',
+          es: 'Ancla la banda a la altura del codo, en el lado del brazo que trabaja.',
+          eu: 'Ainguratu banda ukondoaren altueran, lanean ari den besoaren aldean.',
+        },
+        {
+          en: 'Bend the elbow to 90 degrees against the ribs, bring the hand to the belly without turning the trunk and return slowly.',
+          es: 'Con el codo a 90 grados pegado a las costillas, lleva la mano al abdomen sin girar el tronco y vuelve despacio.',
+          eu: 'Ukondoa 90 gradutan eta saihetsei itsatsita, eraman eskua sabelera enborra biratu gabe eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the elbow leave the ribs.',
+          es: 'Separar el codo de las costillas.',
+          eu: 'Ukondoa saihetsetatik urruntzea.',
+        },
+        {
+          en: 'Letting the shoulder roll forward.',
+          es: 'Adelantar el hombro.',
+          eu: 'Sorbalda aurreratzea.',
+        },
+      ],
     },
     muscles: { 'rotator-cuff': 4, chest: 1, lats: 1 },
     sports: ['swimming', 'tennis', 'climbing', 'martial-arts', 'surfing'],
@@ -10033,9 +16846,32 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia.',
     },
     instructions: {
-      en: 'Lie on your side with the head on the arm, the hips stacked and the knees bent to 90 degrees. Keep the feet touching and lift the top knee as far as you can without moving the pelvis. Pause and lower slowly. Add a band above the knees to make it harder. Common mistake: rolling the hips backward to open the knee more.',
-      es: 'Túmbate de lado con la cabeza en el brazo, las caderas alineadas y las rodillas a 90 grados. Con los pies juntos, sube la rodilla de arriba todo lo que puedas sin mover la pelvis. Haz una pausa y baja despacio. Pon una banda por encima de las rodillas para hacerlo más difícil. Error común: girar la cadera hacia atrás para abrir más la rodilla.',
-      eu: 'Etzan saihetsez, burua besoaren gainean, aldakak lerrokatuta eta belaunak 90 gradutan. Oinak elkarrekin, igo goiko belauna ahal duzun guztia pelbisa mugitu gabe. Egin etenaldi bat eta jaitsi poliki. Jarri banda bat belaunen gainean zailagoa izan dadin. Ohiko akatsa: aldakak atzera biratzea belauna gehiago irekitzeko.',
+      steps: [
+        {
+          en: 'Lie on your side with the head on the arm, the hips stacked and the knees bent to 90 degrees.',
+          es: 'Túmbate de lado con la cabeza en el brazo, las caderas alineadas y las rodillas a 90 grados.',
+          eu: 'Etzan saihetsez, burua besoaren gainean, aldakak lerrokatuta eta belaunak 90 gradutan.',
+        },
+        {
+          en: 'Keep the feet touching and lift the top knee as far as you can without moving the pelvis. Pause and lower slowly.',
+          es: 'Con los pies juntos, sube la rodilla de arriba todo lo que puedas sin mover la pelvis. Haz una pausa y baja despacio.',
+          eu: 'Oinak elkarrekin, igo goiko belauna ahal duzun guztia pelbisa mugitu gabe. Egin etenaldi bat eta jaitsi poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rolling the hips backward to open the knee more.',
+          es: 'Girar la cadera hacia atrás para abrir más la rodilla.',
+          eu: 'Aldakak atzera biratzea belauna gehiago irekitzeko.',
+        },
+      ],
+      options: [
+        {
+          en: 'Add a band above the knees to make it harder.',
+          es: 'Pon una banda por encima de las rodillas para hacerlo más difícil.',
+          eu: 'Jarri banda bat belaunen gainean zailagoa izan dadin.',
+        },
+      ],
     },
     muscles: { glutes: 2 },
     sports: ['running', 'cycling', 'football', 'skiing'],
@@ -10069,9 +16905,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Heldu hormari oreka galtzen baduzu.',
     },
     instructions: {
-      en: 'Loop the band around the middle of both feet and stand tall. Pull one knee up to hip height with the toes up, hold for a second and lower slowly while the other foot holds the band down. Alternate sides. Common mistake: leaning back to lift the knee higher.',
-      es: 'Pasa la banda por el centro de los dos pies y ponte erguido. Sube una rodilla a la altura de la cadera con la punta del pie arriba, aguanta un segundo y baja despacio mientras el otro pie sujeta la banda. Alterna los lados. Error común: inclinarse atrás para subir más la rodilla.',
-      eu: 'Pasatu banda bi oinen erdialdetik eta jarri zuzen. Igo belaun bat aldakaren alturara oin-punta gora duzula, eutsi segundo batez eta jaitsi poliki, beste oinak bandari eusten dion bitartean. Txandakatu aldeak. Ohiko akatsa: atzera makurtzea belauna gehiago igotzeko.',
+      steps: [
+        {
+          en: 'Loop the band around the middle of both feet and stand tall.',
+          es: 'Pasa la banda por el centro de los dos pies y ponte erguido.',
+          eu: 'Pasatu banda bi oinen erdialdetik eta jarri zuzen.',
+        },
+        {
+          en: 'Pull one knee up to hip height with the toes up, hold for a second and lower slowly while the other foot holds the band down. Alternate sides.',
+          es: 'Sube una rodilla a la altura de la cadera con la punta del pie arriba, aguanta un segundo y baja despacio mientras el otro pie sujeta la banda. Alterna los lados.',
+          eu: 'Igo belaun bat aldakaren alturara oin-punta gora duzula, eutsi segundo batez eta jaitsi poliki, beste oinak bandari eusten dion bitartean. Txandakatu aldeak.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Leaning back to lift the knee higher.',
+          es: 'Inclinarse atrás para subir más la rodilla.',
+          eu: 'Atzera makurtzea belauna gehiago igotzeko.',
+        },
+      ],
     },
     muscles: { 'hip-flexors': 4, abs: 1, glutes: 1 },
     sports: ['running', 'football', 'cycling', 'martial-arts'],
@@ -10106,9 +16958,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Bihurritu baten ondoren, itxaron orkatila minik gabe mugitu arte.',
     },
     instructions: {
-      en: 'Sit or lie on your back with the legs straight and a loop band around both feet. Keep the heels down and the knees still, turn one foot outward as far as you can, pause and return slowly. Common mistake: turning the whole leg instead of just the foot.',
-      es: 'Siéntate o túmbate boca arriba con las piernas estiradas y una banda circular alrededor de los dos pies. Con los talones apoyados y las rodillas quietas, gira un pie hacia fuera todo lo que puedas, haz una pausa y vuelve despacio. Error común: girar toda la pierna en vez de solo el pie.',
-      eu: 'Eseri edo etzan ahoz gora hankak luzatuta, banda zirkular bat bi oinen inguruan duzula. Orpoak lurrean eta belaunak geldi, biratu oin bat kanpora ahal duzun guztia, egin etenaldi bat eta itzuli poliki. Ohiko akatsa: hanka osoa biratzea oina bakarrik biratu beharrean.',
+      steps: [
+        {
+          en: 'Sit or lie on your back with the legs straight and a loop band around both feet.',
+          es: 'Siéntate o túmbate boca arriba con las piernas estiradas y una banda circular alrededor de los dos pies.',
+          eu: 'Eseri edo etzan ahoz gora hankak luzatuta, banda zirkular bat bi oinen inguruan duzula.',
+        },
+        {
+          en: 'Keep the heels down and the knees still, turn one foot outward as far as you can, pause and return slowly.',
+          es: 'Con los talones apoyados y las rodillas quietas, gira un pie hacia fuera todo lo que puedas, haz una pausa y vuelve despacio.',
+          eu: 'Orpoak lurrean eta belaunak geldi, biratu oin bat kanpora ahal duzun guztia, egin etenaldi bat eta itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Turning the whole leg instead of just the foot.',
+          es: 'Girar toda la pierna en vez de solo el pie.',
+          eu: 'Hanka osoa biratzea oina bakarrik biratu beharrean.',
+        },
+      ],
     },
     muscles: { ankles: 4 },
     sports: ['running', 'basketball', 'football', 'hiking'],
@@ -10138,9 +17006,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bultzatu gehienez indarraren erdiarekin eta egin aurrera poliki; gelditu zorabioa, inurridura edo mina sentitzen baduzu, eta galdetu profesional bati lepoko lesio baten ondoren.',
     },
     instructions: {
-      en: 'Stand or sit tall with the chin level. Press the forehead into the palm for 10 seconds while the hand stops it, then do the same with the back of the head and each side. Keep breathing and ease in and out of every push. Common mistakes: pushing hard from the start and holding the breath.',
-      es: 'Erguido, de pie o sentado, con la barbilla nivelada. Empuja la frente contra la palma 10 segundos mientras la mano la frena, y repite con la nuca y con cada lado. No dejes de respirar y empieza y termina cada empuje poco a poco. Errores comunes: empujar fuerte desde el principio y aguantar la respiración.',
-      eu: 'Zutik edo eserita, zuzen eta kokotsa parean. Bultzatu bekokia esku-ahurraren kontra 10 segundoz eskuak eusten dion bitartean, eta egin gauza bera garondoarekin eta alde bakoitzarekin. Jarraitu arnasa hartzen, eta hasi eta amaitu bultzada bakoitza pixkanaka. Ohiko akatsak: hasieratik gogor bultzatzea eta arnasari eustea.',
+      steps: [
+        {
+          en: 'Stand or sit tall with the chin level.',
+          es: 'Erguido, de pie o sentado, con la barbilla nivelada.',
+          eu: 'Zutik edo eserita, zuzen eta kokotsa parean.',
+        },
+        {
+          en: 'Press the forehead into the palm for 10 seconds while the hand stops it, then do the same with the back of the head and each side.',
+          es: 'Empuja la frente contra la palma 10 segundos mientras la mano la frena, y repite con la nuca y con cada lado.',
+          eu: 'Bultzatu bekokia esku-ahurraren kontra 10 segundoz eskuak eusten dion bitartean, eta egin gauza bera garondoarekin eta alde bakoitzarekin.',
+        },
+        {
+          en: 'Keep breathing and ease in and out of every push.',
+          es: 'No dejes de respirar y empieza y termina cada empuje poco a poco.',
+          eu: 'Jarraitu arnasa hartzen, eta hasi eta amaitu bultzada bakoitza pixkanaka.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing hard from the start.',
+          es: 'Empujar fuerte desde el principio.',
+          eu: 'Hasieratik gogor bultzatzea.',
+        },
+        {
+          en: 'Holding the breath.',
+          es: 'Aguantar la respiración.',
+          eu: 'Arnasari eustea.',
+        },
+      ],
     },
     muscles: { neck: 3, 'upper-back': 1 },
     sports: ['martial-arts', 'cycling', 'football'],
@@ -10170,9 +17064,40 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Jarri belaunak lurrean oholean eta igo gutxiago bularra eskumuturrak edo bizkarra nekatzen bazaizkizu.',
     },
     instructions: {
-      en: 'Stand and reach the arms up. Fold forward and put the hands on the floor. Step back until the body is straight, lower down and lift the chest with the hips on the floor. Then push the hips up and back into an upside-down V, step the feet to the hands and rise up. Breathe with each move, bending the knees whenever you need to. Common mistake: rushing; let the breath set the pace.',
-      es: 'De pie, sube los brazos. Inclínate y apoya las manos en el suelo. Lleva los pies atrás hasta que el cuerpo quede recto, baja y sube el pecho con la cadera en el suelo. Empuja la cadera arriba y atrás en una V invertida, lleva los pies a las manos y levántate. Respira en cada movimiento y dobla las rodillas cuando lo necesites. Error común: ir con prisa; deja que la respiración marque el ritmo.',
-      eu: 'Zutik, igo besoak. Makurtu eta jarri eskuak lurrean. Eraman oinak atzera gorputza zuzen egon arte, jaitsi eta igo bularra aldakak lurrean dituzula. Bultzatu aldakak gora eta atzera alderantzizko V batean, eraman oinak eskuetara eta zutitu. Hartu arnasa mugimendu bakoitzean eta tolestu belaunak behar duzunean. Ohiko akatsa: presaka ibiltzea; utzi arnasari erritmoa markatzen.',
+      steps: [
+        {
+          en: 'Stand and reach the arms up.',
+          es: 'De pie, sube los brazos.',
+          eu: 'Zutik, igo besoak.',
+        },
+        {
+          en: 'Fold forward and put the hands on the floor.',
+          es: 'Inclínate y apoya las manos en el suelo.',
+          eu: 'Makurtu eta jarri eskuak lurrean.',
+        },
+        {
+          en: 'Step back until the body is straight, lower down and lift the chest with the hips on the floor.',
+          es: 'Lleva los pies atrás hasta que el cuerpo quede recto, baja y sube el pecho con la cadera en el suelo.',
+          eu: 'Eraman oinak atzera gorputza zuzen egon arte, jaitsi eta igo bularra aldakak lurrean dituzula.',
+        },
+        {
+          en: 'Then push the hips up and back into an upside-down V, step the feet to the hands and rise up.',
+          es: 'Empuja la cadera arriba y atrás en una V invertida, lleva los pies a las manos y levántate.',
+          eu: 'Bultzatu aldakak gora eta atzera alderantzizko V batean, eraman oinak eskuetara eta zutitu.',
+        },
+        {
+          en: 'Breathe with each move, bending the knees whenever you need to.',
+          es: 'Respira en cada movimiento y dobla las rodillas cuando lo necesites.',
+          eu: 'Hartu arnasa mugimendu bakoitzean eta tolestu belaunak behar duzunean.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Rushing. Let the breath set the pace.',
+          es: 'Ir con prisa. Deja que la respiración marque el ritmo.',
+          eu: 'Presaka ibiltzea. Utzi arnasari erritmoa markatzen.',
+        },
+      ],
     },
     muscles: { hamstrings: 0, 'lower-back': 0, calves: 0, 'front-delts': 0, 'hip-flexors': 0 },
     sports: ['yoga', 'running', 'climbing'],
@@ -10203,9 +17128,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Laburtu jarrera aurreko belauna edo aldakak behartuta sentitzen badituzu.',
     },
     instructions: {
-      en: 'Step the feet wide, turn the front foot out and the back foot slightly in. Bend the front knee over the ankle, keep the back leg straight and the trunk upright, reach the arms out at shoulder height and look over the front hand. Hold and breathe. Common mistakes: letting the front knee fall inward and leaning the body over it.',
-      es: 'Separa mucho los pies, gira el delantero hacia fuera y el trasero un poco hacia dentro. Dobla la rodilla delantera sobre el tobillo, con la pierna de atrás recta y el tronco erguido, estira los brazos a la altura de los hombros y mira por encima de la mano delantera. Aguanta y respira. Errores comunes: meter hacia dentro la rodilla de delante e inclinar el cuerpo sobre ella.',
-      eu: 'Bereizi asko oinak, biratu aurrekoa kanpora eta atzekoa pixka bat barrura. Tolestu aurreko belauna orkatilaren gainean, atzeko hanka zuzen eta enborra tente, luzatu besoak sorbalden altueran eta begiratu aurreko eskuaren gainetik. Eutsi eta hartu arnasa. Ohiko akatsak: aurreko belauna barrura erortzea eta gorputza haren gainera makurtzea.',
+      steps: [
+        {
+          en: 'Step the feet wide, turn the front foot out and the back foot slightly in.',
+          es: 'Separa mucho los pies, gira el delantero hacia fuera y el trasero un poco hacia dentro.',
+          eu: 'Bereizi asko oinak, biratu aurrekoa kanpora eta atzekoa pixka bat barrura.',
+        },
+        {
+          en: 'Bend the front knee over the ankle, keep the back leg straight and the trunk upright, reach the arms out at shoulder height and look over the front hand. Hold and breathe.',
+          es: 'Dobla la rodilla delantera sobre el tobillo, con la pierna de atrás recta y el tronco erguido, estira los brazos a la altura de los hombros y mira por encima de la mano delantera. Aguanta y respira.',
+          eu: 'Tolestu aurreko belauna orkatilaren gainean, atzeko hanka zuzen eta enborra tente, luzatu besoak sorbalden altueran eta begiratu aurreko eskuaren gainetik. Eutsi eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the front knee fall inward.',
+          es: 'Meter hacia dentro la rodilla de delante.',
+          eu: 'Aurreko belauna barrura erortzea.',
+        },
+        {
+          en: 'Leaning the body over the front knee.',
+          es: 'Inclinar el cuerpo sobre la rodilla de delante.',
+          eu: 'Gorputza aurreko belaunaren gainera makurtzea.',
+        },
+      ],
     },
     muscles: { adductors: 0, 'hip-flexors': 0, glutes: 0, quads: 0 },
     sports: ['yoga', 'martial-arts', 'skiing'],
@@ -10236,9 +17182,32 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Egon horma baten ondoan, eta jarri oina bernan edo izterrean, ez belaunean.',
     },
     instructions: {
-      en: 'Stand on one leg and place the other foot on the inner calf or thigh, with the knee pointing out. Press foot and leg together, join the hands at the chest or raise them overhead, fix your eyes on one point and breathe. Common mistake: pushing the hip of the standing leg out to the side. Keep the toes of the raised foot on the floor to make it easier.',
-      es: 'Sobre una pierna, coloca el otro pie en la cara interna de la pantorrilla o el muslo, con la rodilla hacia fuera. Presiona pie y pierna entre sí, junta las manos en el pecho o súbelas por encima de la cabeza, fija la mirada en un punto y respira. Error común: sacar hacia un lado la cadera de la pierna de apoyo. Deja los dedos del otro pie en el suelo para hacerlo más fácil.',
-      eu: 'Hanka baten gainean, jarri beste oina bernaren edo izterraren barrualdean, belauna kanpora begira. Estutu oina eta hanka elkarren kontra, elkartu eskuak bularrean edo igo buruaren gainetik, finkatu begirada puntu batean eta hartu arnasa. Ohiko akatsa: euskarri-hankaren aldaka albora ateratzea. Utzi beste oinaren behatzak lurrean errazteko.',
+      steps: [
+        {
+          en: 'Stand on one leg and place the other foot on the inner calf or thigh, with the knee pointing out.',
+          es: 'Sobre una pierna, coloca el otro pie en la cara interna de la pantorrilla o el muslo, con la rodilla hacia fuera.',
+          eu: 'Hanka baten gainean, jarri beste oina bernaren edo izterraren barrualdean, belauna kanpora begira.',
+        },
+        {
+          en: 'Press foot and leg together, join the hands at the chest or raise them overhead, fix your eyes on one point and breathe.',
+          es: 'Presiona pie y pierna entre sí, junta las manos en el pecho o súbelas por encima de la cabeza, fija la mirada en un punto y respira.',
+          eu: 'Estutu oina eta hanka elkarren kontra, elkartu eskuak bularrean edo igo buruaren gainetik, finkatu begirada puntu batean eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing the hip of the standing leg out to the side.',
+          es: 'Sacar hacia un lado la cadera de la pierna de apoyo.',
+          eu: 'Euskarri-hankaren aldaka albora ateratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Keep the toes of the raised foot on the floor to make it easier.',
+          es: 'Deja los dedos del otro pie en el suelo para hacerlo más fácil.',
+          eu: 'Utzi beste oinaren behatzak lurrean errazteko.',
+        },
+      ],
     },
     muscles: { ankles: 0, adductors: 0, glutes: 0 },
     sports: ['yoga', 'hiking', 'skiing', 'climbing'],
@@ -10269,9 +17238,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Igo gorago hankak gerrialdea lurretik altxatzen bada.',
     },
     instructions: {
-      en: 'Lie down with the fingertips by the ears, the shoulder blades off the floor and the knees raised. Turn the ribs to bring one shoulder toward the opposite knee while the other leg stretches out low, then switch slowly. Common mistakes: pulling the head with the hands, moving only the elbows and going too fast.',
-      es: 'Túmbate con los dedos junto a las orejas, las escápulas despegadas del suelo y las rodillas en alto. Gira las costillas para acercar un hombro a la rodilla contraria mientras la otra pierna se estira cerca del suelo, y cambia despacio. Errores comunes: tirar de la cabeza con las manos, mover solo los codos e ir demasiado rápido.',
-      eu: 'Etzan hatz-puntak belarrien ondoan, omoplatoak lurretik altxatuta eta belaunak goian. Biratu saihetsak sorbalda bat kontrako belaunera hurbiltzeko, beste hanka lurretik gertu luzatzen den bitartean, eta aldatu poliki. Ohiko akatsak: buruari eskuekin tiratzea, ukondoak bakarrik mugitzea eta azkarregi joatea.',
+      steps: [
+        {
+          en: 'Lie down with the fingertips by the ears, the shoulder blades off the floor and the knees raised.',
+          es: 'Túmbate con los dedos junto a las orejas, las escápulas despegadas del suelo y las rodillas en alto.',
+          eu: 'Etzan hatz-puntak belarrien ondoan, omoplatoak lurretik altxatuta eta belaunak goian.',
+        },
+        {
+          en: 'Turn the ribs to bring one shoulder toward the opposite knee while the other leg stretches out low, then switch slowly.',
+          es: 'Gira las costillas para acercar un hombro a la rodilla contraria mientras la otra pierna se estira cerca del suelo, y cambia despacio.',
+          eu: 'Biratu saihetsak sorbalda bat kontrako belaunera hurbiltzeko, beste hanka lurretik gertu luzatzen den bitartean, eta aldatu poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pulling the head with the hands.',
+          es: 'Tirar de la cabeza con las manos.',
+          eu: 'Buruari eskuekin tiratzea.',
+        },
+        {
+          en: 'Moving only the elbows.',
+          es: 'Mover solo los codos.',
+          eu: 'Ukondoak bakarrik mugitzea.',
+        },
+        {
+          en: 'Going too fast.',
+          es: 'Ir demasiado rápido.',
+          eu: 'Azkarregi joatea.',
+        },
+      ],
     },
     muscles: { abs: 3, obliques: 3, 'hip-flexors': 1 },
     sports: ['martial-arts', 'cycling', 'swimming'],
@@ -10301,9 +17296,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku txikia. Tolestu belaunak edo bermatu besaurreetan eskumuturrak edo sorbaldak behartuta sentitzen badituzu.',
     },
     instructions: {
-      en: 'Sit with the legs straight and the hands under the shoulders. Press into the hands and heels, squeeze the glutes and lift the hips until the body is one line. Keep the chest open and the neck long, and breathe. Common mistakes: letting the hips drop and shrugging the shoulders.',
-      es: 'Siéntate con las piernas estiradas y las manos bajo los hombros. Empuja con manos y talones, aprieta los glúteos y sube la cadera hasta alinear el cuerpo. Mantén el pecho abierto y el cuello largo, y respira. Errores comunes: dejar caer la cadera y encoger los hombros.',
-      eu: 'Eseri hankak luzatuta eta eskuak sorbalden azpian. Bultzatu eskuekin eta orpoekin, estutu gluteoak eta igo aldakak gorputza lerro zuzenean jarri arte. Mantendu bularra irekita eta lepoa luze, eta hartu arnasa. Ohiko akatsak: aldakak erortzen uztea eta sorbaldak igotzea.',
+      steps: [
+        {
+          en: 'Sit with the legs straight and the hands under the shoulders.',
+          es: 'Siéntate con las piernas estiradas y las manos bajo los hombros.',
+          eu: 'Eseri hankak luzatuta eta eskuak sorbalden azpian.',
+        },
+        {
+          en: 'Press into the hands and heels, squeeze the glutes and lift the hips until the body is one line.',
+          es: 'Empuja con manos y talones, aprieta los glúteos y sube la cadera hasta alinear el cuerpo.',
+          eu: 'Bultzatu eskuekin eta orpoekin, estutu gluteoak eta igo aldakak gorputza lerro zuzenean jarri arte.',
+        },
+        {
+          en: 'Keep the chest open and the neck long, and breathe.',
+          es: 'Mantén el pecho abierto y el cuello largo, y respira.',
+          eu: 'Mantendu bularra irekita eta lepoa luze, eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop.',
+          es: 'Dejar caer la cadera.',
+          eu: 'Aldakak erortzen uztea.',
+        },
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+      ],
     },
     muscles: { 'lower-back': 2, glutes: 2, hamstrings: 2, triceps: 1, 'rear-delts': 1 },
     sports: ['swimming', 'yoga', 'climbing'],
@@ -10337,9 +17358,25 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Oinak nekatuta gaizki lurreratzen da eta orkatila bihurri daiteke; egin jauzi baxuak eta gelditu erritmoa galtzean.',
     },
     instructions: {
-      en: 'Stand beside a line with the feet together and the knees soft. Hop over it and back on the balls of the feet, letting the legs move under a quiet upper body and touching the floor as briefly as you can. Common mistake: jumping too high.',
-      es: 'Ponte junto a una línea con los pies juntos y las rodillas sueltas. Salta al otro lado y vuelve sobre la parte delantera de los pies, moviendo las piernas bajo un tronco quieto y tocando el suelo lo menos posible. Error común: saltar demasiado alto.',
-      eu: 'Jarri marra baten ondoan, oinak elkarrekin eta belaunak bigun. Egin jauzi beste aldera eta itzuli oinen aurrealdearen gainean, hankak gorputz-enbor geldiaren azpian mugituz eta lurra ahalik eta denbora gutxien ukituz. Ohiko akatsa: altuegi jauzi egitea.',
+      steps: [
+        {
+          en: 'Stand beside a line with the feet together and the knees soft.',
+          es: 'Ponte junto a una línea con los pies juntos y las rodillas sueltas.',
+          eu: 'Jarri marra baten ondoan, oinak elkarrekin eta belaunak bigun.',
+        },
+        {
+          en: 'Hop over it and back on the balls of the feet, letting the legs move under a quiet upper body and touching the floor as briefly as you can.',
+          es: 'Salta al otro lado y vuelve sobre la parte delantera de los pies, moviendo las piernas bajo un tronco quieto y tocando el suelo lo menos posible.',
+          eu: 'Egin jauzi beste aldera eta itzuli oinen aurrealdearen gainean, hankak gorputz-enbor geldiaren azpian mugituz eta lurra ahalik eta denbora gutxien ukituz.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Jumping too high.',
+          es: 'Saltar demasiado alto.',
+          eu: 'Altuegi jauzi egitea.',
+        },
+      ],
     },
     muscles: { calves: 2, quads: 2, glutes: 1, adductors: 1, ankles: 1 },
     sports: ['skiing', 'football', 'basketball', 'tennis'],
@@ -10373,9 +17410,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Gerrialdea nekatu egiten da biribiltzen bada; mantendu luze eta igo pixka bat jarrera galtzean.',
     },
     instructions: {
-      en: 'Stand with the feet hip-width apart. Bend the knees and hips until the chest rests over the thighs, bring the hands together in front of the face and look ahead. Keep the weight in the middle of the feet and breathe. Common mistakes: sitting back on the heels and rounding the back.',
-      es: 'De pie, con los pies a la anchura de la cadera. Flexiona rodillas y cadera hasta llevar el pecho sobre los muslos, junta las manos delante de la cara y mira al frente. Mantén el peso en el centro de los pies y respira. Errores comunes: cargar el peso en los talones y redondear la espalda.',
-      eu: 'Zutik, oinak aldaken zabaleran. Tolestu belaunak eta aldakak bularra izterren gainera eraman arte, elkartu eskuak aurpegiaren aurrean eta begiratu aurrera. Mantendu pisua oinen erdian eta hartu arnasa. Ohiko akatsak: pisua orpoetan jartzea eta bizkarra biribiltzea.',
+      steps: [
+        {
+          en: 'Stand with the feet hip-width apart.',
+          es: 'De pie, con los pies a la anchura de la cadera.',
+          eu: 'Zutik, oinak aldaken zabaleran.',
+        },
+        {
+          en: 'Bend the knees and hips until the chest rests over the thighs, bring the hands together in front of the face and look ahead.',
+          es: 'Flexiona rodillas y cadera hasta llevar el pecho sobre los muslos, junta las manos delante de la cara y mira al frente.',
+          eu: 'Tolestu belaunak eta aldakak bularra izterren gainera eraman arte, elkartu eskuak aurpegiaren aurrean eta begiratu aurrera.',
+        },
+        {
+          en: 'Keep the weight in the middle of the feet and breathe.',
+          es: 'Mantén el peso en el centro de los pies y respira.',
+          eu: 'Mantendu pisua oinen erdian eta hartu arnasa.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Sitting back on the heels.',
+          es: 'Cargar el peso en los talones.',
+          eu: 'Pisua orpoetan jartzea.',
+        },
+        {
+          en: 'Rounding the back.',
+          es: 'Redondear la espalda.',
+          eu: 'Bizkarra biribiltzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, 'lower-back': 1 },
     sports: ['skiing'],
@@ -10409,9 +17472,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Oraindik biratzen ari zarela lurreratzeak belaunak bihurritzen ditu; hasi bira laurden batekin eta biratu gehiago lurreratze guztiak geldiak direnean bakarrik.',
     },
     instructions: {
-      en: 'Bend the knees and swing the arms back. Jump up, turn the whole body a quarter or half circle and land on both feet with the knees bent and over the toes. Hold for a second, then jump back the other way. Common mistake: landing with stiff legs or with the knees falling inward.',
-      es: 'Flexiona las rodillas y lleva los brazos atrás. Salta, gira todo el cuerpo un cuarto o media vuelta y aterriza con los dos pies, las rodillas flexionadas y sobre las puntas. Aguanta un segundo y salta de vuelta hacia el otro lado. Error común: caer con las piernas rígidas o las rodillas hacia dentro.',
-      eu: 'Tolestu belaunak eta eraman besoak atzera. Egin jauzi, biratu gorputz osoa bira laurden bat edo bira erdi bat, eta lurreratu bi oinekin, belaunak tolestuta eta oin-punten gainean. Eutsi segundo batez eta egin jauzi beste aldera itzultzeko. Ohiko akatsa: hankak zurrun edo belaunak barrura dituzula lurreratzea.',
+      steps: [
+        {
+          en: 'Bend the knees and swing the arms back.',
+          es: 'Flexiona las rodillas y lleva los brazos atrás.',
+          eu: 'Tolestu belaunak eta eraman besoak atzera.',
+        },
+        {
+          en: 'Jump up, turn the whole body a quarter or half circle and land on both feet with the knees bent and over the toes.',
+          es: 'Salta, gira todo el cuerpo un cuarto o media vuelta y aterriza con los dos pies, las rodillas flexionadas y sobre las puntas.',
+          eu: 'Egin jauzi, biratu gorputz osoa bira laurden bat edo bira erdi bat, eta lurreratu bi oinekin, belaunak tolestuta eta oin-punten gainean.',
+        },
+        {
+          en: 'Hold for a second, then jump back the other way.',
+          es: 'Aguanta un segundo y salta de vuelta hacia el otro lado.',
+          eu: 'Eutsi segundo batez eta egin jauzi beste aldera itzultzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with stiff legs or with the knees falling inward.',
+          es: 'Caer con las piernas rígidas o las rodillas hacia dentro.',
+          eu: 'Hankak zurrun edo belaunak barrura dituzula lurreratzea.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, calves: 2, obliques: 1 },
     sports: ['skiing', 'basketball', 'football', 'surfing'],
@@ -10445,9 +17529,30 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Belaunen aurrealdea kargatzen du eta hasieran giharretako min handia uzten du; makurtu gutxi eta saihestu belaunikatzeak min ematen badizu.',
     },
     instructions: {
-      en: 'Kneel on a mat with the knees hip-width apart and the arms crossed. Squeeze the glutes, keep a straight line from knees to head and lean back as far as you can control. Push the shins into the floor to come back up. Common mistake: bending at the hips and arching the back instead of moving in one piece.',
-      es: 'Arrodíllate en una esterilla con las rodillas a la anchura de la cadera y los brazos cruzados. Aprieta los glúteos, mantén una línea recta de rodillas a cabeza e inclínate hacia atrás hasta donde controles. Empuja el suelo con las espinillas para volver. Error común: doblar la cadera y arquear la espalda en vez de moverse en bloque.',
-      eu: 'Belaunikatu esterilla batean, belaunak aldaken zabaleran eta besoak gurutzatuta. Estutu gluteoak, mantendu lerro zuzena belaunetatik bururaino eta makurtu atzera kontrolatu ahal duzun arte. Bultzatu lurra bernekin itzultzeko. Ohiko akatsa: aldakak tolestea eta bizkarra arkuatzea bloke bakarrean mugitu beharrean.',
+      steps: [
+        {
+          en: 'Kneel on a mat with the knees hip-width apart and the arms crossed.',
+          es: 'Arrodíllate en una esterilla con las rodillas a la anchura de la cadera y los brazos cruzados.',
+          eu: 'Belaunikatu esterilla batean, belaunak aldaken zabaleran eta besoak gurutzatuta.',
+        },
+        {
+          en: 'Squeeze the glutes, keep a straight line from knees to head and lean back as far as you can control.',
+          es: 'Aprieta los glúteos, mantén una línea recta de rodillas a cabeza e inclínate hacia atrás hasta donde controles.',
+          eu: 'Estutu gluteoak, mantendu lerro zuzena belaunetatik bururaino eta makurtu atzera kontrolatu ahal duzun arte.',
+        },
+        {
+          en: 'Push the shins into the floor to come back up.',
+          es: 'Empuja el suelo con las espinillas para volver.',
+          eu: 'Bultzatu lurra bernekin itzultzeko.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Bending at the hips and arching the back instead of moving in one piece.',
+          es: 'Doblar la cadera y arquear la espalda en vez de moverse en bloque.',
+          eu: 'Aldakak tolestea eta bizkarra arkuatzea bloke bakarrean mugitu beharrean.',
+        },
+      ],
     },
     muscles: { quads: 4, 'hip-flexors': 1, abs: 1 },
     sports: ['skiing', 'football', 'cycling', 'running'],
@@ -10477,9 +17582,37 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Eskumuturrak kargatzen ditu eta belaunak tolestuta lurreratzen da; gelditu lurreratzea astuna denean edo oreka galtzean.',
     },
     instructions: {
-      en: 'Lie face down with the hands beside the lower ribs. Push up fast, bring both feet under you and land side-on with the knees bent, the chest low and the eyes forward. To make it easier, step one foot at a time. Common mistakes: putting the knees down on the way and looking at the feet.',
-      es: 'Túmbate boca abajo con las manos junto a las costillas bajas. Empuja rápido, lleva los dos pies debajo del cuerpo y quédate de lado con las rodillas flexionadas, el pecho bajo y la mirada al frente. Para hacerlo más fácil, lleva los pies de uno en uno. Errores comunes: apoyar las rodillas por el camino y mirarse los pies.',
-      eu: 'Etzan ahoz behera eskuak beheko saihetsen ondoan. Bultzatu azkar, ekarri bi oinak gorputzaren azpira eta geratu alboz, belaunak tolestuta, bularra behean eta begirada aurrera. Errazteko, ekarri oinak banan-banan. Ohiko akatsak: bidean belaunak jartzea eta oinei begiratzea.',
+      steps: [
+        {
+          en: 'Lie face down with the hands beside the lower ribs.',
+          es: 'Túmbate boca abajo con las manos junto a las costillas bajas.',
+          eu: 'Etzan ahoz behera eskuak beheko saihetsen ondoan.',
+        },
+        {
+          en: 'Push up fast, bring both feet under you and land side-on with the knees bent, the chest low and the eyes forward.',
+          es: 'Empuja rápido, lleva los dos pies debajo del cuerpo y quédate de lado con las rodillas flexionadas, el pecho bajo y la mirada al frente.',
+          eu: 'Bultzatu azkar, ekarri bi oinak gorputzaren azpira eta geratu alboz, belaunak tolestuta, bularra behean eta begirada aurrera.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Putting the knees down on the way.',
+          es: 'Apoyar las rodillas por el camino.',
+          eu: 'Bidean belaunak jartzea.',
+        },
+        {
+          en: 'Looking at the feet.',
+          es: 'Mirarse los pies.',
+          eu: 'Oinei begiratzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'To make it easier, step one foot at a time.',
+          es: 'Para hacerlo más fácil, lleva los pies de uno en uno.',
+          eu: 'Errazteko, ekarri oinak banan-banan.',
+        },
+      ],
     },
     muscles: { chest: 2, triceps: 2, 'front-delts': 2, quads: 1, glutes: 1, abs: 1 },
     sports: ['surfing'],
@@ -10514,9 +17647,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bandarik gabe ondo lurreratzen direnentzat bakarrik. Mankuernek bandek mugitzeko astunegiak izan behar dute, eta ezin dute biratu. Begiratu bandek pitzadurarik ez dutela, eta egin beste jauzi bat tirakadak bizkarrean edo sorbaldetan min ematen badizu.',
     },
     instructions: {
-      en: 'Put a heavy dumbbell on the floor on each side, just ahead of the feet, and loop a long band around each one. Stand between them, pass each band over the opposite shoulder, so that they cross, and hold them at the chest. Bend the knees a little, jump as high as you can and land softly on both feet with the knees bent. Stand still for a moment before the next jump. Use a lighter band if you hardly leave the floor. Common mistakes: landing with the knees falling inward and going on when the jumps get lower.',
-      es: 'Pon una mancuerna pesada en el suelo a cada lado, un poco por delante de los pies, y engancha una banda larga en cada una. Colócate entre ellas, pasa cada banda por encima del hombro contrario, de forma que se crucen, y sujétalas en el pecho. Flexiona un poco las rodillas, salta lo más alto que puedas y cae suave con los dos pies y las rodillas flexionadas. Quédate quieto un momento antes del siguiente salto. Usa una banda más floja si apenas despegas. Errores comunes: meter las rodillas hacia dentro al caer y seguir cuando los saltos ya son más bajos.',
-      eu: 'Jarri mankuerna astun bat lurrean alde bakoitzean, oinak baino pixka bat aurrerago, eta lotu banda luze bat bakoitzari. Jarri bien artean, pasatu banda bakoitza kontrako sorbaldaren gainetik, gurutzatuta gera daitezen, eta eutsi bularrean. Tolestu pixka bat belaunak, egin jauzi ahalik eta gorena eta lurreratu leun bi oinekin, belaunak tolestuta. Egon geldi une batez hurrengo jauziaren aurretik. Erabili banda arinagoa lurretik ia altxatzen ez bazara. Ohiko akatsak: lurreratzean belaunak barrura erortzea eta jauziak baxuagoak direnean jarraitzea.',
+      steps: [
+        {
+          en: 'Put a heavy dumbbell on the floor on each side, just ahead of the feet. Loop a long band around each one.',
+          es: 'Pon una mancuerna pesada en el suelo a cada lado, un poco por delante de los pies. Engancha una banda larga en cada una.',
+          eu: 'Jarri mankuerna astun bat lurrean alde bakoitzean, oinak baino pixka bat aurrerago. Lotu banda luze bat bakoitzari.',
+        },
+        {
+          en: 'Stand between them and cross the bands: each one goes over the opposite shoulder. Hold them at the chest.',
+          es: 'Colócate entre ellas y cruza las bandas: cada una pasa por encima del hombro contrario. Sujétalas en el pecho.',
+          eu: 'Jarri bien artean eta gurutzatu bandak: bakoitza kontrako sorbaldaren gainetik pasatzen da. Eutsi bularrean.',
+        },
+        {
+          en: 'Bend the knees a little, jump as high as you can and land softly on both feet with the knees bent.',
+          es: 'Flexiona un poco las rodillas, salta lo más alto que puedas y cae suave con los dos pies y las rodillas flexionadas.',
+          eu: 'Tolestu pixka bat belaunak, egin jauzi ahalik eta gorena eta lurreratu leun bi oinekin, belaunak tolestuta.',
+        },
+        {
+          en: 'Stand still for a moment before the next jump.',
+          es: 'Quédate quieto un momento antes del siguiente salto.',
+          eu: 'Egon geldi une batez hurrengo jauziaren aurretik.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Landing with the knees falling inward.',
+          es: 'Meter las rodillas hacia dentro al caer.',
+          eu: 'Lurreratzean belaunak barrura erortzea.',
+        },
+        {
+          en: 'Going on when the jumps get lower.',
+          es: 'Seguir cuando los saltos ya son más bajos.',
+          eu: 'Jauziak baxuagoak direnean jarraitzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Use a lighter band if you hardly leave the floor.',
+          es: 'Usa una banda más floja si apenas despegas.',
+          eu: 'Erabili banda arinagoa lurretik ia altxatzen ez bazara.',
+        },
+      ],
     },
     muscles: { quads: 2, glutes: 2, calves: 2 },
     sports: ['basketball', 'football', 'skiing'],
@@ -10546,9 +17717,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili zure kontrako aldera irekitzen den ate trinko bat, zure tirakadak itxita eduki dezan. Giltzatu ahal baduzu, eta eman tirakada indartsua izarari serie bakoitzaren aurretik. Ate mehe batek edo izara higatu batek huts egin dezake: aukeratu beste ariketa bat.',
     },
     instructions: {
-      en: 'Knot the ends of two sheets, throw the knots over the top of the door and close it, so that they stay on the far side. Hold one sheet in each hand, step back and lean back on straight arms, with the body in one line. Drive the elbows back and squeeze the shoulder blades together, then go back slowly. One foot behind makes it easier; feet closer to the door make it harder. Common mistakes: letting the hips sag and shrugging the shoulders.',
-      es: 'Haz un nudo en la punta de dos sábanas, pasa los nudos por encima de la puerta y ciérrala, para que queden al otro lado. Agarra una sábana con cada mano, da unos pasos atrás e inclínate hacia atrás con los brazos estirados y el cuerpo en línea recta. Lleva los codos atrás y junta los omóplatos; vuelve despacio. Con un pie más atrás es más fácil; con los pies más cerca de la puerta, más difícil. Errores comunes: hundir la cadera y encoger los hombros.',
-      eu: 'Egin korapilo bat bi izararen muturrean, pasatu korapiloak atearen gainetik eta itxi atea, beste aldean gera daitezen. Heldu izara bat esku bakoitzarekin, eman urrats batzuk atzera eta makurtu atzera besoak luzatuta, gorputza lerro zuzenean. Eraman ukondoak atzera eta elkartu omoplatoak; itzuli poliki. Oin bat atzerago jarrita errazagoa da; oinak atetik hurbilago, zailagoa. Ohiko akatsak: aldakak hondoratzea eta sorbaldak igotzea.',
+      steps: [
+        {
+          en: 'Knot the ends of two sheets, throw the knots over the top of the door and close it, so that they stay on the far side.',
+          es: 'Haz un nudo en la punta de dos sábanas, pasa los nudos por encima de la puerta y ciérrala, para que queden al otro lado.',
+          eu: 'Egin korapilo bat bi izararen muturrean, pasatu korapiloak atearen gainetik eta itxi atea, beste aldean gera daitezen.',
+        },
+        {
+          en: 'Hold one sheet in each hand, step back and lean back on straight arms, with the body in one line.',
+          es: 'Agarra una sábana con cada mano, da unos pasos atrás e inclínate hacia atrás con los brazos estirados y el cuerpo en línea recta.',
+          eu: 'Heldu izara bat esku bakoitzarekin, eman urrats batzuk atzera eta makurtu atzera besoak luzatuta, gorputza lerro zuzenean.',
+        },
+        {
+          en: 'Drive the elbows back and squeeze the shoulder blades together, then go back slowly.',
+          es: 'Lleva los codos atrás y junta los omóplatos; vuelve despacio.',
+          eu: 'Eraman ukondoak atzera eta elkartu omoplatoak; itzuli poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips sag.',
+          es: 'Hundir la cadera.',
+          eu: 'Aldakak hondoratzea.',
+        },
+        {
+          en: 'Shrugging the shoulders.',
+          es: 'Encoger los hombros.',
+          eu: 'Sorbaldak igotzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'One foot behind makes it easier; feet closer to the door make it harder.',
+          es: 'Con un pie más atrás es más fácil; con los pies más cerca de la puerta, más difícil.',
+          eu: 'Oin bat atzerago jarrita errazagoa da; oinak atetik hurbilago, zailagoa.',
+        },
+      ],
     },
     muscles: { 'upper-back': 3, lats: 2, biceps: 2, 'rear-delts': 2 },
     sports: ['climbing', 'rowing', 'swimming'],
@@ -10578,9 +17782,47 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Erabili zure kontrako aldera irekitzen den ate trinko bat, zure tirakadak itxita eduki dezan. Giltzatu ahal baduzu, eta eman tirakada indartsua izarari serie bakoitzaren aurretik. Ate mehe batek edo izara higatu batek huts egin dezake: aukeratu beste ariketa bat.',
     },
     instructions: {
-      en: 'Knot the ends of two sheets, throw the knots over the top of the door and close it, so that they stay on the far side. Sit on the floor facing the door, knees bent and feet flat, and hold the sheets high with straight arms. Pull the elbows down and back to lift the body, and use the legs only as much as you need. Lower slowly to the floor. To make it harder, straighten the legs little by little. Common mistakes: standing up with the legs and dropping down.',
-      es: 'Haz un nudo en la punta de dos sábanas, pasa los nudos por encima de la puerta y ciérrala, para que queden al otro lado. Siéntate en el suelo mirando a la puerta, con las rodillas flexionadas y los pies apoyados, y agarra las sábanas arriba con los brazos estirados. Lleva los codos abajo y atrás para levantar el cuerpo, y ayúdate con las piernas solo lo necesario. Baja despacio hasta el suelo. Para hacerlo más difícil, estira las piernas poco a poco. Errores comunes: levantarse con las piernas y dejarse caer.',
-      eu: 'Egin korapilo bat bi izararen muturrean, pasatu korapiloak atearen gainetik eta itxi atea, beste aldean gera daitezen. Eseri lurrean ateari begira, belaunak tolestuta eta oinak lurrean, eta heldu izarei goian besoak luzatuta. Eraman ukondoak behera eta atzera gorputza altxatzeko, eta lagundu hankekin behar beste bakarrik. Jaitsi poliki lurreraino. Zailagoa egiteko, luzatu hankak pixkanaka. Ohiko akatsak: hankekin altxatzea eta kolpean erortzen uztea.',
+      steps: [
+        {
+          en: 'Knot the ends of two sheets, throw the knots over the top of the door and close it, so that they stay on the far side.',
+          es: 'Haz un nudo en la punta de dos sábanas, pasa los nudos por encima de la puerta y ciérrala, para que queden al otro lado.',
+          eu: 'Egin korapilo bat bi izararen muturrean, pasatu korapiloak atearen gainetik eta itxi atea, beste aldean gera daitezen.',
+        },
+        {
+          en: 'Sit on the floor facing the door, knees bent and feet flat. Hold the sheets high with straight arms.',
+          es: 'Siéntate en el suelo mirando a la puerta, con las rodillas flexionadas y los pies apoyados. Agarra las sábanas arriba con los brazos estirados.',
+          eu: 'Eseri lurrean ateari begira, belaunak tolestuta eta oinak lurrean. Heldu izarei goian besoak luzatuta.',
+        },
+        {
+          en: 'Pull the elbows down and back to lift the body. Use the legs only as much as you need.',
+          es: 'Lleva los codos abajo y atrás para levantar el cuerpo. Ayúdate con las piernas solo lo necesario.',
+          eu: 'Eraman ukondoak behera eta atzera gorputza altxatzeko. Lagundu hankekin behar beste bakarrik.',
+        },
+        {
+          en: 'Lower slowly to the floor.',
+          es: 'Baja despacio hasta el suelo.',
+          eu: 'Jaitsi poliki lurreraino.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Standing up with the legs.',
+          es: 'Levantarse con las piernas.',
+          eu: 'Hankekin altxatzea.',
+        },
+        {
+          en: 'Dropping down.',
+          es: 'Dejarse caer.',
+          eu: 'Kolpean erortzen uztea.',
+        },
+      ],
+      options: [
+        {
+          en: 'To make it harder, straighten the legs little by little.',
+          es: 'Para hacerlo más difícil, estira las piernas poco a poco.',
+          eu: 'Zailagoa egiteko, luzatu hankak pixkanaka.',
+        },
+      ],
     },
     muscles: { lats: 3, biceps: 2, 'upper-back': 2, forearms: 1 },
     sports: ['climbing', 'swimming', 'rowing'],
@@ -10610,9 +17852,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Arrisku oso txikia. Erabili ondo heltzen duen oinetakoa eta lur lehorra, oinak irrista ez daitezen.',
     },
     instructions: {
-      en: "Stand at arm's length from the wall, feet hip-width apart. Put the palms on it at shoulder height and shoulder width, fingers up. Keep the body in one line, bend the elbows diagonally back until the nose almost touches the wall, and push back slowly. Feet closer to the wall make it easier; farther away, harder. Common mistakes: letting the hips drop forward and rushing.",
-      es: 'Ponte a un brazo de distancia de la pared, con los pies a la anchura de la cadera. Apoya las palmas a la altura y la anchura de los hombros, con los dedos hacia arriba. Con el cuerpo en línea recta, dobla los codos en diagonal hacia atrás hasta que la nariz casi toque la pared, y empuja despacio. Con los pies más cerca de la pared es más fácil; más lejos, más difícil. Errores comunes: dejar caer la cadera hacia delante e ir con prisa.',
-      eu: 'Jarri hormatik beso bateko distantziara, oinak aldaken zabaleran. Jarri esku-ahurrak horman, sorbalden altueran eta zabaleran, hatzak gora begira. Gorputza lerro zuzenean duzula, tolestu ukondoak diagonalean atzera sudurrak ia horma ukitu arte, eta bultzatu poliki. Oinak hormatik hurbilago, errazagoa; urrunago, zailagoa. Ohiko akatsak: aldakak aurrera erortzen uztea eta presaka aritzea.',
+      steps: [
+        {
+          en: "Stand at arm's length from the wall, feet hip-width apart.",
+          es: 'Ponte a un brazo de distancia de la pared, con los pies a la anchura de la cadera.',
+          eu: 'Jarri hormatik beso bateko distantziara, oinak aldaken zabaleran.',
+        },
+        {
+          en: 'Put the palms on it at shoulder height and shoulder width, fingers up.',
+          es: 'Apoya las palmas a la altura y la anchura de los hombros, con los dedos hacia arriba.',
+          eu: 'Jarri esku-ahurrak horman, sorbalden altueran eta zabaleran, hatzak gora begira.',
+        },
+        {
+          en: 'Keep the body in one line, bend the elbows diagonally back until the nose almost touches the wall, and push back slowly.',
+          es: 'Con el cuerpo en línea recta, dobla los codos en diagonal hacia atrás hasta que la nariz casi toque la pared, y empuja despacio.',
+          eu: 'Gorputza lerro zuzenean duzula, tolestu ukondoak diagonalean atzera sudurrak ia horma ukitu arte, eta bultzatu poliki.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop forward.',
+          es: 'Dejar caer la cadera hacia delante.',
+          eu: 'Aldakak aurrera erortzen uztea.',
+        },
+        {
+          en: 'Rushing.',
+          es: 'Ir con prisa.',
+          eu: 'Presaka aritzea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Feet closer to the wall make it easier; farther away, harder.',
+          es: 'Con los pies más cerca de la pared es más fácil; más lejos, más difícil.',
+          eu: 'Oinak hormatik hurbilago, errazagoa; urrunago, zailagoa.',
+        },
+      ],
     },
     muscles: { chest: 2, triceps: 2, 'front-delts': 1 },
     sports: ['basketball', 'martial-arts'],
@@ -10646,9 +17921,35 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Nekatuta buruz gain eror zaitezke. Egin lurreko flexioak pikuan errazak zaizkizunean bakarrik, hasi maila baxuenean eta gelditu besoek huts egin aurretik.',
     },
     instructions: {
-      en: 'Put the hands on the floor in front of the stairs, facing away from them, and the toes on the first or second step. Walk the hands back until the hips are high, over the shoulders. Bend the elbows and lower the head slowly to a point slightly in front of the hands, so that head and hands make a triangle. Push back up. Common mistakes: letting the hips drop and opening the elbows wide.',
-      es: 'De espaldas a la escalera, pon las manos en el suelo delante de ella y las puntas de los pies en el primer o segundo escalón. Acerca las manos hasta que la cadera quede alta, sobre los hombros. Dobla los codos y baja despacio la cabeza a un punto algo por delante de las manos, de modo que cabeza y manos formen un triángulo. Empuja hacia arriba. Errores comunes: dejar caer la cadera y abrir mucho los codos.',
-      eu: 'Eskailerari bizkarra emanda, jarri eskuak lurrean haren aurrean eta oin-puntak lehen edo bigarren mailan. Hurbildu eskuak aldakak goian, sorbalden gainean, egon arte. Tolestu ukondoak eta jaitsi burua poliki eskuen aurretxoko puntu batera, buruak eta eskuek triangelu bat egin dezaten. Bultzatu gora. Ohiko akatsak: aldakak erortzen uztea eta ukondoak asko irekitzea.',
+      steps: [
+        {
+          en: 'Put the hands on the floor in front of the stairs, facing away from them, and the toes on the first or second step.',
+          es: 'De espaldas a la escalera, pon las manos en el suelo delante de ella y las puntas de los pies en el primer o segundo escalón.',
+          eu: 'Eskailerari bizkarra emanda, jarri eskuak lurrean haren aurrean eta oin-puntak lehen edo bigarren mailan.',
+        },
+        {
+          en: 'Walk the hands back until the hips are high, over the shoulders.',
+          es: 'Acerca las manos hasta que la cadera quede alta, sobre los hombros.',
+          eu: 'Hurbildu eskuak aldakak goian, sorbalden gainean, egon arte.',
+        },
+        {
+          en: 'Bend the elbows and lower the head slowly to a point slightly in front of the hands, so that head and hands make a triangle. Push back up.',
+          es: 'Dobla los codos y baja despacio la cabeza a un punto algo por delante de las manos, de modo que cabeza y manos formen un triángulo. Empuja hacia arriba.',
+          eu: 'Tolestu ukondoak eta jaitsi burua poliki eskuen aurretxoko puntu batera, buruak eta eskuek triangelu bat egin dezaten. Bultzatu gora.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Letting the hips drop.',
+          es: 'Dejar caer la cadera.',
+          eu: 'Aldakak erortzen uztea.',
+        },
+        {
+          en: 'Opening the elbows wide.',
+          es: 'Abrir mucho los codos.',
+          eu: 'Ukondoak asko irekitzea.',
+        },
+      ],
     },
     muscles: { 'front-delts': 3, triceps: 3, 'upper-back': 1 },
     sports: ['climbing', 'martial-arts'],
@@ -10678,9 +17979,42 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Besoak atzean edukitzeak sorbaldaren aurrealdea luzatzen du. Jaitsi gutxiago hor sentitzen baduzu, eta gelditu min ematen badu.',
     },
     instructions: {
-      en: 'Sit with the knees bent and the feet flat, the hands on the floor behind the hips and the fingers toward the feet. Lift the hips. Bend the elbows straight back to lower the body a few centimeters, then push until the arms are straight, without locking them hard. To make it easier, leave the hips on the floor and lean back into the arms. Common mistakes: pushing with the legs, moving only the hips and going too fast.',
-      es: 'Siéntate con las rodillas flexionadas y los pies apoyados, las manos en el suelo detrás de la cadera y los dedos hacia los pies. Sube la cadera. Dobla los codos hacia atrás para bajar el cuerpo unos centímetros y empuja hasta estirar los brazos, sin bloquearlos con fuerza. Para hacerlo más fácil, deja la cadera en el suelo e inclínate hacia atrás sobre los brazos. Errores comunes: empujar con las piernas, mover solo la cadera e ir demasiado rápido.',
-      eu: 'Eseri belaunak tolestuta eta oinak lurrean, eskuak lurrean aldaken atzean eta hatzak oinetarantz. Altxatu aldakak. Tolestu ukondoak atzerantz gorputza zentimetro batzuk jaisteko, eta bultzatu besoak luzatu arte, indarrez blokeatu gabe. Errazagoa egiteko, utzi aldakak lurrean eta makurtu atzera besoen gainean. Ohiko akatsak: hankekin bultzatzea, aldakak bakarrik mugitzea eta azkarregi joatea.',
+      steps: [
+        {
+          en: 'Sit with the knees bent and the feet flat, the hands on the floor behind the hips and the fingers toward the feet. Lift the hips.',
+          es: 'Siéntate con las rodillas flexionadas y los pies apoyados, las manos en el suelo detrás de la cadera y los dedos hacia los pies. Sube la cadera.',
+          eu: 'Eseri belaunak tolestuta eta oinak lurrean, eskuak lurrean aldaken atzean eta hatzak oinetarantz. Altxatu aldakak.',
+        },
+        {
+          en: 'Bend the elbows straight back to lower the body a few centimeters, then push until the arms are straight, without locking them hard.',
+          es: 'Dobla los codos hacia atrás para bajar el cuerpo unos centímetros y empuja hasta estirar los brazos, sin bloquearlos con fuerza.',
+          eu: 'Tolestu ukondoak atzerantz gorputza zentimetro batzuk jaisteko, eta bultzatu besoak luzatu arte, indarrez blokeatu gabe.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Pushing with the legs.',
+          es: 'Empujar con las piernas.',
+          eu: 'Hankekin bultzatzea.',
+        },
+        {
+          en: 'Moving only the hips.',
+          es: 'Mover solo la cadera.',
+          eu: 'Aldakak bakarrik mugitzea.',
+        },
+        {
+          en: 'Going too fast.',
+          es: 'Ir demasiado rápido.',
+          eu: 'Azkarregi joatea.',
+        },
+      ],
+      options: [
+        {
+          en: 'To make it easier, leave the hips on the floor and lean back into the arms.',
+          es: 'Para hacerlo más fácil, deja la cadera en el suelo e inclínate hacia atrás sobre los brazos.',
+          eu: 'Errazagoa egiteko, utzi aldakak lurrean eta makurtu atzera besoen gainean.',
+        },
+      ],
     },
     muscles: { triceps: 3, 'front-delts': 1 },
     sports: ['basketball', 'martial-arts'],
@@ -10715,9 +18049,52 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Nekatuta zaudela kutxarekin estropezu egin dezakezu. Erabili mugitzen ez den bat, eta jarri baxuagoa edo utzi mankuernak pausoak zaindu gabe ematen hasi aurretik.',
     },
     instructions: {
-      en: 'Stand side-on to the box with a dumbbell in each hand, arms straight at your sides. Put the whole near foot on the box, push through it and bring the other foot up beside it. Step down on the far side with the leading foot, in control, and bring the other one down. That is one rep; the next one goes back. Start with a low box and no weight. Common mistakes: stepping on the edge, resting the dumbbells on the thighs and dropping down.',
-      es: 'Ponte de lado al cajón con una mancuerna en cada mano y los brazos estirados a los lados. Apoya entero en el cajón el pie más cercano, empuja con él y sube el otro a su lado. Baja por el otro lado con el pie que va delante, controlando, y después baja el otro. Eso es una repetición; la siguiente es de vuelta. Empieza con un cajón bajo y sin peso. Errores comunes: pisar el borde, apoyar las mancuernas en los muslos y dejarse caer.',
-      eu: 'Jarri kutxaren alboan, mankuerna bat esku bakoitzean eta besoak luzatuta alboetan. Jarri gertuen duzun oin osoa kutxaren gainean, bultzatu harekin eta igo bestea ondora. Jaitsi beste aldetik aurretik doan oinarekin, kontrolatuta, eta jaitsi gero bestea. Hori errepikapen bat da; hurrengoa itzulerakoa da. Hasi kutxa baxu batekin eta pisurik gabe. Ohiko akatsak: ertza zapaltzea, mankuernak izterretan bermatzea eta kolpean jaistea.',
+      steps: [
+        {
+          en: 'Stand side-on to the box with a dumbbell in each hand, arms straight at your sides.',
+          es: 'Ponte de lado al cajón con una mancuerna en cada mano y los brazos estirados a los lados.',
+          eu: 'Jarri kutxaren alboan, mankuerna bat esku bakoitzean eta besoak luzatuta alboetan.',
+        },
+        {
+          en: 'Put the whole near foot on the box, push through it and bring the other foot up beside it.',
+          es: 'Apoya entero en el cajón el pie más cercano, empuja con él y sube el otro a su lado.',
+          eu: 'Jarri gertuen duzun oin osoa kutxaren gainean, bultzatu harekin eta igo bestea ondora.',
+        },
+        {
+          en: 'Step down on the far side with the leading foot, in control, and bring the other one down.',
+          es: 'Baja por el otro lado con el pie que va delante, controlando, y después baja el otro.',
+          eu: 'Jaitsi beste aldetik aurretik doan oinarekin, kontrolatuta, eta jaitsi gero bestea.',
+        },
+        {
+          en: 'That is one rep; the next one goes back.',
+          es: 'Eso es una repetición; la siguiente es de vuelta.',
+          eu: 'Hori errepikapen bat da; hurrengoa itzulerakoa da.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Stepping on the edge.',
+          es: 'Pisar el borde.',
+          eu: 'Ertza zapaltzea.',
+        },
+        {
+          en: 'Resting the dumbbells on the thighs.',
+          es: 'Apoyar las mancuernas en los muslos.',
+          eu: 'Mankuernak izterretan bermatzea.',
+        },
+        {
+          en: 'Dropping down.',
+          es: 'Dejarse caer.',
+          eu: 'Kolpean jaistea.',
+        },
+      ],
+      options: [
+        {
+          en: 'Start with a low box and no weight.',
+          es: 'Empieza con un cajón bajo y sin peso.',
+          eu: 'Hasi kutxa baxu batekin eta pisurik gabe.',
+        },
+      ],
     },
     muscles: { quads: 3, glutes: 3, calves: 1, forearms: 1 },
     sports: ['hiking', 'skiing', 'football', 'basketball'],
@@ -10753,9 +18130,45 @@ export const exerciseCatalog: CatalogExercise[] = [
       eu: 'Bankuan oreka gal dezakezu. Ikasi pisu gutxirekin edo lurrean, eta jaitsi hanka pixka bat gerrialdean nabaritzen baduzu.',
     },
     instructions: {
-      en: 'Kneel on a bench with one knee under the hip and the opposite hand under the shoulder. Stretch the other leg straight back, level with the body, and let the dumbbell hang from the free hand. Tighten the belly. Pull the elbow back toward the hip, stop for a moment and lower slowly. Finish, put the dumbbell down and switch. Common mistakes: using too much weight, turning the hips and arching the lower back.',
-      es: 'Apóyate en un banco con una rodilla bajo la cadera y la mano contraria bajo el hombro. Estira la otra pierna hacia atrás, a la altura del cuerpo, y deja colgar la mancuerna de la mano libre. Aprieta el abdomen. Lleva el codo atrás, hacia la cadera, para un momento y baja despacio. Termina, deja la mancuerna y cambia de lado. Errores comunes: usar demasiado peso, girar la cadera y arquear la zona lumbar.',
-      eu: 'Bermatu banku batean, belaun bat aldakaren azpian eta kontrako eskua sorbaldaren azpian. Luzatu beste hanka atzera, gorputzaren altueran, eta utzi mankuerna zintzilik esku libretik. Estutu sabela. Eraman ukondoa atzera, aldakarantz, gelditu une batez eta jaitsi poliki. Amaitu, utzi mankuerna eta aldatu aldez. Ohiko akatsak: pisu gehiegi erabiltzea, aldakak biratzea eta gerrialdea okertzea.',
+      steps: [
+        {
+          en: 'Kneel on a bench with one knee under the hip and the opposite hand under the shoulder.',
+          es: 'Apóyate en un banco con una rodilla bajo la cadera y la mano contraria bajo el hombro.',
+          eu: 'Bermatu banku batean, belaun bat aldakaren azpian eta kontrako eskua sorbaldaren azpian.',
+        },
+        {
+          en: 'Stretch the other leg straight back, level with the body, and let the dumbbell hang from the free hand. Tighten the belly.',
+          es: 'Estira la otra pierna hacia atrás, a la altura del cuerpo, y deja colgar la mancuerna de la mano libre. Aprieta el abdomen.',
+          eu: 'Luzatu beste hanka atzera, gorputzaren altueran, eta utzi mankuerna zintzilik esku libretik. Estutu sabela.',
+        },
+        {
+          en: 'Pull the elbow back toward the hip, stop for a moment and lower slowly.',
+          es: 'Lleva el codo atrás, hacia la cadera, para un momento y baja despacio.',
+          eu: 'Eraman ukondoa atzera, aldakarantz, gelditu une batez eta jaitsi poliki.',
+        },
+        {
+          en: 'Finish, put the dumbbell down and switch.',
+          es: 'Termina, deja la mancuerna y cambia de lado.',
+          eu: 'Amaitu, utzi mankuerna eta aldatu aldez.',
+        },
+      ],
+      mistakes: [
+        {
+          en: 'Using too much weight.',
+          es: 'Usar demasiado peso.',
+          eu: 'Pisu gehiegi erabiltzea.',
+        },
+        {
+          en: 'Turning the hips.',
+          es: 'Girar la cadera.',
+          eu: 'Aldakak biratzea.',
+        },
+        {
+          en: 'Arching the lower back.',
+          es: 'Arquear la zona lumbar.',
+          eu: 'Gerrialdea okertzea.',
+        },
+      ],
     },
     muscles: { lats: 3, 'upper-back': 3, biceps: 2, obliques: 2, 'rear-delts': 1, glutes: 1 },
     sports: ['climbing', 'rowing', 'surfing', 'swimming'],

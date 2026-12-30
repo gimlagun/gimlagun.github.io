@@ -8,8 +8,11 @@ import {
 } from '@/data/exercises'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { ExerciseFigure } from './ExerciseFigure'
+import { ExerciseInstructions } from './ExerciseInstructions'
 
 const chip = 'rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted'
+
+const sectionLabel = 'text-xs font-semibold tracking-wide text-ink uppercase'
 
 /** Number of cells in a muscle bar, one per level. */
 const MUSCLE_BAR_SEGMENTS = 4
@@ -17,7 +20,7 @@ const MUSCLE_BAR_SEGMENTS = 4
 function TextSection({ label, text }: { label: string; text: string }) {
   return (
     <div>
-      <dt className="text-xs font-semibold tracking-wide text-ink uppercase">{label}</dt>
+      <dt className={sectionLabel}>{label}</dt>
       <dd className="text-ink-muted">{text}</dd>
     </div>
   )
@@ -183,6 +186,12 @@ export function ExerciseDetails({
       <p className="text-sm text-ink-muted">{localizedText(shown.description, language)}</p>
 
       <dl className="flex flex-col gap-2 text-sm">
+        <div>
+          <dt className={sectionLabel}>{t('catalog.instructions')}</dt>
+          <dd className="pt-1">
+            <ExerciseInstructions instructions={shown.instructions} />
+          </dd>
+        </div>
         {shown.benefits ? (
           <TextSection
             label={t('catalog.benefits')}
@@ -191,12 +200,6 @@ export function ExerciseDetails({
         ) : null}
         {shown.risks ? (
           <TextSection label={t('catalog.risks')} text={localizedText(shown.risks, language)} />
-        ) : null}
-        {shown.instructions ? (
-          <TextSection
-            label={t('catalog.instructions')}
-            text={localizedText(shown.instructions, language)}
-          />
         ) : null}
       </dl>
 

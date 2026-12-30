@@ -25,6 +25,7 @@ import {
   loadRoutines,
   loadSessions,
   saveRoutines,
+  type ExerciseRef,
   type Routine,
 } from '@/lib/routines'
 
@@ -1609,5 +1610,32 @@ describe('time to get into position', () => {
     begin()
     advance(10_500)
     expect(phase()).toBe('work')
+  })
+
+  it('explains a catalog exercise in steps, and one of the user in their own words', async () => {
+    const own = setsRoutine('own', 'Own')
+    const withRef = (id: string, ref: ExerciseRef): OldRoutine => ({
+      ...own,
+      id,
+      blocks: own.blocks.map((block) =>
+        block.kind === 'sets' ? { ...block, exercise: { ...block.exercise, ref } } : block,
+      ),
+    })
+    save([
+      withRef('catalog', { source: 'catalog', catalogId: 'bench-press', name: null }),
+      withRef('custom', { source: 'custom', name: 'Sled', description: 'Push it to the wall.' }),
+    ])
+
+    const { unmount } = await open('/workout/catalog')
+    click('How to do it')
+    expect(screen.getByText(/^Lie with the eyes under the bar/).closest('ol')).toBeVisible()
+    expect(screen.getByRole('list', { name: 'Common mistakes' })).toBeVisible()
+    expect(screen.queryByText(/lower a barbell to the chest/i)).not.toBeInTheDocument()
+    unmount()
+
+    await open('/workout/custom')
+    click('How to do it')
+    expect(screen.getByText('Push it to the wall.')).toBeVisible()
+    expect(screen.queryByRole('list', { name: 'Common mistakes' })).not.toBeInTheDocument()
   })
 })

@@ -1,5 +1,6 @@
 // Runs a real workout in Chrome at 320 and 1920 px and photographs the figure at chosen seconds.
-//   npm run dev -- --port 5231          (in another terminal, with the code to try)
+//   npm run build && npm run preview -- --port 5231     (in another terminal, with the code to try;
+//     the dev server is too slow for this many browsers)
 //   npx vite-node tools/trial/workout.ts <folder> [http://localhost:5231] [hold,sides]
 // The last argument picks trials by their id.
 // Both sizes and all the sets run at the same time, so it takes as long as the longest set.
@@ -8,11 +9,22 @@ import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import type { Exercise, Format } from '@/lib/blockModel'
+import { exerciseName } from '@/lib/exerciseRef'
 import { catalogExerciseRef } from '@/lib/routines'
 import { withChrome, type Chrome } from '../figures/chrome'
 
-type Step = { at: number; do?: 'pause' | 'reload'; name: string }
-type Trial = { id: string; format: Format; exercise: Exercise; steps: Step[] }
+/** `howTo` opens the instructions in the workout; `details` the same exercise in its routine. */
+type Step = { at: number; do?: 'pause' | 'reload' | 'howTo' | 'details'; name: string }
+type Trial = {
+  id: string
+  format: Format
+  exercise: Exercise
+  /** A second exercise in the block, for a superset. */
+  also?: Exercise
+  /** The app speaks English unless a trial says otherwise. */
+  language?: 'es' | 'eu'
+  steps: Step[]
+}
 
 const exercise = (id: string, metric: 'reps' | 'time', value: number, inTurn = false) =>
   createExercise({
@@ -104,6 +116,23 @@ const trials: Trial[] = [
       { at: 22, name: 'still-held' },
     ],
   },
+  ...(['en', 'es', 'eu'] as const).map((language): Trial => ({
+    id: `texts-${language}`,
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('push-up', 'reps', 8),
+    ...(language === 'en' ? {} : { language }),
+    steps: [
+      { at: 11, do: 'howTo', name: 'how-to' },
+      { at: 14, do: 'details', name: 'details' },
+    ],
+  })),
+  {
+    id: 'texts-superset',
+    format: every(60),
+    exercise: exercise('bench-press', 'reps', 8),
+    also: exercise('single-arm-dumbbell-row', 'reps', 8),
+    steps: [{ at: 11, do: 'howTo', name: 'how-to' }],
+  },
 ]
 const sizes = [
   { width: 320, height: 640 },
@@ -137,7 +166,7 @@ const tap = (chrome: Chrome, text: string) =>
         if (button) { button.click(); return }
         await new Promise((done) => setTimeout(done, 100))
       }
-      throw new Error('No button: ${text}')
+      throw new Error('No button: ${text}. At ' + location.pathname + ': ' + document.body.innerText.slice(0, 300))
     })()`,
   )
 
@@ -179,7 +208,12 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
       id: 'trial',
       name: 'Trial',
       description: '',
-      blocks: [createBlock(trial.format, { id: 'b', exercises: [trial.exercise] })],
+      blocks: [
+        createBlock(trial.format, {
+          id: 'b',
+          exercises: [trial.exercise, ...(trial.also ? [trial.also] : [])],
+        }),
+      ],
       libraryRoutineId: null,
       readySeconds: null,
       createdAt: now,
@@ -188,10 +222,13 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
     await open(base)
     await evaluate(
       chrome,
-      `localStorage.setItem('gimlagun:routines', ${JSON.stringify(JSON.stringify([routine]))})`,
+      // The folder may hold the browser of an earlier trial, with its workout still going.
+      `localStorage.clear();
+       localStorage.setItem('gimlagun:routines', ${JSON.stringify(JSON.stringify([routine]))});
+       localStorage.setItem('gimlagun:lang', '${JSON.stringify(trial.language ?? 'en')}')`,
     )
     await open(`${base}/workout/trial`)
-    await tap(chrome, '^start')
+    await tap(chrome, '^(start|empezar|hasi)')
     const started = Date.now()
     for (const step of trial.steps) {
       await wait(started + step.at * 1000 - Date.now())
@@ -199,6 +236,15 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
       if (step.do === 'reload') {
         await open(`${base}/workout/trial`)
         await wait(1000)
+      }
+      if (step.do === 'howTo') await tap(chrome, '^(how to do it|cómo se hace|nola egin)')
+      if (step.do === 'details') {
+        await open(`${base}/routines/trial`)
+        const ref = trial.exercise.ref
+        await tap(chrome, exerciseName(ref, trial.language ?? 'en'))
+        // The panel opens with a transition, and the text is below the figure.
+        await wait(500)
+        await evaluate(chrome, `document.querySelector('ol')?.scrollIntoView({ block: 'center' })`)
       }
       await save(join(resolve(folder), `${name}-${step.at}-${step.name}.png`))
       console.log(`${name} ${step.at}s ${step.name}: ${await observe(chrome)}`)

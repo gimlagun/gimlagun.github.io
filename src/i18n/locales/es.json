@@ -42,6 +42,9 @@
     "benefits": "Beneficios",
     "risks": "Riesgos",
     "instructions": "Instrucciones",
+    "mistakes_one": "Error común",
+    "mistakes_other": "Errores comunes",
+    "options": "Opciones",
     "musclesHeading": "Músculos",
     "musclesInvolvedHeading": "Músculos implicados",
     "muscleLevels": {

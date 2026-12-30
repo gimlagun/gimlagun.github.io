@@ -31,10 +31,11 @@ export function readIds(ids: string[]): string[] {
 /** What the app says about an exercise, in English. */
 export function textsOf(id: string) {
   const exercise = exerciseCatalogById.get(id)
+  const { steps = [], mistakes = [], options = [] } = exercise?.instructions ?? {}
   return {
     name: exercise?.name.en ?? id,
     description: exercise?.description?.en ?? '',
-    instructions: exercise?.instructions?.en ?? '',
+    instructions: [...steps, ...mistakes, ...options].map(({ en }) => en).join(' '),
   }
 }
 

@@ -42,6 +42,9 @@
     "benefits": "Onurak",
     "risks": "Arriskuak",
     "instructions": "Jarraibideak",
+    "mistakes_one": "Ohiko akatsa",
+    "mistakes_other": "Ohiko akatsak",
+    "options": "Aukerak",
     "musclesHeading": "Muskuluak",
     "musclesInvolvedHeading": "Inplikatutako muskuluak",
     "muscleLevels": {
