@@ -1,0 +1,180 @@
+// Runs a real workout in Chrome at 320 and 1920 px and photographs the figure at chosen seconds.
+//   npm run dev -- --port 5231          (in another terminal, with the code to try)
+//   npx vite-node tools/trial/workout.ts <folder> [http://localhost:5231]
+// Both sizes and all the sets run at the same time, so it takes as long as the longest set.
+import { mkdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import process from 'node:process'
+import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
+import type { Exercise, Format } from '@/lib/blockModel'
+import { catalogExerciseRef } from '@/lib/routines'
+import { withChrome, type Chrome } from '../figures/chrome'
+
+type Step = { at: number; do?: 'pause' | 'reload'; name: string }
+type Trial = { id: string; format: Format; exercise: Exercise; steps: Step[] }
+
+const exercise = (id: string, metric: 'reps' | 'time', value: number, inTurn = false) =>
+  createExercise({
+    id,
+    ref: catalogExerciseRef(id),
+    sides: inTurn ? 'inTurn' : 'together',
+    targets: [createTarget({ metric, value })],
+  })
+const every = (seconds: number): Format => ({
+  kind: 'every',
+  rounds: 2,
+  seconds,
+  per: 'round',
+  restBetweenRounds: 0,
+})
+
+/** Seconds count from the tap on Start: the countdown takes the first 10. */
+const trials: Trial[] = [
+  {
+    id: 'hold',
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 30 },
+    exercise: exercise('deep-squat-hold', 'time', 20),
+    steps: [
+      { at: 5, name: 'countdown' },
+      { at: 11, name: 'held' },
+      { at: 15, do: 'reload', name: 'reloaded' },
+      { at: 28, name: 'still-held' },
+      { at: 34, name: 'rest' },
+    ],
+  },
+  {
+    id: 'reps',
+    format: every(45),
+    exercise: exercise('air-squat', 'reps', 8),
+    steps: [
+      { at: 11.2, name: 'squatting' },
+      { at: 18, do: 'pause', name: 'paused' },
+      { at: 21, name: 'still-paused' },
+    ],
+  },
+  {
+    id: 'waits',
+    format: every(45),
+    exercise: exercise('air-squat', 'reps', 8),
+    steps: [
+      { at: 28, name: 'last-squats' },
+      { at: 33, name: 'done-waiting' },
+      { at: 40, name: 'still-waiting' },
+    ],
+  },
+  {
+    id: 'sides',
+    format: every(60),
+    exercise: exercise('single-arm-dumbbell-row', 'reps', 8, true),
+    steps: [
+      { at: 11.2, name: 'left' },
+      { at: 32.2, name: 'right' },
+      { at: 53, name: 'done-waiting' },
+    ],
+  },
+]
+const sizes = [
+  { width: 320, height: 640 },
+  { width: 1920, height: 1080 },
+]
+
+const [folder = '', base = 'http://localhost:5231'] = process.argv.slice(2)
+if (!folder) throw new Error('Give a folder for the pictures')
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, Math.max(0, ms)))
+
+async function evaluate<T>({ send }: Chrome, expression: string): Promise<T> {
+  const { result, exceptionDetails } = await send<{
+    result: { value: T }
+    exceptionDetails?: { text: string }
+  }>('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+  if (exceptionDetails) throw new Error(`${exceptionDetails.text}: ${expression}`)
+  return result.value
+}
+
+/** Taps the first button whose text matches, once there is one. */
+const tap = (chrome: Chrome, text: string) =>
+  evaluate(
+    chrome,
+    `(async () => {
+      for (let i = 0; i < 100; i += 1) {
+        const button = [...document.querySelectorAll('button')].find((item) =>
+          new RegExp(${JSON.stringify(text)}, 'i').test(item.getAttribute('aria-label') ?? item.textContent))
+        if (button) { button.click(); return }
+        await new Promise((done) => setTimeout(done, 100))
+      }
+      throw new Error('No button: ${text}')
+    })()`,
+  )
+
+/** What can be read off the screen: the side, whether it moves in half a second, and any overflow. */
+const observe = (chrome: Chrome) =>
+  evaluate<string>(
+    chrome,
+    `(async () => {
+      const figure = document.querySelector('[data-workout-stage] [data-figure]')
+      const drawn = () => [...(figure?.querySelectorAll('path') ?? [])].map((p) => p.getAttribute('d')).join()
+      const before = drawn()
+      await new Promise((done) => setTimeout(done, 500))
+      const page = document.documentElement
+      return [
+        figure ? (before === drawn() ? 'still' : 'moving') : 'NO FIGURE',
+        figure?.hasAttribute('data-flipped') ? 'mirrored' : 'as drawn',
+        page.scrollWidth > page.clientWidth ? 'TOO WIDE' : 'fits',
+      ].join(', ')
+    })()`,
+  )
+
+async function run(trial: Trial, size: (typeof sizes)[number]) {
+  const name = `${trial.id}-${size.width}`
+  const own = join(resolve(folder), name)
+  mkdirSync(own, { recursive: true })
+  await withChrome(own, async (chrome) => {
+    const { send, open, save } = chrome
+    await send('Emulation.setDeviceMetricsOverride', {
+      ...size,
+      deviceScaleFactor: 1,
+      mobile: size.width < 600,
+    })
+    const now = new Date().toISOString()
+    const routine = {
+      id: 'trial',
+      name: 'Trial',
+      description: '',
+      blocks: [createBlock(trial.format, { id: 'b', exercises: [trial.exercise] })],
+      libraryRoutineId: null,
+      readySeconds: null,
+      createdAt: now,
+      updatedAt: now,
+    }
+    await open(base)
+    await evaluate(
+      chrome,
+      `localStorage.setItem('gimlagun:routines', ${JSON.stringify(JSON.stringify([routine]))})`,
+    )
+    await open(`${base}/workout/trial`)
+    await tap(chrome, '^start')
+    const started = Date.now()
+    for (const step of trial.steps) {
+      await wait(started + step.at * 1000 - Date.now())
+      if (step.do === 'pause') await tap(chrome, '^pause')
+      if (step.do === 'reload') {
+        await open(`${base}/workout/trial`)
+        await wait(1000)
+      }
+      await save(join(resolve(folder), `${name}-${step.at}-${step.name}.png`))
+      console.log(`${name} ${step.at}s ${step.name}: ${await observe(chrome)}`)
+    }
+  })
+}
+
+// Every browser gets to close, also when one of them fails.
+const results = await Promise.allSettled(
+  trials.flatMap((trial) => sizes.map((size) => run(trial, size))),
+)
+for (const result of results) {
+  if (result.status === 'rejected') {
+    console.error(result.reason)
+    process.exitCode = 1
+  }
+}

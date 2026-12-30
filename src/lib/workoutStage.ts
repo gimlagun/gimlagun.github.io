@@ -5,6 +5,7 @@ import { blockPreset } from './blockPreset'
 import { exerciseCatalogId, exerciseName } from './exerciseRef'
 import { findExerciseAnimation } from './exerciseAnimation'
 import { withHoldTime } from './exerciseAmount'
+import type { Performance } from './character/performance'
 import { formatAmount } from './metrics'
 import type { Side } from './routines'
 import type { Run } from './runState'
@@ -20,6 +21,7 @@ import {
   segmentDone,
 } from './runTimeline'
 import type { Segment } from './segment'
+import { stagePerformance } from './stagePerformance'
 import { formatWeight, type WeightUnit } from './units'
 import type { WorkoutStep } from './workout'
 
@@ -66,6 +68,8 @@ export type Stage = {
   /** 1-based set or round counted through the repeats, and how many there are. Null for a list or an AMRAP. */
   round: { number: number; total: number } | null
   clock: StageClock | null
+  /** What the figure does now. Null for a list, whose figures only loop. */
+  performance: Performance | null
   /** What follows that work, when there is something. */
   next: StageNext | null
 }
@@ -79,6 +83,7 @@ const DONE: Stage = {
   side: null,
   round: null,
   clock: null,
+  performance: null,
   next: null,
 }
 
@@ -211,15 +216,21 @@ export function workoutStage({
     }
   }
 
+  const items = itemsOf(block, about, language)
+  const [single] = items
   return {
     state: resting ? 'next' : 'now',
     block,
     segment: about,
     step: stepOf(run, about, steps),
-    items: itemsOf(block, about, language),
+    items,
     side: about.side,
     round: roundOf(block, about),
     clock: clockOf(run, about, phase, now),
+    performance:
+      single && items.length === 1
+        ? stagePerformance(run, about, single.exercise, single.target, now)
+        : null,
     next,
   }
 }

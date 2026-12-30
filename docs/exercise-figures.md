@@ -218,6 +218,38 @@ behind and in front of the body, or move it with `back`. A box with `hides` (`pl
 the legs beyond it and not the ones on it. `tone` gives a second gray or the color
 of walls. Gear in authored scenes needs a `name` for the checks.
 
+## Performing the set
+
+In a workout the character does the set: it holds for as long as the hold lasts, does the repetitions and
+waits, changes sides and stops in a pause. In the library and in thumbnails it loops. So does a scene without
+`parts` or `reps`, everywhere.
+
+A scene says what it has to in three optional fields, next to `still`:
+
+- `parts`, for holds: `enter`, `work` and `exit` as loop times, and `workSeconds`, how long one pass of `work`
+  takes. It repeats without a seam, so it must end as it starts, and `enter` must start where `exit` ends. A
+  test checks both. The times are usually the stops of the scene's `tempo`.
+- `reps`: repetitions in one loop. Write it also when it is 1: there is no default, because an exercise that
+  alternates has 2.
+- `shows`: the side that works or is stretched, as the workout names it, or `both`. The other side is the mirror
+  image of the picture. No test can tell whether it is right: look at it.
+
+How it works:
+
+- `performanceAt` in `src/lib/character/performance.ts` is a pure function from a task and its seconds to a loop
+  time, a flip and whether it moves. Nothing is counted up, so a reload and `NowStrip` show the same pose.
+- `stagePerformance` in `src/lib/stagePerformance.ts` makes the task from the run: a loop, a `ready` (rest or
+  countdown) or the `work`, with the moment it began. `Stage.performance` carries it to `ExerciseFigure`.
+- In a rest it gets out of the hold, loops, and waits for the last 3 s. In a countdown it waits for the last
+  10 s. It gets into a hold in the last second of either, or in the first of the hold when nothing came before.
+  After Start now or Skip rest it is in position at once.
+- After a pause it stays in its pose through the countdown and goes on from there.
+- A set without a clock is shown again after 3 s, until Done. Lists, AMRAPs and work for time only loop.
+- With reduced motion it is the `still` pose, or the start position while it waits.
+
+`npx vite-node tools/trial/workout.ts <folder>` runs real workouts at 320 and 1920 px against a server that is
+already running, photographs them at chosen seconds and says whether the figure moves. It takes a minute.
+
 ## Files
 
 - `body.ts`: the body, its painted sizes and vector helpers. `scene.ts`: what scene files are made of.

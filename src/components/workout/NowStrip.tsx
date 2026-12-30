@@ -43,6 +43,7 @@ export function NowStrip({
               key={item.id}
               catalogId={item.catalogId}
               label={item.name}
+              performance={stage.performance ?? undefined}
               className={`h-16 roomy:h-28 ${figures.length === 1 ? 'w-20 roomy:w-36' : 'w-12 roomy:w-24'}`}
             />
           ))}

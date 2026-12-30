@@ -27,7 +27,11 @@ export const scene = authored(
       }),
     }),
   },
-  { camera: { yaw: 35, pitch: 9 }, still: 0.48 },
+  {
+    camera: { yaw: 35, pitch: 9 },
+    still: 0.48,
+    parts: { enter: [0, 0.25], work: [0.25, 0.71], exit: [0.71, 1], workSeconds: 8 },
+  },
 )
 
 export const checks: SceneChecks = {

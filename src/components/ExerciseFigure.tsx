@@ -1,3 +1,4 @@
+import type { Performance } from '@/lib/character/performance'
 import { findCharacterScene } from '@/lib/character/scenes'
 import { findExerciseAnimation } from '@/lib/exerciseAnimation'
 import { CharacterFigure } from './CharacterFigure'
@@ -15,6 +16,8 @@ export function ExerciseFigure({
   time?: number
   /** Draws the pose the exercise is known by, without animating. */
   still?: boolean
+  /** The set to perform. Without it, or when the scene cannot, the figure loops. */
+  performance?: Performance
   className?: string
 }) {
   const animation = findExerciseAnimation(props.catalogId)

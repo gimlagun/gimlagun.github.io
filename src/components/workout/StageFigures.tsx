@@ -29,7 +29,12 @@ export function StageFigures({
       <div
         className={`min-h-0 min-w-0 p-2 transition-colors duration-300 sm:p-4 ${background} ${visibility}`}
       >
-        <ExerciseFigure catalogId={single.catalogId} label={single.name} className="size-full" />
+        <ExerciseFigure
+          catalogId={single.catalogId}
+          label={single.name}
+          performance={stage.performance ?? undefined}
+          className="size-full"
+        />
       </div>
     )
   }

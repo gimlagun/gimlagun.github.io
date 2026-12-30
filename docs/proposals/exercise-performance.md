@@ -1,7 +1,7 @@
 # The character performs the set
 
-**Status:** agreed on 2026-12-29, not built. Planned as releases F1 to F4 of [the roadmap](../roadmap.md).
-`docs/exercise-figures.md` describes the figures as they are. Checked against the new workout model on 2026-12-30: the
+**Status:** agreed on 2026-12-29. F1 is built: the function, the clock, the flip and three exercises, described
+in `docs/exercise-figures.md` (Performing the set). F2 to F4 of [the roadmap](../roadmap.md) are not. Checked against the new workout model on 2026-12-30: the
 timeline now gives the role, side, length and start of the work, so F1 reads it directly.
 
 Today the character repeats one short loop for ever, whatever the workout asks for. This is what it

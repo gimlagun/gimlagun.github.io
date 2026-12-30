@@ -16,4 +16,37 @@ describe('ExerciseFigure', () => {
     )
     expect(container).toBeEmptyDOMElement()
   })
+
+  it('shows the other side as the mirror image, and stands still in a pause', () => {
+    const paused = (side: 'left' | 'right', frozenAt: number) => (
+      <ExerciseFigure
+        catalogId="single-arm-dumbbell-row"
+        label="Row"
+        performance={{
+          task: {
+            kind: 'work',
+            side,
+            metric: 'reps',
+            value: 8,
+            sides: 'one',
+            ends: 'user',
+            inPosition: true,
+          },
+          startedAt: 0,
+          frozenAt,
+        }}
+      />
+    )
+    const { rerender } = render(paused('left', 1000))
+    const figure = screen.getByRole('img', { name: 'Row' })
+    const arm = () => figure.querySelector('[data-part="dumbbellL"], path:last-of-type')
+    const drawing = arm()?.getAttribute('d')
+    expect(drawing).toBeTruthy()
+    expect(figure.querySelector('g')).not.toHaveAttribute('transform')
+
+    // The same second of the other side: the same drawing, turned round.
+    rerender(paused('right', 1000))
+    expect(arm()?.getAttribute('d')).toBe(drawing)
+    expect(figure.querySelector('g')?.getAttribute('transform')).toContain('scale(-1 1)')
+  })
 })

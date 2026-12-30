@@ -6,6 +6,9 @@ import type { LiftHints } from './equipment/types'
 import { lift, liftFront, type BodyHints } from './lift'
 import { perform, type Movement } from './perform'
 
+/** From one loop time to another. */
+export type Part = [from: number, to: number]
+
 export type CharacterScene = {
   /** The body at a loop time in [0, 1]. */
   body: (t: number) => Body
@@ -14,6 +17,18 @@ export type CharacterScene = {
   still: number
   /** x of the face of a wall that the figure works against. */
   wall?: number
+  /**
+   * For holds: getting into position, being there and getting out. `work` repeats for as long as the
+   * hold lasts, once every `workSeconds`, so it has to end as it starts.
+   */
+  parts?: { enter: Part; work: Part; exit: Part; workSeconds: number }
+  /** Repetitions in one loop. Written also when it is 1; an exercise that alternates has 2. */
+  reps?: number
+  /**
+   * The side that works or is stretched, as the workout names it. `both`: the loop does one and then
+   * the other. The picture is mirrored for the side it does not show.
+   */
+  shows?: 'left' | 'right' | 'both'
   /** The movement data that the body is converted from, if it is not authored. */
   source?: ExerciseAnimation
 }

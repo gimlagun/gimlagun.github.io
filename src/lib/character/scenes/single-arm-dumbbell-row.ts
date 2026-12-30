@@ -42,7 +42,12 @@ const movement: Movement = {
   })),
   gear: (body) => [...bench, ...dumbbells()(body).filter(({ name }) => name === 'dumbbellL')],
 }
-const plain = authored(movement, { camera: { yaw: 32, pitch: 12 }, still: 0.42 })
+const plain = authored(movement, {
+  camera: { yaw: 32, pitch: 12 },
+  still: 0.42,
+  reps: 1,
+  shows: 'left',
+})
 export const scene = inFists({
   ...plain,
   // The palm lies flat on the bench.
