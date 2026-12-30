@@ -73,8 +73,12 @@ export function WorkoutSummary({
       // weights go target by target, and only when the routine has as many.
       if (saved && saved.targets.length === 1) {
         loads[id] = [weights.at(-1) ?? null]
-      } else if (saved && saved.targets.length === weights.length) {
-        loads[id] = weights
+      } else if (saved && weights.length >= saved.targets.length) {
+        // Rounds added during the workout come last, and the routine does not have them.
+        const own = weights.slice(0, saved.targets.length)
+        if (own.some((weight, round) => weight !== saved.targets[round]?.weightKg)) {
+          loads[id] = own
+        }
       }
     }
     return loads

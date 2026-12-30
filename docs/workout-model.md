@@ -449,8 +449,29 @@ The figure sits above the numbers, or beside them when the screen is wider than 
 ### The full routine
 
 A map, not a second screen. `RoutineOutline` has one row per block, with its figure, its target and how
-many sets or rounds are done. One row opens at a time, for **Do now** and for correcting a set. An AMRAP
+many sets or rounds are done. One row opens at a time, for **Do now**, for correcting a set and for changing what is left (see below). An AMRAP
 row has + and − for its rounds. There are no clocks or Start buttons here.
+
+## Changes during a workout
+
+`src/lib/runChanges.ts` changes the prescription of a started workout. It only changes `run.routine`, the copy of the workout,
+**never the saved routine**. Before Start there is nothing to change here: the draft follows the routine.
+
+- **Sets** (`setsChange`, `changeSets`): − and + under a block, for its sets, its rounds, or its repeats when it has several. A new
+  one is like the last one, with its weight. Only a last one that is not done, and that no clock is running, can go. AMRAP and
+  for-time blocks have no such buttons.
+  - A block that was over comes again: at once if the next one only waits, and after the block under way if that one has begun.
+- **Another exercise** (`canSwap`, `swapInWorkout`): **Swap** in the full routine, and on the main screen when one exercise is shown
+  and no clock runs its work. The picker is the one routines use, and the new exercise opens with the weight of its last time.
+  - **What is done stays with the old exercise.** With rounds done, the block is split: those rounds, then the ones left with the new
+    exercise. In a circuit, the round under way goes with the ones left, with its ticks. Inside a repeat there can be four parts.
+  - The first part keeps the ids of the block and its exercises, so history compares it. The new exercise always has a new id, so
+    its weights are never saved to the old one.
+  - Work of the old exercise under way stops, and the new one waits for Start when it is on a clock. A rest goes on if it is still there.
+  - An AMRAP or for-time block can only be swapped before it begins.
+  - **Undo** (`undoSwap`) is offered until the next set or Start.
+- **Afterwards**: `nextSteps`, `startingLoads` and the weights saved to the routine read the sets that the routine asks for, and leave
+  out the ones added.
 
 ## Session loads
 
@@ -661,7 +682,7 @@ number becomes a list with one value per repeat.
   `src/lib/blockValidation.ts` (stored data), `src/lib/exerciseRef.ts` (sides, loads, warm-up).
 - Engine: `src/lib/timeline.ts` (segments), `src/lib/runClock.ts` (actions), `src/lib/runTimeline.ts`
   (reading a run), `src/lib/runCues.ts` (cues), `src/lib/blockFlow.ts` (changing blocks),
-  `src/lib/workoutRun.ts` (actions and ticks), `src/lib/activeWorkout.ts` (store and opening),
+  `src/lib/runChanges.ts` (sets and swaps during a workout), `src/lib/workoutRun.ts` (actions and ticks), `src/lib/activeWorkout.ts` (store and opening),
   `src/lib/workout.ts` (sessions and loads), `src/lib/workoutStage.ts` (the screen's figures and clock).
 - Estimate and plans: `src/lib/timeEstimate.ts`, `src/lib/planSource.ts`, `src/lib/planExport.ts`,
   `src/data/defaultRoutines/build.ts`.
@@ -696,8 +717,8 @@ To add a **starting point** only, do steps 6 and 7 for the editor. It is a forma
 
 ## Not covered
 
-- Swapping a busy machine for an equivalent exercise, or moving one station out of a circuit. Do later moves
-  the whole block.
+- Moving one station out of a circuit. Do later moves the whole block.
+- Saving the changes made during a workout to the routine, except its weights.
 - Pausing or finishing a forgotten workout automatically.
 - Notifications while the app is closed (they need a server). A browser may silence or freeze a locked
   phone. Cues are not guaranteed there. The state is.

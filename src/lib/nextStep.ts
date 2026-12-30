@@ -101,8 +101,10 @@ type Last = { rounds: Round[]; weights: (number | null)[]; missed: boolean; max:
  */
 function readLast(block: Block, exercise: Exercise, items: readonly PerformedItem[]): Last | null {
   const count = entryCount(block, exercise)
-  const byIndex = new Map(items.map((item) => [item.setIndex, item]))
-  if (items.length !== count || byIndex.size !== count) {
+  // Sets added during that workout come after the ones the routine asks for, and do not count here.
+  const asked = items.filter((item) => item.setIndex < count)
+  const byIndex = new Map(asked.map((item) => [item.setIndex, item]))
+  if (asked.length !== count || byIndex.size !== count) {
     return null
   }
 
@@ -146,7 +148,7 @@ function readLast(block: Block, exercise: Exercise, items: readonly PerformedIte
     rounds,
     weights,
     missed: rounds.some(({ target, reps }) => reps < (amountBottom(target.value) ?? 0)),
-    max: items.some(({ actual }) => (actual.rpe ?? 0) >= MAX_EFFORT),
+    max: asked.some(({ actual }) => (actual.rpe ?? 0) >= MAX_EFFORT),
   }
 }
 

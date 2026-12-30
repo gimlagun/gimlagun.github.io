@@ -122,6 +122,18 @@ describe('nextSteps: fixed reps', () => {
     })
   })
 
+  it('reads the sets that were asked for, and not one added during the workout', () => {
+    const routine = routineOf({ weightKg: 60 })
+    const steps = (reps: number[]) =>
+      nextSteps(routine, [session(routine, day(10), reps, { weights: 60 })], {
+        language: 'en',
+        unit: 'kg',
+        now: NOW,
+      })
+    expect(steps([10, 10, 10, 6]).x).toMatchObject({ kind: 'load' })
+    expect(steps([10, 10])).toEqual({})
+  })
+
   it('stays when reps were missed or a set was rated max', () => {
     expect(after({}, [10, 10, 9], { weights: 40 })).toMatchObject({
       kind: 'same',

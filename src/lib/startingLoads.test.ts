@@ -165,4 +165,15 @@ describe('startingLoads by target', () => {
       squat: [62.5, 72.5, 82.5],
     })
   })
+
+  it('leaves out a round added during the workout', () => {
+    const routine = squatRoutine(null)
+    const targets = [10, 8, 6].map((value) => createTarget({ value, weightKg: null }))
+    routine.blocks = [sets('squat', 'back-squat', ...targets)]
+    const source = done(AFTER, 'block', 10, 40, 50, 60, 60)
+    source.items.forEach((item, round) => {
+      item.roundIndex = round
+    })
+    expect(startingLoads(routine, [source], 'en')).toEqual({ squat: [40, 50, 60] })
+  })
 })

@@ -14,7 +14,13 @@ import { catalogExerciseRef } from '@/lib/routines'
 import { withChrome, type Chrome } from '../figures/chrome'
 
 /** `howTo` opens the instructions in the workout; `details` the same exercise in its routine. */
-type Step = { at: number; do?: 'pause' | 'reload' | 'howTo' | 'details'; name: string }
+/** `tap` presses buttons in turn, each found by the start of its name. */
+type Step = {
+  at: number
+  do?: 'pause' | 'reload' | 'howTo' | 'details'
+  tap?: string[]
+  name: string
+}
 type Trial = {
   id: string
   format: Format
@@ -151,6 +157,47 @@ const trials: Trial[] = [
       { at: 14, do: 'details', name: 'details' },
     ],
   })),
+  ...(['en', 'es', 'eu'] as const).map((language): Trial => ({
+    id: `midway-${language}`,
+    format: { kind: 'untilDone', rounds: 2, restBetweenExercises: 0, restBetweenRounds: 60 },
+    exercise: exercise('bench-press', 'reps', 8),
+    ...(language === 'en' ? {} : { language }),
+    steps: [
+      { at: 1, name: 'working' },
+      { at: 3, tap: ['^(done|hecho|eginda)$'], name: 'rest' },
+      {
+        at: 5,
+        tap: [
+          '^(show full|mostrar rutina|erakutsi errutina)',
+          exerciseName(catalogExerciseRef('bench-press'), language),
+          '· (more|más|gehiago)$',
+        ],
+        name: 'set-added',
+      },
+      { at: 7, tap: ['^(swap|cambiar|aldatu) '], name: 'picker' },
+      {
+        at: 9,
+        tap: [`^${exerciseName(catalogExerciseRef('dumbbell-bench-press'), language)}`],
+        name: 'swapped',
+      },
+      { at: 11, do: 'reload', name: 'reloaded' },
+      {
+        at: 13,
+        tap: ['^(show full|mostrar rutina|erakutsi errutina)'],
+        name: 'routine',
+      },
+    ],
+  })),
+  {
+    id: 'midway-superset',
+    format: every(60),
+    exercise: exercise('bench-press', 'reps', 8),
+    also: exercise('single-arm-dumbbell-row', 'reps', 8, true),
+    steps: [
+      { at: 11, tap: ['^show full', '^emom'], name: 'routine' },
+      { at: 13, tap: ['^swap single'], name: 'picker' },
+    ],
+  },
   {
     id: 'texts-superset',
     format: every(60),
@@ -258,6 +305,10 @@ async function run(trial: Trial, size: (typeof sizes)[number]) {
     for (const step of trial.steps) {
       await wait(started + step.at * 1000 - Date.now())
       if (step.do === 'pause') await tap(chrome, '^pause')
+      for (const name of step.tap ?? []) {
+        await tap(chrome, name)
+        await wait(300)
+      }
       if (step.do === 'reload') {
         await open(`${base}/workout/trial`)
         await wait(1000)

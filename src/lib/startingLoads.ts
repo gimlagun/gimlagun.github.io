@@ -12,7 +12,7 @@ import type { RunLoads } from './runState'
  * reps, so a heavy triple never becomes the weight for a set of ten.
  */
 export function startingLoads(
-  routine: Routine,
+  routine: Pick<Routine, 'blocks' | 'updatedAt'>,
   sources: readonly PerformanceSource[],
   language: string,
 ): RunLoads {
@@ -39,9 +39,11 @@ export function startingLoads(
       let picked = false
       const weights = exercise.targets.map(({ metric, value, weightKg }, round) => {
         // With a weight for each round, every round follows its own.
+        // A round added during a workout comes after them, and is not one of them.
+        const roundOf = (item: PerformedItem) =>
+          block.repeat.times > 1 ? item.roundIndex % rounds : item.roundIndex
         const here = last(
-          (item) =>
-            item.blockId === block.id && (rounds === 1 || item.roundIndex % rounds === round),
+          (item) => item.blockId === block.id && (rounds === 1 || roundOf(item) === round),
         )
         // A weight logged before must not bring back a field the exercise does not have.
         if (!exerciseTakesWeight(exercise.ref, weightKg)) {

@@ -37,7 +37,7 @@ const MAX_TRANSITIONS = 10_000
 
 // --- Creating ------------------------------------------------------------------------------
 
-function plannedEntry(block: Block, exerciseIndex: number, index: number): RunEntry {
+export function plannedEntry(block: Block, exerciseIndex: number, index: number): RunEntry {
   const exercise = block.exercises[exerciseIndex]
   const position = exercise ? entryPosition(block, exercise, index) : null
   const target: Target | null =
@@ -205,14 +205,14 @@ function moveOn(run: Run, index: number, at: number, fromSetup = false): Run {
 }
 
 /** The position after the blocks changed order: the one that comes now opens. */
-function reopen(run: Run, at: number): Run {
+export function reopen(run: Run, at: number): Run {
   const compiled = compiledRun(run)
   const target = firstWorkIndex(run)
   return target < 0 ? { ...run, position: null } : openBlock(run, compiled, target, at)
 }
 
 /** Goes back to work that is to be done again: it waits when it is on a clock. */
-function reopenAt(run: Run, index: number, at: number): Run {
+export function reopenAt(run: Run, index: number, at: number): Run {
   const compiled = compiledRun(run)
   const segment = compiled.timeline[index]
   if (!segment) {
@@ -651,7 +651,7 @@ function setWorkDone(run: Run): Run {
  * Leaves a place that has nothing left to do, once its sets are ticked by hand: what waited goes
  * to the next work, and a rest or a countdown after the last set ends. A running clock goes on.
  */
-function settle(run: Run, at: number): Run {
+export function settle(run: Run, at: number): Run {
   const position = run.position
   const current = currentSegment(run)
   if (!position || !current) {
@@ -1070,7 +1070,7 @@ export function undoLoggedAway(run: Run): Run {
 /** Where a block was before Do later or Do now, so the move can be taken back. */
 export type LaterMove = { blockId: string; index: number }
 
-function blockHasWork(run: Run, blockId: string): boolean {
+export function blockHasWork(run: Run, blockId: string): boolean {
   return compiledRun(run).timeline.some(
     (segment) =>
       segment.blockId === blockId && segment.role === 'work' && !segmentDone(run, segment),
@@ -1082,7 +1082,7 @@ function stopRunning(run: Run, now: number): Run {
   return cancelWork(run, now)
 }
 
-function runningClock(run: Run): boolean {
+export function runningClock(run: Run): boolean {
   const segment = currentSegment(run)
   const position = run.position
   return !!segment && !!position && needsClock(segment) && position.startedAt !== null

@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useNow } from '@/hooks/useNow'
+import { usePlans } from '@/hooks/usePlans'
+import { ExerciseSwapPicker } from '@/components/ExerciseSwapPicker'
 import { NowPanel, type EndedAmrap, type Tool } from '@/components/workout/NowPanel'
 import { NowStrip } from '@/components/workout/NowStrip'
 import { RoutineOutline, type OutlineActions } from '@/components/workout/RoutineOutline'
@@ -32,6 +34,7 @@ import {
   workoutSteps,
   type WorkoutStep,
 } from '@/lib/workout'
+import { canSwap, changeSets, swapInWorkout, undoSwap } from '@/lib/runChanges'
 import {
   addRound,
   adjustRest,
@@ -49,6 +52,7 @@ import {
   removeRound,
   restartWork,
   resume,
+  runningClock,
   setLoad,
   skip,
   snapshotWork,
@@ -74,6 +78,8 @@ import {
 import type { Segment } from '@/lib/segment'
 import { runAction } from '@/lib/workoutRun'
 import { announce } from '@/lib/announcements'
+import { startingLoads } from '@/lib/startingLoads'
+import { swapPreferences } from '@/lib/suggestions'
 import { appendSession, loadSessions } from '@/lib/routines'
 import { dangerButton, primaryButton, stageButton } from '@/lib/styles'
 import { useSoundTool } from '@/hooks/useSoundTool'
@@ -144,9 +150,18 @@ export function WorkoutRun({
   const [blockUndo, setBlockUndo] = useState<WorkSnapshot | null>(null)
   // A block just moved, until the next logged set or Start: it can be taken back.
   const [moved, setMoved] = useState<{ move: LaterMove; to: 'later' | 'now' } | null>(null)
+  // An exercise just swapped, with the workout as it was. The clock logging a set ends the offer.
+  const [swapped, setSwapped] = useState<{ before: Run; done: number } | null>(null)
+  const swapNews = swapped && swapped.done === countDoneSets(workout) ? swapped : null
   const movedText = moved
     ? t(moved.to === 'later' ? 'workout.laterMoved' : 'workout.nowMoved')
-    : null
+    : swapNews
+      ? t('workout.swapped')
+      : null
+  // The exercise that the picker looks for a replacement of.
+  const [swapping, setSwapping] = useState<string | null>(null)
+  const { activePlans } = usePlans()
+  const swapOptions = useMemo(() => swapPreferences(activePlans), [activePlans])
   const [finishError, setFinishError] = useState<string | null>(null)
   // Last set ticked off, so the rest bar can ask for its effort while it rests.
   const [lastDone, setLastDone] = useState<{ key: string; index: number } | null>(null)
@@ -296,14 +311,14 @@ export function WorkoutRun({
             : t('workout.restStarted', { time: formatTimeSpan(restNews.seconds) })
   useEffect(() => {
     announce(restMessage)
-  }, [restMessage, moved])
+  }, [restMessage, moved, swapped])
 
   // The new current exercise is where the user looks next, so the focus goes to its heading.
   useEffect(() => {
-    if (moved) {
+    if (moved || swapped) {
       headingRef.current?.focus()
     }
-  }, [moved])
+  }, [moved, swapped])
   useEffect(() => () => announce(null), [])
 
   // Pause and Resume trade places in the bar: the focus follows, so it never lands on the page.
@@ -318,6 +333,12 @@ export function WorkoutRun({
   }, [paused])
 
   const emptyRoutine = blocks.length === 0 || blocks.every(blockIsEmpty)
+
+  /** The last move or swap can no longer be taken back. */
+  function forgetMoves() {
+    setMoved(null)
+    setSwapped(null)
+  }
 
   /** Lets the workout go a step further as the user asks for it. */
   function act(change: (current: Run, at: number) => Run) {
@@ -368,7 +389,7 @@ export function WorkoutRun({
 
   /** Start: the workout, a block that waits, or the clock of what is next. */
   function startClock() {
-    setMoved(null)
+    forgetMoves()
     setBlockUndo(null)
     act((run, at) => start(run, at))
   }
@@ -382,7 +403,7 @@ export function WorkoutRun({
     if (done) {
       setLastRound(null)
       setFinishError(null)
-      setMoved(null)
+      forgetMoves()
       setLastDone({ key, index })
     } else {
       // The rest belonged to the set that was taken back: nothing to announce as over.
@@ -461,7 +482,7 @@ export function WorkoutRun({
     }
 
     primeSounds()
-    setMoved(null)
+    forgetMoves()
     setBlockUndo(null)
     setFinishError(null)
     setLastDone(null)
@@ -518,6 +539,7 @@ export function WorkoutRun({
     if (move) {
       restCancelledRef.current = wasResting
       setLastDone(null)
+      setSwapped(null)
       setMoved({ move, to })
     }
   }
@@ -532,7 +554,56 @@ export function WorkoutRun({
     setPanel(null)
   }
 
+  /** One more set of a block, or one less, for this workout only. */
+  function changeSetsOf(blockId: string, change: 1 | -1) {
+    setFinishError(null)
+    setBlockUndo(null)
+    forgetMoves()
+    act((run, at) => changeSets(run, at, blockId, change))
+  }
+
+  /** Another exercise for what is left of one, with the weight of the last time. */
+  function swapFor(catalogId: string) {
+    const from = blocks.flatMap((block) => block.exercises).find(({ id }) => id === swapping)
+    if (!from) {
+      return
+    }
+
+    const wasResting = isResting(workout, Date.now())
+    let before: Run | null = null
+    const after = act((run, at) => {
+      const next = swapInWorkout(run, at, from.id, catalogId, (changed) =>
+        startingLoads({ ...run.routine, blocks: changed }, pastPerformance, language),
+      )
+      before = next === run ? null : run
+      return next
+    })
+    if (!before || !after) {
+      return
+    }
+
+    // The rest it cancelled is no news: the swap is.
+    restCancelledRef.current = wasResting && !isResting(after, Date.now())
+    setLastDone(null)
+    setLastRound(null)
+    setBlockUndo(null)
+    setMoved(null)
+    setSwapped({
+      before,
+      done: countDoneSets(after),
+    })
+    // The new exercise, or the way back, is on the stage.
+    setPanel(null)
+  }
+
   function undoMove() {
+    if (swapNews) {
+      setSwapped(null)
+      act((run, at) => undoSwap(run, at, swapNews.before))
+      headingRef.current?.focus()
+      return
+    }
+
     if (!moved) {
       return
     }
@@ -561,7 +632,7 @@ export function WorkoutRun({
   function addRoundTo(blockId: string) {
     const segment = amrapSegment(blockId)
     if (segment) {
-      setMoved(null)
+      forgetMoves()
       act((run, at) => addRound(run, at, segment.id))
     }
   }
@@ -579,6 +650,8 @@ export function WorkoutRun({
     addRound: addRoundTo,
     undoRound: undoRoundOf,
     doNow: doBlockNow,
+    changeSets: changeSetsOf,
+    swap: setSwapping,
   }
 
   function finishWorkout() {
@@ -778,7 +851,7 @@ export function WorkoutRun({
       icon: 'restart',
       onClick: () => {
         primeSounds()
-        setMoved(null)
+        forgetMoves()
         act((run, at) => restartWork(run, at))
       },
     })
@@ -814,6 +887,17 @@ export function WorkoutRun({
       label: t('workout.doLater'),
       onClick: () => moveBlock('later', laterMove, doLater),
     })
+  }
+
+  // A machine that is taken: one exercise on screen, and no clock that the swap would stop.
+  const [swapItem, ...otherItems] = stage.items
+  if (
+    swapItem &&
+    otherItems.length === 0 &&
+    (!runningClock(workout) || phase === 'rest') &&
+    canSwap(workout, swapItem.id)
+  ) {
+    tools.push({ label: t('workout.swap'), onClick: () => setSwapping(swapItem.id) })
   }
 
   // The button that opens the loads leaves with them, so the focus moves along.
@@ -1003,6 +1087,13 @@ export function WorkoutRun({
           />
         </div>
       </div>
+
+      <ExerciseSwapPicker
+        exercise={exercises.find(({ id }) => id === swapping) ?? null}
+        options={swapOptions}
+        onClose={() => setSwapping(null)}
+        onSelect={swapFor}
+      />
     </div>
   )
 }

@@ -137,4 +137,4 @@ push-up or the one on the fists: their steps are our judgment.
 
 ## Not covered
 
-- Swapping during a workout.
+- Swaps made during a workout, which change only that workout (`docs/workout-model.md`, Changes during a workout).

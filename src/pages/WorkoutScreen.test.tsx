@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { pressFinish } from '@/test/routineMap'
+import { openRoutine, pressFinish } from '@/test/routineMap'
 import App from '@/App'
 import { setReadySeconds } from '@/lib/readySeconds'
 import { getActiveWorkout } from '@/lib/activeWorkout'
@@ -516,5 +516,77 @@ describe('what the new model allows', () => {
     fireEvent.change(field, { target: { value: '15' } })
     click('Done')
     expect(getActiveWorkout()?.entries.press?.[1]).toMatchObject({ done: true, value: 15 })
+  })
+})
+
+describe('changes during a workout', () => {
+  const openBlock = (name: RegExp) => {
+    openRoutine()
+    const row = [...document.querySelectorAll<HTMLElement>('#full-routine h2 button')].find(
+      (item) => name.test(item.textContent ?? ''),
+    )
+    if (row?.getAttribute('aria-expanded') === 'false') {
+      fireEvent.click(row)
+    }
+  }
+
+  it('adds a set for this workout only, and takes it away', async () => {
+    await open('/workout/strength')
+    openBlock(/Squat/)
+    expect(screen.queryByRole('button', { name: 'Squat · Sets · More' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide full routine' }))
+
+    start()
+    openBlock(/Squat/)
+    click('Squat · Sets · More')
+    expect(screen.getAllByRole('checkbox')).toHaveLength(4)
+    expect(entry(3)).toMatchObject({ value: 5, weightKg: 60, done: false })
+    expect(loadRoutines()[0]?.blocks).toEqual(strength.blocks)
+
+    click('Squat · Sets · Less')
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3)
+  })
+
+  it('goes on when a set is added after the last one', async () => {
+    await open('/workout/strength')
+    start()
+    for (let index = 0; index < 3; index += 1) {
+      openBlock(/Squat/)
+      fireEvent.click(screen.getAllByRole('checkbox')[index] as HTMLElement)
+    }
+    expect(getActiveWorkout()?.position).toBeNull()
+    click('Squat · Sets · More')
+    click('Hide full routine')
+    expect(now().getByText('Squat')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument()
+  })
+
+  it('swaps what is left of an exercise, survives a reload and can be undone', async () => {
+    const page = await open('/workout/strength')
+    start()
+    click('Done')
+    advance(600)
+    click('Swap')
+    const dialog = within(screen.getByRole('dialog'))
+    fireEvent.change(dialog.getByRole('searchbox'), { target: { value: 'goblet squat' } })
+    fireEvent.click(dialog.getAllByRole('button', { name: /^Goblet squat/ })[0] as HTMLElement)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(now().getByText(/Exercise swapped/)).toBeInTheDocument()
+    expect(getActiveWorkout()?.routine.blocks).toHaveLength(2)
+    expect(loadRoutines()[0]?.blocks).toEqual(strength.blocks)
+
+    click('Undo')
+    expect(getActiveWorkout()?.routine.blocks).toEqual(strength.blocks)
+    expect(entry(0)?.done).toBe(true)
+
+    click('Swap')
+    const again = within(screen.getByRole('dialog'))
+    fireEvent.change(again.getByRole('searchbox'), { target: { value: 'goblet squat' } })
+    fireEvent.click(again.getAllByRole('button', { name: /^Goblet squat/ })[0] as HTMLElement)
+    page.unmount()
+    await open('/workout/strength')
+    expect(getActiveWorkout()?.routine.blocks).toHaveLength(2)
+    pressFinish()
+    expect(loadSessions()[0]?.items.map((item) => item.exerciseName)).toEqual(['Squat'])
   })
 })

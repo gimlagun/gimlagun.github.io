@@ -21,6 +21,7 @@ import { lastPerformedSets, type PerformanceSource } from '@/lib/history'
 import { formatMetricValue } from '@/lib/metrics'
 import { blockPrescription } from '@/lib/routineForm'
 import type { Metric } from '@/lib/routines'
+import { canSwap, setsChange } from '@/lib/runChanges'
 import { nowMove } from '@/lib/runClock'
 import type { Run, RunEntry } from '@/lib/runState'
 import { segmentDone, timelineOf } from '@/lib/runTimeline'
@@ -36,6 +37,53 @@ export type OutlineActions = {
   undoRound: (blockId: string) => void
   /** Makes a block the current one and goes back to the figure. */
   doNow: (blockId: string) => void
+  /** One more set, round or repeat at the end of a block, or one less. */
+  changeSets: (blockId: string, change: 1 | -1) => void
+  /** Picks another exercise for what is left of this one. */
+  swap: (exerciseId: string) => void
+}
+
+/** A number of the block with a button on each side. */
+function Stepper({
+  label,
+  name,
+  value,
+  onLess,
+  onMore,
+}: {
+  label: string
+  /** What the buttons are called for screen readers. */
+  name: string
+  value: number
+  /** Null when it cannot go that way. */
+  onLess: (() => void) | null
+  onMore: (() => void) | null
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-sm font-medium roomy:text-lg display:text-2xl">{label}</span>
+      <button
+        type="button"
+        onClick={() => onLess?.()}
+        disabled={onLess === null}
+        aria-label={`${name} · ${t('workout.less')}`}
+        className={iconButton}
+      >
+        −
+      </button>
+      <output className="min-w-6 text-center text-lg font-semibold tabular-nums">{value}</output>
+      <button
+        type="button"
+        onClick={() => onMore?.()}
+        disabled={onMore === null}
+        aria-label={`${name} · ${t('workout.more')}`}
+        className={iconButton}
+      >
+        +
+      </button>
+    </div>
+  )
 }
 
 /** The middle of the movement says more than its start, which is standing for most of them. */
@@ -259,6 +307,16 @@ function BlockSets({
     )
   }
 
+  const sets = setsChange(workout, block.id)
+  const setsLabel =
+    sets &&
+    t(
+      { set: 'workout.setsDone', round: 'workout.roundsDone', repeat: 'workout.repeats' }[
+        sets.unit
+      ],
+    )
+  const swappable = items.filter((item) => canSwap(workout, item.id))
+
   // An AMRAP only counts rounds.
   const listed = block.format.kind !== 'amrap'
   const note = 'text-sm text-ink-muted roomy:text-base display:text-xl'
@@ -266,10 +324,28 @@ function BlockSets({
 
   return (
     <div className="flex flex-col gap-2 pb-3 pl-2">
-      {onDoNow ? (
-        <button type="button" onClick={onDoNow} className={`${stageButton} self-start`}>
-          {t('workout.doNow')}
-        </button>
+      {onDoNow || swappable.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {onDoNow ? (
+            <button type="button" onClick={onDoNow} className={stageButton}>
+              {t('workout.doNow')}
+            </button>
+          ) : null}
+          {swappable.map((item) => {
+            const label = t('planImport.swapExercise', { exercise: item.name })
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => actions.swap(item.id)}
+                aria-label={label}
+                className={`${stageButton} text-left`}
+              >
+                {grouped ? label : t('workout.swap')}
+              </button>
+            )
+          })}
+        </div>
       ) : null}
 
       {warmupOf && warmupOf.warmup.length > 0 && !done ? (
@@ -299,31 +375,13 @@ function BlockSets({
       )}
 
       {block.format.kind === 'amrap' && (done || rounds > 0) ? (
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-medium roomy:text-lg display:text-2xl">
-            {t('workout.roundsDone')}
-          </span>
-          <button
-            type="button"
-            onClick={() => actions.undoRound(block.id)}
-            disabled={rounds === 0}
-            aria-label={`${t('workout.amrap')} · ${t('workout.less')}`}
-            className={iconButton}
-          >
-            −
-          </button>
-          <output className="min-w-6 text-center text-lg font-semibold tabular-nums">
-            {rounds}
-          </output>
-          <button
-            type="button"
-            onClick={() => actions.addRound(block.id)}
-            aria-label={`${t('workout.amrap')} · ${t('workout.more')}`}
-            className={iconButton}
-          >
-            +
-          </button>
-        </div>
+        <Stepper
+          label={t('workout.roundsDone')}
+          name={t('workout.amrap')}
+          value={rounds}
+          onLess={rounds > 0 ? () => actions.undoRound(block.id) : null}
+          onMore={() => actions.addRound(block.id)}
+        />
       ) : null}
 
       {!listed ? null : grouped ? (
@@ -350,14 +408,24 @@ function BlockSets({
           )}
         </ul>
       )}
+
+      {sets && setsLabel ? (
+        <Stepper
+          label={setsLabel}
+          name={`${items.map((item) => item.name).join(' + ')} · ${setsLabel}`}
+          value={sets.sets}
+          onLess={sets.canRemove ? () => actions.changeSets(block.id, -1) : null}
+          onMore={sets.canAdd ? () => actions.changeSets(block.id, 1) : null}
+        />
+      ) : null}
     </div>
   )
 }
 
 /**
  * The map of the workout: what is done, where the user is and what is left, one row per block.
- * The figure and the clock lead the set under way, so here a row only opens to do a block now or
- * to correct a set.
+ * The figure and the clock lead the set under way, so here a row only opens to do a block now, to
+ * correct a set, or to change what is left of it.
  */
 export function RoutineOutline({
   workout,
