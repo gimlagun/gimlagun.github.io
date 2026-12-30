@@ -298,9 +298,9 @@ export const libraryPlans: LibraryPlan[] = [
     rotation: ['ski-strength', 'ski-leg-endurance'],
     name: { en: 'Ski preseason', es: 'Pretemporada de esquí', eu: 'Eski-denboraldi aurrekoa' },
     description: {
-      en: 'Strength and leg endurance taking turns, for skiers and snowboarders. Start 6 to 8 weeks before the snow, and drop to one day a week once you are on it. When you complete every set, add a little weight or a few seconds.',
-      es: 'Fuerza y resistencia de piernas que se alternan, para esquí y snowboard. Empieza entre 6 y 8 semanas antes de la nieve y baja a un día por semana cuando ya estés en pistas. Cuando completes todas las series, añade un poco de peso o unos segundos.',
-      eu: 'Indarra eta hanken erresistentzia txandaka, eskirako eta snowboarderako. Hasi elurra baino 6-8 aste lehenago, eta jaitsi astean egun batera pistetan hastean. Serie guztiak osatzean, gehitu pisu pixka bat edo segundo batzuk.',
+      en: 'Strength and leg endurance taking turns, for skiers and snowboarders. Start 6 to 8 weeks before the snow, and once you are on it, change to “Ski season strength” one day a week. When you complete every set, add a little weight or a few seconds.',
+      es: 'Fuerza y resistencia de piernas que se alternan, para esquí y snowboard. Empieza entre 6 y 8 semanas antes de la nieve y cuando ya estés en pistas cambia a «Fuerza para la temporada de esquí», un día por semana. Cuando completes todas las series, añade un poco de peso o unos segundos.',
+      eu: 'Indarra eta hanken erresistentzia txandaka, eskirako eta snowboarderako. Hasi elurra baino 6-8 aste lehenago, eta pistetan hastean, aldatu «Eski-denboraldirako indarra» errutinara, astean egun batean. Serie guztiak osatzean, gehitu pisu pixka bat edo segundo batzuk.',
     },
   },
   {
@@ -315,9 +315,9 @@ export const libraryPlans: LibraryPlan[] = [
       eu: 'Prestatu elurrerako',
     },
     description: {
-      en: 'Leg strength at home and brisk walks taking turns, for new skiers and snowboarders. No equipment and no jumps. When every set feels easy, add reps or hold the wall sit longer.',
-      es: 'Fuerza de piernas en casa y caminatas a paso vivo que se alternan, para quien empieza con el esquí o el snowboard. Sin material y sin saltos. Cuando todas las series te resulten fáciles, añade repeticiones o aguanta más en la pared.',
-      eu: 'Hanken indarra etxean eta ibilaldi bizkorrak txandaka, eskian edo snowboardean hasten direnentzat. Materialik eta jauzirik gabe. Serie guztiak erraz egiten dituzunean, gehitu errepikapenak edo eutsi gehiago horman.',
+      en: 'Leg strength at home and brisk walks taking turns, for new skiers and snowboarders. No equipment and no jumps. When every set feels easy, add reps or hold the wall sit longer. Once you are on the snow, change to “Ski season strength at home” one day a week.',
+      es: 'Fuerza de piernas en casa y caminatas a paso vivo que se alternan, para quien empieza con el esquí o el snowboard. Sin material y sin saltos. Cuando todas las series te resulten fáciles, añade repeticiones o aguanta más en la pared. Cuando ya estés en la nieve, cambia a «Fuerza en casa para la temporada de esquí», un día por semana.',
+      eu: 'Hanken indarra etxean eta ibilaldi bizkorrak txandaka, eskian edo snowboardean hasten direnentzat. Materialik eta jauzirik gabe. Serie guztiak erraz egiten dituzunean, gehitu errepikapenak edo eutsi gehiago horman. Elurretan hastean, aldatu «Eski-denboraldirako indarra etxean» errutinara, astean egun batean.',
     },
   },
   {

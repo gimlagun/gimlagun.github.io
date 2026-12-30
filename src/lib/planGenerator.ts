@@ -53,7 +53,7 @@ import {
   skillPower,
   skillLiftIds,
   sportSpecificPowerIds,
-  slotsBySport,
+  sportSlotsFor,
   splitFor,
   TWO_SKILL_BLOCKS_MINUTES,
   steadyCardioForExperienced,
@@ -1501,7 +1501,9 @@ function routineDescription(
 
 /** The slots a sport day swaps in for the chosen sport, when it has its own. */
 function sportDaySlots(options: GeneratorOptions): Slot[] | undefined {
-  return options.goal === 'sport' && options.sport ? slotsBySport[options.sport] : undefined
+  return options.goal === 'sport' && options.sport
+    ? sportSlotsFor(options.sport, options.sessionMinutes, options.experience)
+    : undefined
 }
 
 /**

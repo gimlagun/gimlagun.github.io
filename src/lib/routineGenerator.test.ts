@@ -751,6 +751,29 @@ describe('generateRoutine', () => {
       }
     })
 
+    it('has one-leg or sideways strength in a short ski session, also for sore knees', () => {
+      // A clamshell or a hop does not count.
+      const strong = (id: string) => exerciseCatalogById.get(id)?.pattern === 'lunge'
+      const without = experienceLevelIds.flatMap((experience) =>
+        equipmentPresetIds.flatMap((preset) =>
+          ([[], ['knees']] as const).flatMap((easeOn) =>
+            Array.from({ length: 60 }, (_, index) => index + 1).flatMap((seed) => {
+              const asked = {
+                minutes: 20 as const,
+                experience,
+                equipment: equipmentPresets[preset],
+                easeOn: [...easeOn],
+              }
+              return idsOf('skiing', asked, seed).slice(1).flat().some(strong)
+                ? []
+                : [`${experience} ${preset} ${easeOn} ${seed}`]
+            }),
+          ),
+        ),
+      )
+      expect(without).toEqual([])
+    })
+
     it('does not depend on the goal, which it does not ask', () => {
       for (const sport of ['running', 'tennis'] as const) {
         expect(idsOf(sport, { goal: 'strength' })).toEqual(idsOf(sport, { goal: 'muscle' }))

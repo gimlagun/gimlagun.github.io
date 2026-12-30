@@ -683,12 +683,19 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Hanken erresistentzia eskirako',
     },
     description: {
-      en: 'Legs that last the whole run, on skis or a snowboard, with no equipment: side-to-side hops into a tuck hold, skater jumps with Cossack squats, and wall sits with core to finish.',
-      es: 'Piernas que aguantan toda la bajada, con esquís o snowboard y sin material: saltos laterales y posición de huevo, saltos de patinador con sentadilla cosaca, y sentadilla en pared con core para terminar.',
-      eu: 'Jaitsiera osoan irauten duten hankak, eskiekin edo snowboardarekin eta materialik gabe: alboko jauziak eta arrautza-jarrera, patinatzaile-jauziak squat kosakoarekin, eta hormako eserlekua core-arekin amaitzeko.',
+      en: 'Legs that last the whole run, on skis or a snowboard, with no equipment: ankles and hips to warm up, side-to-side hops into a tuck hold, skater jumps with Cossack squats, and wall sits with balance and core to finish.',
+      es: 'Piernas que aguantan toda la bajada, con esquís o snowboard y sin material: tobillos y cadera para calentar, saltos laterales y posición de huevo, saltos de patinador con sentadilla cosaca, y sentadilla en pared con equilibrio y core para terminar.',
+      eu: 'Jaitsiera osoan irauten duten hankak, eskiekin edo snowboardarekin eta materialik gabe: orkatilak eta aldaka berotzeko, alboko jauziak eta arrautza-jarrera, patinatzaile-jauziak squat kosakoarekin, eta hormako eserlekua orekarekin eta core-arekin amaitzeko.',
     },
     cue: 'control',
     blocks: [
+      {
+        kind: 'circuit',
+        exercises: [ex('ankle-rock', { value: 8 }), ex('hip-90-90-switch', { value: 5 })],
+        rounds: 1,
+        restBetweenExercisesSeconds: 10,
+        restBetweenRoundsSeconds: 15,
+      },
       {
         kind: 'circuit',
         exercises: [ex('line-hop', { value: 20 }), ex('tuck-hold', { value: 30 })],
@@ -707,10 +714,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
         kind: 'circuit',
         exercises: [
           ex('wall-sit', { value: 45 }),
+          ex('single-leg-balance', { value: 20 }),
           ex('plank-shoulder-tap', { value: 10 }),
           ex('side-plank', { value: 30 }),
         ],
-        rounds: 3,
+        rounds: 2,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 45,
       },

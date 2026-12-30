@@ -185,18 +185,19 @@ describe('blockFlow', () => {
 describe('library estimates', () => {
   it('stay within a minute of the old model', () => {
     const differences: { id: string; old: number; next: number }[] = []
+    const rewritten = ['ski-strength', 'ski-leg-endurance', 'ski-strength-home']
     for (const routine of defaultRoutines) {
       // The estimate the old model gave, frozen before it went (`upgrade/oldLibraryEstimates.json`).
       const old = (oldEstimates as Record<string, number>)[routine.id]
-      if (old === undefined) {
-        // Made since then, so there is nothing to compare it with.
+      if (old === undefined || rewritten.includes(routine.id)) {
+        // Made or given other exercises since then, so there is nothing to compare it with.
         continue
       }
       const next = routineEstimate(createRoutineFromDefault(routine, 'en').blocks)
       differences.push({ id: routine.id, old, next })
     }
 
-    expect(differences.length).toBe(88)
+    expect(differences.length).toBe(85)
     // A timed circuit of the old model kept its spare time after the last round, and the
     // conversion folds it into the rest between rounds, so the new timeline has no such tail and
     // `spareSeconds` of a timed block is 0: the old estimate is higher by the spare less the 60 s

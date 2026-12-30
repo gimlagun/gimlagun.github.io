@@ -265,6 +265,30 @@ export const slotsBySport: Partial<Record<SportId, Slot[]>> = {
 }
 
 /**
+ * Short ski sessions: the time limit drops what is not a main lift, so here one leg or sideways is
+ * one, in place of the slot of each. Beginners do fewer sets, so theirs fit as they are. The numbers
+ * are in docs/plan-generator.md, with the sport days.
+ */
+const shortSkiSlots: Slot[] = [
+  { patterns: ['squat'], role: 'main', exceptIds: skiHoldIds },
+  { patterns: ['lunge'], role: 'main', exceptIds: ['pistol-squat', 'shrimp-squat'] },
+  { patterns: ['hinge'], role: 'secondary' },
+  { patterns: ['squat'], role: 'accessory', onlyIds: skiHoldIds, optional: true, keep: true },
+  { patterns: ['core'], role: 'accessory' },
+]
+
+/** The slots a sport has of its own, for the length of the session. */
+export function sportSlotsFor(
+  sport: SportId,
+  sessionMinutes: number,
+  experience: ExperienceLevel,
+): Slot[] | undefined {
+  return sport === 'skiing' && sessionMinutes < 30 && experience !== 'beginner'
+    ? shortSkiSlots
+    : slotsBySport[sport]
+}
+
+/**
  * A core day names its exercises: the catalog has one `core` pattern, so only ids can tell holding
  * the trunk still from resisting rotation or bending at the hip. Skill holds are left out.
  */

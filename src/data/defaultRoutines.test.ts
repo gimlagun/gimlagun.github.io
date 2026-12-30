@@ -40,10 +40,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has ninety-two routines with unique ids', () => {
+  it('has ninety-four routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(92)
+    expect(ids).toHaveLength(94)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -55,6 +55,37 @@ describe('default routines library', () => {
     expect(kinds).toEqual(
       new Set(['sets', 'circuit', 'interval', 'amrap', 'emom', 'ladder', 'forTime']),
     )
+  })
+
+  it('covers what skiing asks for, with jumps only before the season', () => {
+    const ski = defaultRoutines.filter(({ id }) => id.startsWith('ski-'))
+    const wanted = {
+      mobility: ['ankle-rock'],
+      hips: ['hip-90-90-switch'],
+      balance: ['single-leg-balance', 'single-leg-reach'],
+      oneLeg: ['split-squat', 'cossack-squat'],
+      sideways: ['lateral-lunge', 'cossack-squat'],
+      trunk: ['side-plank'],
+    }
+    const jumps = ['jump-turn', 'line-hop', 'skater-jump']
+
+    expect(ski).toHaveLength(5)
+    for (const routine of ski) {
+      const ids = routineCatalogIds(routine)
+      for (const [quality, options] of Object.entries(wanted)) {
+        expect(
+          options.some((id) => ids.includes(id)),
+          `${routine.id}: ${quality}`,
+        ).toBe(true)
+      }
+      expect(
+        jumps.some((id) => ids.includes(id)),
+        routine.id,
+      ).toBe(['ski-strength', 'ski-leg-endurance'].includes(routine.id))
+      if (routine.id.startsWith('ski-season')) {
+        expect(defaultRoutineEstimatedMinutes(routine), routine.id).toBeLessThanOrEqual(25)
+      }
+    }
   })
 
   it('uses known categories', () => {

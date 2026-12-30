@@ -180,6 +180,8 @@ Goal overrides:
   days a press, shoulder care and grip next to the pulls, and surfing days add a vertical pull, a pop-up, one
   shoulder-care exercise and obliques work, with the press last. Football, basketball and skiing days (`balanceSports`) have a balance
   exercise in the warm-up, unless the user never wants it; ready-made plans are not held to it.
+  Below 30 minutes, ski sessions above beginner level have slots of their own (`sportSlotsFor`): a one-leg or sideways lunge is a main
+  lift there, because the time limit drops everything else. Over 60 seeds at home without equipment, intermediates had one in 0 sessions before and in all 60 after.
 
 - **General fitness** keeps the split of the table and adds to it: see [General fitness](#general-fitness).
 
@@ -545,7 +547,7 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `carries-and-core` widen the beginner and add-on options. Four-day beginners have
   `beginner-upper-lower`, a single band covers `band-anywhere`, runners have
   `start-running`, `run-and-strength` and `runner-strength`, skiers have `first-ski-preseason` and
-  `ski-preseason`, surfers have `first-waves` and `surf-training`, and
+  `ski-preseason`, whose texts lead to the routines for the season (`ski-season-strength`, `ski-season-strength-home`), surfers have `first-waves` and `surf-training`, and
   advanced lifters have the four-day `heavy-and-volume` split.
 - **Sport plans:** pairs that use the existing sport tags (climbing, rowing).
 

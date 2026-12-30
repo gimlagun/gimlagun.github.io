@@ -21,6 +21,7 @@ import {
   skillSharesBySport,
   jumpSports,
   slotsBySport,
+  sportSlotsFor,
   standInIds,
   TWO_SKILL_BLOCKS_MINUTES,
   type DayTemplate,
@@ -460,7 +461,10 @@ function routineTemplate(
   otherCardio: OtherCardio | undefined,
 ): DayTemplate {
   const base = dayTemplates[key] as DayTemplate
-  const ownSlots = options.goal === 'sport' && options.sport ? slotsBySport[options.sport] : null
+  const ownSlots =
+    options.goal === 'sport' && options.sport
+      ? sportSlotsFor(options.sport, options.sessionMinutes, options.experience)
+      : undefined
   // Their slots leave out what the sport does not need: no region is added to them.
   const template = {
     ...base,

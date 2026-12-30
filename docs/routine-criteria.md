@@ -259,6 +259,18 @@ What follows from both tables:
 - **Yoga** should lead to the mobility flow and the yoga library routine, not to a strength day.
 - **Skiing** has balance work every time, like football and basketball.
 
+### Skiing during the season
+
+`ski-season-strength` (dumbbells) and `ski-season-strength-home` (no equipment) keep what the preseason built, in about 25 minutes.
+
+- **Once a week, two sets, the usual weight.** Strength lasts with one session a week when the weight does not drop; older people may need
+  two sessions, and 2 or 3 sets, to keep muscle [78]. That is why the text offers two days from about 60: the age is our choice.
+- **Not the day before or after skiing** is our advice, not a finding. It comes from one study of 24 skiers, whose thigh strength while
+  lowering was still down a day after skiing [79].
+- **No jumps,** on purpose: skiing already loads the legs that way. Our choice.
+- **What each ski routine has:** ankles and hips to warm up, balance, strength on one leg and sideways, and trunk. Those for before the season
+  have jumps too, except the one at home. A test keeps it.
+
 ## Using the profile
 
 Principles:
@@ -658,3 +670,7 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
     [PMC8784358](https://pmc.ncbi.nlm.nih.gov/articles/PMC8784358/). 89 athletes.
 77. Weerkamp SA, et al. Factors associated with Achilles tendinopathy. _BMJ Open Sport Exerc Med._ 2026;12:e003387.
     [PMC13723899](https://pmc.ncbi.nlm.nih.gov/articles/PMC13723899/).
+78. Spiering BA, et al. Maintaining physical performance: the minimal dose of exercise. _J Strength Cond Res._
+    2021;35:1449-1458. [doi](https://doi.org/10.1519/JSC.0000000000003964). A review.
+79. Koller A, et al. Decrease in eccentric quadriceps and hamstring strength after prolonged skiing. _BMJ Open Sport
+    Exerc Med._ 2015;1:e000028. [PMC5117052](https://pmc.ncbi.nlm.nih.gov/articles/PMC5117052/).
