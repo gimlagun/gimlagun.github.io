@@ -38,7 +38,7 @@ import {
 } from '@/lib/filter'
 import { formatEstimate } from '@/lib/format'
 import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
-import { firstDayOf } from '@/lib/starter'
+import { pairDays } from '@/lib/starter'
 import { swapPreferences } from '@/lib/suggestions'
 import { chipClass, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -210,24 +210,18 @@ export function LibraryPage() {
       defaultRoutineEstimatedMinutes(a) - defaultRoutineEstimatedMinutes(b) ||
       localizedText(a.name, language).localeCompare(localizedText(b.name, language), language)
 
+    // A second day always goes right after its first day, even when it is shorter.
     if (!hasQuery) {
-      return matching.sort(byMinutes)
+      return pairDays(matching.sort(byMinutes), (a, b) => a.category === b.category)
     }
 
-    // With a query the best match comes first, and a second day right after its first day.
+    // With a query the best match comes first.
     const ranked = rankItems(matching, query, (routine) => textOf(routine)?.fields ?? [])
     const rankById = new Map(ranked.map(({ item, rank }) => [item.id, rank]))
     const ordered = ranked
       .map(({ item }) => item)
       .sort((a, b) => (rankById.get(a.id) ?? 4) - (rankById.get(b.id) ?? 4) || byMinutes(a, b))
-    for (const routine of [...ordered]) {
-      const first = firstDayOf(routine)
-      if (first && rankById.get(first.id) === rankById.get(routine.id)) {
-        ordered.splice(ordered.indexOf(routine), 1)
-        ordered.splice(ordered.indexOf(first) + 1, 0, routine)
-      }
-    }
-    return ordered
+    return pairDays(ordered, (a, b) => rankById.get(a.id) === rankById.get(b.id))
   }, [query, hasQuery, levels, categories, sports, equipment, durations, language, searchTexts])
 
   function renderCards(routines: readonly DefaultRoutine[]) {

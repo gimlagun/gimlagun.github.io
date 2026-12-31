@@ -731,9 +731,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ikasi ondo lurreratzen jauzi gogorragoak landu aurretik.',
     },
     description: {
-      en: 'Learn to land, then to jump: snap downs and small bounces, drops from a low box, jumps up and jumps for distance. Each step prepares the next, so keep the order. It starts with a warm-up and ends with some strength without landings. Use a box of 20-30 cm.',
-      es: 'Aprende a caer y después a saltar: bajadas rápidas y botes pequeños, caídas desde un cajón bajo, saltos hacia arriba y saltos de longitud. Cada paso prepara el siguiente, así que respeta el orden. Empieza con un calentamiento y acaba con algo de fuerza sin caídas. Usa un cajón de 20-30 cm.',
-      eu: 'Ikasi lurreratzen eta gero jauzi egiten: jaitsiera azkarrak eta errebote txikiak, erorketak kutxa baxu batetik, gorako jauziak eta luzerakoak. Urrats bakoitzak hurrengoa prestatzen du; beraz, errespetatu ordena. Berotze batekin hasten da, eta lurreratzerik gabeko indar pixka batekin amaitzen. Erabili 20-30 cm-ko kutxa.',
+      en: 'Learn to land, then to jump: snap downs and small bounces, drops from a low box, jumps up and jumps for distance. Each step prepares the next, so keep the order. For the first four sessions, leave out the jumps for distance, and add them when every landing is quiet. It starts with a warm-up and ends with some strength without landings. Use a box of 20-30 cm.',
+      es: 'Aprende a caer y después a saltar: bajadas rápidas y botes pequeños, caídas desde un cajón bajo, saltos hacia arriba y saltos de longitud. Cada paso prepara el siguiente, así que respeta el orden. En las cuatro primeras sesiones, deja fuera los saltos de longitud, y añádelos cuando todas las caídas sean silenciosas. Empieza con un calentamiento y acaba con algo de fuerza sin caídas. Usa un cajón de 20-30 cm.',
+      eu: 'Ikasi lurreratzen eta gero jauzi egiten: jaitsiera azkarrak eta errebote txikiak, erorketak kutxa baxu batetik, gorako jauziak eta luzerakoak. Urrats bakoitzak hurrengoa prestatzen du; beraz, errespetatu ordena. Lehen lau saioetan, utzi alde batera luzerako jauziak, eta gehitu lurreratze guztiak isilak direnean. Berotze batekin hasten da, eta lurreratzerik gabeko indar pixka batekin amaitzen. Erabili 20-30 cm-ko kutxa.',
     },
     cue: 'technique',
     blocks: [
@@ -1977,9 +1977,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Etxeko saio isila A-rekin txandakatzeko eguna, hura bezain laburra eta isila.',
     },
     description: {
-      en: 'Two groups of exercises and a bit of core with a pair of dumbbells: reverse lunges with a floor press, then bridges with a half-kneeling press and rows under a sturdy table. If you are interrupted after the first group, it still counts.',
-      es: 'Dos grupos de ejercicios y algo de core con un par de mancuernas: zancada inversa con press en el suelo, y después puente con press a media rodilla y remo bajo una mesa firme. Si te interrumpen después del primer grupo, también cuenta.',
-      eu: 'Bi ariketa-talde eta core pixka bat mankuerna pare batekin: atzerako urratsa lurreko press-arekin, eta ondoren zubia erdi-belauniko press-arekin eta mahai sendo baten azpiko arraunarekin. Lehen taldearen ondoren eteten bazaituzte ere, balio du.',
+      en: 'Two groups of exercises and a bit of core with a pair of dumbbells: reverse lunges with a floor press, then bridges with a half-kneeling press and rows under a sturdy table. If you are interrupted after the first group, it still counts. Do the lunges without weight until the step feels steady.',
+      es: 'Dos grupos de ejercicios y algo de core con un par de mancuernas: zancada inversa con press en el suelo, y después puente con press a media rodilla y remo bajo una mesa firme. Si te interrumpen después del primer grupo, también cuenta. Haz las zancadas sin peso hasta que el paso te resulte firme.',
+      eu: 'Bi ariketa-talde eta core pixka bat mankuerna pare batekin: atzerako urratsa lurreko press-arekin, eta ondoren zubia erdi-belauniko press-arekin eta mahai sendo baten azpiko arraunarekin. Lehen taldearen ondoren eteten bazaituzte ere, balio du. Egin atzerako urratsak pisurik gabe, urratsa sendo sentitu arte.',
     },
     cue: 'hypertrophy',
     blocks: [

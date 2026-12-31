@@ -332,8 +332,8 @@ export const strengthRoutines: DefaultRoutine[] = [
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('deadlift', { value: 3, weightKg: 100 }),
-        warmup: warmup([5, 50], [3, 70], [2, 85], [1, 95]),
+        exercise: ex('deadlift', { value: 3, weightKg: 90 }),
+        warmup: warmup([5, 50], [3, 70], [2, 80]),
         sets: 5,
         restSeconds: 180,
       },

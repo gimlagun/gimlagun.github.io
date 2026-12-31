@@ -43,6 +43,17 @@ describe('suggestedRoutines', () => {
     expect(second.filter((id) => first.includes(id))).toEqual([])
   })
 
+  it('never offers the entry test routine, not even to the advanced user it fits', () => {
+    const answers = options({ experience: 'advanced', equipment: equipmentForPreset('full-gym') })
+    for (const goal of ['strength', 'fitness'] as const) {
+      for (let day = 0; day < 30; day += 1) {
+        const ids = suggest({ ...answers, goal }, addDays(today, day)).map(({ id }) => id)
+        expect(ids).toHaveLength(3)
+        expect(ids).not.toContain('physical-tests')
+      }
+    }
+  })
+
   it('needs only bodyweight when no equipment was chosen', () => {
     const routines = suggest(options({ equipment: [] }))
 

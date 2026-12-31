@@ -93,6 +93,25 @@ export function firstDayOf(routine: DefaultRoutine): DefaultRoutine | undefined 
 }
 
 /**
+ * The same list with every second day right after its first day, when both are in it and `together`
+ * says they belong to the same part of the list.
+ */
+export function pairDays(
+  ordered: readonly DefaultRoutine[],
+  together: (first: DefaultRoutine, second: DefaultRoutine) => boolean,
+): DefaultRoutine[] {
+  const result = [...ordered]
+  for (const routine of ordered) {
+    const first = firstDayOf(routine)
+    if (first && result.includes(first) && together(first, routine)) {
+      result.splice(result.indexOf(routine), 1)
+      result.splice(result.indexOf(first) + 1, 0, routine)
+    }
+  }
+  return result
+}
+
+/**
  * Library routines to start with, best match first. Ties keep the library order. A second day never
  * ranks better than its first day, comes right after it on a tie, and is not offered without it.
  */

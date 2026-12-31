@@ -205,7 +205,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
           ex('burpee', { value: 15 }),
         ],
         rounds: 2,
-        timeCapSeconds: 3600,
+        timeCapSeconds: 2700,
       },
     ],
   },
@@ -568,9 +568,9 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Kardioa gorputz-pisuarekin',
     },
     purpose: {
-      en: 'Get your heart rate up in 20 minutes, with no equipment and little space.',
-      es: 'Sube las pulsaciones en 20 minutos, sin material y en poco espacio.',
-      eu: 'Igo pultsazioak 20 minututan, materialik gabe eta leku gutxian.',
+      en: 'Get your heart rate up in about 15 minutes, with no equipment and little space.',
+      es: 'Sube las pulsaciones en unos 15 minutos, sin material y en poco espacio.',
+      eu: 'Igo pultsazioak 15 minutu inguruan, materialik gabe eta leku gutxian.',
     },
     description: {
       en: 'Quick cardio in very little space: three rounds of jumping jacks, high knees, squats and mountain climbers. Take the first round easily, as a warm-up.',

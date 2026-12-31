@@ -1217,11 +1217,13 @@ describe('App', () => {
     const estimates = () => screen.getAllByText(/^≈ /).map((element) => element.textContent)
     expect(estimates()).toHaveLength(defaultRoutines.length)
 
-    // Shortest routines come first within a category section.
+    // Shortest routines come first within a category section; a second day follows its first day.
     const strength = screen.getByRole('region', { name: 'Strength' })
     const minutes = within(strength)
-      .getAllByText(/^≈ /)
-      .map((element) => Number(/(\d+) min/.exec(element.textContent ?? '')?.[1]))
+      .getAllByRole('article')
+      .filter((card) => !card.querySelector('h3 a')?.getAttribute('href')?.endsWith('-b'))
+      .map((card) => Number(/≈ (\d+) min/.exec(card.textContent ?? '')?.[1]))
+    expect(minutes.length).toBeGreaterThan(10)
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b))
 
     const quick = defaultRoutines.filter(

@@ -53,7 +53,7 @@ on the user's situation; the first match wins:
 - **With a plan**: the next session waits for the user, on whatever day. "Choose another" opens the others, and after enough
   training the card suggests rest with a quieter Start ([training-plans.md](training-plans.md), What comes next).
 - **Fancy something else?** (`SuggestedRoutines`, `src/lib/suggestions.ts`): below the card, with or
-  without a plan, three library routines the user does not have yet.
+  without a plan, three library routines the user does not have yet. Never the one for entry tests, which nothing the user tells the app asks for.
   They fit the answers of the plan in use (or the generator's last ones, or the first-run ones):
   equipment and areas to go easy on always, then sport, goal, level and time. They change every
   day. Start is quieter than the plan's, and the workout counts for the plan only if it has that routine.
@@ -72,8 +72,8 @@ once near the screen.
 
 **Search** puts the best match first, in one list instead of the category sections (`rankItems` in `src/lib/filter.ts`): the
 exact name, then every word in the name, then in the purpose, then in the description, and last what matched a tag. So
-"rodilla" finds the routine for knees before those that mention push-ups on the knees. Ties go by minutes, with the second day of a
-pair after the first. Without words to search, the categories stay, shortest first.
+"rodilla" finds the routine for knees before those that mention push-ups on the knees. Ties go by minutes. Without words to search, the categories stay, shortest first. Either way the second day of a
+pair goes right after the first (`pairDays` in `src/lib/starter.ts`), even when it is shorter.
 
 The equipment the user already told the app (`swapPreferences`) is applied when the address has no
 filters, and only when it leaves some routines out and keeps at least one. A chip under the search

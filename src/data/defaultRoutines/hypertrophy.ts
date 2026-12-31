@@ -242,6 +242,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'sets',
         exercise: ex('hack-squat', { value: 10, weightKg: 40 }),
+        warmup: warmup([10, 20]),
         sets: 4,
         restSeconds: 120,
       },
@@ -257,7 +258,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
         sets: 3,
         restSeconds: 90,
       },
-      { kind: 'sets', exercise: ex('walking-lunge', { value: 12 }), sets: 3, restSeconds: 90 },
+      { kind: 'sets', exercise: ex('walking-lunge', { value: 24 }), sets: 3, restSeconds: 90 },
       {
         kind: 'circuit',
         exercises: [

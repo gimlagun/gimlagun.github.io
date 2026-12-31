@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import { defaultRoutines } from '@/data/defaultRoutines'
-import { saveStarterAnswers } from '@/lib/starter'
+import { firstDayOf, saveStarterAnswers } from '@/lib/starter'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { LibraryPage } from './LibraryPage'
@@ -93,6 +93,22 @@ describe('LibraryPage', () => {
     })
 
     expect(screen.getByText(/no routines match/i)).toBeInTheDocument()
+  })
+
+  it('puts every second day right after its first day without a query', () => {
+    renderPage()
+    const ids = screen
+      .getAllByRole('article')
+      .map((card) => card.querySelector('h3 a')?.getAttribute('href')?.replace('/library/', ''))
+    const pairs = defaultRoutines.flatMap((routine) => {
+      const first = firstDayOf(routine)
+      return first && first.category === routine.category ? [[first.id, routine.id]] : []
+    })
+
+    expect(pairs.length).toBeGreaterThan(3)
+    for (const [first, second] of pairs) {
+      expect(ids.indexOf(second), second).toBe(ids.indexOf(first) + 1)
+    }
   })
 
   it('names the exercises of a card and counts the rest', () => {

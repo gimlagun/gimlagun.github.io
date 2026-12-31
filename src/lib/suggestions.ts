@@ -19,6 +19,12 @@ import { defaultStarterAnswers, loadStarterAnswers, type StarterAnswers } from '
 /** The suggestions of a day are drawn from this many best matches, so they change daily. */
 const POOL_SIZE = 9
 
+/**
+ * Library routines for one purpose that nothing the user told the app can ask for, so they are never
+ * suggested: whoever prepares for an entry test finds its routine in the library.
+ */
+const notSuggested: ReadonlySet<string> = new Set(['physical-tests'])
+
 /** Null when any kind of training serves the goal. */
 const categoryByGoal: Record<GeneratorGoal, DefaultRoutineCategoryId | null> = {
   strength: 'strength',
@@ -95,6 +101,7 @@ export function suggestedRoutines({
     .filter(
       (routine) =>
         !excludeIds.has(routine.id) &&
+        !notSuggested.has(routine.id) &&
         (options.experience === 'advanced' || routine.levels.some((id) => id !== 'advanced')) &&
         libraryRoutineFitsOptions(routine, options),
     )
