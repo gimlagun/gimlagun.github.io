@@ -110,6 +110,68 @@ export function searchItems<T>(
   return exact.length > 0 ? exact : find(true)
 }
 
+/** An item and how well it matches a query: 0 is the best rank, 4 the weakest. */
+export type RankedItem<T> = { item: T; rank: 0 | 1 | 2 | 3 | 4 }
+
+function withoutSeparators(text: string): string {
+  return text.split(SEPARATORS).join('')
+}
+
+/**
+ * Orders items that already matched a query, best first. `fields` gives the searchable text of an
+ * item, most important first: name, purpose, description (others are ignored). Ranks:
+ * 0 the whole query is one of the names (separators ignored: "push up" is "Push-up"),
+ * 1 every word matches the name, 2 the name and purpose together, 3 the name, purpose and
+ * description together, 4 the rest (matched through a tag, or through a typo).
+ * Typos are tolerated only when no item ranks 0 to 3 without them. Order inside a rank is kept.
+ */
+export function rankItems<T>(
+  items: readonly T[],
+  query: string,
+  fields: (item: T) => readonly SearchText[],
+): RankedItem<T>[] {
+  const normalized = normalizeQuery(query)
+  const tokens = normalized.split(/\s+/).filter(Boolean)
+  if (tokens.length === 0) {
+    return items.map((item) => ({ item, rank: 4 }))
+  }
+
+  const wanted = withoutSeparators(normalized)
+  const rankOf = (item: T, allowTypos: boolean): RankedItem<T>['rank'] => {
+    const [name, purpose, description] = fields(item)
+    if (
+      !allowTypos &&
+      name &&
+      name.text.split('\n').some((line) => withoutSeparators(line) === wanted)
+    ) {
+      return 0
+    }
+
+    const levels = [[name], [name, purpose], [name, purpose, description]]
+    for (const [index, group] of levels.entries()) {
+      const searches = group.filter((search): search is SearchText => search !== undefined)
+      if (
+        searches.length > 0 &&
+        tokens.every((token) => searches.some((search) => matchesToken(search, token, allowTypos)))
+      ) {
+        return (index + 1) as 1 | 2 | 3
+      }
+    }
+
+    return 4
+  }
+
+  const exact = items.map((item) => ({ item, rank: rankOf(item, false) }))
+  const ranked = exact.some(({ rank }) => rank < 4)
+    ? exact
+    : items.map((item) => ({ item, rank: rankOf(item, true) }))
+
+  return ranked
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => a.entry.rank - b.entry.rank || a.index - b.index)
+    .map(({ entry }) => entry)
+}
+
 /**
  * Facet matching: an empty selection does not restrict, and within one facet
  * any selected value matches (OR). Chain facets with `&&` to require all of

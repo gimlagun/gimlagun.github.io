@@ -20,7 +20,7 @@ export type PublicPage = {
 
 /** Every public page except the home, whose tags are written in index.html. */
 export function publicPages(
-  routines: Pick<DefaultRoutine, 'id' | 'name' | 'description'>[],
+  routines: Pick<DefaultRoutine, 'id' | 'name' | 'purpose' | 'description'>[],
   plans: Pick<LibraryPlan, 'id' | 'name' | 'description'>[],
 ): PublicPage[] {
   return [
@@ -30,10 +30,10 @@ export function publicPages(
       description:
         'Ready-made workouts to follow step by step. Filter them by sport, level, equipment and time.',
     },
-    ...routines.map(({ id, name, description }) => ({
+    ...routines.map(({ id, name, purpose, description }) => ({
       path: `/library/${id}`,
       title: name.en,
-      description: description.en,
+      description: `${purpose.en} ${description.en}`,
       picture: `/library/${id}.png`,
     })),
     {

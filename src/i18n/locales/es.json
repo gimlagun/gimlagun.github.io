@@ -604,6 +604,7 @@
     "filters": "Filtros",
     "moreFilters": "Más filtros",
     "clearFilters": "Borrar filtros",
+    "bestMatches": "Mejores resultados primero",
     "results_one": "{{count}} rutina",
     "results_other": "{{count}} rutinas",
     "levels": {

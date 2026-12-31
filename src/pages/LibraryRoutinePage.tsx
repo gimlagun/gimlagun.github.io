@@ -12,6 +12,7 @@ import {
   defaultRoutines,
   type DefaultRoutine,
 } from '@/data/defaultRoutines'
+import { localizedText } from '@/data/exercises'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useAddLibraryRoutine, useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import { bottomBar, primaryButton, secondaryButton } from '@/lib/styles'
@@ -49,6 +50,7 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
           {t('library.backToLibrary')}
         </BackLink>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{shown.name}</h1>
+        <p className="mt-2 text-lg">{localizedText(routine.purpose, language)}</p>
         <p className="mt-2 text-ink-muted">{shown.description}</p>
         <LibraryRoutineTags routine={routine} className="mt-3" />
         <RoutineStats routine={shown} className="mt-2" />

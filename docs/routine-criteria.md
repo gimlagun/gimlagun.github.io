@@ -352,6 +352,63 @@ choice of exercises are ours.
 - **What each ski routine has:** ankles and hips to warm up, balance, strength on one leg and sideways, and trunk. Those for before the season
   have jumps too, except the one at home. A test keeps it.
 
+## What the library is for
+
+Every library routine has a `purpose`: one sentence that says who picks it or what it gives them, shown on its card. A routine
+that cannot say it in words of its own is a duplicate, and goes. Before adding one, look for the routine it would compete with.
+
+A routine earns its place in one of these ways:
+
+- **A situation:** a first day at the gym, 20 minutes, a sleeping house, a trip, a class to lead.
+- **A goal:** a first pull-up, a stronger squat, an entry test, a sport, steadier balance.
+- **A day of a week:** it belongs to a ready-made plan, and says which day it alternates with.
+
+Checked on 2026-12-30. Out went a circuit through seven gym machines, which nobody can hold in a full gym; a 75-minute session that was
+three days in one; a second arm session; and four conditioning circuits that others already covered. In came what was missing:
+
+| Situation                           | Routine                                                  |
+| ----------------------------------- | -------------------------------------------------------- |
+| Several sports, one or two gym days | `all-sports-strength`                                    |
+| 25 minutes at home without noise    | `quiet-dumbbells-a`, `quiet-dumbbells-b`                 |
+| Runners with a full week            | `runner-strength-express`                                |
+| Older and new to training           | `daily-life-strength`                                    |
+| Midlife and menopause               | `muscle-and-bone`                                        |
+| Back after a knee problem           | `knee-friendly-strength`                                 |
+| Leading a group                     | `group-circuit`                                          |
+| Physical entry tests                | `physical-tests`                                         |
+| From pull-ups to a muscle-up        | `first-muscle-up`                                        |
+| Sports that had no strength routine | `martial-arts-strength` (and `-home`), `rowing-strength` |
+
+`muscle-and-bone` follows the [UK consensus statement on exercise for osteoporosis](https://pubmed.ncbi.nlm.nih.gov/35577538/): muscle
+strengthening two or three days a week with short bouts of moderate impact, and no impact beyond brisk walking after vertebral or several low
+trauma fractures. The doses of the other new routines are our choice, from the criteria above.
+
+### Reviewing a routine
+
+All 114 were reviewed on 2026-12-30 and corrected on 2026-12-31, against these eight points. Use them for a new one too:
+
+1. **Purpose:** the exercises deliver what the purpose says.
+2. **Level:** the lowest level listed can do every exercise, dose and starting weight, or the text gives an easier way.
+3. **Order:** warm-up, balance or landing, power, strength, cardio.
+4. **Dose:** sets, repetitions, effort and rest suit the goal, and the volume suits the level.
+5. **Balance:** no large movement is missing without a reason, alone or in its plan.
+6. **Practical:** equipment that can be held at once, few changes of station, the time it says, the space it needs.
+7. **Text:** true, clear for the person it is for, with the warning it needs and no promise about injuries, the same in the three languages.
+8. **Progress:** the advice on how to go on makes sense for this routine.
+
+Rules that came out of it, all our choice:
+
+- **Starting weights are for the lowest level listed**, on the low side: too light costs one easy session, too heavy can end a first day.
+- **A warm-up of about 3 minutes** before jumps, maximal efforts and bar skills (`generalWarmup` and `barWarmup` in `model.ts`), or an easy first
+  round when the time is short. Beginners' gym routines say it in a sentence.
+- **An easier way in the text** where a routine open to beginners has full push-ups or a level 2 exercise, and for pull-ups at intermediate.
+- **"A pair of dumbbells" is one pair**, or the text says that two are best.
+
+`src/data/routineQuality.test.ts` checks what can be measured (jumps, levels, order, sets, first weights, warm-up sets, weekly volume). It fails for
+anything new, and every exception has its reason there.
+
+Not covered: training sitting down. The catalog does not say which exercises can be done seated, and its figures stand.
+
 ## Using the profile
 
 Principles:

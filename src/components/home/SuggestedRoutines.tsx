@@ -50,6 +50,7 @@ export function SuggestedRoutines() {
                     {name}
                   </Link>
                 </h3>
+                <p className="text-sm">{localizedText(routine.purpose, language)}</p>
                 <p className="text-xs text-ink-muted">
                   {t(`library.categories.${routine.category}`)}
                   {' · '}

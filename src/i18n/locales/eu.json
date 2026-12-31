@@ -604,6 +604,7 @@
     "filters": "Iragazkiak",
     "moreFilters": "Iragazki gehiago",
     "clearFilters": "Garbitu iragazkiak",
+    "bestMatches": "Emaitza egokienak lehenik",
     "results_one": "Errutina {{count}}",
     "results_other": "{{count}} errutina",
     "levels": {

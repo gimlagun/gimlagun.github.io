@@ -86,7 +86,7 @@ export function StarterPicker() {
                 <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
                   <h3 className="text-base font-semibold tracking-tight">{name}</h3>
                   <p className="text-sm text-ink-muted">
-                    {localizedText(routine.description, language)}
+                    {localizedText(routine.purpose, language)}
                   </p>
                   <p className="text-xs font-medium text-ink-muted">
                     {routine.levels.map((level) => t(`library.levels.${level}`)).join(', ')}

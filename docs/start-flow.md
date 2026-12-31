@@ -39,7 +39,8 @@ on the user's situation; the first match wins:
   `docs/training-plans.md`), never before the first workout.
 - **`StarterPicker`** asks for equipment and time, both preselected, so there are matches before
   the first tap. `starterRoutines` (`src/lib/starter.ts`) ranks the library: close to the time,
-  beginner first, no sport-specific routines. The answers are stored under `starter` and prefill
+  beginner first, no sport-specific routines. It never offers the ones in `notForFirstVisit` (add-ons to another
+  session, routines for one group of people or one test, and the barbell lifts), nor the second day of a pair before the first. The answers are stored under `starter` and prefill
   the plan generator until it has answers of its own.
 - **What brings you here?** (`VisitReasonQuestion`, `src/lib/visitReason.ts`): an optional question below the
   `StarterPicker` of the first-run home, not on the landing page. Each answer leads somewhere: a sport
@@ -64,10 +65,15 @@ The user's routines and recent activity stay below the card once there are any.
 
 ## Choosing in the library
 
-A card describes the library routine, which Start opens as it is: a still figure of its first exercise, the title, the levels and time, the first three
-exercise names with "+N more", and the sport and equipment tags. Two lines of description join them
-from `sm` up; on a phone they would only repeat the names and lengthen the list. Figures load only
+A card describes the library routine, which Start opens as it is: a still figure of its first exercise, the title, the levels and time, what the routine is for (`purpose`, one sentence), the first three
+exercise names with "+N more", and the sport and equipment tags. The description, which says what is in it and when
+to do it, is on the routine's page. Figures load only
 once near the screen.
+
+**Search** puts the best match first, in one list instead of the category sections (`rankItems` in `src/lib/filter.ts`): the
+exact name, then every word in the name, then in the purpose, then in the description, and last what matched a tag. So
+"rodilla" finds the routine for knees before those that mention push-ups on the knees. Ties go by minutes, with the second day of a
+pair after the first. Without words to search, the categories stay, shortest first.
 
 The equipment the user already told the app (`swapPreferences`) is applied when the address has no
 filters, and only when it leaves some routines out and keeps at least one. A chip under the search

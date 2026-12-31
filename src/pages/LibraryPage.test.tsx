@@ -1,11 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import i18n from '@/i18n'
 import { defaultRoutines } from '@/data/defaultRoutines'
 import { saveStarterAnswers } from '@/lib/starter'
 import { PlansProvider } from '@/components/PlansProvider'
 import { RoutinesProvider } from '@/components/RoutinesProvider'
 import { LibraryPage } from './LibraryPage'
+
+function firstCardHeading() {
+  return screen.getAllByRole('article')[0]?.querySelector('h3 a')?.getAttribute('href')
+}
 
 function renderPage(path = '/library') {
   return render(
@@ -30,7 +35,7 @@ describe('LibraryPage', () => {
 
     fireEvent.change(search, { target: { value: 'kettlebell' } })
     expect(screen.getByRole('link', { name: 'Kettlebell basics' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Every four minutes' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Kettlebell full body' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: 'quick' } })
@@ -58,7 +63,7 @@ describe('LibraryPage', () => {
 
     // ...while different facets narrow it together.
     fireEvent.click(screen.getByRole('button', { name: 'Climbing' }))
-    expect(screen.getByRole('link', { name: 'Pull day' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Climbing strength' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Push day' })).not.toBeInTheDocument()
   })
 
@@ -140,6 +145,43 @@ describe('LibraryPage', () => {
       renderPage('/library?level=beginner')
 
       expect(chip()).toHaveAttribute('aria-pressed', 'false')
+    })
+  })
+
+  describe('search ranking', () => {
+    function search(query: string) {
+      renderPage()
+      fireEvent.change(screen.getByRole('searchbox', { name: /search routines/i }), {
+        target: { value: query },
+      })
+    }
+
+    it('shows the category headings without a query', () => {
+      renderPage()
+      expect(screen.getByRole('heading', { level: 2, name: 'Strength' })).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'Best matches first' })).not.toBeInTheDocument()
+    })
+
+    it('shows one list, best first, under its own heading', () => {
+      search('push')
+      expect(screen.getByRole('heading', { level: 2, name: 'Best matches first' })).toBeVisible()
+      expect(screen.queryByRole('heading', { level: 2, name: 'Strength' })).not.toBeInTheDocument()
+    })
+
+    it('puts the routine named in the query first, in Spanish', async () => {
+      await i18n.changeLanguage('es')
+      renderPage()
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'rodilla' } })
+      expect(firstCardHeading()).toBe('/library/knee-friendly-strength')
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'dominada' } })
+      expect(firstCardHeading()).toBe('/library/first-pull-up')
+    })
+
+    it('finds the pull-up and the muscle-up first in English', () => {
+      search('muscle up')
+      expect(firstCardHeading()).toBe('/library/first-muscle-up')
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'pull up' } })
+      expect(firstCardHeading()).toBe('/library/first-pull-up')
     })
   })
 })

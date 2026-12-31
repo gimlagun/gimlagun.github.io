@@ -1,4 +1,4 @@
-import { ex, type DefaultRoutine } from './model'
+import { ex, generalWarmup, type DefaultRoutine } from './model'
 
 export const conditioningRoutines: DefaultRoutine[] = [
   {
@@ -11,6 +11,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
       en: 'Low-impact conditioning',
       es: 'Acondicionamiento de bajo impacto',
       eu: 'Inpaktu txikiko prestakuntza',
+    },
+    purpose: {
+      en: 'Start moving and get your breath going without a single jump.',
+      es: 'Empieza a moverte y a coger fondo sin un solo salto.',
+      eu: 'Hasi mugitzen eta arnasa lantzen jauzi bakar bat ere egin gabe.',
     },
     description: {
       en: 'Conditioning without jumps, easy on the joints: four rounds of five simple movements.',
@@ -35,140 +40,38 @@ export const conditioningRoutines: DefaultRoutine[] = [
     ],
   },
   {
-    id: 'bodyweight-hiit',
-    category: 'conditioning',
-    levels: ['intermediate'],
-    sports: [],
-    equipment: ['bodyweight'],
-    name: {
-      en: 'Bodyweight HIIT',
-      es: 'HIIT con peso corporal',
-      eu: 'HIIT gorputz-pisuarekin',
-    },
-    description: {
-      en: 'Equipment-free cardio: four rounds of squats, push-ups, jumps, crawls and burpees.',
-      es: 'Cardio sin material: cuatro rondas de sentadillas, flexiones, saltos, gateos y burpees.',
-      eu: 'Materialik gabeko kardioa: lau erronda squat, flexio, jauzi, hartz-ibiltze eta burpeerekin.',
-    },
-    cue: 'metcon',
-    blocks: [
-      {
-        kind: 'circuit',
-        exercises: [
-          ex('air-squat', { value: 15 }),
-          ex('push-up', { value: 8 }),
-          ex('jump-lunge', { value: 6 }),
-          ex('bear-crawl', { value: 30 }),
-          ex('burpee', { value: 6 }),
-        ],
-        rounds: 4,
-        restBetweenExercisesSeconds: 15,
-        restBetweenRoundsSeconds: 60,
-      },
-    ],
-  },
-  {
-    id: 'tabata-four',
-    category: 'conditioning',
-    levels: ['intermediate'],
-    sports: [],
-    equipment: ['bodyweight'],
-    name: { en: 'Tabata four', es: 'Cuatro tabatas', eu: 'Lau tabata' },
-    description: {
-      en: 'Four Tabatas of 20 s on and 10 s off: squats, push-ups, burpees and hollow rocks.',
-      es: 'Cuatro tabatas de 20 s de trabajo y 10 s de descanso: sentadillas, flexiones, burpees y balanceos hollow.',
-      eu: 'Lau tabata, 20 s lan eta 10 s atseden: squatak, flexioak, burpeeak eta hollow kulunkak.',
-    },
-    cue: 'intervals',
-    blocks: [
-      {
-        kind: 'interval',
-        name: { en: 'Squats', es: 'Sentadillas', eu: 'Squatak' },
-        catalogId: 'air-squat',
-        rounds: 8,
-        work: { metric: 'time', value: 20 },
-        restSeconds: 10,
-      },
-      {
-        kind: 'interval',
-        name: { en: 'Push-ups', es: 'Flexiones', eu: 'Flexioak' },
-        catalogId: 'push-up',
-        rounds: 8,
-        work: { metric: 'time', value: 20 },
-        restSeconds: 10,
-      },
-      {
-        kind: 'interval',
-        name: { en: 'Burpees', es: 'Burpees', eu: 'Burpeeak' },
-        catalogId: 'burpee',
-        rounds: 8,
-        work: { metric: 'time', value: 20 },
-        restSeconds: 10,
-      },
-      {
-        kind: 'interval',
-        name: { en: 'Hollow rocks', es: 'Balanceos hollow', eu: 'Hollow kulunkak' },
-        catalogId: 'hollow-body-rock',
-        rounds: 8,
-        work: { metric: 'time', value: 20 },
-        restSeconds: 10,
-      },
-    ],
-  },
-  {
-    id: 'every-four-minutes',
-    category: 'conditioning',
-    levels: ['intermediate'],
-    sports: [],
-    equipment: ['kettlebell', 'bodyweight', 'dumbbell', 'rower'],
-    name: { en: 'Every four minutes', es: 'Cada cuatro minutos', eu: 'Lau minuturo' },
-    description: {
-      en: 'All four exercises every four minutes, five times, resting for whatever time is left.',
-      es: 'Los cuatro ejercicios cada cuatro minutos, cinco veces, descansando el tiempo que sobre.',
-      eu: 'Lau ariketak lau minuturo, bost aldiz, geratzen den denboran atseden hartuz.',
-    },
-    cue: 'metcon',
-    blocks: [
-      {
-        kind: 'emom',
-        exercises: [
-          ex('kettlebell-swing', { value: 12, weightKg: 16 }),
-          ex('burpee', { value: 8 }),
-          ex('goblet-squat', { value: 10, weightKg: 16 }),
-          ex('rowing', { value: 200 }),
-        ],
-        rounds: 5,
-        everySeconds: 240,
-      },
-    ],
-  },
-  {
     id: 'dumbbell-amrap',
     category: 'conditioning',
     levels: ['intermediate'],
     sports: [],
     equipment: ['dumbbell', 'bodyweight'],
     name: { en: 'Dumbbell AMRAP', es: 'AMRAP con mancuernas', eu: 'AMRAPa mankuernekin' },
+    purpose: {
+      en: 'Test your endurance with weights: how many rounds fit in 20 minutes?',
+      es: 'Pon a prueba tu resistencia con peso: ¿cuántas rondas caben en 20 minutos?',
+      eu: 'Probatu zure erresistentzia pisuarekin: zenbat erronda sartzen dira 20 minututan?',
+    },
     description: {
-      en: 'A pair of dumbbells: a 20-minute AMRAP of presses, squats, snatches and lunges, then farmer carries.',
-      es: 'Un par de mancuernas: AMRAP de 20 minutos de press, sentadillas, snatch y zancadas, y después paseos del granjero.',
-      eu: 'Mankuerna pare bat: 20 minutuko AMRAPa press, squat, arrankada eta urratsekin, eta gero nekazariaren ibilaldiak.',
+      en: 'A pair of dumbbells: a short warm-up, a 20-minute AMRAP of devil presses, squats, snatches and lunges, then farmer carries. Pick a pair you can still press overhead when you are tired.',
+      es: 'Un par de mancuernas: un calentamiento corto, un AMRAP de 20 minutos de devil press, sentadillas, snatch y zancadas, y después paseos del granjero. Elige un par con el que aún puedas hacer el press por encima de la cabeza cuando te canses.',
+      eu: 'Mankuerna pare bat: berotze labur bat, 20 minutuko AMRAPa devil press-ekin, squatekin, arrankadekin eta aurrerapausoekin, eta gero nekazariaren ibilaldiak. Aukeratu nekatuta zaudenean ere burutik gora press egin ahal izango duzun pare bat.',
     },
     cue: 'metcon',
     blocks: [
+      generalWarmup,
       {
         kind: 'amrap',
         exercises: [
-          ex('devil-press', { value: 6, weightKg: 15 }),
-          ex('goblet-squat', { value: 12, weightKg: 15 }),
-          ex('dumbbell-snatch', { value: 6, weightKg: 15 }),
-          ex('reverse-lunge', { value: 8, weightKg: 15 }),
+          ex('devil-press', { value: 6, weightKg: 12 }),
+          ex('goblet-squat', { value: 12, weightKg: 12 }),
+          ex('dumbbell-snatch', { value: 6, weightKg: 12 }),
+          ex('reverse-lunge', { value: 8, weightKg: 12 }),
         ],
         durationSeconds: 1200,
       },
       {
         kind: 'sets',
-        exercise: ex('farmer-carry', { value: 60, weightKg: 15 }),
+        exercise: ex('farmer-carry', { value: 60, weightKg: 12 }),
         sets: 3,
         restSeconds: 60,
       },
@@ -185,13 +88,19 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Chipper con peso corporal',
       eu: 'Chipperra gorputz-pisuarekin',
     },
+    purpose: {
+      en: 'A test without equipment: repeat it every few weeks and beat your time.',
+      es: 'Un test sin material: repítelo cada pocas semanas y mejora tu tiempo.',
+      eu: 'Materialik gabeko proba: errepikatu aste gutxiro eta hobetu zure denbora.',
+    },
     description: {
-      en: 'One long list for time, from 50 squats down to 10 burpees, with a 25-minute cap.',
-      es: 'Una larga lista por tiempo, de 50 sentadillas a 10 burpees, con un límite de 25 minutos.',
-      eu: 'Zerrenda luze bat denboraren kontra, 50 squatetik 10 burpeera, 25 minutuko mugarekin.',
+      en: 'A short warm-up, then one long list for time, from 50 squats down to 10 burpees, with a 25-minute cap.',
+      es: 'Un calentamiento corto y después una larga lista por tiempo, de 50 sentadillas a 10 burpees, con un límite de 25 minutos.',
+      eu: 'Berotze labur bat, eta gero zerrenda luze bat denboraren kontra, 50 squatetik 10 burpeera, 25 minutuko mugarekin.',
     },
     cue: 'metcon',
     blocks: [
+      generalWarmup,
       {
         kind: 'forTime',
         exercises: [
@@ -207,37 +116,21 @@ export const conditioningRoutines: DefaultRoutine[] = [
     ],
   },
   {
-    id: 'burpee-ladder',
-    category: 'conditioning',
-    levels: ['intermediate'],
-    sports: [],
-    equipment: ['bodyweight'],
-    name: { en: 'Burpee ladder', es: 'Escalera de burpees', eu: 'Burpee-eskailera' },
-    description: {
-      en: 'A descending ladder of burpees and squats, from 10 reps down to 1.',
-      es: 'Una escalera descendente de burpees y sentadillas, de 10 repeticiones a 1.',
-      eu: 'Burpee eta squaten eskailera beheranzkoa, 10 errepikapenetik 1era.',
-    },
-    cue: 'metcon',
-    blocks: [
-      {
-        kind: 'ladder',
-        exercises: [ex('burpee'), ex('air-squat')],
-        scheme: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
-      },
-    ],
-  },
-  {
     id: 'sprint-and-row',
     category: 'conditioning',
     levels: ['advanced'],
     sports: [],
     equipment: ['barbell', 'pull-up-bar', 'rower'],
     name: { en: 'Sprint and row', es: 'Sprint y remo', eu: 'Esprinta eta arraunketa' },
+    purpose: {
+      en: 'Practice going hard and recovering, for CrossFit and similar training.',
+      es: 'Practica ir fuerte y recuperar, para CrossFit y entrenamientos parecidos.',
+      eu: 'Landu gogor joatea eta errekuperatzea, CrossFit eta antzeko entrenamenduetarako.',
+    },
     description: {
-      en: 'A short hard couplet of thrusters and pull-ups, then 4 × 500 m of rowing, one every 4:15.',
-      es: 'Un bloque corto e intenso de thrusters y dominadas, y después 4 × 500 m de remo, una serie cada 4:15.',
-      eu: 'Thruster eta dominaden bloke labur eta gogorra, eta gero 4 × 500 m arraunean, serie bat 4:15 minuturo.',
+      en: 'Five easy minutes of rowing and two light sets of thrusters to warm up, a short hard couplet of thrusters and pull-ups, 3 easy minutes on the rower, then 4 × 500 m of rowing, one every 4:15.',
+      es: 'Cinco minutos tranquilos de remo y dos series ligeras de thrusters para calentar, un bloque corto e intenso de thrusters y dominadas, 3 minutos suaves en el remo y después 4 × 500 m de remo, una serie cada 4:15.',
+      eu: 'Bost minutu lasai arraunean eta thruster-en bi serie arin berotzeko, thruster eta dominaden bloke labur eta gogorra, 3 minutu lasai arraun-makinan, eta gero 4 × 500 m arraunean, serie bat 4:15 minuturo.',
     },
     cue: 'intervals',
     blocks: [
@@ -259,6 +152,12 @@ export const conditioningRoutines: DefaultRoutine[] = [
         scheme: [21, 15, 9],
       },
       {
+        kind: 'sets',
+        exercise: ex('rowing', { metric: 'time', value: 180 }, 'easy'),
+        sets: 1,
+        restSeconds: 0,
+      },
+      {
         kind: 'emom',
         exercises: [ex('rowing', { value: 500 }, 'hard')],
         rounds: 4,
@@ -277,13 +176,24 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Simulacro de carrera híbrida',
       eu: 'Lasterketa hibridoaren simulazioa',
     },
+    purpose: {
+      en: 'Rehearse a race that mixes running and strength, such as Hyrox.',
+      es: 'Ensaya una carrera que mezcla correr y fuerza, como Hyrox.',
+      eu: 'Entseatu korrika eta indarra nahasten dituen lasterketa bat, Hyrox adibidez.',
+    },
     description: {
-      en: 'Race practice: two rounds for time of running, rowing, carries, lunges, wall balls and burpees.',
-      es: 'Ensayo de carrera: dos rondas por tiempo de carrera, remo, paseos, zancadas, wall balls y burpees.',
-      eu: 'Lasterketaren entsegua: bi erronda denboraren kontra korrika, arrauna, ibilaldiak, urratsak, wall ball-ak eta burpeeak.',
+      en: 'Race practice: 5 easy minutes of running, then two rounds for time of running, rowing, carries, lunges, wall balls and burpees.',
+      es: 'Ensayo de carrera: 5 minutos suaves de carrera y después dos rondas por tiempo de carrera, remo, paseos, zancadas, wall balls y burpees.',
+      eu: 'Lasterketaren entsegua: 5 minutu lasai korrika, eta gero bi erronda denboraren kontra korrika, arrauna, ibilaldiak, urratsak, wall ball-ak eta burpeeak.',
     },
     cue: 'metcon',
     blocks: [
+      {
+        kind: 'sets',
+        exercise: ex('running', { metric: 'time', value: 300 }, 'easy'),
+        sets: 1,
+        restSeconds: 0,
+      },
       {
         kind: 'forTime',
         exercises: [
@@ -306,6 +216,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['rowing'],
     equipment: ['rower'],
     name: { en: 'Rowing 500s', es: 'Series de 500 m de remo', eu: '500 metroko arraun-serieak' },
+    purpose: {
+      en: 'Row faster, or do hard cardio with little impact on the legs.',
+      es: 'Rema más rápido, o haz cardio fuerte con poco impacto en las piernas.',
+      eu: 'Egin arraun azkarrago, edo kardio gogorra hanketan inpaktu gutxirekin.',
+    },
     description: {
       en: 'Rowing intervals: 5 easy minutes, 5 × 500 m hard, one every 3:45, then 5 easy minutes.',
       es: 'Series de remo: 5 minutos suaves, 5 × 500 m fuertes, una serie cada 3:45, y 5 minutos suaves.',
@@ -340,6 +255,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['cycling'],
     equipment: ['bike'],
     name: { en: 'Bike intervals', es: 'Series en bicicleta', eu: 'Bizikleta-serieak' },
+    purpose: {
+      en: 'Hold a hard pace on the bike for longer.',
+      es: 'Aguanta más tiempo un ritmo fuerte en la bici.',
+      eu: 'Eutsi denbora luzeagoan bizikletako erritmo gogorrari.',
+    },
     description: {
       en: 'Bike work: a 10-minute warm-up, 4 × 5 min hard but sustainable efforts, a 5-minute cool-down.',
       es: 'Trabajo en bicicleta: 10 minutos de calentamiento, 4 × 5 min fuertes pero sostenibles y 5 minutos de vuelta a la calma.',
@@ -387,10 +307,15 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: [],
     equipment: ['rower', 'bike', 'elliptical'],
     name: { en: 'Engine builder', es: 'Motor aeróbico', eu: 'Motor aerobikoa' },
+    purpose: {
+      en: 'Build your endurance at the gym without running, changing machine often.',
+      es: 'Gana resistencia en el gimnasio sin correr, cambiando a menudo de máquina.',
+      eu: 'Irabazi erresistentzia gimnasioan korrika egin gabe, makinaz sarri aldatuz.',
+    },
     description: {
-      en: 'Steady aerobic base: three rounds of rowing, bike and elliptical at a pace you can hold.',
-      es: 'Base aeróbica constante: tres rondas de remo, bicicleta y elíptica a un ritmo sostenible.',
-      eu: 'Oinarri aerobiko jarraitua: hiru erronda arraun, bizikleta eta eliptikoarekin, eutsi daitekeen erritmoan.',
+      en: 'Steady aerobic base: three rounds of rowing, bike and elliptical at a pace you can hold. If a machine is taken, swap it for another one.',
+      es: 'Base aeróbica constante: tres rondas de remo, bicicleta y elíptica a un ritmo sostenible. Si una máquina está ocupada, cámbiala por otra.',
+      eu: 'Oinarri aerobiko jarraitua: hiru erronda arraun, bizikleta eta eliptikoarekin, eutsi daitekeen erritmoan. Makina bat okupatuta badago, aldatu beste batengatik.',
     },
     cue: 'steady',
     blocks: [
@@ -398,12 +323,12 @@ export const conditioningRoutines: DefaultRoutine[] = [
         kind: 'circuit',
         exercises: [
           ex('rowing', { metric: 'time', value: 240 }, 'steady'),
-          ex('assault-bike', { metric: 'time', value: 120 }, 'steady'),
+          ex('cycling', { metric: 'time', value: 120 }, 'steady'),
           ex('elliptical', { value: 120 }, 'steady'),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 30,
-        restBetweenRoundsSeconds: 120,
+        restBetweenRoundsSeconds: 30,
       },
     ],
   },
@@ -414,10 +339,15 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['running'],
     equipment: ['bodyweight'],
     name: { en: 'Run intervals', es: 'Series de carrera', eu: 'Korrika-serieak' },
+    purpose: {
+      en: 'Run faster over 5 km, if you already run every week.',
+      es: 'Corre más rápido los 5 km, si ya corres todas las semanas.',
+      eu: 'Egin 5 km azkarrago, dagoeneko astero korrika egiten baduzu.',
+    },
     description: {
-      en: 'Speed work: 12 easy minutes, 8 × 400 m at 5K effort, one every 3:30, then 6 easy minutes.',
-      es: 'Trabajo de velocidad: 12 minutos suaves, 8 × 400 m a ritmo de 5K, una serie cada 3:30, y 6 minutos suaves.',
-      eu: 'Abiadura-lana: 12 minutu arin, 8 × 400 m 5 km-ko erritmoan, serie bat 3:30 minuturo, eta 6 minutu arin.',
+      en: 'Speed work: 12 easy minutes, 6 × 400 m at 5K effort, one every 3:30, then 6 easy minutes. Add one 400 a week, up to 8.',
+      es: 'Trabajo de velocidad: 12 minutos suaves, 6 × 400 m a ritmo de 5K, una serie cada 3:30, y 6 minutos suaves. Añade un 400 cada semana, hasta llegar a 8.',
+      eu: 'Abiadura-lana: 12 minutu arin, 6 × 400 m 5 km-ko erritmoan, serie bat 3:30 minuturo, eta 6 minutu arin. Gehitu 400 bat astean, 8 arte.',
     },
     cue: 'intervals',
     blocks: [
@@ -430,7 +360,7 @@ export const conditioningRoutines: DefaultRoutine[] = [
       {
         kind: 'emom',
         exercises: [ex('running', { value: 400 }, 'hard')],
-        rounds: 8,
+        rounds: 6,
         everySeconds: 210,
       },
       {
@@ -448,6 +378,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['running'],
     equipment: ['bodyweight'],
     name: { en: 'Walk and run', es: 'Caminar y correr', eu: 'Ibili eta korrika' },
+    purpose: {
+      en: 'Start running from zero, one minute at a time.',
+      es: 'Empieza a correr desde cero, de minuto en minuto.',
+      eu: 'Hasi korrika hutsetik, minutuz minutu.',
+    },
     description: {
       en: 'A first running session: a brisk walk to warm up, then eight rounds of 1 minute of easy running and 1:30 of walking.',
       es: 'Una primera sesión de carrera: caminata a paso vivo para calentar y ocho rondas de 1 minuto de carrera suave y 1:30 caminando.',
@@ -486,6 +421,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['running'],
     equipment: ['bodyweight'],
     name: { en: 'Easy run', es: 'Rodaje suave', eu: 'Korrika lasaia' },
+    purpose: {
+      en: 'Build endurance for any sport, at a pace that leaves you fresh.',
+      es: 'Gana resistencia para cualquier deporte, a un ritmo que no te deja cansado.',
+      eu: 'Irabazi erresistentzia edozein kiroletarako, nekatuta uzten ez zaituen erritmoan.',
+    },
     description: {
       en: 'Half an hour of easy running, outdoors or on a treadmill: the base of any running week.',
       es: 'Media hora de carrera suave, al aire libre o en cinta: la base de cualquier semana de carrera.',
@@ -508,6 +448,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['running'],
     equipment: ['bodyweight'],
     name: { en: 'Tempo run', es: 'Carrera a ritmo', eu: 'Erritmoko korrika' },
+    purpose: {
+      en: 'Hold a fast pace for longer, for races of 10 km or more.',
+      es: 'Aguanta más tiempo un ritmo rápido, para carreras de 10 km o más.',
+      eu: 'Eutsi denbora luzeagoan erritmo azkarrari, 10 km edo gehiagoko lasterketetarako.',
+    },
     description: {
       en: 'Comfortably hard running: 8 easy minutes, 2 × 10 minutes at a pace where you can only say a few words, then 5 easy minutes.',
       es: 'Carrera exigente pero controlada: 8 minutos suaves, 2 × 10 minutos a un ritmo en el que solo puedas decir unas pocas palabras y 5 minutos suaves.',
@@ -542,10 +487,15 @@ export const conditioningRoutines: DefaultRoutine[] = [
     sports: ['running'],
     equipment: ['bodyweight'],
     name: { en: 'Hill sprints', es: 'Sprints en cuesta', eu: 'Esprintak aldapan gora' },
+    purpose: {
+      en: 'Power for your legs without weights, and stronger climbs.',
+      es: 'Potencia para las piernas sin pesas, y subidas más fuertes.',
+      eu: 'Potentzia hanketarako pisurik gabe, eta igoera indartsuagoak.',
+    },
     description: {
-      en: 'Power for runners: 10 easy minutes, 8 short sprints up a hill with a walk back down, then 5 easy minutes.',
-      es: 'Potencia para corredores: 10 minutos suaves, 8 sprints cortos en cuesta bajando andando y 5 minutos suaves.',
-      eu: 'Potentzia korrikalarientzat: 10 minutu lasai, 8 esprint labur aldapan gora oinez jaitsiz, eta 5 minutu lasai.',
+      en: 'Power for runners: 10 easy minutes, 3 short runs up a hill that get faster, 8 short sprints with a walk back down, then 5 easy minutes. The first time, do 5 sprints.',
+      es: 'Potencia para corredores: 10 minutos suaves, 3 carreras cortas cuesta arriba, cada una más rápida, 8 sprints cortos bajando andando y 5 minutos suaves. La primera vez, haz 5 sprints.',
+      eu: 'Potentzia korrikalarientzat: 10 minutu lasai, aldapan gorako 3 korrika labur, bakoitza azkarragoa, 8 esprint labur oinez jaitsiz, eta 5 minutu lasai. Lehen aldian, egin 5 esprint.',
     },
     cue: 'intervals',
     blocks: [
@@ -554,6 +504,12 @@ export const conditioningRoutines: DefaultRoutine[] = [
         exercise: ex('running', { metric: 'time', value: 600 }, 'easy'),
         sets: 1,
         restSeconds: 0,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('hill-sprint', { value: 30 }, 'hard'),
+        sets: 3,
+        restSeconds: 60,
       },
       {
         kind: 'sets',
@@ -579,6 +535,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
       en: 'Easy cardio walk',
       es: 'Caminata de cardio suave',
       eu: 'Kardio arineko ibilaldia',
+    },
+    purpose: {
+      en: 'Look after your heart on an easy day, or start there if you do nothing yet.',
+      es: 'Cuida el corazón en un día suave, o empieza por aquí si aún no haces nada.',
+      eu: 'Zaindu bihotza egun lasai batean, edo hasi hemendik oraindik ezer egiten ez baduzu.',
     },
     description: {
       en: 'Half an hour of brisk walking, outdoors or on a treadmill, to build your aerobic base.',
@@ -606,10 +567,15 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Cardio con peso corporal',
       eu: 'Kardioa gorputz-pisuarekin',
     },
+    purpose: {
+      en: 'Get your heart rate up in 20 minutes, with no equipment and little space.',
+      es: 'Sube las pulsaciones en 20 minutos, sin material y en poco espacio.',
+      eu: 'Igo pultsazioak 20 minututan, materialik gabe eta leku gutxian.',
+    },
     description: {
-      en: 'Quick cardio in very little space: three rounds of jumping jacks, high knees, squats and mountain climbers.',
-      es: 'Cardio rápido en muy poco espacio: tres rondas de jumping jacks, skipping, sentadillas y escaladores.',
-      eu: 'Kardio azkarra oso leku gutxian: hiru erronda jumping jack, skipping, squat eta eskalatzaileekin.',
+      en: 'Quick cardio in very little space: three rounds of jumping jacks, high knees, squats and mountain climbers. Take the first round easily, as a warm-up.',
+      es: 'Cardio rápido en muy poco espacio: tres rondas de jumping jacks, skipping, sentadillas y escaladores. Haz la primera ronda con calma, como calentamiento.',
+      eu: 'Kardio azkarra oso leku gutxian: hiru erronda jumping jack, skipping, squat eta eskalatzaileekin. Egin lehen erronda lasai, berotze gisa.',
     },
     cue: 'metcon',
     blocks: [
@@ -638,20 +604,23 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Intervalos suaves',
       eu: 'Tarte arinak',
     },
+    purpose: {
+      en: 'Your first intervals: short efforts, long rests.',
+      es: 'Tus primeros intervalos: esfuerzos cortos y descansos largos.',
+      eu: 'Zure lehen tarteak: ahalegin laburrak eta atseden luzeak.',
+    },
     description: {
-      en: 'Short efforts with plenty of rest: jump rope, shadow boxing and jumping jacks, six rounds each.',
-      es: 'Esfuerzos cortos con mucho descanso: comba, boxeo de sombra y jumping jacks, seis rondas de cada uno.',
-      eu: 'Ahalegin laburrak atseden luzearekin: sokasaltoa, itzal-boxeoa eta jumping jack-ak, sei erronda bakoitza.',
+      en: 'Short efforts with plenty of rest: 3 easy minutes of walking, six rounds of shadow boxing, then four of jump rope and four of jumping jacks. If jumps bother your knees, march in place instead.',
+      es: 'Esfuerzos cortos con mucho descanso: 3 minutos suaves de caminata, seis rondas de boxeo de sombra y después cuatro de comba y cuatro de jumping jacks. Si los saltos te molestan en las rodillas, marcha en el sitio en su lugar.',
+      eu: 'Ahalegin laburrak atseden luzearekin: 3 minutu lasai oinez, sei erronda itzal-boxeo, eta gero lau sokasalto eta lau jumping jack. Jauziek belaunetan eragozpena sortzen badizute, egin horren ordez martxa toki berean.',
     },
     cue: 'intervals',
     blocks: [
       {
-        kind: 'interval',
-        name: { en: 'Jump rope', es: 'Comba', eu: 'Sokasaltoa' },
-        catalogId: 'jump-rope',
-        rounds: 6,
-        work: { metric: 'time', value: 20 },
-        restSeconds: 40,
+        kind: 'sets',
+        exercise: ex('walking', { metric: 'time', value: 180 }, 'easy'),
+        sets: 1,
+        restSeconds: 0,
       },
       {
         kind: 'interval',
@@ -659,13 +628,21 @@ export const conditioningRoutines: DefaultRoutine[] = [
         catalogId: 'shadow-boxing',
         rounds: 6,
         work: { metric: 'time', value: 30 },
-        restSeconds: 30,
+        restSeconds: 60,
+      },
+      {
+        kind: 'interval',
+        name: { en: 'Jump rope', es: 'Comba', eu: 'Sokasaltoa' },
+        catalogId: 'jump-rope',
+        rounds: 4,
+        work: { metric: 'time', value: 20 },
+        restSeconds: 40,
       },
       {
         kind: 'interval',
         name: { en: 'Jumping jacks', es: 'Jumping jacks', eu: 'Jumping jack-ak' },
         catalogId: 'jumping-jack',
-        rounds: 6,
+        rounds: 4,
         work: { metric: 'time', value: 20 },
         restSeconds: 40,
       },
@@ -681,6 +658,11 @@ export const conditioningRoutines: DefaultRoutine[] = [
       en: 'Ski leg endurance',
       es: 'Resistencia de piernas para esquiar',
       eu: 'Hanken erresistentzia eskirako',
+    },
+    purpose: {
+      en: 'Legs that do not burn halfway down, in the weeks before the snow.',
+      es: 'Piernas que no ardan a mitad de bajada, en las semanas antes de la nieve.',
+      eu: 'Jaitsieraren erdian erretzen ez diren hankak, elurraren aurreko asteetan.',
     },
     description: {
       en: 'Legs that last the whole run, on skis or a snowboard, with no equipment: ankles and hips to warm up, side-to-side hops into a tuck hold, skater jumps with Cossack squats, and wall sits with balance and core to finish.',
@@ -698,15 +680,15 @@ export const conditioningRoutines: DefaultRoutine[] = [
       },
       {
         kind: 'circuit',
-        exercises: [ex('line-hop', { value: 20 }), ex('tuck-hold', { value: 30 })],
-        rounds: 4,
+        exercises: [ex('line-hop', { value: 15 }), ex('tuck-hold', { value: 30 })],
+        rounds: 3,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 75,
       },
       {
         kind: 'circuit',
-        exercises: [ex('skater-jump', { value: 20 }), ex('cossack-squat', { value: 6 })],
-        rounds: 4,
+        exercises: [ex('skater-jump', { value: 12 }), ex('cossack-squat', { value: 6 })],
+        rounds: 3,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 75,
       },
@@ -735,24 +717,29 @@ export const conditioningRoutines: DefaultRoutine[] = [
       es: 'Resistencia para surfear',
       eu: 'Surferako erresistentzia',
     },
+    purpose: {
+      en: 'Last longer in the water, for weeks with few waves.',
+      es: 'Aguanta más tiempo en el agua, para semanas con pocas olas.',
+      eu: 'Iraun gehiago uretan, olatu gutxiko asteetarako.',
+    },
     description: {
-      en: 'Stamina for a long session in the water, with no equipment: paddle pulls with pop-ups, skater jumps with Cossack squats, and back, core and cardio to finish.',
-      es: 'Aguante para una sesión larga en el agua, sin material: tirones de remada con puestas en pie, saltos de patinador con sentadilla cosaca, y espalda, core y cardio para terminar.',
-      eu: 'Uretan saio luze bati eusteko erresistentzia, materialik gabe: arraun-tiraketak surfeko zutitzeekin, patinatzaile-jauziak squat kosakoarekin, eta bizkarra, core-a eta kardioa amaitzeko.',
+      en: 'Stamina for a long session in the water, with no equipment, only a towel and a floor where you can slide: paddle pulls with pop-ups, skater jumps with Cossack squats, and back, core and cardio to finish.',
+      es: 'Aguante para una sesión larga en el agua, sin material, solo una toalla y un suelo que deslice: tirones de remada con puestas en pie, saltos de patinador con sentadilla cosaca, y espalda, core y cardio para terminar.',
+      eu: 'Uretan saio luze bati eusteko erresistentzia, materialik gabe, eskuoihal bat eta irristatzen uzten duen zoru bat besterik ez: arraun-tiraketak surfeko zutitzeekin, patinatzaile-jauziak squat kosakoarekin, eta bizkarra, core-a eta kardioa amaitzeko.',
     },
     cue: 'control',
     blocks: [
       {
         kind: 'circuit',
-        exercises: [ex('towel-floor-pulldown', { value: 12 }), ex('surf-pop-up', { value: 5 })],
+        exercises: [ex('towel-floor-pulldown', { value: 15 }), ex('surf-pop-up', { value: 5 })],
         rounds: 4,
         restBetweenExercisesSeconds: 10,
-        restBetweenRoundsSeconds: 75,
+        restBetweenRoundsSeconds: 45,
       },
       {
         kind: 'circuit',
-        exercises: [ex('skater-jump', { value: 16 }), ex('cossack-squat', { value: 6 })],
-        rounds: 4,
+        exercises: [ex('skater-jump', { value: 12 }), ex('cossack-squat', { value: 6 })],
+        rounds: 3,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 75,
       },
@@ -766,6 +753,42 @@ export const conditioningRoutines: DefaultRoutine[] = [
         rounds: 3,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 45,
+      },
+    ],
+  },
+  {
+    id: 'group-circuit',
+    category: 'conditioning',
+    levels: ['beginner', 'intermediate'],
+    sports: [],
+    equipment: ['bodyweight'],
+    name: { en: 'Group circuit', es: 'Circuito para grupos', eu: 'Taldeentzako zirkuitua' },
+    purpose: {
+      en: 'Lead a class or train with friends: everybody follows one clock.',
+      es: 'Dirige una clase o entrena con amigos: todos siguen un mismo reloj.',
+      eu: 'Gidatu klase bat edo entrenatu lagunekin: denek erloju bera jarraitzen dute.',
+    },
+    description: {
+      en: 'Seven exercises of 40 seconds with 20 to change, three times, with no equipment and no jumps. Everybody does the same one at the same time: put the screen where everybody sees it. Use the first round as a warm-up, slowly and with small movements. Each person does as many reps as they can do well, and anybody can stop before the 40 seconds are over, so mixed levels can train together. Easier ways: push-ups on the knees, shoulder taps with the feet wide, mountain climbers one slow step at a time. Leave room to move sideways.',
+      es: 'Siete ejercicios de 40 segundos con 20 para cambiar, tres veces, sin material ni saltos. Todos hacen el mismo a la vez: pon la pantalla donde todos la vean. Usa la primera ronda como calentamiento, despacio y con movimientos pequeños. Cada persona hace las repeticiones que pueda hacer bien, y cualquiera puede parar antes de que acaben los 40 segundos, así que pueden entrenar juntos distintos niveles. Formas más fáciles: flexiones con las rodillas apoyadas, toques de hombro en plancha con los pies separados, escaladores con un paso lento cada vez. Deja espacio para moverte hacia los lados.',
+      eu: '40 segundoko zazpi ariketa eta 20 aldatzeko, hiru aldiz, materialik eta jauzirik gabe. Denek ariketa bera egiten dute aldi berean: jarri pantaila denek ikusteko moduan. Erabili lehen erronda berotzeko, poliki eta mugimendu txikiekin. Bakoitzak ondo egin ditzakeen errepikapenak egiten ditu, eta edonork gelditu daiteke 40 segundoak amaitu aurretik; beraz, maila desberdinekoak elkarrekin entrena daitezke. Modu errazagoak: flexioak belaunak lurrean jarrita, ohola sorbalda ukituz oinak zabalik, eta eskalatzaileak aldi bakoitzean urrats geldo bat. Utzi lekua alboetara mugitzeko.',
+    },
+    cue: 'steady',
+    blocks: [
+      {
+        kind: 'circuit',
+        exercises: [
+          ex('air-squat', { metric: 'time', value: 40 }),
+          ex('push-up', { metric: 'time', value: 40 }),
+          ex('lateral-shuffle', { metric: 'time', value: 40 }),
+          ex('glute-bridge', { metric: 'time', value: 40 }),
+          ex('plank-shoulder-tap', { metric: 'time', value: 40 }),
+          ex('superman', { metric: 'time', value: 40 }),
+          ex('mountain-climber', { metric: 'time', value: 40 }),
+        ],
+        rounds: 3,
+        restBetweenExercisesSeconds: 20,
+        restBetweenRoundsSeconds: 60,
       },
     ],
   },

@@ -6,7 +6,11 @@ import { closeRoutine, openRoutine, pressFinish, tickSet } from '@/test/routineM
 import App from '@/App'
 import { setReadySeconds } from '@/lib/readySeconds'
 import { currentSegment, runPhase } from '@/lib/runTimeline'
-import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
+import {
+  createRoutineFromDefault,
+  libraryRoutine,
+  type DefaultRoutine,
+} from '@/data/defaultRoutines'
 import { clearActiveWorkout, getActiveWorkout } from '@/lib/activeWorkout'
 import { createBlock, createExercise, createTarget } from '@/lib/blockHelpers'
 import type { Exercise } from '@/lib/blockModel'
@@ -545,11 +549,13 @@ describe('timed sets', () => {
   })
 })
 
-function saveLibraryRoutine(id: string) {
-  const library = libraryRoutine(id)
-  if (!library) {
+function saveLibraryRoutine(id: string, blocks?: DefaultRoutine['blocks']) {
+  const found = libraryRoutine(id)
+  if (!found) {
     throw new Error('Missing library routine')
   }
+  // With blocks of its own it is no longer the library's, so it must not follow it.
+  const library = blocks ? { ...found, id: 'not-in-the-library', blocks } : found
   save([
     {
       ...first,
@@ -600,7 +606,7 @@ describe('a library routine', () => {
     expect(draftDone()).toBe(3)
   })
 
-  it.each(['tabata-four', 'bodyweight-basics', 'rowing-500s', 'run-intervals', 'bike-intervals'])(
+  it.each(['walk-run', 'bodyweight-basics', 'rowing-500s', 'run-intervals', 'bike-intervals'])(
     'runs %s from start to end with one tap',
     async (id) => {
       saveLibraryRoutine(id)
@@ -627,7 +633,13 @@ describe('a library routine', () => {
   })
 
   it('takes one tap to finish a ladder, and gives it back after a slip', async () => {
-    saveLibraryRoutine('burpee-ladder')
+    saveLibraryRoutine('sprint-and-row', [
+      {
+        kind: 'ladder',
+        exercises: [{ catalogId: 'burpee' }, { catalogId: 'air-squat' }],
+        scheme: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+      },
+    ])
     await open('/workout/library')
     begin()
     advance(600)

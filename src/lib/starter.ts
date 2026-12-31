@@ -61,12 +61,74 @@ function mismatch(routine: DefaultRoutine, answers: StarterAnswers): number {
   return time + level + specific + ignoresEquipment
 }
 
-/** Library routines to start with, best match first. Ties keep the library order. */
+/**
+ * Library routines the first visit never offers, because it asks only for equipment and time and
+ * knows nothing else about the person.
+ */
+export const notForFirstVisit: ReadonlySet<string> = new Set([
+  // Add-ons to another session, not a session of their own.
+  'arms-express',
+  'shoulders-and-calves-care',
+  // Written for one group of people or one test, not for everybody.
+  'muscle-and-bone',
+  'physical-tests',
+  'knee-friendly-strength',
+  'daily-life-strength',
+  'group-circuit',
+  // It needs a rack and, better, somebody watching: for when the gym is familiar.
+  'barbell-basics',
+])
+
+/** The first day of a second day ("-b"): the "-a" routine, or the one with no suffix. */
+export function firstDayOf(routine: DefaultRoutine): DefaultRoutine | undefined {
+  if (!routine.id.endsWith('-b')) {
+    return undefined
+  }
+
+  const base = routine.id.slice(0, -2)
+  return (
+    defaultRoutines.find((item) => item.id === `${base}-a`) ??
+    defaultRoutines.find((item) => item.id === base)
+  )
+}
+
+/**
+ * Library routines to start with, best match first. Ties keep the library order. A second day never
+ * ranks better than its first day, comes right after it on a tie, and is not offered without it.
+ */
 export function starterRoutines(answers: StarterAnswers, count = 3): DefaultRoutine[] {
-  return defaultRoutines
-    .filter((routine) => matchesEquipment(equipmentPresets[answers.equipment], routine.equipment))
-    .map((routine) => ({ routine, score: mismatch(routine, answers) }))
-    .sort((a, b) => a.score - b.score)
+  const candidates = defaultRoutines.filter(
+    (routine) =>
+      !notForFirstVisit.has(routine.id) &&
+      matchesEquipment(equipmentPresets[answers.equipment], routine.equipment),
+  )
+  const scores = new Map(candidates.map((routine) => [routine, mismatch(routine, answers)]))
+  const position = (routine: DefaultRoutine) => defaultRoutines.indexOf(routine)
+
+  return candidates
+    .flatMap((routine) => {
+      const first = firstDayOf(routine)
+      if (!first) {
+        return routine.id.endsWith('-b')
+          ? []
+          : [{ routine, score: scores.get(routine) ?? 0, at: position(routine), second: 0 }]
+      }
+
+      const firstScore = scores.get(first)
+      if (firstScore === undefined) {
+        return []
+      }
+
+      return [
+        {
+          routine,
+          score: Math.max(scores.get(routine) ?? 0, firstScore),
+          at: position(first),
+          second: 1,
+        },
+      ]
+    })
+    .sort((a, b) => a.score - b.score || a.at - b.at || a.second - b.second)
     .slice(0, count)
     .map(({ routine }) => routine)
 }

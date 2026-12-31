@@ -5,6 +5,7 @@ export const sportsWithRoutines = [
   'running',
   'cycling',
   'swimming',
+  'rowing',
   'hiking',
   'padel',
   'tennis',
@@ -13,5 +14,6 @@ export const sportsWithRoutines = [
   'climbing',
   'skiing',
   'surfing',
+  'martial-arts',
   'yoga',
 ] as const satisfies readonly SportId[]

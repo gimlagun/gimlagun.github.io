@@ -20,6 +20,9 @@ import { exerciseName, exerciseTakesWarmup } from '@/lib/exerciseRef'
 import type { Block } from '@/lib/blockModel'
 import { catalogExerciseRef } from '@/lib/routines'
 import { blockEstimate } from '@/lib/timeEstimate'
+import { equipmentForPreset } from './planTemplates'
+import { sportsWithRoutines } from './sportsWithRoutines'
+import { libraryRoutineFitsOptions, type GeneratorOptions } from '@/lib/planGenerator'
 import { equipmentIds, exerciseCatalogById, sportIds, type EquipmentId } from './exercises'
 
 const languages = ['en', 'es', 'eu'] as const
@@ -40,10 +43,10 @@ function routineCatalogIds(routine: DefaultRoutine): string[] {
 }
 
 describe('default routines library', () => {
-  it('has a hundred and eight routines with unique ids', () => {
+  it('has a hundred and fourteen routines with unique ids', () => {
     const ids = defaultRoutines.map((routine) => routine.id)
 
-    expect(ids).toHaveLength(108)
+    expect(ids).toHaveLength(114)
     expect(new Set(ids).size).toBe(ids.length)
   })
 
@@ -67,7 +70,7 @@ describe('default routines library', () => {
       sideways: ['lateral-lunge', 'cossack-squat'],
       trunk: ['side-plank'],
     }
-    const jumps = ['jump-turn', 'line-hop', 'skater-jump']
+    const jumps = ['squat-jump', 'line-hop', 'skater-jump']
 
     expect(ski).toHaveLength(5)
     for (const routine of ski) {
@@ -89,7 +92,7 @@ describe('default routines library', () => {
   })
 
   it('covers what padel and tennis ask for, without jumps', () => {
-    const racket = defaultRoutines.filter(({ sports }) => sports.includes('padel'))
+    const racket = defaultRoutines.filter(({ id }) => id.startsWith('racket-'))
     const wanted = {
       sideways: ['lateral-lunge'],
       hinge: ['dumbbell-romanian-deadlift', 'single-leg-glute-bridge'],
@@ -183,6 +186,74 @@ describe('default routines library', () => {
     }
   })
 
+  it('says what every routine is for, briefly and in its own words', () => {
+    for (const language of languages) {
+      const purposes = defaultRoutines.map(({ purpose }) => purpose[language])
+      expect(new Set(purposes).size, language).toBe(purposes.length)
+      for (const { id, purpose, name } of defaultRoutines) {
+        expect(purpose[language].trim(), id).not.toBe('')
+        expect(purpose[language], id).not.toBe(name[language])
+        // A card on a phone shows it whole.
+        expect(purpose[language].length, `${id} ${language}`).toBeLessThanOrEqual(100)
+        // It helps to train; it promises nothing about injuries.
+        expect(purpose[language], id).not.toMatch(/injur|lesion|lesión/i)
+      }
+    }
+  })
+
+  it('has a routine written for every sport of the first-run question', () => {
+    for (const sport of sportsWithRoutines) {
+      expect(
+        defaultRoutines.some(({ sports }) => sports.length <= 2 && sports.includes(sport)),
+        sport,
+      ).toBe(true)
+    }
+  })
+
+  it('has something to pick for the people it is made for', () => {
+    const fits = (id: string, options: Partial<GeneratorOptions>) => {
+      const routine = libraryRoutine(id)
+      return (
+        routine !== undefined &&
+        libraryRoutineFitsOptions(routine, {
+          goal: 'fitness',
+          sport: null,
+          experience: 'beginner',
+          timesPerWeek: 2,
+          sessionMinutes: 30,
+          equipment: equipmentForPreset('none'),
+          easeOn: [],
+          ...options,
+        })
+      )
+    }
+    const minutes = (id: string) => {
+      const routine = libraryRoutine(id)
+      return routine ? defaultRoutineEstimatedMinutes(routine) : Infinity
+    }
+
+    // Older and new to it, at home with a chair.
+    expect(fits('daily-life-strength', { easeOn: ['knees', 'jumping'] })).toBe(true)
+    // Back after a knee problem.
+    expect(fits('knee-friendly-strength', { easeOn: ['knees', 'jumping'] })).toBe(true)
+    // Parents with dumbbells, a sleeping house and 25 minutes.
+    for (const id of ['quiet-dumbbells-a', 'quiet-dumbbells-b']) {
+      expect(fits(id, { equipment: equipmentForPreset('home'), easeOn: ['jumping'] }), id).toBe(
+        true,
+      )
+      expect(minutes(id), id).toBeLessThanOrEqual(25)
+    }
+    // Runners between shifts.
+    expect(minutes('runner-strength-express')).toBeLessThanOrEqual(20)
+    // Teachers: every station lasts the same, with nothing to bring.
+    const circuit = libraryRoutine('group-circuit')
+    expect(circuit?.equipment).toEqual(['bodyweight'])
+    // Several sports at once.
+    expect(libraryRoutine('all-sports-strength')?.sports).toEqual(
+      expect.arrayContaining(['running', 'skiing', 'padel']),
+    )
+  })
+
   it('uses known categories', () => {
     for (const routine of defaultRoutines) {
       expect(defaultRoutineCategoryIds).toContain(routine.category)
@@ -238,6 +309,10 @@ describe('default routines library', () => {
       for (const catalogId of routineCatalogIds(routine)) {
         const exercise = exerciseCatalogById.get(catalogId)
         expect(exercise, `${routine.id}: ${catalogId}`).toBeDefined()
+        // Tagged with a bench so that the generators keep it for a gym, but any chair does.
+        if (catalogId === 'sit-to-stand') {
+          continue
+        }
         for (const equipment of exercise?.equipment ?? []) {
           needed.add(equipment)
         }

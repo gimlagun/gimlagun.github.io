@@ -185,7 +185,47 @@ describe('blockFlow', () => {
 describe('library estimates', () => {
   it('stay within a minute of the old model', () => {
     const differences: { id: string; old: number; next: number }[] = []
-    const rewritten = ['ski-strength', 'ski-leg-endurance', 'ski-strength-home']
+    const rewritten = [
+      'arms-express',
+      'balance-basics',
+      'barbell-basics',
+      'beginner-upper',
+      'bodyweight-chipper',
+      'calisthenics',
+      'calisthenics-skills',
+      'carries-and-core',
+      'core-circuit',
+      'deadlift-day',
+      'dumbbell-amrap',
+      'dumbbell-full-body',
+      'easy-intervals',
+      'engine-builder',
+      'first-pull-up',
+      'full-body-a',
+      'full-body-b',
+      'hanging-core',
+      'hill-sprints',
+      'home-upper',
+      'hybrid-race',
+      'jump-power',
+      'kettlebell-basics',
+      'legs-express',
+      'lower-hypertrophy',
+      'machines-a',
+      'machines-b',
+      'power-basics',
+      'run-intervals',
+      'runner-strength-a',
+      'runner-strength-home',
+      'ski-leg-endurance',
+      'ski-strength',
+      'ski-strength-home',
+      'sprint-and-row',
+      'surf-endurance',
+      'surf-strength',
+      'surf-strength-home',
+      'upper-volume',
+    ]
     for (const routine of defaultRoutines) {
       // The estimate the old model gave, frozen before it went (`upgrade/oldLibraryEstimates.json`).
       const old = (oldEstimates as Record<string, number>)[routine.id]
@@ -197,12 +237,12 @@ describe('library estimates', () => {
       differences.push({ id: routine.id, old, next })
     }
 
-    expect(differences.length).toBe(85)
+    expect(differences.length).toBe(42)
     // A timed circuit of the old model kept its spare time after the last round, and the
     // conversion folds it into the rest between rounds, so the new timeline has no such tail and
     // `spareSeconds` of a timed block is 0: the old estimate is higher by the spare less the 60 s
     // changeover. Pinned exactly, so that any other change shows.
-    const knownGaps: Record<string, number> = { 'machine-circuit': -69, 'surf-endurance': -70 }
+    const knownGaps: Record<string, number> = { 'surf-endurance': -70 }
     const off = differences.filter(
       (d) => Math.abs(d.next - d.old) > 60 && d.next - d.old !== knownGaps[d.id],
     )

@@ -8,6 +8,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     sports: [],
     equipment: ['barbell', 'bench', 'dumbbell', 'cable'],
     name: { en: 'Push day', es: 'Día de empuje', eu: 'Bultza egiteko eguna' },
+    purpose: {
+      en: 'Build chest, shoulders and triceps, in a week split in three.',
+      es: 'Gana músculo en pecho, hombros y tríceps, en una semana dividida en tres.',
+      eu: 'Irabazi muskulua bularrean, sorbaldetan eta trizepsetan, hirutan banatutako astean.',
+    },
     description: {
       en: 'Chest, shoulders and triceps for muscle growth: three presses, then a raise and pushdown superset.',
       es: 'Pecho, hombros y tríceps para ganar músculo: tres presses y una superserie de elevaciones y extensiones en polea.',
@@ -50,13 +55,18 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     id: 'pull-day',
     category: 'hypertrophy',
     levels: ['intermediate'],
-    sports: ['climbing', 'rowing'],
+    sports: [],
     equipment: ['barbell', 'pull-up-bar', 'cable', 'dumbbell'],
     name: { en: 'Pull day', es: 'Día de tirón', eu: 'Tira egiteko eguna' },
+    purpose: {
+      en: 'Build back and biceps, in a week split in three.',
+      es: 'Gana músculo en espalda y bíceps, en una semana dividida en tres.',
+      eu: 'Irabazi muskulua bizkarrean eta bizepsetan, hirutan banatutako astean.',
+    },
     description: {
-      en: 'Back and biceps for muscle growth: deadlifts, pull-ups and rows, then a face pull and curl superset.',
-      es: 'Espalda y bíceps para ganar músculo: peso muerto, dominadas y remo, y una superserie de tirón a la cara y curl martillo.',
-      eu: 'Bizkarra eta bizepsa muskulua irabazteko: pisu hila, dominadak eta arrauna, eta aurpegirako tiraketen eta mailu-tolesturen superseriea.',
+      en: 'Back and biceps for muscle growth: deadlifts, pull-ups and rows, then a face pull and curl superset. No pull-ups yet? Swap them for the lat pulldown or the band-assisted pull-up.',
+      es: 'Espalda y bíceps para ganar músculo: peso muerto, dominadas y remo, y una superserie de tirón a la cara y curl martillo. ¿Aún no haces dominadas? Cámbialas por el jalón al pecho o la dominada asistida con banda.',
+      eu: 'Bizkarra eta bizepsa muskulua irabazteko: pisu hila, dominadak eta arrauna, eta aurpegirako tiraketen eta mailu-tolesturen superseriea. Oraindik ez dituzu dominadak egiten? Ordeztu itzazu lat tiraketarekin edo bandarekin lagundutako dominadarekin.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -90,9 +100,14 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     id: 'leg-day',
     category: 'hypertrophy',
     levels: ['intermediate'],
-    sports: ['skiing'],
+    sports: [],
     equipment: ['barbell', 'bench', 'machine', 'dumbbell'],
     name: { en: 'Leg day', es: 'Día de pierna', eu: 'Hanka eguna' },
+    purpose: {
+      en: 'Build quads, glutes, hamstrings and calves, in a week split in three.',
+      es: 'Gana músculo en toda la pierna, en una semana dividida en tres.',
+      eu: 'Irabazi muskulua hanka osoan, hirutan banatutako astean.',
+    },
     description: {
       en: 'Quads, glutes and hamstrings for muscle growth: squats, Romanian deadlifts and split squats, then a curl and calf superset.',
       es: 'Cuádriceps, glúteos e isquiotibiales para ganar músculo: sentadilla, peso muerto rumano y búlgara, y una superserie de curl femoral y gemelos.',
@@ -141,6 +156,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       en: 'Upper body hypertrophy',
       es: 'Hipertrofia de tren superior',
       eu: 'Goiko gorputzaren hipertrofia',
+    },
+    purpose: {
+      en: 'Build your whole upper body in one long session.',
+      es: 'Gana músculo en todo el tren superior en una sesión larga.',
+      eu: 'Irabazi muskulua goiko gorputz osoan saio luze batean.',
     },
     description: {
       en: 'High-volume upper body: presses and rows in straight sets, then chest, rear delt and arm supersets.',
@@ -207,10 +227,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Hipertrofia de tren inferior',
       eu: 'Beheko gorputzaren hipertrofia',
     },
+    purpose: {
+      en: 'Build legs and glutes, mostly on machines and without heavy deadlifts.',
+      es: 'Gana músculo en piernas y glúteos, casi todo en máquinas y sin peso muerto pesado.',
+      eu: 'Irabazi muskulua hanketan eta gluteoetan, ia dena makinetan eta pisu hil astunik gabe.',
+    },
     description: {
-      en: 'High-volume lower body: hack squats, hip thrusts and lunges, a leg extension and curl superset, then calves.',
-      es: 'Tren inferior con mucho volumen: sentadilla hack, empuje de cadera y zancadas, una superserie de extensión y curl femoral, y gemelos.',
-      eu: 'Beheko gorputza bolumen handiz: hack squata, aldaka-bultzada eta aurrerapausoak, koadrizeps luzatzearen eta hankako curl-aren superseriea, eta orpo-igoerak.',
+      en: 'High-volume lower body: hack squats, hip thrusts, light Romanian deadlifts and lunges, a leg extension and curl superset, then calves.',
+      es: 'Tren inferior con mucho volumen: sentadilla hack, empuje de cadera, peso muerto rumano ligero y zancadas, una superserie de extensión y curl femoral, y gemelos.',
+      eu: 'Beheko gorputza bolumen handiz: hack squata, aldaka-bultzada, pisu hil errumaniar arina eta aurrerapausoak, koadrizeps luzatzearen eta hankako curl-aren superseriea, eta orpo-igoerak.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -223,7 +248,13 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'sets',
         exercise: ex('hip-thrust', { value: 10, weightKg: 60 }),
-        sets: 4,
+        sets: 3,
+        restSeconds: 90,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('romanian-deadlift', { value: 10, weightKg: 40 }),
+        sets: 3,
         restSeconds: 90,
       },
       { kind: 'sets', exercise: ex('walking-lunge', { value: 12 }), sets: 3, restSeconds: 90 },
@@ -252,10 +283,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     sports: [],
     equipment: ['barbell', 'bench', 'dumbbell', 'cable'],
     name: { en: 'Chest and back', es: 'Pecho y espalda', eu: 'Bularra eta bizkarra' },
+    purpose: {
+      en: 'Build chest and back in little more than half an hour, by pairing exercises.',
+      es: 'Gana músculo en pecho y espalda en poco más de media hora, combinando ejercicios.',
+      eu: 'Irabazi muskulua bularrean eta bizkarrean ordu erdi pasatxoan, ariketak binaka eginez.',
+    },
     description: {
-      en: 'Chest and back for muscle growth in three press-and-pull supersets.',
-      es: 'Pecho y espalda para ganar músculo en tres superseries de empuje y tirón.',
-      eu: 'Bularra eta bizkarra muskulua irabazteko, bultzada eta tiraketako hiru superserietan.',
+      en: 'Chest and back for muscle growth in three press-and-pull supersets. Do your first round with lighter weights, as a warm-up. Do the bench press inside a rack with the safety bars set, or with somebody watching you.',
+      es: 'Pecho y espalda para ganar músculo en tres superseries de empuje y tirón. Haz la primera ronda con pesos más ligeros, como calentamiento. Haz el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
+      eu: 'Bularra eta bizkarra muskulua irabazteko, bultzada eta tiraketako hiru superserietan. Egin lehen erronda pisu arinagoekin, berotze gisa. Egin bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -292,58 +328,6 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     ],
   },
   {
-    id: 'shoulders-and-arms',
-    category: 'hypertrophy',
-    levels: ['intermediate'],
-    sports: [],
-    equipment: ['dumbbell', 'barbell', 'bench', 'cable'],
-    name: { en: 'Shoulders and arms', es: 'Hombros y brazos', eu: 'Sorbaldak eta besoak' },
-    description: {
-      en: 'Shoulders and arms for muscle growth: Arnold presses, then biceps-triceps and delt supersets.',
-      es: 'Hombros y brazos para ganar músculo: press Arnold y superseries de bíceps y tríceps y de deltoides.',
-      eu: 'Sorbaldak eta besoak muskulua irabazteko: Arnold press-a, eta bizeps-trizeps eta sorbaldako superserieak.',
-    },
-    cue: 'hypertrophy',
-    blocks: [
-      {
-        kind: 'sets',
-        exercise: ex('arnold-press', { value: 10, weightKg: 12 }),
-        sets: 3,
-        restSeconds: 90,
-      },
-      {
-        kind: 'circuit',
-        exercises: [
-          ex('barbell-curl', { value: 10, weightKg: 20 }),
-          ex('skull-crusher', { value: 10, weightKg: 20 }),
-        ],
-        rounds: 3,
-        restBetweenExercisesSeconds: 0,
-        restBetweenRoundsSeconds: 60,
-      },
-      {
-        kind: 'circuit',
-        exercises: [
-          ex('hammer-curl', { value: 12, weightKg: 10 }),
-          ex('overhead-cable-extension', { value: 12, weightKg: 15 }),
-        ],
-        rounds: 3,
-        restBetweenExercisesSeconds: 0,
-        restBetweenRoundsSeconds: 60,
-      },
-      {
-        kind: 'circuit',
-        exercises: [
-          ex('lateral-raise', { value: 15, weightKg: 6 }),
-          ex('reverse-fly', { value: 15, weightKg: 5 }),
-        ],
-        rounds: 3,
-        restBetweenExercisesSeconds: 0,
-        restBetweenRoundsSeconds: 60,
-      },
-    ],
-  },
-  {
     id: 'glutes-and-hamstrings',
     category: 'hypertrophy',
     levels: ['intermediate'],
@@ -353,6 +337,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       en: 'Glutes and hamstrings',
       es: 'Glúteos e isquiotibiales',
       eu: 'Gluteoak eta iskiotibialak',
+    },
+    purpose: {
+      en: 'Build the muscles at the back of the hips and thighs.',
+      es: 'Gana músculo en la parte de atrás de la cadera y los muslos.',
+      eu: 'Irabazi muskulua aldakaren eta izterren atzealdean.',
     },
     description: {
       en: 'Posterior chain for muscle growth: hip thrusts, deadlift variations and leg curls, then the hip adduction and abduction machines.',
@@ -398,37 +387,6 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     ],
   },
   {
-    id: 'machine-circuit',
-    category: 'hypertrophy',
-    levels: ['beginner'],
-    sports: [],
-    equipment: ['machine', 'cable'],
-    name: { en: 'Machine circuit', es: 'Circuito de máquinas', eu: 'Makina-zirkuitua' },
-    description: {
-      en: 'An easy first gym session: three rounds through seven machines and cables for the whole body.',
-      es: 'Una primera sesión sencilla en el gimnasio: tres rondas por siete máquinas y poleas para todo el cuerpo.',
-      eu: 'Gimnasioko lehen saio erraza: hiru erronda gorputz osorako zazpi makina eta kabletan.',
-    },
-    cue: 'learn',
-    blocks: [
-      {
-        kind: 'circuit',
-        exercises: [
-          ex('leg-press', { value: 12, weightKg: 40 }),
-          ex('machine-chest-press', { value: 12, weightKg: 20 }),
-          ex('lat-pulldown', { value: 12, weightKg: 25 }),
-          ex('leg-curl', { value: 12, weightKg: 15 }),
-          ex('seated-cable-row', { value: 12, weightKg: 25 }),
-          ex('machine-shoulder-press', { value: 12, weightKg: 10 }),
-          ex('rear-delt-machine', { value: 12, weightKg: 10 }),
-        ],
-        rounds: 3,
-        restBetweenExercisesSeconds: 30,
-        restBetweenRoundsSeconds: 120,
-      },
-    ],
-  },
-  {
     id: 'dumbbell-full-body',
     category: 'hypertrophy',
     levels: ['beginner', 'intermediate'],
@@ -439,46 +397,51 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Cuerpo completo con mancuernas',
       eu: 'Gorputz osoa mankuernekin',
     },
+    purpose: {
+      en: 'Build muscle all over with dumbbells and a bench, and nothing else.',
+      es: 'Gana músculo en todo el cuerpo solo con mancuernas y un banco.',
+      eu: 'Irabazi muskulua gorputz osoan mankuerna eta banku batekin soilik.',
+    },
     description: {
-      en: 'Whole-body muscle building with just dumbbells and a bench, in straight sets ending with a carry.',
-      es: 'Músculo para todo el cuerpo solo con mancuernas y un banco, en series que acaban con un acarreo.',
-      eu: 'Gorputz osoko muskulua mankuernekin eta banku batekin bakarrik, garraio batekin amaitzen diren serieetan.',
+      en: 'Whole-body muscle building with just dumbbells and a bench, in straight sets ending with a carry. The weights are for a first time: if you already train, start heavier. Start with 5 easy minutes of walking or cycling, and do one light set of the first exercise.',
+      es: 'Músculo para todo el cuerpo solo con mancuernas y un banco, en series que acaban con un acarreo. Los pesos son para una primera vez: si ya entrenas, empieza con más peso. Empieza con 5 minutos tranquilos de caminata o bicicleta, y haz una serie ligera del primer ejercicio.',
+      eu: 'Gorputz osoko muskulua mankuernekin eta banku batekin bakarrik, garraio batekin amaitzen diren serieetan. Pisuak lehen aldirako dira: dagoeneko entrenatzen baduzu, hasi pisu handiagoarekin. Hasi 5 minutu lasaitan oinez edo bizikletan, eta egin lehen ariketaren serie arin bat.',
     },
     cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('goblet-squat', { value: 12, weightKg: 16 }),
+        exercise: ex('goblet-squat', { value: 12, weightKg: 10 }),
         sets: 3,
         restSeconds: 90,
       },
       {
         kind: 'sets',
-        exercise: ex('dumbbell-bench-press', { value: 10, weightKg: 14 }),
+        exercise: ex('dumbbell-bench-press', { value: 10, weightKg: 6 }),
         sets: 3,
         restSeconds: 90,
       },
       {
         kind: 'sets',
-        exercise: ex('single-arm-dumbbell-row', { value: 10, weightKg: 14 }),
+        exercise: ex('single-arm-dumbbell-row', { value: 10, weightKg: 8 }),
         sets: 3,
         restSeconds: 60,
       },
       {
         kind: 'sets',
-        exercise: ex('dumbbell-romanian-deadlift', { value: 10, weightKg: 14 }),
+        exercise: ex('dumbbell-romanian-deadlift', { value: 10, weightKg: 10 }),
         sets: 3,
         restSeconds: 90,
       },
       {
         kind: 'sets',
-        exercise: ex('half-kneeling-dumbbell-press', { value: 10, weightKg: 10 }),
+        exercise: ex('half-kneeling-dumbbell-press', { value: 10, weightKg: 4 }),
         sets: 2,
         restSeconds: 60,
       },
       {
         kind: 'sets',
-        exercise: ex('suitcase-carry', { value: 45, weightKg: 16 }),
+        exercise: ex('suitcase-carry', { value: 45, weightKg: 10 }),
         sets: 2,
         restSeconds: 60,
       },
@@ -489,8 +452,13 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     category: 'hypertrophy',
     levels: ['beginner', 'intermediate'],
     sports: [],
-    equipment: ['barbell', 'bench', 'dumbbell', 'cable'],
+    equipment: ['barbell', 'dumbbell', 'cable'],
     name: { en: 'Arms express', es: 'Brazos exprés', eu: 'Beso-saio azkarra' },
+    purpose: {
+      en: 'Extra arm work when you have 20 minutes, or after another session.',
+      es: 'Trabajo extra de brazos cuando tienes 20 minutos, o después de otra sesión.',
+      eu: 'Besoetarako lan gehigarria 20 minutu dituzunean, edo beste saio baten ondoren.',
+    },
     description: {
       en: 'A short arm pump: two biceps and triceps supersets.',
       es: 'Un bombeo corto de brazos: dos superseries de bíceps y tríceps.',
@@ -501,8 +469,8 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('barbell-curl', { value: 10, weightKg: 15 }),
-          ex('skull-crusher', { value: 10, weightKg: 15 }),
+          ex('barbell-curl', { value: 10, weightKg: 10 }),
+          ex('overhead-triceps-extension', { value: 10, weightKg: 6 }),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 0,
@@ -511,8 +479,8 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('hammer-curl', { value: 12, weightKg: 8 }),
-          ex('triceps-pushdown', { value: 12, weightKg: 15 }),
+          ex('hammer-curl', { value: 12, weightKg: 5 }),
+          ex('triceps-pushdown', { value: 12, weightKg: 10 }),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 0,
@@ -527,18 +495,23 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     sports: [],
     equipment: ['dumbbell', 'bodyweight'],
     name: { en: 'Legs express', es: 'Piernas exprés', eu: 'Hanka-saio azkarra' },
+    purpose: {
+      en: 'Do not skip legs: 20 minutes with a pair of dumbbells.',
+      es: 'No te saltes las piernas: 20 minutos con un par de mancuernas.',
+      eu: 'Ez utzi hankak egin gabe: 20 minutu mankuerna pare batekin.',
+    },
     description: {
-      en: 'A short dumbbell leg session: two supersets for quads, hamstrings, glutes and calves.',
-      es: 'Una sesión corta de pierna con mancuernas: dos superseries de cuádriceps, isquiotibiales, glúteos y gemelos.',
-      eu: 'Hanka-saio laburra mankuernekin: koadrizeps, iskiotibial, gluteo eta bikietarako bi superserie.',
+      en: 'A short dumbbell leg session: two supersets for quads, hamstrings, glutes and calves. One pair is enough: hold one dumbbell for the squat. Do the lunges without weight until the step feels steady. If the pair feels easy, take a heavier one for everything.',
+      es: 'Una sesión corta de pierna con mancuernas: dos superseries de cuádriceps, isquiotibiales, glúteos y gemelos. Basta con un par: sujeta una mancuerna para la sentadilla. Haz las zancadas sin peso hasta que el paso te resulte firme. Si el par te resulta fácil, usa uno más pesado para todo.',
+      eu: 'Hanka-saio laburra mankuernekin: koadrizeps, iskiotibial, gluteo eta bikietarako bi superserie. Pare bat nahikoa da: eutsi mankuerna bati squaterako. Egin aurrerapausoak pisurik gabe, urratsa sendo sentitu arte. Parea erraza egiten bazaizu, hartu astunago bat dena egiteko.',
     },
     cue: 'hypertrophy',
     blocks: [
       {
         kind: 'circuit',
         exercises: [
-          ex('goblet-squat', { value: 12, weightKg: 16 }),
-          ex('dumbbell-romanian-deadlift', { value: 12, weightKg: 14 }),
+          ex('goblet-squat', { value: 12, weightKg: 8 }),
+          ex('dumbbell-romanian-deadlift', { value: 12, weightKg: 8 }),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 0,
@@ -547,72 +520,13 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       {
         kind: 'circuit',
         exercises: [
-          ex('reverse-lunge', { value: 8, weightKg: 12 }),
-          ex('standing-calf-raise', { value: 15, weightKg: 12 }),
+          ex('reverse-lunge', { value: 8, weightKg: 8 }),
+          ex('standing-calf-raise', { value: 15, weightKg: 8 }),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 0,
         restBetweenRoundsSeconds: 60,
       },
-    ],
-  },
-  {
-    id: 'high-volume-full-body',
-    category: 'hypertrophy',
-    levels: ['advanced'],
-    sports: [],
-    equipment: ['barbell', 'bench', 'pull-up-bar', 'dumbbell', 'cable'],
-    name: {
-      en: 'High-volume full body',
-      es: 'Cuerpo completo de alto volumen',
-      eu: 'Bolumen handiko gorputz osoa',
-    },
-    description: {
-      en: 'A long full-body session for experienced lifters: five compound lifts, an arm and shoulder giant set and core.',
-      es: 'Una sesión larga de cuerpo completo para avanzados: cinco ejercicios básicos, una serie gigante de brazos y hombros, y core.',
-      eu: 'Gorputz osoko saio luzea aurreratuentzat: oinarrizko bost ariketa, besoetako eta sorbaldetako serie erraldoi bat, eta corea.',
-    },
-    cue: 'hypertrophy',
-    blocks: [
-      {
-        kind: 'sets',
-        exercise: ex('back-squat', { value: 8, weightKg: 70 }),
-        warmup: warmup([10, 20], [5, 45]),
-        sets: 4,
-        restSeconds: 150,
-      },
-      {
-        kind: 'sets',
-        exercise: ex('bench-press', { value: 8, weightKg: 60 }),
-        warmup: warmup([10, 30]),
-        sets: 4,
-        restSeconds: 120,
-      },
-      { kind: 'sets', exercise: ex('pull-up', { value: 8 }), sets: 4, restSeconds: 120 },
-      {
-        kind: 'sets',
-        exercise: ex('romanian-deadlift', { value: 10, weightKg: 60 }),
-        sets: 3,
-        restSeconds: 120,
-      },
-      {
-        kind: 'sets',
-        exercise: ex('dumbbell-shoulder-press', { value: 10, weightKg: 16 }),
-        sets: 3,
-        restSeconds: 90,
-      },
-      {
-        kind: 'circuit',
-        exercises: [
-          ex('lateral-raise', { value: 15, weightKg: 6 }),
-          ex('cable-curl', { value: 12, weightKg: 20 }),
-          ex('triceps-pushdown', { value: 12, weightKg: 25 }),
-        ],
-        rounds: 3,
-        restBetweenExercisesSeconds: 0,
-        restBetweenRoundsSeconds: 60,
-      },
-      { kind: 'sets', exercise: ex('hanging-leg-raise', { value: 12 }), sets: 3, restSeconds: 60 },
     ],
   },
   {
@@ -626,10 +540,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren superior de volumen',
       eu: 'Goiko gorputza bolumenarekin',
     },
+    purpose: {
+      en: 'The upper-body day with more reps in a four-day week.',
+      es: 'El día de tren superior con más repeticiones en una semana de cuatro.',
+      eu: 'Lau eguneko astean errepikapen gehiagoko goiko gorputzeko eguna.',
+    },
     description: {
-      en: 'Higher reps for the upper body: incline presses, supported rows and pulldowns, then two supersets for shoulders and arms.',
-      es: 'Más repeticiones para el tren superior: press inclinado, remo apoyado y jalones, y después dos superseries de hombros y brazos.',
-      eu: 'Errepikapen gehiago goiko gorputzerako: press inklinatua, bankuan babestutako arrauna eta lat tiraketak, eta ondoren sorbalda eta besoetarako bi superserie.',
+      en: 'Higher reps for the upper body: incline presses, supported rows, pulldowns and cable flies, then two supersets for shoulders and arms.',
+      es: 'Más repeticiones para el tren superior: press inclinado, remo apoyado, jalones y aperturas en polea, y después dos superseries de hombros y brazos.',
+      eu: 'Errepikapen gehiago goiko gorputzerako: press inklinatua, bankuan babestutako arrauna, lat tiraketak eta kableko irekitzeak, eta ondoren sorbalda eta besoetarako bi superserie.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -650,6 +569,12 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
         exercise: ex('lat-pulldown', { value: 12, weightKg: 45 }),
         sets: 3,
         restSeconds: 75,
+      },
+      {
+        kind: 'sets',
+        exercise: ex('cable-fly', { value: 12, weightKg: 10 }),
+        sets: 3,
+        restSeconds: 60,
       },
       {
         kind: 'circuit',
@@ -683,6 +608,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       en: 'Volume lower body',
       es: 'Tren inferior de volumen',
       eu: 'Beheko gorputza bolumenarekin',
+    },
+    purpose: {
+      en: 'The leg day with more reps in a four-day week.',
+      es: 'El día de pierna con más repeticiones en una semana de cuatro.',
+      eu: 'Lau eguneko astean errepikapen gehiagoko hanka-eguna.',
     },
     description: {
       en: 'Higher reps for the legs: front squats and hip thrusts, a leg extension and curl superset, then calves and cable crunches.',
@@ -740,10 +670,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Máquinas A',
       eu: 'Makinak A',
     },
+    purpose: {
+      en: 'Start at the gym on machines: easy to learn, and no free weights.',
+      es: 'Empieza en el gimnasio con máquinas: fáciles de aprender y sin peso libre.',
+      eu: 'Hasi gimnasioan makinekin: ikasteko errazak, eta pisu askerik gabe.',
+    },
     description: {
-      en: 'A simple first day on machines: legs, chest and back in straight sets, then the side glutes and a plank.',
-      es: 'Un primer día sencillo en máquinas: piernas, pecho y espalda en series, y después glúteo lateral y plancha.',
-      eu: 'Makinetako lehen egun erraza: hankak, bularra eta bizkarra serieetan, eta gero alboko gluteoa eta ohola.',
+      en: 'A simple first day on machines: legs, chest and back in straight sets, then the side glutes and a plank. Start with 5 easy minutes of walking or cycling, and do one light set of the first exercise.',
+      es: 'Un primer día sencillo en máquinas: piernas, pecho y espalda en series, y después glúteo lateral y plancha. Empieza con 5 minutos tranquilos de caminata o bicicleta, y haz una serie ligera del primer ejercicio.',
+      eu: 'Makinetako lehen egun erraza: hankak, bularra eta bizkarra serieetan, eta gero alboko gluteoa eta ohola. Hasi 5 minutu lasaitan oinez edo bizikletan, eta egin lehen ariketaren serie arin bat.',
     },
     cue: 'learn',
     blocks: [
@@ -755,13 +690,13 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       },
       {
         kind: 'sets',
-        exercise: ex('machine-chest-press', { value: 12, weightKg: 20 }),
+        exercise: ex('machine-chest-press', { value: 12, weightKg: 10 }),
         sets: 3,
         restSeconds: 75,
       },
       {
         kind: 'sets',
-        exercise: ex('seated-machine-row', { value: 12, weightKg: 25 }),
+        exercise: ex('seated-machine-row', { value: 12, weightKg: 15 }),
         sets: 3,
         restSeconds: 75,
       },
@@ -785,16 +720,21 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Máquinas B',
       eu: 'Makinak B',
     },
+    purpose: {
+      en: 'The day that alternates with Machines A, for the muscles it leaves out.',
+      es: 'El día que se alterna con Máquinas A, para los músculos que deja fuera.',
+      eu: 'Makinak A-rekin txandakatzeko eguna, hark lantzen ez dituen muskuluetarako.',
+    },
     description: {
-      en: 'The second machine day: assisted pull-ups, shoulders and thighs. On the pull-up machine the weight is help, so lower it as you get stronger.',
-      es: 'El segundo día de máquinas: dominadas asistidas, hombros y muslos. En la máquina de dominadas el peso es ayuda: redúcelo a medida que ganes fuerza.',
-      eu: 'Makinetako bigarren eguna: dominada lagunduak, sorbaldak eta izterrak. Dominaden makinan pisua laguntza da: jaitsi indartu ahala.',
+      en: 'The second machine day: assisted pull-ups, shoulders, thighs and core. On the pull-up machine the weight is help: start with about two thirds of your body weight, and take a little help away as you get stronger. Start with 5 easy minutes of walking or cycling, and do one easy set of pull-ups with more help.',
+      es: 'El segundo día de máquinas: dominadas asistidas, hombros, muslos y core. En la máquina de dominadas el peso es ayuda: empieza con unos dos tercios de tu peso corporal y ve quitando un poco de ayuda a medida que ganes fuerza. Empieza con 5 minutos tranquilos de caminata o bicicleta, y haz una serie fácil de dominadas con más ayuda.',
+      eu: 'Makinetako bigarren eguna: dominada lagunduak, sorbaldak, izterrak eta core-a. Dominaden makinan pisua laguntza da: hasi zure gorputz-pisuaren bi herenen inguruarekin, eta kendu laguntza pixka bat indartu ahala. Hasi 5 minutu lasaitan oinez edo bizikletan, eta egin dominada-serie erraz bat laguntza gehiagorekin.',
     },
     cue: 'learn',
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('assisted-pull-up-machine', { value: 8, weightKg: 35 }),
+        exercise: ex('assisted-pull-up-machine', { value: 8, weightKg: 45 }),
         sets: 3,
         restSeconds: 90,
       },
@@ -836,22 +776,27 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren superior para empezar',
       eu: 'Goiko gorputza hasteko',
     },
+    purpose: {
+      en: 'Your first upper-body day, if you prefer to split the week in two.',
+      es: 'Tu primer día de tren superior, si prefieres dividir la semana en dos.',
+      eu: 'Zure lehen goiko gorputzeko eguna, astea bitan banatu nahi baduzu.',
+    },
     description: {
-      en: 'Upper body on machines and cables that are easy to learn: two presses, a row and a pulldown, then curls and triceps.',
-      es: 'Tren superior en máquinas y poleas fáciles de aprender: dos presses, un remo y un jalón, y después curl y tríceps.',
-      eu: 'Goiko gorputza ikasteko errazak diren makina eta poleetan: bi press, arraun bat eta lat tiraketa bat, eta ondoren curl-a eta trizepsa.',
+      en: 'Upper body on machines and cables that are easy to learn: two presses, a row and a pulldown, then curls and triceps. Start with 5 easy minutes of walking or cycling, and do one light set of the first exercise.',
+      es: 'Tren superior en máquinas y poleas fáciles de aprender: dos presses, un remo y un jalón, y después curl y tríceps. Empieza con 5 minutos tranquilos de caminata o bicicleta, y haz una serie ligera del primer ejercicio.',
+      eu: 'Goiko gorputza ikasteko errazak diren makina eta poleetan: bi press, arraun bat eta lat tiraketa bat, eta ondoren curl-a eta trizepsa. Hasi 5 minutu lasaitan oinez edo bizikletan, eta egin lehen ariketaren serie arin bat.',
     },
     cue: 'learn',
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('machine-chest-press', { value: 10, weightKg: 20 }),
+        exercise: ex('machine-chest-press', { value: 10, weightKg: 10 }),
         sets: 3,
         restSeconds: 90,
       },
       {
         kind: 'sets',
-        exercise: ex('seated-cable-row', { value: 10, weightKg: 25 }),
+        exercise: ex('seated-cable-row', { value: 10, weightKg: 20 }),
         sets: 3,
         restSeconds: 90,
       },
@@ -863,7 +808,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       },
       {
         kind: 'sets',
-        exercise: ex('lat-pulldown', { value: 10, weightKg: 25 }),
+        exercise: ex('lat-pulldown', { value: 10, weightKg: 20 }),
         sets: 3,
         restSeconds: 75,
       },
@@ -890,10 +835,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren inferior para empezar',
       eu: 'Beheko gorputza hasteko',
     },
+    purpose: {
+      en: 'Your first leg day, if you prefer to split the week in two.',
+      es: 'Tu primer día de pierna, si prefieres dividir la semana en dos.',
+      eu: 'Zure lehen hanka-eguna, astea bitan banatu nahi baduzu.',
+    },
     description: {
-      en: 'Legs, glutes and core: leg press, Romanian deadlift, split squats, leg curls and calf raises, then a core pair.',
-      es: 'Piernas, glúteos y core: prensa, peso muerto rumano, sentadilla dividida, curl femoral y gemelos, y un par de core.',
-      eu: 'Hankak, gluteoak eta core-a: hanketako press-a, pisu hil errumaniarra, squat zatitua, hankako curl-a eta orpo-igoerak, eta core-ko bikote bat.',
+      en: 'Legs, glutes and core: leg press, Romanian deadlift, split squats, leg curls and calf raises, then a core pair. Start with 5 easy minutes of walking or cycling, and do one light set of the first exercise.',
+      es: 'Piernas, glúteos y core: prensa, peso muerto rumano, sentadilla dividida, curl femoral y gemelos, y un par de core. Empieza con 5 minutos tranquilos de caminata o bicicleta, y haz una serie ligera del primer ejercicio.',
+      eu: 'Hankak, gluteoak eta core-a: hanketako press-a, pisu hil errumaniarra, squat zatitua, hankako curl-a eta orpo-igoerak, eta core-ko bikote bat. Hasi 5 minutu lasaitan oinez edo bizikletan, eta egin lehen ariketaren serie arin bat.',
     },
     cue: 'learn',
     blocks: [
@@ -942,32 +892,38 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren superior en casa',
       eu: 'Goiko gorputza etxean',
     },
+    purpose: {
+      en: 'Build your upper body at home with a pair of dumbbells.',
+      es: 'Gana músculo en el tren superior en casa con un par de mancuernas.',
+      eu: 'Irabazi muskulua goiko gorputzean etxean, mankuerna pare batekin.',
+    },
     description: {
-      en: 'Upper body with a pair of dumbbells and no bench: floor press, table rows, a kneeling press, then curls, lateral raises and triceps.',
-      es: 'Tren superior con un par de mancuernas y sin banco: press en el suelo, remos bajo la mesa, press de rodillas y después curl, elevaciones laterales y tríceps.',
-      eu: 'Goiko gorputza mankuerna-pare batekin eta bankurik gabe: lurreko press-a, mahaipeko arraunak, belauniko press-a eta ondoren curl-a, alboko goratzeak eta trizepsa.',
+      en: 'Upper body with dumbbells and no bench: floor press, rows under a sturdy table, a kneeling press, then curls, lateral raises, rear-shoulder flies and triceps. A light pair and a heavier one are best; with only one pair, do more or fewer reps to suit it.',
+      es: 'Tren superior con mancuernas y sin banco: press en el suelo, remos bajo una mesa resistente, press de rodillas y después curl, elevaciones laterales, pájaros y tríceps. Lo mejor es un par ligero y otro más pesado; con un solo par, haz más o menos repeticiones para adaptarte a él.',
+      eu: 'Goiko gorputza mankuernekin eta bankurik gabe: lurreko press-a, mahai sendo baten azpiko arraunak, belauniko press-a eta ondoren curl-a, alboko goratzeak, atzerako irekitzeak eta trizepsa. Onena mankuerna-pare arin bat eta astunago bat izatea da; pare bakarrarekin, egin errepikapen gehiago edo gutxiago pareari egokitzeko.',
     },
     cue: 'hypertrophy',
     blocks: [
       {
         kind: 'sets',
-        exercise: ex('dumbbell-floor-press', { value: 10, weightKg: 14 }),
+        exercise: ex('dumbbell-floor-press', { value: 10, weightKg: 8 }),
         sets: 3,
         restSeconds: 90,
       },
       { kind: 'sets', exercise: ex('table-row', { value: 10 }), sets: 3, restSeconds: 75 },
       {
         kind: 'sets',
-        exercise: ex('half-kneeling-dumbbell-press', { value: 10, weightKg: 8 }),
+        exercise: ex('half-kneeling-dumbbell-press', { value: 10, weightKg: 6 }),
         sets: 3,
         restSeconds: 75,
       },
       {
         kind: 'circuit',
         exercises: [
-          ex('hammer-curl', { value: 10, weightKg: 8 }),
-          ex('lateral-raise', { value: 15, weightKg: 4 }),
-          ex('overhead-triceps-extension', { value: 12, weightKg: 8 }),
+          ex('hammer-curl', { value: 10, weightKg: 6 }),
+          ex('lateral-raise', { value: 15, weightKg: 3 }),
+          ex('reverse-fly', { value: 12, weightKg: 3 }),
+          ex('overhead-triceps-extension', { value: 12, weightKg: 6 }),
         ],
         rounds: 3,
         restBetweenExercisesSeconds: 0,
@@ -986,10 +942,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       es: 'Tren inferior en casa',
       eu: 'Beheko gorputza etxean',
     },
+    purpose: {
+      en: 'Build your legs at home with a pair of dumbbells.',
+      es: 'Gana músculo en las piernas en casa con un par de mancuernas.',
+      eu: 'Irabazi muskulua hanketan etxean, mankuerna pare batekin.',
+    },
     description: {
-      en: 'Legs and glutes with a pair of dumbbells and no rack: front squats, staggered Romanian deadlifts, lunges, sliding leg curls, calf raises and dead bugs.',
-      es: 'Piernas y glúteos con un par de mancuernas y sin rack: sentadillas frontales, peso muerto rumano escalonado, zancadas, curl femoral deslizante, gemelos y bicho muerto.',
-      eu: 'Hankak eta gluteoak mankuerna-pare batekin eta euskarririk gabe: aurreko squatak, pisu hil errumaniarra oin bat atzerago, aurrerapausoak, hankako curl-a irristatuz, orpo-igoerak eta dead bug-a.',
+      en: 'Legs and glutes with a pair of dumbbells and no rack: front squats, staggered Romanian deadlifts, lunges, sliding leg curls, calf raises and dead bugs. A light pair and a heavier one are best; with only one pair, do more or fewer reps to suit it. For the leg curls, put a towel under your heels on a floor where it can slide.',
+      es: 'Piernas y glúteos con un par de mancuernas y sin rack: sentadillas frontales, peso muerto rumano escalonado, zancadas, curl femoral deslizante, gemelos y bicho muerto. Lo mejor es un par ligero y otro más pesado; con un solo par, haz más o menos repeticiones para adaptarte a él. Para el curl femoral, pon una toalla bajo los talones sobre un suelo que deslice.',
+      eu: 'Hankak eta gluteoak mankuerna-pare batekin eta rack-ik gabe: aurreko squatak, pisu hil errumaniarra oin bat atzerago, aurrerapausoak, hankako curl-a irristatuz, orpo-igoerak eta dead bug-a. Onena mankuerna-pare arin bat eta astunago bat izatea da; pare bakarrarekin, egin errepikapen gehiago edo gutxiago pareari egokitzeko. Hankako curl-erako, jarri eskuoihal bat orpoen azpian, irristatzen uzten duen zoru batean.',
     },
     cue: 'hypertrophy',
     blocks: [

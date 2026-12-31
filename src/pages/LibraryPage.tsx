@@ -32,11 +32,13 @@ import {
   createSearchText,
   matchesEquipment,
   matchesFacet,
+  rankItems,
   searchItems,
   toggleSelection,
 } from '@/lib/filter'
 import { formatEstimate } from '@/lib/format'
 import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
+import { firstDayOf } from '@/lib/starter'
 import { swapPreferences } from '@/lib/suggestions'
 import { chipClass, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -157,19 +159,43 @@ export function LibraryPage() {
     setSearchParams(filterParams(next, preset !== null), { replace: true })
   }
 
+  // Searchable text of each routine, prepared once per language and not on every keystroke.
+  const searchTexts = useMemo(
+    () =>
+      new Map(
+        defaultRoutines.map((routine) => {
+          const name = createSearchText(Object.values(routine.name))
+          const purpose = createSearchText(Object.values(routine.purpose))
+          const description = createSearchText(Object.values(routine.description))
+          const tags = createSearchText([
+            t(`library.categories.${routine.category}`),
+            ...routine.levels.map((id) => t(`library.levels.${id}`)),
+            ...routine.sports.map((id) => t(`catalog.sports.${id}`)),
+            ...routine.equipment.map((id) => t(`catalog.equipment.${id}`)),
+            t(`library.durations.${routineDurationId(defaultRoutineEstimatedMinutes(routine))}`),
+          ])
+          const everything = createSearchText([
+            ...Object.values(routine.name),
+            ...Object.values(routine.purpose),
+            ...Object.values(routine.description),
+            ...tags.text.split('\n'),
+          ])
+          return [routine.id, { fields: [name, purpose, description], everything }] as const
+        }),
+      ),
+    [t],
+  )
+  const hasQuery = query.trim().length > 0
+
   const filteredRoutines = useMemo(() => {
     const durationOf = (routine: DefaultRoutine) =>
       routineDurationId(defaultRoutineEstimatedMinutes(routine))
-    const matching = searchItems(defaultRoutines, query, (routine) =>
-      createSearchText([
-        ...Object.values(routine.name),
-        ...Object.values(routine.description),
-        t(`library.categories.${routine.category}`),
-        ...routine.levels.map((id) => t(`library.levels.${id}`)),
-        ...routine.sports.map((id) => t(`catalog.sports.${id}`)),
-        ...routine.equipment.map((id) => t(`catalog.equipment.${id}`)),
-        t(`library.durations.${durationOf(routine)}`),
-      ]),
+    const textOf = (routine: DefaultRoutine) => searchTexts.get(routine.id)
+    const empty = createSearchText([])
+    const matching = searchItems(
+      defaultRoutines,
+      query,
+      (routine) => textOf(routine)?.everything ?? empty,
     ).filter(
       (routine) =>
         matchesFacet(levels, routine.levels) &&
@@ -179,17 +205,111 @@ export function LibraryPage() {
         matchesFacet(durations, [durationOf(routine)]),
     )
 
-    // Shortest first within each category section, then by name in the current language.
-    return matching.sort(
-      (a, b) =>
-        defaultRoutineEstimatedMinutes(a) - defaultRoutineEstimatedMinutes(b) ||
-        localizedText(a.name, language).localeCompare(localizedText(b.name, language), language),
+    // Shortest first, then by name in the current language.
+    const byMinutes = (a: DefaultRoutine, b: DefaultRoutine) =>
+      defaultRoutineEstimatedMinutes(a) - defaultRoutineEstimatedMinutes(b) ||
+      localizedText(a.name, language).localeCompare(localizedText(b.name, language), language)
+
+    if (!hasQuery) {
+      return matching.sort(byMinutes)
+    }
+
+    // With a query the best match comes first, and a second day right after its first day.
+    const ranked = rankItems(matching, query, (routine) => textOf(routine)?.fields ?? [])
+    const rankById = new Map(ranked.map(({ item, rank }) => [item.id, rank]))
+    const ordered = ranked
+      .map(({ item }) => item)
+      .sort((a, b) => (rankById.get(a.id) ?? 4) - (rankById.get(b.id) ?? 4) || byMinutes(a, b))
+    for (const routine of [...ordered]) {
+      const first = firstDayOf(routine)
+      if (first && rankById.get(first.id) === rankById.get(routine.id)) {
+        ordered.splice(ordered.indexOf(routine), 1)
+        ordered.splice(ordered.indexOf(first) + 1, 0, routine)
+      }
+    }
+    return ordered
+  }, [query, hasQuery, levels, categories, sports, equipment, durations, language, searchTexts])
+
+  function renderCards(routines: readonly DefaultRoutine[]) {
+    return (
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {routines.map((routine) => {
+          const saved = savedRoutines.find((item) => item.libraryRoutineId === routine.id)
+          const blocks = blocksById.get(routine.id) ?? []
+          const names = routineExerciseNames(blocks, language)
+          const figure = routineFigureId(blocks)
+          return (
+            <li key={routine.id}>
+              <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface">
+                    {figure ? <ExerciseThumbnail catalogId={figure} className="size-full" /> : null}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-semibold tracking-tight break-words">
+                      <Link
+                        to={`/library/${routine.id}`}
+                        state={detailsState}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {localizedText(routine.name, language)}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-xs font-medium text-ink-muted">
+                      {routine.levels.map((id) => t(`library.levels.${id}`)).join(', ')} ·{' '}
+                      <span>{formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}</span>
+                    </p>
+                    {saved ? (
+                      <p className="mt-1 text-xs font-semibold text-accent">{t('library.added')}</p>
+                    ) : null}
+                  </div>
+                </div>
+                <p className="text-sm break-words">{localizedText(routine.purpose, language)}</p>
+                {names.length > 0 ? (
+                  <p className="text-sm break-words text-ink-muted">
+                    {names.slice(0, 3).join(', ')}
+                    {names.length > 3 ? (
+                      <span> {t('library.moreExercises', { count: names.length - 3 })}</span>
+                    ) : null}
+                  </p>
+                ) : null}
+                <LibraryRoutineTags routine={routine} levels={false} />
+                <div className="mt-auto flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startRoutine(routine.id)}
+                    aria-label={t('home.startRoutine', {
+                      routine: localizedText(routine.name, language),
+                    })}
+                    className={primaryButton}
+                  >
+                    {t('routines.start')}
+                  </button>
+                  {saved ? (
+                    <Link to={`/routines/${saved.id}`} className={secondaryButton}>
+                      {t('library.open')}
+                    </Link>
+                  ) : (
+                    <Link
+                      to={`/library/${routine.id}`}
+                      state={detailsState}
+                      className={secondaryButton}
+                    >
+                      {t('library.details')}
+                    </Link>
+                  )}
+                </div>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
     )
-  }, [query, levels, categories, sports, equipment, durations, language, t])
+  }
 
   const secondaryFilterCount = facetCount(filters, preset)
   const usingPreset = preset !== null && sameSet(equipment, preset)
-  const hasFilters = query.trim().length > 0 || secondaryFilterCount > 0
+  const hasFilters = hasQuery || secondaryFilterCount > 0
 
   return (
     <div className="flex flex-col gap-8 pb-6">
@@ -334,111 +454,43 @@ export function LibraryPage() {
         </div>
       ) : null}
 
-      {defaultRoutineCategoryIds.map((category) => {
-        const routines = filteredRoutines.filter((routine) => routine.category === category)
-
-        if (routines.length === 0) {
-          return null
-        }
-
-        return (
-          <section
-            key={category}
-            aria-labelledby={`library-category-${category}`}
-            className="flex flex-col gap-4"
+      {hasQuery && filteredRoutines.length > 0 ? (
+        <section aria-labelledby="library-best-matches" className="flex flex-col gap-4">
+          <h2
+            id="library-best-matches"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
           >
-            <h2
-              id={`library-category-${category}`}
-              className="text-xl font-semibold tracking-tight sm:text-2xl"
-            >
-              {t(`library.categories.${category}`)}
-            </h2>
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {routines.map((routine) => {
-                const saved = savedRoutines.find((item) => item.libraryRoutineId === routine.id)
-                const blocks = blocksById.get(routine.id) ?? []
-                const names = routineExerciseNames(blocks, language)
-                const figure = routineFigureId(blocks)
-                return (
-                  <li key={routine.id}>
-                    <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
-                      <div className="flex items-center gap-3">
-                        <span className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface">
-                          {figure ? (
-                            <ExerciseThumbnail catalogId={figure} className="size-full" />
-                          ) : null}
-                        </span>
-                        <div className="min-w-0">
-                          <h3 className="text-lg font-semibold tracking-tight break-words">
-                            <Link
-                              to={`/library/${routine.id}`}
-                              state={detailsState}
-                              className="underline-offset-4 hover:underline"
-                            >
-                              {localizedText(routine.name, language)}
-                            </Link>
-                          </h3>
-                          <p className="mt-1 text-xs font-medium text-ink-muted">
-                            {routine.levels.map((id) => t(`library.levels.${id}`)).join(', ')} ·{' '}
-                            <span>
-                              {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
-                            </span>
-                          </p>
-                          {saved ? (
-                            <p className="mt-1 text-xs font-semibold text-accent">
-                              {t('library.added')}
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                      <p className="hidden text-sm break-words text-ink-muted sm:line-clamp-2">
-                        {localizedText(routine.description, language)}
-                      </p>
-                      {names.length > 0 ? (
-                        <p className="text-sm break-words">
-                          {names.slice(0, 3).join(', ')}
-                          {names.length > 3 ? (
-                            <span className="text-ink-muted">
-                              {' '}
-                              {t('library.moreExercises', { count: names.length - 3 })}
-                            </span>
-                          ) : null}
-                        </p>
-                      ) : null}
-                      <LibraryRoutineTags routine={routine} levels={false} />
-                      <div className="mt-auto flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => startRoutine(routine.id)}
-                          aria-label={t('home.startRoutine', {
-                            routine: localizedText(routine.name, language),
-                          })}
-                          className={primaryButton}
-                        >
-                          {t('routines.start')}
-                        </button>
-                        {saved ? (
-                          <Link to={`/routines/${saved.id}`} className={secondaryButton}>
-                            {t('library.open')}
-                          </Link>
-                        ) : (
-                          <Link
-                            to={`/library/${routine.id}`}
-                            state={detailsState}
-                            className={secondaryButton}
-                          >
-                            {t('library.details')}
-                          </Link>
-                        )}
-                      </div>
-                    </article>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        )
-      })}
+            {t('library.bestMatches')}
+          </h2>
+          {renderCards(filteredRoutines)}
+        </section>
+      ) : null}
+
+      {hasQuery
+        ? null
+        : defaultRoutineCategoryIds.map((category) => {
+            const routines = filteredRoutines.filter((routine) => routine.category === category)
+
+            if (routines.length === 0) {
+              return null
+            }
+
+            return (
+              <section
+                key={category}
+                aria-labelledby={`library-category-${category}`}
+                className="flex flex-col gap-4"
+              >
+                <h2
+                  id={`library-category-${category}`}
+                  className="text-xl font-semibold tracking-tight sm:text-2xl"
+                >
+                  {t(`library.categories.${category}`)}
+                </h2>
+                {renderCards(routines)}
+              </section>
+            )
+          })}
     </div>
   )
 }

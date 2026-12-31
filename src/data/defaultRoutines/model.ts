@@ -89,6 +89,9 @@ export type DefaultRoutine = {
   /** Equipment needed to run it, including the catalog equipment of every exercise. */
   equipment: EquipmentId[]
   name: LocalizedText
+  /** Who or what it is for, in one sentence. A routine that cannot say it does not belong here. */
+  purpose: LocalizedText
+  /** What is in it and when to do it. */
   description: LocalizedText
   /** Effort and progression advice, added to the description of the user's copy. */
   cue: RoutineCueId
@@ -103,4 +106,35 @@ export function ex(catalogId: string, target?: DefaultTarget, pace?: PaceId): De
 /** Ramp-up sets for a main lift: `[reps, kg]` pairs. */
 export function warmup(...sets: [number, number | null][]): WarmupSet[] {
   return sets.map(([value, weightKg]) => ({ value, weightKg }))
+}
+
+/**
+ * An easy warm-up for routines that start with hard work and no easy minutes:
+ * trunk, legs and shoulders, with no rest between exercises.
+ */
+export const generalWarmup: DefaultBlock = {
+  kind: 'circuit',
+  exercises: [
+    ex('inchworm', { value: 5 }),
+    ex('air-squat', { value: 10 }),
+    ex('leg-swings', { value: 10 }),
+    ex('arm-circles', { value: 10 }),
+  ],
+  rounds: 2,
+  restBetweenExercisesSeconds: 0,
+  restBetweenRoundsSeconds: 20,
+}
+
+/** A warm-up for bar skills: shoulders and wrists. */
+export const barWarmup: DefaultBlock = {
+  kind: 'circuit',
+  exercises: [
+    ex('arm-circles', { value: 10 }),
+    ex('wrist-stretch', { value: 20 }),
+    ex('scapular-pull-up', { value: 8 }),
+    ex('scapular-push-up', { value: 10 }),
+  ],
+  rounds: 2,
+  restBetweenExercisesSeconds: 10,
+  restBetweenRoundsSeconds: 20,
 }

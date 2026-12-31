@@ -575,7 +575,7 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `start-running`, `run-and-strength` and `runner-strength`, skiers have `first-ski-preseason` and
   `ski-preseason`, whose texts lead to the routines for the season (`ski-season-strength`, `ski-season-strength-home`), surfers have `first-waves` and `surf-training`, and
   advanced lifters have the four-day `heavy-and-volume` split.
-- **Sport plans:** pairs that use the existing sport tags (rowing).
+- **Sport plans:** martial arts has a gym and a home routine but no plan yet, and rowing has one routine.
 
 The generator's property tests report which option combinations fall through to generated
 routines. That report is the list of library routines to write next.
