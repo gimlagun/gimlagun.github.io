@@ -36,32 +36,34 @@ function Figures({ exercise, unit }: { exercise: ExerciseProgress; unit: WeightU
   return (
     <dl className="flex flex-wrap gap-x-10 gap-y-3">
       <div>
-        <dt className="text-xs font-medium text-ink-muted">
+        <dt className="text-detail font-medium text-ink-muted">
           {bestWeightKg === null
             ? t('progress.best')
             : assisted
               ? t('progress.leastAssistance')
               : t('progress.heaviestWeight')}
         </dt>
-        <dd className="text-3xl font-semibold tabular-nums">
+        <dd className="text-title font-semibold tabular-nums">
           {bestWeightKg === null
             ? formatDone(metric, exercise.bestValue, t)
             : formatLoad(bestWeightKg, unit)}
         </dd>
         {bestWeightValue === null ? null : (
-          <dd className="text-sm text-ink-muted tabular-nums">
+          <dd className="text-detail text-ink-muted tabular-nums">
             {formatDone(metric, bestWeightValue, t)}
           </dd>
         )}
       </div>
       {bestOneRepMaxKg === null ? null : (
         <div>
-          <dt className="text-xs font-medium text-ink-muted">{t('progress.estimatedOneRepMax')}</dt>
-          <dd className="text-lg leading-9 font-medium tabular-nums">
+          <dt className="text-detail font-medium text-ink-muted">
+            {t('progress.estimatedOneRepMax')}
+          </dt>
+          <dd className="text-heading leading-9 font-medium tabular-nums">
             ≈ {formatLoad(bestOneRepMaxKg, unit)}
           </dd>
           {ratio === null ? null : (
-            <dd className="text-sm text-ink-muted">
+            <dd className="text-detail text-ink-muted">
               {t('progress.bodyWeightRatio', {
                 ratio: formatNumber(ratio, {
                   minimumFractionDigits: 1,
@@ -91,7 +93,7 @@ function SessionRow({
   const { t } = useTranslation()
 
   return (
-    <li className="border-b border-line py-3 text-sm last:border-b-0">
+    <li className="border-b border-line py-3 text-detail last:border-b-0">
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 text-ink-muted">
           {formatDate(session.finishedAt, { dateStyle: 'medium' })}
@@ -114,7 +116,7 @@ function SessionRow({
         {session.sets.map((set, index) => (
           <li
             key={index}
-            className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-muted"
+            className="rounded-md border border-line px-2 py-0.5 text-detail text-ink-muted"
           >
             {formatMetricValue(metric, set.value)}
             {set.weightKg !== null ? ` × ${formatLoad(set.weightKg, unit)}` : null}
@@ -122,7 +124,7 @@ function SessionRow({
         ))}
       </ul>
       {session.confirmed ? null : (
-        <p className="mt-1.5 text-xs text-ink-muted">{t('progress.notConfirmed')}</p>
+        <p className="mt-1.5 text-detail text-ink-muted">{t('progress.notConfirmed')}</p>
       )}
     </li>
   )
@@ -178,9 +180,7 @@ function ExerciseScreen({ slug }: { slug: string }) {
           {t('log.backToProgress')}
         </BackLink>
         <div className="flex items-start justify-between gap-3">
-          <h1 className="min-w-0 text-3xl font-semibold tracking-tight break-words sm:text-4xl">
-            {name}
-          </h1>
+          <h1 className="min-w-0 text-title font-semibold tracking-tight break-words">{name}</h1>
           {all ? (
             <button
               type="button"
@@ -205,7 +205,7 @@ function ExerciseScreen({ slug }: { slug: string }) {
           onToggle={(event) => setShowDetails(event.currentTarget.open)}
           className="rounded-2xl border border-line px-4 py-3"
         >
-          <summary className="cursor-pointer text-sm font-medium text-accent">
+          <summary className="cursor-pointer text-detail font-medium text-accent">
             {t('workout.howTo')}
           </summary>
           {showDetails ? (
@@ -218,7 +218,7 @@ function ExerciseScreen({ slug }: { slug: string }) {
 
       {!exercise || !series ? (
         catalog ? (
-          <p className="text-sm text-ink-muted">{t('progress.unknownExercise')}</p>
+          <p className="text-reading text-ink-muted">{t('progress.unknownExercise')}</p>
         ) : null
       ) : (
         <>
@@ -234,7 +234,7 @@ function ExerciseScreen({ slug }: { slug: string }) {
             />
           </div>
           {exercise.sessions.length === 0 ? (
-            <p className="text-sm text-ink-muted">{t('progress.noResults')}</p>
+            <p className="text-reading text-ink-muted">{t('progress.noResults')}</p>
           ) : (
             <>
               <Figures exercise={exercise} unit={unit} />
@@ -253,14 +253,14 @@ function ExerciseScreen({ slug }: { slug: string }) {
                   series={series}
                 />
               ) : period !== 'all' && series.points.length === 1 ? (
-                <p className="text-xs text-ink-muted">{t('progress.noTrend')}</p>
+                <p className="text-detail text-ink-muted">{t('progress.noTrend')}</p>
               ) : null}
               <section aria-labelledby="sessions">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <h2 id="sessions" className="text-xl font-semibold tracking-tight">
+                  <h2 id="sessions" className="text-heading font-semibold tracking-tight">
                     {t('progress.sessionHistory')}
                   </h2>
-                  <p className="text-xs text-ink-muted">
+                  <p className="text-detail text-ink-muted">
                     {t('progress.sessionCount', { count: exercise.sessions.length })}
                     {' · '}
                     {t('progress.setCount', { count: exercise.totalSets })}

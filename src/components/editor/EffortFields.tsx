@@ -46,7 +46,7 @@ export function EffortSelect({
 
   return (
     <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-detail font-medium">
         {label}
       </label>
       <select

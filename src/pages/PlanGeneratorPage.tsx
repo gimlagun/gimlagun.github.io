@@ -416,7 +416,7 @@ export function PlanGeneratorPage() {
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+            className="text-title font-semibold tracking-tight outline-none"
           >
             {t('planGenerator.previewTitle')}
           </h1>
@@ -439,7 +439,7 @@ export function PlanGeneratorPage() {
         />
 
         {refreshPlan ? (
-          <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm text-ink-muted">
+          <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading text-ink-muted">
             {t('planGenerator.refreshing', { plan: refreshPlan.name })}
           </p>
         ) : null}
@@ -475,7 +475,7 @@ export function PlanGeneratorPage() {
             'library' in day ? (
               <Link
                 to={`/library/${day.library}`}
-                className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+                className="text-detail font-medium text-accent underline-offset-4 hover:underline"
               >
                 {t('planGenerator.libraryDay')}
               </Link>
@@ -483,7 +483,7 @@ export function PlanGeneratorPage() {
               <button
                 type="button"
                 onClick={() => regenerateOneDay(index)}
-                className="self-start text-sm font-medium text-accent underline-offset-4 hover:underline"
+                className="self-start text-detail font-medium text-accent underline-offset-4 hover:underline"
               >
                 {t('planGenerator.regenerateDay')}
               </button>
@@ -505,7 +505,7 @@ export function PlanGeneratorPage() {
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+          className="text-title font-semibold tracking-tight outline-none"
         >
           {t('planGenerator.title')}
         </h1>
@@ -514,7 +514,7 @@ export function PlanGeneratorPage() {
       {draftNotice}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('planGenerator.goal')}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -533,7 +533,7 @@ export function PlanGeneratorPage() {
 
         {goal === 'sport' ? (
           <div className="flex flex-col gap-1.5 sm:max-w-xs">
-            <label htmlFor="generator-sport" className="text-sm font-medium">
+            <label htmlFor="generator-sport" className="text-detail font-medium">
               {t('planGenerator.sport')}
             </label>
             <select
@@ -554,7 +554,7 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('planGenerator.experience')}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -573,14 +573,14 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('plans.timesHeading')}
         </legend>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('planGenerator.sessionLength')}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -599,21 +599,21 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('planGenerator.equipment')}
         </legend>
         <EquipmentPicker equipment={equipment} onChange={setEquipment} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('planGenerator.easeOn')}
         </legend>
         <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('balanceWork.label')}
         </legend>
         <BalancePicker
@@ -624,7 +624,7 @@ export function PlanGeneratorPage() {
 
       {joinsQualities({ goal, sessionMinutes }) ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-xl font-semibold tracking-tight">
+          <legend className="mb-3 text-heading font-semibold tracking-tight">
             {t('otherCardio.label')}
           </legend>
           <OtherCardioPicker
@@ -644,7 +644,7 @@ export function PlanGeneratorPage() {
 
       {refreshPlan ? null : (
         <section aria-labelledby="other-ways-heading" className="flex flex-col gap-3">
-          <h2 id="other-ways-heading" className="text-xl font-semibold tracking-tight">
+          <h2 id="other-ways-heading" className="text-heading font-semibold tracking-tight">
             {t('plans.otherWays')}
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -657,7 +657,7 @@ export function PlanGeneratorPage() {
                   <span className="font-semibold tracking-tight">
                     {t(`plans.newOptions.${way.id}.title`)}
                   </span>
-                  <span className="text-sm text-ink-muted">
+                  <span className="text-detail text-ink-muted">
                     {t(`plans.newOptions.${way.id}.body`)}
                   </span>
                 </Link>

@@ -43,7 +43,7 @@ export function PlanRefreshPage() {
   if (!plan?.generator) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('plans.notFound')}</h1>
         <Link to="/plans" className={primaryButton}>
           {t('plans.backToPlans')}
         </Link>
@@ -176,9 +176,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
   const heading = (
     <header className="flex flex-col gap-3">
       <BackLink to={`/plans/${plan.id}`}>{t('plans.backToPlan')}</BackLink>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t('plans.refreshExercises')}
-      </h1>
+      <h1 className="text-title font-semibold tracking-tight">{t('plans.refreshExercises')}</h1>
       <p className="text-ink-muted">{t('plans.refresh.intro', { plan: plan.name })}</p>
     </header>
   )
@@ -188,7 +186,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
     return (
       <div className="flex max-w-3xl flex-col gap-6 pb-6">
         {heading}
-        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm text-ink-muted">
+        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading text-ink-muted">
           {t('plans.refresh.unavailable')}
         </p>
         <div>{newWeek}</div>
@@ -223,7 +221,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
       />
 
       {nothingToChange ? (
-        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm text-ink-muted">
+        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading text-ink-muted">
           {t('plans.refresh.nothing')}
         </p>
       ) : null}

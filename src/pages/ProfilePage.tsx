@@ -22,7 +22,7 @@ import {
 } from '@/components/GeneratorAnswers'
 import { ProfileNumberField } from '@/components/ProfileFields'
 
-const legendClass = 'mb-2 text-sm font-semibold'
+const legendClass = 'mb-2 text-detail font-semibold'
 
 /** The optional answers new routines and plans start from. Saved at once. */
 export function ProfilePage() {
@@ -75,11 +75,7 @@ export function ProfilePage() {
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/settings">{t('data.backToSettings')}</BackLink>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight sm:text-4xl"
-        >
+        <h1 ref={headingRef} tabIndex={-1} className="text-title font-semibold tracking-tight">
           {t('profile.title')}
         </h1>
         <p className="mt-3 text-ink-muted">{t('profile.intro')}</p>
@@ -156,7 +152,7 @@ export function ProfilePage() {
       </div>
 
       {failed ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-detail font-medium text-danger">
           {t('profile.saveFailed')}
         </p>
       ) : null}

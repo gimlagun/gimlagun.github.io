@@ -54,7 +54,7 @@ export function PlanEditorPage() {
   if (editing && !existing) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('plans.notFound')}</h1>
         <Link to="/plans" className={primaryButton}>
           {t('plans.backToPlans')}
         </Link>
@@ -166,7 +166,7 @@ export function PlanEditorPage() {
         <BackLink to={existing ? `/plans/${existing.id}` : '/plans'}>
           {existing ? t('plans.backToPlan') : t('plans.backToPlans')}
         </BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="text-title font-semibold tracking-tight">
           {editing ? t('plans.editor.editTitle') : t('plans.editor.newTitle')}
         </h1>
         <p className="mt-2 text-ink-muted">{t('plans.editor.subtitle')}</p>
@@ -180,7 +180,7 @@ export function PlanEditorPage() {
       />
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="plan-name" className="text-sm font-medium">
+        <label htmlFor="plan-name" className="text-detail font-medium">
           {t('plans.editor.name')}
         </label>
         <input
@@ -193,7 +193,7 @@ export function PlanEditorPage() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="plan-description" className="text-sm font-medium">
+        <label htmlFor="plan-description" className="text-detail font-medium">
           {t('plans.editor.description')}
         </label>
         <textarea
@@ -207,14 +207,14 @@ export function PlanEditorPage() {
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-sm font-medium">{t('plans.timesHeading')}</legend>
+        <legend className="mb-1.5 text-detail font-medium">{t('plans.timesHeading')}</legend>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
-        <p className="text-sm text-ink-muted">{t('plans.timesHint')}</p>
+        <p className="text-detail text-ink-muted">{t('plans.timesHint')}</p>
       </fieldset>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('plans.sessionsHeading')}</h2>
-        <p className="text-sm text-ink-muted">{t('plans.sessionsHint')}</p>
+        <h2 className="text-heading font-semibold tracking-tight">{t('plans.sessionsHeading')}</h2>
+        <p className="text-detail text-ink-muted">{t('plans.sessionsHint')}</p>
 
         {sessions.length > 0 ? (
           <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
@@ -222,7 +222,7 @@ export function PlanEditorPage() {
               const routine = sessionName(choice)
               return (
                 <li key={choice} className="flex flex-col gap-2 px-4 py-3">
-                  <span className="text-sm font-medium">
+                  <span className="text-detail font-medium">
                     {index + 1}. {routine}
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -261,7 +261,7 @@ export function PlanEditorPage() {
           </ol>
         ) : null}
 
-        <label htmlFor="plan-add" className="text-sm font-medium">
+        <label htmlFor="plan-add" className="text-detail font-medium">
           {t('plans.editor.add')}
         </label>
         <select
@@ -299,7 +299,7 @@ export function PlanEditorPage() {
       </section>
 
       {error ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-detail font-medium text-danger">
           {error}
         </p>
       ) : null}

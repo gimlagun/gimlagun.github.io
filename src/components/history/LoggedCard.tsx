@@ -23,12 +23,12 @@ export function LoggedCard({ result, unit }: { result: LoggedResult; unit: Weigh
             {result.exerciseName}
           </Link>
         </h3>
-        <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted">
+        <span className="rounded-full border border-line px-2.5 py-0.5 text-detail font-medium text-ink-muted">
           {t('history.loggedByHand')}
         </span>
       </div>
-      <p className="text-xs text-ink-muted">{date}</p>
-      <p className="mt-1 text-sm tabular-nums">
+      <p className="text-detail text-ink-muted">{date}</p>
+      <p className="mt-1 text-reading tabular-nums">
         {result.sets
           .map(
             (set) =>
@@ -40,7 +40,7 @@ export function LoggedCard({ result, unit }: { result: LoggedResult; unit: Weigh
       <Link
         to="/log"
         aria-label={t('history.manageLogged', { name: result.exerciseName, date })}
-        className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline"
+        className="inline-flex min-h-11 items-center text-detail font-medium text-accent underline-offset-4 hover:underline"
       >
         {t('history.manage')}
       </Link>

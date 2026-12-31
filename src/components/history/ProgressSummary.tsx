@@ -66,18 +66,22 @@ export function ProgressSummary({
           {weeks.length > 0 ? <WeekBars weeks={weeks} /> : null}
           {trainedThisWeek ? (
             <section aria-labelledby="this-week" className="flex flex-col gap-4">
-              <h2 id="this-week" className="text-lg font-semibold tracking-tight">
+              <h2 id="this-week" className="text-heading font-semibold tracking-tight">
                 {t('progress.thisWeek')}
               </h2>
               {workouts > 0 ? (
                 <dl className="flex flex-wrap gap-x-8 gap-y-2">
                   <div>
-                    <dt className="text-xs font-medium text-ink-muted">{t('history.workouts')}</dt>
-                    <dd className="text-xl font-semibold tabular-nums">{formatNumber(workouts)}</dd>
+                    <dt className="text-detail font-medium text-ink-muted">
+                      {t('history.workouts')}
+                    </dt>
+                    <dd className="text-heading font-semibold tabular-nums">
+                      {formatNumber(workouts)}
+                    </dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-medium text-ink-muted">{t('history.time')}</dt>
-                    <dd className="text-xl font-semibold tabular-nums">
+                    <dt className="text-detail font-medium text-ink-muted">{t('history.time')}</dt>
+                    <dd className="text-heading font-semibold tabular-nums">
                       {formatTotalTime(totalSeconds)}
                     </dd>
                   </div>
@@ -91,12 +95,12 @@ export function ProgressSummary({
       {records.length > 0 ? (
         <section
           aria-labelledby="recent-records"
-          className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl bg-accent-soft p-5 sm:p-6"
+          className="flex min-w-0 flex-1 flex-col gap-3 rounded-2xl bg-effort-soft p-5 sm:p-6"
         >
-          <h2 id="recent-records" className="text-lg font-semibold tracking-tight">
+          <h2 id="recent-records" className="text-heading font-semibold tracking-tight">
             {t('progress.recentRecords')}
           </h2>
-          <ul className="flex flex-col gap-2 text-sm">
+          <ul className="flex flex-col gap-2 text-detail">
             {records.map((item) => (
               <li
                 key={item.record.key}
@@ -111,7 +115,7 @@ export function ProgressSummary({
                   </Link>{' '}
                   · {recordText(item, t, unit)}
                 </span>
-                <span className="text-xs text-ink-muted">
+                <span className="text-detail text-ink-muted">
                   {formatDate(item.finishedAt, { day: 'numeric', month: 'short' })}
                 </span>
               </li>

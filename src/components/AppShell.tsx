@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           event.preventDefault()
           document.getElementById('content')?.focus()
         }}
-        className="sr-only z-30 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-5 focus:py-3"
+        className="sr-only z-30 rounded-xl bg-accent px-5 py-3 text-detail font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-5 focus:py-3"
       >
         {t('nav.skipToContent')}
       </a>
@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 lg:px-8 display:max-w-7xl">
           <NavLink
             to="/routines"
-            className="flex items-center gap-2 text-base font-semibold tracking-tight"
+            className="flex items-center gap-2 text-reading font-semibold tracking-tight"
           >
             <img src="/icon.svg" alt="" width={28} height={28} className="rounded-lg" />
             <span className="sr-only min-[360px]:not-sr-only">Gimlagun</span>
@@ -203,7 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="staged:hidden border-t border-line">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-sm text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-5 text-detail text-ink-muted sm:px-6 lg:px-8 display:max-w-7xl">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link
               to="/feedback"

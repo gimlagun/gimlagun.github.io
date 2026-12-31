@@ -52,8 +52,8 @@ function ErrorFallback({ error }: { error: Error }) {
         role="alert"
         className="w-full max-w-lg rounded-2xl border border-line bg-surface-raised p-6 sm:p-8"
       >
-        <h1 className="text-2xl font-semibold tracking-tight">{t('error.title')}</h1>
-        <p className="mt-2 text-sm text-ink-muted">{t('error.body')}</p>
+        <h1 className="text-title font-semibold tracking-tight">{t('error.title')}</h1>
+        <p className="mt-2 text-detail text-ink-muted">{t('error.body')}</p>
 
         <details className="mt-4 text-xs text-ink-muted">
           <summary className="cursor-pointer font-medium">{t('error.details')}</summary>

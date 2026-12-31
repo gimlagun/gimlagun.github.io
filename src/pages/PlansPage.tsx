@@ -49,7 +49,7 @@ export function PlansPage() {
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('plans.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('plans.title')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/plans/generate" className={primaryButton}>
             {t('plans.new')}
@@ -59,8 +59,10 @@ export function PlansPage() {
 
       {plans.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">{t('plans.emptyTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('plans.emptyBody')}</p>
+          <h2 className="text-heading font-semibold">{t('plans.emptyTitle')}</h2>
+          <p className="mx-auto mt-2 max-w-md text-reading text-ink-muted">
+            {t('plans.emptyBody')}
+          </p>
           <Link to="/plans/generate" className={`${primaryButton} mt-6`}>
             {t('plans.new')}
           </Link>
@@ -69,7 +71,7 @@ export function PlansPage() {
         groups.map((group) =>
           group.plans.length > 0 ? (
             <section key={group.id} className="flex flex-col gap-3">
-              <h2 className="text-xl font-semibold tracking-tight">
+              <h2 className="text-heading font-semibold tracking-tight">
                 {t(`plans.${group.id}Heading`)}
               </h2>
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -93,7 +95,7 @@ export function PlansPage() {
           id="ready-made-plans-heading"
           ref={readyMadeRef}
           tabIndex={-1}
-          className="scroll-mt-24 text-xl font-semibold tracking-tight sm:text-2xl"
+          className="scroll-mt-24 text-heading font-semibold tracking-tight"
         >
           {t('plans.readyMadeTitle')}
         </h2>
@@ -101,7 +103,7 @@ export function PlansPage() {
           {libraryPlans.map((plan) => (
             <li key={plan.id}>
               <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-5">
-                <h3 className="text-lg font-semibold tracking-tight">
+                <h3 className="text-heading font-semibold tracking-tight">
                   <Link
                     to={`/plans/library/${plan.id}`}
                     className="underline-offset-4 hover:underline"
@@ -109,10 +111,10 @@ export function PlansPage() {
                     {localizedText(plan.name, language)}
                   </Link>
                 </h3>
-                <p className="text-sm text-ink-muted">
+                <p className="text-reading text-ink-muted">
                   {localizedText(plan.description, language)}
                 </p>
-                <p className="mt-auto text-xs font-medium text-ink-muted">
+                <p className="mt-auto text-detail font-medium">
                   {plan.goals.map((goal) => t(`planGenerator.goals.${goal}`)).join(' · ')} ·{' '}
                   {timesAWeek(plan.dayCounts, t)}
                 </p>

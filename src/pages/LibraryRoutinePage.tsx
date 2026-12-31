@@ -49,24 +49,22 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
         <BackLink to={{ pathname: '/library', search: librarySearch }}>
           {t('library.backToLibrary')}
         </BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{shown.name}</h1>
-        <p className="mt-2 text-lg">{localizedText(routine.purpose, language)}</p>
+        <h1 className="text-title font-semibold tracking-tight">{shown.name}</h1>
+        <p className="mt-2 text-reading">{localizedText(routine.purpose, language)}</p>
         <p className="mt-2 text-ink-muted">{shown.description}</p>
         <LibraryRoutineTags routine={routine} className="mt-3" />
         <RoutineStats routine={shown} className="mt-2" />
-        {saved ? (
-          <p className="mt-2 text-sm font-semibold text-accent">{t('library.added')}</p>
-        ) : null}
+        {saved ? <p className="mt-2 text-detail font-semibold">{t('library.added')}</p> : null}
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
+        <h2 className="text-heading font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
         {shown.blocks.map((block) => (
           <RoutineBlockSummary key={block.id} block={block} />
         ))}
         <Link
           to={`/routines/import?library=${routine.id}`}
-          className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+          className="inline-flex min-h-11 w-fit items-center text-detail font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
         >
           {t('library.changeWithAi')}
         </Link>
@@ -108,7 +106,7 @@ export function LibraryRoutinePage() {
   if (!routine) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('library.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('library.notFound')}</h1>
         <Link to="/library" className={primaryButton}>
           {t('library.backToLibrary')}
         </Link>

@@ -15,8 +15,8 @@ import { dangerButton, primaryButton, secondaryButton } from '@/lib/styles'
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-line bg-surface-raised p-4">
-      <dt className="text-xs font-medium text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+      <dt className="text-detail font-medium text-ink-muted">{label}</dt>
+      <dd className="mt-1 text-heading font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -34,7 +34,7 @@ export function PlanDetailPage() {
   if (!plan) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('plans.notFound')}</h1>
         <Link to="/plans" className={primaryButton}>
           {t('plans.backToPlans')}
         </Link>
@@ -60,13 +60,13 @@ export function PlanDetailPage() {
         <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{plan.name}</h1>
-            <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted">
+            <h1 className="text-title font-semibold tracking-tight">{plan.name}</h1>
+            <span className="rounded-full border border-line px-2.5 py-0.5 text-detail font-medium text-ink-muted">
               {current ? t('plans.statusCurrent') : t('plans.statusWaiting')}
             </span>
           </div>
           {plan.description ? <p className="mt-2 text-ink-muted">{plan.description}</p> : null}
-          <p className="mt-2 text-xs font-medium text-ink-muted">
+          <p className="mt-2 text-detail font-medium">
             {t('plans.timesPerWeek', { count: plan.timesPerWeek })}
           </p>
         </div>
@@ -76,7 +76,7 @@ export function PlanDetailPage() {
         <PlanNextCard plan={plan} onPlanPage />
       ) : (
         <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface-raised p-5">
-          <p className="text-sm text-ink-muted">{t('plans.waitingBody')}</p>
+          <p className="text-reading text-ink-muted">{t('plans.waitingBody')}</p>
           <button type="button" onClick={() => choosePlan(plan.id)} className={primaryButton}>
             {t('plans.use')}
           </button>

@@ -93,7 +93,7 @@ function RouteFallback() {
   return (
     <div
       role="status"
-      className="flex min-h-[40vh] items-center justify-center text-sm text-ink-muted"
+      className="flex min-h-[40vh] items-center justify-center text-detail text-ink-muted"
     >
       {t('common.loading')}
     </div>

@@ -22,7 +22,7 @@ export function WeeklyVolume({
       {volume.map(({ muscle, sets }) => (
         <li
           key={muscle}
-          className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-muted"
+          className="rounded-full border border-line px-2.5 py-0.5 text-detail font-medium text-ink-muted"
         >
           {t(`catalog.muscles.${muscle}`)} · {formatNumber(sets)}
         </li>
@@ -32,14 +32,14 @@ export function WeeklyVolume({
 
   return folded ? (
     <details>
-      <summary className="cursor-pointer text-sm font-medium text-accent">
+      <summary className="cursor-pointer text-detail font-medium text-accent">
         {t('planGenerator.volumeTitle')}
       </summary>
       <div className="mt-2">{chips}</div>
     </details>
   ) : (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t('planGenerator.volumeTitle')}</h3>
+      <h3 className="text-detail font-semibold">{t('planGenerator.volumeTitle')}</h3>
       {chips}
     </section>
   )

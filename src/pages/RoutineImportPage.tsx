@@ -95,7 +95,7 @@ export function RoutineImportPage() {
   if (!original) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('routines.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('routines.notFound')}</h1>
         <Link to="/routines" className={primaryButton}>
           {t('routines.backToRoutines')}
         </Link>
@@ -354,7 +354,7 @@ function RoutineImportForm({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+          className="text-title font-semibold tracking-tight outline-none"
         >
           {t('planImport.changeTitle')}
         </h1>
@@ -366,7 +366,7 @@ function RoutineImportForm({
       </header>
 
       {restored ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail">
           <span>{t('planImport.resumed')}</span>
           <button type="button" onClick={startOver} className={compactButton}>
             {t('planImport.startOver')}
@@ -381,10 +381,10 @@ function RoutineImportForm({
       />
 
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-xl font-semibold tracking-tight">{t('planImport.changeStep')}</h2>
+        <h2 className="text-heading font-semibold tracking-tight">{t('planImport.changeStep')}</h2>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="routine-request" className="text-sm font-medium">
+          <label htmlFor="routine-request" className="text-detail font-medium">
             {t('planImport.change')}
           </label>
           <textarea
@@ -419,7 +419,7 @@ function RoutineImportForm({
         </div>
 
         <div className="flex flex-col gap-1.5 sm:max-w-xs">
-          <label htmlFor="routine-minutes" className="text-sm font-medium">
+          <label htmlFor="routine-minutes" className="text-detail font-medium">
             {t('planImport.sessionMinutes')}
           </label>
           <NumberInput
@@ -434,7 +434,7 @@ function RoutineImportForm({
         </div>
 
         <details className="rounded-xl border border-line p-3">
-          <summary className="cursor-pointer text-sm font-medium">
+          <summary className="cursor-pointer text-detail font-medium">
             {t('routineImport.answers')}
             <span className="font-normal text-ink-muted">
               {' · '}
@@ -443,7 +443,7 @@ function RoutineImportForm({
           </summary>
           <div className="mt-3 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="routine-experience" className="text-sm font-medium">
+              <label htmlFor="routine-experience" className="text-detail font-medium">
                 {t('planImport.experience')}
               </label>
               <select
@@ -460,18 +460,22 @@ function RoutineImportForm({
               </select>
             </div>
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-sm font-medium">{t('planImport.equipment')}</legend>
+              <legend className="mb-1.5 text-detail font-medium">
+                {t('planImport.equipment')}
+              </legend>
               <EquipmentPicker equipment={equipment} onChange={setEquipment} />
             </fieldset>
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-sm font-medium">{t('planGenerator.easeOn')}</legend>
+              <legend className="mb-1.5 text-detail font-medium">
+                {t('planGenerator.easeOn')}
+              </legend>
               <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
             </fieldset>
           </div>
         </details>
 
         {training ? (
-          <label className="flex items-start gap-3 text-sm">
+          <label className="flex items-start gap-3 text-detail">
             <input
               type="checkbox"
               className="mt-1"
@@ -485,7 +489,7 @@ function RoutineImportForm({
           </label>
         ) : null}
 
-        <p className="text-sm text-ink-muted">{t('routineImport.privacy')}</p>
+        <p className="text-reading text-ink-muted">{t('routineImport.privacy')}</p>
         <AiMessage
           text={buildRoutineChangePrompt(
             {
@@ -538,13 +542,13 @@ function RoutineImportForm({
           <h2
             ref={reviewRef}
             tabIndex={-1}
-            className="scroll-mt-24 text-xl font-semibold tracking-tight outline-none"
+            className="scroll-mt-24 text-heading font-semibold tracking-tight outline-none"
           >
             {t('planImport.reviewStep')}
           </h2>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="routine-name" className="text-sm font-medium">
+            <label htmlFor="routine-name" className="text-detail font-medium">
               {t('routineImport.name')}
             </label>
             <input
@@ -556,7 +560,7 @@ function RoutineImportForm({
           </div>
           <div className="flex flex-col gap-2">
             {compiled.routine.description ? (
-              <p className="text-sm text-ink-muted">{compiled.routine.description}</p>
+              <p className="text-reading text-ink-muted">{compiled.routine.description}</p>
             ) : null}
             <RoutineStats routine={{ blocks }} />
           </div>
@@ -584,10 +588,10 @@ function RoutineImportForm({
           <PlanDisclaimer />
 
           {inProgress ? (
-            <p className="text-sm text-ink-muted">{t('editor.inProgressNotice')}</p>
+            <p className="text-reading text-ink-muted">{t('editor.inProgressNotice')}</p>
           ) : null}
           {planCount > 0 ? (
-            <p className="text-sm text-ink-muted">
+            <p className="text-reading text-ink-muted">
               {t('tailor.usedInPlans', { count: planCount })}
             </p>
           ) : null}
@@ -663,7 +667,7 @@ function ReviewNotes({
 
   return (
     <>
-      <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+      <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
         <h3 className="font-semibold">{t('routineImport.changesTitle')}</h3>
         <ul className="flex flex-col gap-1">
           {(lines.length > 0 ? lines : [t('routineImport.nothing')]).map((line) => (
@@ -672,14 +676,14 @@ function ReviewNotes({
         </ul>
       </div>
       {warnings.length > 0 ? (
-        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
           {warnings.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       ) : null}
       {fixes.length > 0 ? (
-        <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+        <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
           <p>{t('routineImport.fixesTitle')}</p>
           <ul className="text-ink-muted">
             {fixes.map(({ path, where, from, to }) => (

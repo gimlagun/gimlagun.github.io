@@ -176,7 +176,7 @@ function RoutineForm() {
   if (routineId && !existing) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('editor.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('editor.notFound')}</h1>
         <Link to="/routines" className={primaryButton}>
           {t('editor.backToRoutines')}
         </Link>
@@ -366,7 +366,7 @@ function RoutineForm() {
           <BackLink to={backPath}>
             {origin ? t('plans.backToPlan') : t('routines.backToRoutines')}
           </BackLink>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="text-title font-semibold tracking-tight">
             {existing ? t('editor.editTitle') : t('editor.newTitle')}
           </h1>
         </header>
@@ -374,14 +374,14 @@ function RoutineForm() {
         {inProgress ? (
           <p
             role="status"
-            className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm"
+            className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading"
           >
             {t('editor.inProgressNotice')}
           </p>
         ) : null}
 
         {planCount > 0 ? (
-          <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+          <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading">
             {t('editor.usedInPlans', { count: planCount })}
           </p>
         ) : null}
@@ -397,7 +397,7 @@ function RoutineForm() {
           <div className="flex min-w-0 flex-col gap-8">
             <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={ROUTINE_NAME_ID} className="text-sm font-medium">
+                <label htmlFor={ROUTINE_NAME_ID} className="text-detail font-medium">
                   {t('editor.routineName')}
                 </label>
                 <input
@@ -417,7 +417,7 @@ function RoutineForm() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="routine-description" className="text-sm font-medium">
+                <label htmlFor="routine-description" className="text-detail font-medium">
                   {t('editor.description')}
                 </label>
                 <textarea
@@ -431,7 +431,7 @@ function RoutineForm() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="routine-ready-seconds" className="text-sm font-medium">
+                <label htmlFor="routine-ready-seconds" className="text-detail font-medium">
                   {t('readySeconds.label')}
                 </label>
                 <select
@@ -458,7 +458,7 @@ function RoutineForm() {
 
             <section className="flex flex-col gap-3">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="text-xl font-semibold tracking-tight">
+                <h2 className="text-heading font-semibold tracking-tight">
                   {t('routines.blocksHeading')}
                 </h2>
                 <RoutineStats routine={{ blocks }} />
@@ -489,7 +489,7 @@ function RoutineForm() {
 
         <div data-bottom-bar className={bottomBar}>
           {error ? (
-            <p role="alert" className="w-full text-sm font-medium text-danger">
+            <p role="alert" className="w-full text-detail font-medium text-danger">
               {invalidBlock
                 ? `${t(blockLegendKeys[blockPreset(invalidBlock)], { number: invalidIndex + 1 })}: `
                 : ''}
@@ -497,7 +497,10 @@ function RoutineForm() {
             </p>
           ) : null}
           {removal ? (
-            <div role="status" className="flex w-full items-center justify-between gap-3 text-sm">
+            <div
+              role="status"
+              className="flex w-full items-center justify-between gap-3 text-detail"
+            >
               <span id={`${UNDO_ID}-message`} className="text-ink-muted">
                 {t(removal.messageKey)}
               </span>

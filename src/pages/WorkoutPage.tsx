@@ -144,7 +144,7 @@ function WorkoutScreen() {
     // The draft is being opened; with no routine to open there is nothing to run.
     return saved ? null : (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('workout.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('workout.notFound')}</h1>
         <Link to="/routines" className={primaryButton}>
           {t('workout.backToRoutines')}
         </Link>

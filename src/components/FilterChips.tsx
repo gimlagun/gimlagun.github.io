@@ -42,7 +42,7 @@ export function FilterChips<T extends string>({
 
   return (
     <div role="group" aria-labelledby={labelId} className="flex flex-col gap-2">
-      <p id={labelId} className="text-xs font-medium text-ink-muted">
+      <p id={labelId} className="text-detail font-medium text-ink-muted">
         {legend}
       </p>
       <div className="flex flex-wrap gap-1.5">
@@ -74,7 +74,7 @@ export function FilterChips<T extends string>({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="rounded-full px-3 py-1 text-xs font-medium text-accent underline-offset-4 hover:underline"
+            className="rounded-full px-3 py-1 text-detail font-medium text-accent underline-offset-4 hover:underline"
           >
             {expanded ? t('common.showLess') : t('common.showAll', { count: hiddenCount })}
           </button>

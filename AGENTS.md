@@ -105,6 +105,13 @@ all pass.
   relative (`./storage`).
 - Styling: Tailwind utilities directly in `className`. Use semantic color tokens
   (`bg-surface`, `text-ink-muted`, `border-line`, `bg-accent`, ...), not raw palette classes.
+- Text: Archivo, kept in the app (`public/fonts`), with four sizes that `src/index.css` describes: `text-title` (the h1),
+  `text-heading` (sections, cards, key numbers), `text-reading` (16 px: what people read or type) and `text-detail`
+  (14 px: labels, chips, buttons). `text-xs` is only for what nobody needs to read. What people choose by, such as time,
+  level and equipment, goes in normal ink. Numbers that change or line up take `tabular-nums`, never `font-mono`. The
+  running workout has its own sizes, which follow the screen.
+- Color: `accent` (indigo) is only for the main action, the chosen option and links. `effort` (orange) is for effort,
+  progress and records: `bg-effort` as a fill, `text-effort-strong` for text and thin lines, `bg-effort-soft` behind them.
 - Responsive: mobile-first. Default styles target phones; add `sm:`, `md:`, `lg:` and `display:`
   overrides as the viewport grows. The custom `display` breakpoint is 1920px.
 - Accessibility: every interactive element must be keyboard reachable with a visible focus state;

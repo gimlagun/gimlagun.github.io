@@ -80,7 +80,7 @@ export function WorkoutPreview() {
           <p className={`text-sm font-semibold ${resting ? 'text-accent' : 'text-ink-muted'}`}>
             {t(resting ? 'workout.rest' : 'workout.now')}
           </p>
-          <p className="font-mono text-6xl font-semibold tabular-nums">{formatDuration(seconds)}</p>
+          <p className="text-6xl font-semibold tabular-nums">{formatDuration(seconds)}</p>
           <p className="flex min-h-14 items-center text-lg font-semibold">
             {resting ? t('voice.next', { what: name }) : name}
           </p>

@@ -26,7 +26,7 @@ function OpenInAppHint() {
 
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3">
-      <p className="text-sm">{t('sharedRoutine.appHint')}</p>
+      <p className="text-detail">{t('sharedRoutine.appHint')}</p>
       <button
         type="button"
         onClick={() => void copyLink(url).then(setResult)}
@@ -71,7 +71,7 @@ function Preview({ routine, moveFocus }: { routine: SharedRoutine; moveFocus: bo
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight break-words sm:text-4xl"
+          className="text-title font-semibold tracking-tight break-words"
         >
           {routine.name}
         </h2>
@@ -80,9 +80,7 @@ function Preview({ routine, moveFocus }: { routine: SharedRoutine; moveFocus: bo
         ) : null}
         <RoutineStats routine={routine} className="mt-2" />
         {saved ? (
-          <p className="mt-2 text-sm font-semibold text-accent">
-            {t('sharedRoutine.alreadySaved')}
-          </p>
+          <p className="mt-2 text-detail font-semibold">{t('sharedRoutine.alreadySaved')}</p>
         ) : null}
       </div>
       {isBrowserBesideApp() ? <OpenInAppHint /> : null}
@@ -146,7 +144,7 @@ function SharedRoutineView({ code, pasted }: { code: string; pasted: boolean }) 
 
   if (!read) {
     return (
-      <p role="status" className="text-sm text-ink-muted">
+      <p role="status" className="text-reading text-ink-muted">
         {t('common.loading')}
       </p>
     )
@@ -177,7 +175,7 @@ function PasteLink() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col items-start gap-3">
-      <label htmlFor="shared-link" className="text-sm font-semibold">
+      <label htmlFor="shared-link" className="text-detail font-semibold">
         {t('library.shareLink')}
       </label>
       <input
@@ -195,7 +193,7 @@ function PasteLink() {
         className={inputField}
       />
       {invalid ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-detail font-medium text-danger">
           {t('sharedRoutine.notALink')}
         </p>
       ) : null}
@@ -214,7 +212,7 @@ export function SharedRoutinePage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
-      <h1 className="text-sm font-semibold text-accent">{t('sharedRoutine.title')}</h1>
+      <h1 className="text-detail font-semibold">{t('sharedRoutine.title')}</h1>
       {code ? (
         <SharedRoutineView
           key={code}

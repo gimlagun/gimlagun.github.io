@@ -141,18 +141,18 @@ function PlanRoutineRow({
       >
         <span className="min-w-0">
           <span className="flex flex-wrap items-baseline gap-2">
-            <span className="text-sm font-semibold">
+            <span className="text-detail font-semibold">
               {index + 1}. {routine?.name ?? t('plans.missingRoutine')}
             </span>
             {isNext ? (
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-detail font-medium text-accent">
                 {t('plans.nextUp')}
               </span>
             ) : null}
           </span>
-          <span className="block text-sm text-ink-muted">{lastDone}</span>
+          <span className="block text-detail text-ink-muted">{lastDone}</span>
         </span>
-        <span className="flex items-center gap-2 text-xs text-ink-muted">
+        <span className="flex items-center gap-2 text-detail text-ink-muted">
           {routine ? (
             <span className="tabular-nums">
               {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
@@ -174,7 +174,7 @@ function PlanRoutineRow({
             <>
               <RoutineStats routine={routine} />
               {copied && copied.id === routine.id ? (
-                <p role="status" className="text-sm text-ink-muted">
+                <p role="status" className="text-reading text-ink-muted">
                   {t('plans.copied', { copy: routine.name, routine: copied.original })}
                 </p>
               ) : null}
@@ -197,7 +197,7 @@ function PlanRoutineRow({
                   {undoable?.blockIndex === blockIndex ? (
                     <div
                       role="status"
-                      className="flex items-center justify-between gap-3 text-sm text-ink-muted"
+                      className="flex items-center justify-between gap-3 text-detail text-ink-muted"
                     >
                       <span>{undoable.message}</span>
                       <button type="button" onClick={undoSwap} className={compactButton}>
@@ -264,7 +264,7 @@ function PlanRoutineRow({
             </>
           ) : (
             <>
-              <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
+              <p className="text-reading text-ink-muted">{t('plans.missingRoutineBody')}</p>
               <Link to={`/plans/${plan.id}/edit`} className={`${compactButton} self-start`}>
                 {t('plans.edit')}
               </Link>
@@ -301,8 +301,8 @@ export function PlanRoutines({
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight">{t('plans.sessionsHeading')}</h2>
-        <p className="text-sm text-ink-muted">{t('plans.sessionsHint')}</p>
+        <h2 className="text-heading font-semibold tracking-tight">{t('plans.sessionsHeading')}</h2>
+        <p className="text-detail text-ink-muted">{t('plans.sessionsHint')}</p>
       </div>
       <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
         {planTurns(plan, sessions).map(({ routineId, lastFinishedAt }, index) => (

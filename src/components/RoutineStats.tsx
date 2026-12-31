@@ -19,7 +19,7 @@ export function RoutineStats({
   const seconds = routineEstimate(routine.blocks)
 
   return (
-    <p className={`text-xs font-medium text-ink-muted ${className ?? ''}`}>
+    <p className={`text-detail font-medium ${className ?? ''}`}>
       {[
         exercises > 0 && t('plans.exerciseCount', { count: exercises }),
         sets > 0 && t('progress.setCount', { count: sets }),

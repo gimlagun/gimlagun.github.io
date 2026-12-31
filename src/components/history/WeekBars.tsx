@@ -13,7 +13,7 @@ export function WeekBars({ weeks }: { weeks: WeekWorkouts[] }) {
 
   return (
     <section aria-labelledby="workouts-per-week" className="flex flex-col gap-3">
-      <h2 id="workouts-per-week" className="text-lg font-semibold tracking-tight">
+      <h2 id="workouts-per-week" className="text-heading font-semibold tracking-tight">
         {t('progress.workoutsPerWeek')}
       </h2>
       <div className="w-fit max-w-full">
@@ -27,7 +27,7 @@ export function WeekBars({ weeks }: { weeks: WeekWorkouts[] }) {
                 <>
                   {formatNumber(workouts)}
                   <div
-                    className={`w-full rounded-t ${index === last ? 'bg-accent' : 'bg-line-strong'}`}
+                    className={`w-full rounded-t ${index === last ? 'bg-effort' : 'bg-line-strong'}`}
                     style={{ height: `${(workouts / scale) * 3}rem` }}
                   />
                 </>

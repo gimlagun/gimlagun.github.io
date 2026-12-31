@@ -117,10 +117,10 @@ export function PlanCalendar({ plan }: { plan: TrainingPlan }) {
           noValidate
           className="flex flex-col gap-4 px-5 pb-5"
         >
-          <p className="text-sm text-ink-muted">{t('plans.calendar.intro')}</p>
+          <p className="text-detail text-ink-muted">{t('plans.calendar.intro')}</p>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">{t('plans.calendar.days')}</legend>
+            <legend className="mb-2 text-detail font-medium">{t('plans.calendar.days')}</legend>
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5, 6, 7].map((weekday) => (
                 <button
@@ -138,7 +138,7 @@ export function PlanCalendar({ plan }: { plan: TrainingPlan }) {
           </fieldset>
 
           <div className="w-32">
-            <label htmlFor={`${id}-time`} className="mb-2 block text-sm font-medium">
+            <label htmlFor={`${id}-time`} className="mb-2 block text-detail font-medium">
               {t('plans.calendar.time')}
             </label>
             <input
@@ -153,7 +153,7 @@ export function PlanCalendar({ plan }: { plan: TrainingPlan }) {
             />
           </div>
 
-          <p className="text-sm text-ink-muted">{t('plans.calendar.later')}</p>
+          <p className="text-detail text-ink-muted">{t('plans.calendar.later')}</p>
 
           <div className="flex flex-wrap gap-2">
             <button type="submit" className={primaryButton}>
@@ -171,7 +171,7 @@ export function PlanCalendar({ plan }: { plan: TrainingPlan }) {
             className={
               status === null
                 ? 'sr-only'
-                : `text-sm ${status === 'saved' ? 'text-ink-muted' : 'text-danger'}`
+                : `text-detail ${status === 'saved' ? 'text-ink-muted' : 'text-danger'}`
             }
           >
             {status ? t(`plans.calendar.${status}`) : null}

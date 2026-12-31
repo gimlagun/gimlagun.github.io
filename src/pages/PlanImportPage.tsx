@@ -87,7 +87,7 @@ function NumberField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-detail font-medium">
         {label}
       </label>
       <NumberInput
@@ -115,7 +115,7 @@ export function PlanImportPage() {
   if (changeId && !plan) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('plans.notFound')}</h1>
         <Link to="/plans" className={primaryButton}>
           {t('plans.backToPlans')}
         </Link>
@@ -414,7 +414,7 @@ function PlanImportForm({
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl"
+          className="text-title font-semibold tracking-tight outline-none"
         >
           {t(plan ? 'planImport.changeTitle' : 'planImport.title')}
         </h1>
@@ -424,7 +424,7 @@ function PlanImportForm({
       </header>
 
       {restored ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail">
           <span>{t('planImport.resumed')}</span>
           <button type="button" onClick={startOver} className={compactButton}>
             {t('planImport.startOver')}
@@ -439,12 +439,12 @@ function PlanImportForm({
       />
 
       <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-xl font-semibold tracking-tight">
+        <h2 className="text-heading font-semibold tracking-tight">
           {t(plan ? 'planImport.changeStep' : 'planImport.briefTitle')}
         </h2>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="brief-goal" className="text-sm font-medium">
+          <label htmlFor="brief-goal" className="text-detail font-medium">
             {t(plan ? 'planImport.change' : 'planImport.goal')}
           </label>
           <textarea
@@ -458,13 +458,13 @@ function PlanImportForm({
         </div>
 
         <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-medium">{t('plans.timesHeading')}</legend>
+          <legend className="mb-1.5 text-detail font-medium">{t('plans.timesHeading')}</legend>
           <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
         </fieldset>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="brief-experience" className="text-sm font-medium">
+            <label htmlFor="brief-experience" className="text-detail font-medium">
               {t('planImport.experience')}
             </label>
             <select
@@ -490,13 +490,13 @@ function PlanImportForm({
         </div>
 
         <details className="rounded-xl border border-line p-3">
-          <summary className="cursor-pointer text-sm font-medium">
+          <summary className="cursor-pointer text-detail font-medium">
             {t('planImport.equipment')}
             <span className="font-normal text-ink-muted"> · {equipmentSummary}</span>
           </summary>
           <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {equipmentIds.map((id) => (
-              <label key={id} className="flex items-center gap-2 text-sm">
+              <label key={id} className="flex items-center gap-2 text-detail">
                 <input
                   type="checkbox"
                   checked={equipment.includes(id)}
@@ -515,7 +515,7 @@ function PlanImportForm({
         </details>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="brief-notes" className="text-sm font-medium">
+          <label htmlFor="brief-notes" className="text-detail font-medium">
             {t('planImport.notes')}
           </label>
           <textarea
@@ -529,7 +529,7 @@ function PlanImportForm({
         </div>
 
         {training ? (
-          <label className="flex items-start gap-3 text-sm">
+          <label className="flex items-start gap-3 text-detail">
             <input
               type="checkbox"
               className="mt-1"
@@ -550,7 +550,7 @@ function PlanImportForm({
           showLabel={t('planImport.showPrompt')}
           primary
         />
-        <p className="text-xs text-ink-muted">{t('planImport.privacy')}</p>
+        <p className="text-detail text-ink-muted">{t('planImport.privacy')}</p>
       </section>
 
       <AiAnswerForm
@@ -581,7 +581,7 @@ function PlanImportForm({
           source={review.source}
           notes={
             review.fixes.length > 0 ? (
-              <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+              <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
                 <p>{t('planImport.fixesTitle')}</p>
                 <ul className="text-ink-muted">
                   {review.fixes.map((fix) => (
@@ -631,10 +631,10 @@ function PlanImportForm({
 
       {review && reviewed ? (
         <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-          <h2 className="text-xl font-semibold tracking-tight">{t('planImport.askTitle')}</h2>
-          <p className="text-sm text-ink-muted">{t('planImport.askBody')}</p>
+          <h2 className="text-heading font-semibold tracking-tight">{t('planImport.askTitle')}</h2>
+          <p className="text-reading text-ink-muted">{t('planImport.askBody')}</p>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="plan-request" className="text-sm font-medium">
+            <label htmlFor="plan-request" className="text-detail font-medium">
               {t('planImport.change')}
             </label>
             <textarea

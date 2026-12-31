@@ -77,7 +77,7 @@ export function SyncCloud() {
 
   const mark = done ? 'done' : attention
   const look = done
-    ? 'text-accent'
+    ? 'text-ink'
     : attention === 'error'
       ? 'text-danger'
       : attention === 'pending'

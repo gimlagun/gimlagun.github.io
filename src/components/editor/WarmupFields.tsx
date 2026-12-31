@@ -28,7 +28,7 @@ export function WarmupFields({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium">{t('editor.warmup')}</span>
+        <span className="text-detail font-medium">{t('editor.warmup')}</span>
         <LinkButton
           onClick={() =>
             setWarmup([...warmup, { value: amountTop(first.value) ?? 0, weightKg: null }])
@@ -55,7 +55,10 @@ export function WarmupFields({
             }
           />
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${idPrefix}-warmup-${index}-weight`} className="text-sm font-medium">
+            <label
+              htmlFor={`${idPrefix}-warmup-${index}-weight`}
+              className="text-detail font-medium"
+            >
               {t('editor.weight', { unit })}
             </label>
             <NumberInput

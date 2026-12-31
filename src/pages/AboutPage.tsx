@@ -12,7 +12,7 @@ export function AboutPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('about.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('about.title')}</h1>
         <p className="mt-3 text-ink-muted">{t('about.intro')}</p>
       </header>
 
@@ -23,7 +23,7 @@ export function AboutPage() {
           return (
             <li key={key} className="rounded-2xl border border-line bg-surface-raised p-5">
               <h2 className="font-semibold">{t(`about.points.${key}.title${suffix}`)}</h2>
-              <p className="mt-1.5 text-sm text-ink-muted">
+              <p className="mt-1.5 text-reading text-ink-muted">
                 {t(`about.points.${key}.body${suffix}`)}
               </p>
             </li>

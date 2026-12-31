@@ -12,7 +12,7 @@ export function LegalSection({
 }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-heading font-semibold tracking-tight">{title}</h2>
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="mt-3 text-ink-muted">
           {paragraph}

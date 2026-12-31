@@ -63,8 +63,8 @@ export function PrivacyPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('privacy.title')}</h1>
-        <p className="mt-2 text-sm text-ink-muted">
+        <h1 className="text-title font-semibold tracking-tight">{t('privacy.title')}</h1>
+        <p className="mt-2 text-reading text-ink-muted">
           {t('privacy.updated', { date: formatDateKey(UPDATED_ON, { dateStyle: 'long' }) })}
         </p>
         <p className="mt-4 text-ink-muted">

@@ -26,7 +26,7 @@ export function BlockOutline({
               type="button"
               onClick={() => onOpen(block.id)}
               aria-current={openId === block.id ? 'true' : undefined}
-              className={`flex min-h-11 w-full gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-surface-raised ${
+              className={`flex min-h-11 w-full gap-2 rounded-lg px-3 py-2 text-left text-detail transition-colors hover:bg-surface-raised ${
                 openId === block.id ? 'bg-accent-soft' : ''
               }`}
             >
@@ -35,7 +35,7 @@ export function BlockOutline({
                 <span className="block truncate font-medium">
                   {blockTitle(block, language) || t('editor.unnamed')}
                 </span>
-                <span className="block truncate text-xs text-ink-muted">
+                <span className="block truncate text-detail text-ink-muted">
                   {blockPrescription(block, unit, t)}
                 </span>
               </span>

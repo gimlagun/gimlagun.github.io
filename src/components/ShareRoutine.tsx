@@ -71,7 +71,7 @@ export function ShareRoutine({ routine }: { routine: Routine }) {
       </button>
       {weighted && open ? (
         <div id={panelId} className="flex basis-full flex-wrap items-center gap-x-4 gap-y-2">
-          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+          <label className="flex min-h-11 items-center gap-2 text-detail font-medium">
             <input
               type="checkbox"
               checked={includeWeights}
@@ -86,7 +86,7 @@ export function ShareRoutine({ routine }: { routine: Routine }) {
         </div>
       ) : null}
       {tooLong ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-detail font-medium text-danger">
           {t('sharedRoutine.tooLong')}
         </p>
       ) : null}

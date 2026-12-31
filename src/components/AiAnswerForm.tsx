@@ -73,7 +73,7 @@ export function AiAnswerForm({
       onSubmit={handleSubmit}
       className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
     >
-      <h2 className="text-xl font-semibold tracking-tight">{t('planImport.answerTitle')}</h2>
+      <h2 className="text-heading font-semibold tracking-tight">{t('planImport.answerTitle')}</h2>
 
       {clipboard?.readText ? (
         <button type="button" onClick={pasteAnswer} className={`${primaryButton} self-start`}>
@@ -81,7 +81,7 @@ export function AiAnswerForm({
         </button>
       ) : null}
       {pasteBlocked ? (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="text-detail font-medium text-danger">
           {t('planImport.pasteBlocked')}
         </p>
       ) : null}
@@ -89,7 +89,7 @@ export function AiAnswerForm({
       {problem ? (
         <div
           role="alert"
-          className="flex flex-col items-start gap-3 rounded-xl border border-danger/40 bg-surface p-4 text-sm"
+          className="flex flex-col items-start gap-3 rounded-xl border border-danger/40 bg-surface p-4 text-detail"
         >
           {problem.whole ? (
             <p className="font-medium text-danger">{problem.whole}</p>
@@ -124,10 +124,12 @@ export function AiAnswerForm({
         onToggle={(event) => setByHand(event.currentTarget.open)}
         className="rounded-xl border border-line p-3"
       >
-        <summary className="cursor-pointer text-sm font-medium">{t('planImport.byHand')}</summary>
+        <summary className="cursor-pointer text-detail font-medium">
+          {t('planImport.byHand')}
+        </summary>
         <div className="mt-3 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="ai-answer" className="text-sm font-medium">
+            <label htmlFor="ai-answer" className="text-detail font-medium">
               {t('planImport.answerLabel')}
             </label>
             <textarea
@@ -149,13 +151,13 @@ export function AiAnswerForm({
           >
             {previewLabel}
           </button>
-          <label className="flex max-w-full min-w-0 flex-col gap-1.5 text-sm font-medium">
+          <label className="flex max-w-full min-w-0 flex-col gap-1.5 text-detail font-medium">
             {t('planImport.fileLabel')}
             <input
               type="file"
               accept=".json,.txt,.md,application/json,text/plain"
               onChange={handleFile}
-              className="w-full min-w-0 text-sm text-ink-muted"
+              className="w-full min-w-0 text-detail text-ink-muted"
             />
           </label>
         </div>

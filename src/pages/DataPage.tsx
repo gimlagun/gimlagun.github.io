@@ -45,8 +45,8 @@ function StatusMessage({ status }: { status: Status }) {
       ref={ref}
       role="status"
       tabIndex={-1}
-      className={`mt-3 text-sm font-medium ${
-        status.kind === 'error' ? 'text-danger' : 'text-accent'
+      className={`mt-3 text-detail font-medium ${
+        status.kind === 'error' ? 'text-danger' : 'text-ink'
       }`}
     >
       {status.message}
@@ -91,12 +91,12 @@ function ImportReview({
       <h3 id="import-review-title" className="font-semibold">
         {t('data.importConfirm')}
       </h3>
-      <p className="mt-1 text-sm text-ink-muted">
+      <p className="mt-1 text-reading text-ink-muted">
         {t('data.fileDate', {
           date: formatDate(backup.exportedAt, { dateStyle: 'medium', timeStyle: 'short' }),
         })}
       </p>
-      <table className="mt-3 w-full text-sm tabular-nums">
+      <table className="mt-3 w-full text-detail tabular-nums">
         <thead>
           <tr className="text-ink-muted">
             <th scope="col" className="text-left font-medium">
@@ -123,10 +123,10 @@ function ImportReview({
         </tbody>
       </table>
       {workoutInProgress ? (
-        <p className="mt-3 text-sm font-medium text-danger">{t('data.importLosesWorkout')}</p>
+        <p className="mt-3 text-detail font-medium text-danger">{t('data.importLosesWorkout')}</p>
       ) : null}
       {synced ? (
-        <p className="mt-3 text-sm font-medium text-danger">{t('data.importSynced')}</p>
+        <p className="mt-3 text-detail font-medium text-danger">{t('data.importSynced')}</p>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" onClick={() => downloadBackup(current)} className={secondaryButton}>
@@ -238,18 +238,18 @@ export function DataPage() {
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/settings">{t('data.backToSettings')}</BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('data.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('data.title')}</h1>
         <p className="mt-3 text-ink-muted">{t(available ? 'data.introSync' : 'data.intro')}</p>
       </header>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('data.exportTitle')}</h2>
-        <p className="mt-3 text-xs font-medium text-ink-muted">
+        <h2 className="text-heading font-semibold">{t('data.exportTitle')}</h2>
+        <p className="mt-3 text-detail font-medium text-ink-muted">
           {(['routines', 'plans', 'sessions', 'results'] as const)
             .map((kind) => t(`data.counts.${kind}`, { count: counts[kind] }))
             .join(' · ')}
         </p>
-        <p className="mt-1 text-xs text-ink-muted">
+        <p className="mt-1 text-detail text-ink-muted">
           {lastBackupAt
             ? t('data.lastBackup', {
                 date: formatDate(lastBackupAt, { dateStyle: 'medium', timeStyle: 'short' }),
@@ -267,15 +267,15 @@ export function DataPage() {
           ) : null}
         </div>
         {shareFailed ? (
-          <p role="status" className="mt-3 text-sm font-medium text-danger">
+          <p role="status" className="mt-3 text-detail font-medium text-danger">
             {t('data.shareFailed')}
           </p>
         ) : null}
       </section>
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('data.importTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('data.importBody')}</p>
+        <h2 className="text-heading font-semibold">{t('data.importTitle')}</h2>
+        <p className="mt-1 text-reading text-ink-muted">{t('data.importBody')}</p>
         <label className={`${secondaryButton} mt-4 cursor-pointer`}>
           {t('data.importAction')}
           <input
@@ -304,8 +304,8 @@ export function DataPage() {
 
       {quarantine.length > 0 ? (
         <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">{t('data.quarantineTitle')}</h2>
-          <p className="mt-1 text-sm text-ink-muted">{t('data.quarantineBody')}</p>
+          <h2 className="text-heading font-semibold">{t('data.quarantineTitle')}</h2>
+          <p className="mt-1 text-reading text-ink-muted">{t('data.quarantineBody')}</p>
           <ul className="mt-4 flex flex-col gap-2">
             {quarantine.map((entry) => (
               <li
@@ -313,7 +313,7 @@ export function DataPage() {
                 className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2"
               >
                 <span className="font-mono text-xs">{entry.key}</span>
-                <span className="text-xs text-ink-muted">
+                <span className="text-detail text-ink-muted">
                   {formatDate(entry.at, { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
                   {t(`data.quarantineReasons.${entry.reason}`)}
                 </span>
@@ -340,10 +340,10 @@ export function DataPage() {
       ) : null}
 
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <h2 className="text-lg font-semibold">{t('data.dangerTitle')}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{t('data.dangerBody')}</p>
+        <h2 className="text-heading font-semibold">{t('data.dangerTitle')}</h2>
+        <p className="mt-1 text-reading text-ink-muted">{t('data.dangerBody')}</p>
         {syncStatus !== 'off' ? (
-          <p className="mt-2 text-sm text-ink-muted">{t('data.dangerSynced')}</p>
+          <p className="mt-2 text-reading text-ink-muted">{t('data.dangerSynced')}</p>
         ) : null}
         <button
           type="button"

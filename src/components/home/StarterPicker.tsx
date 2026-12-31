@@ -19,7 +19,7 @@ import { choiceChip, primaryButton, secondaryButton } from '@/lib/styles'
 
 const EQUIPMENT_ORDER = ['full-gym', 'home', 'none'] as const satisfies readonly EquipmentPresetId[]
 
-const linkClass = 'text-sm font-medium text-accent underline-offset-4 hover:underline'
+const linkClass = 'text-detail font-medium text-accent underline-offset-4 hover:underline'
 
 /** First-run home: two answers, preselected, and three routines to start with one tap. */
 export function StarterPicker() {
@@ -40,7 +40,7 @@ export function StarterPicker() {
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-semibold">{t('home.equipment')}</legend>
+          <legend className="mb-2 text-detail font-semibold">{t('home.equipment')}</legend>
           <div className="flex flex-wrap gap-2">
             {EQUIPMENT_ORDER.map((id) => (
               <button
@@ -54,10 +54,12 @@ export function StarterPicker() {
               </button>
             ))}
           </div>
-          <p className="text-xs text-ink-muted">{t(`home.equipmentHint.${answers.equipment}`)}</p>
+          <p className="text-detail text-ink-muted">
+            {t(`home.equipmentHint.${answers.equipment}`)}
+          </p>
         </fieldset>
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-semibold">{t('home.time')}</legend>
+          <legend className="mb-2 text-detail font-semibold">{t('home.time')}</legend>
           <div className="flex flex-wrap gap-2">
             {starterMinutes.map((minutes) => (
               <button
@@ -75,7 +77,7 @@ export function StarterPicker() {
       </div>
 
       <section aria-labelledby="starter-matches" className="flex flex-col gap-3">
-        <h2 id="starter-matches" className="text-lg font-semibold tracking-tight">
+        <h2 id="starter-matches" className="text-heading font-semibold tracking-tight">
           {t('home.matches')}
         </h2>
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -84,11 +86,11 @@ export function StarterPicker() {
             return (
               <li key={routine.id}>
                 <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
-                  <h3 className="text-base font-semibold tracking-tight">{name}</h3>
-                  <p className="text-sm text-ink-muted">
+                  <h3 className="text-reading font-semibold tracking-tight">{name}</h3>
+                  <p className="text-reading text-ink-muted">
                     {localizedText(routine.purpose, language)}
                   </p>
-                  <p className="text-xs font-medium text-ink-muted">
+                  <p className="text-detail font-medium">
                     {routine.levels.map((level) => t(`library.levels.${level}`)).join(', ')}
                     {' · '}
                     {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}

@@ -53,7 +53,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
     <article className="flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 text-lg font-semibold tracking-tight">
+          <h3 className="min-w-0 text-heading font-semibold tracking-tight">
             <Link to={`/routines/${routine.id}`} className="underline-offset-4 hover:underline">
               {routine.name}
             </Link>
@@ -91,7 +91,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
                   <Link
                     to={`/routines/${routine.id}/edit`}
                     onClick={() => setToolsOpen(false)}
-                    className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors hover:bg-surface"
+                    className="flex min-h-10 items-center rounded-lg px-3 text-detail font-medium transition-colors hover:bg-surface"
                   >
                     {t('routines.edit')}
                   </Link>
@@ -99,7 +99,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="flex min-h-10 items-center rounded-lg px-3 text-left text-sm font-medium transition-colors hover:bg-surface"
+                  className="flex min-h-10 items-center rounded-lg px-3 text-left text-detail font-medium transition-colors hover:bg-surface"
                 >
                   {t('library.makeCopy')}
                 </button>
@@ -109,7 +109,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
                     setToolsOpen(false)
                     onDelete()
                   }}
-                  className="flex min-h-10 items-center rounded-lg px-3 text-left text-sm font-medium text-danger transition-colors hover:bg-surface"
+                  className="flex min-h-10 items-center rounded-lg px-3 text-left text-detail font-medium text-danger transition-colors hover:bg-surface"
                 >
                   {t('routines.delete')}
                 </button>
@@ -119,7 +119,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
         </div>
 
         {routine.description ? (
-          <p className="text-sm text-ink-muted">
+          <p className="text-reading text-ink-muted">
             <Link to={`/routines/${routine.id}`} className="underline-offset-4 hover:underline">
               {routine.description}
             </Link>

@@ -240,7 +240,7 @@ export function LibraryPage() {
                     {figure ? <ExerciseThumbnail catalogId={figure} className="size-full" /> : null}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold tracking-tight break-words">
+                    <h3 className="text-heading font-semibold tracking-tight break-words">
                       <Link
                         to={`/library/${routine.id}`}
                         state={detailsState}
@@ -249,18 +249,20 @@ export function LibraryPage() {
                         {localizedText(routine.name, language)}
                       </Link>
                     </h3>
-                    <p className="mt-1 text-xs font-medium text-ink-muted">
+                    <p className="mt-1 text-detail font-medium">
                       {routine.levels.map((id) => t(`library.levels.${id}`)).join(', ')} ·{' '}
                       <span>{formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}</span>
                     </p>
                     {saved ? (
-                      <p className="mt-1 text-xs font-semibold text-accent">{t('library.added')}</p>
+                      <p className="mt-1 text-detail font-semibold">{t('library.added')}</p>
                     ) : null}
                   </div>
                 </div>
-                <p className="text-sm break-words">{localizedText(routine.purpose, language)}</p>
+                <p className="text-reading break-words">
+                  {localizedText(routine.purpose, language)}
+                </p>
                 {names.length > 0 ? (
-                  <p className="text-sm break-words text-ink-muted">
+                  <p className="text-reading break-words text-ink-muted">
                     {names.slice(0, 3).join(', ')}
                     {names.length > 3 ? (
                       <span> {t('library.moreExercises', { count: names.length - 3 })}</span>
@@ -308,7 +310,7 @@ export function LibraryPage() {
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('library.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('library.title')}</h1>
       </header>
 
       <section
@@ -344,12 +346,12 @@ export function LibraryPage() {
             aria-expanded={showMoreFilters}
             aria-controls={moreFiltersId}
             onClick={() => setShowMoreFilters((value) => !value)}
-            className="flex w-full items-center justify-between gap-2 text-sm font-medium"
+            className="flex w-full items-center justify-between gap-2 text-detail font-medium"
           >
             <span className="flex items-center gap-2">
               {t('library.moreFilters')}
               {secondaryFilterCount > 0 ? (
-                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-detail font-semibold text-accent">
                   {secondaryFilterCount}
                 </span>
               ) : null}
@@ -424,14 +426,14 @@ export function LibraryPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-          <p aria-live="polite" className="text-sm text-ink-muted">
+          <p aria-live="polite" className="text-reading text-ink-muted">
             {t('library.results', { count: filteredRoutines.length })}
           </p>
           {hasFilters ? (
             <button
               type="button"
               onClick={() => updateFilters(noFilters)}
-              className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+              className="text-detail font-medium text-accent underline-offset-4 hover:underline"
             >
               {t('library.clearFilters')}
             </button>
@@ -441,7 +443,7 @@ export function LibraryPage() {
 
       {filteredRoutines.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line p-6 text-center">
-          <p className="text-sm text-ink-muted">{t('library.empty')}</p>
+          <p className="text-reading text-ink-muted">{t('library.empty')}</p>
           <Link to="/routines/generate" className={secondaryButton}>
             {t('routineGenerator.page.title')}
           </Link>
@@ -450,10 +452,7 @@ export function LibraryPage() {
 
       {hasQuery && filteredRoutines.length > 0 ? (
         <section aria-labelledby="library-best-matches" className="flex flex-col gap-4">
-          <h2
-            id="library-best-matches"
-            className="text-xl font-semibold tracking-tight sm:text-2xl"
-          >
+          <h2 id="library-best-matches" className="text-heading font-semibold tracking-tight">
             {t('library.bestMatches')}
           </h2>
           {renderCards(filteredRoutines)}
@@ -477,7 +476,7 @@ export function LibraryPage() {
               >
                 <h2
                   id={`library-category-${category}`}
-                  className="text-xl font-semibold tracking-tight sm:text-2xl"
+                  className="text-heading font-semibold tracking-tight"
                 >
                   {t(`library.categories.${category}`)}
                 </h2>

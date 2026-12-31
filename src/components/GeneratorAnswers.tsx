@@ -44,12 +44,12 @@ export function EquipmentPicker({
         ))}
       </div>
       <details className="rounded-xl border border-line p-3">
-        <summary className="cursor-pointer text-sm font-medium">
+        <summary className="cursor-pointer text-detail font-medium">
           {t('planGenerator.editEquipment')}
         </summary>
         <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {equipmentIds.map((id) => (
-            <label key={id} className="flex items-center gap-2 text-sm">
+            <label key={id} className="flex items-center gap-2 text-detail">
               <input
                 type="checkbox"
                 checked={equipment?.includes(id) ?? false}
@@ -59,7 +59,7 @@ export function EquipmentPicker({
             </label>
           ))}
         </div>
-        <p className="mt-3 text-sm text-ink-muted">{t('planGenerator.doorHint')}</p>
+        <p className="mt-3 text-detail text-ink-muted">{t('planGenerator.doorHint')}</p>
       </details>
     </>
   )
@@ -76,7 +76,7 @@ export function EaseOnPicker({
 
   return (
     <>
-      <p className="text-sm text-ink-muted">{t('planGenerator.easeOnHint')}</p>
+      <p className="text-detail text-ink-muted">{t('planGenerator.easeOnHint')}</p>
       <div className="flex flex-wrap gap-2">
         {easeOnAreaIds.map((id) => (
           <button
@@ -105,7 +105,7 @@ export function SportsPicker({
 
   return (
     <>
-      <p className="text-sm text-ink-muted">{t('profile.sportsHint')}</p>
+      <p className="text-detail text-ink-muted">{t('profile.sportsHint')}</p>
       <div className="flex flex-wrap gap-2">
         {sportIds.map((id) => (
           <button
@@ -135,7 +135,7 @@ export function OtherCardioPicker({
 
   return (
     <>
-      <p className="text-sm text-ink-muted">{t('otherCardio.hint')}</p>
+      <p className="text-detail text-ink-muted">{t('otherCardio.hint')}</p>
       <div className="flex flex-wrap gap-2">
         {otherCardioIds.map((id) => (
           <button
@@ -171,7 +171,7 @@ export function BalancePicker({
 
   return (
     <>
-      <p className="text-sm text-ink-muted">{t('balanceWork.hint')}</p>
+      <p className="text-detail text-ink-muted">{t('balanceWork.hint')}</p>
       <div className="flex flex-wrap gap-2">
         {balanceChoices.map(([id, choice]) => (
           <button

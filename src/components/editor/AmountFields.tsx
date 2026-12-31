@@ -32,7 +32,7 @@ export function AmountKindSelect({
 
   return (
     <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-detail font-medium">
         {label ?? t('editor.amountKind')}
       </label>
       <select
@@ -112,13 +112,13 @@ function AmountBody({
   if (value === null) {
     return (
       <div className="flex flex-col gap-1.5">
-        <span id={`${id}-label`} className="text-sm font-medium">
+        <span id={`${id}-label`} className="text-detail font-medium">
           {label}
         </span>
         <p
           id={id}
           aria-labelledby={`${id}-label`}
-          className="flex min-h-11 items-center text-sm text-ink-muted"
+          className="flex min-h-11 items-center text-detail text-ink-muted"
         >
           {t('workout.openTarget')}
         </p>

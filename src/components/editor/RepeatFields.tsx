@@ -36,9 +36,9 @@ export function RepeatFields({
           />
         ) : null}
       </div>
-      <p className="text-xs text-ink-muted">{t('editor.repeatHint')}</p>
+      <p className="text-detail text-ink-muted">{t('editor.repeatHint')}</p>
       {format.kind === 'every' && block.exercises.length > 1 ? (
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+        <label className="flex min-h-11 items-center gap-2 text-detail font-medium">
           <input
             type="checkbox"
             checked={format.per === 'exercise'}

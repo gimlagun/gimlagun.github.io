@@ -64,8 +64,8 @@ function monthsFor(months: Month[], count: number): number {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-line bg-surface-raised p-4">
-      <dt className="text-xs font-medium text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+      <dt className="text-detail font-medium text-ink-muted">{label}</dt>
+      <dd className="mt-1 text-heading font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -248,7 +248,7 @@ export function HistoryPage() {
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('history.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('history.title')}</h1>
       </header>
 
       <BackupReminder sessions={sessions} />
@@ -256,7 +256,7 @@ export function HistoryPage() {
       {removed ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail"
         >
           <span>{t('history.deleted', { name: removed.routineName })}</span>
           <button ref={undoRef} type="button" onClick={undoDelete} className={compactButton}>
@@ -268,8 +268,10 @@ export function HistoryPage() {
 
       {empty ? (
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">{t('history.emptyTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('history.emptyBody')}</p>
+          <h2 className="text-heading font-semibold">{t('history.emptyTitle')}</h2>
+          <p className="mx-auto mt-2 max-w-md text-reading text-ink-muted">
+            {t('history.emptyBody')}
+          </p>
           <Link to="/routines" className={`${primaryButton} mt-6`}>
             {t('home.startWorkout')}
           </Link>
@@ -279,7 +281,7 @@ export function HistoryPage() {
           <section className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-end gap-3">
               {months.length > 1 ? (
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex items-center gap-2 text-detail">
                   <span className="font-medium">{t('history.jumpToMonth')}</span>
                   <select
                     value=""
@@ -296,7 +298,7 @@ export function HistoryPage() {
                 </label>
               ) : null}
               {routineNames.length > 1 ? (
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex items-center gap-2 text-detail">
                   <span className="font-medium">{t('history.filter')}</span>
                   <select
                     value={routineFilter}
@@ -341,7 +343,7 @@ export function HistoryPage() {
               <h2
                 id={`month-${month.key}`}
                 tabIndex={-1}
-                className="text-xl font-semibold tracking-tight"
+                className="text-heading font-semibold tracking-tight"
               >
                 {month.label}
               </h2>

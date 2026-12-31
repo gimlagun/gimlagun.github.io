@@ -6,11 +6,11 @@ export function NotFoundPage() {
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
-      <p className="text-sm font-semibold text-accent">404</p>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('notFound.title')}</h1>
+      <p className="text-detail font-semibold text-ink-muted">404</p>
+      <h1 className="text-title font-semibold tracking-tight">{t('notFound.title')}</h1>
       <Link
         to="/"
-        className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+        className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-5 text-detail font-semibold text-accent-ink transition-opacity hover:opacity-90"
       >
         {t('notFound.backHome')}
       </Link>

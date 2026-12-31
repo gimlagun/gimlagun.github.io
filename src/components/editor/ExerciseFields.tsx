@@ -120,7 +120,7 @@ export function ExerciseFields({
     ariaLabel?: string,
   ) => (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-detail font-medium">
         {loadLabel}
       </label>
       <NumberInput
@@ -153,7 +153,7 @@ export function ExerciseFields({
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor={nameId} className="text-sm font-medium">
+          <label htmlFor={nameId} className="text-detail font-medium">
             {t('editor.exerciseName')}
           </label>
           <LinkButton onClick={() => setCatalogOpen(true)}>
@@ -234,7 +234,7 @@ export function ExerciseFields({
           {fields === 'all' ? (
             <>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor={`${idPrefix}-metric`} className="text-sm font-medium">
+                <label htmlFor={`${idPrefix}-metric`} className="text-detail font-medium">
                   {t('editor.metric')}
                 </label>
                 <select
@@ -287,7 +287,7 @@ export function ExerciseFields({
                 aria-label={name}
                 className="flex flex-col gap-3 rounded-lg border border-line p-3"
               >
-                <p className="text-xs font-semibold text-ink-muted">{name}</p>
+                <p className="text-detail font-semibold text-ink-muted">{name}</p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {hold ? null : (
                     <>
@@ -348,7 +348,7 @@ export function ExerciseFields({
       >
         {exercise.ref.source === 'custom' ? (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${idPrefix}-description`} className="text-sm font-medium">
+            <label htmlFor={`${idPrefix}-description`} className="text-detail font-medium">
               {t('editor.exerciseDescription')}
             </label>
             <textarea
@@ -371,7 +371,7 @@ export function ExerciseFields({
         ) : null}
 
         {fromCatalog ? null : (
-          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+          <label className="flex min-h-11 items-center gap-2 text-detail font-medium">
             <input
               type="checkbox"
               checked={sides !== 'together'}
@@ -403,7 +403,7 @@ export function ExerciseFields({
           />
         ) : null}
         {canDiffer ? (
-          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+          <label className="flex min-h-11 items-center gap-2 text-detail font-medium">
             <input
               type="checkbox"
               checked={differ}
@@ -433,7 +433,7 @@ export function ExerciseFields({
           />
         )}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${idPrefix}-note`} className="text-sm font-medium">
+          <label htmlFor={`${idPrefix}-note`} className="text-detail font-medium">
             {t('editor.note')}
           </label>
           <input

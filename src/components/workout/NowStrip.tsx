@@ -64,7 +64,7 @@ export function NowStrip({
       </p>
       {clock ? (
         <p
-          className={`shrink-0 font-mono text-3xl font-semibold tabular-nums roomy:text-5xl display:text-6xl ${
+          className={`shrink-0 text-3xl font-semibold tabular-nums roomy:text-5xl display:text-6xl ${
             !clock.running || paused ? 'text-ink-muted' : preparing ? 'text-accent' : 'text-ink'
           }`}
         >

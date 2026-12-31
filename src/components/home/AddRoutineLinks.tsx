@@ -43,7 +43,7 @@ export function AddRoutineLinks() {
         <Link
           key={to}
           to={to}
-          className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl border border-line bg-surface-raised px-2 py-3 text-center text-xs leading-tight font-semibold transition-colors hover:border-accent sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
+          className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl border border-line bg-surface-raised px-2 py-3 text-center text-detail leading-tight font-semibold transition-colors hover:border-accent sm:min-h-11 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm"
         >
           <svg
             aria-hidden="true"

@@ -30,7 +30,7 @@ export function GeneratorNotes({ notes }: { notes: GeneratorNote[] }) {
   }
 
   return (
-    <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+    <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
       {notes.map((note, index) => (
         <li key={`${note.code}-${index}`} className="text-ink-muted">
           {t(`planGenerator.notes.${note.code}`, params(note))}

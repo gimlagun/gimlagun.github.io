@@ -63,8 +63,8 @@ export function AddBlock({ onAdd }: { onAdd: (preset: StartingPoint) => void }) 
                 }}
                 className="flex h-full min-h-11 w-full flex-col items-start gap-0.5 rounded-xl border border-line-strong bg-surface-raised px-4 py-3 text-left transition-colors hover:bg-surface"
               >
-                <span className="text-sm font-semibold">{t(`editor.blockKinds.${kind}`)}</span>
-                <span className="text-xs text-ink-muted">{t(`editor.blockHints.${kind}`)}</span>
+                <span className="text-detail font-semibold">{t(`editor.blockKinds.${kind}`)}</span>
+                <span className="text-detail text-ink-muted">{t(`editor.blockHints.${kind}`)}</span>
               </button>
             </li>
           ))}

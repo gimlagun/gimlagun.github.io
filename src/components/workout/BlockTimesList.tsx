@@ -30,7 +30,7 @@ export function BlockTimesList({
         return (
           <li key={block.id}>
             <span className="font-medium">{blockKind(block, t)}</span> ·{' '}
-            <span className="font-mono tabular-nums">{formatDuration(seconds)}</span>
+            <span className="tabular-nums">{formatDuration(seconds)}</span>
             {all.length > 1 ? (
               <span className="text-ink-muted">
                 {' '}
@@ -41,7 +41,7 @@ export function BlockTimesList({
               <span className="text-ink-muted">
                 {' '}
                 · {t('workout.lastTime')}{' '}
-                <span className="font-mono tabular-nums">{formatDuration(last)}</span>
+                <span className="tabular-nums">{formatDuration(last)}</span>
               </span>
             ) : null}
           </li>

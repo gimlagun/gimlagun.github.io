@@ -319,7 +319,7 @@ export function PlanSourcePreview({
         ref={statusRef}
         role="status"
         tabIndex={-1}
-        className="flex items-center justify-between gap-3 text-sm text-ink-muted focus:outline-none"
+        className="flex items-center justify-between gap-3 text-detail text-ink-muted focus:outline-none"
       >
         <span>{removed.message}</span>
         <button
@@ -358,7 +358,7 @@ export function PlanSourcePreview({
         <h2
           ref={headingRef}
           tabIndex={headingRef ? -1 : undefined}
-          className="scroll-mt-24 text-xl font-semibold tracking-tight outline-none"
+          className="scroll-mt-24 text-heading font-semibold tracking-tight outline-none"
         >
           {heading ?? t('planImport.previewTitle')}
         </h2>
@@ -367,7 +367,7 @@ export function PlanSourcePreview({
 
       <div>
         <div className="flex flex-col gap-1.5 sm:max-w-sm">
-          <label htmlFor="preview-plan-name" className="text-sm font-medium">
+          <label htmlFor="preview-plan-name" className="text-detail font-medium">
             {t('planImport.planName')}
           </label>
           <input
@@ -384,10 +384,10 @@ export function PlanSourcePreview({
 
       <div className="flex flex-col gap-2">
         <div>
-          <h3 className="text-sm font-semibold">
+          <h3 className="text-detail font-semibold">
             {t('plans.sessionsHeading')} · {t('plans.timesPerWeek', { count: source.timesPerWeek })}
           </h3>
-          <p className="text-sm text-ink-muted">{t('plans.sessionsHint')}</p>
+          <p className="text-detail text-ink-muted">{t('plans.sessionsHint')}</p>
         </div>
         <ol className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
           {source.days.map((sourceDay, index) => {
@@ -412,19 +412,19 @@ export function PlanSourcePreview({
                   onClick={() => setOpenDay(isOpen ? null : index)}
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-sm transition-colors hover:bg-surface"
+                  className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left text-detail transition-colors hover:bg-surface"
                 >
                   <span className="min-w-0">
                     <span className="block font-medium">
                       {index + 1}. {routineName ?? t('plans.missingRoutine')}
                     </span>
                     {routine && !created ? (
-                      <span className="block text-xs text-ink-muted">
+                      <span className="block text-detail text-ink-muted">
                         {t('planImport.willReuse')}
                       </span>
                     ) : null}
                   </span>
-                  <span className="flex items-center gap-2 text-xs text-ink-muted">
+                  <span className="flex items-center gap-2 text-detail text-ink-muted">
                     {routine ? (
                       <span className="tabular-nums">
                         {t('plans.exerciseCount', { count: exerciseCount(routine.blocks) })} ·{' '}
@@ -446,7 +446,7 @@ export function PlanSourcePreview({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <RoutineStats routine={routine} />
                           {created ? (
-                            <span className="text-xs font-medium text-ink-muted">
+                            <span className="text-detail font-medium text-ink-muted">
                               {t('planImport.willCreate')}
                             </span>
                           ) : null}
@@ -501,7 +501,7 @@ export function PlanSourcePreview({
                         {removalStatus(swapKey, panelId, routine.blocks.length, routine, true)}
                       </>
                     ) : (
-                      <p className="text-sm text-ink-muted">{t('plans.missingRoutineBody')}</p>
+                      <p className="text-reading text-ink-muted">{t('plans.missingRoutineBody')}</p>
                     )}
                   </div>
                 ) : null}
@@ -515,7 +515,7 @@ export function PlanSourcePreview({
       {notes}
 
       {compiled.warnings.length > 0 ? (
-        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-sm">
+        <ul className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-4 text-detail">
           {compiled.warnings.map((warning, index) => (
             <li key={`${warning.code}-${index}`} className="text-ink-muted">
               {t(`planImport.warnings.${warning.code}`, warning.params ?? {})}
@@ -548,7 +548,9 @@ export function PlanSourcePreview({
       />
 
       {currentPlan ? (
-        <p className="text-sm text-ink-muted">{t('plans.willWait', { plan: currentPlan.name })}</p>
+        <p className="text-reading text-ink-muted">
+          {t('plans.willWait', { plan: currentPlan.name })}
+        </p>
       ) : null}
 
       <button type="submit" className={`${primaryButton} self-start`}>

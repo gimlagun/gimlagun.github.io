@@ -40,7 +40,7 @@ export function ExerciseListEditor({
       {exercises.map((exercise, index) => (
         <div key={exercise.id} className="rounded-xl border border-line bg-surface p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-ink-muted">
+            <p className="text-detail font-semibold text-ink-muted">
               {t('editor.exerciseLegend', { number: index + 1 })}
             </p>
             <button
@@ -52,7 +52,7 @@ export function ExerciseListEditor({
               ]
                 .filter(Boolean)
                 .join(', ')}
-              className={`${dangerButton} px-2 text-xs`}
+              className={`${dangerButton} px-2 text-detail`}
             >
               {t('editor.removeExercise')}
             </button>

@@ -7,18 +7,18 @@ import { formatWeight, toDisplayWeight, toKilograms, type WeightUnit } from '@/l
 import { SaveError } from './SaveError'
 
 const chipButton =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-xs text-ink transition-colors hover:border-accent hover:text-accent pointer-coarse:min-h-11'
+  'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-detail text-ink transition-colors hover:border-accent hover:text-accent pointer-coarse:min-h-11'
 const compactInput =
-  'h-9 w-20 rounded-md border border-line-strong bg-surface-raised px-2 text-xs text-ink pointer-coarse:h-11'
+  'h-9 w-20 rounded-md border border-line-strong bg-surface-raised px-2 text-detail text-ink pointer-coarse:h-11'
 const primary =
-  'inline-flex min-h-9 items-center justify-center rounded-md bg-accent px-3 text-xs font-semibold text-accent-ink transition-opacity hover:opacity-90 pointer-coarse:min-h-11'
+  'inline-flex min-h-9 items-center justify-center rounded-md bg-accent px-3 text-detail font-semibold text-accent-ink transition-opacity hover:opacity-90 pointer-coarse:min-h-11'
 const secondary =
-  'inline-flex min-h-9 items-center justify-center rounded-md border border-line px-3 text-xs font-semibold transition-colors hover:bg-surface pointer-coarse:min-h-11'
+  'inline-flex min-h-9 items-center justify-center rounded-md border border-line px-3 text-detail font-semibold transition-colors hover:bg-surface pointer-coarse:min-h-11'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="text-xs text-ink-muted">{label}</span>
+      <span className="text-detail text-ink-muted">{label}</span>
       {children}
     </label>
   )

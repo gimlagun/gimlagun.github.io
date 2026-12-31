@@ -50,7 +50,7 @@ export function InstallInvitation() {
   return (
     <aside
       aria-label={t('home.install.label')}
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail"
     >
       <p>{t('home.install.text')}</p>
       <div className="flex items-center gap-2">

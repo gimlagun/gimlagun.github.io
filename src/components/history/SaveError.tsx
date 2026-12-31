@@ -6,7 +6,7 @@ export function SaveError() {
   const { t } = useTranslation()
 
   return (
-    <p role="alert" className="text-sm font-medium text-danger">
+    <p role="alert" className="text-detail font-medium text-danger">
       {t('history.saveError')}{' '}
       <Link to="/data" className="inline-flex min-h-8 items-center underline underline-offset-4">
         {t('data.exportAction')}

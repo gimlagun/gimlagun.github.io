@@ -10,8 +10,8 @@ const MANY_POINTS = 40
 function Dot({ confirmed, small }: { confirmed: boolean; small: boolean }) {
   return (
     <span
-      className={`block rounded-full border-2 border-accent ${small ? 'size-2' : 'size-2.5'} ${
-        confirmed ? 'bg-accent' : 'bg-surface-raised'
+      className={`block rounded-full border-2 border-effort-strong ${small ? 'size-2' : 'size-2.5'} ${
+        confirmed ? 'bg-effort-strong' : 'bg-surface-raised'
       }`}
     />
   )
@@ -56,7 +56,7 @@ export function ExerciseChart({
 
   return (
     <figure className="flex flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-6">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 text-detail">
         <span className="font-medium text-ink-muted">{metricLabel}</span>
         {change === null ? null : <span className="font-semibold tabular-nums">{change}</span>}
       </figcaption>

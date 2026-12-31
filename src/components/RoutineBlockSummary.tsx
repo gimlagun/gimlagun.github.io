@@ -241,12 +241,12 @@ function Stepper({
   const { t } = useTranslation()
   const atMinimum = value <= 1
   const button =
-    'inline-flex size-11 items-center justify-center rounded-lg border border-line text-lg font-semibold leading-none transition-colors hover:border-accent'
+    'inline-flex size-11 items-center justify-center rounded-lg border border-line text-heading font-semibold leading-none transition-colors hover:border-accent'
 
   return (
     // On a narrow phone the label goes above the buttons.
     <div className="flex flex-wrap items-center justify-between gap-x-3">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-detail font-medium">{label}</span>
       <div className="ml-auto flex items-center gap-1">
         <button
           type="button"
@@ -261,7 +261,10 @@ function Stepper({
         >
           <span aria-hidden="true">−</span>
         </button>
-        <span aria-live="polite" className="min-w-10 text-center text-sm font-medium tabular-nums">
+        <span
+          aria-live="polite"
+          className="min-w-10 text-center text-detail font-medium tabular-nums"
+        >
           {display}
         </span>
         <button
@@ -345,7 +348,7 @@ function ExerciseSummaryRow({
 
   const noteLine = note ? (
     <div className="flex flex-wrap items-center gap-x-3">
-      <span className="min-w-0 text-xs break-words text-ink-muted">
+      <span className="min-w-0 text-detail break-words text-ink-muted">
         {t('plans.refresh.was', { exercise: note.was })}
       </span>
       <button
@@ -354,7 +357,7 @@ function ExerciseSummaryRow({
           setKeeping(true)
           note.onKeep()
         }}
-        className="inline-flex min-h-11 items-center text-left text-xs font-medium text-accent underline-offset-4 hover:underline"
+        className="inline-flex min-h-11 items-center text-left text-detail font-medium text-accent underline-offset-4 hover:underline"
       >
         {t('plans.refresh.keep', { exercise: note.was })}
       </button>
@@ -366,7 +369,7 @@ function ExerciseSummaryRow({
   const weightKg = exercise.targets.length === 1 ? (first?.weightKg ?? null) : null
   const effort = sameEffort(exercise) ? (first?.rpe ?? null) : null
   const target = (
-    <span className="text-xs text-ink-muted">
+    <span className="text-detail">
       {metaLine([
         amountText ?? false,
         resolveSides(exercise) !== 'together' && t('routines.perSide'),
@@ -378,7 +381,7 @@ function ExerciseSummaryRow({
 
   const warmupLine =
     warmup.length > 0 ? (
-      <p className="text-xs text-ink-muted">
+      <p className="text-detail text-ink-muted">
         <span className="font-medium">{t('workout.warmup')}:</span>{' '}
         {warmup
           .map((set) =>
@@ -391,7 +394,7 @@ function ExerciseSummaryRow({
     ) : null
 
   const exerciseNote = exercise.note ? (
-    <p className="text-xs break-words text-ink-muted">{exercise.note}</p>
+    <p className="text-detail break-words text-ink-muted">{exercise.note}</p>
   ) : null
 
   const swapLabel = t('planImport.swapExercise', { exercise: name })
@@ -456,7 +459,7 @@ function ExerciseSummaryRow({
       <button
         type="button"
         onClick={() => onEdit({ remove: true })}
-        className="self-start py-2 text-sm font-medium text-danger underline-offset-4 hover:underline"
+        className="self-start py-2 text-detail font-medium text-danger underline-offset-4 hover:underline"
       >
         {t('planImport.removeExercise')}
       </button>
@@ -518,7 +521,7 @@ function ExerciseSummaryRow({
           ) : (
             <>
               {steppers}
-              {description ? <p className="text-sm text-ink-muted">{description}</p> : null}
+              {description ? <p className="text-reading text-ink-muted">{description}</p> : null}
               {removeButton}
             </>
           )}
@@ -556,11 +559,11 @@ export function RoutineBlockSummary({
         <h3 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
           {t(`editor.blockKinds.${preset}`)}
         </h3>
-        <span className="text-xs text-ink-muted tabular-nums">{blockMeta(block, t)}</span>
+        <span className="text-detail tabular-nums">{blockMeta(block, t)}</span>
       </div>
 
       {exercises.length > 0 ? (
-        <ul className="mt-2 flex flex-col gap-1 text-sm">
+        <ul className="mt-2 flex flex-col gap-1 text-detail">
           {exercises.map((exercise, index) => (
             <ExerciseSummaryRow
               key={exercise.id}

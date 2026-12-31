@@ -43,7 +43,7 @@ export function LibraryPlanPage() {
   if (!plan) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('plans.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('plans.notFound')}</h1>
         <Link to="/plans" className={primaryButton}>
           {t('plans.backToPlans')}
         </Link>
@@ -79,11 +79,11 @@ export function LibraryPlanPage() {
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="text-title font-semibold tracking-tight">
           {localizedText(plan.name, language)}
         </h1>
         <p className="mt-2 text-ink-muted">{localizedText(plan.description, language)}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium text-ink-muted">
+        <div className="mt-3 flex flex-wrap gap-1.5 text-detail font-medium">
           {plan.goals.map((goal) => (
             <span key={goal} className="rounded-full border border-line px-2.5 py-0.5">
               {t(`planGenerator.goals.${goal}`)}
@@ -110,7 +110,7 @@ export function LibraryPlanPage() {
       />
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('plans.planRotation')}</h2>
+        <h2 className="text-heading font-semibold tracking-tight">{t('plans.planRotation')}</h2>
         <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
           {routines.map((routine) => (
             <li
@@ -119,27 +119,27 @@ export function LibraryPlanPage() {
             >
               <Link
                 to={`/library/${routine.id}`}
-                className="text-sm font-medium underline-offset-4 hover:underline"
+                className="text-detail font-medium underline-offset-4 hover:underline"
               >
                 {localizedText(routine.name, language)}
               </Link>
-              <span className="text-xs text-ink-muted tabular-nums">
+              <span className="text-detail tabular-nums">
                 {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}
               </span>
             </li>
           ))}
         </ul>
-        <p className="text-xs text-ink-muted">
+        <p className="text-detail text-ink-muted">
           {t('plans.planLongest', { minutes: longestMinutes })}
         </p>
-        <p className="text-sm text-ink-muted">{t('plans.planReadOnly')}</p>
+        <p className="text-reading text-ink-muted">{t('plans.planReadOnly')}</p>
       </section>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-heading font-semibold tracking-tight">
           {t('plans.timesHeading')}
         </legend>
-        <p className="text-sm text-ink-muted">{t('plans.timesHint')}</p>
+        <p className="text-detail text-ink-muted">{t('plans.timesHint')}</p>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
       </fieldset>
 
@@ -157,7 +157,7 @@ export function LibraryPlanPage() {
         }}
         renderDayAction={(_, day) =>
           'library' in day ? (
-            <p className="text-xs text-ink-muted">
+            <p className="text-detail text-ink-muted">
               {t('plans.planDayFromLibrary')}{' '}
               <Link
                 to={`/library/${day.library}`}

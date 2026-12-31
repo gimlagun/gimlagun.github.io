@@ -15,7 +15,7 @@ export function BackLink({
     <Link
       to={to}
       onClick={onClick}
-      className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+      className="mb-2 inline-flex min-h-11 items-center gap-1 text-detail font-medium text-accent underline-offset-4 hover:underline"
     >
       <svg
         aria-hidden="true"

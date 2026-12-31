@@ -33,7 +33,7 @@ export function SuggestedRoutines() {
 
   return (
     <section aria-labelledby="suggestions-heading" className="flex flex-col gap-4">
-      <h2 id="suggestions-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
+      <h2 id="suggestions-heading" className="text-heading font-semibold tracking-tight">
         {t('home.suggestionsTitle')}
       </h2>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
@@ -50,8 +50,8 @@ export function SuggestedRoutines() {
                     {name}
                   </Link>
                 </h3>
-                <p className="text-sm">{localizedText(routine.purpose, language)}</p>
-                <p className="text-xs text-ink-muted">
+                <p className="text-reading">{localizedText(routine.purpose, language)}</p>
+                <p className="text-detail">
                   {t(`library.categories.${routine.category}`)}
                   {' · '}
                   {formatEstimate(defaultRoutineEstimatedMinutes(routine) * 60)}

@@ -13,7 +13,7 @@ export function PeriodSelect({
   const { t } = useTranslation()
 
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex items-center gap-2 text-detail">
       <span className="font-medium">{t('progress.period')}</span>
       <select
         value={period}

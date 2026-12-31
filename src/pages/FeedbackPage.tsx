@@ -35,7 +35,7 @@ export function FeedbackPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('feedback.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('feedback.title')}</h1>
         <p className="mt-3 text-ink-muted">{t('feedback.account')}</p>
       </header>
 
@@ -44,10 +44,10 @@ export function FeedbackPage() {
         className="flex flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
       >
         <fieldset>
-          <legend className="text-sm font-medium">{t('feedback.kind')}</legend>
+          <legend className="text-detail font-medium">{t('feedback.kind')}</legend>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
             {kinds.map((option) => (
-              <label key={option} className="flex items-center gap-2 text-sm">
+              <label key={option} className="flex items-center gap-2 text-detail">
                 <input
                   type="radio"
                   name="kind"
@@ -63,7 +63,7 @@ export function FeedbackPage() {
         </fieldset>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="feedback-title" className="text-sm font-medium">
+          <label htmlFor="feedback-title" className="text-detail font-medium">
             {t('feedback.titleLabel')}
           </label>
           <input
@@ -78,7 +78,7 @@ export function FeedbackPage() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="feedback-details" className="text-sm font-medium">
+          <label htmlFor="feedback-details" className="text-detail font-medium">
             {t('feedback.detailsLabel')}
           </label>
           <textarea
@@ -93,7 +93,7 @@ export function FeedbackPage() {
           />
         </div>
 
-        <label className="flex items-start gap-3 text-sm">
+        <label className="flex items-start gap-3 text-detail">
           <input
             type="checkbox"
             checked={includeContext}
@@ -111,11 +111,11 @@ export function FeedbackPage() {
           >
             {t('feedback.submit')}
           </button>
-          <p className="text-xs text-ink-muted">{t('feedback.hint')}</p>
+          <p className="text-detail text-ink-muted">{t('feedback.hint')}</p>
         </div>
 
         {lastUrl ? (
-          <p role="status" className="text-sm text-ink-muted">
+          <p role="status" className="text-reading text-ink-muted">
             {t('feedback.opened')}{' '}
             <a
               href={lastUrl}

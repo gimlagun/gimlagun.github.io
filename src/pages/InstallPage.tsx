@@ -26,7 +26,7 @@ function InstallSteps({ way }: { way: (typeof stepWays)[number] }) {
         ))}
       </ol>
       {way === 'iphone' ? (
-        <p className="mt-4 text-sm text-ink-muted">{t('install.startsEmpty')}</p>
+        <p className="mt-4 text-reading text-ink-muted">{t('install.startsEmpty')}</p>
       ) : null}
     </section>
   )
@@ -80,11 +80,7 @@ export function InstallPage() {
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/settings">{t('data.backToSettings')}</BackLink>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-3xl font-semibold tracking-tight sm:text-4xl"
-        >
+        <h1 ref={headingRef} tabIndex={-1} className="text-title font-semibold tracking-tight">
           {t('install.title')}
         </h1>
         <p className="mt-3 text-ink-muted">{t('install.intro')}</p>

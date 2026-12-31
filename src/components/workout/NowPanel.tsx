@@ -65,7 +65,7 @@ function Clock({
       >
         {label}
       </p>
-      <p className={`stage-clock font-mono font-semibold tabular-nums ${tone}`}>
+      <p className={`stage-clock font-semibold tabular-nums ${tone}`}>
         {formatDuration(clock.seconds)}
       </p>
     </div>
@@ -611,8 +611,7 @@ export function NowPanel({
         ) : null}
         {lastTime !== null ? (
           <p className={note}>
-            {t('workout.lastTime')}{' '}
-            <span className="font-mono tabular-nums">{formatDuration(lastTime)}</span>
+            {t('workout.lastTime')} <span className="tabular-nums">{formatDuration(lastTime)}</span>
           </p>
         ) : null}
         {exercise && (fields || onOpenLoads) ? (

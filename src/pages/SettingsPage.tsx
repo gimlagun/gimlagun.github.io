@@ -97,7 +97,7 @@ export function SettingsPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('settings.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('settings.title')}</h1>
       </header>
 
       <SettingsSection>
@@ -119,7 +119,7 @@ export function SettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
             <p
               role="status"
-              className={`min-w-0 flex-1 basis-40 text-sm font-medium ${syncError ? 'text-danger' : 'text-ink-muted'}`}
+              className={`min-w-0 flex-1 basis-40 text-detail font-medium ${syncError ? 'text-danger' : 'text-ink-muted'}`}
             >
               {syncMessage}
             </p>
@@ -133,7 +133,7 @@ export function SettingsPage() {
       <SettingsSection title={t('settings.preferencesTitle')}>
         <div className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 sm:px-5">
           {/* The select brings its own label for screen readers. */}
-          <span aria-hidden="true" className="text-sm font-medium">
+          <span aria-hidden="true" className="text-detail font-medium">
             {t('common.language')}
           </span>
           <LanguageSwitcher />

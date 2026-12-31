@@ -69,12 +69,12 @@ export function RoutinesPage() {
     sessions.length === 0 ? null : (
       <section aria-labelledby="recent-heading">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="recent-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
+          <h2 id="recent-heading" className="text-heading font-semibold tracking-tight">
             {t('routines.recentTitle')}
           </h2>
           <Link
             to="/history"
-            className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+            className="text-detail font-medium text-accent underline-offset-4 hover:underline"
           >
             {t('routines.viewAll')}
           </Link>
@@ -87,15 +87,15 @@ export function RoutinesPage() {
             >
               <div>
                 <p className="font-medium">{session.routineName}</p>
-                <p className="text-xs text-ink-muted">
+                <p className="text-detail text-ink-muted">
                   {formatDate(session.finishedAt, {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}
                 </p>
               </div>
-              <div className="text-right text-sm text-ink-muted">
-                <p className="font-mono tabular-nums">{formatDuration(session.durationSeconds)}</p>
+              <div className="text-right text-detail text-ink-muted">
+                <p className="tabular-nums">{formatDuration(session.durationSeconds)}</p>
                 <p>
                   <SessionSets session={session} />
                 </p>
@@ -109,9 +109,7 @@ export function RoutinesPage() {
   if (firstRun) {
     return (
       <div className="flex flex-col gap-6 pb-6">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t('home.starterTitle')}
-        </h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('home.starterTitle')}</h1>
         <StarterPicker />
         {sessions.length === 0 ? <VisitReasonQuestion /> : null}
         {recent}
@@ -121,7 +119,7 @@ export function RoutinesPage() {
 
   return (
     <div className="flex flex-col gap-10 pb-6">
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('home.title')}</h1>
+      <h1 className="text-title font-semibold tracking-tight">{t('home.title')}</h1>
 
       {inProgress ? null : currentPlan ? (
         <div className="flex flex-col gap-4">
@@ -138,7 +136,7 @@ export function RoutinesPage() {
 
       <section aria-labelledby="routines-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="routines-heading" className="text-xl font-semibold tracking-tight sm:text-2xl">
+          <h2 id="routines-heading" className="text-heading font-semibold tracking-tight">
             {t('routines.title')}
           </h2>
           <AddRoutineLinks />
@@ -157,7 +155,7 @@ export function RoutinesPage() {
             ) : null}
             <p
               role="status"
-              className={visibleRoutines.length === 0 ? 'text-sm text-ink-muted' : 'sr-only'}
+              className={visibleRoutines.length === 0 ? 'text-reading text-ink-muted' : 'sr-only'}
             >
               {visibleRoutines.length === 0
                 ? t('routines.searchEmpty')

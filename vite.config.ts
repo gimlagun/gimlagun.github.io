@@ -25,7 +25,7 @@ export default defineConfig({
       injectRegister: null,
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,webmanifest,woff2}'],
         // Offline, index.html answers for every address. The other pages are only for search
         // engines, link previews and Google's check of who owns the site.
         globIgnores: ['!(index).html', '{library,plans,es,eu}/**/*.html'],

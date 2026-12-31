@@ -30,13 +30,13 @@ export function SavedRoutineBlocks({ routine }: { routine: Routine }) {
       {inProgress ? (
         <p
           role="status"
-          className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm"
+          className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading"
         >
           {t('editor.inProgressNotice')}
         </p>
       ) : null}
       {planCount > 0 ? (
-        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+        <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading">
           {t('tailor.usedInPlans', { count: planCount })}
         </p>
       ) : null}

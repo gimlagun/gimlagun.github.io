@@ -55,7 +55,7 @@ export function LandingPage() {
       <main className="flex-1">
         <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-14 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8 display:max-w-7xl">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold tracking-[0.18em] text-accent uppercase">
+            <p className="text-sm font-semibold tracking-[0.18em] text-ink-muted uppercase">
               {t('landing.eyebrow')}
             </p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -96,7 +96,7 @@ export function LandingPage() {
             </h2>
             <ul className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
               {promiseKeys.map((key) => (
-                <li key={key} className="border-t-2 border-accent pt-4">
+                <li key={key} className="border-t-2 border-effort pt-4">
                   <h3 className="text-lg font-semibold">{t(`landing.promises.${key}.title`)}</h3>
                   <p className="mt-1.5 text-ink-muted">{t(`landing.promises.${key}.body`)}</p>
                 </li>

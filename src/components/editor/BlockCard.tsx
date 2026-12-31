@@ -53,7 +53,7 @@ export function BlockCard({
             className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left"
           >
             <span className="min-w-0">
-              <span className="block truncate text-xs font-semibold text-ink-muted">
+              <span className="block truncate text-detail font-semibold text-ink-muted">
                 {legend} · {blockPrescription(block, unit, t)}
               </span>
               <span className="block truncate font-medium">{title || t('editor.unnamed')}</span>

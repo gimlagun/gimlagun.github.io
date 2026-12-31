@@ -58,7 +58,7 @@ function IntervalFields({ block, onChange }: { block: Block; onChange: (next: Bl
       >
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${block.id}-work-metric`} className="text-sm font-medium">
+            <label htmlFor={`${block.id}-work-metric`} className="text-detail font-medium">
               {t('editor.metric')}
             </label>
             <select
@@ -219,7 +219,7 @@ function LadderFields({ block, onChange }: { block: Block; onChange: (next: Bloc
         <div className="flex flex-col gap-1.5">
           {scheme ? (
             <>
-              <label htmlFor={fieldId} className="text-sm font-medium">
+              <label htmlFor={fieldId} className="text-detail font-medium">
                 {t('editor.scheme')}
               </label>
               <input

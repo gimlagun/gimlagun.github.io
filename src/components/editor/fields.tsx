@@ -11,7 +11,7 @@ export function LinkButton({ onClick, children }: { onClick: () => void; childre
     <button
       type="button"
       onClick={onClick}
-      className="-mt-2 -mb-1.5 inline-flex min-h-11 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline"
+      className="-mt-2 -mb-1.5 inline-flex min-h-11 items-center text-detail font-semibold text-accent underline-offset-4 hover:underline"
     >
       {children}
     </button>
@@ -24,7 +24,7 @@ export function FieldError({ fieldId }: { fieldId: string }) {
   const { error } = useEditor()
 
   return error?.fieldId === fieldId ? (
-    <p id={`${fieldId}-error`} className="text-sm font-medium text-danger">
+    <p id={`${fieldId}-error`} className="text-detail font-medium text-danger">
       {t(error.messageKey)}
     </p>
   ) : null
@@ -52,7 +52,7 @@ export function NumberField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-detail font-medium">
         {label}
       </label>
       <NumberInput
@@ -87,7 +87,7 @@ export function OptionalNumberField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-detail font-medium">
         {label}
       </label>
       <NumberInput
@@ -120,13 +120,13 @@ export function ReadOnlyAmount({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={`${id}-label`} className="text-sm font-medium">
+      <span id={`${id}-label`} className="text-detail font-medium">
         {label}
       </span>
       <p
         id={id}
         aria-labelledby={`${id}-label`}
-        className="flex min-h-11 items-center text-sm text-ink-muted"
+        className="flex min-h-11 items-center text-detail text-ink-muted"
       >
         {text}
       </p>
@@ -153,7 +153,7 @@ export function MoreOptions({ inUse, children }: { inUse: boolean; children: Rea
         type="button"
         aria-expanded={open}
         onClick={() => setChoice(!open)}
-        className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-ink-muted transition-colors hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-1.5 self-start text-detail font-semibold text-ink-muted transition-colors hover:text-ink"
       >
         {t('editor.moreOptions')}
         <Chevron open={open} />

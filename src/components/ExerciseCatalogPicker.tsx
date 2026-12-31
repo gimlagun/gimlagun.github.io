@@ -425,7 +425,7 @@ export function ExerciseCatalogPicker({
                 <Chevron direction="left" />
               </button>
             ) : null}
-            <h2 id={titleId} className="truncate text-lg font-semibold">
+            <h2 id={titleId} className="truncate text-heading font-semibold">
               {detailExercise
                 ? localizedText(detailExercise.name, language)
                 : (title ?? t('catalog.title'))}
@@ -434,7 +434,7 @@ export function ExerciseCatalogPicker({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+            className="shrink-0 text-detail font-medium text-ink-muted transition-colors hover:text-ink"
           >
             {t('catalog.close')}
           </button>
@@ -522,7 +522,7 @@ export function ExerciseCatalogPicker({
                 onClear={() => setCategories([])}
               />
               {fits ? (
-                <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                <label className="flex min-h-11 items-center gap-2 text-detail font-medium">
                   <input
                     type="checkbox"
                     checked={onlyFitting}
@@ -541,7 +541,7 @@ export function ExerciseCatalogPicker({
               className="flex-1 overflow-y-auto"
             >
               {results.length === 0 ? (
-                <li className="px-4 py-8 text-center text-sm text-ink-muted">
+                <li className="px-4 py-8 text-center text-detail text-ink-muted">
                   <p>{t('catalog.empty')}</p>
                   {onSelectCustom && query.trim() ? (
                     <button
@@ -592,14 +592,14 @@ export function ExerciseCatalogPicker({
                           className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 overflow-hidden px-4 text-left transition-colors hover:bg-surface-raised sm:px-5"
                         >
                           <span className="flex min-w-0 items-center gap-2">
-                            <span className="truncate text-sm font-semibold">
+                            <span className="truncate text-detail font-semibold">
                               {localizedText(exercise.name, language)}
                             </span>
-                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-muted">
+                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-detail font-medium text-ink-muted">
                               {t(`catalog.categories.${exercise.category}`)}
                             </span>
                           </span>
-                          <span className="truncate text-xs text-ink-muted">
+                          <span className="truncate text-detail text-ink-muted">
                             {localizedText(exercise.description, language)}
                           </span>
                         </button>

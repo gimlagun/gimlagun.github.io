@@ -67,7 +67,7 @@ export function ProfileNote({
   }
 
   return (
-    <p className="text-sm text-ink-muted">
+    <p className="text-detail text-ink-muted">
       {text}{' '}
       <Link to="/profile" className="font-medium text-accent underline-offset-4 hover:underline">
         {link}

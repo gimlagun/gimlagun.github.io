@@ -61,7 +61,7 @@ export function ImprovementsList({
   return (
     <section
       aria-labelledby="improvements"
-      className="flex w-full max-w-md flex-col gap-2 rounded-2xl bg-accent-soft p-4 text-left"
+      className="flex w-full max-w-md flex-col gap-2 rounded-2xl bg-effort-soft p-4 text-left"
     >
       <h2 id="improvements" className="text-base font-semibold">
         {t('workout.improved.title')}

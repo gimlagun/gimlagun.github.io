@@ -31,7 +31,7 @@ export function UnknownExercises({
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{t('planImport.exercisesTitle')}</h3>
+      <h3 className="text-detail font-semibold">{t('planImport.exercisesTitle')}</h3>
       <ul className="flex flex-col gap-2">
         {names.map((name) => {
           const choice = choices[name] ?? 'free'
@@ -50,8 +50,8 @@ export function UnknownExercises({
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{name}</p>
-                <p className="text-xs text-ink-muted">
+                <p className="truncate text-detail font-medium">{name}</p>
+                <p className="text-detail text-ink-muted">
                   {chosen ? t('planImport.matchedHint') : t('planImport.unknownHint')}
                 </p>
               </div>

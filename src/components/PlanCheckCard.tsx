@@ -34,7 +34,7 @@ function CheckForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2" noValidate>
-      <label htmlFor={inputId} className="text-sm font-medium">
+      <label htmlFor={inputId} className="text-detail font-medium">
         {t(test === 'jump' ? 'plans.check.bestJump' : 'plans.check.distance')}
       </label>
       <div className="flex flex-wrap items-center gap-2">
@@ -55,7 +55,7 @@ function CheckForm({
         </button>
       </div>
       {problem === 'range' ? (
-        <p id={`${inputId}-problem`} role="alert" className="text-sm text-danger">
+        <p id={`${inputId}-problem`} role="alert" className="text-reading text-danger">
           {t('plans.check.range', { min: formatNumber(min), max: formatNumber(max) })}
         </p>
       ) : null}
@@ -78,10 +78,10 @@ export function PlanCheckCard({ plan, current }: { plan: TrainingPlan; current: 
     `${formatNumber(value)} ${test === 'jump' ? 'cm' : 'm'}`
   const resultRow = (label: string, test: CheckTestId, { value, performedAt }: CheckResult) => (
     <div>
-      <dt className="text-xs font-medium text-ink-muted">
+      <dt className="text-detail font-medium text-ink-muted">
         {label} · {formatDate(performedAt, { dateStyle: 'medium' })}
       </dt>
-      <dd className="text-xl font-semibold tabular-nums">{amount(test, value)}</dd>
+      <dd className="text-heading font-semibold tabular-nums">{amount(test, value)}</dd>
     </div>
   )
 
@@ -91,11 +91,11 @@ export function PlanCheckCard({ plan, current }: { plan: TrainingPlan; current: 
       className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
     >
       <div>
-        <h2 id="plan-check-heading" className="text-lg font-semibold tracking-tight">
+        <h2 id="plan-check-heading" className="text-heading font-semibold tracking-tight">
           {state.step === 'offer' ? t('plans.check.title') : t(`plans.check.tests.${state.test}`)}
         </h2>
         {state.step === 'offer' ? (
-          <p className="mt-1 text-sm text-ink-muted">{t('plans.check.intro')}</p>
+          <p className="mt-1 text-reading text-ink-muted">{t('plans.check.intro')}</p>
         ) : null}
       </div>
 
@@ -122,7 +122,7 @@ export function PlanCheckCard({ plan, current }: { plan: TrainingPlan; current: 
 
       {state.step === 'first' || state.step === 'second' ? (
         <>
-          <div className="flex flex-col gap-2 text-sm text-ink-muted">
+          <div className="flex flex-col gap-2 text-detail text-ink-muted">
             {state.test === 'jump' ? (
               <>
                 <p>
@@ -148,7 +148,7 @@ export function PlanCheckCard({ plan, current }: { plan: TrainingPlan; current: 
       ) : null}
 
       {state.step === 'wait' ? (
-        <p className="text-sm text-ink-muted">
+        <p className="text-reading text-ink-muted">
           {t('plans.check.again', { date: formatDateKey(state.from, { dateStyle: 'medium' }) })}
         </p>
       ) : null}
@@ -160,14 +160,14 @@ export function PlanCheckCard({ plan, current }: { plan: TrainingPlan; current: 
               amount: amount(state.test, Math.abs(state.second.value - state.first.value)),
             })}
           </p>
-          <p className="text-sm text-ink-muted">{t('plans.check.varies')}</p>
+          <p className="text-reading text-ink-muted">{t('plans.check.varies')}</p>
         </div>
       ) : null}
 
       {state.step === 'wait' || state.step === 'done' ? (
         <Link
           to="/log"
-          className="self-start text-sm font-medium text-accent underline-offset-4 hover:underline"
+          className="self-start text-detail font-medium text-accent underline-offset-4 hover:underline"
         >
           {t('plans.check.correct')}
         </Link>

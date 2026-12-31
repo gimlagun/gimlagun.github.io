@@ -85,7 +85,7 @@ export function AiMessage({
       </div>
       <p
         role="status"
-        className={`text-sm font-medium empty:hidden ${result === 'failed' ? 'text-danger' : 'text-accent'}`}
+        className={`text-detail font-medium empty:hidden ${result === 'failed' ? 'text-danger' : 'text-ink'}`}
       >
         {result ? t(`planImport.handoff.${result}`) : null}
       </p>
@@ -94,7 +94,7 @@ export function AiMessage({
         onToggle={(event) => setOpen(event.currentTarget.open)}
         className="rounded-xl border border-line p-3"
       >
-        <summary className="cursor-pointer text-sm font-medium">{showLabel}</summary>
+        <summary className="cursor-pointer text-detail font-medium">{showLabel}</summary>
         <textarea
           readOnly
           rows={10}

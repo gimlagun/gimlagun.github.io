@@ -26,25 +26,25 @@ export function NextWorkoutCard() {
   return (
     <section
       aria-labelledby="next-workout-heading"
-      className="flex flex-col gap-3 rounded-2xl border border-accent bg-surface-raised p-5 sm:p-6"
+      className="flex flex-col gap-3 rounded-2xl border border-line-strong bg-surface-raised p-5 sm:p-6"
     >
       {doneToday ? (
-        <p className="text-sm font-semibold text-accent">
+        <p className="text-detail font-semibold">
           {t('home.doneToday', { routine: doneToday.routineName })}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="next-workout-heading" className="text-sm font-medium text-ink-muted">
+          <h2 id="next-workout-heading" className="text-detail font-medium text-ink-muted">
             {t('home.nextTitle')}
           </h2>
-          <p className="text-lg font-semibold tracking-tight">
+          <p className="text-heading font-semibold tracking-tight">
             <Link to={`/routines/${routine.id}`} className="underline-offset-4 hover:underline">
               {routine.name}
             </Link>
           </p>
           <RoutineStats routine={routine} className="mt-1" />
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1 text-detail text-ink-muted">
             {lastFinishedAt
               ? t('home.lastDone', { date: formatDate(lastFinishedAt, { dateStyle: 'medium' }) })
               : t('home.neverDone')}

@@ -60,12 +60,12 @@ export function PlanNextCard({
   return (
     <section
       aria-labelledby="plan-next-heading"
-      className="flex flex-col gap-3 rounded-2xl border border-accent bg-surface-raised p-5 sm:p-6"
+      className="flex flex-col gap-3 rounded-2xl border border-line-strong bg-surface-raised p-5 sm:p-6"
     >
       {onPlanPage ? null : (
         <Link
           to={`/plans/${plan.id}`}
-          className="self-start text-sm font-medium text-accent underline-offset-4 hover:underline"
+          className="self-start text-detail font-medium text-accent underline-offset-4 hover:underline"
         >
           {plan.name}
         </Link>
@@ -73,30 +73,30 @@ export function PlanNextCard({
       {next ? (
         <>
           <div>
-            <h2 id="plan-next-heading" className="text-sm font-medium text-ink-muted">
+            <h2 id="plan-next-heading" className="text-detail font-medium text-ink-muted">
               {rest === 'today' && leavesDayBetween(plan)
                 ? t('plans.nextAfterRest')
                 : t('plans.nextUp')}
             </h2>
-            <p className="text-lg font-semibold tracking-tight">
+            <p className="text-heading font-semibold tracking-tight">
               <Link
                 to={`/routines/${next.routine.id}`}
                 className="underline-offset-4 hover:underline"
               >
                 {next.routine.name}
               </Link>
-              <span className="text-sm font-medium text-ink-muted tabular-nums">
+              <span className="text-detail font-medium tracking-normal tabular-nums">
                 {' · '}
                 {formatEstimate(routineEstimate(next.routine.blocks))}
               </span>
             </p>
             {rest ? (
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-reading">
                 {t(`plans.rest.${rest}`, { count: plan.timesPerWeek })}
               </p>
             ) : null}
             {last ? (
-              <p className="mt-1 text-xs text-ink-muted">
+              <p className="mt-1 text-detail text-ink-muted">
                 {t('plans.lastTime', { routine: last.routineName, when: daysAgo(last.finishedAt) })}
               </p>
             ) : null}
@@ -127,7 +127,7 @@ export function PlanNextCard({
                 <li key={routine.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
                     <p className="font-medium">{routine.name}</p>
-                    <p className="text-xs text-ink-muted">
+                    <p className="text-detail text-ink-muted">
                       {formatEstimate(routineEstimate(routine.blocks))}
                       <RoutineWork routine={routine} />
                       {' · '}
@@ -148,7 +148,7 @@ export function PlanNextCard({
         </>
       ) : (
         <>
-          <h2 id="plan-next-heading" className="text-lg font-semibold tracking-tight">
+          <h2 id="plan-next-heading" className="text-heading font-semibold tracking-tight">
             {t('plans.missingRoutine')}
           </h2>
           <Link to={`/plans/${plan.id}/edit`} className={`${secondaryButton} self-start`}>

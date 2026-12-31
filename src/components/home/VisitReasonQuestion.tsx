@@ -35,11 +35,13 @@ export function VisitReasonQuestion() {
           id="visit-reason"
           ref={headingRef}
           tabIndex={-1}
-          className="text-lg font-semibold tracking-tight"
+          className="text-heading font-semibold tracking-tight"
         >
           {t(choosingSport ? 'home.reason.sportTitle' : 'home.reason.title')}
         </h2>
-        {choosingSport ? null : <p className="text-sm text-ink-muted">{t('home.reason.hint')}</p>}
+        {choosingSport ? null : (
+          <p className="text-reading text-ink-muted">{t('home.reason.hint')}</p>
+        )}
       </div>
       <ul className="flex flex-wrap gap-2">
         {choosingSport

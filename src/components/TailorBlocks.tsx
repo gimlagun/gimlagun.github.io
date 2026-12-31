@@ -62,7 +62,7 @@ export function UndoLine({
       ref={lineRef}
       role="status"
       tabIndex={-1}
-      className="flex items-center justify-between gap-3 text-sm text-ink-muted focus:outline-none"
+      className="flex items-center justify-between gap-3 text-detail text-ink-muted focus:outline-none"
     >
       <span>{message}</span>
       {onUndo ? (
@@ -356,14 +356,14 @@ export function TailorBlocks({
     <div ref={listRef} tabIndex={-1} className="flex flex-col gap-3 focus:outline-none">
       {/* Closed at first: the routine comes before the ways to change it. */}
       <details>
-        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink">
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-detail font-medium text-ink-muted transition-colors hover:text-ink">
           <CustomizeIcon />
           {t('tailor.customize')}
         </summary>
         <div className="flex flex-col gap-3 pt-1 pb-2">
           {needed.length > 0 ? (
             <div className="flex flex-col gap-2">
-              <p id={equipmentLabelId} className="text-sm text-ink-muted">
+              <p id={equipmentLabelId} className="text-reading text-ink-muted">
                 {t('tailor.equipment')}
               </p>
               <div role="group" aria-labelledby={equipmentLabelId} className="flex flex-wrap gap-2">
@@ -381,11 +381,11 @@ export function TailorBlocks({
               </div>
             </div>
           ) : hasCatalogWork ? (
-            <p className="text-sm text-ink-muted">{t('tailor.noEquipment')}</p>
+            <p className="text-reading text-ink-muted">{t('tailor.noEquipment')}</p>
           ) : null}
           {anchor === 'equipment' ? line : null}
           <div className="flex flex-col gap-2">
-            <p id={adjustLabelId} className="text-sm text-ink-muted">
+            <p id={adjustLabelId} className="text-reading text-ink-muted">
               {t('tailor.adjust')}
             </p>
             <div role="group" aria-labelledby={adjustLabelId} className="flex flex-wrap gap-2">
@@ -404,12 +404,12 @@ export function TailorBlocks({
           {anchor === 'adjust' ? line : null}
           {/* An interval has no exercise to swap. */}
           {blocks.some((block) => block.exercises.length > 0) ? (
-            <p className="text-sm text-ink-muted">{t('tailor.hint')}</p>
+            <p className="text-reading text-ink-muted">{t('tailor.hint')}</p>
           ) : null}
           {aiPath ? (
             <Link
               to={aiPath}
-              className="inline-flex min-h-11 w-fit items-center text-sm font-medium underline underline-offset-4"
+              className="inline-flex min-h-11 w-fit items-center text-detail font-medium underline underline-offset-4"
             >
               {t('tailor.askAi')}
             </Link>

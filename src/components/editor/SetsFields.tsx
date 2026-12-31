@@ -76,7 +76,7 @@ export function SetsFields({ block, onChange }: { block: Block; onChange: (next:
         ) : (
           <>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${block.id}-rest-mode`} className="text-sm font-medium">
+              <label htmlFor={`${block.id}-rest-mode`} className="text-detail font-medium">
                 {t('editor.restMode')}
               </label>
               <select

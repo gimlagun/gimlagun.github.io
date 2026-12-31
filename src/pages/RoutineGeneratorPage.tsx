@@ -76,7 +76,7 @@ import { trainingBreak } from '@/lib/trainingBreak'
 
 const DRAFT_KEY = 'routine-generator'
 
-const legendClass = 'mb-2 text-sm font-semibold'
+const legendClass = 'mb-2 text-detail font-semibold'
 
 export function RoutineGeneratorPage() {
   const { t, i18n } = useTranslation()
@@ -296,7 +296,7 @@ export function RoutineGeneratorPage() {
     <div className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/routines">{t('routines.backToRoutines')}</BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1 className="text-title font-semibold tracking-tight">
           {t('routineGenerator.page.title')}
         </h1>
       </header>
@@ -329,7 +329,7 @@ export function RoutineGeneratorPage() {
         </div>
         {options.focus === 'sport' ? (
           <div className="mt-3 flex flex-col gap-1.5 sm:max-w-xs">
-            <label htmlFor="routine-sport" className="text-sm font-medium">
+            <label htmlFor="routine-sport" className="text-detail font-medium">
               {t('planGenerator.sport')}
             </label>
             <select
@@ -404,12 +404,14 @@ export function RoutineGeneratorPage() {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-sm text-ink-muted">{t('routineGenerator.page.comeback.hint')}</p>
+          <p className="mt-2 text-reading text-ink-muted">
+            {t('routineGenerator.page.comeback.hint')}
+          </p>
         </fieldset>
       ) : null}
 
       <details className="rounded-xl border border-line p-3">
-        <summary className="cursor-pointer text-sm">
+        <summary className="cursor-pointer text-detail">
           <span className="font-semibold">{t('routineGenerator.page.more')}</span>
           <span className="block text-ink-muted">{summary}</span>
         </summary>
@@ -465,7 +467,7 @@ export function RoutineGeneratorPage() {
       {readyMade ? (
         <Link
           to={`/library/${readyMade.id}`}
-          className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm font-medium transition-colors hover:border-accent"
+          className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail font-medium transition-colors hover:border-accent"
         >
           {t('routineGenerator.page.readyMade', {
             name: localizedText(readyMade.name, language),
@@ -484,7 +486,7 @@ export function RoutineGeneratorPage() {
               id="generated-routine"
               ref={headingRef}
               tabIndex={-1}
-              className="text-2xl font-semibold tracking-tight outline-none"
+              className="text-heading font-semibold tracking-tight outline-none"
             >
               {routine.name}
             </h2>
@@ -497,14 +499,14 @@ export function RoutineGeneratorPage() {
         <div
           role="status"
           className={
-            unavailable ? '' : status === 'no-other' ? 'text-sm text-ink-muted' : 'sr-only'
+            unavailable ? '' : status === 'no-other' ? 'text-detail text-ink-muted' : 'sr-only'
           }
         >
           {unavailable ? <GeneratorNotes notes={[unavailable]} /> : statusText}
         </div>
         {unavailable ? null : (
           <>
-            {reason ? <p className="text-sm font-medium">{reason}</p> : null}
+            {reason ? <p className="text-detail font-medium">{reason}</p> : null}
             <ProfileNote
               experience={options.experience}
               equipment={options.equipment}
@@ -519,7 +521,7 @@ export function RoutineGeneratorPage() {
               }
             />
             <RoutineStats routine={routine} />
-            <p className="text-sm text-ink-muted">{routine.description}</p>
+            <p className="text-reading text-ink-muted">{routine.description}</p>
             <GeneratorNotes notes={generated.notes} />
             {edited ? (
               <button type="button" onClick={startOver} className={`${compactButton} self-start`}>

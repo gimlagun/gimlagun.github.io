@@ -31,7 +31,7 @@ export function ShareResult({ result, url }: { result: 'copied' | 'failed' | nul
         role="status"
         className={
           result
-            ? `text-sm font-medium ${result === 'failed' ? 'text-danger' : 'text-accent'}`
+            ? `text-detail font-medium ${result === 'failed' ? 'text-danger' : 'text-ink'}`
             : 'sr-only'
         }
       >

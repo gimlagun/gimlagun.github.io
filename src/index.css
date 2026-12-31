@@ -15,10 +15,41 @@
 /* A workout is running on screen: the shell steps aside and leaves it the whole viewport. */
 @custom-variant staged (html:has([data-workout-stage]) &);
 
+/* Archivo, under the SIL Open Font License (public/fonts/OFL.txt). Latin letters only, all weights in one file. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Arial with the width of Archivo, so that lines do not move when Archivo arrives. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 96.4%;
+}
+
 @theme {
   --breakpoint-display: 120rem;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans:
+    'Archivo', 'Archivo Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* The four sizes of text. Tailwind's own are for the workout, which is sized by the screen, and the
+     landing page. `text-xs` is only for what nobody needs to read, such as the dates of a chart. */
+  /* The name of the page: its h1. */
+  --text-title: var(--title-size);
+  --text-title--line-height: 1.2;
+  /* Sections, cards and the numbers that matter. */
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.4;
+  /* What people read, and what they type. */
+  --text-reading: 1rem;
+  --text-reading--line-height: 1.5;
+  /* Details, labels, chips and buttons. */
+  --text-detail: 0.875rem;
+  --text-detail--line-height: 1.43;
 
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -29,11 +60,15 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-effort: var(--effort);
+  --color-effort-strong: var(--effort-strong);
+  --color-effort-soft: var(--effort-soft);
   --color-danger: var(--danger);
 }
 
 :root {
   color-scheme: light;
+  --title-size: 1.875rem;
   --surface: oklch(98.5% 0.004 260);
   --surface-raised: oklch(100% 0 0);
   --ink: oklch(22% 0.02 260);
@@ -44,6 +79,11 @@
   --accent: oklch(52% 0.19 275);
   --accent-ink: oklch(99% 0 0);
   --accent-soft: oklch(94% 0.04 275);
+  /* The orange of the character's shoes, for effort and records. It is too pale for text or thin lines:
+     those use `strong`, at least 4.5:1 on every surface and on `soft`. */
+  --effort: #f59e0b;
+  --effort-strong: oklch(50% 0.12 60);
+  --effort-soft: oklch(96% 0.04 85);
   --danger: oklch(52% 0.19 25);
   /* The character of the exercise animations. Far limbs are mixed toward `far`. */
   --figure-skin: #c68658;
@@ -69,6 +109,9 @@
   --accent: oklch(72% 0.15 275);
   --accent-ink: oklch(15% 0.02 275);
   --accent-soft: oklch(30% 0.06 275);
+  --effort: #fbbf24;
+  --effort-strong: oklch(82% 0.14 80);
+  --effort-soft: oklch(29% 0.05 75);
   --danger: oklch(72% 0.16 25);
   --figure-hair: #5b3a35;
   --figure-shirt: #6d6af0;
@@ -122,6 +165,12 @@
     /* Focused controls stop clear of the bars fixed to the top and bottom. */
     scroll-padding-top: calc(var(--header-height) + 1rem);
     scroll-padding-bottom: calc(var(--bottom-nav) + var(--training-bar) + var(--bottom-bar) + 1rem);
+  }
+
+  @media (width >= 40rem) {
+    html {
+      --title-size: 2.25rem;
+    }
   }
 
   /* Wall displays are read from across the room. Matches the `display` breakpoint. */

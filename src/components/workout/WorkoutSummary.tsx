@@ -96,7 +96,7 @@ export function WorkoutSummary({
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 text-center">
       <span
-        className="flex size-16 items-center justify-center rounded-full bg-accent-soft text-3xl font-semibold text-accent"
+        className="flex size-16 items-center justify-center rounded-full bg-effort-soft text-3xl font-semibold text-effort-strong"
         aria-hidden="true"
       >
         ✓
@@ -108,7 +108,7 @@ export function WorkoutSummary({
       <dl className="grid w-full max-w-sm grid-cols-2 gap-3">
         <div className="rounded-2xl border border-line bg-surface-raised p-4 text-left">
           <dt className="text-xs font-medium text-ink-muted">{t('workout.elapsed')}</dt>
-          <dd className="mt-1 font-mono text-xl font-semibold tabular-nums">
+          <dd className="mt-1 text-xl font-semibold tabular-nums">
             {formatDuration(session.durationSeconds)}
           </dd>
         </div>

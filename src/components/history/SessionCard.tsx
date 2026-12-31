@@ -71,14 +71,14 @@ export const SessionCard = memo(function SessionCard({
           <h3
             id={`session-${session.id}`}
             tabIndex={-1}
-            className="text-lg font-semibold tracking-tight"
+            className="text-heading font-semibold tracking-tight"
           >
             {session.routineName}
           </h3>
-          <p className="text-xs text-ink-muted">{date}</p>
+          <p className="text-detail text-ink-muted">{date}</p>
         </div>
-        <div className="text-right text-sm text-ink-muted">
-          <p className="font-mono tabular-nums">{formatDuration(session.durationSeconds)}</p>
+        <div className="text-right text-detail text-ink-muted">
+          <p className="tabular-nums">{formatDuration(session.durationSeconds)}</p>
           <p>
             {t('routines.sessionSets', {
               done: session.items.length,
@@ -88,14 +88,16 @@ export const SessionCard = memo(function SessionCard({
         </div>
       </div>
 
-      <BlockTimesList session={session} className="mt-3 flex flex-col gap-1 text-sm" />
+      <BlockTimesList session={session} className="mt-3 flex flex-col gap-1 text-detail" />
 
       {session.notes ? (
-        <p className="mt-3 border-t border-line pt-3 text-sm text-ink-muted">{session.notes}</p>
+        <p className="mt-3 border-t border-line pt-3 text-reading text-ink-muted">
+          {session.notes}
+        </p>
       ) : null}
 
       <details className="mt-4 border-t border-line pt-3">
-        <summary className="cursor-pointer text-sm font-medium text-accent">
+        <summary className="cursor-pointer text-detail font-medium text-accent">
           {t('history.details')}
           <span className="sr-only">
             {' '}
@@ -108,7 +110,7 @@ export const SessionCard = memo(function SessionCard({
             <li key={group.key}>
               <Link
                 to={group.path}
-                className="text-sm font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+                className="text-detail font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
               >
                 {group.exerciseName}
               </Link>

@@ -64,7 +64,7 @@ export function WorkoutHeader({
             {progressText}
           </p>
         ) : null}
-        <p className="shrink-0 font-mono text-base font-semibold tabular-nums display:text-3xl">
+        <p className="shrink-0 text-base font-semibold tabular-nums display:text-3xl">
           <span className="sr-only">{t('workout.elapsed')} </span>
           <span>{formatDuration(elapsedSeconds)}</span>
         </p>

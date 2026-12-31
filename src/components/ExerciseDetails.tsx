@@ -13,7 +13,7 @@ import { swapChoices } from '@/lib/swapChoices'
 import { ExerciseFigure } from './ExerciseFigure'
 import { ExerciseInstructions } from './ExerciseInstructions'
 
-const chip = 'rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-muted'
+const chip = 'rounded-full border border-line px-2 py-0.5 text-detail font-medium text-ink-muted'
 
 const sectionLabel = 'text-xs font-semibold tracking-wide text-ink uppercase'
 
@@ -79,7 +79,7 @@ function MuscleSection({ exercise }: { exercise: CatalogExercise }) {
           const levelLabel = t(`catalog.muscleLevels.${level}`)
 
           return (
-            <li key={muscle} className="flex items-center gap-2 text-xs">
+            <li key={muscle} className="flex items-center gap-2 text-detail">
               <span className="w-24 shrink-0 truncate text-ink-muted sm:w-28">{label}</span>
               <span
                 role="meter"
@@ -95,7 +95,7 @@ function MuscleSection({ exercise }: { exercise: CatalogExercise }) {
                     key={index}
                     aria-hidden="true"
                     className={`h-full flex-1 rounded-[2px] ${
-                      index < level ? 'bg-accent' : 'bg-line'
+                      index < level ? 'bg-effort' : 'bg-line'
                     }`}
                   />
                 ))}
@@ -201,7 +201,7 @@ export function ExerciseDetails({
               <path d="m15 18-6-6 6-6" />
             </svg>
           </button>
-          <span className="truncate text-sm font-semibold">
+          <span className="truncate text-detail font-semibold">
             {localizedText(shown.name, language)}
           </span>
         </div>
@@ -217,7 +217,7 @@ export function ExerciseDetails({
         />
       ) : null}
 
-      <p className="text-sm text-ink-muted">{localizedText(shown.description, language)}</p>
+      <p className="text-reading text-ink-muted">{localizedText(shown.description, language)}</p>
 
       {swap && trail.length > 0 ? (
         <button
@@ -229,7 +229,7 @@ export function ExerciseDetails({
         </button>
       ) : null}
 
-      <dl className="flex flex-col gap-2 text-sm">
+      <dl className="flex flex-col gap-2 text-detail">
         <div>
           <dt className={sectionLabel}>{t('catalog.instructions')}</dt>
           <dd className="pt-1">
@@ -304,7 +304,7 @@ export function ExerciseDetails({
               <button
                 type="button"
                 onClick={swap.onMore}
-                className="relative px-2 py-1 text-xs font-semibold text-accent underline-offset-4 after:absolute after:-inset-x-0.5 after:-inset-y-1 hover:underline"
+                className="relative px-2 py-1 text-detail font-semibold text-accent underline-offset-4 after:absolute after:-inset-x-0.5 after:-inset-y-1 hover:underline"
               >
                 {t('catalog.moreAlternatives')}
               </button>

@@ -9,7 +9,7 @@ export function PlanDisclaimer({ className = '' }: { className?: string }) {
   return (
     <aside
       aria-labelledby={titleId}
-      className={`rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-muted ${className}`}
+      className={`rounded-xl border border-line bg-surface px-4 py-3 text-detail text-ink-muted ${className}`}
     >
       <p id={titleId} className="font-medium text-ink">
         {t('plans.disclaimer.title')}

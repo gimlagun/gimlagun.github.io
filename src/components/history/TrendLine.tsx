@@ -13,7 +13,7 @@ export function TrendLine({
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className={`overflow-visible text-accent ${className}`}
+      className={`overflow-visible text-effort-strong ${className}`}
     >
       <polyline
         points={points

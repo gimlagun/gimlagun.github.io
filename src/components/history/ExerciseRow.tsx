@@ -42,7 +42,7 @@ export function ExerciseRow({
       className="flex h-full min-h-16 items-center gap-3 rounded-xl border border-line bg-surface-raised px-3 py-2 transition-colors hover:border-accent sm:px-4"
     >
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-sm leading-5 font-semibold break-words sm:text-base">
+        <span className="line-clamp-2 text-detail leading-5 font-semibold break-words sm:text-base">
           {isFavorite ? (
             <>
               <StarIcon filled className="mr-1 inline size-4 align-text-bottom text-accent" />
@@ -51,7 +51,7 @@ export function ExerciseRow({
           ) : null}
           {name}
         </span>{' '}
-        <span className="block text-sm text-ink-muted tabular-nums">
+        <span className="block text-detail text-ink-muted tabular-nums">
           {last ? bestSetLabel(exercise, last, unit, t) : t('progress.noResults')}
         </span>
       </span>{' '}
@@ -59,7 +59,7 @@ export function ExerciseRow({
         <span className="flex w-24 shrink-0 flex-col items-end gap-1 sm:w-32">
           <TrendLine points={trendShape(points).points} className="h-6 w-full" />
           {change === null ? null : (
-            <span className="text-right text-xs font-medium tabular-nums">
+            <span className="text-right text-detail font-medium tabular-nums">
               {kind === 'oneRepMax' ? `${t('progress.estimatedOneRepMax')} ` : ''}
               <span className="whitespace-nowrap">{change}</span>
             </span>

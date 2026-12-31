@@ -123,7 +123,7 @@ export function ProgressPage() {
   return (
     <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('progress.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('progress.title')}</h1>
         <Link to="/log" className={`${compactButton} shrink-0 pointer-coarse:min-h-11`}>
           {t('progress.logResult')}
         </Link>
@@ -131,8 +131,10 @@ export function ProgressPage() {
 
       {exercises.length === 0 ? (
         <section className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-12 text-center">
-          <h2 className="text-lg font-semibold">{t('progress.emptyTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{t('progress.emptyBody')}</p>
+          <h2 className="text-heading font-semibold">{t('progress.emptyTitle')}</h2>
+          <p className="mx-auto mt-2 max-w-md text-reading text-ink-muted">
+            {t('progress.emptyBody')}
+          </p>
           <Link to="/routines" className={`${primaryButton} mt-6`}>
             {t('home.startWorkout')}
           </Link>
@@ -142,7 +144,7 @@ export function ProgressPage() {
           <ProgressSummary sessions={sessions} loggedResults={loggedResults} />
           <section aria-labelledby="exercises" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="exercises" className="text-xl font-semibold tracking-tight">
+              <h2 id="exercises" className="text-heading font-semibold tracking-tight">
                 {t('progress.exercises')}
               </h2>
               <PeriodSelect period={period} onChange={setPeriod} />
@@ -159,7 +161,7 @@ export function ProgressPage() {
                 />
                 <p
                   role="status"
-                  className={found.length === 0 ? 'text-sm text-ink-muted' : 'sr-only'}
+                  className={found.length === 0 ? 'text-reading text-ink-muted' : 'sr-only'}
                 >
                   {!searching
                     ? ''
@@ -176,10 +178,12 @@ export function ProgressPage() {
                 onToggle={(event) => setOtherOpen(event.currentTarget.open)}
                 className="rounded-2xl border border-dashed border-line px-3 py-3 sm:px-4"
               >
-                <summary className="cursor-pointer text-sm font-medium text-accent">
+                <summary className="cursor-pointer text-detail font-medium text-accent">
                   {t('progress.otherExercises', { count: other.length })}
                 </summary>
-                <p className="my-2 text-xs text-ink-muted">{t('progress.otherExercisesHint')}</p>
+                <p className="my-2 text-detail text-ink-muted">
+                  {t('progress.otherExercisesHint')}
+                </p>
                 {renderRows(other)}
               </details>
             ) : null}

@@ -54,7 +54,7 @@ export function NoteField({
   return (
     <div className="mt-3 flex flex-col gap-1">
       <label className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-ink-muted">{t('history.sessionNotes')}</span>
+        <span className="text-detail font-medium text-ink-muted">{t('history.sessionNotes')}</span>
         <textarea
           rows={2}
           value={value}
@@ -66,7 +66,7 @@ export function NoteField({
           }}
           onBlur={() => flush.current()}
           placeholder={t('history.sessionNotesPlaceholder')}
-          className={`${inputField} text-sm`}
+          className={`${inputField} text-detail`}
         />
       </label>
       {failed ? <SaveError /> : null}

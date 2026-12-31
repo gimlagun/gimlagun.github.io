@@ -8,7 +8,7 @@ export function SettingsSection({ title, children }: { title?: string; children:
   return (
     <section aria-labelledby={title ? id : undefined}>
       {title ? (
-        <h2 id={id} className="mb-2 px-1 text-sm font-semibold text-ink-muted">
+        <h2 id={id} className="mb-2 px-1 text-detail font-semibold text-ink-muted">
           {title}
         </h2>
       ) : null}
@@ -24,8 +24,10 @@ const rowClass = 'flex min-h-14 items-center justify-between gap-x-4 gap-y-2 px-
 function RowText({ label, hint }: { label: string; hint?: ReactNode }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="text-sm font-medium">{label}</span>
-      {hint ? <span className="text-sm text-ink-muted first-letter:uppercase">{hint}</span> : null}
+      <span className="text-detail font-medium">{label}</span>
+      {hint ? (
+        <span className="text-detail text-ink-muted first-letter:uppercase">{hint}</span>
+      ) : null}
     </span>
   )
 }
@@ -91,10 +93,10 @@ export function SettingsToggle({
   return (
     <label className={`${rowClass} ${disabled ? '' : 'cursor-pointer'}`}>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span id={id} className="text-sm font-medium">
+        <span id={id} className="text-detail font-medium">
           {label}
         </span>
-        <span id={`${id}-hint`} className="text-sm text-ink-muted">
+        <span id={`${id}-hint`} className="text-detail text-ink-muted">
           {hint}
         </span>
       </span>
@@ -127,14 +129,14 @@ export function SettingsChoice<T extends string>({
 
   return (
     <div role="radiogroup" aria-labelledby={id} className={`${rowClass} flex-wrap`}>
-      <span id={id} className="text-sm font-medium">
+      <span id={id} className="text-detail font-medium">
         {label}
       </span>
       <div className="flex rounded-xl border border-line-strong p-0.5">
         {options.map((option) => (
           <label
             key={option.value}
-            className={`flex min-h-10 min-w-11 cursor-pointer items-center justify-center rounded-[0.625rem] px-3 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+            className={`flex min-h-10 min-w-11 cursor-pointer items-center justify-center rounded-[0.625rem] px-3 text-detail font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
               value === option.value ? 'bg-accent text-accent-ink' : 'text-ink-muted hover:text-ink'
             }`}
           >
@@ -173,14 +175,14 @@ export function SettingsSelect({
   return (
     <div className={rowClass}>
       <label htmlFor={id} className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm font-medium">{label}</span>
-        {hint ? <span className="text-sm text-ink-muted">{hint}</span> : null}
+        <span className="text-detail font-medium">{label}</span>
+        {hint ? <span className="text-detail text-ink-muted">{hint}</span> : null}
       </label>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 shrink-0 rounded-xl border border-line-strong bg-surface px-3 text-sm font-medium"
+        className="min-h-11 shrink-0 rounded-xl border border-line-strong bg-surface px-3 text-detail font-medium"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

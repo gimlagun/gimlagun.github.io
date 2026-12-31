@@ -62,7 +62,7 @@ export function RoutineDetailPage() {
   if (!routine) {
     return (
       <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-        <h1 className="text-2xl font-semibold">{t('routines.notFound')}</h1>
+        <h1 className="text-title font-semibold">{t('routines.notFound')}</h1>
         <Link to="/routines" className={primaryButton}>
           {t('routines.backToRoutines')}
         </Link>
@@ -99,13 +99,13 @@ export function RoutineDetailPage() {
           ref={addedRef}
           role="status"
           tabIndex={-1}
-          className="rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium"
+          className="rounded-xl border border-line-strong bg-surface-raised px-4 py-3 text-detail font-medium"
         >
           {t('routines.added')}
         </p>
       ) : null}
       {routine.planOnly ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 text-detail">
           <p>{t('routines.planOnlyNotice')}</p>
           <button
             type="button"
@@ -121,13 +121,13 @@ export function RoutineDetailPage() {
       ) : null}
       <header>
         <BackLink to="/routines">{t('routines.backToRoutines')}</BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{routine.name}</h1>
         {routine.description ? <p className="mt-2 text-ink-muted">{routine.description}</p> : null}
         <RoutineStats routine={routine} className="mt-2" />
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
+        <h2 className="text-heading font-semibold tracking-tight">{t('routines.blocksHeading')}</h2>
         {fromLibrary ? (
           <>
             {routine.blocks.map((block) => (
@@ -135,7 +135,7 @@ export function RoutineDetailPage() {
             ))}
             <Link
               to={`/routines/import?change=${encodeURIComponent(routine.id)}`}
-              className="inline-flex min-h-11 w-fit items-center text-sm font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
+              className="inline-flex min-h-11 w-fit items-center text-detail font-medium text-ink-muted underline underline-offset-4 transition-colors hover:text-ink"
             >
               {t('library.changeWithAi')}
             </Link>
@@ -145,7 +145,7 @@ export function RoutineDetailPage() {
         )}
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 text-xs text-ink-muted">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 text-detail text-ink-muted">
         <button
           type="button"
           onClick={() => downloadGarminWorkout(routine, language)}

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { DefaultRoutine } from '@/data/defaultRoutines'
 
-const tagClass = 'rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-muted'
+const tagClass = 'rounded-full border border-line px-2 py-0.5 text-detail font-medium'
 
 /** Level, sport and equipment tags of a library routine. */
 export function LibraryRoutineTags({

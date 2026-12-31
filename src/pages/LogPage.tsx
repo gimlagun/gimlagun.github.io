@@ -189,7 +189,7 @@ export function LogPage() {
     <div className="flex max-w-3xl flex-col gap-8 pb-6">
       <header className="flex flex-col gap-2">
         <BackLink to="/progress">{t('log.backToProgress')}</BackLink>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('log.title')}</h1>
+        <h1 className="text-title font-semibold tracking-tight">{t('log.title')}</h1>
         <p className="text-ink-muted">{t('log.subtitle')}</p>
       </header>
 
@@ -199,13 +199,13 @@ export function LogPage() {
       >
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor={`${idPrefix}-name`} className="text-sm font-medium">
+            <label htmlFor={`${idPrefix}-name`} className="text-detail font-medium">
               {t('log.exerciseName')}
             </label>
             <button
               type="button"
               onClick={() => setCatalogOpen(true)}
-              className="-mt-2 -mb-1.5 inline-flex min-h-11 items-center text-xs font-semibold text-accent underline-offset-4 hover:underline"
+              className="-mt-2 -mb-1.5 inline-flex min-h-11 items-center text-detail font-semibold text-accent underline-offset-4 hover:underline"
             >
               {t('log.chooseFromCatalog')}
             </button>
@@ -243,7 +243,7 @@ export function LogPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${idPrefix}-metric`} className="text-sm font-medium">
+            <label htmlFor={`${idPrefix}-metric`} className="text-detail font-medium">
               {t('log.metric')}
             </label>
             <select
@@ -261,7 +261,7 @@ export function LogPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${idPrefix}-date`} className="text-sm font-medium">
+            <label htmlFor={`${idPrefix}-date`} className="text-detail font-medium">
               {t('log.date')}
             </label>
             <input
@@ -277,12 +277,15 @@ export function LogPage() {
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">{t('log.sets')}</legend>
+          <legend className="mb-2 text-detail font-medium">{t('log.sets')}</legend>
           <ol className="flex flex-col gap-2">
             {draftSets.map((set, index) => (
               <li key={index} className="flex items-end gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <label htmlFor={`${idPrefix}-set-${index}`} className="text-xs text-ink-muted">
+                  <label
+                    htmlFor={`${idPrefix}-set-${index}`}
+                    className="text-detail text-ink-muted"
+                  >
                     {t('log.set', { index: index + 1 })} · {t(`metrics.${metric}`)}
                   </label>
                   <NumberInput
@@ -300,7 +303,7 @@ export function LogPage() {
                   <div className="flex w-24 flex-col gap-1 sm:w-28">
                     <label
                       htmlFor={`${idPrefix}-weight-${index}`}
-                      className="text-xs text-ink-muted"
+                      className="text-detail text-ink-muted"
                     >
                       {t('log.weight', { unit })}
                     </label>
@@ -343,7 +346,7 @@ export function LogPage() {
             {t('log.save')}
           </button>
           {saved ? (
-            <p role="status" className="text-sm font-medium text-accent">
+            <p role="status" className="text-detail font-medium">
               {t('log.saved')}
             </p>
           ) : null}
@@ -352,12 +355,12 @@ export function LogPage() {
       </form>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold tracking-tight">{t('log.loggedResults')}</h2>
+        <h2 className="text-heading font-semibold tracking-tight">{t('log.loggedResults')}</h2>
         {failed === 'delete' ? <SaveError /> : null}
 
         {orderedResults.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-surface-raised px-6 py-10 text-center">
-            <p className="mx-auto max-w-md text-sm text-ink-muted">{t('log.emptyBody')}</p>
+            <p className="mx-auto max-w-md text-reading text-ink-muted">{t('log.emptyBody')}</p>
           </div>
         ) : (
           <ol className="flex flex-col gap-3">
@@ -366,7 +369,7 @@ export function LogPage() {
                 <article className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold">{result.exerciseName}</h3>
-                    <p className="text-xs text-ink-muted">
+                    <p className="text-detail text-ink-muted">
                       {formatDate(result.performedAt, { dateStyle: 'medium' })} ·{' '}
                       {t(`metrics.${result.metric}`)}
                     </p>
@@ -374,7 +377,7 @@ export function LogPage() {
                       {result.sets.map((set, index) => (
                         <li
                           key={index}
-                          className="rounded-md border border-line px-2 py-0.5 text-xs tabular-nums"
+                          className="rounded-md border border-line px-2 py-0.5 text-detail tabular-nums"
                         >
                           {formatMetricValue(result.metric, set.value)}
                           {set.weightKg !== null

@@ -56,7 +56,7 @@ export function ProfileNumberField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
+      <label htmlFor={id} className="text-detail font-semibold">
         {label}
       </label>
       <input
@@ -77,11 +77,11 @@ export function ProfileNumberField({
         className={`${inputField} w-full`}
       />
       {error ? (
-        <p id={`${id}-error`} className="text-sm font-medium text-danger">
+        <p id={`${id}-error`} className="text-detail font-medium text-danger">
           {error}
         </p>
       ) : null}
-      <p id={`${id}-hint`} className="text-sm text-ink-muted">
+      <p id={`${id}-hint`} className="text-detail text-ink-muted">
         {hint}
       </p>
     </div>

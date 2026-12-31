@@ -49,12 +49,12 @@ export function SyncCard() {
 
   return (
     <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">{t('sync.title')}</h2>
+      <h2 className="text-heading font-semibold">{t('sync.title')}</h2>
 
       {connected ? (
         <>
-          <p className="mt-1 text-sm text-ink-muted">{t('sync.connectedBody')}</p>
-          <p className="mt-3 text-xs text-ink-muted">
+          <p className="mt-1 text-reading text-ink-muted">{t('sync.connectedBody')}</p>
+          <p className="mt-3 text-detail text-ink-muted">
             {sync.lastSyncedAt
               ? t('sync.lastSync', {
                   date: formatDate(sync.lastSyncedAt, { dateStyle: 'medium', timeStyle: 'short' }),
@@ -89,7 +89,7 @@ export function SyncCard() {
               {t('sync.deleteCloud')}
             </button>
           </div>
-          <p className="mt-3 text-xs text-ink-muted">{t('sync.disconnectNote')}</p>
+          <p className="mt-3 text-detail text-ink-muted">{t('sync.disconnectNote')}</p>
         </>
       ) : showPanel ? (
         <div
@@ -102,7 +102,7 @@ export function SyncCard() {
           <h3 id="sync-panel-title" className="font-semibold">
             {t('sync.panelTitle')}
           </h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-detail text-ink-muted">
             <li>{t('sync.panelWhat')}</li>
             <li>{t('sync.panelWhere')}</li>
             <li>{t('sync.panelMerge')}</li>
@@ -118,7 +118,7 @@ export function SyncCard() {
         </div>
       ) : (
         <>
-          <p className="mt-1 text-sm text-ink-muted">{t('sync.offBody')}</p>
+          <p className="mt-1 text-reading text-ink-muted">{t('sync.offBody')}</p>
           <button
             type="button"
             ref={connectRef}
@@ -132,7 +132,7 @@ export function SyncCard() {
 
       <p
         role="status"
-        className={`mt-3 text-sm font-medium ${sync.error ? 'text-danger' : 'text-ink-muted'}`}
+        className={`mt-3 text-detail font-medium ${sync.error ? 'text-danger' : 'text-ink-muted'}`}
       >
         {notice ?? message}
       </p>
