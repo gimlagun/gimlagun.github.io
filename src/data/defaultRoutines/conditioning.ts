@@ -573,21 +573,21 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Igo pultsazioak 15 minutu inguruan, materialik gabe eta leku gutxian.',
     },
     description: {
-      en: 'Quick cardio in very little space: three rounds of jumping jacks, high knees, squats and mountain climbers. Take the first round easily, as a warm-up.',
-      es: 'Cardio rápido en muy poco espacio: tres rondas de jumping jacks, skipping, sentadillas y escaladores. Haz la primera ronda con calma, como calentamiento.',
-      eu: 'Kardio azkarra oso leku gutxian: hiru erronda jumping jack, skipping, squat eta eskalatzaileekin. Egin lehen erronda lasai, berotze gisa.',
+      en: 'Quick cardio in very little space: four rounds of jumping jacks, high knees, squats and mountain climbers. Take the first round easily, as a warm-up.',
+      es: 'Cardio rápido en muy poco espacio: cuatro rondas de jumping jacks, skipping, sentadillas y escaladores. Haz la primera ronda con calma, como calentamiento.',
+      eu: 'Kardio azkarra oso leku gutxian: lau erronda jumping jack, skipping, squat eta eskalatzaileekin. Egin lehen erronda lasai, berotze gisa.',
     },
     cue: 'metcon',
     blocks: [
       {
         kind: 'circuit',
         exercises: [
-          ex('jumping-jack', { value: 30 }),
+          ex('jumping-jack', { metric: 'time', value: 30 }),
           ex('high-knees', { value: 30 }),
-          ex('air-squat', { value: 15 }),
+          ex('air-squat', { metric: 'time', value: 30 }),
           ex('mountain-climber', { value: 30 }),
         ],
-        rounds: 3,
+        rounds: 4,
         restBetweenExercisesSeconds: 10,
         restBetweenRoundsSeconds: 45,
       },

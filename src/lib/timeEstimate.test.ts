@@ -190,6 +190,7 @@ describe('library estimates', () => {
       'balance-basics',
       'barbell-basics',
       'beginner-upper',
+      'bodyweight-cardio',
       'bodyweight-chipper',
       'calisthenics',
       'calisthenics-skills',
@@ -237,7 +238,7 @@ describe('library estimates', () => {
       differences.push({ id: routine.id, old, next })
     }
 
-    expect(differences.length).toBe(42)
+    expect(differences.length).toBe(41)
     // A timed circuit of the old model kept its spare time after the last round, and the
     // conversion folds it into the rest between rounds, so the new timeline has no such tail and
     // `spareSeconds` of a timed block is 0: the old estimate is higher by the spare less the 60 s
