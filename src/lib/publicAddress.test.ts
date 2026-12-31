@@ -10,6 +10,7 @@ const paths = [
   '/library',
   '/plans',
   '/about',
+  '/install',
   '/privacy',
   '/terms',
   ...defaultRoutines.map(({ id }) => `/library/${id}`),

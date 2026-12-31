@@ -64,7 +64,15 @@ export function publicPages(
   plans: Pick<LibraryPlan, 'id' | 'name' | 'description'>[],
 ): PublicPage[] {
   return languages.flatMap((language) => {
-    const { landing, library, plans: planPages, about, privacy, terms } = catalogs[language]
+    const {
+      landing,
+      library,
+      plans: planPages,
+      about,
+      install,
+      privacy,
+      terms,
+    } = catalogs[language]
     const text = texts[language]
     const pages: Omit<PublicPage, 'language'>[] = [
       { path: '/library', title: library.title, description: text.library },
@@ -81,6 +89,7 @@ export function publicPages(
         description: description[language],
       })),
       { path: '/about', title: about.title, description: about.intro },
+      { path: '/install', title: install.title, description: install.intro },
       { path: '/privacy', title: privacy.title, description: privacy.intro },
       { path: '/terms', title: terms.title, description: terms.intro },
     ]

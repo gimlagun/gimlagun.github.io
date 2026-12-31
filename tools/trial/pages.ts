@@ -1,17 +1,19 @@
 // Photographs pages of the app at 320 and 1920 px in the three languages, and says which are too wide.
 //   npm run build && npm run preview -- --port 5231     (in another terminal)
-//   npx vite-node tools/trial/pages.ts <folder> /plans,/library/full-body-a [http://localhost:5231] [data.json] [selector]
+//   npx vite-node tools/trial/pages.ts <folder> /plans,/library/full-body-a [http://localhost:5231] [data.json] [selector] [user agent]
 // The data is an object with what the app has stored, such as { "sessions": [...] }. What the selector finds
-// is pressed before the picture, to open a panel.
+// is pressed before the picture, to open a panel. With a user agent the
+// pages believe they are in another browser; leave the selector empty ('') if there is none.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { withChrome } from '../figures/chrome'
 
-const [folder, paths, base = 'http://localhost:5231', data, selector] = process.argv.slice(2)
+const [folder, paths, base = 'http://localhost:5231', data, selector, userAgent] =
+  process.argv.slice(2)
 if (!folder || !paths) {
   throw new Error(
-    'Usage: vite-node tools/trial/pages.ts <folder> <path,path> [address] [data.json] [selector]',
+    'Usage: vite-node tools/trial/pages.ts <folder> <path,path> [address] [data.json] [selector] [user agent]',
   )
 }
 
@@ -26,6 +28,14 @@ await withChrome(out, async ({ send, open, save }) => {
       returnByValue: true,
     })
     return result.value
+  }
+
+  if (userAgent) {
+    await send('Emulation.setUserAgentOverride', { userAgent })
+    // This Chrome offers to install the app, and the browsers it stands for may not.
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `addEventListener('beforeinstallprompt', (event) => event.stopImmediatePropagation())`,
+    })
   }
 
   for (const width of [320, 1920]) {

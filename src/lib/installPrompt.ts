@@ -6,6 +6,10 @@
  * subscribes to it later.
  */
 
+import { endInstallInvitation } from './installInvitation'
+import { browserWay, type BrowserWay } from './installWay'
+import { countEvent } from './usage'
+
 export interface BeforeInstallPromptEvent extends Event {
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
   prompt: () => Promise<void>
@@ -13,7 +17,14 @@ export interface BeforeInstallPromptEvent extends Event {
 
 export type InstallChoice = 'accepted' | 'dismissed'
 
+/**
+ * What the install page has to explain. `installed` is the installed app itself, `done` the browser
+ * that has just installed it, and `prompt` a browser that offers its own dialog.
+ */
+export type InstallWay = BrowserWay | 'installed' | 'done' | 'prompt'
+
 let deferredPrompt: BeforeInstallPromptEvent | null = null
+let justInstalled = false
 const listeners = new Set<() => void>()
 
 function notify() {
@@ -46,18 +57,34 @@ if (typeof window !== 'undefined') {
     // Keep the browser's own mini-infobar from competing with the app's button.
     event.preventDefault()
     deferredPrompt = event as BeforeInstallPromptEvent
+    justInstalled = false
     notify()
   })
 
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null
+    justInstalled = true
+    endInstallInvitation()
+    countEvent('app-installed')
     notify()
   })
 }
 
-/** Whether the browser offered an install that has not been used yet. */
-export function isInstallAvailable(): boolean {
-  return deferredPrompt !== null && !isStandalone()
+export function installWay(): InstallWay {
+  if (isStandalone()) return 'installed'
+  if (justInstalled) return 'done'
+  if (deferredPrompt) return 'prompt'
+  return browserWay(navigator.userAgent, navigator.maxTouchPoints)
+}
+
+/**
+ * Whether the home may invite to install. Without its dialog, Chrome cannot install the app or has it
+ * already; Firefox on Android never has one. On an iPhone the installed app starts empty, so only
+ * the install page speaks of it.
+ */
+export function isInstallInvitable(): boolean {
+  const way = installWay()
+  return way === 'prompt' || (way === 'android' && navigator.userAgent.includes('Firefox'))
 }
 
 export function subscribeToInstallPrompt(listener: () => void): () => void {
@@ -75,6 +102,7 @@ export async function promptInstall(): Promise<InstallChoice | null> {
 
   // A prompt event can only be used once, so drop it either way.
   deferredPrompt = null
+  if (outcome === 'dismissed') endInstallInvitation()
   notify()
   return outcome
 }

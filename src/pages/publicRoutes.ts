@@ -17,6 +17,7 @@ export const publicRoutes = [
     Page: lazyPage(async () => (await import('./LibraryPlanPage')).LibraryPlanPage),
   },
   { path: '/about', Page: lazyPage(async () => (await import('./AboutPage')).AboutPage) },
+  { path: '/install', Page: lazyPage(async () => (await import('./InstallPage')).InstallPage) },
   { path: '/privacy', Page: lazyPage(async () => (await import('./PrivacyPage')).PrivacyPage) },
   { path: '/terms', Page: lazyPage(async () => (await import('./TermsPage')).TermsPage) },
 ]

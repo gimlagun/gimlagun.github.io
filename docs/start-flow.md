@@ -37,6 +37,7 @@ on the user's situation; the first match wins:
 
 - **`PlanCheckNote`**, one line under `PlanNextCard` about the plan's optional check ("Seeing that it worked" in
   `docs/training-plans.md`), never before the first workout.
+- **`InstallInvitation`**, one row under the card for people who came back ("Installing the app", below).
 - **`StarterPicker`** asks for equipment and time, both preselected, so there are matches before
   the first tap. `starterRoutines` (`src/lib/starter.ts`) ranks the library: close to the time,
   beginner first, no sport-specific routines. It never offers the ones in `notForFirstVisit` (add-ons to another
@@ -135,6 +136,21 @@ their texts. An installed app may take days to show a change, and Chrome on a co
   screen of the shortcut or link. The icon on its own changes nothing.
 - **The pictures** in `public/icons` and `public/screenshots` are drawn by `tools/installPictures.ts`. Run it again when the
   logo or one of those screens changes.
+
+## Installing the app
+
+**`/install`** (`InstallPage`) is opened from the "Install app" row of Settings, which every browser has and the installed
+app does not. It is a public page, so its address can be shared. `installWay` (`src/lib/installPrompt.ts`) decides what it shows:
+the button where the browser offers its own dialog (`beforeinstallprompt`), the steps for this browser where it does not
+(`src/lib/installWay.ts` reads the user agent), or "open this page in your browser" inside Instagram and similar apps,
+which cannot install. The HTML that the build writes has the steps for all of them. On an iPhone or iPad it
+says that the app starts empty, because its data is apart from the browser's.
+
+**The invitation** (`InstallInvitation`, rules in `src/lib/installInvitation.ts`) is one row on the home, below the next workout and
+never above it. It appears after finished workouts on two different days, where the app can be installed: with the browser's
+offer, or in Firefox on Android, which has none. It goes for good with "No, thanks", when the browser's dialog is
+refused, once the app is installed, or after five days of being shown. It never shows on the first-run home, during a
+workout, in the installed app, on large displays, or on an iPhone or iPad, where the app starts empty.
 
 ## After a workout
 

@@ -11,11 +11,11 @@ import {
 } from '@/components/SettingsRows'
 import { profileSummary } from '@/components/answerSummary'
 import { useHasVoice } from '@/hooks/useHasVoice'
-import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useProfile } from '@/hooks/useProfile'
 import { useSync, useSyncMessage } from '@/hooks/useSync'
 import { forceUpdate } from '@/lib/appUpdate'
 import { buildTime } from '@/lib/buildInfo'
+import { isStandalone } from '@/lib/installPrompt'
 import { formatDate } from '@/lib/locale'
 import { compactButton, compactPrimaryButton } from '@/lib/styles'
 import { readThemePreference, setThemePreference, type ThemePreference } from '@/lib/theme'
@@ -45,7 +45,6 @@ export function SettingsPage() {
   const [sound, setSound] = useState<boolean>(readSoundEnabled)
   const [voice, setVoice] = useState<boolean>(readVoiceEnabled)
   const [ready, setReady] = useState<number>(readReadySeconds)
-  const { canInstall, promptInstall } = useInstallPrompt()
   const [updateState, setUpdateState] = useState<'idle' | 'updating' | 'failed'>('idle')
 
   async function handleUpdate() {
@@ -197,17 +196,13 @@ export function SettingsPage() {
       </SettingsSection>
 
       <SettingsSection title={t('settings.appTitle')}>
-        {canInstall ? (
-          <SettingsAction label={t('settings.installTitle')} hint={t('settings.installBody')}>
-            <button
-              type="button"
-              onClick={() => void promptInstall()}
-              className={compactPrimaryButton}
-            >
-              {t('settings.installAction')}
-            </button>
-          </SettingsAction>
-        ) : null}
+        {isStandalone() ? null : (
+          <SettingsLink
+            to="/install"
+            label={t('settings.installTitle')}
+            hint={t('settings.installBody')}
+          />
+        )}
         <SettingsAction
           label={t('settings.updateTitle')}
           hint={

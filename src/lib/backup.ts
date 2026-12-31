@@ -1,6 +1,7 @@
 import { clearActiveWorkout } from './activeWorkout'
 import { readAllRaw, restoreAllRaw } from './storage'
 import { clearBackupStatus, recordBackup } from './backupStatus'
+import { clearInstallInvitation } from './installInvitation'
 import { downloadFile } from './downloadFile'
 import { clearSyncState } from './syncState'
 import {
@@ -231,6 +232,7 @@ export function deleteAllData(): void {
   clearRoutineGeneratorOptions()
   clearStarterAnswers()
   clearVisitReason()
+  clearInstallInvitation()
   clearBackupStatus()
   clearActiveWorkout()
   clearFormDrafts()

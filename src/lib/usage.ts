@@ -19,6 +19,7 @@ export type UsageEvent =
   | 'reason-home'
   | 'reason-log'
   | 'reason-other'
+  | 'app-installed'
 
 /** Every route of `App`, fixed addresses before the ones with an id. */
 export const usageScreens = [
@@ -49,6 +50,7 @@ export const usageScreens = [
   '/privacy',
   '/terms',
   '/settings',
+  '/install',
   '/profile',
   '/data',
   '/feedback',

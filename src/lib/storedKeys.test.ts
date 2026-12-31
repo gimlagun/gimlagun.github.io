@@ -8,6 +8,7 @@ const CLEARED = [
   'backup-status',
   'favoriteExercises',
   'form-drafts',
+  'install-invitation',
   'loggedResults',
   'planGeneratorOptions',
   'plans',

@@ -173,6 +173,12 @@
         "log": "Nire entrenamenduak apuntatu",
         "other": "Beste zerbait"
       }
+    },
+    "install": {
+      "label": "Instalatu Gimlagun",
+      "text": "Izan Gimlagun eskura: bere ikonotik irekitzen da, eta konexiorik gabe funtzionatzen du.",
+      "see": "Ikusi nola",
+      "no": "Ez, eskerrik asko"
     }
   },
   "routines": {
@@ -854,8 +860,7 @@
     "soundTestHint": "Ezer entzuten ez baduzu, begiratu bolumena eta isilik modua.",
     "appTitle": "Aplikazioa",
     "installTitle": "Instalatu aplikazioa",
-    "installBody": "Ireki hasierako pantailatik, konexiorik gabe ere.",
-    "installAction": "Instalatu",
+    "installBody": "Ireki bere ikonotik, konexiorik gabe ere.",
     "dataTitle": "Datuak eta segurtasun-kopia",
     "dataBody": "Zure datuak nabigatzaile honetan bakarrik gordetzen dira.",
     "updateTitle": "Aplikazioaren bertsioa",
@@ -864,6 +869,45 @@
     "updateFailed": "Ezin izan da zerbitzariarekin konektatu. Egiaztatu konexioa eta saiatu berriro.",
     "buildTime": "{{date}} eraikia",
     "dataBodySync": "Zure datuak nabigatzaile honetan gordetzen dira. Nahi baduzu, zure Google Drive-rekin sinkroniza ditzakezu."
+  },
+  "install": {
+    "title": "Instalatu Gimlagun",
+    "intro": "Izan Gimlagun eskura: bere ikonotik irekitzen da, nabigatzailearen barrarik gabe, eta konexiorik gabe funtzionatzen du. Doan da, konturik eta aplikazio-dendarik gabe.",
+    "action": "Instalatu",
+    "dismissed": "Ez da instalatu. Geroago egin dezakezu, nabigatzailearen menutik.",
+    "installed": "Instalatutako aplikazioa erabiltzen ari zara.",
+    "done": "Gimlagun instalatuta dago. Ireki bere ikonotik.",
+    "startsEmpty": "Aplikazioa hutsik hasten da: iPhoneak eta iPadak nabigatzailekoetatik aparte gordetzen dituzte haren datuak. Hemen dituzun entrenamenduak nabigatzaile honetan geratzen dira.",
+    "inApp": {
+      "title": "Ireki orri hau zure nabigatzailean",
+      "body": "Beste aplikazio baten nabigatzailean zaude, eta horrek ezin du Gimlagun instalatu. Ireki haren menua eta aukeratu orria zure nabigatzailean irekitzea, edo kopiatu esteka eta itsatsi han."
+    },
+    "ways": {
+      "iphone": {
+        "title": "iPhone eta iPad",
+        "s1": "Sakatu Partekatu («Compartir»). Safarin, hiru puntuen atzean egon daiteke.",
+        "s2": "Joan behera eta sakatu «Gehitu hasierako pantailan» («Añadir a pantalla de inicio»).",
+        "s3": "Utzi aktibatuta «Ireki web-aplikazio gisa» («Abrir como app web»), agertzen bada, eta sakatu Gehitu."
+      },
+      "android": {
+        "title": "Android",
+        "s1": "Ireki nabigatzailearen menua, normalean hiru puntu.",
+        "s2": "Sakatu «Instalatu» edo «Gehitu hasierako pantailan».",
+        "s3": "Berretsi. Gimlagun irekitzeko aukera bakarrik ikusten baduzu, badaukazu dagoeneko."
+      },
+      "computer": {
+        "title": "Ordenagailua",
+        "s1": "Chromen edo Edgen, bilatu instalatzeko ikonoa helbide-barran, edo «Instalatu» menuan.",
+        "s2": "Berretsi.",
+        "s3": "Agertzen ez bada, baliteke zure nabigatzaileak aplikaziorik ez instalatzea, edo dagoeneko edukitzea."
+      },
+      "macSafari": {
+        "title": "Safari Mac batean",
+        "s1": "Ireki Fitxategia menua («Archivo»).",
+        "s2": "Aukeratu «Gehitu Dockera» («Añadir al Dock»).",
+        "s3": "Berretsi Gehitu sakatuta."
+      }
+    }
   },
   "about": {
     "title": "Gimlagun-i buruz",
@@ -948,7 +992,7 @@
       },
       "usage": {
         "title": "Erabileraren zenbaketa",
-        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
+        "p1": "Gimlagunek bisitak, irekitako pantailak, hasitako eta amaitutako entrenamenduak zenbatzen ditu, baita errutina bat liburutegikoa, sortzailekoa edo zurea den, eta plan berri bat liburutegikoa, sortzailekoa, inportatua edo zurea den ere. Aplikazioa instalatzen den bakoitza ere zenbatzen du, nabigatzaileak jakinarazten duenean. «Zerk zakartza hona?» aukerako galderari erantzuten badiozu, aukeratzen duzun erantzuna ere zenbatzen da, baina kirola ez. Zenbaketa horiek zer hobetu erabakitzen laguntzen dute. Hauek ere jasotzen dituzte: zein webgunetatik zatozen, zure herrialdea, hizkuntza, nabigatzailea, sistema eragilea eta pantailaren tamaina.",
         "p2": "Zenbaketek ez dute inoiz jasotzen zure errutinarik, ariketarik, emaitzarik, oharrik, profilik, ezta idazten duzun ezer ere. Ez daramate zure izenik, ezta erabiltzailearen edo gailuaren identifikatzailerik ere, ez dute cookierik sortzen, eta ez dira saltzen edo iragarkietarako erabiltzen.",
         "p3": "GoatCounterrek egiten du zenbaketa: Europar Batasunean ostatatutako zerbitzua da, eta guztizkoak gordetzen ditu. Zure nabigatzailea zuzenean konektatzen da harekin; beraz, zure IP helbidea jasotzen du, eta zure herrialdea jakiteko erabiltzen du. Bisita bera bi aldiz ez zenbatzeko, zure IP helbidea eta nabigatzailea ausazko identifikatzaile batekin lotzen ditu, memorian bakarrik eta gehienez 8 orduz. GoatCounterren arabera, zure IP helbidea ez da gordetzen."
       },

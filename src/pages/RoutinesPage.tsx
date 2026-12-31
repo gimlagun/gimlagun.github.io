@@ -11,6 +11,7 @@ import { createSearchText, searchItems } from '@/lib/filter'
 import { plansUsingRoutine } from '@/lib/plans'
 import { inputField } from '@/lib/styles'
 import { AddRoutineLinks } from '@/components/home/AddRoutineLinks'
+import { InstallInvitation } from '@/components/home/InstallInvitation'
 import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
 import { PlanCheckNote } from '@/components/home/PlanCheckNote'
 import { PlanNextCard } from '@/components/home/PlanNextCard'
@@ -130,6 +131,8 @@ export function RoutinesPage() {
       ) : (
         <NextWorkoutCard />
       )}
+
+      {inProgress ? null : <InstallInvitation />}
 
       {inProgress ? null : <SuggestedRoutines />}
 

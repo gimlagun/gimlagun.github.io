@@ -173,6 +173,12 @@
         "log": "Apuntar mis propios entrenos",
         "other": "Otra cosa"
       }
+    },
+    "install": {
+      "label": "Instalar Gimlagun",
+      "text": "Ten Gimlagun a mano: se abre desde su propio icono y funciona sin conexión.",
+      "see": "Ver cómo",
+      "no": "No, gracias"
     }
   },
   "routines": {
@@ -854,8 +860,7 @@
     "soundTestHint": "Si no oyes nada, revisa el volumen y el modo silencio.",
     "appTitle": "App",
     "installTitle": "Instalar la app",
-    "installBody": "Ábrela desde la pantalla de inicio, incluso sin conexión.",
-    "installAction": "Instalar",
+    "installBody": "Ábrela desde su propio icono, incluso sin conexión.",
     "dataTitle": "Datos y copia de seguridad",
     "dataBody": "Tus datos se guardan solo en este navegador.",
     "updateTitle": "Versión de la app",
@@ -864,6 +869,45 @@
     "updateFailed": "No se ha podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
     "buildTime": "Compilado el {{date}}",
     "dataBodySync": "Tus datos se guardan en este navegador. Opcionalmente puedes sincronizarlos con tu Google Drive."
+  },
+  "install": {
+    "title": "Instalar Gimlagun",
+    "intro": "Ten Gimlagun a mano: se abre desde su propio icono, sin las barras del navegador, y funciona sin conexión. Es gratis, sin cuenta y sin tienda de apps.",
+    "action": "Instalar",
+    "dismissed": "No se ha instalado. Puedes hacerlo más adelante desde el menú del navegador.",
+    "installed": "Estás usando la app instalada.",
+    "done": "Gimlagun está instalada. Ábrela desde su icono.",
+    "startsEmpty": "La app empieza vacía: el iPhone y el iPad guardan sus datos aparte de los del navegador. Los entrenos que tienes aquí siguen en este navegador.",
+    "inApp": {
+      "title": "Abre esta página en tu navegador",
+      "body": "Estás en el navegador de otra app, que no puede instalar Gimlagun. Abre su menú y elige abrir la página en tu navegador, o copia el enlace y pégalo allí."
+    },
+    "ways": {
+      "iphone": {
+        "title": "iPhone y iPad",
+        "s1": "Toca Compartir. En Safari puede estar detrás de los tres puntos.",
+        "s2": "Baja y toca «Añadir a pantalla de inicio».",
+        "s3": "Deja activado «Abrir como app web», si aparece, y toca Añadir."
+      },
+      "android": {
+        "title": "Android",
+        "s1": "Abre el menú del navegador, normalmente tres puntos.",
+        "s2": "Toca «Instalar» o «Añadir a pantalla de inicio».",
+        "s3": "Confirma. Si solo ves una opción para abrir Gimlagun, ya la tienes."
+      },
+      "computer": {
+        "title": "Ordenador",
+        "s1": "En Chrome o Edge, busca el icono de instalar en la barra de direcciones, o «Instalar» en el menú.",
+        "s2": "Confirma.",
+        "s3": "Si no aparece, puede que tu navegador no instale apps o que ya la tengas."
+      },
+      "macSafari": {
+        "title": "Safari en un Mac",
+        "s1": "Abre el menú Archivo.",
+        "s2": "Elige «Añadir al Dock».",
+        "s3": "Confirma con Añadir."
+      }
+    }
   },
   "about": {
     "title": "Sobre Gimlagun",
@@ -948,7 +992,7 @@
       },
       "usage": {
         "title": "Recuento de uso",
-        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, si una rutina viene de la biblioteca, del generador o es tuya, y si un plan nuevo viene de la biblioteca, del generador, de una importación o es tuyo. Si respondes a la pregunta opcional «¿Qué te trae por aquí?», también se cuenta la respuesta que eliges, pero no el deporte. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
+        "p1": "Gimlagun cuenta las visitas, las pantallas que se abren, los entrenos empezados y terminados, si una rutina viene de la biblioteca, del generador o es tuya, y si un plan nuevo viene de la biblioteca, del generador, de una importación o es tuyo. También cuenta cada vez que se instala la app, cuando el navegador lo indica. Si respondes a la pregunta opcional «¿Qué te trae por aquí?», también se cuenta la respuesta que eliges, pero no el deporte. Estos recuentos ayudan a decidir qué mejorar. También incluyen el sitio del que vienes, tu país, idioma, navegador, sistema operativo y tamaño de pantalla.",
         "p2": "Los recuentos nunca incluyen tus rutinas, ejercicios, resultados, notas, perfil ni nada de lo que escribes. No llevan tu nombre ni ningún identificador de usuario o dispositivo, no crean cookies, y no se venden ni se usan para anuncios.",
         "p3": "El recuento lo hace GoatCounter, un servicio alojado en la Unión Europea que guarda totales. Tu navegador se conecta directamente con él, así que recibe tu dirección IP, que usa para saber tu país. Para no contar dos veces la misma visita, asocia tu dirección IP y tu navegador a un identificador aleatorio, solo en memoria y durante un máximo de 8 horas. Según GoatCounter, tu dirección IP no se guarda."
       },

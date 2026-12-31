@@ -11,6 +11,7 @@ const addressNames: Record<string, AddressNames> = {
   '/library': { es: '/rutinas', eu: '/errutinak' },
   '/plans': { es: '/planes', eu: '/planak' },
   '/about': { es: '/acerca-de', eu: '/honi-buruz' },
+  '/install': { es: '/instalar', eu: '/instalatu' },
   '/privacy': { es: '/privacidad', eu: '/pribatutasuna' },
   '/terms': { es: '/condiciones', eu: '/baldintzak' },
 }

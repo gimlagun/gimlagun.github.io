@@ -50,7 +50,7 @@ built. Write new plans and proposals there, and do not link to them from here.
   `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`, `/library/:routineId`,
   `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress` (exercises to scan),
   `/progress/:exerciseSlug` (one exercise; link to it with `exercisePath`), `/log` (results done outside the app, `docs/workout-model.md`), `/about`, `/privacy` (privacy policy: keep it true when data handling
-  changes), `/terms`, `/settings` (appearance, language, sound, app), `/profile` (the optional profile), `/data` (backup & data management),
+  changes), `/terms`, `/settings` (appearance, language, sound, app), `/install` (how to install the app, public, `docs/start-flow.md`), `/profile` (the optional profile), `/data` (backup & data management),
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Public pages also have Spanish and Basque addresses (`/es/rutinas/...`, "Deployment" in `README.md`). Always link
   to the English path: `AddressRouter` translates it. A new library routine or plan needs its names in

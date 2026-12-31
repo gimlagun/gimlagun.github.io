@@ -20,6 +20,8 @@ development, tests and other builds count nothing.
 - **What brings people here:** `reason-sport`, `reason-gym`, `reason-home`, `reason-log` or
   `reason-other`, when somebody answers the optional question on the first-run home
   (`docs/start-flow.md`). The sport chosen afterwards is not counted.
+- **Installs:** `app-installed`, when the browser says that the app was installed (`src/lib/installPrompt.ts`). iPhones and
+  iPads never say it, so the total leaves them out.
 - The site the visit came from (not the page) and the screen width. GoatCounter works out the
   country, language, browser and system from the request itself.
 

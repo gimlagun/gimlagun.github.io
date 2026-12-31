@@ -173,6 +173,12 @@
         "log": "Log my own training",
         "other": "Something else"
       }
+    },
+    "install": {
+      "label": "Install Gimlagun",
+      "text": "Keep Gimlagun at hand: it opens from its own icon, and works offline.",
+      "see": "See how",
+      "no": "No, thanks"
     }
   },
   "routines": {
@@ -854,8 +860,7 @@
     "soundTestHint": "If you hear nothing, check the volume and silent mode.",
     "appTitle": "App",
     "installTitle": "Install app",
-    "installBody": "Open it from your home screen, even offline.",
-    "installAction": "Install",
+    "installBody": "Open it from its own icon, even offline.",
     "dataTitle": "Data & backup",
     "dataBody": "Your data is stored only in this browser.",
     "updateTitle": "App version",
@@ -864,6 +869,45 @@
     "updateFailed": "Couldn't reach the server. Check your connection and try again.",
     "buildTime": "Built {{date}}",
     "dataBodySync": "Your data is stored in this browser. You can optionally sync it with your Google Drive."
+  },
+  "install": {
+    "title": "Install Gimlagun",
+    "intro": "Have Gimlagun at hand: it opens from its own icon, without the browser's bars, and works offline. It is free, with no account and no app store.",
+    "action": "Install",
+    "dismissed": "Not installed. You can do it later from your browser's menu.",
+    "installed": "You are using the installed app.",
+    "done": "Gimlagun is installed. Open it from its icon.",
+    "startsEmpty": "The app starts empty: an iPhone or iPad keeps its data apart from the browser's. The workouts you have here stay in this browser.",
+    "inApp": {
+      "title": "Open this page in your browser",
+      "body": "You are in the browser of another app, which cannot install Gimlagun. Open its menu and choose to open the page in your browser, or copy the link and paste it there."
+    },
+    "ways": {
+      "iphone": {
+        "title": "iPhone and iPad",
+        "s1": "Tap Share. In Safari it may be behind the three dots.",
+        "s2": "Scroll down and tap \"Add to Home Screen\".",
+        "s3": "Leave \"Open as Web App\" on, if you see it, and tap Add."
+      },
+      "android": {
+        "title": "Android",
+        "s1": "Open the browser's menu, usually three dots.",
+        "s2": "Tap \"Install\" or \"Add to Home screen\".",
+        "s3": "Confirm. If you only see an option to open Gimlagun, you have it already."
+      },
+      "computer": {
+        "title": "Computer",
+        "s1": "In Chrome or Edge, look for the install icon in the address bar, or for \"Install\" in the menu.",
+        "s2": "Confirm.",
+        "s3": "If it is not there, your browser may not install apps, or you may have it already."
+      },
+      "macSafari": {
+        "title": "Safari on a Mac",
+        "s1": "Open the File menu.",
+        "s2": "Choose \"Add to Dock\".",
+        "s3": "Confirm with Add."
+      }
+    }
   },
   "about": {
     "title": "About Gimlagun",
@@ -948,7 +992,7 @@
       },
       "usage": {
         "title": "Usage counts",
-        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, whether a routine comes from the library, the generator or your own, and whether a new plan comes from the library, the generator, an import or your own. If you answer the optional question \"What brings you here?\", the answer you choose is counted too, but not the sport. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
+        "p1": "Gimlagun counts visits, the screens that are opened, workouts started and finished, whether a routine comes from the library, the generator or your own, and whether a new plan comes from the library, the generator, an import or your own. It also counts each time the app is installed, when the browser says so. If you answer the optional question \"What brings you here?\", the answer you choose is counted too, but not the sport. These counts help decide what to improve. They also include the site you came from, your country, language, browser, operating system and screen size.",
         "p2": "The counts never include your routines, exercises, results, notes, profile or anything you type. They carry no name and no user or device ID, set no cookies, and are not sold or used for ads.",
         "p3": "GoatCounter, a service hosted in the European Union, does the counting and keeps totals. Your browser contacts it directly, so it receives your IP address, which it uses to work out your country. To avoid counting the same visit twice, it links your IP address and browser to a random ID, in memory only and for up to 8 hours. It says it does not store your IP address."
       },
