@@ -283,6 +283,10 @@ describe('routine links', () => {
       '/shared#r=2ab-c_d',
     )
     expect(pathFromLink('https://gimlagun.github.io/library/push-day')).toBe('/library/push-day')
+    expect(
+      pathFromLink('Mira: https://gimlagun.github.io/es/rutinas/dia-de-empuje. ¡Suerte!'),
+    ).toBe('/library/push-day')
+    expect(pathFromLink('https://gimlagun.github.io/es/planes/los-tres-grandes')).toBeNull()
     expect(pathFromLink('https://example.com')).toBeNull()
     expect(codeFromHash('#r=2ab')).toBe('2ab')
     expect(codeFromHash('')).toBeNull()

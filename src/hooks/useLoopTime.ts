@@ -10,7 +10,10 @@ import type { CharacterScene } from '@/lib/character/scene'
 
 export function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () =>
+      // Written as HTML, nothing moves.
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
 
   useEffect(() => {

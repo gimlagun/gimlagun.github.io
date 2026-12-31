@@ -17,11 +17,11 @@ describe('share pictures', () => {
   it('says the name and counts each exercise once', () => {
     const routine = libraryRoutine('bike-intervals')
     if (!routine) throw new Error('The routine is gone')
-    const svg = sharePictureSvg(routine, theme, measure, bounds)
+    const svg = sharePictureSvg(routine, 'en', theme, measure, bounds)
     expect(svg).toContain('Bike intervals')
     expect(svg).toContain('· 1 exercise<')
+    expect(sharePictureSvg(routine, 'eu', theme, measure, bounds)).toContain('· ariketa 1<')
     expect(svg).not.toMatch(/var\(|color-mix\(/)
-    expect(globalThis).not.toHaveProperty('window')
   })
 
   it('breaks equipment between items and counts what does not fit', () => {

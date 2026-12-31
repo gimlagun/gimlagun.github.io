@@ -1,16 +1,21 @@
 import { prerenderToNodeStream } from 'react-dom/static'
 import { StaticRouter } from 'react-router-dom'
 import App from '../src/App'
-import '../src/i18n'
+import { AddressRouter } from '../src/components/AddressRouter'
+import i18n, { type Language } from '../src/i18n'
+import { publicAddress } from '../src/lib/publicAddress'
 import { preloadPublicPage } from '../src/pages/publicRoutes'
 
-/** What the app shows at an address to someone new, in English, as HTML. */
-export async function prerenderPage(path: string): Promise<string> {
+/** What the app shows on a public page to someone new, in one language, as HTML. */
+export async function prerenderPage(path: string, language: Language): Promise<string> {
+  await i18n.changeLanguage(language)
   await preloadPublicPage(path)
   const errors: unknown[] = []
   const { prelude } = await prerenderToNodeStream(
-    <StaticRouter location={path}>
-      <App />
+    <StaticRouter location={publicAddress(path, language)}>
+      <AddressRouter>
+        <App />
+      </AddressRouter>
     </StaticRouter>,
     {
       onError: (error) => {
@@ -26,7 +31,7 @@ export async function prerenderPage(path: string): Promise<string> {
     html += String(chunk)
   }
   if (errors.length > 0) {
-    throw new Error(`${path} cannot be written as HTML`, { cause: errors[0] })
+    throw new Error(`${path} cannot be written as HTML in ${language}`, { cause: errors[0] })
   }
   return html
 }

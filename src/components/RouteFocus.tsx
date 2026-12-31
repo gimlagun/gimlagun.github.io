@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useHref, useLocation } from 'react-router-dom'
 
 /**
  * Names the browser tab after the page heading and, after a navigation, moves
@@ -19,20 +19,22 @@ export function RouteFocus({
 }) {
   const { i18n } = useTranslation()
   const { pathname } = useLocation()
+  const address = useHref(pathname)
 
   useEffect(() => {
     const name = title ?? document.querySelector('h1')?.textContent?.trim()
     document.title = name ? `${name} - Gimlagun` : 'Gimlagun'
   }, [title, i18n.resolvedLanguage])
 
-  // The HTML names the address of the page it was made for, but offline and after a navigation it
-  // shows other screens, and a browser would share that address instead of theirs.
+  // The HTML names the addresses of the page it was made for, one for each language. Offline and after
+  // a navigation it shows other screens, and a browser would share that address instead of theirs.
   useEffect(() => {
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-    if (canonical && new URL(canonical.href).pathname !== pathname) {
+    if (canonical && new URL(canonical.href).pathname !== address) {
       canonical.remove()
+      document.querySelectorAll('link[hreflang]').forEach((link) => link.remove())
     }
-  }, [pathname])
+  }, [address])
 
   useEffect(() => {
     const heading = document.querySelector('h1')

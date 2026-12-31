@@ -1,5 +1,5 @@
-// Checks what search engines get: every address of the sitemap answers with its own title, description
-// and canonical address, and its content. Then opens some pages in Chrome, online and offline.
+// Checks what search engines get: every address of the sitemap answers in its language, with its own
+// title, description, canonical address and content, and links to the page in the other languages. Then opens some pages in Chrome, online and offline.
 //   npm run build && npm run preview -- --port 5231     (in another terminal)
 //   npx vite-node tools/trial/search.ts <folder> [http://localhost:5231 or https://gimlagun.github.io]
 import { mkdirSync } from 'node:fs'
@@ -18,26 +18,52 @@ const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url = '']) =>
   url.replace(site, ''),
 )
 const titles = new Set<string>()
+/** The addresses of a page in every language, by each of them: they must all say the same. */
+const groups = new Map<string, string>()
+const alternatesIn = (html: string) =>
+  [...html.matchAll(/hreflang="([^"]*)" href="([^"]*)"/g)].map(([, code, url = '']) => ({
+    code,
+    path: url.replace(site, ''),
+  }))
 let wrong = 0
-for (const path of paths) {
+async function check(path: string) {
   const answer = await fetch(base + path, { redirect: 'manual' })
   const html = await answer.text()
-  const title = html.match(/<title>(.*)<\/title>/)?.[1] ?? ''
+  const language = /^\/(es|eu)(\/|$)/.exec(path)?.[1] ?? 'en'
+  const alternates = alternatesIn(html)
+  groups.set(path, JSON.stringify(alternates))
+  // Some routines have the same name in every language, such as 5×5 A.
+  const title = `${language}: ${html.match(/<title>(.*)<\/title>/)?.[1] ?? ''}`
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
   const described = /name="description"\s+content="[^"]+"/.test(html)
   // The home has none: its HTML also opens every other screen.
-  const written = path === '/' || /<div data-static>.*<h1[ >]/s.test(html)
+  const written = path === '/' || /<div data-static lang="..">.*<h1[ >]/s.test(html)
   if (
     answer.status !== 200 ||
     titles.has(title) ||
     canonical !== site + path ||
     !described ||
+    !html.includes(`<html lang="${language}">`) ||
+    alternates.map(({ code }) => code).join() !== 'en,es,eu,x-default' ||
+    !alternates.some((other) => other.code === language && other.path === path) ||
     !written
   ) {
     wrong += 1
     console.log(`WRONG ${path}: ${answer.status}, "${title}", ${canonical}`)
   }
   titles.add(title)
+}
+// A few at a time, not to press the server.
+for (let start = 0; start < paths.length; start += 10) {
+  await Promise.all(paths.slice(start, start + 10).map(check))
+}
+for (const [path, group] of groups) {
+  for (const other of JSON.parse(group) as { path: string }[]) {
+    if (groups.get(other.path) !== group) {
+      wrong += 1
+      console.log(`WRONG ${path}: ${other.path} does not link back`)
+    }
+  }
 }
 console.log(`${paths.length} addresses in the sitemap, ${wrong} wrong`)
 
@@ -53,11 +79,20 @@ await withChrome(out, async ({ send, open, save }) => {
     return result.value
   }
   const visit = async (label: string) => {
-    for (const path of ['/', '/library/full-body-a', '/plans', '/about', '/history']) {
+    for (const path of [
+      '/',
+      '/library/full-body-a',
+      '/plans',
+      '/history',
+      '/es',
+      '/es/rutinas/cuerpo-completo-a',
+      '/eu/planak',
+    ]) {
       await open(base + path)
       // Pages load their own code after the first one.
       await new Promise((done) => setTimeout(done, 1200))
       const seen = await evaluate(`[
+        location.pathname,
         document.title,
         document.querySelector('link[rel="canonical"]')?.href ?? 'no canonical address',
         document.querySelector('h1')?.textContent ?? 'NO HEADING',
@@ -81,7 +116,16 @@ await withChrome(out, async ({ send, open, save }) => {
   await send('Emulation.setScriptExecutionDisabled', { value: true })
   for (const [width, height] of sizes) {
     await size(width, height)
-    for (const path of ['/library/full-body-a', '/plans/library/big-three', '/library', '/plans']) {
+    for (const path of [
+      '/library/full-body-a',
+      '/plans/library/big-three',
+      '/library',
+      '/plans',
+      '/es',
+      '/eu',
+      '/es/rutinas',
+      '/eu/planak/hiru-handiak',
+    ]) {
       await open(base + path)
       const seen = await evaluate(`[
         document.querySelector('h1')?.textContent ?? 'NO HEADING',
@@ -119,15 +163,24 @@ await withChrome(out, async ({ send, open, save }) => {
       requestAnimationFrame(look)
     })()`,
   })
-  for (const language of ['en', 'es']) {
-    await evaluate(`localStorage.setItem('gimlagun:lang', '"${language}"')`)
-    for (const path of ['/library/full-body-a', '/plans', '/library']) {
+  for (const [language, ...pages] of [
+    ['en', '/library/full-body-a', '/plans', '/library'],
+    ['es', '/library/full-body-a', '/es/planes', '/eu/errutinak'],
+    [null, '/es', '/eu/errutinak/gorputz-osoa-a'],
+  ] as const) {
+    await evaluate(
+      language
+        ? `localStorage.setItem('gimlagun:lang', '"${language}"')`
+        : "localStorage.removeItem('gimlagun:lang')",
+    )
+    for (const path of pages) {
       await open(base + path)
       await new Promise((done) => setTimeout(done, 2500))
-      console.log(`slow, ${language} ${path}: ${await evaluate("window.seen.join(' > ')")}`)
+      const seen = await evaluate("location.pathname + ': ' + window.seen.join(' > ')")
+      console.log(`slow, ${language ?? 'nothing chosen'}, ${path} is ${seen}`)
     }
   }
-  await evaluate("localStorage.removeItem('gimlagun:lang')")
+  await evaluate('sessionStorage.clear()')
   await send('Network.emulateNetworkConditions', {
     offline: false,
     latency: 0,

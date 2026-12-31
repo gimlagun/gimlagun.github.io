@@ -52,6 +52,9 @@ built. Write new plans and proposals there, and do not link to them from here.
   `/progress/:exerciseSlug` (one exercise; link to it with `exercisePath`), `/log` (results done outside the app, `docs/workout-model.md`), `/about`, `/privacy` (privacy policy: keep it true when data handling
   changes), `/terms`, `/settings` (appearance, language, sound, app), `/profile` (the optional profile), `/data` (backup & data management),
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
+- Public pages also have Spanish and Basque addresses (`/es/rutinas/...`, "Deployment" in `README.md`). Always link
+  to the English path: `AddressRouter` translates it. A new library routine or plan needs its names in
+  `src/data/addressNames.ts`; never change one that is live.
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it unless
   Drive sync is on. Screens that keep a copy of stored data must refresh it on
   `subscribeDataReplaced` (`src/lib/dataEvents.ts`) so a sync never gets overwritten; read sessions
@@ -142,7 +145,7 @@ src/
 4. Add a smoke test if the page has behavior worth protecting.
 5. If search engines should find it, add it to `publicPages` in `tools/publicPages.ts`, and its route to
    `src/pages/publicRoutes.ts` instead of `src/App.tsx`: its content is then in the HTML. Otherwise its address
-   answers with a 404, which still opens the app.
+   answers with a 404, which still opens the app. Give it its Spanish and Basque addresses in `src/lib/publicAddress.ts`.
 
 ## Guardrails
 

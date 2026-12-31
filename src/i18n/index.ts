@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { readJson, writeJson } from '@/lib/storage'
+import { addressLanguage } from '@/lib/publicAddress'
+import { readForTab, readJson, writeForTab, writeJson } from '@/lib/storage'
 import en from '@/i18n/locales/en.json'
 import es from '@/i18n/locales/es.json'
 import eu from '@/i18n/locales/eu.json'
@@ -31,14 +32,27 @@ export function preferredLanguage(preferences: readonly string[]): Language {
   return 'en'
 }
 
-/** The language the user picked in the app; until they pick one, their browser or OS preference. */
+/**
+ * The language the user picked in the app. Until they pick one, the one of the address they came to
+ * (`/es/...`), which stays for as long as the tab, or else their browser or OS preference.
+ * `languageScript` in tools/publicPages.ts chooses the same way.
+ */
 function configuredLanguage(): Language {
   if (typeof window === 'undefined') {
     return 'en'
   }
 
   const stored = readJson<Language | null>('lang', null)
-  return stored && isSupported(stored) ? stored : preferredLanguage(navigator.languages)
+  if (stored && isSupported(stored)) {
+    return stored
+  }
+
+  const asked = addressLanguage(window.location.pathname)
+  if (asked) {
+    writeForTab('address-language', asked)
+    return asked
+  }
+  return preferredLanguage([readForTab('address-language') ?? '', ...navigator.languages])
 }
 
 /**

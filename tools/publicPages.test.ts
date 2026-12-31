@@ -5,10 +5,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createRoutineFromDefault, defaultRoutines } from '../src/data/defaultRoutines'
 import { libraryPlans } from '../src/data/libraryPlans'
 import en from '../src/i18n/locales/en.json'
+import es from '../src/i18n/locales/es.json'
+import eu from '../src/i18n/locales/eu.json'
 import { exerciseName } from '../src/lib/exerciseRef'
-import { preferredLanguage } from '../src/i18n'
+import { preferredLanguage, type Language } from '../src/i18n'
+import { publicAddress } from '../src/lib/publicAddress'
 import { prerenderPage } from './prerender'
 import {
+  alternates,
   fallbackHtml,
   languageScript,
   publicPageHtml,
@@ -18,6 +22,8 @@ import {
 
 const site = 'https://gimlagun.github.io'
 const pages = publicPages(defaultRoutines, libraryPlans)
+const languages: Language[] = ['en', 'es', 'eu']
+const catalogs = { en, es, eu }
 
 const titleOf = (page: string) => page.match(/<title>(.*)<\/title>/)?.[1]
 const canonicalOf = (page: string) => page.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
@@ -28,9 +34,10 @@ describe('public pages', () => {
       html,
       {
         path: '/library/push-pull',
+        language: 'en',
         title: 'Push & pull',
         description: 'The "big" lifts for $1.',
-        picture: '/library/push-pull.png',
+        picture: true,
       },
       '<h1>Costs $1 & $& more</h1>',
     )
@@ -47,77 +54,131 @@ describe('public pages', () => {
     )
     expect(page).toContain(`content="${site}/library/push-pull.png"`)
     expect(page).toContain('name="google-site-verification"')
-    expect(page).toMatch(/<div id="root"><div data-static>.*<h1>Costs \$1 & \$& more<\/h1>/)
+    expect(page).toMatch(
+      /<div id="root"><div data-static lang="en">.*<h1>Costs \$1 & \$& more<\/h1>/,
+    )
   })
 
   it('keeps the general picture on a page without its own', () => {
     const page = publicPageHtml(
       html,
-      { path: '/about', title: 'About', description: 'What it is' },
+      { path: '/about', language: 'en', title: 'About', description: 'What it is' },
       '',
     )
     expect(page).toContain(`content="${site}/share.png"`)
   })
 
+  it('speaks its language, and links to the page in the others', () => {
+    const page = publicPageHtml(
+      html,
+      {
+        path: '/library/push-day',
+        language: 'es',
+        title: 'Día de empuje',
+        description: 'Pecho',
+        picture: true,
+      },
+      '',
+    )
+
+    expect(page).toContain('<html lang="es">')
+    expect(page).toContain('href="/manifest.es.webmanifest"')
+    expect(canonicalOf(page)).toBe(`${site}/es/rutinas/dia-de-empuje`)
+    expect(page).toContain(`content="${site}/es/rutinas/dia-de-empuje.png"`)
+    expect(page).toContain('<div data-static lang="es"><noscript>')
+    expect(page).toContain('Puedes leer esta página')
+    expect([...page.matchAll(/hreflang="([^"]*)" href="([^"]*)"/g)].map((m) => m.slice(1))).toEqual(
+      [
+        ['en', `${site}/library/push-day`],
+        ['es', `${site}/es/rutinas/dia-de-empuje`],
+        ['eu', `${site}/eu/errutinak/bultza-egiteko-eguna`],
+        ['x-default', `${site}/library/push-day`],
+      ],
+    )
+  })
+
+  it('links the home to the home in the other languages', () => {
+    expect(html).toContain(alternates('/').trim())
+  })
+
   it('fails when index.html loses a tag', () => {
-    const page = { path: '/a', title: '', description: '' }
+    const page = { path: '/a', language: 'en' as const, title: '', description: '' }
     expect(() => publicPageHtml('<html></html>', page, '')).toThrow('index.html has no')
     expect(() => fallbackHtml('<html></html>')).toThrow('index.html has no')
   })
 
   it('has every library routine and ready-made plan, with a title and a description each', () => {
-    const paths = pages.map(({ path }) => path)
-    expect(paths).toEqual(
-      expect.arrayContaining([
-        '/library',
-        ...defaultRoutines.map(({ id }) => `/library/${id}`),
-        '/plans',
-        ...libraryPlans.map(({ id }) => `/plans/library/${id}`),
-        '/about',
-      ]),
-    )
-    expect(new Set(paths).size).toBe(paths.length)
+    for (const language of languages) {
+      const paths = pages.filter((page) => page.language === language).map(({ path }) => path)
+      expect(paths).toEqual(
+        expect.arrayContaining([
+          '/library',
+          ...defaultRoutines.map(({ id }) => `/library/${id}`),
+          '/plans',
+          ...libraryPlans.map(({ id }) => `/plans/library/${id}`),
+          '/about',
+        ]),
+      )
+    }
+    const addresses = pages.map(({ path, language }) => publicAddress(path, language))
+    expect(new Set(addresses).size).toBe(pages.length)
     for (const { path, title, description } of pages) {
       expect(title, path).not.toBe('')
       expect(description, path).not.toBe('')
     }
   })
 
-  it('writes the content of every page, with nothing left for a script to load', async () => {
-    for (const { path } of pages) {
-      const content = await prerenderPage(path)
-      expect(content.match(/<h1[ >]/g), path).toHaveLength(1)
-      expect(content, path).not.toContain(en.common.loading)
-      expect(content, path).not.toMatch(/<script|<template/)
-    }
-  }, 60_000)
+  it.each(languages)(
+    'writes the content of every page in %s, with nothing left for a script to load',
+    async (language) => {
+      for (const { path } of pages.filter((page) => page.language === language)) {
+        const content = await prerenderPage(path, language)
+        expect(content.match(/<h1[ >]/g), path).toHaveLength(1)
+        expect(content, path).not.toContain(catalogs[language].common.loading)
+        expect(content, path).not.toMatch(/<script|<template/)
+      }
+    },
+    60_000,
+  )
 
-  it('names the exercises of a routine and links to the other pages', async () => {
+  it.each(languages)('names the exercises and links to the other pages in %s', async (language) => {
     const [routine] = defaultRoutines
     const [plan] = libraryPlans
     if (!routine || !plan) throw new Error('The library is empty')
+    const link = (path: string) => `href="${publicAddress(path, language)}"`
 
-    const page = await prerenderPage(`/library/${routine.id}`)
-    const shown = createRoutineFromDefault(routine, 'en')
+    const page = await prerenderPage(`/library/${routine.id}`, language)
+    const shown = createRoutineFromDefault(routine, language)
     for (const exercise of shown.blocks.flatMap(({ exercises }) => exercises)) {
-      expect(page).toContain(renderToStaticMarkup(exerciseName(exercise.ref, 'en')))
+      expect(page).toContain(renderToStaticMarkup(exerciseName(exercise.ref, language)))
     }
-    expect(page).toContain('href="/library"')
+    expect(page).toContain(link('/library'))
 
-    const library = await prerenderPage('/library')
-    for (const { id } of defaultRoutines) expect(library).toContain(`href="/library/${id}"`)
-    const plans = await prerenderPage('/plans')
-    for (const { id } of libraryPlans) expect(plans).toContain(`href="/plans/library/${id}"`)
-    const planPage = await prerenderPage(`/plans/library/${plan.id}`)
-    for (const id of plan.rotation) expect(planPage).toContain(`href="/library/${id}"`)
-  }, 60_000)
+    const library = await prerenderPage('/library', language)
+    for (const { id } of defaultRoutines) expect(library).toContain(link(`/library/${id}`))
+    const plans = await prerenderPage('/plans', language)
+    for (const { id } of libraryPlans) expect(plans).toContain(link(`/plans/library/${id}`))
+    const planPage = await prerenderPage(`/plans/library/${plan.id}`, language)
+    for (const id of plan.rotation) expect(planPage).toContain(link(`/library/${id}`))
+  })
 
-  it('hides the English content from the people who get the app in another language', () => {
-    const hides = (languages: string[], stored: string | null = null) => {
+  it('hides the content from the people who get the app in another language', () => {
+    const hides = (
+      page: Language,
+      languages: string[],
+      { stored = null, tab = null }: { stored?: string | null; tab?: string | null } = {},
+    ) => {
       let hidden = false
-      const run = new Function('localStorage', 'navigator', 'document', languageScript)
+      const run = new Function(
+        'localStorage',
+        'sessionStorage',
+        'navigator',
+        'document',
+        languageScript(page),
+      )
       run(
         { getItem: () => stored },
+        { getItem: () => tab },
         { languages },
         { head: { insertAdjacentHTML: () => (hidden = true) } },
       )
@@ -131,11 +192,16 @@ describe('public pages', () => {
       ['fr'],
       ['de', 'en'],
     ]) {
-      expect(hides(languages), languages.join()).toBe(preferredLanguage(languages) !== 'en')
+      expect(hides('en', languages), languages.join()).toBe(preferredLanguage(languages) !== 'en')
+      // The address asks for Spanish, whatever the browser prefers.
+      expect(hides('es', languages), languages.join()).toBe(false)
     }
-    expect(hides(['es'], '"en"')).toBe(false)
-    expect(hides(['en'], '"eu"')).toBe(true)
-    expect(hides(['en'], 'broken')).toBe(false)
+    expect(hides('en', ['es'], { stored: '"en"' })).toBe(false)
+    expect(hides('en', ['en'], { stored: '"eu"' })).toBe(true)
+    expect(hides('en', ['en'], { stored: 'broken' })).toBe(false)
+    expect(hides('en', ['en'], { tab: 'es' })).toBe(true)
+    expect(hides('es', ['es'], { stored: '"eu"' })).toBe(true)
+    expect(hides('es', ['en'], { stored: 'broken', tab: 'eu' })).toBe(false)
   })
 
   it('gives the home the title that the app gives it', () => {
@@ -146,6 +212,7 @@ describe('public pages', () => {
   it('does not call the other addresses the home', () => {
     const page = fallbackHtml(html)
     expect(page).not.toContain('canonical')
+    expect(page).not.toContain('hreflang')
     expect(page).toContain('<div id="root"></div>')
   })
 

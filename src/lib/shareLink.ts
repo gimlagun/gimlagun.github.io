@@ -1,6 +1,10 @@
-/** The address of a library routine. It opens the library's own version on any device. */
+import { currentLanguage } from './locale'
+import { publicAddress } from './publicAddress'
+
+/** The address of a library routine, in the language of the app. It opens the library's own version. */
 export function libraryRoutineUrl(libraryId: string): string {
-  return new URL(`/library/${encodeURIComponent(libraryId)}`, window.location.origin).href
+  const path = `/library/${encodeURIComponent(libraryId)}`
+  return new URL(publicAddress(path, currentLanguage()), window.location.origin).href
 }
 
 export async function copyLink(url: string): Promise<'copied' | 'failed'> {

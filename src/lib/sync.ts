@@ -22,6 +22,7 @@ import { readQuarantine } from './persistence'
 import { loadPlans } from './plans'
 import { loadRoutines, loadSessions } from './routines'
 import { loadProfile } from './profile'
+import { pathOfAddress } from './publicAddress'
 import { readAllRaw, restoreAllRaw, subscribeStorageWrites } from './storage'
 import {
   emptyMeta,
@@ -91,7 +92,7 @@ const listeners = new Set<() => void>()
 let generation = 0
 let running: Promise<void> | null = null
 let waitingForSafePath = false
-let currentPath = typeof window === 'undefined' ? '/' : window.location.pathname
+let currentPath = typeof window === 'undefined' ? '/' : pathOfAddress(window.location.pathname)
 let lastAttemptAt = 0
 /** True while sync stores its own changes, which must not count as the user's. */
 let storing = false

@@ -3,54 +3,92 @@ import { Resvg, type ResvgRenderOptions } from '@resvg/resvg-js'
 import { createServer, type Plugin, type ResolvedConfig } from 'vite'
 import type { DefaultRoutine } from '../src/data/defaultRoutines'
 import type { LibraryPlan } from '../src/data/libraryPlans'
+import type { Language } from '../src/i18n'
 import en from '../src/i18n/locales/en.json'
+import es from '../src/i18n/locales/es.json'
+import eu from '../src/i18n/locales/eu.json'
+import { publicAddress } from '../src/lib/publicAddress'
 import { lightTheme } from './plainColors'
 
 const siteUrl = 'https://gimlagun.github.io'
 
-/** A page for search engines and link previews, in English: one address serves every language. */
+/** A page for search engines and link previews. Each language has its own. */
 export type PublicPage = {
+  /** As the app knows it. Its address depends on the language: see `publicAddress`. */
   path: string
+  language: Language
   /** As the app titles the page once it starts (`RouteFocus`). */
   title: string
   description: string
-  /** Path of its share picture, when it has one of its own. */
-  picture?: string
+  /** Whether it has a share picture of its own, at its address with `.png`. */
+  picture?: boolean
 }
 
-/** Every public page except the home, whose tags are written in index.html. */
+const languages: Language[] = ['en', 'es', 'eu']
+const catalogs = { en, es, eu }
+
+/** What the pages say that the app does not. The home in English is written in index.html. */
+const texts: Record<Language, { home: string; library: string; plans: string; noScript: string }> =
+  {
+    en: {
+      home: 'Workouts for the gym and your sport. Press Start, follow along and see what to lift next. Free, no account, works offline.',
+      library:
+        'Ready-made workouts to follow step by step. Filter them by sport, level, equipment and time.',
+      plans:
+        'Weekly training plans for strength, muscle, fitness and your sport. Start from a ready-made one or build your own.',
+      noScript: 'You can read this page, but Gimlagun needs JavaScript to run a workout.',
+    },
+    es: {
+      home: 'Entrenamientos para el gimnasio y tu deporte. Pulsa Empezar, síguelo paso a paso y mira qué peso toca después. Gratis y sin cuenta. Funciona sin conexión.',
+      library:
+        'Entrenamientos preparados para seguir paso a paso. Fíltralos por deporte, nivel, material y tiempo.',
+      plans:
+        'Planes de entrenamiento semanales para ganar fuerza, músculo y forma física, y para tu deporte. Empieza con uno ya preparado o crea el tuyo.',
+      noScript:
+        'Puedes leer esta página, pero Gimlagun necesita JavaScript para guiarte en un entrenamiento.',
+    },
+    eu: {
+      home: 'Gimnasiorako eta zure kirolerako entrenamenduak. Sakatu Hasi, jarraitu urratsez urrats eta ikusi hurrengoan zer pisu altxatu. Doan, konturik gabe. Konexiorik gabe funtzionatzen du.',
+      library:
+        'Prest dauden entrenamenduak, urratsez urrats jarraitzeko. Iragazi kirolaren, mailaren, materialaren eta denboraren arabera.',
+      plans:
+        'Asteko entrenamendu-planak indarrerako, muskulurako, sasoian egoteko eta zure kirolerako. Hasi prest dagoen batekin edo sortu zurea.',
+      noScript:
+        'Orri hau irakur dezakezu, baina Gimlagunek JavaScript behar du entrenamenduan gidatzeko.',
+    },
+  }
+
+/** Every public page in every language, except the home in English, whose tags are in index.html. */
 export function publicPages(
   routines: Pick<DefaultRoutine, 'id' | 'name' | 'purpose' | 'description'>[],
   plans: Pick<LibraryPlan, 'id' | 'name' | 'description'>[],
 ): PublicPage[] {
-  return [
-    {
-      path: '/library',
-      title: en.library.title,
-      description:
-        'Ready-made workouts to follow step by step. Filter them by sport, level, equipment and time.',
-    },
-    ...routines.map(({ id, name, purpose, description }) => ({
-      path: `/library/${id}`,
-      title: name.en,
-      description: `${purpose.en} ${description.en}`,
-      picture: `/library/${id}.png`,
-    })),
-    {
-      path: '/plans',
-      title: en.plans.title,
-      description:
-        'Weekly training plans for strength, muscle, fitness and your sport. Start from a ready-made one or build your own.',
-    },
-    ...plans.map(({ id, name, description }) => ({
-      path: `/plans/library/${id}`,
-      title: name.en,
-      description: description.en,
-    })),
-    { path: '/about', title: en.about.title, description: en.about.intro },
-    { path: '/privacy', title: en.privacy.title, description: en.privacy.intro },
-    { path: '/terms', title: en.terms.title, description: en.terms.intro },
-  ]
+  return languages.flatMap((language) => {
+    const { landing, library, plans: planPages, about, privacy, terms } = catalogs[language]
+    const text = texts[language]
+    const pages: Omit<PublicPage, 'language'>[] = [
+      { path: '/library', title: library.title, description: text.library },
+      ...routines.map(({ id, name, purpose, description }) => ({
+        path: `/library/${id}`,
+        title: name[language],
+        description: `${purpose[language]} ${description[language]}`,
+        picture: true,
+      })),
+      { path: '/plans', title: planPages.title, description: text.plans },
+      ...plans.map(({ id, name, description }) => ({
+        path: `/plans/library/${id}`,
+        title: name[language],
+        description: description[language],
+      })),
+      { path: '/about', title: about.title, description: about.intro },
+      { path: '/privacy', title: privacy.title, description: privacy.intro },
+      { path: '/terms', title: terms.title, description: terms.intro },
+    ]
+    if (language !== 'en') {
+      pages.unshift({ path: '/', title: landing.eyebrow, description: text.home })
+    }
+    return pages.map((page) => ({ ...page, language }))
+  })
 }
 
 function escapeHtml(text: string): string {
@@ -75,67 +113,100 @@ function setMeta(html: string, attribute: string, content: string): string {
 }
 
 /**
- * Hides the content, which is in English, from people who will get the app in another language. It
- * chooses like `configuredLanguage` in src/i18n/index.ts, and never runs without JavaScript.
+ * Hides the content from people who will get the app in another language. It chooses like
+ * `configuredLanguage` in src/i18n/index.ts, and never runs without JavaScript.
  */
-export const languageScript = `(() => {
-  let stored
+export function languageScript(page: Language): string {
+  const otherwise =
+    page === 'en'
+      ? "sessionStorage.getItem('gimlagun:address-language'), ...navigator.languages"
+      : `'${page}'`
+  return `(() => {
+  let choices = []
   try {
-    stored = JSON.parse(localStorage.getItem('gimlagun:lang'))
+    choices = [JSON.parse(localStorage.getItem('gimlagun:lang'))]
   } catch {}
-  const language = [stored, ...navigator.languages]
+  try {
+    choices.push(${otherwise})
+  } catch {
+    choices.push(...navigator.languages)
+  }
+  const language = choices
     .map((code) => String(code).toLowerCase().split('-')[0])
     .find((code) => ['en', 'es', 'eu'].includes(code))
-  if (language && language !== 'en') {
+  if (language && language !== '${page}') {
     document.head.insertAdjacentHTML('beforeend', '<style>[data-static]{display:none}</style>')
   }
 })()`
-
-const noScript =
-  '<noscript><p class="bg-accent-soft px-4 py-3 text-center text-sm text-ink">You can read this page, but Gimlagun needs JavaScript to run a workout.</p></noscript>'
+}
 
 /** Puts the content of a page where the app will replace it when it starts. */
-function setContent(html: string, content: string): string {
+function setContent(html: string, content: string, language: Language): string {
   const root = '<div id="root"></div>'
   if (!html.includes(root)) {
     throw new Error(`index.html has no ${root}`)
   }
 
+  const noScript = `<noscript><p class="bg-accent-soft px-4 py-3 text-center text-sm text-ink">${texts[language].noScript}</p></noscript>`
   return html.replace(
     root,
     () =>
-      `<script>${languageScript}</script>\n    <div id="root"><div data-static>${noScript}${content}</div></div>`,
+      `<script>${languageScript(language)}</script>\n    <div id="root"><div data-static lang="${language}">${noScript}${content}</div></div>`,
   )
 }
 
-/** index.html with the title, address, link preview and content of one page. */
+const alternateLinks = /\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>/g
+
+/** Links to the page in every language. The English address also serves all the others. */
+export function alternates(path: string): string {
+  return [...languages, 'x-default']
+    .map(
+      (language) =>
+        `\n    <link rel="alternate" hreflang="${language}" href="${siteUrl}${publicAddress(path, language)}" />`,
+    )
+    .join('')
+}
+
+/** index.html with the language, title, addresses, link preview and content of one page. */
 export function publicPageHtml(
   html: string,
-  { path, title, description, picture }: PublicPage,
+  { path, language, title, description, picture }: PublicPage,
   content: string,
 ): string {
-  const address = siteUrl + path
-  let page = setTag(setContent(html, content), /(<title>)[^<]*(<\/title>)/, `${title} - Gimlagun`)
+  const address = siteUrl + publicAddress(path, language)
+  let page = setContent(html.replace(alternateLinks, ''), content, language)
+  page = setTag(page, /(<html lang=")[^"]*(")/, language)
+  page = setTag(page, /(<title>)[^<]*(<\/title>)/, `${title} - Gimlagun`)
   page = setTag(page, /(<link rel="canonical" href=")[^"]*(")/, address)
+  page = page.replace(/<link rel="canonical"[^>]*>/, (canonical) => canonical + alternates(path))
+  if (language !== 'en') {
+    page = setTag(
+      page,
+      /(<link rel="manifest" href=")[^"]*(")/,
+      `/manifest.${language}.webmanifest`,
+    )
+  }
   page = setMeta(page, 'name="description"', description)
   page = setMeta(page, 'property="og:title"', `${title} · Gimlagun`)
   page = setMeta(page, 'property="og:description"', description)
   page = setMeta(page, 'property="og:url"', address)
-  return picture ? setMeta(page, 'property="og:image"', siteUrl + picture) : page
+  return picture ? setMeta(page, 'property="og:image"', `${address}.png`) : page
 }
 
-/** index.html for addresses that are not the home, so it must not say that it is. */
+/** index.html for addresses that are not the home, so it must not say that it is, in any language. */
 export function fallbackHtml(html: string): string {
   const canonical = /\s*<link rel="canonical"[^>]*>/
   if (!canonical.test(html)) {
     throw new Error('index.html has no canonical link')
   }
 
-  return html.replace(canonical, '')
+  return html.replace(canonical, '').replace(alternateLinks, '')
 }
 
-export function sitemapXml(paths: string[]): string {
-  const urls = paths.map((path) => `  <url><loc>${escapeHtml(siteUrl + path)}</loc></url>\n`)
+export function sitemapXml(addresses: string[]): string {
+  const urls = addresses.map(
+    (address) => `  <url><loc>${escapeHtml(siteUrl + address)}</loc></url>\n`,
+  )
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('')}</urlset>\n`
 }
 
@@ -181,8 +252,8 @@ async function withApp(
   visit: (app: {
     routines: DefaultRoutine[]
     plans: LibraryPlan[]
-    picture: (routine: DefaultRoutine) => Uint8Array
-    content: (path: string) => Promise<string>
+    picture: (routine: DefaultRoutine, language: Language) => Uint8Array
+    content: (path: string, language: Language) => Promise<string>
   }) => Promise<void>,
 ): Promise<void> {
   const server = await createServer({
@@ -214,7 +285,8 @@ async function withApp(
     await visit({
       routines: defaultRoutines,
       plans: libraryPlans,
-      picture: (routine) => png(sharePictureSvg(routine, theme, measure, bounds)),
+      picture: (routine, language) =>
+        png(sharePictureSvg(routine, language, theme, measure, bounds)),
       content: prerenderPage,
     })
   } finally {
@@ -223,7 +295,7 @@ async function withApp(
 }
 
 /**
- * Adds a copy of index.html to the build for every public page, with its content, the pictures of the library and the
+ * Adds a copy of index.html to the build for every public page in each language, with its content, the pictures of the library and the
  * sitemap. Without the copies GitHub Pages answers those addresses with its 404 page: it opens the
  * app, but search engines skip it and it has no preview of its own.
  */
@@ -252,15 +324,19 @@ export function publicPagesPlugin(): Plugin {
 
         await withApp(config, async ({ routines, plans, picture, content }) => {
           const pages = publicPages(routines, plans)
-          // /library and /plans have a folder and a page: Pages serves the page.
+          const addressOf = ({ path, language }: PublicPage) => publicAddress(path, language)
+          // /library, /plans, /es and /eu have a folder and a page: Pages serves the page.
           for (const page of pages) {
-            const source = publicPageHtml(html, page, await content(page.path))
-            emit(`${page.path.slice(1)}.html`, source)
+            const source = publicPageHtml(html, page, await content(page.path, page.language))
+            emit(`${addressOf(page).slice(1)}.html`, source)
           }
           for (const routine of routines) {
-            emit(`library/${routine.id}.png`, picture(routine))
+            for (const language of languages) {
+              const address = publicAddress(`/library/${routine.id}`, language)
+              emit(`${address.slice(1)}.png`, picture(routine, language))
+            }
           }
-          emit('sitemap.xml', sitemapXml(['/', ...pages.map(({ path }) => path)]))
+          emit('sitemap.xml', sitemapXml(['/', ...pages.map(addressOf)]))
         })
 
         // GitHub Pages serves 404.html for every other address, so that the app opens there too.

@@ -28,7 +28,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
         // Offline, index.html answers for every address. The other pages are only for search
         // engines, link previews and Google's check of who owns the site.
-        globIgnores: ['!(index).html', '{library,plans}/**/*.html'],
+        globIgnores: ['!(index).html', '{library,plans,es,eu}/**/*.html'],
         navigateFallback: '/index.html',
         // Files for search engines, which are not screens of the app.
         navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|google[^/]*\.html)$/],

@@ -27,6 +27,8 @@ describe('starting language', () => {
 
   afterEach(() => {
     vi.restoreAllMocks()
+    window.sessionStorage.clear()
+    window.history.replaceState(null, '', '/')
     document.documentElement.lang = 'en'
   })
 
@@ -42,6 +44,23 @@ describe('starting language', () => {
     const { default: i18n } = await import('@/i18n')
     expect(i18n.language).toBe('eu')
   })
+
+  it('speaks the language of the address for as long as the tab, without storing it', async () => {
+    window.history.replaceState(null, '', '/eu/errutinak')
+    expect((await import('@/i18n')).default.language).toBe('eu')
+    expect(readJson('lang', null)).toBeNull()
+
+    vi.resetModules()
+    window.history.replaceState(null, '', '/routines')
+    expect((await import('@/i18n')).default.language).toBe('eu')
+  })
+
+  it('prefers the language the user picked over the one of the address', async () => {
+    writeJson('lang', 'en')
+    window.history.replaceState(null, '', '/eu')
+    expect((await import('@/i18n')).default.language).toBe('en')
+  })
+
   it('points to the manifest in its language, also after a change', async () => {
     const link = document.createElement('link')
     link.rel = 'manifest'

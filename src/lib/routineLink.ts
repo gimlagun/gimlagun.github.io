@@ -2,6 +2,7 @@ import { exerciseCatalogById } from '@/data/exercises'
 import { formatKinds } from './blockHelpers'
 import type { Block, Exercise, Target } from './blockModel'
 import { isBlock } from './blockValidation'
+import { pathOfAddress } from './publicAddress'
 import { routineFormError, sanitizeBlock } from './routineForm'
 import { createId, type Routine } from './routines'
 import { upgradeSharedBlocks } from './upgrade/upgradeLink'
@@ -292,7 +293,7 @@ export function codeFromHash(hash: string): string | null {
 
 /**
  * Where a pasted link leads inside the app, or null when it is not one of ours. It may come with
- * the rest of a message. Links to library routines work too.
+ * the rest of a message. Links to library routines work too, in any language.
  */
 export function pathFromLink(text: string): string | null {
   const code = /\/shared#r=([\w-]+)/.exec(text)?.[1]
@@ -300,6 +301,9 @@ export function pathFromLink(text: string): string | null {
     return sharedRoutinePath(code)
   }
 
-  const libraryId = /\/library\/([\w-]+)/.exec(text)?.[1]
+  const address = /\/(?:es|eu)\/[\w-]+\/[\w-]+/.exec(text)?.[0]
+  const libraryId = /(?<!\/plans)\/library\/([\w-]+)/.exec(
+    address ? pathOfAddress(address) : text,
+  )?.[1]
   return libraryId ? `/library/${libraryId}` : null
 }

@@ -129,6 +129,26 @@ export function readAllRaw(): Record<string, string> {
   return values
 }
 
+/**
+ * Text that lasts only as long as the browser tab, also when the page loads again. Null when there is
+ * none or storage is unavailable.
+ */
+export function readForTab(key: string): string | null {
+  try {
+    return typeof window === 'undefined' ? null : window.sessionStorage.getItem(storageKey(key))
+  } catch {
+    return null
+  }
+}
+
+export function writeForTab(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(storageKey(key), value)
+  } catch {
+    // Without storage, it is forgotten when the page loads again.
+  }
+}
+
 export function removeStored(key: string): void {
   const storage = getStorage()
   if (!storage) {

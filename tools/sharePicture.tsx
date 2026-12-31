@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ExerciseFigure } from '@/components/ExerciseFigure'
 import { defaultRoutineEstimatedMinutes, type DefaultRoutine } from '@/data/defaultRoutines'
+import type { Language } from '@/i18n'
 import en from '@/i18n/locales/en.json'
+import es from '@/i18n/locales/es.json'
+import eu from '@/i18n/locales/eu.json'
 import { findCharacterScene } from '@/lib/character/scenes'
 import { withPlainColors } from './plainColors'
 
@@ -10,8 +12,19 @@ export const PICTURE = { width: 1200, height: 630 }
 const LEFT = 80
 const TEXT_WIDTH = 590
 const FIGURE = { x: 710, y: 75, width: 430, height: 480 }
-const TITLE_SIZES = [80, 72, 64, 56]
+const TITLE_SIZES = [80, 72, 64, 56, 48]
 const FACT_SIZE = 32
+
+const texts: Record<Language, { exercises: (count: number) => string; more: string }> = {
+  en: { exercises: (count) => `${count} ${count === 1 ? 'exercise' : 'exercises'}`, more: 'more' },
+  es: { exercises: (count) => `${count} ${count === 1 ? 'ejercicio' : 'ejercicios'}`, more: 'más' },
+  eu: { exercises: (count) => (count === 1 ? 'ariketa 1' : `${count} ariketa`), more: 'gehiago' },
+}
+const equipmentLabels = {
+  en: en.catalog.equipment,
+  es: es.catalog.equipment,
+  eu: eu.catalog.equipment,
+}
 
 /** The width of a text in pixels, in the font of the picture. */
 export type Measure = (text: string, size: number) => number
@@ -42,11 +55,11 @@ function fitTitle(name: string, measure: Measure, most: number) {
 }
 
 /** Equipment in at most two lines that break between items, and how many did not fit. */
-export function equipmentLines(labels: string[], measure: Measure): string[] {
+export function equipmentLines(labels: string[], measure: Measure, more = 'more'): string[] {
   const fits = (line: string) => measure(line, FACT_SIZE) <= TEXT_WIDTH
   for (let shown = labels.length; shown > 0; shown -= 1) {
     const items = labels.slice(0, shown)
-    if (shown < labels.length) items.push(`+${labels.length - shown} more`)
+    if (shown < labels.length) items.push(`+${labels.length - shown} ${more}`)
     const lines: string[] = []
     for (const item of items) {
       const longer = lines.length ? `${lines.at(-1)} · ${item}` : item
@@ -74,34 +87,24 @@ export function pictureExercise(routine: DefaultRoutine): string {
   return id
 }
 
-/** Renders to text outside a browser, where the figures still ask about reduced motion. */
-function markup(node: ReactNode): string {
-  const scope = globalThis as { window?: unknown }
-  if (scope.window) return renderToStaticMarkup(node)
-  scope.window = { matchMedia: () => ({ matches: true }) }
-  try {
-    return renderToStaticMarkup(node)
-  } finally {
-    delete scope.window
-  }
-}
-
 /** The picture of a library routine for link previews, as an SVG in the style of `share.png`. */
 export function sharePictureSvg(
   routine: DefaultRoutine,
+  language: Language,
   theme: ReadonlyMap<string, string>,
   measure: Measure,
   bounds: Bounds,
 ): string {
   const exercises = new Set(catalogIds(routine)).size
   const facts = [
-    `${defaultRoutineEstimatedMinutes(routine)} min · ${exercises} ${exercises === 1 ? 'exercise' : 'exercises'}`,
+    `${defaultRoutineEstimatedMinutes(routine)} min · ${texts[language].exercises(exercises)}`,
     ...equipmentLines(
-      routine.equipment.map((id) => en.catalog.equipment[id]),
+      routine.equipment.map((id) => equipmentLabels[language][id]),
       measure,
+      texts[language].more,
     ),
   ]
-  const title = fitTitle(routine.name.en, measure, 3)
+  const title = fitTitle(routine.name[language], measure, 3)
   const lineHeight = title.size * 1.1
   const factHeight = FACT_SIZE * 1.4
 
@@ -113,13 +116,13 @@ export function sharePictureSvg(
 
   // The app frames the whole movement. Here the pose fills the space, whatever it is.
   const drawing = withPlainColors(
-    markup(<ExerciseFigure catalogId={pictureExercise(routine)} label="" still />),
+    renderToStaticMarkup(<ExerciseFigure catalogId={pictureExercise(routine)} label="" still />),
     theme,
   ).replace(/^<svg[^>]*>|<\/svg>$/g, '')
   const box = bounds(drawing)
   const figure = `<svg x="${FIGURE.x}" y="${FIGURE.y}" width="${FIGURE.width}" height="${FIGURE.height}" viewBox="${box.x} ${box.y} ${box.width} ${box.height}">${drawing}</svg>`
 
-  const text = markup(
+  const text = renderToStaticMarkup(
     <>
       <rect {...PICTURE} fill="var(--accent-soft)" />
       <svg x={LEFT} y={top} width={72} height={72} viewBox="0 0 64 64">
