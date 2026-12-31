@@ -8,7 +8,7 @@ import { useToday } from '@/hooks/useToday'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { exercisePath } from '@/lib/exercisePath'
 import { resultName } from '@/lib/exerciseRef'
-import { formatDuration } from '@/lib/format'
+import { formatTotalTime } from '@/lib/format'
 import type { RecentRecord } from '@/lib/improvements'
 import { formatDate, formatNumber } from '@/lib/locale'
 import type { LoggedResult } from '@/lib/loggedResults'
@@ -78,7 +78,7 @@ export function ProgressSummary({
                   <div>
                     <dt className="text-xs font-medium text-ink-muted">{t('history.time')}</dt>
                     <dd className="text-xl font-semibold tabular-nums">
-                      {formatDuration(totalSeconds)}
+                      {formatTotalTime(totalSeconds)}
                     </dd>
                   </div>
                 </dl>

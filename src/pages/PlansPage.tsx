@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { PlanCard } from '@/components/PlanCard'
@@ -9,6 +10,20 @@ import { usePlans } from '@/hooks/usePlans'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
 import { primaryButton } from '@/lib/styles'
+
+/** "2 to 4" only when every number between them suits the plan: 3 and 6 is "3 or 6". */
+function timesAWeek(dayCounts: number[], t: TFunction): string {
+  const days = [...dayCounts].sort((a, b) => a - b)
+  const min = days[0] ?? 0
+  const max = days.at(-1) ?? min
+
+  if (days.length === 1) {
+    return t('plans.readyMadeDays', { days: min })
+  }
+  return days.length > 2 && max - min === days.length - 1
+    ? t('plans.readyMadeRange', { min, max })
+    : t('plans.readyMadeEither', { days: days.slice(0, -1).join(', '), last: max })
+}
 
 export function PlansPage() {
   const { t, i18n } = useTranslation()
@@ -99,7 +114,7 @@ export function PlansPage() {
                 </p>
                 <p className="mt-auto text-xs font-medium text-ink-muted">
                   {plan.goals.map((goal) => t(`planGenerator.goals.${goal}`)).join(' · ')} ·{' '}
-                  {t('plans.readyMadeDays', { days: plan.dayCounts.join('/') })}
+                  {timesAWeek(plan.dayCounts, t)}
                 </p>
               </article>
             </li>

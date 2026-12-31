@@ -10,7 +10,7 @@ import { useRoutines } from '@/hooks/useRoutines'
 import { formatDuration } from '@/lib/format'
 import { loadLoggedResults, loggedResultItems } from '@/lib/loggedResults'
 import { loadSessions, saveSessions, type Routine, type WorkoutSession } from '@/lib/routines'
-import { applySessionLoads, changedLoads } from '@/lib/workout'
+import { applySessionLoads, changedLoads, workoutProgress } from '@/lib/workout'
 import type { FinishedWorkout } from '@/lib/workoutSessionContext'
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 
@@ -29,6 +29,7 @@ export function WorkoutSummary({
   const { t, i18n } = useTranslation()
   const { updateRoutine, saveFailed } = useRoutines()
   const { session } = finished
+  const allDone = workoutProgress(finished.workout) === 100
   const [loadsSaved, setLoadsSaved] = useState(false)
   // Read once: the session just saved is left out, so "last time" is an earlier one.
   const [earlierSessions] = useState(() => loadSessions().filter((item) => item.id !== session.id))
@@ -101,7 +102,7 @@ export function WorkoutSummary({
         ✓
       </span>
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t('workout.completeTitle')}
+        {t(allDone ? 'workout.completeTitle' : 'workout.savedTitle')}
       </h1>
 
       <dl className="grid w-full max-w-sm grid-cols-2 gap-3">

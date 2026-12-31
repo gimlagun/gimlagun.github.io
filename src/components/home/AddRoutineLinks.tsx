@@ -12,8 +12,8 @@ const links = [
   {
     to: '/routines/generate',
     labelKey: 'routineGenerator.page.title',
-    // Sparkles.
-    path: 'M10 5l1.8 5.2L17 12l-5.2 1.8L10 19l-1.8-5.2L3 12l5.2-1.8zM18.5 3v4M16.5 5h4',
+    // Sliders: it goes by the answers.
+    path: 'M4 8h8M16 8h4M4 16h4M12 16h8M14 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM10 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   },
   {
     to: '/routines/new',

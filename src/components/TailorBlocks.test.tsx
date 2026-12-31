@@ -120,7 +120,9 @@ describe('TailorBlocks', () => {
       </RoutinesProvider>,
     )
 
-    expect(screen.getByText('Warm-up:').parentElement).toHaveTextContent('Warm-up: 5 · 3 × 40 kg')
+    expect(screen.getByText('Warm-up:').parentElement).toHaveTextContent(
+      'Warm-up: 5 reps · 3 × 40 kg',
+    )
   })
 })
 

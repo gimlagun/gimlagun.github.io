@@ -5,7 +5,7 @@ import { exerciseCatalogById } from '@/data/exercises'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatTimeSpan } from '@/lib/format'
 import { MAX_SETS, MAX_TARGET_VALUE } from '@/lib/limits'
-import type { Block, Exercise } from '@/lib/blockModel'
+import type { Block, Exercise, Target } from '@/lib/blockModel'
 import { restAfterRound, targetForRound, timedRoundSeconds } from '@/lib/blockHelpers'
 import { blockPreset } from '@/lib/blockPreset'
 import { exerciseAmount } from '@/lib/exerciseAmount'
@@ -15,7 +15,7 @@ import {
   exerciseName,
   resolveSides,
 } from '@/lib/exerciseRef'
-import { formatAmount, formatMetricValue } from '@/lib/metrics'
+import { amountWithUnit, formatAmount, formatMetricValue } from '@/lib/metrics'
 import type { GeneratorOptions } from '@/lib/planGenerator'
 import type { Metric, WarmupSet } from '@/lib/routines'
 import { blockSets } from '@/lib/swapExercise'
@@ -28,18 +28,28 @@ function metaLine(parts: Array<string | false>): string {
   return parts.filter((part): part is string => Boolean(part)).join(' · ')
 }
 
-function blockMeta(block: Block, t: (key: string) => string): string {
+function blockMeta(block: Block, t: TFunction): string {
   const { format } = block
+  const count = blockSets(block) ?? 0
   const time = (key: string, seconds: number) =>
     seconds > 0 && `${t(`routines.blockMeta.${key}`)}: ${formatTimeSpan(seconds)}`
-  const rounds = `${t('routines.blockMeta.rounds')}: ${blockSets(block)}`
+  const rounds = t('routines.blockMeta.roundCount', { count })
+  /**
+   * The window of a set or round holds its rest too, so it reads as when the next one starts. That
+   * is only true with a next one, and with no rest added after the window.
+   */
+  const window = (next: string, duration: string) =>
+    format.kind === 'every' &&
+    (count > 1 && format.restBetweenRounds === 0
+      ? t(`routines.blockMeta.${next}`, { time: formatTimeSpan(format.seconds) })
+      : time(duration, format.seconds))
 
   switch (blockPreset(block)) {
     case 'sets':
       return metaLine([
-        `${t('routines.sets')}: ${blockSets(block)}`,
-        // The window of a set, or the clock of a hold.
-        format.kind === 'every' && time('setDuration', format.seconds),
+        t('progress.setCount', { count }),
+        window('nextSet', 'setDuration'),
+        // The clock of a hold.
         format.kind === 'timed' && time('setDuration', timedRoundSeconds(block)),
         format.kind === 'untilDone' && time('rest', format.restBetweenRounds),
         format.kind === 'every' && time('rest', format.restBetweenRounds),
@@ -48,7 +58,9 @@ function blockMeta(block: Block, t: (key: string) => string): string {
     case 'circuit':
       return metaLine([
         rounds,
-        format.kind === 'every' && time('roundDuration', format.seconds),
+        format.kind === 'every' && format.per === 'exercise'
+          ? t('routines.blockMeta.nextExercise', { time: formatTimeSpan(format.seconds) })
+          : window('nextRound', 'roundDuration'),
         format.kind === 'timed' && time('roundDuration', timedRoundSeconds(block)),
         format.kind === 'untilDone' && time('restBetweenExercises', format.restBetweenExercises),
         format.kind === 'timed' && time('restBetweenExercises', format.restSeconds),
@@ -76,9 +88,7 @@ function blockMeta(block: Block, t: (key: string) => string): string {
     case 'emom':
       return format.kind === 'every' ? `${format.rounds} × ${formatTimeSpan(format.seconds)}` : ''
     case 'ladder':
-      return (block.exercises[0]?.targets ?? [])
-        .map((target) => formatAmount(target.metric, target.value))
-        .join(' · ')
+      return amountList(block.exercises[0]?.targets ?? [], t)
     case 'forTime':
       return metaLine([
         rounds,
@@ -87,6 +97,18 @@ function blockMeta(block: Block, t: (key: string) => string): string {
           `${t('workout.timeCap')}: ${formatTimeSpan(format.capSeconds ?? 0)}`,
       ])
   }
+}
+
+/** The amounts of the rounds: "21 · 15 · 9 reps", with the word once when all of them count reps. */
+function amountList(targets: readonly Target[], t: TFunction): string {
+  const onlyReps = targets.every(({ metric, value }) => metric === 'reps' && value !== null)
+  return targets
+    .map(({ metric, value }, index) =>
+      onlyReps && index < targets.length - 1
+        ? formatAmount(metric, value)
+        : amountWithUnit(metric, value, t),
+    )
+    .join(' · ')
 }
 
 /** Two opposite arrows: the same width in every language, unlike the word. */
@@ -156,12 +178,14 @@ function exerciseAmountText(
   const text = (target: typeof first) =>
     held
       ? formatAmount('time', exerciseAmount(block, exercise))
-      : target.value === null
-        ? t('workout.openTarget')
-        : formatAmount(target.metric, target.value)
+      : amountWithUnit(target.metric, target.value, t)
 
   if (targets.length === 1) {
     return text(first)
+  }
+
+  if (targets.every((target) => target.weightKg === null) && sameEffort(exercise)) {
+    return amountList(targets, t)
   }
 
   // The effort is said once when it is the same in every round, else with its round.
@@ -175,7 +199,8 @@ function exerciseAmountText(
       (target) =>
         (target.weightKg === null
           ? text(target)
-          : `${text(target)} × ${formatWeight(target.weightKg, unit)} ${unit}`) + effort(target),
+          : `${target.value === null ? text(target) : formatAmount(target.metric, target.value)} × ${formatWeight(target.weightKg, unit)} ${unit}`) +
+        effort(target),
     )
     .join(' · ')
 }
@@ -357,12 +382,9 @@ function ExerciseSummaryRow({
         <span className="font-medium">{t('workout.warmup')}:</span>{' '}
         {warmup
           .map((set) =>
-            [
-              formatMetricValue(metric, set.value),
-              set.weightKg === null ? null : `${formatWeight(set.weightKg, unit)} ${unit}`,
-            ]
-              .filter(Boolean)
-              .join(' × '),
+            set.weightKg === null
+              ? amountWithUnit(metric, set.value, t)
+              : `${formatMetricValue(metric, set.value)} × ${formatWeight(set.weightKg, unit)} ${unit}`,
           )
           .join(' · ')}
       </p>
@@ -450,12 +472,12 @@ function ExerciseSummaryRow({
           aria-controls={panelId}
           className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
         >
-          {/* Next to Swap there is no room for both on one line on a phone. */}
+          {/* Next to Swap there is no room for both on one line on a phone. Without it, only long ones wrap. */}
           <span
             className={
               swap
                 ? 'flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3'
-                : 'flex min-w-0 flex-1 items-center justify-between gap-3'
+                : 'flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3'
             }
           >
             <span className="font-medium">{name}</span>

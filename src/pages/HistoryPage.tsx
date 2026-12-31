@@ -7,7 +7,7 @@ import { SaveError } from '@/components/history/SaveError'
 import { SessionCard } from '@/components/history/SessionCard'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { subscribeDataReplaced } from '@/lib/dataEvents'
-import { formatDistance, formatDuration } from '@/lib/format'
+import { formatDistance, formatTotalTime } from '@/lib/format'
 import { summarizeSessions } from '@/lib/history'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { loadLoggedResults, type LoggedResult } from '@/lib/loggedResults'
@@ -319,7 +319,7 @@ export function HistoryPage() {
 
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Stat label={t('history.workouts')} value={String(stats.workouts)} />
-              <Stat label={t('history.time')} value={formatDuration(stats.totalSeconds)} />
+              <Stat label={t('history.time')} value={formatTotalTime(stats.totalSeconds)} />
               {stats.volumeKg > 0 ? (
                 <Stat
                   label={t('history.volume')}

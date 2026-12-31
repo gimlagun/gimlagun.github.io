@@ -514,7 +514,9 @@ export function PlanGeneratorPage() {
       {draftNotice}
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">{t('planGenerator.goal')}</legend>
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
+          {t('planGenerator.goal')}
+        </legend>
         <div className="flex flex-wrap gap-2">
           {GOALS.map((id) => (
             <button
@@ -552,7 +554,7 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
           {t('planGenerator.experience')}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -571,12 +573,14 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">{t('plans.timesHeading')}</legend>
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
+          {t('plans.timesHeading')}
+        </legend>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
           {t('planGenerator.sessionLength')}
         </legend>
         <div className="flex flex-wrap gap-2">
@@ -595,21 +599,23 @@ export function PlanGeneratorPage() {
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
           {t('planGenerator.equipment')}
         </legend>
         <EquipmentPicker equipment={equipment} onChange={setEquipment} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
           {t('planGenerator.easeOn')}
         </legend>
         <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
       </fieldset>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">{t('balanceWork.label')}</legend>
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
+          {t('balanceWork.label')}
+        </legend>
         <BalancePicker
           value={balance ?? null}
           onChange={(value) => setBalance(value ?? undefined)}
@@ -618,7 +624,9 @@ export function PlanGeneratorPage() {
 
       {joinsQualities({ goal, sessionMinutes }) ? (
         <fieldset className="flex flex-col gap-3">
-          <legend className="text-xl font-semibold tracking-tight">{t('otherCardio.label')}</legend>
+          <legend className="mb-3 text-xl font-semibold tracking-tight">
+            {t('otherCardio.label')}
+          </legend>
           <OtherCardioPicker
             value={otherCardio ?? null}
             onChange={(value) => setOtherCardio(value ?? undefined)}

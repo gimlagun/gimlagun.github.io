@@ -18,3 +18,13 @@ declare module 'node:process' {
   const process: { argv: string[]; exitCode?: number }
   export default process
 }
+
+declare module 'node:util' {
+  export function parseArgs<
+    Options extends Record<string, { type: 'string'; default: string }>,
+  >(config: {
+    args: string[]
+    allowPositionals: boolean
+    options: Options
+  }): { values: Record<keyof Options, string>; positionals: string[] }
+}

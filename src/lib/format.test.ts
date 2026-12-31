@@ -7,6 +7,7 @@ import {
   formatEstimate,
   formatPace,
   formatTimeSpan,
+  formatTotalTime,
 } from './format'
 
 describe('formatDuration', () => {
@@ -47,13 +48,22 @@ describe('formatTimeSpan', () => {
   })
 })
 
+describe('formatTotalTime', () => {
+  it('leaves the seconds out of anything over a minute', () => {
+    expect(formatTotalTime(50_400)).toBe('14 h')
+    expect(formatTotalTime(51_610)).toBe('14 h 20 min')
+    expect(formatTotalTime(3_599)).toBe('1 h')
+    expect(formatTotalTime(12)).toBe('12 s')
+  })
+})
+
 describe('formatEstimate', () => {
   it('rounds up to five-minute steps with an approximate marker', () => {
-    expect(formatEstimate(0)).toBe('≈ 0 s')
-    expect(formatEstimate(30)).toBe('≈ 5 min')
-    expect(formatEstimate(2690)).toBe('≈ 45 min')
-    expect(formatEstimate(2701)).toBe('≈ 50 min')
-    expect(formatEstimate(5400)).toBe('≈ 1 h 30 min')
+    expect(formatEstimate(0)).toBe('0 s')
+    expect(formatEstimate(30)).toBe('5 min')
+    expect(formatEstimate(2690)).toBe('45 min')
+    expect(formatEstimate(2701)).toBe('50 min')
+    expect(formatEstimate(5400)).toBe('1 h 30 min')
   })
 })
 

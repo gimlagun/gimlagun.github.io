@@ -188,10 +188,7 @@
     "backToRoutines": "Back to routines",
     "new": "New routine",
     "library": "Library",
-    "exercises": "Exercises",
-    "sets": "Sets",
     "perSide": "per side",
-    "estimatedTime": "Est. time",
     "start": "Start",
     "moreOptions": "More options",
     "added": "Added to your routines.",
@@ -209,7 +206,11 @@
     "sessionSets": "{{done}} / {{total}} sets",
     "sessionSetsDone": "Sets: {{done}}",
     "blockMeta": {
-      "rounds": "Rounds",
+      "roundCount_one": "{{count}} round",
+      "roundCount_other": "{{count}} rounds",
+      "nextSet": "New set every {{time}}",
+      "nextRound": "New round every {{time}}",
+      "nextExercise": "New exercise every {{time}}",
       "roundDuration": "Round duration",
       "setDuration": "Set duration",
       "rest": "Rest",
@@ -478,6 +479,7 @@
     "confirmAll": "All as planned",
     "resultsConfirmed": "Results confirmed",
     "completeTitle": "Workout complete",
+    "savedTitle": "Workout saved",
     "setsDone": "Sets",
     "backToRoutines": "Back to routines",
     "backToWorkout": "Back to workout",
@@ -534,7 +536,16 @@
     "intro": "Everything is stored only in this browser. Export a backup before clearing site data or changing device.",
     "exportTitle": "Export backup",
     "exportAction": "Download backup",
-    "counts": "Routines: {{routines}} · Plans: {{plans}} · Sessions: {{sessions}} · Logged results: {{results}}",
+    "counts": {
+      "routines_one": "{{count}} routine",
+      "routines_other": "{{count}} routines",
+      "plans_one": "{{count}} plan",
+      "plans_other": "{{count}} plans",
+      "sessions_one": "{{count}} session",
+      "sessions_other": "{{count}} sessions",
+      "results_one": "{{count}} logged result",
+      "results_other": "{{count}} logged results"
+    },
     "importTitle": "Import backup",
     "importBody": "Replaces the data on this device.",
     "importAction": "Choose file",
@@ -1065,6 +1076,7 @@
   },
   "feedback": {
     "title": "Feedback",
+    "account": "You need a GitHub account to send this.",
     "kind": "Type",
     "kinds": {
       "bug": "Bug",
@@ -1077,7 +1089,7 @@
     "detailsPlaceholder": "What happened, what you expected, or what you would like to see…",
     "includeContext": "Include technical details (language, screen size, browser)",
     "submit": "Continue on GitHub",
-    "hint": "Opens a prefilled GitHub issue. You need a GitHub account to submit it.",
+    "hint": "Opens a GitHub issue with your text already filled in.",
     "opened": "GitHub should have opened in a new tab.",
     "fallback": "Open it again"
   },
@@ -1156,6 +1168,8 @@
     },
     "readyMadeTitle": "Ready-made plans",
     "readyMadeDays": "{{days}} times a week",
+    "readyMadeRange": "{{min}} to {{max}} times a week",
+    "readyMadeEither": "{{days}} or {{last}} times a week",
     "planRotation": "Rotation",
     "planLongest": "Longest session: about {{minutes}} min.",
     "planReadOnly": "The routines of a ready-made plan can't be changed here. Once the plan is saved, you can make a copy of any of them and change it.",
@@ -1256,7 +1270,7 @@
       "make": "Make a plan"
     },
     "check": {
-      "title": "See if you improve?",
+      "title": "Want to see if it works?",
       "intro": "Optional. Choose one check now and repeat it after four weeks. It shows what the weights can't.",
       "tests": {
         "jump": "Longest jump",

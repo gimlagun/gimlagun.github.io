@@ -595,7 +595,7 @@ export function ExerciseCatalogPicker({
                             <span className="truncate text-sm font-semibold">
                               {localizedText(exercise.name, language)}
                             </span>
-                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted">
+                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-muted">
                               {t(`catalog.categories.${exercise.category}`)}
                             </span>
                           </span>

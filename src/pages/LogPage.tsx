@@ -277,13 +277,13 @@ export function LogPage() {
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">{t('log.sets')}</legend>
+          <legend className="mb-2 text-sm font-medium">{t('log.sets')}</legend>
           <ol className="flex flex-col gap-2">
             {draftSets.map((set, index) => (
               <li key={index} className="flex items-end gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <label htmlFor={`${idPrefix}-set-${index}`} className="text-xs text-ink-muted">
-                    {t('log.set', { index: index + 1 })}
+                    {t('log.set', { index: index + 1 })} · {t(`metrics.${metric}`)}
                   </label>
                   <NumberInput
                     id={`${idPrefix}-set-${index}`}

@@ -34,6 +34,11 @@ export function formatTimeSpan(totalSeconds: number): string {
   return parts.join(' ')
 }
 
+/** A sum of many workouts: whole minutes, because nobody needs the seconds of "14 h 20 min". */
+export function formatTotalTime(totalSeconds: number): string {
+  return formatTimeSpan(totalSeconds < 60 ? totalSeconds : Math.round(totalSeconds / 60) * 60)
+}
+
 /** Estimates are rounded up to this many minutes, so they stay on the safe side. */
 const estimateStepMinutes = 5
 
@@ -54,9 +59,9 @@ export function estimateChange(before: number, after: number): { from: number; t
   return { from: minutes(before), to: minutes(after) }
 }
 
-/** Approximate duration for routine estimates: five-minute steps, prefixed with "≈". */
+/** Approximate duration for routine estimates: five-minute steps. */
 export function formatEstimate(totalSeconds: number): string {
-  return `≈ ${formatTimeSpan(estimatedMinutes(totalSeconds) * 60)}`
+  return formatTimeSpan(estimatedMinutes(totalSeconds) * 60)
 }
 
 export function formatDistance(meters: number): string {

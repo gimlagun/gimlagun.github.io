@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { formatTimeSpan } from './format'
 import { formatNumber } from './locale'
 import type { Amount } from './blockModel'
@@ -41,4 +42,18 @@ export function formatAmount(metric: Metric, value: Amount): string {
   return value.max === null
     ? `${formatMetricValue(metric, value.min)}+`
     : `${formatMetricValue(metric, value.min)}–${formatMetricValue(metric, value.max)}`
+}
+
+/** An amount that says what it counts: "10 reps", "8–12 reps", "30 s", or "Max" when it is open. */
+export function amountWithUnit(metric: Metric, value: Amount, t: TFunction): string {
+  if (value === null) {
+    return t('workout.openTarget')
+  }
+  if (metric !== 'reps') {
+    return formatAmount(metric, value)
+  }
+
+  return typeof value === 'number'
+    ? t('workout.repCount', { count: value })
+    : t('workout.repsAmount', { amount: formatAmount(metric, value) })
 }

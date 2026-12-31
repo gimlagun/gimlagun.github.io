@@ -8,15 +8,15 @@ import { BlockCard } from '@/components/editor/BlockCard'
 import { BlockOutline } from '@/components/editor/BlockOutline'
 import { EditorContext } from '@/components/editor/editorContext'
 import { FieldError } from '@/components/editor/fields'
+import { RoutineStats } from '@/components/RoutineStats'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import type { Block, Exercise } from '@/lib/blockModel'
 import { blockPreset, createPresetBlock, type StartingPoint } from '@/lib/blockPreset'
-import { routineEstimate } from '@/lib/timeEstimate'
 import { isRoutineDraft } from '@/lib/formDrafts'
-import { formatEstimate, formatTimeSpan } from '@/lib/format'
+import { formatTimeSpan } from '@/lib/format'
 import { readReadySeconds, readySecondsOptions } from '@/lib/readySeconds'
 import { isFromLibrary } from '@/lib/libraryVersion'
 import { normalizeExerciseQuery, numberedName } from '@/lib/planSource'
@@ -461,9 +461,7 @@ function RoutineForm() {
                 <h2 className="text-xl font-semibold tracking-tight">
                   {t('routines.blocksHeading')}
                 </h2>
-                <p className="text-xs font-medium text-ink-muted">
-                  {t('routines.estimatedTime')}: {formatEstimate(routineEstimate(blocks))}
-                </p>
+                <RoutineStats routine={{ blocks }} />
               </div>
 
               <ol className="flex flex-col gap-3">

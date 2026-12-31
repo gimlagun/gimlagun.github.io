@@ -68,6 +68,16 @@ describe('plan pages', { timeout: 20_000 }, () => {
     expect(screen.getByRole('link', { name: 'Start Leg day' })).toBeInTheDocument()
   })
 
+  it('says how often a ready-made plan is done, as a range only when it is one', async () => {
+    await renderAt('/plans')
+
+    expect(screen.getAllByText(/ 2 or 3 times a week$/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/ 2 to 4 times a week$/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/ 3 or 6 times a week$/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/ 4 times a week$/).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/\d\/\d/)).not.toBeInTheDocument()
+  })
+
   it('lists the plan in use and the ones that wait', async () => {
     savePlans([plan, testPlan({ id: 'other', name: 'Other', currentSince: null })])
     await renderAt('/plans')

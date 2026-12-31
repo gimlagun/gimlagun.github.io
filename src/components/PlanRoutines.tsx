@@ -145,7 +145,7 @@ function PlanRoutineRow({
               {index + 1}. {routine?.name ?? t('plans.missingRoutine')}
             </span>
             {isNext ? (
-              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
                 {t('plans.nextUp')}
               </span>
             ) : null}

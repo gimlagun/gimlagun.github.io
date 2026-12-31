@@ -691,7 +691,7 @@ in the editor, in plan schedules and in the library. It is deliberately **conser
 - Each block adds a changeover before the next one: `transitionSeconds` or `changeoverSeconds`, which is 60 s
   less the spare time of an `every` block's last window. A block that starts on its own takes at least 10 s.
 
-`formatEstimate` rounds **up** to five-minute steps (`estimatedMinutes` in `src/lib/format.ts`), with "≈".
+`formatEstimate` rounds **up** to five-minute steps (`estimatedMinutes` in `src/lib/format.ts`).
 The estimate is derived when needed and never stored.
 
 ## The editor

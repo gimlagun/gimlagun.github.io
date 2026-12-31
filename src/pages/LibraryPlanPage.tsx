@@ -136,7 +136,9 @@ export function LibraryPlanPage() {
       </section>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="text-xl font-semibold tracking-tight">{t('plans.timesHeading')}</legend>
+        <legend className="mb-3 text-xl font-semibold tracking-tight">
+          {t('plans.timesHeading')}
+        </legend>
         <p className="text-sm text-ink-muted">{t('plans.timesHint')}</p>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
       </fieldset>

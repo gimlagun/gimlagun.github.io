@@ -13,7 +13,7 @@ import { swapChoices } from '@/lib/swapChoices'
 import { ExerciseFigure } from './ExerciseFigure'
 import { ExerciseInstructions } from './ExerciseInstructions'
 
-const chip = 'rounded-full border border-line px-2 py-0.5 text-[11px] font-medium text-ink-muted'
+const chip = 'rounded-full border border-line px-2 py-0.5 text-xs font-medium text-ink-muted'
 
 const sectionLabel = 'text-xs font-semibold tracking-wide text-ink uppercase'
 

@@ -1214,7 +1214,8 @@ describe('App', () => {
   it('shows an estimate on every library card and filters by duration', async () => {
     await renderAt('/library')
 
-    const estimates = () => screen.getAllByText(/^≈ /).map((element) => element.textContent)
+    const estimates = () =>
+      screen.getAllByText(/^(\d+ h )?\d+ min$|^\d+ h$/).map((element) => element.textContent)
     expect(estimates()).toHaveLength(defaultRoutines.length)
 
     // Shortest routines come first within a category section; a second day follows its first day.
@@ -1222,7 +1223,7 @@ describe('App', () => {
     const minutes = within(strength)
       .getAllByRole('article')
       .filter((card) => !card.querySelector('h3 a')?.getAttribute('href')?.endsWith('-b'))
-      .map((card) => Number(/≈ (\d+) min/.exec(card.textContent ?? '')?.[1]))
+      .map((card) => Number(/(\d+) min/.exec(card.textContent ?? '')?.[1]))
     expect(minutes.length).toBeGreaterThan(10)
     expect(minutes).toEqual([...minutes].sort((a, b) => a - b))
 
@@ -1237,7 +1238,7 @@ describe('App', () => {
 
     expect(estimates()).toHaveLength(quick.length)
     for (const text of estimates()) {
-      expect(Number(/^≈ (\d+) min$/.exec(text ?? '')?.[1])).toBeLessThanOrEqual(20)
+      expect(Number(/^(\d+) min$/.exec(text ?? '')?.[1])).toBeLessThanOrEqual(20)
     }
     expect(screen.getByRole('link', { name: 'Arms express' })).toBeInTheDocument()
 
@@ -1250,8 +1251,8 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
     expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(screen.getAllByText('Sets: 4 · Set duration: 2 min 45 s').length).toBeGreaterThan(0)
-    expect(screen.getByText(/Est\. time: ≈ \d/)).toBeInTheDocument()
+    expect(screen.getAllByText('4 sets · New set every 2 min 45 s').length).toBeGreaterThan(0)
+    expect(screen.getByText(/^\d+ exercises · \d+ sets · \d/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Save for later' }))
 
@@ -1346,7 +1347,7 @@ describe('App', () => {
 
     await renderAt('/routines/routine-2')
 
-    expect(screen.getByText('Rounds: 2 · Round duration: 3 min')).toBeInTheDocument()
+    expect(screen.getByText('2 rounds · New round every 3 min')).toBeInTheDocument()
     expect(screen.queryByText(/rest between/i)).not.toBeInTheDocument()
   })
 
@@ -1434,7 +1435,7 @@ describe('App', () => {
 
       finishWorkout()
 
-      expect(screen.getByRole('heading', { name: /workout complete/i })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Workout saved' })).toBeInTheDocument()
 
       const session = loadSessions()[0]
       expect(session?.items).toHaveLength(1)
@@ -1443,6 +1444,24 @@ describe('App', () => {
         catalogId: 'bench-press',
         actual: { value: 10, weightKg: 40, rpe: null, durationSeconds: null },
       })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('calls a workout complete only when every set was done', async () => {
+    vi.useFakeTimers()
+
+    try {
+      saveRoutines([pushDay])
+      await renderAt('/workout/routine-1')
+
+      tickSet(/bench press.*set 1/i)
+      tickSet(/bench press.*set 2/i)
+      expect(screen.getByText('2 / 2 sets')).toBeInTheDocument()
+      finishWorkout()
+
+      expect(screen.getByRole('heading', { name: 'Workout complete' })).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -1512,7 +1531,8 @@ describe('App', () => {
     expect(screen.getByText('View exercises')).toBeInTheDocument()
     expect(screen.getAllByText('10 × 40 kg')).toHaveLength(1)
     expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
-    expect(screen.getAllByText('42:00')).toHaveLength(2)
+    expect(screen.getByText('42:00')).toBeInTheDocument()
+    expect(screen.getByText('42 min')).toBeInTheDocument()
     expect(screen.getByText('400 kg')).toBeInTheDocument()
   })
 
@@ -1658,7 +1678,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /^1\. push day/i }))
 
     expect(screen.getByText('Bench press')).toBeInTheDocument()
-    expect(screen.getByText('Sets: 2')).toBeInTheDocument()
+    expect(screen.getByText('2 sets')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /open routine/i })).toHaveAttribute(
       'href',
       '/routines/routine-1',

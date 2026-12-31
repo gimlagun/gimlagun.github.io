@@ -81,7 +81,7 @@ describe('DataPage counts', () => {
     saveRoutines([routine, { ...routine, id: 'b', planOnly: true }])
     renderPage()
 
-    expect(screen.getByText(/^Routines: 1 ·/)).toBeInTheDocument()
+    expect(screen.getByText(/^1 routine · 0 plans ·/)).toBeInTheDocument()
   })
 })
 

@@ -1,4 +1,5 @@
 // Photographs pages of the app at 320 and 1920 px in the three languages, and says which are too wide.
+// Options, after the rest: --widths=320,390,1280,1920 --theme=dark --languages=en,eu
 //   npm run build && npm run preview -- --port 5231     (in another terminal)
 //   npx vite-node tools/trial/pages.ts <folder> /plans,/library/full-body-a [http://localhost:5231] [data.json] [selector] [user agent]
 // The data is an object with what the app has stored, such as { "sessions": [...] }. What the selector finds
@@ -7,10 +8,20 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
+import { parseArgs } from 'node:util'
 import { withChrome } from '../figures/chrome'
 
-const [folder, paths, base = 'http://localhost:5231', data, selector, userAgent] =
-  process.argv.slice(2)
+const { values: options, positionals } = parseArgs({
+  args: process.argv.slice(2),
+  allowPositionals: true,
+  options: {
+    widths: { type: 'string', default: '320,1920' },
+    theme: { type: 'string', default: 'light' },
+    languages: { type: 'string', default: 'en,es,eu' },
+  },
+})
+const [folder, paths, base = 'http://localhost:5231', data, selector, userAgent] = positionals
+const widths = options.widths.split(',').map(Number)
 if (!folder || !paths) {
   throw new Error(
     'Usage: vite-node tools/trial/pages.ts <folder> <path,path> [address] [data.json] [selector] [user agent]',
@@ -38,16 +49,17 @@ await withChrome(out, async ({ send, open, save }) => {
     })
   }
 
-  for (const width of [320, 1920]) {
+  for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', {
       width,
-      height: width < 600 ? 568 : 1080,
+      height: width < 600 ? (width < 360 ? 568 : 844) : width < 1920 ? 800 : 1080,
       deviceScaleFactor: 1,
       mobile: width < 600,
     })
-    for (const language of ['en', 'es', 'eu']) {
+    for (const language of options.languages.split(',')) {
       await open(base)
       await evaluate(`localStorage.setItem('gimlagun:lang', '${JSON.stringify(language)}')`)
+      await evaluate(`localStorage.setItem('gimlagun:theme', '${JSON.stringify(options.theme)}')`)
       for (const [key, value] of Object.entries(stored)) {
         const item = JSON.stringify(JSON.stringify(value))
         await evaluate(`localStorage.setItem('gimlagun:${key}', ${item})`)
@@ -74,7 +86,7 @@ await withChrome(out, async ({ send, open, save }) => {
             title: document.querySelector('h1')?.textContent ?? 'NO TITLE',
           }
         })()`)
-        const name = `${path.replaceAll('/', '_').slice(1)}-${language}-${width}`
+        const name = `${path.replaceAll('/', '_').slice(1)}-${language}-${width}${options.theme === 'dark' ? '-dark' : ''}`
         await save(join(out, `${name}.png`), {
           x: 0,
           y: 0,

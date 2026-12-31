@@ -245,12 +245,9 @@ export function DataPage() {
       <section className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
         <h2 className="text-lg font-semibold">{t('data.exportTitle')}</h2>
         <p className="mt-3 text-xs font-medium text-ink-muted">
-          {t('data.counts', {
-            routines: counts.routines,
-            sessions: counts.sessions,
-            plans: counts.plans,
-            results: counts.results,
-          })}
+          {(['routines', 'plans', 'sessions', 'results'] as const)
+            .map((kind) => t(`data.counts.${kind}`, { count: counts[kind] }))
+            .join(' · ')}
         </p>
         <p className="mt-1 text-xs text-ink-muted">
           {lastBackupAt

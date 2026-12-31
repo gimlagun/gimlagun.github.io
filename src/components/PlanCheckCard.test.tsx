@@ -59,17 +59,17 @@ describe('the check of a plan', { timeout: 20_000 }, () => {
   it('goes away for good after a no', async () => {
     const view = await renderAt('/plans/plan-1')
     fireEvent.click(screen.getByRole('button', { name: 'No, thanks' }))
-    expect(screen.queryByText('See if you improve?')).not.toBeInTheDocument()
+    expect(screen.queryByText('Want to see if it works?')).not.toBeInTheDocument()
     view.unmount()
 
     await renderAt('/plans/plan-1')
-    expect(screen.queryByText('See if you improve?')).not.toBeInTheDocument()
+    expect(screen.queryByText('Want to see if it works?')).not.toBeInTheDocument()
     expect(loadPlans()[0]?.check).toBeNull()
   })
 
   it('is a line at home after the first workout, until a no', async () => {
     const view = await renderAt('/routines')
-    expect(screen.queryByText(/See if you improve|Want to see/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Want to see/)).not.toBeInTheDocument()
     view.unmount()
 
     saveSessions([
