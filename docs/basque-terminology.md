@@ -205,14 +205,15 @@ for running. Never use
 ## Open questions
 
 - **Rotator cuff.** We use `errotatzaileen zorroa`, as a [hospital][sjd], a [health insurer][imq] and a [physiotherapy clinic][himugi] do;
-  [another one][azula] writes `errotadoreen zorroa`. But the coach training manual has `biratzaileen mahukatxoa`, and Wikipedia
+  [another one][azula] writes `errotadoreen zorroa`, and a [Bizkaia talk on the shoulder][shoulder] `birakarien zorroa`: most agree on
+  `zorroa`, and only the first word changes. But the coach training manual has `biratzaileen mahukatxoa`, and Wikipedia
   `errotatzaileen mahuka`. The traumatology dictionary has no entry. Ask a Basque-speaking health professional.
 - **Squat, lunge and dip.** Ask Basque-speaking coaches what they say in class: `squata`, `sentadilla` or `kokorikatzea`; `aurrerapausoa`
   or `zangokada`; `dip-a` or `fondoa`. The squat matters most: it is in 19 names, and the sources split three ways.
 - **To read:** the strength exercises for teenagers of the [Gipuzkoa Council][gipuzkoa]. Its site was down on 2027-01-01. A search engine
   quotes `Bizeps Curl-a`, `Tricep dips` and `sentadilak` from it, not checked.
-- **Not reachable by a program:** the theses of the university (ADDI) and a [Bizkaia talk on the shoulder][shoulder] ask for a human check, and
-  a [manual of the Basque School of Sport][manual] did not open. Worth reading by hand, the talk for the rotator cuff above all.
+- **Not reachable by a program:** the theses of the university (ADDI) ask for a human check, and a [manual of the Basque School of
+  Sport][manual] did not open. Worth reading by hand.
 - **Gyms do not help:** the pages in Basque that we read, of four gyms, name no exercise.
 
 **Changing a name** means a new voice clip as well (`docs/workout-model.md`, the voice section), and the Basque address of a page
