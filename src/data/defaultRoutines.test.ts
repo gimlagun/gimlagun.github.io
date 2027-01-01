@@ -348,6 +348,30 @@ describe('default routines library', () => {
     }
   })
 
+  it('gives the advice that the criteria ask for', () => {
+    const missing = defaultRoutines.flatMap(({ id, levels, points = {}, ...routine }) => {
+      const ids = routineCatalogIds({ id, levels, points, ...routine })
+      const has = (...wanted: string[]) => wanted.some((each) => ids.includes(each))
+      const beginner = levels.includes('beginner')
+      const needs = {
+        // A rack or somebody watching, where the bar can pin you down.
+        check: has('back-squat', 'bench-press', 'incline-bench-press', 'close-grip-bench-press'),
+        easier:
+          (beginner && has('push-up')) ||
+          (!beginner && levels.includes('intermediate') && has('pull-up', 'chin-up')),
+        // Strength and jumps for a sport say how they fit around it.
+        when: /^(?!power).*(-strength|-endurance)(-|$)/.test(id) && routine.sports.length > 0,
+      }
+      return Object.entries(needs)
+        .filter(([point, needed]) => needed && !(point in points))
+        .map(([point]) => `${id}: ${point}`)
+    })
+    expect(missing).toEqual([
+      // Its check asks for five clean pull-ups before starting.
+      'first-muscle-up: easier',
+    ])
+  })
+
   it('puts the points of a routine in one order, under their labels', () => {
     const labels = (id: string, language: string) => {
       const routine = defaultRoutines.find((each) => each.id === id)!

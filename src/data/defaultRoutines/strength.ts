@@ -15,9 +15,9 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Zure lehen indar-eguna gimnasioan: ariketa bat mugimendu nagusi bakoitzerako.',
     },
     description: {
-      en: 'One exercise at a time, and two for the core to finish.',
-      es: 'Un ejercicio detrás de otro, y dos de core para terminar.',
-      eu: 'Ariketa bat bestearen atzetik, eta core-ko bi amaitzeko.',
+      en: 'Sets of ten with plenty of rest, so that you can think about the technique.',
+      es: 'Series de diez con descanso de sobra, para que puedas fijarte en la técnica.',
+      eu: 'Hamarreko serieak atseden nahikoarekin, teknikari erreparatu ahal izateko.',
     },
     points: { setup: sharedAdvice.easyStart },
     cue: 'learn',
@@ -68,9 +68,9 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Gorputz osoa A-rekin txandakatzeko eguna, dena bi aldiz lantzeko.',
     },
     description: {
-      en: 'Machines and dumbbells, and two exercises for the core to finish.',
-      es: 'Máquinas y mancuernas, y dos ejercicios de core para terminar.',
-      eu: 'Makinak eta mankuernak, eta core-ko bi ariketa amaitzeko.',
+      en: 'The machines guide you in the first exercises, and the dumbbells ask for a little more balance.',
+      es: 'Las máquinas te guían en los primeros ejercicios, y las mancuernas piden algo más de equilibrio.',
+      eu: 'Makinek gidatzen zaituzte lehen ariketetan, eta mankuernek oreka pixka bat gehiago eskatzen dute.',
     },
     points: { setup: sharedAdvice.easyStart },
     cue: 'learn',
@@ -121,11 +121,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Bost eta zortzi errepikapen arteko serie arinak, mugimendu bakoitza ondo ikasteko.',
     },
     points: {
-      check: {
-        en: 'Squat and bench press inside a rack with the safety bars set, or with somebody watching you.',
-        es: 'Haz la sentadilla y el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
-        eu: 'Egin squata eta bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
-      },
+      check: sharedAdvice.squatAndBenchInRack,
       setup: {
         en: 'Start with 5 easy minutes of walking or cycling and a few squats without the bar. For the deadlift, use large plates or raise the bar, so that it starts at mid-shin.',
         es: 'Empieza con 5 minutos tranquilos de caminata o bicicleta y unas sentadillas sin barra. En el peso muerto, usa discos grandes o sube la barra, para que empiece a media espinilla.',
@@ -179,10 +175,11 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Irabazi indarra barrako hiru ariketarekin eta pisua igotzeko arau erraz batekin.',
     },
     description: {
-      en: 'Five heavy sets of five reps on each lift.',
-      es: 'Cinco series pesadas de cinco repeticiones en cada ejercicio.',
-      eu: 'Bost errepikapeneko bost serie astun ariketa bakoitzean.',
+      en: 'Five sets of five reps on each lift, with two or three minutes of rest to lift heavy every time.',
+      es: 'Cinco series de cinco repeticiones en cada ejercicio, con dos o tres minutos de descanso para levantar fuerte cada vez.',
+      eu: 'Bost errepikapeneko bost serie ariketa bakoitzean, bi edo hiru minutuko atsedenarekin, beti astun altxatzeko.',
     },
+    points: { check: sharedAdvice.squatAndBenchInRack },
     cue: 'strength',
     blocks: [
       {
@@ -220,10 +217,11 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: '5×5 A-rekin txandakatzeko eguna, buru gaineko press-erako eta pisu hilerako.',
     },
     description: {
-      en: 'Five sets of five, and a single heavy set for the deadlift.',
-      es: 'Cinco series de cinco, y una sola serie pesada en el peso muerto.',
-      eu: 'Bost errepikapeneko bost serie, eta serie astun bakar bat pisu hilean.',
+      en: 'Five sets of five, and only one for the deadlift, because the squats have already tired your legs and back.',
+      es: 'Cinco series de cinco, y solo una de peso muerto, porque la sentadilla ya te ha cansado las piernas y la espalda.',
+      eu: 'Bost errepikapeneko bost serie, eta bakarra pisu hilean, squatak hankak eta bizkarra nekatu dizkizulako dagoeneko.',
     },
+    points: { check: sharedAdvice.squatInRack },
     cue: 'strength',
     blocks: [
       {
@@ -262,10 +260,11 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Igo zure squata, eusten dioten hanketarako eta enborrerako lan gehigarriarekin.',
     },
     description: {
-      en: 'Heavy triples first, then more reps with less weight.',
-      es: 'Primero triples pesados, después más repeticiones con menos peso.',
-      eu: 'Lehenik hirukote astunak, eta gero errepikapen gehiago pisu gutxiagorekin.',
+      en: 'Heavy sets of three with three minutes of rest, and then lighter work with more reps.',
+      es: 'Series pesadas de tres con tres minutos de descanso, y después trabajo más ligero con más repeticiones.',
+      eu: 'Hiruko serie astunak hiru minutuko atsedenarekin, eta ondoren lan arinagoa errepikapen gehiagorekin.',
     },
+    points: { check: sharedAdvice.squatInRack },
     cue: 'strength',
     blocks: [
       {
@@ -303,9 +302,9 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Igo zure bankuko press-a, trizepsak, bizkarra eta sorbaldak ere landuz.',
     },
     description: {
-      en: 'Heavy triples first, then more reps with less weight.',
-      es: 'Primero triples pesados, después más repeticiones con menos peso.',
-      eu: 'Lehenik hirukote astunak, eta gero errepikapen gehiago pisu gutxiagorekin.',
+      en: 'Heavy sets of three first, then more reps. The chin-ups balance all that pressing.',
+      es: 'Primero series pesadas de tres, después más repeticiones. Las dominadas supinas equilibran tanto empuje.',
+      eu: 'Lehenik hiruko serie astunak, eta gero errepikapen gehiago. Dominada supinuek hainbeste bultzada orekatzen dute.',
     },
     points: {
       check: {
@@ -352,9 +351,9 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Igo zure pisu hila, iskiotibialak eta bizkarra ere landuz.',
     },
     description: {
-      en: 'Heavy triples first, then more reps with less weight.',
-      es: 'Primero triples pesados, después más repeticiones con menos peso.',
-      eu: 'Lehenik hirukote astunak, eta gero errepikapen gehiago pisu gutxiagorekin.',
+      en: 'Heavy sets of three first, then more reps for the muscles that keep your back firm.',
+      es: 'Primero series pesadas de tres, después más repeticiones para los músculos que mantienen firme la espalda.',
+      eu: 'Lehenik hiruko serie astunak, eta gero errepikapen gehiago bizkarra sendo eusten duten muskuluentzat.',
     },
     cue: 'strength',
     blocks: [
@@ -397,9 +396,9 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Bitan banatutako astearen goiko gorputzeko eguna: indar gehiago bultzatzeko eta tiratzeko.',
     },
     description: {
-      en: 'Heavy sets of six, one exercise at a time.',
-      es: 'Series pesadas de seis, un ejercicio detrás de otro.',
-      eu: 'Seiko serie astunak, ariketa bat bestearen atzetik.',
+      en: 'Heavy sets of six with two minutes of rest or more, and as many pulls as presses.',
+      es: 'Series pesadas de seis con dos minutos de descanso o más, y tantos tirones como empujes.',
+      eu: 'Seiko serie astunak, bi minutuko edo gehiagoko atsedenarekin, eta bultzada adina tiraketa.',
     },
     points: { check: sharedAdvice.benchInRack, easier: sharedAdvice.noPullUps },
     cue: 'strength',
@@ -443,10 +442,11 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Bitan banatutako astearen hanka-eguna: indar gehiago squatean eta pisu hilean.',
     },
     description: {
-      en: 'The heavy lifts come first, while you are fresh, and then the lighter work.',
-      es: 'Primero los ejercicios pesados, con energía, y después el trabajo más ligero.',
-      eu: 'Lehenik ariketa astunak, indarberri zaudela, eta ondoren lan arinagoa.',
+      en: 'The heaviest lifts come first, while you are fresh, and the small muscles at the end.',
+      es: 'Lo más pesado va primero, con energía, y los músculos pequeños al final.',
+      eu: 'Ariketarik astunenak lehenengo doaz, indarberri zaudela, eta muskulu txikiak amaieran.',
     },
+    points: { check: sharedAdvice.squatInRack },
     cue: 'strength',
     blocks: [
       {
@@ -485,9 +485,9 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Eutsi indarrari gimnasioan 20 minutu baino ez dituzun egunean.',
     },
     description: {
-      en: 'Two supersets: do the two exercises of each pair back to back, and then rest.',
-      es: 'Dos superseries: haz seguidos los dos ejercicios de cada pareja y después descansa.',
-      eu: 'Bi superserie: egin jarraian bikote bakoitzeko bi ariketak, eta gero hartu atseden.',
+      en: 'Two supersets: while you do one exercise, the muscles of the other rest.',
+      es: 'Dos superseries: mientras haces un ejercicio, descansan los músculos del otro.',
+      eu: 'Bi superserie: ariketa bat egiten duzun bitartean, bestearen muskuluek atseden hartzen dute.',
     },
     points: { setup: sharedAdvice.lightFirstRound, easier: sharedAdvice.noChinUps },
     cue: 'strength',
@@ -572,11 +572,11 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Indar gehiago hanka bakarrean, korrikako urrats bakoitza horrela egiten baita.',
     },
     description: {
-      en: 'A short warm-up, a few ankle jumps while you are fresh, and then strength.',
-      es: 'Un calentamiento corto, unos pocos saltos de tobillo con energía y después la fuerza.',
-      eu: 'Berotze labur bat, orkatila-jauzi gutxi batzuk indarberri zaudela, eta ondoren indarra.',
+      en: 'A few ankle jumps first, while you are fresh, and calves and inner thighs at the end.',
+      es: 'Primero unos pocos saltos de tobillo, con energía, y al final gemelos y aductores.',
+      eu: 'Lehenik orkatila-jauzi gutxi batzuk, indarberri zaudela, eta amaieran bikiak eta aduktoreak.',
     },
-    points: { easier: sharedAdvice.copenhagenPlank },
+    points: { easier: sharedAdvice.copenhagenPlank, when: sharedAdvice.notBeforeHardRun },
     cue: 'learn',
     blocks: [
       {
@@ -630,6 +630,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Empieza con un ejercicio de técnica de carrera, sigue con fuerza a dos piernas y acaba con la parte baja de las piernas y el core.',
       eu: 'Korrika-teknikako ariketa batekin hasten da, bi hanketako indarrarekin jarraitzen du, eta beheko hankekin eta core-arekin amaitzen da.',
     },
+    points: { when: sharedAdvice.notBeforeHardRun },
     cue: 'learn',
     blocks: [
       { kind: 'sets', exercise: ex('a-skip', { value: 20 }), sets: 3, restSeconds: 45 },
@@ -682,6 +683,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Pesos altos y pocas repeticiones, y después trabajo ligero para cuidar los hombros.',
       eu: 'Pisu handiak eta errepikapen gutxi, eta ondoren lan arina sorbaldak zaintzeko.',
     },
+    points: { check: sharedAdvice.benchInRack },
     cue: 'strength',
     blocks: [
       {
@@ -725,10 +727,11 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Lau eguneko astearen hanka-egun astuna, esperientzia dutenentzat.',
     },
     description: {
-      en: 'Heavy sets of four first, then lighter work with more reps.',
-      es: 'Primero series pesadas de cuatro, después trabajo más ligero con más repeticiones.',
-      eu: 'Lehenik lauko serie astunak, eta ondoren lan arinagoa errepikapen gehiagorekin.',
+      en: 'Sets of four with three minutes of rest, and then lighter work with more reps.',
+      es: 'Series de cuatro con tres minutos de descanso, y después trabajo más ligero con más repeticiones.',
+      eu: 'Lauko serieak hiru minutuko atsedenarekin, eta ondoren lan arinagoa errepikapen gehiagorekin.',
     },
+    points: { check: sharedAdvice.squatInRack },
     cue: 'strength',
     blocks: [
       {
@@ -777,7 +780,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Con mancuernas, para esquí o snowboard. Primero van unos pocos saltos, con energía.',
       eu: 'Mankuernekin, eskirako edo snowboarderako. Jauzi gutxi batzuk lehenengo doaz, indarberri zaudela.',
     },
-    points: { setup: sharedAdvice.twoTowels },
+    points: { setup: sharedAdvice.twoTowels, when: sharedAdvice.beforeSnow },
     cue: 'learn',
     blocks: [
       {
@@ -923,6 +926,7 @@ export const strengthRoutines: DefaultRoutine[] = [
         es: 'Si tienes una barra, haz dominadas en lugar de los jalones con banda.',
         eu: 'Barra bat baduzu, egin dominadak bandako tiraketen ordez.',
       },
+      when: sharedAdvice.withoutWaves,
     },
     cue: 'learn',
     blocks: [
@@ -1072,13 +1076,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Fuerza para nadar, en el gimnasio. No imita la brazada: eso es para la piscina.',
       eu: 'Igeri egiteko indarra, gimnasioan. Ez du besokada imitatzen: hori igerilekurako da.',
     },
-    points: {
-      when: {
-        en: 'Not just before a hard swim.',
-        es: 'No la hagas justo antes de nadar fuerte.',
-        eu: 'Ez egin gogor igeri egin baino lehentxeago.',
-      },
-    },
+    points: { when: sharedAdvice.notBeforeHardSwim },
     cue: 'learn',
     blocks: [
       {
@@ -1152,7 +1150,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Fuerza para ciclismo, en el gimnasio. Pocas repeticiones y descansos largos: la resistencia ya la da la bici.',
       eu: 'Txirrindularitzarako indarra, gimnasioan. Errepikapen gutxi eta atseden luzeak: erresistentzia bizikletak ematen du.',
     },
-    points: { when: sharedAdvice.notBeforeHardRide },
+    points: { check: sharedAdvice.squatInRack, when: sharedAdvice.notBeforeHardRide },
     cue: 'strength',
     blocks: [
       {
@@ -1280,11 +1278,12 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Hanka indartsuagoak esprintatzeko, gelditzeko eta norabidez aldatzeko.',
     },
     description: {
-      en: 'Strength for football, at the gym.',
-      es: 'Fuerza para fútbol, en el gimnasio.',
-      eu: 'Futbolerako indarra, gimnasioan.',
+      en: 'A few hops held still, and then legs in every direction, hamstrings and inner thighs included.',
+      es: 'Unos pocos saltos a una pierna clavando la caída, y después piernas en todas direcciones, con isquios y aductores.',
+      eu: 'Hanka bakarreko jauzi gutxi batzuk, geldirik lurreratuz, eta ondoren hankak norabide guztietan, iskiotibialak eta aduktoreak barne.',
     },
     points: {
+      check: sharedAdvice.squatInRack,
       setup: sharedAdvice.twoTowels,
       when: {
         en: 'Start well before the season, because the inner thighs get sore the first times. Not the day before a match.',
@@ -1362,6 +1361,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Saskibaloirako indarra, gimnasioan. Jauzi altu gutxi batzuk lehenengo doaz, lurreratzean geldi geratuz.',
     },
     points: {
+      check: sharedAdvice.squatInRack,
       when: {
         en: 'In a week with a lot of play, leave the jumps out: you already jump on the court. Not the day before a game.',
         es: 'En una semana con mucho juego, quita los saltos: ya saltas en la pista. No la hagas el día antes de un partido.',
@@ -1694,6 +1694,11 @@ export const strengthRoutines: DefaultRoutine[] = [
         es: 'Si no puedes hacer seis dominadas, usa una banda o la máquina asistida, y añade repeticiones a lo largo de las semanas.',
         eu: 'Sei dominada egin ezin badituzu, erabili banda bat edo makina lagundua, eta gehitu errepikapenak asteetan zehar.',
       },
+      when: {
+        en: 'Not in the last days before the test.',
+        es: 'No la hagas en los últimos días antes de la prueba.',
+        eu: 'Ez egin probaren aurreko azken egunetan.',
+      },
     },
     cue: 'strength',
     blocks: [
@@ -1831,7 +1836,7 @@ export const strengthRoutines: DefaultRoutine[] = [
       es: 'Fuerza para golpeo y lucha, en el gimnasio. La técnica y los asaltos son para el tatami.',
       eu: 'Kolpekatzeko eta borrokatzeko indarra, gimnasioan. Teknika eta asaltoak tatamirako dira.',
     },
-    points: { when: sharedAdvice.notBeforeSparring },
+    points: { check: sharedAdvice.squatInRack, when: sharedAdvice.notBeforeSparring },
     cue: 'learn',
     blocks: [
       {

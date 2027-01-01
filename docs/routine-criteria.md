@@ -396,6 +396,16 @@ All 114 were reviewed on 2026-12-30 and corrected on 2026-12-31, against these e
 7. **Text:** true, clear for the person it is for, with the warning it needs and no promise about injuries, the same in the three languages.
 8. **Progress:** the advice on how to go on makes sense for this routine.
 
+The texts were reviewed again on 2027-01-01, with these rules for the description and its points. `src/data/defaultRoutines.test.ts` checks the ones marked with a star:
+
+- **The description*** is a line or two (160 characters) that helps to choose or to do it: what is done first and why, how long the sets and rests are, what it leaves out. No list of
+  exercises, and nothing the purpose has said.
+- **Check first*** has the rack and safety bars, or somebody watching, for every back squat and bench press with a bar.
+- **Make it easier*** has an easier way for full push-ups with beginners, and for pull-ups with intermediates.
+- **When*** says how the strength for a sport fits around it, such as not the day before a match. Jump days leave two days between them, and hard runs do not follow each other.
+- **Progress** names what this routine can change: a stronger band, a heavier kettlebell, one more round. Only what has a result to beat says to beat it.
+- **A short routine is never "the minimum".**
+
 Rules that came out of it, all our choice:
 
 - **Starting weights are for the lowest level listed**, on the low side: too light costs one easy session, too heavy can end a first day.

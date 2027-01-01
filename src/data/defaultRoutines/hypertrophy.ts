@@ -15,10 +15,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua bularrean, sorbaldetan eta trizepsetan, hirutan banatutako astean.',
     },
     description: {
-      en: 'Three presses first, then a superset for shoulders and triceps.',
-      es: 'Primero tres presses, después una superserie de hombros y tríceps.',
-      eu: 'Lehenik hiru press, eta gero sorbalda eta trizepserako superserie bat.',
+      en: 'The heaviest press comes first, and the small muscles at the end, with more reps.',
+      es: 'El press más pesado va primero, y los músculos pequeños al final, con más repeticiones.',
+      eu: 'Press-ik astunena lehenengo doa, eta muskulu txikiak amaieran, errepikapen gehiagorekin.',
     },
+    points: { check: sharedAdvice.benchInRack },
     cue: 'hypertrophy',
     blocks: [
       {
@@ -65,9 +66,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua bizkarrean eta bizepsetan, hirutan banatutako astean.',
     },
     description: {
-      en: 'The heavy pulls come first, then a superset for rear shoulders and biceps.',
-      es: 'Primero los tirones pesados, después una superserie de hombro posterior y bíceps.',
-      eu: 'Lehenik tiraketa astunak, eta gero atzeko sorbalda eta bizepserako superserie bat.',
+      en: 'The heaviest pulls come first, and lighter work for rear shoulders and biceps at the end.',
+      es: 'Los tirones más pesados van primero, y al final trabajo más ligero de hombro posterior y bíceps.',
+      eu: 'Tiraketarik astunenak lehenengo doaz, eta amaieran lan arinagoa atzeko sorbaldarentzat eta bizepsarentzat.',
     },
     points: { easier: sharedAdvice.noPullUps },
     cue: 'hypertrophy',
@@ -111,10 +112,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua hanka osoan, hirutan banatutako astean.',
     },
     description: {
-      en: 'Three big exercises first, then a superset for hamstrings and calves.',
-      es: 'Primero tres ejercicios grandes, después una superserie de isquiotibiales y gemelos.',
-      eu: 'Lehenik hiru ariketa handi, eta gero iskiotibial eta bikietarako superserie bat.',
+      en: 'Sets of eight to ten in the big exercises, and up to fifteen in the small ones.',
+      es: 'Series de ocho a diez en los ejercicios grandes, y de hasta quince en los pequeños.',
+      eu: 'Zortzi eta hamar errepikapen arteko serieak ariketa handietan, eta hamabost artekoak txikietan.',
     },
+    points: { check: sharedAdvice.squatInRack },
     cue: 'hypertrophy',
     blocks: [
       {
@@ -165,9 +167,16 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua goiko gorputz osoan saio luze batean.',
     },
     description: {
-      en: 'High volume: one exercise at a time first, then two supersets.',
-      es: 'Mucho volumen: primero un ejercicio detrás de otro, después dos superseries.',
-      eu: 'Bolumen handia: lehenik ariketa bat bestearen atzetik, eta gero bi superserie.',
+      en: 'Many sets, most of them of 10 to 12 reps. The two supersets at the end save time.',
+      es: 'Muchas series, la mayoría de 10 a 12 repeticiones. Las dos superseries del final ahorran tiempo.',
+      eu: 'Serie asko, gehienak 10 eta 12 errepikapen artekoak. Amaierako bi superserieek denbora aurrezten dute.',
+    },
+    points: {
+      check: {
+        en: 'Do the incline bench press inside a rack with the safety bars set, or with somebody watching you.',
+        es: 'Haz el press inclinado dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
+        eu: 'Egin press inklinatua rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
+      },
     },
     cue: 'hypertrophy',
     blocks: [
@@ -235,9 +244,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua hanketan eta gluteoetan, ia dena makinetan eta pisu hil astunik gabe.',
     },
     description: {
-      en: 'High volume, with light Romanian deadlifts and a superset for the thighs.',
-      es: 'Mucho volumen, con peso muerto rumano ligero y una superserie para los muslos.',
-      eu: 'Bolumen handia, pisu hil errumaniar arinarekin eta izterretarako superserie batekin.',
+      en: 'Many sets of 10 reps or more. The Romanian deadlift is light, to leave energy for the rest.',
+      es: 'Muchas series de 10 repeticiones o más. El peso muerto rumano es ligero, para dejar energía para el resto.',
+      eu: '10 errepikapeneko edo gehiagoko serie asko. Pisu hil errumaniarra arina da, gainerakorako indarra uzteko.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -292,9 +301,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua bularrean eta bizkarrean ordu erdi pasatxoan, ariketak binaka eginez.',
     },
     description: {
-      en: 'Three supersets, each with a push and a pull.',
-      es: 'Tres superseries, cada una con un empuje y un tirón.',
-      eu: 'Hiru superserie, bakoitza bultzada batekin eta tiraketa batekin.',
+      en: 'Three supersets, each with a push and a pull: while one works, the other rests.',
+      es: 'Tres superseries, cada una con un empuje y un tirón: mientras uno trabaja, el otro descansa.',
+      eu: 'Hiru superserie, bakoitza bultzada batekin eta tiraketa batekin: batak lan egin bitartean, besteak atseden hartzen du.',
     },
     points: { check: sharedAdvice.benchInRack, setup: sharedAdvice.lightFirstRound },
     cue: 'hypertrophy',
@@ -348,9 +357,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua aldakaren eta izterren atzealdean.',
     },
     description: {
-      en: 'The heavy work comes first, and two machines in turn to finish.',
-      es: 'Primero el trabajo pesado y, para terminar, dos máquinas por turnos.',
-      eu: 'Lehenik lan astuna, eta amaitzeko bi makina txandaka.',
+      en: 'The heaviest exercise comes first, and two machines for the inner and outer thighs at the end.',
+      es: 'El ejercicio más pesado va primero, y al final dos máquinas para la cara interna y externa de los muslos.',
+      eu: 'Ariketarik astunena lehenengo doa, eta amaieran izterren barrualderako eta kanpoalderako bi makina.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -407,9 +416,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua gorputz osoan mankuerna eta banku batekin soilik.',
     },
     description: {
-      en: 'One exercise at a time, and a walk with weight to finish.',
-      es: 'Un ejercicio detrás de otro, y un paseo con carga para terminar.',
-      eu: 'Ariketa bat bestearen atzetik, eta kargadun ibilaldi bat amaitzeko.',
+      en: 'It works legs, chest, back and shoulders, and ends with a walk with weight for the grip and the trunk.',
+      es: 'Trabaja piernas, pecho, espalda y hombros, y acaba con un paseo con carga para el agarre y el tronco.',
+      eu: 'Hankak, bularra, bizkarra eta sorbaldak lantzen ditu, eta heldulekurako eta enborrerako kargadun ibilaldi batekin amaitzen da.',
     },
     points: {
       setup: {
@@ -471,10 +480,11 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Besoetarako lan gehigarria 20 minutu dituzunean, edo beste saio baten ondoren.',
     },
     description: {
-      en: 'Two supersets, each with an exercise for biceps and one for triceps.',
-      es: 'Dos superseries, cada una con un ejercicio de bíceps y otro de tríceps.',
-      eu: 'Bi superserie, bakoitza bizepseko ariketa batekin eta trizepseko beste batekin.',
+      en: 'Two supersets: the biceps rest while the triceps work, and the other way round.',
+      es: 'Dos superseries: el bíceps descansa mientras trabaja el tríceps, y al revés.',
+      eu: 'Bi superserie: bizepsak atseden hartzen du trizepsak lan egin bitartean, eta alderantziz.',
     },
+    points: { setup: sharedAdvice.lightFirstRound },
     cue: 'hypertrophy',
     blocks: [
       {
@@ -512,15 +522,15 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Ez utzi hankak egin gabe: 20 minutu mankuerna pare batekin.',
     },
     description: {
-      en: 'Two supersets that cover the whole leg.',
-      es: 'Dos superseries que trabajan toda la pierna.',
-      eu: 'Hanka osoa lantzen duten bi superserie.',
+      en: 'Two supersets that reach the whole leg, calves included.',
+      es: 'Dos superseries que llegan a toda la pierna, gemelos incluidos.',
+      eu: 'Hanka osora iristen diren bi superserie, bikiak barne.',
     },
     points: {
       setup: {
-        en: 'One pair is enough: hold one dumbbell for the squat.',
-        es: 'Basta con un par: sujeta una mancuerna para la sentadilla.',
-        eu: 'Pare bat nahikoa da: eutsi mankuerna bati squaterako.',
+        en: 'Warm up with a few squats and lunges without weight. One pair is enough: hold one dumbbell for the squat.',
+        es: 'Calienta con unas pocas sentadillas y zancadas sin peso. Basta con un par: sujeta una mancuerna para la sentadilla.',
+        eu: 'Berotu pisurik gabeko squat eta atzerako urrats batzuekin. Pare bat nahikoa da: eutsi mankuerna bati squaterako.',
       },
       easier: sharedAdvice.steadyLunges,
       progress: {
@@ -570,9 +580,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Lau eguneko astean errepikapen gehiagoko goiko gorputzeko eguna.',
     },
     description: {
-      en: 'One exercise at a time, then two supersets for shoulders and arms.',
-      es: 'Un ejercicio detrás de otro, y después dos superseries de hombros y brazos.',
-      eu: 'Ariketa bat bestearen atzetik, eta ondoren sorbalda eta besoetarako bi superserie.',
+      en: 'Ten to fifteen reps a set and shorter rests, to complete what the heavy day starts.',
+      es: 'De diez a quince repeticiones por serie y descansos más cortos, para completar el día pesado.',
+      eu: 'Hamar eta hamabost errepikapen artean serieko eta atseden laburragoak, egun astuna osatzeko.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -639,9 +649,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Lau eguneko astean errepikapen gehiagoko hanka-eguna.',
     },
     description: {
-      en: 'Two big exercises first, then a superset for the thighs, and calves and trunk to finish.',
-      es: 'Primero dos ejercicios grandes, después una superserie para los muslos, y gemelos y tronco para terminar.',
-      eu: 'Lehenik bi ariketa handi, gero izterretarako superserie bat, eta bikiak eta enborra amaitzeko.',
+      en: 'Eight to fifteen reps a set, and shorter rests than on the heavy day.',
+      es: 'De ocho a quince repeticiones por serie, y descansos más cortos que en el día pesado.',
+      eu: 'Zortzi eta hamabost errepikapen artean serieko, eta egun astunean baino atseden laburragoak.',
     },
     cue: 'hypertrophy',
     blocks: [
@@ -700,9 +710,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Hasi gimnasioan makinekin: ikasteko errazak, eta pisu askerik gabe.',
     },
     description: {
-      en: 'Legs, chest and back, one machine at a time, and a plank to finish.',
-      es: 'Piernas, pecho y espalda, una máquina detrás de otra, y una plancha para terminar.',
-      eu: 'Hankak, bularra eta bizkarra, makina bat bestearen atzetik, eta ohola amaitzeko.',
+      en: 'The machines guide the movement, so you only have to think about pushing and pulling.',
+      es: 'Las máquinas guían el movimiento, así que solo tienes que pensar en empujar y tirar.',
+      eu: 'Makinek mugimendua gidatzen dute; beraz, bultzatzean eta tiratzean bakarrik pentsatu behar duzu.',
     },
     points: { setup: sharedAdvice.easyStart },
     cue: 'learn',
@@ -751,9 +761,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Makinak A-rekin txandakatzeko eguna, hark lantzen ez dituen muskuluetarako.',
     },
     description: {
-      en: 'Back, shoulders and thighs, one machine at a time, and the core to finish.',
-      es: 'Espalda, hombros y muslos, una máquina detrás de otra, y core para terminar.',
-      eu: 'Bizkarra, sorbaldak eta izterrak, makina bat bestearen atzetik, eta core-a amaitzeko.',
+      en: 'Back, shoulders and thighs on machines, and the core on the floor to finish.',
+      es: 'Espalda, hombros y muslos en máquinas, y core en el suelo para terminar.',
+      eu: 'Bizkarra, sorbaldak eta izterrak makinetan, eta core-a lurrean amaitzeko.',
     },
     points: {
       setup: {
@@ -819,9 +829,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Zure lehen goiko gorputzeko eguna, astea bitan banatu nahi baduzu.',
     },
     description: {
-      en: 'Machines and cables that are easy to learn, and a superset for the arms to finish.',
-      es: 'Máquinas y poleas fáciles de aprender, y una superserie de brazos para terminar.',
-      eu: 'Ikasteko errazak diren makinak eta poleak, eta besoetarako superserie bat amaitzeko.',
+      en: 'As much pulling as pushing, on machines and cables that are easy to learn.',
+      es: 'Tanto tirón como empuje, en máquinas y poleas fáciles de aprender.',
+      eu: 'Bultzada adina tiraketa, ikasteko errazak diren makina eta poleetan.',
     },
     points: { setup: sharedAdvice.easyStart },
     cue: 'learn',
@@ -879,9 +889,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Zure lehen hanka-eguna, astea bitan banatu nahi baduzu.',
     },
     description: {
-      en: 'Legs and glutes, one exercise at a time, and two for the core to finish.',
-      es: 'Piernas y glúteos, un ejercicio detrás de otro, y dos de core para terminar.',
-      eu: 'Hankak eta gluteoak, ariketa bat bestearen atzetik, eta core-ko bi amaitzeko.',
+      en: 'A machine to start, and then two basic movements to learn: bending from the hips and the split squat.',
+      es: 'Una máquina para empezar, y después dos movimientos básicos que aprender: doblarte desde la cadera y la sentadilla dividida.',
+      eu: 'Makina bat hasteko, eta gero ikasi beharreko oinarrizko bi mugimendu: aldakatik tolestea eta squat zatitua.',
     },
     points: { setup: sharedAdvice.easyStart },
     cue: 'learn',
@@ -994,9 +1004,9 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
       eu: 'Irabazi muskulua hanketan etxean, mankuerna pare batekin.',
     },
     description: {
-      en: 'No rack needed: one exercise at a time, and the core to finish.',
-      es: 'Sin rack: un ejercicio detrás de otro, y core para terminar.',
-      eu: 'Rack-ik gabe: ariketa bat bestearen atzetik, eta core-a amaitzeko.',
+      en: 'No rack needed. Exercises that load one leg more than the other make light dumbbells feel heavier.',
+      es: 'Sin rack. Los ejercicios que cargan más una pierna que la otra hacen que unas mancuernas ligeras cuesten más.',
+      eu: 'Rack-ik gabe. Hanka bat bestea baino gehiago kargatzen duten ariketek mankuerna arinak astunago bihurtzen dituzte.',
     },
     points: {
       setup: {

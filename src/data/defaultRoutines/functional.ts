@@ -68,6 +68,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'Una kettlebell de 16 kg, o de 8 a 12 kg si el swing es nuevo para ti.',
         eu: '16 kg-ko kettlebell bat, edo 8-12 kg-koa kulunka berria bazaizu.',
       },
+      progress: sharedAdvice.kettlebellProgress,
     },
     cue: 'learn',
     blocks: [
@@ -114,9 +115,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Indarra eta erresistentzia 20 minututan, mankuernak utzi gabe.',
     },
     description: {
-      en: 'One pair of dumbbells, four exercises back to back without putting them down, five rounds.',
-      es: 'Un par de mancuernas, cuatro ejercicios seguidos sin soltarlas, cinco rondas.',
-      eu: 'Mankuerna pare bat, lau ariketa segidan mankuernak lurrean utzi gabe, bost erronda.',
+      en: 'Four exercises in a row without putting the dumbbells down, and a rest after each of the five rounds.',
+      es: 'Cuatro ejercicios seguidos sin soltar las mancuernas, y un descanso después de cada una de las cinco rondas.',
+      eu: 'Lau ariketa segidan mankuernak utzi gabe, eta atsedenaldi bat bost errondetako bakoitzaren ondoren.',
     },
     cue: 'technique',
     blocks: [
@@ -151,9 +152,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Heldulekua indartsuagoa eta enborra sendoa, edozer hobeto garraiatzeko.',
     },
     description: {
-      en: 'Two circuits: walks with weight first, then work for the trunk.',
-      es: 'Dos circuitos: primero paseos con carga, después trabajo de tronco.',
-      eu: 'Bi zirkuitu: lehenik kargadun ibilaldiak, eta ondoren enborrerako lana.',
+      en: 'Walks with the weight held in four different ways, and then work for the trunk.',
+      es: 'Paseos con la carga sujeta de cuatro formas distintas, y después trabajo de tronco.',
+      eu: 'Ibilaldiak, kargari lau modutara eutsiz, eta ondoren enborrerako lana.',
+    },
+    points: {
+      progress: {
+        en: 'When every set feels easy, carry a little more weight or walk a little further.',
+        es: 'Cuando todas las series te resulten fáciles, lleva un poco más de peso o camina un poco más lejos.',
+        eu: 'Serie guztiak erraz egiten dituzunean, eraman pisu pixka bat gehiago edo ibili pixka bat urrunago.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -195,9 +203,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ikasi enborra sendo eusten, beste edozein ariketaren oinarria.',
     },
     description: {
-      en: 'Three gentle rounds of five exercises on the floor.',
-      es: 'Tres rondas suaves de cinco ejercicios en el suelo.',
-      eu: 'Lurreko bost ariketaren hiru erronda arin.',
+      en: 'Three gentle rounds. Keep breathing, and keep your back still while your arms and legs move.',
+      es: 'Tres rondas suaves. Sigue respirando y mantén la espalda quieta mientras mueves brazos y piernas.',
+      eu: 'Hiru erronda arin. Jarraitu arnasa hartzen, eta eduki bizkarra geldi besoak eta hankak mugitzen dituzun bitartean.',
     },
     cue: 'control',
     blocks: [
@@ -313,9 +321,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Hasi gaur etxean indarra irabazten, ezer erosi gabe.',
     },
     description: {
-      en: 'A first session for the whole body, one exercise at a time.',
-      es: 'Una primera sesión para todo el cuerpo, un ejercicio detrás de otro.',
-      eu: 'Gorputz osorako lehen saioa, ariketa bat bestearen atzetik.',
+      en: 'Legs, push, pull and trunk, with about a minute of rest between sets.',
+      es: 'Piernas, empuje, tirón y tronco, con alrededor de un minuto de descanso entre series.',
+      eu: 'Hankak, bultzada, tiraketa eta enborra, serieen artean minutu bat inguruko atsedenarekin.',
     },
     points: { easier: sharedAdvice.fewPushUps },
     cue: 'control',
@@ -354,6 +362,11 @@ export const functionalRoutines: DefaultRoutine[] = [
         en: 'In the hollow hold, bend your knees if your lower back lifts off the floor.',
         es: 'En el hollow hold, flexiona las rodillas si la zona lumbar se despega del suelo.',
         eu: 'Hollow hold-ean, tolestu belaunak gerrialdea lurretik altxatzen bazaizu.',
+      },
+      progress: {
+        en: 'When every set feels easy, lower yourself more slowly and use a thinner band. Then try a pull-up without help.',
+        es: 'Cuando todas las series te resulten fáciles, baja más despacio y usa una banda más fina. Después, prueba una dominada sin ayuda.',
+        eu: 'Serie guztiak erraz egiten dituzunean, jaitsi polikiago eta erabili banda meheago bat. Gero, probatu dominada bat laguntzarik gabe.',
       },
     },
     cue: 'control',
@@ -465,6 +478,14 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Los saltos van primero, con energía, tras un calentamiento con caídas pequeñas.',
       eu: 'Jauziak lehenengo doaz, indarberri zaudela, lurreratze txikiekin berotu ondoren.',
     },
+    points: {
+      hard: {
+        en: 'In the jumps, land softly and stop when you lose height. In the rest, stop each set while every rep is still clean.',
+        es: 'En los saltos, cae suave y para cuando pierdas altura. En el resto, termina cada serie mientras las repeticiones sigan siendo limpias.',
+        eu: 'Jauzietan, hartu lurra leun eta gelditu altuera galtzean. Gainerakoan, amaitu serie bakoitza errepikapenak oraindik garbiak direnean.',
+      },
+      when: sharedAdvice.jumpDays,
+    },
     cue: 'technique',
     blocks: [
       {
@@ -519,9 +540,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Landu gorputz osoa kettlebell bakarrarekin, kulunka menderatzen duzunean.',
     },
     description: {
-      en: 'Three strength exercises, and then a set of swings every minute.',
-      es: 'Tres ejercicios de fuerza y después una serie de swings cada minuto.',
-      eu: 'Indarreko hiru ariketa, eta gero kulunka-serie bat minuturo.',
+      en: 'Three strength exercises, and then a set of swings every minute for eight minutes.',
+      es: 'Tres ejercicios de fuerza y después una serie de swings cada minuto, durante ocho minutos.',
+      eu: 'Indarreko hiru ariketa, eta gero kulunka-serie bat minuturo, zortzi minutuz.',
     },
     points: {
       setup: {
@@ -529,6 +550,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'Los pesos son para una kettlebell de 16 kg.',
         eu: 'Pisuak 16 kg-ko kettlebell baterako dira.',
       },
+      progress: sharedAdvice.kettlebellProgress,
     },
     cue: 'control',
     blocks: [
@@ -663,9 +685,16 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ia inork lantzen ez dituen muskulu txikiak: gehitu astean behin edo bitan.',
     },
     description: {
-      en: 'A short add-on for the shoulders and the lower legs.',
-      es: 'Un extra corto para hombros y parte baja de las piernas.',
-      eu: 'Sorbaldentzako eta beheko hankentzako osagarri laburra.',
+      en: 'Light and slow, for shoulders and lower legs. It adds to your other sessions, and does not replace one.',
+      es: 'Ligero y despacio, para hombros y parte baja de las piernas. Se suma a tus otras sesiones, no las sustituye.',
+      eu: 'Arina eta poliki, sorbaldentzat eta beheko hankentzat. Zure beste saioei gehitzen zaie, ez ditu ordezten.',
+    },
+    points: {
+      progress: {
+        en: 'When it feels easy, add a few reps.',
+        es: 'Cuando te resulte fácil, añade unas pocas repeticiones.',
+        eu: 'Erraza egiten zaizunean, gehitu errepikapen gutxi batzuk.',
+      },
     },
     cue: 'easy',
     blocks: [
@@ -827,6 +856,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'En las cuatro primeras sesiones, deja fuera los saltos de longitud, y añádelos cuando todas las caídas sean silenciosas.',
         eu: 'Lehen lau saioetan, utzi alde batera luzerako jauziak, eta gehitu lurreratze guztiak isilak direnean.',
       },
+      when: sharedAdvice.jumpDays,
     },
     cue: 'technique',
     blocks: [
@@ -873,9 +903,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Ez utzi entrenatzeari bidaian zaudenean: banda bat nahikoa da.',
     },
     description: {
-      en: 'The whole body, one exercise at a time, at home or away.',
-      es: 'Todo el cuerpo, un ejercicio detrás de otro, en casa o de viaje.',
-      eu: 'Gorputz osoa, ariketa bat bestearen atzetik, etxean edo bidaian.',
+      en: 'The more you stretch the band, the harder it gets: step further away if it feels easy.',
+      es: 'Cuanto más estiras la banda, más cuesta: aléjate un paso si te resulta fácil.',
+      eu: 'Zenbat eta gehiago luzatu banda, orduan eta gogorragoa da: urrundu pauso bat erraza egiten bazaizu.',
     },
     points: {
       setup: {
@@ -884,6 +914,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         eu: 'Banda luze bat eta hura lotzeko leku sendo bat behar dituzu.',
       },
       easier: sharedAdvice.fewPushUps,
+      progress: sharedAdvice.bandProgress,
     },
     cue: 'control',
     blocks: [
@@ -917,9 +948,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Gorputz osoa bandarekin A-rekin txandakatzeko eguna, beste mugimendu batzuekin.',
     },
     description: {
-      en: 'The whole body again, one exercise at a time.',
-      es: 'Otra vez todo el cuerpo, un ejercicio detrás de otro.',
-      eu: 'Berriro gorputz osoa, ariketa bat bestearen atzetik.',
+      en: 'The band trains your back and shoulders, and your own weight the legs and the trunk.',
+      es: 'La banda trabaja espalda y hombros, y tu propio peso las piernas y el tronco.',
+      eu: 'Bandak bizkarra eta sorbaldak lantzen ditu, eta zure pisuak hankak eta enborra.',
     },
     points: {
       setup: {
@@ -927,6 +958,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'Necesitas una banda larga y un anclaje alto.',
         eu: 'Banda luze bat eta goiko lotune bat behar dituzu.',
       },
+      progress: sharedAdvice.bandProgress,
     },
     cue: 'control',
     blocks: [
@@ -1002,9 +1034,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Luzatu dena 15 minututan, entrenatu ondoren edo lo egin aurretik.',
     },
     description: {
-      en: 'One calm round from neck to calves and hips, after training or at the end of the day.',
-      es: 'Una ronda tranquila del cuello a los gemelos y la cadera, después de entrenar o al final del día.',
-      eu: 'Erronda lasai bat, lepotik bikietara eta aldaketara, entrenatu ondoren edo egunaren amaieran.',
+      en: 'You hold each stretch for 15 to 45 seconds, from the neck down to the calves and the hips.',
+      es: 'Mantienes cada estiramiento entre 15 y 45 segundos, del cuello a los gemelos y la cadera.',
+      eu: 'Luzaketa bakoitzari 15 eta 45 segundo artean eusten diozu, lepotik bikietara eta aldaketara.',
     },
     cue: 'easy',
     blocks: [
@@ -1049,6 +1081,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Sin material. Tobillos y cadera para calentar, y después casi todo a una pierna.',
       eu: 'Materialik gabe. Orkatilak eta aldaka berotzeko, eta ondoren ia dena hanka bakarrean.',
     },
+    points: { when: sharedAdvice.notBeforeHardRun },
     cue: 'control',
     blocks: [
       {
@@ -1103,7 +1136,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Para esquí o snowboard, sin material y sin saltos. Baja despacio, en unos tres segundos, en cada sentadilla y zancada.',
       eu: 'Eskirako edo snowboarderako, materialik eta jauzirik gabe. Jaitsi poliki, hiru bat segundotan, squat eta aurrerapauso guztietan.',
     },
-    points: { easier: sharedAdvice.kneePushUps },
+    points: { easier: sharedAdvice.kneePushUps, when: sharedAdvice.beforeSnow },
     cue: 'control',
     blocks: [
       {
@@ -1157,7 +1190,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       es: 'Para esquí o snowboard, sin material y sin saltos. Pocas series, bajando despacio.',
       eu: 'Eskirako edo snowboarderako, materialik eta jauzirik gabe. Serie gutxi, poliki jaitsiz.',
     },
-    points: { when: sharedAdvice.skiSeason },
+    points: { progress: sharedAdvice.keepStrength, when: sharedAdvice.skiSeason },
     cue: 'control',
     blocks: [
       {
@@ -1211,6 +1244,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'La puesta en pie se puede hacer llevando los pies de uno en uno.',
         eu: 'Zutitzean, oinak banan-banan ekar ditzakezu.',
       },
+      when: sharedAdvice.withoutWaves,
     },
     cue: 'control',
     blocks: [
@@ -1275,9 +1309,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Goiko gorputzeko saio osoa: askatu sorbaldak, irabazi indarra eta amaitu azkar.',
     },
     description: {
-      en: 'Ten minutes of mobility, six exercises of six minutes each, and a two-minute AMRAP to finish.',
-      es: 'Diez minutos de movilidad, seis ejercicios de seis minutos cada uno y un AMRAP final de dos minutos.',
-      eu: 'Hamar minutu mugikortasunerako, sei minutuko sei ariketa eta bi minutuko AMRAPa amaitzeko.',
+      en: 'Ten minutes of mobility, six exercises of six minutes each, and two minutes to do as many rounds as you can.',
+      es: 'Diez minutos de movilidad, seis ejercicios de seis minutos cada uno y dos minutos para hacer tantas rondas como puedas.',
+      eu: 'Hamar minutu mugikortasunerako, sei minutuko sei ariketa, eta bi minutu ahal adina erronda egiteko.',
     },
     cue: 'learn',
     blocks: [
@@ -1343,9 +1377,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Hanketarako saio osoa: askatu aldaka, irabazi indarra hanka bakoitzean eta amaitu azkar.',
     },
     description: {
-      en: 'Ten minutes of mobility, six exercises of six minutes each, and a two-minute AMRAP to finish.',
-      es: 'Diez minutos de movilidad, seis ejercicios de seis minutos cada uno y un AMRAP final de dos minutos.',
-      eu: 'Hamar minutu mugikortasunerako, sei minutuko sei ariketa eta bi minutuko AMRAPa amaitzeko.',
+      en: 'Ten minutes of mobility, six exercises of six minutes each, and two minutes to do as many rounds as you can.',
+      es: 'Diez minutos de movilidad, seis ejercicios de seis minutos cada uno y dos minutos para hacer tantas rondas como puedas.',
+      eu: 'Hamar minutu mugikortasunerako, sei minutuko sei ariketa, eta bi minutu ahal adina erronda egiteko.',
     },
     points: { easier: sharedAdvice.copenhagenPlank },
     cue: 'learn',
@@ -1420,6 +1454,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Berotze labur bat, jauzi gutxi batzuk indarberri zaudela, eta gero ariketa astunak.',
     },
     points: {
+      check: sharedAdvice.squatAndBenchInRack,
       hard: {
         en: 'In the jumps, land softly, stand still before the next one and stop when you lose height. In the lifts, stop each set when you could still do 1 or 2 more reps.',
         es: 'En los saltos, cae suave, quédate quieto antes del siguiente y para cuando pierdas altura. En los ejercicios con barra, termina cada serie cuando aún podrías hacer 1 o 2 repeticiones más.',
@@ -1619,9 +1654,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Prestatu pistarako etxean, gimnasiorik gabeko asteetan.',
     },
     description: {
-      en: 'Strength for padel and tennis, with no equipment and no jumps.',
-      es: 'Fuerza para pádel y tenis, sin material y sin saltos.',
-      eu: 'Padelerako eta tenisarako indarra, materialik eta jauzirik gabe.',
+      en: 'No equipment and no jumps. Quick side steps come first, and then legs, shoulders and trunk.',
+      es: 'Sin material y sin saltos. Primero desplazamientos laterales rápidos, y después piernas, hombros y tronco.',
+      eu: 'Materialik eta jauzirik gabe. Lehenik alboko urrats azkarrak, eta ondoren hankak, sorbaldak eta enborra.',
     },
     points: {
       setup: {
@@ -1686,11 +1721,11 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Igeri egiteko indarra eskuoihal bat baino ez duzunean.',
     },
     description: {
-      en: 'It builds the body for swimming; it does not copy your stroke.',
-      es: 'Construye el cuerpo para nadar; no copia tu brazada.',
-      eu: 'Igeritarako gorputza lantzen du; ez du zure besokada kopiatzen.',
+      en: 'Strength for swimming, with no equipment. It does not copy the stroke: that is for the pool.',
+      es: 'Fuerza para nadar, sin material. No imita la brazada: eso es para la piscina.',
+      eu: 'Igeri egiteko indarra, materialik gabe. Ez du besokada imitatzen: hori igerilekurako da.',
     },
-    points: { setup: sharedAdvice.slidingFloor },
+    points: { setup: sharedAdvice.slidingFloor, when: sharedAdvice.notBeforeHardSwim },
     cue: 'control',
     blocks: [
       {
@@ -1851,9 +1886,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Zaindu iskiotibialak, aduktoreak eta bikiak partiden artean.',
     },
     description: {
-      en: 'Strength for football with no equipment and no jumps.',
-      es: 'Fuerza para fútbol sin material y sin saltos.',
-      eu: 'Futbolerako indarra materialik eta jauzirik gabe.',
+      en: 'No equipment and no jumps. Quick stops to practice landing, and then legs in every direction.',
+      es: 'Sin material y sin saltos. Frenadas rápidas para practicar la caída, y después piernas en todas direcciones.',
+      eu: 'Materialik eta jauzirik gabe. Geldialdi azkarrak lurreratzea lantzeko, eta ondoren hankak norabide guztietan.',
     },
     points: {
       easier: {
@@ -2047,11 +2082,7 @@ export const functionalRoutines: DefaultRoutine[] = [
         es: 'Si no puedes levantarte sin las manos, empuja con ellas sobre el asiento o usa una silla más alta.',
         eu: 'Eskurik gabe altxatu ezin bazara, bultzatu eskuekin eserlekuan edo erabili aulki altuago bat.',
       },
-      when: {
-        en: 'Two or three days a week, with a day of rest between them.',
-        es: 'Dos o tres días a la semana, con un día de descanso entre ellos.',
-        eu: 'Astean bi edo hiru egun, haien artean atseden-egun bat utzita.',
-      },
+      when: sharedAdvice.restBetween,
     },
     cue: 'control',
     blocks: [
@@ -2271,9 +2302,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Sartu indarra txanden eta korrikaldien artean: 20 minutu, materialik gabe.',
     },
     description: {
-      en: 'The minimum that is worth doing in a full week.',
-      es: 'Lo mínimo que merece la pena en una semana llena.',
-      eu: 'Aste bete batean merezi duen gutxienekoa.',
+      en: 'Short, and real strength work all the same: a few hard sets every week already make you stronger.',
+      es: 'Corta, y aun así fuerza de verdad: unas pocas series exigentes cada semana ya te hacen más fuerte.',
+      eu: 'Laburra, baina benetako indar-lana: astero serie gogor gutxi batzuk nahikoa dira indartzeko.',
     },
     points: {
       when: {
@@ -2355,9 +2386,9 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Eutsi tatamirako indarrari etxean, gimnasiorik gabeko asteetan.',
     },
     description: {
-      en: 'Strength for striking and grappling, with shadow boxing to warm up.',
-      es: 'Fuerza para golpeo y lucha, con boxeo de sombra para calentar.',
-      eu: 'Kolpekatzeko eta borrokatzeko indarra, hasieran itzal-boxeoa eginez berotzeko.',
+      en: 'Shadow boxing to warm up, and then strength. Technique and rounds are for the mat.',
+      es: 'Boxeo de sombra para calentar, y después fuerza. La técnica y los asaltos son para el tatami.',
+      eu: 'Itzal-boxeoa berotzeko, eta ondoren indarra. Teknika eta asaltoak tatamirako dira.',
     },
     points: {
       setup: sharedAdvice.slidingFloor,

@@ -87,4 +87,64 @@ export const sharedAdvice = {
     es: 'Con una vez por semana basta para la mayoría, y a partir de los 60 pueden venir mejor dos. No la hagas el día antes ni el día después de esquiar.',
     eu: 'Gehienentzat nahikoa da astean behin, eta 60 urtetik aurrera bi egun hobeak izan daitezke. Ez egin eskiatu aurreko edo ondorengo egunean.',
   },
+  squatInRack: {
+    en: 'Squat inside a rack with the safety bars set, or with somebody watching you.',
+    es: 'Haz la sentadilla dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
+    eu: 'Egin squata rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
+  },
+  squatAndBenchInRack: {
+    en: 'Squat and bench press inside a rack with the safety bars set, or with somebody watching you.',
+    es: 'Haz la sentadilla y el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
+    eu: 'Egin squata eta bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
+  },
+  notBeforeHardRun: {
+    en: 'Not the day before a hard or a long run.',
+    es: 'No la hagas el día antes de una carrera dura o larga.',
+    eu: 'Ez egin korrikaldi gogor edo luze baten aurreko egunean.',
+  },
+  awayFromHardRuns: {
+    en: 'On a day when your legs are fresh, and not the day after another hard run.',
+    es: 'Un día en que tengas las piernas descansadas, y no el día después de otra carrera dura.',
+    eu: 'Hankak atsedenduta dituzun egun batean, eta ez beste korrikaldi gogor baten biharamunean.',
+  },
+  notBeforeHardSwim: {
+    en: 'Not just before a hard swim.',
+    es: 'No la hagas justo antes de nadar fuerte.',
+    eu: 'Ez egin gogor igeri egin baino lehentxeago.',
+  },
+  beforeSnow: {
+    en: 'Start 6 to 8 weeks before the snow.',
+    es: 'Empieza entre 6 y 8 semanas antes de la nieve.',
+    eu: 'Hasi elurra baino 6-8 aste lehenago.',
+  },
+  withoutWaves: {
+    en: 'On days without waves.',
+    es: 'En los días sin olas.',
+    eu: 'Olarik gabeko egunetan.',
+  },
+  jumpDays: {
+    en: 'Once or twice a week, with at least two days between.',
+    es: 'Una o dos veces por semana, con al menos dos días entre medias.',
+    eu: 'Astean behin edo bitan, tartean gutxienez bi egun utzita.',
+  },
+  bandProgress: {
+    en: 'When every set feels easy, add reps or use a stronger band.',
+    es: 'Cuando todas las series te resulten fáciles, añade repeticiones o usa una banda más fuerte.',
+    eu: 'Serie guztiak erraz egiten dituzunean, gehitu errepikapenak edo erabili banda gogorrago bat.',
+  },
+  kettlebellProgress: {
+    en: 'When every set feels easy, add a rep, and later move to a heavier kettlebell.',
+    es: 'Cuando todas las series te resulten fáciles, añade una repetición, y más adelante usa una kettlebell más pesada.',
+    eu: 'Serie guztiak erraz egiten dituzunean, gehitu errepikapen bat, eta geroago erabili kettlebell astunago bat.',
+  },
+  keepStrength: {
+    en: 'The aim is to keep your strength, not to add to it.',
+    es: 'El objetivo es mantener tu fuerza, no aumentarla.',
+    eu: 'Helburua indarra mantentzea da, ez handitzea.',
+  },
+  restBetween: {
+    en: 'Two or three days a week, with a day of rest between them.',
+    es: 'Dos o tres días a la semana, con un día de descanso entre ellos.',
+    eu: 'Astean bi edo hiru egun, haien artean atseden-egun bat utzita.',
+  },
 } satisfies Record<string, LocalizedText>
