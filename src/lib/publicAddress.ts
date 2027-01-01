@@ -1,5 +1,10 @@
 // Not `@/`: the build configuration reads this file too, and does not know the alias.
-import { planAddressNames, routineAddressNames, type AddressNames } from '../data/addressNames'
+import {
+  planAddressNames,
+  routineAddressNames,
+  sportAddressNames,
+  type AddressNames,
+} from '../data/addressNames'
 import type { Language } from '@/i18n'
 
 /**
@@ -20,6 +25,9 @@ for (const [id, { es, eu }] of Object.entries(routineAddressNames)) {
 }
 for (const [id, { es, eu }] of Object.entries(planAddressNames)) {
   addressNames[`/plans/library/${id}`] = { es: `/planes/${es}`, eu: `/planak/${eu}` }
+}
+for (const [id, { es, eu }] of Object.entries(sportAddressNames)) {
+  addressNames[`/sports/${id}`] = { es: `/deportes/${es}`, eu: `/kirolak/${eu}` }
 }
 
 const addresses = new Map(Object.entries(addressNames))

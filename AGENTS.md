@@ -48,6 +48,7 @@ built. Write new plans and proposals there, and do not link to them from here.
   activity), `/routines/new`, `/routines/generate` (one routine for today, `docs/routine-generator.md`), `/routines/import` (change a routine with the user's own AI, `docs/routine-tailoring.md`), `/routines/:routineId`, `/routines/:routineId/edit`, `/workout/:routineId`, `/plans`,
   `/plans/generate` (the way to create a plan, with links to the others), `/plans/new/manual`, `/plans/import`, `/plans/:planId`,
   `/plans/:planId/edit`, `/plans/:planId/refresh` (same plan, fresh exercises), `/plans/library/:libraryPlanId`, `/library`, `/library/:routineId`,
+  `/sports/:sportId` (how strength helps a sport, with its plans and routines, `docs/start-flow.md`),
   `/shared` (a routine that came in a link, `docs/start-flow.md`), `/history`, `/progress` (exercises to scan),
   `/progress/:exerciseSlug` (one exercise; link to it with `exercisePath`), `/log` (results done outside the app, `docs/workout-model.md`), `/about`, `/privacy` (privacy policy: keep it true when data handling
   changes), `/terms`, `/settings` (appearance, language, sound, app), `/install` (how to install the app, public, `docs/start-flow.md`), `/profile` (the optional profile), `/data` (backup & data management),

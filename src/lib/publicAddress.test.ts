@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { planAddressNames, routineAddressNames } from '@/data/addressNames'
+import { planAddressNames, routineAddressNames, sportAddressNames } from '@/data/addressNames'
 import { defaultRoutines } from '@/data/defaultRoutines'
 import { libraryPlans } from '@/data/libraryPlans'
+import { sportPageIds } from '@/data/sportsWithRoutines'
 import { addressLanguage, pathOfAddress, publicAddress } from './publicAddress'
 
 const paths = [
@@ -15,6 +16,7 @@ const paths = [
   '/terms',
   ...defaultRoutines.map(({ id }) => `/library/${id}`),
   ...libraryPlans.map(({ id }) => `/plans/library/${id}`),
+  ...sportPageIds.map((id) => `/sports/${id}`),
 ]
 
 describe('public addresses', () => {
@@ -45,9 +47,10 @@ describe('public addresses', () => {
     expect(new Set(addresses).size).toBe(paths.length * 3)
   })
 
-  it('has a name for each routine and plan, and for nothing else', () => {
+  it('has a name for each routine, plan and sport page, and for nothing else', () => {
     expect(Object.keys(routineAddressNames).sort()).toEqual(defaultRoutines.map((r) => r.id).sort())
     expect(Object.keys(planAddressNames).sort()).toEqual(libraryPlans.map((p) => p.id).sort())
+    expect(Object.keys(sportAddressNames).sort()).toEqual([...sportPageIds].sort())
   })
 
   it('ignores a slash at the end, and does not guess unknown addresses', () => {

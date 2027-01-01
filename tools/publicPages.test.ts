@@ -9,7 +9,9 @@ import es from '../src/i18n/locales/es.json'
 import eu from '../src/i18n/locales/eu.json'
 import { exerciseName } from '../src/lib/exerciseRef'
 import { preferredLanguage, type Language } from '../src/i18n'
-import { planTitles, routineTitles } from '../src/data/pageTitles'
+import { planTitles, routineTitles, sportTitles } from '../src/data/pageTitles'
+import { sportPageById, sportPageTexts } from '../src/data/sportPages'
+import { sportPageIds, sportPagePath } from '../src/data/sportsWithRoutines'
 import { plansWithRoutine, similarRoutines } from '../src/data/relatedRoutines'
 import { publicAddress } from '../src/lib/publicAddress'
 import { prerenderPage } from './prerender'
@@ -26,7 +28,7 @@ import {
 } from './publicPages'
 
 const site = 'https://gimlagun.github.io'
-const pages = publicPages(defaultRoutines, libraryPlans)
+const pages = publicPages(defaultRoutines, libraryPlans, sportPageTexts)
 const languages: Language[] = ['en', 'es', 'eu']
 const catalogs = { en, es, eu }
 
@@ -152,7 +154,7 @@ describe('public pages', () => {
     expect(() => fallbackHtml('<html></html>')).toThrow('index.html has no')
   })
 
-  it('has every library routine and ready-made plan, with a title and a description each', () => {
+  it('has every library routine, ready-made plan and sport, with a title and a description each', () => {
     for (const language of languages) {
       const paths = pages.filter((page) => page.language === language).map(({ path }) => path)
       expect(paths).toEqual(
@@ -161,6 +163,7 @@ describe('public pages', () => {
           ...defaultRoutines.map(({ id }) => `/library/${id}`),
           '/plans',
           ...libraryPlans.map(({ id }) => `/plans/library/${id}`),
+          ...sportPageIds.map((id) => `/sports/${id}`),
           '/about',
         ]),
       )
@@ -202,6 +205,20 @@ describe('public pages', () => {
       expect(page).toContain(link(`/plans/library/${id}`))
     }
     for (const { id } of similarRoutines(routine)) expect(page).toContain(link(`/library/${id}`))
+
+    for (const id of sportPageIds) {
+      const sport = sportPageById(id)
+      const sportPage = await prerenderPage(`/sports/${id}`, language)
+      for (const { id } of sport?.plans ?? []) {
+        expect(sportPage).toContain(link(`/plans/library/${id}`))
+      }
+      for (const { id } of sport?.routines ?? [])
+        expect(sportPage).toContain(link(`/library/${id}`))
+    }
+    const home = await prerenderPage('/', language)
+    for (const id of sportPageIds) expect(home).toContain(link(`/sports/${id}`))
+    const runner = await prerenderPage('/library/runner-strength-a', language)
+    expect(runner).toContain(link(sportPagePath('running') ?? ''))
 
     const library = await prerenderPage('/library', language)
     for (const { id } of defaultRoutines) expect(library).toContain(link(`/library/${id}`))
@@ -266,9 +283,10 @@ describe('public pages', () => {
     }
   })
 
-  it('has a title for every routine and plan, and for nothing else', () => {
+  it('has a title for every routine, plan and sport, and for nothing else', () => {
     expect(Object.keys(routineTitles).sort()).toEqual(defaultRoutines.map(({ id }) => id).sort())
     expect(Object.keys(planTitles).sort()).toEqual(libraryPlans.map(({ id }) => id).sort())
+    expect(Object.keys(sportTitles).sort()).toEqual([...sportPageIds].sort())
   })
 
   it('shortens a description to whole sentences', () => {

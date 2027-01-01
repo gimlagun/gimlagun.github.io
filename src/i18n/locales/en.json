@@ -616,6 +616,7 @@
     "notFound": "Routine not found",
     "plansWithRoutine": "Plans with this routine",
     "similarRoutines": "Similar routines",
+    "trainingBySport": "Training by sport",
     "myEquipment": "Only with my equipment",
     "moreExercises_one": "+{{count}} more",
     "moreExercises_other": "+{{count}} more",
@@ -1116,6 +1117,15 @@
     "hint": "Opens a GitHub issue with your text already filled in.",
     "opened": "GitHub should have opened in a new tab.",
     "fallback": "Open it again"
+  },
+  "sportPage": {
+    "notFound": "Sport not found",
+    "why": "How strength helps",
+    "train": "What to train",
+    "when": "When to do it",
+    "plans": "Ready-made plans",
+    "routines": "Routines",
+    "filter": "Filter these routines in the library"
   },
   "landing": {
     "pageTitle": "Workouts for the gym and your sport",

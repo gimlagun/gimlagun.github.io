@@ -41,6 +41,7 @@ export const usageScreens = [
   '/plans/:planId/refresh',
   '/library',
   '/library/:routineId',
+  '/sports/:sportId',
   '/shared',
   '/history',
   '/progress',

@@ -18,7 +18,7 @@ with an example in it (`PromisePieces`): the steps of an exercise, the next sess
 an exercise with the next weight. The pieces use the app's own parts and texts, cannot be pressed, and are
 hidden from screen readers, because the text beside them says the same.
 
-Last, links to the library filtered for who the visitor is, in short groups (`audienceGroups`), and a section for
+Last, links to the library filtered for who the visitor is, or to [the page of their sport](#sport-pages), in short groups (`audienceGroups`), and a section for
 people who bring their own training. The links name
 only sports with routines written for them, not those that only have general routines with their tag.
 Format names such as AMRAP belong only in the last section: they put beginners off.
@@ -91,7 +91,7 @@ once near the screen.
 
 Under the text there is a way on (`RelatedToRoutine`): the ready-made plans that have the routine, if any, and four similar ones, which also link the pages to each other for
 search engines. `src/data/relatedRoutines.ts` ranks them by the exercises, sports, equipment, levels and time they share, and by being in the same plan, so the other day of a pair and the version
-for home come early. They always share a level. Going back from one of them keeps the filters of the library.
+for home come early. They always share a level. Going back from one of them keeps the filters of the library. Last come links to the pages of its sports.
 
 **Search** puts the best match first, in one list instead of the category sections (`rankItems` in `src/lib/filter.ts`): the
 exact name, then every word in the name, then in the purpose, then in the description and its points, and last what matched a tag or an exercise. So
@@ -103,6 +103,15 @@ filters, and only when it leaves some routines out and keeps at least one. A chi
 field, "Only with my equipment", switches it off. Off is written as `equipment=any` so it survives
 opening a routine and coming back. While the selection is exactly that set it does not count on
 "More filters" and does not show "Clear filters"; "Clear filters" clears equipment too.
+
+## Sport pages
+
+`/sports/:sportId` is a page for each sport with a ready-made plan (`sportPageIds` in `src/data/sportsWithRoutines.ts`), so that search engines
+have more to list than a filter. Padel and tennis share theirs, because they have the same plan and routines. It says how strength helps the sport, what to train and when
+(`src/data/sportPages.ts`, from "Sport by sport" in `docs/routine-criteria.md`, with no promises about injuries), and then lists the plans and the
+routines, those written only for the sport first. The landing page and the routines of the sport link to it. The question on the home still
+opens the filtered library. A sport gets its page when it has a plan: add its texts, its title in
+`src/data/pageTitles.ts` and its addresses in `src/data/addressNames.ts`.
 
 ## Starting from the library
 

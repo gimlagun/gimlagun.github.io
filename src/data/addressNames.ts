@@ -1,3 +1,5 @@
+import type { SportPageId } from './sportsWithRoutines'
+
 /** The name of something in its Spanish and Basque addresses, in plain lowercase letters. */
 export type AddressNames = Record<'es' | 'eu', string>
 
@@ -207,4 +209,18 @@ export const planAddressNames: Record<string, AddressNames> = {
   'football-and-strength': { es: 'fuerte-para-el-futbol', eu: 'indartsu-futbolerako' },
   'basketball-and-strength': { es: 'fuerte-para-el-baloncesto', eu: 'indartsu-saskibaloirako' },
   'climb-and-strength': { es: 'fuerte-para-escalar', eu: 'indartsu-eskaladarako' },
+}
+
+/** The same for the pages of the sports, in `/es/deportes/...` and `/eu/kirolak/...`. */
+export const sportAddressNames: Record<SportPageId, AddressNames> = {
+  running: { es: 'correr', eu: 'korrika' },
+  cycling: { es: 'ciclismo', eu: 'txirrindularitza' },
+  swimming: { es: 'natacion', eu: 'igeriketa' },
+  hiking: { es: 'senderismo', eu: 'mendi-ibilia' },
+  football: { es: 'futbol', eu: 'futbola' },
+  basketball: { es: 'baloncesto', eu: 'saskibaloia' },
+  climbing: { es: 'escalada', eu: 'eskalada' },
+  skiing: { es: 'esqui', eu: 'eskia' },
+  surfing: { es: 'surf', eu: 'surfa' },
+  'padel-and-tennis': { es: 'padel-y-tenis', eu: 'padela-eta-tenisa' },
 }

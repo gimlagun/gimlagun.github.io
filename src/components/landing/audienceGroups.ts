@@ -1,22 +1,26 @@
 import { equipmentPresets } from '@/data/planTemplates'
-import type { sportsWithRoutines } from '@/data/sportsWithRoutines'
+import { sportPagePath, type sportsWithRoutines } from '@/data/sportsWithRoutines'
 
 type Sport = (typeof sportsWithRoutines)[number]
 
+/** The page of the sport, or its routines in the library when it has none. */
 const sportLink = <S extends Sport>(sport: S) =>
-  ({ labelKey: `catalog.sports.${sport}`, search: `sport=${sport}` }) as const
+  ({
+    labelKey: `catalog.sports.${sport}`,
+    to: sportPagePath(sport) ?? `/library?sport=${sport}`,
+  }) as const
 
-/** Ways a visitor recognizes themselves, each one a filtered library. Every sport with routines is in one group. */
+/** Ways a visitor recognizes themselves, each one a filtered library or the page of a sport. Every sport with routines is in one group. */
 export const audienceGroups = [
   {
     key: 'easy',
     links: [
-      { labelKey: 'landing.audience.beginner', search: 'level=beginner' },
+      { labelKey: 'landing.audience.beginner', to: '/library?level=beginner' },
       {
         labelKey: 'landing.audience.noEquipment',
-        search: `equipment=${equipmentPresets.none.join(',')}`,
+        to: `/library?equipment=${equipmentPresets.none.join(',')}`,
       },
-      { labelKey: 'landing.audience.quick', search: 'duration=quick' },
+      { labelKey: 'landing.audience.quick', to: '/library?duration=quick' },
     ],
   },
   {

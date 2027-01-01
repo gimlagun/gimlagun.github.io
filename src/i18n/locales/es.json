@@ -616,6 +616,7 @@
     "notFound": "Rutina no encontrada",
     "plansWithRoutine": "Planes con esta rutina",
     "similarRoutines": "Rutinas parecidas",
+    "trainingBySport": "Entrenamiento por deporte",
     "myEquipment": "Solo con mi material",
     "moreExercises_one": "+{{count}} más",
     "moreExercises_other": "+{{count}} más",
@@ -1116,6 +1117,15 @@
     "hint": "Abre un issue de GitHub con tu texto ya puesto.",
     "opened": "GitHub debería haberse abierto en una pestaña nueva.",
     "fallback": "Abrirlo de nuevo"
+  },
+  "sportPage": {
+    "notFound": "Deporte no encontrado",
+    "why": "Cómo ayuda la fuerza",
+    "train": "Qué entrenar",
+    "when": "Cuándo hacerlo",
+    "plans": "Planes preparados",
+    "routines": "Rutinas",
+    "filter": "Filtrar estas rutinas en la biblioteca"
   },
   "landing": {
     "pageTitle": "Entrenamientos para el gimnasio y tu deporte",

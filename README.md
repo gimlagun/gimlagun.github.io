@@ -98,12 +98,12 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
   unknown paths and React Router takes over. Search engines skip it, because it answers with a 404.
 - So the build also writes a page for each public address, with its own title, description and
   canonical address, and `sitemap.xml` from the same list (`publicPages` in `tools/publicPages.ts`).
-  New library routines and ready-made plans get theirs by themselves; add any other public page
+  New library routines, ready-made plans and sport pages get theirs by themselves; add any other public page
   there. Personal screens such as `/history` stay out.
 - Each public page has an address in every language: `/library/push-day` is `/es/rutinas/dia-de-empuje` and
   `/eu/errutinak/bultza-egiteko-eguna`, and the home is also `/es` and `/eu`. They are linked with `hreflang`.
   The app only knows the English path, and links to it: `src/components/AddressRouter.tsx` shows the address in
-  the language on screen, and `src/lib/publicAddress.ts` translates. **A new routine or plan needs its names in
+  the language on screen, and `src/lib/publicAddress.ts` translates. **A new routine, plan or sport page needs its names in
   `src/data/addressNames.ts`, and a name never changes once it is live,** because links and search engines have it.
 - The language that the user picked wins over the one of the address, which wins over the browser's and lasts for
   the tab. English addresses ask for no language, so they still open in the browser's.
@@ -113,10 +113,10 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
   see it. Whatever these pages show at first must therefore render without `window`; the build fails
   otherwise. Offline, the service worker opens every screen with `app.html`, which is `index.html` without the
   content of the home.
-- Titles and descriptions are for search results: at most 60 and 160 characters. **A new routine or plan needs a title in
+- Titles and descriptions are for search results: at most 60 and 160 characters. **A new routine, plan or sport page needs a title in
   `src/data/pageTitles.ts`,** with what people would search for, and the app shows the same one in the browser tab. Its description is
   made of the first sentences of its own texts that fit (`shortDescription` in `tools/publicPages.ts`).
-- Routines and plans also say which list they are in, as structured data (`breadcrumbsScript` in `tools/publicPages.ts`), which search
+- Routines, plans and sport pages also say which list they are in, as structured data (`breadcrumbsScript` in `tools/publicPages.ts`), which search
   engines can show instead of the address. The app removes it, with the canonical address, after a navigation.
 - `public/robots.txt` points to the sitemap, and `public/google*.html` proves to Google Search Console
   who owns the site: keep both. The site's address is in `tools/publicPages.ts`, `index.html` and

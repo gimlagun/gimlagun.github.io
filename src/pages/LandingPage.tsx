@@ -110,9 +110,9 @@ export function LandingPage() {
                   aria-labelledby={`landing-audience-${key}`}
                   className="flex flex-wrap gap-x-5 lg:flex-col"
                 >
-                  {links.map(({ labelKey, search }) => (
+                  {links.map(({ labelKey, to }) => (
                     <li key={labelKey}>
-                      <Link to={`/library?${search}`} className={textLink}>
+                      <Link to={to} className={textLink}>
                         {t(labelKey)}
                       </Link>
                     </li>

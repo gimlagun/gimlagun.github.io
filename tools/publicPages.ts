@@ -3,6 +3,8 @@ import { Resvg, type ResvgRenderOptions } from '@resvg/resvg-js'
 import { createServer, type Plugin, type ResolvedConfig } from 'vite'
 import type { DefaultRoutine } from '../src/data/defaultRoutines'
 import type { LibraryPlan } from '../src/data/libraryPlans'
+import type { SportPageText } from '../src/data/sportPages'
+import type { SportPageId } from '../src/data/sportsWithRoutines'
 import type { Language } from '../src/i18n'
 import en from '../src/i18n/locales/en.json'
 import es from '../src/i18n/locales/es.json'
@@ -98,6 +100,7 @@ export function shortDescription(text: string): string {
 export function publicPages(
   routines: Pick<DefaultRoutine, 'id' | 'name' | 'purpose' | 'description'>[],
   plans: Pick<LibraryPlan, 'id' | 'name' | 'description' | 'advice'>[],
+  sports: Record<SportPageId, SportPageText>,
 ): PublicPage[] {
   return languages.flatMap((language) => {
     const {
@@ -132,6 +135,15 @@ export function publicPages(
         breadcrumbs: [
           { name: planPages.title, path: '/plans' },
           { name: name[language], path: `/plans/library/${id}` },
+        ],
+      })),
+      ...Object.entries(sports).map(([id, { title, intro, when }]) => ({
+        path: `/sports/${id}`,
+        title: named(`/sports/${id}`, title[language]),
+        description: `${intro[language]} ${when[language]}`,
+        breadcrumbs: [
+          { name: library.title, path: '/library' },
+          { name: title[language], path: `/sports/${id}` },
         ],
       })),
       { path: '/about', title: about.title, description: text.about },
@@ -333,6 +345,7 @@ async function withApp(
   visit: (app: {
     routines: DefaultRoutine[]
     plans: LibraryPlan[]
+    sports: Record<SportPageId, SportPageText>
     picture: (routine: DefaultRoutine, language: Language) => Uint8Array
     content: (path: string, language: Language) => Promise<string>
   }) => Promise<void>,
@@ -358,6 +371,8 @@ async function withApp(
       'src/data/defaultRoutines.ts',
     )
     const { libraryPlans } = await load<{ libraryPlans: LibraryPlan[] }>('src/data/libraryPlans.ts')
+    const { sportPageTexts } =
+      await load<typeof import('../src/data/sportPages')>('src/data/sportPages.ts')
     const { sharePictureSvg } =
       await load<typeof import('./sharePicture')>('tools/sharePicture.tsx')
     const { prerenderPage } = await load<typeof import('./prerender')>('tools/prerender.tsx')
@@ -366,6 +381,7 @@ async function withApp(
     await visit({
       routines: defaultRoutines,
       plans: libraryPlans,
+      sports: sportPageTexts,
       picture: (routine, language) =>
         png(sharePictureSvg(routine, language, theme, measure, bounds)),
       content: prerenderPage,
@@ -403,8 +419,8 @@ export function publicPagesPlugin(): Plugin {
         const emit = (fileName: string, source: string | Uint8Array) =>
           this.emitFile({ type: 'asset', fileName, source })
 
-        await withApp(config, async ({ routines, plans, picture, content }) => {
-          const pages = publicPages(routines, plans)
+        await withApp(config, async ({ routines, plans, sports, picture, content }) => {
+          const pages = publicPages(routines, plans, sports)
           const addressOf = ({ path, language }: PublicPage) => publicAddress(path, language)
           // /library, /plans, /es and /eu have a folder and a page: Pages serves the page.
           for (const page of pages) {

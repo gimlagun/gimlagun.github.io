@@ -616,6 +616,7 @@
     "notFound": "Ez da errutina aurkitu",
     "plansWithRoutine": "Errutina hau duten planak",
     "similarRoutines": "Antzeko errutinak",
+    "trainingBySport": "Entrenamendua kirolaren arabera",
     "myEquipment": "Nire materialarekin bakarrik",
     "moreExercises_one": "+{{count}} gehiago",
     "moreExercises_other": "+{{count}} gehiago",
@@ -1116,6 +1117,15 @@
     "hint": "GitHub issue bat irekitzen du, zure testua jarrita.",
     "opened": "GitHub fitxa berri batean ireki beharko zatekeen.",
     "fallback": "Ireki berriro"
+  },
+  "sportPage": {
+    "notFound": "Ez da kirola aurkitu",
+    "why": "Nola laguntzen duen indarrak",
+    "train": "Zer landu",
+    "when": "Noiz egin",
+    "plans": "Prest dauden planak",
+    "routines": "Errutinak",
+    "filter": "Iragazi errutina hauek liburutegian"
   },
   "landing": {
     "pageTitle": "Gimnasiorako eta kirolerako entrenamenduak",

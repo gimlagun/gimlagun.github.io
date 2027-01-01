@@ -1,4 +1,5 @@
 import type { LocalizedText } from './exercises'
+import type { SportPageId } from './sportsWithRoutines'
 
 /**
  * The titles of the public pages in search results and in the browser tab: what people would search for. On screen, routines
@@ -722,5 +723,59 @@ export const planTitles: Record<string, LocalizedText> = {
     en: 'Strength training plan for climbers',
     es: 'Plan de fuerza para escaladores',
     eu: 'Eskalatzaileentzako indar-plana',
+  },
+}
+
+/** The same for the pages of the sports. */
+export const sportTitles: Record<SportPageId, LocalizedText> = {
+  running: {
+    en: 'Strength training for runners: plans and workouts',
+    es: 'Fuerza para corredores: planes y rutinas',
+    eu: 'Korrikalarientzako indarra: planak eta errutinak',
+  },
+  cycling: {
+    en: 'Strength training for cyclists: plan and workouts',
+    es: 'Fuerza para ciclistas: plan y rutinas',
+    eu: 'Txirrindularientzako indarra: plana eta errutinak',
+  },
+  swimming: {
+    en: 'Strength training for swimmers: plan and workouts',
+    es: 'Fuerza para nadadores: plan y rutinas',
+    eu: 'Igerilarientzako indarra: plana eta errutinak',
+  },
+  hiking: {
+    en: 'Strength training for hiking: plan and workouts',
+    es: 'Fuerza para senderismo y montaña: plan y rutinas',
+    eu: 'Mendirako indarra: plana eta errutinak',
+  },
+  football: {
+    en: 'Strength training for football: plan and workouts',
+    es: 'Fuerza para fútbol: plan y rutinas',
+    eu: 'Futbolerako indarra: plana eta errutinak',
+  },
+  basketball: {
+    en: 'Basketball strength training: plan and workouts',
+    es: 'Fuerza para baloncesto: plan y rutinas',
+    eu: 'Saskibaloirako indarra: plana eta errutinak',
+  },
+  climbing: {
+    en: 'Strength training for climbing: plan and workouts',
+    es: 'Fuerza para escalada: plan y rutinas',
+    eu: 'Eskaladarako indarra: plana eta errutinak',
+  },
+  skiing: {
+    en: 'Ski and snowboard training: plans and workouts',
+    es: 'Entrenamiento para esquiar: planes y rutinas',
+    eu: 'Eskirako entrenamendua: planak eta errutinak',
+  },
+  surfing: {
+    en: 'Training for surfing: plans and workouts',
+    es: 'Entrenamiento para surfear: planes y rutinas',
+    eu: 'Surferako entrenamendua: planak eta errutinak',
+  },
+  'padel-and-tennis': {
+    en: 'Strength training for padel and tennis players',
+    es: 'Fuerza para pádel y tenis: plan y rutinas',
+    eu: 'Padelerako eta tenisarako indarra: plana',
   },
 }

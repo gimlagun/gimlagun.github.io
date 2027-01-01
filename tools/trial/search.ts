@@ -25,11 +25,13 @@ const plain = (text = '') =>
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
     .replaceAll('&amp;', '&')
-/** A routine or a plan says which list it is in, and the last address is its own. */
+/** A routine, a plan or a sport says which list it is in, and the last address is its own. */
 function breadcrumbsAreRight(html: string, path: string): boolean {
   const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)?.[1]
   const inList =
-    /^(\/library\/|\/plans\/library\/|\/(es|eu)\/(rutinas|errutinak|planes|planak)\/)/.test(path)
+    /^(\/library\/|\/plans\/library\/|\/sports\/|\/(es|eu)\/(rutinas|errutinak|planes|planak|deportes|kirolak)\/)/.test(
+      path,
+    )
   if (!json || !inList) return !json && !inList
   const { itemListElement: items } = JSON.parse(json) as { itemListElement: { item: string }[] }
   return items.length === 2 && items[1]?.item === site + path
@@ -143,6 +145,7 @@ await withChrome(out, async ({ send, open, save }) => {
       '/',
       '/library/full-body-a',
       '/plans/library/big-three',
+      '/sports/running',
       '/library',
       '/plans',
       '/es',
