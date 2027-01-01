@@ -109,7 +109,7 @@ share sheet, or copies it where there is none (`src/lib/shareLink.ts`). The link
 data. Whoever opens it can press Start right away.
 
 The build makes a page for every routine in `defaultRoutines` (`tools/publicPages.ts`), so a new
-routine gets one by itself. It is `index.html` with the routine's name and description, in English,
+routine gets one by itself, once it has a title in `src/data/pageTitles.ts`. It is `index.html` with that title and a short description, in English,
 in the title and the preview tags that search engines and chat apps read, and with the page itself. Without it GitHub Pages
 would answer with its 404 page. Ready-made plans and the other public pages get one too (`README.md`,
 Deployment).
@@ -133,7 +133,7 @@ after `#`, so nobody but the people with the link can read it.
   validators, then the rules and ranges of the editor. A link is either _damaged_ or _unsupported_,
   which means that it needs a newer version of the app.
 - It is a snapshot: later changes do not reach it. Chat previews are the generic one, because no
-  server sees the name. The build copies `index.html` to `shared.html` so the page is not a 404.
+  server sees the name. The build copies `index.html`, without the content of the home, to `shared.html` so the page is not a 404.
 
 **The installed app.** On iPhone a link opens in Safari, whose data is separate from the installed
 app. So only the installed app (`isStandalone`) offers **Paste a link** on the home, which takes
@@ -154,7 +154,7 @@ their texts. An installed app may take days to show a change, and Chrome on a co
 ## Installing the app
 
 **`/install`** (`InstallPage`) is opened from the "Install app" row of Settings, which every browser has and the installed
-app does not. It is a public page, so its address can be shared. `installWay` (`src/lib/installPrompt.ts`) decides what it shows:
+app does not, and from the foot of the landing page. It is a public page, so its address can be shared. `installWay` (`src/lib/installPrompt.ts`) decides what it shows:
 the button where the browser offers its own dialog (`beforeinstallprompt`), the steps for this browser where it does not
 (`src/lib/installWay.ts` reads the user agent), or "open this page in your browser" inside Instagram and similar apps,
 which cannot install. The HTML that the build writes has the steps for all of them. On an iPhone or iPad it

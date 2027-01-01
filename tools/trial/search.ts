@@ -17,6 +17,14 @@ const sitemap = await (await fetch(`${base}/sitemap.xml`)).text()
 const paths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url = '']) =>
   url.replace(site, ''),
 )
+/** What a search result shows before it cuts. */
+const longest = { title: 60, description: 160 }
+const plain = (text = '') =>
+  text
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
 const titles = new Set<string>()
 /** The addresses of a page in every language, by each of them: they must all say the same. */
 const groups = new Map<string, string>()
@@ -33,23 +41,28 @@ async function check(path: string) {
   const alternates = alternatesIn(html)
   groups.set(path, JSON.stringify(alternates))
   // Some routines have the same name in every language, such as 5×5 A.
-  const title = `${language}: ${html.match(/<title>(.*)<\/title>/)?.[1] ?? ''}`
+  const name = plain(html.match(/<title>(.*)<\/title>/)?.[1])
+  const title = `${language}: ${name}`
   const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
-  const described = /name="description"\s+content="[^"]+"/.test(html)
-  // The home has none: its HTML also opens every other screen.
-  const written = path === '/' || /<div data-static lang="..">.*<h1[ >]/s.test(html)
+  const description = plain(html.match(/name="description"\s+content="([^"]*)"/)?.[1])
+  const written = /<div data-static lang="..">.*<h1[ >]/s.test(html)
   if (
     answer.status !== 200 ||
     titles.has(title) ||
     canonical !== site + path ||
-    !described ||
+    !name ||
+    name.length > longest.title ||
+    !description ||
+    description.length > longest.description ||
     !html.includes(`<html lang="${language}">`) ||
     alternates.map(({ code }) => code).join() !== 'en,es,eu,x-default' ||
     !alternates.some((other) => other.code === language && other.path === path) ||
     !written
   ) {
     wrong += 1
-    console.log(`WRONG ${path}: ${answer.status}, "${title}", ${canonical}`)
+    console.log(
+      `WRONG ${path}: ${answer.status}, "${title}" (${name.length}), description of ${description.length}, ${canonical}`,
+    )
   }
   titles.add(title)
 }
@@ -117,6 +130,7 @@ await withChrome(out, async ({ send, open, save }) => {
   for (const [width, height] of sizes) {
     await size(width, height)
     for (const path of [
+      '/',
       '/library/full-body-a',
       '/plans/library/big-three',
       '/library',
@@ -164,8 +178,8 @@ await withChrome(out, async ({ send, open, save }) => {
     })()`,
   })
   for (const [language, ...pages] of [
-    ['en', '/library/full-body-a', '/plans', '/library'],
-    ['es', '/library/full-body-a', '/es/planes', '/eu/errutinak'],
+    ['en', '/', '/library/full-body-a', '/plans', '/library'],
+    ['es', '/', '/library/full-body-a', '/es/planes', '/eu/errutinak'],
     [null, '/es', '/eu/errutinak/gorputz-osoa-a'],
   ] as const) {
     await evaluate(
@@ -188,7 +202,7 @@ await withChrome(out, async ({ send, open, save }) => {
     uploadThroughput: -1,
   })
 
-  // Search engines never have the service worker, which answers every address with index.html.
+  // Search engines never have the service worker, which answers every address with app.html.
   await send('Network.enable')
   await send('Network.setBypassServiceWorker', { bypass: true })
   await visit('first visit')

@@ -7,6 +7,7 @@
     "activity": "Jarduera",
     "progress": "Aurrerapena",
     "about": "Honi buruz",
+    "install": "Instalatu aplikazioa",
     "feedback": "Iritzia",
     "settings": "Ezarpenak",
     "privacy": "Pribatutasuna",
@@ -602,6 +603,7 @@
   },
   "library": {
     "title": "Liburutegia",
+    "pageTitle": "Gimnasiorako, etxerako eta kirolerako errutinak",
     "add": "Gorde gerorako",
     "added": "Gehituta",
     "open": "Ireki",
@@ -1104,7 +1106,7 @@
     "fallback": "Ireki berriro"
   },
   "landing": {
-    "pageTitle": "Gimnasiorako eta zure kirolerako",
+    "pageTitle": "Gimnasiorako eta kirolerako entrenamenduak",
     "subtitle": "Aukeratu zer material eta zenbat denbora duzun. Sakatu Hasi, eta Gimlagunek entrenamenduan gidatuko zaitu, seriez serie.",
     "cta": "Ireki Gimlagun",
     "ctaHint": "Doan, konturik gabe. Konexiorik gabe funtzionatzen du. Zure datuak gailuan bertan geratzen dira.",
@@ -1164,6 +1166,7 @@
   },
   "plans": {
     "title": "Entrenamendu planak",
+    "pageTitle": "Indarrerako eta kirolerako entrenamendu-planak",
     "new": "Plan berria",
     "open": "Ireki plana",
     "newOptions": {

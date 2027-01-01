@@ -54,7 +54,7 @@ built. Write new plans and proposals there, and do not link to them from here.
   `/feedback` (bug reports and ideas → prefilled GitHub issue), `*` (404).
 - Public pages also have Spanish and Basque addresses (`/es/rutinas/...`, "Deployment" in `README.md`). Always link
   to the English path: `AddressRouter` translates it. A new library routine or plan needs its names in
-  `src/data/addressNames.ts`; never change one that is live.
+  `src/data/addressNames.ts`, never changed once live, and its search titles in `src/data/pageTitles.ts`.
 - Data lives on the device: routines and finished sessions. Clearing site data deletes it unless
   Drive sync is on. Screens that keep a copy of stored data must refresh it on
   `subscribeDataReplaced` (`src/lib/dataEvents.ts`) so a sync never gets overwritten; read sessions

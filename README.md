@@ -94,7 +94,7 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
   config is needed.
 - For a project page (`https://<org>.github.io/<repo>/`), set `base: '/<repo>/'` in
   `vite.config.ts`, otherwise assets 404.
-- Deep links work because the build copies `index.html` to `404.html`; GitHub Pages serves that for
+- Deep links work because the build copies `index.html`, without the content of the home, to `404.html`; GitHub Pages serves that for
   unknown paths and React Router takes over. Search engines skip it, because it answers with a 404.
 - So the build also writes a page for each public address, with its own title, description and
   canonical address, and `sitemap.xml` from the same list (`publicPages` in `tools/publicPages.ts`).
@@ -111,7 +111,11 @@ and the build, then publishes `dist/` with `actions/deploy-pages`. In the reposi
   itself, drawn at build time in the language of the address for someone new (`tools/prerender.tsx`), and stays on screen
   until the app can show the same page (`src/main.tsx`). People who get the app in another language do not
   see it. Whatever these pages show at first must therefore render without `window`; the build fails
-  otherwise. The English home is left out, because offline its HTML opens every screen.
+  otherwise. Offline, the service worker opens every screen with `app.html`, which is `index.html` without the
+  content of the home.
+- Titles and descriptions are for search results: at most 60 and 160 characters. **A new routine or plan needs a title in
+  `src/data/pageTitles.ts`,** with what people would search for, and the app shows the same one in the browser tab. Its description is
+  made of the first sentences of its own texts that fit (`shortDescription` in `tools/publicPages.ts`).
 - `public/robots.txt` points to the sitemap, and `public/google*.html` proves to Google Search Console
   who owns the site: keep both. The site's address is in `tools/publicPages.ts`, `index.html` and
   `robots.txt`.

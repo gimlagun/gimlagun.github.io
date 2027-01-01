@@ -68,7 +68,7 @@ describe('app shell', { timeout: 20_000 }, () => {
     const heading = await goTo('Plans', 'Training plans')
 
     await waitFor(() => expect(heading).toHaveFocus())
-    expect(document.title).toBe('Training plans - Gimlagun')
+    expect(document.title).toBe('Training plans for strength, muscle and sport - Gimlagun')
     expect(screen.getByRole('link', { name: 'Gimlagun' })).toBe(logo)
 
     const back = await goTo('Train', 'What do you want to train today?')

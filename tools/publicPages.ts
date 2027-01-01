@@ -7,6 +7,7 @@ import type { Language } from '../src/i18n'
 import en from '../src/i18n/locales/en.json'
 import es from '../src/i18n/locales/es.json'
 import eu from '../src/i18n/locales/eu.json'
+import { libraryPageTitle } from '../src/lib/pageTitle'
 import { publicAddress } from '../src/lib/publicAddress'
 import { lightTheme } from './plainColors'
 
@@ -17,7 +18,7 @@ export type PublicPage = {
   /** As the app knows it. Its address depends on the language: see `publicAddress`. */
   path: string
   language: Language
-  /** As the app titles the page once it starts (`RouteFocus`). */
+  /** As the app titles the page once it starts (`src/lib/pageTitle.ts`, or its heading). */
   title: string
   description: string
   /** Whether it has a share picture of its own, at its address with `.png`. */
@@ -27,38 +28,71 @@ export type PublicPage = {
 const languages: Language[] = ['en', 'es', 'eu']
 const catalogs = { en, es, eu }
 
-/** What the pages say that the app does not. The home in English is written in index.html. */
-const texts: Record<Language, { home: string; library: string; plans: string; noScript: string }> =
-  {
-    en: {
-      home: 'Workouts for the gym and your sport. Press Start, follow along and see what to lift next. Free, no account, works offline.',
-      library:
-        'Ready-made workouts to follow step by step. Filter them by sport, level, equipment and time.',
-      plans:
-        'Weekly training plans for strength, muscle, fitness and your sport. Start from a ready-made one or build your own.',
-      noScript: 'You can read this page, but Gimlagun needs JavaScript to run a workout.',
-    },
-    es: {
-      home: 'Entrenamientos para el gimnasio y tu deporte. Pulsa Empezar, síguelo paso a paso y mira qué peso toca después. Gratis y sin cuenta. Funciona sin conexión.',
-      library:
-        'Entrenamientos preparados para seguir paso a paso. Fíltralos por deporte, nivel, material y tiempo.',
-      plans:
-        'Planes de entrenamiento semanales para ganar fuerza, músculo y forma física, y para tu deporte. Empieza con uno ya preparado o crea el tuyo.',
-      noScript:
-        'Puedes leer esta página, pero Gimlagun necesita JavaScript para guiarte en un entrenamiento.',
-    },
-    eu: {
-      home: 'Gimnasiorako eta zure kirolerako entrenamenduak. Sakatu Hasi, jarraitu urratsez urrats eta ikusi hurrengoan zer pisu altxatu. Doan, konturik gabe. Konexiorik gabe funtzionatzen du.',
-      library:
-        'Prest dauden entrenamenduak, urratsez urrats jarraitzeko. Iragazi kirolaren, mailaren, materialaren eta denboraren arabera.',
-      plans:
-        'Asteko entrenamendu-planak indarrerako, muskulurako, sasoian egoteko eta zure kirolerako. Hasi prest dagoen batekin edo sortu zurea.',
-      noScript:
-        'Orri hau irakur dezakezu, baina Gimlagunek JavaScript behar du entrenamenduan gidatzeko.',
-    },
-  }
+/** What the pages say that the app does not. The home in English is also in index.html. */
+const texts: Record<
+  Language,
+  { home: string; library: string; plans: string; about: string; noScript: string }
+> = {
+  en: {
+    home: 'Workouts for the gym and your sport. Press Start, follow along and see what to lift next. Free, no account, works offline.',
+    library:
+      'Ready-made workouts to follow step by step. Filter them by sport, level, equipment and time.',
+    plans:
+      'Weekly training plans for strength, muscle, fitness and your sport. Start from a ready-made one or build your own.',
+    about:
+      'Gimlagun is a free routine tracker for the gym and other sports. It runs in the browser, needs no account and works offline.',
+    noScript: 'You can read this page, but Gimlagun needs JavaScript to run a workout.',
+  },
+  es: {
+    home: 'Entrenamientos para el gimnasio y tu deporte. Pulsa Empezar, síguelo paso a paso y mira qué peso toca después. Gratis y sin cuenta. Funciona sin conexión.',
+    library:
+      'Entrenamientos preparados para seguir paso a paso. Fíltralos por deporte, nivel, material y tiempo.',
+    plans:
+      'Planes de entrenamiento semanales para ganar fuerza, músculo y forma física, y para tu deporte. Empieza con uno ya preparado o crea el tuyo.',
+    about:
+      'Gimlagun es una app gratuita para seguir tus rutinas de gimnasio y otros deportes. Funciona en el navegador, sin cuenta y sin conexión.',
+    noScript:
+      'Puedes leer esta página, pero Gimlagun necesita JavaScript para guiarte en un entrenamiento.',
+  },
+  eu: {
+    home: 'Gimnasiorako eta zure kirolerako entrenamenduak. Sakatu Hasi, jarraitu urratsez urrats eta ikusi hurrengoan zer pisu altxatu. Doan, konturik gabe. Konexiorik gabe funtzionatzen du.',
+    library:
+      'Prest dauden entrenamenduak, urratsez urrats jarraitzeko. Iragazi kirolaren, mailaren, materialaren eta denboraren arabera.',
+    plans:
+      'Asteko entrenamendu-planak indarrerako, muskulurako, sasoian egoteko eta zure kirolerako. Hasi prest dagoen batekin edo sortu zurea.',
+    about:
+      'Gimlagun doako aplikazioa da, gimnasioko eta beste kirol batzuetako errutinak jarraitzeko. Nabigatzailean dabil, konturik eta konexiorik gabe.',
+    noScript:
+      'Orri hau irakur dezakezu, baina Gimlagunek JavaScript behar du entrenamenduan gidatzeko.',
+  },
+}
 
-/** Every public page in every language, except the home in English, whose tags are in index.html. */
+/** Search engines cut what is longer. */
+export const longestDescription = 160
+
+/**
+ * As many sentences from the start of a text as fit in a search result. When not even the first one
+ * fits, it ends where a colon introduces the details.
+ */
+export function shortDescription(text: string): string {
+  // Not after a number: in Basque a dot makes it an ordinal.
+  const sentences = text.split(/(?<=[^\d][.!?])\s+/)
+  let short = ''
+  for (const sentence of sentences) {
+    const longer = short ? `${short} ${sentence}` : sentence
+    if (longer.length > longestDescription) break
+    short = longer
+  }
+  if (short) return short
+
+  const beforeColon = `${text.split(': ')[0]}.`
+  if (beforeColon.length > longestDescription || beforeColon.length > text.length) {
+    throw new Error(`The first sentence is too long for a search result: ${text}`)
+  }
+  return beforeColon
+}
+
+/** Every public page in every language. */
 export function publicPages(
   routines: Pick<DefaultRoutine, 'id' | 'name' | 'purpose' | 'description'>[],
   plans: Pick<LibraryPlan, 'id' | 'name' | 'description' | 'advice'>[],
@@ -74,29 +108,32 @@ export function publicPages(
       terms,
     } = catalogs[language]
     const text = texts[language]
+    const named = (path: string, name: string) => libraryPageTitle(path, language) ?? name
     const pages: Omit<PublicPage, 'language'>[] = [
-      { path: '/library', title: library.title, description: text.library },
+      { path: '/', title: landing.pageTitle, description: text.home },
+      { path: '/library', title: library.pageTitle, description: text.library },
       ...routines.map(({ id, name, purpose, description }) => ({
         path: `/library/${id}`,
-        title: name[language],
+        title: named(`/library/${id}`, name[language]),
         description: `${purpose[language]} ${description[language]}`,
         picture: true,
       })),
-      { path: '/plans', title: planPages.title, description: text.plans },
+      { path: '/plans', title: planPages.pageTitle, description: text.plans },
       ...plans.map(({ id, name, description, advice }) => ({
         path: `/plans/library/${id}`,
-        title: name[language],
+        title: named(`/plans/library/${id}`, name[language]),
         description: `${description[language]} ${advice[language]}`,
       })),
-      { path: '/about', title: about.title, description: about.intro },
+      { path: '/about', title: about.title, description: text.about },
       { path: '/install', title: install.title, description: install.intro },
       { path: '/privacy', title: privacy.title, description: privacy.intro },
       { path: '/terms', title: terms.title, description: terms.intro },
     ]
-    if (language !== 'en') {
-      pages.unshift({ path: '/', title: landing.pageTitle, description: text.home })
-    }
-    return pages.map((page) => ({ ...page, language }))
+    return pages.map((page) => ({
+      ...page,
+      description: shortDescription(page.description),
+      language,
+    }))
   })
 }
 
@@ -337,7 +374,10 @@ export function publicPagesPlugin(): Plugin {
           // /library, /plans, /es and /eu have a folder and a page: Pages serves the page.
           for (const page of pages) {
             const source = publicPageHtml(html, page, await content(page.path, page.language))
-            emit(`${addressOf(page).slice(1)}.html`, source)
+            const address = addressOf(page)
+            // The home in English is the file that the others are made from.
+            if (address === '/') index.source = source
+            else emit(`${address.slice(1)}.html`, source)
           }
           for (const routine of routines) {
             for (const language of languages) {
@@ -345,12 +385,13 @@ export function publicPagesPlugin(): Plugin {
               emit(`${address.slice(1)}.png`, picture(routine, language))
             }
           }
-          emit('sitemap.xml', sitemapXml(['/', ...pages.map(addressOf)]))
+          emit('sitemap.xml', sitemapXml(pages.map(addressOf)))
         })
 
         // GitHub Pages serves 404.html for every other address, so that the app opens there too.
-        // Links to shared routines (/shared#r=...) get a page so they do not answer with a 404.
-        for (const name of ['404.html', 'shared.html']) {
+        // Links to shared routines (/shared#r=...) get a page so they do not answer with a 404. The service
+        // worker keeps app.html, to open every screen offline without showing the home first.
+        for (const name of ['404.html', 'shared.html', 'app.html']) {
           emit(name, fallbackHtml(html))
         }
       },

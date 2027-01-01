@@ -3,7 +3,7 @@ import { lazyPage } from '@/lib/lazyPage'
 
 /**
  * The pages whose content is already in the HTML that the build writes (`tools/prerender.tsx`).
- * The home is not one of them: its HTML also opens every other screen, offline.
+ * The home has it too, but its code is in the entry chunk and there is nothing to load.
  */
 export const publicRoutes = [
   { path: '/library', Page: lazyPage(async () => (await import('./LibraryPage')).LibraryPage) },

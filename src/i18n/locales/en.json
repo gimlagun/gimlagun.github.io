@@ -7,6 +7,7 @@
     "activity": "Activity",
     "progress": "Progress",
     "about": "About",
+    "install": "Install app",
     "feedback": "Feedback",
     "settings": "Settings",
     "privacy": "Privacy",
@@ -602,6 +603,7 @@
   },
   "library": {
     "title": "Library",
+    "pageTitle": "Workout library for the gym, home and sport",
     "add": "Save for later",
     "added": "Added",
     "open": "Open",
@@ -1164,6 +1166,7 @@
   },
   "plans": {
     "title": "Training plans",
+    "pageTitle": "Training plans for strength, muscle and sport",
     "new": "New plan",
     "open": "Open plan",
     "newOptions": {

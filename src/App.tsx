@@ -12,6 +12,7 @@ import { ScrollToTop } from '@/components/ScrollToTop'
 import { useHoldClocks } from '@/hooks/useNow'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import { libraryPageTitle, pageTitleKeys } from '@/lib/pageTitle'
 import { SyncRunner } from '@/components/sync/SyncRunner'
 import { UsageCounter } from '@/components/UsageCounter'
 import { WorkoutAnnouncer } from '@/components/workout/WorkoutAnnouncer'
@@ -113,8 +114,9 @@ function StorageAlert() {
 }
 
 function AppRoutes({ navigated }: { navigated: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
+  const titleKey = pageTitleKeys[pathname]
 
   return (
     <PageErrorBoundary>
@@ -150,7 +152,11 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
         </Routes>
         <RouteFocus
           moveFocus={navigated}
-          title={pathname === '/' ? t('landing.pageTitle') : undefined}
+          title={
+            titleKey
+              ? t(titleKey)
+              : libraryPageTitle(pathname, i18n.resolvedLanguage ?? i18n.language)
+          }
         />
       </Suspense>
     </PageErrorBoundary>

@@ -14,7 +14,7 @@ export function RouteFocus({
 }: {
   /** False on the first page load, where the browser owns the focus. */
   moveFocus: boolean
-  /** For a page whose heading is a slogan rather than a name. */
+  /** For a page whose heading does not say enough in a search result (`src/lib/pageTitle.ts`). */
   title?: string
 }) {
   const { i18n } = useTranslation()
@@ -26,7 +26,7 @@ export function RouteFocus({
     document.title = name ? `${name} - Gimlagun` : 'Gimlagun'
   }, [title, i18n.resolvedLanguage])
 
-  // The HTML names the addresses of the page it was made for, one for each language. Offline and after
+  // The HTML names the addresses of the page it was made for, one for each language. After
   // a navigation it shows other screens, and a browser would share that address instead of theirs.
   useEffect(() => {
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')

@@ -150,6 +150,12 @@ export function LandingPage() {
             {t('nav.about')}
           </Link>
           <Link
+            to="/install"
+            className="underline-offset-4 transition-colors hover:text-ink hover:underline"
+          >
+            {t('nav.install')}
+          </Link>
+          <Link
             to="/privacy"
             className="underline-offset-4 transition-colors hover:text-ink hover:underline"
           >

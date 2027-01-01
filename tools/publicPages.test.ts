@@ -9,6 +9,7 @@ import es from '../src/i18n/locales/es.json'
 import eu from '../src/i18n/locales/eu.json'
 import { exerciseName } from '../src/lib/exerciseRef'
 import { preferredLanguage, type Language } from '../src/i18n'
+import { planTitles, routineTitles } from '../src/data/pageTitles'
 import { publicAddress } from '../src/lib/publicAddress'
 import { prerenderPage } from './prerender'
 import {
@@ -16,7 +17,9 @@ import {
   fallbackHtml,
   languageScript,
   publicPageHtml,
+  longestDescription,
   publicPages,
+  shortDescription,
   sitemapXml,
 } from './publicPages'
 
@@ -202,6 +205,32 @@ describe('public pages', () => {
     expect(hides('en', ['en'], { tab: 'es' })).toBe(true)
     expect(hides('es', ['es'], { stored: '"eu"' })).toBe(true)
     expect(hides('es', ['en'], { stored: 'broken', tab: 'eu' })).toBe(false)
+  })
+
+  it('fits every title and description in a search result, and repeats none', () => {
+    for (const language of languages) {
+      const own = pages.filter((page) => page.language === language)
+      expect(new Set(own.map(({ title }) => title)).size).toBe(own.length)
+      for (const { path, title, description } of own) {
+        expect(`${title} - Gimlagun`.length, `${language} ${title}`).toBeLessThanOrEqual(60)
+        expect(description.length, `${language} ${path}`).toBeLessThanOrEqual(longestDescription)
+        expect(description, `${language} ${path}`).toMatch(/[.!?]$/)
+      }
+    }
+  })
+
+  it('has a title for every routine and plan, and for nothing else', () => {
+    expect(Object.keys(routineTitles).sort()).toEqual(defaultRoutines.map(({ id }) => id).sort())
+    expect(Object.keys(planTitles).sort()).toEqual(libraryPlans.map(({ id }) => id).sort())
+  })
+
+  it('shortens a description to whole sentences', () => {
+    const long = 'x'.repeat(155)
+    expect(shortDescription('Add 2.5 kg. Then rest.')).toBe('Add 2.5 kg. Then rest.')
+    expect(shortDescription(`Short. ${long}. Last.`)).toBe('Short.')
+    expect(shortDescription(`Lehena. Egin 2. astean ${long}.`)).toBe('Lehena.')
+    expect(shortDescription(`All in one week: ${long}.`)).toBe('All in one week.')
+    expect(() => shortDescription(`${long}${long}.`)).toThrow('too long')
   })
 
   it('gives the home the title that the app gives it', () => {

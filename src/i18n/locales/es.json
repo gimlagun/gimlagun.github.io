@@ -7,6 +7,7 @@
     "activity": "Actividad",
     "progress": "Progreso",
     "about": "Acerca de",
+    "install": "Instalar la app",
     "feedback": "Comentarios",
     "settings": "Ajustes",
     "privacy": "Privacidad",
@@ -602,6 +603,7 @@
   },
   "library": {
     "title": "Biblioteca",
+    "pageTitle": "Rutinas de gimnasio, en casa y para tu deporte",
     "add": "Guardar para luego",
     "added": "Añadida",
     "open": "Abrir",
@@ -1164,6 +1166,7 @@
   },
   "plans": {
     "title": "Planes de entrenamiento",
+    "pageTitle": "Planes de entrenamiento de fuerza y deporte",
     "new": "Nuevo plan",
     "open": "Abrir plan",
     "newOptions": {

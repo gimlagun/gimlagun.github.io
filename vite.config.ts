@@ -26,10 +26,10 @@ export default defineConfig({
       manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,json,webmanifest,woff2}'],
-        // Offline, index.html answers for every address. The other pages are only for search
-        // engines, link previews and Google's check of who owns the site.
-        globIgnores: ['!(index).html', '{library,plans,es,eu}/**/*.html'],
-        navigateFallback: '/index.html',
+        // Offline, app.html answers for every address: it is index.html without the content of the home.
+        // The other pages are only for search engines, link previews and Google's check of who owns the site.
+        globIgnores: ['!(app).html', '{library,plans,es,eu}/**/*.html'],
+        navigateFallback: '/app.html',
         // Files for search engines, which are not screens of the app.
         navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt|google[^/]*\.html)$/],
         cleanupOutdatedCaches: true,
