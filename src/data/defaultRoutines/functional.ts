@@ -50,7 +50,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     name: {
       en: 'Kettlebell basics',
       es: 'Básicos de kettlebell',
-      eu: 'Kettlebell-aren oinarriak',
+      eu: 'Kettlebellaren oinarriak',
     },
     purpose: {
       en: 'Learn the kettlebell swing, with the hinge that comes before it.',

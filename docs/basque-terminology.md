@@ -12,7 +12,7 @@ Dictionaries were consulted on 2027-01-01. No Basque-speaking coach or terminolo
   it, this page says so.
 - **Well supported:** `luzaketa`, `berotzea`, `sokasaltoa`, `flexioa`, `baloi medizinala`, `orkatila`, `bikiak`, `ahalegina`, `tartea`.
 - **Our most debatable choices:** `squata`, `mankuerna`, `ohola`, `aurrerapausoa`. See [The debatable ones](#the-debatable-ones).
-- **Probably wrong today:** `Errotadore-kaxa`. See [Known problems](#known-problems).
+- **Still open:** the name of the rotator cuff, and `zangokada` for lunges. See [Open questions](#open-questions).
 
 ## How a word is chosen
 
@@ -35,6 +35,10 @@ mostly reconstructed by comparing the sources.
 | [Euskaltzaindiaren Hiztegia][eh]                | Dictionary of the Basque language academy                            | Whether a word is standard        | Few gym words                                     |
 | [Euskalterm][euskalterm]                        | Public terminology bank of the Basque Government                     | Official terms, by subject        | No entry for squat or pull-up                     |
 | [Elhuyar][elhuyar]                              | General bilingual dictionaries                                       | Everyday equivalents and examples | Gym senses often missing                          |
+| [Physical education dictionary][pe], 2012       | Official terms of the Basque Government                              | Movements and positions           | No squat, lunge, plank or dumbbell                |
+| [Sports equipment dictionary][equipment], 2006  | Official terms of the Basque Government                              | Names of equipment                | Little gym equipment                              |
+| [Traumatology dictionary][trauma], 2017         | Official terms of the Basque Government                              | Muscles and joints                | No rotator cuff                                   |
+| [Coach training manual][coach]                  | Common block of the Basque School of Sport, level I                  | What coaches are taught           | Running text, not a list of terms                 |
 | [Mondragon Unibertsitatea, fitball sheet][mond] | Exercise sheet of the university sports service                      | What people really write          | One sheet, a handful of names                     |
 
 Euskalterm shows a number beside each term, such as (4), the highest seen here.
@@ -44,7 +48,8 @@ Euskalterm shows a number beside each term, such as (4), the highest seen here.
 ### Squat: `squata`
 
 - **Why:** it is the glossary's word, it is short, and it combines easily: `aurreko squata`, `goblet squata`, `jauzizko squata`.
-- **Against:** Euskaltzaindia has no `squat`, and Elhuyar's Basque entry for it means a squatter of houses.
+- **Against:** Euskaltzaindia has no `squat`, and Elhuyar's Basque entry for it means a squatter of houses. The physical education
+  dictionary has no word for the exercise, only `kokoriko` (4), crouching.
 
 | Alternative                   | Support                                                                              | Problem                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------- |
@@ -56,16 +61,16 @@ nobody has measured that.
 
 ### Dumbbell: `mankuerna`
 
-- **Why:** it is the glossary's word and it can only mean a dumbbell.
+- **Why:** it is the glossary's word and it can only mean a dumbbell. The coach training manual writes `mankuerna txikiak`, once.
 - **Against:** neither Euskaltzaindia nor Elhuyar's Basque side has it.
 
-| Alternative | Support                                                      | Problem                                                                                           |
-| ----------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `haltera`   | Euskalterm (`halterak`, 4) and Elhuyar, both for _mancuerna_ | Euskaltzaindia defines it as the bar with discs at both ends used in weightlifting, so, a barbell |
-| `pisua`     | Elhuyar, for the English _dumbbell_                          | Also "weight" in general, which the app needs for loads                                           |
+| Alternative | Support                                                                                      | Problem                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `haltera`   | Euskalterm (`halterak`, 4), the sports equipment dictionary and Elhuyar, all for _mancuerna_ | Euskaltzaindia defines it as the bar with discs at both ends used in weightlifting, so, a barbell |
+| `pisua`     | Elhuyar, for the English _dumbbell_                                                          | Also "weight" in general, which the app needs for loads                                           |
 
 The app must tell dumbbell and barbell exercises apart, and `haltera` blurs exactly that. This is a good reason to stay, although
-two sources prefer the other word.
+three sources prefer the other word.
 
 ### Plank: `ohola`
 
@@ -78,13 +83,16 @@ two sources prefer the other word.
 - **Why:** it is the glossary's word and it describes the movement: a step forward.
 - **Against:** in general use it also means "progress", and "forward" does not suit every variant. The glossary itself
   changes to `atzerako urratsa` for the reverse lunge, and so do we.
+- **Rule:** `aurrerapausoa` forward, to the side and with a jump; `urratsa` when the step goes back, as in the reverse and the curtsy
+  lunge.
 
-| Alternative         | Support                                                                                | Problem                                                                |
-| ------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `zangokada`         | Euskalterm (4), from the official physical education dictionary of 2012, for _zancada_ | There it is the stride, in length and frequency; not in Euskaltzaindia |
-| `urratsa`, `pausoa` | Elhuyar, for _zancada_                                                                 | Any step at all                                                        |
+| Alternative         | Support                                                                     | Problem                                                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `zangokada`         | Euskalterm (4) and the physical education dictionary of 2012, for _zancada_ | There it is only the stride of a runner, in length and frequency, and the coach training manual uses it the same way; not in Euskaltzaindia |
+| `urratsa`, `pausoa` | Elhuyar, for _zancada_                                                      | Any step at all                                                                                                                             |
 
-`zangokada` deserves a question to a Basque-speaking coach: it has official support and would serve every direction. Never use
+`zangokada` deserves a question to a Basque-speaking coach: it would serve every direction, but the official sources have it only
+for running. Never use
 `luzaketa` for a lunge, as some of our texts once did: it is a stretch.
 
 ### Deadlift: `pisu hila`
@@ -99,32 +107,54 @@ two sources prefer the other word.
 - **Against:** Elhuyar has no entry, and in Euskalterm we only found _clase dominada_, from sociology.
 - **Alternatives:** `tiraketa` with an explanation, or `pull-up-a`.
 
+### Extension: `estentsioa`
+
+- **Why:** it is the term of the physical education dictionary (4), the pair of `flexioa`, and the coach training manual teaches
+  `flexio-estentsioa` as the basic movement.
+- **Against:** the traumatology dictionary prefers `hedapena` (4).
+
+| Alternative | Support                           | Problem                                                                  |
+| ----------- | --------------------------------- | ------------------------------------------------------------------------ |
+| `hedapena`  | Traumatology dictionary (4)       | In general use it means spread or expansion                              |
+| `luzatzea`  | Physical education dictionary (4) | There it is a stretch. We keep it for stretches, as in `kobra luzatzea`  |
+| `luzapena`  | Elhuyar                           | A prolongation. We keep it for a reach, as in `hanka bakarreko luzapena` |
+
+### Curl: `curl-a`, and dip: `dip-a`
+
+- **Why:** no source has a Basque name, so they stay in English by rule 3.
+- **Against `beso-tolestura`:** it cannot name the leg and wrist curls, and in Elhuyar `tolestura` is a fold or a pleat. We still use
+  `aldaka-tolestura` for the hip hinge.
+- **Against `fondoa`:** it comes from Spanish, where _fondos_ may also be push-ups.
+- No source we found supports `dip-a` either. It is the choice with the least evidence.
+
 ## The well-supported ones
 
-| English              | We use                               | Support                                                                               | Alternatives                                                                             |
-| -------------------- | ------------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Warm-up              | `berotzea`                           | Glossary; Euskalterm (4); Elhuyar                                                     | `beroketa`, equally correct (4); dropped to have one word                                |
-| Cool-down            | `lasaitzea`                          | Glossary only; Euskalterm has no _vuelta a la calma_                                  | None found                                                                               |
-| Stretch              | `luzaketa`                           | Euskaltzaindia and Elhuyar, as a sports word; Euskalterm (4); glossary                | `luzatze` (4), `tiramendu` (3)                                                           |
-| Push-up              | `flexioa`                            | Elhuyar; Mondragon; a Euskaltzaindia example                                          | None needed                                                                              |
-| Jump rope            | `sokasaltoa`                         | Glossary; Euskaltzaindia; Euskalterm (4); Elhuyar                                     | `sokadantza` (Elhuyar)                                                                   |
-| Medicine ball        | `baloi medizinala`                   | Euskalterm (4)                                                                        | None needed                                                                              |
-| Row                  | `arrauna`                            | The sport, in Euskaltzaindia and Elhuyar; the gym exercise takes its name             | `arraunketa`, for the sport                                                              |
-| Effort               | `ahalegina`                          | Glossary; Elhuyar                                                                     | `esfortzua`; dropped to have one word                                                    |
-| Interval             | `tartea`                             | Elhuyar; Euskalterm (4)                                                               | Interval training is `entrenamendu txandakatu` in Euskalterm                             |
-| Set, rep, rest       | `seriea`, `errepikapena`, `atsedena` | Glossary for the first two; Elhuyar for all three                                     | `atsedenaldia` for a break                                                               |
-| Round                | `erronda`                            | Transparent from Spanish and English                                                  | `txanda`, which Elhuyar has as a sports word; `erronda` there is a night watch or drinks |
-| Calves               | `bikiak`                             | Glossary; Euskalterm (4); Elhuyar                                                     | `muskulu gastroknemio` (4), anatomical                                                   |
-| Hamstrings           | `iskiotibialak`                      | Glossary; Elhuyar                                                                     | `izterren atzealdea`, plainer, used in some descriptions                                 |
-| Lower back           | `gerrialdea`                         | Glossary; Elhuyar (`gerrialdeko`)                                                     | `lunbar`, anatomical                                                                     |
-| Ankle, hip, shoulder | `orkatila`, `aldaka`, `sorbalda`     | Glossary; Elhuyar                                                                     | `mokor` for hip, `besaburu` for shoulder                                                 |
-| Grip strength        | `heltze-indarra`                     | `heltze` is the act of gripping in Elhuyar, and Euskalterm has `heltze simetriko` (4) | `heldulekua` was replaced: it is mainly the handle                                       |
-| Resistance band      | `banda elastikoa`                    | Glossary, which also has `minibanda` for the loop                                     | None found                                                                               |
-| Pulley, cable        | `kablea`                             | Our choice, from the English _cable machine_                                          | `polea` or `txirrika` (both 4), and `polea` is what Spanish speakers say                 |
+| English              | We use                               | Support                                                                               | Alternatives                                                                                 |
+| -------------------- | ------------------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Warm-up              | `berotzea`                           | Glossary; Euskalterm (4); Elhuyar                                                     | `beroketa`, equally correct (4); dropped to have one word                                    |
+| Cool-down            | `lasaitzea`                          | Glossary only; Euskalterm has no _vuelta a la calma_                                  | None found                                                                                   |
+| Stretch              | `luzaketa`                           | Euskaltzaindia and Elhuyar, as a sports word; Euskalterm (4); glossary                | `luzatze` (4), `tiramendu` (3)                                                               |
+| Push-up              | `flexioa`                            | Elhuyar; Mondragon; a Euskaltzaindia example                                          | None needed                                                                                  |
+| Jump rope            | `sokasaltoa`                         | Glossary; Euskaltzaindia; Euskalterm (4); Elhuyar                                     | `sokadantza` (Elhuyar)                                                                       |
+| Medicine ball        | `baloi medizinala`                   | Euskalterm (4)                                                                        | None needed                                                                                  |
+| Row                  | `arrauna`                            | The sport, in Euskaltzaindia and Elhuyar; the gym exercise takes its name             | `arraunketa`, for the sport                                                                  |
+| Effort               | `ahalegina`                          | Glossary; Elhuyar                                                                     | `esfortzua`; dropped to have one word                                                        |
+| Interval             | `tartea`                             | Elhuyar; Euskalterm (4)                                                               | Interval training is `entrenamendu txandakatu` in Euskalterm                                 |
+| Set, rep, rest       | `seriea`, `errepikapena`, `atsedena` | Glossary for the first two; Elhuyar for all three                                     | `atsedenaldia` for a break                                                                   |
+| Round                | `erronda`                            | Transparent from Spanish and English                                                  | `txanda`, which Elhuyar has as a sports word; `erronda` there is a night watch or drinks     |
+| Calves               | `bikiak`                             | Glossary; Euskalterm (4); Elhuyar                                                     | `muskulu gastroknemio` (4), anatomical                                                       |
+| Hamstrings           | `iskiotibialak`                      | Glossary; Elhuyar                                                                     | `izterren atzealdea`, plainer, used in some descriptions                                     |
+| Lower back           | `gerrialdea`                         | Glossary; Elhuyar (`gerrialdeko`)                                                     | `lunbar`, anatomical                                                                         |
+| Ankle, hip, shoulder | `orkatila`, `aldaka`, `sorbalda`     | Glossary; Elhuyar                                                                     | `mokor` for hip, `besaburu` for shoulder                                                     |
+| Grip strength        | `heltze-indarra`                     | `heltze` is the act of gripping in Elhuyar, and Euskalterm has `heltze simetriko` (4) | `heldulekua` was replaced: it is mainly the handle                                           |
+| Raise                | `jasotzea`                           | The traumatology dictionary has `muskulu jasotzaile` (4) for _músculo elevador_       | `altxatzea`; kept for the shrug, `sorbaldak altxatzea`, as the coach training manual says it |
+| Grip, in a name      | `heltzea`                            | Elhuyar's first equivalent of _agarre_                                                | `heldura`; in the dictionaries, a northern word for help or progress                         |
+| Resistance band      | `banda elastikoa`                    | Glossary, which also has `minibanda` for the loop                                     | None found                                                                                   |
+| Cable machine        | `kablea`                             | Our choice, from the English _cable machine_                                          | `polea` is the pulley itself, in descriptions; `txirrika` (both 4)                           |
 
 ## Names kept in English
 
-`burpeea`, `press-a`, `clean-a`, `thruster-a`, `wall ball-a`, `muscle-up`, `front lever`, `L-sit`, `hollow hold-a`,
+`burpeea`, `press-a`, `clean-a`, `thruster-a`, `wall ball-a`, `muscle-up`, `front lever`, `L-sit`, `hollow hold-a`, `curl-a`, `dip-a`,
 `dead bug-a`, `bird dog-a`, `push press`, `devil press-a`, `man maker-a`, `kettlebell`, and the formats `AMRAP` and `EMOM`.
 
 - **Why:** we know no established Basque name, and a translation nobody uses would be harder to recognize or search for. The
@@ -133,55 +163,44 @@ two sources prefer the other word.
   The Basque voice cannot read English either, so these words are respelled for it when its clips are made.
 - **Endings:** `press-a` with a hyphen but `squata` and `burpeea` without, as the glossary writes them. We have not checked this
   against Euskaltzaindia's spelling rules.
+- **Kettlebell** takes its endings without a hyphen: `kettlebellarekin`. The address `kettlebell-aren-oinarriak` is live and keeps it.
 - **Snatch** is the exception: `arrankada`, from Spanish _arrancada_, beside an English `clean`. Elhuyar and Euskalterm have
   _arrancada_ only as a rush, a start or a boat's momentum, so nothing we found supports it for the lift.
 
 ## Words we replaced
 
-| Before                                | Now                                 | Reason                                               |
-| ------------------------------------- | ----------------------------------- | ---------------------------------------------------- |
-| `Squat-a`, `Pisu-hila`, `Soka-saltoa` | `Squata`, `Pisu hila`, `Sokasaltoa` | Spelling of the glossary                             |
-| `Plank-a`, `Tiraketa` (pull-up)       | `Ohola`, `Dominada`                 | Words of the glossary                                |
-| `mankurna`                            | `mankuerna`                         | Word of the glossary                                 |
-| `gerri-eremua`                        | `gerrialdea`                        | Word of the glossary                                 |
-| `beroketa`, `esfortzua`               | `berotzea`, `ahalegina`             | One word per idea                                    |
-| `intervaloak`                         | `tarteak`                           | A Basque word exists                                 |
-| `heldulekua` (grip strength)          | `heltze-indarra`                    | The old word is the handle                           |
-| `Hormako eserlekua` (wall sit)        | `Squat isometrikoa horman`          | The old name was a seat on a wall                    |
-| `Denborarako` (for time)              | `Erlojuaren kontra`                 | "Against the clock" says what to do                  |
-| `Ez.` / `Es.` (left, right)           | `Ezk.` / `Esk.`                     | One letter apart, and _ez_ means "no"                |
-| `Erremu-tarteak` (rowing intervals)   | `Arraun-tarteak`                    | In Elhuyar `erremu` is an old northern word for alms |
-| `Bizepea`                             | `Bizepsa`                           | All the dictionaries have `bizeps`                   |
+| Before                                | Now                                 | Reason                                                           |
+| ------------------------------------- | ----------------------------------- | ---------------------------------------------------------------- |
+| `Squat-a`, `Pisu-hila`, `Soka-saltoa` | `Squata`, `Pisu hila`, `Sokasaltoa` | Spelling of the glossary                                         |
+| `Plank-a`, `Tiraketa` (pull-up)       | `Ohola`, `Dominada`                 | Words of the glossary                                            |
+| `mankurna`                            | `mankuerna`                         | Word of the glossary                                             |
+| `gerri-eremua`                        | `gerrialdea`                        | Word of the glossary                                             |
+| `beroketa`, `esfortzua`               | `berotzea`, `ahalegina`             | One word per idea                                                |
+| `intervaloak`                         | `tarteak`                           | A Basque word exists                                             |
+| `heldulekua` (grip strength)          | `heltze-indarra`                    | The old word is the handle                                       |
+| `Hormako eserlekua` (wall sit)        | `Squat isometrikoa horman`          | The old name was a seat on a wall                                |
+| `Denborarako` (for time)              | `Erlojuaren kontra`                 | "Against the clock" says what to do                              |
+| `Ez.` / `Es.` (left, right)           | `Ezk.` / `Esk.`                     | One letter apart, and _ez_ means "no"                            |
+| `Erremu-tarteak` (rowing intervals)   | `Arraun-tarteak`                    | In Elhuyar `erremu` is an old northern word for alms             |
+| `Bizepea`                             | `Bizepsa`                           | All the dictionaries have `bizeps`                               |
+| `beso-tolestura`, `mailu-tolestura`   | `curl-a`, `mailu-curl-a`            | One word per idea                                                |
+| `fondoa`                              | `dip-a`                             | One word per idea                                                |
+| `altxatzea` (raise)                   | `jasotzea`                          | One word per idea                                                |
+| `luzapena`, `luzatzea` (extension)    | `estentsioa`                        | The official term; the old ones are a prolongation and a stretch |
+| `Jauzizko urratsa` (jump lunge)       | `Jauzizko aurrerapausoa`            | One word per idea                                                |
+| `pisuarekin` (with a dumbbell)        | `mankuernarekin`, `mankuernekin`    | One word per idea                                                |
+| `heldura` (grip)                      | `heltzea`                           | The old word means help or progress                              |
+| `Errotadore-kaxa` (rotator cuff)      | `Errotatzaileen zorroa`             | The old name was a box                                           |
 
-## Known problems
+## Open questions
 
-What the comparison showed in the current texts.
-
-**Probably wrong**
-
-- **`Errotadore-kaxa`** (rotator cuff): literally a box, where English and Spanish have a cuff. No source we consulted has the
-  Basque term. Ask someone in health care before changing it.
-
-**Two words for one idea**
-
-- **Curl:** `beso-tolestura`, `mailu-tolestura` and `curl`.
-- **Dip:** `dip-a` and `fondoa`.
-- **Raise:** `jasotzeak` and `altxatzea`, even for the lateral raise and its cable version.
-- **Extension:** `luzapena` and `luzatzea`, even for the triceps.
-- **Lunge:** `aurrerapausoa` to the side, but `urratsa` with a jump or as a curtsy.
-- **Dumbbell:** `mankuerna`, but only `pisuarekin` in three names.
-- **Kettlebell:** `kettlebell-arekin`, `kettlebellarekin` and `kettlebellekin`.
-- **Cable:** `kablean`, and once `polean`.
-- **Grip:** `heldura estua` and `heldura neutroa`. In Euskaltzaindia and Elhuyar, `heldura` is a northern word for help or progress;
-  `heltze` has better support.
+- **Rotator cuff.** We use `errotatzaileen zorroa`, as a [hospital][sjd], a [health insurer][imq] and a [physiotherapy clinic][himugi] do;
+  [another one][azula] writes `errotadoreen zorroa`. But the coach training manual has `biratzaileen mahukatxoa`, and Wikipedia
+  `errotatzaileen mahuka`. The traumatology dictionary has no entry. Ask a Basque-speaking health professional.
+- **Lunge.** Ask a Basque-speaking coach about `zangokada`.
 
 **Changing a name** means a new voice clip as well (`docs/workout-model.md`, the voice section), and the Basque address of a page
 never changes once live.
-
-## Not consulted yet
-
-Two official dictionaries would be the next step. We found them but could not read them: [physical education][pe] and
-[sports equipment][equipment], both from the Basque Government. Some of their terms appear in Euskalterm.
 
 ## References
 
@@ -195,6 +214,12 @@ Two official dictionaries would be the next step. We found them but could not re
 - [Elhuyar hiztegiak][elhuyar]: [_sentadilla_](https://hiztegiak.elhuyar.eus/es_eu/sentadilla),
   [_mancuerna_](https://hiztegiak.elhuyar.eus/es_eu/mancuerna), [_zancada_](https://hiztegiak.elhuyar.eus/es_eu/zancada),
   [`erremu`](https://hiztegiak.elhuyar.eus/eu_es/erremu), [`heldura`](https://hiztegiak.elhuyar.eus/eu_es/heldura) and others
+- [Basque Government, _Gorputz Hezkuntzaren Hiztegia_][pe], 2012: `estentsio`, `flexio`, `luzatze`, `kokoriko`, `zangokaden luzera`,
+  `zangokaden maiztasun`
+- [Basque Government, _Kirol Materialen Hiztegia_][equipment], 2006: `halterak`, `pisuak`, `disko-barra`, `baloi medizinala`, `zinta elastikoa`
+- [Basque Government, _Traumatologia Hiztegia_][trauma], 2017: `hedapen`, `muskulu jasotzaile`, `muskulu hedatzaile`
+- [Basque School of Sport, coach training manual, level I, common block][coach]: `flexio-estentsioa`, `mankuerna txikiak`, `halterak`,
+  `zangokadaren luzera`, `biratzaileen mahukatxoa`
 - [Mondragon Unibertsitatea, _Fitball_][mond]: `sentadilak`, `flexioak`, `abdominalak`, `bizepsak`
 - [Bizkaia.eus, an article on squats][bizkaia], 2025-06-10: `sentadillekin`
 
@@ -206,3 +231,9 @@ Two official dictionaries would be the next step. We found them but could not re
 [bizkaia]: https://www.bizkaia.eus/eu/kirolbidepro/argitalpen-xehetasuna/-/asset_publisher/hAfe1q5ipej5/content/mugimendu-txikiak-onura-handiak-nola-egin-aurre-sedentarismoari-sentadillekin/880303
 [pe]: https://www.euskadi.eus:443/contenidos/informacion/6503/es_2415/adjuntos/Hiztegiak/Maketa_GorputzHezkuntza_Df.pdf
 [equipment]: https://www.euskadi.eus/gobierno-vasco/contenidos/informacion/hiztegiak_glosategiak/es_00213/adjuntos/LanHitzAD45_KirolMaterHiztegia_zk_20061031.pdf
+[trauma]: https://www.euskadi.eus/contenidos/informacion/6503/es_2415/adjuntos/Hiztegiak/Traumatologia%20Hiztegia.pdf
+[coach]: https://www.euskadi.eus/contenidos/informacion/kirol_eskola_argitalpenak/eu_def/adjuntos/Imailakoentrenatzaileikastaroetakoblokekomunaedizioa.pdf
+[sjd]: https://www.hospital-sanjuandedios.es/eu/sorbaldaren-unitatea/
+[imq]: https://www.imq.es/corporativo/eu_ES/bezeroa/imq-korporatiboa/prentsa-aretoa/Albisteak/euskadiko-bost-herritarretik-batek-sorbaldako-nahasmendu-muskuloeskeletiko-bat-izango-du-bizitzan-zehar
+[himugi]: https://himugifisioterapia.com/eu/sorbaldako-mina/
+[azula]: https://azula.eus/eu/lesio-muskulo-eskeletikoak/errotadoreen-zorroko-lesioak/

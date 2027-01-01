@@ -1973,7 +1973,7 @@ export const strengthRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'More force behind each punch, kick, clinch or throw.',
       es: 'Más fuerza detrás de cada golpe, patada, agarre o proyección.',
-      eu: 'Indar gehiago kolpe, ostiko, heldura edo proiekzio bakoitzaren atzean.',
+      eu: 'Indar gehiago kolpe, ostiko, heltze edo proiekzio bakoitzaren atzean.',
     },
     description: {
       en: 'Strength for striking and grappling, at the gym. Technique and rounds are for the mat.',

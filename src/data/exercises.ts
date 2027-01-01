@@ -1971,7 +1971,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Barbell curl',
       es: 'Curl con barra',
-      eu: 'Beso-tolestura barrarekin',
+      eu: 'Curl-a barrarekin',
     },
     description: {
       en: 'Standing with a barbell, bend the elbows to bring it up to the chest.',
@@ -2030,7 +2030,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['dumbbell'],
     pattern: 'isolation',
     level: 1,
-    name: { en: 'Hammer curl', es: 'Curl martillo', eu: 'Mailu-tolestura' },
+    name: { en: 'Hammer curl', es: 'Curl martillo', eu: 'Mailu-curl-a' },
     description: {
       en: 'Bend the elbows to lift two dumbbells with the palms facing each other, as if holding hammers.',
       es: 'Dobla los codos para subir dos mancuernas con las palmas enfrentadas, como si sujetaras martillos.',
@@ -2044,7 +2044,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Low risk, and usually the most comfortable curl for the wrists.',
       es: 'Riesgo bajo, y suele ser el curl más cómodo para las muñecas.',
-      eu: 'Arrisku txikia, eta eskumuturrentzat beso-tolesturarik erosoena izan ohi da.',
+      eu: 'Arrisku txikia, eta eskumuturrentzat curl-ik erosoena izan ohi da.',
     },
     instructions: {
       steps: [
@@ -2143,7 +2143,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Overhead triceps extension',
       es: 'Extensión de tríceps sobre la cabeza',
-      eu: 'Trizeps luzapena buru gainetik',
+      eu: 'Trizeps estentsioa buru gainetik',
     },
     description: {
       en: 'Hold one dumbbell above the head with both hands, lower it behind the head and lift it again.',
@@ -2158,7 +2158,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Make sure the dumbbell plates are tight and start light. If raising the arms overhead hurts, do pushdowns instead.',
       es: 'Comprueba que los discos de la mancuerna están bien apretados y empieza con poco peso. Si te duele subir los brazos, haz extensiones en polea.',
-      eu: 'Egiaztatu mankuernaren diskoak ondo estututa daudela eta hasi pisu gutxirekin. Besoak igotzeak min ematen badizu, egin luzapenak polean.',
+      eu: 'Egiaztatu mankuernaren diskoak ondo estututa daudela eta hasi pisu gutxirekin. Besoak igotzeak min ematen badizu, egin estentsioak polean.',
     },
     instructions: {
       steps: [
@@ -2200,7 +2200,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Skull crusher',
       es: 'Extensión de tríceps tumbado',
-      eu: 'Trizeps luzapena etzanda',
+      eu: 'Trizeps estentsioa etzanda',
     },
     description: {
       en: 'Lying on a bench, bend only the elbows to lower a bar toward the forehead, then straighten the arms.',
@@ -2257,12 +2257,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Preacher curl',
       es: 'Curl en banco Scott',
-      eu: 'Beso-tolestura Scott bankuan',
+      eu: 'Curl-a Scott bankuan',
     },
     description: {
       en: 'Biceps curl with the backs of the arms resting on a sloping pad.',
       es: 'Curl de bíceps con la parte trasera de los brazos apoyada en un soporte inclinado.',
-      eu: 'Beso-tolestura, besoen atzealdea euskarri inklinatu batean bermatuta.',
+      eu: 'Curl-a, besoen atzealdea euskarri inklinatu batean bermatuta.',
     },
     benefits: {
       en: 'The pad stops you from swinging, so the biceps does the work.',
@@ -2314,7 +2314,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Band biceps curl',
       es: 'Curl de bíceps con banda',
-      eu: 'Beso-tolestura bandarekin',
+      eu: 'Bizeps curl-a bandarekin',
     },
     description: {
       en: 'Stand on a resistance band and bend the elbows to pull its ends up to the shoulders.',
@@ -5494,7 +5494,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Hanging knee raise',
       es: 'Elevación de rodillas colgado',
-      eu: 'Zintzilik belaunak altxatzea',
+      eu: 'Zintzilik belaunak jasotzea',
     },
     description: {
       en: 'Hanging from a bar, lift the bent knees toward the chest.',
@@ -7719,7 +7719,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Back extension',
       es: 'Extensión lumbar',
-      eu: 'Gerrialdeko luzapena',
+      eu: 'Gerrialdeko estentsioa',
     },
     description: {
       en: 'With the hips on a padded bench and the feet held, lower the upper body and lift it until it is straight.',
@@ -8088,7 +8088,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Leg extension',
       es: 'Extensión de cuádriceps',
-      eu: 'Koadrizeps luzatzea',
+      eu: 'Koadrizeps estentsioa',
     },
     description: {
       en: 'Seated in a machine, straighten the knees against a pad on the shins.',
@@ -8780,7 +8780,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Cable lateral raise',
       es: 'Elevación lateral en polea',
-      eu: 'Alboko altxatzea kablean',
+      eu: 'Alboko jasotzeak kablean',
     },
     description: {
       en: 'Standing side-on to a low pulley, lift one arm out to the side up to shoulder height.',
@@ -8912,7 +8912,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Lean-away lateral raise',
       es: 'Elevación lateral inclinada',
-      eu: 'Alboko altxatzea makurtuta',
+      eu: 'Alboko jasotzeak makurtuta',
     },
     description: {
       en: 'Holding a post and leaning away from it, lift a dumbbell out to the side with the free arm.',
@@ -8974,12 +8974,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Incline dumbbell curl',
       es: 'Curl inclinado con mancuernas',
-      eu: 'Curl inklinatua pisuarekin',
+      eu: 'Curl inklinatua mankuernekin',
     },
     description: {
       en: 'Biceps curl lying back on a tilted bench, with the arms hanging behind the body.',
       es: 'Curl de bíceps recostado en un banco inclinado, con los brazos colgando por detrás del cuerpo.',
-      eu: 'Beso-tolestura banku inklinatuan etzanda, besoak gorputzaren atzetik zintzilik.',
+      eu: 'Curl-a banku inklinatuan etzanda, besoak gorputzaren atzetik zintzilik.',
     },
     benefits: {
       en: 'Works the biceps while it is stretched, one of the best ways to train it.',
@@ -9161,7 +9161,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Curl a barbell with the palms facing down.',
       es: 'Curl con barra con las palmas hacia abajo.',
-      eu: 'Beso-tolestura barrarekin, esku-ahurrak behera begira.',
+      eu: 'Curl-a barrarekin, esku-ahurrak behera begira.',
     },
     benefits: {
       en: 'Strengthens the top of the forearms and the muscle under the biceps, good for the grip and for racket sports.',
@@ -9171,7 +9171,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Low risk. Use about half the weight of a normal curl, or a zigzag (EZ) bar if the wrists complain.',
       es: 'Riesgo bajo. Usa más o menos la mitad de peso que en un curl normal, o una barra en zigzag (EZ) si se quejan las muñecas.',
-      eu: 'Arrisku txikia. Erabili beso-tolestura arruntaren pisuaren erdia inguru, edo sigi-saga formako barra (EZ) eskumuturrak kexatzen badira.',
+      eu: 'Arrisku txikia. Erabili curl arruntaren pisuaren erdia inguru, edo sigi-saga formako barra (EZ) eskumuturrak kexatzen badira.',
     },
     instructions: {
       steps: [
@@ -9213,7 +9213,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Close-grip bench press',
       es: 'Press de banca agarre cerrado',
-      eu: 'Bankuko press-a heldura estuarekin',
+      eu: 'Bankuko press-a heltze estuarekin',
     },
     description: {
       en: 'Bench press with the hands at shoulder width, which makes the triceps work more.',
@@ -9266,7 +9266,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Dumbbell kickback',
       es: 'Patada de tríceps con mancuerna',
-      eu: 'Trizeps ostikada pisuarekin',
+      eu: 'Trizeps ostikada mankuernarekin',
     },
     description: {
       en: 'Leaning forward with the elbow at your side, straighten the arm behind you with a dumbbell.',
@@ -9333,7 +9333,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Overhead cable extension',
       es: 'Extensión de tríceps en polea alta',
-      eu: 'Trizeps luzatzea kable altuan',
+      eu: 'Trizeps estentsioa kable altuan',
     },
     description: {
       en: 'Facing away from a pulley, straighten the arms overhead against a rope.',
@@ -9453,7 +9453,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'Lying face down on a tilted bench, curl two dumbbells with the arms hanging straight down.',
       es: 'Tumbado boca abajo en un banco inclinado, haz el curl con los brazos colgando rectos.',
-      eu: 'Banku inklinatuan ahoz behera etzanda, egin beso-tolestura besoak zuzen zintzilik dituzula.',
+      eu: 'Banku inklinatuan ahoz behera etzanda, egin curl-a besoak zuzen zintzilik dituzula.',
     },
     benefits: {
       en: 'You cannot swing in this position, so the biceps does the work, most of all near the top.',
@@ -9500,7 +9500,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Bench dip',
       es: 'Fondo en banco',
-      eu: 'Bankuko fondoa',
+      eu: 'Bankuko dip-a',
     },
     description: {
       en: 'With the hands on a bench behind you, bend the elbows to lower the hips and push back up.',
@@ -9925,7 +9925,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Saxon side bend',
       es: 'Inclinación lateral con mancuerna',
-      eu: 'Alboko makurtzea pisuarekin',
+      eu: 'Alboko makurtzea mankuernekin',
     },
     description: {
       en: 'Holding two light dumbbells above the head, lean slowly to one side and then to the other.',
@@ -10609,7 +10609,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Bench thoracic extension',
       es: 'Extensión torácica en banco',
-      eu: 'Bizkar torazikoaren luzatzea bankuan',
+      eu: 'Bizkar torazikoaren estentsioa bankuan',
     },
     description: {
       en: 'Kneeling with the elbows on a bench, sink the chest toward the floor to loosen the upper back.',
@@ -11999,7 +11999,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Kettlebell deadlift',
       es: 'Peso muerto con kettlebell',
-      eu: 'Pisu hila kettlebell-arekin',
+      eu: 'Pisu hila kettlebellarekin',
     },
     description: {
       en: 'Pick up a kettlebell from between the feet and stand up with a flat back.',
@@ -12630,7 +12630,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     optionalEquipment: ['dumbbell'],
     pattern: 'lunge',
     level: 2,
-    name: { en: 'Jump lunge', es: 'Zancada con salto', eu: 'Jauzizko urratsa' },
+    name: { en: 'Jump lunge', es: 'Zancada con salto', eu: 'Jauzizko aurrerapausoa' },
     description: {
       en: 'Jump from a lunge and switch legs in the air.',
       es: 'Salta desde una zancada y cambia de pierna en el aire.',
@@ -13179,7 +13179,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Kettlebell halo',
       es: 'Halo con kettlebell',
-      eu: 'Haloa kettlebell-arekin',
+      eu: 'Haloa kettlebellarekin',
     },
     description: {
       en: 'Circle a light kettlebell around the head while the body stays still.',
@@ -13243,7 +13243,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Kettlebell windmill',
       es: 'Molino con kettlebell',
-      eu: 'Haize-errota kettlebell-arekin',
+      eu: 'Haize-errota kettlebellarekin',
     },
     description: {
       en: 'Holding a kettlebell overhead, push the hip to the side and slide the free hand down the leg.',
@@ -13515,7 +13515,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Half-kneeling cable lift',
       es: 'Elevación diagonal en polea de rodillas',
-      eu: 'Jasotze diagonala polean belauniko',
+      eu: 'Jasotze diagonala kablean belauniko',
     },
     description: {
       en: 'From one knee, pull a low cable diagonally up across the body.',
@@ -15184,7 +15184,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Bodyweight triceps extension',
       es: 'Extensión de tríceps con el peso corporal',
-      eu: 'Trizeps luzapena horman',
+      eu: 'Trizeps estentsioa horman',
     },
     description: {
       en: 'Leaning on a wall, bend the elbows so the head goes toward it, then straighten the arms.',
@@ -15601,7 +15601,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Neutral-grip pulldown',
       es: 'Jalón con agarre neutro',
-      eu: 'Lat tiraketa heldura neutroarekin',
+      eu: 'Lat tiraketa heltze neutroarekin',
     },
     description: {
       en: 'Seated at a high pulley, pull down a handle with the palms facing each other.',
@@ -18562,7 +18562,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['bodyweight'],
     pattern: 'isolation',
     level: 1,
-    name: { en: 'Floor dip', es: 'Fondo en el suelo', eu: 'Lurreko fondoa' },
+    name: { en: 'Floor dip', es: 'Fondo en el suelo', eu: 'Lurreko dip-a' },
     description: {
       en: 'Belly up on hands and feet, bend the elbows a little and push back up.',
       es: 'Boca arriba sobre manos y pies, dobla un poco los codos y empuja.',
