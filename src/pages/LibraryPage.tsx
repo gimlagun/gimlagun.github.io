@@ -18,6 +18,7 @@ import {
 } from '@/data/defaultRoutines'
 import { useLibraryFilters } from '@/hooks/useLibraryFilters'
 import { useRoutines } from '@/hooks/useRoutines'
+import { supportedLanguages } from '@/i18n'
 import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
 import {
   createSearchText,
@@ -33,6 +34,17 @@ import { firstDayOf, pairDays } from '@/lib/starter'
 import { compactButton, secondaryButton } from '@/lib/styles'
 
 const routineEquipment = defaultRoutines.map(({ equipment }) => equipment)
+
+/** The description and the points of its own, in every language. */
+function aboutTexts({ description, points }: DefaultRoutine): string[] {
+  return [description, ...Object.values(points ?? {})].flatMap((text) => Object.values(text))
+}
+
+/** In every language, because the description does not repeat the exercises. */
+function exerciseNames(routine: DefaultRoutine): string[] {
+  const { blocks } = createRoutineFromDefault(routine, 'en')
+  return supportedLanguages.flatMap(({ code }) => routineExerciseNames(blocks, code))
+}
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation()
@@ -61,7 +73,7 @@ export function LibraryPage() {
         defaultRoutines.map((routine) => {
           const name = createSearchText(Object.values(routine.name))
           const purpose = createSearchText(Object.values(routine.purpose))
-          const description = createSearchText(Object.values(routine.description))
+          const description = createSearchText(aboutTexts(routine))
           const tags = createSearchText([
             t(`library.categories.${routine.category}`),
             ...routine.levels.map((id) => t(`library.levels.${id}`)),
@@ -72,7 +84,8 @@ export function LibraryPage() {
           const everything = createSearchText([
             ...Object.values(routine.name),
             ...Object.values(routine.purpose),
-            ...Object.values(routine.description),
+            ...aboutTexts(routine),
+            ...exerciseNames(routine),
             ...tags.text.split('\n'),
           ])
           return [routine.id, { fields: [name, purpose, description], everything }] as const

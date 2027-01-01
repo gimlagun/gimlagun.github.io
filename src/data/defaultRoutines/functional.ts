@@ -648,9 +648,31 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Oreka hobea zutik, egunerokorako edo zure kirolerako.',
     },
     description: {
-      en: 'Three calm rounds of balance next to a wall or a kitchen worktop: heel to toe, on one leg and reaching with the foot, then bird dogs on the floor to finish. Keep your fingertips on the support, and let go only when you feel steady. Two or three days a week, or more. If getting down to the floor is hard, leave out the bird dogs. If you have fallen lately or get dizzy, ask your doctor first.',
-      es: 'Tres rondas tranquilas de equilibrio junto a una pared o una encimera de cocina: un pie delante del otro, a una pierna y alcanzando con el pie, y después bird dogs en el suelo para terminar. Mantén las yemas de los dedos en el apoyo, y suéltate solo cuando te sientas estable. Dos o tres días a la semana, o más. Si bajar al suelo te cuesta, deja los bird dogs. Si te has caído hace poco o te mareas, consulta antes con tu médico.',
-      eu: 'Hiru erronda lasai oreka lantzeko, horma edo sukaldeko mahai-gain baten ondoan: oina beste oinaren aurrean, hanka baten gainean eta oina luzatuz, eta gero lurrean bird dog-ak amaitzeko. Eduki hatz-puntak euskarrian, eta askatu soilik egonkor sentitzen zarenean. Astean bi edo hiru egun, edo gehiago. Lurrera jaistea zaila bada, utzi bird dog-ak alde batera. Duela gutxi erori bazara edo zorabiatzen bazara, galdetu aurretik medikuari.',
+      en: 'Three calm rounds next to a wall or a kitchen worktop.',
+      es: 'Tres rondas tranquilas junto a una pared o una encimera de cocina.',
+      eu: 'Hiru erronda lasai, horma edo sukaldeko mahai-gain baten ondoan.',
+    },
+    points: {
+      check: {
+        en: 'If you have fallen lately or get dizzy, ask your doctor.',
+        es: 'Si te has caído hace poco o te mareas, consulta con tu médico.',
+        eu: 'Duela gutxi erori bazara edo zorabiatzen bazara, galdetu medikuari.',
+      },
+      setup: {
+        en: 'Keep your fingertips on the support, and let go only when you feel steady.',
+        es: 'Mantén las yemas de los dedos en el apoyo, y suéltate solo cuando te sientas estable.',
+        eu: 'Eduki hatz-puntak euskarrian, eta askatu soilik egonkor sentitzen zarenean.',
+      },
+      easier: {
+        en: 'If getting down to the floor is hard, leave out the bird dogs.',
+        es: 'Si bajar al suelo te cuesta, deja los bird dogs.',
+        eu: 'Lurrera jaistea zaila bada, utzi bird dog-ak alde batera.',
+      },
+      when: {
+        en: 'Two or three days a week, or more.',
+        es: 'Dos o tres días a la semana, o más.',
+        eu: 'Astean bi edo hiru egun, edo gehiago.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -1691,9 +1713,21 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Zaindu iskiotibialak, aduktoreak eta bikiak partiden artean.',
     },
     description: {
-      en: 'Strength for football with no equipment and no jumps: hips and balance to warm up, quick stops to practice landing, then squats, split squats, hamstring walkouts and lateral lunges for the inner thighs, and calves, side planks and push-ups to finish. Take shorter walkouts if they are too hard or a cramp starts. If push-ups are too hard, put your knees on the floor. Not the day before a match.',
-      es: 'Fuerza para fútbol sin material y sin saltos: cadera y equilibrio para calentar, frenadas rápidas para practicar la caída, después sentadillas, sentadilla dividida, caminata de isquios y zancada lateral para los aductores, y gemelos, plancha lateral y flexiones para terminar. Acorta la caminata si te cuesta demasiado o si te da un calambre. Si las flexiones te cuestan demasiado, apoya las rodillas. No la hagas el día antes de un partido.',
-      eu: 'Futbolerako indarra materialik eta jauzirik gabe: aldaka eta oreka berotzeko, geldialdi azkarrak lurreratzea lantzeko, ondoren squatak, squat zatitua, zubia orpoekin urratsak eginez eta alboko aurrerapausoak aduktoreetarako, eta bikiak, alboko ohola eta flexioak amaitzeko. Egin urrats laburragoak gogorregiak badira edo karranpa hasten bazaizu. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean. Ez egin partida baten aurreko egunean.',
+      en: 'Strength for football with no equipment and no jumps.',
+      es: 'Fuerza para fútbol sin material y sin saltos.',
+      eu: 'Futbolerako indarra materialik eta jauzirik gabe.',
+    },
+    points: {
+      easier: {
+        en: 'Take shorter walkouts if they are too hard or a cramp starts. If push-ups are too hard, put your knees on the floor.',
+        es: 'Acorta la caminata de isquios si te cuesta demasiado o si te da un calambre. Si las flexiones te cuestan demasiado, apoya las rodillas.',
+        eu: 'Zubian, egin urrats laburragoak gogorregiak badira edo karranpa hasten bazaizu. Flexioak zailegiak bazaizkizu, jarri belaunak lurrean.',
+      },
+      when: {
+        en: 'Not the day before a match.',
+        es: 'No la hagas el día antes de un partido.',
+        eu: 'Ez egin partida baten aurreko egunean.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -1846,9 +1880,31 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Altxatu aulkitik edo lurretik laguntzarik gabe, eta ibili seguruago.',
     },
     description: {
-      en: 'A calm start for older people, or for anyone who has never trained: standing up from a chair, balance next to a wall, push-ups and toe raises against the wall, then bridges and bird dogs on the floor to finish. Put the back of the chair against the wall. If you cannot stand up without your hands, push with them on the seat or use a higher one. Keep a hand on the wall in the balance exercises. Getting to the floor and back up is part of the training, so keep the chair close to help you. If you are not sure you can get up again, do it only with somebody beside you, and until then do the bridges on your bed and skip the bird dogs. Two or three days a week, with a day of rest between them. If you have fallen lately, get dizzy or have a heart condition, ask your doctor first.',
-      es: 'Un comienzo tranquilo para personas mayores, o para quien nunca ha entrenado: levantarse de una silla, equilibrio junto a una pared, flexiones y elevaciones de las puntas de los pies contra la pared, y después puentes y bird dogs en el suelo para terminar. Pon el respaldo de la silla contra la pared. Si no puedes levantarte sin las manos, empuja con ellas sobre el asiento o usa una silla más alta. Mantén una mano en la pared en los ejercicios de equilibrio. Bajar al suelo y volver a levantarse es parte del entrenamiento, así que ten la silla cerca para ayudarte. Si no tienes claro que puedas levantarte otra vez, hazlo solo con alguien a tu lado, y hasta entonces haz los puentes en la cama y deja los bird dogs. Dos o tres días a la semana, con un día de descanso entre ellos. Si te has caído hace poco, te mareas o tienes un problema de corazón, consulta antes con tu médico.',
-      eu: 'Hasiera lasaia adinekoentzat, edo inoiz entrenatu ez duenarentzat: aulkitik altxatzea, oreka horma baten ondoan, flexioak eta oin-punten igoerak horman, eta ondoren zubiak eta bird dog-ak lurrean amaitzeko. Jarri aulkiaren atzealdea hormaren kontra. Eskurik gabe altxatu ezin bazara, bultzatu eskuekin eserlekuan edo erabili aulki altuago bat. Eduki esku bat hormaren gainean oreka-ariketetan. Lurrera jaistea eta berriro altxatzea entrenamenduaren parte da; beraz, eduki aulkia gertu laguntzeko. Berriro altxatu ahal izango duzun ziur ez bazaude, egin hori norbait ondoan duzula soilik, eta ordura arte egin zubiak ohean eta utzi bird dog-ak alde batera. Astean bi edo hiru egun, haien artean atseden-egun bat utzita. Duela gutxi erori bazara, zorabiatzen bazara edo bihotzeko arazoren bat baduzu, galdetu aurretik medikuari.',
+      en: 'A calm start for older people, or for anyone who has never trained.',
+      es: 'Un comienzo tranquilo para personas mayores, o para quien nunca ha entrenado.',
+      eu: 'Hasiera lasaia adinekoentzat, edo inoiz entrenatu ez duenarentzat.',
+    },
+    points: {
+      check: {
+        en: 'If you have fallen lately, get dizzy or have a heart condition, ask your doctor. If you are not sure you can get up from the floor, go down only with somebody beside you. Until you are sure, do the bridges on your bed and skip the bird dogs.',
+        es: 'Si te has caído hace poco, te mareas o tienes un problema de corazón, consulta con tu médico. Si no tienes claro que puedas levantarte del suelo, baja solo con alguien a tu lado. Hasta que lo tengas claro, haz los puentes en la cama y deja los bird dogs.',
+        eu: 'Duela gutxi erori bazara, zorabiatzen bazara edo bihotzeko arazoren bat baduzu, galdetu medikuari. Lurretik altxatu ahal izango duzun ziur ez bazaude, jaitsi norbait ondoan duzula soilik. Ziur egon arte, egin zubiak ohean eta utzi bird dog-ak alde batera.',
+      },
+      setup: {
+        en: 'Put the back of the chair against the wall, and keep a hand on the wall in the balance exercises. Getting to the floor and back up is part of the training: keep the chair close to help you.',
+        es: 'Pon el respaldo de la silla contra la pared y mantén una mano en la pared en los ejercicios de equilibrio. Bajar al suelo y volver a levantarse es parte del entrenamiento: ten la silla cerca para ayudarte.',
+        eu: 'Jarri aulkiaren atzealdea hormaren kontra, eta eduki esku bat hormaren gainean oreka-ariketetan. Lurrera jaistea eta berriro altxatzea entrenamenduaren parte da: eduki aulkia gertu laguntzeko.',
+      },
+      easier: {
+        en: 'If you cannot stand up without your hands, push with them on the seat or use a higher chair.',
+        es: 'Si no puedes levantarte sin las manos, empuja con ellas sobre el asiento o usa una silla más alta.',
+        eu: 'Eskurik gabe altxatu ezin bazara, bultzatu eskuekin eserlekuan edo erabili aulki altuago bat.',
+      },
+      when: {
+        en: 'Two or three days a week, with a day of rest between them.',
+        es: 'Dos o tres días a la semana, con un día de descanso entre ellos.',
+        eu: 'Astean bi edo hiru egun, haien artean atseden-egun bat utzita.',
+      },
     },
     cue: 'control',
     blocks: [
@@ -1883,9 +1939,31 @@ export const functionalRoutines: DefaultRoutine[] = [
       eu: 'Izan berriro konfiantza belaunetan: aldaka eta izter indartsuak, jauzirik eta aurrerapausorik gabe.',
     },
     description: {
-      en: 'For coming back after a break or a knee problem that a professional has already discharged. Bridges, standing up from a chair, a high wall sit, hips, calves and balance. Go only as low as feels good: in the wall sit stay well above the position in the instructions, and use a higher chair if you need it. Hold a wall for the calf raises, and use both feet if one is too much. When it all feels easy and the knee stays calm the next day, use a lower seat, and later hold a weight while you stand up. It does not replace rehabilitation: if the knee swells or hurts more the next day, do less and ask.',
-      es: 'Para volver después de un parón o de un problema de rodilla del que ya te han dado el alta. Puentes, levantarse de una silla, sentadilla alta en la pared, cadera, gemelos y equilibrio. Baja solo hasta donde te sientas bien: en la sentadilla en pared quédate bien por encima de la posición que indican las instrucciones, y usa una silla más alta si lo necesitas. Agárrate a una pared en las elevaciones de gemelos, y usa los dos pies si con uno es demasiado. Cuando todo te resulte fácil y la rodilla siga tranquila al día siguiente, usa un asiento más bajo, y más adelante sujeta un peso mientras te levantas. No sustituye a la rehabilitación: si la rodilla se hincha o duele más al día siguiente, haz menos y consulta.',
-      eu: 'Etenaldi baten ondoren itzultzeko, edo dagoeneko alta eman dizuten belauneko arazo baten ondoren. Zubiak, aulkitik altxatzea, hormako eserleku altua, aldaka, bikiak eta oreka. Jaitsi ondo sentitzen zaren tokiraino soilik: hormako eserlekuan gelditu jarraibideetako posiziotik nahiko gora, eta erabili aulki altuago bat behar baduzu. Heldu hormari orpo-igoeretan, eta erabili bi oinak batekin gehiegi bada. Dena erraza egiten zaizunean eta belauna lasai dagoenean hurrengo egunean, erabili eserleku baxuago bat, eta geroago eutsi pisu bati altxatzen zaren bitartean. Ez du errehabilitazioa ordezten: hurrengo egunean belauna puzten bada edo min gehiago ematen badu, egin gutxiago eta galdetu.',
+      en: 'For coming back after a break, or after a knee problem that a professional has already discharged.',
+      es: 'Para volver después de un parón o de un problema de rodilla del que ya te han dado el alta.',
+      eu: 'Etenaldi baten ondoren itzultzeko, edo dagoeneko alta eman dizuten belauneko arazo baten ondoren.',
+    },
+    points: {
+      check: {
+        en: 'It does not replace rehabilitation. If the knee swells or hurts more the next day, do less and ask a professional.',
+        es: 'No sustituye a la rehabilitación. Si la rodilla se hincha o duele más al día siguiente, haz menos y consulta con un profesional.',
+        eu: 'Ez du errehabilitazioa ordezten. Hurrengo egunean belauna puzten bada edo min gehiago ematen badu, egin gutxiago eta galdetu profesional bati.',
+      },
+      setup: {
+        en: 'Hold a wall for the calf raises. In the wall sit, stay well above the position in the instructions.',
+        es: 'Agárrate a una pared en las elevaciones de gemelos. En la sentadilla en pared, quédate bien por encima de la posición que indican las instrucciones.',
+        eu: 'Heldu hormari orpo-igoeretan. Hormako eserlekuan, gelditu jarraibideetako posiziotik nahiko gora.',
+      },
+      easier: {
+        en: 'Go only as low as feels good. Use a higher chair if you need it, and both feet in the calf raises if one is too much.',
+        es: 'Baja solo hasta donde te sientas bien. Usa una silla más alta si lo necesitas, y los dos pies en las elevaciones de gemelos si con uno es demasiado.',
+        eu: 'Jaitsi ondo sentitzen zaren tokiraino soilik. Erabili aulki altuago bat behar baduzu, eta bi oinak orpo-igoeretan batekin gehiegi bada.',
+      },
+      progress: {
+        en: 'When it all feels easy and the knee stays calm the next day, use a lower seat. Later, hold a weight while you stand up.',
+        es: 'Cuando todo te resulte fácil y la rodilla siga tranquila al día siguiente, usa un asiento más bajo. Más adelante, sujeta un peso mientras te levantas.',
+        eu: 'Dena erraza egiten zaizunean eta belauna lasai dagoenean hurrengo egunean, erabili eserleku baxuago bat. Geroago, eutsi pisu bati altxatzen zaren bitartean.',
+      },
     },
     cue: 'control',
     blocks: [

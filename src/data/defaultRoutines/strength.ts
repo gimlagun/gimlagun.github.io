@@ -113,9 +113,26 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Ikasi barraren lau oinarrizkoak pisu gutxirekin, astun hasi aurretik.',
     },
     description: {
-      en: 'Learn the squat, bench press, row and deadlift with light barbell sets of five to eight. Start with 5 easy minutes of walking or cycling and a few squats without the bar. If the empty 20 kg bar is too heavy, use a lighter one. Squat and bench press inside a rack with the safety bars set, or with somebody watching you. For the deadlift, use large plates or raise the bar, so that it starts at mid-shin.',
-      es: 'Aprende la sentadilla, el press de banca, el remo y el peso muerto con series ligeras de barra de cinco a ocho. Empieza con 5 minutos tranquilos de caminata o bicicleta y unas sentadillas sin barra. Si la barra vacía de 20 kg pesa demasiado, usa una más ligera. Haz la sentadilla y el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile. En el peso muerto, usa discos grandes o sube la barra, para que empiece a media espinilla.',
-      eu: 'Ikasi squata, bankuko press-a, arrauna eta pisu hila barrarekin, bost eta zortzi arteko serie arinetan. Hasi 5 minutu lasaitan oinez edo bizikletan eta barrarik gabeko squat batzuekin. 20 kg-ko barra hutsa astunegia bada, erabili arinago bat. Egin squata eta bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela. Pisu hilean, erabili disko handiak edo goratu barra, orkatilaren eta belaunaren arteko erdian has dadin.',
+      en: 'Light sets of five to eight reps, to learn each movement well.',
+      es: 'Series ligeras de cinco a ocho repeticiones, para aprender bien cada movimiento.',
+      eu: 'Bost eta zortzi errepikapen arteko serie arinak, mugimendu bakoitza ondo ikasteko.',
+    },
+    points: {
+      check: {
+        en: 'Squat and bench press inside a rack with the safety bars set, or with somebody watching you.',
+        es: 'Haz la sentadilla y el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
+        eu: 'Egin squata eta bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
+      },
+      setup: {
+        en: 'Start with 5 easy minutes of walking or cycling and a few squats without the bar. For the deadlift, use large plates or raise the bar, so that it starts at mid-shin.',
+        es: 'Empieza con 5 minutos tranquilos de caminata o bicicleta y unas sentadillas sin barra. En el peso muerto, usa discos grandes o sube la barra, para que empiece a media espinilla.',
+        eu: 'Hasi 5 minutu lasaitan oinez edo bizikletan eta barrarik gabeko squat batzuekin. Pisu hilean, erabili disko handiak edo goratu barra, orkatilaren eta belaunaren arteko erdian has dadin.',
+      },
+      easier: {
+        en: 'If the empty 20 kg bar is too heavy, use a lighter one.',
+        es: 'Si la barra vacía de 20 kg pesa demasiado, usa una más ligera.',
+        eu: '20 kg-ko barra hutsa astunegia bada, erabili arinago bat.',
+      },
     },
     cue: 'learn',
     blocks: [
@@ -1223,9 +1240,21 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Hanka indartsuagoak esprintatzeko, gelditzeko eta norabidez aldatzeko.',
     },
     description: {
-      en: 'Strength for football at the gym: hips and balance to warm up, short hops that you land and hold while you are fresh, then squats, Romanian deadlifts and reverse lunges, and hamstrings, inner thighs, a row and calves to finish. The leg curls need two towels and a floor where they slide. The inner thighs get sore the first times, so start well before the season. Not the day before a match.',
-      es: 'Fuerza para fútbol en el gimnasio: cadera y equilibrio para calentar, saltos cortos a una pierna clavando la caída con energía al principio, después sentadilla, peso muerto rumano y zancada inversa, e isquios, aductores, remo y gemelos para terminar. Para el curl femoral necesitas dos toallas y un suelo que deslice. Las primeras veces los aductores acaban doloridos, así que empieza bastante antes de la temporada. No la hagas el día antes de un partido.',
-      eu: 'Futbolerako indarra gimnasioan: aldaka eta oreka berotzeko, hanka bakarreko jauzi laburrak, lurreratzean geldi geratuz, indarberri zaudela, ondoren squata, pisu hil errumaniarra eta atzerako urratsak, eta iskiotibialak, aduktoreak, arrauna eta bikiak amaitzeko. Hankako curl-erako bi eskuoihal eta irristatzen uzten duen zoru bat behar dituzu. Lehen aldietan aduktoreak minduta geratzen dira; beraz, hasi denboraldia baino dezente lehenago. Ez egin partida baten aurreko egunean.',
+      en: 'Strength for football, at the gym.',
+      es: 'Fuerza para fútbol, en el gimnasio.',
+      eu: 'Futbolerako indarra, gimnasioan.',
+    },
+    points: {
+      setup: {
+        en: 'The leg curls need two towels and a floor where they slide.',
+        es: 'Para el curl femoral necesitas dos toallas y un suelo que deslice.',
+        eu: 'Hankako curl-erako bi eskuoihal eta irristatzen uzten duen zoru bat behar dituzu.',
+      },
+      when: {
+        en: 'Start well before the season, because the inner thighs get sore the first times. Not the day before a match.',
+        es: 'Empieza bastante antes de la temporada, porque las primeras veces los aductores acaban doloridos. No la hagas el día antes de un partido.',
+        eu: 'Hasi denboraldia baino dezente lehenago, lehen aldietan aduktoreak minduta geratzen direlako. Ez egin partida baten aurreko egunean.',
+      },
     },
     cue: 'learn',
     blocks: [
@@ -1361,9 +1390,21 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Landu hormak lantzen ez duena: bultzada, hankak eta sorbaldak.',
     },
     description: {
-      en: 'Strength for climbing at the gym: upper back and shoulder blades to warm up, a few hard pull-ups, then the push that the wall does not give you, with bench and overhead presses, plus goblet squats and Romanian deadlifts, and shoulder care, forearms and core to finish. It does not train the fingers on small holds: that needs its own plan. If you cannot do five pull-ups, use a band. Not the day before a hard climb.',
-      es: 'Fuerza para escalar en el gimnasio: espalda alta y escápulas para calentar, unas pocas dominadas exigentes, después el empuje que no te da la pared, con press de banca y de hombros, más sentadilla goblet y peso muerto rumano, y cuidado de hombros, antebrazos y core para terminar. No entrena los dedos en regletas: eso necesita su propio plan. Si no te salen cinco dominadas, usa una banda. No la hagas el día antes de escalar fuerte.',
-      eu: 'Eskaladarako indarra gimnasioan: bizkar goialdea eta eskapulak berotzeko, dominada gogor gutxi batzuk, ondoren hormak ematen ez dizun bultzada, bankuko press-arekin eta sorbalda-press-arekin, gehi goblet squata eta pisu hil errumaniarra, eta sorbaldak zaintzeko lana, besaurreak eta core-a amaitzeko. Ez ditu hatzak helduleku txikietan lantzen: horrek bere plana behar du. Bost dominada ateratzen ez bazaizkizu, erabili banda bat. Ez egin gogor eskalatu aurreko egunean.',
+      en: 'Strength for climbers, at the gym. It does not train the fingers on small holds: that needs its own plan.',
+      es: 'Fuerza para escaladores, en el gimnasio. No entrena los dedos en regletas: eso necesita su propio plan.',
+      eu: 'Eskalatzaileentzako indarra, gimnasioan. Ez ditu hatzak helduleku txikietan lantzen: horrek bere plana behar du.',
+    },
+    points: {
+      easier: {
+        en: 'If you cannot do five pull-ups, use a band.',
+        es: 'Si no te salen cinco dominadas, usa una banda.',
+        eu: 'Bost dominada ateratzen ez bazaizkizu, erabili banda bat.',
+      },
+      when: {
+        en: 'Not the day before a hard climb.',
+        es: 'No la hagas el día antes de escalar fuerte.',
+        eu: 'Ez egin gogor eskalatu aurreko egunean.',
+      },
     },
     cue: 'learn',
     blocks: [
@@ -1506,9 +1547,36 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Zaindu muskulua, hezurrak eta oreka adin ertainetik aurrera, menopausian ere bai.',
     },
     description: {
-      en: 'Weights for the legs, hips and back, and a few small bounces, because bones respond to load and to impact. Balance comes at the start, next to a wall and while you are fresh. The weights are only a starting point: on your first day take less, and learn to bend from the hips with a flat back. Two or three days a week. With osteoporosis, a previous fracture or pelvic floor problems, ask a health professional first and leave the bounces out until then. If you feel unsteady or have not trained for a long time, start without the bounces, and add them when the balance feels easy. Later, build up to three sets of them.',
-      es: 'Pesas para piernas, cadera y espalda, y unos pocos botes pequeños, porque los huesos responden a la carga y al impacto. El equilibrio va al principio, junto a una pared y con energía. Los pesos son solo un punto de partida: el primer día usa menos peso y aprende a doblarte desde la cadera con la espalda recta. Dos o tres días por semana. Con osteoporosis, una fractura previa o problemas de suelo pélvico, consulta antes con un profesional sanitario y mientras tanto quita los botes. Si te notas inestable o hace mucho que no entrenas, empieza sin los botes y añádelos cuando el equilibrio te resulte fácil. Más adelante, ve subiendo hasta tres series.',
-      eu: 'Pisuak hanketarako, aldakarako eta bizkarrerako, eta errebote txiki gutxi batzuk, hezurrek kargari eta inpaktuari erantzuten diotelako. Oreka hasieran doa, pareta baten ondoan eta indarberri zaudela. Pisuak abiapuntu bat baino ez dira: lehen egunean hartu gutxiago, eta ikasi aldakatik tolesten bizkarra zuzen duzula. Astean bizpahiru egun. Osteoporosia, aurretiko hausturaren bat edo zoru pelbikoko arazoak badituzu, galdetu aurretik osasun-profesional bati, eta bitartean utzi errebote txikiak alde batera. Ezegonkor sentitzen bazara edo aspaldi entrenatu ez baduzu, hasi errebote txikirik gabe, eta gehitu itzazu orekak erraza egiten zaizunean. Geroago, igo pixkanaka hiru serie arte.',
+      en: 'Weights and a few small bounces, because bones respond to load and to impact.',
+      es: 'Pesas y unos pocos botes pequeños, porque los huesos responden a la carga y al impacto.',
+      eu: 'Pisuak eta errebote txiki gutxi batzuk, hezurrek kargari eta inpaktuari erantzuten diotelako.',
+    },
+    points: {
+      check: {
+        en: 'With osteoporosis, a previous fracture or pelvic floor problems, ask a health professional, and leave the bounces out until then.',
+        es: 'Con osteoporosis, una fractura previa o problemas de suelo pélvico, consulta con un profesional sanitario y mientras tanto quita los botes.',
+        eu: 'Osteoporosia, aurretiko hausturaren bat edo zoru pelbikoko arazoak badituzu, galdetu osasun-profesional bati, eta bitartean utzi errebote txikiak alde batera.',
+      },
+      setup: {
+        en: 'Do the balance exercises next to a wall. The weights are only a starting point: on your first day take less, and learn to bend from the hips with a flat back.',
+        es: 'Haz el equilibrio junto a una pared. Los pesos son solo un punto de partida: el primer día usa menos peso y aprende a doblarte desde la cadera con la espalda recta.',
+        eu: 'Egin oreka-lana pareta baten ondoan. Pisuak abiapuntu bat baino ez dira: lehen egunean hartu gutxiago, eta ikasi aldakatik tolesten bizkarra zuzen duzula.',
+      },
+      easier: {
+        en: 'If you feel unsteady or have not trained for a long time, start without the bounces, and add them when the balance feels easy.',
+        es: 'Si te notas inestable o hace mucho que no entrenas, empieza sin los botes y añádelos cuando el equilibrio te resulte fácil.',
+        eu: 'Ezegonkor sentitzen bazara edo aspaldi entrenatu ez baduzu, hasi errebote txikirik gabe, eta gehitu itzazu orekak erraza egiten zaizunean.',
+      },
+      progress: {
+        en: 'When you complete every set, add a little weight next time. Later, build up to three sets of bounces.',
+        es: 'Cuando completes todas las series, sube un poco el peso la próxima vez. Más adelante, ve subiendo hasta tres series de botes.',
+        eu: 'Serie guztiak osatzean, igo pixka bat pisua hurrengoan. Geroago, igo erreboteak pixkanaka hiru serie arte.',
+      },
+      when: {
+        en: 'Two or three days a week.',
+        es: 'Dos o tres días por semana.',
+        eu: 'Astean bizpahiru egun.',
+      },
     },
     cue: 'learn',
     blocks: [
@@ -1569,9 +1637,21 @@ export const strengthRoutines: DefaultRoutine[] = [
       eu: 'Prestatu oposizioetako proba fisikoak, suhiltzaileenak adibidez.',
     },
     description: {
-      en: 'What many of these tests ask for: pull-ups, bench presses for reps, climbing with weight, carrying, and hard running to finish. The tests change from one call to the next, so read yours and practice each one as it is done on the day. If you cannot do six pull-ups, use a band or the assisted machine, and add reps over the weeks. Do the bench press inside a rack with the safety bars set, or with somebody watching you.',
-      es: 'Lo que piden muchas de estas pruebas: dominadas, press de banca a repeticiones, subir con peso, cargar y carrera fuerte para terminar. Las pruebas cambian de una convocatoria a otra: lee la tuya y practica cada una tal como se hace ese día. Si no puedes hacer seis dominadas, usa una banda o la máquina asistida, y añade repeticiones a lo largo de las semanas. Haz el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
-      eu: 'Proba horietako askok eskatzen dutena: dominadak, bankuko press-a errepikapenetara, pisuarekin igotzea, garraiatzea eta korrika gogorra amaitzeko. Probak aldatu egiten dira deialdi batetik bestera: irakurri zurea eta landu bakoitza egun horretan egiten den bezala. Sei dominada egin ezin badituzu, erabili banda bat edo makina lagundua, eta gehitu errepikapenak asteetan zehar. Egin bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
+      en: 'What many of these tests ask for. They change from one call to the next, so read yours and practice each one as it is done on the day.',
+      es: 'Lo que piden muchas de estas pruebas. Cambian de una convocatoria a otra: lee la tuya y practica cada una tal como se hace ese día.',
+      eu: 'Proba horietako askok eskatzen dutena. Aldatu egiten dira deialdi batetik bestera: irakurri zurea eta landu proba bakoitza egun horretan egiten den bezala.',
+    },
+    points: {
+      check: {
+        en: 'Do the bench press inside a rack with the safety bars set, or with somebody watching you.',
+        es: 'Haz el press de banca dentro de un rack con las barras de seguridad puestas, o con alguien que te vigile.',
+        eu: 'Egin bankuko press-a rack baten barruan, segurtasun-barrak jarrita, edo norbaitek zaintzen zaituela.',
+      },
+      easier: {
+        en: 'If you cannot do six pull-ups, use a band or the assisted machine, and add reps over the weeks.',
+        es: 'Si no puedes hacer seis dominadas, usa una banda o la máquina asistida, y añade repeticiones a lo largo de las semanas.',
+        eu: 'Sei dominada egin ezin badituzu, erabili banda bat edo makina lagundua, eta gehitu errepikapenak asteetan zehar.',
+      },
     },
     cue: 'strength',
     blocks: [

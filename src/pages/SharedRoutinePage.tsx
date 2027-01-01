@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { FormattedText } from '@/components/FormattedText'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { ShareResult } from '@/components/ShareParts'
@@ -76,7 +77,7 @@ function Preview({ routine, moveFocus }: { routine: SharedRoutine; moveFocus: bo
           {routine.name}
         </h2>
         {routine.description ? (
-          <p className="mt-2 break-words text-ink-muted">{routine.description}</p>
+          <FormattedText text={routine.description} className="mt-2 text-ink-muted" />
         ) : null}
         <RoutineStats routine={routine} className="mt-2" />
         {saved ? (

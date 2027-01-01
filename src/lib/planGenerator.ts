@@ -10,6 +10,7 @@ import {
   type SportId,
 } from '@/data/exercises'
 import type { DefaultRoutine } from '@/data/defaultRoutines'
+import { describeWithPoints } from '@/data/descriptionPoints'
 import {
   libraryPlanEquipment,
   libraryPlanLongestMinutes,
@@ -1450,18 +1451,54 @@ function descriptionKey(templateKey: string): string {
   return 'sport'
 }
 
-/** How to do what needs more than the text of the goal: trunk turns and long efforts. */
-export function effortTexts(
+/** The text on how hard to work that goes with a text on how to progress. */
+function effortKey(progressionKey: string): string | null {
+  switch (progressionKey.split('.').at(-1)) {
+    case 'mobility':
+      return 'routineGenerator.effort.mobility'
+    case 'easyCardio':
+    case 'easyRun':
+      return 'planGenerator.effort.easyCardio'
+    // Its description already gives the pace.
+    case 'conditioning':
+      return null
+    default:
+      return 'planGenerator.effort.sets'
+  }
+}
+
+/** A generated routine's description, with its advice as the points the library uses. */
+export function describeGenerated(
+  intro: string[],
+  progressionKey: string,
   blocks: readonly PlanSourceBlock[],
-  t: GeneratorContext['t'],
-): string[] {
+  { t, language }: Pick<GeneratorContext, 't' | 'language'>,
+): string {
+  const effort = effortKey(progressionKey)
+  const assisted = blocks
+    .flatMap(blockExerciseIds)
+    .some((id) => exerciseCatalogById.get(id)?.assisted)
+  return describeWithPoints(
+    intro.filter(Boolean).join(' '),
+    {
+      hard: [effort ? t(effort) : '', ...effortTexts(blocks, t)].filter(Boolean).join(' '),
+      progress: [t(progressionKey), assisted ? t('planGenerator.progression.assisted') : '']
+        .filter(Boolean)
+        .join(' '),
+    },
+    language,
+  )
+}
+
+/** How to do what needs more than the text of the goal: trunk turns and long efforts. */
+function effortTexts(blocks: readonly PlanSourceBlock[], t: GeneratorContext['t']): string[] {
   const turns = blocks.flatMap(blockExerciseIds).some((id) => trunkTurnIds.includes(id))
   const longEfforts = blocks.some(
     (block) => block.kind === 'interval' && (block.workSeconds ?? 0) >= LONG_EFFORT_SECONDS,
   )
   return [
-    turns ? t('planGenerator.progression.trunkTurns') : '',
-    longEfforts ? t('planGenerator.progression.longEfforts') : '',
+    turns ? t('planGenerator.effort.trunkTurns') : '',
+    longEfforts ? t('planGenerator.effort.longEfforts') : '',
   ].filter(Boolean)
 }
 
@@ -1489,11 +1526,10 @@ function routineDescription(
     `planGenerator.routineDescriptions.${key === 'sport' && sportDaySlots(options) ? options.sport : key}`,
   )
   // There are no repetitions to keep in reserve, nor weight to add, on a mobility day.
-  const progression = context.t(
+  const progressionKey =
     key === 'mobility'
       ? 'routineGenerator.progression.mobility'
-      : `planGenerator.progression.${templateKey !== 'easy-cardio' ? options.goal : exerciseIds.some(isRun) ? 'easyRun' : 'easyCardio'}`,
-  )
+      : `planGenerator.progression.${templateKey !== 'easy-cardio' ? options.goal : exerciseIds.some(isRun) ? 'easyRun' : 'easyCardio'}`
   // A strength day of general fitness also says how to do its cardio.
   const closing = !joinsQualities(options)
     ? []
@@ -1502,13 +1538,8 @@ function routineDescription(
       : exerciseIds.some((id) => steadyCardioIds.includes(id))
         ? [context.t('routineGenerator.descriptions.easyCardio')]
         : []
-  const assisted = exerciseIds.some((id) => exerciseCatalogById.get(id)?.assisted)
-    ? context.t('planGenerator.progression.assisted')
-    : ''
 
-  return [base, power, ...closing, ...effortTexts(blocks, context.t), progression, assisted]
-    .filter(Boolean)
-    .join(' ')
+  return describeGenerated([base, power, ...closing], progressionKey, blocks, context)
 }
 
 /** The slots a sport day swaps in for the chosen sport, when it has its own. */

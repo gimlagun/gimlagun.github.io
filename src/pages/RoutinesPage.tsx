@@ -8,6 +8,7 @@ import { useSessions } from '@/hooks/useSessions'
 import { formatTotalTime } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
+import { withoutFormatting } from '@/lib/formattedText'
 import { plansUsingRoutine } from '@/lib/plans'
 import type { Routine } from '@/lib/routines'
 import { inputField } from '@/lib/styles'
@@ -36,7 +37,7 @@ export function RoutinesPage() {
   const visibleRoutines = useMemo(
     () =>
       searchItems(routines, showSearch ? query : '', (routine) =>
-        createSearchText([routine.name, routine.description]),
+        createSearchText([routine.name, withoutFormatting(routine.description)]),
       ),
     [routines, showSearch, query],
   )

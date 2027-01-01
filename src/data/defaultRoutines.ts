@@ -1,6 +1,7 @@
 import { estimatedMinutes } from '@/lib/format'
 import type { Routine, RoutineInput } from '@/lib/routines'
 import { routineEstimate } from '@/lib/timeEstimate'
+import { describeWithPoints } from './descriptionPoints'
 import { localizedText } from './exercises'
 import { buildBlock } from './defaultRoutines/build'
 import { conditioningRoutines } from './defaultRoutines/conditioning'
@@ -61,10 +62,20 @@ export function defaultRoutineEstimatedMinutes(routine: DefaultRoutine): number 
   return minutes
 }
 
+/** The whole text about a library routine: its description, and its points with those of its cue. */
+function routineText(routine: DefaultRoutine, language: string): string {
+  const points = Object.entries({ ...routineCues[routine.cue], ...routine.points })
+  return describeWithPoints(
+    localizedText(routine.description, language),
+    Object.fromEntries(points.map(([id, text]) => [id, localizedText(text, language)])),
+    language,
+  )
+}
+
 export function createRoutineFromDefault(routine: DefaultRoutine, language: string): RoutineInput {
   return {
     name: localizedText(routine.name, language),
-    description: `${localizedText(routine.description, language)} ${localizedText(routineCues[routine.cue], language)}`,
+    description: routineText(routine, language),
     blocks: routine.blocks.map((block) => buildBlock(block, language)),
     libraryRoutineId: routine.id,
   }

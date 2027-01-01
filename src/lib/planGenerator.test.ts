@@ -453,7 +453,7 @@ describe('generatePlan properties', () => {
       const hard = day?.blocks.find((block) => block.kind === 'interval')
       return { hard, text: day?.description }
     }
-    const pacing = en.planGenerator.progression.longEfforts
+    const pacing = en.planGenerator.effort.longEfforts
 
     for (const minutes of [30, 45, 60]) {
       const { hard, text } = intervalDay('intermediate', minutes)
@@ -520,7 +520,7 @@ describe('generatePlan properties', () => {
           const { source } = generate({ goal, timesPerWeek: 4 }, seed)
           const withTurns = turns(source)
           for (const routine of source.routines) {
-            const text = en.planGenerator.progression.trunkTurns
+            const text = en.planGenerator.effort.trunkTurns
             expect(routine.description?.includes(text)).toBe(withTurns.includes(routine))
             for (const block of routine.blocks) {
               const items =

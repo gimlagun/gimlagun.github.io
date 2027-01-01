@@ -73,7 +73,9 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
           "kind": "amrap",
         },
       ],
-      "description": "A strength circuit, with an AMRAP to finish when time allows. Keep a pace where you can only say a few words, without losing your technique. Try to beat last time's rounds.",
+      "description": "A strength circuit, with an AMRAP to finish when time allows. Keep a pace where you can only say a few words, without losing your technique.
+
+- **Progress:** Try to beat last time's rounds.",
       "name": "Strength circuit",
     },
     {
@@ -101,7 +103,10 @@ exports[`generatePlan properties > snapshots a representative conditioning plan 
           "sets": 1,
         },
       ],
-      "description": "Start easy, then go hard: a few words at most. Go easy between efforts, and keep to easy cardio while time allows. In the long efforts, do not start flat out: the last one should be as fast as the first. By the end of each, you can hardly say a word. Try to beat last time's rounds.",
+      "description": "Start easy, then go hard: a few words at most. Go easy between efforts, and keep to easy cardio while time allows.
+
+- **How hard:** In the long efforts, do not start flat out: the last one should be as fast as the first. By the end of each, you can hardly say a word.
+- **Progress:** Try to beat last time's rounds.",
       "name": "Intervals",
     },
   ],
@@ -191,7 +196,10 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "workSeconds": 30,
         },
       ],
-      "description": "Horizontal and vertical presses, plus triceps. It ends with intervals: a few easy minutes, then hard efforts where you can say a few words at most, going easy between them. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
+      "description": "Horizontal and vertical presses, plus triceps. It ends with intervals: a few easy minutes, then hard efforts where you can say a few words at most, going easy between them.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
       "name": "Push",
     },
     {
@@ -251,7 +259,10 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 1,
         },
       ],
-      "description": "Vertical and horizontal pulls, plus biceps. It ends with easy cardio, at a pace where you could still talk. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
+      "description": "Vertical and horizontal pulls, plus biceps. It ends with easy cardio, at a pace where you could still talk.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
       "name": "Pull",
     },
     {
@@ -318,7 +329,10 @@ exports[`generatePlan properties > snapshots a representative fitness plan 1`] =
           "sets": 2,
         },
       ],
-      "description": "Squat, hinge and lunge, plus core. It opens with a few jumps while you are fresh: land softly and quietly, rest fully, and stop if your knees or shins complain. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
+      "description": "Squat, hinge and lunge, plus core. It opens with a few jumps while you are fresh: land softly and quietly, rest fully, and stop if your knees or shins complain.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try. Without a weight, add reps up to 15, then pick a harder variation.",
       "name": "Legs",
     },
   ],
@@ -393,7 +407,10 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 3,
         },
       ],
-      "description": "Horizontal and vertical presses, plus triceps. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Horizontal and vertical presses, plus triceps.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Push",
     },
     {
@@ -446,7 +463,10 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 3,
         },
       ],
-      "description": "Vertical and horizontal pulls, plus biceps. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Vertical and horizontal pulls, plus biceps.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Pull",
     },
     {
@@ -499,7 +519,10 @@ exports[`generatePlan properties > snapshots a representative muscle plan 1`] = 
           "sets": 3,
         },
       ],
-      "description": "Squat, hinge and lunge, plus core. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Squat, hinge and lunge, plus core.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Legs",
     },
   ],
@@ -581,7 +604,10 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "sets": 2,
         },
       ],
-      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Sport strength A",
     },
     {
@@ -641,7 +667,10 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "sets": 2,
         },
       ],
-      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Full-body strength with one sport-specific accessory. Start with the jumps or fast stand-ups while fresh: land softly, rest fully and stop when you slow down.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Sport strength B",
     },
     {
@@ -687,7 +716,10 @@ exports[`generatePlan properties > snapshots a representative sport plan 1`] = `
           "sets": 2,
         },
       ],
-      "description": "Easy movements for the hips, spine and shoulders. Move slowly, breathe and stop before it hurts. Go a little further as it gets easier.",
+      "description": "Easy movements for the hips, spine and shoulders.
+
+- **How hard:** Move slowly, breathe and stop before it hurts.
+- **Progress:** Go a little further as it gets easier.",
       "name": "Mobility",
     },
   ],
@@ -762,7 +794,10 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 3,
         },
       ],
-      "description": "Horizontal and vertical presses, plus triceps. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Horizontal and vertical presses, plus triceps.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Push",
     },
     {
@@ -815,7 +850,10 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 3,
         },
       ],
-      "description": "Vertical and horizontal pulls, plus biceps. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Vertical and horizontal pulls, plus biceps.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Pull",
     },
     {
@@ -861,7 +899,10 @@ exports[`generatePlan properties > snapshots a representative strength plan 1`] 
           "sets": 3,
         },
       ],
-      "description": "Squat, hinge and lunge, plus core. Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
+      "description": "Squat, hinge and lunge, plus core.
+
+- **How hard:** Stop each set with 2 or 3 reps left in you.
+- **Progress:** When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try.",
       "name": "Legs",
     },
   ],

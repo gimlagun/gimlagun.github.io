@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { Chevron } from '@/components/Chevron'
 import { DraftNotice } from '@/components/DraftNotice'
+import { FormattedText } from '@/components/FormattedText'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { PersonalQuestionsFold } from '@/components/PersonalQuestions'
@@ -426,7 +427,7 @@ export function RoutineGeneratorPage() {
             {reason ? <p className="text-detail font-medium">{reason}</p> : null}
             <ProfileInvite />
             <RoutineStats routine={routine} />
-            <p className="text-reading text-ink-muted">{routine.description}</p>
+            <FormattedText text={routine.description} className="text-reading text-ink-muted" />
             <GeneratorNotes notes={generated.notes} />
             {edited ? (
               <button type="button" onClick={startOver} className={`${compactButton} self-start`}>

@@ -1614,18 +1614,22 @@
       "basketball": "Fuerza para el baloncesto: sentadilla, bisagra y trabajo a una pierna, más un tirón, gemelos y tobillos.",
       "climbing": "Fuerza para escalar: tirón, con empuje y cuidado de hombros para equilibrarlo, más piernas y agarre."
     },
+    "effort": {
+      "sets": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más.",
+      "easyCardio": "Mantén un ritmo en el que aún podrías hablar.",
+      "trunkTurns": "En los ejercicios en los que el tronco gira o resiste un giro, muévete con control y termina la serie cuando lo pierdas.",
+      "longEfforts": "En los esfuerzos largos, no salgas a tope: el último debería ser tan rápido como el primero. Al final de cada uno, apenas podrás decir una palabra."
+    },
     "progression": {
-      "strength": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
-      "muscle": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
-      "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
+      "strength": "Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
+      "muscle": "Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar.",
+      "fitness": "Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
       "conditioning": "Intenta superar las rondas de la última vez.",
-      "easyCardio": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 5 minutos.",
-      "easyRun": "Mantén un ritmo en el que aún podrías hablar. Cuando te resulte fácil, añade 2 o 3 minutos: las piernas necesitan tiempo para acostumbrarse a correr más.",
+      "easyCardio": "Cuando te resulte fácil, añade 5 minutos.",
+      "easyRun": "Cuando te resulte fácil, añade 2 o 3 minutos: las piernas necesitan tiempo para acostumbrarse a correr más.",
       "assisted": "En la máquina asistida el peso es ayuda: redúcelo en vez de subirlo.",
       "power": "Empieza por los saltos o las levantadas rápidas, sin fatiga: aterriza suave, descansa del todo y para cuando pierdas velocidad.",
-      "trunkTurns": "En los ejercicios en los que el tronco gira o resiste un giro, muévete con control y termina la serie cuando lo pierdas.",
-      "longEfforts": "En los esfuerzos largos, no salgas a tope: el último debería ser tan rápido como el primero. Al final de cada uno, apenas podrás decir una palabra.",
-      "sport": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar."
+      "sport": "Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar."
     },
     "intervalName": "Intervalos: {{exercise}}",
     "notes": {
@@ -1687,10 +1691,13 @@
       "sport": "Fuerza de cuerpo completo, con preferencia por los ejercicios que le van bien al deporte.",
       "sportPrep": "Prepara tu cuerpo para el deporte, pero no sustituye la práctica. Si mañana tienes un partido o una sesión dura, déjala para otro día."
     },
+    "effort": {
+      "mobility": "Muévete despacio, respira y para antes de que duela."
+    },
     "progression": {
-      "fitness": "Termina cada serie cuando aún podrías hacer 2 o 3 repeticiones más. Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
+      "fitness": "Cuando completes todas las series, sube un poco la próxima vez: confirma tus series y el entrenamiento te sugiere qué probar. Sin peso, añade repeticiones hasta 15 y luego elige una variante más difícil.",
       "conditioning": "La próxima vez, intenta hacer más en el mismo tiempo.",
-      "mobility": "Muévete despacio, respira y para antes de que duela. Llega un poco más lejos cuando te resulte fácil."
+      "mobility": "Llega un poco más lejos cuando te resulte fácil."
     },
     "page": {
       "title": "Hazme una rutina",

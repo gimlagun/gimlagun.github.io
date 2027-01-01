@@ -40,7 +40,7 @@ import { exerciseTakesWarmup, exerciseCatalogId } from '@/lib/exerciseRef'
 import {
   blockExerciseIds,
   buildDayEntries,
-  effortTexts,
+  describeGenerated,
   canBeLoaded,
   hasBalanceExercise,
   libraryRoutineFitsOptions,
@@ -762,9 +762,6 @@ export function generateRoutine(
   context: RoutineContext,
 ): GeneratedRoutine {
   const { focus, options, key, circuit, skills, fitted, notes } = build(request, context)
-  const assisted = fitted
-    .flatMap(({ block }) => blockExerciseIds(block))
-    .some((id) => exerciseCatalogById.get(id)?.assisted)
   // A session that stays short is named by what it takes, not by what was asked.
   const short = notes.find((note) => note.code === 'short-on-purpose')
   const fullBody = focus === 'full-body'
@@ -776,7 +773,7 @@ export function generateRoutine(
     runs &&
     focus === 'cardio' &&
     fitted.some(({ block }) => blockExerciseIds(block).includes('walking'))
-  const description = [
+  const intro = [
     startsEasier(focus, request) ? context.t('routineGenerator.descriptions.easyStart') : '',
     context.t(
       fullBody && circuit
@@ -792,15 +789,13 @@ export function generateRoutine(
       : '',
     options.sport ? context.t('routineGenerator.descriptions.sportPrep') : '',
     walksAfter ? context.t('routineGenerator.descriptions.walkAfter') : '',
-    ...effortTexts(
-      fitted.map(({ block }) => block),
-      context.t,
-    ),
-    context.t(progressionKey(focus, runs, isFlow(focus, request), options.goal)),
-    assisted ? context.t('planGenerator.progression.assisted') : '',
   ]
-    .filter(Boolean)
-    .join(' ')
+  const description = describeGenerated(
+    intro,
+    progressionKey(focus, runs, isFlow(focus, request), options.goal),
+    fitted.map(({ block }) => block),
+    context,
+  )
 
   return {
     routine: {

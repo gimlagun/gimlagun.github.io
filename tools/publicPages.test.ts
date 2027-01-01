@@ -215,6 +215,7 @@ describe('public pages', () => {
         expect(`${title} - Gimlagun`.length, `${language} ${title}`).toBeLessThanOrEqual(60)
         expect(description.length, `${language} ${path}`).toBeLessThanOrEqual(longestDescription)
         expect(description, `${language} ${path}`).toMatch(/[.!?]$/)
+        expect(description, `${language} ${path}`).not.toMatch(/\*\*|\n/)
       }
     }
   })

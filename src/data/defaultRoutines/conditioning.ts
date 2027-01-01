@@ -769,9 +769,26 @@ export const conditioningRoutines: DefaultRoutine[] = [
       eu: 'Gidatu klase bat edo entrenatu lagunekin: denek erloju bera jarraitzen dute.',
     },
     description: {
-      en: 'Seven exercises of 40 seconds with 20 to change, three times, with no equipment and no jumps. Everybody does the same one at the same time: put the screen where everybody sees it. Use the first round as a warm-up, slowly and with small movements. Each person does as many reps as they can do well, and anybody can stop before the 40 seconds are over, so mixed levels can train together. Easier ways: push-ups on the knees, shoulder taps with the feet wide, mountain climbers one slow step at a time. Leave room to move sideways.',
-      es: 'Siete ejercicios de 40 segundos con 20 para cambiar, tres veces, sin material ni saltos. Todos hacen el mismo a la vez: pon la pantalla donde todos la vean. Usa la primera ronda como calentamiento, despacio y con movimientos pequeños. Cada persona hace las repeticiones que pueda hacer bien, y cualquiera puede parar antes de que acaben los 40 segundos, así que pueden entrenar juntos distintos niveles. Formas más fáciles: flexiones con las rodillas apoyadas, toques de hombro en plancha con los pies separados, escaladores con un paso lento cada vez. Deja espacio para moverte hacia los lados.',
-      eu: '40 segundoko zazpi ariketa eta 20 aldatzeko, hiru aldiz, materialik eta jauzirik gabe. Denek ariketa bera egiten dute aldi berean: jarri pantaila denek ikusteko moduan. Erabili lehen erronda berotzeko, poliki eta mugimendu txikiekin. Bakoitzak ondo egin ditzakeen errepikapenak egiten ditu, eta edonork gelditu daiteke 40 segundoak amaitu aurretik; beraz, maila desberdinekoak elkarrekin entrena daitezke. Modu errazagoak: flexioak belaunak lurrean jarrita, ohola sorbalda ukituz oinak zabalik, eta eskalatzaileak aldi bakoitzean urrats geldo bat. Utzi lekua alboetara mugitzeko.',
+      en: 'No equipment and no jumps. Everybody does the same exercise at the same time, and mixed levels can train together.',
+      es: 'Sin material ni saltos. Todos hacen el mismo ejercicio a la vez, y pueden entrenar juntos distintos niveles.',
+      eu: 'Materialik eta jauzirik gabe. Denek ariketa bera egiten dute aldi berean, eta maila desberdinekoak elkarrekin entrena daitezke.',
+    },
+    points: {
+      setup: {
+        en: 'Put the screen where everybody sees it, and leave room to move sideways. Use the first round as a warm-up, slowly and with small movements.',
+        es: 'Pon la pantalla donde todos la vean y deja espacio para moverse hacia los lados. Usa la primera ronda como calentamiento, despacio y con movimientos pequeños.',
+        eu: 'Jarri pantaila denek ikusteko moduan, eta utzi lekua alboetara mugitzeko. Erabili lehen erronda berotzeko, poliki eta mugimendu txikiekin.',
+      },
+      easier: {
+        en: 'Push-ups on the knees, shoulder taps with the feet wide, mountain climbers one slow step at a time.',
+        es: 'Flexiones con las rodillas apoyadas, toques de hombro en plancha con los pies separados, escaladores con un paso lento cada vez.',
+        eu: 'Flexioak belaunak lurrean jarrita, ohola sorbalda ukituz oinak zabalik, eta eskalatzaileak aldi bakoitzean urrats geldo bat.',
+      },
+      hard: {
+        en: 'Work at a pace where you could still talk. Each person does as many reps as they can do well, and anybody can stop before the 40 seconds are over.',
+        es: 'Trabaja a un ritmo en el que aún podrías hablar. Cada persona hace las repeticiones que pueda hacer bien, y cualquiera puede parar antes de que acaben los 40 segundos.',
+        eu: 'Egin lan oraindik hitz egiteko moduko erritmoan. Bakoitzak ondo egin ditzakeen errepikapenak egiten ditu, eta edonork gelditu daiteke 40 segundoak amaitu aurretik.',
+      },
     },
     cue: 'steady',
     blocks: [

@@ -69,6 +69,14 @@ describe('followLibrary', () => {
     expect(blocksChanged(shown.blocks, current.blocks)).toBe(false)
   })
 
+  it('gives a saved routine the points of the library by itself', () => {
+    const library = libraryRoutine('balance-basics')!
+    const stored = { ...copyOf(), libraryRoutineId: library.id, description: 'One old paragraph.' }
+    expect(followLibrary(stored, 'es').description).toContain(
+      `- **Antes de empezar:** ${library.points?.check?.es}`,
+    )
+  })
+
   it('takes a weight the library has where none was saved', () => {
     const none = current.blocks.map((block) => ({
       ...block,

@@ -1,5 +1,6 @@
 import type { Metric, WarmupSet } from '@/lib/routines'
 import type { EquipmentId, LocalizedText, SportId } from '../exercises'
+import type { DescriptionPointId } from '../descriptionPoints'
 import type { RoutineCueId } from './cues'
 import type { PaceId } from './paces'
 
@@ -91,9 +92,11 @@ export type DefaultRoutine = {
   name: LocalizedText
   /** Who or what it is for, in one sentence. A routine that cannot say it does not belong here. */
   purpose: LocalizedText
-  /** What is in it and when to do it. */
+  /** What the purpose does not say, in a line or two. The exercises are listed just above it. */
   description: LocalizedText
-  /** Effort and progression advice, added to the description of the user's copy. */
+  /** What to know, each under its label. Its own `hard` or `progress` replaces the one of the cue. */
+  points?: Partial<Record<DescriptionPointId, LocalizedText>>
+  /** Effort and progression advice, shared by the routines of a kind. */
   cue: RoutineCueId
   blocks: DefaultBlock[]
 }

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
 import { Disclosure } from '@/components/Disclosure'
+import { FormattedText } from '@/components/FormattedText'
 import { answerSummary } from '@/components/answerSummary'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
@@ -585,7 +586,10 @@ function RoutineImportForm({
           </div>
           <div className="flex flex-col gap-2">
             {compiled.routine.description ? (
-              <p className="text-reading text-ink-muted">{compiled.routine.description}</p>
+              <FormattedText
+                text={compiled.routine.description}
+                className="text-reading text-ink-muted"
+              />
             ) : null}
             <RoutineStats routine={{ blocks }} />
           </div>

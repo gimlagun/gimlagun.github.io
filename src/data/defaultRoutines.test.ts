@@ -13,6 +13,7 @@ import {
   type DefaultBlock,
   type DefaultRoutine,
 } from './defaultRoutines'
+import { parseFormattedText } from '@/lib/formattedText'
 import { routineCueIds, routineCues } from './defaultRoutines/cues'
 import { BLOCK_CHANGEOVER_SECONDS } from '@/lib/blockFlow'
 import { SIDE_CHANGE_SECONDS } from '@/lib/blockHelpers'
@@ -339,14 +340,38 @@ describe('default routines library', () => {
     }
   })
 
+  it('puts the points of a routine in one order, under their labels', () => {
+    const labels = (id: string, language: string) => {
+      const routine = defaultRoutines.find((each) => each.id === id)!
+      const [, list] = parseFormattedText(createRoutineFromDefault(routine, language).description)
+      return list?.kind === 'list' ? list.items.map(([label]) => label?.bold && label.text) : []
+    }
+    expect(labels('daily-life-strength', 'en')).toEqual([
+      'Check first:',
+      'Set up:',
+      'Make it easier:',
+      'How hard:',
+      'Progress:',
+      'When:',
+    ])
+    expect(labels('football-strength-home', 'eu')).toEqual([
+      'Errazago:',
+      'Ahalegina:',
+      'Nola aurreratu:',
+      'Noiz:',
+    ])
+  })
+
   it('adds effort and progression advice to every routine in every language', () => {
     expect(new Set(defaultRoutines.map((routine) => routine.cue))).toEqual(new Set(routineCueIds))
 
     for (const routine of defaultRoutines) {
       for (const language of languages) {
-        expect(createRoutineFromDefault(routine, language).description, routine.id).toBe(
-          `${routine.description[language]} ${routineCues[routine.cue][language]}`,
-        )
+        const text = createRoutineFromDefault(routine, language).description
+        const { hard, progress } = { ...routineCues[routine.cue], ...routine.points }
+        expect(text.startsWith(`${routine.description[language]}\n\n- **`), routine.id).toBe(true)
+        expect(text, routine.id).toContain(`:** ${hard[language]}`)
+        if (progress) expect(text, routine.id).toContain(`:** ${progress[language]}`)
       }
     }
   })

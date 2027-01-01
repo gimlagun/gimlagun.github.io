@@ -452,6 +452,8 @@ description rather than data. The workout prefills the last weights and suggests
 the sets and reps are the same. Over 100 seeds for each goal, level and 2 to 4 days of 45 minutes, a new week with the same answers
 repeats 80% of its loaded lifts like that in a full gym and 88% at home. "Refresh exercises" repeats 5% and 11%, since it is there to change them:
 
+The text on effort (`planGenerator.effort`) goes under "How hard" and the rule under "Progress", as in the library (`describeGenerated`):
+
 - Strength, muscle and sport: "Stop each set with 2 or 3 reps left in you. When you complete every set, go up a little next time: confirm your sets and the workout suggests what to try".
 - Fitness: the same, plus "Without a weight, add reps up to 15, then pick a harder variation".
 - Conditioning: "Try to beat last time's rounds". Its circuit also says to keep a pace where you can only say a few words.

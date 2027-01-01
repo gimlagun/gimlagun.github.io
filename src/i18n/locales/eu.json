@@ -1614,18 +1614,22 @@
       "basketball": "Saskibaloirako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta tiraketa bat, bikiak eta orkatilak.",
       "climbing": "Eskaladarako indarra: tiraketa, orekatzeko bultzada eta sorbaldak zaintzeko lana, eta hankak eta heltze-indarra."
     },
+    "effort": {
+      "sets": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean.",
+      "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari.",
+      "trunkTurns": "Enborra biratzen den edo birari eusten dion ariketetan, mugitu kontrolarekin eta amaitu seriea kontrola galtzean.",
+      "longEfforts": "Ahalegin luzeetan, ez hasi abiadura bizian: azkenak lehenengoa bezain azkarra izan beharko luke. Bakoitzaren amaieran, ia hitzik ere ezingo duzu esan."
+    },
     "progression": {
-      "strength": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
-      "muscle": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
-      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "strength": "Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
+      "muscle": "Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu.",
+      "fitness": "Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Saiatu aurreko aldiko errondak gainditzen.",
-      "easyCardio": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 5 minutu.",
-      "easyRun": "Eutsi oraindik hitz egiteko moduko erritmoari. Erraza egiten zaizunean, gehitu 2 edo 3 minutu: hankek denbora behar dute luzeago korrika egitera ohitzeko.",
+      "easyCardio": "Erraza egiten zaizunean, gehitu 5 minutu.",
+      "easyRun": "Erraza egiten zaizunean, gehitu 2 edo 3 minutu: hankek denbora behar dute luzeago korrika egitera ohitzeko.",
       "assisted": "Makina lagunduan pisua laguntza da: jaitsi, igo beharrean.",
       "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu lurra leun, hartu atseden osoa eta gelditu abiadura galtzean.",
-      "trunkTurns": "Enborra biratzen den edo birari eusten dion ariketetan, mugitu kontrolarekin eta amaitu seriea kontrola galtzean.",
-      "longEfforts": "Ahalegin luzeetan, ez hasi abiadura bizian: azkenak lehenengoa bezain azkarra izan beharko luke. Bakoitzaren amaieran, ia hitzik ere ezingo duzu esan.",
-      "sport": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu."
+      "sport": "Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu."
     },
     "intervalName": "Intervaloak: {{exercise}}",
     "notes": {
@@ -1687,10 +1691,13 @@
       "sport": "Gorputz osoko indarra, kirolari ondo datozkion ariketak lehenetsita.",
       "sportPrep": "Gorputza kirolerako prestatzen du, baina ez du praktika ordezten. Bihar partida edo saio gogorra baduzu, utzi beste egun baterako."
     },
+    "effort": {
+      "mobility": "Mugitu poliki, hartu arnasa eta gelditu min egin baino lehen."
+    },
     "progression": {
-      "fitness": "Amaitu serie bakoitza oraindik 2 edo 3 errepikapen gehiago egin zenitzakeenean. Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
+      "fitness": "Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu. Pisurik gabe, gehitu errepikapenak 15era arte, eta gero aukeratu aldaera zailago bat.",
       "conditioning": "Hurrengoan, saiatu denbora berean gehiago egiten.",
-      "mobility": "Mugitu poliki, hartu arnasa eta gelditu min egin baino lehen. Errazagoa egin ahala, joan pixka bat urrunago."
+      "mobility": "Errazagoa egin ahala, joan pixka bat urrunago."
     },
     "page": {
       "title": "Egin iezadazu errutina bat",
