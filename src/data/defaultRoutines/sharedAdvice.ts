@@ -20,12 +20,12 @@ export const sharedAdvice = {
   noPullUps: {
     en: 'No pull-ups yet? Swap them for the lat pulldown or the band-assisted pull-up.',
     es: '¿Aún no haces dominadas? Cámbialas por el jalón al pecho o la dominada asistida con banda.',
-    eu: 'Oraindik ez dituzu dominadak egiten? Ordeztu itzazu lat tiraketarekin edo bandarekin lagundutako dominadarekin.',
+    eu: 'Oraindik ez dituzu dominadak egiten? Ordeztu itzazu polea altuko tiraketarekin edo bandarekin lagundutako dominadarekin.',
   },
   noChinUps: {
     en: 'No chin-ups yet? Swap them for the lat pulldown or the band-assisted pull-up.',
     es: '¿Aún no haces dominadas supinas? Cámbialas por el jalón al pecho o la dominada asistida con banda.',
-    eu: 'Oraindik ez dituzu dominada supinuak egiten? Ordeztu itzazu lat tiraketarekin edo bandarekin lagundutako dominadarekin.',
+    eu: 'Oraindik ez dituzu dominada supinuak egiten? Ordeztu itzazu polea altuko tiraketarekin edo bandarekin lagundutako dominadarekin.',
   },
   fewPushUps: {
     en: 'Cannot do 8 push-ups yet? Do them on your knees or against a wall.',

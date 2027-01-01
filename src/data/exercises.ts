@@ -1051,7 +1051,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['cable'],
     pattern: 'v-pull',
     level: 1,
-    name: { en: 'Lat pulldown', es: 'Jalón al pecho', eu: 'Lat tiraketa' },
+    name: { en: 'Lat pulldown', es: 'Jalón al pecho', eu: 'Tiraketa polea altuan' },
     description: {
       en: 'Seated at a high pulley, pull a wide bar down to the upper chest.',
       es: 'Sentado en una polea alta, tira de una barra ancha hasta la parte alta del pecho.',
@@ -11729,7 +11729,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Band lat pulldown',
       es: 'Jalón al pecho con banda',
-      eu: 'Lat tiraketa bandarekin',
+      eu: 'Tiraketa bandarekin, goitik behera',
     },
     description: {
       en: 'Kneeling, pull a band fixed above you down to the chest.',
@@ -15601,7 +15601,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Neutral-grip pulldown',
       es: 'Jalón con agarre neutro',
-      eu: 'Lat tiraketa heltze neutroarekin',
+      eu: 'Tiraketa polea altuan, heltze neutroarekin',
     },
     description: {
       en: 'Seated at a high pulley, pull down a handle with the palms facing each other.',

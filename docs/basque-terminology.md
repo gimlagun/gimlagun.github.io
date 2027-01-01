@@ -106,7 +106,8 @@ The official sources have `zangokada` only for running. Never use
 
 ### Pull-up: `dominada`
 
-- **Why:** it is the glossary's word. It replaced `tiraketa` (a pull), which is still needed for the pulldown, `lat tiraketa`.
+- **Why:** it is the glossary's word. It replaced `tiraketa` (a pull), which is still needed for the pulldown,
+  `tiraketa polea altuan`.
 - **Against:** Elhuyar has no entry, and in Euskalterm we only found _clase dominada_, from sociology.
 - **Use:** [Elgoibar][elgoibar] and the strength training article of [Wikipedia][wiki] write it.
 - **Alternatives:** `besozko altxaldi`, the title of Wikipedia's own article, where `dominada` leads to it; `tiraketa` with an
@@ -197,6 +198,7 @@ The official sources have `zangokada` only for running. Never use
 | `Jauzizko urratsa` (jump lunge)       | `Jauzizko aurrerapausoa`            | One word per idea                                                |
 | `pisuarekin` (with a dumbbell)        | `mankuernarekin`, `mankuernekin`    | One word per idea                                                |
 | `heldura` (grip)                      | `heltzea`                           | The old word means help or progress                              |
+| `Lat tiraketa` (lat pulldown)         | `Tiraketa polea altuan`             | "Lat" means nothing in Basque; no source for the new name either |
 | `Errotadore-kaxa` (rotator cuff)      | `Errotatzaileen zorroa`             | The old name was a box                                           |
 
 ## Findings by word
