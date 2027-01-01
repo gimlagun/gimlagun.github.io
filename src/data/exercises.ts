@@ -572,7 +572,7 @@ export const exerciseCatalog: CatalogExercise[] = [
         {
           en: 'Bouncing the bar off the chest.',
           es: 'Rebotar la barra en el pecho.',
-          eu: 'Barrak bularrean errebotatzea.',
+          eu: 'Barra bularrean errebotaraztea.',
         },
       ],
     },
@@ -938,7 +938,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'One of the best exercises for the back and the grip, with nothing more than a bar.',
       es: 'Uno de los mejores ejercicios para la espalda y el agarre, con solo una barra.',
-      eu: 'Bizkarra eta heldulekuaren indarra lantzeko ariketarik onenetakoa, barra bat besterik gabe.',
+      eu: 'Bizkarra eta heltze-indarra lantzeko ariketarik onenetakoa, barra bat besterik gabe.',
     },
     risks: {
       en: 'Doing many more than you are used to can leave the elbows sore; add repetitions gradually.',
@@ -1175,7 +1175,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the glutes, the back of the thighs, the whole back and the grip in one exercise, and teaches you to lift heavy things from the floor.',
       es: 'Fortalece glúteos, parte trasera del muslo, toda la espalda y el agarre en un solo ejercicio, y enseña a levantar cosas pesadas del suelo.',
-      eu: 'Gluteoak, izterren atzealdea, bizkar osoa eta heldulekuaren indarra ariketa bakarrean lantzen ditu, eta gauza astunak lurretik jasotzen irakasten du.',
+      eu: 'Gluteoak, izterren atzealdea, bizkar osoa eta heltze-indarra ariketa bakarrean lantzen ditu, eta gauza astunak lurretik jasotzen irakasten du.',
     },
     risks: {
       en: 'Safe when the weight goes up gradually. Learn it with a light bar, and end the set when you can no longer keep the back flat.',
@@ -1238,7 +1238,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     description: {
       en: 'With a barbell on the upper back, sit down until the thighs are level and stand back up.',
       es: 'Con una barra sobre la espalda alta, baja como para sentarte y vuelve a ponerte de pie.',
-      eu: 'Barra goiko bizkarrean duzula, jaitsi esertzera bazindoaz bezala eta zutitu berriro.',
+      eu: 'Barra goiko bizkarrean duzula, jaitsi izterrak lurrarekiko paralelo egon arte eta zutitu berriro.',
     },
     benefits: {
       en: 'One of the best exercises for strong legs: it trains the thighs, glutes and inner thighs at once.',
@@ -1981,7 +1981,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Trains both biceps with more weight than dumbbells usually allow, and strengthens the grip.',
       es: 'Entrena los dos bíceps con más peso del que suelen permitir las mancuernas y refuerza el agarre.',
-      eu: 'Bi bizepsak mankuernekin baino pisu gehiagorekin lantzen ditu, eta heldulekua indartzen du.',
+      eu: 'Bi bizepsak mankuernekin baino pisu gehiagorekin lantzen ditu, eta heltze-indarra handitzen du.',
     },
     risks: {
       en: 'Low risk. If a straight bar bothers the wrists, use a zigzag (EZ) bar or dumbbells.',
@@ -2513,7 +2513,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'One of the hardest-working exercises for the abs, and it trains the grip too.',
       es: 'Uno de los ejercicios que más hacen trabajar los abdominales, y además entrena el agarre.',
-      eu: 'Sabelaldea gehien lanarazten duten ariketetako bat, eta heldulekua ere lantzen du.',
+      eu: 'Sabelaldea gehien lanarazten duten ariketetako bat, eta heltze-indarra ere lantzen du.',
     },
     risks: {
       en: 'Low risk. If the lower back or the front of the hips bothers you, bend the knees.',
@@ -3945,7 +3945,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Very low risk. Start small; it is a warm-up, not a test of how high you can kick.',
       es: 'Riesgo muy bajo. Empieza con poco recorrido; es un calentamiento, no una prueba de altura.',
-      eu: 'Arrisku oso txikia. Hasi ibilbide txikiarekin; beroketa da, ez altuera-proba.',
+      eu: 'Arrisku oso txikia. Hasi ibilbide txikiarekin; berotzea da, ez altuera-proba.',
     },
     instructions: {
       steps: [
@@ -4833,7 +4833,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the grip, shoulders and trunk, and makes carrying shopping or suitcases easier.',
       es: 'Fortalece el agarre, los hombros y el tronco, y hace más fácil llevar la compra o las maletas.',
-      eu: 'Heldulekua, sorbaldak eta enborra indartzen ditu, eta erosketak edo maletak eramatea errazten du.',
+      eu: 'Eskuak, sorbaldak eta enborra indartzen ditu, eta erosketak edo maletak eramatea errazten du.',
     },
     risks: {
       en: 'Low risk. Pick up and put down the weights with bent knees and a flat back, and clear the way first.',
@@ -5504,12 +5504,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Trains the abs and the grip, and prepares you for the straight-leg version.',
       es: 'Entrena el abdomen y el agarre, y prepara para la versión con piernas estiradas.',
-      eu: 'Sabelaldea eta heldulekua lantzen ditu, eta hanka luzatuekiko bertsiorako prestatzen du.',
+      eu: 'Sabelaldea eta heltze-indarra lantzen ditu, eta hanka luzatuekiko bertsiorako prestatzen du.',
     },
     risks: {
       en: 'Very low risk. Step down when the grip gets tired.',
       es: 'Riesgo muy bajo. Baja cuando se te canse el agarre.',
-      eu: 'Arrisku oso txikia. Jaitsi heldulekua nekatzen zaizunean.',
+      eu: 'Arrisku oso txikia. Jaitsi eskuak nekatzen zaizkizunean.',
     },
     instructions: {
       steps: [
@@ -5757,7 +5757,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'A gentle way to start strengthening the glutes, and a good warm-up for the legs.',
       es: 'Una forma suave de empezar a fortalecer los glúteos y un buen calentamiento para las piernas.',
-      eu: 'Gluteoak indartzen hasteko modu leuna, eta hankentzako beroketa ona.',
+      eu: 'Gluteoak indartzen hasteko modu leuna, eta hankentzako berotze ona.',
     },
     risks: {
       en: 'Very low risk. If the back of the thighs cramps, bring the feet closer to the hips.',
@@ -5811,7 +5811,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Wall sit',
       es: 'Sentadilla isométrica en pared',
-      eu: 'Hormako eserlekua',
+      eu: 'Squat isometrikoa horman',
     },
     description: {
       en: 'Lean the back on a wall and hold a sitting position without a chair.',
@@ -5874,7 +5874,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'An easy warm-up for the back of the shoulders and the upper back that you can do anywhere.',
       es: 'Un calentamiento fácil para la parte trasera de los hombros y la espalda alta, en cualquier sitio.',
-      eu: 'Sorbalden atzealderako eta goiko bizkarrerako beroketa erraza, edonon egiteko modukoa.',
+      eu: 'Sorbalden atzealderako eta goiko bizkarrerako berotze erraza, edonon egiteko modukoa.',
     },
     risks: {
       en: 'Very low risk. Check the band for small tears first.',
@@ -7350,7 +7350,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Dumbbell pullover',
       es: 'Pullover con mancuerna',
-      eu: 'Pullover-a pisuarekin',
+      eu: 'Pullover-a mankuernarekin',
     },
     description: {
       en: 'Lying on a bench, move one dumbbell from above the chest to behind the head and back.',
@@ -7661,7 +7661,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the back, glutes and grip with a shorter movement, handy if you cannot reach the floor with a flat back.',
       es: 'Fortalece espalda, glúteos y agarre con un recorrido más corto, útil si no llegas al suelo con la espalda recta.',
-      eu: 'Bizkarra, gluteoak eta heldulekua ibilbide laburragoarekin indartzen ditu, bizkarra zuzen duzula lurrera iristen ez bazara erabilgarria.',
+      eu: 'Bizkarra, gluteoak eta heltze-indarra ibilbide laburragoarekin lantzen ditu, bizkarra zuzen duzula lurrera iristen ez bazara erabilgarria.',
     },
     risks: {
       en: 'It lets you lift more than from the floor, so it is tempting to add too much. Increase the weight in small steps.',
@@ -8853,7 +8853,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the small muscles that hold the shoulder in place, a good warm-up before pressing or throwing.',
       es: 'Fortalece los músculos pequeños que sujetan el hombro, buen calentamiento antes de empujar o lanzar.',
-      eu: 'Sorbaldari eusten dioten muskulu txikiak indartzen ditu, bultzatu edo jaurti aurreko beroketa ona.',
+      eu: 'Sorbaldari eusten dioten muskulu txikiak indartzen ditu, bultzatu edo jaurti aurreko berotze ona.',
     },
     risks: {
       en: 'Low risk with 1 to 3 kg. It is not an exercise for lifting heavy.',
@@ -9166,7 +9166,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the top of the forearms and the muscle under the biceps, good for the grip and for racket sports.',
       es: 'Fortalece la parte superior del antebrazo y el músculo que hay bajo el bíceps, útil para el agarre y los deportes de raqueta.',
-      eu: 'Besaurrearen goialdea eta bizepsaren azpiko muskulua indartzen ditu, heldulekurako eta erraketa-kiroletarako ona.',
+      eu: 'Besaurrearen goialdea eta bizepsaren azpiko muskulua indartzen ditu, heltze-indarrerako eta erraketa-kiroletarako ona.',
     },
     risks: {
       en: 'Low risk. Use about half the weight of a normal curl, or a zigzag (EZ) bar if the wrists complain.',
@@ -9213,7 +9213,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Close-grip bench press',
       es: 'Press de banca agarre cerrado',
-      eu: 'Bankuko press-a heldu estuan',
+      eu: 'Bankuko press-a heldura estuarekin',
     },
     description: {
       en: 'Bench press with the hands at shoulder width, which makes the triceps work more.',
@@ -9401,7 +9401,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the forearms and the grip for climbing, racket sports and heavy lifting.',
       es: 'Fortalece los antebrazos y el agarre para escalada, deportes de raqueta y levantar peso.',
-      eu: 'Besaurreak eta heldulekua indartzen ditu eskaladarako, erraketa-kiroletarako eta pisua altxatzeko.',
+      eu: 'Besaurreak eta heltze-indarra lantzen ditu eskaladarako, erraketa-kiroletarako eta pisua altxatzeko.',
     },
     risks: {
       en: 'Very low risk. Use light weights and many reps.',
@@ -9692,7 +9692,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'A very demanding exercise for the sides of the waist, the abs and the grip.',
       es: 'Un ejercicio muy exigente para los lados de la cintura, el abdomen y el agarre.',
-      eu: 'Oso ariketa zorrotza gerriaren alboentzat, sabelarentzat eta heldulekuarentzat.',
+      eu: 'Oso ariketa zorrotza gerriaren alboentzat, sabelarentzat eta heltze-indarrarentzat.',
     },
     risks: {
       en: 'Master slow hanging leg raises first. Letting the legs drop sideways jerks the back and shoulders.',
@@ -9757,7 +9757,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Trains the side of the waist and the grip, just like carrying a heavy bag well.',
       es: 'Entrena el lateral de la cintura y el agarre, como cuando llevas bien una bolsa pesada.',
-      eu: 'Gerriaren alboa eta heldulekua lantzen ditu, poltsa astun bat ondo eramatean bezala.',
+      eu: 'Gerriaren alboa eta heltze-indarra lantzen ditu, poltsa astun bat ondo eramatean bezala.',
     },
     risks: {
       en: 'Low risk. Pick up and put down the weight with bent knees and a flat back.',
@@ -9997,12 +9997,12 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Works the abs very hard, together with the hips and the grip.',
       es: 'Trabaja muchísimo el abdomen, junto con la cadera y el agarre.',
-      eu: 'Sabela izugarri lantzen du, aldakekin eta heldulekuarekin batera.',
+      eu: 'Sabela izugarri lantzen du, aldakekin eta heltze-indarrarekin batera.',
     },
     risks: {
       en: 'Hands and shoulders tire before the abs; step down before the grip slips.',
       es: 'Manos y hombros se cansan antes que el abdomen; baja antes de que se te escape el agarre.',
-      eu: 'Eskuak eta sorbaldak sabela baino lehen nekatzen dira; jaitsi heldulekua askatu aurretik.',
+      eu: 'Eskuak eta sorbaldak sabela baino lehen nekatzen dira; jaitsi eskuak askatu aurretik.',
     },
     instructions: {
       steps: [
@@ -12310,7 +12310,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Builds a lot of strength in the back and grip, while the trunk works to avoid twisting.',
       es: 'Desarrolla mucha fuerza de espalda y agarre, mientras el tronco trabaja para no girar.',
-      eu: 'Bizkarraren eta heldulekuaren indar handia lantzen du, enborrak ez biratzeko lan egiten duen bitartean.',
+      eu: 'Bizkarra eta heltze-indarra asko lantzen ditu, enborrak ez biratzeko lan egiten duen bitartean.',
     },
     risks: {
       en: 'Make sure the bar is fixed. Learn it with the bar higher or with the knees bent.',
@@ -13331,7 +13331,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Trains fast hips and a strong grip, and it is the way to bring the bell up for presses, squats and carries.',
       es: 'Entrena una cadera rápida y un agarre fuerte, y sirve para subir la pesa antes de presses, sentadillas y paseos.',
-      eu: 'Aldaka azkarrak eta heldulekuaren indarra lantzen ditu, eta press, squat eta ibilaldietarako pisua igotzeko modua da.',
+      eu: 'Aldaka azkarrak eta heltze-indarra lantzen ditu, eta press, squat eta ibilaldietarako pisua igotzeko modua da.',
     },
     risks: {
       en: 'Low risk. The bell often bangs the forearm at first; start light and practice in short sets.',
@@ -15601,7 +15601,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     name: {
       en: 'Neutral-grip pulldown',
       es: 'Jalón con agarre neutro',
-      eu: 'Lat tiraketa heldulekua neutroarekin',
+      eu: 'Lat tiraketa heldura neutroarekin',
     },
     description: {
       en: 'Seated at a high pulley, pull down a handle with the palms facing each other.',
@@ -16867,7 +16867,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the grip for pull-ups, deadlifts and climbing, and gets the shoulders used to hanging.',
       es: 'Fortalece el agarre para dominadas, pesos muertos y escalada, y acostumbra a los hombros a colgarse.',
-      eu: 'Heldulekua indartzen du dominadetarako, pisu hiletarako eta eskaladarako, eta sorbaldak zintzilik egotera ohitzen ditu.',
+      eu: 'Heltze-indarra handitzen du dominadetarako, pisu hiletarako eta eskaladarako, eta sorbaldak zintzilik egotera ohitzen ditu.',
     },
     risks: {
       en: 'Low risk. Leave the feet partly on a support if the shoulders are uncomfortable or have ever come out of place.',
@@ -17033,7 +17033,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens the side of the hips, which keeps you steady on one leg. Good for beginners and as a warm-up.',
       es: 'Fortalece el lateral de la cadera, que te da estabilidad sobre una pierna. Bueno para principiantes y como calentamiento.',
-      eu: 'Aldakaren alboa indartzen du, hanka baten gainean egonkor eusten zaituena. Hasiberrientzat eta beroketarako ona.',
+      eu: 'Aldakaren alboa indartzen du, hanka baten gainean egonkor eusten zaituena. Hasiberrientzat eta berotzerako ona.',
     },
     risks: {
       en: 'Very low risk.',
@@ -17251,7 +17251,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Moves the spine, hips, legs and shoulders in a couple of minutes, so it works well as a warm-up.',
       es: 'Mueve la espalda, las caderas, las piernas y los hombros en un par de minutos, ideal como calentamiento.',
-      eu: 'Bizkarra, aldakak, hankak eta sorbaldak mugitzen ditu minutu pare batean, beroketa gisa egokia.',
+      eu: 'Bizkarra, aldakak, hankak eta sorbaldak mugitzen ditu minutu pare batean, berotze gisa egokia.',
     },
     risks: {
       en: 'Very low risk. Lower the knees in the plank and lift the chest less if the wrists or back get tired.',
@@ -17597,7 +17597,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Builds the thigh endurance of a long run, and unlike a wall sit your own balance does the work.',
       es: 'Da a los muslos la resistencia de una bajada larga y, a diferencia de la sentadilla en pared, el equilibrio lo pones tú.',
-      eu: 'Izterrei jaitsiera luze baten erresistentzia ematen die eta, hormako eserlekuan ez bezala, oreka zuk jartzen duzu.',
+      eu: 'Izterrei jaitsiera luze baten erresistentzia ematen die eta, hormako squat isometrikoan ez bezala, oreka zuk jartzen duzu.',
     },
     risks: {
       en: 'The lower back tires if it rounds; keep it long and rise a little when the position slips.',
@@ -17909,7 +17909,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Use a solid door that opens away from you, so that your pull keeps it shut. Lock it if you can and tug hard on the sheet before every set. A thin door or a worn sheet can give way: choose another exercise.',
       es: 'Usa una puerta maciza que se abra hacia el lado contrario al tuyo, para que tu tirón la mantenga cerrada. Échale la llave si puedes y da un tirón fuerte a la sábana antes de cada serie. Una puerta fina o una sábana gastada pueden ceder: elige otro ejercicio.',
-      eu: 'Erabili zure kontrako aldera irekitzen den ate trinko bat, zure tirakadak itxita eduki dezan. Giltzatu ahal baduzu, eta eman tirakada indartsua izarari serie bakoitzaren aurretik. Ate mehe batek edo izara higatu batek huts egin dezake: aukeratu beste ariketa bat.',
+      eu: 'Erabili zuregandik urrunduz irekitzen den ate sendo bat, tiratzean itxita eusteko. Giltzatu ahal baduzu, eta eman tirakada indartsua izarari serie bakoitzaren aurretik. Ate mehe batek edo izara higatu batek huts egin dezake: aukeratu beste ariketa bat.',
     },
     instructions: {
       steps: [
@@ -17974,7 +17974,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     risks: {
       en: 'Use a solid door that opens away from you, so that your pull keeps it shut. Lock it if you can and tug hard on the sheet before every set. A thin door or a worn sheet can give way: choose another exercise.',
       es: 'Usa una puerta maciza que se abra hacia el lado contrario al tuyo, para que tu tirón la mantenga cerrada. Échale la llave si puedes y da un tirón fuerte a la sábana antes de cada serie. Una puerta fina o una sábana gastada pueden ceder: elige otro ejercicio.',
-      eu: 'Erabili zure kontrako aldera irekitzen den ate trinko bat, zure tirakadak itxita eduki dezan. Giltzatu ahal baduzu, eta eman tirakada indartsua izarari serie bakoitzaren aurretik. Ate mehe batek edo izara higatu batek huts egin dezake: aukeratu beste ariketa bat.',
+      eu: 'Erabili zuregandik urrunduz irekitzen den ate sendo bat, tiratzean itxita eusteko. Giltzatu ahal baduzu, eta eman tirakada indartsua izarari serie bakoitzaren aurretik. Ate mehe batek edo izara higatu batek huts egin dezake: aukeratu beste ariketa bat.',
     },
     instructions: {
       steps: [
@@ -18264,7 +18264,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Most of the load is on one leg, unlike a wall sit. It also teaches the low position of a lunge without moving.',
       es: 'Casi toda la carga va a una pierna, a diferencia de la sentadilla en pared. Además enseña la posición baja de la zancada sin moverte.',
-      eu: 'Karga gehiena hanka batek hartzen du, hormako eserlekuan ez bezala. Gainera, aurrerapausoaren posizio baxua irakasten du, mugitu gabe.',
+      eu: 'Karga gehiena hanka batek hartzen du, hormako squat isometrikoan ez bezala. Gainera, aurrerapausoaren posizio baxua irakasten du, mugitu gabe.',
     },
     risks: {
       en: 'Low risk; the burning in the thigh is normal. Hold higher if the front knee hurts, and put a mat under the back knee.',
@@ -18641,7 +18641,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     benefits: {
       en: 'Strengthens thighs, glutes and grip while the heart rate goes up, without any jumping.',
       es: 'Fortalece muslos, glúteos y agarre mientras sube el pulso, sin saltar.',
-      eu: 'Izterrak, gluteoak eta heldulekua indartzen ditu pultsua igotzen den bitartean, jauzirik egin gabe.',
+      eu: 'Izterrak, gluteoak eta heltze-indarra lantzen ditu pultsua igotzen den bitartean, jauzirik egin gabe.',
     },
     risks: {
       en: 'You can trip on the box when tired. Use one that does not move, and lower it or leave the dumbbells before your steps get careless.',

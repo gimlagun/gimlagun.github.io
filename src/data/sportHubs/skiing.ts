@@ -95,7 +95,7 @@ export const skiingHub: SportHub = {
       advice: {
         en: 'The best time to get stronger: there is no snow to save your legs for. Choose strength as your goal, and come back to the ski plan in the autumn.',
         es: 'El mejor momento para ganar fuerza: no hay nieve para la que reservar las piernas. Elige la fuerza como objetivo y vuelve al plan de esquí en otoño.',
-        eu: 'Indartzeko unerik onena: ez dago hankak zertarako gorde. Aukeratu indarra helburu gisa, eta itzuli eskiko planera udazkenean.',
+        eu: 'Indartzeko unerik onena: elurrik ez dagoenez, ez duzu hankak gorde beharrik. Aukeratu indarra helburu gisa, eta itzuli eskiko planera udazkenean.',
       },
       links: [{ to: 'generator' }],
     },
@@ -177,7 +177,7 @@ export const skiingHub: SportHub = {
           when: {
             en: 'Without jumps, with wall sits',
             es: 'Sin saltos, con sentadilla en la pared',
-            eu: 'Jauzirik gabe, hormako eserlekuarekin',
+            eu: 'Jauzirik gabe, hormako squat isometrikoarekin',
           },
         },
       ],
@@ -227,7 +227,7 @@ export const skiingHub: SportHub = {
       dose: {
         en: 'A few jumps after the warm-up, twice a week at most and with two days between. Hold each landing for two seconds. Start with the lunge, which has no jump. The plan “Ski preseason” already has its two days of jumps, and once you are skiing you need none.',
         es: 'Unos pocos saltos tras el calentamiento, dos veces por semana como mucho y con dos días entre medias. Aguanta cada caída dos segundos. Empieza por la zancada, que no tiene salto. El plan «Pretemporada de esquí» ya trae sus dos días de saltos, y cuando ya estés esquiando no necesitas ninguno.',
-        eu: 'Jauzi gutxi batzuk beroketaren ondoren, astean bitan gehienez eta tartean bi egun utzita. Eutsi lurreratze bakoitzari bi segundoz. Hasi aurrerapausotik, ez baitu jauzirik. «Eski-denboraldi aurrekoa» planak baditu bere bi jauzi-egunak, eta eskiatzen hasita ez duzu bat ere behar.',
+        eu: 'Jauzi gutxi batzuk berotzearen ondoren, astean bitan gehienez eta tartean bi egun utzita. Eutsi lurreratze bakoitzari bi segundoz. Hasi aurrerapausotik, ez baitu jauzirik. «Eski-denboraldi aurrekoa» planak baditu bere bi jauzi-egunak, eta eskiatzen hasita ez duzu bat ere behar.',
       },
       exerciseIds: ['lateral-lunge', 'snap-down', 'skater-jump'],
       links: [{ to: 'routine', id: 'jump-and-land' }],
@@ -267,7 +267,7 @@ export const skiingHub: SportHub = {
   mobility: {
     en: 'A few minutes for ankles and hips in the warm-up. Every routine written for skiing starts with them.',
     es: 'Unos minutos para tobillos y caderas en el calentamiento. Todas las rutinas escritas para el esquí empiezan así.',
-    eu: 'Minutu batzuk orkatiletarako eta aldaketarako, beroketan. Eskirako idatzitako errutina guztiak horrela hasten dira.',
+    eu: 'Minutu batzuk orkatiletarako eta aldaketarako, berotzean. Eskirako idatzitako errutina guztiak horrela hasten dira.',
   },
   variantsTitle: {
     en: 'For your way of skiing',
@@ -288,7 +288,7 @@ export const skiingHub: SportHub = {
       text: {
         en: 'You climb for hours before you go down, so endurance counts as much as strength: two easy sessions a week, one of them long and uphill. Keep the strength work: after one day of touring, 50 amateurs had weaker thighs, front and back. The plan “Ski touring preseason” has both.',
         es: 'Subes durante horas antes de bajar, así que la resistencia cuenta tanto como la fuerza: dos sesiones suaves por semana, una de ellas larga y cuesta arriba. Mantén la fuerza: tras un día de travesía, 50 aficionados tenían menos fuerza en los muslos, por delante y por detrás. El plan «Pretemporada de esquí de travesía» tiene las dos cosas.',
-        eu: 'Orduak ematen dituzu igotzen jaitsi aurretik; beraz, erresistentziak indarrak beste balio du: bi saio arin astean, bat luzea eta aldapan gora. Eutsi indar-lanari: mendiko eskian egun bat egin ondoren, 50 zalek indar gutxiago zuten izterretan, aurrean eta atzean. «Mendiko eskiaren denboraldi aurrekoa» planak biak ditu.',
+        eu: 'Orduak ematen dituzu igotzen jaitsi aurretik; beraz, erresistentziak indarrak beste balio du: bi saio arin astean, bat luzea eta aldapan gora. Eutsi indar-lanari: mendiko eskian egun bat egin ondoren, 50 eskiatzaile amateurrek indar gutxiago zuten izterretan, aurrean eta atzean. «Mendiko eskiaren denboraldi aurrekoa» planak biak ditu.',
       },
     },
     {
@@ -374,7 +374,7 @@ export const skiingHub: SportHub = {
       answer: {
         en: 'Strength first, then leg endurance. Stopping to rest on the way down is fine too: technique and speed change how hard your legs work.',
         es: 'Primero fuerza y después resistencia de piernas. Parar a descansar durante la bajada también está bien: la técnica y la velocidad cambian cuánto trabajan las piernas.',
-        eu: 'Lehenik indarra, eta gero hanken erresistentzia. Jaitsieran atseden hartzeko gelditzea ere ondo dago: teknikak eta abiadurak aldatu egiten dute hanken lana.',
+        eu: 'Lehenik indarra, eta gero hanken erresistentzia. Jaitsieran atseden hartzeko gelditzea ere ondo dago: teknikak eta abiadurak eragina dute hanken lanean.',
       },
     },
     {
@@ -448,7 +448,7 @@ export const skiingHub: SportHub = {
       text: {
         en: 'After a day of ski touring, 50 amateurs had weaker thighs. It did not add up over five days in a row.',
         es: 'Tras un día de esquí de travesía, 50 aficionados tenían menos fuerza en los muslos. No se fue acumulando en cinco días seguidos.',
-        eu: 'Mendiko eskian egun bat egin ondoren, 50 zalek indar gutxiago zuten izterretan. Ez zen metatu jarraian egindako bost egunetan.',
+        eu: 'Mendiko eskian egun bat egin ondoren, 50 eskiatzaile amateurrek indar gutxiago zuten izterretan. Ez zen metatu jarraian egindako bost egunetan.',
       },
       sources: [7],
     },

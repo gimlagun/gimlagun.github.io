@@ -249,7 +249,7 @@
       "hiit": "HIIT",
       "emom": "EMOM",
       "amrap": "AMRAP",
-      "forTime": "Denborarako",
+      "forTime": "Erlojuaren kontra",
       "ladder": "Eskailera"
     },
     "blockHints": {
@@ -276,7 +276,7 @@
     "amrapLegend": "AMRAP {{number}}",
     "emomLegend": "EMOM {{number}}",
     "ladderLegend": "{{number}}. eskailera",
-    "forTimeLegend": "{{number}}. denborarako",
+    "forTimeLegend": "{{number}}. erlojuaren kontra",
     "duration": "Iraupena (s)",
     "everySeconds": "Bakoitza (s)",
     "scheme": "Eskema",
@@ -373,8 +373,8 @@
     "round": "Erronda",
     "repeat": "Itzulia",
     "sides": {
-      "left": "Ez.",
-      "right": "Es."
+      "left": "Ezk.",
+      "right": "Esk."
     },
     "circuit": "Zirkuitua",
     "weightLabel": "Pisua ({{unit}})",
@@ -459,7 +459,7 @@
     "amrap": "AMRAP",
     "emom": "EMOM",
     "ladder": "Eskailera",
-    "forTime": "Denborarako",
+    "forTime": "Erlojuaren kontra",
     "timeCap": "Denbora-muga",
     "roundsDone": "Errondak",
     "lastTime": "Azken aldian",
@@ -1087,7 +1087,7 @@
       },
       "use": {
         "title": "Erabilera onargarria",
-        "body": "Erabili Gimlagun legearen arabera, eta ez saiatu aplikazioa kaltetzen edo besteentzat eteten."
+        "body": "Erabili Gimlagun legearen arabera, eta ez saiatu aplikazioa kaltetzen edo besteei erabiltzea oztopatzen."
       },
       "liability": {
         "title": "Bermea eta erantzukizuna",
@@ -1159,7 +1159,7 @@
     },
     "audience": {
       "title": "Aurkitu zuretzako entrenamendua",
-      "beginner": "Entrenatzen hasi berria naiz",
+      "beginner": "Entrenatzen hasiberria naiz",
       "noEquipment": "Materialik gabe",
       "quick": "20 minutu edo gutxiago",
       "groups": {
@@ -1187,7 +1187,7 @@
     },
     "own": {
       "title": "Baduzu zure entrenamendua?",
-      "body": "Ekarri. Sortu zure errutinak indar-serieekin, superserieekin, zirkuituekin, tarteekin, AMRAP, EMOM, eskailera eta denborarako blokeekin.",
+      "body": "Ekarri. Sortu zure errutinak indar-serieekin, superserieekin, zirkuituekin, tarteekin, AMRAP, EMOM, eskailera eta erlojuaren kontrako blokeekin.",
       "create": "Sortu errutina bat",
       "importPlan": "Inportatu plan bat IA batetik"
     },
@@ -1558,7 +1558,7 @@
       "muscle": "Muskulua irabazi",
       "fitness": "Forma orokorra",
       "conditioning": "Prestakuntza",
-      "sport": "Kirol bat lagundu"
+      "sport": "Kirol baterako prestatu"
     },
     "title": "Sortu plan bat",
     "goal": "Helburua",
@@ -1569,13 +1569,13 @@
     "minutes": "{{count}} min",
     "equipment": "Materiala",
     "editEquipment": "Editatu materiala",
-    "doorHint": "Markatu atea trinkoa bada eta zure kontrako aldera irekitzen bada bakarrik: horrela zure tirakadak itxita edukiko du. Bi izara ere behar dituzu.",
+    "doorHint": "Markatu atea sendoa bada eta zuregandik urrunduz irekitzen bada bakarrik: horrela, tiratzean itxita eusten diozu. Bi izara ere behar dituzu.",
     "equipmentPresets": {
       "none": "Bat ere ez",
       "home": "Etxean",
       "full-gym": "Gimnasio osoa"
     },
-    "easeOn": "Kontuz ibili",
+    "easeOn": "Kontuz hauekin",
     "easeOnHint": "Kasu hauetarako ariketa batzuk saihesten ditu. Ez da errehabilitazioa.",
     "easeOnAreas": {
       "knees": "Belaunak",
@@ -1622,7 +1622,7 @@
       "legs-b": "Hankak B",
       "mobility": "Mugikortasuna",
       "conditioning-circuit": "Indar zirkuitua",
-      "conditioning-intervals": "Intervaloak",
+      "conditioning-intervals": "Tarteak",
       "easy-cardio": "Kardio arina",
       "sport": "Kirol indarra",
       "sport-a": "Kirol indarra A",
@@ -1640,17 +1640,17 @@
       "pushB": "Press bertikala lehenik, gero horizontala, eta trizepsa.",
       "pull": "Tiraketa bertikala eta horizontala, eta bizepsa.",
       "pullB": "Arrauna lehenik, gero tiraketa bertikala, eta bizepsa.",
-      "legs": "Squata, aldaka-tolestura eta luzaketa, eta corea.",
-      "legsB": "Aldaka-tolestura lehenik, gero squata eta luzaketa, eta corea.",
+      "legs": "Squata, aldaka-tolestura eta aurrerapausoa, eta corea.",
+      "legsB": "Aldaka-tolestura lehenik, gero squata eta aurrerapausoa, eta corea.",
       "mobility": "Mugimendu errazak aldaketarako, bizkarrezurrerako eta sorbaldetarako.",
       "conditioningCircuit": "Indar zirkuitua, denborak uzten badu AMRAP batekin amaituta. Eutsi hitz gutxi batzuk bakarrik esateko moduko erritmoari, teknika galdu gabe.",
       "conditioningIntervals": "Hasi lasai, eta gero estutu: hitz gutxi batzuk esateko moduan, gehienez. Lasaitu ahaleginen artean eta, denborak uzten badu, jarraitu kardio arinarekin.",
-      "closingIntervals": "Intervaloekin amaitzen da: minutu lasai batzuk, eta gero ahalegin gogorrak, gehienez hitz gutxi batzuk esateko modukoak, tartean lasaituz.",
+      "closingIntervals": "Tarteekin amaitzen da: minutu lasai batzuk, eta gero ahalegin gogorrak, gehienez hitz gutxi batzuk esateko modukoak, tartean lasaituz.",
       "easyCardio": "Kardio arina erritmo egonkorrean, oinarri aerobikoa sortzeko eta errekuperatzeko.",
-      "sport": "Gorputz osoko indarra, zure kirolerako eranskin zehatz batekin.",
+      "sport": "Gorputz osoko indarra, zure kirolerako ariketa osagarri batekin.",
       "running": "Indarra korrikalarientzat: squata, aldaka-tolestura eta hanka bakarreko lana, eta bikiak eta tibialak.",
       "skiing": "Eskirako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta alboko mugimenduak eta hanken lan isometrikoa.",
-      "surfing": "Surferako indarra: tiraketa bertikala, squata eta aldaka-tolestura, eta surfeko zutitzeak, sorbaldak zaintzeko lana eta core-a.",
+      "surfing": "Surferako indarra: tiraketa bertikala, squata eta aldaka-tolestura, eta surfeko zutitzeak, sorbaldak zaintzeko lana eta corea.",
       "football": "Futbolerako indarra: squata, aldaka-tolestura eta hanka bakarreko lana, eta iskiotibialak eta aduktoreak.",
       "tennis": "Tenisarako indarra: hankak, alboetara ere bai, eta sorbaldak zaintzeko lana, eta enborra, bikiak eta besaurreak denborarik badago.",
       "padel": "Padelerako indarra: hankak, alboetara ere bai, eta sorbaldak zaintzeko lana, eta enborra, bikiak eta besaurreak denborarik badago.",
@@ -1674,9 +1674,9 @@
       "power": "Hasi jauziekin edo zutitze azkarrekin, indarberri zaudela: hartu lurra leun, hartu atseden osoa eta gelditu abiadura galtzean.",
       "sport": "Serie guztiak osatzean, igo pixka bat hurrengoan: berretsi zure serieak eta entrenamenduak zer probatu iradokiko dizu."
     },
-    "intervalName": "Intervaloak: {{exercise}}",
+    "intervalName": "Tarteak: {{exercise}}",
     "notes": {
-      "library-plan": "{{plan}} prestaturiko planean oinarrituta.",
+      "library-plan": "Prest dagoen plan honetan oinarrituta: {{plan}}.",
       "split-simplified": "Saio laburrak: gorputz osora aldatu da.",
       "slot-level": "Ez zegoen ariketa zehatzik {{pattern}}-erako; antzeko maila bat erabili da.",
       "slot-dropped": "Ez dago ariketarik material honekin {{pattern}}-erako; zati hori alde batera utzi da.",
@@ -1687,7 +1687,7 @@
     },
     "patterns": {
       "squat": "squata",
-      "lunge": "luzaketa",
+      "lunge": "aurrerapausoa",
       "hinge": "aldaka-tolestura",
       "h-push": "bultzada horizontala",
       "v-push": "bultzada bertikala",

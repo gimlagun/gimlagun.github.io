@@ -527,7 +527,7 @@ export const libraryPlans: LibraryPlan[] = [
     description: {
       en: 'Strength, jumps, intervals and easy cardio joined in one week: a strength day that opens with jumps, an upper-body day that ends with intervals and a full-body day with rotation.',
       es: 'Fuerza, saltos, intervalos y cardio suave en una misma semana: un día de fuerza que empieza con saltos, uno de tren superior que acaba con intervalos y uno de cuerpo completo con rotación.',
-      eu: 'Indarra, jauziak, intervaloak eta kardio arina aste berean: jauziekin hasten den indar-egun bat, intervaloekin amaitzen den goiko gorputzeko bat eta biraketak dituen gorputz osoko bat.',
+      eu: 'Indarra, jauziak, tarteak eta kardio arina aste berean: jauziekin hasten den indar-egun bat, tarteekin amaitzen den goiko gorputzeko bat eta biraketak dituen gorputz osoko bat.',
     },
     advice: {
       en: 'Leave a rest day between sessions if you can. When you complete every set, add a rep or a little weight next time.',

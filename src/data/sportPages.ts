@@ -123,7 +123,7 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
     train: {
       en: 'Slow step-downs, lunges, calves, carrying weight, and balance for uneven ground.',
       es: 'Bajadas lentas de un escalón, zancadas, gemelos, caminar con peso y equilibrio para los terrenos irregulares.',
-      eu: 'Maila batetik poliki jaistea, luzaketak, bikiak, pisuarekin ibiltzea eta oreka, lur irregularretarako.',
+      eu: 'Maila batetik poliki jaistea, aurrerapausoak, bikiak, pisuarekin ibiltzea eta oreka, lur irregularretarako.',
     },
     when: {
       en: 'Start six to eight weeks before a big hike and keep walking on other days. Leave the last days before it without strength.',

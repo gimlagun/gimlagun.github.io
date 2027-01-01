@@ -271,13 +271,13 @@ export const conditioningRoutines: DefaultRoutine[] = [
     description: {
       en: 'Bike work: a 10-minute warm-up, 4 × 5 min hard but sustainable efforts, a 5-minute cool-down.',
       es: 'Trabajo en bicicleta: 10 minutos de calentamiento, 4 × 5 min fuertes pero sostenibles y 5 minutos de vuelta a la calma.',
-      eu: 'Bizikleta-lana: 10 minutuko beroketa, 4 × 5 min gogor baina eusteko moduko erritmoan eta 5 minutuko lasaitzea.',
+      eu: 'Bizikleta-lana: 10 minutuko berotzea, 4 × 5 min gogor baina eusteko moduko erritmoan eta 5 minutuko lasaitzea.',
     },
     cue: 'intervals',
     blocks: [
       {
         kind: 'interval',
-        name: { en: 'Easy warm-up', es: 'Calentamiento suave', eu: 'Beroketa arina' },
+        name: { en: 'Easy warm-up', es: 'Calentamiento suave', eu: 'Berotze arina' },
         catalogId: 'cycling',
         rounds: 1,
         work: { metric: 'time', value: 600 },

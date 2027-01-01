@@ -379,7 +379,7 @@ export const routineTitles: Record<string, LocalizedText> = {
   'carries-and-core': {
     en: 'Carries and core workout: grip and trunk',
     es: 'Paseos con peso y core: agarre y tronco',
-    eu: 'Zama-ibilaldiak eta corea: heldulekua eta enborra',
+    eu: 'Zama-ibilaldiak eta corea: heltze-indarra',
   },
   'core-basics': {
     en: 'Core workout for beginners',

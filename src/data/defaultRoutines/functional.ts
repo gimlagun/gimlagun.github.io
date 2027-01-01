@@ -149,7 +149,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     purpose: {
       en: 'A stronger grip and a firm trunk, to carry anything better.',
       es: 'Un agarre más fuerte y un tronco firme, para cargar mejor con lo que sea.',
-      eu: 'Heldulekua indartsuagoa eta enborra sendoa, edozer hobeto garraiatzeko.',
+      eu: 'Heltze-indar handiagoa eta enbor sendoa, edozer hobeto garraiatzeko.',
     },
     description: {
       en: 'Walks with the weight held in four different ways, and then work for the trunk.',
@@ -1506,7 +1506,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     name: {
       en: 'Upper body and intervals',
       es: 'Tren superior e intervalos',
-      eu: 'Goiko gorputza eta intervaloak',
+      eu: 'Goiko gorputza eta tarteak',
     },
     purpose: {
       en: 'Upper-body strength and hard cardio in one visit to the gym.',
@@ -2130,7 +2130,7 @@ export const functionalRoutines: DefaultRoutine[] = [
       setup: {
         en: 'Hold a wall for the calf raises. In the wall sit, stay well above the position in the instructions.',
         es: 'Agárrate a una pared en las elevaciones de gemelos. En la sentadilla en pared, quédate bien por encima de la posición que indican las instrucciones.',
-        eu: 'Heldu hormari orpo-igoeretan. Hormako eserlekuan, gelditu jarraibideetako posiziotik nahiko gora.',
+        eu: 'Heldu hormari orpo-igoeretan. Hormako squat isometrikoan, gelditu jarraibideetako posiziotik nahiko gora.',
       },
       easier: {
         en: 'Go only as low as feels good. Use a higher chair if you need it, and both feet in the calf raises if one is too much.',

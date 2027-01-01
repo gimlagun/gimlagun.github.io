@@ -76,7 +76,7 @@ export const routineCues: Record<RoutineCueId, { hard: LocalizedText; progress?:
       progress: {
         en: 'Make it harder only when your technique holds to the last set.',
         es: 'Aumenta la dificultad solo cuando la técnica aguante hasta la última serie.',
-        eu: 'Zaildu bakarrik teknikak azken serieraino eusten dionean.',
+        eu: 'Zaildu teknikak azken serieraino eusten dionean bakarrik.',
       },
     },
     control: {

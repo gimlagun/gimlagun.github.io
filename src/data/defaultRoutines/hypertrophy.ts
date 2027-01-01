@@ -418,7 +418,7 @@ export const hypertrophyRoutines: DefaultRoutine[] = [
     description: {
       en: 'It works legs, chest, back and shoulders, and ends with a walk with weight for the grip and the trunk.',
       es: 'Trabaja piernas, pecho, espalda y hombros, y acaba con un paseo con carga para el agarre y el tronco.',
-      eu: 'Hankak, bularra, bizkarra eta sorbaldak lantzen ditu, eta heldulekurako eta enborrerako kargadun ibilaldi batekin amaitzen da.',
+      eu: 'Hankak, bularra, bizkarra eta sorbaldak lantzen ditu, eta heltze-indarrerako eta enborrerako kargadun ibilaldi batekin amaitzen da.',
     },
     points: {
       setup: {

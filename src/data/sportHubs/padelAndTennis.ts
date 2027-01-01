@@ -41,7 +41,7 @@ export const padelAndTennisHub: SportHub = {
       advice: {
         en: 'One strength day a week keeps what you have, if you do not lower the weights. Put it where you have a free day on each side.',
         es: 'Un día de fuerza por semana mantiene lo que tienes, si no bajas los pesos. Ponlo donde tengas un día libre a cada lado.',
-        eu: 'Astean indar-egun batek duzunari eusten dio, pisuak jaisten ez badituzu. Jarri alde bakoitzean egun libre bat duzun lekuan.',
+        eu: 'Astean indar-egun batek duzunari eusten dio, pisuak jaisten ez badituzu. Jarri aurreko eta ondorengo egunak libre dituzun egun batean.',
       },
       links: [
         {
@@ -138,7 +138,7 @@ export const padelAndTennisHub: SportHub = {
       dose: {
         en: 'One fast exercise after the warm-up, 3 sets of 4 throws on each side. Another, slower one at the end. Work both sides, not only your racket side.',
         es: 'Un ejercicio rápido tras el calentamiento, 3 series de 4 lanzamientos por lado. Otro más lento al final. Trabaja los dos lados, no solo el de la pala o la raqueta.',
-        eu: 'Ariketa azkar bat beroketaren ondoren, 4 jaurtiketako 3 serie alde bakoitzean. Beste bat, motelagoa, amaieran. Landu bi aldeak, ez bakarrik palarena edo erraketarena.',
+        eu: 'Ariketa azkar bat berotzearen ondoren, 4 jaurtiketako 3 serie alde bakoitzean. Beste bat, motelagoa, amaieran. Landu bi aldeak, ez bakarrik palarena edo erraketarena.',
       },
       exerciseIds: ['medicine-ball-rotational-throw', 'wood-chop', 'side-plank'],
       links: [
@@ -222,7 +222,7 @@ export const padelAndTennisHub: SportHub = {
       dose: {
         en: 'After the warm-up, 3 or 4 bouts of 15 seconds with 45 of rest. Jumps are optional: twice a week at most, with two days between, and not in a week full of matches.',
         es: 'Tras el calentamiento, 3 o 4 tandas de 15 segundos con 45 de descanso. Los saltos son opcionales: dos veces por semana como mucho, con dos días entre medias, y no en una semana llena de partidos.',
-        eu: 'Beroketaren ondoren, 15 segundoko 3 edo 4 txanda, 45 segundoko atsedenarekin. Jauziak aukerakoak dira: astean bitan gehienez, tartean bi egun utzita, eta ez partidaz betetako aste batean.',
+        eu: 'Berotzearen ondoren, 15 segundoko 3 edo 4 txanda, 45 segundoko atsedenarekin. Jauziak aukerakoak dira: astean bitan gehienez, tartean bi egun utzita, eta ez partidaz betetako aste batean.',
       },
       exerciseIds: ['lateral-shuffle', 'snap-down', 'skater-jump'],
       links: [
@@ -302,7 +302,7 @@ export const padelAndTennisHub: SportHub = {
       text: {
         en: 'The ball is in play for longer, with more volleys, smashes and lobs than in tennis. Look after your shoulder, elbow and calves. Nearly everything we know about training comes from tennis.',
         es: 'La bola está más tiempo en juego, con más voleas, remates y globos que en tenis. Cuida el hombro, el codo y los gemelos. Casi todo lo que sabemos sobre cómo entrenar viene del tenis.',
-        eu: 'Pilotak denbora gehiago ematen du jokoan, tenisean baino boleada, errematxe eta globo gehiagorekin. Zaindu sorbalda, ukondoa eta bikiak. Entrenatzeari buruz dakigun ia guztia tenisetik dator.',
+        eu: 'Pilotak denbora gehiago ematen du jokoan, tenisean baino bolea, erremate eta globo gehiagorekin. Zaindu sorbalda, ukondoa eta bikiak. Entrenatzeari buruz dakigun ia guztia tenisetik dator.',
       },
     },
     {
@@ -383,7 +383,7 @@ export const padelAndTennisHub: SportHub = {
       answer: {
         en: 'A little, maybe. Strength and jumps made tennis serves faster, but not clearly more accurate. Technique still decides most of it.',
         es: 'Un poco, quizá. La fuerza y los saltos hicieron más rápidos los saques de tenis, pero no claramente más precisos. La técnica sigue decidiendo la mayor parte.',
-        eu: 'Pixka bat, agian. Indarrak eta jauziek teniseko sakeak azkartu zituzten, baina ez argi eta garbi zehaztu. Teknikak erabakitzen du oraindik gehiena.',
+        eu: 'Pixka bat, agian. Indarrak eta jauziek teniseko sakeak azkartu zituzten, baina ez zuten zehaztasuna argi eta garbi hobetu. Teknikak erabakitzen du oraindik gehiena.',
       },
     },
     {
@@ -452,7 +452,7 @@ export const padelAndTennisHub: SportHub = {
       text: {
         en: 'In 317 adults who play tennis for fun, those who kept to a warm-up had no fewer injuries in all, but fewer from overuse after a year. They chose how much to do, so it proves little.',
         es: 'En 317 adultos que juegan al tenis por afición, quienes cumplieron con un calentamiento no tuvieron menos lesiones en total, pero sí menos por sobrecarga al cabo de un año. Cada cual eligió cuánto hacer, así que demuestra poco.',
-        eu: 'Tenisean zaletasunez jokatzen duten 317 heldutan, beroketa bat bete zutenek ez zuten guztira lesio gutxiago izan, baina bai gainkargak eragindako gutxiago urtebeteren buruan. Bakoitzak aukeratu zuen zenbat egin; beraz, gutxi frogatzen du.',
+        eu: 'Tenisean zaletasunez jokatzen duten 317 heldutan, berotze bat bete zutenek ez zuten guztira lesio gutxiago izan, baina bai gainkargak eragindako gutxiago urtebeteren buruan. Bakoitzak aukeratu zuen zenbat egin; beraz, gutxi frogatzen du.',
       },
       sources: [4],
     },
