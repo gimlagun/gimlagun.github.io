@@ -97,7 +97,7 @@ describe('plan pages', { timeout: 20_000 }, () => {
 
   it('leaves the plans that somebody with only dumbbells can do, by group', async () => {
     await renderAt('/plans')
-    expect(screen.getByText('29 plans')).toBeInTheDocument()
+    expect(screen.getByText('30 plans')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'More filters' }))
     fireEvent.click(screen.getByRole('button', { name: 'Dumbbell' }))

@@ -96,6 +96,16 @@ export const routineTitles: Record<string, LocalizedText> = {
     es: 'Rutina de fuerza para la temporada de esquí',
     eu: 'Eski-denboraldirako indar-errutina',
   },
+  'ski-strength-gym': {
+    en: 'Heavy ski workout with a barbell, at the gym',
+    es: 'Rutina de gimnasio para esquiar, con barra',
+    eu: 'Eskirako gimnasioko errutina, barrarekin',
+  },
+  'ski-season-strength-gym': {
+    en: 'Gym workout for the ski season: 25 minutes',
+    es: 'Gimnasio en temporada de esquí: 25 minutos',
+    eu: 'Eski-denboraldirako gimnasio-saio laburra',
+  },
   'surf-strength': {
     en: 'Surf strength workout: paddling and pop-up',
     es: 'Rutina de fuerza para surf: rema y ponte de pie',
@@ -335,6 +345,11 @@ export const routineTitles: Record<string, LocalizedText> = {
     en: 'Ski workout: leg endurance for the slopes',
     es: 'Resistencia de piernas para esquiar: rutina',
     eu: 'Hanken erresistentzia eskirako: errutina',
+  },
+  'uphill-walk': {
+    en: 'Uphill walk: endurance for ski touring',
+    es: 'Resistencia para esquí de travesía: caminata',
+    eu: 'Mendiko eskirako erresistentzia: ibilaldia',
   },
   'surf-endurance': {
     en: 'Surf workout: endurance for paddling',
@@ -673,6 +688,11 @@ export const planTitles: Record<string, LocalizedText> = {
     en: 'Ski training plan for beginners, at home',
     es: 'Plan para empezar a esquiar: fuerza en casa',
     eu: 'Eskian hasteko plana: indarra etxean',
+  },
+  'ski-touring': {
+    en: 'Ski touring training plan for the preseason',
+    es: 'Plan de entrenamiento para esquí de travesía',
+    eu: 'Mendiko eskirako entrenamendu-plana',
   },
   'surf-training': {
     en: 'Surf training plan: strength and endurance',

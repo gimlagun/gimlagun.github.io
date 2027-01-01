@@ -548,6 +548,7 @@ so they can't drift from the library. The first set, from routines that exist to
 | Run and strength            | Sport (running)           | Intermediate           | 3    | `tempo-run`, `runner-strength-home`, `easy-run`                       |
 | Ski preseason               | Sport (skiing)            | Intermediate           | 2    | `ski-strength`, `ski-leg-endurance`                                   |
 | Get ready for the snow      | Sport (skiing)            | Beginner               | 3-4  | `ski-strength-home`, `easy-cardio`                                    |
+| Ski touring preseason       | Sport (skiing)            | Intermediate           | 3    | `ski-strength`, `uphill-walk`                                         |
 | Surf training               | Sport (surfing)           | Intermediate           | 2-3  | `surf-strength`, `surf-endurance`                                     |
 | Get ready for the waves     | Sport (surfing)           | Beginner               | 3-4  | `surf-strength-home`, `easy-cardio`                                   |
 | Strong for padel and tennis | Sport (tennis, padel)     | Intermediate           | 2    | `racket-strength`, `racket-strength-home`                             |
@@ -557,6 +558,8 @@ so they can't drift from the library. The first set, from routines that exist to
 | Strong for football         | Sport (football)          | Intermediate           | 2    | `football-strength`, `football-strength-home`                         |
 | Strong for basketball       | Sport (basketball)        | Intermediate           | 2    | `basketball-strength`, `basketball-strength-home`                     |
 | Strong for climbing         | Sport (climbing)          | Intermediate           | 2    | `climbing-strength`, `climbing-strength-home`                         |
+
+The generator never picks "Ski touring preseason" (`onlyByChoice`), because it does not ask whether a skier climbs. It is for whoever chooses it.
 
 **"Strong and fast"** is the week of [General fitness](#general-fitness) written by hand, in sessions of 45 minutes: squat jumps (step 2 of
 the ladder, 15 landings) before the heavy lifts, 4 x 2 min on the bike after the upper-body day, and wood chops with easy cardio on
@@ -579,7 +582,7 @@ ready-made plan cover most users, leaving the generator for unusual cases:
   `carries-and-core` widen the beginner and add-on options. Four-day beginners have
   `beginner-upper-lower`, a single band covers `band-anywhere`, runners have
   `start-running`, `run-and-strength` and `runner-strength`, skiers have `first-ski-preseason` and
-  `ski-preseason`, whose texts lead to the routines for the season (`ski-season-strength`, `ski-season-strength-home`), surfers have `first-waves` and `surf-training`, and
+  `ski-preseason`, whose texts lead to the routines for the season (`ski-season-strength`, and the same with `-gym` or `-home`), surfers have `first-waves` and `surf-training`, and
   advanced lifters have the four-day `heavy-and-volume` split.
 - **Sport plans:** martial arts has a gym and a home routine but no plan yet, and rowing has one routine.
 

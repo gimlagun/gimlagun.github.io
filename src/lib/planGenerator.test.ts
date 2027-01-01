@@ -1390,6 +1390,10 @@ describe('generatePlan properties', () => {
     ])
     // Both routines have jumps, so a third day a week would be one too many.
     expect(libraryDays({ ...skier, timesPerWeek: 3 })).not.toContain('ski-strength')
+    // No question tells who climbs, so the touring plan is only for whoever picks it.
+    expect(libraryDays({ ...skier, timesPerWeek: 3, sessionMinutes: 60 })).not.toContain(
+      'uphill-walk',
+    )
     expect(libraryDays({ ...skier, timesPerWeek: 2, easeOn: ['knees'] })).not.toContain(
       'ski-strength',
     )

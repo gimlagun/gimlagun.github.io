@@ -34,6 +34,15 @@ export const skiingHub: SportHub = {
             eu: 'Entrenatzen hasiberria bazara',
           },
         },
+        {
+          to: 'plan',
+          id: 'ski-touring',
+          when: {
+            en: 'If you climb on your skis',
+            es: 'Si subes con los esquís puestos',
+            eu: 'Eskiekin gora igotzen bazara',
+          },
+        },
       ],
     },
     {
@@ -63,6 +72,11 @@ export const skiingHub: SportHub = {
           to: 'routine',
           id: 'ski-season-strength',
           when: { en: 'With dumbbells', es: 'Con mancuernas', eu: 'Mankuernekin' },
+        },
+        {
+          to: 'routine',
+          id: 'ski-season-strength-gym',
+          when: { en: 'With a barbell', es: 'Con barra', eu: 'Barrarekin' },
         },
         {
           to: 'routine',
@@ -115,6 +129,11 @@ export const skiingHub: SportHub = {
           to: 'routine',
           id: 'ski-strength',
           when: { en: 'With dumbbells', es: 'Con mancuernas', eu: 'Mankuernekin' },
+        },
+        {
+          to: 'routine',
+          id: 'ski-strength-gym',
+          when: { en: 'With a barbell', es: 'Con barra', eu: 'Barrarekin' },
         },
         {
           to: 'routine',
@@ -267,9 +286,9 @@ export const skiingHub: SportHub = {
     {
       name: { en: 'Ski touring', es: 'Esquí de travesía', eu: 'Mendiko eskia' },
       text: {
-        en: 'You climb for hours before you go down, so endurance counts as much as strength: two easy sessions a week, one of them long and uphill. Keep the strength work: after one day of touring, 50 amateurs had weaker thighs, front and back.',
-        es: 'Subes durante horas antes de bajar, así que la resistencia cuenta tanto como la fuerza: dos sesiones suaves por semana, una de ellas larga y cuesta arriba. Mantén la fuerza: tras un día de travesía, 50 aficionados tenían menos fuerza en los muslos, por delante y por detrás.',
-        eu: 'Orduak ematen dituzu igotzen jaitsi aurretik; beraz, erresistentziak indarrak beste balio du: bi saio arin astean, bat luzea eta aldapan gora. Eutsi indar-lanari: mendiko eskian egun bat egin ondoren, 50 zalek indar gutxiago zuten izterretan, aurrean eta atzean.',
+        en: 'You climb for hours before you go down, so endurance counts as much as strength: two easy sessions a week, one of them long and uphill. Keep the strength work: after one day of touring, 50 amateurs had weaker thighs, front and back. The plan “Ski touring preseason” has both.',
+        es: 'Subes durante horas antes de bajar, así que la resistencia cuenta tanto como la fuerza: dos sesiones suaves por semana, una de ellas larga y cuesta arriba. Mantén la fuerza: tras un día de travesía, 50 aficionados tenían menos fuerza en los muslos, por delante y por detrás. El plan «Pretemporada de esquí de travesía» tiene las dos cosas.',
+        eu: 'Orduak ematen dituzu igotzen jaitsi aurretik; beraz, erresistentziak indarrak beste balio du: bi saio arin astean, bat luzea eta aldapan gora. Eutsi indar-lanari: mendiko eskian egun bat egin ondoren, 50 zalek indar gutxiago zuten izterretan, aurrean eta atzean. «Mendiko eskiaren denboraldi aurrekoa» planak biak ditu.',
       },
     },
     {

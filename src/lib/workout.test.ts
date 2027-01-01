@@ -385,8 +385,8 @@ describe('the library', () => {
     return { state, amrapItems }
   }
 
-  it('builds a valid session from each of the 114 routines, with one item per entry', () => {
-    expect(defaultRoutines).toHaveLength(114)
+  it('builds a valid session from each of the 117 routines, with one item per entry', () => {
+    expect(defaultRoutines).toHaveLength(117)
     for (const routine of defaultRoutines) {
       const blocks = createRoutineFromDefault(routine, 'en').blocks
       const { state, amrapItems } = play(make(blocks, 10))

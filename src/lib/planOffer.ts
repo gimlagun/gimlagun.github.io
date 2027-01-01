@@ -60,6 +60,7 @@ export function planOfferFor(
 
   const mismatch = (plan: LibraryPlan) =>
     (plan.levels.includes(options.experience) ? 0 : 3) +
+    (plan.onlyByChoice ? 3 : 0) +
     Math.abs(libraryPlanLongestMinutes(plan) - options.sessionMinutes) / 10
   const [best] = libraryPlans
     .filter(

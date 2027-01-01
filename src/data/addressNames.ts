@@ -29,6 +29,14 @@ export const routineAddressNames: Record<string, AddressNames> = {
     es: 'fuerza-para-la-temporada-de-esqui',
     eu: 'eski-denboraldirako-indarra',
   },
+  'ski-strength-gym': {
+    es: 'fuerza-para-esquiar-en-el-gimnasio',
+    eu: 'eskirako-indarra-gimnasioan',
+  },
+  'ski-season-strength-gym': {
+    es: 'fuerza-en-el-gimnasio-para-la-temporada-de-esqui',
+    eu: 'eski-denboraldirako-indarra-gimnasioan',
+  },
   'surf-strength': { es: 'fuerza-para-surfear', eu: 'surferako-indarra' },
   'racket-strength': { es: 'fuerza-para-padel-y-tenis', eu: 'padelerako-eta-tenisarako-indarra' },
   'swim-strength': { es: 'fuerza-para-nadar', eu: 'igeri-egiteko-indarra' },
@@ -89,6 +97,7 @@ export const routineAddressNames: Record<string, AddressNames> = {
     es: 'resistencia-de-piernas-para-esquiar',
     eu: 'hanken-erresistentzia-eskirako',
   },
+  'uphill-walk': { es: 'caminata-cuesta-arriba', eu: 'aldapan-gorako-ibilaldia' },
   'surf-endurance': { es: 'resistencia-para-surfear', eu: 'surferako-erresistentzia' },
   'group-circuit': { es: 'circuito-para-grupos', eu: 'taldeentzako-zirkuitua' },
   'mobility-reset': { es: 'sesion-de-movilidad', eu: 'mugikortasun-saioa' },
@@ -196,6 +205,10 @@ export const planAddressNames: Record<string, AddressNames> = {
   'run-and-strength': { es: 'carrera-y-fuerza', eu: 'korrika-eta-indarra' },
   'ski-preseason': { es: 'pretemporada-de-esqui', eu: 'eski-denboraldi-aurrekoa' },
   'first-ski-preseason': { es: 'preparate-para-la-nieve', eu: 'prestatu-elurrerako' },
+  'ski-touring': {
+    es: 'pretemporada-de-esqui-de-travesia',
+    eu: 'mendiko-eskiaren-denboraldi-aurrekoa',
+  },
   'surf-training': { es: 'entrenamiento-para-surf', eu: 'surferako-entrenamendua' },
   'first-waves': { es: 'preparate-para-las-olas', eu: 'prestatu-olatuetarako' },
   'strong-and-fast': { es: 'fuerza-y-velocidad', eu: 'indartsu-eta-azkar' },

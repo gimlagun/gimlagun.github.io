@@ -1288,8 +1288,8 @@ describe('the library', () => {
     return state
   }
 
-  it('plays each of the 114 routines from start to end, the same in one jump as in steps', () => {
-    expect(defaultRoutines).toHaveLength(114)
+  it('plays each of the 117 routines from start to end, the same in one jump as in steps', () => {
+    expect(defaultRoutines).toHaveLength(117)
     for (const routine of defaultRoutines) {
       const blocks = createRoutineFromDefault(routine, 'en').blocks
       const initial = make(blocks, 10)

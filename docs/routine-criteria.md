@@ -335,9 +335,20 @@ What the page of the sport (`src/data/sportHubs/skiing.ts`) says beyond the rout
 - **Snowboard:** the same plans. A review found few studies, nearly all on competitors [101]. Training both legs the same is our reasoning.
 - **Jumps on two days a week at most, with two days between.** Both routines of "Ski preseason" have jumps, so the plan has two days, and a third is for easy cardio. The example week on the page follows it.
 
+### Heavy strength for skiers, and ski touring
+
+- **`ski-strength-gym`** is for who finds dumbbells light: the strength of "Ski strength" with a barbell, 4 x 5 and 3 x 6 with 2 to 2:30 minutes of rest. A coach of Ski Utah asks for 3 to 6
+  repetitions at 75-90% of the maximum with 2 to 3 minutes of rest [106], and a published program ends its preseason with 3 or 4 sets of 3 to 6, two or three times a week [107].
+  No study has tested either in adults who ski for fun, as far as we found. It has 16 sideways jumps in all, and the text offers the leg press to whoever has no rack.
+- **`ski-season-strength-gym`** keeps the same two lifts at the same weight, with two sets, in 25 minutes. The reasons are in the next section.
+- **The plan `ski-touring`** joins `ski-strength` and `uphill-walk`, 45 easy minutes uphill, three times a week. A free plan of Uphill Athlete lasts 8 weeks and has two strength days, three easy
+  sessions of 1 to 2 hours and a longer one, with a backpack only in weeks 6 and 7 [108]. Ours is much smaller, on purpose, and the advice makes one walk longer each time. Four days of it would
+  have 22 weekly sets for the thighs, so a fourth day is another walk. `uphill-walk` is new: the library had no long uphill effort, and the flat half hour of `easy-cardio` is for beginners.
+- **The generator never gives `ski-touring`** (`onlyByChoice`): it does not ask whether a skier climbs.
+
 ### Skiing during the season
 
-`ski-season-strength` (dumbbells) and `ski-season-strength-home` (no equipment) keep what the preseason built, in about 25 minutes.
+`ski-season-strength` (dumbbells), `ski-season-strength-gym` (barbell) and `ski-season-strength-home` (no equipment) keep what the preseason built, in about 25 minutes.
 
 - **Once a week, two sets, the usual weight.** Strength lasts up to 32 weeks with one session a week, even with one set, when the weight does
   not drop. Older people keep strength that way too, but may need two sessions, and 2 or 3 sets, to keep muscle size [78]. The older group of the
@@ -898,3 +909,6 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
 103. Cleveland Clinic. [How to get yourself in shape for ski and snowboarding season](https://health.clevelandclinic.org/how-to-get-yourself-in-shape-for-ski-and-snowboarding-season).
 104. Nuffield Health. [How to prepare your body for the skiing season](https://www.nuffieldhealth.com/article/how-to-prepare-your-body-for-the-skiing-season).
 105. TrainingPeaks. [The fundamentals of training for winter mountain sports](https://www.trainingpeaks.com/blog/the-fundamentals-of-training-for-winter-mountain-sports/).
+106. Ski Utah. [In defense of lifting heavy](https://www.skiutah.com/blog/authors/abby-stanislaw/in-defense-of-lifting-heavy). By a coach.
+107. StrengthLog. [Strength training for skiing](https://www.strengthlog.com/strength-training-for-skiing/). Its first half was read.
+108. Uphill Athlete. [Free pre-season training plan for skiers](https://uphillathlete.com/skiing/free-pre-ski-season-training-plan-for-backcountry-skiers/).

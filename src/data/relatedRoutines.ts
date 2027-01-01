@@ -40,6 +40,12 @@ function sportLikeness(routine: DefaultRoutine, other: DefaultRoutine): number {
     : 4 * overlap(routine.sports, other.sports)
 }
 
+/** The same routine for the gym and for home, such as `ski-strength-gym` and `ski-strength-home`. */
+function samePlaceApart(routine: DefaultRoutine, other: DefaultRoutine): boolean {
+  const stem = (id: string) => id.replace(/-(home|gym)$/, '')
+  return stem(routine.id) === stem(other.id)
+}
+
 function sharePlan(routine: DefaultRoutine, other: DefaultRoutine): boolean {
   return plansWithRoutine(routine.id).some(({ rotation }) => rotation.includes(other.id))
 }
@@ -52,6 +58,7 @@ function likeness(routine: DefaultRoutine, other: DefaultRoutine): number {
     3 * overlap(exerciseIds(routine), exerciseIds(other)) +
     sportLikeness(routine, other) +
     (sharePlan(routine, other) ? 1 : 0) +
+    (samePlaceApart(routine, other) ? 2 : 0) +
     (routine.category === other.category ? 1 : 0) +
     overlap(routine.equipment, other.equipment) +
     overlap(routine.levels, other.levels) -

@@ -295,6 +295,10 @@ function libraryPlanMatches(
 ): boolean {
   const equipment = availableEquipment(options.equipment)
 
+  if (plan.onlyByChoice) {
+    return false
+  }
+
   if (!plan.goals.includes(options.goal) || !plan.levels.includes(options.experience)) {
     return false
   }

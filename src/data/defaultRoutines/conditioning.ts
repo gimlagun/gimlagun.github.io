@@ -774,6 +774,49 @@ export const conditioningRoutines: DefaultRoutine[] = [
     ],
   },
   {
+    id: 'uphill-walk',
+    category: 'conditioning',
+    levels: ['intermediate', 'advanced'],
+    sports: ['skiing'],
+    equipment: ['bodyweight'],
+    name: {
+      en: 'Uphill walk',
+      es: 'Caminata cuesta arriba',
+      eu: 'Aldapan gorako ibilaldia',
+    },
+    purpose: {
+      en: 'Get ready for the long climbs of ski touring, before the snow.',
+      es: 'Prepárate para las subidas largas del esquí de travesía, antes de la nieve.',
+      eu: 'Prestatu mendiko eskiaren igoera luzeetarako, elurraren aurretik.',
+    },
+    description: {
+      en: '45 easy minutes uphill, on a mountain path or a treadmill. Slow down whenever you run out of breath.',
+      es: '45 minutos suaves cuesta arriba, por el monte o en una cinta. Afloja siempre que te falte el aire.',
+      eu: '45 minutu lasai aldapan gora, mendian edo zintan. Moteldu arnasarik gabe geratzen zaren bakoitzean.',
+    },
+    points: {
+      when: {
+        en: 'Once or twice a week, from about 8 weeks before the first tour.',
+        es: 'Una o dos veces por semana, desde unas 8 semanas antes de la primera travesía.',
+        eu: 'Astean behin edo bitan, lehen irteera baino 8 bat aste lehenagotik.',
+      },
+      progress: {
+        en: 'Make one walk a week 10 minutes longer each time. Carry your touring backpack only in the last weeks.',
+        es: 'Alarga 10 minutos cada vez una de las caminatas de la semana. Lleva la mochila de travesía solo en las últimas semanas.',
+        eu: 'Luzatu asteko ibilaldietako bat 10 minutu aldiro. Eraman mendiko eskiko motxila azken asteetan bakarrik.',
+      },
+    },
+    cue: 'aerobic',
+    blocks: [
+      {
+        kind: 'sets',
+        exercise: ex('incline-walk', { metric: 'time', value: 2700 }, 'easy'),
+        sets: 1,
+        restSeconds: 0,
+      },
+    ],
+  },
+  {
     id: 'surf-endurance',
     category: 'conditioning',
     levels: ['intermediate', 'advanced'],

@@ -20,6 +20,8 @@ export type LibraryPlan = {
   dayCounts: number[]
   /** Library routine ids, in the order they take turns. */
   rotation: string[]
+  /** The generator never gives it, as no question of its own tells who it is for. */
+  onlyByChoice?: true
   /** The exercise whose figure stands for the plan: one of its own, and no other plan's. */
   figure: string
   name: LocalizedText
@@ -442,6 +444,30 @@ export const libraryPlans: LibraryPlan[] = [
       en: 'When every set feels easy, add reps or hold the wall sit longer. Once you are on the snow, change to “Ski season strength at home” one day a week.',
       es: 'Cuando todas las series te resulten fáciles, añade repeticiones o aguanta más en la pared. Cuando ya estés en la nieve, cambia a «Fuerza en casa para la temporada de esquí», un día por semana.',
       eu: 'Serie guztiak erraz egiten dituzunean, gehitu errepikapenak edo eutsi gehiago horman. Elurretan hastean, aldatu «Eski-denboraldirako indarra etxean» errutinara, astean egun batean.',
+    },
+  },
+  {
+    id: 'ski-touring',
+    goals: ['sport'],
+    levels: ['intermediate'],
+    dayCounts: [3],
+    rotation: ['ski-strength', 'uphill-walk'],
+    onlyByChoice: true,
+    figure: 'incline-walk',
+    name: {
+      en: 'Ski touring preseason',
+      es: 'Pretemporada de esquí de travesía',
+      eu: 'Mendiko eskiaren denboraldi aurrekoa',
+    },
+    description: {
+      en: 'Strength for the way down and easy uphill walks for the climb, taking turns.',
+      es: 'Fuerza para la bajada y caminatas suaves cuesta arriba para la subida, que se alternan.',
+      eu: 'Indarra jaitsierarako eta aldapan gorako ibilaldi lasaiak igoerarako, txandaka.',
+    },
+    advice: {
+      en: 'Start about 8 weeks before your first tour. Leave two days between strength sessions, because they have jumps, and make one walk a week longer each time. If you train at a gym, you can do “Ski strength at the gym” instead. For a fourth day, add another easy walk. In the last week, do less and arrive rested.',
+      es: 'Empieza unas 8 semanas antes de tu primera travesía. Deja dos días entre las sesiones de fuerza, porque tienen saltos, y alarga cada vez una de las caminatas de la semana. Si entrenas en un gimnasio, puedes hacer en su lugar «Fuerza para esquiar en el gimnasio». Si quieres un cuarto día, añade otra caminata suave. La última semana haz menos y llega con las piernas descansadas.',
+      eu: 'Hasi zure lehen irteera baino 8 bat aste lehenago. Utzi bi egun indar-saioen artean, jauziak dituztelako, eta luzatu aldiro asteko ibilaldietako bat. Gimnasioan entrenatzen baduzu, horren ordez «Eskirako indarra gimnasioan» egin dezakezu. Laugarren egun bat nahi baduzu, gehitu beste ibilaldi lasai bat. Azken astean, egin gutxiago eta iritsi atsedenduta.',
     },
   },
   {
