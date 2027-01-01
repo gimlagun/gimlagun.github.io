@@ -12563,7 +12563,7 @@ export const exerciseCatalog: CatalogExercise[] = [
     equipment: ['bodyweight'],
     pattern: 'lunge',
     level: 3,
-    name: { en: 'Shrimp squat', es: 'Sentadilla gamba', eu: 'Shrimp squata' },
+    name: { en: 'Shrimp squat', es: 'Sentadilla gamba', eu: 'Izkira-squata' },
     description: {
       en: 'Squat on one leg while holding the other foot behind you.',
       es: 'Sentadilla a una pierna sujetando el otro pie por detrás.',
