@@ -121,6 +121,11 @@ After a workout, `PlanAfterWorkout` says what comes next when it counts for the 
 (`src/lib/planOffer.ts`): a saved plan with that routine, else the ready-made plan with it that suits the known answers,
 followed in one tap, else a link to the generator. With another plan in use it says nothing.
 
+## The plan's page and its editor
+
+`/plans/:planId` has what the user trains first, the next session and then all of them, and after it the counts, the check and the calendar. From
+1024 px those go in a second column. The editor has the sessions, as rows with their figure, before the description, which a plan needs least.
+
 ## Seeing that it worked
 
 Weights show their own progress; jumping and endurance do not. So a plan can go with one optional check
@@ -178,6 +183,8 @@ imports and validates the answer. No API keys or backend.
    defaults, time estimation, how sessions take turns and the output language, which applies to plan and
    routine names, descriptions and free-text exercise names. It also asks for a hands-free flow:
    timed intervals, and blocks that share equipment placed together.
+   The page has one main button at a time: Copy prompt, then Paste the answer once the prompt was copied or shared, or after a reload, and at the
+   end Save. `/routines/import` does the same. Experience and equipment are asked with `PersonalQuestions`, as in the generators.
 2. **Answer** - the AI returns a **plan source** (`src/lib/planSource.ts`), a small versioned
    format independent of the internal block model:
 

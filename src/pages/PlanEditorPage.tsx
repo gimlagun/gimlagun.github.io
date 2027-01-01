@@ -5,8 +5,10 @@ import { MoveButtons } from '@/components/MoveButtons'
 import { useConfirm } from '@/hooks/useConfirm'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
+import { RoutineFigure } from '@/components/RoutineFigure'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
 import {
+  createRoutineFromDefault,
   defaultRoutines,
   materializeLibraryRoutine,
   type LibraryRoutineRef,
@@ -15,6 +17,7 @@ import { localizedText } from '@/data/exercises'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
+import type { Block } from '@/lib/blockModel'
 import { isPlanDraft } from '@/lib/formDrafts'
 import type { TrainingPlanInput } from '@/lib/plans'
 import { bottomBar, dangerButton, inputField, primaryButton, secondaryButton } from '@/lib/styles'
@@ -108,6 +111,13 @@ export function PlanEditorPage() {
       : (getRoutine(choice)?.name ?? t('plans.missingRoutine'))
   }
 
+  function sessionBlocks(choice: string): Block[] {
+    const library = defaultRoutines.find(({ id }) => `library:${id}` === choice)
+    return library
+      ? createRoutineFromDefault(library, language).blocks
+      : (getRoutine(choice)?.blocks ?? [])
+  }
+
   function move(index: number, by: -1 | 1) {
     setSessions((previous) => {
       const next = previous.filter((_, position) => position !== index)
@@ -178,7 +188,7 @@ export function PlanEditorPage() {
   const addableLibrary = availableLibrary.filter(({ id }) => !sessions.includes(`library:${id}`))
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-6 pb-6">
+    <form onSubmit={handleSubmit} className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to={backPath}>
           {existing ? t('plans.backToPlan') : t('plans.backToPlans')}
@@ -209,20 +219,6 @@ export function PlanEditorPage() {
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="plan-description" className="text-detail font-medium">
-          {t('plans.editor.description')}
-        </label>
-        <textarea
-          id="plan-description"
-          rows={2}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder={t('plans.editor.descriptionPlaceholder')}
-          className={`${inputField} min-h-16 py-3`}
-        />
-      </div>
-
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-detail font-medium">{t('plans.timesHeading')}</legend>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
@@ -238,11 +234,20 @@ export function PlanEditorPage() {
             {sessions.map((choice, index) => {
               const routine = sessionName(choice)
               return (
-                <li key={choice} className="flex flex-col gap-2 px-4 py-3">
-                  <span className="text-detail font-medium">
-                    {index + 1}. {routine}
+                <li
+                  key={choice}
+                  className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 px-4 py-3"
+                >
+                  <span className="flex min-w-48 flex-1 items-center gap-3">
+                    <RoutineFigure
+                      routine={{ blocks: sessionBlocks(choice) }}
+                      className="size-12"
+                    />
+                    <span className="min-w-0 text-reading font-medium break-words">
+                      {index + 1}. {routine}
+                    </span>
                   </span>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex gap-2">
                     <MoveButtons
                       index={index}
                       count={sessions.length}
@@ -301,6 +306,21 @@ export function PlanEditorPage() {
           ) : null}
         </select>
       </section>
+
+      {/* Last, as in the routine editor: what the plan needs least. */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="plan-description" className="text-detail font-medium">
+          {t('plans.editor.description')}
+        </label>
+        <textarea
+          id="plan-description"
+          rows={3}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder={t('plans.editor.descriptionPlaceholder')}
+          className={`${inputField} min-h-24 py-3`}
+        />
+      </div>
 
       <div data-bottom-bar className={bottomBar}>
         {error ? (

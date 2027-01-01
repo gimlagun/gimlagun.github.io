@@ -22,6 +22,8 @@ const MUSCLE_BAR_SEGMENTS = 4
 
 /** Alternatives shown where one can be swapped in; the picker has the rest. */
 const SWAP_CHOICES = 6
+/** With nothing to swap, the rest of the alternatives come with "More". */
+const ALTERNATIVES_SHOWN = 5
 
 /** Lets an alternative take the place of the exercise. */
 export type DetailsSwap = {
@@ -135,6 +137,7 @@ export function ExerciseDetails({
   const language = i18n.resolvedLanguage ?? i18n.language
   const idPrefix = useId()
   const backRef = useRef<HTMLButtonElement>(null)
+  const [focusId, setFocusId] = useState<string | null>(null)
   const returnFocusId = useRef<string | null>(null)
   // Alternatives open on top of the exercise the caller passed. Keeping the root
   // id in the state lets a different exercise start a fresh trail, with no effect.
@@ -144,9 +147,13 @@ export function ExerciseDetails({
   })
   const trail = view.rootId === exercise.id ? view.trail : []
   const shown = trail.at(-1) ?? exercise
-  const alternatives = swap
+  /** The exercises whose alternatives are all on screen. */
+  const [allFor, setAllFor] = useState<string[]>([])
+  const closest = swap
     ? swapChoices(exercise, swap.options, shown).slice(0, SWAP_CHOICES)
     : alternativeExercises(shown)
+  const alternatives =
+    swap || allFor.includes(shown.id) ? closest : closest.slice(0, ALTERNATIVES_SHOWN)
   // Small to the eye, with a taller area to tap.
   const alternativeChip = swap
     ? `${choiceChip(false)} relative text-left after:absolute after:-inset-x-0.5 after:-inset-y-1`
@@ -163,6 +170,13 @@ export function ExerciseDetails({
     }
   }, [trail.length, idPrefix])
 
+  useEffect(() => {
+    if (focusId) {
+      document.getElementById(`${idPrefix}-alternative-${focusId}`)?.focus()
+      setFocusId(null)
+    }
+  }, [focusId, idPrefix])
+
   const showAlternative = (alternative: CatalogExercise) => {
     if (onSelectExercise) {
       onSelectExercise(alternative)
@@ -170,6 +184,12 @@ export function ExerciseDetails({
     }
 
     setView({ rootId: exercise.id, trail: [...trail, alternative] })
+  }
+
+  const showAllAlternatives = () => {
+    // The pressed button goes: the first one it brings takes the focus.
+    setAllFor((previous) => [...previous, shown.id])
+    setFocusId(closest[ALTERNATIVES_SHOWN]?.id ?? null)
   }
 
   const goBack = () => {
@@ -300,10 +320,10 @@ export function ExerciseDetails({
                 </button>
               )
             })}
-            {swap ? (
+            {swap || closest.length > alternatives.length ? (
               <button
                 type="button"
-                onClick={swap.onMore}
+                onClick={swap ? swap.onMore : showAllAlternatives}
                 className="relative px-2 py-1 text-detail font-semibold text-accent underline-offset-4 after:absolute after:-inset-x-0.5 after:-inset-y-1 hover:underline"
               >
                 {t('catalog.moreAlternatives')}

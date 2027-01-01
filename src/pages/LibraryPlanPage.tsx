@@ -97,7 +97,7 @@ export function LibraryPlanPage() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <BackLink to={back}>{t('plans.backToPlans')}</BackLink>
         <h1 className="text-title font-semibold tracking-tight">

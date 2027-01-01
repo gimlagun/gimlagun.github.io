@@ -90,7 +90,7 @@ export function RoutineDetailPage() {
   const canExportToGarmin = garminWorkoutSteps(routine, language).length > 0
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       {justAdded ? (
         <p
           ref={addedRef}

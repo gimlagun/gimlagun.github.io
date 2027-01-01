@@ -33,7 +33,7 @@ export function FeedbackPage() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <h1 className="text-title font-semibold tracking-tight">{t('feedback.title')}</h1>
         <p className="mt-3 text-ink-muted">{t('feedback.account')}</p>

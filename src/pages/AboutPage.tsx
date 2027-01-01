@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useSync } from '@/hooks/useSync'
-import { secondaryButton } from '@/lib/styles'
+import { textLink } from '@/lib/styles'
 
 const pointKeys = ['privacy', 'offline'] as const
 
@@ -10,7 +10,7 @@ export function AboutPage() {
   const { available } = useSync()
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <h1 className="text-title font-semibold tracking-tight">{t('about.title')}</h1>
         <p className="mt-3 text-ink-muted">{t('about.intro')}</p>
@@ -31,14 +31,14 @@ export function AboutPage() {
         })}
       </ul>
 
-      <div className="flex flex-wrap gap-3">
-        <Link to="/data" className={secondaryButton}>
+      <div className="flex flex-wrap gap-x-6">
+        <Link to="/data" className={textLink}>
           {t('about.backup')}
         </Link>
-        <Link to="/privacy" className={secondaryButton}>
+        <Link to="/privacy" className={textLink}>
           {t('privacy.title')}
         </Link>
-        <Link to="/terms" className={secondaryButton}>
+        <Link to="/terms" className={textLink}>
           {t('terms.title')}
         </Link>
       </div>

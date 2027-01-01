@@ -424,7 +424,7 @@ export function PlanGeneratorPage() {
 
   if (preview) {
     return (
-      <div className="flex max-w-3xl flex-col gap-6 pb-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <h1
             ref={headingRef}
@@ -513,7 +513,7 @@ export function PlanGeneratorPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-6 pb-6">
+    <form onSubmit={handleSubmit} className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
         <h1

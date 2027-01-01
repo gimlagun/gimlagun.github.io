@@ -16,7 +16,7 @@ import { resultName } from '@/lib/exerciseRef'
 import { formatDate, formatNumber } from '@/lib/locale'
 import { formatMetricValue } from '@/lib/metrics'
 import { periodStart, readPeriod } from '@/lib/progressPeriod'
-import { bestLabel, formatDone, formatLoad, shownSeries } from '@/lib/progressText'
+import { bestLabel, equalSets, formatDone, formatLoad, shownSeries } from '@/lib/progressText'
 import {
   progressSince,
   type ExerciseProgress,
@@ -114,11 +114,12 @@ function SessionRow({
         aria-label={t('progress.performedSets')}
         className="mt-1.5 flex flex-wrap gap-1.5 tabular-nums"
       >
-        {session.sets.map((set, index) => (
+        {equalSets(session.sets).map(({ set, count }, index) => (
           <li
             key={index}
             className="rounded-md border border-line px-2 py-0.5 text-detail text-ink-muted"
           >
+            {count > 1 ? `${formatNumber(count)} × ` : null}
             {formatMetricValue(metric, set.value)}
             {set.weightKg !== null ? ` × ${formatLoad(set.weightKg, unit)}` : null}
           </li>

@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { defaultRoutineEstimatedMinutes, defaultRoutines } from '@/data/defaultRoutines'
+import { Choices, Question } from '@/components/Question'
+import { RoutineFigure } from '@/components/RoutineFigure'
+import {
+  createRoutineFromDefault,
+  defaultRoutineEstimatedMinutes,
+  defaultRoutines,
+} from '@/data/defaultRoutines'
 import { localizedText } from '@/data/exercises'
 import type { EquipmentPresetId } from '@/data/planTemplates'
 import { useStartLibraryRoutine } from '@/hooks/useStartLibraryRoutine'
@@ -15,7 +21,7 @@ import {
   starterRoutines,
   type StarterAnswers,
 } from '@/lib/starter'
-import { choiceChip, primaryButton, secondaryButton } from '@/lib/styles'
+import { primaryButton, secondaryButton } from '@/lib/styles'
 
 const EQUIPMENT_ORDER = ['full-gym', 'home', 'none'] as const satisfies readonly EquipmentPresetId[]
 
@@ -39,41 +45,26 @@ export function StarterPicker() {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-detail font-semibold">{t('home.equipment')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {EQUIPMENT_ORDER.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={answers.equipment === id}
-                onClick={() => update({ ...answers, equipment: id })}
-                className={choiceChip(answers.equipment === id)}
-              >
-                {t(`home.equipmentPresets.${id}`)}
-              </button>
-            ))}
-          </div>
+        <Question label={t('home.equipment')}>
+          <Choices
+            options={EQUIPMENT_ORDER.map((id) => ({ id, label: t(`home.equipmentPresets.${id}`) }))}
+            value={answers.equipment}
+            onChange={(equipment) => update({ ...answers, equipment })}
+          />
           <p className="text-detail text-ink-muted">
             {t(`home.equipmentHint.${answers.equipment}`)}
           </p>
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-detail font-semibold">{t('home.time')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {starterMinutes.map((minutes) => (
-              <button
-                key={minutes}
-                type="button"
-                aria-pressed={answers.minutes === minutes}
-                onClick={() => update({ ...answers, minutes })}
-                className={choiceChip(answers.minutes === minutes)}
-              >
-                {t('planGenerator.minutes', { count: minutes })}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        </Question>
+        <Question label={t('home.time')}>
+          <Choices
+            options={starterMinutes.map((minutes) => ({
+              id: minutes,
+              label: t('planGenerator.minutes', { count: minutes }),
+            }))}
+            value={answers.minutes}
+            onChange={(minutes) => update({ ...answers, minutes })}
+          />
+        </Question>
       </div>
 
       <section aria-labelledby="starter-matches" className="flex flex-col gap-3">
@@ -86,7 +77,13 @@ export function StarterPicker() {
             return (
               <li key={routine.id}>
                 <article className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface-raised p-4">
-                  <h3 className="text-reading font-semibold tracking-tight">{name}</h3>
+                  <div className="flex items-center gap-3">
+                    <RoutineFigure
+                      routine={createRoutineFromDefault(routine, language)}
+                      className="size-16"
+                    />
+                    <h3 className="min-w-0 text-reading font-semibold tracking-tight">{name}</h3>
+                  </div>
                   <p className="text-reading text-ink-muted">
                     {localizedText(routine.purpose, language)}
                   </p>

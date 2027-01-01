@@ -22,7 +22,21 @@ describe('ExerciseDetails', () => {
     expect(
       within(alternatives).getByRole('button', { name: 'Dumbbell bench press' }),
     ).toBeInTheDocument()
+  })
+
+  it('shows five alternatives, and the rest on request', () => {
+    render(<ExerciseDetails exercise={catalogExercise('bench-press')} />)
+
+    const alternatives = screen.getByRole('group', { name: /alternatives/i })
+    const buttons = () => within(alternatives).getAllByRole('button')
+    expect(buttons()).toHaveLength(6)
+    expect(within(alternatives).queryByRole('button', { name: 'Push-up' })).toBeNull()
+
+    fireEvent.click(within(alternatives).getByRole('button', { name: 'More' }))
+
     expect(within(alternatives).getByRole('button', { name: 'Push-up' })).toBeInTheDocument()
+    expect(within(alternatives).queryByRole('button', { name: 'More' })).toBeNull()
+    expect(buttons()[5]).toHaveFocus()
   })
 
   it('shows the technique as steps before the benefits, with the mistakes apart', () => {

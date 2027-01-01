@@ -90,3 +90,19 @@ export function shownSeries(
         : `${latest > first ? '+' : '−'}${format(Math.abs(latest - first))}`,
   }
 }
+
+/** Sets in a row with the same amount and load, as one: "4 × 6 × 65 kg". */
+export function equalSets<T extends { value: number | null; weightKg: number | null }>(
+  sets: readonly T[],
+): { set: T; count: number }[] {
+  const groups: { set: T; count: number }[] = []
+  for (const set of sets) {
+    const last = groups.at(-1)
+    if (last && last.set.value === set.value && last.set.weightKg === set.weightKg) {
+      last.count += 1
+    } else {
+      groups.push({ set, count: 1 })
+    }
+  }
+  return groups
+}

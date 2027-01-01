@@ -4,14 +4,15 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AiAnswerForm } from '@/components/AiAnswerForm'
 import { AiMessage } from '@/components/AiMessage'
 import { BackLink } from '@/components/BackLink'
-import { Disclosure } from '@/components/Disclosure'
 import { DraftNotice } from '@/components/DraftNotice'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { NumberInput } from '@/components/NumberInput'
+import { PersonalQuestions } from '@/components/PersonalQuestions'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
+import { Question } from '@/components/Question'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
-import { equipmentIds, exerciseCatalog, type EquipmentId } from '@/data/exercises'
-import { experienceLevelIds, presetForEquipment, type ExperienceLevel } from '@/data/planTemplates'
+import { exerciseCatalog, type EquipmentId } from '@/data/exercises'
+import type { ExperienceLevel } from '@/data/planTemplates'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useFormDraft } from '@/hooks/useFormDraft'
 import { usePlans } from '@/hooks/usePlans'
@@ -89,7 +90,7 @@ function NumberField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-detail font-medium">
+      <label htmlFor={id} className="text-reading font-semibold">
         {label}
       </label>
       <NumberInput
@@ -218,6 +219,8 @@ function PlanImportForm({
   const [swaps, setSwaps] = useState<PlanSwaps>(restored?.swaps ?? {})
   const [request, setRequest] = useState(restored?.request ?? '')
   const [planName, setPlanName] = useState<string | null>(restored?.name ?? null)
+  // After a reload the prompt may be in the other app already: then the answer comes next.
+  const [handedOver, setHandedOver] = useState(restored !== null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reviewRef = useRef<HTMLHeadingElement>(null)
   const [previews, setPreviews] = useState(0)
@@ -257,12 +260,8 @@ function PlanImportForm({
     }
   }, [previews])
 
-  const equipmentPreset = presetForEquipment(equipment)
-  const equipmentSummary = equipmentPreset
-    ? t(`planGenerator.equipmentPresets.${equipmentPreset}`)
-    : equipment.length > 0
-      ? equipment.map((id) => t(`catalog.equipment.${id}`)).join(', ')
-      : t('planGenerator.equipmentPresets.none')
+  /** One step has the main button: the prompt, then its answer, and at the end the bar of the review. */
+  const step = review ? 'review' : handedOver ? 'answer' : 'describe'
 
   function parseAnswer(text: string) {
     const result = parsePlanSource(text, {
@@ -417,7 +416,7 @@ function PlanImportForm({
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <BackLink to={plan ? `/plans/${plan.id}` : '/plans'}>
           {plan ? t('plans.backToPlan') : t('plans.backToPlans')}
@@ -449,13 +448,13 @@ function PlanImportForm({
         onDiscard={draft.dismissOffer}
       />
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+      <section className="flex flex-col gap-6">
         <h2 className="text-heading font-semibold tracking-tight">
           {t(plan ? 'planImport.changeStep' : 'planImport.briefTitle')}
         </h2>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="brief-goal" className="text-detail font-medium">
+          <label htmlFor="brief-goal" className="text-reading font-semibold">
             {t(plan ? 'planImport.change' : 'planImport.goal')}
           </label>
           <textarea
@@ -468,29 +467,11 @@ function PlanImportForm({
           />
         </div>
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="mb-1.5 text-detail font-medium">{t('plans.timesHeading')}</legend>
+        <Question label={t('plans.timesHeading')}>
           <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
-        </fieldset>
+        </Question>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="brief-experience" className="text-detail font-medium">
-              {t('planImport.experience')}
-            </label>
-            <select
-              id="brief-experience"
-              value={experience}
-              onChange={(event) => setExperience(event.target.value as ExperienceLevel)}
-              className={inputField}
-            >
-              {experienceLevelIds.map((level) => (
-                <option key={level} value={level}>
-                  {t(`library.levels.${level}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="sm:max-w-xs">
           <NumberField
             id="brief-minutes"
             label={t('planImport.sessionMinutes')}
@@ -500,37 +481,21 @@ function PlanImportForm({
           />
         </div>
 
-        <Disclosure
-          boxed
-          summary={
-            <>
-              {t('planImport.equipment')}
-              <span className="font-normal text-ink-muted"> · {equipmentSummary}</span>
-            </>
-          }
-        >
-          <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {equipmentIds.map((id) => (
-              <label key={id} className="flex items-center gap-2 text-detail">
-                <input
-                  type="checkbox"
-                  checked={equipment.includes(id)}
-                  onChange={() =>
-                    setEquipment((previous) =>
-                      previous.includes(id)
-                        ? previous.filter((item) => item !== id)
-                        : [...previous, id],
-                    )
-                  }
-                />
-                {t(`catalog.equipment.${id}`)}
-              </label>
-            ))}
-          </div>
-        </Disclosure>
+        <PersonalQuestions
+          answers={{ experience, equipment, easeOn: null, otherCardio: null, balance: null }}
+          onChange={(patch) => {
+            if (patch.experience) {
+              setExperience(patch.experience)
+            }
+            if (patch.equipment) {
+              setEquipment(patch.equipment)
+            }
+          }}
+          only={['experience', 'equipment']}
+        />
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="brief-notes" className="text-detail font-medium">
+          <label htmlFor="brief-notes" className="text-reading font-semibold">
             {t('planImport.notes')}
           </label>
           <textarea
@@ -563,7 +528,8 @@ function PlanImportForm({
           disabled={plan !== null && goal.trim() === ''}
           copyLabel={t('planImport.copyPrompt')}
           showLabel={t('planImport.showPrompt')}
-          primary
+          primary={step === 'describe'}
+          onHandedOver={() => setHandedOver(true)}
         />
         <p className="text-detail text-ink-muted">{t('planImport.privacy')}</p>
       </section>
@@ -589,6 +555,7 @@ function PlanImportForm({
         }
         previewLabel={t('planImport.previewAction')}
         startOpen={answer.trim() !== '' && review === null}
+        primary={step === 'answer'}
       />
 
       {review ? (
@@ -645,7 +612,7 @@ function PlanImportForm({
       ) : null}
 
       {review && reviewed ? (
-        <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+        <section className="flex flex-col gap-4 border-t border-line pt-8">
           <h2 className="text-heading font-semibold tracking-tight">{t('planImport.askTitle')}</h2>
           <p className="text-reading text-ink-muted">{t('planImport.askBody')}</p>
           <div className="flex flex-col gap-1.5">

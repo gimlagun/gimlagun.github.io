@@ -24,6 +24,7 @@ export function AiAnswerForm({
   problem,
   previewLabel,
   startOpen,
+  primary,
 }: {
   answer: string
   onChange: (answer: string) => void
@@ -33,6 +34,8 @@ export function AiAnswerForm({
   previewLabel: string
   /** Shows the text at first, because it is being fixed. */
   startOpen: boolean
+  /** Whether this is the step to do now, which has the main button of the page. */
+  primary: boolean
 }) {
   const { t } = useTranslation()
   // jsdom and some webviews have no clipboard even though the DOM type says otherwise.
@@ -70,14 +73,15 @@ export function AiAnswerForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6"
-    >
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 border-t border-line pt-8">
       <h2 className="text-heading font-semibold tracking-tight">{t('planImport.answerTitle')}</h2>
 
       {clipboard?.readText ? (
-        <button type="button" onClick={pasteAnswer} className={`${primaryButton} self-start`}>
+        <button
+          type="button"
+          onClick={pasteAnswer}
+          className={`${primary ? primaryButton : secondaryButton} self-start`}
+        >
           {t('planImport.pasteAnswer')}
         </button>
       ) : null}
@@ -138,7 +142,7 @@ export function AiAnswerForm({
           <button
             type="submit"
             disabled={answer.trim() === ''}
-            className={`${secondaryButton} self-start disabled:cursor-not-allowed disabled:opacity-40`}
+            className={`${primary && !clipboard?.readText ? primaryButton : secondaryButton} self-start disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {previewLabel}
           </button>

@@ -622,6 +622,7 @@ something to say, and an empty week is never mentioned.
 - **The address** (`exercisePath`) is the catalog id, or a code for an exercise the user typed: the browser may send an address to the host,
   and the privacy policy says that training data is not part of those requests. The records, the finish screen and Activity link to it.
   Each session links back to its workout, `/history#session-<id>`.
+- **Equal sets in a row** are one chip in the sessions, "4 × 6 × 65 kg" (`equalSets`).
 - **Points of the chart** are hollow when nobody confirmed any set of that session (`confirmed: false`). Older sessions never asked, so they
   are filled. The session list says the same in words.
 - **Figures:** the heaviest weight with the most reps done at it, or the least help, as in the records. Without a weight, the most in one

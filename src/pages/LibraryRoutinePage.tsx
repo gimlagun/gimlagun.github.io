@@ -45,7 +45,7 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <BackLink to={{ pathname: '/library', search: librarySearch }}>
           {t('library.backToLibrary')}

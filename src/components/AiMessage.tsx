@@ -15,6 +15,7 @@ export function AiMessage({
   showLabel,
   primary = false,
   disabled = false,
+  onHandedOver,
 }: {
   text: string
   copyLabel: string
@@ -23,6 +24,8 @@ export function AiMessage({
   primary?: boolean
   /** The message still lacks what the user has to say. */
   disabled?: boolean
+  /** The message was copied or shared: the next step is to bring the answer. */
+  onHandedOver?: () => void
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -36,6 +39,8 @@ export function AiMessage({
     setLast({ text, result: next })
     if (next === 'failed') {
       setOpen(true)
+    } else {
+      onHandedOver?.()
     }
   }
 

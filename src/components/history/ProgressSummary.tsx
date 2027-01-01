@@ -60,7 +60,7 @@ export function ProgressSummary({
   const { weeks, workouts, totalSeconds, volume, records } = summary
   const trainedThisWeek = workouts > 0 || volume.length > 0
   return (
-    <div className="flex flex-col gap-4 lg:flex-row">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
       {weeks.length > 0 || trainedThisWeek ? (
         <div className="flex min-w-0 flex-1 flex-col gap-5 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
           {weeks.length > 0 ? <WeekBars weeks={weeks} /> : null}

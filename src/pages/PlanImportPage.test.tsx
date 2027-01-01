@@ -84,10 +84,9 @@ describe('PlanImportPage', () => {
     })
     renderPage()
 
-    expect(screen.getByLabelText('Experience')).toHaveValue('intermediate')
     expect(
       screen.getAllByRole('button', { pressed: true }).map((button) => button.textContent),
-    ).toEqual(['2'])
+    ).toEqual(['2', 'Intermediate'])
     expect(screen.getByLabelText('Minutes per session')).toHaveValue('30')
     expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Go easy on: Knees, Lower back')
     expect(screen.getByText('· Dumbbell')).toBeInTheDocument()
@@ -99,7 +98,7 @@ describe('PlanImportPage', () => {
     renderPage()
 
     expect(screen.getByLabelText('Minutes per session')).toHaveValue('20')
-    expect(screen.getByText('· Home')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('brings everything back after a reload, review included', () => {
@@ -222,6 +221,23 @@ describe('PlanImportPage', () => {
     const heading = await screen.findByRole('heading', { name: '3. Review and save' })
     // The focus follows in an effect, which may run just after the heading appears.
     await waitFor(() => expect(heading).toHaveFocus())
+  })
+
+  it('has one main button, which moves from the prompt to its answer', async () => {
+    stubNavigator('clipboard', {
+      readText: () => Promise.resolve(''),
+      writeText: () => Promise.resolve(),
+    })
+    renderPage()
+    const copy = screen.getByRole('button', { name: 'Copy prompt' })
+    const paste = screen.getByRole('button', { name: 'Paste the answer' })
+    expect(copy).toHaveClass('bg-accent')
+    expect(paste).not.toHaveClass('bg-accent')
+
+    fireEvent.click(copy)
+
+    await waitFor(() => expect(paste).toHaveClass('bg-accent'))
+    expect(copy).not.toHaveClass('bg-accent')
   })
 
   it('opens the text field when the clipboard cannot be read', async () => {
@@ -365,7 +381,10 @@ describe('PlanImportPage', () => {
 
     function expectAnswers(minutes: string, equipment: string, experience: string) {
       expect(screen.getByLabelText('Minutes per session')).toHaveValue(minutes)
-      expect(screen.getByLabelText('Experience')).toHaveValue(experience)
+      expect(screen.getByRole('button', { name: experience })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
       expect(screen.getByText(`· ${equipment}`)).toBeInTheDocument()
     }
 
@@ -388,7 +407,7 @@ describe('PlanImportPage', () => {
       ])
       renderPage('/plans/import?change=gym')
 
-      expectAnswers('60', 'Barbell', 'advanced')
+      expectAnswers('60', 'Barbell', 'Advanced')
       expect(screen.getByLabelText('Notes (optional)')).toHaveValue('Go easy on: Shoulders, Knees')
     })
 
@@ -412,7 +431,7 @@ describe('PlanImportPage', () => {
 
       saveGeneratorOptions(lastAnswers)
       renderPage(`/plans/import?change=${plan?.id}`)
-      expectAnswers('60', 'Dumbbell', 'beginner')
+      expectAnswers('60', 'Dumbbell', 'Beginner')
     })
   })
 

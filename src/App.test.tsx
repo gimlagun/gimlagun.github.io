@@ -1175,7 +1175,7 @@ describe('App', () => {
   it('toggles sound cues from settings', async () => {
     await renderAt('/settings')
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /sound and vibration/i }))
+    fireEvent.click(screen.getByRole('switch', { name: /sound and vibration/i }))
 
     expect(readSoundEnabled()).toBe(false)
   })

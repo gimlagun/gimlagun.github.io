@@ -292,7 +292,7 @@ export function RoutineGeneratorPage() {
         : ''
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/routines">{t('routines.backToRoutines')}</BackLink>
         <h1 className="text-title font-semibold tracking-tight">

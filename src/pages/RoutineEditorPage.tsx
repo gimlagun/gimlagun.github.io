@@ -371,7 +371,7 @@ function RoutineForm() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="flex max-w-3xl flex-col gap-8 pb-6 xl:max-w-none"
+        className="mx-auto flex max-w-3xl flex-col gap-8 pb-6 xl:max-w-none"
       >
         <header>
           <BackLink to={backPath}>

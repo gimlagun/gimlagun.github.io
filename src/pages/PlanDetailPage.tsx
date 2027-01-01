@@ -64,7 +64,7 @@ export function PlanDetailPage() {
   }
 
   return (
-    <div className="flex max-w-4xl flex-col gap-8 pb-6">
+    <div className="flex flex-col gap-8 pb-6">
       <header className="flex flex-col gap-4">
         <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
         <div>
@@ -81,27 +81,33 @@ export function PlanDetailPage() {
         </div>
       </header>
 
-      {current ? (
-        <PlanNextCard plan={plan} onPlanPage />
-      ) : (
-        <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface-raised p-5">
-          <p className="text-reading text-ink-muted">{t('plans.waitingBody')}</p>
-          <button type="button" onClick={() => choosePlan(plan.id)} className={primaryButton}>
-            {t('plans.use')}
-          </button>
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-col gap-8 lg:flex-[3]">
+          {current ? (
+            <PlanNextCard plan={plan} onPlanPage />
+          ) : (
+            <div className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-surface-raised p-5">
+              <p className="text-reading text-ink-muted">{t('plans.waitingBody')}</p>
+              <button type="button" onClick={() => choosePlan(plan.id)} className={primaryButton}>
+                {t('plans.use')}
+              </button>
+            </div>
+          )}
+
+          <PlanRoutines plan={plan} current={current} sessions={sessions} today={today} />
         </div>
-      )}
 
-      <dl className="grid grid-cols-2 gap-3">
-        <Stat label={t('plans.doneLabel')} value={String(done)} />
-        <Stat label={t('plans.thisWeek')} value={String(thisWeek)} />
-      </dl>
+        <div className="flex min-w-0 flex-col gap-8 lg:flex-[2]">
+          <dl className="grid grid-cols-2 gap-3">
+            <Stat label={t('plans.doneLabel')} value={String(done)} />
+            <Stat label={t('plans.thisWeek')} value={String(thisWeek)} />
+          </dl>
 
-      <PlanRoutines plan={plan} current={current} sessions={sessions} today={today} />
+          <PlanCheckCard key={plan.id} plan={plan} current={current} />
 
-      <PlanCheckCard key={plan.id} plan={plan} current={current} />
-
-      {current ? <PlanCalendar key={`calendar-${plan.id}`} plan={plan} /> : null}
+          {current ? <PlanCalendar key={`calendar-${plan.id}`} plan={plan} /> : null}
+        </div>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-6">
         <Link to={`/plans/${plan.id}/edit`} className={secondaryButton}>

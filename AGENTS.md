@@ -118,6 +118,7 @@ all pass.
   progress and records: `bg-effort` as a fill, `text-effort-strong` for text and thin lines, `bg-effort-soft` behind them.
 - Responsive: mobile-first. Default styles target phones; add `sm:`, `md:`, `lg:` and `display:`
   overrides as the viewport grows. The custom `display` breakpoint is 1920px.
+- Width: a form or a page of text is a centered column, `mx-auto max-w-3xl`. Lists and pages with a second column use the whole width.
 - Accessibility: every interactive element must be keyboard reachable with a visible focus state;
   use landmarks, real buttons and links, and label icon-only controls.
 - i18n: never hardcode user-facing copy. Use `useTranslation()` and add the key to all catalogs in

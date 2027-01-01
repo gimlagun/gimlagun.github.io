@@ -102,12 +102,13 @@ export function SettingsToggle({
       </span>
       <input
         type="checkbox"
+        role="switch"
         aria-labelledby={id}
         aria-describedby={`${id}-hint`}
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-6 shrink-0 accent-accent"
+        className="relative h-7 w-12 shrink-0 cursor-[inherit] appearance-none rounded-full border border-transparent bg-line-strong transition-colors before:absolute before:top-[3px] before:left-[3px] before:size-5 before:rounded-full before:border before:border-transparent before:bg-surface-raised before:transition-transform checked:bg-accent checked:before:translate-x-5 disabled:opacity-40"
       />
     </label>
   )

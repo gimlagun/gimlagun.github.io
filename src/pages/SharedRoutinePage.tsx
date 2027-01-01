@@ -126,6 +126,17 @@ function Problem({ kind }: { kind: 'damaged' | 'unsupported' }) {
   )
 }
 
+/** Large, unless a routine is on screen: then its name is what matters. */
+function PageTitle({ small = false }: { small?: boolean }) {
+  const { t } = useTranslation()
+
+  return (
+    <h1 className={small ? 'text-detail font-semibold' : 'text-title font-semibold tracking-tight'}>
+      {t('sharedRoutine.title')}
+    </h1>
+  )
+}
+
 function SharedRoutineView({ code, pasted }: { code: string; pasted: boolean }) {
   const { t } = useTranslation()
   const [read, setRead] = useState<ReadRoutine | null>(null)
@@ -142,18 +153,19 @@ function SharedRoutineView({ code, pasted }: { code: string; pasted: boolean }) 
     }
   }, [code])
 
-  if (!read) {
-    return (
-      <p role="status" className="text-reading text-ink-muted">
-        {t('common.loading')}
-      </p>
-    )
-  }
-
-  return read.kind === 'routine' ? (
-    <Preview routine={read.routine} moveFocus={pasted} />
-  ) : (
-    <Problem kind={read.kind} />
+  return (
+    <>
+      <PageTitle small={!read || read.kind === 'routine'} />
+      {!read ? (
+        <p role="status" className="text-reading text-ink-muted">
+          {t('common.loading')}
+        </p>
+      ) : read.kind === 'routine' ? (
+        <Preview routine={read.routine} moveFocus={pasted} />
+      ) : (
+        <Problem kind={read.kind} />
+      )}
+    </>
   )
 }
 
@@ -206,13 +218,12 @@ function PasteLink() {
 
 /** Opens a routine that came in a link. Nothing is stored until the user starts or saves it. */
 export function SharedRoutinePage() {
-  const { t } = useTranslation()
   const { hash, state } = useLocation()
   const code = codeFromHash(hash)
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 pb-6">
-      <h1 className="text-detail font-semibold">{t('sharedRoutine.title')}</h1>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
+      {code ? null : <PageTitle />}
       {code ? (
         <SharedRoutineView
           key={code}

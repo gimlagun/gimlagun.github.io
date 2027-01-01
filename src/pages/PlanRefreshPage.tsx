@@ -186,7 +186,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
   if (!known) {
     // A routine is gone, or two share a name: a refresh could not tell them apart.
     return (
-      <div className="flex max-w-3xl flex-col gap-6 pb-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
         {heading}
         <p className="rounded-xl border border-line bg-surface-raised px-4 py-3 text-reading text-ink-muted">
           {t('plans.refresh.unavailable')}
@@ -225,7 +225,7 @@ function RefreshBody({ plan, config }: { plan: TrainingPlan; config: PlanGenerat
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
       {heading}
 
       <DraftNotice

@@ -40,7 +40,21 @@ export function EquipmentPicker({
         value={preset}
         onChange={(id) => onChange([...equipmentPresets[id]])}
       />
-      <Disclosure boxed summary={<>{t('planGenerator.editEquipment')}</>}>
+      <Disclosure
+        boxed
+        summary={
+          <>
+            {t('planGenerator.editEquipment')}
+            {/* No preset looks chosen: say what is. */}
+            {equipment && equipment.length > 0 && !preset ? (
+              <span className="font-normal text-ink-muted">
+                {' '}
+                · {equipment.map((id) => t(`catalog.equipment.${id}`)).join(', ')}
+              </span>
+            ) : null}
+          </>
+        }
+      >
         <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {equipmentIds.map((id) => (
             <label key={id} className="flex items-center gap-2 text-detail">

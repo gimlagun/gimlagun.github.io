@@ -243,7 +243,7 @@ export function DataPage() {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/settings">{t('data.backToSettings')}</BackLink>
         <h1 className="text-title font-semibold tracking-tight">{t('data.title')}</h1>

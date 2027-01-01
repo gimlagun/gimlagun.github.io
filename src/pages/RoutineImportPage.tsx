@@ -7,15 +7,15 @@ import { Disclosure } from '@/components/Disclosure'
 import { answerSummary } from '@/components/answerSummary'
 import { BackLink } from '@/components/BackLink'
 import { DraftNotice } from '@/components/DraftNotice'
-import { EaseOnPicker, EquipmentPicker } from '@/components/GeneratorAnswers'
 import { NumberInput } from '@/components/NumberInput'
+import { PersonalQuestions } from '@/components/PersonalQuestions'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
 import { UnknownExercises } from '@/components/UnknownExercises'
 import { createRoutineFromDefault, libraryRoutine } from '@/data/defaultRoutines'
 import { equipmentIds, type EquipmentId } from '@/data/exercises'
-import { experienceLevelIds, type EaseOnArea, type ExperienceLevel } from '@/data/planTemplates'
+import type { EaseOnArea, ExperienceLevel } from '@/data/planTemplates'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useFormDraft } from '@/hooks/useFormDraft'
@@ -195,6 +195,8 @@ function RoutineImportForm({
   const [edited, setEdited] = useState<Block[] | null>(restored?.edited ?? null)
   const [name, setName] = useState<string | null>(restored?.name ?? null)
 
+  // After a reload the prompt may be in the other app already: then the answer comes next.
+  const [handedOver, setHandedOver] = useState(restored !== null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const reviewRef = useRef<HTMLHeadingElement>(null)
   const [previews, setPreviews] = useState(0)
@@ -369,12 +371,15 @@ function RoutineImportForm({
     void navigate(`/routines/${created.id}`, { state: { added: true } })
   }
 
+  /** One step has the main button: the prompt, then its answer, and at the end the bar of the review. */
+  const step = review ? 'review' : handedOver ? 'answer' : 'describe'
+
   const summary = answerSummary({ experience, equipment, easeOn }, t, language)
   const planCount = ownId ? plansUsingRoutine(plans, ownId).length : 0
   const inProgress = ownId !== undefined && active?.startedAt != null && active.routine.id === ownId
 
   return (
-    <div className="flex max-w-3xl flex-col gap-8 pb-6">
+    <div className="mx-auto flex max-w-3xl flex-col gap-8 pb-6">
       <header>
         <BackLink to={backTo}>{original.name}</BackLink>
         <h1
@@ -406,11 +411,11 @@ function RoutineImportForm({
         onDiscard={draft.dismissOffer}
       />
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
+      <section className="flex flex-col gap-6">
         <h2 className="text-heading font-semibold tracking-tight">{t('planImport.changeStep')}</h2>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="routine-request" className="text-detail font-medium">
+          <label htmlFor="routine-request" className="text-reading font-semibold">
             {t('planImport.change')}
           </label>
           <textarea
@@ -445,7 +450,7 @@ function RoutineImportForm({
         </div>
 
         <div className="flex flex-col gap-1.5 sm:max-w-xs">
-          <label htmlFor="routine-minutes" className="text-detail font-medium">
+          <label htmlFor="routine-minutes" className="text-reading font-semibold">
             {t('planImport.sessionMinutes')}
           </label>
           <NumberInput
@@ -473,36 +478,22 @@ function RoutineImportForm({
             </>
           }
         >
-          <div className="mt-3 flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="routine-experience" className="text-detail font-medium">
-                {t('planImport.experience')}
-              </label>
-              <select
-                id="routine-experience"
-                value={experience}
-                onChange={(event) => setExperience(event.target.value as ExperienceLevel)}
-                className={inputField}
-              >
-                {experienceLevelIds.map((level) => (
-                  <option key={level} value={level}>
-                    {t(`library.levels.${level}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-detail font-medium">
-                {t('planImport.equipment')}
-              </legend>
-              <EquipmentPicker equipment={equipment} onChange={setEquipment} />
-            </fieldset>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-detail font-medium">
-                {t('planGenerator.easeOn')}
-              </legend>
-              <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
-            </fieldset>
+          <div className="mt-3 flex flex-col gap-6">
+            <PersonalQuestions
+              answers={{ experience, equipment, easeOn, otherCardio: null, balance: null }}
+              onChange={(patch) => {
+                if (patch.experience) {
+                  setExperience(patch.experience)
+                }
+                if (patch.equipment) {
+                  setEquipment(patch.equipment)
+                }
+                if (patch.easeOn) {
+                  setEaseOn(patch.easeOn)
+                }
+              }}
+              only={['experience', 'equipment', 'easeOn']}
+            />
           </div>
         </Disclosure>
 
@@ -537,7 +528,8 @@ function RoutineImportForm({
           disabled={request.trim() === ''}
           copyLabel={t('planImport.copyPrompt')}
           showLabel={t('planImport.showPrompt')}
-          primary
+          primary={step === 'describe'}
+          onHandedOver={() => setHandedOver(true)}
         />
       </section>
 
@@ -562,6 +554,7 @@ function RoutineImportForm({
         }
         previewLabel={t('routineImport.previewAction')}
         startOpen={answer.trim() !== '' && review === null}
+        primary={step === 'answer'}
       />
       {textError?.code === 'isPlan' ? (
         <Link to="/plans/import" className={`${secondaryButton} self-start`}>
