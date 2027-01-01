@@ -1104,13 +1104,11 @@
     "fallback": "Abrirlo de nuevo"
   },
   "landing": {
-    "eyebrow": "Entrenamientos para el gimnasio y tu deporte",
+    "pageTitle": "Entrenamientos para el gimnasio y tu deporte",
     "subtitle": "Elige qué material tienes y cuánto tiempo. Pulsa Empezar y Gimlagun te guía por el entrenamiento, serie a serie.",
     "cta": "Abrir Gimlagun",
     "ctaHint": "Gratis y sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo.",
     "preview": {
-      "title": "Pulsa Empezar. Lo demás te lo va diciendo.",
-      "body": "Una figura animada muestra cada ejercicio. El reloj y los sonidos te dicen cuándo trabajar, cuándo descansar y qué viene después, para que dejes el móvil y entrenes.",
       "pause": "Pausar el ejemplo",
       "play": "Reproducir el ejemplo"
     },
@@ -1118,16 +1116,23 @@
       "title": "Encuentra un entrenamiento para ti",
       "beginner": "Empiezo a entrenar",
       "noEquipment": "Sin material",
-      "quick": "20 minutos o menos"
+      "quick": "20 minutos o menos",
+      "groups": {
+        "easy": "Para empezar fácil",
+        "endurance": "Resistencia",
+        "ball": "Balón y raqueta",
+        "outdoors": "Montaña y mar",
+        "mat": "Tatami y esterilla"
+      }
     },
     "promises": {
       "title": "Del primer entrenamiento al hábito",
       "start": {
         "title": "Sabrás qué hacer",
-        "body": "Rutinas preparadas para tu deporte, tu nivel, tu material y tu tiempo. Cada ejercicio tiene instrucciones claras."
+        "body": "Rutinas preparadas para tu deporte, tu nivel, tu material y tu tiempo, con instrucciones claras. El reloj y los sonidos te dicen cuándo trabajar, cuándo descansar y qué viene después, para que dejes el móvil."
       },
       "repeat": {
-        "title": "Sabe qué toca después",
+        "title": "Sabrás qué toca después",
         "body": "Sigue un plan y tu próxima sesión estará siempre lista, entrenes el día que entrenes. Responde unas preguntas y ten uno para tu deporte."
       },
       "progress": {
@@ -1141,8 +1146,6 @@
       "create": "Crear una rutina",
       "importPlan": "Importar un plan de una IA"
     },
-    "finalTitle": "¿Empezamos con tu primer entrenamiento?",
-    "finalCta": "Empezar a entrenar",
     "ctaHintSync": "Gratis y sin cuenta. Funciona sin conexión. Tus datos se quedan en tu dispositivo, con sincronización opcional con tu propio Google Drive."
   },
   "notFound": {

@@ -205,7 +205,7 @@ describe('public pages', () => {
   })
 
   it('gives the home the title that the app gives it', () => {
-    expect(titleOf(html)).toBe(`${en.landing.eyebrow} - Gimlagun`)
+    expect(titleOf(html)).toBe(`${en.landing.pageTitle} - Gimlagun`)
     expect(canonicalOf(html)).toBe(`${site}/`)
   })
 

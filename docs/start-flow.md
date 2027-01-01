@@ -6,15 +6,20 @@ the plan, because it asks for less commitment and shows what the app does.
 
 ## Landing page (`/`)
 
-It shows the product instead of describing it. The hero asks what to train today and holds the same
-`StarterPicker` as the first-run home, so a visitor is one tap from a workout. Below it,
-`WorkoutPreview` (`src/components/landing/`) plays a short workout like the workout screen does: it
-loads the figures only when it comes near the screen, stops when it leaves it, can be paused, and
+It shows the product instead of describing it. The first view asks what to train today next to
+`WorkoutPreview` (`src/components/landing/`), a short workout with the character that plays like the workout
+screen does, and holds the same `StarterPicker` as the first-run home, so a visitor is one tap from a workout.
+The preview loads the figures after the page, stops when it leaves the screen, can be paused, and
 starts paused for people who prefer reduced motion. "Open Gimlagun" in the header is for people
 who already use the app.
 
-Then come three promises (know what to do, know what comes next, see progress), links to the library
-filtered for who the visitor is, and a section for people who bring their own training. The links name
+Then come three promises (know what to do, know what comes next, see progress), each beside a piece of the app
+with an example in it (`PromisePieces`): the steps of an exercise, the next session of a plan, and the line of
+an exercise with the next weight. The pieces use the app's own parts and texts, cannot be pressed, and are
+hidden from screen readers, because the text beside them says the same.
+
+Last, links to the library filtered for who the visitor is, in short groups (`audienceGroups`), and a section for
+people who bring their own training. The links name
 only sports with routines written for them, not those that only have general routines with their tag.
 Format names such as AMRAP belong only in the last section: they put beginners off.
 

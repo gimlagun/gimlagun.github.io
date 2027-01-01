@@ -73,6 +73,14 @@ await withChrome(out, async ({ send, open, save }) => {
             break
           }
         }
+        // Figures load when they come near the screen.
+        const screens = await evaluate<number>(
+          'Math.ceil(document.documentElement.scrollHeight / innerHeight)',
+        )
+        for (let at = screens; at >= 0; at -= 1) {
+          await evaluate(`scrollTo({ top: ${at} * innerHeight, behavior: 'instant' })`)
+          await new Promise((done) => setTimeout(done, 100))
+        }
         await new Promise((done) => setTimeout(done, 500))
         if (selector) {
           await evaluate(`document.querySelector(${JSON.stringify(selector)})?.click()`)

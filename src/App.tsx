@@ -150,7 +150,7 @@ function AppRoutes({ navigated }: { navigated: boolean }) {
         </Routes>
         <RouteFocus
           moveFocus={navigated}
-          title={pathname === '/' ? t('landing.eyebrow') : undefined}
+          title={pathname === '/' ? t('landing.pageTitle') : undefined}
         />
       </Suspense>
     </PageErrorBoundary>

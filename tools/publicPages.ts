@@ -94,7 +94,7 @@ export function publicPages(
       { path: '/terms', title: terms.title, description: terms.intro },
     ]
     if (language !== 'en') {
-      pages.unshift({ path: '/', title: landing.eyebrow, description: text.home })
+      pages.unshift({ path: '/', title: landing.pageTitle, description: text.home })
     }
     return pages.map((page) => ({ ...page, language }))
   })

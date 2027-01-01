@@ -36,8 +36,8 @@
   --font-sans:
     'Archivo', 'Archivo Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* The four sizes of text. Tailwind's own are for the workout, which is sized by the screen, and the
-     landing page. `text-xs` is only for what nobody needs to read, such as the dates of a chart. */
+  /* The four sizes of text. Tailwind's own are for the workout, which is sized by the screen.
+     `text-xs` is only for what nobody needs to read, such as the dates of a chart. */
   /* The name of the page: its h1. */
   --text-title: var(--title-size);
   --text-title--line-height: 1.2;

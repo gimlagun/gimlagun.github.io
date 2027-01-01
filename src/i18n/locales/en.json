@@ -1104,13 +1104,11 @@
     "fallback": "Open it again"
   },
   "landing": {
-    "eyebrow": "Workouts for the gym and your sport",
+    "pageTitle": "Workouts for the gym and your sport",
     "subtitle": "Choose what you have and how much time. Press Start, and Gimlagun leads you through the workout, set by set.",
     "cta": "Open Gimlagun",
     "ctaHint": "Free, no account. Works offline. Your data stays on your device.",
     "preview": {
-      "title": "Press Start. It tells you the rest.",
-      "body": "An animated figure shows each exercise. The clock and sounds tell you when to work, when to rest and what comes next, so you can put the phone down and train.",
       "pause": "Pause the example",
       "play": "Play the example"
     },
@@ -1118,13 +1116,20 @@
       "title": "Find a workout that fits you",
       "beginner": "New to training",
       "noEquipment": "No equipment",
-      "quick": "20 minutes or less"
+      "quick": "20 minutes or less",
+      "groups": {
+        "easy": "An easy start",
+        "endurance": "Endurance",
+        "ball": "Ball and racket",
+        "outdoors": "Mountain and sea",
+        "mat": "On the mat"
+      }
     },
     "promises": {
       "title": "From the first workout to a habit",
       "start": {
         "title": "Know what to do",
-        "body": "Ready-made routines for your sport, level, equipment and time. Every exercise has clear instructions."
+        "body": "Ready-made routines for your sport, level, equipment and time, with clear instructions. The clock and sounds tell you when to work, when to rest and what comes next, so you can put the phone down."
       },
       "repeat": {
         "title": "Know what comes next",
@@ -1141,8 +1146,6 @@
       "create": "Create a routine",
       "importPlan": "Import a plan from an AI"
     },
-    "finalTitle": "Ready for your first workout?",
-    "finalCta": "Start training",
     "ctaHintSync": "Free, no account. Works offline. Your data stays on your device, with optional sync to your own Google Drive."
   },
   "notFound": {
