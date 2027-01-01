@@ -184,6 +184,7 @@
   },
   "routines": {
     "title": "Tus rutinas",
+    "aboutHeading": "Sobre esta rutina",
     "blocksHeading": "Bloques",
     "notFound": "Rutina no encontrada",
     "backToRoutines": "Volver a las rutinas",
@@ -327,8 +328,8 @@
     "effortShort": "Esfuerzo",
     "effortNone": "Sin definir",
     "effortNothingLeft": "sin nada en recámara",
-    "effortReserve_one": "{{count}} repetición en recámara",
-    "effortReserve_other": "{{count}} repeticiones en recámara",
+    "effortReserve_one": "{{count}} rep en recámara",
+    "effortReserve_other": "{{count}} reps en recámara",
     "effortLevels": {
       "5": "fácil",
       "6": "moderado",
@@ -604,7 +605,6 @@
     "add": "Guardar para luego",
     "added": "Añadida",
     "open": "Abrir",
-    "details": "Detalles",
     "makeCopy": "Hacer una copia",
     "backToLibrary": "Volver a la biblioteca",
     "share": "Compartir",

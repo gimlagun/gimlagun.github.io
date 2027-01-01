@@ -406,27 +406,55 @@ function RoutineForm() {
 
         <div className="grid gap-8 xl:grid-cols-[minmax(0,48rem)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-8">
-            <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor={ROUTINE_NAME_ID} className="text-detail font-medium">
-                  {t('editor.routineName')}
-                </label>
-                <input
-                  id={ROUTINE_NAME_ID}
-                  required
-                  aria-invalid={nameInvalid || undefined}
-                  aria-describedby={nameInvalid ? `${ROUTINE_NAME_ID}-error` : undefined}
-                  value={name}
-                  onChange={(event) => {
-                    setName(event.target.value)
-                    setError(null)
-                  }}
-                  placeholder={t('editor.routineNamePlaceholder')}
-                  className={inputField}
-                />
-                <FieldError fieldId={ROUTINE_NAME_ID} />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={ROUTINE_NAME_ID} className="text-detail font-medium">
+                {t('editor.routineName')}
+              </label>
+              <input
+                id={ROUTINE_NAME_ID}
+                required
+                aria-invalid={nameInvalid || undefined}
+                aria-describedby={nameInvalid ? `${ROUTINE_NAME_ID}-error` : undefined}
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value)
+                  setError(null)
+                }}
+                placeholder={t('editor.routineNamePlaceholder')}
+                className={inputField}
+              />
+              <FieldError fieldId={ROUTINE_NAME_ID} />
+            </div>
+
+            <section className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 className="text-heading font-semibold tracking-tight">
+                  {t('routines.blocksHeading')}
+                </h2>
+                <RoutineStats routine={{ blocks }} />
               </div>
 
+              <ol className="flex flex-col gap-3">
+                {blocks.map((block, index) => (
+                  <BlockCard
+                    key={block.id}
+                    block={block}
+                    index={index}
+                    count={blocks.length}
+                    open={openId === block.id}
+                    onToggle={() => (openId === block.id ? setOpenId(null) : openBlock(block.id))}
+                    onChange={replaceBlock}
+                    onMove={(direction) => moveBlock(index, direction)}
+                    onRemove={() => removeBlock(block)}
+                  />
+                ))}
+              </ol>
+
+              <AddBlock onAdd={addBlock} />
+            </section>
+
+            {/* Last: what the routine needs least, so the exercises come right after the name. */}
+            <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="routine-description" className="text-detail font-medium">
                   {t('editor.description')}
@@ -466,33 +494,6 @@ function RoutineForm() {
                 </select>
               </div>
             </div>
-
-            <section className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="text-heading font-semibold tracking-tight">
-                  {t('routines.blocksHeading')}
-                </h2>
-                <RoutineStats routine={{ blocks }} />
-              </div>
-
-              <ol className="flex flex-col gap-3">
-                {blocks.map((block, index) => (
-                  <BlockCard
-                    key={block.id}
-                    block={block}
-                    index={index}
-                    count={blocks.length}
-                    open={openId === block.id}
-                    onToggle={() => (openId === block.id ? setOpenId(null) : openBlock(block.id))}
-                    onChange={replaceBlock}
-                    onMove={(direction) => moveBlock(index, direction)}
-                    onRemove={() => removeBlock(block)}
-                  />
-                ))}
-              </ol>
-
-              <AddBlock onAdd={addBlock} />
-            </section>
           </div>
 
           <BlockOutline blocks={blocks} openId={openId} onOpen={openBlock} />

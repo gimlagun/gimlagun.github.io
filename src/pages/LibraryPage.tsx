@@ -29,8 +29,8 @@ import {
 } from '@/lib/filter'
 import { formatEstimate } from '@/lib/format'
 import { routineExerciseNames, routineFigureId } from '@/lib/routineSummary'
-import { pairDays } from '@/lib/starter'
-import { primaryButton, secondaryButton } from '@/lib/styles'
+import { firstDayOf, pairDays } from '@/lib/starter'
+import { compactButton, secondaryButton } from '@/lib/styles'
 
 const routineEquipment = defaultRoutines.map(({ equipment }) => equipment)
 
@@ -127,9 +127,12 @@ export function LibraryPage() {
           const blocks = blocksById.get(routine.id) ?? []
           const names = routineExerciseNames(blocks, language)
           const figure = routineFigureId(blocks)
+          // Its purpose names the first day of the pair, which the filters may have left out.
+          const first = firstDayOf(routine)
+          const apart = first !== undefined && !filteredRoutines.includes(first)
           return (
             <li key={routine.id}>
-              <article className="flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
+              <article className="relative flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <span className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-surface">
                     {figure ? <ExerciseThumbnail catalogId={figure} className="size-full" /> : null}
@@ -139,7 +142,7 @@ export function LibraryPage() {
                       <Link
                         to={`/library/${routine.id}`}
                         state={detailsState}
-                        className="underline-offset-4 hover:underline"
+                        className="underline-offset-4 after:absolute after:inset-0 hover:underline"
                       >
                         {localizedText(routine.name, language)}
                       </Link>
@@ -153,42 +156,33 @@ export function LibraryPage() {
                     ) : null}
                   </div>
                 </div>
-                <p className="text-reading break-words">
-                  {localizedText(routine.purpose, language)}
-                </p>
+                {apart ? null : (
+                  <p className="text-reading break-words">
+                    {localizedText(routine.purpose, language)}
+                  </p>
+                )}
                 {names.length > 0 ? (
-                  <p className="text-reading break-words text-ink-muted">
+                  <p
+                    className={`text-reading break-words text-ink-muted ${apart ? '' : 'max-sm:hidden'}`}
+                  >
                     {names.slice(0, 3).join(', ')}
                     {names.length > 3 ? (
                       <span> {t('library.moreExercises', { count: names.length - 3 })}</span>
                     ) : null}
                   </p>
                 ) : null}
-                <LibraryRoutineTags routine={routine} levels={false} />
-                <div className="mt-auto flex flex-wrap items-center gap-2">
+                <div className="mt-auto flex items-end justify-between gap-3">
+                  <LibraryRoutineTags routine={routine} levels={false} />
                   <button
                     type="button"
                     onClick={() => startRoutine(routine.id)}
                     aria-label={t('home.startRoutine', {
                       routine: localizedText(routine.name, language),
                     })}
-                    className={primaryButton}
+                    className={`${compactButton} relative shrink-0`}
                   >
                     {t('routines.start')}
                   </button>
-                  {saved ? (
-                    <Link to={`/routines/${saved.id}`} className={secondaryButton}>
-                      {t('library.open')}
-                    </Link>
-                  ) : (
-                    <Link
-                      to={`/library/${routine.id}`}
-                      state={detailsState}
-                      className={secondaryButton}
-                    >
-                      {t('library.details')}
-                    </Link>
-                  )}
                 </div>
               </article>
             </li>

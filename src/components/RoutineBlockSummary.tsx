@@ -23,6 +23,7 @@ import { formatWeight, type WeightUnit } from '@/lib/units'
 import { dangerButton } from '@/lib/styles'
 import { Chevron } from './Chevron'
 import { ExerciseDetails } from './ExerciseDetails'
+import { ExerciseThumbnail } from './ExerciseThumbnail'
 
 /** Two opposite arrows: the same width in every language, unlike the word. */
 function SwapIcon() {
@@ -201,7 +202,9 @@ function Stepper({
 /** One exercise line; expands into the full catalog details when available. */
 function ExerciseSummaryRow({
   exercise,
+  withFigure,
   amountText,
+  blockText,
   stepValue,
   amount,
   warmup,
@@ -213,8 +216,12 @@ function ExerciseSummaryRow({
   exercise: Exercise
   /** The ramp-up sets before the working ones; empty when the block has none. */
   warmup: WarmupSet[]
+  /** Keeps the space of the figure even without one, so that the names of a block line up. */
+  withFigure: boolean
   /** What it asks for; null in a ladder, where the scheme sets the reps. */
   amountText: string | null
+  /** What the whole block asks for, when the exercise is the whole block. */
+  blockText?: string
   /** The number the amount stepper moves; null when there is nothing to step. */
   stepValue: number | null
   amount: ReturnType<typeof blockAmount>
@@ -281,16 +288,25 @@ function ExerciseSummaryRow({
   const metric = first?.metric ?? 'reps'
   const weightKg = exercise.targets.length === 1 ? (first?.weightKg ?? null) : null
   const effort = sameEffort(exercise) ? (first?.rpe ?? null) : null
-  const target = (
-    <span className="text-detail">
-      {metaLine([
-        amountText ?? false,
-        resolveSides(exercise) !== 'together' && t('routines.perSide'),
-        weightKg !== null && `${formatWeight(weightKg, unit)} ${unit}`,
-        effort !== null && t('workout.targetEffort', { value: effort }),
-      ])}
+  const text = (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="text-reading font-medium break-words">{name}</span>{' '}
+      <span>
+        {metaLine([
+          amountText ?? false,
+          resolveSides(exercise) !== 'together' && t('routines.perSide'),
+          weightKg !== null && `${formatWeight(weightKg, unit)} ${unit}`,
+          effort !== null && t('workout.targetEffort', { value: effort }),
+        ])}
+      </span>{' '}
+      {blockText ? <span className="text-ink-muted tabular-nums">{blockText}</span> : null}
     </span>
   )
+  const figure = withFigure ? (
+    <span aria-hidden="true" className="flex size-12 shrink-0 rounded-lg bg-surface">
+      {catalogId ? <ExerciseThumbnail catalogId={catalogId} className="size-full" /> : null}
+    </span>
+  ) : null
 
   const warmupLine =
     warmup.length > 0 ? (
@@ -323,19 +339,24 @@ function ExerciseSummaryRow({
     </button>
   ) : null
 
-  if (!hasDetails) {
-    return (
-      <li ref={rowRef} tabIndex={-1} className="focus:outline-none">
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-medium">{name}</span>
-          <span className="flex items-center gap-2">
-            {target}
-            {swapButton}
-          </span>
-        </div>
+  const notes =
+    warmupLine || exerciseNote || noteLine ? (
+      <div className={`flex flex-col ${withFigure ? 'pl-15' : ''}`}>
         {warmupLine}
         {exerciseNote}
         {noteLine}
+      </div>
+    ) : null
+
+  if (!hasDetails) {
+    return (
+      <li ref={rowRef} tabIndex={-1} className="focus:outline-none">
+        <div className="flex items-center gap-3">
+          {figure}
+          {text}
+          {swapButton}
+        </div>
+        {notes}
       </li>
     )
   }
@@ -386,26 +407,15 @@ function ExerciseSummaryRow({
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
         >
-          {/* Next to Swap there is no room for both on one line on a phone. Without it, only long ones wrap. */}
-          <span
-            className={
-              swap
-                ? 'flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-3'
-                : 'flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3'
-            }
-          >
-            <span className="font-medium">{name}</span>
-            {target}
-          </span>
+          {figure}
+          {text}
           <Chevron open={open} />
         </button>
         {swapButton}
       </div>
-      {warmupLine}
-      {exerciseNote}
-      {noteLine}
+      {notes}
       {open ? (
         <div
           id={panelId}
@@ -465,22 +475,27 @@ export function RoutineBlockSummary({
   const { exercises } = block
   const unit = useWeightUnit()
   const preset = blockPreset(block)
+  // An exercise on its own needs no name for its block: what the block asks for goes with it.
+  const alone = preset === 'sets' && exercises.length === 1
+  const withFigure = exercises.some((exercise) => exerciseCatalogId(exercise.ref))
 
   return (
     <article className="rounded-2xl border border-line bg-surface-raised p-4 sm:p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-          {t(`editor.blockKinds.${preset}`)}
-        </h3>
-        <span className="text-detail tabular-nums">{blockMeta(block, t)}</span>
-      </div>
+      {alone ? null : (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h3 className="text-detail font-semibold">{t(`editor.blockKinds.${preset}`)}</h3>
+          <span className="text-detail tabular-nums">{blockMeta(block, t)}</span>
+        </div>
+      )}
 
       {exercises.length > 0 ? (
-        <ul className="mt-2 flex flex-col gap-1 text-detail">
+        <ul className={`flex flex-col gap-2 text-detail ${alone ? '' : 'mt-3'}`}>
           {exercises.map((exercise, index) => (
             <ExerciseSummaryRow
               key={exercise.id}
               exercise={exercise}
+              withFigure={withFigure}
+              blockText={alone ? blockMeta(block, t) : undefined}
               amountText={preset === 'ladder' ? null : exerciseAmountText(block, exercise, unit, t)}
               stepValue={exerciseAmount(block, exercise)}
               amount={blockAmount(block)}

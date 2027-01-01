@@ -52,7 +52,7 @@ export function SetsFields({ block, onChange }: { block: Block; onChange: (next:
       onChange={(next) => onChange({ ...block, exercises: [next] })}
       onSwap={(exerciseId) => onChange(swapBlockExercise(block, 0, exerciseId))}
     >
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
         <NumberField
           id={`${block.id}-sets`}
           label={t('editor.sets')}
@@ -75,22 +75,6 @@ export function SetsFields({ block, onChange }: { block: Block; onChange: (next:
           </>
         ) : (
           <>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={`${block.id}-rest-mode`} className="text-detail font-medium">
-                {t('editor.restMode')}
-              </label>
-              <select
-                id={`${block.id}-rest-mode`}
-                value={mode}
-                onChange={(event) =>
-                  onChange(withRestMode(block, event.target.value === 'every' ? 'every' : 'rest'))
-                }
-                className={inputField}
-              >
-                <option value="rest">{t('editor.restModes.rest')}</option>
-                <option value="every">{t('editor.restModes.every')}</option>
-              </select>
-            </div>
             {format.kind === 'every' ? (
               <NumberField
                 id={`${block.id}-set-every`}
@@ -107,6 +91,23 @@ export function SetsFields({ block, onChange }: { block: Block; onChange: (next:
             ) : (
               restField
             )}
+            {/* A whole row on a phone, where half of one cuts its options. */}
+            <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
+              <label htmlFor={`${block.id}-rest-mode`} className="text-detail font-medium">
+                {t('editor.restMode')}
+              </label>
+              <select
+                id={`${block.id}-rest-mode`}
+                value={mode}
+                onChange={(event) =>
+                  onChange(withRestMode(block, event.target.value === 'every' ? 'every' : 'rest'))
+                }
+                className={inputField}
+              >
+                <option value="rest">{t('editor.restModes.rest')}</option>
+                <option value="every">{t('editor.restModes.every')}</option>
+              </select>
+            </div>
             {format.kind === 'every' && (extraRest || format.restBetweenRounds > 0)
               ? restField
               : null}

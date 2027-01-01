@@ -165,6 +165,26 @@ describe('routine editor blocks', () => {
     expect(screen.queryByLabelText('Per side')).toBeNull()
   })
 
+  it('asks for the description after the blocks', () => {
+    saveRoutines([store('r', [squat])])
+    open('/routines/r/edit')
+    const add = screen.getByRole('button', { name: 'Add block' })
+    const after = (label: RegExp) =>
+      add.compareDocumentPosition(screen.getByLabelText(label)) & Node.DOCUMENT_POSITION_FOLLOWING
+    expect(after(/^Description/)).toBeTruthy()
+    expect(after(/^Routine name/)).toBeFalsy()
+  })
+
+  it('keeps an exercise name in one line of text, and saves with Enter', () => {
+    saveRoutines([store('r', [squat])])
+    open('/routines/r/edit')
+    const name = screen.getByLabelText('Exercise name')
+    fireEvent.change(name, { target: { value: 'Front\nsquat' } })
+    expect(name).toHaveValue('Front squat')
+    fireEvent.keyDown(name, { key: 'Enter' })
+    expect(loadRoutines()[0]?.blocks[0]?.exercises[0]?.ref.name).toBe('Front squat')
+  })
+
   it('starts collapsed, opens one block at a time and does not make a draft', () => {
     const view = edit()
     expect(toggle('squat')).toHaveTextContent('Exercise 1 · 5 × 3 · 60 kgSquat')

@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { CopyRoutine } from '@/components/CopyRoutine'
+import { RoutineAbout } from '@/components/RoutineAbout'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { SavedRoutineBlocks } from '@/components/SavedRoutineBlocks'
 import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
 import { ShareRoutine } from '@/components/ShareRoutine'
+import { libraryRoutine } from '@/data/defaultRoutines'
+import { localizedText } from '@/data/exercises'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
 import { downloadGarminWorkout, garminWorkoutSteps } from '@/lib/garmin'
@@ -82,6 +85,8 @@ export function RoutineDetailPage() {
   }
 
   const fromLibrary = isFromLibrary(routine)
+  const original = fromLibrary ? libraryRoutine(routine.libraryRoutineId ?? '') : undefined
+  const purpose = original ? localizedText(original.purpose, language) : ''
   const canExportToGarmin = garminWorkoutSteps(routine, language).length > 0
 
   return (
@@ -114,7 +119,7 @@ export function RoutineDetailPage() {
       <header>
         <BackLink to="/routines">{t('routines.backToRoutines')}</BackLink>
         <h1 className="text-title font-semibold tracking-tight">{routine.name}</h1>
-        {routine.description ? <p className="mt-2 text-ink-muted">{routine.description}</p> : null}
+        {purpose ? <p className="mt-2 text-reading">{purpose}</p> : null}
         <RoutineStats routine={routine} className="mt-2" />
       </header>
 
@@ -136,6 +141,8 @@ export function RoutineDetailPage() {
           <SavedRoutineBlocks key={routine.id} routine={routine} />
         )}
       </section>
+
+      <RoutineAbout description={routine.description} />
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 text-detail text-ink-muted">
         <button

@@ -78,9 +78,11 @@ The user's routines and recent activity stay below the card once there are any.
 
 ## Choosing in the library
 
-A card describes the library routine, which Start opens as it is: a still figure of its first exercise, the title, the levels and time, what the routine is for (`purpose`, one sentence), the first three
-exercise names with "+N more", and the sport and equipment tags. The description, which says what is in it and when
-to do it, is on the routine's page. Figures load only
+A card describes the library routine: a still figure of its first exercise, the title, the levels and time, what the routine is for (`purpose`, one sentence), the first three
+exercise names with "+N more" (not on a phone), and the sport and equipment tags. The whole card opens the routine's page, and a quiet Start opens the
+workout. The purpose of a second day names the first one, so when the filters leave the first day out the card shows
+the exercise names instead. On the routine's page the purpose and the time come first, then the exercises, each with its figure, and last the description
+(`RoutineAbout`), which says when to do it and how to progress. A saved routine's page has the same order. Figures load only
 once near the screen.
 
 **Search** puts the best match first, in one list instead of the category sections (`rankItems` in `src/lib/filter.ts`): the
@@ -96,7 +98,7 @@ opening a routine and coming back. While the selection is exactly that set it do
 
 ## Starting from the library
 
-Start is the main action on library cards and pages. `useStartLibraryRoutine` saves the routine to
+Start is on every library card, quiet because there are many, and is the main action of a routine's page. `useStartLibraryRoutine` saves the routine to
 the user's list, unless it is there already, and opens the workout. "Save for later" and "Make a
 copy", the way to change it (`docs/routine-tailoring.md`), are on the routine's own page.
 

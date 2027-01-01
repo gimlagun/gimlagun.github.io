@@ -13,6 +13,7 @@ import type { Block } from '@/lib/blockModel'
 import { blockPreset } from '@/lib/blockPreset'
 import { dangerButton } from '@/lib/styles'
 import { BlockFields } from './BlockFields'
+import { BlockNames } from './BlockNames'
 
 /** One block of the editor: a one-line summary that opens into its fields. */
 export function BlockCard({
@@ -54,10 +55,12 @@ export function BlockCard({
             className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left"
           >
             <span className="min-w-0">
-              <span className="block truncate text-detail font-semibold text-ink-muted">
+              <span className="block text-detail font-semibold break-words text-ink-muted">
                 {legend} · {blockPrescription(block, unit, t)}
               </span>
-              <span className="block truncate font-medium">{title || t('editor.unnamed')}</span>
+              <span className="block font-medium break-words">
+                <BlockNames block={block} />
+              </span>
             </span>
             <Chevron open={open} />
           </button>

@@ -128,10 +128,7 @@ describe('library flow', () => {
     if (!article) {
       throw new Error('Expected the card')
     }
-    expect(within(article).getByRole('link', { name: 'Open' })).toHaveAttribute(
-      'href',
-      '/routines/copy-0',
-    )
+    expect(within(article).getByText('Added')).toBeInTheDocument()
     fireEvent.click(within(article).getByRole('button', { name: `Start ${name}` }))
 
     await waitFor(() => expect(address()).toBe('/workout/copy-0'))
@@ -148,10 +145,24 @@ describe('library flow', () => {
 
     unmount()
     renderAt('/library')
-    expect(card().getByRole('link', { name: 'Open' })).toHaveAttribute(
-      'href',
-      `/routines/${saved?.id}`,
-    )
+    expect(card().getByText('Added')).toBeInTheDocument()
+  })
+
+  it('only says that a second day alternates with the first when the first is in the list', () => {
+    const { unmount } = renderAt('/library')
+    expect(screen.getByText(/alternates with Full body A/)).toBeInTheDocument()
+    unmount()
+
+    renderAt('/library?equipment=machine,cable,dumbbell')
+    expect(screen.getByRole('link', { name: 'Full body B' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Full body A' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/alternates with Full body A/)).not.toBeInTheDocument()
+  })
+
+  it('shows the exercises of a routine before its long text', () => {
+    renderAt('/library/push-day')
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((item) => item.textContent)
+    expect(headings).toEqual(['Blocks', 'About this routine'])
   })
 
   it('offers a search only on a long routine list', () => {

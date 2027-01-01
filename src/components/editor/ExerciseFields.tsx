@@ -160,17 +160,25 @@ export function ExerciseFields({
             {t('editor.chooseFromCatalog')}
           </LinkButton>
         </div>
-        <input
+        {/* Long names take a second line instead of hiding their end. It is still one line of text. */}
+        <textarea
           id={nameId}
+          rows={1}
           required
           {...nameErrorProps}
           value={exerciseName(exercise.ref, language)}
           onChange={(event) => {
-            const value = event.target.value
+            const value = event.target.value.replace(/\s*\n\s*/g, ' ')
             onChange({
               ...exercise,
               ref: { ...exercise.ref, name: value },
             })
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              event.currentTarget.form?.requestSubmit()
+            }
           }}
           onBlur={() => {
             if (exercise.ref.source === 'catalog' && exercise.ref.name?.trim() === '') {
@@ -178,7 +186,7 @@ export function ExerciseFields({
             }
           }}
           placeholder={t('editor.exerciseNamePlaceholder')}
-          className={inputField}
+          className={`${inputField} field-sizing-content resize-none py-2`}
         />
         <FieldError fieldId={nameId} />
 
@@ -233,7 +241,7 @@ export function ExerciseFields({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {fields === 'all' ? (
             <>
-              <div className="flex flex-col gap-1.5">
+              <div className="col-span-2 flex flex-col gap-1.5 sm:col-span-1">
                 <label htmlFor={`${idPrefix}-metric`} className="text-detail font-medium">
                   {t('editor.metric')}
                 </label>

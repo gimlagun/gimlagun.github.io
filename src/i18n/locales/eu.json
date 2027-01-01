@@ -184,6 +184,7 @@
   },
   "routines": {
     "title": "Zure errutinak",
+    "aboutHeading": "Errutina honi buruz",
     "blocksHeading": "Blokeak",
     "notFound": "Ez da errutina aurkitu",
     "backToRoutines": "Itzuli errutinetara",
@@ -299,7 +300,7 @@
     "rest": "Atsedena (s)",
     "restMode": "Nola atseden hartu",
     "restModes": {
-      "rest": "Atsedena serie bakoitzaren ondoren",
+      "rest": "Atsedena serieen artean",
       "every": "Serie berria tarte finkoetan"
     },
     "restAfterSet": "Atsedena serie bakoitzaren ondoren (s)",
@@ -604,7 +605,6 @@
     "add": "Gorde gerorako",
     "added": "Gehituta",
     "open": "Ireki",
-    "details": "Xehetasunak",
     "makeCopy": "Egin kopia bat",
     "backToLibrary": "Itzuli liburutegira",
     "share": "Partekatu",

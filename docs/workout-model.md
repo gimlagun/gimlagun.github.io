@@ -729,7 +729,8 @@ its changes. `src/lib/routineForm.ts` validates them and cleans them up.
 - **Each exercise** (`ExerciseFields`): name, metric, amount kind (exact, range, at least, open), a target
   per round when they differ, effort, and "per side" for free text only. "More options" holds the
   description (free text), the note, the warm-up, and the repeat (`RepeatFields`).
-- **The routine**: name, description and the ready time. A block's `readySeconds` is not in the editor.
+- **The routine**: the name first, and the description and the ready time after the blocks, because they can wait. Names and
+  options are never cut: an exercise name takes a second line, and on a phone a list of options has a row of its own. A block's `readySeconds` is not in the editor.
 - **Validation** (`routineFormError`) reports the first problem in reading order. `sanitizeBlock` keeps values
   within `src/lib/limits.ts`, and the ready time up to 120 s.
 

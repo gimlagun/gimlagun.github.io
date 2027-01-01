@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
 import { CopyRoutine } from '@/components/CopyRoutine'
 import { LibraryRoutineTags } from '@/components/LibraryRoutineTags'
+import { RoutineAbout } from '@/components/RoutineAbout'
 import { RoutineBlockSummary } from '@/components/RoutineBlockSummary'
 import { RoutineStats } from '@/components/RoutineStats'
 import { ShareLibraryRoutine } from '@/components/ShareLibraryRoutine'
@@ -51,9 +52,8 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
         </BackLink>
         <h1 className="text-title font-semibold tracking-tight">{shown.name}</h1>
         <p className="mt-2 text-reading">{localizedText(routine.purpose, language)}</p>
-        <p className="mt-2 text-ink-muted">{shown.description}</p>
-        <LibraryRoutineTags routine={routine} className="mt-3" />
         <RoutineStats routine={shown} className="mt-2" />
+        <LibraryRoutineTags routine={routine} className="mt-3" />
         {saved ? <p className="mt-2 text-detail font-semibold">{t('library.added')}</p> : null}
       </header>
 
@@ -69,6 +69,8 @@ function LibraryRoutineView({ routine }: { routine: DefaultRoutine }) {
           {t('library.changeWithAi')}
         </Link>
       </section>
+
+      <RoutineAbout description={shown.description} />
 
       <div data-bottom-bar className={`${bottomBar} max-sm:gap-2`}>
         <button

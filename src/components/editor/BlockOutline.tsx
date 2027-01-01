@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
-import { blockPrescription, blockTitle } from '@/lib/routineForm'
+import { blockPrescription } from '@/lib/routineForm'
 import type { Block } from '@/lib/blockModel'
+import { BlockNames } from './BlockNames'
 
 /** The whole routine at a glance, beside the form when there is room. */
 export function BlockOutline({
@@ -13,9 +14,8 @@ export function BlockOutline({
   openId: string | null
   onOpen: (blockId: string) => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const unit = useWeightUnit()
-  const language = i18n.resolvedLanguage ?? i18n.language
 
   return (
     <nav aria-label={t('editor.outline')} className="hidden xl:block">
@@ -32,10 +32,10 @@ export function BlockOutline({
             >
               <span className="text-ink-muted tabular-nums">{index + 1}</span>
               <span className="min-w-0">
-                <span className="block truncate font-medium">
-                  {blockTitle(block, language) || t('editor.unnamed')}
+                <span className="block font-medium break-words">
+                  <BlockNames block={block} />
                 </span>
-                <span className="block truncate text-detail text-ink-muted">
+                <span className="block text-detail break-words text-ink-muted">
                   {blockPrescription(block, unit, t)}
                 </span>
               </span>

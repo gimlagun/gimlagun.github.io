@@ -184,6 +184,7 @@
   },
   "routines": {
     "title": "Your routines",
+    "aboutHeading": "About this routine",
     "blocksHeading": "Blocks",
     "notFound": "Routine not found",
     "backToRoutines": "Back to routines",
@@ -604,7 +605,6 @@
     "add": "Save for later",
     "added": "Added",
     "open": "Open",
-    "details": "Details",
     "makeCopy": "Make a copy",
     "backToLibrary": "Back to library",
     "share": "Share",
