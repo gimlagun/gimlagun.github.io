@@ -22,6 +22,8 @@ import {
 import { inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { toDisplayWeight } from '@/lib/units'
 
+const filterField = `${inputField} min-w-0 flex-1 sm:w-auto sm:flex-none`
+
 /** Whole months are shown until at least this many entries are on screen. */
 const PAGE_SIZE = 30
 
@@ -64,9 +66,9 @@ function monthsFor(months: Month[], count: number): number {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface-raised p-4">
+    <div>
       <dt className="text-detail font-medium text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-heading font-semibold tabular-nums">{value}</dd>
+      <dd className="text-heading font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -224,6 +226,7 @@ export function HistoryPage() {
     }
 
     const heading = document.getElementById(`session-${linked}`)
+    heading?.closest('details')?.setAttribute('open', '')
     heading?.scrollIntoView({ block: 'center' })
     heading?.focus({ preventScroll: true })
     setLinked(null)
@@ -240,7 +243,7 @@ export function HistoryPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8 pb-6">
+    <div className="flex flex-col gap-6 pb-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-title font-semibold tracking-tight">{t('history.title')}</h1>
       </header>
@@ -262,14 +265,14 @@ export function HistoryPage() {
       ) : (
         <>
           <section className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              {months.length > 1 ? (
-                <label className="flex items-center gap-2 text-detail">
-                  <span className="font-medium">{t('history.jumpToMonth')}</span>
+            {months.length > 1 || routineNames.length > 1 ? (
+              <div className="flex gap-2">
+                {months.length > 1 ? (
                   <select
                     value=""
+                    aria-label={t('history.jumpToMonth')}
                     onChange={(event) => jump(event.target.value)}
-                    className={`${inputField} w-auto`}
+                    className={filterField}
                   >
                     <option value="">{t('history.chooseMonth')}</option>
                     {months.map((month) => (
@@ -278,18 +281,16 @@ export function HistoryPage() {
                       </option>
                     ))}
                   </select>
-                </label>
-              ) : null}
-              {routineNames.length > 1 ? (
-                <label className="flex items-center gap-2 text-detail">
-                  <span className="font-medium">{t('history.filter')}</span>
+                ) : null}
+                {routineNames.length > 1 ? (
                   <select
                     value={routineFilter}
+                    aria-label={t('history.filter')}
                     onChange={(event) => {
                       setRoutineFilter(event.target.value)
                       setMinimumMonths(0)
                     }}
-                    className={`${inputField} w-auto`}
+                    className={filterField}
                   >
                     <option value="all">{t('history.allRoutines')}</option>
                     {routineNames.map((routineName) => (
@@ -298,11 +299,11 @@ export function HistoryPage() {
                       </option>
                     ))}
                   </select>
-                </label>
-              ) : null}
-            </div>
+                ) : null}
+              </div>
+            ) : null}
 
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <dl className="flex flex-wrap gap-x-4 gap-y-3 sm:gap-x-10">
               <Stat label={t('history.workouts')} value={String(stats.workouts)} />
               <Stat label={t('history.time')} value={formatTotalTime(stats.totalSeconds)} />
               {stats.volumeKg > 0 ? (
@@ -321,7 +322,7 @@ export function HistoryPage() {
             <section
               key={month.key}
               aria-labelledby={`month-${month.key}`}
-              className="flex flex-col gap-4"
+              className="flex flex-col gap-3"
             >
               <h2
                 id={`month-${month.key}`}
@@ -330,7 +331,7 @@ export function HistoryPage() {
               >
                 {month.label}
               </h2>
-              <ol className="flex flex-col gap-4">
+              <ol className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
                 {month.entries.map((entry) => (
                   <li key={entry.id}>
                     {'session' in entry ? (

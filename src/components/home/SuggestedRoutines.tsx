@@ -40,7 +40,7 @@ export function SuggestedRoutines() {
         {suggestions.map((routine) => {
           const name = localizedText(routine.name, language)
           return (
-            <li key={routine.id} className="flex items-center justify-between gap-3 px-5 py-4">
+            <li key={routine.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <h3 className="font-medium">
                   <Link
@@ -50,7 +50,9 @@ export function SuggestedRoutines() {
                     {name}
                   </Link>
                 </h3>
-                <p className="text-reading">{localizedText(routine.purpose, language)}</p>
+                <p className="text-reading max-sm:hidden">
+                  {localizedText(routine.purpose, language)}
+                </p>
                 <p className="text-detail">
                   {t(`library.categories.${routine.category}`)}
                   {' · '}

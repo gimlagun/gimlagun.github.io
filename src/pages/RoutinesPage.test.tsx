@@ -153,7 +153,7 @@ describe('home with routines', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Train' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Next workout' })).toBeInTheDocument()
     expect(screen.getByText('Not done yet')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start push day' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Start push day' })[0]).toHaveAttribute(
       'href',
       '/workout/push',
     )
@@ -166,7 +166,7 @@ describe('home with routines', () => {
     renderHome()
 
     expect(screen.getByText('Done today: push day')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start push day' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Start push day' })[0]).toHaveAttribute(
       'href',
       '/workout/push',
     )
@@ -179,6 +179,25 @@ describe('home with routines', () => {
     renderHome()
 
     expect(screen.queryByRole('heading', { name: 'Next workout' })).not.toBeInTheDocument()
+  })
+
+  it('has the routines as rows, without their description', () => {
+    saveRoutines([routine('push', { description: 'Long advice' })])
+    renderHome()
+
+    expect(screen.getByRole('heading', { level: 3, name: 'push day' })).toBeInTheDocument()
+    expect(screen.queryByText('Long advice')).not.toBeInTheDocument()
+  })
+
+  it('leads from recent activity to that workout', () => {
+    saveRoutines([routine('push')])
+    saveSessions([session('push', '2026-12-20T10:00:00.000Z')])
+    renderHome()
+
+    expect(screen.getByRole('link', { name: /push day.*10 min/ })).toHaveAttribute(
+      'href',
+      '/history#session-s-push-2026-12-20T10:00:00.000Z',
+    )
   })
 })
 
@@ -260,5 +279,51 @@ describe('home with a plan', () => {
     savePlans([plan(['gone'])])
     renderHome()
     expect(screen.getByRole('link', { name: 'Edit plan' })).toBeInTheDocument()
+  })
+
+  const row = (name: string) => screen.queryByRole('heading', { level: 3, name })
+  const openPlan = () => {
+    const details = screen.getByText('2 routines').closest('details') as HTMLDetailsElement
+    details.open = true
+    fireEvent(details, new Event('toggle'))
+  }
+
+  it('folds the routines of the plan under its name', () => {
+    saveRoutines([routine('push'), routine('pull'), routine('extra')])
+    savePlans([plan(['push', 'pull'])])
+    renderHome()
+
+    expect(row('extra day')).toBeInTheDocument()
+    expect(row('push day')).not.toBeInTheDocument()
+
+    openPlan()
+    expect(row('push day')).toBeInTheDocument()
+  })
+
+  it('looks inside the plan when searching', () => {
+    saveRoutines([routine('push'), ...Array.from({ length: 9 }, (_, i) => routine(`other${i}`))])
+    savePlans([plan(['push'])])
+    renderHome()
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'push' } })
+    expect(row('push day')).toBeInTheDocument()
+    expect(row('other1 day')).not.toBeInTheDocument()
+  })
+
+  it('opens the plan for a routine that Undo brings back to it', () => {
+    saveRoutines([routine('push'), routine('pull')])
+    savePlans([plan(['push', 'pull'])])
+    renderHome()
+    openPlan()
+
+    fireEvent.click(screen.getByRole('button', { name: 'More options · push day' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(row('push day')).not.toBeInTheDocument()
+
+    const details = screen.getByText('1 routine').closest('details') as HTMLDetailsElement
+    details.open = false
+    fireEvent(details, new Event('toggle'))
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(row('push day')).toHaveFocus()
   })
 })

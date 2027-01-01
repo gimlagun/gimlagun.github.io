@@ -140,7 +140,9 @@ describe('Activity', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: 'Routine 39' })).toHaveFocus()
+    const heading = screen.getByRole('heading', { name: 'Routine 39' })
+    expect(heading).toHaveFocus()
+    expect(heading.closest('details')).toHaveAttribute('open')
   })
 
   it('leads from an exercise to its progress', () => {

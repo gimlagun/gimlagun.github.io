@@ -1,16 +1,16 @@
 import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Disclosure } from '@/components/Disclosure'
+import { SessionSets } from '@/components/SessionSets'
 import { BlockTimesList } from '@/components/workout/BlockTimesList'
-import { totalEntries } from '@/lib/blockHelpers'
 import { exercisePath } from '@/lib/exercisePath'
-import { formatDuration } from '@/lib/format'
+import { formatTotalTime } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { exerciseKey } from '@/lib/progression'
 import type { Actual, PerformedItem, WorkoutSession } from '@/lib/routines'
 import { dangerButton } from '@/lib/styles'
 import type { WeightUnit } from '@/lib/units'
+import { ActivityRow } from './ActivityRow'
 import { NoteField } from './NoteField'
 import { SetChip } from './SetChip'
 
@@ -66,82 +66,49 @@ export const SessionCard = memo(function SessionCard({
   )
 
   return (
-    <article className="rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3
-            id={`session-${session.id}`}
-            tabIndex={-1}
-            className="text-heading font-semibold tracking-tight"
-          >
-            {session.routineName}
-          </h3>
-          <p className="text-detail text-ink-muted">{date}</p>
-        </div>
-        <div className="text-right text-detail text-ink-muted">
-          <p className="tabular-nums">{formatDuration(session.durationSeconds)}</p>
-          <p>
-            {t('routines.sessionSets', {
-              done: session.items.length,
-              total: totalEntries(session.prescription),
-            })}
-          </p>
-        </div>
-      </div>
-
-      <BlockTimesList session={session} className="mt-3 flex flex-col gap-1 text-detail" />
-
-      {session.notes ? (
-        <p className="mt-3 border-t border-line pt-3 text-reading text-ink-muted">
-          {session.notes}
-        </p>
-      ) : null}
-
-      <Disclosure
-        className="mt-4 border-t border-line pt-1"
-        summary={
-          <>
-            {t('history.details')}
-            <span className="sr-only">
-              {' '}
-              · {session.routineName} · {date}
-            </span>
-          </>
-        }
+    <ActivityRow
+      id={`session-${session.id}`}
+      at={session.finishedAt}
+      name={session.routineName}
+      detail={session.notes}
+      value={formatTotalTime(session.durationSeconds)}
+    >
+      <p className="text-detail text-ink-muted">
+        {date} · <SessionSets session={session} />
+      </p>
+      <BlockTimesList session={session} className="mt-2 flex flex-col gap-1 text-detail" />
+      <NoteField note={session.notes} onSave={saveNotes} />
+      <ul className="mt-3 flex flex-col gap-3">
+        {groupItems(session.items).map((group) => (
+          <li key={group.key}>
+            <Link
+              to={group.path}
+              className="text-detail font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+            >
+              {group.exerciseName}
+            </Link>
+            <ul className="mt-1 flex flex-wrap gap-2">
+              {group.items.map((item) => (
+                <li key={`${item.roundIndex}-${item.setIndex}-${item.completedAt}`}>
+                  <SetChip
+                    item={item}
+                    unit={unit}
+                    onSave={(actual) => onSaveActual(session.id, item, actual)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={() => onDelete(session.id)}
+        aria-label={t('history.deleteSession', { name: session.routineName, date })}
+        className={`${dangerButton} mt-4`}
       >
-        <NoteField note={session.notes} onSave={saveNotes} />
-        <ul className="mt-3 flex flex-col gap-3">
-          {groupItems(session.items).map((group) => (
-            <li key={group.key}>
-              <Link
-                to={group.path}
-                className="text-detail font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
-              >
-                {group.exerciseName}
-              </Link>
-              <ul className="mt-1 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <li key={`${item.roundIndex}-${item.setIndex}-${item.completedAt}`}>
-                    <SetChip
-                      item={item}
-                      unit={unit}
-                      onSave={(actual) => onSaveActual(session.id, item, actual)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          onClick={() => onDelete(session.id)}
-          aria-label={t('history.deleteSession', { name: session.routineName, date })}
-          className={`${dangerButton} mt-4`}
-        >
-          {t('history.delete')}
-        </button>
-      </Disclosure>
-    </article>
+        {t('history.delete')}
+      </button>
+    </ActivityRow>
   )
 })

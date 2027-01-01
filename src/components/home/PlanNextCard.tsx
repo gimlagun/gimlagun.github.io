@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { RoutineFigure } from '@/components/RoutineFigure'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
 import { useToday } from '@/hooks/useToday'
@@ -72,34 +73,40 @@ export function PlanNextCard({
       )}
       {next ? (
         <>
-          <div>
-            <h2 id="plan-next-heading" className="text-detail font-medium text-ink-muted">
-              {rest === 'today' && leavesDayBetween(plan)
-                ? t('plans.nextAfterRest')
-                : t('plans.nextUp')}
-            </h2>
-            <p className="text-heading font-semibold tracking-tight">
-              <Link
-                to={`/routines/${next.routine.id}`}
-                className="underline-offset-4 hover:underline"
-              >
-                {next.routine.name}
-              </Link>
-              <span className="text-detail font-medium tracking-normal tabular-nums">
-                {' · '}
-                {formatEstimate(routineEstimate(next.routine.blocks))}
-              </span>
-            </p>
-            {rest ? (
-              <p className="mt-1 text-reading">
-                {t(`plans.rest.${rest}`, { count: plan.timesPerWeek })}
+          <div className="flex items-start gap-4">
+            <RoutineFigure routine={next.routine} />
+            <div className="min-w-0">
+              <h2 id="plan-next-heading" className="text-detail font-medium text-ink-muted">
+                {rest === 'today' && leavesDayBetween(plan)
+                  ? t('plans.nextAfterRest')
+                  : t('plans.nextUp')}
+              </h2>
+              <p className="text-heading font-semibold tracking-tight">
+                <Link
+                  to={`/routines/${next.routine.id}`}
+                  className="underline-offset-4 hover:underline"
+                >
+                  {next.routine.name}
+                </Link>
+                <span className="text-detail font-medium tracking-normal whitespace-nowrap tabular-nums">
+                  {' · '}
+                  {formatEstimate(routineEstimate(next.routine.blocks))}
+                </span>
               </p>
-            ) : null}
-            {last ? (
-              <p className="mt-1 text-detail text-ink-muted">
-                {t('plans.lastTime', { routine: last.routineName, when: daysAgo(last.finishedAt) })}
-              </p>
-            ) : null}
+              {rest ? (
+                <p className="mt-1 text-reading">
+                  {t(`plans.rest.${rest}`, { count: plan.timesPerWeek })}
+                </p>
+              ) : null}
+              {last ? (
+                <p className="mt-1 text-detail text-ink-muted">
+                  {t('plans.lastTime', {
+                    routine: last.routineName,
+                    when: daysAgo(last.finishedAt),
+                  })}
+                </p>
+              ) : null}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link

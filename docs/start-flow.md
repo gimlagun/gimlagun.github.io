@@ -35,6 +35,10 @@ on the user's situation; the first match wins:
 | Routines, no plan, something finished today | Done today, and the next routine with a quieter Start |
 | Routines, no plan                           | The next routine, **Start**                           |
 
+- **The next workout** shows the still figure of its first exercise (`RoutineFigure`) and has the only solid button of the page.
+- **Your routines** are rows (`RoutineRow`): figure, name, exercises and time, a quiet Start (an icon on a phone) and the menu. The
+  description is only on the routine's page. The routines of the plan in use are folded under its name; a search looks at all of
+  them. Below them, the last three workouts, each a link to its row in Activity.
 - **Deleting a routine** asks nothing. `UndoNotice`, a bar at the bottom, says it and puts it back in its place until the user
   goes to another screen (`undoDelete` of `RoutinesProvider`). Deleting it on its own page opens the home, with the same bar. A
   routine that a plan uses only leaves the list, and the bar says so.
@@ -60,7 +64,7 @@ on the user's situation; the first match wins:
   without a plan, three library routines the user does not have yet. Never the one for entry tests, which nothing the user tells the app asks for.
   They fit the answers of the plan in use (or the generator's last ones, or the first-run ones):
   equipment and areas to go easy on always, then sport, goal, level and time. They change every
-  day. Start is quieter than the plan's, and the workout counts for the plan only if it has that routine.
+  day. On a phone their purpose is left out. Start is quieter than the plan's, and the workout counts for the plan only if it has that routine.
 
 While a workout is in progress, the training bar is the way back to it, and nothing else is
 suggested.
@@ -178,6 +182,11 @@ year and body weight never go into the AI prompt.
 
 "New plan" opens the generator. Ready-made plans, the AI import and the manual editor are links
 below its form, under "Other ways to create a plan".
+
+## Activity (`/history`)
+
+One row per entry under its month: day, name, time, and the start of its note (`ActivityRow`). It opens in place with the sets, the note
+and Delete, or with the sets and the links of a result logged by hand. An address with `#session-<id>` opens that row.
 
 ## Empty screens
 

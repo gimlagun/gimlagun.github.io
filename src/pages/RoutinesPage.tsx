@@ -5,11 +5,13 @@ import { usePlans } from '@/hooks/usePlans'
 import { useActiveWorkout } from '@/hooks/useActiveWorkout'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
-import { formatDuration } from '@/lib/format'
+import { formatTotalTime } from '@/lib/format'
 import { formatDate } from '@/lib/locale'
 import { createSearchText, searchItems } from '@/lib/filter'
 import { plansUsingRoutine } from '@/lib/plans'
+import type { Routine } from '@/lib/routines'
 import { inputField } from '@/lib/styles'
+import { Disclosure } from '@/components/Disclosure'
 import { AddRoutineLinks } from '@/components/home/AddRoutineLinks'
 import { InstallInvitation } from '@/components/home/InstallInvitation'
 import { NextWorkoutCard } from '@/components/home/NextWorkoutCard'
@@ -18,8 +20,7 @@ import { PlanNextCard } from '@/components/home/PlanNextCard'
 import { StarterPicker } from '@/components/home/StarterPicker'
 import { SuggestedRoutines } from '@/components/home/SuggestedRoutines'
 import { VisitReasonQuestion } from '@/components/home/VisitReasonQuestion'
-import { RoutineCard } from '@/components/RoutineCard'
-import { SessionSets } from '@/components/SessionSets'
+import { RoutineRow } from '@/components/RoutineRow'
 import { UndoNotice } from '@/components/UndoNotice'
 
 /** From this many routines on, the list gets a search box. */
@@ -39,8 +40,15 @@ export function RoutinesPage() {
       ),
     [routines, showSearch, query],
   )
+  // The routines of the plan in use are folded under its name; a search looks at all of them.
+  const [planOpen, setPlanOpen] = useState(false)
+  const searching = showSearch && query.trim() !== ''
+  const inPlan = (routine: Routine) =>
+    !searching && currentPlan !== null && currentPlan.routineIds.includes(routine.id)
+  const planRoutines = visibleRoutines.filter(inPlan)
+  const otherRoutines = visibleRoutines.filter((routine) => !inPlan(routine))
   const [restored, setRestored] = useState<string | null>(null)
-  const sessions = useSessions().slice(0, 5)
+  const sessions = useSessions().slice(0, 3)
 
   const undoNotice = deleted ? (
     <UndoNotice
@@ -56,6 +64,9 @@ export function RoutinesPage() {
       onUndo={() => {
         undoDelete()
         setRestored(deleted.routine.id)
+        if (currentPlan?.routineIds.includes(deleted.routine.id)) {
+          setPlanOpen(true)
+        }
       }}
     />
   ) : null
@@ -67,6 +78,19 @@ export function RoutinesPage() {
       setRestored(null)
     }
   }, [restored])
+
+  const routineItem = (routine: Routine) => (
+    <li key={routine.id}>
+      <RoutineRow
+        routine={routine}
+        onDelete={() =>
+          deleteRoutine(routine.id, {
+            keepForPlans: plansUsingRoutine(plans, routine.id).length > 0,
+          })
+        }
+      />
+    </li>
+  )
 
   // The training bar leads back to a workout in progress, so nothing else is suggested then.
   const inProgress = activeWorkout !== null && activeWorkout.startedAt !== null
@@ -86,27 +110,23 @@ export function RoutinesPage() {
             {t('routines.viewAll')}
           </Link>
         </div>
-        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
+        <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface-raised">
           {sessions.map((session) => (
-            <li
-              key={session.id}
-              className="flex flex-wrap items-center justify-between gap-2 px-5 py-4"
-            >
-              <div>
-                <p className="font-medium">{session.routineName}</p>
-                <p className="text-detail text-ink-muted">
-                  {formatDate(session.finishedAt, {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}
-                </p>
-              </div>
-              <div className="text-right text-detail text-ink-muted">
-                <p className="tabular-nums">{formatDuration(session.durationSeconds)}</p>
-                <p>
-                  <SessionSets session={session} />
-                </p>
-              </div>
+            <li key={session.id}>
+              <Link
+                to={`/history#session-${session.id}`}
+                className="flex min-h-11 items-center gap-3 px-4 py-2 -outline-offset-2 transition-colors hover:bg-surface"
+              >
+                <span className="w-16 shrink-0 text-detail whitespace-nowrap text-ink-muted">
+                  {formatDate(session.finishedAt, { day: 'numeric', month: 'short' })}
+                </span>
+                <span className="min-w-0 flex-1 font-medium break-words">
+                  {session.routineName}
+                </span>
+                <span className="shrink-0 text-detail tabular-nums">
+                  {formatTotalTime(session.durationSeconds)}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -126,7 +146,7 @@ export function RoutinesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-10 pb-6">
+    <div className="flex flex-col gap-8 pb-6">
       <h1 className="text-title font-semibold tracking-tight">{t('home.title')}</h1>
 
       {inProgress ? null : currentPlan ? (
@@ -171,20 +191,35 @@ export function RoutinesPage() {
                   ? t('library.results', { count: visibleRoutines.length })
                   : ''}
             </p>
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {visibleRoutines.map((routine) => (
-                <li key={routine.id}>
-                  <RoutineCard
-                    routine={routine}
-                    onDelete={() =>
-                      deleteRoutine(routine.id, {
-                        keepForPlans: plansUsingRoutine(plans, routine.id).length > 0,
-                      })
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
+            {visibleRoutines.length > 0 ? (
+              <ul className="divide-y divide-line rounded-2xl border border-line bg-surface-raised">
+                {planRoutines.length > 0 && currentPlan ? (
+                  <li>
+                    <Disclosure
+                      row
+                      open={planOpen}
+                      onToggle={setPlanOpen}
+                      summaryClassName="min-h-14 px-4 py-2"
+                      summary={
+                        <>
+                          <span className="block font-medium break-words">{currentPlan.name}</span>
+                          <span className="block text-detail">
+                            {t('library.results', { count: planRoutines.length })}
+                          </span>
+                        </>
+                      }
+                    >
+                      {planOpen ? (
+                        <ul className="divide-y divide-line border-t border-l-4 border-line">
+                          {planRoutines.map(routineItem)}
+                        </ul>
+                      ) : null}
+                    </Disclosure>
+                  </li>
+                ) : null}
+                {otherRoutines.map(routineItem)}
+              </ul>
+            ) : null}
           </div>
         ) : null}
       </section>

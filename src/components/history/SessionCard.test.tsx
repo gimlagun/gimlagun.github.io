@@ -34,7 +34,7 @@ const session: WorkoutSession = {
 }
 
 describe('SessionCard block times', () => {
-  it('shows one line per timed block, in order, without opening the details', () => {
+  it('shows one line per timed block, in order', () => {
     card({ ...session, blockTimes: { la: [90], ft: [754] } })
 
     const lines = screen.getAllByRole('listitem').map((item) => item.textContent)

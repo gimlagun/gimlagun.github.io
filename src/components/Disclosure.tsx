@@ -6,6 +6,7 @@ export function Disclosure({
   summary,
   children,
   boxed = false,
+  row = false,
   open,
   onToggle,
   className = '',
@@ -15,6 +16,8 @@ export function Disclosure({
   children: ReactNode
   /** With a border around it, and the chevron at the far end. */
   boxed?: boolean
+  /** The whole line of a list, with the chevron at the far end. */
+  row?: boolean
   open?: boolean
   onToggle?: (open: boolean) => void
   className?: string
@@ -29,10 +32,10 @@ export function Disclosure({
     >
       <summary
         className={`flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden ${
-          boxed ? 'justify-between py-3' : 'w-fit'
+          boxed ? 'justify-between py-3' : row ? 'justify-between' : 'w-fit'
         } ${summaryClassName}`}
       >
-        <span className="min-w-0">{summary}</span>
+        <span className={`min-w-0 ${row ? 'flex-1' : ''}`}>{summary}</span>
         <span className="transition-transform [details[open]>summary>&]:rotate-180">
           <Chevron open={false} />
         </span>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { RoutineFigure } from '@/components/RoutineFigure'
 import { RoutineStats } from '@/components/RoutineStats'
 import { useRoutines } from '@/hooks/useRoutines'
 import { useSessions } from '@/hooks/useSessions'
@@ -33,7 +34,8 @@ export function NextWorkoutCard() {
           {t('home.doneToday', { routine: doneToday.routineName })}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-start gap-4">
+        <RoutineFigure routine={routine} />
         <div className="min-w-0">
           <h2 id="next-workout-heading" className="text-detail font-medium text-ink-muted">
             {t('home.nextTitle')}
@@ -50,6 +52,8 @@ export function NextWorkoutCard() {
               : t('home.neverDone')}
           </p>
         </div>
+      </div>
+      <div>
         <Link
           to={`/workout/${routine.id}`}
           aria-label={t('home.startRoutine', { routine: routine.name })}

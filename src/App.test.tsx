@@ -1523,11 +1523,9 @@ describe('App', () => {
     await renderAt('/history')
 
     expect(screen.getByRole('heading', { name: 'Push day' })).toBeInTheDocument()
-    expect(screen.getByText('View exercises')).toBeInTheDocument()
     expect(screen.getAllByText('10 × 40 kg')).toHaveLength(1)
-    expect(screen.getByText('1 / 2 sets')).toBeInTheDocument()
-    expect(screen.getByText('42:00')).toBeInTheDocument()
-    expect(screen.getByText('42 min')).toBeInTheDocument()
+    expect(screen.getByText(/1 \/ 2 sets/)).toBeInTheDocument()
+    expect(screen.getAllByText('42 min')).toHaveLength(2)
     expect(screen.getByText('400 kg')).toBeInTheDocument()
   })
 
@@ -1658,7 +1656,7 @@ describe('App', () => {
     await renderAt('/routines')
 
     expect(screen.getByRole('heading', { name: 'Next' })).toBeInTheDocument()
-    expect(screen.getByText('Upper / Lower')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Upper / Lower' })).toBeInTheDocument()
   })
 
   it('inspects a plan down to the exercises of each session', async () => {

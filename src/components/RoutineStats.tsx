@@ -8,9 +8,11 @@ import { routineEstimate } from '@/lib/timeEstimate'
 export function RoutineStats({
   routine,
   className,
+  withSets = true,
 }: {
   routine: Pick<Routine, 'blocks'>
   className?: string
+  withSets?: boolean
 }) {
   const { t } = useTranslation()
   const exercises = exerciseCount(routine.blocks)
@@ -22,7 +24,7 @@ export function RoutineStats({
     <p className={`text-detail font-medium ${className ?? ''}`}>
       {[
         exercises > 0 && t('plans.exerciseCount', { count: exercises }),
-        sets > 0 && t('progress.setCount', { count: sets }),
+        withSets && sets > 0 && t('progress.setCount', { count: sets }),
         seconds > 0 && formatEstimate(seconds),
       ]
         .filter(Boolean)
