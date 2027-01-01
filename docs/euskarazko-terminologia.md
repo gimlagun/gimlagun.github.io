@@ -43,8 +43,8 @@ Euskaltermek zenbaki bat jartzen du termino bakoitzaren ondoan; (4) da hemen iku
 | `eserialdi`    | [Binke][binke]                                                                                                                                                                               |
 | `kokoriko`     | [Gorputz Hezkuntzaren Hiztegia][pe] (4) eta [Osakidetza][osakidetza], kokoriko jartzeko bakarrik, ez ariketarentzat                                                                          |
 
-**Gimlagunen: `squata`.** Laburra da eta erraz elkartzen da (`aurreko squata`, `goblet squata`). Aurka: Euskaltzaindiak ez du
-jasotzen, eta Elhuyarren euskarazko `squat` sarrera etxe-okupazioari dagokio.
+**Gimlagunen: `squata`.** Laburra da eta erraz elkartzen da (`aurreko squata`, `goblet squata`). Aurka: ez Euskaltzaindiak ez
+Elhuyarrek ez dute jasotzen.
 
 ### Lunge (es. _zancada_)
 
