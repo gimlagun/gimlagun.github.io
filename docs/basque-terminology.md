@@ -3,6 +3,9 @@
 Which Basque words the app uses for exercises, equipment, muscles and training, why, and what else could be said. The words
 themselves live in `src/data/exercises.ts` and `src/i18n/locales/eu.json`.
 
+A shorter version in Basque, for readers outside the project, is in [euskarazko-terminologia.md](euskarazko-terminologia.md):
+change both together.
+
 Dictionaries were consulted on 2027-01-01. No Basque-speaking coach or terminologist has reviewed these choices.
 
 ## In short
