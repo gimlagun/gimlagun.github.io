@@ -25,6 +25,7 @@ describe('sport pages', () => {
       'racket-strength',
       'racket-strength-home',
       'all-sports-strength',
+      'jump-and-land',
     ])
     expect(sportPageById('padel-and-tennis')?.plans.map(({ id }) => id)).toEqual([
       'padel-and-tennis',
@@ -49,7 +50,9 @@ describe('sport pages', () => {
     [...hub.stages, ...hub.qualities, ...hub.questions].flatMap(({ links }) => links ?? [])
 
   it('leads from every quality of a hub to exercises and to a routine for the sport, or for anyone', () => {
-    expect(hubs.map(({ page }) => page.id)).toContain('skiing')
+    expect(hubs.map(({ page }) => page.id)).toEqual(
+      expect.arrayContaining(['skiing', 'padel-and-tennis']),
+    )
     for (const { page, hub } of hubs) {
       expect(hub.qualities.length, page.id).toBeGreaterThanOrEqual(3)
       expect(hub.qualities.length, page.id).toBeLessThanOrEqual(5)
@@ -81,7 +84,7 @@ describe('sport pages', () => {
         expect(names).toContain(name)
       }
       const cited = new Set(hub.known.flatMap(({ sources }) => sources))
-      expect([...cited].sort()).toEqual(hub.sources.map((_, index) => index + 1))
+      expect([...cited].sort((a, b) => a - b)).toEqual(hub.sources.map((_, index) => index + 1))
     }
   })
 

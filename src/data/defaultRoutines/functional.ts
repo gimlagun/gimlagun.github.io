@@ -832,7 +832,7 @@ export const functionalRoutines: DefaultRoutine[] = [
     id: 'jump-and-land',
     category: 'functional',
     levels: ['intermediate'],
-    sports: ['basketball', 'football', 'running', 'skiing'],
+    sports: ['basketball', 'football', 'running', 'skiing', 'tennis', 'padel'],
     equipment: ['box', 'bodyweight', 'wall'],
     name: { en: 'Jump and land', es: 'Saltar y caer', eu: 'Jauzi egin eta lurreratu' },
     purpose: {

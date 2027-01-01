@@ -2,6 +2,7 @@ import { defaultRoutines, type DefaultRoutine } from './defaultRoutines'
 import type { LocalizedText, SportId } from './exercises'
 import { libraryPlanGroup, libraryPlans, libraryPlanSports, type LibraryPlan } from './libraryPlans'
 import type { SportHub } from './sportHubs/model'
+import { padelAndTennisHub } from './sportHubs/padelAndTennis'
 import { skiingHub } from './sportHubs/skiing'
 import { sportPageIds, type SportPageId } from './sportsWithRoutines'
 
@@ -258,30 +259,21 @@ export const sportPageTexts: Record<SportPageId, SportPageText> = {
   },
   'padel-and-tennis': {
     title: {
-      en: 'Strength training for padel and tennis',
-      es: 'Entrenamiento de fuerza para pádel y tenis',
-      eu: 'Padelerako eta tenisarako indar-entrenamendua',
+      en: 'Training for padel and tennis',
+      es: 'Entrenamiento para pádel y tenis',
+      eu: 'Padelerako eta tenisarako entrenamendua',
     },
     intro: {
       en: 'Stronger side steps, turns and shoulders for the court, with a two-day plan for the gym and home.',
       es: 'Más fuerza en los pasos laterales, los giros y los hombros, con un plan de dos días para el gimnasio y casa.',
       eu: 'Indar gehiago alboko urratsetan, biraketetan eta sorbaldetan, gimnasiorako eta etxerako bi eguneko plan batekin.',
     },
-    why: {
-      en: 'In tennis, strength training made serves a little faster, and trunk work alone did not. Padel has very few studies, but it asks for much the same: moving sideways, turning and hitting overhead.',
-      es: 'En tenis, entrenar la fuerza hizo los saques un poco más rápidos, y trabajar solo el tronco no. En pádel hay muy pocos estudios, pero pide casi lo mismo: moverse de lado, girar y golpear por encima de la cabeza.',
-      eu: 'Tenisean, indarra entrenatzeak sakeak pixka bat azkartu zituen; enborra bakarrik lantzeak, ez. Padelean oso ikerketa gutxi dago, baina ia gauza bera eskatzen du: albora mugitzea, biratzea eta buru gainetik jotzea.',
-    },
-    train: {
-      en: 'Legs first, with sideways work. Then rotation, shoulders, and calves or forearms, on both sides and not only the one that holds the racket.',
-      es: 'Primero las piernas, con trabajo lateral. Después rotación, hombros y gemelos o antebrazos, en los dos lados y no solo en el de la pala o la raqueta.',
-      eu: 'Lehenik hankak, alboetarako lanarekin. Gero biraketa, sorbaldak eta bikiak edo besaurreak, bi aldeetan, ez bakarrik palarena edo erraketarena.',
-    },
     when: {
       en: 'On days without a match, and not the day before one. In a week with many matches, one strength day is enough.',
       es: 'En días sin partido, y nunca el día antes. En una semana con muchos partidos, basta un día de fuerza.',
       eu: 'Partidarik gabeko egunetan, eta inoiz ez partida baten aurrekoan. Partida asko dituzun astean, nahikoa da indar-egun bat.',
     },
+    hub: padelAndTennisHub,
   },
 }
 

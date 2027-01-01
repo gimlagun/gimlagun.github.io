@@ -282,6 +282,25 @@ What is our choice: the order and doses, jumps when they are due (as in tennis, 
 same share as the other court sports, and no balance on every session. Short sessions make the sideways work a main lift, or the time limit drops it, and beginners do no
 row, or it takes the place of the trunk. The routines have no jumps in them and say to leave them for another day before a match.
 
+What the page of the sport (`src/data/sportHubs/padelAndTennis.ts`) says beyond the routines, and how sure it is. Searched on 2027-01-01, padel apart from tennis:
+
+- **Strength, jumps and trunk work make tennis players stronger and quicker.** In 23 trials of 743 players, serve speed, agility, sprints and strength improved, and the
+  accuracy of the serve did not clearly [109]. Jumps did most for serve speed and sprints, trunk work for agility, and strength work for strength, but less for agility. Twice a week was typical. The middle average age
+  was 15.5, so for adults who play for fun it is a hint. Serve speed and power improved more in those over 18.
+- **Agility needs no routine of its own here.** It improves with the rest, `racket-strength-home` opens with side steps, and `jump-and-land`, now for both sports too, has the landings.
+- **Intervals work, and matches already give some.** In 31 men who compete, six weeks of intervals or repeated sprints raised VO2max by 5 to 6% [110]. An hour of singles had men of about 45 at 148 to 150 beats per minute, at
+  any level [111]. In 12 people, singles asked more of the heart than doubles or padel, which were alike [112]. So cardio comes last, for who plays little or loses their breath. The dose is our choice.
+- **Playing does not make you stronger,** as far as one small trial tells: 12 weeks of padel once a week improved the balance of adult football players, not their strength [113].
+- **Shoulder:** programs of strength and control went with 51% fewer shoulder injuries in handball and volleyball, with very low certainty [33]. But 8 weeks with a band did not even make the shoulders of 92 young
+  handball players stronger [114]. None was on racket sports. So it is a small dose, and the page says how weak this is.
+- **Elbow:** exercise helps who already has pain, a little more than waiting, passive treatment or injections, in 30 trials of 2123 people [115]. No trial was found on avoiding it in players. That the reverse wrist curl helps is our reasoning.
+- **Calves:** age and an earlier strain were what best predicted calf strains, in football, rugby, basketball and triathlon [116]. In 457 Belgian padel players, more than half of the injuries were in the legs, and being over 30 went with them [117].
+  No trial was found on training the calves of players.
+- **Warming up:** of 317 adults who play tennis for fun, those who kept to a program had no fewer injuries in all, only fewer from overuse at 12 months [118]. They chose how much to do. Surveys find no benefit, or the
+  opposite [117]. So the page explains how to do it and promises nothing. The content is that of the padel guide of the British tennis association [119].
+- **People play all year,** so "Where are you now?" goes by how often they play, and by a tournament near. Published guides ask for two or three strength days, and one in weeks of competition [120, 121]. That agrees with
+  what is known about [keeping strength](#skiing-during-the-season). One free day on each side of a match is our advice.
+
 ### Swimming, cycling and hiking
 
 Each has a gym routine and one for home without equipment: `swim-strength`, `cycling-strength` and `hiking-strength`, and the same names with
@@ -912,3 +931,26 @@ Read on 2026-12-27 on PubMed, abstract only unless noted. Numbers here are not t
 106. Ski Utah. [In defense of lifting heavy](https://www.skiutah.com/blog/authors/abby-stanislaw/in-defense-of-lifting-heavy). By a coach.
 107. StrengthLog. [Strength training for skiing](https://www.strengthlog.com/strength-training-for-skiing/). Its first half was read.
 108. Uphill Athlete. [Free pre-season training plan for skiers](https://uphillathlete.com/skiing/free-pre-ski-season-training-plan-for-backcountry-skiers/).
+109. Zhou Y, et al. Effects of neuromuscular training on tennis players. _BMC Sports Sci Med Rehabil._ 2025;17:172.
+     [PMC12219898](https://pmc.ncbi.nlm.nih.gov/articles/PMC12219898/). 23 trials. Read in part.
+110. Fernandez-Fernandez J, et al. High-intensity interval training vs. repeated-sprint training in tennis. _J Strength Cond Res._ 2012;26:53-62.
+     [doi](https://doi.org/10.1519/JSC.0b013e318220b4ff). Read as an abstract.
+111. Fernandez-Fernandez J, et al. Advanced and recreational veteran tennis players. _J Strength Cond Res._ 2009;23:604-610.
+     [doi](https://doi.org/10.1519/JSC.0b013e318194208a). 20 men. Read as an abstract.
+112. Armstrong C, et al. Match load between padel and singles and doubles tennis. _Int J Sports Physiol Perform._ 2023;18:512-522.
+     [doi](https://doi.org/10.1123/ijspp.2022-0330). Read as an abstract.
+113. Ricotti L, et al. Padel activity and proprioception training on soccer players. _J Sports Med Phys Fitness._ 2024;64:737-748.
+     [doi](https://doi.org/10.23736/S0022-4707.23.15430-2). 28 men in three groups. Read as an abstract.
+114. Fredriksen H, et al. Shoulder external rotation strength training for youth handball players. _J Orthop Sports Phys Ther._ 2021;51:174-187.
+     [doi](https://doi.org/10.2519/jospt.2021.9957). Read as an abstract.
+115. Karanasios S, et al. Exercise interventions in lateral elbow tendinopathy. _Br J Sports Med._ 2021;55:477-485.
+     [doi](https://doi.org/10.1136/bjsports-2020-102525). Low or very low certainty. Read as an abstract.
+116. Green B, Pizzari T. Calf muscle strain injuries in sport. _Br J Sports Med._ 2017;51:1189-1194.
+     [doi](https://doi.org/10.1136/bjsports-2016-097177). 10 studies. Read as an abstract.
+117. Declève P, et al. Prevalence and injury profiles for recreational padel players. _Phys Ther Sport._ 2025;75:8-14.
+     [doi](https://doi.org/10.1016/j.ptsp.2025.07.002). A survey. Read as an abstract.
+118. Render A, et al. Tennis 10+ warm-up and cool-down program. _Sports Health._ 2026;18:47-56.
+     [PMC12660129](https://pmc.ncbi.nlm.nih.gov/articles/PMC12660129/). Not drawn by lot. Read as an abstract.
+119. LTA Padel. [Padel warm-up exercises](https://www.ltapadel.org.uk/play/how-to-get-started-playing-padel/padel-warm-up-exercises/).
+120. Padel Addict. [10 ejercicios fundamentales](https://www.padeladdict.com/ejercicios-preparacion-fisica-de-padel/). In Spanish.
+121. StrengthLog. [Strength training for tennis](https://www.strengthlog.com/strength-training-for-tennis/). Its first part was read.
