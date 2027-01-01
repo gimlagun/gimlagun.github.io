@@ -946,7 +946,7 @@
   },
   "profile": {
     "title": "Zure profila",
-    "intro": "Aukerakoa. Errutina eta plan berriak hortik abiatzen dira.",
+    "intro": "Aukerakoa. Errutina eta plan berriak hortik abiatzen dira. Erantzun bakoitza berehala gordetzen da.",
     "clear": "Ezabatu profila",
     "saveFailed": "Ezin izan da zure profila gailu honetan gorde.",
     "forYou": "Zuretzat:",
@@ -960,7 +960,10 @@
     "sportsHint": "Forma orokorreko errutinak haietara egokitzen dira: arintasun gehiago saskibaloirako, futbolerako, tenisarako, padelerako eta eskirako, eta oreka gehiago mendi-ibilietarako, eskirako eta surferako.",
     "bodyWeight": "Gorputz-pisua ({{unit}})",
     "bodyWeightHint": "Aurrerapenean, barrarekin altxatzen duzuna zure pisuarekin alderatzen du.",
-    "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat."
+    "bodyWeightError": "Idatzi {{min}} eta {{max}} {{unit}} arteko pisu bat.",
+    "about": "Zuri buruz",
+    "change": "Aldatu",
+    "notChanged": "Hemen aldatzen duzunak ez du zure profila aldatzen."
   },
   "otherCardio": {
     "label": "Aplikaziotik kanpoko kardioa",
@@ -1689,7 +1692,6 @@
       "title": "Egin iezadazu errutina bat",
       "focus": "Zer entrenatu",
       "time": "Denbora",
-      "more": "Materiala eta maila",
       "equipment": {
         "none": "Materialik gabe",
         "home": "Etxeko materiala",
@@ -1727,7 +1729,8 @@
           "yesterday": "Atzo tiraketa-ariketak egin zenituelako aukeratu da."
         }
       },
-      "discardConfirm": "Errutina honetan egindako aldaketak baztertu?"
+      "discardConfirm": "Errutina honetan egindako aldaketak baztertu?",
+      "see": "Ikusi errutina: {{name}}"
     }
   },
   "sync": {

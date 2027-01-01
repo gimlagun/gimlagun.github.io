@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackLink } from '@/components/BackLink'
-import { experienceLevelIds } from '@/data/planTemplates'
 import { useProfile } from '@/hooks/useProfile'
 import { useWeightUnit } from '@/hooks/useWeightUnit'
 import { formatNumber } from '@/lib/locale'
@@ -11,18 +10,12 @@ import {
   MIN_BODY_WEIGHT_KG,
   type ProfileAnswers,
 } from '@/lib/profile'
-import { choiceChip, compactButton } from '@/lib/styles'
+import { compactButton } from '@/lib/styles'
 import { formatWeight, toDisplayWeight, toKilograms } from '@/lib/units'
-import {
-  BalancePicker,
-  EaseOnPicker,
-  EquipmentPicker,
-  OtherCardioPicker,
-  SportsPicker,
-} from '@/components/GeneratorAnswers'
+import { SportsPicker } from '@/components/GeneratorAnswers'
+import { PersonalQuestions } from '@/components/PersonalQuestions'
 import { ProfileNumberField } from '@/components/ProfileFields'
-
-const legendClass = 'mb-2 text-detail font-semibold'
+import { Question } from '@/components/Question'
 
 /** The optional answers new routines and plans start from. Saved at once. */
 export function ProfilePage() {
@@ -81,74 +74,37 @@ export function ProfilePage() {
         <p className="mt-3 text-ink-muted">{t('profile.intro')}</p>
       </header>
 
-      <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface-raised p-5 sm:p-6">
-        <fieldset>
-          <legend className={legendClass}>{t('planGenerator.experience')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {experienceLevelIds.map((id) => {
-              const selected = profile?.experience === id
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => save({ experience: selected ? null : id })}
-                  className={choiceChip(selected)}
-                >
-                  {t(`library.levels.${id}`)}
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={legendClass}>{t('planGenerator.equipment')}</legend>
-          <EquipmentPicker
-            equipment={profile?.equipment ?? null}
-            onChange={(equipment) => save({ equipment })}
-          />
-        </fieldset>
-        <div key={clears} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-          <ProfileNumberField
-            label={t('profile.birthYear')}
-            hint={t('profile.birthYearHint')}
-            shown={String(profile?.birthYear ?? '')}
-            inputMode="numeric"
-            onCommit={saveBirthYear}
-          />
-          <ProfileNumberField
-            // Another unit is another text for the same weight.
-            key={unit}
-            label={t('profile.bodyWeight', { unit })}
-            hint={t('profile.bodyWeightHint')}
-            shown={formatWeight(profile?.bodyWeightKg ?? null, unit)}
-            inputMode="decimal"
-            onCommit={saveBodyWeight}
-          />
-        </div>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={legendClass}>{t('planGenerator.easeOn')}</legend>
-          <EaseOnPicker easeOn={profile?.easeOn ?? []} onChange={(easeOn) => save({ easeOn })} />
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={legendClass}>{t('profile.sports')}</legend>
-          <SportsPicker sports={profile?.sports ?? []} onChange={(sports) => save({ sports })} />
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={legendClass}>{t('otherCardio.label')}</legend>
-          <OtherCardioPicker
-            value={profile?.otherCardio ?? null}
-            onChange={(otherCardio) => save({ otherCardio })}
-          />
-        </fieldset>
-        <fieldset className="flex flex-col gap-2">
-          <legend className={legendClass}>{t('balanceWork.label')}</legend>
-          <BalancePicker
-            value={profile?.balance ?? null}
-            onChange={(balance) => save({ balance })}
-          />
-        </fieldset>
+      <PersonalQuestions
+        answers={{
+          experience: profile?.experience ?? null,
+          equipment: profile?.equipment ?? null,
+          easeOn: profile?.easeOn ?? null,
+          otherCardio: profile?.otherCardio ?? null,
+          balance: profile?.balance ?? null,
+        }}
+        onChange={save}
+        canUnset
+      />
+      <Question label={t('profile.sports')}>
+        <SportsPicker sports={profile?.sports ?? []} onChange={(sports) => save({ sports })} />
+      </Question>
+      <div key={clears} className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <ProfileNumberField
+          label={t('profile.birthYear')}
+          hint={t('profile.birthYearHint')}
+          shown={String(profile?.birthYear ?? '')}
+          inputMode="numeric"
+          onCommit={saveBirthYear}
+        />
+        <ProfileNumberField
+          // Another unit is another text for the same weight.
+          key={unit}
+          label={t('profile.bodyWeight', { unit })}
+          hint={t('profile.bodyWeightHint')}
+          shown={formatWeight(profile?.bodyWeightKg ?? null, unit)}
+          inputMode="decimal"
+          onCommit={saveBodyWeight}
+        />
       </div>
 
       {failed ? (

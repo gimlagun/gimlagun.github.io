@@ -9,6 +9,21 @@ function sameSet(a: readonly string[], b: readonly string[]): boolean {
   return a.every((item) => b.includes(item)) && b.every((item) => a.includes(item))
 }
 
+/** What a profile is for, while there is none. */
+export function ProfileInvite() {
+  const { t } = useTranslation()
+  const { profile } = useProfile()
+
+  return profile ? null : (
+    <p className="text-detail text-ink-muted">
+      {t('profile.invite')}{' '}
+      <Link to="/profile" className="font-medium text-accent underline-offset-4 hover:underline">
+        {t('profile.setUp')}
+      </Link>
+    </p>
+  )
+}
+
 /**
  * The way from a generator to the profile. Says when the answers are the profile's, and what a
  * profile is for when there is none.
@@ -56,12 +71,13 @@ export function ProfileNote({
         )
       : []
 
+  if (profile === null) {
+    return <ProfileInvite />
+  }
+
   let text = ''
   let link = t('profile.title')
-  if (profile === null) {
-    text = t('profile.invite')
-    link = t('profile.setUp')
-  } else if (parts.length > 0) {
+  if (parts.length > 0) {
     text = `${t('profile.forYou')} ${parts.join(' · ')}`
     link = t('profile.link')
   }

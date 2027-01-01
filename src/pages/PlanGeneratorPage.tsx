@@ -9,12 +9,8 @@ import { ProfileNote } from '@/components/ProfileNote'
 import { WeeklyVolume } from '@/components/WeeklyVolume'
 import { PlanSourcePreview } from '@/components/PlanSourcePreview'
 import { TimesPerWeekPicker } from '@/components/TimesPerWeekPicker'
-import {
-  BalancePicker,
-  EaseOnPicker,
-  EquipmentPicker,
-  OtherCardioPicker,
-} from '@/components/GeneratorAnswers'
+import { PersonalQuestionsFold } from '@/components/PersonalQuestions'
+import { Choices, Question } from '@/components/Question'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { exerciseCatalog, sportIds, type EquipmentId, type SportId } from '@/data/exercises'
 import {
@@ -53,7 +49,7 @@ import { hashString } from '@/lib/random'
 import { loadSessions } from '@/lib/routines'
 import { loadStarterAnswers } from '@/lib/starter'
 import type { BlockEdit } from '@/lib/swapExercise'
-import { bottomBar, choiceChip, inputField, primaryButton, secondaryButton } from '@/lib/styles'
+import { bottomBar, inputField, primaryButton, secondaryButton } from '@/lib/styles'
 import { countEvent } from '@/lib/usage'
 import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
 
@@ -64,12 +60,6 @@ const GOALS = [
   'conditioning',
   'sport',
 ] as const satisfies readonly GeneratorGoal[]
-
-const EXPERIENCES = [
-  'beginner',
-  'intermediate',
-  'advanced',
-] as const satisfies readonly ExperienceLevel[]
 
 const SESSION_LENGTHS = [20, 30, 45, 60, 75] as const
 const OTHER_WAYS = [
@@ -523,7 +513,7 @@ export function PlanGeneratorPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-8 pb-6">
+    <form onSubmit={handleSubmit} className="flex max-w-3xl flex-col gap-6 pb-6">
       <header>
         <BackLink to="/plans">{t('plans.backToPlans')}</BackLink>
         <h1
@@ -537,23 +527,12 @@ export function PlanGeneratorPage() {
 
       {draftNotice}
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('planGenerator.goal')}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {GOALS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={goal === id}
-              onClick={() => setGoal(id)}
-              className={choiceChip(goal === id)}
-            >
-              {t(`planGenerator.goals.${id}`)}
-            </button>
-          ))}
-        </div>
+      <Question label={t('planGenerator.goal')}>
+        <Choices
+          options={GOALS.map((id) => ({ id, label: t(`planGenerator.goals.${id}`) }))}
+          value={goal}
+          onChange={setGoal}
+        />
 
         {goal === 'sport' ? (
           <div className="flex flex-col gap-1.5 sm:max-w-xs">
@@ -575,88 +554,35 @@ export function PlanGeneratorPage() {
             </select>
           </div>
         ) : null}
-      </fieldset>
+      </Question>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('planGenerator.experience')}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {EXPERIENCES.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={experience === id}
-              onClick={() => setExperience(id)}
-              className={choiceChip(experience === id)}
-            >
-              {t(`library.levels.${id}`)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('plans.timesHeading')}
-        </legend>
+      <Question label={t('plans.timesHeading')}>
         <TimesPerWeekPicker value={timesPerWeek} onChange={setTimesPerWeek} />
-      </fieldset>
+      </Question>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('planGenerator.sessionLength')}
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {SESSION_LENGTHS.map((minutes) => (
-            <button
-              key={minutes}
-              type="button"
-              aria-pressed={sessionMinutes === minutes}
-              onClick={() => setSessionMinutes(minutes)}
-              className={choiceChip(sessionMinutes === minutes)}
-            >
-              {t('planGenerator.minutes', { count: minutes })}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('planGenerator.equipment')}
-        </legend>
-        <EquipmentPicker equipment={equipment} onChange={setEquipment} />
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('planGenerator.easeOn')}
-        </legend>
-        <EaseOnPicker easeOn={easeOn} onChange={setEaseOn} />
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-heading font-semibold tracking-tight">
-          {t('balanceWork.label')}
-        </legend>
-        <BalancePicker
-          value={balance ?? null}
-          onChange={(value) => setBalance(value ?? undefined)}
+      <Question label={t('planGenerator.sessionLength')}>
+        <Choices
+          options={SESSION_LENGTHS.map((minutes) => ({
+            id: minutes,
+            label: t('planGenerator.minutes', { count: minutes }),
+          }))}
+          value={sessionMinutes}
+          onChange={setSessionMinutes}
         />
-      </fieldset>
+      </Question>
 
-      {joinsQualities({ goal, sessionMinutes }) ? (
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-heading font-semibold tracking-tight">
-            {t('otherCardio.label')}
-          </legend>
-          <OtherCardioPicker
-            value={otherCardio ?? null}
-            onChange={(value) => setOtherCardio(value ?? undefined)}
-          />
-        </fieldset>
-      ) : null}
+      <PersonalQuestionsFold
+        answers={{ experience, equipment, easeOn, balance, otherCardio }}
+        onChange={(next) => {
+          setExperience(next.experience)
+          setEquipment(next.equipment)
+          setEaseOn(next.easeOn)
+          setBalance(next.balance)
+          setOtherCardio(next.otherCardio)
+        }}
+        asksCardio={joinsQualities({ goal, sessionMinutes })}
+        sports={weekUsesSports(options, sports) ? sports : []}
+      />
 
       <PlanDisclaimer />
 

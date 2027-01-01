@@ -54,16 +54,20 @@ Generated and ready-made plans are general fitness guidance, not professional ad
 | -------------- | -------------------------------------------------------------------------- | --------------- |
 | Goal           | Get stronger, build muscle, general fitness, conditioning, support a sport | General fitness |
 | Sport          | One of `sportIds`, only when the goal is to support a sport                | -               |
-| Experience     | Beginner, intermediate, advanced                                           | Beginner        |
 | Times a week   | 1 to 7                                                                     | 3               |
 | Session length | 20, 30, 45, 60 or 75 minutes                                               | 45              |
+| Experience     | Beginner, intermediate, advanced                                           | Beginner        |
 | Equipment      | Presets (none, home, full gym) that can then be edited                     | Full gym        |
 | Go easy on     | Knees, lower back, shoulders, wrists, jumping (optional, multiple)         | None            |
-| Balance work   | By age, always or never                                                    | By age          |
 | Other cardio   | Little, some or plenty outside the app; only for general fitness           | Not answered    |
+| Balance work   | By age, always or never                                                    | By age          |
 
-An optional profile (`src/lib/profile.ts`) may hold the experience, equipment, "go easy on" and
-balance answers, which then stand in for these. When it has exactly one sport, a sport plan starts with that one.
+The questions are asked in this order. Those from experience on are about the user: `PersonalQuestions` asks them here, in
+the routine generator and in the profile, with the same words, order and look (`Question`, `Choices`).
+
+An optional profile (`src/lib/profile.ts`) may hold the experience, equipment, "go easy on", other cardio and
+balance answers, which then stand in for these. What it answers is folded into one line, **About you**, with "Change"
+(`PersonalQuestionsFold`), and only the rest is asked. A change there never writes the profile. When it has exactly one sport, a sport plan starts with that one.
 
 A plan is a list of sessions that take turns, without weekdays ([training-plans.md](training-plans.md)), so a count is
 enough. The rules that need a week, about rest between hard sessions, look at the usual one for that count: see

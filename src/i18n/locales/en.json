@@ -946,7 +946,7 @@
   },
   "profile": {
     "title": "Your profile",
-    "intro": "Optional. New routines and plans start from it.",
+    "intro": "Optional. New routines and plans start from it. Each answer is saved at once.",
     "clear": "Clear profile",
     "saveFailed": "Your profile could not be saved on this device.",
     "forYou": "For you:",
@@ -960,7 +960,10 @@
     "sportsHint": "General fitness routines adapt to them: more agility for basketball, football, tennis, padel and skiing, and more balance for hiking, skiing and surfing.",
     "bodyWeight": "Body weight ({{unit}})",
     "bodyWeightHint": "Compares your barbell lifts with your weight in Progress.",
-    "bodyWeightError": "Enter a weight from {{min}} to {{max}} {{unit}}."
+    "bodyWeightError": "Enter a weight from {{min}} to {{max}} {{unit}}.",
+    "about": "About you",
+    "change": "Change",
+    "notChanged": "Answers changed here leave your profile as it is."
   },
   "otherCardio": {
     "label": "Cardio outside the app",
@@ -1689,7 +1692,6 @@
       "title": "Make me a routine",
       "focus": "What to train",
       "time": "Time",
-      "more": "Equipment and level",
       "equipment": {
         "none": "No equipment",
         "home": "Home equipment",
@@ -1727,7 +1729,8 @@
           "yesterday": "Chosen because you did pull exercises yesterday."
         }
       },
-      "discardConfirm": "Discard your changes to this routine?"
+      "discardConfirm": "Discard your changes to this routine?",
+      "see": "See the routine: {{name}}"
     }
   },
   "sync": {

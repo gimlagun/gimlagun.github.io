@@ -11,8 +11,9 @@ import {
   type OtherCardio,
 } from '@/data/planTemplates'
 import { choiceChip } from '@/lib/styles'
+import { Choices } from './Question'
 
-// The answers both generators ask for. The page gives each one its fieldset and legend.
+// The answers both generators ask for. Each goes inside its question.
 
 function toggle<T>(items: readonly T[], item: T): T[] {
   return items.includes(item) ? items.filter((entry) => entry !== item) : [...items, item]
@@ -31,19 +32,14 @@ export function EquipmentPicker({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
-        {equipmentPresetIds.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={preset === id}
-            onClick={() => onChange([...equipmentPresets[id]])}
-            className={choiceChip(preset === id)}
-          >
-            {t(`planGenerator.equipmentPresets.${id}`)}
-          </button>
-        ))}
-      </div>
+      <Choices
+        options={equipmentPresetIds.map((id) => ({
+          id,
+          label: t(`planGenerator.equipmentPresets.${id}`),
+        }))}
+        value={preset}
+        onChange={(id) => onChange([...equipmentPresets[id]])}
+      />
       <Disclosure boxed summary={<>{t('planGenerator.editEquipment')}</>}>
         <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {equipmentIds.map((id) => (
@@ -134,28 +130,18 @@ export function OtherCardioPicker({
   return (
     <>
       <p className="text-detail text-ink-muted">{t('otherCardio.hint')}</p>
-      <div className="flex flex-wrap gap-2">
-        {otherCardioIds.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={value === id}
-            onClick={() => onChange(value === id ? null : id)}
-            className={choiceChip(value === id)}
-          >
-            {t(`otherCardio.options.${id}`)}
-          </button>
-        ))}
-      </div>
+      <Choices
+        options={otherCardioIds.map((id) => ({ id, label: t(`otherCardio.options.${id}`) }))}
+        value={value}
+        onChange={onChange}
+        onUnset={() => onChange(null)}
+      />
     </>
   )
 }
 
-const balanceChoices = [
-  ['auto', null],
-  ['always', true],
-  ['never', false],
-] as const
+const balanceAnswers = { auto: null, always: true, never: false } as const
+const balanceIds = ['auto', 'always', 'never'] as const
 
 export function BalancePicker({
   value,
@@ -170,19 +156,11 @@ export function BalancePicker({
   return (
     <>
       <p className="text-detail text-ink-muted">{t('balanceWork.hint')}</p>
-      <div className="flex flex-wrap gap-2">
-        {balanceChoices.map(([id, choice]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={value === choice}
-            onClick={() => (value === choice ? undefined : onChange(choice))}
-            className={choiceChip(value === choice)}
-          >
-            {t(`balanceWork.options.${id}`)}
-          </button>
-        ))}
-      </div>
+      <Choices
+        options={balanceIds.map((id) => ({ id, label: t(`balanceWork.options.${id}`) }))}
+        value={balanceIds.find((id) => balanceAnswers[id] === value) ?? 'auto'}
+        onChange={(id) => onChange(balanceAnswers[id])}
+      />
     </>
   )
 }

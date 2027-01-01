@@ -224,6 +224,25 @@ describe('PlanGeneratorPage profile', () => {
     expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
   })
 
+  it('folds what the profile answers, and asks the rest', () => {
+    const inFold = (name: string) =>
+      screen.getByRole('button', { name }).closest('details') !== null
+    const { unmount } = renderPage()
+    expect(screen.queryByText('About you')).not.toBeInTheDocument()
+    expect(inFold('Advanced')).toBe(false)
+    unmount()
+
+    updateProfile({ experience: 'advanced', easeOn: ['knees'] })
+    renderPage()
+    expect(screen.getByText('About you').closest('summary')).toHaveTextContent(
+      'Advanced · go easy on: knees',
+    )
+    expect(inFold('Advanced')).toBe(true)
+    expect(inFold('Knees')).toBe(true)
+    expect(inFold('Full gym')).toBe(false)
+    expect(inFold('By age')).toBe(false)
+  })
+
   it('says when the plan follows the profile', () => {
     updateProfile({ experience: 'advanced' })
     renderPage()

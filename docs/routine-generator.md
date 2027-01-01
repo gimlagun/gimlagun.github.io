@@ -54,15 +54,14 @@ to 30 minutes at home, and nothing at all fits 75 minutes at home. That is where
 
 ### Answers
 
-| Question                   | Options                                                                                            | Default                           |
-| -------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Focus                      | Surprise me, full body, upper, lower, push, pull, core, conditioning, easy cardio, mobility, sport | Surprise me                       |
-| Time                       | 20, 30, 45, 60, 75 minutes                                                                         | Last answer, else the generator's |
-| Goal                       | Strength, muscle, general fitness; hidden for conditioning, easy cardio, mobility and sport        | Last answer, else general fitness |
-| Equipment                  | The plan generator's presets, editable                                                             | What the app already knows        |
-| Level, areas to go easy on | Folded, with a summary line                                                                        | What the app already knows        |
+| Question                                                                               | Options                                                                                            | Default                           |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Focus                                                                                  | Surprise me, full body, upper, lower, push, pull, core, conditioning, easy cardio, mobility, sport | Surprise me                       |
+| Goal                                                                                   | Strength, muscle, general fitness; hidden for conditioning, easy cardio, mobility and sport        | Last answer, else general fitness |
+| Time                                                                                   | 20, 30, 45, 60, 75 minutes                                                                         | Last answer, else the generator's |
+| About you: level, equipment, areas to go easy on, cardio outside the app, balance work | The plan generator's (`PersonalQuestionsFold`). Always folded, with a summary line and "Change"    | What the app already knows        |
 
-Only focus and time are asked up front. The known answers come from `suggestionPreferences`. They are
+Only focus, goal and time are asked up front. The known answers come from `suggestionPreferences`. They are
 stored under their own key, so a quick routine never changes the answers behind the user's plan.
 
 ```ts
@@ -317,6 +316,8 @@ The fitting rules also work on a routine the user already has, next to "I don't 
 
 `/routines/generate`, one page: the answers on top, the result below, so changing one updates it.
 
+- While the result is further down than the screen shows, the bottom bar names it and goes to it: "See the routine: Full body, 30 min"
+  (`useBelowView`).
 - The result is `TailorBlocks` over a draft: swap, amounts and remove work as on a library page.
 - Bottom bar: **Start** (saves and opens the workout) and **Save for later**. **Another one** sits next
   to the routine's title, and asks first when the user has changed something.

@@ -7,6 +7,7 @@ export function Disclosure({
   children,
   boxed = false,
   row = false,
+  action,
   open,
   onToggle,
   className = '',
@@ -18,6 +19,8 @@ export function Disclosure({
   boxed?: boolean
   /** The whole line of a list, with the chevron at the far end. */
   row?: boolean
+  /** What opening it is for, before the chevron. Goes once it is open. */
+  action?: string
   open?: boolean
   onToggle?: (open: boolean) => void
   className?: string
@@ -36,6 +39,11 @@ export function Disclosure({
         } ${summaryClassName}`}
       >
         <span className={`min-w-0 ${row ? 'flex-1' : ''}`}>{summary}</span>
+        {action ? (
+          <span className="ml-auto shrink-0 font-medium text-accent [details[open]>summary>&]:hidden">
+            {action}
+          </span>
+        ) : null}
         <span className="transition-transform [details[open]>summary>&]:rotate-180">
           <Chevron open={false} />
         </span>

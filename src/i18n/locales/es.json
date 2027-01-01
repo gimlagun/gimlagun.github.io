@@ -946,7 +946,7 @@
   },
   "profile": {
     "title": "Tu perfil",
-    "intro": "Opcional. Las rutinas y los planes nuevos parten de él.",
+    "intro": "Opcional. Las rutinas y los planes nuevos parten de él. Cada respuesta se guarda al momento.",
     "clear": "Borrar perfil",
     "saveFailed": "No se ha podido guardar tu perfil en este dispositivo.",
     "forYou": "Para ti:",
@@ -960,7 +960,10 @@
     "sportsHint": "Las rutinas de forma general se adaptan a ellos: más agilidad para baloncesto, fútbol, tenis, pádel y esquí, y más equilibrio para senderismo, esquí y surf.",
     "bodyWeight": "Peso corporal ({{unit}})",
     "bodyWeightHint": "Compara en Progreso tus levantamientos con barra con tu peso.",
-    "bodyWeightError": "Escribe un peso entre {{min}} y {{max}} {{unit}}."
+    "bodyWeightError": "Escribe un peso entre {{min}} y {{max}} {{unit}}.",
+    "about": "Sobre ti",
+    "change": "Cambiar",
+    "notChanged": "Lo que cambies aquí no modifica tu perfil."
   },
   "otherCardio": {
     "label": "Cardio fuera de la app",
@@ -1689,7 +1692,6 @@
       "title": "Hazme una rutina",
       "focus": "Qué entrenar",
       "time": "Tiempo",
-      "more": "Material y nivel",
       "equipment": {
         "none": "Sin material",
         "home": "Material de casa",
@@ -1727,7 +1729,8 @@
           "yesterday": "Elegida porque ayer hiciste ejercicios de tirón."
         }
       },
-      "discardConfirm": "¿Descartar tus cambios en esta rutina?"
+      "discardConfirm": "¿Descartar tus cambios en esta rutina?",
+      "see": "Ver la rutina: {{name}}"
     }
   },
   "sync": {

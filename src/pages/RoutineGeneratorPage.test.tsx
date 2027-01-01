@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -53,6 +53,9 @@ function editRoutine() {
   fireEvent.click(screen.getAllByRole('button', { expanded: false })[0] as HTMLElement)
   press('Remove exercise')
 }
+
+/** The line with the answers about the user. */
+const aboutYou = () => screen.getByText('About you').closest('summary') as HTMLElement
 
 describe('RoutineGeneratorPage', () => {
   beforeEach(() => localStorage.clear())
@@ -368,7 +371,6 @@ describe('RoutineGeneratorPage profile', () => {
 
   const pressed = (name: string) =>
     screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
-  const forYou = () => screen.queryByText(/^For you:/)
 
   it('starts from the profile over the remembered answers', () => {
     const { unmount } = renderPage()
@@ -379,23 +381,29 @@ describe('RoutineGeneratorPage profile', () => {
 
     expect(pressed('Advanced')).toBe(true)
     expect(pressed('Knees')).toBe(true)
-    expect(forYou()).toHaveTextContent('For you: Advanced · go easy on: knees')
+    expect(aboutYou()).toHaveTextContent('Advanced · Full gym · go easy on: knees')
   })
 
-  it('leaves the profile alone and hides the line when an answer changes', () => {
+  it('leaves the profile alone and the line follows when an answer changes', () => {
     updateProfile({ experience: 'advanced' })
     renderPage()
     press('Beginner')
 
     expect(loadProfile()?.experience).toBe('advanced')
-    expect(forYou()).not.toBeInTheDocument()
+    expect(aboutYou()).toHaveTextContent('Beginner')
+    expect(aboutYou()).not.toHaveTextContent('Advanced')
   })
 
-  it('says nothing about the profile when there is none', () => {
-    renderPage()
-
-    expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
+  it('invites to set up a profile only when there is none', () => {
+    const { unmount } = renderPage()
+    expect(screen.getByRole('link', { name: 'Set up your profile' })).toBeInTheDocument()
     expect(loadProfile()).toBeNull()
+    unmount()
+
+    updateProfile({ experience: 'advanced' })
+    renderPage()
+    expect(screen.queryByRole('link', { name: 'Set up your profile' })).not.toBeInTheDocument()
+    expect(screen.getByText(/leave your profile as it is/)).toBeInTheDocument()
   })
 })
 
@@ -410,21 +418,21 @@ describe('RoutineGeneratorPage balance work', () => {
 
     expect(choice('Always')).toHaveAttribute('aria-pressed', 'true')
     expect(loadRoutineGeneratorOptions()?.balance).toBe(true)
-    expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: balance work')
+    expect(aboutYou()).toHaveTextContent('· balance work')
 
     fireEvent.click(choice('By age'))
     expect(loadRoutineGeneratorOptions()).not.toHaveProperty('balance')
     expect(loadProfile()?.balance).toBe(true)
-    expect(screen.queryByText(/^For you:/)).not.toBeInTheDocument()
+    expect(aboutYou()).not.toHaveTextContent('balance work')
   })
 
-  it('ignores a profile that says nothing about balance', () => {
+  it('asks about balance when the profile says nothing about it', () => {
     updateProfile({ experience: 'beginner' })
     renderPage()
     fireEvent.click(choice('Always'))
 
-    expect(screen.getByText(/^For you:/)).toHaveTextContent('For you: Beginner')
-    expect(screen.getByText(/^For you:/)).not.toHaveTextContent('balance')
+    expect(aboutYou()).toHaveTextContent('Beginner · Full gym · balance work')
+    expect(loadProfile()?.balance).toBeNull()
   })
 })
 
@@ -439,7 +447,7 @@ describe('RoutineGeneratorPage cardio outside the app', () => {
     press('45 min')
 
     expect(screen.getByRole('button', { name: 'Plenty' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText(/^For you:/)).toHaveTextContent('plenty of cardio outside the app')
+    expect(aboutYou()).toHaveTextContent('plenty of cardio outside the app')
     expect(screen.queryByText(/ends with easy cardio/)).not.toBeInTheDocument()
 
     press('Little or none')
@@ -460,12 +468,12 @@ describe('the sports of the profile', () => {
     press('General fitness')
     press('45 min')
     press('Full body')
-    expect(screen.getByText(/^For you:/)).toHaveTextContent('Tennis')
+    expect(aboutYou()).toHaveTextContent('Tennis')
     press('Upper body')
-    expect(screen.getByText(/^For you:/)).not.toHaveTextContent('Tennis')
+    expect(aboutYou()).not.toHaveTextContent('Tennis')
     press('Surprise me')
     const fullBody = screen.queryByRole('heading', { name: /^Full body/ }) !== null
-    expect(/Tennis/.test(screen.getByText(/^For you:/).textContent ?? '')).toBe(fullBody)
+    expect(/Tennis/.test(aboutYou().textContent ?? '')).toBe(fullBody)
   })
 })
 
@@ -502,5 +510,42 @@ describe('the sport focus', () => {
     updateProfile({ sports: ['skiing'] })
     renderPage()
     expect(sport()).toHaveValue('skiing')
+  })
+})
+
+describe('the way to the result', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is offered while the routine is further down, and goes to it', () => {
+    let report: IntersectionObserverCallback = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          report = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const place = (isIntersecting: boolean, top: number) =>
+      act(() =>
+        report(
+          [{ isIntersecting, boundingClientRect: { top } } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        ),
+      )
+    renderPage()
+    const see = () => screen.queryByRole('button', { name: /^See the routine: / })
+    expect(see()).not.toBeInTheDocument()
+
+    place(false, 900)
+    fireEvent.click(see() as HTMLElement)
+    expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
+
+    place(true, 100)
+    expect(see()).not.toBeInTheDocument()
+    place(false, -900)
+    expect(see()).not.toBeInTheDocument()
   })
 })

@@ -52,9 +52,9 @@ export function profileParts(profile: ProfileAnswers, t: TFunction, language: st
     profile.experience === null ? null : summary.experience,
     profile.equipment === null ? null : summary.equipment,
     summary.easeOn,
+    profile.otherCardio === null ? null : t(`otherCardio.summary.${profile.otherCardio}`),
     summary.balance,
     ...(profile.sports ?? []).map((id) => t(`catalog.sports.${id}`)),
-    profile.otherCardio === null ? null : t(`otherCardio.summary.${profile.otherCardio}`),
   ].filter((part) => part !== null)
 }
 

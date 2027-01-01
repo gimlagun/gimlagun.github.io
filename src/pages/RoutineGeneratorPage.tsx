@@ -2,23 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { BackLink } from '@/components/BackLink'
-import { Disclosure } from '@/components/Disclosure'
+import { Chevron } from '@/components/Chevron'
 import { DraftNotice } from '@/components/DraftNotice'
-import {
-  BalancePicker,
-  EaseOnPicker,
-  EquipmentPicker,
-  OtherCardioPicker,
-} from '@/components/GeneratorAnswers'
 import { GeneratorNotes } from '@/components/GeneratorNotes'
 import { PlanDisclaimer } from '@/components/PlanDisclaimer'
-import { ProfileNote } from '@/components/ProfileNote'
-import { answerSummary } from '@/components/answerSummary'
+import { PersonalQuestionsFold } from '@/components/PersonalQuestions'
+import { ProfileInvite } from '@/components/ProfileNote'
+import { Choices, Question } from '@/components/Question'
 import { RoutineStats } from '@/components/RoutineStats'
 import { TailorBlocks } from '@/components/TailorBlocks'
 import { defaultRoutineEstimatedMinutes } from '@/data/defaultRoutines'
 import { sportIds, type SportId, localizedText } from '@/data/exercises'
-import { experienceLevelIds } from '@/data/planTemplates'
+import { useBelowView } from '@/hooks/useBelowView'
 import { useConfirm } from '@/hooks/useConfirm'
 import { usePlans } from '@/hooks/usePlans'
 import { useRoutines } from '@/hooks/useRoutines'
@@ -65,11 +60,11 @@ import {
 import type { Routine } from '@/lib/routines'
 import {
   bottomBar,
-  choiceChip,
   compactButton,
   primaryButton,
   secondaryButton,
   inputField,
+  textLink,
 } from '@/lib/styles'
 import { suggestionPreferences } from '@/lib/suggestions'
 import { countEvent } from '@/lib/usage'
@@ -77,8 +72,6 @@ import { longestRunSeconds, runLimitSeconds } from '@/lib/runs'
 import { trainingBreak } from '@/lib/trainingBreak'
 
 const DRAFT_KEY = 'routine-generator'
-
-const legendClass = 'mb-2 text-detail font-semibold'
 
 export function RoutineGeneratorPage() {
   const { t, i18n } = useTranslation()
@@ -157,6 +150,8 @@ export function RoutineGeneratorPage() {
   /** The routine this visit saved: a second tap before the page changes must not add another. */
   const saved = useRef<Routine | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const resultRef = useRef<HTMLElement>(null)
+  const resultBelow = useBelowView(resultRef)
 
   // Easier until the user says that they kept training elsewhere.
   const easyStart =
@@ -280,17 +275,6 @@ export function RoutineGeneratorPage() {
       : surpriseCovers(options.focus, generated.focus, recent)
         ? t('routineGenerator.page.covers')
         : null
-  const answers = answerSummary(options, t, language)
-  const asksCardio = asksOtherCardio(options)
-  const summary = [
-    answers.equipment,
-    answers.experience,
-    answers.easeOn,
-    answers.balance,
-    asksCardio && options.otherCardio ? t(`otherCardio.summary.${options.otherCardio}`) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
   const hasGoal = !['conditioning', 'cardio', 'mobility', 'sport'].includes(options.focus)
   const sport = options.sport ?? sports[0] ?? DEFAULT_SPORT
   // The user's own first.
@@ -323,27 +307,14 @@ export function RoutineGeneratorPage() {
         onDiscard={() => {}}
       />
 
-      <fieldset>
-        <legend className={legendClass}>{t('routineGenerator.page.focus')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {routineFocusIds.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={options.focus === id}
-              onClick={() =>
-                options.focus === id
-                  ? undefined
-                  : answer(id === 'sport' ? { focus: id, sport } : { focus: id })
-              }
-              className={choiceChip(options.focus === id)}
-            >
-              {t(`routineGenerator.focus.${id}`)}
-            </button>
-          ))}
-        </div>
+      <Question label={t('routineGenerator.page.focus')}>
+        <Choices
+          options={routineFocusIds.map((id) => ({ id, label: t(`routineGenerator.focus.${id}`) }))}
+          value={options.focus}
+          onChange={(id) => answer(id === 'sport' ? { focus: id, sport } : { focus: id })}
+        />
         {options.focus === 'sport' ? (
-          <div className="mt-3 flex flex-col gap-1.5 sm:max-w-xs">
+          <div className="flex flex-col gap-1.5 sm:max-w-xs">
             <label htmlFor="routine-sport" className="text-detail font-medium">
               {t('planGenerator.sport')}
             </label>
@@ -361,127 +332,53 @@ export function RoutineGeneratorPage() {
             </select>
           </div>
         ) : null}
-      </fieldset>
-
-      <fieldset>
-        <legend className={legendClass}>{t('routineGenerator.page.time')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {routineMinutes.map((minutes) => (
-            <button
-              key={minutes}
-              type="button"
-              aria-pressed={options.minutes === minutes}
-              onClick={() => (options.minutes === minutes ? undefined : answer({ minutes }))}
-              className={choiceChip(options.minutes === minutes)}
-            >
-              {t('planGenerator.minutes', { count: minutes })}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      </Question>
 
       {hasGoal ? (
-        <fieldset>
-          <legend className={legendClass}>{t('planGenerator.goal')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {routineGoalIds.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={options.goal === id}
-                onClick={() => (options.goal === id ? undefined : answer({ goal: id }))}
-                className={choiceChip(options.goal === id)}
-              >
-                {t(`planGenerator.goals.${id}`)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <Question label={t('planGenerator.goal')}>
+          <Choices
+            options={routineGoalIds.map((id) => ({ id, label: t(`planGenerator.goals.${id}`) }))}
+            value={options.goal}
+            onChange={(goal) => answer({ goal })}
+          />
+        </Question>
       ) : null}
+
+      <Question label={t('routineGenerator.page.time')}>
+        <Choices
+          options={routineMinutes.map((minutes) => ({
+            id: minutes,
+            label: t('planGenerator.minutes', { count: minutes }),
+          }))}
+          value={options.minutes}
+          onChange={(minutes) => answer({ minutes })}
+        />
+      </Question>
 
       {comeback && !['cardio', 'mobility'].includes(options.focus) ? (
-        <fieldset>
-          <legend className={legendClass}>{t('routineGenerator.page.comeback.label')}</legend>
-          <div className="flex flex-wrap gap-2">
-            {([true, false] as const).map((easy) => (
-              <button
-                key={String(easy)}
-                type="button"
-                aria-pressed={easyStart === easy}
-                onClick={() =>
-                  easyStart === easy
-                    ? undefined
-                    : answer({ comeback: { since: comeback.since, easy } })
-                }
-                className={choiceChip(easyStart === easy)}
-              >
-                {t(`routineGenerator.page.comeback.${easy ? 'easier' : 'usual'}`)}
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-reading text-ink-muted">
-            {t('routineGenerator.page.comeback.hint')}
-          </p>
-        </fieldset>
+        <Question label={t('routineGenerator.page.comeback.label')}>
+          <Choices
+            options={(['easier', 'usual'] as const).map((id) => ({
+              id,
+              label: t(`routineGenerator.page.comeback.${id}`),
+            }))}
+            value={easyStart ? 'easier' : 'usual'}
+            onChange={(id) =>
+              answer({ comeback: { since: comeback.since, easy: id === 'easier' } })
+            }
+          />
+          <p className="text-detail text-ink-muted">{t('routineGenerator.page.comeback.hint')}</p>
+        </Question>
       ) : null}
 
-      <Disclosure
-        boxed
-        summary={
-          <>
-            <span className="font-semibold">{t('routineGenerator.page.more')}</span>
-            <span className="block text-ink-muted">{summary}</span>
-          </>
-        }
-      >
-        <div className="mt-4 flex flex-col gap-5">
-          <fieldset className="flex flex-col gap-2">
-            <legend className={legendClass}>{t('planGenerator.equipment')}</legend>
-            <EquipmentPicker
-              equipment={options.equipment}
-              onChange={(equipment) => answer({ equipment })}
-            />
-          </fieldset>
-          <fieldset>
-            <legend className={legendClass}>{t('planGenerator.experience')}</legend>
-            <div className="flex flex-wrap gap-2">
-              {experienceLevelIds.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={options.experience === id}
-                  onClick={() =>
-                    options.experience === id ? undefined : answer({ experience: id })
-                  }
-                  className={choiceChip(options.experience === id)}
-                >
-                  {t(`library.levels.${id}`)}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="flex flex-col gap-2">
-            <legend className={legendClass}>{t('planGenerator.easeOn')}</legend>
-            <EaseOnPicker easeOn={options.easeOn} onChange={(easeOn) => answer({ easeOn })} />
-          </fieldset>
-          {asksCardio ? (
-            <fieldset className="flex flex-col gap-2">
-              <legend className={legendClass}>{t('otherCardio.label')}</legend>
-              <OtherCardioPicker
-                value={options.otherCardio ?? null}
-                onChange={(otherCardio) => answer({ otherCardio: otherCardio ?? undefined })}
-              />
-            </fieldset>
-          ) : null}
-          <fieldset className="flex flex-col gap-2">
-            <legend className={legendClass}>{t('balanceWork.label')}</legend>
-            <BalancePicker
-              value={options.balance ?? null}
-              onChange={(balance) => answer({ balance: balance ?? undefined })}
-            />
-          </fieldset>
-        </div>
-      </Disclosure>
+      <PersonalQuestionsFold
+        answers={options}
+        onChange={answer}
+        asksCardio={asksOtherCardio(options)}
+        // What a surprise became, not what was asked.
+        sports={usesSports({ ...options, focus: generated.focus }, sports) ? sports : []}
+        foldAll
+      />
 
       {readyMade ? (
         <Link
@@ -496,6 +393,7 @@ export function RoutineGeneratorPage() {
       ) : null}
 
       <section
+        ref={resultRef}
         aria-labelledby={unavailable ? undefined : 'generated-routine'}
         className="flex flex-col gap-3"
       >
@@ -526,19 +424,7 @@ export function RoutineGeneratorPage() {
         {unavailable ? null : (
           <>
             {reason ? <p className="text-detail font-medium">{reason}</p> : null}
-            <ProfileNote
-              experience={options.experience}
-              equipment={options.equipment}
-              easeOn={options.easeOn}
-              balance={options.balance}
-              // What a surprise became, not what was asked.
-              usesSports={usesSports({ ...options, focus: generated.focus }, sports)}
-              otherCardio={
-                asksOtherCardio({ focus: generated.focus, goal: options.goal })
-                  ? (options.otherCardio ?? null)
-                  : undefined
-              }
-            />
+            <ProfileInvite />
             <RoutineStats routine={routine} />
             <p className="text-reading text-ink-muted">{routine.description}</p>
             <GeneratorNotes notes={generated.notes} />
@@ -562,6 +448,20 @@ export function RoutineGeneratorPage() {
 
       {unavailable ? null : (
         <div data-bottom-bar className={`${bottomBar} max-sm:gap-2`}>
+          {resultBelow ? (
+            <button
+              type="button"
+              onClick={() => {
+                headingRef.current?.scrollIntoView({ block: 'start' })
+                // The pressed button goes once the routine is on the screen.
+                headingRef.current?.focus({ preventScroll: true })
+              }}
+              className={`${textLink} w-full justify-between gap-2 sm:order-last sm:ml-auto sm:w-auto`}
+            >
+              {t('routineGenerator.page.see', { name: routine.name })}
+              <Chevron open={false} />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => void navigate(`/workout/${save().id}`)}

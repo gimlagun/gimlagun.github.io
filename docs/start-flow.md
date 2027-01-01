@@ -169,12 +169,13 @@ comes next.
 
 Nobody has to fill it in. **Your profile** (`/profile`), the first row of Settings, holds level, equipment, what
 to go easy on, balance work, cardio outside the app, birth year and body weight (`src/lib/profile.ts`), each of them
-optional. The numbers are saved on blur or Enter. Balance work goes by age unless
+optional. Every answer is saved at once, and the page says so; the numbers on blur or Enter. Balance work goes by age unless
 the user says always or never. The age is worked out each time (`profileAge`) and never stored. It changes no other answer. A new visit to the routine,
 plan or AI import form starts from the last answers with the profile's answers over them; a plan
 being refreshed or changed and a restored draft keep their own. Changing an answer there counts for
-that visit only. The generators say "For you: …" while their answers are the profile's. Their results
-always link to the profile, and without one they invite to set it up. Body weight
+that visit only. Both generators fold what the profile answers into one line, **About you**, with "Change"
+and a link to the profile inside. The preview of a plan says "For you: …" while its answers are the profile's, and links to it. Without a
+profile, the results invite to set it up. Body weight
 is only used in Progress, to show barbell lifts in body weights (`src/lib/strengthRatio.ts`); birth
 year and body weight never go into the AI prompt.
 
